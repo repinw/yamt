@@ -535,9 +535,8 @@ void main() {
     expect(find.byKey(EatPageScaffold.planButtonKey), findsNothing);
   });
 
-  testWidgets('from the Vorrat the icons eat or plan the food instead', (
-    tester,
-  ) async {
+  testWidgets('from the Vorrat the icons eat the food instead or store and '
+      'plan it', (tester) async {
     final results = <ManualProductAiSearchResult?>[];
     for (final icon in [
       EatPageScaffold.diaryButtonKey,
@@ -565,7 +564,9 @@ void main() {
     expect(eaten?.action, InventoryReceiptManualProductAction.eatNow);
     expect(eaten?.eatSelection?.inventoryAmount, 400);
     expect(eaten?.eatRequest?.isPlan, isFalse);
-    expect(planned?.action, InventoryReceiptManualProductAction.eatNow);
+    // A plan stores the food and eats it from the Vorrat (#946).
+    expect(planned?.action, InventoryReceiptManualProductAction.addToInventory);
+    expect(planned?.eatSelection, isNull);
     // The plan flag survives, so a plan for today stays a plan.
     expect(planned?.eatRequest?.isPlan, isTrue);
   });

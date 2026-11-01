@@ -52,8 +52,9 @@ class FoodEstimateResultPage extends StatefulWidget {
   /// Whether confirming logs the food; otherwise it goes to the Vorrat.
   final bool eatsNow;
 
-  /// Whether a Vorrat page offers to eat or plan the food instead, as the
-  /// Vorrat's own add sheet does; a picked ingredient does not.
+  /// Whether a Vorrat page offers to eat the food instead, or to plan it
+  /// from the Vorrat, as the Vorrat's own add sheet does; a picked
+  /// ingredient does not.
   final bool offersEatInstead;
 
   /// The user's description, shown under the name.
@@ -92,8 +93,8 @@ class _FoodEstimateResultPageState extends State<FoodEstimateResultPage> {
     final estimate = widget.estimate;
     final description = widget.description.trim();
     return InventoryItemEatSheetBody(
-      // Where the Vorrat offers it, the icons eat or plan the food instead
-      // of storing it.
+      // Where the Vorrat offers it, the diary icon eats the food instead of
+      // storing it, and "Planen" stores it and plans it from the Vorrat.
       canPlan: widget.eatsNow || widget.offersEatInstead,
       onEatInstead: !widget.eatsNow && widget.offersEatInstead
           ? _eatInstead
@@ -169,14 +170,14 @@ class _FoodEstimateResultPageState extends State<FoodEstimateResultPage> {
 
   void _submit(InventoryItemEatSheetResult result) {
     final request = result.request;
-    // A plan eats the food later, also from the Vorrat.
-    final eats = widget.eatsNow || request.isPlan;
+    // A plan in the Vorrat stores the food and eats it from there on its
+    // day (#946).
     _pop(
       request.inventoryAmount,
-      eats: eats,
+      eats: widget.eatsNow,
       loggedAt: request.loggedAt,
       mealType: request.mealType,
-      eatRequest: eats ? request : null,
+      eatRequest: widget.eatsNow || request.isPlan ? request : null,
     );
   }
 

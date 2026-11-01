@@ -12,9 +12,9 @@ import 'package:yamt/features/product_search_hub/presentation/'
 ///
 /// Returns [result] with the picked package count, or null when the user
 /// closes the page. With [offersEat], the user may eat the product instead
-/// (`eats`), on the picked day `eatOn` when it is planned.
+/// (`eats`), or plan it from the picked packages on the day `planOn` (#946).
 Future<
-  ({InventoryReceiptManualProductResult result, bool eats, DateTime? eatOn})?
+  ({InventoryReceiptManualProductResult result, bool eats, DateTime? planOn})?
 >
 reviewProductSearchHubStockResult({
   required BuildContext context,
@@ -45,20 +45,15 @@ reviewProductSearchHubStockResult({
   return switch (shown.step) {
     null || InventoryStockAddEdit() => null,
     InventoryStockAddConfirmed(:final packages) => (
-      result: current.withItem(
-        current.item.withDerivedAmount(
-          quantity: packages,
-          fallbackUnit: current.item.amountUnit,
-        ),
-      ),
+      result: current.withPackages(packages),
       eats: false,
-      eatOn: null,
+      planOn: null,
     ),
-    InventoryStockAddEat() => (result: current, eats: true, eatOn: null),
-    InventoryStockAddPlan(:final day) => (
-      result: current,
-      eats: true,
-      eatOn: day,
+    InventoryStockAddEat() => (result: current, eats: true, planOn: null),
+    InventoryStockAddPlan(:final day, :final packages) => (
+      result: current.withPackages(packages),
+      eats: false,
+      planOn: day,
     ),
   };
 }

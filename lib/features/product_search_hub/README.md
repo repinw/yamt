@@ -36,7 +36,7 @@ Einheitliche Produktsuche, Produkteditor, KI-Drafterstellung und Barcode-Assiste
 Das Feature führt keine fremden Controller-Mutationen selbst durch. Vorrat- und Tagebuch-Modus schließen über die Speicher- und Eat-Abläufe aus `inventory` ab, das in der Feature-Reihenfolge vor dem Hub liegt:
 
 - **Inventory-Modus**:
-  Titel ist "Zum Vorrat hinzufügen". `completeProductSearchHubResult` speichert das Produkt über `saveManualProductResultToInventory` (`inventory`).
+  Titel ist "Zum Vorrat hinzufügen". `completeProductSearchHubResult` speichert das Produkt über `saveManualProductResultToInventory` (`inventory`). Hat die Vorrat-Seite oder die KI-Seite „Planen“ gewählt, speichert es die gewählten Packungen (KI-Seite: die Portion) und plant danach aus dem gespeicherten Artikel über `InventoryItemEatFlow.logRequest`, damit der Plan am Tag aus diesem Vorrat isst (#946).
 - **Diary-Modus**:
   Titel ist "Lebensmittel essen". `completeProductSearchHubResult` speichert den Eintrag über `saveManualProductResultForEatFlow` (`inventory`) zusammen mit dem Bestand, an einem späteren Tag als Plan.
 - **Selection-Modus**:

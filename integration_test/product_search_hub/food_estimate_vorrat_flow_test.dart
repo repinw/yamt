@@ -186,9 +186,8 @@ void main() {
     expect(results.single?.eatRequest?.isPlan, isFalse);
   });
 
-  testWidgets('the plan icon on the AI page plans the food for today', (
-    tester,
-  ) async {
+  testWidgets('the plan icon on the AI page stores the food and plans it '
+      'for today', (tester) async {
     final results = await _pump(tester);
 
     await tester.tap(find.byKey(EatPageScaffold.planButtonKey));
@@ -197,7 +196,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(_openKey), findsOneWidget);
-    expect(results.single?.action, InventoryReceiptManualProductAction.eatNow);
+    // The food goes into the Vorrat; the plan eats from it (#946).
+    expect(
+      results.single?.action,
+      InventoryReceiptManualProductAction.addToInventory,
+    );
+    expect(results.single?.eatSelection, isNull);
     expect(results.single?.eatRequest?.isPlan, isTrue);
     expect(
       dateOnly(results.single!.eatRequest!.loggedAt),

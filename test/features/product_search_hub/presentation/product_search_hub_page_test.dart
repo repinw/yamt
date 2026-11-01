@@ -11,7 +11,9 @@ import 'package:yamt/core/device/voice_search_service.dart';
 import 'package:yamt/core/domain/eat_selection.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
+import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
+import 'package:yamt/features/calories/data/planned_entry_repository.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/inventory/data/'
     'inventory_calorie_entry_commit_store.dart';
@@ -30,6 +32,8 @@ import 'package:yamt/features/inventory/presentation/models/inventory_meal_food_
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_missing_values_hint.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_page_scaffold.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
+    'eat_when_menu.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'inventory_item_eat_sheet_body.dart';
 import 'package:yamt/features/product_search_hub/data/'
@@ -53,6 +57,7 @@ import 'package:yamt/features/product_search_hub/presentation/widgets/manual_pro
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../../helpers/inventory_item_whole_list_writes.dart';
+import '../../calories/support/fake_planned_entry_repository.dart';
 
 const _searchFieldKey = Key('product_search_hub_search_field');
 
@@ -115,6 +120,8 @@ Future<void> _pumpRouteHarness(
   InventoryItemsController? inventoryController,
   FirebaseAuth? firebaseAuth,
   InventoryCalorieEntryCommitStore? commitStore,
+  PlannedEntryRepository? plannedEntryRepository,
+  DateTime? now,
   ValueChanged<ManualProductSearchRouteArgs>? onChildRouteArgs,
   ValueChanged<Object?>? onPagePopped,
   FoodEstimateRepository? foodEstimateRepository,
@@ -193,6 +200,11 @@ Future<void> _pumpRouteHarness(
           foodEstimateRepositoryProvider.overrideWithValue(
             foodEstimateRepository,
           ),
+        if (plannedEntryRepository != null)
+          plannedEntryRepositoryProvider.overrideWithValue(
+            plannedEntryRepository,
+          ),
+        if (now != null) clockProvider.overrideWithValue(() => now),
       ],
       child: Consumer(
         builder: (context, ref, _) {
@@ -688,9 +700,10 @@ void main() {
     );
   });
 
-  testWidgets('the Vorrat page plans the product from its plan icon', (
-    tester,
-  ) async {
+  testWidgets('the Vorrat page stores the packages and plans them from its '
+      'plan icon', (tester) async {
+    final controller = _RecordingInventoryItemsController();
+    final plans = FakePlannedEntryRepository();
     await _pumpRouteHarness(
       tester,
       args: const ProductSearchHubRouteArgs.inventory(
@@ -698,6 +711,9 @@ void main() {
         offersEatInstead: true,
       ),
       searchResults: [_searchProduct()],
+      inventoryController: controller,
+      firebaseAuth: _signedInAuth(),
+      plannedEntryRepository: plans,
     );
 
     await _searchFor(tester, 'Milk');
@@ -705,6 +721,9 @@ void main() {
       find.byKey(const Key('product_search_hub_search_result_4006381333931')),
     );
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(InventoryStockAddPage.increaseKey));
+    await tester.tap(find.byKey(InventoryStockAddPage.increaseKey));
+    await tester.pump();
     await tester.tap(find.byKey(EatPageScaffold.planButtonKey));
     await tester.pumpAndSettle();
     await tester.tap(find.text('OK'));
@@ -721,6 +740,67 @@ void main() {
       ),
       findsOneWidget,
     );
+
+    await tester.tap(
+      find.byKey(const Key('inventory_item_amount_dialog_confirm_button')),
+    );
+    await tester.pumpAndSettle();
+
+    // Both picked packages go into the Vorrat (#946), and the plan eats from
+    // them on its day. The eat page starts on one package, not on both.
+    final stored = controller.addedItems.single;
+    expect(stored.quantity, 2);
+    expect(stored.currentAmount, 200);
+    expect(plans.plans.single.sourceInventoryItemId, stored.id);
+    expect(plans.plans.single.sourceInventoryAmountToRestore, 100);
+    expect(find.text('caller'), findsOneWidget);
+  });
+
+  testWidgets('a day before today on the plan eat page eats from the stored '
+      'packages', (tester) async {
+    final controller = _RecordingInventoryItemsController();
+    final commits = _RecordingInventoryCalorieEntryCommitStore();
+    final plans = FakePlannedEntryRepository();
+    await _pumpRouteHarness(
+      tester,
+      args: const ProductSearchHubRouteArgs.inventory(
+        initialIntent: ProductSearchHubInitialIntent.search,
+        offersEatInstead: true,
+      ),
+      searchResults: [_searchProduct()],
+      inventoryController: controller,
+      firebaseAuth: _signedInAuth(),
+      commitStore: commits,
+      plannedEntryRepository: plans,
+      now: DateTime(2026, 9, 26, 12),
+    );
+
+    await _searchFor(tester, 'Milk');
+    await tester.tap(
+      find.byKey(const Key('product_search_hub_search_result_4006381333931')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(EatPageScaffold.planButtonKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(EatWhenMenu.buttonKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(EatWhenMenu.pickDayKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('25').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK').last);
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const Key('inventory_item_amount_dialog_confirm_button')),
+    );
+    await tester.pumpAndSettle();
+
+    final stored = controller.addedItems.single;
+    expect(plans.plans, isEmpty);
+    expect(commits.entries.single.loggedAt.day, 25);
+    expect(commits.itemIds.single, stored.id);
   });
 
   testWidgets('the Vorrat page names a missing package size and opens the '
@@ -1041,6 +1121,41 @@ void main() {
     expect(find.textContaining('is in stock'), findsNothing);
   });
 
+  testWidgets('the AI page in the Vorrat stores the food and plans it from '
+      'there with its plan icon', (tester) async {
+    final controller = _RecordingInventoryItemsController();
+    final plans = FakePlannedEntryRepository();
+    await _pumpRouteHarness(
+      tester,
+      args: const ProductSearchHubRouteArgs.inventory(
+        initialIntent: ProductSearchHubInitialIntent.ai,
+        offersEatInstead: true,
+      ),
+      inventoryController: controller,
+      firebaseAuth: _signedInAuth(),
+      plannedEntryRepository: plans,
+      foodEstimateRepository: _FakeFoodEstimateRepository(),
+    );
+
+    await tester.enterText(
+      find.byKey(ManualProductAiSearchPage.descriptionKey),
+      'Apfel',
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(ManualProductAiSearchPage.analyzeKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(EatPageScaffold.planButtonKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+
+    // Like the Vorrat page (#946): the food goes into the Vorrat, and the
+    // plan eats from it on its day.
+    final stored = controller.addedItems.single;
+    expect(plans.plans.single.sourceInventoryItemId, stored.id);
+    expect(find.text('caller'), findsOneWidget);
+  });
+
   testWidgets('cancelled AI initial intent returns to the caller', (
     tester,
   ) async {
@@ -1303,6 +1418,26 @@ class _SuccessfulInventoryCalorieEntryCommitStore
     required CalorieEntry entry,
     required Map<String, int> amountsByItemId,
   }) => throw UnimplementedError();
+}
+
+class _RecordingInventoryCalorieEntryCommitStore
+    extends _SuccessfulInventoryCalorieEntryCommitStore {
+  final entries = <CalorieEntry>[];
+  final itemIds = <String>[];
+
+  @override
+  Future<List<InventoryCalorieEntryCommitResult>?>
+  commitEntryAndInventoryItems({
+    required CalorieEntry entry,
+    required List<PendingInventoryConsumption> pendingConsumptions,
+  }) {
+    entries.add(entry);
+    itemIds.addAll(pendingConsumptions.map((pending) => pending.itemId));
+    return super.commitEntryAndInventoryItems(
+      entry: entry,
+      pendingConsumptions: pendingConsumptions,
+    );
+  }
 }
 
 class _MockFirebaseAuth extends Mock implements FirebaseAuth;

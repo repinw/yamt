@@ -74,14 +74,14 @@ class _InventoryStockAddPageState extends ConsumerState<InventoryStockAddPage> {
   /// so its snack bar and undo reach the user.
   var _isRunning = false;
 
-  /// Asks for the day, from today on, then plans the product for it at the
-  /// time of day of now, so the eat page picks the meal for that time.
+  /// Asks for the day, from today on, then plans the picked packages for it
+  /// at the time of day of now, so the eat page picks the meal for that time.
   void _plan() => unawaited(() async {
     final now = ref.read(clockProvider)();
     final day = await showEatPlanDayPicker(context, today: now, loggedAt: now);
     if (day != null && mounted) {
       Navigator.of(context)
-          .pop(InventoryStockAddPlan(loggedAtOnDay(day, now: now)));
+          .pop(InventoryStockAddPlan(loggedAtOnDay(day, now: now), _packages));
     }
   }());
 

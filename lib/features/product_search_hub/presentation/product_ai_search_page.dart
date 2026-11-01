@@ -70,7 +70,8 @@ class ManualProductAiSearchPage extends ConsumerStatefulWidget {
   /// Whether the result is logged or goes to the Vorrat.
   final InventoryReceiptManualProductAction initialAction;
 
-  /// Whether the Vorrat estimate offers to eat or plan the food instead.
+  /// Whether the Vorrat estimate offers to eat the food instead, or to plan
+  /// it from the Vorrat.
   final bool offersEatInstead;
 
   /// Whether [item], a stored AI food, is estimated again: the page starts
