@@ -897,9 +897,10 @@ and feature description docs. This is product-facing; architecture rules stay in
   ruler with the estimated portion, the ingredients with grams and kcal, and
   lean / normal / rich chips that shift the energy. Confirm logs the food
   when opened from the diary and adds it to the Vorrat otherwise, with no
-  Vorrat page after it. In the Vorrat "Planen" at the top and the "Ins
-  Tagebuch" icon beside the button plan or eat the food instead; in the diary "Planen" plans it, also for
-  today. "Analyze again" returns to the input.
+  Vorrat page after it. In the Vorrat the "Ins Tagebuch" icon beside the
+  button eats the food instead, and "Planen" at the top adds it to the Vorrat
+  and plans it from there, so the plan eats it on its day (#946); in the diary
+  "Planen" plans it, also for today. "Analyze again" returns to the input.
 - Confirm closes the page right away. The first photo becomes the food's
   private picture (`users/{uid}/food_photos/`): the food keeps its Storage
   address, which shows from the local image cache while the photo uploads
@@ -950,7 +951,8 @@ and feature description docs. This is product-facing; architecture rules stay in
   top and an "Ins Tagebuch" icon next to "In Vorrat": "Ins Tagebuch" opens the eat page
   and eats the product instead of storing it; "Planen" asks for the day first
   (from today on, like every plan button) and opens the eat page on it, where
-  the button says "Einplanen" and plans the food, also for today.
+  the button says "Einplanen": the picked packages go into the Vorrat and the
+  plan eats from them on its day, also for today (#946).
 - A package size in pieces ("10 Stück") shows a "Grams per piece" input.
   The grams become the product's serving, so the eat page offers one piece
   in grams; an OFF serving such as "1 Ei (60 g)" fills it.

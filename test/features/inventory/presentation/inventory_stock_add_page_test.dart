@@ -86,11 +86,13 @@ void main() {
     expect(results.single, isA<InventoryStockAddEat>());
   });
 
-  testWidgets('"Planen" plans from today on, at the time of now', (
-    tester,
-  ) async {
+  testWidgets('"Planen" plans the picked packages from today on, at the '
+      'time of now', (tester) async {
     final results = await _open(tester, offersEat: true);
 
+    await tester.ensureVisible(find.byKey(InventoryStockAddPage.increaseKey));
+    await tester.tap(find.byKey(InventoryStockAddPage.increaseKey));
+    await tester.pump();
     await tester.tap(find.byKey(EatPageScaffold.planButtonKey));
     await tester.pumpAndSettle();
     // The picker starts on today, like every plan button.
@@ -99,6 +101,7 @@ void main() {
 
     final plan = results.single! as InventoryStockAddPlan;
     expect(plan.day, _now);
+    expect(plan.packages, 2);
   });
 
   testWidgets('the page stays open while "buy again" saves', (tester) async {

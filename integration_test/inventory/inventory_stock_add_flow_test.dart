@@ -11,6 +11,8 @@ import 'package:yamt/features/inventory/presentation/models/'
     'inventory_stock_add_result.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_missing_values_hint.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
+    'eat_page_scaffold.dart';
 import 'package:yamt/features/shoppinglist/data/shopping_list_repository.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -61,6 +63,7 @@ final InventoryItem _eggs = InventoryItem.create(
 Widget _buildHarness({
   required ValueChanged<InventoryStockAddResult?> onDone,
   InventoryItem? item,
+  bool offersEat = false,
 }) {
   // The page asks whether the item is on the shopping list. The real
   // repository reaches Firebase Auth, which the test app has not set up, and
@@ -88,6 +91,7 @@ Widget _buildHarness({
                 await showInventoryStockAddPage(
                   context: context,
                   item: item ?? _oats,
+                  offersEat: offersEat,
                 ),
               ),
               child: const Text('open'),
@@ -135,6 +139,29 @@ void main() {
     expect(find.byType(InventoryStockAddPage), findsNothing);
     expect(result, isA<InventoryStockAddConfirmed>());
     expect((result! as InventoryStockAddConfirmed).packages, 3);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('"Planen" keeps the picked package count (#946)', (tester) async {
+    InventoryStockAddResult? result;
+    await tester.pumpWidget(
+      _buildHarness(onDone: (value) => result = value, offersEat: true),
+    );
+    await _pumpVisibleStep(tester);
+
+    await tester.tap(find.byKey(_openKey));
+    await _pumpVisibleStep(tester);
+    await tester.tap(find.byKey(InventoryStockAddPage.increaseKey));
+    await _pumpVisibleStep(tester);
+    await tester.tap(find.byKey(EatPageScaffold.planButtonKey));
+    await _pumpVisibleStep(tester);
+    // The day picker starts on today.
+    await tester.tap(find.text('OK'));
+    await _pumpVisibleStep(tester);
+
+    expect(find.byType(InventoryStockAddPage), findsNothing);
+    expect(result, isA<InventoryStockAddPlan>());
+    expect((result! as InventoryStockAddPlan).packages, 2);
     expect(tester.takeException(), isNull);
   });
 

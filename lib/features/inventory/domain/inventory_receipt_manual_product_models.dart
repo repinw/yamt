@@ -80,6 +80,12 @@ class InventoryReceiptManualProductResult {
     return _copy(item: item, eatRequest: eatRequest);
   }
 
+  /// The same result with [packages] packages of the product, its amount
+  /// derived from the package size.
+  InventoryReceiptManualProductResult withPackages(int packages) => withItem(
+    item.withDerivedAmount(quantity: packages, fallbackUnit: item.amountUnit),
+  );
+
   /// The same result, eaten as entered in [request].
   InventoryReceiptManualProductResult withEatRequest(
     InventoryItemEatRequest request,

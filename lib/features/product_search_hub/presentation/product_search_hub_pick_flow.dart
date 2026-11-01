@@ -118,7 +118,8 @@ Future<void> completeProductSearchHubCreatedEntry({
 /// true and the result holds the last edit of the diary eat page. `mode`
 /// names the mode that saves the food when it is not the route's: the Vorrat
 /// for a diary food put into the Vorrat instead, the diary for a Vorrat food
-/// eaten or planned instead.
+/// eaten instead. A Vorrat food planned on the Vorrat page stays in the
+/// Vorrat mode with the plan as its eat request.
 Future<
   ({
     InventoryReceiptManualProductResult result,
@@ -145,14 +146,31 @@ _reviewBeforeSave({
           context: context,
           args: args,
           result: reviewed.result,
-          loggedAt: reviewed.eatOn,
-          plans: reviewed.eatOn != null,
           canStore: false,
         );
         return (
           result: eaten.result,
           closed: eaten.closed,
           mode: ProductSearchHubMode.diary,
+        );
+      }
+      // A plan stores the picked packages and eats from them on its day
+      // (#946). The eat page asks how much from one package, as for any
+      // picked food; the packages come back for the store.
+      if (reviewed?.planOn case final day? when context.mounted) {
+        final packages = reviewed!.result.item.quantity;
+        final planned = await eatProductSearchHubDiaryFood(
+          context: context,
+          args: args,
+          result: reviewed.result.withPackages(1),
+          loggedAt: day,
+          plans: true,
+          canStore: false,
+        );
+        return (
+          result: planned.result.withPackages(packages),
+          closed: planned.closed,
+          mode: null,
         );
       }
       return (
@@ -184,7 +202,8 @@ _reviewBeforeSave({
       return (
         result: result,
         closed: false,
-        // The AI page in the Vorrat can eat or plan the food instead.
+        // The AI page in the Vorrat can eat the food instead; a plan there
+        // stores it and eats from the Vorrat (#946).
         mode:
             args.mode == ProductSearchHubMode.inventory &&
                 result.eatSelection != null

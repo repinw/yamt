@@ -28,11 +28,15 @@ final class InventoryStockAddEat extends InventoryStockAddResult {
   const new();
 }
 
-/// Plan the product for [day] instead of putting it into the Vorrat.
+/// Put [packages] packages of the product into the Vorrat and plan it from
+/// them for [day].
 final class InventoryStockAddPlan extends InventoryStockAddResult {
   /// Creates the result.
-  const new(this.day);
+  const new(this.day, this.packages);
 
   /// The picked day.
   final DateTime day;
+
+  /// Number of packages, at least one.
+  final int packages;
 }

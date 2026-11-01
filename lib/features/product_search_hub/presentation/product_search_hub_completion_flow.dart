@@ -22,8 +22,9 @@ import 'package:yamt/l10n/app_localizations.dart';
 const _completionLogName = 'ProductSearchHubCompletionFlow';
 
 /// Completes a product search hub editor result for the active route mode,
-/// or for [mode] in its place: the Vorrat saves the food, the diary eats or
-/// plans it, and the pickers save nothing. A food that goes elsewhere
+/// or for [mode] in its place: the Vorrat saves the food and plans it from
+/// the saved item when the Vorrat page planned it, the diary eats or plans
+/// it, and the pickers save nothing. A food that goes elsewhere
 /// through [mode] ends like one eaten food and closes the hub. A diary food
 /// put into the Vorrat says so in a message; the diary shows its own for a
 /// Vorrat food eaten instead.
@@ -71,7 +72,8 @@ Future<ProductSearchHubCompletionResult> completeProductSearchHubResult({
 }
 
 /// Saves [result] to the Vorrat with the package count picked on the Vorrat
-/// page.
+/// page, then logs its eat request from the saved item, when the Vorrat page
+/// planned it.
 Future<ProductSearchHubCompletionResult> _storeInVorrat({
   required BuildContext context,
   required ProviderContainer container,
@@ -113,6 +115,16 @@ Future<ProductSearchHubCompletionResult> _storeInVorrat({
       return const ProductSearchHubCompletionResult.canceled();
     }
     return const ProductSearchHubCompletionResult.none();
+  }
+  if (result.eatRequest case final request?) {
+    // The plan names the saved item, so it eats from its stock on its day; a
+    // day before today eats from it now. A failure says so; the item stays
+    // in the Vorrat.
+    await InventoryItemEatFlow.logRequest(
+      context: context,
+      item: outcome.item!,
+      request: request,
+    );
   }
   // One food per add (#532): the hub closes back to the Vorrat. Several
   // foods at once come from the receipt scan.
