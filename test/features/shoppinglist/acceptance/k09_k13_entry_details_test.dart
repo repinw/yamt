@@ -142,12 +142,19 @@ void main() {
       // clock from renewing the due date.
       nextDueDate: DateTime(2027, 11, 17),
     );
-    expect(
-      find.descendant(
-        of: _sheet,
-        matching: textWords('2 Stück alle 7 Tage · nächster Termin 17.11.'),
-      ),
-      findsOneWidget,
+    expect(textIn(_sheet, 'Dauerauftrag'), findsWidgets);
+    // Fixed: the three parts. Capitals, separators and layout are not.
+    final row = find.descendant(
+      of: _sheet,
+      matching: find.byWidgetPredicate((widget) {
+        if (widget is! Text) return false;
+        final text = (widget.data ?? widget.textSpan?.toPlainText() ?? '')
+            .toLowerCase();
+        return text.contains('2 stück') &&
+            text.contains('alle 7 tage') &&
+            text.contains('17.11.');
+      }, description: 'a text with "2 Stück", "alle 7 Tage" and "17.11."'),
     );
+    expect(row, findsOneWidget);
   });
 }

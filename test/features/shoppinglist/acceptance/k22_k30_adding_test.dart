@@ -11,6 +11,31 @@ List<String> _titlesWith(WidgetTester tester, String part) => [
     if (title.toLowerCase().contains(part.toLowerCase())) title,
 ];
 
+/// All texts of each hit row of the add sheet, joined, one string per row.
+List<String> _rowTexts(WidgetTester tester) => [
+  for (final tile
+      in find
+          .descendant(of: addSheet, matching: find.byType(ListTile))
+          .evaluate())
+    find
+        .descendant(of: find.byWidget(tile.widget), matching: find.byType(Text))
+        .evaluate()
+        .map((e) {
+          final text = e.widget as Text;
+          return text.data ?? text.textSpan?.toPlainText() ?? '';
+        })
+        .join(' | '),
+];
+
+void _expectRowWith(WidgetTester tester, List<String> parts) {
+  final rows = _rowTexts(tester);
+  expect(
+    rows.any((row) => parts.every(row.contains)),
+    isTrue,
+    reason: 'no row contains all of $parts; the rows show: $rows',
+  );
+}
+
 void main() {
   testWidgets('K22: the add sheet stays open and lists what was added', (
     tester,
@@ -142,13 +167,7 @@ void main() {
 
     await typeInAddField(tester, 'Milch');
 
-    expect(
-      find.descendant(
-        of: addSheet,
-        matching: find.text('Berchtesgadener · Favorit'),
-      ),
-      findsOneWidget,
-    );
+    _expectRowWith(tester, ['Berchtesgadener', 'Favorit']);
   });
 
   testWidgets(
@@ -168,13 +187,7 @@ void main() {
 
       await typeInAddField(tester, 'Mineralwasser');
 
-      expect(
-        find.descendant(
-          of: addSheet,
-          matching: find.text('Gerolsteiner · 4× gekauft'),
-        ),
-        findsOneWidget,
-      );
+      _expectRowWith(tester, ['Gerolsteiner', '4× gekauft']);
     },
   );
 
@@ -189,13 +202,7 @@ void main() {
 
     await typeInAddField(tester, 'Miso');
 
-    expect(
-      find.descendant(
-        of: addSheet,
-        matching: find.text('Im Vorrat aufgebraucht'),
-      ),
-      findsOneWidget,
-    );
+    _expectRowWith(tester, ['Im Vorrat aufgebraucht']);
   });
 
   testWidgets('K26: a catalog hit shows its shelf', (tester) async {
@@ -204,8 +211,7 @@ void main() {
 
     await typeInAddField(tester, 'ban');
 
-    final hit = find.widgetWithText(ListTile, 'Bananen');
-    expect(textIn(hit, 'Obst & Gemüse'), findsOneWidget);
+    _expectRowWith(tester, ['Bananen', 'Obst & Gemüse']);
   });
 
   testWidgets('K27: hits match word starts, catalog first, typed row last', (
@@ -252,6 +258,43 @@ void main() {
     await typeInAddField(tester, 'ban');
 
     expect(addSheetRowTitles(tester).first, 'Bananen');
+  });
+
+  testWidgets('K27: "an" does not find Bananen (inside the word, 2 letters)', (
+    tester,
+  ) async {
+    useTallScreen(tester);
+    await pumpShoppingPage(tester);
+    await openAddSheet(tester);
+
+    await typeInAddField(tester, 'an');
+
+    expect(_titlesWith(tester, 'Bananen'), isEmpty);
+  });
+
+  testWidgets('K27: "ana" finds Bananen (inside the word, 3 letters)', (
+    tester,
+  ) async {
+    useTallScreen(tester);
+    await pumpShoppingPage(tester);
+    await openAddSheet(tester);
+
+    await typeInAddField(tester, 'ana');
+
+    expect(addSheetRowTitles(tester), contains('Bananen'));
+  });
+
+  testWidgets('K27: "ana" lists Ananas above Bananen', (tester) async {
+    useTallScreen(tester);
+    await pumpShoppingPage(tester);
+    await openAddSheet(tester);
+
+    await typeInAddField(tester, 'ana');
+
+    final titles = addSheetRowTitles(tester);
+    expect(titles, contains('Ananas'));
+    expect(titles, contains('Bananen'));
+    expect(titles.indexOf('Ananas'), lessThan(titles.indexOf('Bananen')));
   });
 
   testWidgets('K28: Mehr aus chips offer more items of the shelf', (

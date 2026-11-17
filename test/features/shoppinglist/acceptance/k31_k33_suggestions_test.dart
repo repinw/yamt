@@ -92,9 +92,24 @@ void main() {
 
     expect(find.byKey(ShoppingListPageKeys.suggestionStrip), findsNothing);
     expect(find.byType(ShoppingSuggestionCard), findsNothing);
-    // The title is not decided: neither candidate may show.
-    expect(textWords('Fehlt bald im Vorrat'), findsNothing);
     expect(textWords('Vorschläge'), findsNothing);
+    expect(textWords('Fehlt bald im Vorrat'), findsNothing);
+  });
+
+  testWidgets('K60: with suggestions the strip is titled Vorschläge', (
+    tester,
+  ) async {
+    useTallScreen(tester, width: 1400, height: 1200);
+    await pumpShoppingPage(
+      tester,
+      suggestions: const AsyncData([
+        ShoppingSuggestion(name: 'Skyr', isOutOfStock: true),
+      ]),
+    );
+
+    expect(find.byKey(ShoppingListPageKeys.suggestionStrip), findsOneWidget);
+    expect(textWords('Vorschläge'), findsOneWidget);
+    expect(textWords('Fehlt bald im Vorrat'), findsNothing);
   });
 
   testWidgets('K61: the app never puts a suggestion on the list itself', (

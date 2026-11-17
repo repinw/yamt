@@ -110,10 +110,9 @@ void main() {
   testWidgets('K38: the text mode says we read the list', (tester) async {
     await _openImport(tester, aiAnswer: _mockReading);
 
+    // Fixed: these words. What stands before or after is not decided.
     expect(
-      find.text(
-        'Wir lesen Artikel, Mengen und Regale heraus, wie beim Rezept.',
-      ),
+      find.textContaining('Wir lesen Artikel, Mengen und Regale heraus'),
       findsOneWidget,
     );
   });
