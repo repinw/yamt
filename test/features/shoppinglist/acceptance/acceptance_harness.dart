@@ -257,3 +257,22 @@ List<String> addSheetRowTitles(WidgetTester tester) => [
   ))
     ((tile.title as Text?)?.data ?? ''),
 ];
+
+/// A text with the words [expected], whatever its letter case: the mocks draw
+/// headings in capitals by styling, which is look and not text.
+Finder textWords(String expected) => find.byWidgetPredicate(
+  (widget) =>
+      widget is Text &&
+      (widget.data ?? '').toLowerCase() == expected.toLowerCase(),
+  description: 'text "$expected" (any case)',
+);
+
+/// The top left corners of the tiles with [ids], in reading order (rows from
+/// top to bottom, inside a row from left to right), as the ids.
+List<String> tilesInReadingOrder(WidgetTester tester, List<String> ids) {
+  final corners = {for (final id in ids) id: tester.getTopLeft(tileOf(id))};
+  return ids.toList()..sort((a, b) {
+    final byRow = corners[a]!.dy.compareTo(corners[b]!.dy);
+    return byRow != 0 ? byRow : corners[a]!.dx.compareTo(corners[b]!.dx);
+  });
+}

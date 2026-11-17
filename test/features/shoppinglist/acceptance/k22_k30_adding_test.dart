@@ -72,11 +72,30 @@ void main() {
     await typeInAddField(tester, '2 mi');
 
     expect(find.text('Menge erkannt: 2×'), findsOneWidget);
-    // Each hit adds two: its trailing mark names the quantity.
-    expect(textIn(addSheet, '2×'), findsWidgets);
-    expect(_titlesWith(tester, 'Milch'), isNotEmpty);
+    // Each hit adds two: its add button shows "2×" (the plus before it may be
+    // a character or an icon, the criterion does not fix it).
+    final milkHit = find.widgetWithText(ListTile, 'Milch');
+    expect(milkHit, findsOneWidget);
+    expect(
+      find.descendant(of: milkHit, matching: find.textContaining('2×')),
+      findsOneWidget,
+    );
     final typedRow = find.byKey(ShoppingListPageKeys.addSheetNewEntry);
     expect(textIn(typedRow, '„mi“ hinzufügen'), findsOneWidget);
+  });
+
+  testWidgets('K25: "2 mi", a tap on the hit Milch adds Milch twice', (
+    tester,
+  ) async {
+    final app = await pumpShoppingPage(tester);
+    await openAddSheet(tester);
+    await typeInAddField(tester, '2 mi');
+
+    await tapAndSettle(tester, find.widgetWithText(ListTile, 'Milch'));
+
+    final milk = await app.storedNamed('Milch');
+    expect(milk, isNotNull);
+    expect(milk!.quantity, 2);
   });
 
   testWidgets('K25: "2 Milch" adds Milch with quantity 2', (tester) async {
@@ -126,7 +145,7 @@ void main() {
     expect(
       find.descendant(
         of: addSheet,
-        matching: find.textContaining('Berchtesgadener · Favorit'),
+        matching: find.text('Berchtesgadener · Favorit'),
       ),
       findsOneWidget,
     );
@@ -152,7 +171,7 @@ void main() {
       expect(
         find.descendant(
           of: addSheet,
-          matching: find.textContaining('Gerolsteiner · 4× gekauft'),
+          matching: find.text('Gerolsteiner · 4× gekauft'),
         ),
         findsOneWidget,
       );
@@ -173,7 +192,7 @@ void main() {
     expect(
       find.descendant(
         of: addSheet,
-        matching: find.textContaining('Im Vorrat aufgebraucht'),
+        matching: find.text('Im Vorrat aufgebraucht'),
       ),
       findsOneWidget,
     );
@@ -338,6 +357,10 @@ void main() {
         lessThan(titles.length - 1),
         reason: 'the typed row still stands below the typo hit',
       );
+    });
+
+    testWidgets('K56: Mlich (two swapped letters) finds Milch', (tester) async {
+      expect(await typed(tester, 'Mlich'), contains('Milch'));
     });
   });
 

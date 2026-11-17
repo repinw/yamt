@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/features/shoppinglist/domain/shopping_catalog.dart';
+import 'package:yamt/features/shoppinglist/domain/shopping_shelf.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_page_keys.dart';
 
 import 'acceptance_harness.dart';
@@ -13,13 +15,21 @@ void main() {
       items: [entry('Bananen', quantity: 6), entry('Milch')],
     );
     expect(tileOf('Bananen'), findsOneWidget);
-    expect(find.textContaining('Im Wagen'), findsNothing);
+    expect(textWords('Im Wagen · antippen holt zurück'), findsNothing);
 
     await tapAndSettle(tester, tileOf('Bananen'));
 
     expect(tileOf('Bananen'), findsNothing);
-    expect(find.textContaining('Im Wagen'), findsOneWidget);
+    expect(textWords('Im Wagen · antippen holt zurück'), findsOneWidget);
     expect(cartChipOf('Bananen'), findsOneWidget);
+    expect(
+      isAbove(
+        tester,
+        textWords('Im Wagen · antippen holt zurück'),
+        cartChipOf('Bananen'),
+      ),
+      true,
+    );
     expect(tileOf('Milch'), findsOneWidget);
   });
 
@@ -55,7 +65,7 @@ void main() {
     expect((await app.storedNamed('Bananen'))!.quantity, 6);
   });
 
-  testWidgets('K3: a just-ticked tile shows a check mark at its old place', (
+  testWidgets('K3: a just-ticked tile shows a check mark instead of its icon', (
     tester,
   ) async {
     await pumpShoppingPage(tester, items: [entry('Gurke'), entry('Milch')]);
@@ -66,14 +76,16 @@ void main() {
 
     expect(tileOf('Gurke'), findsOneWidget);
     expect(tester.getTopLeft(tileOf('Gurke')), before);
-    expect(
-      find.descendant(
-        of: tileOf('Gurke'),
-        matching: find.byIcon(Icons.check_rounded),
-      ),
-      findsOneWidget,
+    final icons = find.descendant(
+      of: tileOf('Gurke'),
+      matching: find.byType(Icon),
     );
-    expect(textIn(tileOf('Gurke'), 'G'), findsNothing);
+    expect(
+      icons,
+      findsOneWidget,
+      reason: 'the check mark stands in place of the icon, not beside it',
+    );
+    expect(tester.widget<Icon>(icons).icon, Icons.check_rounded);
     await settle(tester);
   });
 
@@ -131,22 +143,39 @@ void main() {
     expect(bar.value, closeTo(3 / 21, 0.001));
   });
 
-  testWidgets('K7: tile of Bananen shows letter B, name and count 6', (
+  const bananen = 'Bananen';
+  testWidgets('K7: tile of Bananen shows the shelf icon, name and count 6', (
     tester,
   ) async {
-    await pumpShoppingPage(tester, items: [entry('Bananen', quantity: 6)]);
-    final tile = tileOf('Bananen');
-    expect(textIn(tile, 'B'), findsOneWidget);
-    expect(textIn(tile, 'Bananen'), findsOneWidget);
+    await pumpShoppingPage(
+      tester,
+      items: [entry(bananen, quantity: 6)],
+      shelfChoices: {shoppingCatalogKey(bananen): ShoppingShelf.produce},
+    );
+    final tile = tileOf(bananen);
+    expect(
+      find.descendant(of: tile, matching: find.byType(Icon)),
+      findsWidgets,
+    );
+    expect(textIn(tile, 'B'), findsNothing, reason: 'no first letter');
+    expect(textIn(tile, bananen), findsOneWidget);
     expect(textIn(tile, '6'), findsOneWidget);
   });
 
-  testWidgets('K7: tile of Gurke shows letter G, name and no count', (
+  testWidgets('K7: tile of Gurke shows the shelf icon, name and no count', (
     tester,
   ) async {
-    await pumpShoppingPage(tester, items: [entry('Gurke')]);
+    await pumpShoppingPage(
+      tester,
+      items: [entry('Gurke')],
+      shelfChoices: {shoppingCatalogKey('Gurke'): ShoppingShelf.produce},
+    );
     final tile = tileOf('Gurke');
-    expect(textIn(tile, 'G'), findsOneWidget);
+    expect(
+      find.descendant(of: tile, matching: find.byType(Icon)),
+      findsWidgets,
+    );
+    expect(textIn(tile, 'G'), findsNothing, reason: 'no first letter');
     expect(textIn(tile, 'Gurke'), findsOneWidget);
     expect(
       find.byKey(ShoppingListPageKeys.tileQuantity('Gurke')),
@@ -155,15 +184,20 @@ void main() {
   });
 
   testWidgets(
-    'K7: tile of a branded product shows letter, name, brand, count',
+    'K7: tile of a branded product shows shelf icon, name, brand, count',
     (tester) async {
       const name = 'Frische Bio-Alpenmilch 3,5 %';
       await pumpShoppingPage(
         tester,
         items: [entry(name, brand: 'Berchtesgadener Land', quantity: 2)],
+        shelfChoices: {shoppingCatalogKey(name): ShoppingShelf.chilled},
       );
       final tile = tileOf(name);
-      expect(textIn(tile, 'F'), findsOneWidget);
+      expect(
+        find.descendant(of: tile, matching: find.byType(Icon)),
+        findsWidgets,
+      );
+      expect(textIn(tile, 'F'), findsNothing, reason: 'no first letter');
       expect(textIn(tile, name), findsOneWidget);
       expect(textIn(tile, 'Berchtesgadener Land'), findsOneWidget);
       expect(textIn(tile, '2'), findsOneWidget);

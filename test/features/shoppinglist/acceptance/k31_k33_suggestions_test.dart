@@ -1,7 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/domain/meal_type.dart';
+import 'package:yamt/features/shoppinglist/domain/shopping_catalog.dart';
+import 'package:yamt/features/shoppinglist/domain/shopping_shelf.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_suggestion.dart';
+import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_entry_tile.dart';
+import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_page_keys.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_suggestion_card.dart';
 
 import 'acceptance_harness.dart';
@@ -78,5 +83,81 @@ void main() {
     expect(find.text('Skyr'), findsOneWidget, reason: 'only the tile is left');
     expect(shelfHeading('Kühlregal'), findsOneWidget);
     expect(isAbove(tester, shelfHeading('Kühlregal'), find.text('Skyr')), true);
+  });
+
+  testWidgets('K60: without suggestions there is no suggestion strip', (
+    tester,
+  ) async {
+    await pumpShoppingPage(tester, items: [entry('Milch')]);
+
+    expect(find.byKey(ShoppingListPageKeys.suggestionStrip), findsNothing);
+    expect(find.byType(ShoppingSuggestionCard), findsNothing);
+    // The title is not decided: neither candidate may show.
+    expect(textWords('Fehlt bald im Vorrat'), findsNothing);
+    expect(textWords('Vorschläge'), findsNothing);
+  });
+
+  testWidgets('K61: the app never puts a suggestion on the list itself', (
+    tester,
+  ) async {
+    useTallScreen(tester, width: 1400, height: 1200);
+    final app = await pumpShoppingPage(
+      tester,
+      items: [entry('Milch')],
+      suggestions: const AsyncData([
+        ShoppingSuggestion(name: 'Skyr', isOutOfStock: true),
+      ]),
+    );
+    await settle(tester);
+
+    expect(_card('Skyr'), findsOneWidget);
+    expect(await app.storedNamed('Skyr'), isNull);
+    expect(tileOf('Skyr'), findsNothing);
+  });
+
+  testWidgets('K62: a suggestion from the plan keeps its note on the list', (
+    tester,
+  ) async {
+    useTallScreen(tester, width: 1400, height: 1200);
+    await pumpShoppingPage(
+      tester,
+      suggestions: AsyncData([
+        ShoppingSuggestion(
+          name: 'Eier',
+          plannedFor: (
+            day: DateTime(2026, 11, 19),
+            mealType: MealType.breakfast,
+          ),
+        ),
+      ]),
+    );
+
+    await tapAndSettle(tester, _card('Eier'));
+
+    final tile = find.widgetWithText(ShoppingListEntryTile, 'Eier');
+    expect(tile, findsOneWidget);
+    expect(textIn(tile, 'Für Do · Frühstück'), findsOneWidget);
+  });
+
+  testWidgets('K63: tiles sit in three columns on a phone of 390 px', (
+    tester,
+  ) async {
+    useTallScreen(tester, width: 390, height: 1600);
+    await pumpShoppingPage(
+      tester,
+      items: [for (var i = 1; i <= 6; i++) entry('Banane $i')],
+      shelfChoices: {
+        for (var i = 1; i <= 6; i++)
+          shoppingCatalogKey('Banane $i'): ShoppingShelf.produce,
+      },
+    );
+
+    final corners = [
+      for (var i = 1; i <= 6; i++) tester.getTopLeft(tileOf('Banane $i')),
+    ];
+    final rows = {for (final corner in corners) corner.dy};
+    final columns = {for (final corner in corners) corner.dx};
+    expect(rows, hasLength(2), reason: 'six tiles in two rows of three');
+    expect(columns, hasLength(3));
   });
 }
