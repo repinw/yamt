@@ -27,7 +27,7 @@ final String _pasted = [
   '- 1 Dose gehackte Tomaten',
   '- 3 Zwiebeln',
   '- Kreuzkümmel',
-  '- Tahini',
+  '- Zaubertrank',
 ].join('\n');
 
 /// What the reader makes of the pasted list of mock 8a.
@@ -39,7 +39,7 @@ final String _mockReading = _answer(
     _line('Gehackte Tomaten', 1, 'pantry', note: 'Dose'),
     _line('Zwiebeln', 3, 'produce'),
     _line('Kreuzkümmel', 1, 'pantry'),
-    _line('Tahini', 1, 'other'),
+    _line('Zaubertrank', 1, 'other'),
   ],
   [
     'Hier ist deine Einkaufsliste für die Woche:',
@@ -96,6 +96,10 @@ void main() {
     final app = await _openImport(tester, aiAnswer: _mockReading);
     expect(find.text('Liste importieren'), findsOneWidget);
     expect(find.text('Text einfügen'), findsOneWidget);
+    expect(
+      textIn(find.byKey(ShoppingImportKeys.readButton), 'Mit KI auslesen'),
+      findsOneWidget,
+    );
 
     await _pasteAndRead(tester);
 
@@ -103,18 +107,18 @@ void main() {
     expect(await app.stored(), isEmpty);
   });
 
-  testWidgets('K38: the text mode says the AI reads the list', (tester) async {
+  testWidgets('K38: the text mode says we read the list', (tester) async {
     await _openImport(tester, aiAnswer: _mockReading);
 
     expect(
       find.text(
-        'Die KI liest Artikel, Mengen und Regale heraus, wie beim Rezept.',
+        'Wir lesen Artikel, Mengen und Regale heraus, wie beim Rezept.',
       ),
       findsOneWidget,
     );
   });
 
-  testWidgets('K38: the scan mode says the user checks what was read', (
+  testWidgets('K38: the scan mode says I check what was read after the photo', (
     tester,
   ) async {
     await _openImport(tester, aiAnswer: _mockReading);
@@ -122,20 +126,26 @@ void main() {
     await tapAndSettle(tester, find.byKey(ShoppingImportKeys.modeScan));
 
     expect(find.text('Zettel scannen'), findsWidgets);
-    expect(
-      find.text('Nach dem Foto prüfst du, was sie erkannt hat.'),
-      findsOneWidget,
-    );
+    // The words of this sentence are not decided; its meaning is: after the
+    // photo I check what was read.
+    final sentence = find.byWidgetPredicate((widget) {
+      if (widget is! Text) return false;
+      final text = (widget.data ?? '').toLowerCase();
+      return (text.contains('foto') || text.contains('danach')) &&
+          text.contains('prüf') &&
+          (text.contains('erkannt') || text.contains('gelesen'));
+    }, description: 'a sentence on checking what was read after the photo');
+    expect(sentence, findsOneWidget);
   });
 
   const rows = <int, String>{
     0: 'Paprika, rot · Obst & Gemüse · 2×',
     1: 'Gurke · Obst & Gemüse · 1×',
-    2: 'Hackfleisch · Fisch & Fleisch · Notiz: 500 g · 1×',
+    2: 'Hackfleisch · Fleisch & Fisch · Notiz: 500 g · 1×',
     3: 'Gehackte Tomaten · Trockenware · Notiz: Dose · 1×',
     4: 'Zwiebeln · Obst & Gemüse · 3×',
     5: 'Kreuzkümmel · Trockenware · 1×',
-    6: 'Tahini · Nicht im Katalog · kommt unter Sonstiges · 1×',
+    6: 'Zaubertrank · Nicht im Katalog · kommt unter Sonstiges · 1×',
   };
   for (final MapEntry(key: index, value: expected) in rows.entries) {
     testWidgets('K39: review row ${index + 1} reads "$expected"', (

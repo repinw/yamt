@@ -67,21 +67,41 @@ void main() {
     expect(find.text('Für Mo · Mittagessen'), findsOneWidget);
   });
 
-  testWidgets(
-    'K34: "1 mittlere Zwiebel" lands as Zwiebeln with note and quantity 1',
-    (tester) async {
-      final app = await pumpShoppingPage(tester);
+  const recipeLines = <(String, String, String?, int)>[
+    ('1 mittlere Zwiebel', 'Zwiebeln', '1 mittlere', 1),
+    ('200 g Karotten', 'Karotten', '200 g', 1),
+  ];
+  for (final (line, name, note, quantity) in recipeLines) {
+    testWidgets(
+      'K34: "$line" lands as $name, note "$note", quantity $quantity',
+      (tester) async {
+        final app = await pumpShoppingPage(tester);
 
-      await app.container.read(shoppingListNamesServiceProvider).addMissing([
-        '1 mittlere Zwiebel',
-      ]);
+        await app.container.read(shoppingListNamesServiceProvider).addMissing([
+          line,
+        ]);
 
-      final onion = await app.storedNamed('Zwiebeln');
-      expect(onion, isNotNull, reason: 'the entry is called Zwiebeln');
-      expect(onion!.note, '1 mittlere');
-      expect(onion.quantity, 1);
-    },
-  );
+        final stored = await app.storedNamed(name);
+        expect(stored, isNotNull, reason: 'the entry is called $name');
+        expect(stored!.note, note);
+        expect(stored.quantity, quantity);
+      },
+    );
+  }
+
+  testWidgets('K34: "2 Zwiebeln" lands as Zwiebeln with quantity 2', (
+    tester,
+  ) async {
+    final app = await pumpShoppingPage(tester);
+
+    await app.container.read(shoppingListNamesServiceProvider).addMissing([
+      '2 Zwiebeln',
+    ]);
+
+    final onion = await app.storedNamed('Zwiebeln');
+    expect(onion, isNotNull);
+    expect(onion!.quantity, 2);
+  });
 
   testWidgets(
     'K58: a recipe ingredient takes the catalog name, no second Zwiebel',
@@ -95,6 +115,30 @@ void main() {
       final names = await _namesOnList(app);
       expect(names.where((name) => name == 'Zwiebeln'), hasLength(1));
       expect(names, isNot(contains('Zwiebel')));
+      final onion = await app.storedNamed('Zwiebeln');
+      expect(onion!.note, '1 mittlere');
+      expect(onion.quantity, 1);
+    },
+  );
+
+  testWidgets(
+    'K58: Zwiebeln 2x from a manual add takes the recipe line in, 3x',
+    (tester) async {
+      final app = await pumpShoppingPage(
+        tester,
+        items: [entry('Zwiebeln', quantity: 2)],
+      );
+
+      await app.container.read(shoppingListNamesServiceProvider).addMissing([
+        '1 mittlere Zwiebel',
+      ]);
+
+      final names = await _namesOnList(app);
+      expect(names.where((name) => name == 'Zwiebeln'), hasLength(1));
+      expect(names, isNot(contains('Zwiebel')));
+      final onion = await app.storedNamed('Zwiebeln');
+      expect(onion!.note, '1 mittlere');
+      expect(onion.quantity, 3);
     },
   );
 

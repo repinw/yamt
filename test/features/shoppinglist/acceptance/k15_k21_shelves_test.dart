@@ -26,26 +26,29 @@ void main() {
     useTallScreen(tester);
     await pumpShoppingPage(
       tester,
-      items: [entry('Haferflocken'), entry('Milch'), entry('Bananen')],
+      items: [entry('Milch'), entry('Bananen'), entry('Brot')],
     );
 
     expect(shelfHeadingsInOrder(tester), [
       'obst & gemüse',
+      'brot & backwaren',
       'kühlregal',
-      'trockenware',
     ]);
-    // Each entry stands below its own heading.
+    // Each entry stands below its own heading and above the next one.
     expect(
       isAbove(tester, shelfHeading('Obst & Gemüse'), tileOf('Bananen')),
       true,
     );
-    expect(isAbove(tester, shelfHeading('Kühlregal'), tileOf('Milch')), true);
-    expect(isAbove(tester, tileOf('Bananen'), shelfHeading('Kühlregal')), true);
-    expect(isAbove(tester, tileOf('Milch'), shelfHeading('Trockenware')), true);
     expect(
-      isAbove(tester, shelfHeading('Trockenware'), tileOf('Haferflocken')),
+      isAbove(tester, tileOf('Bananen'), shelfHeading('Brot & Backwaren')),
       true,
     );
+    expect(
+      isAbove(tester, shelfHeading('Brot & Backwaren'), tileOf('Brot')),
+      true,
+    );
+    expect(isAbove(tester, tileOf('Brot'), shelfHeading('Kühlregal')), true);
+    expect(isAbove(tester, shelfHeading('Kühlregal'), tileOf('Milch')), true);
   });
 
   testWidgets('K16: a shelf without open entries has no heading', (
@@ -104,19 +107,28 @@ void main() {
     );
 
     final order = shelfHeadingsInOrder(tester);
-    expect(order.take(8).toList(), [
-      'obst & gemüse',
-      'kühlregal',
-      'fisch & fleisch',
-      'brot & backwaren',
+    expect(order, hasLength(11));
+    expect(order.first, 'obst & gemüse');
+    expect(order[1], 'brot & backwaren');
+    expect(order.last, 'sonstiges');
+    int at(String shelf) => order.indexOf(shelf);
+    // After "Brot & Backwaren" these five follow each other in this order.
+    final run = [
+      'fleisch & fisch',
       'trockenware',
       'getränke',
       'tiefkühl',
       'süßes & snacks',
-    ]);
-    expect(order.skip(8).take(2).toSet(), {'drogerie', 'haushalt'});
-    expect(order.last, 'sonstiges');
-    expect(order, hasLength(11));
+    ];
+    for (var i = 0; i < run.length - 1; i++) {
+      expect(at(run[i]), lessThan(at(run[i + 1])), reason: run[i]);
+    }
+    expect(at('brot & backwaren'), lessThan(at('fleisch & fisch')));
+    // "Drogerie" and "Haushalt" come after "Süßes & Snacks".
+    expect(at('drogerie'), greaterThan(at('süßes & snacks')));
+    expect(at('haushalt'), greaterThan(at('süßes & snacks')));
+    // "Kühlregal" comes after "Brot & Backwaren"; its exact place is open.
+    expect(at('kühlregal'), greaterThan(at('brot & backwaren')));
   });
 
   testWidgets('K18: an unknown product goes under Sonstiges', (tester) async {
@@ -154,7 +166,7 @@ void main() {
     for (final shelf in [
       'Obst & Gemüse',
       'Kühlregal',
-      'Fisch & Fleisch',
+      'Fleisch & Fisch',
       'Brot & Backwaren',
       'Trockenware',
       'Getränke',

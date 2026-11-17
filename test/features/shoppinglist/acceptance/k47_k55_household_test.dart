@@ -147,16 +147,39 @@ void main() {
     );
   });
 
-  testWidgets('K55: the list is sorted by shelves only, with no other order', (
+  testWidgets('K55: a button switches between Nach Regal and A–Z', (
     tester,
   ) async {
-    await pumpShoppingPage(tester, items: [entry('Milch'), entry('Bananen')]);
+    useTallScreen(tester);
+    await pumpShoppingPage(
+      tester,
+      items: [entry('Milch'), entry('Bananen'), entry('Brot')],
+    );
+    expect(shelfHeadingsInOrder(tester), [
+      'obst & gemüse',
+      'brot & backwaren',
+      'kühlregal',
+    ]);
+    final button = find.byKey(ShoppingListPageKeys.orderButton);
+    expect(button, findsOneWidget);
 
-    expect(find.byKey(ShoppingListPageKeys.orderButton), findsNothing);
-    expect(find.byIcon(Icons.sort_rounded), findsNothing);
-    expect(find.byIcon(Icons.sort_by_alpha_rounded), findsNothing);
-    expect(find.textContaining('A–Z'), findsNothing);
-    expect(find.textContaining('Name'), findsNothing);
-    expect(shelfHeadingsInOrder(tester), ['obst & gemüse', 'kühlregal']);
+    await tapAndSettle(tester, button);
+
+    expect(shelfHeadingsInOrder(tester), isEmpty);
+    expect(tilesInReadingOrder(tester, ['Milch', 'Bananen', 'Brot']), [
+      'Bananen',
+      'Brot',
+      'Milch',
+    ]);
+
+    await tapAndSettle(tester, button);
+
+    expect(shelfHeadingsInOrder(tester), [
+      'obst & gemüse',
+      'brot & backwaren',
+      'kühlregal',
+    ]);
+    expect(isAbove(tester, tileOf('Bananen'), tileOf('Brot')), true);
+    expect(isAbove(tester, tileOf('Brot'), tileOf('Milch')), true);
   });
 }

@@ -41,7 +41,12 @@ void main() {
       expect(row, findsOneWidget, reason: name);
       expect(textIn(row, count), findsOneWidget, reason: '$name $count');
     }
-    expect(find.textContaining('6 Artikel bleiben offen'), findsOneWidget);
+    expect(
+      textWords(
+        '6 Artikel bleiben offen und stehen beim nächsten Einkauf wieder oben.',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('K44: finishing removes the ticked entries only', (tester) async {

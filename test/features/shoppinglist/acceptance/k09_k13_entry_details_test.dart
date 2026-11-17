@@ -120,31 +120,34 @@ void main() {
     expect(stillThere, isEmpty);
   });
 
-  testWidgets('K13: Favorit row says it stays saved', (tester) async {
+  testWidgets('K13: the Favorit row stays, without the old sentence', (
+    tester,
+  ) async {
     await _openMilkDetails(tester);
+    expect(textIn(_sheet, 'Favorit'), findsOneWidget);
     expect(
       textIn(_sheet, 'Bleibt gespeichert, auch wenn die Liste leer ist'),
-      findsOneWidget,
+      findsNothing,
     );
   });
 
-  testWidgets('K13: Dauerauftrag row shows quantity, interval and next date', (
+  testWidgets('K13: Dauerauftrag row reads quantity, interval and next date', (
     tester,
   ) async {
-    // A due date far ahead, so that the real clock does not renew it.
     await _openMilkDetails(
       tester,
       repeatEveryDays: 7,
       repeatQuantity: 2,
-      nextDueDate: DateTime(2035, 11, 17),
+      // The year is not part of the criterion; a later year keeps the real
+      // clock from renewing the due date.
+      nextDueDate: DateTime(2027, 11, 17),
     );
-    final shown = tester
-        .widgetList<Text>(
-          find.descendant(of: _sheet, matching: find.byType(Text)),
-        )
-        .map((text) => (text.data ?? '').toLowerCase())
-        .join('\n');
-    expect(shown, contains('2 stück alle 7 tage'));
-    expect(shown, matches(RegExp(r'nächster termin:? 17\.11\.', dotAll: true)));
+    expect(
+      find.descendant(
+        of: _sheet,
+        matching: textWords('2 Stück alle 7 Tage · nächster Termin 17.11.'),
+      ),
+      findsOneWidget,
+    );
   });
 }
