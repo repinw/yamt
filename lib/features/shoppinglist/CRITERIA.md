@@ -109,9 +109,9 @@ Then: its tile shows the note "Für Mi · Frühstück".
 ## Shelves
 
 ### K15 – Open entries stand under shelf headings in shop order
-Source: issue #968 (decision 4, Baustein 4); mocks 4, 4a, 7a; mock 6 (order of the shelves).
+Source: issue #968 (decision 4, Baustein 4); mocks 4, 4a, 7a; mock 6 (order of the shelves); user decision 2026-11-17 (no sort order other than shelves, K55).
 Given: open entries "Bananen" (Obst & Gemüse), "Milch" (Kühlregal) and "Haferflocken" (Trockenware).
-When: I open the list sorted "Nach Regal".
+When: I open the list.
 Then: the headings read "Obst & Gemüse", "Kühlregal", "Trockenware" in this order, each above its entries.
 
 ### K16 – A shelf without open entries has no heading
@@ -209,6 +209,7 @@ Source: user decision 2026-11-15 (phone test of "2 mi": catalog hit should lead;
 | mi    | the catalog hit "Milch" stands before branded products such as "Nesquick" or "Kit Kat"     |
 | mi    | the row that adds "mi" as typed stands last, below all hits                                |
 | ban   | the catalog hit "Bananen" stands first                                                     |
+Typos are forgiven on top of this (K56).
 
 ### K28 – "Mehr aus" chips under a catalog hit
 Source: mock 5.
@@ -250,11 +251,12 @@ Then: "Skyr" is an open entry on the list with quantity 1 under its shelf, and i
 ## Recipe and plan
 
 ### K34 – A recipe line goes on the list with a clean name
-Source: user decision 2026-11-15 ("Recipe adds keep the amount in the name („1 mittlere Zwiebel“) → clean name, amount as note").
-Given: a recipe needs "1 mittlere Zwiebel" and I put the missing ingredients on the list.
-When: the entry lands on the list.
-Then: its name does not hold the amount, and the amount shows as its note.
-Open: how "1 mittlere Zwiebel" splits into name, note and count is not decided (see questions).
+Source: user decision 2026-11-15 ("Recipe adds keep the amount in the name („1 mittlere Zwiebel“) → clean name, amount as note"); user decision 2026-11-17 (split of "1 mittlere Zwiebel").
+When I put the missing ingredients of a recipe on the list:
+| Recipe line        | Entry on the list                       |
+| ------------------ | --------------------------------------- |
+| 1 mittlere Zwiebel | Zwiebel, note "1 mittlere", quantity 1× |
+The decision gives only this one example. Other lines ("200 g Karotten", "2 Zwiebeln", a line without an amount) and what happens when two recipes give the same clean name are not decided (see questions).
 
 ### K35 – Plan and recipe adds carry the plan note
 Source: user decision 2026-11-15 (adds from the plan and from the ingredient check get the note "Für Mo · Mittagessen").
@@ -393,3 +395,30 @@ Source: user decision 2026-11-14 ("open-count badge on the Vorrat cart icon").
 Given: 6 entries are open on the list.
 When: I open the Vorrat.
 Then: its cart icon shows the badge 6.
+
+## Decisions of 2026-11-17
+
+### K54 – In "Beide" a new item goes to the household list
+Source: user decision 2026-11-17; mock 7d (add button "Artikel hinzufügen" in "Beide").
+Given: I share a household, and the view "Beide" is picked.
+When: I add "Joghurt" with "Artikel hinzufügen".
+Then: "Joghurt" counts under "Haushalt", not under "Privat", and its tile in "Beide" shows no lock.
+
+### K55 – The list is sorted by shelves only
+Source: user decision 2026-11-17 ("wüsste nicht nach was man noch sortieren soll").
+Given: I open the list.
+Then: open entries stand under their shelves in the order of K17.
+Must not: an A–Z order, or any control to pick another sort order.
+
+### K56 – Search when adding forgives typos
+Source: user decision 2026-11-17.
+| Typed | Expected                    |
+| ----- | --------------------------- |
+| Banna | "Bananen" is among the hits |
+How many typos are forgiven, and where a typo hit stands among the other hits, is not decided (see questions).
+
+### K57 – The add sheet shows tiles only
+Source: user decision 2026-11-17 ("ja, weg damit").
+Given: the add sheet is open.
+Then: it shows its items as tiles.
+Must not: a switch between "Kacheln" and "Liste", or a list view.
