@@ -6,14 +6,21 @@ Sources used in this file:
 
 - Issue #968 (text as of 2026-11-17).
 - Mocks: canvas https://claude.ai/artifact/EbndCUDjUvss5TsNgMH1FS, cited by
-  board number (1, 2, 3, 4, 5, 6, 4a, 4d, 7a, 7c, 7d, 8a, 8b, 8c, 9b). Where two
-  mocks show the same screen differently, the later one counts (9b over 7a
+  board number (1, 2, 3, 4, 5, 6, 4a, 4d, 7a, 7c, 7d, 8a, 8b, 8c, 9b, 9d). Where
+  two mocks show the same screen differently, the later one counts (9b over 7a
   over 4a over 1; 5 over 2) unless a user decision says otherwise.
-- User decisions with their dates, as recorded in the #968 roadmap memory.
+- User decisions with their dates, as recorded in the #968 roadmap memory or
+  passed on by the orchestrator.
+- The criteria note of 2026-11-16, corrected with the user
+  (`blind-test-criteria-968.md`), cited as "criteria note 2026-11-16 (Kn)",
+  only where it does not conflict with a user decision.
 
 Not sources: the building session's own choices, the slice plan's verdict, the
 code, and the tests. Behaviors that only those decide are not written here;
-they are open questions.
+they are open questions, marked "Not decided:".
+
+How texts are checked: a test compares the words of a text, not its case. The
+mocks draw headings in capitals by styling; that is look, not text.
 
 ## The list
 
@@ -21,7 +28,7 @@ they are open questions.
 Source: issue #968 (decision 1, Baustein 1); mocks 4a, 7a, 9b; user decision 2026-11-14 (mock 9b).
 Given: the list shows an open entry "Bananen" with quantity 6.
 When: I tap its tile.
-Then: the entry leaves its place among the open entries and stands under "Im Wagen".
+Then: the entry leaves its place among the open entries and stands under the heading "Im Wagen · antippen holt zurück" (mocks 7a, 9b give these exact words).
 
 ### K2 – Ticking off keeps the quantity
 Source: issue #968 (finding "Die ursprüngliche Menge ist danach weg", Baustein 1); mocks 3, 9b.
@@ -30,10 +37,10 @@ When: I tick it off and later take it back.
 Then: it still has quantity 6, both under "Im Wagen" and after it is back.
 
 ### K3 – A just-ticked tile shows a check mark before it moves
-Source: mock 9b.
+Source: mock 9b; user decision 2026-11-17 (tiles show the shelf icon, K7).
 Given: an open entry "Gurke".
 When: I tap its tile.
-Then: for a short moment the tile shows a check mark in place of its letter, at its old place.
+Then: for a short moment the tile shows a check mark in place of its icon, at its old place.
 Phone only: how long the moment lasts and how it feels; no source fixes the duration.
 
 ### K4 – A chip under "Im Wagen" takes an entry back
@@ -55,21 +62,22 @@ Given: 21 entries on the list, 3 of them ticked.
 When: I open the list.
 Then: the head reads "3 von 21 im Wagen", with a progress bar filled to the same share.
 
-### K7 – A tile without an icon shows letter, name, brand and count
-Source: user decision 2026-11-14 (tiles with the first letter, mock 9b); mock 9b.
-For entries that have no icon:
-| Entry                                                   | Tile shows                                                        |
-| ------------------------------------------------------- | ----------------------------------------------------------------- |
-| Bananen, no brand, quantity 6                           | letter "B", name "Bananen", count 6                               |
-| Gurke, no brand, quantity 1                             | letter "G", name "Gurke", no count                                |
-| Frische Bio-Alpenmilch 3,5 %, Berchtesgadener Land, 2   | letter "F", the name, brand "Berchtesgadener Land", count 2       |
-The letter stands in for an icon; the decision says "until icons exist". Which entries get an icon, and which icons, is not decided (issue #968 open question on icons; user wish 2026-11-14 for product photos).
+### K7 – A tile shows the icon of its shelf, the name, brand and count
+Source: user decision 2026-11-17 (a tile without a product image shows the icon of its shelf, not the first letter); user decision 2026-11-14 (tiles as in mock 9b); mock 9b (name, brand, count only above 1).
+| Entry                                                              | Tile shows                                                           |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| Bananen, Obst & Gemüse, no brand, quantity 6                       | icon of "Obst & Gemüse", name "Bananen", count 6                     |
+| Gurke, Obst & Gemüse, no brand, quantity 1                         | icon of "Obst & Gemüse", name "Gurke", no count                      |
+| Frische Bio-Alpenmilch 3,5 %, Kühlregal, Berchtesgadener Land, 2   | icon of "Kühlregal", the name, brand "Berchtesgadener Land", count 2 |
+Must not: the first letter of the name in place of the icon.
+Not decided: which icon each shelf has.
+Wish, not a criterion (user 2026-11-17): product images from the database will later take this place.
 
 ### K8 – Hint on how to use the tiles
 Source: mock 9b.
 Given: I open the list.
 Then: a hint reads "Antippen hakt ab · gedrückt halten für Menge und mehr".
-Open: when, if ever, the hint goes away is not decided (see questions).
+Not decided: when, if ever, the hint goes away.
 
 ### K9 – Long press opens the details of an entry
 Source: user decision 2026-11-14 ("details by long press"); issue #968 (Baustein 5); mock 7c.
@@ -96,9 +104,10 @@ When: I tap "Von der Liste nehmen".
 Then: "Eier" is neither among the open entries nor under "Im Wagen".
 
 ### K13 – Favorite and standing order in the details
-Source: mock 7c; issue #968 (Baustein 5).
-Given: the details of "Milch" are open.
-Then: the row "Favorit" says "Bleibt gespeichert, auch wenn die Liste leer ist", and the row "Dauerauftrag" shows quantity and interval of a standing order, e.g. "2 Stück alle 7 Tage" and "nächster Termin 17.11.".
+Source: mock 7c; issue #968 (Baustein 5); user decision 2026-11-17 (the favorite sentence is dropped).
+Given: the details of "Milch" are open; "Milch" has a standing order of 2 pieces every 7 days, next due on 17 November.
+Then: the row "Dauerauftrag" reads "2 Stück alle 7 Tage · nächster Termin 17.11." (mock 7c gives these exact words: day and month, no year, no colon), and there is a row "Favorit".
+Must not: the sentence "Bleibt gespeichert, auch wenn die Liste leer ist".
 
 ### K14 – An entry from the plan shows when it is needed
 Source: mocks 1, 4 ("Für Mi · Frühstück", "Für Do · Abendessen"); user decision 2026-11-15 (plan and recipe adds carry the plan note).
@@ -109,56 +118,59 @@ Then: its tile shows the note "Für Mi · Frühstück".
 ## Shelves
 
 ### K15 – Open entries stand under shelf headings in shop order
-Source: issue #968 (decision 4, Baustein 4); mocks 4, 4a, 7a; mock 6 (order of the shelves); user decision 2026-11-17 (no sort order other than shelves, K55).
-Given: open entries "Bananen" (Obst & Gemüse), "Milch" (Kühlregal) and "Haferflocken" (Trockenware).
-When: I open the list.
-Then: the headings read "Obst & Gemüse", "Kühlregal", "Trockenware" in this order, each above its entries.
+Source: issue #968 (decision 4, Baustein 4); mocks 4, 4a, 7a; user decision 2026-11-17 (Obst & Gemüse first, then Brot & Backwaren, Kühlregal later; K17).
+Given: open entries "Milch" (Kühlregal), "Bananen" (Obst & Gemüse) and "Brot" (Brot & Backwaren).
+When: I open the list sorted "Nach Regal".
+Then: the headings read "Obst & Gemüse", "Brot & Backwaren", "Kühlregal" in this order, each above its entries.
+A test compares the words of a heading; the capitals in the mocks are look.
 
 ### K16 – A shelf without open entries has no heading
 Source: mock 7a.
 Given: every entry of "Getränke" is ticked.
-When: I look at the open entries.
+When: I look at the open entries sorted "Nach Regal".
 Then: there is no heading "Getränke".
 
 ### K17 – The shelves and their order
-Source: mock 6 (ten shelves and their order); mock 7d (place of "Drogerie" after "Süßes & Snacks", before "Sonstiges"); user decision 2026-11-16 ("Drogerie" stays).
-| Place | Shelf            |
-| ----- | ---------------- |
-| 1     | Obst & Gemüse    |
-| 2     | Kühlregal        |
-| 3     | Fisch & Fleisch  |
-| 4     | Brot & Backwaren |
-| 5     | Trockenware      |
-| 6     | Getränke         |
-| 7     | Tiefkühl         |
-| 8     | Süßes & Snacks   |
-| –     | Drogerie         |
-| –     | Haushalt         |
-| last  | Sonstiges        |
-Eleven shelves. "Drogerie" and "Haushalt" both come after "Süßes & Snacks" and before "Sonstiges"; no source fixes their order to each other.
+Source: user decision 2026-11-17 (Obst & Gemüse first, then Brot & Backwaren; the Kühlregal "eher in der Mitte oder Ende je nach Laden"; name "Fleisch & Fisch"); mock 6 (the shelves and the order of the rest); mock 7d (place of "Drogerie" after "Süßes & Snacks", before "Sonstiges"); user decision 2026-11-16 ("Drogerie" stays).
+Eleven shelves:
+| Place | Shelf            | Source of the place          |
+| ----- | ---------------- | ---------------------------- |
+| 1     | Obst & Gemüse    | user decision 2026-11-17     |
+| 2     | Brot & Backwaren | user decision 2026-11-17     |
+| –     | Fleisch & Fisch  | mock 6 (order of the rest)   |
+| –     | Trockenware      | mock 6 (order of the rest)   |
+| –     | Getränke         | mock 6 (order of the rest)   |
+| –     | Tiefkühl         | mock 6 (order of the rest)   |
+| –     | Süßes & Snacks   | mock 6 (order of the rest)   |
+| –     | Drogerie         | mock 7d                      |
+| –     | Haushalt         | mock 6                       |
+| –     | Kühlregal        | user decision 2026-11-17     |
+| last  | Sonstiges        | mock 6                       |
+Fixed: "Obst & Gemüse" first, "Brot & Backwaren" second, "Sonstiges" last; after "Brot & Backwaren" the shelves "Fleisch & Fisch", "Trockenware", "Getränke", "Tiefkühl", "Süßes & Snacks" follow each other in this order (mock 6); "Drogerie" and "Haushalt" come after "Süßes & Snacks"; "Kühlregal" comes after "Brot & Backwaren".
+Not decided: the exact place of "Kühlregal" among the shelves after "Brot & Backwaren" (the decision says middle or end); the order of "Drogerie" and "Haushalt" to each other.
 
 ### K18 – Unknown product goes to "Sonstiges"
-Source: mocks 4, 5 ("Landet unter Sonstiges, Regal später wählbar"), 8c ("kommt unter Sonstiges").
-Given: I add free text that is not in the catalog, e.g. "Tahini", and no shelf is remembered for it.
+Source: mocks 4, 5 ("Landet unter Sonstiges, Regal später wählbar"), 8c ("kommt unter Sonstiges"). Example name changed 2026-11-17: the mocks use "Tahini", which the catalog knows.
+Given: I add free text that is not in the catalog, e.g. "Zaubertrank", and no shelf is remembered for it.
 When: it lands on the list.
 Then: it stands under "Sonstiges".
 
 ### K19 – Choosing a shelf
-Source: mock 6; mock 4 ("Regal zuordnen"); mock 7c (row "Regal"); issue #968 (Baustein 4, 5).
-Given: "Tahini" stands under "Sonstiges".
+Source: mock 6 (texts, there for "Tahini"); mock 4 ("Regal zuordnen"); mock 7c (row "Regal"); issue #968 (Baustein 4, 5).
+Given: "Zaubertrank" stands under "Sonstiges".
 When: I open "Regal" in its details.
-Then: a picker asks "Wo steht Tahini?", lists the shelves of K17 and says "Die Wahl gilt ab jetzt für jeden Tahini-Eintrag in deinem Haushalt."
+Then: a picker asks "Wo steht Zaubertrank?", lists the shelves of K17 and says "Die Wahl gilt ab jetzt für jeden Zaubertrank-Eintrag in deinem Haushalt."
 
 ### K20 – A chosen shelf moves the tile
 Source: mock 6; issue #968 (Baustein 4 "Regal zuordnen").
-Given: the picker for "Tahini" is open.
-When: I pick "Trockenware" and confirm with "Für Tahini merken".
-Then: "Tahini" stands under "Trockenware".
+Given: the picker for "Zaubertrank" is open.
+When: I pick "Trockenware" and confirm with "Für Zaubertrank merken".
+Then: "Zaubertrank" stands under "Trockenware".
 
 ### K21 – A chosen shelf is remembered for the name in the household
 Source: mock 6; issue #968 ("eigene Wahl wird pro Artikelname im Haushalt gemerkt").
-Given: I picked "Trockenware" for "Tahini" and the entry is gone from the list.
-When: anyone in the household adds "Tahini" again.
+Given: I picked "Trockenware" for "Zaubertrank" and the entry is gone from the list.
+When: anyone in the household adds "Zaubertrank" again.
 Then: it lands under "Trockenware", not under "Sonstiges".
 Phone only: that a second household member gets the same shelf needs a second account.
 
@@ -183,22 +195,24 @@ When: I tap "Fertig".
 Then: the sheet closes and the list shows what I added.
 
 ### K25 – A leading number becomes the quantity
-Source: mock 2 ("2 mi", "Menge erkannt: 2×", "+ 2×"); mock 1 (field hint "z. B. „2 Milch“"); mock 5 ("ban").
-| Typed     | Expected                                                       |
-| --------- | -------------------------------------------------------------- |
-| 2 mi      | line "Menge erkannt: 2×"; each hit adds with "+ 2×"; search term "mi" |
-| 2 Milch   | adds "Milch" with quantity 2                                    |
-| ban       | no recognized quantity; search term "ban"                      |
-No source fixes other forms ("2x Milch", "Milch 2", "0 Milch"); see questions and gaps.
+Source: mock 2 ("2 mi", "Menge erkannt: 2×", "+ 2×"); mock 5 (add button of a hit drawn as a plus icon); mock 1 (field hint "z. B. „2 Milch“"); mock 5 ("ban"); criteria note 2026-11-16 (K6: a tap on a hit adds it with quantity 2).
+| Typed                          | Expected                                                         |
+| ------------------------------ | ---------------------------------------------------------------- |
+| 2 mi                           | line "Menge erkannt: 2×"; the add button of each hit shows "2×"; search term "mi" |
+| 2 mi, then I tap the hit "Milch" | "Milch" is on the list with quantity 2                         |
+| 2 Milch                        | adds "Milch" with quantity 2                                     |
+| ban                            | no recognized quantity; search term "ban"                        |
+Fixed: the quantity "2×" on each hit's add button. Not fixed: whether the plus before it is the character "+" (mock 2: "+ 2×") or an icon (mock 5).
+Not decided: other forms ("2x Milch", "Milch 2", "0 Milch").
 
 ### K26 – Hits come from favorites, receipts, the Vorrat and the catalog
-Source: issue #968 (Baustein 3: "Treffern aus Favoriten, Belegen, Vorrat, Katalog"); mocks 2, 5.
-| Hit kind            | Example from the mocks                         | Line under the name                      |
-| ------------------- | ---------------------------------------------- | ---------------------------------------- |
-| Favorite            | Milch, Berchtesgadener                         | Berchtesgadener · Favorit                |
-| Bought before       | Mineralwasser, Gerolsteiner                    | Gerolsteiner · 4× gekauft                |
-| Used up in the Vorrat | Miso-Paste                                   | Im Vorrat aufgebraucht                   |
-| Catalog             | Bananen                                        | its shelf, e.g. Obst & Gemüse            |
+Source: issue #968 (Baustein 3: "Treffern aus Favoriten, Belegen, Vorrat, Katalog"); mocks 2, 5; user decision 2026-11-17 ("Favorit" and "Im Vorrat aufgebraucht" as in mock 2).
+| Hit kind              | Example from the mocks          | Line under the name                 |
+| --------------------- | ------------------------------- | ----------------------------------- |
+| Favorite              | Milch, Berchtesgadener          | Berchtesgadener · Favorit           |
+| Bought before         | Mineralwasser, Gerolsteiner     | Gerolsteiner · 4× gekauft           |
+| Used up in the Vorrat | Miso-Paste                      | Im Vorrat aufgebraucht              |
+| Catalog               | Bananen                         | its shelf, e.g. Obst & Gemüse       |
 
 ### K27 – How hits match and in which order they stand
 Source: user decision 2026-11-15 (phone test of "2 mi": catalog hit should lead; the free-text row belongs last; match word starts only); mocks 2, 5 (free-text row last, catalog hit first); user decision 2026-11-16 (catalog names in plural).
@@ -210,6 +224,7 @@ Source: user decision 2026-11-15 (phone test of "2 mi": catalog hit should lead;
 | mi    | the row that adds "mi" as typed stands last, below all hits                                |
 | ban   | the catalog hit "Bananen" stands first                                                     |
 Typos are forgiven on top of this (K56).
+Not decided: whether a hit inside a word counts from three typed letters on ("ana" finds "Bananen", word-start hits first), as the criteria note 2026-11-16 (K5) says, or never, as the user decision 2026-11-15 ("match word starts only") says. Until decided, tests use inputs of at most two letters for inside-word cases.
 
 ### K28 – "Mehr aus" chips under a catalog hit
 Source: mock 5.
@@ -251,12 +266,15 @@ Then: "Skyr" is an open entry on the list with quantity 1 under its shelf, and i
 ## Recipe and plan
 
 ### K34 – A recipe line goes on the list with a clean name
-Source: user decision 2026-11-15 ("Recipe adds keep the amount in the name („1 mittlere Zwiebel“) → clean name, amount as note"); user decision 2026-11-17 (split of "1 mittlere Zwiebel"; the catalog name wins, K58; the count of pieces in the line is the quantity, K59).
-When I put the missing ingredients of a recipe on the list, and the catalog has "Zwiebeln":
+Source: user decision 2026-11-15 ("Recipe adds keep the amount in the name („1 mittlere Zwiebel“) → clean name, amount as note"); user decision 2026-11-17 (split of "1 mittlere Zwiebel" and of "200 g Karotten"; the catalog name wins, K58; the count of pieces in the line is the quantity, K59); criteria note 2026-11-16 (K9: "2 Zwiebeln" becomes 2× Zwiebeln).
+When I put the missing ingredients of a recipe on the list, and the catalog has "Zwiebeln" and "Karotten":
 | Recipe line        | Entry on the list                        |
 | ------------------ | ---------------------------------------- |
 | 1 mittlere Zwiebel | Zwiebeln, note "1 mittlere", quantity 1× |
-Two recipes with the same ingredient: K59. Lines whose number is not a count of pieces ("200 g Karotten") and lines without an amount are not decided (see questions).
+| 200 g Karotten     | Karotten, note "200 g", quantity 1×      |
+| 2 Zwiebeln         | Zwiebeln, quantity 2×                    |
+Two recipes with the same ingredient: K59. The same item already on the list: K58.
+Not decided: lines without an amount.
 
 ### K35 – Plan and recipe adds carry the plan note
 Source: user decision 2026-11-15 (adds from the plan and from the ingredient check get the note "Für Mo · Mittagessen").
@@ -267,7 +285,7 @@ Then: the entry shows the note "Für Mo · Mittagessen".
 ## Import
 
 ### K36 – Import a list as text
-Source: issue #968 (decision 5); mock 8a.
+Source: issue #968 (decision 5); mock 8a ("Mit KI auslesen"); criteria note 2026-11-16 (K10).
 Given: the page "Liste importieren" is open on "Text einfügen".
 When: I paste a list and tap "Mit KI auslesen".
 Then: the review page "Erkannte Artikel" opens; nothing is on the list yet.
@@ -279,25 +297,28 @@ When: I take a photo of a handwritten list or pick one from the gallery.
 Then: the review page "Erkannte Artikel" opens with what was read; nothing is on the list yet.
 Phone only: camera, gallery and reading handwriting.
 
-### K38 – The import page says the AI reads the list
-Source: mocks 8a, 8b.
+### K38 – The import page says what is read
+Source: mocks 8a, 8b; user decision 2026-11-17 (the app speaks as "wir"; the text-mode sentence).
 Given: the page "Liste importieren" is open.
-Then: on "Text einfügen" it says "Die KI liest Artikel, Mengen und Regale heraus, wie beim Rezept.", and on "Zettel scannen" it says "Nach dem Foto prüfst du, was sie erkannt hat."
+Then: on "Text einfügen" it says "Wir lesen Artikel, Mengen und Regale heraus, wie beim Rezept."; on "Zettel scannen" it says that after the photo I check what was read.
+Fixed: the text-mode sentence word for word; the meaning of the scan-mode sentence.
+Not decided: the exact words of the scan-mode sentence (mock 8b: "Nach dem Foto prüfst du, was sie erkannt hat.", where "sie" is the AI, which the "wir" voice replaces).
 
 ### K39 – What the review shows for a pasted list
-Source: mocks 8a and 8c; issue #968 ("Mengen mit Einheit („500 g“, „Dose“) landen vorerst als Notiz").
+Source: mocks 8a and 8c; issue #968 ("Mengen mit Einheit („500 g“, „Dose“) landen vorerst als Notiz"); user decision 2026-11-17 (shelf name "Fleisch & Fisch"). Example name changed 2026-11-17: the mocks use "Tahini", which the catalog knows.
 | Line in the pasted text | Row on the review page                                  |
 | ----------------------- | ------------------------------------------------------- |
 | - 2x Paprika (rot)      | Paprika, rot · Obst & Gemüse · 2×                       |
 | - 1 Gurke               | Gurke · Obst & Gemüse · 1×                              |
-| - 500 g Hackfleisch     | Hackfleisch · Fisch & Fleisch · Notiz: 500 g · 1×       |
+| - 500 g Hackfleisch     | Hackfleisch · Fleisch & Fisch · Notiz: 500 g · 1×       |
 | - 1 Dose gehackte Tomaten | Gehackte Tomaten · Trockenware · Notiz: Dose · 1×     |
 | - 3 Zwiebeln            | Zwiebeln · Obst & Gemüse · 3×                           |
 | - Kreuzkümmel           | Kreuzkümmel · Trockenware · 1×                          |
-| - Tahini                | Tahini · "Nicht im Katalog · kommt unter Sonstiges" · 1× |
+| - Zaubertrank           | Zaubertrank · "Nicht im Katalog · kommt unter Sonstiges" · 1× |
 | Hier ist deine Einkaufsliste für die Woche: | no row; listed under "3 Zeilen überlesen:" |
 | **Gemüse**              | no row; listed under "3 Zeilen überlesen:"               |
 | Für die Soße:           | no row; listed under "3 Zeilen überlesen:"               |
+When I take the rows over, "Zaubertrank" lands under "Sonstiges" (K18).
 Phone only: the reading itself is done by the AI; a test can only check how a given result is shown.
 
 ### K40 – Something already on the list starts deselected
@@ -323,10 +344,10 @@ Then: the entry lands on the list as "Paprika".
 ## Finishing a shopping trip
 
 ### K43 – "Fertig" opens the finish page with the ticked entries
-Source: issue #968 (decision 3, Baustein 6); mock 3; mocks 7a, 9b ("Fertig").
+Source: issue #968 (decision 3, Baustein 6); mock 3 (all texts below); mocks 7a, 9b ("Fertig").
 Given: "Hackfleisch" 1×, "Brot" 2× and "Spülmittel" 1× are under "Im Wagen", and 6 entries are open.
 When: I tap "Fertig".
-Then: the page "Einkauf abschließen" shows "3 Artikel erledigt", lists the three with 1×, 2×, 1×, and says "6 Artikel bleiben offen".
+Then: the page "Einkauf abschließen" shows "3 Artikel erledigt", lists the three with 1×, 2×, 1×, and says "6 Artikel bleiben offen und stehen beim nächsten Einkauf wieder oben."
 
 ### K44 – Finishing removes the ticked entries only
 Source: issue #968 (decision 3: "Der Abschluss-Screen entfernt Abgehaktes"); mock 3; user decision 2026-11-15 (one button "Einkauf abschließen").
@@ -359,7 +380,7 @@ Source: mock 7d.
 | -------- | ------------------------- | --------------------------------------------------------- | ------------------------ |
 | Haushalt | household entries only    | Geteilt mit allen in deinem Haushalt.                     | Zum Haushalt hinzufügen  |
 | Privat   | my private entries only   | Nur du siehst diese Liste.                                | Privat hinzufügen        |
-| Beide    | both, under one set of shelves | Beide Listen zusammen, für einen Gang durch den Laden. | Artikel hinzufügen       |
+| Beide    | both, under one set of shelves when sorted "Nach Regal" | Beide Listen zusammen, für einen Gang durch den Laden. | Artikel hinzufügen       |
 
 ### K49 – Private entries carry a lock in "Beide"
 Source: mock 7d.
@@ -404,14 +425,17 @@ Given: I share a household, and the view "Beide" is picked.
 When: I add "Joghurt" with "Artikel hinzufügen".
 Then: "Joghurt" counts under "Haushalt", not under "Privat", and its tile in "Beide" shows no lock.
 
-### K55 – The list is sorted by shelves only
-Source: user decision 2026-11-17 ("wüsste nicht nach was man noch sortieren soll").
-Given: I open the list.
-Then: open entries stand under their shelves in the order of K17.
-Must not: an A–Z order, or any control to pick another sort order.
+### K55 – A button switches between "Nach Regal" and "A–Z"
+Source: user decision 2026-11-17 (the earlier answer is reversed: "ja natürlich behalten"); criteria note 2026-11-16 (K1: the list opens by shelves; K2: A–Z without shelf groups, the switch brings the shelves back).
+Given: open entries "Milch" (Kühlregal), "Bananen" (Obst & Gemüse) and "Brot" (Brot & Backwaren); the list shows them "Nach Regal", under shelf headings.
+When: I tap the button that switches to "A–Z".
+Then: the open entries stand in the order "Bananen", "Brot", "Milch", with no shelf headings.
+When: I tap the button again.
+Then: the entries stand under their shelf headings again, in the order of K17.
+Not decided: whether the button shows the order in use or the one it switches to; whether the choice stays when I open the list again; where names with an umlaut ("Äpfel") stand in "A–Z".
 
 ### K56 – Search when adding forgives typos
-Source: user decision 2026-11-17 (typos forgiven; one typo per word, typo hits after exact hits, two typos not forgiven).
+Source: user decision 2026-11-17 (typos forgiven; one typo per word, typo hits after exact hits, two typos not forgiven; two swapped neighboring letters count as one typo).
 One typo per word is forgiven; two typos in a word are not. Hits found through a typo stand after the exact hits (K27), and still above the row that adds the text as typed.
 | Catalog has          | Typed          | Expected                                                        |
 | -------------------- | -------------- | --------------------------------------------------------------- |
@@ -419,21 +443,23 @@ One typo per word is forgiven; two typos in a word are not. Hits found through a
 | Bananen              | Bonone         | "Bananen" is not among the hits (two typos)                     |
 | Gehackte Tomaten     | Gehakte Tomatn | "Gehackte Tomaten" is among the hits (one typo in each word)    |
 | Salz, Salat          | Salz           | "Salz" stands first; "Salat" (one letter off) stands after it   |
-What counts as one typo beyond these examples (e.g. two swapped letters) is not decided.
+| Milch                | Mlich          | "Milch" is among the hits (two swapped neighboring letters are one typo) |
+Not decided: what counts as one typo beyond these examples.
 
 ### K57 – The add sheet shows tiles only
-Source: user decision 2026-11-17 ("ja, weg damit").
+Source: user decision 2026-11-17 ("ja, weg damit"; confirmed again 2026-11-17: keep as is).
 Given: the add sheet is open.
 Then: it shows its items as tiles.
 Must not: a switch between "Kacheln" and "Liste", or a list view.
 
-### K58 – A recipe ingredient takes the catalog name
-Source: user decision 2026-11-17.
-Given: the catalog has "Zwiebeln", and a recipe asks for "1 mittlere Zwiebel".
-When: I put the missing ingredients of the recipe on the list.
-Then: there is one entry "Zwiebeln".
-Must not: an entry "Zwiebel" beside "Zwiebeln".
-What happens when "Zwiebeln" is already on the list from a manual add (quantity, note) is not decided (see questions).
+### K58 – A recipe ingredient takes the catalog name and joins the entry on the list
+Source: user decision 2026-11-17 (the catalog name wins; an entry from a manual add takes the recipe line in).
+When I put the missing ingredients of a recipe that asks for "1 mittlere Zwiebel" on the list, and the catalog has "Zwiebeln":
+| On the list before                       | Entry after                                  |
+| ---------------------------------------- | -------------------------------------------- |
+| nothing                                  | Zwiebeln, note "1 mittlere", quantity 1×     |
+| Zwiebeln 2×, added by hand, no note      | Zwiebeln, note "1 mittlere", quantity 3×     |
+Must not: an entry "Zwiebel" beside "Zwiebeln", or a second entry "Zwiebeln".
 
 ### K59 – Two recipes with the same ingredient add up
 Source: user decision 2026-11-17.
@@ -441,3 +467,31 @@ Given: the catalog has "Zwiebeln"; one recipe asks for "1 mittlere Zwiebel", ano
 When: I put the missing ingredients of both recipes on the list.
 Then: there is one entry "Zwiebeln" with the note "1 mittlere, 2 kleine" and quantity 3×.
 Must not: two entries, or quantity 2× (one per recipe).
+
+## Added 2026-11-17 from the criteria note
+
+### K60 – Without suggestions there is no suggestion strip
+Source: mock 7a (the whole strip, title included, shows only while suggestions are queued); criteria note 2026-11-16 (K8: "Ohne Vorschläge fehlt der Streifen").
+Given: nothing in the Vorrat is used up or almost empty, and nothing else is suggested.
+When: I open the list.
+Then: there is no suggestion strip and no title for it.
+Not decided: the title of the strip when it shows (mocks 4d, 7a: "Fehlt bald im Vorrat"; criteria note 2026-11-16: "Vorschläge").
+
+### K61 – The app never puts a suggestion on the list by itself
+Source: criteria note 2026-11-16 (K8: "Die App wählt nie selbst einen Vorrat-Artikel aus"); user rule of 2026-11-13 (the app never picks a Vorrat item itself).
+Given: "Skyr" is used up in the Vorrat and offered as a suggestion.
+When: I open the list and do not tap the suggestion.
+Then: "Skyr" is not on the list; it stands only among the suggestions.
+
+### K62 – A suggestion from the meal plan keeps its note on the list
+Source: criteria note 2026-11-16 (K9: "Für Do · Frühstück"); mocks 1, 4 (plan note on the entry); user decision 2026-11-15 (plan adds carry the plan note).
+Given: a meal planned for Thursday breakfast needs "Eier", and "Eier" is offered as a suggestion with "Für Do · Frühstück".
+When: I tap the suggestion.
+Then: the tile of "Eier" on the list shows the note "Für Do · Frühstück".
+
+### K63 – Tiles sit in three columns
+Source: criteria note 2026-11-16 (K1: "3-spaltiges Kachelraster"); mocks 7a, 7c, 9b (three columns on a phone 390 px wide).
+Given: six open entries in one shelf, on a phone 390 px wide at the normal text size.
+When: I open the list.
+Then: the tiles stand three in a row.
+Not decided: when the grid has fewer columns (mock 9d shows two on a small phone with large text).
