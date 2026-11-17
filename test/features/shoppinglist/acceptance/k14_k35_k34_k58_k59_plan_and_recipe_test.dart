@@ -1,0 +1,119 @@
+import 'dart:async';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/domain/meal_type.dart';
+import 'package:yamt/features/shoppinglist/application/shopping_list_names_service.dart';
+import 'package:yamt/features/shoppinglist/domain/shopping_plan_need.dart';
+import 'package:yamt/features/shoppinglist/presentation/shopping_plan_needs_flow.dart';
+import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_plan_needs_dialog.dart';
+
+import 'acceptance_harness.dart';
+
+/// Offers [need] the way the planner does and adds it on the dialog's yes.
+Future<void> _addFromPlan(WidgetTester tester, ShoppingPlanNeed need) async {
+  final context = tester.element(find.byType(Scaffold).first);
+  unawaited(
+    ShoppingPlanNeedsFlow.offer(context, [need], isCancelled: () => false),
+  );
+  await settle(tester);
+  await tester.tap(find.byKey(ShoppingPlanNeedsDialog.addKey));
+  await settle(tester);
+}
+
+ShoppingPlanNeed _need(String name, DateTime day, MealType meal) =>
+    ShoppingPlanNeed(
+      name: name,
+      day: day,
+      mealType: meal,
+      amount: null,
+      inMilliliters: false,
+      isPartial: false,
+    );
+
+Future<List<String>> _namesOnList(ShoppingAcceptance app) async => [
+  for (final item in await app.stored())
+    if (!item.isArchived) item.name,
+];
+
+void main() {
+  testWidgets(
+    'K14: an entry from a Wednesday breakfast shows when it is needed',
+    (tester) async {
+      await pumpShoppingPage(tester);
+
+      // The clock of the tests stands on Monday, 16 November 2026.
+      await _addFromPlan(
+        tester,
+        _need('Haferflocken', DateTime(2026, 11, 18), MealType.breakfast),
+      );
+
+      expect(find.text('Haferflocken'), findsOneWidget);
+      expect(find.text('Für Mi · Frühstück'), findsOneWidget);
+    },
+  );
+
+  testWidgets('K35: an entry from a Monday lunch carries the plan note', (
+    tester,
+  ) async {
+    await pumpShoppingPage(tester);
+
+    await _addFromPlan(
+      tester,
+      _need('Linsen', DateTime(2026, 11, 16), MealType.lunch),
+    );
+
+    expect(find.text('Linsen'), findsOneWidget);
+    expect(find.text('Für Mo · Mittagessen'), findsOneWidget);
+  });
+
+  testWidgets(
+    'K34: "1 mittlere Zwiebel" lands as Zwiebeln with note and quantity 1',
+    (tester) async {
+      final app = await pumpShoppingPage(tester);
+
+      await app.container.read(shoppingListNamesServiceProvider).addMissing([
+        '1 mittlere Zwiebel',
+      ]);
+
+      final onion = await app.storedNamed('Zwiebeln');
+      expect(onion, isNotNull, reason: 'the entry is called Zwiebeln');
+      expect(onion!.note, '1 mittlere');
+      expect(onion.quantity, 1);
+    },
+  );
+
+  testWidgets(
+    'K58: a recipe ingredient takes the catalog name, no second Zwiebel',
+    (tester) async {
+      final app = await pumpShoppingPage(tester);
+
+      await app.container.read(shoppingListNamesServiceProvider).addMissing([
+        '1 mittlere Zwiebel',
+      ]);
+
+      final names = await _namesOnList(app);
+      expect(names.where((name) => name == 'Zwiebeln'), hasLength(1));
+      expect(names, isNot(contains('Zwiebel')));
+    },
+  );
+
+  testWidgets('K59: two recipes with onions add up to one entry of 3', (
+    tester,
+  ) async {
+    final app = await pumpShoppingPage(tester);
+    final service = app.container.read(shoppingListNamesServiceProvider);
+
+    await service.addMissing(['1 mittlere Zwiebel']);
+    await service.addMissing(['2 kleine Zwiebeln']);
+
+    final onions = [
+      for (final item in await app.stored())
+        if (!item.isArchived && item.name.startsWith('Zwiebel')) item,
+    ];
+    expect(onions, hasLength(1));
+    expect(onions.single.name, 'Zwiebeln');
+    expect(onions.single.note, '1 mittlere, 2 kleine');
+    expect(onions.single.quantity, 3);
+  });
+}

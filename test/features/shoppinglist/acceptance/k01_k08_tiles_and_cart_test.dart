@@ -1,0 +1,180 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_page_keys.dart';
+
+import 'acceptance_harness.dart';
+
+void main() {
+  testWidgets('K1: a tap on a tile ticks it off and moves it under Im Wagen', (
+    tester,
+  ) async {
+    await pumpShoppingPage(
+      tester,
+      items: [entry('Bananen', quantity: 6), entry('Milch')],
+    );
+    expect(tileOf('Bananen'), findsOneWidget);
+    expect(find.textContaining('Im Wagen'), findsNothing);
+
+    await tapAndSettle(tester, tileOf('Bananen'));
+
+    expect(tileOf('Bananen'), findsNothing);
+    expect(find.textContaining('Im Wagen'), findsOneWidget);
+    expect(cartChipOf('Bananen'), findsOneWidget);
+    expect(tileOf('Milch'), findsOneWidget);
+  });
+
+  testWidgets('K2: ticking off keeps the quantity, also after taking it back', (
+    tester,
+  ) async {
+    final app = await pumpShoppingPage(
+      tester,
+      items: [entry('Bananen', quantity: 6)],
+    );
+
+    await tapAndSettle(tester, tileOf('Bananen'));
+    expect(textIn(cartChipOf('Bananen'), '6× Bananen'), findsOneWidget);
+    expect((await app.storedNamed('Bananen'))!.quantity, 6);
+
+    await tapAndSettle(tester, cartChipOf('Bananen'));
+    expect(tileOf('Bananen'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: tileOf('Bananen'),
+        matching: find.byKey(ShoppingListPageKeys.tileQuantity('Bananen')),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      tester
+          .widget<Text>(
+            find.byKey(ShoppingListPageKeys.tileQuantity('Bananen')),
+          )
+          .data,
+      '6',
+    );
+    expect((await app.storedNamed('Bananen'))!.quantity, 6);
+  });
+
+  testWidgets('K3: a just-ticked tile shows a check mark at its old place', (
+    tester,
+  ) async {
+    await pumpShoppingPage(tester, items: [entry('Gurke'), entry('Milch')]);
+    final before = tester.getTopLeft(tileOf('Gurke'));
+
+    await tester.tap(tileOf('Gurke'));
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(tileOf('Gurke'), findsOneWidget);
+    expect(tester.getTopLeft(tileOf('Gurke')), before);
+    expect(
+      find.descendant(
+        of: tileOf('Gurke'),
+        matching: find.byIcon(Icons.check_rounded),
+      ),
+      findsOneWidget,
+    );
+    expect(textIn(tileOf('Gurke'), 'G'), findsNothing);
+    await settle(tester);
+  });
+
+  testWidgets('K4: a chip under Im Wagen takes the entry back', (tester) async {
+    await pumpShoppingPage(
+      tester,
+      items: [
+        entry('Spülmittel', isDone: true),
+        entry('Brot', isDone: true),
+        entry('Milch'),
+      ],
+    );
+    expect(find.text('2 von 3 im Wagen'), findsOneWidget);
+    expect(tileOf('Spülmittel'), findsNothing);
+
+    await tapAndSettle(tester, cartChipOf('Spülmittel'));
+
+    expect(tileOf('Spülmittel'), findsOneWidget);
+    expect(cartChipOf('Spülmittel'), findsNothing);
+    expect(find.text('1 von 3 im Wagen'), findsOneWidget);
+  });
+
+  testWidgets('K5: chip label under Im Wagen, quantity 6', (tester) async {
+    await pumpShoppingPage(
+      tester,
+      items: [entry('Bananen', quantity: 6, isDone: true)],
+    );
+    expect(textIn(cartChipOf('Bananen'), '6× Bananen'), findsOneWidget);
+  });
+
+  testWidgets('K5: chip label under Im Wagen, quantity 1', (tester) async {
+    await pumpShoppingPage(
+      tester,
+      items: [entry('Hackfleisch gemischt', isDone: true)],
+    );
+    expect(
+      textIn(cartChipOf('Hackfleisch gemischt'), 'Hackfleisch gemischt'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('K6: the head reads 3 von 21 im Wagen with a bar of that share', (
+    tester,
+  ) async {
+    await pumpShoppingPage(
+      tester,
+      items: [
+        for (var i = 1; i <= 21; i++) entry('Artikel $i', isDone: i <= 3),
+      ],
+    );
+    expect(find.text('3 von 21 im Wagen'), findsOneWidget);
+    final bar = tester.widget<LinearProgressIndicator>(
+      find.byType(LinearProgressIndicator),
+    );
+    expect(bar.value, closeTo(3 / 21, 0.001));
+  });
+
+  testWidgets('K7: tile of Bananen shows letter B, name and count 6', (
+    tester,
+  ) async {
+    await pumpShoppingPage(tester, items: [entry('Bananen', quantity: 6)]);
+    final tile = tileOf('Bananen');
+    expect(textIn(tile, 'B'), findsOneWidget);
+    expect(textIn(tile, 'Bananen'), findsOneWidget);
+    expect(textIn(tile, '6'), findsOneWidget);
+  });
+
+  testWidgets('K7: tile of Gurke shows letter G, name and no count', (
+    tester,
+  ) async {
+    await pumpShoppingPage(tester, items: [entry('Gurke')]);
+    final tile = tileOf('Gurke');
+    expect(textIn(tile, 'G'), findsOneWidget);
+    expect(textIn(tile, 'Gurke'), findsOneWidget);
+    expect(
+      find.byKey(ShoppingListPageKeys.tileQuantity('Gurke')),
+      findsNothing,
+    );
+  });
+
+  testWidgets(
+    'K7: tile of a branded product shows letter, name, brand, count',
+    (tester) async {
+      const name = 'Frische Bio-Alpenmilch 3,5 %';
+      await pumpShoppingPage(
+        tester,
+        items: [entry(name, brand: 'Berchtesgadener Land', quantity: 2)],
+      );
+      final tile = tileOf(name);
+      expect(textIn(tile, 'F'), findsOneWidget);
+      expect(textIn(tile, name), findsOneWidget);
+      expect(textIn(tile, 'Berchtesgadener Land'), findsOneWidget);
+      expect(textIn(tile, '2'), findsOneWidget);
+    },
+  );
+
+  testWidgets('K8: a hint tells how to use the tiles', (tester) async {
+    await pumpShoppingPage(tester, items: [entry('Milch')]);
+    expect(
+      find.text('Antippen hakt ab · gedrückt halten für Menge und mehr'),
+      findsOneWidget,
+    );
+  });
+}
