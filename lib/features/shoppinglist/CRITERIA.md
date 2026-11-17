@@ -251,12 +251,12 @@ Then: "Skyr" is an open entry on the list with quantity 1 under its shelf, and i
 ## Recipe and plan
 
 ### K34 – A recipe line goes on the list with a clean name
-Source: user decision 2026-11-15 ("Recipe adds keep the amount in the name („1 mittlere Zwiebel“) → clean name, amount as note"); user decision 2026-11-17 (split of "1 mittlere Zwiebel").
-When I put the missing ingredients of a recipe on the list:
-| Recipe line        | Entry on the list                       |
-| ------------------ | --------------------------------------- |
-| 1 mittlere Zwiebel | Zwiebel, note "1 mittlere", quantity 1× |
-The decision gives only this one example. Other lines ("200 g Karotten", "2 Zwiebeln", a line without an amount) and what happens when two recipes give the same clean name are not decided (see questions).
+Source: user decision 2026-11-15 ("Recipe adds keep the amount in the name („1 mittlere Zwiebel“) → clean name, amount as note"); user decision 2026-11-17 (split of "1 mittlere Zwiebel"; the catalog name wins, K58; the count of pieces in the line is the quantity, K59).
+When I put the missing ingredients of a recipe on the list, and the catalog has "Zwiebeln":
+| Recipe line        | Entry on the list                        |
+| ------------------ | ---------------------------------------- |
+| 1 mittlere Zwiebel | Zwiebeln, note "1 mittlere", quantity 1× |
+Two recipes with the same ingredient: K59. Lines whose number is not a count of pieces ("200 g Karotten") and lines without an amount are not decided (see questions).
 
 ### K35 – Plan and recipe adds carry the plan note
 Source: user decision 2026-11-15 (adds from the plan and from the ingredient check get the note "Für Mo · Mittagessen").
@@ -411,14 +411,33 @@ Then: open entries stand under their shelves in the order of K17.
 Must not: an A–Z order, or any control to pick another sort order.
 
 ### K56 – Search when adding forgives typos
-Source: user decision 2026-11-17.
-| Typed | Expected                    |
-| ----- | --------------------------- |
-| Banna | "Bananen" is among the hits |
-How many typos are forgiven, and where a typo hit stands among the other hits, is not decided (see questions).
+Source: user decision 2026-11-17 (typos forgiven; one typo per word, typo hits after exact hits, two typos not forgiven).
+One typo per word is forgiven; two typos in a word are not. Hits found through a typo stand after the exact hits (K27), and still above the row that adds the text as typed.
+| Catalog has          | Typed          | Expected                                                        |
+| -------------------- | -------------- | --------------------------------------------------------------- |
+| Bananen              | Banna          | "Bananen" is among the hits                                     |
+| Bananen              | Bonone         | "Bananen" is not among the hits (two typos)                     |
+| Gehackte Tomaten     | Gehakte Tomatn | "Gehackte Tomaten" is among the hits (one typo in each word)    |
+| Salz, Salat          | Salz           | "Salz" stands first; "Salat" (one letter off) stands after it   |
+What counts as one typo beyond these examples (e.g. two swapped letters) is not decided.
 
 ### K57 – The add sheet shows tiles only
 Source: user decision 2026-11-17 ("ja, weg damit").
 Given: the add sheet is open.
 Then: it shows its items as tiles.
 Must not: a switch between "Kacheln" and "Liste", or a list view.
+
+### K58 – A recipe ingredient takes the catalog name
+Source: user decision 2026-11-17.
+Given: the catalog has "Zwiebeln", and a recipe asks for "1 mittlere Zwiebel".
+When: I put the missing ingredients of the recipe on the list.
+Then: there is one entry "Zwiebeln".
+Must not: an entry "Zwiebel" beside "Zwiebeln".
+What happens when "Zwiebeln" is already on the list from a manual add (quantity, note) is not decided (see questions).
+
+### K59 – Two recipes with the same ingredient add up
+Source: user decision 2026-11-17.
+Given: the catalog has "Zwiebeln"; one recipe asks for "1 mittlere Zwiebel", another for "2 kleine Zwiebeln".
+When: I put the missing ingredients of both recipes on the list.
+Then: there is one entry "Zwiebeln" with the note "1 mittlere, 2 kleine" and quantity 3×.
+Must not: two entries, or quantity 2× (one per recipe).
