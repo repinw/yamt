@@ -106,29 +106,19 @@ void main() {
       shelfChoices: choices,
     );
 
-    final order = shelfHeadingsInOrder(tester);
-    expect(order, hasLength(11));
-    expect(order.first, 'obst & gemüse');
-    expect(order[1], 'brot & backwaren');
-    expect(order.last, 'sonstiges');
-    int at(String shelf) => order.indexOf(shelf);
-    // After "Brot & Backwaren" these five follow each other in this order.
-    final run = [
-      'fleisch & fisch',
+    expect(shelfHeadingsInOrder(tester), [
+      'obst & gemüse',
+      'brot & backwaren',
       'trockenware',
       'getränke',
-      'tiefkühl',
       'süßes & snacks',
-    ];
-    for (var i = 0; i < run.length - 1; i++) {
-      expect(at(run[i]), lessThan(at(run[i + 1])), reason: run[i]);
-    }
-    expect(at('brot & backwaren'), lessThan(at('fleisch & fisch')));
-    // "Drogerie" and "Haushalt" come after "Süßes & Snacks".
-    expect(at('drogerie'), greaterThan(at('süßes & snacks')));
-    expect(at('haushalt'), greaterThan(at('süßes & snacks')));
-    // "Kühlregal" comes after "Brot & Backwaren"; its exact place is open.
-    expect(at('kühlregal'), greaterThan(at('brot & backwaren')));
+      'fleisch & fisch',
+      'kühlregal',
+      'tiefkühl',
+      'drogerie',
+      'haushalt',
+      'sonstiges',
+    ]);
   });
 
   testWidgets('K18: an unknown product goes under Sonstiges', (tester) async {
@@ -188,13 +178,23 @@ void main() {
 
     await _openShelfPicker(tester);
 
-    expect(
-      find.text(
-        'Die Wahl gilt ab jetzt für jeden $_unknown-Eintrag '
-        'in deinem Haushalt.',
-      ),
-      findsOneWidget,
+    // Fixed: the hint names the product and says the choice holds for every
+    // entry of it in the household. The exact sentence is not decided.
+    final hint = find.descendant(
+      of: _picker,
+      matching: find.byWidgetPredicate((widget) {
+        if (widget is! Text) return false;
+        final text = (widget.data ?? widget.textSpan?.toPlainText() ?? '')
+            .toLowerCase();
+        return !text.startsWith('wo steht') &&
+            text.contains(_unknown.toLowerCase()) &&
+            text.contains('haushalt') &&
+            (text.contains('jeden') ||
+                text.contains('jede ') ||
+                text.contains('alle'));
+      }, description: 'a hint on the choice holding for the household'),
     );
+    expect(hint, findsOneWidget);
   });
 
   testWidgets('K20: a chosen shelf moves the tile', (tester) async {
