@@ -1,0 +1,259 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/l10n/app_localizations_delegates.dart';
+import 'package:yamt/core/preferences/app_preferences.dart';
+import 'package:yamt/core/provider/clock_provider.dart';
+import 'package:yamt/features/shoppinglist/data/shopping_list_import_repository.dart';
+import 'package:yamt/features/shoppinglist/data/shopping_list_repository.dart';
+import 'package:yamt/features/shoppinglist/data/shopping_shelf_choice_repository.dart';
+import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
+import 'package:yamt/features/shoppinglist/domain/shopping_planned_meal.dart';
+import 'package:yamt/features/shoppinglist/domain/shopping_shelf_placement.dart';
+import 'package:yamt/features/shoppinglist/domain/shopping_suggestion.dart';
+import 'package:yamt/features/shoppinglist/presentation/shopping_list_page.dart';
+import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_page_keys.dart';
+import 'package:yamt/l10n/app_localizations.dart';
+
+import '../../../helpers/fake_shopping_shelf_choice_repository.dart';
+import '../../../helpers/household_members_overrides.dart';
+import '../../../helpers/memory_app_preferences.dart';
+import '../support/fake_shopping_list_repository.dart';
+
+/// A fixed "now" for every acceptance test: Monday, 16 November 2026, noon.
+final acceptanceNow = DateTime(2026, 11, 16, 12);
+
+/// An entry as it is stored.
+ShoppingListItem entry(
+  String name, {
+  String? id,
+  String? brand,
+  String? note,
+  int quantity = 1,
+  bool isDone = false,
+  bool isFavorite = false,
+  bool isArchived = false,
+  bool isPrivate = false,
+  ShoppingPlannedMeal? plannedFor,
+  int repeatEveryDays = 0,
+  int repeatQuantity = 1,
+  DateTime? nextDueDate,
+}) => ShoppingListItem(
+  id: id ?? name,
+  name: name,
+  brand: brand,
+  note: note,
+  plannedFor: plannedFor,
+  normalizedName: name.toLowerCase(),
+  normalizedBrand: (brand ?? '').toLowerCase(),
+  quantity: quantity,
+  estimatedUnitPrice: 0,
+  isDone: isDone,
+  isFavorite: isFavorite,
+  isArchived: isArchived,
+  isPrivate: isPrivate,
+  repeatEveryDays: repeatEveryDays,
+  repeatQuantity: repeatQuantity,
+  nextDueDate: nextDueDate,
+);
+
+/// Everything a test needs to drive the shopping list page and to look at
+/// what is stored. Only the data layer is faked, with real asynchronous
+/// streams.
+class ShoppingAcceptance {
+  new _({
+    required this.repository,
+    required this.shelves,
+    required this.preferences,
+    required this.container,
+  });
+
+  final FakeShoppingListRepository repository;
+  final FakeShoppingShelfChoiceRepository shelves;
+  final MemoryAppPreferences preferences;
+  final ProviderContainer container;
+
+  /// What is stored now.
+  Future<List<ShoppingListItem>> stored() => repository.readAll();
+
+  /// What is stored for the entry called [name], or null.
+  Future<ShoppingListItem?> storedNamed(String name) async {
+    final all = await stored();
+    return all.where((item) => item.name == name).firstOrNull;
+  }
+}
+
+/// Opens the shopping list page in German with [items] stored.
+///
+/// [members] is the size of the household; with one member the household
+/// is alone. [aiAnswer] is what the list import template answers.
+Future<ShoppingAcceptance> pumpShoppingPage(
+  WidgetTester tester, {
+  List<ShoppingListItem> items = const [],
+  int members = 1,
+  AsyncValue<List<ShoppingSuggestion>> suggestions = const AsyncData([]),
+  ShoppingShelfChoices shelfChoices = const {},
+  String? aiAnswer,
+  Widget Function(Widget page)? wrap,
+}) async {
+  final repository = FakeShoppingListRepository(initialItems: items);
+  final shelves = FakeShoppingShelfChoiceRepository(initial: shelfChoices);
+  final preferences = MemoryAppPreferences();
+  final container = ProviderContainer(
+    overrides: [
+      shoppingListRepositoryProvider.overrideWithValue(repository),
+      shoppingShelfChoiceRepositoryProvider.overrideWithValue(shelves),
+      appPreferencesProvider.overrideWithValue(preferences),
+      clockProvider.overrideWithValue(() => acceptanceNow),
+      ...householdMembersOverrides(memberCount: members),
+      if (aiAnswer != null)
+        shoppingListImportRepositoryProvider.overrideWithValue(
+          ShoppingListImportRepository(templateClient: (_) async => aiAnswer),
+        ),
+    ],
+  );
+  addTearDown(shelves.dispose);
+  addTearDown(repository.dispose);
+  addTearDown(container.dispose);
+  final page = ShoppingListPage(suggestions: suggestions);
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: MaterialApp(
+        locale: const Locale('de'),
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: wrap == null ? page : wrap(page),
+      ),
+    ),
+  );
+  await settle(tester);
+  addTearDown(() async {
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+  return ShoppingAcceptance._(
+    repository: repository,
+    shelves: shelves,
+    preferences: preferences,
+    container: container,
+  );
+}
+
+/// Lets the asynchronous streams and the animations finish.
+Future<void> settle(WidgetTester tester) async {
+  for (var i = 0; i < 6; i++) {
+    await tester.pump(const Duration(milliseconds: 400));
+  }
+}
+
+/// Taps [finder] and lets everything finish, also the short moment a ticked
+/// tile stays at its place.
+Future<void> tapAndSettle(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.tap(finder);
+  await settle(tester);
+}
+
+/// Presses and holds [finder] until the sheet it opens is there.
+Future<void> longPressAndSettle(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.longPress(finder);
+  await settle(tester);
+}
+
+/// The tile of the entry with [id] (its name unless the test said more).
+Finder tileOf(String id) => find.byKey(ShoppingListPageKeys.tile(id));
+
+/// The chip of the entry with [id] under "Im Wagen".
+Finder cartChipOf(String id) => find.byKey(ShoppingListPageKeys.cartChip(id));
+
+/// The text [text] inside [of].
+Finder textIn(Finder of, String text) =>
+    find.descendant(of: of, matching: find.text(text));
+
+/// Types [text] into the field of the add sheet.
+Future<void> typeInAddField(WidgetTester tester, String text) async {
+  await tester.enterText(find.byKey(ShoppingListPageKeys.addSheetField), text);
+  await settle(tester);
+}
+
+/// Opens the add sheet.
+Future<void> openAddSheet(WidgetTester tester) async {
+  await tapAndSettle(tester, find.byKey(ShoppingListPageKeys.addButton));
+}
+
+/// The vertical position of the first widget of [finder].
+double topOf(WidgetTester tester, Finder finder) =>
+    tester.getTopLeft(finder.first).dy;
+
+/// Whether [finder] stands above [other], both being on screen.
+bool isAbove(WidgetTester tester, Finder finder, Finder other) =>
+    topOf(tester, finder) < topOf(tester, other);
+
+/// Makes the screen tall, so that a long list is built whole.
+void useTallScreen(
+  WidgetTester tester, {
+  double width = 1000,
+  double height = 4000,
+}) {
+  tester.view.physicalSize = Size(width, height);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+}
+
+/// A shelf heading with the text [label], whatever its letter case.
+Finder shelfHeading(String label) => find.byWidgetPredicate(
+  (widget) =>
+      widget is Text &&
+      widget.key is ValueKey<String> &&
+      (widget.key! as ValueKey<String>).value.startsWith(
+        'shopping_list_shelf_heading_',
+      ) &&
+      (widget.data ?? '').toLowerCase() == label.toLowerCase(),
+  description: 'shelf heading "$label"',
+);
+
+/// All shelf headings, top to bottom, as their texts in lower case.
+List<String> shelfHeadingsInOrder(WidgetTester tester) {
+  final headings = find
+      .byWidgetPredicate(
+        (widget) =>
+            widget is Text &&
+            widget.key is ValueKey<String> &&
+            (widget.key! as ValueKey<String>).value.startsWith(
+              'shopping_list_shelf_heading_',
+            ),
+      )
+      .evaluate()
+      .map((element) => element.widget as Text)
+      .toList();
+  final tops = {
+    for (final text in headings)
+      text: tester.getTopLeft(find.byWidget(text)).dy,
+  };
+  headings.sort((a, b) => tops[a]!.compareTo(tops[b]!));
+  return [for (final text in headings) (text.data ?? '').toLowerCase()];
+}
+
+/// Types [text] into the add field and presses "done" on the keyboard, which
+/// adds the text as typed.
+Future<void> typeAndSubmit(WidgetTester tester, String text) async {
+  await typeInAddField(tester, text);
+  await tester.testTextInput.receiveAction(TextInputAction.done);
+  await settle(tester);
+}
+
+/// The add sheet.
+Finder get addSheet => find.ancestor(
+  of: find.byKey(ShoppingListPageKeys.addSheetField),
+  matching: find.byType(BottomSheet),
+);
+
+/// The names of the rows of the add sheet, top to bottom: the hits and the
+/// row that adds the typed text, as their titles say.
+List<String> addSheetRowTitles(WidgetTester tester) => [
+  for (final tile in tester.widgetList<ListTile>(
+    find.descendant(of: addSheet, matching: find.byType(ListTile)),
+  ))
+    ((tile.title as Text?)?.data ?? ''),
+];
