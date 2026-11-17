@@ -104,10 +104,11 @@ When: I tap "Von der Liste nehmen".
 Then: "Eier" is neither among the open entries nor under "Im Wagen".
 
 ### K13 – Favorite and standing order in the details
-Source: mock 7c; issue #968 (Baustein 5); user decision 2026-11-17 (the favorite sentence is dropped).
+Source: mock 7c; issue #968 (Baustein 5); user decision 2026-11-17 (the favorite sentence is dropped; the mock's exact wording is not a decision).
 Given: the details of "Milch" are open; "Milch" has a standing order of 2 pieces every 7 days, next due on 17 November.
-Then: the row "Dauerauftrag" reads "2 Stück alle 7 Tage · nächster Termin 17.11." (mock 7c gives these exact words: day and month, no year, no colon), and there is a row "Favorit".
+Then: the row "Dauerauftrag" shows the amount "2 Stück", the interval "alle 7 Tage" and the next date as day and month "17.11.", and there is a row "Favorit".
 Must not: the sentence "Bleibt gespeichert, auch wenn die Liste leer ist".
+Not decided: the exact words and layout of the row around these parts (mock 7c: "2 Stück alle 7 Tage · nächster Termin 17.11."): capital letters, a colon, whether a year follows the date.
 
 ### K14 – An entry from the plan shows when it is needed
 Source: mocks 1, 4 ("Für Mi · Frühstück", "Für Do · Abendessen"); user decision 2026-11-15 (plan and recipe adds carry the plan note).
@@ -118,7 +119,7 @@ Then: its tile shows the note "Für Mi · Frühstück".
 ## Shelves
 
 ### K15 – Open entries stand under shelf headings in shop order
-Source: issue #968 (decision 4, Baustein 4); mocks 4, 4a, 7a; user decision 2026-11-17 (Obst & Gemüse first, then Brot & Backwaren, Kühlregal later; K17).
+Source: issue #968 (decision 4, Baustein 4); mocks 4, 4a, 7a; user decision 2026-11-17 (shelf order, K17).
 Given: open entries "Milch" (Kühlregal), "Bananen" (Obst & Gemüse) and "Brot" (Brot & Backwaren).
 When: I open the list sorted "Nach Regal".
 Then: the headings read "Obst & Gemüse", "Brot & Backwaren", "Kühlregal" in this order, each above its entries.
@@ -131,23 +132,21 @@ When: I look at the open entries sorted "Nach Regal".
 Then: there is no heading "Getränke".
 
 ### K17 – The shelves and their order
-Source: user decision 2026-11-17 (Obst & Gemüse first, then Brot & Backwaren; the Kühlregal "eher in der Mitte oder Ende je nach Laden"; name "Fleisch & Fisch"); mock 6 (the shelves and the order of the rest); mock 7d (place of "Drogerie" after "Süßes & Snacks", before "Sonstiges"); user decision 2026-11-16 ("Drogerie" stays).
-Eleven shelves:
-| Place | Shelf            | Source of the place          |
-| ----- | ---------------- | ---------------------------- |
-| 1     | Obst & Gemüse    | user decision 2026-11-17     |
-| 2     | Brot & Backwaren | user decision 2026-11-17     |
-| –     | Fleisch & Fisch  | mock 6 (order of the rest)   |
-| –     | Trockenware      | mock 6 (order of the rest)   |
-| –     | Getränke         | mock 6 (order of the rest)   |
-| –     | Tiefkühl         | mock 6 (order of the rest)   |
-| –     | Süßes & Snacks   | mock 6 (order of the rest)   |
-| –     | Drogerie         | mock 7d                      |
-| –     | Haushalt         | mock 6                       |
-| –     | Kühlregal        | user decision 2026-11-17     |
-| last  | Sonstiges        | mock 6                       |
-Fixed: "Obst & Gemüse" first, "Brot & Backwaren" second, "Sonstiges" last; after "Brot & Backwaren" the shelves "Fleisch & Fisch", "Trockenware", "Getränke", "Tiefkühl", "Süßes & Snacks" follow each other in this order (mock 6); "Drogerie" and "Haushalt" come after "Süßes & Snacks"; "Kühlregal" comes after "Brot & Backwaren".
-Not decided: the exact place of "Kühlregal" among the shelves after "Brot & Backwaren" (the decision says middle or end); the order of "Drogerie" and "Haushalt" to each other.
+Source: user decision 2026-11-17 (the full order below; reason: cold and frozen goods are picked up last; name "Fleisch & Fisch"); mock 6 (the shelves); mock 7d ("Drogerie"); user decision 2026-11-16 ("Drogerie" stays).
+Eleven shelves, in this order:
+| Place | Shelf            |
+| ----- | ---------------- |
+| 1     | Obst & Gemüse    |
+| 2     | Brot & Backwaren |
+| 3     | Trockenware      |
+| 4     | Getränke         |
+| 5     | Süßes & Snacks   |
+| 6     | Fleisch & Fisch  |
+| 7     | Kühlregal        |
+| 8     | Tiefkühl         |
+| 9     | Drogerie         |
+| 10    | Haushalt         |
+| 11    | Sonstiges        |
 
 ### K18 – Unknown product goes to "Sonstiges"
 Source: mocks 4, 5 ("Landet unter Sonstiges, Regal später wählbar"), 8c ("kommt unter Sonstiges"). Example name changed 2026-11-17: the mocks use "Tahini", which the catalog knows.
@@ -156,10 +155,11 @@ When: it lands on the list.
 Then: it stands under "Sonstiges".
 
 ### K19 – Choosing a shelf
-Source: mock 6 (texts, there for "Tahini"); mock 4 ("Regal zuordnen"); mock 7c (row "Regal"); issue #968 (Baustein 4, 5).
+Source: mock 6 (texts, there for "Tahini"); mock 4 ("Regal zuordnen"); mock 7c (row "Regal"); issue #968 (Baustein 4, 5); user decision 2026-11-17 (the mock's exact wording of the hint is not a decision).
 Given: "Zaubertrank" stands under "Sonstiges".
 When: I open "Regal" in its details.
-Then: a picker asks "Wo steht Zaubertrank?", lists the shelves of K17 and says "Die Wahl gilt ab jetzt für jeden Zaubertrank-Eintrag in deinem Haushalt."
+Then: a picker asks "Wo steht Zaubertrank?", lists the shelves of K17 and shows a hint that names "Zaubertrank" and says that the choice holds from now on for every "Zaubertrank" entry in the household.
+Not decided: the exact sentence of the hint (mock 6: "Die Wahl gilt ab jetzt für jeden Tahini-Eintrag in deinem Haushalt.").
 
 ### K20 – A chosen shelf moves the tile
 Source: mock 6; issue #968 (Baustein 4 "Regal zuordnen").
@@ -206,25 +206,29 @@ Fixed: the quantity "2×" on each hit's add button. Not fixed: whether the plus 
 Not decided: other forms ("2x Milch", "Milch 2", "0 Milch").
 
 ### K26 – Hits come from favorites, receipts, the Vorrat and the catalog
-Source: issue #968 (Baustein 3: "Treffern aus Favoriten, Belegen, Vorrat, Katalog"); mocks 2, 5; user decision 2026-11-17 ("Favorit" and "Im Vorrat aufgebraucht" as in mock 2).
-| Hit kind              | Example from the mocks          | Line under the name                 |
+Source: issue #968 (Baustein 3: "Treffern aus Favoriten, Belegen, Vorrat, Katalog"); mocks 2, 5; user decision 2026-11-17 ("Favorit" and "Im Vorrat aufgebraucht" as in mock 2; the mock's line layout is not a decision).
+| Hit kind              | Example from the mocks          | Line under the name contains        |
 | --------------------- | ------------------------------- | ----------------------------------- |
-| Favorite              | Milch, Berchtesgadener          | Berchtesgadener · Favorit           |
-| Bought before         | Mineralwasser, Gerolsteiner     | Gerolsteiner · 4× gekauft           |
-| Used up in the Vorrat | Miso-Paste                      | Im Vorrat aufgebraucht              |
-| Catalog               | Bananen                         | its shelf, e.g. Obst & Gemüse       |
+| Favorite              | Milch, Berchtesgadener          | "Berchtesgadener" and "Favorit"     |
+| Bought before         | Mineralwasser, Gerolsteiner     | "Gerolsteiner" and "4× gekauft"     |
+| Used up in the Vorrat | Miso-Paste                      | "Im Vorrat aufgebraucht"            |
+| Catalog               | Bananen                         | its shelf, e.g. "Obst & Gemüse"     |
+Not decided: whether the shelf or other parts stand in the same line before these words, and what separates them (mocks 2, 5: "Berchtesgadener · Favorit").
 
 ### K27 – How hits match and in which order they stand
-Source: user decision 2026-11-15 (phone test of "2 mi": catalog hit should lead; the free-text row belongs last; match word starts only); mocks 2, 5 (free-text row last, catalog hit first); user decision 2026-11-16 (catalog names in plural).
+Source: user decision 2026-11-15 (phone test of "2 mi": catalog hit should lead; the free-text row belongs last); user decision 2026-11-17 (word starts only for one or two typed letters, inside-word hits from three letters on, word-start hits first; replaces "match word starts only" of 2026-11-15); mocks 2, 5 (free-text row last, catalog hit first); user decision 2026-11-16 (catalog names in plural).
+With one or two typed letters, only word starts match. From three typed letters on, a hit inside a word counts too, and word-start hits stand before inside-word hits.
 | Typed | Expected                                                                                   |
 | ----- | ------------------------------------------------------------------------------------------ |
 | mi    | "Milch", "Mineralwasser", "Miso-Paste" match (the word starts with "mi")                   |
-| mi    | "Yunmi" does not match ("mi" only inside the word)                                        |
+| mi    | "Yunmi" does not match ("mi" only inside the word, two letters)                            |
+| an    | "Bananen" does not match ("an" only inside the word, two letters)                          |
+| ana   | "Bananen" matches ("ana" inside the word, three letters)                                   |
+| ana   | "Ananas" (word start) stands above "Bananen" (inside the word)                             |
 | mi    | the catalog hit "Milch" stands before branded products such as "Nesquick" or "Kit Kat"     |
 | mi    | the row that adds "mi" as typed stands last, below all hits                                |
 | ban   | the catalog hit "Bananen" stands first                                                     |
 Typos are forgiven on top of this (K56).
-Not decided: whether a hit inside a word counts from three typed letters on ("ana" finds "Bananen", word-start hits first), as the criteria note 2026-11-16 (K5) says, or never, as the user decision 2026-11-15 ("match word starts only") says. Until decided, tests use inputs of at most two letters for inside-word cases.
 
 ### K28 – "Mehr aus" chips under a catalog hit
 Source: mock 5.
@@ -298,11 +302,11 @@ Then: the review page "Erkannte Artikel" opens with what was read; nothing is on
 Phone only: camera, gallery and reading handwriting.
 
 ### K38 – The import page says what is read
-Source: mocks 8a, 8b; user decision 2026-11-17 (the app speaks as "wir"; the text-mode sentence).
+Source: mocks 8a, 8b; user decision 2026-11-17 (the app speaks as "wir"; the text-mode sentence; the mock's exact wording around it is not a decision).
 Given: the page "Liste importieren" is open.
-Then: on "Text einfügen" it says "Wir lesen Artikel, Mengen und Regale heraus, wie beim Rezept."; on "Zettel scannen" it says that after the photo I check what was read.
-Fixed: the text-mode sentence word for word; the meaning of the scan-mode sentence.
-Not decided: the exact words of the scan-mode sentence (mock 8b: "Nach dem Foto prüfst du, was sie erkannt hat.", where "sie" is the AI, which the "wir" voice replaces).
+Then: on "Text einfügen" it says "Wir lesen Artikel, Mengen und Regale heraus"; on "Zettel scannen" it says that after the photo I check what was read.
+Fixed: the words "Wir lesen Artikel, Mengen und Regale heraus" in text mode; the meaning of the scan-mode sentence.
+Not decided: what stands before or after those words in text mode (mock 8a goes on ", wie beim Rezept."); the exact words of the scan-mode sentence (mock 8b: "Nach dem Foto prüfst du, was sie erkannt hat.", where "sie" is the AI, which the "wir" voice replaces).
 
 ### K39 – What the review shows for a pasted list
 Source: mocks 8a and 8c; issue #968 ("Mengen mit Einheit („500 g“, „Dose“) landen vorerst als Notiz"); user decision 2026-11-17 (shelf name "Fleisch & Fisch"). Example name changed 2026-11-17: the mocks use "Tahini", which the catalog knows.
@@ -471,11 +475,12 @@ Must not: two entries, or quantity 2× (one per recipe).
 ## Added 2026-11-17 from the criteria note
 
 ### K60 – Without suggestions there is no suggestion strip
-Source: mock 7a (the whole strip, title included, shows only while suggestions are queued); criteria note 2026-11-16 (K8: "Ohne Vorschläge fehlt der Streifen").
+Source: mock 7a (the whole strip, title included, shows only while suggestions are queued); criteria note 2026-11-16 (K8: "Ohne Vorschläge fehlt der Streifen"); user decision 2026-11-17 (title "Vorschläge").
 Given: nothing in the Vorrat is used up or almost empty, and nothing else is suggested.
 When: I open the list.
-Then: there is no suggestion strip and no title for it.
-Not decided: the title of the strip when it shows (mocks 4d, 7a: "Fehlt bald im Vorrat"; criteria note 2026-11-16: "Vorschläge").
+Then: there is no suggestion strip and no title "Vorschläge".
+When suggestions are queued, the strip is titled "Vorschläge".
+Must not: the title "Fehlt bald im Vorrat" (mocks 4d, 7a).
 
 ### K61 – The app never puts a suggestion on the list by itself
 Source: criteria note 2026-11-16 (K8: "Die App wählt nie selbst einen Vorrat-Artikel aus"); user rule of 2026-11-13 (the app never picks a Vorrat item itself).
