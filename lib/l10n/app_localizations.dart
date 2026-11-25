@@ -626,6 +626,24 @@ abstract class AppLocalizations {
   /// **'To stock'**
   String get inventoryRestToStockYes;
 
+  /// Question dialog shown when a stock item runs low.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock is running low. Put it on the shopping list?'**
+  String get inventoryLowStockQuestion;
+
+  /// Confirm button of the low-stock dialog that adds the item to the shopping list.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to list'**
+  String get inventoryLowStockAddAction;
+
+  /// Dismiss button of the low-stock dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get inventoryLowStockSkipAction;
+
   /// No description provided for @inventoryPackChoiceTitle.
   ///
   /// In en, this message translates to:
@@ -3034,6 +3052,30 @@ abstract class AppLocalizations {
   /// **'Saved'**
   String get shoppingAddHitSaved;
 
+  /// Action label on the add-line sheet for importing items.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get shoppingAddLineImportAction;
+
+  /// Confirmation chip after an item is added; label is the item name.
+  ///
+  /// In en, this message translates to:
+  /// **'+ {label}'**
+  String shoppingAddedLabel(String label);
+
+  /// Primary button of the shopping item sheet that puts the item on the list.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to list'**
+  String get shoppingSheetAddToListAction;
+
+  /// Hint on a search hit whose product is used up in the stock.
+  ///
+  /// In en, this message translates to:
+  /// **'Used up in your stock'**
+  String get shoppingAddHitOutOfStock;
+
   /// No description provided for @shoppingAddNewEntryUnknown.
   ///
   /// In en, this message translates to:
@@ -3415,8 +3457,14 @@ abstract class AppLocalizations {
   /// No description provided for @shoppingListEmptyState.
   ///
   /// In en, this message translates to:
-  /// **'Your shopping list is empty.'**
+  /// **'Nothing on the list yet.'**
   String get shoppingListEmptyState;
+
+  /// Shown on the list tab when every item is in the cart.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is in the cart.'**
+  String get shoppingListAllInCart;
 
   /// No description provided for @shoppingListAddFailedError.
   ///
@@ -3585,6 +3633,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not save the shopping list.'**
   String get shoppingListSaveFailed;
+
+  /// Tab label of the shopping list page; count is the number of items on the list.
+  ///
+  /// In en, this message translates to:
+  /// **'List · {count}'**
+  String shoppingTabList(int count);
+
+  /// Tab label of the shopping list page; count is the number of suggestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestions · {count}'**
+  String shoppingTabSuggestions(int count);
+
+  /// Tab label of the shopping list page; count is the number of favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites · {count}'**
+  String shoppingTabFavorites(int count);
+
+  /// Empty state of the suggestions tab when all suggestions are already on the list.
+  ///
+  /// In en, this message translates to:
+  /// **'No more suggestions. Everything is on the list.'**
+  String get shoppingSuggestionsAllListed;
+
+  /// Empty state of the favorites tab when all favorites are already on the list.
+  ///
+  /// In en, this message translates to:
+  /// **'All favorites are on the list.'**
+  String get shoppingFavoritesAllListed;
+
+  /// Section heading above suggestions that come from the meal plan.
+  ///
+  /// In en, this message translates to:
+  /// **'For your plan'**
+  String get shoppingSuggestionsPlanHeading;
+
+  /// Section heading above the remaining suggestions.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get shoppingSuggestionsMoreHeading;
 
   /// No description provided for @caloriesOcrFailed.
   ///

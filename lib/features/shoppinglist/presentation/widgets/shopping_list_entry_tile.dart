@@ -10,11 +10,13 @@ import 'package:yamt/features/shoppinglist/presentation/widgets/shelf/shopping_i
 import 'package:yamt/features/shoppinglist/presentation/widgets/shelf/shopping_unassigned_outline.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_page_keys.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_planned_meal_text.dart';
+import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_tile_flight.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// One entry of the list as a tile: a tap ticks it off, a long press opens
-/// its details. An entry without a shelf has a dashed outline instead of a
-/// surface.
+/// One entry as a tile: a tap ticks it off, a long press opens its details.
+/// An entry without a shelf has a dashed outline instead of a surface. In the
+/// tabs "Vorschläge" and "Favoriten" the entry is not on the list: a tap puts
+/// it there, and the tile flies small into the tab "Liste".
 class ShoppingListEntryTile extends ConsumerWidget {
   /// Creates the tile.
   const new({
@@ -23,6 +25,9 @@ class ShoppingListEntryTile extends ConsumerWidget {
     required this.onTap,
     required this.onLongPress,
     this.markPrivate = false,
+    this.reason,
+    this.onPushBack,
+    this.flyTo,
     super.key,
   });
 
@@ -42,6 +47,15 @@ class ShoppingListEntryTile extends ConsumerWidget {
   /// entries.
   final bool markPrivate;
 
+  /// Why the entry is suggested; stands in place of its note.
+  final String? reason;
+
+  /// Pushes a suggestion behind the others; shows a cross when given.
+  final VoidCallback? onPushBack;
+
+  /// The tab the tile flies into when it is tapped, or null.
+  final GlobalKey? flyTo;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
@@ -57,7 +71,9 @@ class ShoppingListEntryTile extends ConsumerWidget {
     return Semantics(
       button: true,
       selected: item.isDone,
-      onTapHint: item.isDone
+      onTapHint: flyTo != null
+          ? l10n.shoppingListSuggestionAddHint
+          : item.isDone
           ? l10n.shoppingListPutBackHint
           : l10n.shoppingListTickOffHint,
       onLongPressHint: l10n.shoppingListDetailsHint,
@@ -72,7 +88,10 @@ class ShoppingListEntryTile extends ConsumerWidget {
         child: ShoppingUnassignedOutline(
           visible: outlined,
           child: AppInkWell(
-            onTap: onTap,
+            onTap: () {
+              if (flyTo case final target?) flyShoppingTile(context, target);
+              onTap();
+            },
             onLongPress: onLongPress,
             child: ConstrainedBox(
               constraints: const BoxConstraints(
@@ -104,7 +123,7 @@ class ShoppingListEntryTile extends ConsumerWidget {
                               fontWeight: FontWeight.w700,
                             ),
                           ),
-                          for (final line in [brand, note])
+                          for (final line in [brand, reason ?? note])
                             if (line.isNotEmpty)
                               Text(
                                 line,
@@ -133,6 +152,25 @@ class ShoppingListEntryTile extends ConsumerWidget {
                       top: AppSpacing.xs,
                       end: AppSpacing.xs,
                       child: _QuantityBadge(item: item),
+                    ),
+                  if (onPushBack != null)
+                    PositionedDirectional(
+                      top: 0,
+                      end: 0,
+                      child: IconButton(
+                        tooltip: l10n.shoppingListSuggestionPushBackAction(
+                          item.name,
+                        ),
+                        style: IconButton.styleFrom(
+                          tapTargetSize: MaterialTapTargetSize.padded,
+                          minimumSize: const Size.square(
+                            AppShopping.tileDismissSize,
+                          ),
+                        ),
+                        iconSize: AppShopping.tileDismissIcon,
+                        onPressed: onPushBack,
+                        icon: const Icon(Icons.close_rounded),
+                      ),
                     ),
                 ],
               ),

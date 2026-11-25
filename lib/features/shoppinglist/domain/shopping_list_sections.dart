@@ -8,12 +8,45 @@ typedef ShoppingListTile = ({
   ShoppingShelfPlacement placement,
 });
 
-/// The tiles under one shelf heading. The shelf is null when the tiles are
-/// sorted by name under no heading.
+/// A heading that is no shelf.
+enum ShoppingGroupLabel {
+  /// What the meal plans need, first among the suggestions.
+  plan,
+
+  /// The rest of the suggestions, when sorted by name.
+  more,
+}
+
+/// The tiles under one heading: the one of the shelf, or the label. Both are
+/// null when the tiles are sorted by name under no heading.
 typedef ShoppingListTileGroup = ({
   ShoppingShelf? shelf,
+  ShoppingGroupLabel? label,
   List<ShoppingListTile> tiles,
 });
+
+/// Puts [tiles] in groups: under the headings of their shelves in the order
+/// of the way through the shop when [byShelf], else sorted by name in one
+/// group.
+List<ShoppingListTileGroup> groupShoppingTiles(
+  List<ShoppingListTile> tiles, {
+  required bool byShelf,
+  ShoppingGroupLabel? label,
+}) {
+  if (tiles.isEmpty) return const [];
+  if (!byShelf) {
+    final sorted = [...tiles]
+      ..sort((a, b) => a.item.normalizedName.compareTo(b.item.normalizedName));
+    return [(shelf: null, label: label, tiles: List.unmodifiable(sorted))];
+  }
+  return [
+    for (final group in groupByShoppingShelf(
+      tiles,
+      (tile) => tile.placement.shelf,
+    ))
+      (shelf: group.shelf, label: null, tiles: List.unmodifiable(group.items)),
+  ];
+}
 
 /// Presentation-ready partitions of the persisted shopping records.
 /// Immutable: the lists cannot be changed.
@@ -32,8 +65,8 @@ class ShoppingListSections {
     ShoppingShelfChoices choices = const {},
   }) {
     final tiles = <ShoppingListTile>[];
+    final favorites = <ShoppingListTile>[];
     final cart = <ShoppingListItem>[];
-    final saved = <ShoppingListItem>[];
     var entryCount = 0;
     var doneCount = 0;
     for (final stored in items) {
@@ -41,7 +74,13 @@ class ShoppingListSections {
       final item = done == null || done == stored.isDone
           ? stored
           : stored.copyWith(isDone: done);
-      if (item.isSaved) saved.add(item);
+      if (isInShoppingFavorites(item)) {
+        // What it was for last time is no reason to buy it now.
+        favorites.add((
+          item: item.copyWith(clearNote: true, clearPlannedFor: true),
+          placement: placeShoppingItem(item.name, choices),
+        ));
+      }
       if (item.isArchived) continue;
       entryCount++;
       if (item.isDone) doneCount++;
@@ -54,24 +93,15 @@ class ShoppingListSections {
         cart.add(item);
       }
     }
-    if (!byShelf) {
-      tiles.sort(
-        (a, b) => a.item.normalizedName.compareTo(b.item.normalizedName),
-      );
-    }
     return ShoppingListSections._(
-      tileGroups: List.unmodifiable(<ShoppingListTileGroup>[
-        if (byShelf)
-          for (final group in groupByShoppingShelf(
-            tiles,
-            (tile) => tile.placement.shelf,
-          ))
-            (shelf: group.shelf, tiles: List.unmodifiable(group.items))
-        else if (tiles.isNotEmpty)
-          (shelf: null, tiles: List.unmodifiable(tiles)),
-      ]),
+      tileGroups: List.unmodifiable(
+        groupShoppingTiles(tiles, byShelf: byShelf),
+      ),
+      favoriteGroups: List.unmodifiable(
+        groupShoppingTiles(favorites, byShelf: byShelf),
+      ),
+      favoriteCount: favorites.length,
       cart: List.unmodifiable(cart),
-      saved: List.unmodifiable(saved),
       entryCount: entryCount,
       doneCount: doneCount,
     );
@@ -79,8 +109,9 @@ class ShoppingListSections {
 
   const new _({
     required this.tileGroups,
+    required this.favoriteGroups,
+    required this.favoriteCount,
     required this.cart,
-    required this.saved,
     required this.entryCount,
     required this.doneCount,
   });
@@ -92,12 +123,24 @@ class ShoppingListSections {
   /// Entries shown in the cart.
   final List<ShoppingListItem> cart;
 
-  /// Favorites and recurring items, independent of their list status.
-  final List<ShoppingListItem> saved;
+  /// The favorites that are not on the list, in their groups: the tiles of
+  /// the tab "Favoriten".
+  final List<ShoppingListTileGroup> favoriteGroups;
+
+  /// How many favorites are not on the list.
+  final int favoriteCount;
 
   /// Entries on the list, to buy or in the cart.
   final int entryCount;
 
   /// Entries in the cart, the ones ticked a moment ago included.
   final int doneCount;
+
+  /// Entries still to buy, as the tab "Liste" counts them.
+  int get openCount => entryCount - doneCount;
 }
+
+/// Whether [item] stands in the tab "Favoriten": a favorite that is not on
+/// the list. The one place that decides it.
+bool isInShoppingFavorites(ShoppingListItem item) =>
+    item.isFavorite && item.isArchived;

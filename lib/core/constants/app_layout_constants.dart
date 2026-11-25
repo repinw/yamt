@@ -108,12 +108,18 @@ abstract final class AppDurations {
   /// Slide to the neighbouring diary day after an arrow tap.
   static const Duration diaryDayPageSlide = Duration(milliseconds: 300);
 
+  /// The shopping list foot growing and shrinking: the tabs, the add line.
+  static const Duration shoppingFooter = Duration(milliseconds: 220);
+
   /// Opening and closing of the home side menu.
   static const Duration homeSlideMenu = Duration(milliseconds: 320);
 }
 
 /// Shared opacity values.
 abstract final class AppOpacities {
+  /// Opacity of the shopping list while its add line is open.
+  static const double shoppingDimmed = 0.35;
+
   /// Opacity of the snack bar handle on the snack bar color.
   static const double snackBarHandle = 0.3;
 
