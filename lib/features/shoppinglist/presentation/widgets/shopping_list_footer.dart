@@ -25,6 +25,7 @@ class ShoppingListFooter extends StatelessWidget {
     required this.onImport,
     required this.onFinish,
     this.addLabel,
+    this.favoritesTabKey,
     super.key,
   });
 
@@ -61,6 +62,9 @@ class ShoppingListFooter extends StatelessWidget {
   /// Finishes the trip; null while nothing is in the cart.
   final VoidCallback? onFinish;
 
+  /// Marks the label of the tab "Favoriten".
+  final GlobalKey? favoritesTabKey;
+
   /// The label of the add button, which says where an entry goes; the plain
   /// add label when null.
   final String? addLabel;
@@ -91,6 +95,7 @@ class ShoppingListFooter extends StatelessWidget {
                       counts: counts,
                       onSelected: onTab,
                       listTabKey: listTabKey,
+                      favoritesTabKey: favoritesTabKey,
                     ),
                   ),
           ),
