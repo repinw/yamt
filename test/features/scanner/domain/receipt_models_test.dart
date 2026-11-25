@@ -261,6 +261,42 @@ void main() {
       expect(suggesting.copyWith(candidates: const []).suggestion, isNull);
     });
 
+    test('withSelectedProduct and clearProduct clear isPrefilled', () {
+      const product = ProductCandidate(id: 'p1', name: 'Bananen');
+      const prefilled = ReceiptLineItem(
+        id: 'l',
+        rawName: 'Bananen Lose MT',
+        totalPrice: 1,
+        status: ReceiptItemStatus.confirmed,
+        matchedProduct: product,
+        isPrefilled: true,
+        candidates: [product],
+      );
+
+      expect(prefilled.withSelectedProduct(product).isPrefilled, isFalse);
+      expect(prefilled.clearProduct().isPrefilled, isFalse);
+    });
+
+    test('clearProduct suggests again with candidates, else unmatched', () {
+      const product = ProductCandidate(id: 'p1', name: 'Bananen');
+      const withCandidates = ReceiptLineItem(
+        id: 'l',
+        rawName: 'x',
+        totalPrice: 1,
+        status: ReceiptItemStatus.confirmed,
+        matchedProduct: product,
+        candidates: [product],
+      );
+      final cleared = withCandidates.clearProduct();
+      expect(cleared.status, ReceiptItemStatus.suggested);
+      expect(cleared.matchedProduct, isNull);
+      expect(cleared.suggestion, product);
+
+      final bare = withCandidates.copyWith(candidates: const []).clearProduct();
+      expect(bare.status, ReceiptItemStatus.unmatched);
+      expect(bare.suggestion, isNull);
+    });
+
     test('a suggesting line is open and does not block until accepted', () {
       const first = ProductCandidate(id: 'p1', name: 'Bananen lose');
       const line = ReceiptLineItem(

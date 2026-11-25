@@ -221,34 +221,80 @@ void main() {
       expect(alias.globalFoodItemId, 'g_milch_1');
     });
 
-    test(
-      'saveReceipt learns no alias from a trusted alias it applied',
-      () async {
-        final receipt = ScannedReceipt(
-          id: 'rec_101',
-          storeName: 'REWE',
-          dateTime: DateTime(2026, 9, 13, 14, 30),
-        );
+    group('learning from pre-filled lines', () {
+      final receipt = ScannedReceipt(
+        id: 'rec_101',
+        storeName: 'REWE',
+        dateTime: DateTime(2026, 9, 13, 14, 30),
+      );
+      final ownAlias = testMilchCandidate.copyWith(
+        source: CandidateSource.aliasExact,
+      );
 
+      ReceiptLineItem line({
+        required ProductCandidate product,
+        required bool isPrefilled,
+      }) => ReceiptLineItem(
+        id: 'line_1',
+        rawName: 'JA! VOLLM. 1L',
+        totalPrice: 1.19,
+        status: ReceiptItemStatus.confirmed,
+        matchedProduct: product,
+        isPrefilled: isPrefilled,
+      );
+
+      test('an untouched pre-filled line writes no alias', () async {
         await gateway.saveReceipt(
           receipt: receipt,
-          items: [
-            ReceiptLineItem(
-              id: 'line_1',
-              rawName: 'JA! VOLLM. 1L',
-              totalPrice: 1.19,
-              status: ReceiptItemStatus.confirmed,
-              matchedProduct: testMilchCandidate.copyWith(
-                source: CandidateSource.aliasExact,
-              ),
-            ),
-          ],
+          items: [line(product: ownAlias, isPrefilled: true)],
         );
 
         expect(invRepo.appendedItems, hasLength(1));
         expect(aliasRepo.appendedAliases, isEmpty);
-      },
-    );
+      });
+
+      test(
+        'the same product picked again on the line writes an alias',
+        () async {
+          final line0 = line(
+            product: ownAlias,
+            isPrefilled: true,
+          ).withSelectedProduct(ownAlias);
+
+          await gateway.saveReceipt(receipt: receipt, items: [line0]);
+
+          expect(aliasRepo.appendedAliases, hasLength(1));
+        },
+      );
+
+      test(
+        'another aliasExact candidate picked on the line writes an alias',
+        () async {
+          final other = ownAlias.copyWith(id: 'other-product', name: 'Anderes');
+          final replaced = line(
+            product: ownAlias,
+            isPrefilled: true,
+          ).withSelectedProduct(other);
+
+          await gateway.saveReceipt(receipt: receipt, items: [replaced]);
+
+          expect(aliasRepo.appendedAliases, hasLength(1));
+          expect(
+            aliasRepo.appendedAliases.single.globalFoodItemId,
+            'other-product',
+          );
+        },
+      );
+
+      test('an aliasExact source alone no longer skips the alias', () async {
+        await gateway.saveReceipt(
+          receipt: receipt,
+          items: [line(product: ownAlias, isPrefilled: false)],
+        );
+
+        expect(aliasRepo.appendedAliases, hasLength(1));
+      });
+    });
 
     test('saveReceipt keeps full nutrition and quality status on inventory '
         'and global item', () async {
