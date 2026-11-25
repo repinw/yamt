@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_sections.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_shelf.dart';
@@ -31,6 +32,11 @@ List<ShoppingListItem> _tiles(ShoppingListSections sections) => [
     for (final tile in group.tiles) tile.item,
 ];
 
+List<ShoppingListItem> _favorites(ShoppingListSections sections) => [
+  for (final group in sections.favoriteGroups)
+    for (final tile in group.tiles) tile.item,
+];
+
 List<ShoppingListItem> _groupItems(ShoppingListTileGroup group) => [
   for (final tile in group.tiles) tile.item,
 ];
@@ -41,7 +47,8 @@ void main() {
 
     expect(_tiles(sections), isEmpty);
     expect(sections.cart, isEmpty);
-    expect(sections.saved, isEmpty);
+    expect(sections.favoriteGroups, isEmpty);
+    expect((sections.favoriteCount, sections.openCount), (0, 0));
     expect((sections.entryCount, sections.doneCount), (0, 0));
   });
 
@@ -70,18 +77,52 @@ void main() {
     expect((sections.entryCount, sections.doneCount), (1, 0));
   });
 
-  test('saved holds favorites and recurring items, archived or not', () {
+  test('favorites are the saved entries that are not on the list (K64, '
+      'K66)', () {
     final sections = ShoppingListSections([
       _item('plain'),
       _item('fav', isFavorite: true),
       _item('repeat', repeatEveryDays: 7, isArchived: true),
       _item('both', isDone: true, isFavorite: true, repeatEveryDays: 3),
+      _item('gone', isFavorite: true, isArchived: true),
+      _item('goneDone', isFavorite: true, isArchived: true, isDone: true),
     ]);
 
-    expect(_ids(sections.saved), ['fav', 'repeat', 'both']);
+    expect(_ids(_favorites(sections)), ['gone', 'goneDone']);
+    expect(sections.favoriteCount, 2);
     expect(_ids(_tiles(sections)), ['plain', 'fav']);
     expect(_ids(sections.cart), ['both']);
     expect((sections.entryCount, sections.doneCount), (3, 1));
+    expect(sections.openCount, 2);
+  });
+
+  test('a favorite tile forgets the note and the meal of its last time', () {
+    final sections = ShoppingListSections([
+      _item('gone', isFavorite: true, isArchived: true).copyWith(
+        note: '500 g',
+        plannedFor: (day: DateTime(2026, 11, 17), mealType: MealType.dinner),
+      ),
+    ]);
+
+    final item = _favorites(sections).single;
+    expect((item.note, item.plannedFor), (null, null));
+  });
+
+  test('favorites stand under their shelves, or by name', () {
+    final items = [
+      _item('Milch', isFavorite: true, isArchived: true),
+      _item('Apfel', isFavorite: true, isArchived: true),
+    ];
+
+    final byShelf = ShoppingListSections(items);
+    final byName = ShoppingListSections(items, byShelf: false);
+
+    expect(
+      [for (final group in byShelf.favoriteGroups) group.shelf?.name],
+      ['produce', 'chilled'],
+    );
+    expect(byName.favoriteGroups.single.shelf, isNull);
+    expect(_ids(_favorites(byName)), ['Apfel', 'Milch']);
   });
 
   test('a just ticked entry stays a tile but counts as done', () {

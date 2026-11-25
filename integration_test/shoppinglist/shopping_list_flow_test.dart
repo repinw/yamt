@@ -10,7 +10,6 @@ import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_suggestion.dart';
 import 'package:yamt/features/shoppinglist/presentation/shopping_list_page.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_page_keys.dart';
-import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_suggestion_card.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../test/features/shoppinglist/support/fake_shopping_list_repository.dart';
@@ -25,7 +24,8 @@ ShoppingListItem _item(String id, String name) => ShoppingListItem(
   estimatedUnitPrice: 0,
 );
 
-Finder _tile(String id) => find.byKey(ShoppingListPageKeys.tile(id));
+/// The tile of the entry called [name].
+Finder _tile(String name) => find.byKey(ShoppingListPageKeys.tile(name));
 Finder _chip(String id) => find.byKey(ShoppingListPageKeys.cartChip(id));
 
 String _sheetQuantity(WidgetTester tester) =>
@@ -93,26 +93,25 @@ void main() {
           ),
         ),
       );
-      await _waitFor(tester, _tile('milk'));
-      await _waitForProgress(tester, '0 of 3 in the cart');
+      await _waitFor(tester, _tile('Milk'));
 
       // Tick two entries off; after the linger they sit in the cart.
-      await _tap(tester, _tile('milk'));
-      await _tap(tester, _tile('bread'));
+      await _tap(tester, _tile('Milk'));
+      await _tap(tester, _tile('Bread'));
       await tester.pump(AppShopping.tickLinger);
       await _waitFor(tester, _chip('milk'));
       await _waitFor(tester, _chip('bread'));
-      expect(_tile('milk'), findsNothing);
+      expect(_tile('Milk'), findsNothing);
       await _waitForProgress(tester, '2 of 3 in the cart');
 
       // Put one back.
       await _tap(tester, _chip('bread'));
-      await _waitFor(tester, _tile('bread'));
+      await _waitFor(tester, _tile('Bread'));
       expect(_chip('bread'), findsNothing);
       await _waitForProgress(tester, '1 of 3 in the cart');
 
       // Raise the quantity of an open entry in the sheet.
-      await tester.longPress(_tile('eggs'));
+      await tester.longPress(_tile('Eggs'));
       await _waitFor(tester, find.byKey(ShoppingListPageKeys.sheetQuantity));
       await tester.pumpAndSettle();
       await _tap(tester, find.byTooltip('Increase quantity'));
@@ -129,31 +128,22 @@ void main() {
         find.byKey(ShoppingListPageKeys.tileQuantity('eggs')),
       );
 
-      // Push the first suggestion back, then take the one that moved up.
-      final strip = find.byType(ShoppingSuggestionCard);
-      expect(
-        tester.widget<ShoppingSuggestionCard>(strip.first).suggestion.name,
-        'Oats',
-      );
-      await _tap(
-        tester,
-        find.descendant(
-          of: find.byKey(ShoppingListPageKeys.suggestion('oats|')),
-          matching: find.byType(IconButton),
-        ),
-      );
+      // The suggestions have their own tab: push one back, take the other.
+      await _tap(tester, find.text('Suggestions · 2'));
       await tester.pumpAndSettle();
-      expect(
-        tester.widget<ShoppingSuggestionCard>(strip.first).suggestion.name,
-        'Butter',
-      );
-      await _tap(
-        tester,
-        find.byKey(ShoppingListPageKeys.suggestion('butter|')),
-      );
+      expect(_tile('Oats'), findsOneWidget);
+      await _tap(tester, find.byTooltip('Move Oats to the back'));
+      await tester.pumpAndSettle();
+      expect(_tile('Oats'), findsOneWidget);
+      await _tap(tester, _tile('Butter'));
+      await tester.pumpAndSettle();
+      expect(_tile('Butter'), findsNothing);
+      expect(find.text('Suggestions · 1'), findsOneWidget);
+      await _tap(tester, find.text('List · 3'));
+      await tester.pumpAndSettle();
       await _waitForProgress(tester, '1 of 4 in the cart');
 
-      // Add two entries in the sheet, one with a count, and take one back.
+      // Add two entries in the line, one with a count, and take one back.
       await _tap(tester, find.byKey(ShoppingListPageKeys.addButton));
       await _waitFor(tester, find.byKey(ShoppingListPageKeys.addSheetField));
       await tester.pumpAndSettle();
@@ -173,7 +163,8 @@ void main() {
       await _waitFor(tester, find.byKey(ShoppingListPageKeys.addSheetAdded(1)));
       await _tap(tester, find.byKey(ShoppingListPageKeys.addSheetAdded(1)));
       await tester.pumpAndSettle();
-      await _tap(tester, find.byKey(ShoppingListPageKeys.addSheetDoneButton));
+      // The cross closes the line.
+      await _tap(tester, find.byIcon(Icons.close_rounded));
       await tester.pumpAndSettle();
       await _waitForProgress(tester, '1 of 5 in the cart');
 
@@ -196,9 +187,9 @@ void main() {
             matching: find.byType(Scrollable),
           )
           .first;
-      for (final id in ['bread', 'eggs']) {
-        await tester.scrollUntilVisible(_tile(id), 200, scrollable: list);
-        expect(_tile(id), findsOneWidget);
+      for (final name in ['Bread', 'Eggs']) {
+        await tester.scrollUntilVisible(_tile(name), 200, scrollable: list);
+        expect(_tile(name), findsOneWidget);
       }
       expect(repository.savedItems.map((item) => item.name), [
         'Bread',

@@ -30,72 +30,134 @@ ShoppingAddOffer _offer(
   choices: choices,
 );
 
+List<String> _names(ShoppingAddOffer offer) => [
+  for (final (:hit, placement: _) in offer.hits) hit.name,
+];
+
 void main() {
-  test('a name the catalog knows puts the new entry first', () {
-    final offer = _offer('Milch');
+  group('isTypedKnown', () {
+    test('is true for a name the catalog knows', () {
+      expect(_offer('Milch').isTypedKnown, isTrue);
+      expect(_offer('milch').isTypedKnown, isTrue);
+    });
 
-    expect(offer.isTypedFirst, isTrue);
-    expect(offer.hits, isNotEmpty);
-    expect(offer.typed.isAssigned, isTrue);
+    test('is true for a name known from a suggestion alone', () {
+      final offer = _offer(
+        'Xyzzy',
+        suggestions: const [
+          ShoppingSuggestion(name: 'xyzzy', purchaseCount: 2),
+        ],
+      );
+
+      expect(offer.isTypedKnown, isTrue);
+    });
+
+    test('is true for a name known from the list alone', () {
+      expect(_offer('Xyzzy', items: [_favorite('xyzzy')]).isTypedKnown, isTrue);
+    });
+
+    test('is false for the start of a name and for an unknown name', () {
+      expect(_offer('mi').isTypedKnown, isFalse);
+      expect(_offer('Zaubertrank').isTypedKnown, isFalse);
+    });
+
+    test('is false for empty text', () {
+      expect(_offer('').isTypedKnown, isFalse);
+      expect(_offer('   ').isTypedKnown, isFalse);
+    });
   });
 
-  test('a name known from a suggestion alone puts the new entry first', () {
-    final offer = _offer(
-      'Xyzzy',
-      suggestions: const [ShoppingSuggestion(name: 'xyzzy', purchaseCount: 2)],
-    );
+  group('hits and places', () {
+    test('a word start offers hits, and the typed text is placed too', () {
+      final offer = _offer('mi');
 
-    expect(offer.isTypedFirst, isTrue);
+      expect(offer.hits, isNotEmpty);
+      expect(offer.typed.isAssigned, isFalse);
+    });
+
+    test('a catalog name places the typed text on its shelf', () {
+      final offer = _offer('Milch');
+
+      expect(offer.typed.isAssigned, isTrue);
+      expect(offer.typed.shelf, lookUpShoppingCatalog('Milch')!.shelf);
+    });
+
+    test('empty text offers the favorites with their places', () {
+      final offer = _offer('', items: [_favorite('Milch'), _favorite('Brot')]);
+
+      expect(_names(offer), ['Milch', 'Brot']);
+      expect(
+        offer.hits.first.placement.shelf,
+        lookUpShoppingCatalog('Milch')!.shelf,
+      );
+    });
+
+    test('a shelf the household chose changes the places', () {
+      const chosen = ShoppingShelf.drinks;
+      expect(lookUpShoppingCatalog('Milch')!.shelf, isNot(chosen));
+      final choices = {shoppingCatalogKey('Milch'): chosen};
+
+      final typed = _offer('Milch', choices: choices);
+      final favorites = _offer(
+        '',
+        items: [_favorite('Milch')],
+        choices: choices,
+      );
+
+      expect(typed.typed.shelf, chosen);
+      expect(favorites.hits.single.placement.shelf, chosen);
+    });
   });
 
-  test('a word start puts the new entry after the hits', () {
-    final offer = _offer('mi');
+  group('shoppingAddPick', () {
+    test('a known typed name is added as typed, not as the first hit', () {
+      final offer = _offer('Milch');
 
-    expect(offer.isTypedFirst, isFalse);
-    expect(offer.hits, isNotEmpty);
-  });
+      expect(_names(offer).first, isNotEmpty);
+      final pick = shoppingAddPick('Milch', offer)!;
+      expect((pick.name, pick.brand), ('Milch', null));
+    });
 
-  test('ideas come from the shelf of the first hit and leave out the typed '
-      'text and the hits', () {
-    final offer = _offer('Milch');
-    final shown = {
-      shoppingCatalogKey('Milch'),
-      for (final (:hit, placement: _) in offer.hits)
-        shoppingCatalogKey(hit.name),
-    };
+    test('the typed text is trimmed', () {
+      final pick = shoppingAddPick('  Milch ', _offer('  Milch '))!;
 
-    expect(offer.ideaShelf, offer.hits.first.placement.shelf);
-    expect(offer.ideas, isNotEmpty);
-    for (final idea in offer.ideas) {
-      expect(idea.shelf, offer.ideaShelf);
-      expect(shown, isNot(contains(shoppingCatalogKey(idea.name))));
-    }
-  });
+      expect(pick.name, 'Milch');
+    });
 
-  test('empty text offers the favorites with their places and no ideas', () {
-    final offer = _offer('', items: [_favorite('Milch'), _favorite('Brot')]);
+    test('a word the search finds takes the first hit (K69)', () {
+      final offer = _offer('Banane');
 
-    expect(
-      [for (final (:hit, placement: _) in offer.hits) hit.name],
-      ['Milch', 'Brot'],
-    );
-    expect(
-      offer.hits.first.placement.shelf,
-      lookUpShoppingCatalog('Milch')!.shelf,
-    );
-    expect(offer.isTypedFirst, isFalse);
-    expect(offer.ideas, isEmpty);
-  });
+      expect(offer.isTypedKnown, isFalse);
+      final pick = shoppingAddPick('Banane', offer)!;
+      expect(pick.name, 'Bananen');
+    });
 
-  test('a shelf the household chose changes the places', () {
-    const chosen = ShoppingShelf.drinks;
-    expect(lookUpShoppingCatalog('Milch')!.shelf, isNot(chosen));
-    final choices = {shoppingCatalogKey('Milch'): chosen};
+    test('a name no hit matches is added as typed', () {
+      final offer = _offer('Zaubertrank');
 
-    final typed = _offer('Milch', choices: choices);
-    final favorites = _offer('', items: [_favorite('Milch')], choices: choices);
+      expect(offer.hits, isEmpty);
+      final pick = shoppingAddPick('Zaubertrank', offer)!;
+      expect(
+        (pick.name, pick.brand, pick.plannedFor),
+        ('Zaubertrank', null, null),
+      );
+    });
 
-    expect(typed.typed.shelf, chosen);
-    expect(favorites.hits.single.placement.shelf, chosen);
+    test('the first hit keeps its brand and its planned meal', () {
+      final offer = _offer(
+        'Qwer',
+        suggestions: const [
+          ShoppingSuggestion(name: 'Qwertz', brand: 'Arla', isOutOfStock: true),
+        ],
+      );
+
+      final pick = shoppingAddPick('Qwer', offer)!;
+      expect((pick.name, pick.brand), ('Qwertz', 'Arla'));
+    });
+
+    test('empty text picks nothing', () {
+      expect(shoppingAddPick('', _offer('')), isNull);
+      expect(shoppingAddPick('  ', _offer('  ')), isNull);
+    });
   });
 }

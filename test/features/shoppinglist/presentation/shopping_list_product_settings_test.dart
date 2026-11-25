@@ -1,125 +1,86 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/l10n/app_localizations_delegates.dart';
-import 'package:yamt/features/shoppinglist/data/shopping_list_repository.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
-import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_list_controller.dart';
-import 'package:yamt/features/shoppinglist/presentation/shopping_list_page.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_page_keys.dart';
-import 'package:yamt/l10n/app_localizations.dart';
 
-import '../support/fake_shopping_list_repository.dart';
+import '../acceptance/acceptance_harness.dart';
 
-Future<ProviderContainer> _pump(WidgetTester tester) async {
-  final repository = FakeShoppingListRepository();
-  final container = ProviderContainer(
-    overrides: [shoppingListRepositoryProvider.overrideWithValue(repository)],
-  );
-  addTearDown(container.dispose);
-  addTearDown(repository.dispose);
-  await container.read(shoppingListControllerProvider.future);
-  await container
-      .read(shoppingListControllerProvider.notifier)
-      .addItem(name: 'Milk');
-  await tester.pumpWidget(
-    UncontrolledProviderScope(
-      container: container,
-      child: const MaterialApp(
-        locale: Locale('en'),
-        localizationsDelegates: appLocalizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: ShoppingListPage(),
-      ),
-    ),
-  );
-  await tester.pumpAndSettle();
-  return container;
-}
+Future<ShoppingAcceptance> _pump(WidgetTester tester) =>
+    pumpShoppingPage(tester, items: [entry('Milk')]);
 
-Future<void> _openSheet(WidgetTester tester, String id) async {
-  await tester.longPress(find.byKey(ShoppingListPageKeys.tile(id)));
-  await tester.pumpAndSettle();
-}
+ShoppingListItem _milk(ShoppingAcceptance app) =>
+    app.repository.savedItems.singleWhere((item) => item.id == 'Milk');
 
-ShoppingListItem _milk(ProviderContainer container) =>
-    container.read(shoppingListControllerProvider).requireValue.single;
+Future<void> _openSheet(WidgetTester tester) =>
+    longPressAndSettle(tester, tileOf('Milk'));
 
 void main() {
-  testWidgets(
-    'favorite can be set in the sheet, removed from list and re-added',
-    (tester) async {
-      final container = await _pump(tester);
-      await _openSheet(tester, _milk(container).id);
-      await tester.tap(find.byKey(ShoppingListPageKeys.sheetFavorite));
-      await tester.pumpAndSettle();
-      expect(_milk(container).isFavorite, isTrue);
+  testWidgets('a favorite is set in the sheet, the entry taken off the list '
+      'and put back from the tab Favoriten', (tester) async {
+    final app = await _pump(tester);
+    await _openSheet(tester);
+    await tapAndSettle(tester, find.byKey(ShoppingListPageKeys.sheetFavorite));
+    expect(_milk(app).isFavorite, isTrue);
+    expect(find.text('Favorit entfernen'), findsOneWidget);
 
-      await tester.tap(find.byKey(ShoppingListPageKeys.sheetRemoveButton));
-      await tester.pumpAndSettle();
-      expect(find.text('Favorites & recurring items'), findsOneWidget);
-      expect(find.text('Milk'), findsOneWidget);
-      expect(_milk(container).isArchived, isTrue);
+    await tapAndSettle(
+      tester,
+      find.byKey(ShoppingListPageKeys.sheetRemoveButton),
+    );
+    expect(_milk(app).isArchived, isTrue);
+    expect(tileOf('Milk'), findsNothing);
 
-      await tester.tap(find.byTooltip('Add item'));
-      await tester.pumpAndSettle();
-      expect(_milk(container).quantity, 1);
-      expect(_milk(container).isArchived, isFalse);
-    },
-  );
+    await openTab(tester, 'Favoriten · 1');
+    await tapAndSettle(tester, tileOf('Milk'));
+    expect(_milk(app).quantity, 1);
+    expect(_milk(app).isArchived, isFalse);
+    expect(_milk(app).isFavorite, isTrue);
+  });
 
-  testWidgets('the menu of a saved product drops the favorite', (tester) async {
-    final container = await _pump(tester);
-    await _openSheet(tester, _milk(container).id);
-    await tester.tap(find.byKey(ShoppingListPageKeys.sheetFavorite));
-    await tester.pumpAndSettle();
-    await tester.tapAt(const Offset(5, 5));
-    await tester.pumpAndSettle();
+  testWidgets('the sheet drops the favorite again', (tester) async {
+    final app = await _pump(tester);
+    await _openSheet(tester);
+    await tapAndSettle(tester, find.byKey(ShoppingListPageKeys.sheetFavorite));
+    expect(_milk(app).isFavorite, isTrue);
 
-    await tester.tap(find.byTooltip('Item settings'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Remove favorite'));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byKey(ShoppingListPageKeys.sheetFavorite));
 
-    expect(_milk(container).isFavorite, isFalse);
+    expect(_milk(app).isFavorite, isFalse);
+    expect(find.text('Als Favorit speichern'), findsOneWidget);
   });
 
   testWidgets('schedule dialog validates input, saves and stops a recurrence', (
     tester,
   ) async {
-    final container = await _pump(tester);
-    await _openSheet(tester, _milk(container).id);
-    await tester.tap(find.byKey(ShoppingListPageKeys.sheetSchedule));
-    await tester.pumpAndSettle();
+    final app = await _pump(tester);
+    await _openSheet(tester);
+    await tapAndSettle(tester, find.byKey(ShoppingListPageKeys.sheetSchedule));
     await tester.enterText(find.byType(TextFormField).first, '0');
-    await tester.tap(find.text('Save'));
-    await tester.pumpAndSettle();
-    expect(find.text('Enter a number from 1 to 365.'), findsOneWidget);
+    await tapAndSettle(tester, find.text('Speichern'));
+    expect(
+      find.text('Bitte eine Zahl von 1 bis 365 eingeben.'),
+      findsOneWidget,
+    );
     await tester.enterText(find.byType(TextFormField).first, '14');
     await tester.enterText(find.byType(TextFormField).last, '3');
-    await tester.tap(find.text('Save'));
-    await tester.pumpAndSettle();
-    final item = _milk(container);
+    await tapAndSettle(tester, find.text('Speichern'));
+    final item = _milk(app);
     expect(item.repeatEveryDays, 14);
     expect(item.repeatQuantity, 3);
-    expect(find.textContaining('3 items every 14 days'), findsWidgets);
-    await tester.tap(find.byKey(ShoppingListPageKeys.sheetSchedule));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Stop repeating'));
-    await tester.pumpAndSettle();
-    expect(_milk(container).repeatEveryDays, 0);
+    expect(find.textContaining('3 Stück alle 14 Tage'), findsWidgets);
+    await tapAndSettle(tester, find.byKey(ShoppingListPageKeys.sheetSchedule));
+    await tapAndSettle(tester, find.text('Dauerauftrag beenden'));
+    expect(_milk(app).repeatEveryDays, 0);
   });
 
   testWidgets('canceling schedule leaves saved settings unchanged', (
     tester,
   ) async {
-    final container = await _pump(tester);
-    await _openSheet(tester, _milk(container).id);
-    await tester.tap(find.byKey(ShoppingListPageKeys.sheetSchedule));
-    await tester.pumpAndSettle();
+    final app = await _pump(tester);
+    await _openSheet(tester);
+    await tapAndSettle(tester, find.byKey(ShoppingListPageKeys.sheetSchedule));
     await tester.enterText(find.byType(TextFormField).first, '30');
-    await tester.tap(find.text('Cancel'));
-    await tester.pumpAndSettle();
-    expect(_milk(container).repeatEveryDays, 0);
+    await tapAndSettle(tester, find.text('Abbrechen'));
+    expect(app.repository.savedItems, isEmpty);
   });
 }

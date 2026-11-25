@@ -233,10 +233,10 @@ void main() {
       expect(find.byType(ShoppingListPage), findsOneWidget);
 
       // Tick both entries off.
-      await _waitFor(tester, find.byKey(ShoppingListPageKeys.tile('milk')));
-      await tester.tap(find.byKey(ShoppingListPageKeys.tile('milk')));
+      await _waitFor(tester, find.byKey(ShoppingListPageKeys.tile('Milk')));
+      await tester.tap(find.byKey(ShoppingListPageKeys.tile('Milk')));
       await tester.pump(const Duration(milliseconds: 100));
-      await tester.tap(find.byKey(ShoppingListPageKeys.tile('soap')));
+      await tester.tap(find.byKey(ShoppingListPageKeys.tile('Soap')));
       await tester.pump(AppShopping.tickLinger);
       await _waitFor(tester, find.byKey(ShoppingListPageKeys.cartChip('milk')));
       await _waitFor(tester, find.byKey(ShoppingListPageKeys.cartChip('soap')));

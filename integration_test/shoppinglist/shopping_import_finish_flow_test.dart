@@ -96,10 +96,13 @@ void main() {
         ),
       ),
     );
-    await _waitFor(tester, find.byKey(ShoppingListPageKeys.tile('milk')));
+    await _waitFor(tester, find.byKey(ShoppingListPageKeys.tile('Milch')));
 
     // Paste a list: Milch is on the list already, so only Hackfleisch is
-    // picked.
+    // picked. "Import" stands in the open add line.
+    await _tap(tester, find.byKey(ShoppingListPageKeys.addButton));
+    await _waitFor(tester, find.byKey(ShoppingListPageKeys.addLine));
+    await tester.pumpAndSettle();
     await _tap(tester, find.byKey(ShoppingListPageKeys.importButton));
     await _waitFor(tester, find.byType(ShoppingImportPage));
     await tester.enterText(
@@ -121,8 +124,8 @@ void main() {
     expect(repository.savedItems.last.note, '500 g');
 
     // Put the minced meat in the cart and finish; the receipt comes later.
-    final mince = repository.savedItems.last.id;
-    await _tap(tester, find.byKey(ShoppingListPageKeys.tile(mince)));
+    await tester.pumpAndSettle();
+    await _tap(tester, find.byKey(ShoppingListPageKeys.tile('Hackfleisch')));
     await _waitForProgress(tester, '1 of 2 in the cart');
     await _tap(tester, find.byKey(ShoppingListPageKeys.finishButton));
     await _waitFor(tester, find.byType(ShoppingListFinishPage));
@@ -135,7 +138,7 @@ void main() {
     // leaves the household list alone.
     await _tap(tester, find.byKey(ShoppingListPageKeys.scope('private')));
     await tester.pumpAndSettle();
-    expect(find.byKey(ShoppingListPageKeys.tile('milk')), findsNothing);
+    expect(find.byKey(ShoppingListPageKeys.tile('Milch')), findsNothing);
     await _tap(tester, find.byKey(ShoppingListPageKeys.addButton));
     await tester.pumpAndSettle();
     await tester.enterText(
@@ -145,7 +148,8 @@ void main() {
     await tester.pump();
     await _tap(tester, find.byKey(ShoppingListPageKeys.addSheetNewEntry));
     await tester.pumpAndSettle();
-    await _tap(tester, find.byKey(ShoppingListPageKeys.addSheetDoneButton));
+    // The cross closes the line.
+    await _tap(tester, find.byIcon(Icons.close_rounded));
     await tester.pumpAndSettle();
     expect(repository.savedItems.map((item) => (item.name, item.isPrivate)), [
       ('Milch', false),
