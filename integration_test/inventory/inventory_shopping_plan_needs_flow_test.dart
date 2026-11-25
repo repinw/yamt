@@ -103,10 +103,15 @@ void main() {
       ),
     );
 
-    final add = find.byKey(ShoppingListPageKeys.suggestion('haferflocken|'));
-    for (var i = 0; i < 50 && add.evaluate().isEmpty; i++) {
+    // The suggestions have their own tab, with the count of what is missing.
+    final tab = find.text('Suggestions · 1');
+    for (var i = 0; i < 50 && tab.evaluate().isEmpty; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
+    expect(tab, findsOneWidget);
+    await tester.tap(tab);
+    await tester.pumpAndSettle();
+    final add = find.byKey(ShoppingListPageKeys.tile('Haferflocken'));
     expect(add, findsOneWidget);
     // 100 g in stock cover a third of the 300 g plan.
     expect(find.textContaining('For Thu · Breakfast'), findsOneWidget);

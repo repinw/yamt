@@ -10,7 +10,6 @@ import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/presentation/inventory_shopping_list_page.dart';
 import 'package:yamt/features/shoppinglist/data/shopping_list_repository.dart';
-import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_page_keys.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../../helpers/inventory_item_whole_list_writes.dart';
@@ -70,7 +69,7 @@ Future<FakeShoppingListRepository> _pump(
     UncontrolledProviderScope(
       container: container,
       child: const MaterialApp(
-        locale: Locale('en'),
+        locale: Locale('de'),
         localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: InventoryShoppingListPage(),
@@ -81,18 +80,45 @@ Future<FakeShoppingListRepository> _pump(
   return repository;
 }
 
+CalorieEntry _plan(DateTime day) => CalorieEntry.create(
+  id: 'plan',
+  userId: 'user-1',
+  name: 'Milk',
+  mealType: MealType.breakfast,
+  consumedAmount: 200,
+  consumedUnit: ConsumedUnit.milliliters,
+  per100Kcal: 50,
+  per100Protein: 3,
+  per100Carbs: 5,
+  per100Fat: 2,
+  sourceInventoryItemId: 'milk',
+  loggedAt: day,
+  createdAt: day,
+  updatedAt: day,
+);
+
+Future<void> _openSuggestions(WidgetTester tester, String label) async {
+  await tester.tap(find.text(label));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets(
     'integrated page reads inventory and adds a low-stock suggestion',
     (tester) async {
       final repository = await _pump(tester, _StockRepository());
-      expect(find.text('Out of stock'), findsOneWidget);
-      expect(find.text('Low stock'), findsNothing);
+      expect(find.text('Milk'), findsNothing);
+      await _openSuggestions(tester, 'Vorschläge · 1');
+      expect(find.text('Aufgebraucht'), findsOneWidget);
+      expect(find.text('Fast leer'), findsNothing);
       expect(find.text('Milk'), findsOneWidget);
-      await tester.tap(find.byKey(ShoppingListPageKeys.suggestion('milk|')));
+
+      await tester.tap(find.text('Milk'));
       await tester.pumpAndSettle();
+
       expect(repository.savedItems.single.name, 'Milk');
-      expect(find.text('Out of stock'), findsNothing);
+      expect(find.text('Aufgebraucht'), findsNothing);
+      expect(find.text('Liste · 1'), findsOneWidget);
     },
   );
 
@@ -101,47 +127,36 @@ void main() {
     (tester) async {
       final stock = _StockRepository()..fail = true;
       await _pump(tester, stock);
-      expect(find.text('Your shopping list is empty.'), findsOneWidget);
-      final suggestionsRetry = find.descendant(
-        of: find.byKey(const ValueKey('shopping-suggestions')),
-        matching: find.text('Reload suggestions'),
-      );
+      expect(find.text('Noch nichts auf der Liste.'), findsOneWidget);
+      await _openSuggestions(tester, 'Vorschläge · 0');
+      final suggestionsRetry = find.text('Vorschläge erneut laden');
       expect(suggestionsRetry, findsOneWidget);
       stock.fail = false;
       final watchesBefore = stock.watchCount;
+
       await tester.tap(suggestionsRetry);
       await tester.pumpAndSettle();
+
       // The plan needs read the stock too, so it loads more than once.
       expect(stock.watchCount, greaterThan(watchesBefore));
       expect(find.text('Milk'), findsOneWidget);
     },
   );
 
-  testWidgets('a plan the Vorrat cannot cover leads the strip with its meal', (
+  testWidgets('a plan the Vorrat cannot cover leads the tab with its meal', (
     tester,
   ) async {
     final tomorrow = _now.add(const Duration(days: 1));
-    final plan = CalorieEntry.create(
-      id: 'plan',
-      userId: 'user-1',
-      name: 'Milk',
-      mealType: MealType.breakfast,
-      consumedAmount: 200,
-      consumedUnit: ConsumedUnit.milliliters,
-      per100Kcal: 50,
-      per100Protein: 3,
-      per100Carbs: 5,
-      per100Fat: 2,
-      sourceInventoryItemId: 'milk',
-      loggedAt: tomorrow,
-      createdAt: tomorrow,
-      updatedAt: tomorrow,
+    final repository = await _pump(
+      tester,
+      _StockRepository(),
+      plans: [_plan(tomorrow)],
     );
-    final repository = await _pump(tester, _StockRepository(), plans: [plan]);
 
-    expect(find.text('For Thu · Breakfast'), findsOneWidget);
-    expect(find.text('Out of stock'), findsNothing);
-    await tester.tap(find.byKey(ShoppingListPageKeys.suggestion('milk|')));
+    await _openSuggestions(tester, 'Vorschläge · 1');
+    expect(find.text('Für Do · Frühstück'), findsOneWidget);
+    expect(find.text('Aufgebraucht'), findsNothing);
+    await tester.tap(find.text('Milk'));
     await tester.pumpAndSettle();
 
     expect(repository.savedItems.single.name, 'Milk');
@@ -149,9 +164,9 @@ void main() {
       day: DateTime(2026, 10, 8),
       mealType: MealType.breakfast,
     ));
-    expect(find.byKey(ShoppingListPageKeys.suggestion('milk|')), findsNothing);
+    await _openSuggestions(tester, 'Liste · 1');
     // The planned meal shows on the tile.
-    expect(find.text('For Thu · Breakfast'), findsOneWidget);
+    expect(find.text('Für Do · Frühstück'), findsOneWidget);
   });
 
   testWidgets('plans that fail to load say so, and retry loads them', (
@@ -159,50 +174,31 @@ void main() {
   ) async {
     final plans = FakePlannedEntryRepository()..loadShouldFail = true;
     await _pump(tester, _StockRepository(), planRepository: plans);
+    await _openSuggestions(tester, 'Vorschläge · 0');
 
-    expect(find.text('Reload suggestions'), findsOneWidget);
+    expect(find.text('Vorschläge erneut laden'), findsOneWidget);
     plans.loadShouldFail = false;
-    await tester.tap(find.text('Reload suggestions'));
+    await tester.tap(find.text('Vorschläge erneut laden'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Reload suggestions'), findsNothing);
-    expect(find.text('Out of stock'), findsOneWidget);
+    expect(find.text('Vorschläge erneut laden'), findsNothing);
+    expect(find.text('Aufgebraucht'), findsOneWidget);
   });
 
-  testWidgets('a stock failure under a plan recovers on the strip retry', (
+  testWidgets('a stock failure under a plan recovers on the tab retry', (
     tester,
   ) async {
     final tomorrow = _now.add(const Duration(days: 1));
     final stock = _StockRepository()..fail = true;
-    await _pump(
-      tester,
-      stock,
-      plans: [
-        CalorieEntry.create(
-          id: 'plan',
-          userId: 'user-1',
-          name: 'Milk',
-          mealType: MealType.breakfast,
-          consumedAmount: 200,
-          consumedUnit: ConsumedUnit.milliliters,
-          per100Kcal: 50,
-          per100Protein: 3,
-          per100Carbs: 5,
-          per100Fat: 2,
-          sourceInventoryItemId: 'milk',
-          loggedAt: tomorrow,
-          createdAt: tomorrow,
-          updatedAt: tomorrow,
-        ),
-      ],
-    );
-    expect(find.text('Reload suggestions'), findsOneWidget);
+    await _pump(tester, stock, plans: [_plan(tomorrow)]);
+    await _openSuggestions(tester, 'Vorschläge · 0');
+    expect(find.text('Vorschläge erneut laden'), findsOneWidget);
 
     stock.fail = false;
-    await tester.tap(find.text('Reload suggestions'));
+    await tester.tap(find.text('Vorschläge erneut laden'));
     await tester.pumpAndSettle();
 
-    expect(find.text('For Thu · Breakfast'), findsOneWidget);
-    expect(find.text('Reload suggestions'), findsNothing);
+    expect(find.text('Für Do · Frühstück'), findsOneWidget);
+    expect(find.text('Vorschläge erneut laden'), findsNothing);
   });
 }
