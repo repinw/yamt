@@ -663,3 +663,15 @@ When: I type "Milch" in the add line and press Enter.
 Then: "Milch" has quantity 3; there is one entry "Milch", and "Milchreis" is not on the list.
 Must not: a second entry "Milch".
 Not decided: what happens when "Milch" is ticked off ("Im Wagen") and I type it again.
+
+### K76 – "Vorschläge" shows each item once, whatever the brand
+Source: phone findings of the user 2026-11-25 (decision note): „vorschläge sind massiv überfüllt“, „item sind nicht zusammengefasst. räucherlachs von 3 unterschiedlichen marken, skyr in sämtlichen varianten, ganz viel magerquark von sämtlichen anbietern“, „4x lasagne“.
+Given: the Vorrat had "Räucherlachs" from 3 different brands, "Magerquark" from 4 different brands and "Lasagne" 4 times, all of them used up, and none of them is on the list.
+When: I open the tab "Vorschläge".
+Then: "Räucherlachs", "Magerquark" and "Lasagne" each stand there as one tile, and the count on the tab counts each of them once.
+Must not: two tiles of the same item side by side, e.g. "Lasagne" four times.
+Not decided: the name of the tile when the Vorrat items differ in more than the brand. Proposal of the building session (the decision note marks it as not yet confirmed): the catalog name under which the item would land on the list (K58).
+Not decided: whether sorts become one tile, e.g. "Skyr Vanille" and "Skyr Natur" as one tile "Skyr".
+Not decided: the reason under the name (K31) of a merged tile. Proposal of the coordinator, not confirmed by the user: "Aufgebraucht" only when no pack of any brand of the item is left in the Vorrat; otherwise "Fast leer", or no suggestion at all.
+Not decided: which brand lands on the list when I tap a merged tile (K33). Proposal of the coordinator, not confirmed by the user: no brand.
+Not decided: whether × on a merged tile (K32) sends the whole item to the end of the queue.
