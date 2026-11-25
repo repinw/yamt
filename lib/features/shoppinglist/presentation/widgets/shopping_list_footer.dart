@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/constants/app_shopping_constants.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_suggestion.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_add_line.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_page_keys.dart';
@@ -72,6 +73,9 @@ class ShoppingListFooter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final stacked =
+        MediaQuery.textScalerOf(context).scale(1) >=
+        AppShopping.addSideLargeTextScale;
     return SafeArea(
       minimum: const EdgeInsets.fromLTRB(
         AppSpacing.xxl,
@@ -99,6 +103,7 @@ class ShoppingListFooter extends StatelessWidget {
                     ),
                   ),
           ),
+          if (isAdding && stacked) _sideButtons(l10n, row: true),
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
@@ -123,36 +128,58 @@ class ShoppingListFooter extends StatelessWidget {
                         ),
                 ),
               ),
-              if (isAdding || onFinish != null) ...[
+              if (!stacked && (isAdding || onFinish != null)) ...[
                 const SizedBox(width: AppSpacing.xs),
-                IntrinsicWidth(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (isAdding)
-                        FilledButton.tonalIcon(
-                          key: ShoppingListPageKeys.importButton,
-                          onPressed: onImport,
-                          icon: const Icon(Icons.playlist_add_rounded),
-                          label: Text(l10n.shoppingAddLineImportAction),
-                        ),
-                      if (isAdding && onFinish != null)
-                        const SizedBox(height: AppSpacing.xs),
-                      if (onFinish != null)
-                        FilledButton(
-                          key: ShoppingListPageKeys.finishButton,
-                          onPressed: onFinish,
-                          child: Text(l10n.shoppingListFinishAction),
-                        ),
-                    ],
-                  ),
-                ),
+                IntrinsicWidth(child: _sideButtons(l10n, row: false)),
               ],
             ],
           ),
         ],
       ),
+    );
+  }
+
+  /// "Import" while the line is open and "Fertig" while the cart is full:
+  /// in a column beside the line, or in a row above it at large text.
+  Widget _sideButtons(AppLocalizations l10n, {required bool row}) {
+    final import = isAdding
+        ? FilledButton.tonalIcon(
+            key: ShoppingListPageKeys.importButton,
+            onPressed: onImport,
+            icon: const Icon(Icons.playlist_add_rounded),
+            label: Text(l10n.shoppingAddLineImportAction),
+          )
+        : null;
+    final finish = onFinish == null
+        ? null
+        : FilledButton(
+            key: ShoppingListPageKeys.finishButton,
+            onPressed: onFinish,
+            child: Text(l10n.shoppingListFinishAction),
+          );
+    final buttons = [?import, ?finish];
+    if (row) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+        child: Row(
+          children: [
+            for (var i = 0; i < buttons.length; i++) ...[
+              if (i > 0) const SizedBox(width: AppSpacing.xs),
+              Expanded(child: buttons[i]),
+            ],
+          ],
+        ),
+      );
+    }
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var i = 0; i < buttons.length; i++) ...[
+          if (i > 0) const SizedBox(height: AppSpacing.xs),
+          buttons[i],
+        ],
+      ],
     );
   }
 }

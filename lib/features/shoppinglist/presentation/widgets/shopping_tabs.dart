@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_page_keys.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// The three tabs of the shopping list.
@@ -54,15 +55,22 @@ class ShoppingTabs extends StatelessWidget {
         for (final tab in ShoppingTab.values)
           ButtonSegment(
             value: tab,
-            label: Text(
-              label(tab),
+            label: KeyedSubtree(
               key: switch (tab) {
-                ShoppingTab.list => listTabKey,
-                ShoppingTab.favorites => favoritesTabKey,
-                ShoppingTab.suggestions => null,
+                ShoppingTab.list => ShoppingListPageKeys.listTab,
+                ShoppingTab.suggestions => ShoppingListPageKeys.suggestionsTab,
+                ShoppingTab.favorites => ShoppingListPageKeys.favoritesTab,
               },
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+              child: Text(
+                label(tab),
+                key: switch (tab) {
+                  ShoppingTab.list => listTabKey,
+                  ShoppingTab.favorites => favoritesTabKey,
+                  ShoppingTab.suggestions => null,
+                },
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ),
       ],
