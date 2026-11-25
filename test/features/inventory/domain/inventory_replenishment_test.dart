@@ -136,4 +136,68 @@ void main() {
     ], _now);
     expect(results.map((item) => item.name), ['Bread', 'Milk']);
   });
+
+  group('isInventoryFoodLow (K4)', () {
+    // Packs of 500 g of one food, with [left] g left in each.
+    InventoryItem pack(
+      String id,
+      int left, {
+      String name = 'Magerquark',
+      String? brand,
+    }) => _item(id, name: name, brand: brand, initial: 500, remaining: left);
+
+    bool isLow(List<InventoryItem> items, [InventoryItem? of]) =>
+        isInventoryFoodLow(items, of ?? items.first, _now);
+
+    test('a quarter of one pack is low, a little more is not', () {
+      expect(isLow([pack('a', 125)]), isTrue);
+      expect(isLow([pack('a', 100)]), isTrue);
+      expect(isLow([pack('a', 126)]), isFalse);
+      expect(isLow([pack('a', 300)]), isFalse);
+    });
+
+    test('an empty pack is low', () {
+      expect(isLow([pack('a', 0)]), isTrue);
+    });
+
+    test('a food without any pack in the Vorrat is low', () {
+      final eaten = pack('a', 200);
+
+      expect(isLow(const [], eaten), isTrue);
+      expect(isLow([pack('b', 500, name: 'Haferflocken')], eaten), isTrue);
+    });
+
+    test('all packs of the food count together', () {
+      expect(isLow([pack('a', 60), pack('b', 60)]), isTrue);
+      expect(isLow([pack('a', 100), pack('b', 500), pack('c', 500)]), isFalse);
+      expect(isLow([pack('a', 100), pack('b', 500)]), isFalse);
+    });
+
+    test('another food does not count', () {
+      final items = [pack('a', 100), pack('b', 500, name: 'Haferflocken')];
+
+      expect(isLow(items), isTrue);
+    });
+
+    test('another brand of the food does not count', () {
+      final items = [
+        pack('a', 100, brand: 'Arla'),
+        pack('b', 500, brand: 'Weihenstephan'),
+      ];
+
+      expect(isLow(items), isTrue);
+    });
+
+    test('is the rule of the suggestion "Fast leer"', () {
+      for (final left in [0, 100, 125, 126, 300, 500]) {
+        final items = [pack('a', left)];
+
+        expect(
+          isInventoryFoodLow(items, items.first, _now),
+          inventoryReplenishment(items, _now).any((hit) => hit.isLowStock),
+          reason: '$left g left',
+        );
+      }
+    });
+  });
 }
