@@ -493,11 +493,14 @@ When I put the missing ingredients of a recipe that asks for "1 mittlere Zwiebel
 Must not: an entry "Zwiebel" beside "Zwiebeln", or a second entry "Zwiebeln".
 
 ### K59 – Two recipes with the same ingredient add up
-Source: user decision 2026-11-17.
-Given: the catalog has "Zwiebeln"; one recipe asks for "1 mittlere Zwiebel", another for "2 kleine Zwiebeln".
+Source: user decision 2026-11-17; user decision 2026-11-25 (the count of pieces comes from the recipe's structured line, amount with the unit "Stück", not from its text; no word list for size words, so it holds the same in every language; lines in g or ml and lines typed by hand stay as they are). Made precise 2026-11-25.
+Given: the catalog has "Zwiebeln"; one recipe has the line "1 mittlere Zwiebel" with amount 1 and unit "Stück", another the line "2 kleine Zwiebeln" with amount 2 and unit "Stück".
 When: I put the missing ingredients of both recipes on the list.
 Then: there is one entry "Zwiebeln" with the note "1 mittlere, 2 kleine" and quantity 3×.
 Must not: two entries, or quantity 2× (one per recipe).
+The quantity is the sum of the amounts in "Stück" of the recipe lines; the words "mittlere" and "kleine" play no part in it (project rule: no word lists in matchers).
+Lines in g or ml (K34: "200 g Karotten" gives 1× with the note "200 g") and lines typed by hand stay as before.
+Not decided: the line of a missing ingredient of a prepared meal carries only text, with no amount and no unit; whether and how it counts toward the quantity is open.
 
 ## Added 2026-11-17 from the criteria note
 

@@ -68,7 +68,7 @@ All packs below are of "Magerquark", 500 g each. A quarter of one pack is 125 g.
 Not decided: the mark when the packs of one food have different sizes; foods counted in pieces rather than grams.
 
 ### K5 – "Auf die Liste" puts the food on the shopping list once
-Source: proposal of the building session on 2026-11-25, named to the user twice without an objection, but without an explicit yes (decision note); the user's wording of the button, decision 2026-11-25.
+Source: user decision 2026-11-25 ("Auf die Liste" puts the Vorrat name with quantity 1 on the shopping list; when the food is already there, the question does not come; user: „ja“).
 Given: "Magerquark" is not on the shopping list, and the question of K1 shows after eating it.
 When: I tap "Auf die Liste".
 Then: the shopping list has an open entry "Magerquark" (the name of the Vorrat item) with quantity 1.
