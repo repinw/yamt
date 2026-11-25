@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -106,4 +108,83 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(list.savedItems, isEmpty);
   });
+
+  testWidgets('the question still shows when the page of the eat closes '
+      'before the slow stock read answers (K2)', (tester) async {
+    final vorrat = _SlowVorrat([_pack(125)]);
+    final list = FakeShoppingListRepository();
+    addTearDown(list.dispose);
+    final container = ProviderContainer(
+      overrides: [
+        inventoryItemRepositoryProvider.overrideWithValue(vorrat),
+        shoppingListRepositoryProvider.overrideWithValue(list),
+        clockProvider.overrideWithValue(() => _now),
+      ],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          locale: const Locale('de'),
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Builder(
+            builder: (home) => Scaffold(
+              body: TextButton(
+                onPressed: () => Navigator.of(home).push(
+                  MaterialPageRoute<void>(
+                    builder: (page) => Scaffold(
+                      body: TextButton(
+                        onPressed: () {
+                          unawaited(
+                            InventoryLowStockFlow.ask(
+                              page,
+                              container,
+                              _pack(325),
+                              200,
+                            ),
+                          );
+                          Navigator.of(page).pop();
+                        },
+                        child: const Text('eat'),
+                      ),
+                    ),
+                  ),
+                ),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('eat'));
+    await tester.pumpAndSettle();
+    expect(find.text('open'), findsOneWidget, reason: 'the page is closed');
+
+    vorrat.answer.complete();
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Vorrat ist bald leer, auf Einkaufsliste setzen?'),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+}
+
+class _SlowVorrat extends FakeInventoryItemRepository {
+  new(super.items);
+
+  /// Completed by the test when the read may answer.
+  final answer = Completer<void>();
+
+  @override
+  Future<List<InventoryItem>> readAll() async {
+    await answer.future;
+    return await super.readAll();
+  }
 }
