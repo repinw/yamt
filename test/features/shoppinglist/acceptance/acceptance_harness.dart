@@ -171,15 +171,123 @@ Finder cartChipOf(String id) => find.byKey(ShoppingListPageKeys.cartChip(id));
 Finder textIn(Finder of, String text) =>
     find.descendant(of: of, matching: find.text(text));
 
-/// Types [text] into the field of the add sheet.
+/// The add line: the place where "Artikel hinzufügen" grows into the input.
+///
+/// Assumed key (the builder provides it): the container of the open add line
+/// with its input, its hit rows, the rows of added items and its close
+/// button. "Import" and "Fertig" stand beside it, not inside.
+const addLineKey = Key('shopping_list_add_line');
+
+/// The open add line.
+Finder get addLine => find.byKey(addLineKey);
+
+/// The input of the open add line; the page has no other text field.
+Finder get addInput => find.byType(TextField);
+
+/// Types [text] into the input of the add line.
 Future<void> typeInAddField(WidgetTester tester, String text) async {
-  await tester.enterText(find.byKey(ShoppingListPageKeys.addSheetField), text);
+  expect(addInput, findsOneWidget, reason: 'the add line has its input');
+  await tester.enterText(addInput, text);
   await settle(tester);
 }
 
-/// Opens the add sheet.
-Future<void> openAddSheet(WidgetTester tester) async {
+/// Opens the add line with a tap on "Artikel hinzufügen".
+Future<void> openAddLine(WidgetTester tester) async {
+  expect(
+    find.byKey(ShoppingListPageKeys.addButton),
+    findsOneWidget,
+    reason: 'the button Artikel hinzufügen is there',
+  );
   await tapAndSettle(tester, find.byKey(ShoppingListPageKeys.addButton));
+}
+
+/// Taps the x that closes the open add line.
+Future<void> closeAddLine(WidgetTester tester) async {
+  expect(addLine, findsOneWidget, reason: 'the add line is open');
+  expect(
+    closeIconIn(addLine),
+    findsWidgets,
+    reason: 'the add line has an x to close it',
+  );
+  await tapAndSettle(
+    tester,
+    find.descendant(of: addLine, matching: _closeIcon).first,
+  );
+}
+
+final Finder _closeIcon = find.byWidgetPredicate(
+  (widget) =>
+      widget is Icon &&
+      (widget.icon == Icons.close || widget.icon == Icons.close_rounded),
+  description: 'a close icon',
+);
+
+/// The close icon inside [of].
+Finder closeIconIn(Finder of) => find.descendant(of: of, matching: _closeIcon);
+
+/// The icons that read as a plus.
+final plusIcons = <IconData>{
+  Icons.add,
+  Icons.add_rounded,
+  Icons.add_circle_outline,
+  Icons.add_circle_outline_rounded,
+  Icons.add_circle,
+  Icons.add_circle_rounded,
+};
+
+/// A plus, as an icon or as the character "+", inside [of].
+Finder plusIn(Finder of) => find.descendant(
+  of: of,
+  matching: find.byWidgetPredicate(
+    (widget) =>
+        (widget is Icon && plusIcons.contains(widget.icon)) ||
+        (widget is Text && (widget.data ?? '').trim().startsWith('+')),
+    description: 'a plus',
+  ),
+);
+
+/// Types [text] into the add line and presses Enter.
+Future<void> typeAndSubmit(WidgetTester tester, String text) async {
+  await typeInAddField(tester, text);
+  await tester.testTextInput.receiveAction(TextInputAction.done);
+  await settle(tester);
+}
+
+/// The rows of the add line (its hits, its offers, the row that adds the
+/// typed text), top to bottom. Assumed: each row is a [ListTile].
+Finder get addLineRows =>
+    find.descendant(of: addLine, matching: find.byType(ListTile));
+
+/// The row of the add line that shows [name] as its title.
+Finder addLineRow(String name) =>
+    find.descendant(of: addLine, matching: find.widgetWithText(ListTile, name));
+
+/// The titles of the rows of the add line, top to bottom.
+List<String> addLineRowTitles(WidgetTester tester) => [
+  for (final tile in tester.widgetList<ListTile>(addLineRows))
+    ((tile.title as Text?)?.data ?? ''),
+];
+
+/// The label of an item just added: "+ Bananen", above the input.
+Finder addedLabel(String name) => find.text('+ $name');
+
+/// The text in the input of the add line.
+String addInputText(WidgetTester tester) =>
+    tester.widget<TextField>(addInput).controller?.text ?? '';
+
+/// Whether a sheet or a dialog is open.
+bool sheetOrDialogOpen() =>
+    find.byType(BottomSheet).evaluate().isNotEmpty ||
+    find.byType(Dialog).evaluate().isNotEmpty;
+
+/// Opens the tab with the label [label], for example "Vorschläge · 4".
+Future<void> openTab(WidgetTester tester, String label) async {
+  expect(
+    textWords(label).hitTestable(),
+    findsOneWidget,
+    reason: 'a tab "$label" is there',
+  );
+  await tapAndSettle(tester, textWords(label).hitTestable());
 }
 
 /// The vertical position of the first widget of [finder].
@@ -234,29 +342,6 @@ List<String> shelfHeadingsInOrder(WidgetTester tester) {
   headings.sort((a, b) => tops[a]!.compareTo(tops[b]!));
   return [for (final text in headings) (text.data ?? '').toLowerCase()];
 }
-
-/// Types [text] into the add field and presses "done" on the keyboard, which
-/// adds the text as typed.
-Future<void> typeAndSubmit(WidgetTester tester, String text) async {
-  await typeInAddField(tester, text);
-  await tester.testTextInput.receiveAction(TextInputAction.done);
-  await settle(tester);
-}
-
-/// The add sheet.
-Finder get addSheet => find.ancestor(
-  of: find.byKey(ShoppingListPageKeys.addSheetField),
-  matching: find.byType(BottomSheet),
-);
-
-/// The names of the rows of the add sheet, top to bottom: the hits and the
-/// row that adds the typed text, as their titles say.
-List<String> addSheetRowTitles(WidgetTester tester) => [
-  for (final tile in tester.widgetList<ListTile>(
-    find.descendant(of: addSheet, matching: find.byType(ListTile)),
-  ))
-    ((tile.title as Text?)?.data ?? ''),
-];
 
 /// A text with the words [expected], whatever its letter case: the mocks draw
 /// headings in capitals by styling, which is look and not text.

@@ -67,10 +67,14 @@ void main() {
     expect(_iconButton(_minusIcons), findsOneWidget);
     expect(_iconButton(_plusIcons), findsOneWidget);
     expect(textIn(_sheet, 'Dauerauftrag'), findsOneWidget);
-    expect(textIn(_sheet, 'Favorit'), findsOneWidget);
     expect(textIn(_sheet, 'Regal'), findsOneWidget);
+    expect(textIn(_sheet, 'Als Favorit speichern'), findsOneWidget);
     expect(textIn(_sheet, 'Von der Liste nehmen'), findsOneWidget);
-    expect(textIn(_sheet, 'In den Wagen'), findsOneWidget);
+    expect(
+      textIn(_sheet, 'In den Wagen'),
+      findsNothing,
+      reason: 'a tap on the tile already ticks it off',
+    );
   });
 
   testWidgets(
@@ -93,18 +97,6 @@ void main() {
     },
   );
 
-  testWidgets('K11: In den Wagen in the details ticks the entry off', (
-    tester,
-  ) async {
-    await _openMilkDetails(tester);
-
-    await tester.tap(find.text('In den Wagen'));
-    await settle(tester);
-
-    expect(cartChipOf('Milch'), findsOneWidget);
-    expect(tileOf('Milch'), findsNothing);
-  });
-
   testWidgets('K12: Von der Liste nehmen removes the entry', (tester) async {
     final app = await pumpShoppingPage(tester, items: [entry('Eier')]);
     await longPressAndSettle(tester, tileOf('Eier'));
@@ -120,16 +112,17 @@ void main() {
     expect(stillThere, isEmpty);
   });
 
-  testWidgets('K13: the Favorit row stays, without the old sentence', (
-    tester,
-  ) async {
-    await _openMilkDetails(tester);
-    expect(textIn(_sheet, 'Favorit'), findsOneWidget);
-    expect(
-      textIn(_sheet, 'Bleibt gespeichert, auch wenn die Liste leer ist'),
-      findsNothing,
-    );
-  });
+  testWidgets(
+    'K13: the button Als Favorit speichern, without the old sentence',
+    (tester) async {
+      await _openMilkDetails(tester);
+      expect(textIn(_sheet, 'Als Favorit speichern'), findsOneWidget);
+      expect(
+        textIn(_sheet, 'Bleibt gespeichert, auch wenn die Liste leer ist'),
+        findsNothing,
+      );
+    },
+  );
 
   testWidgets('K13: Dauerauftrag row reads quantity, interval and next date', (
     tester,
@@ -156,5 +149,6 @@ void main() {
       }, description: 'a text with "2 Stück", "alle 7 Tage" and "17.11."'),
     );
     expect(row, findsOneWidget);
+    expect(textIn(_sheet, 'Als Favorit speichern'), findsOneWidget);
   });
 }

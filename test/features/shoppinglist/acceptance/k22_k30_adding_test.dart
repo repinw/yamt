@@ -2,21 +2,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_suggestion.dart';
+import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_entry_tile.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_page_keys.dart';
 
 import 'acceptance_harness.dart';
 
 List<String> _titlesWith(WidgetTester tester, String part) => [
-  for (final title in addSheetRowTitles(tester))
+  for (final title in addLineRowTitles(tester))
     if (title.toLowerCase().contains(part.toLowerCase())) title,
 ];
 
-/// All texts of each hit row of the add sheet, joined, one string per row.
+/// All texts of each row of the add line, joined, one string per row.
 List<String> _rowTexts(WidgetTester tester) => [
-  for (final tile
-      in find
-          .descendant(of: addSheet, matching: find.byType(ListTile))
-          .evaluate())
+  for (final tile in addLineRows.evaluate())
     find
         .descendant(of: find.byWidget(tile.widget), matching: find.byType(Text))
         .evaluate()
@@ -37,86 +35,109 @@ void _expectRowWith(WidgetTester tester, List<String> parts) {
 }
 
 void main() {
-  testWidgets('K22: the add sheet stays open and lists what was added', (
-    tester,
-  ) async {
+  testWidgets('K22: the add line stays open after each add', (tester) async {
     final app = await pumpShoppingPage(tester);
-    await openAddSheet(tester);
+    await openAddLine(tester);
 
     await typeAndSubmit(tester, 'Bananen');
     await typeAndSubmit(tester, 'Skyr');
 
-    expect(addSheet, findsOneWidget);
-    expect(find.byKey(ShoppingListPageKeys.addSheetField), findsOneWidget);
-    expect(find.textContaining('Gerade hinzugefügt'), findsOneWidget);
-    expect(find.byKey(ShoppingListPageKeys.addSheetAdded(0)), findsOneWidget);
-    expect(find.byKey(ShoppingListPageKeys.addSheetAdded(1)), findsOneWidget);
-    expect(textIn(addSheet, 'Bananen'), findsOneWidget);
-    expect(textIn(addSheet, 'Skyr'), findsOneWidget);
+    expect(addLine, findsOneWidget);
+    expect(addInput, findsOneWidget);
+    expect(addInputText(tester), isEmpty);
+    expect(addedLabel('Bananen'), findsOneWidget);
+    expect(addedLabel('Skyr'), findsOneWidget);
+    expect(isAbove(tester, addedLabel('Bananen'), addInput), isTrue);
+    expect(isAbove(tester, addedLabel('Skyr'), addInput), isTrue);
     expect(await app.storedNamed('Bananen'), isNotNull);
     expect(await app.storedNamed('Skyr'), isNotNull);
+    expect(sheetOrDialogOpen(), isFalse, reason: 'no sheet or dialog to add');
   });
 
-  testWidgets('K23: a chip under Gerade hinzugefügt takes the add back', (
+  testWidgets('K23: a tap on + Bananen above the input takes the add back', (
     tester,
   ) async {
     final app = await pumpShoppingPage(tester);
-    await openAddSheet(tester);
-    await typeAndSubmit(tester, '6 Bananen');
+    await openAddLine(tester);
+    await typeAndSubmit(tester, 'Bananen');
     expect(await app.storedNamed('Bananen'), isNotNull);
 
-    await tapAndSettle(
-      tester,
-      find.byKey(ShoppingListPageKeys.addSheetAdded(0)),
-    );
+    await tapAndSettle(tester, addedLabel('Bananen'));
 
     expect(await app.storedNamed('Bananen'), isNull);
-    expect(find.byKey(ShoppingListPageKeys.addSheetAdded(0)), findsNothing);
+    expect(addedLabel('Bananen'), findsNothing);
   });
 
-  testWidgets('K24: Fertig closes the add sheet and the list shows the adds', (
-    tester,
-  ) async {
-    await pumpShoppingPage(tester);
-    await openAddSheet(tester);
-    await typeAndSubmit(tester, 'Bananen');
-
-    await tapAndSettle(
+  testWidgets('K24: the x closes the add line', (tester) async {
+    final app = await pumpShoppingPage(
       tester,
-      find.byKey(ShoppingListPageKeys.addSheetDoneButton),
+      items: [entry('Milch')],
+      suggestions: const AsyncData([
+        ShoppingSuggestion(name: 'Skyr', isOutOfStock: true),
+      ]),
+    );
+    await openAddLine(tester);
+    await typeAndSubmit(tester, 'Bananen');
+    expect(
+      textWords('Liste · 1'),
+      findsNothing,
+      reason: 'tabs hide while typing',
     );
 
-    expect(find.byKey(ShoppingListPageKeys.addSheetField), findsNothing);
-    expect(find.text('Bananen'), findsOneWidget);
+    await closeAddLine(tester);
+
+    expect(addInput, findsNothing);
+    expect(addLine, findsNothing);
+    expect(find.byKey(ShoppingListPageKeys.addButton), findsOneWidget);
+    expect(tester.testTextInput.isVisible, isFalse, reason: 'keyboard closed');
+    expect(textWords('Liste · 2'), findsOneWidget);
+    expect(textWords('Vorschläge · 1'), findsOneWidget);
+    expect(await app.storedNamed('Bananen'), isNotNull);
+    expect(tileOf('Bananen'), findsOneWidget);
+  });
+
+  testWidgets('K24: Fertig beside the open line still finishes the trip', (
+    tester,
+  ) async {
+    await pumpShoppingPage(
+      tester,
+      items: [entry('Brot', isDone: true), entry('Milch')],
+    );
+    await openAddLine(tester);
+
+    await tapAndSettle(tester, find.byKey(ShoppingListPageKeys.finishButton));
+
+    expect(find.text('Einkauf abschließen'), findsWidgets);
+    expect(find.text('1 Artikel erledigt'), findsOneWidget);
   });
 
   testWidgets('K25: "2 mi" is quantity 2 and search term mi', (tester) async {
     await pumpShoppingPage(tester);
-    await openAddSheet(tester);
+    await openAddLine(tester);
 
     await typeInAddField(tester, '2 mi');
 
     expect(find.text('Menge erkannt: 2×'), findsOneWidget);
     // Each hit adds two: its add button shows "2×" (the plus before it may be
     // a character or an icon, the criterion does not fix it).
-    final milkHit = find.widgetWithText(ListTile, 'Milch');
+    final milkHit = addLineRow('Milch');
     expect(milkHit, findsOneWidget);
     expect(
       find.descendant(of: milkHit, matching: find.textContaining('2×')),
       findsOneWidget,
     );
-    final typedRow = find.byKey(ShoppingListPageKeys.addSheetNewEntry);
-    expect(textIn(typedRow, '„mi“ hinzufügen'), findsOneWidget);
+    expect(_titlesWith(tester, 'Mineralwasser'), isNotEmpty);
+    expect(_titlesWith(tester, 'Bananen'), isEmpty, reason: 'term is mi');
   });
 
   testWidgets('K25: "2 mi", a tap on the hit Milch adds Milch twice', (
     tester,
   ) async {
     final app = await pumpShoppingPage(tester);
-    await openAddSheet(tester);
+    await openAddLine(tester);
     await typeInAddField(tester, '2 mi');
 
-    await tapAndSettle(tester, find.widgetWithText(ListTile, 'Milch'));
+    await tapAndSettle(tester, addLineRow('Milch'));
 
     final milk = await app.storedNamed('Milch');
     expect(milk, isNotNull);
@@ -125,7 +146,7 @@ void main() {
 
   testWidgets('K25: "2 Milch" adds Milch with quantity 2', (tester) async {
     final app = await pumpShoppingPage(tester);
-    await openAddSheet(tester);
+    await openAddLine(tester);
 
     await typeAndSubmit(tester, '2 Milch');
 
@@ -136,19 +157,13 @@ void main() {
 
   testWidgets('K25: "ban" has no recognized quantity', (tester) async {
     await pumpShoppingPage(tester);
-    await openAddSheet(tester);
+    await openAddLine(tester);
 
     await typeInAddField(tester, 'ban');
 
     expect(find.textContaining('Menge erkannt'), findsNothing);
-    expect(
-      textIn(
-        find.byKey(ShoppingListPageKeys.addSheetNewEntry),
-        '„ban“ hinzufügen',
-      ),
-      findsOneWidget,
-    );
     expect(_titlesWith(tester, 'Bananen'), isNotEmpty);
+    expect(_titlesWith(tester, 'ban'), isNotEmpty, reason: 'the typed row');
   });
 
   testWidgets('K26: a favorite hit says Favorit', (tester) async {
@@ -163,7 +178,7 @@ void main() {
         ),
       ],
     );
-    await openAddSheet(tester);
+    await openAddLine(tester);
 
     await typeInAddField(tester, 'Milch');
 
@@ -183,7 +198,7 @@ void main() {
           ),
         ]),
       );
-      await openAddSheet(tester);
+      await openAddLine(tester);
 
       await typeInAddField(tester, 'Mineralwasser');
 
@@ -198,7 +213,7 @@ void main() {
         ShoppingSuggestion(name: 'Miso-Paste', isOutOfStock: true),
       ]),
     );
-    await openAddSheet(tester);
+    await openAddLine(tester);
 
     await typeInAddField(tester, 'Miso');
 
@@ -207,7 +222,7 @@ void main() {
 
   testWidgets('K26: a catalog hit shows its shelf', (tester) async {
     await pumpShoppingPage(tester);
-    await openAddSheet(tester);
+    await openAddLine(tester);
 
     await typeInAddField(tester, 'ban');
 
@@ -232,11 +247,11 @@ void main() {
         ShoppingSuggestion(name: 'Miso-Paste', isOutOfStock: true),
       ]),
     );
-    await openAddSheet(tester);
+    await openAddLine(tester);
 
     await typeInAddField(tester, 'mi');
 
-    final titles = addSheetRowTitles(tester);
+    final titles = addLineRowTitles(tester);
     expect(titles, contains('Milch'));
     expect(titles, contains('Mineralwasser'));
     expect(titles, contains('Miso-Paste'));
@@ -253,11 +268,11 @@ void main() {
   ) async {
     useTallScreen(tester);
     await pumpShoppingPage(tester);
-    await openAddSheet(tester);
+    await openAddLine(tester);
 
     await typeInAddField(tester, 'ban');
 
-    expect(addSheetRowTitles(tester).first, 'Bananen');
+    expect(addLineRowTitles(tester).first, 'Bananen');
   });
 
   testWidgets('K27: "an" does not find Bananen (inside the word, 2 letters)', (
@@ -265,7 +280,7 @@ void main() {
   ) async {
     useTallScreen(tester);
     await pumpShoppingPage(tester);
-    await openAddSheet(tester);
+    await openAddLine(tester);
 
     await typeInAddField(tester, 'an');
 
@@ -277,64 +292,61 @@ void main() {
   ) async {
     useTallScreen(tester);
     await pumpShoppingPage(tester);
-    await openAddSheet(tester);
+    await openAddLine(tester);
 
     await typeInAddField(tester, 'ana');
 
-    expect(addSheetRowTitles(tester), contains('Bananen'));
+    expect(addLineRowTitles(tester), contains('Bananen'));
   });
 
   testWidgets('K27: "ana" lists Ananas above Bananen', (tester) async {
     useTallScreen(tester);
     await pumpShoppingPage(tester);
-    await openAddSheet(tester);
+    await openAddLine(tester);
 
     await typeInAddField(tester, 'ana');
 
-    final titles = addSheetRowTitles(tester);
+    final titles = addLineRowTitles(tester);
     expect(titles, contains('Ananas'));
     expect(titles, contains('Bananen'));
     expect(titles.indexOf('Ananas'), lessThan(titles.indexOf('Bananen')));
   });
 
-  testWidgets('K28: Mehr aus chips offer more items of the shelf', (
-    tester,
-  ) async {
-    useTallScreen(tester);
-    await pumpShoppingPage(tester);
-    await openAddSheet(tester);
-
-    await typeInAddField(tester, 'ban');
-
-    expect(find.text('Mehr aus Obst & Gemüse'), findsOneWidget);
-    final chips = find.descendant(
-      of: addSheet,
-      matching: find.byType(ActionChip),
-    );
-    expect(chips.evaluate().length, greaterThanOrEqualTo(3));
-  });
-
-  testWidgets('K29: favorites show as chips and a tap adds the item', (
+  testWidgets('K29: favorites and suggestions show as rows with a plus', (
     tester,
   ) async {
     final app = await pumpShoppingPage(
       tester,
       items: [
-        entry('Kaffee', isFavorite: true, isArchived: true),
-        entry('Butter', isFavorite: true, isArchived: true),
+        entry('Gurke', isFavorite: true, isArchived: true),
+        entry('Milch', isFavorite: true),
       ],
+      suggestions: const AsyncData([
+        ShoppingSuggestion(name: 'Skyr', isOutOfStock: true),
+      ]),
     );
-    await openAddSheet(tester);
+    await openAddLine(tester);
 
-    expect(textIn(addSheet, 'Favoriten'), findsOneWidget);
-    expect(find.widgetWithText(ActionChip, 'Kaffee'), findsOneWidget);
-    expect(find.widgetWithText(ActionChip, 'Butter'), findsOneWidget);
+    expect(addLineRow('Gurke'), findsOneWidget);
+    expect(addLineRow('Skyr'), findsOneWidget);
+    expect(plusIn(addLineRow('Gurke')), findsWidgets);
+    expect(plusIn(addLineRow('Skyr')), findsWidgets);
+    expect(addLineRow('Milch'), findsNothing, reason: 'already on the list');
+    expect(
+      find.descendant(of: addLine, matching: find.byType(ActionChip)),
+      findsNothing,
+      reason: 'rows, not chips',
+    );
 
-    await tapAndSettle(tester, find.widgetWithText(ActionChip, 'Kaffee'));
+    await tapAndSettle(tester, addLineRow('Gurke'));
 
-    final coffee = await app.storedNamed('Kaffee');
-    expect(coffee, isNotNull);
-    expect(coffee!.isArchived, isFalse);
+    final cucumber = await app.storedNamed('Gurke');
+    expect(cucumber, isNotNull);
+    expect(cucumber!.isArchived, isFalse);
+    expect(cucumber.quantity, 1);
+    expect(addedLabel('Gurke'), findsOneWidget);
+    expect(addLineRow('Gurke'), findsNothing, reason: 'leaves the menu');
+    expect(addInput, findsOneWidget, reason: 'the line stays open');
   });
 
   testWidgets('K30: free text is added as typed, under Sonstiges', (
@@ -342,17 +354,12 @@ void main() {
   ) async {
     useTallScreen(tester);
     final app = await pumpShoppingPage(tester);
-    await openAddSheet(tester);
+    await openAddLine(tester);
     await typeInAddField(tester, 'ban');
 
-    await tapAndSettle(
-      tester,
-      find.byKey(ShoppingListPageKeys.addSheetNewEntry),
-    );
-    await tapAndSettle(
-      tester,
-      find.byKey(ShoppingListPageKeys.addSheetDoneButton),
-    );
+    // The row that takes the text as typed stands last (K27).
+    await tapAndSettle(tester, addLineRows.last);
+    await closeAddLine(tester);
 
     expect(await app.storedNamed('ban'), isNotNull);
     expect(find.text('ban'), findsOneWidget);
@@ -364,9 +371,9 @@ void main() {
     Future<List<String>> typed(WidgetTester tester, String text) async {
       useTallScreen(tester);
       await pumpShoppingPage(tester);
-      await openAddSheet(tester);
+      await openAddLine(tester);
       await typeInAddField(tester, text);
-      return addSheetRowTitles(tester);
+      return addLineRowTitles(tester);
     }
 
     testWidgets('K56: Banna finds Bananen', (tester) async {
@@ -407,24 +414,57 @@ void main() {
     });
   });
 
-  testWidgets('K57: the add sheet has no switch between Kacheln and Liste', (
-    tester,
-  ) async {
-    await pumpShoppingPage(tester);
-    await openAddSheet(tester);
+  group('K57: the add line shows its items as rows only', () {
+    Future<void> expectRowsOnly(WidgetTester tester) async {
+      expect(addLineRows, findsWidgets);
+      for (final row in addLineRows.evaluate()) {
+        expect(
+          plusIn(find.byWidget(row.widget)),
+          findsWidgets,
+          reason: 'each row has a plus',
+        );
+      }
+      expect(
+        find.descendant(of: addLine, matching: find.byType(ActionChip)),
+        findsNothing,
+      );
+      expect(
+        find.descendant(of: addLine, matching: find.byType(FilterChip)),
+        findsNothing,
+      );
+      expect(textIn(addLine, 'Kacheln'), findsNothing);
+      expect(
+        find.descendant(of: addLine, matching: find.byType(SegmentedButton)),
+        findsNothing,
+      );
+      expect(
+        find.descendant(of: addLine, matching: find.byType(ToggleButtons)),
+        findsNothing,
+      );
+      expect(
+        find.descendant(
+          of: addLine,
+          matching: find.byType(ShoppingListEntryTile),
+        ),
+        findsNothing,
+        reason: 'no tiles in the add line',
+      );
+    }
 
-    expect(textIn(addSheet, 'Kacheln'), findsNothing);
-    expect(textIn(addSheet, 'Liste'), findsNothing);
-    expect(
-      find.descendant(
-        of: addSheet,
-        matching: find.byWidgetPredicate((widget) => widget is SegmentedButton),
-      ),
-      findsNothing,
-    );
-    expect(
-      find.descendant(of: addSheet, matching: find.byType(ToggleButtons)),
-      findsNothing,
-    );
+    testWidgets('K57: with an empty input', (tester) async {
+      await pumpShoppingPage(
+        tester,
+        items: [entry('Kaffee', isFavorite: true, isArchived: true)],
+      );
+      await openAddLine(tester);
+      await expectRowsOnly(tester);
+    });
+
+    testWidgets('K57: with mi typed', (tester) async {
+      await pumpShoppingPage(tester);
+      await openAddLine(tester);
+      await typeInAddField(tester, 'mi');
+      await expectRowsOnly(tester);
+    });
   });
 }
