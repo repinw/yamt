@@ -6,7 +6,10 @@ import 'package:yamt/features/shoppinglist/domain/shopping_suggestion.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_suggestion_queue.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_suggestion_tiles.dart';
 
-final _dinner = (day: DateTime(2026, 11, 17), mealType: MealType.dinner);
+final ({DateTime day, MealType mealType}) _dinner = (
+  day: DateTime(2026, 11, 17),
+  mealType: MealType.dinner,
+);
 
 const _bananas = ShoppingSuggestion(name: 'Bananen', isOutOfStock: true);
 const _skyr = ShoppingSuggestion(name: 'Skyr', isLowStock: true);
