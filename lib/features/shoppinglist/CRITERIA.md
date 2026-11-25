@@ -1,10 +1,26 @@
 # Shopping list – acceptance criteria
 
-Feature: the shopping list rebuild, issue #968 (bundles #299, #943, #967).
+Feature: the shopping list rebuild, issue #968 (bundles #299, #943, #967),
+then faster adding, issue #943, and favorites at the bottom, issue #997.
 
 Sources used in this file:
 
 - Issue #968 (text as of 2026-11-17).
+- Issue #943 (text as of 2026-11-25) and issue #997 (comment of 2026-11-25:
+  favorites shown at the bottom).
+- User decisions of 2026-11-25 on #943 and #997, as recorded in the
+  playground notes `shopping-943-decisions.md`; later lines override earlier
+  ones. Lines the note marks as the building session's own reading are not
+  sources.
+- The live mock of 2026-11-25 (https://claude.ai/artifact/3LKxZB8TEuGf4zg8gKPRc1,
+  approved by the user on 2026-11-25), cited as "live mock 2026-11-25". Its
+  sample data, its toasts that stand in for missing pages, and its simple name
+  matching are not sources.
+- The #943 canvas (https://claude.ai/artifact/8Ttf1RpoebSM4n2tfGv31C), boards
+  H5 and H6 only, cited as "canvas H5" and "canvas H6". Its other boards are
+  rejected or superseded. Where H5 or H6 and the live mock differ, the live
+  mock counts; where the 2026-11-25 sources and the #968 boards below differ,
+  the 2026-11-25 sources count.
 - Mocks: canvas https://claude.ai/artifact/EbndCUDjUvss5TsNgMH1FS, cited by
   board number (1, 2, 3, 4, 5, 6, 4a, 4d, 7a, 7c, 7d, 8a, 8b, 8c, 9b, 9d). Where
   two mocks show the same screen differently, the later one counts (9b over 7a
@@ -57,10 +73,10 @@ Source: mock 9b.
 | Hackfleisch gemischt, 1 | Hackfleisch gemischt |
 
 ### K6 – Progress instead of key figures
-Source: issue #968 (Baustein 1 "Fortschritt statt Kennzahlen"); mocks 7a, 9b.
+Source: issue #968 (Baustein 1 "Fortschritt statt Kennzahlen"); mocks 7a, 9b; user decision 2026-11-25 (the progress line stays visible in every tab, approved with H5 and H6); canvas H5; live mock 2026-11-25. Changed 2026-11-25.
 Given: 21 entries on the list, 3 of them ticked.
-When: I open the list.
-Then: the head reads "3 von 21 im Wagen", with a progress bar filled to the same share.
+When: I open the list, and then each of the tabs "Liste", "Vorschläge" and "Favoriten" (K64).
+Then: in each tab the head reads "3 von 21 im Wagen", with a progress bar filled to the same share.
 
 ### K7 – A tile shows the icon of its shelf, the name, brand and count
 Source: user decision 2026-11-17 (a tile without a product image shows the icon of its shelf, not the first letter); user decision 2026-11-14 (tiles as in mock 9b); mock 9b (name, brand, count only above 1).
@@ -74,16 +90,20 @@ Not decided: which icon each shelf has.
 Wish, not a criterion (user 2026-11-17): product images from the database will later take this place.
 
 ### K8 – Hint on how to use the tiles
-Source: mock 9b.
-Given: I open the list.
-Then: a hint reads "Antippen hakt ab · gedrückt halten für Menge und mehr".
-Not decided: when, if ever, the hint goes away.
+Source: mock 9b; user decision 2026-11-25 (canvas comment: „die leiste soll auch angezeigt werden. wenn nichts im wagen ist dann soll da der hilfetext stehen“); canvas H5; live mock 2026-11-25. Changed 2026-11-25: the hint now stands in the progress line while the cart is empty.
+Given: 7 entries on the list, none of them ticked.
+When: I open the list.
+Then: in place of the count of K6 the head reads "Antippen hakt ab · gedrückt halten für Menge und mehr".
+When: I tick one entry off.
+Then: the hint is gone, and the head reads "1 von 7 im Wagen".
 
 ### K9 – Long press opens the details of an entry
-Source: user decision 2026-11-14 ("details by long press"); issue #968 (Baustein 5); mock 7c.
-Given: an open entry "Milch", brand "Berchtesgadener", shelf "Kühlregal", quantity 2.
+Source: user decision 2026-11-14 ("details by long press"); issue #968 (Baustein 5); mock 7c; user decisions 2026-11-25 ("In den Wagen" goes, because a tap on the tile already ticks it off; "Dauerauftrag" and "Regal" stay; a favorite is made with "Als Favorit speichern" in this sheet). Changed 2026-11-25.
+Given: an open entry "Milch", brand "Berchtesgadener", shelf "Kühlregal", quantity 2, not a favorite.
 When: I press and hold its tile.
-Then: a sheet opens with the name "Milch", the brand "Berchtesgadener", the shelf "Kühlregal", the quantity 2 with "−" and "+", the rows "Dauerauftrag", "Favorit" and "Regal", and the actions "Von der Liste nehmen" and "In den Wagen".
+Then: a sheet opens with the name "Milch", the brand "Berchtesgadener", the shelf "Kühlregal", the quantity 2 with "−" and "+", the rows "Dauerauftrag" and "Regal", the button "Als Favorit speichern", and the action "Von der Liste nehmen".
+Must not: an action "In den Wagen" in this sheet.
+How the sheet closes: K72.
 
 ### K10 – Changing the quantity in the details
 Source: mock 7c; issue #968 (Baustein 5).
@@ -92,10 +112,7 @@ When: I tap "+".
 Then: the sheet shows 3, and the tile of "Milch" shows count 3.
 
 ### K11 – "In den Wagen" in the details ticks the entry off
-Source: mock 7c.
-Given: the details of an open entry "Milch" are open.
-When: I tap "In den Wagen".
-Then: "Milch" stands under "Im Wagen".
+Retired 2026-11-25: the user dropped "In den Wagen" from the long-press sheet, because a tap on the tile already ticks it off (K1, K9).
 
 ### K12 – "Von der Liste nehmen" removes the entry
 Source: mock 7c.
@@ -104,9 +121,9 @@ When: I tap "Von der Liste nehmen".
 Then: "Eier" is neither among the open entries nor under "Im Wagen".
 
 ### K13 – Favorite and standing order in the details
-Source: mock 7c; issue #968 (Baustein 5); user decision 2026-11-17 (the favorite sentence is dropped; the mock's exact wording is not a decision).
+Source: mock 7c; issue #968 (Baustein 5); user decision 2026-11-17 (the favorite sentence is dropped; the mock's exact wording is not a decision); user decisions 2026-11-25 (favorite by "Als Favorit speichern", K73). Changed 2026-11-25: the row "Favorit" became the button of K9 and K73.
 Given: the details of "Milch" are open; "Milch" has a standing order of 2 pieces every 7 days, next due on 17 November.
-Then: the row "Dauerauftrag" shows the amount "2 Stück", the interval "alle 7 Tage" and the next date as day and month "17.11.", and there is a row "Favorit".
+Then: the row "Dauerauftrag" shows the amount "2 Stück", the interval "alle 7 Tage" and the next date as day and month "17.11.", and there is the button "Als Favorit speichern".
 Must not: the sentence "Bleibt gespeichert, auch wenn die Liste leer ist".
 Not decided: the exact words and layout of the row around these parts (mock 7c: "2 Stück alle 7 Tage · nächster Termin 17.11."): capital letters, a colon, whether a year follows the date.
 
@@ -176,26 +193,30 @@ Phone only: that a second household member gets the same shelf needs a second ac
 
 ## Adding
 
-### K22 – The add sheet stays open
-Source: issue #968 (finding "schließt nach jedem Artikel", Baustein 3); mock 2.
-Given: the add sheet is open.
+### K22 – The add line stays open after each add
+Source: issue #968 (finding "schließt nach jedem Artikel", Baustein 3); mock 2; user decisions 2026-11-25 (no sheet: the button "Artikel hinzufügen" grows into the input line; added items show as "+ Banane" above the line, the input is empty and waits for the next item); canvas H6; live mock 2026-11-25. Changed 2026-11-25: was the add sheet with chips under "Gerade hinzugefügt".
+Given: the add line is open (K68).
 When: I add "Bananen" and then "Skyr".
-Then: the sheet is still open, both stand as chips under "Gerade hinzugefügt", and both are on the list.
+Then: the line is still open with an empty input, "+ Bananen" and "+ Skyr" stand above the input, and both are on the list.
+Must not: a sheet or dialog opens for adding.
 
-### K23 – A chip under "Gerade hinzugefügt" takes the add back
-Source: mock 2 (chip label "Bananen, 6, rückgängig").
-Given: I just added "Bananen" with quantity 6 in the open sheet.
-When: I tap its chip under "Gerade hinzugefügt".
+### K23 – A tap on "+ Bananen" above the input takes the add back
+Source: mock 2 (chip label "Bananen, 6, rückgängig"); user decision 2026-11-25 (a tap on "+ Bananen" above the input takes the add back, like the chip under "Gerade hinzugefügt" did). Changed 2026-11-25: was a chip under "Gerade hinzugefügt" in the add sheet.
+Given: "Bananen" was not on the list, and I just added it in the open add line, so "+ Bananen" stands above the input.
+When: I tap "+ Bananen".
 Then: "Bananen" is no longer on the list.
+Not decided: what the tap does when the add only raised the quantity of an entry that was already on the list (K75); whether "+ Bananen" then leaves the row above the input.
 
-### K24 – "Fertig" closes the add sheet
-Source: mock 2.
-Given: the add sheet is open.
-When: I tap "Fertig".
-Then: the sheet closes and the list shows what I added.
+### K24 – × closes the add line
+Source: mock 2; user decision 2026-11-25 ("Fertig" stays as it is beside the add line); canvas H6; live mock 2026-11-25 (× at the end of the open line; a tap on the list closes it too). Changed 2026-11-25: "Fertig" no longer closes adding.
+Given: the add line is open and I added "Bananen".
+When: I tap the × in the line.
+Then: the line shrinks back to the button "Artikel hinzufügen", the keyboard closes, the tabs of K64 are back, and "Bananen" is on the list.
+The same happens when I tap the list above the open line.
+"Fertig" beside the open line still does what K43 says.
 
 ### K25 – A leading number becomes the quantity
-Source: mock 2 ("2 mi", "Menge erkannt: 2×", "+ 2×"); mock 5 (add button of a hit drawn as a plus icon); mock 1 (field hint "z. B. „2 Milch“"); mock 5 ("ban"); criteria note 2026-11-16 (K6: a tap on a hit adds it with quantity 2).
+Source: mock 2 ("2 mi", "Menge erkannt: 2×", "+ 2×"); mock 5 (add button of a hit drawn as a plus icon); mock 1 (field hint "z. B. „2 Milch“"); mock 5 ("ban"); criteria note 2026-11-16 (K6: a tap on a hit adds it with quantity 2); user decision 2026-11-25 (this holds in the add line of K22 too).
 | Typed                          | Expected                                                         |
 | ------------------------------ | ---------------------------------------------------------------- |
 | 2 mi                           | line "Menge erkannt: 2×"; the add button of each hit shows "2×"; search term "mi" |
@@ -204,6 +225,7 @@ Source: mock 2 ("2 mi", "Menge erkannt: 2×", "+ 2×"); mock 5 (add button of a 
 | ban                            | no recognized quantity; search term "ban"                        |
 Fixed: the quantity "2×" on each hit's add button. Not fixed: whether the plus before it is the character "+" (mock 2: "+ 2×") or an icon (mock 5).
 Not decided: other forms ("2x Milch", "Milch 2", "0 Milch").
+Not decided: whether a leading number is read in each part before a comma of K69 ("2 Banane, 3 Gurke").
 
 ### K26 – Hits come from favorites, receipts, the Vorrat and the catalog
 Source: issue #968 (Baustein 3: "Treffern aus Favoriten, Belegen, Vorrat, Katalog"); mocks 2, 5; user decision 2026-11-17 ("Favorit" and "Im Vorrat aufgebraucht" as in mock 2; the mock's line layout is not a decision).
@@ -231,15 +253,17 @@ With one or two typed letters, only word starts match. From three typed letters 
 Typos are forgiven on top of this (K56).
 
 ### K28 – "Mehr aus" chips under a catalog hit
-Source: mock 5.
-Given: I type "ban" and the first hit is "Bananen" from "Obst & Gemüse".
-Then: below the hits, chips under "Mehr aus Obst & Gemüse" offer more items of that shelf, e.g. "Apfel", "Gurke", "Tomaten", "Zitrone".
+Retired 2026-11-25: the user dropped the "Mehr aus …" chips (user decision 2026-11-25: „weg“).
 
-### K29 – Favorites as chips in the add sheet
-Source: mock 2 (section "Favoriten").
-Given: "Kaffee" and "Butter" are favorites.
-When: I open the add sheet.
-Then: a section "Favoriten" shows them as chips, and a tap on a chip adds that item.
+### K29 – With an empty input the add line offers favorites and suggestions
+Source: mock 2 (section "Favoriten"); user decisions 2026-11-25 (with an empty input the add line shows favorites and suggestions as rows with a plus, as in the live mock, „lass ruhig so“; the menu never shows an item that is already on the list; an item picked from the menu shows as "+ Gurke" above the input and leaves the menu); live mock 2026-11-25. Changed 2026-11-25: was a section "Favoriten" with chips in the add sheet.
+Given: "Gurke" and "Milch" are favorites, "Skyr" is a suggestion; "Milch" is already on the list, "Gurke" and "Skyr" are not.
+When: I open the add line and type nothing.
+Then: "Gurke" and "Skyr" show as rows, each with a plus; "Milch" does not show.
+When: I tap the row "Gurke".
+Then: "Gurke" is on the list with quantity 1, "+ Gurke" stands above the input, the row "Gurke" is gone from the menu, and the line stays open.
+Must not: chips or tiles in place of rows.
+Not decided: the order of favorites and suggestions in the menu; whether hits for a typed text also leave out items already on the list (the decision names the menu of favorites and suggestions).
 
 ### K30 – Free text is added as typed
 Source: mocks 2, 5.
@@ -250,22 +274,25 @@ Then: an entry "ban" is on the list, under "Sonstiges" unless a shelf is remembe
 ## Suggestions
 
 ### K31 – Suggestions come from the Vorrat
-Source: issue #968 (decision 2: "fast leer, aufgebraucht, oft gekauft"); mocks 4d, 7a.
+Source: issue #968 (decision 2: "fast leer, aufgebraucht, oft gekauft"); mocks 4d, 7a; user decisions 2026-11-25 and canvas H5 (suggestions in their own tab, the reason under the name).
 Given: "Skyr" is used up in the Vorrat and "Butter" is almost empty.
-When: I open the list.
-Then: both are offered as suggestions, "Skyr" with "Aufgebraucht" and "Butter" with "Fast leer".
+When: I open the tab "Vorschläge" (K64).
+Then: both stand there as tiles, "Skyr" with "Aufgebraucht" and "Butter" with "Fast leer".
+Changed 2026-11-25: suggestions moved from a strip on the list into the tab "Vorschläge" (user decisions 2026-11-25; canvas H5; live mock 2026-11-25).
 
 ### K32 – × sends a suggestion to the end of the queue
-Source: user decision 2026-11-14 ("man soll auf x drücken und das Item reiht sich hinten an"; not hidden for N days); issue #968 (decision 2); mocks 4d, 7a ("× stellt hinten an").
-Given: the suggestions are, in order, "Skyr", "Haferflocken", "Butter".
-When: I tap × on "Skyr".
+Source: user decision 2026-11-14 ("man soll auf x drücken und das Item reiht sich hinten an"; not hidden for N days); issue #968 (decision 2); mocks 4d, 7a ("× stellt hinten an"); user decision 2026-11-25 (the tiles in the tab "Vorschläge" keep the × for now, until pushing suggestions away is looked at later).
+Given: the tab "Vorschläge" shows, in order, "Skyr", "Haferflocken", "Butter".
+When: I tap × on the tile "Skyr".
 Then: "Haferflocken" is first, and "Skyr" comes after "Butter"; it is not gone.
 
 ### K33 – A tap on a suggestion puts it on the list
-Source: mocks 4d, 7a.
-Given: "Skyr" is offered as a suggestion.
+Source: mocks 4d, 7a; user decisions 2026-11-25 (a tap on a tile in "Vorschläge" puts 1 piece on the list at once; the tile leaves the tab); live mock 2026-11-25. Changed 2026-11-25: the suggestion is a tile in the tab "Vorschläge".
+Given: "Skyr" is not on the list and stands as a tile in the tab "Vorschläge".
 When: I tap it.
-Then: "Skyr" is an open entry on the list with quantity 1 under its shelf, and it is no longer among the suggestions.
+Then: "Skyr" is an open entry on the list with quantity 1 under its shelf, the tile is gone from "Vorschläge", and the count on the tab "Vorschläge" drops by one.
+Must not: a step to pick the quantity between the tap and the add.
+Phone only: the tile flies small into the tab "Liste" (decision 2026-11-25); how that looks.
 
 ## Recipe and plan
 
@@ -450,11 +477,11 @@ One typo per word is forgiven; two typos in a word are not. Hits found through a
 | Milch                | Mlich          | "Milch" is among the hits (two swapped neighboring letters are one typo) |
 Not decided: what counts as one typo beyond these examples.
 
-### K57 – The add sheet shows tiles only
-Source: user decision 2026-11-17 ("ja, weg damit"; confirmed again 2026-11-17: keep as is).
-Given: the add sheet is open.
-Then: it shows its items as tiles.
-Must not: a switch between "Kacheln" and "Liste", or a list view.
+### K57 – The add line shows its items as rows only
+Source: user decision 2026-11-17 ("ja, weg damit": no switch between views); user decisions 2026-11-25 (hits and offers in the add line are rows with a plus, not tiles and not chips, as in the live mock, „lass ruhig so“); live mock 2026-11-25; canvas H6. Changed 2026-11-25: was "the add sheet shows tiles only".
+Given: the add line is open, once with an empty input and once with "mi" typed.
+Then: both times its items show as rows, each with a plus.
+Must not: tiles or chips in the add line, or a switch between "Kacheln" and "Liste".
 
 ### K58 – A recipe ingredient takes the catalog name and joins the entry on the list
 Source: user decision 2026-11-17 (the catalog name wins; an entry from a manual add takes the recipe line in).
@@ -474,24 +501,27 @@ Must not: two entries, or quantity 2× (one per recipe).
 
 ## Added 2026-11-17 from the criteria note
 
-### K60 – Without suggestions there is no suggestion strip
-Source: mock 7a (the whole strip, title included, shows only while suggestions are queued); criteria note 2026-11-16 (K8: "Ohne Vorschläge fehlt der Streifen"); user decision 2026-11-17 (title "Vorschläge").
-Given: nothing in the Vorrat is used up or almost empty, and nothing else is suggested.
+### K60 – Suggestions have their own tab, not a strip on the list
+Source: user decision 2026-11-17 (the name "Vorschläge"); user decisions 2026-11-25 (three tabs "Liste", "Vorschläge", "Favoriten"); canvas H5 ("Liste ohne Streifen", "Vorschläge sieht man erst nach einem Tipp"); live mock 2026-11-25 (empty tab text). Changed 2026-11-25: was a strip on the list that shows only while suggestions are queued.
+Given: "Skyr" is used up in the Vorrat and not on the list.
 When: I open the list.
-Then: there is no suggestion strip and no title "Vorschläge".
-When suggestions are queued, the strip is titled "Vorschläge".
+Then: the tab "Liste" shows no suggestion strip and no tile "Skyr"; "Skyr" shows only after I tap the tab "Vorschläge".
+Given: every suggestion is already on the list.
+When: I open the tab "Vorschläge".
+Then: it reads "Keine Vorschläge mehr. Alles steht auf der Liste."
 Must not: the title "Fehlt bald im Vorrat" (mocks 4d, 7a).
+Not decided: what the tab shows when there is no suggestion at all (the live mock has only the text above, for the case that all suggestions are on the list).
 
 ### K61 – The app never puts a suggestion on the list by itself
 Source: criteria note 2026-11-16 (K8: "Die App wählt nie selbst einen Vorrat-Artikel aus"); user rule of 2026-11-13 (the app never picks a Vorrat item itself).
-Given: "Skyr" is used up in the Vorrat and offered as a suggestion.
+Given: "Skyr" is used up in the Vorrat and offered as a suggestion (since 2026-11-25 in the tab "Vorschläge", K60).
 When: I open the list and do not tap the suggestion.
-Then: "Skyr" is not on the list; it stands only among the suggestions.
+Then: "Skyr" is not on the list; it stands only in the tab "Vorschläge".
 
 ### K62 – A suggestion from the meal plan keeps its note on the list
 Source: criteria note 2026-11-16 (K9: "Für Do · Frühstück"); mocks 1, 4 (plan note on the entry); user decision 2026-11-15 (plan adds carry the plan note).
-Given: a meal planned for Thursday breakfast needs "Eier", and "Eier" is offered as a suggestion with "Für Do · Frühstück".
-When: I tap the suggestion.
+Given: a meal planned for Thursday breakfast needs "Eier", and "Eier" stands as a tile in the tab "Vorschläge" (changed 2026-11-25: suggestions moved into this tab; user decisions 2026-11-25, live mock 2026-11-25).
+When: I tap its tile.
 Then: the tile of "Eier" on the list shows the note "Für Do · Frühstück".
 
 ### K63 – Tiles sit in three columns
@@ -500,3 +530,126 @@ Given: six open entries in one shelf, on a phone 390 px wide at the normal text 
 When: I open the list.
 Then: the tiles stand three in a row.
 Not decided: when the grid has fewer columns (mock 9d shows two on a small phone with large text).
+
+## Decisions of 2026-11-25 (#943 faster add, #997 favorites at the bottom)
+
+### K64 – Three tabs at the bottom: "Liste", "Vorschläge", "Favoriten"
+Source: issue #997 (favorites at the bottom); user decisions 2026-11-25 (three tabs Liste, Vorschläge, Favoriten; they sit in the foot above the buttons); canvas H5; live mock 2026-11-25 (labels with counts).
+Given: 7 entries on the list, 2 of them ticked; 4 suggestions and 9 favorites, none of them on the list.
+When: I open the list.
+Then: at the bottom, above "Artikel hinzufügen", three tabs read "Liste · 5", "Vorschläge · 4" and "Favoriten · 9", in this order, and "Liste" is picked.
+| Tab        | Its count is                                  |
+| ---------- | --------------------------------------------- |
+| Liste      | the open entries (ticked ones do not count)   |
+| Vorschläge | the suggestions that are not on the list      |
+| Favoriten  | the favorites that are not on the list        |
+Canvas H5 shows "Liste · 7" beside "2 von 7 im Wagen" (all entries); the live mock counts open entries only and wins (see the sources above).
+
+### K65 – "Für deinen Plan" comes first in "Vorschläge"
+Source: user decision 2026-11-25 ("Für deinen Plan" is the first group, before the shelves); canvas H5 (tiles by shelf, the reason under the name); live mock 2026-11-25.
+Given: "Lachs" is a suggestion for a planned meal, and "Bananen" (Obst & Gemüse) and "Skyr" (Kühlregal) are suggestions from the Vorrat.
+When: I open the tab "Vorschläge" sorted "Nach Regal".
+Then: the headings read "Für deinen Plan", "Obst & Gemüse", "Kühlregal" in this order (the shelves in the order of K17); "Lachs" stands under "Für deinen Plan", the others under their shelf.
+Not decided: the groups in "A–Z" (the live mock shows "Für deinen Plan" and then "Weitere").
+
+### K66 – A tap on a favorite tile puts 1 on the list
+Source: issue #997; user decisions 2026-11-25 (favorites like normal tiles in their own tab; a tap puts 1 piece on the list at once, the amount by long press; the tile leaves the tab); live mock 2026-11-25 (tiles by shelf; empty tab text).
+Given: "Tomaten" (Obst & Gemüse) is a favorite and not on the list.
+When: I open the tab "Favoriten".
+Then: "Tomaten" stands as a tile under "Obst & Gemüse".
+When: I tap the tile.
+Then: "Tomaten" is an open entry on the list with quantity 1, the tile is gone from "Favoriten", and "Tomaten" is still a favorite.
+Given: every favorite is on the list.
+When: I open the tab "Favoriten".
+Then: it reads "Alle Favoriten stehen auf der Liste."
+Must not: a step to pick the quantity between the tap and the add (canvas H4 rejected 2026-11-25).
+Phone only: the tile flies small into the tab "Liste"; how that looks.
+A long press on a tile that is not on the list: K72.
+
+### K67 – "Fertig" shows only while something is in the cart
+Source: user decision 2026-11-25 ("Fertig" only when at least one item is in the cart; today it shows disabled); canvas H5.
+Given: 5 open entries, none ticked.
+When: I open the list.
+Then: there is no button "Fertig", not even a disabled one.
+When: I tick one entry off.
+Then: "Fertig" shows beside "Artikel hinzufügen".
+Not decided: that "Artikel hinzufügen" then takes the full width (the decision note marks it as the session's own addition; canvas H5 draws it).
+
+### K68 – "Artikel hinzufügen" grows into the add line
+Source: user decisions 2026-11-25 (no new widget or dialog; the button grows into the input line; "Fertig" stays beside it unchanged; the tabs hide while typing, approved with H5 and H6); canvas H6; live mock 2026-11-25.
+Given: the list is open in the tab "Liste" and one entry is ticked.
+When: I tap "Artikel hinzufügen".
+Then: the button becomes an input line in the same place, the keyboard opens, the hits show inside the line above the input, the tabs of K64 are hidden, and "Fertig" still stands beside the line.
+When: I close the line (K24).
+Then: the tabs are back.
+Must not: a sheet or dialog opens.
+Not decided: how many hits the line shows (the decision note's "as many as fit above the keyboard" is the session's own choice).
+
+### K69 – Comma and Enter add the first hit
+Source: user decisions 2026-11-25 (a comma separates items; at the comma the item lands on the list at once and the input waits for the next; comma or Enter takes the first hit of the search, "Banane" hits "Bananen" from the catalog; an own item only when there is no hit; solved through the existing search, no word list); live mock 2026-11-25.
+The first hit is the one that stands first by K27 and K56. When the catalog has "Bananen" and "Gurke" and nothing else matches:
+| Typed in the add line          | Expected                                                                                   |
+| ------------------------------ | ------------------------------------------------------------------------------------------ |
+| "Banane,"                      | "Bananen" is on the list with quantity 1; "+ Bananen" stands above the input; the input is empty |
+| "Banane, Gurke", then Enter    | "Bananen" and "Gurke" are on the list; "+ Bananen" and "+ Gurke" stand above the input      |
+| "Banane", then Enter           | "Bananen" is on the list; no entry "Banane"                                                |
+| "Zaubertrank", then Enter      | no hit: an own entry "Zaubertrank" under "Sonstiges" (K18)                                 |
+| Enter with an empty input      | nothing is added                                                                           |
+Must not: an entry "Banane" beside "Bananen". "Banane" finds "Bananen" through the search of K27, never through a list of word forms (project rule: no word lists in matchers).
+
+### K70 – "Import" sits in the open add line
+Source: user decisions 2026-11-25 (the import icon leaves the head; "Import" sits above "Fertig" while the line is open; "Import" always shows in the open line, also when nothing is in the cart and "Fertig" is missing); canvas H6; live mock 2026-11-25.
+Given: the list is open with 3 open entries, none ticked.
+Then: the head has no import icon.
+When: I tap "Artikel hinzufügen".
+Then: a button "Import" shows beside the line, although "Fertig" is missing; a tap on it opens the page "Liste importieren" (K36).
+When: one entry is ticked and I open the line.
+Then: "Import" stands above "Fertig".
+Note: the user wants to look at the place and look of "Import" again later (decision 2026-11-25).
+
+### K71 – Adding from another tab goes to "Liste" first
+Source: user decision 2026-11-25 ("Artikel hinzufügen" always adds to the list; in "Vorschläge" or "Favoriten" the app first jumps to the tab "Liste" and then opens the line); live mock 2026-11-25.
+Given: the tab "Favoriten" is picked.
+When: I tap "Artikel hinzufügen" and add "Zaubertrank".
+Then: the tab "Liste" is picked, the add line is open, and "Zaubertrank" is an open entry on the list.
+Must not: "Zaubertrank" becomes a favorite.
+
+### K72 – The long-press sheet applies at once and closes with ×
+Source: user decisions 2026-11-25 (the amount sheet has no "Speichern"; plus and minus count at once; it closes by a tap beside it and by the × at the top right; "Fertig" taken out again); live mock 2026-11-25.
+Given: "Milch" with quantity 2 is on the list.
+When: I press and hold its tile, tap "+" and then the × at the top right of the sheet.
+Then: the sheet is closed and the tile of "Milch" shows count 3.
+The same holds when I close the sheet by tapping beside it.
+Must not: a button "Speichern" or "Fertig" in this sheet.
+Given: "Skyr" stands in the tab "Vorschläge" and is not on the list (the same holds for a tile in "Favoriten").
+When: I press and hold its tile, tap "+" twice and close the sheet with ×.
+Then: "Skyr" is not on the list.
+When: I press and hold it again, tap "+" twice and tap "Auf die Liste".
+Then: "Skyr" is on the list with quantity 3, and the sheet is closed.
+Source of this part: user decision 2026-11-25 (a tile not yet on the list gets on it only with "Auf die Liste", not with plus: „auf die liste“); live mock 2026-11-25 (the sheet starts at 1 and closes on "Auf die Liste").
+
+### K73 – "Als Favorit speichern" keeps the sheet open
+Source: user decisions 2026-11-25 (a favorite is still made by long press and "Als Favorit speichern", no other way in the tab "Favoriten"; the sheet does not close on it; the tile flies into "Favoriten" only when the sheet closes); live mock 2026-11-25 (the button then reads "Favorit entfernen").
+Given: "Reis" with quantity 1 is on the list and is not a favorite.
+When: I press and hold its tile and tap "Als Favorit speichern".
+Then: the sheet stays open, and the button now reads "Favorit entfernen".
+When: I tap "+" and close the sheet with ×.
+Then: "Reis" has quantity 2 and is a favorite: once it is off the list, it stands in the tab "Favoriten".
+Must not: a way of its own in the tab "Favoriten" to create a favorite (user 2026-11-25, asked „wie fügt man denn in favoriten ein?“, answered „ah über gedrückt halten“).
+Phone only: the tile flies small into the tab "Favoriten" when the sheet closes; how that looks.
+
+### K74 – What the list says when it is empty
+Source: live mock 2026-11-25; K6 (the count).
+| List state                         | Tab "Liste" shows                                  |
+| ---------------------------------- | -------------------------------------------------- |
+| no entries at all                  | Noch nichts auf der Liste.                         |
+| 3 entries, all ticked              | Alles im Wagen. and the chips under "Im Wagen"; the head reads "3 von 3 im Wagen" |
+Not decided: the head line of a list without any entry. K8 puts the hint there while the cart is empty; the live mock shows instead "Die Liste ist leer. Unten hinzufügen oder aus Vorschlägen und Favoriten wählen."
+
+### K75 – Typing an item that is already on the list raises its quantity
+Source: user decision 2026-11-25 (typing an item that is already on the list raises its quantity by 1, „wenn du selbst eintrippst macht man counter hoch“; no second entry, no other hit).
+Given: "Milch" with quantity 2 is open on the list, and the catalog also has "Milchreis".
+When: I type "Milch" in the add line and press Enter.
+Then: "Milch" has quantity 3; there is one entry "Milch", and "Milchreis" is not on the list.
+Must not: a second entry "Milch".
+Not decided: what happens when "Milch" is ticked off ("Im Wagen") and I type it again.
