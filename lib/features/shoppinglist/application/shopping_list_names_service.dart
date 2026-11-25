@@ -74,9 +74,9 @@ class ShoppingListNamesService {
   /// joins an entry of the same name that is still to buy: its quantity goes
   /// on top and its note grows, so two recipes add up. A line is left out
   /// when [source] put it on the list already, so asking twice does not
-  /// double it, and when it has no note and its name is listed. Throws when
-  /// the list cannot be read or written, so a failed read never replaces
-  /// the list.
+  /// double it; a line without a note raises the quantity of a listed entry
+  /// as any other does. Throws when the list cannot be read or written, so a
+  /// failed read never replaces the list.
   Future<void> addMissingLines(
     Iterable<ShoppingRecipeLine> lines, {
     String? source,
@@ -114,9 +114,7 @@ class ShoppingListNamesService {
     final name = shoppingCatalogNameOf(line.name);
     final listed = open[name.toLowerCase()];
     final note = line.note;
-    if (listed != null && (note == null || listed.sources.contains(source))) {
-      return null;
-    }
+    if (listed != null && listed.sources.contains(source)) return null;
     return _addition.parseAddItemInput(
       name: name,
       note: note,
