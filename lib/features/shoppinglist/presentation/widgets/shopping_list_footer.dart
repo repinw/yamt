@@ -103,37 +103,44 @@ class ShoppingListFooter extends StatelessWidget {
                     ),
                   ),
           ),
-          if (stacked && (isAdding || onFinish != null))
-            _sideButtons(l10n, row: true),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Expanded(
-                child: AnimatedSize(
-                  duration: AppDurations.shoppingFooter,
-                  alignment: Alignment.bottomCenter,
-                  child: isAdding
-                      ? ShoppingAddLine(
-                          suggestions: suggestions,
-                          hitsMaxHeight: hitsMaxHeight,
-                          onClose: onCloseAdd,
-                        )
-                      : FilledButton.tonalIcon(
-                          key: ShoppingListPageKeys.addButton,
-                          onPressed: onOpenAdd,
-                          icon: const Icon(Icons.add),
-                          label: Text(
-                            addLabel ?? l10n.shoppingListAddAction,
-                            overflow: TextOverflow.ellipsis,
+          AnimatedSize(
+            duration: AppDurations.shoppingFooter,
+            alignment: Alignment.bottomCenter,
+            child: isAdding
+                ? ShoppingAddLine(
+                    suggestions: suggestions,
+                    hitsMaxHeight: hitsMaxHeight,
+                    onClose: onCloseAdd,
+                    side: _sideButtons(l10n, row: stacked),
+                    sideAbove: stacked,
+                  )
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (stacked && onFinish != null)
+                        _sideButtons(l10n, row: true),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: FilledButton.tonalIcon(
+                              key: ShoppingListPageKeys.addButton,
+                              onPressed: onOpenAdd,
+                              icon: const Icon(Icons.add),
+                              label: Text(
+                                addLabel ?? l10n.shoppingListAddAction,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
                           ),
-                        ),
-                ),
-              ),
-              if (!stacked && (isAdding || onFinish != null)) ...[
-                const SizedBox(width: AppSpacing.xs),
-                IntrinsicWidth(child: _sideButtons(l10n, row: false)),
-              ],
-            ],
+                          if (!stacked && onFinish != null) ...[
+                            const SizedBox(width: AppSpacing.xs),
+                            _sideButtons(l10n, row: false),
+                          ],
+                        ],
+                      ),
+                    ],
+                  ),
           ),
         ],
       ),
@@ -172,15 +179,17 @@ class ShoppingListFooter extends StatelessWidget {
         ),
       );
     }
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (var i = 0; i < buttons.length; i++) ...[
-          if (i > 0) const SizedBox(height: AppSpacing.xs),
-          buttons[i],
+    return IntrinsicWidth(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var i = 0; i < buttons.length; i++) ...[
+            if (i > 0) const SizedBox(height: AppSpacing.xs),
+            buttons[i],
+          ],
         ],
-      ],
+      ),
     );
   }
 }

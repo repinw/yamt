@@ -15,7 +15,9 @@ import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_lis
 import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_list_view.dart';
 import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_shelf_choices_controller.dart';
 import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_suggestion_views.dart';
-import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_add_hit_rows.dart';
+import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_add_card.dart';
+import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_add_input_row.dart';
+import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_add_rows_card.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_added_row.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_page_keys.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -29,7 +31,9 @@ enum _Failure { add, takeBack }
 final _itemEnd = RegExp(r',(?<!\d,)|(?<=\d),(?!\d|$)');
 
 /// The open add line: the hits above the input, the entries added since it
-/// opened as "+ Bananen" above the input, and a cross that closes it. It
+/// opened as "+ Bananen" above the input, and a cross that closes it. The
+/// hits and the entries take the full width; the input shares its row with
+/// [side]. It
 /// stays open after each add. A comma ends an item, Enter ends the last one;
 /// each puts the first hit of the search on the list, or the text as typed
 /// when nothing is known by that name. The products in [suggestions] are
@@ -40,6 +44,8 @@ class ShoppingAddLine extends ConsumerStatefulWidget {
     required this.suggestions,
     required this.hitsMaxHeight,
     required this.onClose,
+    this.side,
+    this.sideAbove = false,
     super.key,
   });
 
@@ -49,8 +55,15 @@ class ShoppingAddLine extends ConsumerStatefulWidget {
   /// Most height the hits take.
   final double hitsMaxHeight;
 
-  /// Closes the line.
+  /// Closes the line; also a tap anywhere outside it and [side] does.
   final VoidCallback onClose;
+
+  /// The buttons that stand beside the input, or above the line when
+  /// [sideAbove]; the hits take the full width either way.
+  final Widget? side;
+
+  /// Whether [side] stands above the line, as at large text.
+  final bool sideAbove;
 
   @override
   ConsumerState<ShoppingAddLine> createState() => _ShoppingAddLineState();
@@ -183,7 +196,6 @@ class _ShoppingAddLineState extends ConsumerState<ShoppingAddLine> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
     final entry = parseShoppingQuickEntry(_field.text);
     final offer = ref.watch(
       shoppingAddOfferForProvider(
@@ -192,86 +204,69 @@ class _ShoppingAddLineState extends ConsumerState<ShoppingAddLine> {
         suggestions: ShoppingSuggestionList(widget.suggestions),
       ),
     );
-    return Material(
-      key: ShoppingListPageKeys.addLine,
-      color: theme.colorScheme.secondaryContainer,
-      borderRadius: BorderRadius.circular(AppRadius.md),
-      clipBehavior: Clip.antiAlias,
+    final hasRows = offer.hits.isNotEmpty || entry.text.isNotEmpty;
+    final side = widget.side;
+    return TapRegion(
+      onTapUpOutside: (_) => widget.onClose(),
       child: Column(
+        key: ShoppingListPageKeys.addLine,
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Flexible(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxHeight: widget.hitsMaxHeight),
-              child: ShoppingAddHitRows(
-                offer: offer,
-                typedText: entry.text,
-                quantity: entry.quantity,
-                onAdd: (name, brand, {plannedFor}) {
-                  _field.clear();
-                  _enqueueAdd(name, brand, entry.quantity, plannedFor);
-                  _focus.requestFocus();
-                  setState(() {});
-                },
-              ),
+          if (side != null && widget.sideAbove) side,
+          if (hasRows || _added.isNotEmpty)
+            ShoppingAddRowsCard(
+              offer: hasRows ? offer : null,
+              typedText: entry.text,
+              quantity: entry.quantity,
+              maxHeight: widget.hitsMaxHeight,
+              added: _added,
+              onAdd: (name, brand, {plannedFor}) {
+                _field.clear();
+                _enqueueAdd(name, brand, entry.quantity, plannedFor);
+                _focus.requestFocus();
+                setState(() {});
+              },
+              onTakeBack: _takeBack,
             ),
+          Row(
+            // Keyed, so that the input keeps its keyboard when a row comes
+            // above it.
+            key: const ValueKey('shopping_list_add_line_input'),
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(
+                child: ShoppingAddCard(
+                  child: ShoppingAddInputRow(
+                    controller: _field,
+                    focusNode: _focus,
+                    helperText: entry.quantity > 1
+                        ? l10n.shoppingAddQuantityHint(entry.quantity)
+                        : null,
+                    errorText: switch (_failure) {
+                      _Failure.add => l10n.shoppingListAddFailedError,
+                      _Failure.takeBack => l10n.shoppingAddTakeBackFailed,
+                      null => null,
+                    },
+                    formatter: TextInputFormatter.withFunction(
+                      (_, value) => _itemEnd.hasMatch(value.text)
+                          ? _endItems(value)
+                          : value,
+                    ),
+                    onChanged: () => setState(() => _failure = null),
+                    onSubmit: _submit,
+                    onClose: widget.onClose,
+                  ),
+                ),
+              ),
+              if (side != null && !widget.sideAbove) ...[
+                const SizedBox(width: AppSpacing.xs),
+                side,
+              ],
+            ],
           ),
-          if (_added.isNotEmpty)
-            ShoppingAddedRow(added: _added, onTakeBack: _takeBack),
-          _inputRow(l10n, entry),
         ],
       ),
     );
   }
-
-  Widget _inputRow(AppLocalizations l10n, ShoppingQuickEntry entry) => Padding(
-    // Keyed, so that the input keeps its keyboard when a row comes above it.
-    key: const ValueKey('shopping_list_add_line_input'),
-    padding: const EdgeInsetsDirectional.only(start: AppSpacing.lg),
-    child: Row(
-      children: [
-        const Icon(Icons.add_rounded),
-        const SizedBox(width: AppSpacing.xs),
-        Expanded(
-          child: TextField(
-            key: ShoppingListPageKeys.addSheetField,
-            controller: _field,
-            focusNode: _focus,
-            autofocus: true,
-            textCapitalization: TextCapitalization.sentences,
-            textInputAction: TextInputAction.done,
-            decoration: InputDecoration(
-              filled: false,
-              border: InputBorder.none,
-              enabledBorder: InputBorder.none,
-              focusedBorder: InputBorder.none,
-              hintText: l10n.shoppingAddFieldHint,
-              helperText: entry.quantity > 1
-                  ? l10n.shoppingAddQuantityHint(entry.quantity)
-                  : null,
-              errorText: switch (_failure) {
-                _Failure.add => l10n.shoppingListAddFailedError,
-                _Failure.takeBack => l10n.shoppingAddTakeBackFailed,
-                null => null,
-              },
-            ),
-            inputFormatters: [
-              TextInputFormatter.withFunction(
-                (_, value) =>
-                    _itemEnd.hasMatch(value.text) ? _endItems(value) : value,
-              ),
-            ],
-            onChanged: (_) => setState(() => _failure = null),
-            onEditingComplete: _submit,
-          ),
-        ),
-        IconButton(
-          tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-          onPressed: widget.onClose,
-          icon: const Icon(Icons.close_rounded),
-        ),
-      ],
-    ),
-  );
 }
