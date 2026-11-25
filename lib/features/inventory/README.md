@@ -326,6 +326,10 @@ already documented as a reusable presentation surface.
 
 ## Rules
 
+- After an eat that takes from the Vorrat and leaves the food at or below the
+  "Fast leer" mark, the app asks "Vorrat ist bald leer, auf Einkaufsliste
+  setzen?" and can put the food on the shopping list. It asks once until the food is
+  restocked, and not when the food is on the list already.
 - `domain/product_missing_values.dart` is the one completeness check for a
   product: the seven EU label values, and the package size where stock
   matters. A size in pieces counts only with grams per piece (a serving in g

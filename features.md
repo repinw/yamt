@@ -672,6 +672,10 @@ and feature description docs. This is product-facing; architecture rules stay in
 - Quick filter chips with counts: Alle, Offen (partly used), Verplant (foods
   and cooked meals that open plans or running cook runs take from),
   Mahlzeiten, Fast leer (under a quarter left). The chip starts at Alle on every visit.
+- An eat that takes from the Vorrat and leaves the food at or below the
+  "Fast leer" mark asks "Vorrat ist bald leer, auf Einkaufsliste setzen?"
+  with "Auf die Liste" and "Nicht jetzt". It asks once until the food is
+  restocked, and not when the food is on the shopping list already.
 - Each row shows a tilted, framed picture (photo, ingredient photos of a
   meal, or the first letter), the name, the amount left and the full amount,
   brand and kcal per 100 g (for a meal its portions or its missing
@@ -1726,27 +1730,33 @@ and feature description docs. This is product-facing; architecture rules stay in
   moment takes the tick back. The cart sits under the tiles as chips; a tap
   on a chip puts the entry back on the list.
 - A long press on a tile opens its details: quantity, shelf, Dauerauftrag,
-  Favorit, "In den Wagen" and "Von der Liste nehmen". The shelf row asks
+  "Als Favorit speichern" and "Von der Liste nehmen"; a change applies at
+  once. The shelf row asks
   "Wo steht X?" with all shelves; the choice is remembered for that product
   in the household.
-- "Artikel hinzufügen" opens a sheet that stays open until "Fertig", so
-  several entries go in one after another. Typing "2 Milch" adds two; a
-  number in front of a unit ("500 g Hack") stays part of the name. While
-  typing, the sheet offers favorites, products the Vorrat suggests (used up,
-  almost empty, bought often) and products the app knows, each with its
-  shelf, plus the typed text as a new entry with the shelf it will get, and
-  "Mehr aus <Regal>" chips. With an empty field it offers the favorites as
-  chips. What the sheet added shows as chips; a tap takes one back. Adding a
+- The page has three tabs in the footer: "Liste", "Vorschläge" and
+  "Favoriten". The progress line stays visible in every tab.
+- "Artikel hinzufügen" grows into an add line that stays open, so several
+  entries go in one after another; "+ Banane" above the input shows what was
+  added, and a tap on it takes the add back. A comma or Enter adds the first
+  hit. Typing "2 Milch" adds two; a number in front of a unit ("500 g Hack")
+  stays part of the name. A typed name that is on the list already raises
+  its quantity. While typing, the line offers favorites, products the Vorrat
+  suggests (used up, almost empty, bought often) and products the app knows,
+  each with its shelf. A tap on × or on the list closes the line. Adding a
   product that is in the cart brings it back onto the list with the new
   quantity.
-- Suggestions sit in a strip over the tiles that scrolls sideways. What the
-  planned meals need and the Vorrat cannot cover comes first, with the meal
-  it is for ("Für Do · Frühstück"); then what the Vorrat suggests. A tap puts
-  one on the list, a planned one with its day and meal, which the tile shows
-  in the language of each member; a day outside the coming week shows as its
-  date. The cross pushes
-  it behind the others, so the next ones move up; the order is remembered on
-  the phone.
+- The tab "Vorschläge" shows suggestions as tiles. What the planned meals
+  need and the Vorrat cannot cover comes first, with the meal it is for
+  ("Für Do · Frühstück"); then what the Vorrat suggests. A tap puts one on
+  the list, a planned one with its day and meal, which the tile shows in the
+  language of each member; a day outside the coming week shows as its date.
+  The cross pushes it behind the others, so the next ones move up; the order
+  is remembered on the phone. The tab "Favoriten" shows the favorites as
+  tiles.
+- Names that come from recipes take the catalog name and merge into the
+  entry on the list, so two recipes add up. The same cook run or meal row
+  does not add a line twice.
 - "Liste importieren" in the app bar reads a list pasted as text or a
   photographed note with AI. A review shows each product with its shelf,
   note and count; products on the list already are unticked and say so.

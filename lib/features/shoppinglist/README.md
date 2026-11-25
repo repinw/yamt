@@ -21,11 +21,14 @@ favorites, and products that come back on a schedule.
 - Suggestion filtering, the order of pushed back suggestions, the list order
   and the list shown (household, private, both), all kept on the device.
 - The list page view: the entries of the list shown, grouped by shelf or
-  sorted by name, with taps not saved yet, the cart, the saved products, the
-  counts per list and the finish summary. Widgets only render it; the tiles
+  sorted by name, with taps not saved yet, the cart, the three tabs (Liste,
+  Vorschläge, Favoriten) with their counts, the counts per list and the
+  finish summary. Widgets only render it; the tiles
   are built as they scroll into view.
-- Adding products by name for later features, which skips the ones on the
-  list already.
+- Adding products by name for later features. Each name takes the catalog
+  name and merges into the entry on the list, and the entry's `sources` tell
+  a repeat from the same source (a cook run, a meal row) from a new one,
+  which is skipped.
 - The shopping list page, its widgets, and its controller.
 
 ## Does Not Own
@@ -40,9 +43,12 @@ favorites, and products that come back on a schedule.
   `ShoppingSuggestion` values, and a `suggestionsError` slot for the time
   they failed to load. Inventory passes its suggestions, fills the slot with
   `ShoppingSuggestionsRetryButton` and its own retry, and composes the
-  finished page. The page shows the
-  suggestions as a strip over the tiles and offers them as hits in the add
-  sheet. The finish page offers no receipt scan; the receipt is imported
+  finished page. The page has three
+  tabs in the footer: Liste, Vorschläge, and Favoriten. Suggestions and
+  favorites are tiles in their tabs. "Artikel hinzufügen" grows into an add
+  line: a comma or Enter adds the first hit, and a typed name that is on the
+  list already raises its quantity. A long press on a tile opens a sheet
+  whose changes apply at once. The finish page offers no receipt scan; the receipt is imported
   later in the inventory.
 - `shoppingSuggestionsWithPlan` (application) puts what the plans need in
   front of the suggestions, once per food, with `plannedFor` set to its first
