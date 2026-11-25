@@ -36,8 +36,10 @@ class ShoppingListAddition {
   /// Merges by normalized name and brand within the same list, household or
   /// private. An entry that is still to buy gets
   /// the quantity on top; a ticked-off or archived one comes back with the
-  /// new quantity alone. A note or planned meal of the addition replaces the
-  /// old one.
+  /// new quantity alone. A planned meal of the addition replaces the old one.
+  /// A note of the addition joins the note of an entry still to buy with a
+  /// comma, unless that note names it already; an entry that comes back
+  /// takes the new note alone.
   List<ShoppingListItem> mergeAddedItem({
     required List<ShoppingListItem> previousItems,
     required ShoppingListAddInput input,
@@ -63,7 +65,7 @@ class ShoppingListAddition {
     isArchived: false,
     isDone: false,
     // An entry that comes back takes the new note and meal, or none.
-    note: input.note,
+    note: current.isOpen ? _joinNotes(current.note, input.note) : input.note,
     clearNote: !current.isOpen && input.note == null,
     plannedFor: input.plannedFor,
     clearPlannedFor: !current.isOpen && input.plannedFor == null,
@@ -71,6 +73,15 @@ class ShoppingListAddition {
         ? input.estimatedUnitPrice
         : current.estimatedUnitPrice,
   );
+}
+
+/// Whether the note [of] names the note [part], as one of its comma parts.
+bool shoppingNoteHas(String? of, String part) =>
+    of != null && of.split(', ').contains(part);
+
+String? _joinNotes(String? current, String? added) {
+  if (added == null || current == null) return added ?? current;
+  return shoppingNoteHas(current, added) ? current : '$current, $added';
 }
 
 /// Validated addition payload.

@@ -19,21 +19,47 @@ final Map<String, ShoppingCatalogEntry> _byName = {
 /// Of two names that differ only in a short ending ("Banane", "Bananen") the
 /// first one stays.
 List<ShoppingCatalogEntry> shoppingCatalogIn(String languageCode) =>
-    _byLanguage[languageCode == 'en' ? 'en' : 'de'] ??= List.unmodifiable(
-      _catalogIn(languageCode),
+    _catalogOf(languageCode).entries;
+
+/// The catalog name for [name]: the one that stays when [name] is a short
+/// ending of it ("Zwiebel" is "Zwiebeln"), else [name] itself, trimmed.
+String shoppingCatalogNameOf(String name) {
+  final key = shoppingCatalogKey(name);
+  for (final language in const ['de', 'en']) {
+    final kept = _catalogOf(language).keptNames[key];
+    if (kept != null) return kept;
+  }
+  return name.trim();
+}
+
+typedef _Catalog = ({
+  List<ShoppingCatalogEntry> entries,
+  Map<String, String> keptNames,
+});
+
+final _byLanguage = <String, _Catalog>{};
+
+_Catalog _catalogOf(String languageCode) =>
+    _byLanguage[languageCode == 'en' ? 'en' : 'de'] ??= _catalogIn(
+      languageCode,
     );
 
-final _byLanguage = <String, List<ShoppingCatalogEntry>>{};
-
-List<ShoppingCatalogEntry> _catalogIn(String languageCode) {
+_Catalog _catalogIn(String languageCode) {
   final entries = <ShoppingCatalogEntry>[];
+  final keptNames = <String, String>{};
   for (final (shelf, icon, :de, :en) in shoppingCatalogGroups) {
     for (final name in languageCode == 'en' ? en : de) {
-      if (entries.any((entry) => _sameWord(entry.name, name))) continue;
+      final kept = entries
+          .where((entry) => _sameWord(entry.name, name))
+          .firstOrNull;
+      if (kept != null) {
+        keptNames[shoppingCatalogKey(name)] = kept.name;
+        continue;
+      }
       entries.add((name: name, shelf: shelf, icon: icon));
     }
   }
-  return entries;
+  return (entries: List.unmodifiable(entries), keptNames: keptNames);
 }
 
 /// Whether [a] and [b] are one word in singular and plural.
