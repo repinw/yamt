@@ -38,7 +38,7 @@ final class PreparedMealsControllerProvider
 }
 
 String _$preparedMealsControllerHash() =>
-    r'51b674269612dd1fbdd03ac8777085e1d269cc92';
+    r'1425bd4e9436162f2dfa55e380ba4e575971c98a';
 
 /// Defines prepared meals controller.
 

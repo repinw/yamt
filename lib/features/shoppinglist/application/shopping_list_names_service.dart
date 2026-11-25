@@ -57,23 +57,25 @@ class ShoppingListNamesService {
     }
   }
 
-  /// Adds the [names] in one write, each as the catalog calls it
-  /// ([shoppingCatalogNameOf]). A recipe line like "1 mittlere Zwiebel" goes
-  /// on as "Zwiebeln" with the amount as its note, "2 Zwiebeln" as two
+  /// Adds the [names] in one write for [source], the cook run or meal that
+  /// asks (none: nothing counts as asked before), each as the catalog calls
+  /// it ([shoppingCatalogNameOf]). A recipe line like "1 mittlere Zwiebel"
+  /// goes on as "Zwiebeln" with the amount as its note, "2 Zwiebeln" as two
   /// ([splitShoppingLine]). The line joins an entry of the same name that is
-  /// still to buy: its quantity goes on top and its note grows. A line that
-  /// is on the list already is left out, so asking twice does not double
-  /// it: one without a note when its name is listed, one with a note when
-  /// the entry has that note. Throws when the list cannot be read or
-  /// written, so a failed read never replaces the list.
-  Future<void> addMissing(Iterable<String> names) async {
+  /// still to buy: its quantity goes on top and its note grows, so two
+  /// recipes add up. A line is left out when
+  /// [source] put it on the list already, so asking twice does not double it,
+  /// and when it has no note and its name is listed. Throws when the list
+  /// cannot be read or written, so a failed read never replaces the list.
+  Future<void> addMissing(Iterable<String> names, {String? source}) async {
     final items = await _repository.readAll();
     final open = {
       for (final item in items)
         if (item.isOpen && !item.isPrivate) item.normalizedName: item,
     };
     final inputs = [
-      for (final line in names.map(splitShoppingLine)) ?_input(line, open),
+      for (final line in names.map(splitShoppingLine))
+        ?_input(line, open, source),
     ];
     if (inputs.isEmpty) {
       return;
@@ -96,12 +98,12 @@ class ShoppingListNamesService {
   ShoppingListAddInput? _input(
     ShoppingLineSplit line,
     Map<String, ShoppingListItem> open,
+    String? source,
   ) {
     final name = shoppingCatalogNameOf(line.name);
     final listed = open[name.toLowerCase()];
     final note = line.note;
-    if (listed != null &&
-        (note == null || shoppingNoteHas(listed.note, note))) {
+    if (listed != null && (note == null || listed.sources.contains(source))) {
       return null;
     }
     return _addition.parseAddItemInput(
@@ -109,6 +111,7 @@ class ShoppingListNamesService {
       note: note,
       quantity: line.quantity,
       estimatedUnitPrice: 0,
+      source: source,
     );
   }
 }

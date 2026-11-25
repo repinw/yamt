@@ -221,7 +221,7 @@ class _EatMealDetailSectionsState extends ConsumerState<EatMealDetailSections> {
         await _run(
           () => ref
               .read(preparedMealsControllerProvider.notifier)
-              .putPendingIngredientOnShoppingList(ingredient),
+              .putPendingIngredientOnShoppingList(meal.id, ingredient),
           failureMessage: AppLocalizations.of(context)!
               .preparedMealFillShoppingListFailed,
           successMessage: AppLocalizations.of(context)!.eatPageOnShoppingList,
