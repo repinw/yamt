@@ -155,6 +155,28 @@ void main() {
       expect((pick.name, pick.brand), ('Qwertz', 'Arla'));
     });
 
+    test(
+      'another form of a product that is on the list picks that product',
+      () {
+        final offer = _offer(
+          'Banane',
+          items: [
+            const ShoppingListItem(
+              id: 'b',
+              name: 'Bananen',
+              normalizedName: 'bananen',
+              normalizedBrand: '',
+              quantity: 1,
+              estimatedUnitPrice: 0,
+            ),
+          ],
+        );
+
+        expect(_names(offer), isNot(contains('Bananen')));
+        expect(shoppingAddPick('Banane', offer)!.name, 'Bananen');
+      },
+    );
+
     test('empty text picks nothing', () {
       expect(shoppingAddPick('', _offer('')), isNull);
       expect(shoppingAddPick('  ', _offer('  ')), isNull);

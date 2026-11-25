@@ -1193,15 +1193,36 @@ void main() {
       final (:controller, :list) = await start();
 
       expect(
-        await controller.putPendingIngredientOnShoppingList('Salz'),
+        await controller.putPendingIngredientOnShoppingList('meal-1', 'Salz'),
         isTrue,
       );
       expect(
-        await controller.putPendingIngredientOnShoppingList('Salz'),
+        await controller.putPendingIngredientOnShoppingList('meal-1', 'Salz'),
         isTrue,
       );
 
       expect(list.savedItems.map((item) => item.name), ['Salz']);
+    });
+
+    test('the same row of two meals goes on the list twice', () async {
+      final (:controller, :list) = await start();
+
+      await controller.putPendingIngredientOnShoppingList(
+        'meal-1',
+        '600 g Karotten',
+      );
+      await controller.putPendingIngredientOnShoppingList(
+        'meal-2',
+        '600 g Karotten',
+      );
+      await controller.putPendingIngredientOnShoppingList(
+        'meal-2',
+        '600 g Karotten',
+      );
+
+      expect(list.savedItems.map((item) => (item.name, item.quantity)), [
+        ('Karotten', 2),
+      ]);
     });
 
     test('returns false when the list cannot be saved', () async {
@@ -1209,7 +1230,7 @@ void main() {
       list.saveAllShouldFail = true;
 
       expect(
-        await controller.putPendingIngredientOnShoppingList('Salz'),
+        await controller.putPendingIngredientOnShoppingList('meal-1', 'Salz'),
         isFalse,
       );
     });
@@ -1219,7 +1240,7 @@ void main() {
       list.saveAllShouldThrow = true;
 
       expect(
-        await controller.putPendingIngredientOnShoppingList('Salz'),
+        await controller.putPendingIngredientOnShoppingList('meal-1', 'Salz'),
         isFalse,
       );
     });
