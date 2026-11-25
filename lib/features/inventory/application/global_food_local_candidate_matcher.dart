@@ -70,36 +70,6 @@ class GlobalFoodLocalCandidateMatcher {
       ..sort((left, right) => right.score.compareTo(left.score));
   }
 
-  /// Returns the confident default candidate id, if one exists.
-  String? defaultSelectionFor(List<GlobalFoodMatchCandidate> candidates) {
-    if (candidates.isEmpty) {
-      return null;
-    }
-    final best = candidates.first;
-    return switch (best.reason) {
-      GlobalFoodMatchReason.receiptAliasOwnExact ||
-      GlobalFoodMatchReason.receiptAliasOthersExact => best.item.id,
-      GlobalFoodMatchReason.fingerprintExact => best.item.id,
-      GlobalFoodMatchReason.nameBrandStrong =>
-        _hasConfidentLead(candidates) ? best.item.id : null,
-      GlobalFoodMatchReason.nameExact =>
-        candidates.length == 1 ? best.item.id : null,
-      GlobalFoodMatchReason.receiptAliasSuggestion ||
-      GlobalFoodMatchReason.nameTokenMatch ||
-      GlobalFoodMatchReason.externalSearch => null,
-    };
-  }
-
-  /// Whether candidate selection needs explicit user review.
-  bool defaultSelectionNeedsReviewFor(
-    List<GlobalFoodMatchCandidate> candidates,
-  ) {
-    if (candidates.isEmpty) {
-      return false;
-    }
-    return defaultSelectionFor(candidates) == null;
-  }
-
   GlobalFoodMatchCandidate? _scoreCandidate(
     LocalMatchInput item,
     GlobalFoodItem product,
@@ -183,13 +153,6 @@ class GlobalFoodLocalCandidateMatcher {
           }))
         .take(_globalFoodQueryTokenLimit)
         .toList(growable: false);
-  }
-
-  bool _hasConfidentLead(List<GlobalFoodMatchCandidate> candidates) {
-    if (candidates.length < 2) {
-      return true;
-    }
-    return candidates.first.score - candidates[1].score >= 8;
   }
 
   String? _queryFoodFingerprintFor(InventoryItem item) {
