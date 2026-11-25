@@ -852,6 +852,13 @@ and feature description docs. This is product-facing; architecture rules stay in
   original receipt preview.
 - Item review editing for name, brand, category, quantity, unit price, weight,
   unit, deposit/discount state, and discount rows.
+- Only a line the cook assigned to a product before (same printed line, same
+  store) is pre-filled. Every other line shows its best candidate as a
+  suggestion that the cook taps to accept; there is no "accept all" button.
+  Candidates come in this order: the cook's own match, a match of other users,
+  server hits in server order, then own and catalog hits.
+- A suggestion the cook did not accept is not learned and sends no feedback;
+  a pre-filled line the cook did not change is not learned again.
 - Candidate selection and manual product search from receipt items.
 - Receipt price summary for total, savable items, and excluded lines.
 - Save reviewed receipt items into inventory.
