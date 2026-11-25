@@ -249,6 +249,7 @@ GlobalFoodReceiptAlias _receiptAlias({
   required GlobalFoodItem item,
   required int selectionCount,
   int uniqueUserCount = 1,
+  bool isOwnChoice = false,
 }) {
   return GlobalFoodReceiptAlias.tryCreate(
     storeName: item.storeName ?? 'Aldi',
@@ -259,6 +260,7 @@ GlobalFoodReceiptAlias _receiptAlias({
     id: id,
     selectionCount: selectionCount,
     uniqueUserCount: uniqueUserCount,
+    isOwnChoice: isOwnChoice,
     updatedAt: DateTime.parse('2026-03-01T11:00:00Z'),
   );
 }
@@ -1075,4 +1077,173 @@ void main() {
       expect(repository.calls, hasLength(2));
     },
   );
+
+  group('exact aliases rank before any score', () {
+    final line = _inventoryItem(
+      id: 'item-1',
+      name: 'Milch 3,5%',
+      ocrName: 'MLK 3.5%',
+      brand: 'Milsani',
+      storeName: 'ALDI SUED',
+    );
+
+    GlobalFoodItem alias(String id, String name, {String? barcode}) =>
+        _globalItem(
+          id: id,
+          name: name,
+          storeName: 'Aldi',
+          brand: 'Milsani',
+          barcode: barcode,
+        );
+
+    GlobalFoodItemMatcher matcherWith({
+      required List<GlobalFoodReceiptAlias> aliases,
+      List<GlobalFoodItem> catalog = const <GlobalFoodItem>[],
+      List<OffProductSearchResult> server = const <OffProductSearchResult>[],
+    }) => GlobalFoodItemMatcher(
+      globalFoodItemRepository: _FakeGlobalFoodItemRepository(
+        fallbackResults: catalog,
+      ),
+      globalFoodReceiptAliasRepository: _FakeGlobalFoodReceiptAliasRepository(
+        fallbackResults: aliases,
+      ),
+      offProductSearchRepository: _FakeOffProductSearchRepository(
+        fallbackResults: server,
+      ),
+    );
+
+    test('a similar alias with many users does not displace the own exact '
+        'alias of the same product', () async {
+      final milk = alias('milk', 'Whole Milk');
+      final candidates = await matcherWith(
+        aliases: [
+          _receiptAlias(
+            id: 'similar',
+            receiptName: 'MLK 3.5% BIO',
+            item: milk,
+            selectionCount: 9,
+            uniqueUserCount: 9,
+          ),
+          _receiptAlias(
+            id: 'own',
+            receiptName: 'MLK 3.5%',
+            item: milk,
+            selectionCount: 1,
+            isOwnChoice: true,
+          ),
+        ],
+      ).findCandidates(line);
+
+      expect(candidates.first.item.id, 'milk');
+      expect(
+        candidates.first.reason,
+        GlobalFoodMatchReason.receiptAliasOwnExact,
+      );
+      expect(candidates.where((c) => c.item.id == 'milk'), hasLength(1));
+    });
+
+    test(
+      'the cut keeps the own exact alias although others score higher',
+      () async {
+        final candidates = await matcherWith(
+          aliases: [
+            _receiptAlias(
+              id: 'own',
+              receiptName: 'MLK 3.5%',
+              item: alias('milk', 'Whole Milk'),
+              selectionCount: 1,
+              isOwnChoice: true,
+            ),
+          ],
+          catalog: [
+            for (var i = 0; i < 8; i++)
+              alias('global-$i', 'Milch 3,5%', barcode: '400000000000$i'),
+          ],
+        ).findCandidates(line);
+
+        expect(candidates.first.item.id, 'milk');
+        expect(
+          candidates.first.reason,
+          GlobalFoodMatchReason.receiptAliasOwnExact,
+        );
+      },
+    );
+
+    test(
+      "others' exact alias beats a higher score, own exact stays first",
+      () async {
+        final candidates = await matcherWith(
+          aliases: [
+            _receiptAlias(
+              id: 'others',
+              receiptName: 'MLK 3.5%',
+              item: alias('bio', 'Bio Milch'),
+              selectionCount: 9,
+              uniqueUserCount: 9,
+            ),
+            _receiptAlias(
+              id: 'own',
+              receiptName: 'MLK 3.5%',
+              item: alias('milk', 'Whole Milk'),
+              selectionCount: 1,
+              isOwnChoice: true,
+            ),
+          ],
+          catalog: [
+            for (var i = 0; i < 8; i++)
+              alias('global-$i', 'Milch 3,5%', barcode: '400000000000$i'),
+          ],
+        ).findCandidates(line);
+
+        expect(candidates[0].item.id, 'milk');
+        expect(candidates[1].item.id, 'bio');
+        expect(
+          candidates[1].reason,
+          GlobalFoodMatchReason.receiptAliasOthersExact,
+        );
+      },
+    );
+
+    test(
+      'a server hit with the barcode of an exact alias is dropped',
+      () async {
+        final candidates = await matcherWith(
+          aliases: [
+            _receiptAlias(
+              id: 'own',
+              receiptName: 'MLK 3.5%',
+              item: alias('milk', 'Whole Milk', barcode: '4000000000099'),
+              selectionCount: 1,
+              isOwnChoice: true,
+            ),
+          ],
+          server: [
+            _offResult(code: '4000000000099', name: 'Whole Milk'),
+            _offResult(code: '4000000000098', name: 'Other Milk'),
+          ],
+        ).findCandidates(line);
+
+        final barcodes = candidates.map((c) => c.item.normalizedBarcode);
+        expect(barcodes.where((b) => b == '4000000000099'), hasLength(1));
+        expect(candidates.first.item.id, 'milk');
+        expect(candidates.map((c) => c.item.name), contains('Other Milk'));
+      },
+    );
+
+    test('a server hit with the barcode of a similar alias is kept', () async {
+      final candidates = await matcherWith(
+        aliases: [
+          _receiptAlias(
+            id: 'similar',
+            receiptName: 'MLK 3.5% BIO',
+            item: alias('milk', 'Whole Milk', barcode: '4000000000099'),
+            selectionCount: 1,
+          ),
+        ],
+        server: [_offResult(code: '4000000000099', name: 'Whole Milk')],
+      ).findCandidates(line);
+
+      expect(candidates, isNotEmpty);
+    });
+  });
 }
