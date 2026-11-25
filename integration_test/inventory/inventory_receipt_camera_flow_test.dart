@@ -11,6 +11,7 @@ import 'package:yamt/core/router/app_route_observer.dart';
 import 'package:yamt/features/home/presentation/widgets/inventory_add_actions.dart';
 import 'package:yamt/features/scanner/data/receipt_ai_repository.dart';
 import 'package:yamt/features/scanner/data/receipt_gateway_providers.dart';
+import 'package:yamt/features/scanner/domain/models/product_candidate.dart';
 import 'package:yamt/features/scanner/domain/models/receipt_line_item.dart';
 import 'package:yamt/features/scanner/domain/models/scanned_receipt.dart';
 import 'package:yamt/features/scanner/presentation/flow/receipt_camera_supported.dart';
@@ -23,7 +24,10 @@ import '../../test/features/scanner/fakes/fake_receipt_product_resolver.dart';
 import '../../test/features/scanner/fakes/fake_receipt_storage_gateway.dart';
 import '../../test/helpers/sheet_launcher.dart';
 
-Widget _buildHarness({required FakeReceiptAiRepository fakeReceiptAi}) {
+Widget _buildHarness({
+  required FakeReceiptAiRepository fakeReceiptAi,
+  void Function(FakeReceiptProductResolver resolver)? setUpResolver,
+}) {
   final routeObserver = RouteObserver<ModalRoute<void>>();
   final router = GoRouter(
     observers: [routeObserver],
@@ -46,6 +50,7 @@ Widget _buildHarness({required FakeReceiptAiRepository fakeReceiptAi}) {
   addTearDown(router.dispose);
 
   final fakeResolver = FakeReceiptProductResolver();
+  setUpResolver?.call(fakeResolver);
   final fakeGateway = FakeReceiptStorageGateway();
 
   final container = ProviderContainer(
@@ -112,6 +117,54 @@ void main() {
 
     expect(find.byType(ReceiptReviewPage), findsOneWidget);
     expect(find.text('Milk'), findsOneWidget);
+  });
+
+  testWidgets('a suggestion stays open until its tile is tapped', (
+    tester,
+  ) async {
+    final fakeReceiptAi = FakeReceiptAiRepository()
+      ..nextReceipt = const ScannedReceipt(
+        id: 'camera-receipt-2',
+        storeName: 'Store',
+        items: [
+          ReceiptLineItem(id: 'item-banana', rawName: 'Banana', totalPrice: 1),
+        ],
+      );
+
+    await tester.pumpWidget(
+      _buildHarness(
+        fakeReceiptAi: fakeReceiptAi,
+        setUpResolver: (resolver) => resolver.registerCandidatesForText(
+          'Banana',
+          const [ProductCandidate(id: 'p-banana', name: 'Organic bananas')],
+        ),
+      ),
+    );
+    await _pumpVisibleStep(tester);
+    await tester.tap(find.byKey(SheetLauncher.buttonKey));
+    await _pumpVisibleStep(tester, observeFor: const Duration(seconds: 1));
+    await tester.tap(find.byKey(InventoryAddActionKeys.receiptPhoto));
+    await _pumpVisibleStep(tester, observeFor: const Duration(seconds: 1));
+
+    final suggestion = find.byKey(const Key('receipt_suggestion_item-banana'));
+    expect(suggestion, findsOneWidget);
+    expect(
+      find.byKey(const Key('confirm_all_suggestions_button')),
+      findsNothing,
+    );
+    FilledButton save() => tester.widget<FilledButton>(
+      find.byKey(const Key('save_receipt_button')),
+    );
+    expect(save().onPressed, isNull);
+
+    await tester.tap(suggestion);
+    await _pumpVisibleStep(tester);
+
+    expect(
+      find.byKey(const Key('receipt_suggestion_item-banana')),
+      findsNothing,
+    );
+    expect(save().onPressed, isNotNull);
   });
 
   testWidgets('a canceled analysis stays in the Vorrat and drops the result', (

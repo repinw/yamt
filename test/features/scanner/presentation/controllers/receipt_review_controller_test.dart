@@ -46,7 +46,7 @@ void main() {
       rawName: 'JA! VOLLM. 3.8% 1L',
       totalPrice: 1.19,
       status: ReceiptItemStatus.suggested,
-      matchedProduct: testMilchCandidate,
+      candidates: [testMilchCandidate],
     );
 
     const initialItem2 = ReceiptLineItem(
@@ -233,27 +233,58 @@ void main() {
       expect(controller.state.receipt.calculatedTotal, closeTo(4.93, 0.001));
     });
 
-    test('confirmAllSuggestions bestätigt alle vorgeschlagenen Positionen', () {
+    test('selectCandidate accepts the suggestion of a line', () {
       final container = createContainer();
       final controller = container.read(
         receiptReviewControllerProvider(baseReceipt).notifier,
       );
+      final before = controller.state.receipt.items[0];
+      expect(before.status, ReceiptItemStatus.suggested);
+      expect(before.matchedProduct, isNull);
+      expect(before.suggestion, testMilchCandidate);
 
-      expect(
-        controller.state.receipt.items[0].status,
-        ReceiptItemStatus.suggested,
-      );
+      controller.selectCandidate('item-1', before.suggestion!);
 
-      controller.confirmAllSuggestions();
-
-      expect(
-        controller.state.receipt.items[0].status,
-        ReceiptItemStatus.confirmed,
-      );
+      final after = controller.state.receipt.items[0];
+      expect(after.status, ReceiptItemStatus.confirmed);
+      expect(after.matchedProduct, testMilchCandidate);
+      expect(after.suggestion, isNull);
       expect(
         controller.state.receipt.items[1].status,
         ReceiptItemStatus.unmatched,
       );
+    });
+
+    test('toggleIgnore returns a line to suggested, matched or unmatched', () {
+      const matched = ReceiptLineItem(
+        id: 'm',
+        rawName: 'M',
+        totalPrice: 1,
+        status: ReceiptItemStatus.confirmed,
+        matchedProduct: testMilchCandidate,
+        candidates: [testMilchCandidate],
+      );
+      const receipt = ScannedReceipt(
+        id: 'toggle',
+        items: [initialItem1, initialItem2, matched],
+      );
+      final container = createContainer(receipt: receipt);
+      final controller = container.read(
+        receiptReviewControllerProvider(receipt).notifier,
+      );
+
+      ['item-1', 'item-2', 'm'].forEach(controller.toggleIgnore);
+      expect(
+        controller.state.receipt.items.map((i) => i.status),
+        everyElement(ReceiptItemStatus.ignored),
+      );
+
+      ['item-1', 'item-2', 'm'].forEach(controller.toggleIgnore);
+      final items = controller.state.receipt.items;
+      expect(items[0].status, ReceiptItemStatus.suggested);
+      expect(items[0].suggestion, testMilchCandidate);
+      expect(items[1].status, ReceiptItemStatus.unmatched);
+      expect(items[2].status, ReceiptItemStatus.confirmed);
     });
 
     test(
@@ -281,7 +312,7 @@ void main() {
             container.read(
                 receiptReviewControllerProvider(baseReceipt).notifier,
               )
-              ..confirmAllSuggestions()
+              ..selectCandidate('item-1', testMilchCandidate)
               ..toggleIgnore('item-2');
 
         // Jetzt ist der Beleg fertig geprüft (isReadyToSave == true)
@@ -320,7 +351,6 @@ void main() {
             packageWeight: '1L',
             totalPrice: 1.19,
             status: ReceiptItemStatus.suggested,
-            matchedProduct: testBrotCandidate,
             candidates: [testMilchCandidate, testBrotCandidate],
           ),
           ReceiptLineItem(
@@ -328,14 +358,18 @@ void main() {
             rawName: 'UNBEKANNT',
             totalPrice: 2.50,
             status: ReceiptItemStatus.suggested,
-            matchedProduct: ProductCandidate(id: 'local-1', name: 'Eigenes'),
+            candidates: [ProductCandidate(id: 'local-1', name: 'Eigenes')],
           ),
         ],
       );
       final container = createContainer(receipt: receipt);
-      final controller = container.read(
-        receiptReviewControllerProvider(receipt).notifier,
-      )..confirmAllSuggestions();
+      final controller =
+          container.read(receiptReviewControllerProvider(receipt).notifier)
+            ..selectCandidate('item-1', testBrotCandidate)
+            ..selectCandidate(
+              'item-2',
+              const ProductCandidate(id: 'local-1', name: 'Eigenes'),
+            );
 
       expect(await controller.saveReceipt(), isTrue);
 
@@ -356,7 +390,7 @@ void main() {
       fakeGateway.errorToThrowOnSave = Exception('Firestore offline');
       final controller =
           container.read(receiptReviewControllerProvider(baseReceipt).notifier)
-            ..confirmAllSuggestions()
+            ..selectCandidate('item-1', testMilchCandidate)
             ..toggleIgnore('item-2');
 
       await controller.saveReceipt();
@@ -370,7 +404,7 @@ void main() {
 
       final controller =
           container.read(receiptReviewControllerProvider(baseReceipt).notifier)
-            ..confirmAllSuggestions()
+            ..selectCandidate('item-1', testMilchCandidate)
             ..toggleIgnore('item-2');
 
       final success = await controller.saveReceipt();

@@ -7,6 +7,28 @@ import 'package:yamt/features/scanner/domain/models/receipt_line_item.dart';
 import 'package:yamt/features/scanner/presentation/widgets/receipt_review_item_card.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
+Future<void> pumpCard(
+  WidgetTester tester,
+  ReceiptLineItem item, {
+  VoidCallback? onConfirmSuggestion,
+}) {
+  return tester.pumpWidget(
+    MaterialApp(
+      locale: const Locale('de'),
+      localizationsDelegates: appLocalizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(
+        body: ReceiptReviewItemCard(
+          item: item,
+          currencyCode: 'EUR',
+          onTap: () {},
+          onConfirmSuggestion: onConfirmSuggestion,
+        ),
+      ),
+    ),
+  );
+}
+
 void main() {
   group('ReceiptReviewItemCard', () {
     const matchedProduct = ProductCandidate(
@@ -48,7 +70,7 @@ void main() {
       },
     );
 
-    testWidgets('renders suggested item with quick confirm button', (
+    testWidgets('shows the suggestion as a tile that accepts on tap', (
       tester,
     ) async {
       const item = ReceiptLineItem(
@@ -56,32 +78,53 @@ void main() {
         rawName: 'BIO BANANEN',
         totalPrice: 2.29,
         status: ReceiptItemStatus.suggested,
+        candidates: [
+          ProductCandidate(id: 'p2', name: 'Bio Bananen 1kg'),
+          ProductCandidate(id: 'p3', name: 'Bananenchips'),
+        ],
+      );
+
+      var confirmed = 0;
+      await pumpCard(tester, item, onConfirmSuggestion: () => confirmed++);
+
+      final tile = find.byKey(const Key('receipt_suggestion_i2'));
+      expect(tile, findsOneWidget);
+      expect(
+        find.descendant(of: tile, matching: find.text('Bio Bananen 1kg')),
+        findsOneWidget,
+      );
+      expect(find.text('Bananenchips'), findsNothing);
+      expect(find.byKey(const Key('confirm_item_i2')), findsNothing);
+
+      await tester.tap(tile);
+      expect(confirmed, 1);
+    });
+
+    testWidgets('shows no suggestion tile once a product is selected', (
+      tester,
+    ) async {
+      const item = ReceiptLineItem(
+        id: 'i6',
+        rawName: 'BIO BANANEN',
+        totalPrice: 2.29,
+        status: ReceiptItemStatus.confirmed,
         matchedProduct: ProductCandidate(id: 'p2', name: 'Bio Bananen 1kg'),
+        candidates: [ProductCandidate(id: 'p2', name: 'Bio Bananen 1kg')],
       );
 
-      var confirmed = false;
-      await tester.pumpWidget(
-        MaterialApp(
-          locale: const Locale('de'),
-          localizationsDelegates: appLocalizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: ReceiptReviewItemCard(
-              item: item,
-              currencyCode: 'EUR',
-              onTap: () {},
-              onConfirmSuggestion: () => confirmed = true,
-            ),
-          ),
-        ),
-      );
+      await pumpCard(tester, item);
 
-      expect(find.byIcon(Icons.auto_awesome_rounded), findsOneWidget);
-      final confirmBtn = find.byKey(const Key('confirm_item_i2'));
-      expect(confirmBtn, findsOneWidget);
+      expect(find.byKey(const Key('receipt_suggestion_i6')), findsNothing);
+    });
 
-      await tester.tap(confirmBtn);
-      expect(confirmed, isTrue);
+    testWidgets('shows no suggestion tile for open lines without candidates', (
+      tester,
+    ) async {
+      const item = ReceiptLineItem(id: 'i7', rawName: 'XYZ', totalPrice: 1);
+
+      await pumpCard(tester, item);
+
+      expect(find.byKey(const Key('receipt_suggestion_i7')), findsNothing);
     });
 
     testWidgets('renders discount tag when discount is present', (

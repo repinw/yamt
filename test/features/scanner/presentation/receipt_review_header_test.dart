@@ -77,9 +77,7 @@ void main() {
       expect(find.text('Summe stimmt'), findsNothing);
     });
 
-    testWidgets('shows suggestions button and triggers callback', (
-      tester,
-    ) async {
+    testWidgets('offers no action that takes over suggestions', (tester) async {
       final receiptWithSuggestion = baseReceipt.copyWith(
         items: [
           const ReceiptLineItem(
@@ -91,7 +89,6 @@ void main() {
         ],
       );
 
-      var confirmAllTapped = false;
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -99,16 +96,17 @@ void main() {
               receipt: receiptWithSuggestion,
               onEditStore: () {},
               onEditDate: () {},
-              onConfirmAllSuggestions: () => confirmAllTapped = true,
             ),
           ),
         ),
       );
 
-      final button = find.byKey(const Key('confirm_all_suggestions_button'));
-      expect(button, findsOneWidget);
-      await tester.tap(button);
-      expect(confirmAllTapped, isTrue);
+      expect(
+        find.byKey(const Key('confirm_all_suggestions_button')),
+        findsNothing,
+      );
+      expect(find.byType(FilledButton), findsNothing);
+      expect(find.textContaining('Vorschläge'), findsNothing);
     });
   });
 }
