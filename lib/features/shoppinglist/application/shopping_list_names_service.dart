@@ -7,6 +7,7 @@ import 'package:yamt/features/shoppinglist/domain/shopping_catalog.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_line_split.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_addition.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
+import 'package:yamt/features/shoppinglist/domain/shopping_recipe_line.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_suggestion.dart';
 
 part 'shopping_list_names_service.g.dart';
@@ -57,26 +58,35 @@ class ShoppingListNamesService {
     }
   }
 
-  /// Adds the [names] in one write for [source], the cook run or meal that
+  /// Adds the [names], lines of plain text, as [addMissingLines] does.
+  Future<void> addMissing(Iterable<String> names, {String? source}) =>
+      addMissingLines([
+        for (final name in names) (text: name, pieces: null),
+      ], source: source);
+
+  /// Adds the [lines] in one write for [source], the cook run or meal that
   /// asks (none: nothing counts as asked before), each as the catalog calls
-  /// it ([shoppingCatalogNameOf]). A recipe line like "1 mittlere Zwiebel"
-  /// goes on as "Zwiebeln" with the amount as its note, "2 Zwiebeln" as two
-  /// ([splitShoppingLine]). The line joins an entry of the same name that is
-  /// still to buy: its quantity goes on top and its note grows, so two
-  /// recipes add up. A line is left out when
-  /// [source] put it on the list already, so asking twice does not double it,
-  /// and when it has no note and its name is listed. Throws when the list
-  /// cannot be read or written, so a failed read never replaces the list.
-  Future<void> addMissing(Iterable<String> names, {String? source}) async {
+  /// it ([shoppingCatalogNameOf]). A line with `pieces`
+  /// goes on that many times, its amount in the text as the note:
+  /// "1 mittlere Zwiebel" as one "Zwiebeln" with "1 mittlere". Any
+  /// other line reads from its text: "2 Zwiebeln" goes on as two, "600 g
+  /// Karotten" as one with the note "600 g" ([splitShoppingLine]). The line
+  /// joins an entry of the same name that is still to buy: its quantity goes
+  /// on top and its note grows, so two recipes add up. A line is left out
+  /// when [source] put it on the list already, so asking twice does not
+  /// double it, and when it has no note and its name is listed. Throws when
+  /// the list cannot be read or written, so a failed read never replaces
+  /// the list.
+  Future<void> addMissingLines(
+    Iterable<ShoppingRecipeLine> lines, {
+    String? source,
+  }) async {
     final items = await _repository.readAll();
     final open = {
       for (final item in items)
         if (item.isOpen && !item.isPrivate) item.normalizedName: item,
     };
-    final inputs = [
-      for (final line in names.map(splitShoppingLine))
-        ?_input(line, open, source),
-    ];
+    final inputs = [for (final line in lines) ?_input(line, open, source)];
     if (inputs.isEmpty) {
       return;
     }
@@ -96,10 +106,11 @@ class ShoppingListNamesService {
   }
 
   ShoppingListAddInput? _input(
-    ShoppingLineSplit line,
+    ShoppingRecipeLine recipeLine,
     Map<String, ShoppingListItem> open,
     String? source,
   ) {
+    final line = splitShoppingLine(recipeLine.text);
     final name = shoppingCatalogNameOf(line.name);
     final listed = open[name.toLowerCase()];
     final note = line.note;
@@ -109,7 +120,7 @@ class ShoppingListNamesService {
     return _addition.parseAddItemInput(
       name: name,
       note: note,
-      quantity: line.quantity,
+      quantity: recipeLine.pieces ?? line.quantity,
       estimatedUnitPrice: 0,
       source: source,
     );
