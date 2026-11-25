@@ -5,8 +5,8 @@ part 'product_candidate.freezed.dart';
 
 /// Die Herkunft bzw. Sicherheit eines Produktvorschlags.
 enum CandidateSource {
-  /// Wurde aus einem vorherigen, vom Nutzer bestätigten
-  /// Alias gelernt (100% Match).
+  /// Der Nutzer hat dieselbe Belegzeile bei demselben Händler früher selbst
+  /// diesem Produkt zugeordnet. Nur dieses Produkt füllt eine Zeile vor.
   aliasExact,
 
   /// Wurde aus früheren Einkäufen / Inventar abgeleitet.

@@ -81,7 +81,9 @@ class ReceiptReviewController extends _$ReceiptReviewController {
     final newStatus = item.status == ReceiptItemStatus.ignored
         ? (item.matchedProduct != null
               ? ReceiptItemStatus.confirmed
-              : ReceiptItemStatus.unmatched)
+              : (item.candidates.isNotEmpty
+                    ? ReceiptItemStatus.suggested
+                    : ReceiptItemStatus.unmatched))
         : ReceiptItemStatus.ignored;
 
     final updatedItem = item.copyWith(status: newStatus);
@@ -96,11 +98,6 @@ class ReceiptReviewController extends _$ReceiptReviewController {
   /// Adds a manually created item to the receipt.
   void addItem(ReceiptLineItem item) {
     state = state.copyWith(receipt: state.receipt.addItem(item));
-  }
-
-  /// Confirms all items that currently have suggested products.
-  void confirmAllSuggestions() {
-    state = state.copyWith(receipt: state.receipt.confirmAllSuggestions());
   }
 
   /// Saves the entire receipt with all confirmed items to inventory.

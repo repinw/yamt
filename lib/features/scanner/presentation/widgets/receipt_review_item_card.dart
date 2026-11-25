@@ -7,6 +7,7 @@ import 'package:yamt/features/scanner/domain/models/receipt_line_item.dart';
 import 'package:yamt/features/scanner/presentation/widgets/product_nutrition_summary.dart';
 import 'package:yamt/features/scanner/presentation/widgets/receipt_item_leading_avatar.dart';
 import 'package:yamt/features/scanner/presentation/widgets/receipt_item_missing_values_line.dart';
+import 'package:yamt/features/scanner/presentation/widgets/receipt_item_suggestion_tile.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// Card representing a single line item with traffic-light status.
@@ -83,6 +84,12 @@ class ReceiptReviewItemCard extends StatelessWidget {
                   _buildPriceAndActions(context, colors, formatter, isIgnored),
                 ],
               ),
+              if (item.suggestion case final suggestion?)
+                ReceiptItemSuggestionTile(
+                  key: Key('receipt_suggestion_${item.id}'),
+                  suggestion: suggestion,
+                  onAccept: onConfirmSuggestion,
+                ),
               if (item.matchedProduct?.hasNutrition == true) ...[
                 const SizedBox(height: AppSpacing.sm),
                 ProductNutritionSummary(
@@ -227,7 +234,6 @@ class ReceiptReviewItemCard extends StatelessWidget {
     NumberFormat formatter,
     bool isIgnored,
   ) {
-    final l10n = AppLocalizations.of(context);
     final effectivePrice = item.effectivePrice;
     final hasDiscount = item.discount > 0;
     final priceColor = hasDiscount
@@ -261,21 +267,6 @@ class ReceiptReviewItemCard extends StatelessWidget {
             ),
           ],
         ),
-        if (item.status == ReceiptItemStatus.suggested &&
-            onConfirmSuggestion != null)
-          Padding(
-            padding: const EdgeInsets.only(left: AppSpacing.xs),
-            child: IconButton(
-              key: Key('confirm_item_${item.id}'),
-              icon: const Icon(Icons.check_rounded, color: Colors.green),
-              iconSize: 20,
-              onPressed: onConfirmSuggestion,
-              tooltip:
-                  l10n?.receiptReviewConfirmSuggestionTooltip ??
-                  'Vorschlag übernehmen',
-              visualDensity: VisualDensity.compact,
-            ),
-          ),
       ],
     );
   }

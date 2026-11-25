@@ -5,11 +5,12 @@ part 'receipt_line_item.freezed.dart';
 
 /// The review status of a receipt line item.
 enum ReceiptItemStatus {
-  /// 🟢 Green: Item is reliably matched
-  /// (e.g. via learned alias or user confirmation).
+  /// 🟢 Green: The cook chose the product: pre-filled from the cook's own
+  /// earlier choice, accepted from a suggestion, or picked.
   confirmed,
 
-  /// 🟡 Yellow: Candidate suggestion exists (e.g. fuzzy catalog match).
+  /// 🟡 Yellow: The first candidate is shown as a suggestion. No product is
+  /// selected until the cook accepts or replaces it.
   suggested,
 
   /// ⚪ White/Gray: No matching product found yet.
@@ -70,7 +71,11 @@ abstract class ReceiptLineItem with _$ReceiptLineItem {
     /// Currently matched product candidate.
     ProductCandidate? matchedProduct,
 
-    /// Alternative product candidates for this line item.
+    /// Whether [matchedProduct] was pre-filled from the cook's own exact
+    /// alias and the cook has not picked a product on this receipt since.
+    @Default(false) bool isPrefilled,
+
+    /// All product candidates for this line item, in listed order.
     @Default(<ProductCandidate>[]) List<ProductCandidate> candidates,
   }) = _ReceiptLineItem;
 
@@ -113,11 +118,23 @@ abstract class ReceiptLineItem with _$ReceiptLineItem {
     return copyWith(
       matchedProduct: product,
       status: ReceiptItemStatus.confirmed,
+      isPrefilled: false,
     );
   }
 
-  /// Clears the product association and resets status to unmatched.
+  /// The first candidate while this line only suggests it.
+  ProductCandidate? get suggestion =>
+      status == ReceiptItemStatus.suggested ? candidates.firstOrNull : null;
+
+  /// Clears the product association. A line with candidates goes back to
+  /// suggesting the first one, any other line is unmatched.
   ReceiptLineItem clearProduct() {
-    return copyWith(matchedProduct: null, status: ReceiptItemStatus.unmatched);
+    return copyWith(
+      matchedProduct: null,
+      isPrefilled: false,
+      status: candidates.isEmpty
+          ? ReceiptItemStatus.unmatched
+          : ReceiptItemStatus.suggested,
+    );
   }
 }

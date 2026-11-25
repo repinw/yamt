@@ -3201,6 +3201,10 @@
   "receiptReviewReceiptPrefix": "Receipt",
   "receiptReviewDepositBadge": "Deposit",
   "receiptReviewConfirmSuggestionTooltip": "Accept suggestion",
+  "receiptReviewAcceptSuggestionAction": "Accept",
+  "@receiptReviewAcceptSuggestionAction": {
+    "description": "Action text on the right of the suggestion tile under a receipt line on the receipt review page."
+  },
   "receiptReviewOriginalReceiptText": "Original text from receipt",
   "receiptReviewQuantityLabel": "Quantity:",
   "receiptReviewScanBarcode": "Scan barcode",

@@ -5156,6 +5156,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get receiptReviewConfirmSuggestionTooltip => 'Accept suggestion';
 
   @override
+  String get receiptReviewAcceptSuggestionAction => 'Accept';
+
+  @override
   String get receiptReviewOriginalReceiptText => 'Original text from receipt';
 
   @override

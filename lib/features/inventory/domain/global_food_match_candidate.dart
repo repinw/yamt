@@ -3,12 +3,15 @@ import 'package:yamt/features/inventory/domain/global_food_item.dart';
 
 /// Defines global food match reason.
 enum GlobalFoodMatchReason {
-  /// The same receipt text was saved with this product by at least two
-  /// users, or by the current user before. Safe to confirm without review.
-  receiptAliasExact,
+  /// The current user saved the same receipt text with this product before.
+  receiptAliasOwnExact,
+
+  /// The same receipt text was saved with this product by at least two other
+  /// users, and never by the current user.
+  receiptAliasOthersExact,
 
   /// A saved receipt text points to this product, but the text is only
-  /// similar or only one other user chose it. Suggest, do not confirm.
+  /// similar or only one other user chose it.
   receiptAliasSuggestion,
 
   /// Documented member.

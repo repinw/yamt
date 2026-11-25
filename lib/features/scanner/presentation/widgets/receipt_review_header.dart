@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/utils/currency_format.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
-import 'package:yamt/features/scanner/domain/models/receipt_line_item.dart';
 import 'package:yamt/features/scanner/domain/models/scanned_receipt.dart';
 import 'package:yamt/features/scanner/presentation/widgets/receipt_review_badges_row.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -17,7 +16,6 @@ class ReceiptReviewHeader extends StatelessWidget {
     required this.onEditStore,
     required this.onEditDate,
     super.key,
-    this.onConfirmAllSuggestions,
   });
 
   /// The receipt being reviewed.
@@ -29,9 +27,6 @@ class ReceiptReviewHeader extends StatelessWidget {
   /// Callback when user taps to change the receipt date.
   final VoidCallback onEditDate;
 
-  /// Callback to confirm all suggested product candidates at once.
-  final VoidCallback? onConfirmAllSuggestions;
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -40,10 +35,6 @@ class ReceiptReviewHeader extends StatelessWidget {
     final formatter = buildCurrencyFormat(
       locale: locale,
       currencyCode: receipt.currency,
-    );
-
-    final hasSuggestions = receipt.items.any(
-      (item) => item.status == ReceiptItemStatus.suggested,
     );
 
     return Card(
@@ -69,10 +60,6 @@ class ReceiptReviewHeader extends StatelessWidget {
             _buildPriceSummary(context, colors, formatter),
             const SizedBox(height: AppSpacing.md),
             ReceiptReviewBadgesRow(receipt: receipt, formatter: formatter),
-            if (hasSuggestions && onConfirmAllSuggestions != null) ...[
-              const SizedBox(height: AppSpacing.md),
-              _buildSuggestionsButton(context),
-            ],
           ],
         ),
       ),
@@ -201,28 +188,6 @@ class ReceiptReviewHeader extends StatelessWidget {
           ],
         ),
       ],
-    );
-  }
-
-  Widget _buildSuggestionsButton(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return SizedBox(
-      width: double.infinity,
-      child: FilledButton.tonalIcon(
-        key: const Key('confirm_all_suggestions_button'),
-        onPressed: onConfirmAllSuggestions,
-        icon: const Icon(Icons.done_all_rounded, size: 18),
-        label: Text(
-          l10n?.receiptReviewConfirmAllSuggestions ??
-              'Alle Vorschläge übernehmen',
-        ),
-        style: FilledButton.styleFrom(
-          visualDensity: VisualDensity.comfortable,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-          ),
-        ),
-      ),
     );
   }
 }

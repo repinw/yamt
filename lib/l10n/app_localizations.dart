@@ -8605,6 +8605,12 @@ abstract class AppLocalizations {
   /// **'Accept suggestion'**
   String get receiptReviewConfirmSuggestionTooltip;
 
+  /// Action text on the right of the suggestion tile under a receipt line on the receipt review page.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get receiptReviewAcceptSuggestionAction;
+
   /// No description provided for @receiptReviewOriginalReceiptText.
   ///
   /// In en, this message translates to:

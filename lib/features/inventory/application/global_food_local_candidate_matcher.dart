@@ -59,6 +59,9 @@ class GlobalFoodLocalCandidateMatcher {
   }
 
   /// Scores [products] against normalized [item] input.
+  ///
+  /// Every product is a candidate, however low its score; the best come
+  /// first.
   List<GlobalFoodMatchCandidate> scoreCandidates(
     LocalMatchInput item,
     Iterable<GlobalFoodItem> products,
@@ -77,7 +80,8 @@ class GlobalFoodLocalCandidateMatcher {
     }
     final best = candidates.first;
     return switch (best.reason) {
-      GlobalFoodMatchReason.receiptAliasExact => best.item.id,
+      GlobalFoodMatchReason.receiptAliasOwnExact ||
+      GlobalFoodMatchReason.receiptAliasOthersExact => best.item.id,
       GlobalFoodMatchReason.fingerprintExact => best.item.id,
       GlobalFoodMatchReason.nameBrandStrong =>
         _hasConfidentLead(candidates) ? best.item.id : null,
@@ -152,9 +156,6 @@ class GlobalFoodLocalCandidateMatcher {
       score += overlap * 6;
     }
 
-    if (score < 12) {
-      return null;
-    }
     if (reason != GlobalFoodMatchReason.fingerprintExact &&
         isExactNameMatch &&
         itemBrand.isNotEmpty &&

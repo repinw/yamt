@@ -5226,6 +5226,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get receiptReviewConfirmSuggestionTooltip => 'Vorschlag übernehmen';
 
   @override
+  String get receiptReviewAcceptSuggestionAction => 'Übernehmen';
+
+  @override
   String get receiptReviewOriginalReceiptText => 'Originaltext vom Kassenbon';
 
   @override

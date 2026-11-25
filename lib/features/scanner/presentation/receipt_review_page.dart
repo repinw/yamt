@@ -70,20 +70,20 @@ class _ReceiptReviewPageState extends ConsumerState<ReceiptReviewPage> {
                   receipt: receipt,
                   onEditStore: () => _editStoreName(receipt.storeName),
                   onEditDate: () => _editDate(receipt.dateTime),
-                  onConfirmAllSuggestions: _notifier.confirmAllSuggestions,
                 ),
                 const SizedBox(height: AppSpacing.sm),
-                ...receipt.items.map(
-                  (item) => ReceiptReviewItemCard(
+                ...receipt.items.map((item) {
+                  final suggestion = item.suggestion;
+                  return ReceiptReviewItemCard(
                     item: item,
                     currencyCode: receipt.currency,
                     onTap: () => _openItemDetails(item),
-                    onConfirmSuggestion: () => _notifier.updateItem(
-                      item.copyWith(status: ReceiptItemStatus.confirmed),
-                    ),
+                    onConfirmSuggestion: suggestion == null
+                        ? null
+                        : () => _notifier.selectCandidate(item.id, suggestion),
                     onToggleIgnore: () => _notifier.toggleIgnore(item.id),
-                  ),
-                ),
+                  );
+                }),
                 const SizedBox(height: AppSpacing.sm),
                 Center(
                   child: TextButton.icon(
