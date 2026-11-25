@@ -11,8 +11,13 @@ class OffProductCandidateSource {
 
   final OffProductSearchRepository? _repository;
 
-  /// Searches external products for [item].
-  Future<List<OffProductSearchResult>> search(InventoryItem item) async {
+  /// Searches external products for [item], a receipt line as printed.
+  ///
+  /// [readableName] is the name the receipt AI gave the line, if any.
+  Future<List<OffProductSearchResult>> search(
+    InventoryItem item, {
+    String? readableName,
+  }) async {
     final repository = _repository;
     if (repository == null) {
       return const <OffProductSearchResult>[];
@@ -37,6 +42,7 @@ class OffProductCandidateSource {
       weight: item.weight?.trim(),
       limit: globalFoodReviewCandidateLimitPerSource,
       isReceiptLine: true,
+      readableName: readableName,
     );
   }
 

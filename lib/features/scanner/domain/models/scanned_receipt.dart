@@ -113,19 +113,4 @@ abstract class ScannedReceipt with _$ScannedReceipt {
 
     return copyWith(items: newItems);
   }
-
-  /// Confirms all items that currently have a suggested candidate.
-  ScannedReceipt confirmAllSuggestions() {
-    final newItems = items
-        .map((item) {
-          if (item.status == ReceiptItemStatus.suggested &&
-              item.matchedProduct != null) {
-            return item.copyWith(status: ReceiptItemStatus.confirmed);
-          }
-          return item;
-        })
-        .toList(growable: false);
-
-    return copyWith(items: newItems);
-  }
 }

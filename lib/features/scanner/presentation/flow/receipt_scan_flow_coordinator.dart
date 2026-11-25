@@ -236,16 +236,17 @@ class ReceiptScanFlowCoordinator {
               candidateMap[item.id] ?? const <ProductCandidate>[];
           if (candidates.isEmpty) return item;
 
-          final bestMatch = candidates.first;
-          final isExact = bestMatch.source == CandidateSource.aliasExact;
-          final status = isExact
-              ? ReceiptItemStatus.confirmed
-              : ReceiptItemStatus.suggested;
-
+          // Only the cook's own earlier choice fills a line; any other
+          // first candidate is only a suggestion.
+          final best = candidates.first;
+          final isOwnChoice = best.source == CandidateSource.aliasExact;
           return item.copyWith(
-            matchedProduct: bestMatch,
+            matchedProduct: isOwnChoice ? best : null,
+            isPrefilled: isOwnChoice,
             candidates: candidates,
-            status: status,
+            status: isOwnChoice
+                ? ReceiptItemStatus.confirmed
+                : ReceiptItemStatus.suggested,
           );
         })
         .toList(growable: false);

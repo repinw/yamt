@@ -35,7 +35,7 @@ class YamtReceiptProductResolver implements ReceiptProductResolver {
       weight: weight,
     );
     final candidates = await _matcher.findCandidates(item);
-    return candidates.map(_mapCandidate).toList(growable: false);
+    return _inListedOrder(candidates);
   }
 
   @override
@@ -56,12 +56,18 @@ class YamtReceiptProductResolver implements ReceiptProductResolver {
       );
     }
 
-    final matchMap = await _matcher.findCandidatesByItemId(itemsById.values);
+    final matchMap = await _matcher.findCandidatesByItemId(
+      itemsById.values,
+      readableNames: {
+        for (final item in items)
+          if (item.productName != null) item.id: item.productName!,
+      },
+    );
     final result = <String, List<ProductCandidate>>{};
 
     for (final item in items) {
       final matches = matchMap[item.id] ?? const <GlobalFoodMatchCandidate>[];
-      result[item.id] = matches.map(_mapCandidate).toList(growable: false);
+      result[item.id] = _inListedOrder(matches);
     }
 
     return result;
@@ -135,6 +141,23 @@ class YamtReceiptProductResolver implements ReceiptProductResolver {
     );
   }
 
+  /// Lists [matches] in four groups: the cook's own exact alias, the exact
+  /// alias of others, the server hits, then everything else. Each group
+  /// keeps the order the matcher gave it.
+  List<ProductCandidate> _inListedOrder(
+    List<GlobalFoodMatchCandidate> matches,
+  ) {
+    const own = GlobalFoodMatchReason.receiptAliasOwnExact;
+    const others = GlobalFoodMatchReason.receiptAliasOthersExact;
+    const server = GlobalFoodMatchReason.externalSearch;
+    return <GlobalFoodMatchCandidate>[
+      ...matches.where((m) => m.reason == own),
+      ...matches.where((m) => m.reason == others),
+      ...matches.where((m) => m.reason == server),
+      ...matches.where((m) => ![own, others, server].contains(m.reason)),
+    ].map(_mapCandidate).toList(growable: false);
+  }
+
   ProductCandidate _mapCandidate(GlobalFoodMatchCandidate candidate) {
     final item = candidate.item;
     return ProductCandidate(
@@ -178,8 +201,9 @@ class YamtReceiptProductResolver implements ReceiptProductResolver {
 
   CandidateSource _mapReason(GlobalFoodMatchReason reason) {
     return switch (reason) {
-      GlobalFoodMatchReason.receiptAliasExact => CandidateSource.aliasExact,
+      GlobalFoodMatchReason.receiptAliasOwnExact => CandidateSource.aliasExact,
       GlobalFoodMatchReason.externalSearch => CandidateSource.catalogFuzzy,
+      GlobalFoodMatchReason.receiptAliasOthersExact ||
       GlobalFoodMatchReason.receiptAliasSuggestion ||
       GlobalFoodMatchReason.fingerprintExact ||
       GlobalFoodMatchReason.nameExact ||

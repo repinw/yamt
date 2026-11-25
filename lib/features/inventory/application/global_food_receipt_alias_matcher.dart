@@ -9,8 +9,8 @@ import 'package:yamt/features/inventory/domain/global_food_receipt_alias.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 
 /// Users who must have saved the same receipt text with the same product
-/// before it is confirmed for others without review.
-const int minUsersForTrustedReceiptAlias = 2;
+/// before it counts as an exact alias of others.
+const int minUsersForExactReceiptAlias = 2;
 
 /// Matches learned receipt aliases against an inventory item.
 class GlobalFoodReceiptAliasMatcher {
@@ -98,19 +98,25 @@ class GlobalFoodReceiptAliasMatcher {
               alias.normalizedReceiptName == normalizedReceiptName ||
               (compactReceiptName.isNotEmpty &&
                   alias.compactReceiptName == compactReceiptName);
-          final isTrusted =
-              alias.isOwnChoice ||
-              alias.uniqueUserCount >= minUsersForTrustedReceiptAlias;
           return GlobalFoodMatchCandidate(
             item: product,
             score: 120 + genericScore + _usageScore(alias) + aliasNameScore,
-            reason: isSameText && isTrusted
-                ? GlobalFoodMatchReason.receiptAliasExact
-                : GlobalFoodMatchReason.receiptAliasSuggestion,
+            reason: _reasonFor(alias, isSameText: isSameText),
           );
         })
         .whereType<GlobalFoodMatchCandidate>()
         .toList(growable: false);
+  }
+
+  GlobalFoodMatchReason _reasonFor(
+    GlobalFoodReceiptAlias alias, {
+    required bool isSameText,
+  }) {
+    if (!isSameText) return GlobalFoodMatchReason.receiptAliasSuggestion;
+    if (alias.isOwnChoice) return GlobalFoodMatchReason.receiptAliasOwnExact;
+    return alias.uniqueUserCount >= minUsersForExactReceiptAlias
+        ? GlobalFoodMatchReason.receiptAliasOthersExact
+        : GlobalFoodMatchReason.receiptAliasSuggestion;
   }
 
   /// Different users count much more than repeated saves by one user.

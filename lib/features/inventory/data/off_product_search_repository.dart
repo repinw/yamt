@@ -18,7 +18,9 @@ abstract interface class OffProductSearchRepository {
   /// Search.
   ///
   /// With [isReceiptLine], [query] is a receipt line as printed. It is sent
-  /// as `raw`, and the server strips brand, weight and packaging words.
+  /// as `raw`, and the server strips brand, weight and packaging words. Then
+  /// [readableName], the name the receipt AI gave the line, is sent as `name`
+  /// when it is not empty and differs from [query].
   Future<List<OffProductSearchResult>> search({
     required String query,
     String? store,
@@ -26,6 +28,7 @@ abstract interface class OffProductSearchRepository {
     String? weight,
     int limit = 15,
     bool isReceiptLine = false,
+    String? readableName,
   });
 
   /// Lookup candidates by barcode.
@@ -78,6 +81,7 @@ class HttpOffProductSearchRepository implements OffProductSearchRepository {
     String? weight,
     int limit = 15,
     bool isReceiptLine = false,
+    String? readableName,
   }) async {
     final normalizedQuery = query.trim();
     if (normalizedQuery.isEmpty) {
@@ -91,6 +95,7 @@ class HttpOffProductSearchRepository implements OffProductSearchRepository {
       weight: weight?.trim(),
       limit: limit,
       isReceiptLine: isReceiptLine,
+      readableName: readableName?.trim(),
     );
     _debugLogRequest(action: 'search', uri: uri);
     return await _fetchResults(uri: uri, action: 'search');
@@ -151,12 +156,19 @@ class HttpOffProductSearchRepository implements OffProductSearchRepository {
     required String? weight,
     required int limit,
     bool isReceiptLine = false,
+    String? readableName,
   }) {
     final queryParameters = <String, String>{
       ..._searchUri.queryParameters,
       isReceiptLine ? 'raw' : 'q': query,
       'limit': '$limit',
     };
+    if (isReceiptLine &&
+        readableName != null &&
+        readableName.isNotEmpty &&
+        readableName != query) {
+      queryParameters['name'] = readableName;
+    }
     if (store != null && store.isNotEmpty) {
       queryParameters['store'] = store;
     }
@@ -250,6 +262,7 @@ class _UnavailableOffProductSearchRepository
     String? weight,
     int limit = 15,
     bool isReceiptLine = false,
+    String? readableName,
   }) async {
     return const <OffProductSearchResult>[];
   }
