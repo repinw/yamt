@@ -7,16 +7,14 @@ import 'acceptance_harness.dart';
 void main() {
   const printed = 'Bananen Lose MT';
 
-  testWidgets('K3: a poor best candidate is shown as a suggestion and stays '
-      'unselected', (tester) async {
-    final h = AcceptanceHarness();
-    h.catalog.catalog = [
-      GlobalFoodItem.create(
-        id: 'cat-muesli',
-        name: 'Protein Crunchy Müsli',
-        now: DateTime(2026, 11),
-      ),
-    ];
+  testWidgets('K3: a poorly fitting server hit is shown as a suggestion and '
+      'stays unselected', (tester) async {
+    final h = AcceptanceHarness()
+      ..serverHits = [
+        AcceptanceHarness.hit(
+          'Protein Knuspermüsli mit Bananen & Zartbitterschokolade',
+        ),
+      ];
     h.aiReads(lines: [(id: 'l1', raw: printed, name: 'Bananen lose')]);
     await h.pump(tester);
     await h.scan(tester);
@@ -24,7 +22,9 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(suggestionKey('l1')),
-        matching: find.text('Protein Crunchy Müsli'),
+        matching: find.text(
+          'Protein Knuspermüsli mit Bananen & Zartbitterschokolade',
+        ),
       ),
       findsOneWidget,
     );
@@ -38,8 +38,9 @@ void main() {
       ..serverHits = [AcceptanceHarness.hit('Bananen lose')];
     h.catalog.catalog = [
       GlobalFoodItem.create(
-        id: 'cat-muesli',
-        name: 'Protein Crunchy Müsli',
+        id: 'cat-bananen',
+        name: 'Bananen',
+        storeName: 'REWE',
         now: DateTime(2026, 11),
       ),
     ];

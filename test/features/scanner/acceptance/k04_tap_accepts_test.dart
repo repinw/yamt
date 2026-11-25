@@ -11,8 +11,9 @@ void main() {
       ..serverHits = [AcceptanceHarness.hit('Bananen lose')];
     h.catalog.catalog = [
       GlobalFoodItem.create(
-        id: 'cat-muesli',
-        name: 'Protein Crunchy Müsli',
+        id: 'cat-bananen',
+        name: 'Bananen',
+        storeName: 'REWE',
         now: DateTime(2026, 11),
       ),
     ];
