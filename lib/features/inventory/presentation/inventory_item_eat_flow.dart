@@ -16,6 +16,7 @@ import 'package:yamt/features/inventory/domain/'
     'inventory_item_eat_request.dart';
 import 'package:yamt/features/inventory/presentation/controllers/inventory_item_eat_controller.dart';
 import 'package:yamt/features/inventory/presentation/controllers/inventory_items_controller.dart';
+import 'package:yamt/features/inventory/presentation/inventory_low_stock_flow.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet_l10n.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -148,6 +149,14 @@ class InventoryItemEatFlow {
               container: container,
               entry: entry,
             );
+            unawaited(
+              InventoryLowStockFlow.ask(
+                context,
+                container,
+                item,
+                pending.amount,
+              ),
+            );
           }
           return entry;
         case InventoryEatPlanned(:final entry):
@@ -210,6 +219,14 @@ class InventoryItemEatFlow {
               context: context,
               container: container,
               entry: saved.entry,
+            );
+            unawaited(
+              InventoryLowStockFlow.ask(
+                context,
+                container,
+                item,
+                pending.amount,
+              ),
             );
           }
           return saved.entry;

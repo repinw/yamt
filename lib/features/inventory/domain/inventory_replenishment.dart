@@ -47,6 +47,21 @@ List<InventoryReplenishment> inventoryReplenishment(
   return results;
 }
 
+/// Whether the food of [item] is low in [items]: the same rule as the
+/// suggestion "Fast leer", at most a quarter of one pack across all packs of
+/// the food, and also when nothing of it is left.
+bool isInventoryFoodLow(
+  List<InventoryItem> items,
+  InventoryItem item,
+  DateTime now,
+) {
+  final group = _groupProducts(
+    items,
+    now,
+  ).where((group) => _matchesGroup(group, item)).firstOrNull;
+  return group == null || _summarize(group, now).isLowStock;
+}
+
 List<List<InventoryItem>> _groupProducts(
   List<InventoryItem> items,
   DateTime now,

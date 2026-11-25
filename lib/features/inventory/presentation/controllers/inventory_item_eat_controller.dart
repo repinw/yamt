@@ -8,6 +8,7 @@ import 'package:yamt/features/calories/domain/calorie_product_lookup_models.dart
 import 'package:yamt/features/inventory/application/inventory_combined_eat_service.dart';
 import 'package:yamt/features/inventory/application/inventory_eat_service.dart';
 import 'package:yamt/features/inventory/application/inventory_entry_delete_service.dart';
+import 'package:yamt/features/inventory/application/inventory_low_stock_shopping_service.dart';
 import 'package:yamt/features/inventory/application/inventory_pending_consumption_store.dart';
 import 'package:yamt/features/inventory/application/inventory_plan_service.dart';
 import 'package:yamt/features/inventory/application/inventory_same_food_service.dart';
@@ -76,6 +77,21 @@ class InventoryItemEatController extends _$InventoryItemEatController {
     inventoryCombinedEatServiceProvider,
     (service) =>
         service.save(foods: foods, loggedAt: loggedAt, mealType: mealType),
+  );
+
+  /// Whether to ask about putting the food of [item], from which an eat has
+  /// just taken [amount], on the shopping list
+  /// ([InventoryLowStockShoppingService]).
+  Future<bool> shouldAskLowStock(InventoryItem item, int amount) =>
+      ref.whileAlive(
+        inventoryLowStockShoppingServiceProvider,
+        (service) => service.shouldAsk(item, amount),
+      );
+
+  /// Puts the food of [item] on the shopping list.
+  Future<void> addToShoppingList(InventoryItem item) => ref.whileAlive(
+    inventoryLowStockShoppingServiceProvider,
+    (service) => service.addToList(item),
   );
 
   /// Undoes an eat: deletes [entry] and returns its amount to the stock.
