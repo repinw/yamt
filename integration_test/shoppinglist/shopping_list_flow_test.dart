@@ -129,7 +129,7 @@ void main() {
       );
 
       // The suggestions have their own tab: push one back, take the other.
-      await _tap(tester, find.text('Suggestions · 2'));
+      await _tap(tester, find.byKey(ShoppingListPageKeys.suggestionsTab));
       await tester.pumpAndSettle();
       expect(_tile('Oats'), findsOneWidget);
       await _tap(tester, find.byTooltip('Move Oats to the back'));
@@ -139,7 +139,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(_tile('Butter'), findsNothing);
       expect(find.text('Suggestions · 1'), findsOneWidget);
-      await _tap(tester, find.text('List · 3'));
+      await _tap(tester, find.byKey(ShoppingListPageKeys.listTab));
       await tester.pumpAndSettle();
       await _waitForProgress(tester, '1 of 4 in the cart');
 

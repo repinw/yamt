@@ -91,8 +91,14 @@ void main() {
     addTearDown(repository.dispose);
     final service = ShoppingListNamesService(repository);
 
-    await service.addMissing(['1 mittlere Zwiebel', '1 kleine Zwiebel']);
-    await service.addMissing(['1 mittlere Zwiebel', '1 kleine Zwiebel']);
+    await service.addMissing([
+      '1 mittlere Zwiebel',
+      '1 kleine Zwiebel',
+    ], source: 'run-1');
+    await service.addMissing([
+      '1 mittlere Zwiebel',
+      '1 kleine Zwiebel',
+    ], source: 'run-1');
 
     expect(saved(repository), [('Zwiebeln', '1 mittlere, 1 kleine', 2)]);
   });
@@ -102,8 +108,8 @@ void main() {
     addTearDown(repository.dispose);
     final service = ShoppingListNamesService(repository);
 
-    await service.addMissing(['200 g Karotten']);
-    await service.addMissing(['200 g Karotten']);
+    await service.addMissing(['200 g Karotten'], source: 'run-1');
+    await service.addMissing(['200 g Karotten'], source: 'run-1');
 
     expect(saved(repository), [('Karotten', '200 g', 1)]);
   });
@@ -168,4 +174,46 @@ void main() {
       throwsStateError,
     );
   });
+
+  test('two sources with the same amount add up (600 g Karotten)', () async {
+    final repository = FakeShoppingListRepository();
+    addTearDown(repository.dispose);
+    final service = ShoppingListNamesService(repository);
+
+    await service.addMissing(['600 g Karotten'], source: 'run-1');
+    await service.addMissing(['600 g Karotten'], source: 'run-2');
+
+    expect(saved(repository), [('Karotten', '600 g', 2)]);
+    expect(repository.savedItems.single.sources, ['run-1', 'run-2']);
+  });
+
+  test('without a source nothing counts as asked before', () async {
+    final repository = FakeShoppingListRepository();
+    addTearDown(repository.dispose);
+    final service = ShoppingListNamesService(repository);
+
+    await service.addMissing(['600 g Karotten']);
+    await service.addMissing(['600 g Karotten']);
+
+    expect(saved(repository), [('Karotten', '600 g', 2)]);
+  });
+
+  test(
+    'a source that was put back on the list asks again after it left',
+    () async {
+      final repository = FakeShoppingListRepository();
+      addTearDown(repository.dispose);
+      final service = ShoppingListNamesService(repository);
+      await service.addMissing(['600 g Karotten'], source: 'run-1');
+      await repository.saveAll([
+        repository.savedItems.single.copyWith(isArchived: true),
+      ]);
+
+      await service.addMissing(['600 g Karotten'], source: 'run-1');
+
+      final item = repository.savedItems.single;
+      expect((item.isOpen, item.quantity), (true, 1));
+      expect(item.sources, ['run-1']);
+    },
+  );
 }
