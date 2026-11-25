@@ -8491,12 +8491,6 @@ abstract class AppLocalizations {
   /// **'Add item'**
   String get receiptReviewAddItem;
 
-  /// No description provided for @receiptReviewConfirmAllSuggestions.
-  ///
-  /// In en, this message translates to:
-  /// **'Accept all suggestions'**
-  String get receiptReviewConfirmAllSuggestions;
-
   /// No description provided for @receiptReviewSaveAction.
   ///
   /// In en, this message translates to:

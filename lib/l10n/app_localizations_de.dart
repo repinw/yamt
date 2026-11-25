@@ -5153,9 +5153,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get receiptReviewAddItem => 'Position hinzufügen';
 
   @override
-  String get receiptReviewConfirmAllSuggestions => 'Alle Vorschläge übernehmen';
-
-  @override
   String get receiptReviewSaveAction => 'Ins Inventar übernehmen';
 
   @override
