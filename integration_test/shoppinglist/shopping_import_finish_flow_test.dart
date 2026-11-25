@@ -146,10 +146,16 @@ void main() {
       'Deo',
     );
     await tester.pump();
-    await _tap(tester, find.byKey(ShoppingListPageKeys.addSheetNewEntry));
+    await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
     // The cross closes the line.
-    await _tap(tester, find.byIcon(Icons.close_rounded));
+    await _tap(
+      tester,
+      find.descendant(
+        of: find.byKey(ShoppingListPageKeys.addLine),
+        matching: find.byIcon(Icons.close_rounded),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(repository.savedItems.map((item) => (item.name, item.isPrivate)), [
       ('Milch', false),
