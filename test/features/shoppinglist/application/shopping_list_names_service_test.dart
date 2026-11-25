@@ -13,46 +13,126 @@ const _flour = ShoppingListItem(
   estimatedUnitPrice: 0,
 );
 
+ShoppingListItem _entry(
+  String name, {
+  int quantity = 1,
+  bool isDone = false,
+  bool isPrivate = false,
+}) => ShoppingListItem(
+  id: name,
+  name: name,
+  normalizedName: name.toLowerCase(),
+  normalizedBrand: '',
+  quantity: quantity,
+  estimatedUnitPrice: 0,
+  isDone: isDone,
+  isPrivate: isPrivate,
+);
+
 void main() {
-  test('adds the names that are not on the list yet', () async {
+  List<(String, String?, int)> saved(FakeShoppingListRepository repository) => [
+    for (final item in repository.savedItems)
+      (item.name, item.note, item.quantity),
+  ];
+
+  test('adds the names that are not on the list yet, as the catalog calls '
+      'them (K34)', () async {
     final repository = FakeShoppingListRepository(initialItems: [_flour]);
     addTearDown(repository.dispose);
 
     await ShoppingListNamesService(
       repository,
-    ).addMissing(['Mehl', '1 mittlere Zwiebel', '200 g Mehl', '2 Eier', ' ']);
+    ).addMissing(['1 mittlere Zwiebel', '200 g Karotten', '2 Zwiebeln', ' ']);
 
-    expect(
-      repository.savedItems.map(
-        (item) => (item.name, item.note, item.quantity),
-      ),
-      [('Mehl', null, 1), ('Zwiebel', '1 mittlere', 1), ('Eier', null, 2)],
+    expect(saved(repository), [
+      ('Mehl', null, 1),
+      ('Zwiebeln', '1 mittlere', 3),
+      ('Karotten', '200 g', 1),
+    ]);
+  });
+
+  test('a line joins the entry of its name: quantity on top, note grows '
+      '(K58)', () async {
+    final repository = FakeShoppingListRepository(initialItems: [_flour]);
+    addTearDown(repository.dispose);
+
+    await ShoppingListNamesService(repository).addMissing(['200 g Mehl']);
+
+    expect(saved(repository), [('Mehl', '200 g', 2)]);
+  });
+
+  test('a hand-added entry takes the recipe line in (K58)', () async {
+    final repository = FakeShoppingListRepository(
+      initialItems: [_entry('Zwiebeln', quantity: 2)],
     );
+    addTearDown(repository.dispose);
+
+    await ShoppingListNamesService(repository)
+        .addMissing(['1 mittlere Zwiebel']);
+
+    expect(saved(repository), [('Zwiebeln', '1 mittlere', 3)]);
+  });
+
+  test(
+    'two lines with one ingredient make one entry, notes joined (K59)',
+    () async {
+      final repository = FakeShoppingListRepository();
+      addTearDown(repository.dispose);
+
+      await ShoppingListNamesService(repository)
+          .addMissing(['1 mittlere Zwiebel', '1 kleine Zwiebel']);
+
+      expect(saved(repository), [('Zwiebeln', '1 mittlere, 1 kleine', 2)]);
+    },
+  );
+
+  test('asking twice for the same lines does not double them', () async {
+    final repository = FakeShoppingListRepository();
+    addTearDown(repository.dispose);
+    final service = ShoppingListNamesService(repository);
+
+    await service.addMissing(['1 mittlere Zwiebel', '1 kleine Zwiebel']);
+    await service.addMissing(['1 mittlere Zwiebel', '1 kleine Zwiebel']);
+
+    expect(saved(repository), [('Zwiebeln', '1 mittlere, 1 kleine', 2)]);
+  });
+
+  test('the same recipe added twice stays one line of the entry', () async {
+    final repository = FakeShoppingListRepository();
+    addTearDown(repository.dispose);
+    final service = ShoppingListNamesService(repository);
+
+    await service.addMissing(['200 g Karotten']);
+    await service.addMissing(['200 g Karotten']);
+
+    expect(saved(repository), [('Karotten', '200 g', 1)]);
+  });
+
+  test('a ticked-off entry comes back with the new quantity alone', () async {
+    final repository = FakeShoppingListRepository(
+      initialItems: [_entry('Zwiebeln', quantity: 5, isDone: true)],
+    );
+    addTearDown(repository.dispose);
+
+    await ShoppingListNamesService(repository).addMissing(['2 Zwiebeln']);
+
+    final item = repository.savedItems.single;
+    expect((item.quantity, item.isDone), (2, false));
   });
 
   test(
     'a product on the private list still goes on the household list',
     () async {
       final repository = FakeShoppingListRepository(
-        initialItems: [
-          const ShoppingListItem(
-            id: 'onion',
-            name: 'Zwiebel',
-            normalizedName: 'zwiebel',
-            normalizedBrand: '',
-            quantity: 1,
-            estimatedUnitPrice: 0,
-            isPrivate: true,
-          ),
-        ],
+        initialItems: [_entry('Zwiebeln', isPrivate: true)],
       );
       addTearDown(repository.dispose);
 
-      await ShoppingListNamesService(repository).addMissing(['Zwiebel']);
+      await ShoppingListNamesService(repository).addMissing(['Zwiebeln']);
 
       expect(repository.savedItems.map((item) => (item.name, item.isPrivate)), [
-        ('Zwiebel', true),
-        ('Zwiebel', false),
+        ('Zwiebeln', true),
+        ('Zwiebeln', false),
       ]);
     },
   );

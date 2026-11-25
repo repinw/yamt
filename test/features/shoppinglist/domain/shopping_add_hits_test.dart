@@ -27,7 +27,8 @@ List<String> _names(List<ShoppingAddHit> hits) => [
 ];
 
 void main() {
-  test('an empty query offers the saved products that are not to buy', () {
+  test('an empty query offers the saved products that are not to buy and the '
+      'suggestions', () {
     final hits = shoppingAddHits(
       '',
       items: [
@@ -39,7 +40,7 @@ void main() {
       suggestions: const [ShoppingSuggestion(name: 'Butter', purchaseCount: 3)],
     );
 
-    expect(_names(hits), ['Bread', 'Eggs']);
+    expect(_names(hits), ['Bread', 'Eggs', 'Butter']);
     expect(hits.first.source, ShoppingAddHitSource.saved);
   });
 
@@ -147,7 +148,7 @@ void main() {
     expect(hits, isEmpty);
   });
 
-  test('a product without a brand named as typed is not offered twice', () {
+  test('a saved product named as typed is offered beside the branded one', () {
     final hits = shoppingAddHits(
       'Milk ',
       items: [_item('milk', isFavorite: true, isArchived: true)],
@@ -156,6 +157,94 @@ void main() {
       ],
     );
 
-    expect([for (final hit in hits) hit.brand], ['Farm']);
+    expect([for (final hit in hits) hit.brand], [null, 'Farm']);
+  });
+
+  group('catalog search rules (K27, K56)', () {
+    List<String> hitsFor(
+      String query, {
+      List<ShoppingSuggestion> suggestions = const [],
+    }) => _names(
+      shoppingAddHits(
+        query,
+        items: const [],
+        suggestions: suggestions,
+        catalog: shoppingCatalogIn('de'),
+      ),
+    );
+
+    test('two typed letters match word starts only, three also inside', () {
+      expect(hitsFor('an'), isNot(contains('Bananen')));
+      expect(hitsFor('ana'), contains('Bananen'));
+    });
+
+    test('a word start stands before an inside-word hit', () {
+      final hits = hitsFor('ana');
+
+      expect(hits.indexOf('Ananas'), lessThan(hits.indexOf('Bananen')));
+    });
+
+    test('the catalog hit leads branded products for "mi"', () {
+      final hits = hitsFor(
+        'mi',
+        suggestions: const [
+          ShoppingSuggestion(name: 'Nesquick Mix', isOutOfStock: true),
+        ],
+      );
+
+      expect(hits.indexOf('Milch'), isNonNegative);
+      expect(hits.indexOf('Milch'), lessThan(hits.indexOf('Nesquick Mix')));
+    });
+
+    test('an exact hit stands first, a typo hit after it', () {
+      final hits = hitsFor('Salz');
+
+      expect(hits.first, 'Salz');
+      expect(hits, contains('Salat'));
+      expect(hits.indexOf('Salz'), lessThan(hits.indexOf('Salat')));
+    });
+
+    test('exact hits come before typo hits', () {
+      final hits = shoppingAddHits(
+        'Mlich',
+        items: const [],
+        suggestions: const [],
+        catalog: shoppingCatalogIn('de'),
+      );
+
+      expect(hits.first.name, 'Milch');
+    });
+
+    test('typos: one per word is forgiven, two are not', () {
+      expect(hitsFor('Banna'), contains('Bananen'));
+      expect(hitsFor('Bonone'), isNot(contains('Bananen')));
+      expect(hitsFor('Gehakte Tomatn'), contains('Gehackte Tomaten'));
+      expect(hitsFor('Mlich'), contains('Milch'));
+    });
+
+    test('a catalog name that a suggestion has too is offered once', () {
+      final hits = hitsFor(
+        'skyr',
+        suggestions: const [
+          ShoppingSuggestion(name: 'Skyr', isOutOfStock: true),
+        ],
+      );
+
+      expect(hits.where((name) => name == 'Skyr'), hasLength(1));
+    });
+
+    test('at most six catalog products are offered for one query', () {
+      final hits = shoppingAddHits(
+        'e',
+        items: const [],
+        suggestions: const [],
+        catalog: shoppingCatalogIn('de'),
+      );
+
+      expect(
+        hits.where((hit) => hit.source == ShoppingAddHitSource.catalog),
+        hasLength(shoppingAddCatalogHitLimit),
+      );
+    });
   });
 }

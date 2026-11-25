@@ -74,7 +74,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byKey(ShoppingListPageKeys.tile('milch')), findsOneWidget);
+    expect(find.byKey(ShoppingListPageKeys.tile('Milch')), findsOneWidget);
     expect(repository.savedItems.single.isDone, isFalse);
   });
 }
