@@ -105,35 +105,45 @@ void main() {
     expect(names, isNot(contains('100 g')));
   });
 
-  test('a line reads on the list as it does on the page', () async {
-    await harness.start(
-      buildCookRun(
-        lines: [
-          textLine('line-0', '2 Zwiebeln', settlement: const LineShopping()),
-          textLine('line-1', '2 EL Öl', settlement: const LineShopping()),
-          textLine('line-2', '1/2 Zitrone', settlement: const LineShopping()),
-          textLine('line-3', 'eine Paprika', settlement: const LineShopping()),
-          textLine(
-            'line-4',
-            '2 Dosen Tomaten (à 400 g)',
-            settlement: const LineShopping(),
-          ),
-        ],
-      ),
-    );
+  // Source: K58 in lib/features/shoppinglist/CRITERIA.md and the decision of
+  // 2026-11-25: the catalog name wins, also when the product is not on the
+  // list yet, and the amount of the line stays as the note ("1/2 Zitronen").
+  test(
+    'a line goes on the list with the catalog name and its amount',
+    () async {
+      await harness.start(
+        buildCookRun(
+          lines: [
+            textLine('line-0', '2 Zwiebeln', settlement: const LineShopping()),
+            textLine('line-1', '2 EL Öl', settlement: const LineShopping()),
+            textLine('line-2', '1/2 Zitrone', settlement: const LineShopping()),
+            textLine(
+              'line-3',
+              'eine Paprika',
+              settlement: const LineShopping(),
+            ),
+            textLine(
+              'line-4',
+              '2 Dosen Tomaten (à 400 g)',
+              settlement: const LineShopping(),
+            ),
+          ],
+        ),
+      );
 
-    await service.pause('recipe-t1');
-    await harness.settle();
+      await service.pause('recipe-t1');
+      await harness.settle();
 
-    final names = (await list.readAll()).map(_shown).toSet();
-    expect(names, {
-      '2 Zwiebeln',
-      '2 EL Öl',
-      '1/2 Zitrone',
-      'Paprika',
-      '800 g Tomaten',
-    });
-  });
+      final names = (await list.readAll()).map(_shown).toSet();
+      expect(names, {
+        '2 Zwiebeln',
+        '2 EL Öl',
+        '1/2 Zitronen',
+        'Paprika',
+        '800 g Tomaten',
+      });
+    },
+  );
 
   test('the pieces the cook typed stay pieces on the list', () async {
     await harness.start(
