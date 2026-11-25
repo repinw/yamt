@@ -1,5 +1,82 @@
 # Inventory – Acceptance Criteria
 
+Feature: the Vorrat and its eat page. This file holds the question
+"Vorrat ist bald leer, auf Einkaufsliste setzen?" from issue #943 (faster
+adding to the shopping list) and, at the end, old piece items in the diary
+(K10).
+
+Sources used in this file:
+
+- Issue #943 (text as of 2026-11-25: adding to the shopping list should be
+  faster; open where from, among them the eat page and an empty package).
+- User decisions of 2026-11-25 on #943, as recorded in the playground notes
+  `shopping-943-decisions.md`, including its section "Kriterien-Rückfragen
+  (2026-11-25)"; later lines override earlier ones. Lines the note marks as
+  the session's own assumption are not sources.
+
+Not sources: the code and the tests. Behaviors that no source decides are not
+written here; they are open questions, marked "Not decided:".
+
+Out of scope here: "Nicht mehr fragen" for the rest question after a barcode
+scan (a separate issue).
+
+How texts are checked: a test compares the words of a text, not its case.
+
+## Running low after eating
+
+### K1 – After eating from the Vorrat the app asks to put the food on the shopping list
+Source: user decisions 2026-11-25 (no button and no row on the eat page, but a question of its own, in the user's words "Vorrat ist bald leer, auf Einkaufsliste setzen?"; it comes right after the tap on "Ins Tagebuch", once the entry is saved; two buttons, "Auf die Liste" and "Nicht jetzt").
+Given: "Skyr" is in the Vorrat, and eating the amount I pick leaves it running low (K4).
+When: I eat it from the Vorrat and tap "Ins Tagebuch".
+Then: the diary entry is saved, and right after it the question "Vorrat ist bald leer, auf Einkaufsliste setzen?" shows with the buttons "Auf die Liste" and "Nicht jetzt".
+When: I tap "Nicht jetzt".
+Then: the question closes, and "Skyr" is not on the shopping list.
+Must not: a button or a row for the shopping list on the eat page itself.
+What "Auf die Liste" does: K5.
+
+### K2 – The question comes only when eating takes from the Vorrat
+Source: user decision 2026-11-25 (only when the eat really takes from the Vorrat: eating from the Vorrat, or a barcode-scanned food that is already in the Vorrat and is taken off by itself; not for eating without taking off, such as a catalog product or "Nicht abziehen").
+| How I eat "Skyr", which would leave the Vorrat running low                    | Question after "Ins Tagebuch" |
+| ----------------------------------------------------------------------------- | ----------------------------- |
+| from its Vorrat item                                                          | yes                           |
+| scanned by barcode, "Skyr" is in the Vorrat and is taken off by itself        | yes                           |
+| picked as a catalog product, nothing is taken off the Vorrat                  | no                            |
+| from the Vorrat with "Nicht abziehen"                                         | no                            |
+Phone only: the barcode scan itself needs the camera; a test can start after the scan.
+
+### K3 – The question comes once until the food is restocked
+Source: user decision 2026-11-25 (the question comes only once, until the food is filled up again).
+Given: after eating "Skyr" the question was shown once.
+When: I eat "Skyr" from the Vorrat again and tap "Ins Tagebuch".
+Then: the question does not show again.
+When: "Skyr" is restocked in the Vorrat, and later an eat leaves it running low again.
+Then: the question shows again.
+Not decided: what counts as restocked. The building session reads it as "the Vorrat of the food is above the mark of K4 again" (decision note, marked as its own derivation, not confirmed by the user). Also open: whether "once" counts per Vorrat item or per food (K4 counts all packs of a food together); whether the answer ("Auf die Liste" or "Nicht jetzt") changes this.
+
+### K4 – "Bald leer" means at most a quarter of one pack is left
+Source: user decisions 2026-11-25 ("bald leer" is the same mark as "Fast leer" in the Vorrat: across all packs of the food at most a quarter of one pack is left; it stays so for #943 even though it comes late: „okay machen wir so“; the question also comes when the eat uses the Vorrat up completely; all packs of the same food count together, one left plus two new are three packs, as explained to the user without an objection).
+All packs below are of "Magerquark", 500 g each. A quarter of one pack is 125 g.
+| Vorrat after the eat                                   | Question after "Ins Tagebuch" |
+| ------------------------------------------------------ | ----------------------------- |
+| one pack, 125 g left                                   | yes                           |
+| one pack, 100 g left                                   | yes                           |
+| one pack, 300 g left                                   | no                            |
+| nothing left: the eat used the Vorrat up completely    | yes                           |
+| one full pack left of four (three used up)             | no                            |
+| two opened packs, 60 g left in each (120 g together)   | yes                           |
+| one pack with 100 g left and two new full packs        | no (1100 g together)          |
+Not decided: the mark when the packs of one food have different sizes; foods counted in pieces rather than grams.
+
+### K5 – "Auf die Liste" puts the food on the shopping list once
+Source: proposal of the building session on 2026-11-25, named to the user twice without an objection, but without an explicit yes (decision note); the user's wording of the button, decision 2026-11-25.
+Given: "Magerquark" is not on the shopping list, and the question of K1 shows after eating it.
+When: I tap "Auf die Liste".
+Then: the shopping list has an open entry "Magerquark" (the name of the Vorrat item) with quantity 1.
+Given: "Magerquark" is already on the shopping list.
+When: an eat leaves it running low.
+Then: the question does not show.
+Not decided: which list ("Haushalt" or "Privat") the entry goes to in a shared household; whether a ticked entry under "Im Wagen" counts as "already on the list".
+
 ## Old piece items and the diary (finding "diary-writer-drops-piece-scale")
 
 Sources used below:
