@@ -13,13 +13,18 @@ import 'package:yamt/l10n/app_localizations.dart';
 abstract final class InventoryLowStockFlow {
   /// After a saved eat that took [amount] from [item]: asks whether the food
   /// goes on the shopping list, if that is worth asking, and puts it there
-  /// on yes.
+  /// on yes. The question stays on the app's navigator, so it still comes
+  /// when the page of the eat has closed meanwhile.
   static Future<void> ask(
     BuildContext context,
     ProviderContainer container,
     InventoryItem item,
     int amount,
   ) async {
+    // Taken before the first wait: the page of [context] may be gone after.
+    final navigator = Navigator.of(context, rootNavigator: true);
+    final messenger = ScaffoldMessenger.of(context);
+    final failure = AppLocalizations.of(context)!.shoppingListAddFailedError;
     final bool asks;
     try {
       asks = await container
@@ -35,10 +40,8 @@ abstract final class InventoryLowStockFlow {
       );
       return;
     }
-    if (!asks || !context.mounted) return;
-    final messenger = ScaffoldMessenger.of(context);
-    final failure = AppLocalizations.of(context)!.shoppingListAddFailedError;
-    if (!await showInventoryLowStockDialog(context)) return;
+    if (!asks || !navigator.mounted) return;
+    if (!await showInventoryLowStockDialog(navigator.context)) return;
     try {
       // Read again: the controller may be gone while the question was open.
       await container
