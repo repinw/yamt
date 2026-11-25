@@ -109,25 +109,100 @@ void main() {
       isEmpty,
     );
   });
-  test(
-    'keeps brands distinct and excludes deposits, future and stale history',
-    () {
-      expect(
-        inventoryReplenishment([
-          _item('1', receipt: 'a'),
-          _item('2', receipt: 'b', brand: 'Other'),
-          _item('3', receipt: 'c', daysAgo: 181),
-          _item('4', receipt: 'd', daysAgo: -1),
-          _item('5', receipt: 'e', remaining: 0, deposit: true),
-        ], _now),
-        isEmpty,
-      );
-      expect(
-        inventoryReplenishment([_item('6', remaining: 0, daysAgo: 61)], _now),
-        isEmpty,
-      );
-    },
-  );
+  // Source: K76 in lib/features/shoppinglist/CRITERIA.md (phone findings of
+  // the user 2026-11-25): one food, whatever the brand of its packs.
+  test('packs of two brands are one food: their receipts add up', () {
+    final results = inventoryReplenishment([
+      _item('1', receipt: 'a'),
+      _item('2', receipt: 'b', brand: 'Other'),
+    ], _now);
+
+    expect(results, hasLength(1));
+    expect(results.single.purchaseCount, 2);
+  });
+
+  test('excludes deposits, future and stale history', () {
+    expect(
+      inventoryReplenishment([
+        _item('1', receipt: 'a'),
+        _item('3', receipt: 'c', daysAgo: 181),
+        _item('4', receipt: 'd', daysAgo: -1),
+        _item('5', receipt: 'e', remaining: 0, deposit: true),
+      ], _now),
+      isEmpty,
+    );
+    expect(
+      inventoryReplenishment([_item('6', remaining: 0, daysAgo: 61)], _now),
+      isEmpty,
+    );
+  });
+
+  group('one food of several brands (K76)', () {
+    // A pack of 1000 ml with [remaining] ml left, low when little is left.
+    InventoryItem pack(
+      String id,
+      int remaining, {
+      String? brand,
+      String? receipt,
+    }) => _item(id, brand: brand, remaining: remaining, receipt: receipt);
+
+    test('the item carries the brand only when all its packs have it', () {
+      final same = inventoryReplenishment([
+        pack('1', 100, brand: 'Arla'),
+        pack('2', 0, brand: 'arla'),
+      ], _now);
+      final mixed = inventoryReplenishment([
+        pack('1', 100, brand: 'Arla'),
+        pack('2', 0, brand: 'Weihenstephan'),
+      ], _now);
+      final none = inventoryReplenishment([pack('1', 100), pack('2', 0)], _now);
+      final someWithout = inventoryReplenishment([
+        pack('1', 100, brand: 'Arla'),
+        pack('2', 0),
+      ], _now);
+
+      expect(same.single.brand, 'Arla');
+      expect(mixed.single.brand, isNull);
+      expect(none.single.brand, isNull);
+      expect(someWithout.single.brand, isNull);
+    });
+
+    test('a receipt with two brands counts once', () {
+      final results = inventoryReplenishment([
+        pack('1', 100, brand: 'Arla', receipt: 'x'),
+        pack('2', 0, brand: 'Weihenstephan', receipt: 'x'),
+      ], _now);
+
+      expect(results.single.purchaseCount, 1);
+    });
+
+    // Not decided in K76; the rule is the coordinator's proposal, built by
+    // the building session and not yet confirmed by the user: used up only
+    // when no pack of any brand has stock.
+    test('used up only when no pack of any brand has stock', () {
+      final allEmpty = inventoryReplenishment([
+        pack('1', 0, brand: 'Arla'),
+        pack('2', 0, brand: 'Weihenstephan'),
+      ], _now);
+      final oneLow = inventoryReplenishment([
+        pack('1', 0, brand: 'Arla'),
+        pack('2', 100, brand: 'Weihenstephan'),
+      ], _now);
+
+      expect(allEmpty.single.isOutOfStock, isTrue);
+      expect(oneLow.single.isOutOfStock, isFalse);
+      expect(oneLow.single.isLowStock, isTrue);
+    });
+
+    test('a full pack of another brand covers a used up one', () {
+      final results = inventoryReplenishment([
+        pack('1', 0, brand: 'Arla'),
+        pack('2', 1000, brand: 'Weihenstephan'),
+      ], _now);
+
+      expect(results, isEmpty);
+    });
+  });
   test('prioritizes low stock before purchase frequency', () {
     final results = inventoryReplenishment([
       _item('1', receipt: 'a'),
@@ -179,13 +254,23 @@ void main() {
       expect(isLow(items), isTrue);
     });
 
-    test('another brand of the food does not count', () {
+    // Source: K4 in lib/features/inventory/CRITERIA.md ("all packs of a food
+    // count together"; no brand is named) and K76 in the shoppinglist
+    // criteria: one food, whatever the brand.
+    test('packs of another brand count too', () {
       final items = [
         pack('a', 100, brand: 'Arla'),
         pack('b', 500, brand: 'Weihenstephan'),
       ];
 
-      expect(isLow(items), isTrue);
+      expect(isLow(items), isFalse);
+      expect(
+        isLow([
+          pack('a', 60, brand: 'Arla'),
+          pack('b', 60, brand: 'Weihenstephan'),
+        ]),
+        isTrue,
+      );
     });
 
     test('is the rule of the suggestion "Fast leer"', () {
