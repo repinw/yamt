@@ -91,6 +91,9 @@
   "inventoryRestToStockQuestion": "Soll der Rest ({amount}) in den Vorrat?",
   "inventoryRestToStockNo": "Nein",
   "inventoryRestToStockYes": "In den Vorrat",
+  "inventoryLowStockQuestion": "Vorrat ist bald leer, auf Einkaufsliste setzen?",
+  "inventoryLowStockAddAction": "Auf die Liste",
+  "inventoryLowStockSkipAction": "Nicht jetzt",
   "inventoryPackChoiceTitle": "Vom Vorrat abziehen?",
   "inventoryPackChoiceSkip": "Nicht abziehen",
   "productSearchHubRecentlySelectedTab": "Zuletzt ausgewählt",
@@ -961,6 +964,17 @@
   },
   "shoppingAddAddedTitle": "Gerade hinzugefügt · antippen nimmt zurück",
   "shoppingAddHitSaved": "Gespeichert",
+  "shoppingAddLineImportAction": "Import",
+  "shoppingAddedLabel": "+ {label}",
+  "@shoppingAddedLabel": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "shoppingSheetAddToListAction": "Auf die Liste",
+  "shoppingAddHitOutOfStock": "Im Vorrat aufgebraucht",
   "shoppingAddNewEntryUnknown": "Landet unter Sonstiges, das Regal wählst du später",
   "shoppingAddMoreFromShelf": "Mehr aus {shelf}",
   "@shoppingAddMoreFromShelf": {
@@ -1128,7 +1142,8 @@
   "shoppingListAddHousehold": "Zum Haushalt hinzufügen",
   "shoppingListAddPrivate": "Privat hinzufügen",
   "shoppingListAddAction": "Artikel hinzufügen",
-  "shoppingListEmptyState": "Deine Einkaufsliste ist leer.",
+  "shoppingListEmptyState": "Noch nichts auf der Liste.",
+  "shoppingListAllInCart": "Alles im Wagen.",
   "shoppingListAddFailedError": "Artikel konnte nicht hinzugefügt werden. Bitte erneut versuchen.",
   "shoppingListLoadFailed": "Einkaufsartikel konnten nicht geladen werden.",
   "shoppingListRetryAction": "Erneut versuchen",
@@ -1211,6 +1226,34 @@
   "shoppingListRemoveFromListAction": "Von der Liste nehmen",
   "shoppingPrivateListLoadFailed": "Deine private Liste konnte nicht geladen werden.",
   "shoppingListSaveFailed": "Die Einkaufsliste konnte nicht gespeichert werden.",
+  "shoppingTabList": "Liste · {count}",
+  "@shoppingTabList": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shoppingTabSuggestions": "Vorschläge · {count}",
+  "@shoppingTabSuggestions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shoppingTabFavorites": "Favoriten · {count}",
+  "@shoppingTabFavorites": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shoppingSuggestionsAllListed": "Keine Vorschläge mehr. Alles steht auf der Liste.",
+  "shoppingFavoritesAllListed": "Alle Favoriten stehen auf der Liste.",
+  "shoppingSuggestionsPlanHeading": "Für deinen Plan",
+  "shoppingSuggestionsMoreHeading": "Weitere",
   "caloriesOcrFailed": "Nährwertetikett konnte nicht erkannt werden.",
   "caloriesOcrAppCheckThrottled": "Nährwertscan ist vorübergehend blockiert. Bitte versuche es später erneut.",
   "caloriesOcrRetakePhoto": "Nicht alle Pflichtwerte der Nährwerttabelle waren sicher lesbar. Bitte fotografiere die ganze Tabelle scharf und ohne Spiegelung.",

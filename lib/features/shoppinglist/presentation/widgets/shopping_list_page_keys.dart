@@ -7,8 +7,11 @@ class ShoppingListPageKeys {
   /// The line that counts the entries in the cart.
   static const progressLabel = Key('shopping_list_progress_label');
 
-  /// The button that opens the add sheet.
+  /// The button that grows into the add line.
   static const addButton = Key('shopping_list_add_button');
+
+  /// The open add line: its hits, the added entries, its input and cross.
+  static const addLine = Key('shopping_list_add_line');
 
   /// Loads the private list again after it failed.
   static const privateRetryButton = Key('shopping_list_private_retry_button');
@@ -25,7 +28,7 @@ class ShoppingListPageKeys {
   /// The quantity in the entry sheet.
   static const sheetQuantity = Key('shopping_list_sheet_quantity');
 
-  /// The favorite switch in the entry sheet.
+  /// The favorite button in the entry sheet.
   static const sheetFavorite = Key('shopping_list_sheet_favorite');
 
   /// The schedule row in the entry sheet.
@@ -34,33 +37,18 @@ class ShoppingListPageKeys {
   /// The button in the entry sheet that takes the entry off the list.
   static const sheetRemoveButton = Key('shopping_list_sheet_remove_button');
 
-  /// The button in the entry sheet that moves the entry to or from the cart.
-  static const sheetCartButton = Key('shopping_list_sheet_cart_button');
-
-  /// The text field of the add sheet.
+  /// The text field of the add line.
   static const addSheetField = Key('shopping_list_add_sheet_field');
 
-  /// The button that closes the add sheet.
-  static const addSheetDoneButton = Key('shopping_list_add_sheet_done');
-
-  /// The row of the add sheet that adds the typed text as a new entry.
+  /// The row of the add line that adds the typed text as a new entry.
   static const addSheetNewEntry = Key('shopping_list_add_sheet_new_entry');
 
-  /// The row of the add sheet for the known product with [hitKey].
+  /// The row of the add line for the known product with [hitKey].
   static Key addSheetHit(String hitKey) =>
       ValueKey('shopping_list_add_sheet_hit_$hitKey');
 
-  /// The chip of the add sheet that adds the favorite with [hitKey].
-  static Key addSheetFavorite(String hitKey) =>
-      ValueKey('shopping_list_add_sheet_favorite_$hitKey');
-
-  /// The chip of the add sheet that adds the catalog product [name] of the
-  /// shelf of the first hit.
-  static Key addSheetShelfIdea(String name) =>
-      ValueKey('shopping_list_add_sheet_shelf_idea_$name');
-
-  /// The chip of the add sheet for the entry it added as the [index]th, from
-  /// zero, since the sheet opened.
+  /// The label of the entry the line added as the [index]th, from zero,
+  /// since it opened.
   static Key addSheetAdded(int index) =>
       ValueKey('shopping_list_add_sheet_added_$index');
 
@@ -93,15 +81,13 @@ class ShoppingListPageKeys {
   /// The button of the shelf picker that remembers the choice.
   static const shelfRemember = Key('shopping_list_shelf_remember');
 
-  /// The strip of suggestions that scrolls sideways.
+  /// The strip of suggestions that used to scroll sideways over the tiles;
+  /// the page no longer has one, and a test looks that it stays away.
   static const suggestionStrip = Key('shopping_list_suggestion_strip');
 
-  /// The card of the suggestion with [suggestionKey].
-  static Key suggestion(String suggestionKey) =>
-      ValueKey('shopping_list_suggestion_$suggestionKey');
-
-  /// The tile of the entry with [id].
-  static Key tile(String id) => ValueKey('shopping_list_tile_$id');
+  /// The tile of the entry called [name]. An entry that the app adds gets an
+  /// id of its own, so the name is what tells its tile.
+  static Key tile(String name) => ValueKey('shopping_list_tile_$name');
 
   /// The quantity badge on the tile of the entry with [id].
   static Key tileQuantity(String id) =>

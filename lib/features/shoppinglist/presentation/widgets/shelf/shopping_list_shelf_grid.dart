@@ -8,8 +8,8 @@ import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_en
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_page_keys.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// The entry tiles as slivers, each group under the heading of its shelf,
-/// or in one group without a heading when sorted by name.
+/// The entry tiles as slivers, each group under the heading of its shelf or
+/// its label, or in one group without a heading when sorted by name.
 class ShoppingListShelfGrid extends StatelessWidget {
   /// Creates the grid.
   const new({
@@ -17,6 +17,9 @@ class ShoppingListShelfGrid extends StatelessWidget {
     required this.onTap,
     required this.onLongPress,
     this.markPrivate = false,
+    this.reasonOf,
+    this.onPushBack,
+    this.flyTo,
     super.key,
   });
 
@@ -32,6 +35,15 @@ class ShoppingListShelfGrid extends StatelessWidget {
   /// Whether private entries show a lock.
   final bool markPrivate;
 
+  /// Why a suggested entry is on offer; null for entries on the list.
+  final String Function(BuildContext context, ShoppingListItem item)? reasonOf;
+
+  /// Pushes a suggestion behind the others; null where there is no cross.
+  final ValueChanged<ShoppingListItem>? onPushBack;
+
+  /// The tab a tapped tile flies into, or null.
+  final GlobalKey? flyTo;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -39,13 +51,13 @@ class ShoppingListShelfGrid extends StatelessWidget {
     return SliverMainAxisGroup(
       slivers: [
         for (final group in groups) ...[
-          if (group.shelf case final shelf?)
+          if (_heading(l10n, group) case (:final key, :final text))
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
                 child: Text(
-                  shoppingShelfLabel(l10n, shelf).toUpperCase(),
-                  key: ShoppingListPageKeys.shelfHeading(shelf.name),
+                  text.toUpperCase(),
+                  key: ShoppingListPageKeys.shelfHeading(key),
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                     fontWeight: FontWeight.w700,
@@ -59,9 +71,32 @@ class ShoppingListShelfGrid extends StatelessWidget {
             onTap: onTap,
             onLongPress: onLongPress,
             markPrivate: markPrivate,
+            reasonOf: reasonOf,
+            onPushBack: onPushBack,
+            flyTo: flyTo,
           ),
         ],
       ],
     );
+  }
+
+  ({String key, String text})? _heading(
+    AppLocalizations l10n,
+    ShoppingListTileGroup group,
+  ) {
+    if (group.shelf case final shelf?) {
+      return (key: shelf.name, text: shoppingShelfLabel(l10n, shelf));
+    }
+    return switch (group.label) {
+      ShoppingGroupLabel.plan => (
+        key: 'plan',
+        text: l10n.shoppingSuggestionsPlanHeading,
+      ),
+      ShoppingGroupLabel.more => (
+        key: 'more',
+        text: l10n.shoppingSuggestionsMoreHeading,
+      ),
+      null => null,
+    };
   }
 }

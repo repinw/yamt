@@ -8,14 +8,14 @@ part of 'shopping_suggestion_views.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// The [suggestions] the strip shows: without the products still to buy on
-/// the list shown, the pushed back ones behind all others.
+/// The [suggestions] the tab "Vorschläge" shows: without the products still
+/// to buy on the list shown, the pushed back ones behind all others.
 
 @ProviderFor(shoppingVisibleSuggestions)
 final shoppingVisibleSuggestionsProvider = ShoppingVisibleSuggestionsFamily._();
 
-/// The [suggestions] the strip shows: without the products still to buy on
-/// the list shown, the pushed back ones behind all others.
+/// The [suggestions] the tab "Vorschläge" shows: without the products still
+/// to buy on the list shown, the pushed back ones behind all others.
 
 final class ShoppingVisibleSuggestionsProvider
     extends
@@ -25,8 +25,8 @@ final class ShoppingVisibleSuggestionsProvider
           List<ShoppingSuggestion>
         >
     with $Provider<List<ShoppingSuggestion>> {
-  /// The [suggestions] the strip shows: without the products still to buy on
-  /// the list shown, the pushed back ones behind all others.
+  /// The [suggestions] the tab "Vorschläge" shows: without the products still
+  /// to buy on the list shown, the pushed back ones behind all others.
   ShoppingVisibleSuggestionsProvider._({
     required ShoppingVisibleSuggestionsFamily super.from,
     required ShoppingSuggestionList super.argument,
@@ -83,8 +83,8 @@ final class ShoppingVisibleSuggestionsProvider
 String _$shoppingVisibleSuggestionsHash() =>
     r'c96b820eebf5f1c9e3dc5c8a48cb6ed10c823a1e';
 
-/// The [suggestions] the strip shows: without the products still to buy on
-/// the list shown, the pushed back ones behind all others.
+/// The [suggestions] the tab "Vorschläge" shows: without the products still
+/// to buy on the list shown, the pushed back ones behind all others.
 
 final class ShoppingVisibleSuggestionsFamily extends $Family
     with
@@ -101,8 +101,8 @@ final class ShoppingVisibleSuggestionsFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// The [suggestions] the strip shows: without the products still to buy on
-  /// the list shown, the pushed back ones behind all others.
+  /// The [suggestions] the tab "Vorschläge" shows: without the products still
+  /// to buy on the list shown, the pushed back ones behind all others.
 
   ShoppingVisibleSuggestionsProvider call(ShoppingSuggestionList suggestions) =>
       ShoppingVisibleSuggestionsProvider._(argument: suggestions, from: this);
@@ -111,13 +111,116 @@ final class ShoppingVisibleSuggestionsFamily extends $Family
   String toString() => r'shoppingVisibleSuggestionsProvider';
 }
 
-/// What the add sheet offers for the typed [text], in the catalog of
+/// The tiles of the tab "Vorschläge": the visible [suggestions] in their
+/// groups, by shelf or by name as the list is.
+
+@ProviderFor(shoppingSuggestionGroups)
+final shoppingSuggestionGroupsProvider = ShoppingSuggestionGroupsFamily._();
+
+/// The tiles of the tab "Vorschläge": the visible [suggestions] in their
+/// groups, by shelf or by name as the list is.
+
+final class ShoppingSuggestionGroupsProvider
+    extends
+        $FunctionalProvider<
+          List<ShoppingListTileGroup>,
+          List<ShoppingListTileGroup>,
+          List<ShoppingListTileGroup>
+        >
+    with $Provider<List<ShoppingListTileGroup>> {
+  /// The tiles of the tab "Vorschläge": the visible [suggestions] in their
+  /// groups, by shelf or by name as the list is.
+  ShoppingSuggestionGroupsProvider._({
+    required ShoppingSuggestionGroupsFamily super.from,
+    required ShoppingSuggestionList super.argument,
+  }) : super(
+         retry: null,
+         name: r'shoppingSuggestionGroupsProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$shoppingSuggestionGroupsHash();
+
+  @override
+  String toString() {
+    return r'shoppingSuggestionGroupsProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<List<ShoppingListTileGroup>> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  List<ShoppingListTileGroup> create(Ref ref) {
+    final argument = this.argument as ShoppingSuggestionList;
+    return shoppingSuggestionGroups(ref, argument);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(List<ShoppingListTileGroup> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<List<ShoppingListTileGroup>>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ShoppingSuggestionGroupsProvider &&
+        other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$shoppingSuggestionGroupsHash() =>
+    r'80794bc0df8555fc13404ef45349f2169eec656a';
+
+/// The tiles of the tab "Vorschläge": the visible [suggestions] in their
+/// groups, by shelf or by name as the list is.
+
+final class ShoppingSuggestionGroupsFamily extends $Family
+    with
+        $FunctionalFamilyOverride<
+          List<ShoppingListTileGroup>,
+          ShoppingSuggestionList
+        > {
+  ShoppingSuggestionGroupsFamily._()
+    : super(
+        retry: null,
+        name: r'shoppingSuggestionGroupsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// The tiles of the tab "Vorschläge": the visible [suggestions] in their
+  /// groups, by shelf or by name as the list is.
+
+  ShoppingSuggestionGroupsProvider call(ShoppingSuggestionList suggestions) =>
+      ShoppingSuggestionGroupsProvider._(argument: suggestions, from: this);
+
+  @override
+  String toString() => r'shoppingSuggestionGroupsProvider';
+}
+
+/// What the add line offers for the typed [text], in the catalog of
 /// [languageCode], matched against the list the addition goes to.
 
 @ProviderFor(shoppingAddOfferFor)
 final shoppingAddOfferForProvider = ShoppingAddOfferForFamily._();
 
-/// What the add sheet offers for the typed [text], in the catalog of
+/// What the add line offers for the typed [text], in the catalog of
 /// [languageCode], matched against the list the addition goes to.
 
 final class ShoppingAddOfferForProvider
@@ -128,7 +231,7 @@ final class ShoppingAddOfferForProvider
           ShoppingAddOffer
         >
     with $Provider<ShoppingAddOffer> {
-  /// What the add sheet offers for the typed [text], in the catalog of
+  /// What the add line offers for the typed [text], in the catalog of
   /// [languageCode], matched against the list the addition goes to.
   ShoppingAddOfferForProvider._({
     required ShoppingAddOfferForFamily super.from,
@@ -200,7 +303,7 @@ final class ShoppingAddOfferForProvider
 String _$shoppingAddOfferForHash() =>
     r'7b0ec27bc240668243ecb95a8ba1282999b07583';
 
-/// What the add sheet offers for the typed [text], in the catalog of
+/// What the add line offers for the typed [text], in the catalog of
 /// [languageCode], matched against the list the addition goes to.
 
 final class ShoppingAddOfferForFamily extends $Family
@@ -222,7 +325,7 @@ final class ShoppingAddOfferForFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// What the add sheet offers for the typed [text], in the catalog of
+  /// What the add line offers for the typed [text], in the catalog of
   /// [languageCode], matched against the list the addition goes to.
 
   ShoppingAddOfferForProvider call({

@@ -6,28 +6,34 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/widgets/app_state_views.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_scope.dart';
+import 'package:yamt/features/shoppinglist/domain/shopping_suggestion.dart';
 import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_list_controller.dart';
 import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_list_ticks_controller.dart';
 import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_list_view.dart';
 import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_private_list_status.dart';
 import 'package:yamt/features/shoppinglist/presentation/shopping_list_entry_flow.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shelf/shopping_list_shelf_grid.dart';
+import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_empty_message.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_cart_section.dart';
-import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_content/shopping_list_empty_state.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_entry_sheet.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_page_keys.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_progress_header.dart';
-import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_saved_products.dart';
+import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_offer_sheet.dart';
+import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_suggestion_tab.dart';
+import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_tabs.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// The switch between the lists, the suggestions strip, the list as tiles
-/// with the cart under them, then the saved products. Only the tiles in
-/// view are built.
+/// The switch between the lists, the progress head, and the picked tab: the
+/// list as tiles with the cart under them, the suggestions, or the
+/// favorites. Only the tiles in view are built.
 class ShoppingListContent extends ConsumerWidget {
   /// The shopping list content.
   const new({
     required this.view,
-    this.suggestionStrip,
+    required this.tab,
+    required this.suggestions,
+    required this.listTabKey,
+    this.suggestionsError,
     this.scopeBar,
     super.key,
   });
@@ -35,8 +41,17 @@ class ShoppingListContent extends ConsumerWidget {
   /// The list as it shows.
   final ShoppingListView view;
 
-  /// Optional slot over the tiles, for the suggestions strip.
-  final Widget? suggestionStrip;
+  /// The tab that is picked.
+  final ShoppingTab tab;
+
+  /// The products a later feature suggests.
+  final AsyncValue<List<ShoppingSuggestion>> suggestions;
+
+  /// What shows in the tab "Vorschläge" when [suggestions] failed to load.
+  final Widget? suggestionsError;
+
+  /// The tab "Liste", into which a tapped suggestion or favorite flies.
+  final GlobalKey listTabKey;
 
   /// Optional slot at the top, for the switch between the lists.
   final Widget? scopeBar;
@@ -101,40 +116,93 @@ class ShoppingListContent extends ConsumerWidget {
                 ),
                 gap,
               ],
-              if (suggestionStrip case final strip?) box(strip),
-              if (sections.entryCount == 0)
-                box(const ShoppingListEmptyState())
-              else
-                ShoppingListShelfGrid(
-                  groups: sections.tileGroups,
-                  markPrivate:
-                      scopeBar != null && view.scope == ShoppingListScope.both,
-                  onTap: (item) => _toggle(context, ref, item),
-                  onLongPress: (item) =>
-                      unawaited(showShoppingListEntrySheet(context, item.id)),
-                ),
-              if (sections.cart.isNotEmpty) ...[
-                const SliverToBoxAdapter(
-                  child: SizedBox(height: AppSpacing.xs),
-                ),
-                box(
-                  ShoppingListCartSection(
-                    items: sections.cart,
-                    onPutBack: (item) => _toggle(context, ref, item),
-                  ),
-                ),
-              ],
+              ..._tab(context, ref, l10n),
               const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
-              box(
-                ShoppingListSavedProducts(
-                  key: const ValueKey('saved-products'),
-                  items: sections.saved,
-                ),
-              ),
             ],
           ),
         ),
       ],
     );
+  }
+
+  List<Widget> _tab(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+  ) {
+    final sections = view.sections;
+    final markPrivate =
+        view.scope == ShoppingListScope.both && scopeBar != null;
+    switch (tab) {
+      case ShoppingTab.list:
+        return [
+          if (sections.entryCount == 0)
+            SliverToBoxAdapter(
+              child: ShoppingEmptyMessage(
+                message: l10n.shoppingListEmptyState,
+                icon: Icons.shopping_bag_outlined,
+              ),
+            )
+          else if (sections.tileGroups.isEmpty)
+            SliverToBoxAdapter(
+              child: ShoppingEmptyMessage(message: l10n.shoppingListAllInCart),
+            )
+          else
+            ShoppingListShelfGrid(
+              groups: sections.tileGroups,
+              markPrivate: markPrivate,
+              onTap: (item) => _toggle(context, ref, item),
+              onLongPress: (item) =>
+                  unawaited(showShoppingListEntrySheet(context, item.id)),
+            ),
+          if (sections.cart.isNotEmpty) ...[
+            const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xs)),
+            SliverToBoxAdapter(
+              child: ShoppingListCartSection(
+                items: sections.cart,
+                onPutBack: (item) => _toggle(context, ref, item),
+              ),
+            ),
+          ],
+        ];
+      case ShoppingTab.suggestions:
+        return [
+          ShoppingSuggestionTab(
+            suggestions: suggestions,
+            error: suggestionsError,
+            flyTo: listTabKey,
+          ),
+        ];
+      case ShoppingTab.favorites:
+        return [
+          if (sections.favoriteGroups.isEmpty)
+            SliverToBoxAdapter(
+              child: ShoppingEmptyMessage(
+                message: l10n.shoppingFavoritesAllListed,
+              ),
+            )
+          else
+            ShoppingListShelfGrid(
+              groups: sections.favoriteGroups,
+              markPrivate: markPrivate,
+              flyTo: listTabKey,
+              onTap: (item) => ShoppingListEntryFlow.run(
+                context,
+                ref,
+                (controller) => controller.addSavedItem(item.id),
+              ),
+              onLongPress: (item) => unawaited(
+                showShoppingOfferSheet(
+                  context,
+                  item: item,
+                  placement: sections.favoriteGroups
+                      .expand((group) => group.tiles)
+                      .firstWhere((tile) => tile.item.id == item.id)
+                      .placement,
+                ),
+              ),
+            ),
+        ];
+    }
   }
 }

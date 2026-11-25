@@ -5,7 +5,6 @@ import 'package:fuzzywuzzy/fuzzywuzzy.dart' as fuzzywuzzy;
 import 'package:yamt/features/shoppinglist/domain/shopping_catalog.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_planned_meal.dart';
-import 'package:yamt/features/shoppinglist/domain/shopping_shelf.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_suggestion.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_suggestion_queue.dart';
 
@@ -66,13 +65,11 @@ class ShoppingAddHit {
 /// a word, or, from three letters on, inside a word ("milch" in
 /// "Vollmilch"); the better match comes first, saved products lead each
 /// part, and shorter names come before longer ones, so "mi" offers "Milch"
-/// before "Mini Mix". Products
-/// that are on the list and still to buy stay out; an entry without a brand
-/// counts for every brand of its name. A product without a brand named
-/// exactly [query] stays out too, because the typed text adds it already.
-/// When nothing matches, a [query] of four letters or more is read with
-/// typos ("Mlich" offers "Milch"). An empty [query] offers the saved
-/// products alone.
+/// before "Mini Mix". Products that are on the list and still to buy stay
+/// out; an entry without a brand counts for every brand of its name. A
+/// [query] of four letters or more is also read with typos ("Mlich" offers
+/// "Milch"); those hits come after the others. An empty [query] offers the
+/// saved products and the suggestions.
 List<ShoppingAddHit> shoppingAddHits(
   String query, {
   required List<ShoppingListItem> items,
@@ -101,23 +98,22 @@ List<ShoppingAddHit> shoppingAddHits(
   bool isListed(ShoppingAddHit hit) =>
       listed.contains(hit.key) ||
       listedAnyBrand.contains(hit.name.trim().toLowerCase());
-  final typed = shoppingProductKey(needle, null);
+  for (final suggestion in suggestions) {
+    final hit = ShoppingAddHit(
+      name: suggestion.name,
+      brand: suggestion.brand,
+      source: suggestion.isOutOfStock
+          ? ShoppingAddHitSource.outOfStock
+          : suggestion.isLowStock
+          ? ShoppingAddHitSource.lowStock
+          : ShoppingAddHitSource.purchased,
+      purchaseCount: suggestion.purchaseCount,
+      plannedFor: suggestion.plannedFor,
+    );
+    hits.putIfAbsent(hit.key, () => hit);
+  }
+  var catalogHits = 0;
   if (needle.isNotEmpty) {
-    for (final suggestion in suggestions) {
-      final hit = ShoppingAddHit(
-        name: suggestion.name,
-        brand: suggestion.brand,
-        source: suggestion.isOutOfStock
-            ? ShoppingAddHitSource.outOfStock
-            : suggestion.isLowStock
-            ? ShoppingAddHitSource.lowStock
-            : ShoppingAddHitSource.purchased,
-        purchaseCount: suggestion.purchaseCount,
-        plannedFor: suggestion.plannedFor,
-      );
-      hits.putIfAbsent(hit.key, () => hit);
-    }
-    var catalogHits = 0;
     for (final entry in catalog) {
       if (catalogHits == shoppingAddCatalogHitLimit) break;
       if (_matchOf(entry.name, needle) == null) continue;
@@ -136,26 +132,9 @@ List<ShoppingAddHit> shoppingAddHits(
   }
   final matching = [
     for (final hit in hits.values)
-      if (!isListed(hit) &&
-          hit.key != typed &&
-          _matchOf(hit.name, needle) != null)
-        hit,
+      if (!isListed(hit) && _matchOf(hit.name, needle) != null) hit,
   ];
   if (needle.isEmpty) return matching;
-  if (matching.isEmpty) {
-    return _typoHits(
-      needle,
-      [
-        ...hits.values,
-        for (final entry in catalog)
-          ShoppingAddHit(
-            name: entry.name,
-            brand: null,
-            source: ShoppingAddHitSource.catalog,
-          ),
-      ].where((hit) => !isListed(hit) && hit.key != typed),
-    );
-  }
   int rank(ShoppingAddHit hit) =>
       _matchOf(hit.name, needle)!.index * 2 +
       (hit.source == ShoppingAddHitSource.saved ? 0 : 1);
@@ -167,7 +146,25 @@ List<ShoppingAddHit> shoppingAddHits(
       return byRank != 0 ? byRank : a.name.length.compareTo(b.name.length);
     },
   );
-  return matching;
+  final found = {for (final hit in matching) shoppingCatalogKey(hit.name)};
+  return [
+    ...matching,
+    ..._typoHits(
+      needle,
+      [
+        ...hits.values,
+        for (final entry in catalog)
+          ShoppingAddHit(
+            name: entry.name,
+            brand: null,
+            source: ShoppingAddHitSource.catalog,
+          ),
+      ].where(
+        (hit) =>
+            !isListed(hit) && !found.contains(shoppingCatalogKey(hit.name)),
+      ),
+    ),
+  ];
 }
 
 /// Shortest typed text that is read with typos.
@@ -176,10 +173,10 @@ const _typoMinLength = 4;
 /// Least similarity, out of 100, of a word to the typed text with typos.
 const _typoMinScore = 75;
 
-/// When nothing matches, the [candidates] with a word, or the start of a
-/// word, close to [needle] ("Mlich" for "Milch", "Banna" for "Bananen"),
-/// the closest first, one per name, at most [shoppingAddCatalogHitLimit].
-/// Short text gives none: it would match almost anything.
+/// The [candidates] with a word, or the start of a word, close to [needle]
+/// ("Mlich" for "Milch", "Banna" for "Bananen"), the closest first, one per
+/// name, at most [shoppingAddCatalogHitLimit]. Short text gives none: it
+/// would match almost anything.
 List<ShoppingAddHit> _typoHits(
   String needle,
   Iterable<ShoppingAddHit> candidates,
@@ -187,7 +184,10 @@ List<ShoppingAddHit> _typoHits(
   if (needle.length < _typoMinLength) return const [];
   final best = <String, ({ShoppingAddHit hit, int score})>{};
   for (final hit in candidates) {
-    final words = hit.name.toLowerCase().split(_wordStart);
+    final words = [
+      hit.name.toLowerCase(),
+      ...hit.name.toLowerCase().split(_wordStart),
+    ];
     var score = 0;
     for (final word in words) {
       if (word.isEmpty) continue;
@@ -236,26 +236,4 @@ _Match? _matchOf(String name, String needle) {
   return needle.length >= _insideWordMinLength && lower.contains(needle)
       ? _Match.insideWord
       : null;
-}
-
-/// Up to [limit] products of [catalog] on [shelf] that are not on the list
-/// as still to buy, nor named in [shown]: more ideas from the same shelf.
-List<ShoppingCatalogEntry> shoppingShelfIdeas(
-  List<ShoppingCatalogEntry> catalog, {
-  required ShoppingShelf shelf,
-  required List<ShoppingListItem> items,
-  Set<String> shown = const {},
-  int limit = 6,
-}) {
-  final listed = {
-    for (final item in items)
-      if (item.isOpen) shoppingCatalogKey(item.name),
-  };
-  return [
-    for (final entry in catalog)
-      if (entry.shelf == shelf &&
-          !listed.contains(shoppingCatalogKey(entry.name)) &&
-          !shown.contains(shoppingCatalogKey(entry.name)))
-        entry,
-  ].take(limit).toList();
 }

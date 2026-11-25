@@ -1,0 +1,113 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/constants/app_shopping_constants.dart';
+import 'package:yamt/features/shoppinglist/domain/shopping_shelf_placement.dart';
+import 'package:yamt/features/shoppinglist/presentation/widgets/shelf/shopping_item_disc.dart';
+import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_page_keys.dart';
+import 'package:yamt/l10n/app_localizations.dart';
+
+/// The top of a sheet about one product: its picture, name, brand and note,
+/// a cross that closes the sheet, and the quantity with minus and plus. Plus
+/// and minus count at once; there is no button to save them.
+class ShoppingSheetHeader extends StatelessWidget {
+  /// Creates the header.
+  const new({
+    required this.name,
+    required this.placement,
+    required this.quantity,
+    required this.onDecrease,
+    required this.onIncrease,
+    this.brand,
+    this.note = '',
+    super.key,
+  });
+
+  /// The product.
+  final String name;
+
+  /// The brand, if any.
+  final String? brand;
+
+  /// What stands under the name: the note and the planned meal.
+  final String note;
+
+  /// Shelf and picture of the product.
+  final ShoppingShelfPlacement placement;
+
+  /// The quantity shown.
+  final int quantity;
+
+  /// Lowers the quantity; null at the least.
+  final VoidCallback? onDecrease;
+
+  /// Raises the quantity.
+  final VoidCallback onIncrease;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final muted = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ShoppingItemDisc(
+              icon: placement.icon,
+              size: AppShopping.sheetItemDisc,
+            ),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(name, style: theme.textTheme.titleLarge),
+                  if (brand case final brand? when brand.isNotEmpty)
+                    Text(brand, style: muted),
+                  if (note.isNotEmpty)
+                    Text(
+                      note,
+                      key: ShoppingListPageKeys.sheetNote,
+                      style: muted,
+                    ),
+                ],
+              ),
+            ),
+            IconButton(
+              tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+              onPressed: () => Navigator.of(context).pop(),
+              icon: const Icon(Icons.close_rounded),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.md),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            IconButton(
+              tooltip: l10n.shoppingListDecreaseQuantityAction,
+              onPressed: onDecrease,
+              icon: const Icon(Icons.remove_circle_outline),
+            ),
+            Text(
+              '$quantity',
+              key: ShoppingListPageKeys.sheetQuantity,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            IconButton(
+              tooltip: l10n.shoppingListIncreaseQuantityAction,
+              onPressed: onIncrease,
+              icon: const Icon(Icons.add_circle_outline),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}

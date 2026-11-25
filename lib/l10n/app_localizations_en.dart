@@ -317,6 +317,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inventoryRestToStockYes => 'To stock';
 
   @override
+  String get inventoryLowStockQuestion =>
+      'Stock is running low. Put it on the shopping list?';
+
+  @override
+  String get inventoryLowStockAddAction => 'Add to list';
+
+  @override
+  String get inventoryLowStockSkipAction => 'Not now';
+
+  @override
   String get inventoryPackChoiceTitle => 'Take from inventory?';
 
   @override
@@ -1769,6 +1779,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingAddHitSaved => 'Saved';
 
   @override
+  String get shoppingAddLineImportAction => 'Import';
+
+  @override
+  String shoppingAddedLabel(String label) {
+    return '+ $label';
+  }
+
+  @override
+  String get shoppingSheetAddToListAction => 'Add to list';
+
+  @override
+  String get shoppingAddHitOutOfStock => 'Used up in your stock';
+
+  @override
   String get shoppingAddNewEntryUnknown =>
       'Goes under Other, you pick the shelf later';
 
@@ -2021,7 +2045,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingListAddAction => 'Add item';
 
   @override
-  String get shoppingListEmptyState => 'Your shopping list is empty.';
+  String get shoppingListEmptyState => 'Nothing on the list yet.';
+
+  @override
+  String get shoppingListAllInCart => 'Everything is in the cart.';
 
   @override
   String get shoppingListAddFailedError =>
@@ -2140,6 +2167,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shoppingListSaveFailed => 'Could not save the shopping list.';
+
+  @override
+  String shoppingTabList(int count) {
+    return 'List · $count';
+  }
+
+  @override
+  String shoppingTabSuggestions(int count) {
+    return 'Suggestions · $count';
+  }
+
+  @override
+  String shoppingTabFavorites(int count) {
+    return 'Favorites · $count';
+  }
+
+  @override
+  String get shoppingSuggestionsAllListed =>
+      'No more suggestions. Everything is on the list.';
+
+  @override
+  String get shoppingFavoritesAllListed => 'All favorites are on the list.';
+
+  @override
+  String get shoppingSuggestionsPlanHeading => 'For your plan';
+
+  @override
+  String get shoppingSuggestionsMoreHeading => 'More';
 
   @override
   String get caloriesOcrFailed =>

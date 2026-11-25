@@ -16,6 +16,9 @@ class ShoppingListEntryGrid extends StatelessWidget {
     required this.onTap,
     required this.onLongPress,
     this.markPrivate = false,
+    this.reasonOf,
+    this.onPushBack,
+    this.flyTo,
     super.key,
   });
 
@@ -31,6 +34,15 @@ class ShoppingListEntryGrid extends StatelessWidget {
   /// Whether private entries show a lock.
   final bool markPrivate;
 
+  /// Why a suggested entry is on offer; null for entries on the list.
+  final String Function(BuildContext context, ShoppingListItem item)? reasonOf;
+
+  /// Pushes a suggestion behind the others; null where there is no cross.
+  final ValueChanged<ShoppingListItem>? onPushBack;
+
+  /// The tab a tapped tile flies into, or null.
+  final GlobalKey? flyTo;
+
   @override
   Widget build(BuildContext context) {
     final scale = MediaQuery.textScalerOf(context).scale(1);
@@ -44,7 +56,7 @@ class ShoppingListEntryGrid extends StatelessWidget {
             child: IntrinsicHeight(
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: _row(row * columns, columns),
+                children: _row(context, row * columns, columns),
               ),
             ),
           ),
@@ -61,23 +73,27 @@ class ShoppingListEntryGrid extends StatelessWidget {
         : AppShopping.tileColumns;
   }
 
-  List<Widget> _row(int start, int columns) => [
+  List<Widget> _row(BuildContext context, int start, int columns) => [
     for (var column = 0; column < columns; column++) ...[
       if (column > 0) const SizedBox(width: AppSpacing.xs),
       Expanded(
         child: start + column < tiles.length
-            ? _tile(tiles[start + column])
+            ? _tile(context, tiles[start + column])
             : const SizedBox.shrink(),
       ),
     ],
   ];
 
-  Widget _tile(ShoppingListTile tile) => ShoppingListEntryTile(
-    key: ShoppingListPageKeys.tile(tile.item.id),
-    item: tile.item,
-    placement: tile.placement,
-    onTap: () => onTap(tile.item),
-    onLongPress: () => onLongPress(tile.item),
-    markPrivate: markPrivate,
-  );
+  Widget _tile(BuildContext context, ShoppingListTile tile) =>
+      ShoppingListEntryTile(
+        key: ShoppingListPageKeys.tile(tile.item.name),
+        item: tile.item,
+        placement: tile.placement,
+        onTap: () => onTap(tile.item),
+        onLongPress: () => onLongPress(tile.item),
+        markPrivate: markPrivate,
+        reason: reasonOf?.call(context, tile.item),
+        onPushBack: onPushBack == null ? null : () => onPushBack!(tile.item),
+        flyTo: flyTo,
+      );
 }

@@ -30,14 +30,28 @@ abstract final class AppShopping {
   /// Length of one dash, and of one gap, of that outline.
   static const double unassignedDash = 6;
 
-  /// Diameter of the add button on a suggestion card.
-  static const double suggestionAddDisc = 30;
+  /// Most of the room above the keyboard that the hits of the open add line
+  /// take.
+  static const double addHitsHeightFraction = 0.4;
 
-  /// Most of the screen height the add sheet takes.
-  static const double addSheetHeightFraction = 0.85;
+  /// Size of the icon over the text of an empty tab.
+  static const double emptyIcon = 40;
 
-  /// Width of a suggestion card at text scale one.
-  static const double suggestionCardWidth = 220;
+  /// Size of the circle that holds the cross of a suggestion tile.
+  static const double tileDismissSize = 28;
+
+  /// Size of that cross.
+  static const double tileDismissIcon = 16;
+
+  /// How long a tile takes to fly into a tab.
+  static const Duration tileFlight = Duration(milliseconds: 420);
+
+  /// Size of a flying tile at the end of its flight, as a fraction of its
+  /// size.
+  static const double tileFlightEndScale = 0.15;
+
+  /// How much of its opacity a flying tile loses on the way.
+  static const double tileFlightFade = 0.7;
 
   /// Least edge length of the quantity badge on a tile.
   static const double quantityBadge = 22;

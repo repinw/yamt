@@ -143,6 +143,18 @@
   },
   "inventoryRestToStockNo": "No",
   "inventoryRestToStockYes": "To stock",
+  "inventoryLowStockQuestion": "Stock is running low. Put it on the shopping list?",
+  "@inventoryLowStockQuestion": {
+    "description": "Question dialog shown when a stock item runs low."
+  },
+  "inventoryLowStockAddAction": "Add to list",
+  "@inventoryLowStockAddAction": {
+    "description": "Confirm button of the low-stock dialog that adds the item to the shopping list."
+  },
+  "inventoryLowStockSkipAction": "Not now",
+  "@inventoryLowStockSkipAction": {
+    "description": "Dismiss button of the low-stock dialog."
+  },
   "inventoryPackChoiceTitle": "Take from inventory?",
   "inventoryPackChoiceSkip": "Don't take",
   "@productSearchHubStoredInVorrat": {
@@ -1104,6 +1116,27 @@
   },
   "shoppingAddAddedTitle": "Just added · tap to take back",
   "shoppingAddHitSaved": "Saved",
+  "shoppingAddLineImportAction": "Import",
+  "@shoppingAddLineImportAction": {
+    "description": "Action label on the add-line sheet for importing items."
+  },
+  "shoppingAddedLabel": "+ {label}",
+  "@shoppingAddedLabel": {
+    "description": "Confirmation chip after an item is added; label is the item name.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "shoppingSheetAddToListAction": "Add to list",
+  "@shoppingSheetAddToListAction": {
+    "description": "Primary button of the shopping item sheet that puts the item on the list."
+  },
+  "shoppingAddHitOutOfStock": "Used up in your stock",
+  "@shoppingAddHitOutOfStock": {
+    "description": "Hint on a search hit whose product is used up in the stock."
+  },
   "shoppingAddNewEntryUnknown": "Goes under Other, you pick the shelf later",
   "shoppingAddMoreFromShelf": "More from {shelf}",
   "@shoppingAddMoreFromShelf": {
@@ -1343,7 +1376,11 @@
   "shoppingListAddHousehold": "Add to household",
   "shoppingListAddPrivate": "Add privately",
   "shoppingListAddAction": "Add item",
-  "shoppingListEmptyState": "Your shopping list is empty.",
+  "shoppingListEmptyState": "Nothing on the list yet.",
+  "shoppingListAllInCart": "Everything is in the cart.",
+  "@shoppingListAllInCart": {
+    "description": "Shown on the list tab when every item is in the cart."
+  },
   "shoppingListAddFailedError": "Could not add item. Please try again.",
   "shoppingListLoadFailed": "Could not load shopping list items.",
   "shoppingListRetryAction": "Retry",
@@ -1422,6 +1459,49 @@
     "description": "Shown on the shopping list when the private list cannot be read; the household list still shows."
   },
   "shoppingListSaveFailed": "Could not save the shopping list.",
+  "shoppingTabList": "List · {count}",
+  "@shoppingTabList": {
+    "description": "Tab label of the shopping list page; count is the number of items on the list.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shoppingTabSuggestions": "Suggestions · {count}",
+  "@shoppingTabSuggestions": {
+    "description": "Tab label of the shopping list page; count is the number of suggestions.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shoppingTabFavorites": "Favorites · {count}",
+  "@shoppingTabFavorites": {
+    "description": "Tab label of the shopping list page; count is the number of favorites.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shoppingSuggestionsAllListed": "No more suggestions. Everything is on the list.",
+  "@shoppingSuggestionsAllListed": {
+    "description": "Empty state of the suggestions tab when all suggestions are already on the list."
+  },
+  "shoppingFavoritesAllListed": "All favorites are on the list.",
+  "@shoppingFavoritesAllListed": {
+    "description": "Empty state of the favorites tab when all favorites are already on the list."
+  },
+  "shoppingSuggestionsPlanHeading": "For your plan",
+  "@shoppingSuggestionsPlanHeading": {
+    "description": "Section heading above suggestions that come from the meal plan."
+  },
+  "shoppingSuggestionsMoreHeading": "More",
+  "@shoppingSuggestionsMoreHeading": {
+    "description": "Section heading above the remaining suggestions."
+  },
   "caloriesOcrFailed": "Nutrition label scan failed. Please try again.",
   "caloriesOcrAppCheckThrottled": "Nutrition scan is temporarily blocked. Please try again later.",
   "caloriesOcrRetakePhoto": "Not every mandatory value of the nutrition table was clearly readable. Please take a sharp photo of the whole table without glare.",

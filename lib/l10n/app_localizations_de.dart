@@ -322,6 +322,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get inventoryRestToStockYes => 'In den Vorrat';
 
   @override
+  String get inventoryLowStockQuestion =>
+      'Vorrat ist bald leer, auf Einkaufsliste setzen?';
+
+  @override
+  String get inventoryLowStockAddAction => 'Auf die Liste';
+
+  @override
+  String get inventoryLowStockSkipAction => 'Nicht jetzt';
+
+  @override
   String get inventoryPackChoiceTitle => 'Vom Vorrat abziehen?';
 
   @override
@@ -1797,6 +1807,20 @@ class AppLocalizationsDe extends AppLocalizations {
   String get shoppingAddHitSaved => 'Gespeichert';
 
   @override
+  String get shoppingAddLineImportAction => 'Import';
+
+  @override
+  String shoppingAddedLabel(String label) {
+    return '+ $label';
+  }
+
+  @override
+  String get shoppingSheetAddToListAction => 'Auf die Liste';
+
+  @override
+  String get shoppingAddHitOutOfStock => 'Im Vorrat aufgebraucht';
+
+  @override
   String get shoppingAddNewEntryUnknown =>
       'Landet unter Sonstiges, das Regal wählst du später';
 
@@ -2050,7 +2074,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get shoppingListAddAction => 'Artikel hinzufügen';
 
   @override
-  String get shoppingListEmptyState => 'Deine Einkaufsliste ist leer.';
+  String get shoppingListEmptyState => 'Noch nichts auf der Liste.';
+
+  @override
+  String get shoppingListAllInCart => 'Alles im Wagen.';
 
   @override
   String get shoppingListAddFailedError =>
@@ -2175,6 +2202,35 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get shoppingListSaveFailed =>
       'Die Einkaufsliste konnte nicht gespeichert werden.';
+
+  @override
+  String shoppingTabList(int count) {
+    return 'Liste · $count';
+  }
+
+  @override
+  String shoppingTabSuggestions(int count) {
+    return 'Vorschläge · $count';
+  }
+
+  @override
+  String shoppingTabFavorites(int count) {
+    return 'Favoriten · $count';
+  }
+
+  @override
+  String get shoppingSuggestionsAllListed =>
+      'Keine Vorschläge mehr. Alles steht auf der Liste.';
+
+  @override
+  String get shoppingFavoritesAllListed =>
+      'Alle Favoriten stehen auf der Liste.';
+
+  @override
+  String get shoppingSuggestionsPlanHeading => 'Für deinen Plan';
+
+  @override
+  String get shoppingSuggestionsMoreHeading => 'Weitere';
 
   @override
   String get caloriesOcrFailed =>
