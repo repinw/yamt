@@ -7,7 +7,9 @@ import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_changes.dart';
 import 'package:yamt/features/recipes/domain/recipes_exceptions.dart';
+import 'package:yamt/features/recipes/domain/template_ingredient_requirement.dart';
 import 'package:yamt/features/shoppinglist/application/shopping_list_names_service.dart';
+import 'package:yamt/features/shoppinglist/domain/shopping_recipe_line.dart';
 
 part 'cook_run_shopping_service.g.dart';
 
@@ -46,17 +48,29 @@ class CookRunShoppingService {
     if (run == null) {
       throw CookRunGoneException(runId);
     }
-    final names = [
-      for (final line in run.lines)
-        if (line.settlement is LineShopping)
-          cookLineLabel(
-            line,
-            cookLineNeed(run, line, parseKochmodusLine(_parser, run, line)),
-          ),
-    ];
-    if (names.isNotEmpty) {
-      await _shopping.addMissing(names, source: runId);
+    final lines = <ShoppingRecipeLine>[];
+    for (final line in run.lines) {
+      if (line.settlement is! LineShopping) continue;
+      final need = cookLineNeed(
+        run,
+        line,
+        parseKochmodusLine(_parser, run, line),
+      );
+      lines.add((text: cookLineLabel(line, need), pieces: _pieces(need)));
+    }
+    if (lines.isNotEmpty) {
+      await _shopping.addMissingLines(lines, source: runId);
     }
     await _runs.mutate(runId, (run) => run.toStep(CookRunStep.paused));
+  }
+
+  /// The count of pieces of the food that [need] asks for, `null` when it is
+  /// no such count: an amount in grams or ml, in spoons or another measure
+  /// ("2 EL Öl"), or part of a piece ("1/2 Zitrone").
+  int? _pieces(TemplateIngredientRequirement? need) {
+    if (need == null || need.unit != TemplateIngredientUnit.piece) return null;
+    if (need.countMeasureLabel?.trim().isNotEmpty ?? false) return null;
+    final exact = need.exactQuantity;
+    return exact != null && exact < 1 ? null : need.amount;
   }
 }
