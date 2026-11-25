@@ -1,37 +1,47 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_catalog.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_shelf.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_suggestion.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_entry_tile.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_page_keys.dart';
-import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_suggestion_card.dart';
 
 import 'acceptance_harness.dart';
 
-Finder _card(String name) => find.widgetWithText(ShoppingSuggestionCard, name);
+/// The tile of a suggestion in the tab "Vorschläge": the nearest widget
+/// around its name that holds the x of K32.
+Finder _tile(String name) => find
+    .ancestor(
+      of: find.text(name),
+      matching: find.byWidgetPredicate(
+        (widget) => closeIconIn(find.byWidget(widget)).evaluate().isNotEmpty,
+        description: 'a widget with an x',
+      ),
+    )
+    .first;
 
-Finder _cross(String name) => find.descendant(
-  of: _card(name),
-  matching: find.byIcon(Icons.close_rounded),
-);
+Finder _cross(String name) => closeIconIn(_tile(name)).first;
 
-List<String> _cardOrder(WidgetTester tester, List<String> names) {
-  final lefts = {
+/// The suggestions in reading order: rows from top to bottom, inside a row
+/// from left to right, by the position of their names.
+List<String> _tileOrder(WidgetTester tester, List<String> names) {
+  final corners = {
     for (final name in names)
-      if (_card(name).evaluate().isNotEmpty)
-        name: tester.getTopLeft(_card(name)).dx,
+      if (find.text(name).evaluate().isNotEmpty)
+        name: tester.getTopLeft(find.text(name)),
   };
-  return lefts.keys.toList()..sort((a, b) => lefts[a]!.compareTo(lefts[b]!));
+  return corners.keys.toList()..sort((a, b) {
+    final byRow = corners[a]!.dy.compareTo(corners[b]!.dy);
+    return byRow != 0 ? byRow : corners[a]!.dx.compareTo(corners[b]!.dx);
+  });
 }
 
 void main() {
   testWidgets('K31: the Vorrat suggests used up and almost empty products', (
     tester,
   ) async {
-    useTallScreen(tester, width: 1400, height: 1200);
+    useTallScreen(tester);
     await pumpShoppingPage(
       tester,
       suggestions: const AsyncData([
@@ -40,82 +50,116 @@ void main() {
       ]),
     );
 
-    expect(textIn(_card('Skyr'), 'Aufgebraucht'), findsOneWidget);
-    expect(textIn(_card('Butter'), 'Fast leer'), findsOneWidget);
+    await openTab(tester, 'Vorschläge · 2');
+
+    expect(find.text('Skyr'), findsOneWidget);
+    expect(find.text('Butter'), findsOneWidget);
+    expect(textIn(_tile('Skyr'), 'Aufgebraucht'), findsOneWidget);
+    expect(textIn(_tile('Butter'), 'Fast leer'), findsOneWidget);
   });
 
   testWidgets('K32: the cross sends a suggestion to the end of the queue', (
     tester,
   ) async {
-    useTallScreen(tester, width: 1400, height: 1200);
+    useTallScreen(tester);
+    // All three stand on one shelf, so that the order of the queue is the
+    // order on screen.
     await pumpShoppingPage(
       tester,
+      shelfChoices: {
+        shoppingCatalogKey('Skyr'): ShoppingShelf.chilled,
+        shoppingCatalogKey('Haferflocken'): ShoppingShelf.chilled,
+        shoppingCatalogKey('Butter'): ShoppingShelf.chilled,
+      },
       suggestions: const AsyncData([
         ShoppingSuggestion(name: 'Skyr', isOutOfStock: true),
         ShoppingSuggestion(name: 'Haferflocken', isOutOfStock: true),
         ShoppingSuggestion(name: 'Butter', isLowStock: true),
       ]),
     );
+    await openTab(tester, 'Vorschläge · 3');
     const names = ['Skyr', 'Haferflocken', 'Butter'];
-    expect(_cardOrder(tester, names), ['Skyr', 'Haferflocken', 'Butter']);
+    expect(_tileOrder(tester, names), ['Skyr', 'Haferflocken', 'Butter']);
 
     await tapAndSettle(tester, _cross('Skyr'));
 
-    expect(_cardOrder(tester, names), ['Haferflocken', 'Butter', 'Skyr']);
+    expect(_tileOrder(tester, names), ['Haferflocken', 'Butter', 'Skyr']);
   });
 
   testWidgets('K33: a tap on a suggestion puts it on the list', (tester) async {
-    useTallScreen(tester, width: 1400, height: 1200);
+    useTallScreen(tester);
     final app = await pumpShoppingPage(
       tester,
       suggestions: const AsyncData([
         ShoppingSuggestion(name: 'Skyr', isOutOfStock: true),
       ]),
     );
+    await openTab(tester, 'Vorschläge · 1');
 
-    await tapAndSettle(tester, _card('Skyr'));
+    await tapAndSettle(tester, find.text('Skyr').hitTestable());
 
     final skyr = await app.storedNamed('Skyr');
     expect(skyr, isNotNull);
     expect(skyr!.quantity, 1);
     expect(skyr.isOpen, isTrue);
-    expect(_card('Skyr'), findsNothing);
-    expect(find.text('Skyr'), findsOneWidget, reason: 'only the tile is left');
+    expect(sheetOrDialogOpen(), isFalse, reason: 'no step to pick a quantity');
+    expect(find.text('Skyr'), findsNothing, reason: 'the tile left the tab');
+    expect(textWords('Vorschläge · 0'), findsOneWidget);
+    expect(textWords('Liste · 1'), findsOneWidget);
+
+    await openTab(tester, 'Liste · 1');
+    expect(tileOf('Skyr'), findsOneWidget);
     expect(shelfHeading('Kühlregal'), findsOneWidget);
-    expect(isAbove(tester, shelfHeading('Kühlregal'), find.text('Skyr')), true);
+    expect(isAbove(tester, shelfHeading('Kühlregal'), tileOf('Skyr')), true);
   });
 
-  testWidgets('K60: without suggestions there is no suggestion strip', (
+  testWidgets('K60: the list has no suggestion strip, Vorschläge has its tab', (
     tester,
   ) async {
-    await pumpShoppingPage(tester, items: [entry('Milch')]);
-
-    expect(find.byKey(ShoppingListPageKeys.suggestionStrip), findsNothing);
-    expect(find.byType(ShoppingSuggestionCard), findsNothing);
-    expect(textWords('Vorschläge'), findsNothing);
-    expect(textWords('Fehlt bald im Vorrat'), findsNothing);
-  });
-
-  testWidgets('K60: with suggestions the strip is titled Vorschläge', (
-    tester,
-  ) async {
-    useTallScreen(tester, width: 1400, height: 1200);
+    useTallScreen(tester);
     await pumpShoppingPage(
       tester,
+      items: [entry('Milch')],
       suggestions: const AsyncData([
         ShoppingSuggestion(name: 'Skyr', isOutOfStock: true),
       ]),
     );
 
-    expect(find.byKey(ShoppingListPageKeys.suggestionStrip), findsOneWidget);
-    expect(textWords('Vorschläge'), findsOneWidget);
+    expect(find.byKey(ShoppingListPageKeys.suggestionStrip), findsNothing);
+    expect(find.text('Skyr'), findsNothing);
+    expect(tileOf('Skyr'), findsNothing);
     expect(textWords('Fehlt bald im Vorrat'), findsNothing);
+
+    await openTab(tester, 'Vorschläge · 1');
+
+    expect(find.text('Skyr'), findsOneWidget);
+    expect(textWords('Fehlt bald im Vorrat'), findsNothing);
+  });
+
+  testWidgets('K60: with every suggestion on the list the tab says so', (
+    tester,
+  ) async {
+    useTallScreen(tester);
+    await pumpShoppingPage(
+      tester,
+      items: [entry('Skyr')],
+      suggestions: const AsyncData([
+        ShoppingSuggestion(name: 'Skyr', isOutOfStock: true),
+      ]),
+    );
+
+    await openTab(tester, 'Vorschläge · 0');
+
+    expect(
+      find.text('Keine Vorschläge mehr. Alles steht auf der Liste.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('K61: the app never puts a suggestion on the list itself', (
     tester,
   ) async {
-    useTallScreen(tester, width: 1400, height: 1200);
+    useTallScreen(tester);
     final app = await pumpShoppingPage(
       tester,
       items: [entry('Milch')],
@@ -125,15 +169,19 @@ void main() {
     );
     await settle(tester);
 
-    expect(_card('Skyr'), findsOneWidget);
     expect(await app.storedNamed('Skyr'), isNull);
     expect(tileOf('Skyr'), findsNothing);
+
+    await openTab(tester, 'Vorschläge · 1');
+
+    expect(find.text('Skyr'), findsOneWidget);
+    expect(await app.storedNamed('Skyr'), isNull);
   });
 
   testWidgets('K62: a suggestion from the plan keeps its note on the list', (
     tester,
   ) async {
-    useTallScreen(tester, width: 1400, height: 1200);
+    useTallScreen(tester);
     await pumpShoppingPage(
       tester,
       suggestions: AsyncData([
@@ -146,8 +194,10 @@ void main() {
         ),
       ]),
     );
+    await openTab(tester, 'Vorschläge · 1');
 
-    await tapAndSettle(tester, _card('Eier'));
+    await tapAndSettle(tester, find.text('Eier').hitTestable());
+    await openTab(tester, 'Liste · 1');
 
     final tile = find.widgetWithText(ShoppingListEntryTile, 'Eier');
     expect(tile, findsOneWidget);

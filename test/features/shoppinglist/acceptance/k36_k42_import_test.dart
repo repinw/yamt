@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_import/shopping_import_keys.dart';
-import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_page_keys.dart';
 
 import 'acceptance_harness.dart';
 
@@ -55,7 +54,8 @@ Future<ShoppingAcceptance> _openImport(
 }) async {
   useTallScreen(tester);
   final app = await pumpShoppingPage(tester, items: items, aiAnswer: aiAnswer);
-  await tapAndSettle(tester, find.byKey(ShoppingListPageKeys.importButton));
+  await openAddLine(tester);
+  await tapAndSettle(tester, textWords('Import').hitTestable());
   return app;
 }
 

@@ -1,7 +1,9 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_catalog.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_shelf.dart';
+import 'package:yamt/features/shoppinglist/domain/shopping_suggestion.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_page_keys.dart';
 
 import 'acceptance_harness.dart';
@@ -127,20 +129,36 @@ void main() {
     );
   });
 
-  testWidgets('K6: the head reads 3 von 21 im Wagen with a bar of that share', (
+  testWidgets('K6: the head reads 3 von 21 im Wagen in every tab', (
     tester,
   ) async {
+    useTallScreen(tester);
     await pumpShoppingPage(
       tester,
       items: [
         for (var i = 1; i <= 21; i++) entry('Artikel $i', isDone: i <= 3),
+        entry('Reis', isFavorite: true, isArchived: true),
       ],
+      suggestions: const AsyncData([
+        ShoppingSuggestion(name: 'Skyr', isOutOfStock: true),
+      ]),
     );
-    expect(find.text('3 von 21 im Wagen'), findsOneWidget);
-    final bar = tester.widget<LinearProgressIndicator>(
-      find.byType(LinearProgressIndicator),
-    );
-    expect(bar.value, closeTo(3 / 21, 0.001));
+
+    void expectHead() {
+      expect(find.text('3 von 21 im Wagen'), findsOneWidget);
+      final bar = tester.widget<LinearProgressIndicator>(
+        find.byType(LinearProgressIndicator),
+      );
+      expect(bar.value, closeTo(3 / 21, 0.001));
+    }
+
+    expectHead();
+    await openTab(tester, 'Vorschläge · 1');
+    expectHead();
+    await openTab(tester, 'Favoriten · 1');
+    expectHead();
+    await openTab(tester, 'Liste · 18');
+    expectHead();
   });
 
   const bananen = 'Bananen';
@@ -204,11 +222,29 @@ void main() {
     },
   );
 
-  testWidgets('K8: a hint tells how to use the tiles', (tester) async {
-    await pumpShoppingPage(tester, items: [entry('Milch')]);
+  testWidgets('K8: while the cart is empty the head shows the hint', (
+    tester,
+  ) async {
+    await pumpShoppingPage(
+      tester,
+      items: [for (var i = 1; i <= 7; i++) entry('Artikel $i')],
+    );
     expect(
       find.text('Antippen hakt ab · gedrückt halten für Menge und mehr'),
       findsOneWidget,
     );
+    expect(
+      find.textContaining('im Wagen'),
+      findsNothing,
+      reason: 'the hint stands in place of the count',
+    );
+
+    await tapAndSettle(tester, tileOf('Artikel 1'));
+
+    expect(
+      find.text('Antippen hakt ab · gedrückt halten für Menge und mehr'),
+      findsNothing,
+    );
+    expect(find.text('1 von 7 im Wagen'), findsOneWidget);
   });
 }

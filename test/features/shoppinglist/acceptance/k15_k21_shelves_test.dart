@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_catalog.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_shelf.dart';
-import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_page_keys.dart';
 
 import 'acceptance_harness.dart';
 
@@ -124,16 +123,9 @@ void main() {
   testWidgets('K18: an unknown product goes under Sonstiges', (tester) async {
     final app = await pumpShoppingPage(tester);
 
-    await openAddSheet(tester);
-    await typeInAddField(tester, _unknown);
-    await tapAndSettle(
-      tester,
-      find.byKey(ShoppingListPageKeys.addSheetNewEntry),
-    );
-    await tapAndSettle(
-      tester,
-      find.byKey(ShoppingListPageKeys.addSheetDoneButton),
-    );
+    await openAddLine(tester);
+    await typeAndSubmit(tester, _unknown);
+    await closeAddLine(tester);
 
     expect(await app.storedNamed(_unknown), isNotNull);
     expect(shelfHeading('Sonstiges'), findsOneWidget);
@@ -223,16 +215,9 @@ void main() {
       shelfChoices: {shoppingCatalogKey(_unknown): ShoppingShelf.pantry},
     );
 
-    await openAddSheet(tester);
-    await typeInAddField(tester, _unknown);
-    await tapAndSettle(
-      tester,
-      find.byKey(ShoppingListPageKeys.addSheetNewEntry),
-    );
-    await tapAndSettle(
-      tester,
-      find.byKey(ShoppingListPageKeys.addSheetDoneButton),
-    );
+    await openAddLine(tester);
+    await typeAndSubmit(tester, _unknown);
+    await closeAddLine(tester);
 
     expect(shelfHeading('Trockenware'), findsOneWidget);
     expect(shelfHeading('Sonstiges'), findsNothing);

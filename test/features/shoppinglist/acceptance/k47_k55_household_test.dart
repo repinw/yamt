@@ -91,12 +91,9 @@ void main() {
     await _pumpShared(tester);
     await tapAndSettle(tester, _scope('private'));
 
-    await openAddSheet(tester);
+    await openAddLine(tester);
     await typeAndSubmit(tester, 'Proteinriegel');
-    await tapAndSettle(
-      tester,
-      find.byKey(ShoppingListPageKeys.addSheetDoneButton),
-    );
+    await closeAddLine(tester);
 
     expect(find.text('Privat · 4'), findsOneWidget);
     expect(find.text('Haushalt · 6'), findsOneWidget);
@@ -124,12 +121,9 @@ void main() {
     await _pumpShared(tester);
     await tapAndSettle(tester, _scope('both'));
 
-    await openAddSheet(tester);
+    await openAddLine(tester);
     await typeAndSubmit(tester, 'Joghurt');
-    await tapAndSettle(
-      tester,
-      find.byKey(ShoppingListPageKeys.addSheetDoneButton),
-    );
+    await closeAddLine(tester);
 
     expect(find.text('Haushalt · 7'), findsOneWidget);
     expect(find.text('Privat · 3'), findsOneWidget);
