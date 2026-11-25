@@ -143,13 +143,50 @@ void main() {
     },
   );
 
-  test('names that are all listed need no write', () async {
-    final repository = FakeShoppingListRepository(initialItems: [_flour])
-      ..saveAllShouldFail = true;
+  // Source: K58 in lib/features/shoppinglist/CRITERIA.md, user decision
+  // 2026-11-25: the same source twice does not double, so no write is needed.
+  test('a line whose source is on the open entry needs no write', () async {
+    final repository = FakeShoppingListRepository(
+      initialItems: [
+        _flour.copyWith(sources: ['run-1']),
+      ],
+    )..saveAllShouldFail = true;
     addTearDown(repository.dispose);
 
-    await ShoppingListNamesService(repository).addMissing(['mehl']);
+    await ShoppingListNamesService(repository)
+        .addMissing(['mehl'], source: 'run-1');
   });
+
+  // Source: K58, same decision: a line without an addition and with a new
+  // source raises the quantity of the open entry.
+  test(
+    'a line without an addition and a new source raises the quantity',
+    () async {
+      final repository = FakeShoppingListRepository(initialItems: [_flour]);
+      addTearDown(repository.dispose);
+
+      await ShoppingListNamesService(repository)
+          .addMissing(['2 Mehl'], source: 'run-1');
+
+      final item = repository.savedItems.single;
+      expect((item.quantity, item.note), (3, null));
+      expect(item.sources, ['run-1']);
+    },
+  );
+
+  test(
+    'a line without an addition and no source raises it each time',
+    () async {
+      final repository = FakeShoppingListRepository(initialItems: [_flour]);
+      addTearDown(repository.dispose);
+      final service = ShoppingListNamesService(repository);
+
+      await service.addMissing(['Mehl']);
+      await service.addMissing(['Mehl']);
+
+      expect(repository.savedItems.single.quantity, 3);
+    },
+  );
 
   test('a failed read never replaces the list', () async {
     final repository = FakeShoppingListRepository(
