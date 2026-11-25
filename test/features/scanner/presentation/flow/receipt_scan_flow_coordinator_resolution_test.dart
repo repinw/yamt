@@ -109,6 +109,55 @@ void main() {
       expect(line.suggestion, first);
     });
 
+    testWidgets('isPrefilled is true only for the own exact alias', (
+      tester,
+    ) async {
+      harness.fakeResolver
+        ..registerCandidatesForText('VOLLMILCH', [
+          const ProductCandidate(
+            id: 'p-1',
+            name: 'Vollmilch',
+            source: CandidateSource.aliasExact,
+          ),
+        ])
+        ..registerCandidatesForText('BANANEN', [
+          const ProductCandidate(id: 'p-2', name: 'Bananen Bio'),
+        ]);
+      harness.fakeReceiptAi.nextReceipt = const ScannedReceipt(
+        id: 'prefill-receipt',
+        storeName: 'REWE',
+        items: [
+          ReceiptLineItem(id: '1', rawName: 'VOLLMILCH', totalPrice: 1),
+          ReceiptLineItem(id: '2', rawName: 'BANANEN', totalPrice: 1),
+          ReceiptLineItem(id: '3', rawName: 'XYZ', totalPrice: 1),
+        ],
+      );
+      ScannedReceipt? reviewed;
+
+      await harness.pump(
+        tester,
+        builder: (context, ref) => ElevatedButton(
+          onPressed: () async {
+            await harness
+                .createCoordinator(
+                  reviewLauncher: (context, receipt) async {
+                    reviewed = receipt;
+                    return false;
+                  },
+                )
+                .processFilePaths(context, ['/tmp/rewe.png']);
+          },
+          child: const Text('Scan'),
+        ),
+      );
+      await tester.tap(find.text('Scan'));
+      await tester.pumpAndSettle();
+
+      final flags = reviewed!.items.map((i) => i.isPrefilled);
+      expect(flags, [true, false, false]);
+      expect(reviewed!.items.first.status, ReceiptItemStatus.confirmed);
+    });
+
     testWidgets('a line without candidates stays unmatched', (tester) async {
       harness.fakeReceiptAi.nextReceipt = const ScannedReceipt(
         id: 'none-receipt',

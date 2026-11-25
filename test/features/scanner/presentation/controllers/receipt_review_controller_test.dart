@@ -171,15 +171,29 @@ void main() {
       expect(item2.displayName, 'Harry Vollkornbrot 500g');
     });
 
-    test('clearProduct setzt Position auf unmatched zurück', () {
+    test('clearProduct lets a line with candidates suggest again', () {
       final container = createContainer();
-      final controller = container.read(
-        receiptReviewControllerProvider(baseReceipt).notifier,
-      )..clearProduct('item-1');
+      final controller =
+          container.read(receiptReviewControllerProvider(baseReceipt).notifier)
+            ..selectCandidate('item-1', testMilchCandidate)
+            ..clearProduct('item-1');
 
       final item1 = controller.state.receipt.items.first;
-      expect(item1.status, ReceiptItemStatus.unmatched);
+      expect(item1.status, ReceiptItemStatus.suggested);
       expect(item1.matchedProduct, isNull);
+      expect(item1.suggestion, testMilchCandidate);
+    });
+
+    test('clearProduct sets a line without candidates to unmatched', () {
+      final container = createContainer();
+      final controller =
+          container.read(receiptReviewControllerProvider(baseReceipt).notifier)
+            ..selectCandidate('item-2', testBrotCandidate)
+            ..clearProduct('item-2');
+
+      final item2 = controller.state.receipt.items[1];
+      expect(item2.status, ReceiptItemStatus.unmatched);
+      expect(item2.matchedProduct, isNull);
     });
 
     test('toggleIgnore ignoriert Artikel und stellt ihn wieder her', () {
