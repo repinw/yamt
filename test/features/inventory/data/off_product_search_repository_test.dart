@@ -102,6 +102,64 @@ Score: 22 | token=10 | gram=12 | store=0 | 2 | [bofrost] Vanille
     expect(capturedUri.queryParameters['store'], 'Netto');
   });
 
+  group('search sends the readable name of a receipt line as name', () {
+    Future<Uri> searchWith(
+      String? readableName, {
+      bool isReceiptLine = true,
+      String query = 'Bananen Lose MT',
+    }) async {
+      late Uri capturedUri;
+      final repository = HttpOffProductSearchRepository(
+        client: MockClient((request) async {
+          capturedUri = request.url;
+          return http.Response('{"results": []}', 200);
+        }),
+        searchUri: Uri.parse('https://example.com/search'),
+      );
+      await repository.search(
+        query: query,
+        isReceiptLine: isReceiptLine,
+        readableName: readableName,
+      );
+      return capturedUri;
+    }
+
+    test('a different readable name goes out next to raw', () async {
+      final uri = await searchWith('Bananen lose');
+
+      expect(uri.queryParameters['raw'], 'Bananen Lose MT');
+      expect(uri.queryParameters['name'], 'Bananen lose');
+    });
+
+    test('the readable name is trimmed', () async {
+      final uri = await searchWith('  Bananen lose ');
+
+      expect(uri.queryParameters['name'], 'Bananen lose');
+    });
+
+    test('a readable name equal to the printed line is not sent', () async {
+      final uri = await searchWith('Bananen Lose MT');
+
+      expect(uri.queryParameters.containsKey('name'), isFalse);
+    });
+
+    test('no, empty and blank readable names are not sent', () async {
+      for (final name in <String?>[null, '', '   ']) {
+        final uri = await searchWith(name);
+
+        expect(uri.queryParameters.containsKey('name'), isFalse);
+        expect(uri.queryParameters['raw'], 'Bananen Lose MT');
+      }
+    });
+
+    test('a plain search never sends name', () async {
+      final uri = await searchWith('Bananen lose', isReceiptLine: false);
+
+      expect(uri.queryParameters['q'], 'Bananen Lose MT');
+      expect(uri.queryParameters.containsKey('name'), isFalse);
+    });
+  });
+
   test('search parses json payload', () async {
     final repository = HttpOffProductSearchRepository(
       client: MockClient((request) async {

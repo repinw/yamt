@@ -20,6 +20,7 @@ class _SearchCall {
     required this.weight,
     required this.limit,
     required this.isReceiptLine,
+    this.readableName,
   });
 
   final String query;
@@ -28,6 +29,7 @@ class _SearchCall {
   final String? weight;
   final int limit;
   final bool isReceiptLine;
+  final String? readableName;
 }
 
 class _GlobalSearchCall {
@@ -78,6 +80,7 @@ class _FakeOffProductSearchRepository implements OffProductSearchRepository {
     String? weight,
     int limit = 15,
     bool isReceiptLine = false,
+    String? readableName,
   }) async {
     calls.add(
       _SearchCall(
@@ -87,6 +90,7 @@ class _FakeOffProductSearchRepository implements OffProductSearchRepository {
         weight: weight,
         limit: limit,
         isReceiptLine: isReceiptLine,
+        readableName: readableName,
       ),
     );
     final results = _resultsByQuery[query] ?? fallbackResults;
@@ -489,7 +493,10 @@ void main() {
       expect(aliasRepository.calls.single.normalizedReceiptName, 'mlk 3 5');
       expect(candidates, hasLength(2));
       expect(candidates.first.item.id, 'alias-milk');
-      expect(candidates.first.reason, GlobalFoodMatchReason.receiptAliasExact);
+      expect(
+        candidates.first.reason,
+        GlobalFoodMatchReason.receiptAliasOthersExact,
+      );
       expect(candidates[1].item.id, 'global-milk');
     },
   );

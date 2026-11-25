@@ -45,6 +45,7 @@ class FakeOffBarcodeRepository implements OffProductSearchRepository {
     String? weight,
     int limit = 15,
     bool isReceiptLine = false,
+    String? readableName,
   }) {
     throw UnimplementedError('The barcode lookup does not search by name.');
   }

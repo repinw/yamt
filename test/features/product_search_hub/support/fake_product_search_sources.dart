@@ -19,6 +19,7 @@ class FakeOffProductSearchRepository implements OffProductSearchRepository {
     String? weight,
     int limit = 15,
     bool isReceiptLine = false,
+    String? readableName,
   }) async {
     await Future<void>.delayed(Duration.zero);
     return results;
