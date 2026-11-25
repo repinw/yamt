@@ -4,7 +4,9 @@ import 'package:yamt/features/shoppinglist/domain/shopping_plan_need.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_suggestion.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_suggestion_queue.dart';
 
-/// Checks if a suggestion is on the list and still to buy.
+/// Checks if a suggestion is on the list and still to buy. An entry without
+/// a brand covers every brand of its name, and a suggestion without a brand
+/// is covered by an entry of any brand.
 bool isSuggestionAlreadyListed(
   List<ShoppingListItem> items,
   ShoppingSuggestion suggestion,
@@ -13,6 +15,7 @@ bool isSuggestionAlreadyListed(
       item.isOpen &&
       item.name.trim().toLowerCase() == suggestion.name.trim().toLowerCase() &&
       ((item.brand?.trim().isEmpty ?? true) ||
+          (suggestion.brand?.trim().isEmpty ?? true) ||
           item.brand?.trim().toLowerCase() ==
               suggestion.brand?.trim().toLowerCase()),
 );
@@ -36,23 +39,23 @@ List<ShoppingSuggestion> visibleShoppingSuggestions(
 }
 
 /// The suggestions with what the plans need in front: one suggestion per
-/// food, for its first planned meal, the stock reasons of the same food kept.
-/// [groups] come in plan order.
+/// food, whatever the brand, for its first planned meal, the stock reasons of
+/// the same food kept. [groups] come in plan order.
 List<ShoppingSuggestion> shoppingSuggestionsWithPlan(
   List<ShoppingPlanNeedGroup> groups,
   List<ShoppingSuggestion> suggestions,
 ) {
+  String foodOf(String name) => name.trim().toLowerCase();
   final stock = {
-    for (final suggestion in suggestions)
-      shoppingSuggestionKey(suggestion): suggestion,
+    for (final suggestion in suggestions) foodOf(suggestion.name): suggestion,
   };
   final planned = <String, ShoppingSuggestion>{};
   for (final group in groups) {
     for (final need in group.needs) {
-      final key = shoppingProductKey(need.name, need.brand);
-      if (planned.containsKey(key)) continue;
-      final known = stock[key];
-      planned[key] = ShoppingSuggestion(
+      final food = foodOf(need.name);
+      if (planned.containsKey(food)) continue;
+      final known = stock[food];
+      planned[food] = ShoppingSuggestion(
         name: need.name,
         brand: need.brand,
         purchaseCount: known?.purchaseCount ?? 0,
@@ -65,6 +68,6 @@ List<ShoppingSuggestion> shoppingSuggestionsWithPlan(
   return [
     ...planned.values,
     for (final suggestion in suggestions)
-      if (!planned.containsKey(shoppingSuggestionKey(suggestion))) suggestion,
+      if (!planned.containsKey(foodOf(suggestion.name))) suggestion,
   ];
 }
