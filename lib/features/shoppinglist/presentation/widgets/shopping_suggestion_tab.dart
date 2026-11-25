@@ -13,6 +13,7 @@ import 'package:yamt/features/shoppinglist/presentation/widgets/shelf/shopping_l
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_empty_message.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_offer_sheet.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_planned_meal_text.dart';
+import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_tile_actions.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// The tiles of the tab "Vorschläge" as slivers. A tap puts one piece on the
@@ -70,29 +71,34 @@ class ShoppingSuggestionTab extends ConsumerWidget {
     final now = ref.watch(clockProvider)();
     return ShoppingListShelfGrid(
       groups: groups,
-      flyTo: flyTo,
-      reasonOf: (context, item) => _reason(context, l10n, now, byKey[item.id]),
-      onTap: (item) => ShoppingListEntryFlow.run(
-        context,
-        ref,
-        (controller) => controller.addItem(
-          name: item.name,
-          brand: item.brand,
-          plannedFor: item.plannedFor,
-          isPrivate: ref.read(shoppingListScopeControllerProvider).addsPrivate,
-        ),
-      ),
-      onLongPress: (item) => showShoppingOfferSheet(
-        context,
-        item: item,
-        placement: placeShoppingItem(item.name, choices),
-      ),
-      onPushBack: (item) => ref
-          .read(shoppingSuggestionQueueControllerProvider.notifier)
-          .pushBack(
-            ShoppingSuggestion(name: item.name, brand: item.brand),
-            current: all,
+      actions: ShoppingTileActions(
+        flyTo: flyTo,
+        reasonOf: (context, item) =>
+            _reason(context, l10n, now, byKey[item.id]),
+        onTap: (item) => ShoppingListEntryFlow.run(
+          context,
+          ref,
+          (controller) => controller.addItem(
+            name: item.name,
+            brand: item.brand,
+            plannedFor: item.plannedFor,
+            isPrivate: ref
+                .read(shoppingListScopeControllerProvider)
+                .addsPrivate,
           ),
+        ),
+        onLongPress: (item) => showShoppingOfferSheet(
+          context,
+          item: item,
+          placement: placeShoppingItem(item.name, choices),
+        ),
+        onPushBack: (item) => ref
+            .read(shoppingSuggestionQueueControllerProvider.notifier)
+            .pushBack(
+              ShoppingSuggestion(name: item.name, brand: item.brand),
+              current: all,
+            ),
+      ),
     );
   }
 

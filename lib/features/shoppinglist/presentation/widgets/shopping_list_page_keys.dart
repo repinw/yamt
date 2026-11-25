@@ -4,6 +4,15 @@ import 'package:material_ui/material_ui.dart';
 class ShoppingListPageKeys {
   const new _();
 
+  /// The segment "Liste" of the tabs.
+  static const listTab = Key('shopping_list_tab_list');
+
+  /// The segment "Vorschläge" of the tabs.
+  static const suggestionsTab = Key('shopping_list_tab_suggestions');
+
+  /// The segment "Favoriten" of the tabs.
+  static const favoritesTab = Key('shopping_list_tab_favorites');
+
   /// The line that counts the entries in the cart.
   static const progressLabel = Key('shopping_list_progress_label');
 

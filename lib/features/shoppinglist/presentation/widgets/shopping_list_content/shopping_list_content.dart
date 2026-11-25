@@ -21,6 +21,7 @@ import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_pr
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_offer_sheet.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_suggestion_tab.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_tabs.dart';
+import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_tile_actions.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// The switch between the lists, the progress head, and the picked tab: the
@@ -154,12 +155,15 @@ class ShoppingListContent extends ConsumerWidget {
           else
             ShoppingListShelfGrid(
               groups: sections.tileGroups,
-              markPrivate: markPrivate,
-              onTap: (item) => _toggle(context, ref, item),
-              onLongPress: (item) =>
-                  unawaited(showShoppingListEntrySheet(context, item.id)),
-              favoritesTab: favoritesTabKey,
-              onDetails: (item) => showShoppingListEntrySheet(context, item.id),
+              actions: ShoppingTileActions(
+                markPrivate: markPrivate,
+                onTap: (item) => _toggle(context, ref, item),
+                onLongPress: (item) =>
+                    unawaited(showShoppingListEntrySheet(context, item.id)),
+                favoritesTab: favoritesTabKey,
+                onDetails: (item) =>
+                    showShoppingListEntrySheet(context, item.id),
+              ),
             ),
           if (sections.cart.isNotEmpty) ...[
             const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xs)),
@@ -190,22 +194,24 @@ class ShoppingListContent extends ConsumerWidget {
           else
             ShoppingListShelfGrid(
               groups: sections.favoriteGroups,
-              markPrivate: markPrivate,
-              flyTo: listTabKey,
-              onTap: (item) => ShoppingListEntryFlow.run(
-                context,
-                ref,
-                (controller) => controller.addSavedItem(item.id),
-              ),
-              onLongPress: (item) => unawaited(
-                showShoppingOfferSheet(
+              actions: ShoppingTileActions(
+                markPrivate: markPrivate,
+                flyTo: listTabKey,
+                onTap: (item) => ShoppingListEntryFlow.run(
                   context,
-                  item: item,
-                  isStored: true,
-                  placement: sections.favoriteGroups
-                      .expand((group) => group.tiles)
-                      .firstWhere((tile) => tile.item.id == item.id)
-                      .placement,
+                  ref,
+                  (controller) => controller.addSavedItem(item.id),
+                ),
+                onLongPress: (item) => unawaited(
+                  showShoppingOfferSheet(
+                    context,
+                    item: item,
+                    isStored: true,
+                    placement: sections.favoriteGroups
+                        .expand((group) => group.tiles)
+                        .firstWhere((tile) => tile.item.id == item.id)
+                        .placement,
+                  ),
                 ),
               ),
             ),

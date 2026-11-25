@@ -18,6 +18,10 @@ abstract final class AppShopping {
   /// Text scale from which the shelf picker shows one choice per row.
   static const double shelfPickerLargeTextScale = 1.5;
 
+  /// From this text scale the buttons of the open add line stand in a row
+  /// above it, so the hits keep the full width.
+  static const double addSideLargeTextScale = 1.5;
+
   /// Size of the lock on a private tile among household tiles.
   static const double privateLockSize = 14;
 
