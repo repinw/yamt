@@ -25,6 +25,7 @@ class _FakeOffRepository implements OffProductSearchRepository {
     String? brand,
     String? weight,
     bool isReceiptLine = false,
+    String? readableName,
   }) async {
     recordedStore = store;
     recordedBrand = brand;

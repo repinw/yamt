@@ -195,6 +195,7 @@ class _RecordingOffProductSearchRepository
     String? weight,
     int limit = 15,
     bool isReceiptLine = false,
+    String? readableName,
   }) async {
     lastQuery = query;
     return results.take(limit).toList(growable: false);

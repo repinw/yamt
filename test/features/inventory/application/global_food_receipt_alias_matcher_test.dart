@@ -199,7 +199,10 @@ void main() {
       expect(aliasRepo.calls.single.normalizedReceiptName, 'mlk 3 5');
       expect(matches, hasLength(1));
       expect(matches.single.item.id, 'milk-1');
-      expect(matches.single.reason, GlobalFoodMatchReason.receiptAliasExact);
+      expect(
+        matches.single.reason,
+        GlobalFoodMatchReason.receiptAliasOthersExact,
+      );
     },
   );
 
@@ -227,7 +230,7 @@ void main() {
       );
     });
 
-    test("the user's own earlier choice is confirmed", () async {
+    test("the user's own earlier choice is the own exact alias", () async {
       final matches = await _matchAliasFor(
         receiptLine: 'Bio Hafer Drink Schoko',
         alias: _receiptAlias(
@@ -239,7 +242,40 @@ void main() {
         ),
       );
 
-      expect(matches.single.reason, GlobalFoodMatchReason.receiptAliasExact);
+      expect(matches.single.reason, GlobalFoodMatchReason.receiptAliasOwnExact);
+    });
+
+    test('two other users make an exact alias of others, never own', () async {
+      final matches = await _matchAliasFor(
+        receiptLine: 'Bio Hafer Drink Schoko',
+        alias: _receiptAlias(
+          id: 'alias-1',
+          receiptName: 'Bio Hafer Drink Schoko',
+          item: oatDrink,
+          selectionCount: 2,
+          uniqueUserCount: 2,
+        ),
+      );
+
+      expect(
+        matches.single.reason,
+        GlobalFoodMatchReason.receiptAliasOthersExact,
+      );
+    });
+
+    test('the same text in other case and spacing is still exact', () async {
+      final matches = await _matchAliasFor(
+        receiptLine: 'BIO  HAFER drink schoko',
+        alias: _receiptAlias(
+          id: 'alias-1',
+          receiptName: 'Bio Hafer Drink Schoko',
+          item: oatDrink,
+          selectionCount: 1,
+          isOwnChoice: true,
+        ),
+      );
+
+      expect(matches.single.reason, GlobalFoodMatchReason.receiptAliasOwnExact);
     });
 
     test('a similar receipt text is never confirmed', () async {
