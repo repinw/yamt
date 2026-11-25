@@ -13,6 +13,7 @@ class ShoppingListItem {
     this.brand,
     this.note,
     this.plannedFor,
+    this.sources = const [],
     this.isFavorite = false,
     this.isArchived = false,
     this.isDone = false,
@@ -31,6 +32,7 @@ class ShoppingListItem {
       brand: _nullableStringValue(json['brand']),
       note: _nullableStringValue(json['note']),
       plannedFor: shoppingPlannedMealFromJson(json['planned_for']),
+      sources: _stringList(json['sources']),
       normalizedName: _stringValue(json['normalized_name']),
       normalizedBrand: _stringValue(json['normalized_brand']),
       quantity: _intValue(json['quantity']),
@@ -59,6 +61,10 @@ class ShoppingListItem {
 
   /// The planned meal the entry is for, shown in the language of the reader.
   final ShoppingPlannedMeal? plannedFor;
+
+  /// The cook runs and meals whose recipe lines went on this entry, so that
+  /// the same one asking twice adds nothing.
+  final List<String> sources;
 
   /// The normalized name.
   final String normalizedName;
@@ -111,6 +117,7 @@ class ShoppingListItem {
       'brand': brand,
       'note': note,
       'planned_for': shoppingPlannedMealToJson(plannedFor),
+      'sources': sources,
       'normalized_name': normalizedName,
       'normalized_brand': normalizedBrand,
       'quantity': quantity,
@@ -133,6 +140,7 @@ class ShoppingListItem {
     bool clearNote = false,
     ShoppingPlannedMeal? plannedFor,
     bool clearPlannedFor = false,
+    List<String>? sources,
     String? normalizedName,
     String? normalizedBrand,
     int? quantity,
@@ -151,6 +159,7 @@ class ShoppingListItem {
       brand: brand ?? this.brand,
       note: clearNote ? null : note ?? this.note,
       plannedFor: clearPlannedFor ? null : plannedFor ?? this.plannedFor,
+      sources: sources ?? this.sources,
       normalizedName: normalizedName ?? this.normalizedName,
       normalizedBrand: normalizedBrand ?? this.normalizedBrand,
       quantity: quantity ?? this.quantity,
@@ -180,6 +189,18 @@ class ShoppingListItem {
       return value;
     }
     throw FormatException('Expected a nullable string but got: $value');
+  }
+
+  /// Temporary compatibility, added in 3.11.1: removed in 3.14.0. A missing
+  /// field reads as an empty list; items from before `sources` have none.
+  static List<String> _stringList(Object? value) {
+    if (value == null) {
+      return const [];
+    }
+    if (value is List && value.every((entry) => entry is String)) {
+      return List<String>.unmodifiable(value);
+    }
+    throw FormatException('Expected a list of strings but got: $value');
   }
 
   static bool _boolValue(Object? value) {

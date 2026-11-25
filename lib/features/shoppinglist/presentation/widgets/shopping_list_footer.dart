@@ -103,7 +103,8 @@ class ShoppingListFooter extends StatelessWidget {
                     ),
                   ),
           ),
-          if (isAdding && stacked) _sideButtons(l10n, row: true),
+          if (stacked && (isAdding || onFinish != null))
+            _sideButtons(l10n, row: true),
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [

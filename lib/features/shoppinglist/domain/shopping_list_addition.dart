@@ -14,6 +14,7 @@ class ShoppingListAddition {
     String? brand,
     String? note,
     ShoppingPlannedMeal? plannedFor,
+    String? source,
     bool isPrivate = false,
   }) {
     final trimmedName = name.trim();
@@ -25,6 +26,7 @@ class ShoppingListAddition {
       brand: trimmedBrand?.isEmpty ?? true ? null : trimmedBrand,
       note: trimmedNote?.isEmpty ?? true ? null : trimmedNote,
       plannedFor: plannedFor,
+      source: source,
       quantity: quantity < 1 ? 1 : quantity,
       estimatedUnitPrice: estimatedUnitPrice.isFinite && estimatedUnitPrice > 0
           ? estimatedUnitPrice
@@ -69,6 +71,7 @@ class ShoppingListAddition {
     clearNote: !current.isOpen && input.note == null,
     plannedFor: input.plannedFor,
     clearPlannedFor: !current.isOpen && input.plannedFor == null,
+    sources: [if (current.isOpen) ...current.sources, ?input.source],
     estimatedUnitPrice: input.estimatedUnitPrice > 0
         ? input.estimatedUnitPrice
         : current.estimatedUnitPrice,
@@ -94,6 +97,7 @@ class ShoppingListAddInput {
     required this.estimatedUnitPrice,
     this.note,
     this.plannedFor,
+    this.source,
     this.isPrivate = false,
   });
 
@@ -111,6 +115,9 @@ class ShoppingListAddInput {
 
   /// The planned meal the entry is for.
   final ShoppingPlannedMeal? plannedFor;
+
+  /// The cook run or meal whose recipe line this is, if it is one.
+  final String? source;
 
   /// Nonnegative price.
   final double estimatedUnitPrice;
@@ -131,6 +138,7 @@ class ShoppingListAddInput {
     brand: brand,
     note: note,
     plannedFor: plannedFor,
+    sources: [?source],
     normalizedName: normalizedName,
     normalizedBrand: normalizedBrand,
     quantity: quantity,

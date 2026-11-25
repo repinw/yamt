@@ -4,17 +4,29 @@ import 'package:yamt/core/constants/app_shopping_constants.dart';
 
 /// Lets a copy of the tile behind [tileContext] fly small into the tab with
 /// the key [target], above everything else. The data does not wait for it.
+/// The flight ends with its overlay entry gone, also when the overlay goes
+/// first.
 void flyShoppingTile(BuildContext tileContext, GlobalKey target) {
   final tile = tileContext.findRenderObject();
-  final end = target.currentContext?.findRenderObject();
-  if (tile is! RenderBox || end is! RenderBox) return;
+  final tab = target.currentContext?.findRenderObject();
+  if (tile is! RenderBox || tab is! RenderBox) return;
   if (MediaQuery.disableAnimationsOf(tileContext)) return;
   final from = tile.localToGlobal(Offset.zero) & tile.size;
-  final to = end.localToGlobal(Offset.zero) & end.size;
+  final to = tab.localToGlobal(Offset.zero) & tab.size;
   final overlay = Overlay.of(tileContext);
   late final OverlayEntry entry;
+  var isGone = false;
+  // Once only: the flight ends it, and so does an overlay that goes away.
+  void end() {
+    if (isGone) return;
+    isGone = true;
+    entry
+      ..remove()
+      ..dispose();
+  }
+
   entry = OverlayEntry(
-    builder: (_) => _Flight(from: from, to: to, onDone: entry.remove),
+    builder: (_) => _Flight(from: from, to: to, onDone: end),
   );
   overlay.insert(entry);
 }
@@ -45,6 +57,7 @@ class _FlightState extends State<_Flight> with SingleTickerProviderStateMixin {
 
   @override
   void dispose() {
+    widget.onDone();
     _controller.dispose();
     super.dispose();
   }

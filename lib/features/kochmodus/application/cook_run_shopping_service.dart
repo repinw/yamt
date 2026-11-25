@@ -55,7 +55,7 @@ class CookRunShoppingService {
           ),
     ];
     if (names.isNotEmpty) {
-      await _shopping.addMissing(names);
+      await _shopping.addMissing(names, source: runId);
     }
     await _runs.mutate(runId, (run) => run.toStep(CookRunStep.paused));
   }

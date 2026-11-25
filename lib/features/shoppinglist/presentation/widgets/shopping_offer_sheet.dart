@@ -57,13 +57,16 @@ class _OfferSheetState extends ConsumerState<_OfferSheet> {
       ShoppingListEntryFlow.run(
         context,
         ref,
-        (controller) => controller.addItem(
-          name: item.name,
-          brand: item.brand,
-          plannedFor: item.plannedFor,
-          quantity: _quantity,
-          isPrivate: isPrivate,
-        ),
+        // A stored tile comes back on its own list, whatever the scope.
+        (controller) => widget.isStored
+            ? controller.addSavedItem(item.id, quantity: _quantity)
+            : controller.addItem(
+                name: item.name,
+                brand: item.brand,
+                plannedFor: item.plannedFor,
+                quantity: _quantity,
+                isPrivate: isPrivate,
+              ),
       ),
     );
     Navigator.of(context).pop();

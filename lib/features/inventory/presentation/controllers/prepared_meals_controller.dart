@@ -3,8 +3,7 @@ import 'dart:developer' show log;
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/features/household/application/household_scope_provider.dart';
-import 'package:yamt/features/household/application/'
-    'household_scoped_list_feed.dart';
+import 'package:yamt/features/household/application/household_scoped_list_feed.dart';
 import 'package:yamt/features/inventory/application/pending_ingredient_stock.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_mutation_models.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_mutation_service.dart';
@@ -15,8 +14,7 @@ import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_component.dart';
 import 'package:yamt/features/recipes/application/template_ingredient_parser.dart';
-import 'package:yamt/features/shoppinglist/application/'
-    'shopping_list_names_service.dart';
+import 'package:yamt/features/shoppinglist/application/shopping_list_names_service.dart';
 
 export 'package:yamt/features/inventory/application/'
     'prepared_meal_mutation_models.dart'
@@ -221,12 +219,15 @@ class PreparedMealsController extends _$PreparedMealsController {
     return true;
   }, failed: false);
 
-  /// Puts the row [ingredient] on the shopping list; the meal keeps it.
-  Future<bool> putPendingIngredientOnShoppingList(String ingredient) async {
+  /// Puts the [row] of the meal [mealId] on the shopping list; it stays too.
+  Future<bool> putPendingIngredientOnShoppingList(
+    String mealId,
+    String row,
+  ) async {
     final link = ref.keepAlive();
     final shopping = ref.listen(shoppingListNamesServiceProvider, (_, _) {});
     try {
-      await shopping.read().addMissing([ingredient]);
+      await shopping.read().addMissing([row], source: '$mealId/$row');
       return true;
     } on Object catch (error, stackTrace) {
       log('Row stayed off the list.', error: error, stackTrace: stackTrace);

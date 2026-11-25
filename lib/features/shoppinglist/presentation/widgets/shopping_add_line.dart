@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
-import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_add_offer.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_catalog.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_revert.dart';
@@ -17,13 +16,17 @@ import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_lis
 import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_shelf_choices_controller.dart';
 import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_suggestion_views.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_add_hit_rows.dart';
+import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_added_row.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_page_keys.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// An entry the line added: its id tells labels with the same text apart.
-typedef _Added = ({int id, String label, ShoppingListRevert revert});
-
 enum _Failure { add, takeBack }
+
+/// A comma that ends an item. One between two digits is part of a number
+/// ("1,5 l Milch"), and one right after a digit at the end waits for the next
+/// letter to tell.
+final _itemEnd = RegExp(r',(?<!\d,)|(?<=\d),(?!\d|$)');
 
 /// The open add line: the hits above the input, the entries added since it
 /// opened as "+ Bananen" above the input, and a cross that closes it. It
@@ -58,7 +61,7 @@ class _ShoppingAddLineState extends ConsumerState<ShoppingAddLine> {
   final _focus = FocusNode();
 
   /// What this line added, newest first, each with the way back.
-  final _added = <_Added>[];
+  final _added = <ShoppingAddedEntry>[];
   var _nextId = 0;
   var _queue = Future<void>.value();
   _Failure? _failure;
@@ -70,16 +73,24 @@ class _ShoppingAddLineState extends ConsumerState<ShoppingAddLine> {
     super.dispose();
   }
 
-  /// Runs [action] after the ones before it, so fast typing loses none.
-  void _enqueue(Future<void> Function() action) => _queue = _queue.then((_) {
-    // A line that is closed meanwhile has no one left to tell.
-    if (mounted) return action();
-  });
+  /// Runs [action] after the ones before it, so fast typing loses none. The
+  /// queue goes on after an action that failed.
+  void _enqueue(Future<void> Function() action) => _queue = _queue
+      .then((_) => action())
+      .catchError((Object error, StackTrace stackTrace) {
+        FlutterError.reportError(
+          FlutterErrorDetails(
+            exception: error,
+            stack: stackTrace,
+            library: 'shopping add line',
+          ),
+        );
+      });
 
   /// Commits every item before the last comma of a typed text and leaves
   /// the rest in the input.
   TextEditingValue _endItems(TextEditingValue value) {
-    final parts = value.text.split(',');
+    final parts = value.text.split(_itemEnd);
     final rest = parts.removeLast().trimLeft();
     parts.forEach(_commit);
     return TextEditingValue(
@@ -90,13 +101,9 @@ class _ShoppingAddLineState extends ConsumerState<ShoppingAddLine> {
 
   void _commit(String text) {
     final entry = parseShoppingQuickEntry(text);
-    if (entry.text.isEmpty) return;
-    _enqueue(() async {
-      final pick = shoppingAddPick(entry.text, _offerFor(entry.text));
-      if (pick != null) {
-        await _add(pick.name, pick.brand, entry.quantity, pick.plannedFor);
-      }
-    });
+    final pick = shoppingAddPick(entry.text, _offerFor(entry.text));
+    if (pick == null) return;
+    _enqueueAdd(pick.name, pick.brand, entry.quantity, pick.plannedFor);
   }
 
   void _submit() {
@@ -114,52 +121,64 @@ class _ShoppingAddLineState extends ConsumerState<ShoppingAddLine> {
     choices: ref.read(shoppingShelfChoicesControllerProvider).value ?? const {},
   );
 
-  Future<void> _add(
+  /// Puts the product on the list after the adds before it. What it needs
+  /// is taken now, so that it also finishes when the line is closed first.
+  void _enqueueAdd(
     String name,
     String? brand,
     int quantity,
     ShoppingPlannedMeal? plannedFor,
-  ) async {
+  ) {
     final l10n = AppLocalizations.of(context)!;
     final label = quantity > 1
         ? l10n.shoppingListCartEntry(quantity, name)
         : name;
-    final revert = await ref
-        .read(shoppingListControllerProvider.notifier)
-        .addItemWithRevert(
-          name: name,
-          brand: brand,
-          plannedFor: plannedFor,
-          quantity: quantity,
-          isPrivate: ref.read(shoppingListScopeControllerProvider).addsPrivate,
-        );
-    if (!mounted) return;
-    setState(() {
-      _failure = revert == null ? _Failure.add : null;
-      if (revert != null) {
-        _added.insert(0, (id: _nextId++, label: label, revert: revert));
-      }
+    final controller = ref.read(shoppingListControllerProvider.notifier);
+    final isPrivate = ref.read(shoppingListScopeControllerProvider).addsPrivate;
+    _enqueue(() async {
+      final revert = await controller.addItemWithRevert(
+        name: name,
+        brand: brand,
+        plannedFor: plannedFor,
+        quantity: quantity,
+        isPrivate: isPrivate,
+      );
+      if (!mounted) return;
+      setState(() {
+        _failure = revert == null ? _Failure.add : null;
+        if (revert != null) {
+          _added.insert(0, (id: _nextId++, label: label, revert: revert));
+        }
+      });
     });
   }
 
   /// Takes [added] back, and with it every newer addition to the same entry,
   /// so that no newer change is lost.
-  void _takeBack(_Added added) => _enqueue(() async {
-    final chain = [
-      for (final index in shoppingListRevertChain([
-        for (final added in _added) added.revert,
-      ], _added.indexOf(added)))
-        _added[index],
-    ];
-    final reverted = await ref
-        .read(shoppingListControllerProvider.notifier)
-        .revertAll([for (final added in chain) added.revert]);
-    if (!mounted) return;
-    setState(() {
-      _failure = reverted ? null : _Failure.takeBack;
-      if (reverted) _added.removeWhere(chain.contains);
+  void _takeBack(ShoppingAddedEntry added) {
+    final controller = ref.read(shoppingListControllerProvider.notifier);
+    _enqueue(() async {
+      // A line that is closed meanwhile has no one left to tell.
+      if (!mounted) return;
+      final index = _added.indexOf(added);
+      // Taken back already, with an older addition that included it.
+      if (index < 0) return;
+      final chain = [
+        for (final at in shoppingListRevertChain([
+          for (final added in _added) added.revert,
+        ], index))
+          _added[at],
+      ];
+      final reverted = await controller.revertAll([
+        for (final added in chain) added.revert,
+      ]);
+      if (!mounted) return;
+      setState(() {
+        _failure = reverted ? null : _Failure.takeBack;
+        if (reverted) _added.removeWhere(chain.contains);
+      });
     });
-  });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -191,59 +210,20 @@ class _ShoppingAddLineState extends ConsumerState<ShoppingAddLine> {
                 quantity: entry.quantity,
                 onAdd: (name, brand, {plannedFor}) {
                   _field.clear();
-                  _enqueue(() => _add(name, brand, entry.quantity, plannedFor));
+                  _enqueueAdd(name, brand, entry.quantity, plannedFor);
                   _focus.requestFocus();
                   setState(() {});
                 },
               ),
             ),
           ),
-          if (_added.isNotEmpty) _addedRow(l10n, theme),
+          if (_added.isNotEmpty)
+            ShoppingAddedRow(added: _added, onTakeBack: _takeBack),
           _inputRow(l10n, entry),
         ],
       ),
     );
   }
-
-  Widget _addedRow(AppLocalizations l10n, ThemeData theme) => Padding(
-    padding: const EdgeInsets.fromLTRB(
-      AppSpacing.lg,
-      AppSpacing.xs,
-      AppSpacing.lg,
-      0,
-    ),
-    child: Wrap(
-      spacing: AppSpacing.xs,
-      runSpacing: AppSpacing.xs,
-      children: [
-        for (final added in _added)
-          Tooltip(
-            message: l10n.shoppingAddTakeBackAction(added.label),
-            child: Material(
-              key: ShoppingListPageKeys.addSheetAdded(added.id),
-              color: theme.colorScheme.primaryContainer,
-              borderRadius: BorderRadius.circular(AppRadius.sm),
-              clipBehavior: Clip.antiAlias,
-              child: AppInkWell(
-                onTap: () => _takeBack(added),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.xs,
-                    vertical: AppSpacing.xxs,
-                  ),
-                  child: Text(
-                    l10n.shoppingAddedLabel(added.label),
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-      ],
-    ),
-  );
 
   Widget _inputRow(AppLocalizations l10n, ShoppingQuickEntry entry) => Padding(
     // Keyed, so that the input keeps its keyboard when a row comes above it.
@@ -279,7 +259,7 @@ class _ShoppingAddLineState extends ConsumerState<ShoppingAddLine> {
             inputFormatters: [
               TextInputFormatter.withFunction(
                 (_, value) =>
-                    value.text.contains(',') ? _endItems(value) : value,
+                    _itemEnd.hasMatch(value.text) ? _endItems(value) : value,
               ),
             ],
             onChanged: (_) => setState(() => _failure = null),

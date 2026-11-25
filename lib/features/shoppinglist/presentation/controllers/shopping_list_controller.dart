@@ -201,17 +201,20 @@ class ShoppingListController extends _$ShoppingListController {
     );
   }
 
-  /// Re-adds a saved product without duplicating an existing active entry.
-  Future<bool> addSavedItem(String id) => _update(
+  /// Re-adds a saved product without duplicating an existing active entry,
+  /// with [quantity] when given, else with the one it comes back with.
+  Future<bool> addSavedItem(String id, {int? quantity}) => _update(
     id,
     (item) => item.isOpen
         ? item
         : item.copyWith(
-            quantity: !item.isArchived
-                ? item.quantity
-                : item.repeatEveryDays > 0
-                ? item.repeatQuantity
-                : 1,
+            quantity:
+                quantity ??
+                (!item.isArchived
+                    ? item.quantity
+                    : item.repeatEveryDays > 0
+                    ? item.repeatQuantity
+                    : 1),
             isArchived: false,
             isDone: false,
           ),

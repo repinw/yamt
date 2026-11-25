@@ -64,15 +64,25 @@ typedef ShoppingAddPick = ({
 });
 
 /// What Enter or a comma adds for the typed [text] with its [offer]: the text
-/// itself when it names a product the app knows, else the first hit ("Banane"
-/// finds "Bananen" through the search), else the text as typed. Null for an
-/// empty text.
+/// itself when it names a product the app knows, else the product of the
+/// catalog that the text is another form of ("Banane" for "Bananen", also
+/// when that product is on the list already and so not among the hits, which
+/// puts one more on it), else the first hit, else the text as typed. Null
+/// for an empty text.
 ShoppingAddPick? shoppingAddPick(String text, ShoppingAddOffer offer) {
   final name = text.trim();
   if (name.isEmpty) return null;
-  final first = offer.hits.firstOrNull?.hit;
-  if (offer.isTypedKnown || first == null) {
-    return (name: name, brand: null, plannedFor: null);
+  if (offer.isTypedKnown) return (name: name, brand: null, plannedFor: null);
+  final catalogName = shoppingCatalogNameOf(name);
+  if (catalogName != name) {
+    final key = shoppingCatalogKey(catalogName);
+    final hit = offer.hits
+        .map((placed) => placed.hit)
+        .where((hit) => shoppingCatalogKey(hit.name) == key)
+        .firstOrNull;
+    return (name: catalogName, brand: hit?.brand, plannedFor: hit?.plannedFor);
   }
+  final first = offer.hits.firstOrNull?.hit;
+  if (first == null) return (name: name, brand: null, plannedFor: null);
   return (name: first.name, brand: first.brand, plannedFor: first.plannedFor);
 }
