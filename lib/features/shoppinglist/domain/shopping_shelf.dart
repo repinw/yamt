@@ -1,20 +1,11 @@
-/// A part of the shop. The order is the usual way through a supermarket, so
-/// the list follows it.
+/// A part of the shop. The order is the way through the shop that the list
+/// follows: cold and frozen goods come late, so they are picked up last.
 enum ShoppingShelf {
   /// Fruit and vegetables.
   produce,
 
   /// Bread and baked goods.
   bakery,
-
-  /// Meat, sausage and fish.
-  meatFish,
-
-  /// Dairy, eggs and other chilled food.
-  chilled,
-
-  /// Frozen food.
-  frozen,
 
   /// Pasta, rice, cans, spices and baking needs.
   pantry,
@@ -24,6 +15,15 @@ enum ShoppingShelf {
 
   /// Sweets and snacks.
   sweets,
+
+  /// Meat, sausage and fish.
+  meatFish,
+
+  /// Dairy, eggs and other chilled food.
+  chilled,
+
+  /// Frozen food.
+  frozen,
 
   /// Body care and medicine.
   drugstore,
