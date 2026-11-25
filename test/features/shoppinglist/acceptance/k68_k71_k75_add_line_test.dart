@@ -174,7 +174,11 @@ void main() {
 
     expect(addInput, findsOneWidget);
     expect(tileOf('Milch'), findsOneWidget, reason: 'the tab Liste is picked');
-    expect(find.text('Tomaten'), findsNothing);
+    expect(
+      tileOf('Tomaten'),
+      findsNothing,
+      reason: 'no favorite tile on the tab Liste',
+    );
 
     await typeAndSubmit(tester, 'Zaubertrank');
 

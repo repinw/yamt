@@ -123,16 +123,11 @@ void main() {
       expect(bread!.isFavorite, isTrue);
       expect(bread.isOpen, isFalse);
 
-      final saved = find.byKey(const ValueKey('saved-products'));
-      final row = find.descendant(
-        of: saved,
-        matching: find.widgetWithText(ListTile, 'Brot'),
-      );
-      await tapAndSettle(
-        tester,
-        find.descendant(of: row, matching: find.byIcon(Icons.add)),
-      );
+      await openTab(tester, 'Favoriten · 1');
+      await tapAndSettle(tester, tileOf('Brot'));
 
+      expect((await app.storedNamed('Brot'))!.isOpen, isTrue);
+      await openTab(tester, 'Liste · 2');
       expect(tileOf('Brot'), findsOneWidget);
       expect((await app.storedNamed('Brot'))!.isOpen, isTrue);
     },
