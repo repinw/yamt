@@ -142,6 +142,57 @@ void main() {
     },
   );
 
+  // Source: K58 in lib/features/shoppinglist/CRITERIA.md, user decision
+  // 2026-11-25 ("Ja, erhöhen"): a recipe line without an addition raises the
+  // quantity of an item that is open on the list already.
+  testWidgets('K58: "2 Zwiebeln" raises Zwiebeln 2x by hand to 4x, no note', (
+    tester,
+  ) async {
+    final app = await pumpShoppingPage(
+      tester,
+      items: [entry('Zwiebeln', quantity: 2)],
+    );
+
+    await app.container.read(shoppingListNamesServiceProvider).addMissing([
+      '2 Zwiebeln',
+    ], source: 'meal-1');
+
+    final names = await _namesOnList(app);
+    expect(names.where((name) => name == 'Zwiebeln'), hasLength(1));
+    final onion = await app.storedNamed('Zwiebeln');
+    expect(onion!.quantity, 4, reason: 'the line is not skipped');
+    expect(onion.note, isNull);
+  });
+
+  testWidgets('K58: "2 Zwiebeln" from the same meal twice stays 2x', (
+    tester,
+  ) async {
+    final app = await pumpShoppingPage(tester);
+    final service = app.container.read(shoppingListNamesServiceProvider);
+
+    await service.addMissing(['2 Zwiebeln'], source: 'meal-1');
+    await service.addMissing(['2 Zwiebeln'], source: 'meal-1');
+
+    final onion = await app.storedNamed('Zwiebeln');
+    expect(onion!.quantity, 2, reason: 'the same source does not double');
+    expect(onion.note, isNull);
+  });
+
+  testWidgets('K58: raised once by a meal, asking again does not raise more', (
+    tester,
+  ) async {
+    final app = await pumpShoppingPage(
+      tester,
+      items: [entry('Zwiebeln', quantity: 2)],
+    );
+    final service = app.container.read(shoppingListNamesServiceProvider);
+
+    await service.addMissing(['2 Zwiebeln'], source: 'meal-1');
+    await service.addMissing(['2 Zwiebeln'], source: 'meal-1');
+
+    expect((await app.storedNamed('Zwiebeln'))!.quantity, 4);
+  });
+
   // Source: K59 in lib/features/shoppinglist/CRITERIA.md, made precise
   // 2026-11-25: the count of pieces comes from the structured recipe line
   // (amount with the unit "Stück"), not from its text. Each recipe is one
