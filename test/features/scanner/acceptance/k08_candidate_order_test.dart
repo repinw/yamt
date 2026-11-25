@@ -15,15 +15,16 @@ typedef _Row = ({
 void main() {
   const printed = 'Bananen Lose MT';
   const muesli = 'Protein Crunchy Müsli';
+  const knusper = 'Protein Knuspermüsli mit Bananen & Zartbitterschokolade';
 
   final rows = <_Row>[
     (
       label: 'catalog plus two server hits',
       server: ['Bananen lose', 'Bananenchips'],
-      catalog: muesli,
+      catalog: 'Bananen',
       ownAlias: null,
       othersAlias: null,
-      listed: ['Bananen lose', 'Bananenchips', muesli],
+      listed: ['Bananen lose', 'Bananenchips', 'Bananen'],
     ),
     (
       label: 'server order is kept',
@@ -44,10 +45,10 @@ void main() {
     (
       label: "others' alias, server, catalog",
       server: ['Bananen lose'],
-      catalog: 'Müsli',
+      catalog: 'Bananen',
       ownAlias: null,
       othersAlias: 'Bio Bananen',
-      listed: ['Bio Bananen', 'Bananen lose', 'Müsli'],
+      listed: ['Bio Bananen', 'Bananen lose', 'Bananen'],
     ),
     (
       label: "own alias before others' alias",
@@ -60,10 +61,34 @@ void main() {
     (
       label: 'only a catalog hit',
       server: [],
+      catalog: 'Bananen',
+      ownAlias: null,
+      othersAlias: null,
+      listed: ['Bananen'],
+    ),
+    (
+      label: 'only a poorly fitting server hit',
+      server: [knusper],
+      catalog: null,
+      ownAlias: null,
+      othersAlias: null,
+      listed: [knusper],
+    ),
+    (
+      label: 'an unrelated catalog hit and no server hit',
+      server: [],
       catalog: muesli,
       ownAlias: null,
       othersAlias: null,
-      listed: [muesli],
+      listed: [],
+    ),
+    (
+      label: 'an unrelated catalog hit is dropped next to a server hit',
+      server: ['Bananen lose'],
+      catalog: muesli,
+      ownAlias: null,
+      othersAlias: null,
+      listed: ['Bananen lose'],
     ),
     (
       label: 'no candidates',
@@ -87,6 +112,7 @@ void main() {
           GlobalFoodItem.create(
             id: 'cat-1',
             name: row.catalog!,
+            storeName: 'REWE',
             now: DateTime(2026, 11),
           ),
         ];
@@ -116,7 +142,13 @@ void main() {
 
       final item = h.line(tester, 'l1');
       expect(h.candidateNames(item), row.listed);
-      if (row.listed.isEmpty) {
+      if (row.ownAlias != null) {
+        // The own exact alias pre-fills the line (B2); no suggestion shows.
+        expect(h.isSelected(item), isTrue);
+      } else if (row.listed.isNotEmpty) {
+        expect(h.isSelected(item), isFalse);
+        expect(find.byKey(suggestionKey('l1')), findsOneWidget);
+      } else {
         expect(find.byKey(suggestionKey('l1')), findsNothing);
         expect(h.isSelected(item), isFalse);
       }

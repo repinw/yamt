@@ -62,10 +62,15 @@ Source: decision 2026-11-25; no threshold per session decision 2026-11-25.
 Given: a line "Bananen Lose MT" for which I have no own exact alias, and the
 search finds candidates.
 When: the review step opens.
-Then: the first candidate in the order of B8 is shown as a suggestion, even
-when it fits poorly (e.g. a muesli for "Bananen Lose MT"); the line has no
-selected product and stays open until I accept the suggestion, pick another
-product, or ignore the line.
+Then: the first candidate in the order of B8 is shown as a suggestion; the
+line has no selected product and stays open until I accept the suggestion,
+pick another product, or ignore the line. A server hit is suggested even when
+it fits poorly (e.g. the server returns "Protein Knuspermüsli mit Bananen &
+Zartbitterschokolade" for "Bananen Lose MT"); there is no threshold for server
+hits.
+Must not: an own or catalog product with no or too little name overlap with
+the printed line (below the minimum the app uses today) is listed as a
+candidate or shown as a suggestion (session decision 2026-11-25).
 
 ### B4 – Tapping a suggestion accepts it
 Source: decision 2026-11-25.
@@ -111,16 +116,23 @@ B2).
 1. my own exact alias for the line;
 2. others' exact alias for the line;
 3. server hits, in the order the server returned them;
-4. my own and catalog hits that are not an exact alias.
-There is no shared fit score across the groups.
+4. my own and catalog hits that are not an exact alias and that share at
+   least the minimum name overlap with the printed line the app uses today
+   (session decision 2026-11-25); others are not listed at all.
+There is no shared fit score across the groups. Server hits have no
+threshold (B3).
+Examples for the line "Bananen Lose MT":
 | Candidates found for the line                                      | Listed order          |
 | ------------------------------------------------------------------ | --------------------- |
-| catalog "Protein Crunchy Müsli"; server "Bananen lose", "Bananenchips" (server order) | Bananen lose, Bananenchips, Protein Crunchy Müsli |
+| catalog "Bananen"; server "Bananen lose", "Bananenchips" (server order) | Bananen lose, Bananenchips, Bananen |
 | server "Bananenchips", "Bananen lose" (server order)               | Bananenchips, Bananen lose |
 | own exact alias "Bananen"; server "Bananen lose"                   | Bananen, Bananen lose |
-| others' exact alias "Bio Bananen"; server "Bananen lose"; catalog "Müsli" | Bio Bananen, Bananen lose, Müsli |
+| others' exact alias "Bio Bananen"; server "Bananen lose"; catalog "Bananen" | Bio Bananen, Bananen lose, Bananen |
 | own exact alias "Bananen"; others' exact alias "Bio Bananen"       | Bananen, Bio Bananen  |
-| only catalog "Protein Crunchy Müsli"                               | Protein Crunchy Müsli (as suggestion) |
+| only catalog "Bananen"                                             | Bananen (as suggestion) |
+| only server "Protein Knuspermüsli mit Bananen & Zartbitterschokolade" | Protein Knuspermüsli mit Bananen & Zartbitterschokolade (as suggestion) |
+| catalog "Protein Crunchy Müsli" (no name overlap); no server hits  | (empty; no suggestion, line stays open) |
+| catalog "Protein Crunchy Müsli" (no name overlap); server "Bananen lose" | Bananen lose |
 | none                                                               | (empty; no suggestion, line stays open) |
 
 ### B9 – Others' exact alias only suggests
