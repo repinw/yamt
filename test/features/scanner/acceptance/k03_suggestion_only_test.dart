@@ -14,8 +14,8 @@ void main() {
         AcceptanceHarness.hit(
           'Protein Knuspermüsli mit Bananen & Zartbitterschokolade',
         ),
-      ];
-    h.aiReads(lines: [(id: 'l1', raw: printed, name: 'Bananen lose')]);
+      ]
+      ..aiReads(lines: [(id: 'l1', raw: printed, name: 'Bananen lose')]);
     await h.pump(tester);
     await h.scan(tester);
 

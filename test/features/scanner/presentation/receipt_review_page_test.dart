@@ -27,7 +27,7 @@ void main() {
       packageWeight: '1L',
       totalPrice: 1.49,
       status: ReceiptItemStatus.suggested,
-      matchedProduct: ProductCandidate(id: 'prod-milch', name: 'Bio Milch 1L'),
+      candidates: [ProductCandidate(id: 'prod-milch', name: 'Bio Milch 1L')],
     );
 
     const testReceipt = ScannedReceipt(
@@ -90,8 +90,8 @@ void main() {
     ) async {
       await pumpTestWidget(tester);
 
-      // Confirm suggestion via quick button on card
-      final confirmBtn = find.byKey(const Key('confirm_item_item-1'));
+      // Accept the suggestion by tapping its tile on the card
+      final confirmBtn = find.byKey(const Key('receipt_suggestion_item-1'));
       expect(confirmBtn, findsOneWidget);
       await tester.tap(confirmBtn);
       await tester.pumpAndSettle();
@@ -177,7 +177,7 @@ void main() {
         await pumpTestWidget(tester);
 
         // Open edit sheet for BIO MILCH
-        await tester.tap(find.text('Bio Milch 1L'));
+        await tester.tap(find.text('BIO MILCH'));
         await tester.pumpAndSettle();
 
         // The action row uses icons only; labels remain available as tooltips.

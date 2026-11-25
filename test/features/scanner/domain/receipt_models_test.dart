@@ -233,18 +233,51 @@ void main() {
       expect(withNewItem.calculatedTotal, closeTo(3.19, 0.001)); // 1.19 + 2.00
     });
 
-    test('confirmAllSuggestions updates only suggested items', () {
-      const receipt = ScannedReceipt(
-        id: 'receipt-2',
-        items: [itemNormal, itemRabatt, itemDeposit],
+    test('suggestion is the first candidate only while the line suggests', () {
+      const first = ProductCandidate(id: 'p1', name: 'Bananen lose');
+      const second = ProductCandidate(id: 'p2', name: 'Bananenchips');
+      const suggesting = ReceiptLineItem(
+        id: 'l',
+        rawName: 'Bananen Lose MT',
+        totalPrice: 1,
+        status: ReceiptItemStatus.suggested,
+        candidates: [first, second],
       );
 
-      final confirmedReceipt = receipt.confirmAllSuggestions();
+      expect(suggesting.suggestion, first);
+      expect(suggesting.matchedProduct, isNull);
+      expect(
+        suggesting.copyWith(status: ReceiptItemStatus.confirmed).suggestion,
+        isNull,
+      );
+      expect(
+        suggesting.copyWith(status: ReceiptItemStatus.ignored).suggestion,
+        isNull,
+      );
+      expect(
+        suggesting.copyWith(status: ReceiptItemStatus.unmatched).suggestion,
+        isNull,
+      );
+      expect(suggesting.copyWith(candidates: const []).suggestion, isNull);
+    });
 
-      expect(confirmedReceipt.items[0].status, ReceiptItemStatus.confirmed);
-      expect(confirmedReceipt.items[1].status, ReceiptItemStatus.confirmed);
-      expect(confirmedReceipt.unresolvedCount, 0);
-      expect(confirmedReceipt.savableItems.length, 2); // normal + rabatt
+    test('a suggesting line is open and does not block until accepted', () {
+      const first = ProductCandidate(id: 'p1', name: 'Bananen lose');
+      const line = ReceiptLineItem(
+        id: 'l',
+        rawName: 'Bananen Lose MT',
+        totalPrice: 1,
+        status: ReceiptItemStatus.suggested,
+        candidates: [first],
+      );
+      const receipt = ScannedReceipt(id: 'r', items: [line]);
+
+      expect(receipt.unresolvedCount, 1);
+      expect(receipt.isReadyToSave, isFalse);
+      expect(line.shouldPersist, isFalse);
+
+      final accepted = receipt.updateItem(line.withSelectedProduct(first));
+      expect(accepted.isReadyToSave, isTrue);
     });
 
     test('updateItem replaces target item cleanly with copyWith', () {

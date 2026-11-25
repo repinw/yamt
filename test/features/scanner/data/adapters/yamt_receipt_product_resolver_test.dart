@@ -13,19 +13,23 @@ class _FakeMatcher extends GlobalFoodItemMatcher {
   List<GlobalFoodMatchCandidate> candidatesToReturn =
       const <GlobalFoodMatchCandidate>[];
   final List<InventoryItem> recordedItems = <InventoryItem>[];
+  Map<String, String> recordedReadableNames = const <String, String>{};
 
   @override
   Future<List<GlobalFoodMatchCandidate>> findCandidates(
-    InventoryItem item,
-  ) async {
+    InventoryItem item, {
+    String? readableName,
+  }) async {
     recordedItems.add(item);
     return candidatesToReturn;
   }
 
   @override
   Future<Map<String, List<GlobalFoodMatchCandidate>>> findCandidatesByItemId(
-    Iterable<InventoryItem> items,
-  ) async {
+    Iterable<InventoryItem> items, {
+    Map<String, String> readableNames = const <String, String>{},
+  }) async {
+    recordedReadableNames = readableNames;
     recordedItems.addAll(items);
     return {for (final item in items) item.id: candidatesToReturn};
   }
@@ -47,6 +51,7 @@ class _FakeOffSearchRepo implements OffProductSearchRepository {
     String? weight,
     int limit = 15,
     bool isReceiptLine = false,
+    String? readableName,
   }) async {
     recordedStore = store;
     recordedBrand = brand;
@@ -115,7 +120,7 @@ void main() {
         GlobalFoodMatchCandidate(
           item: testGlobalItem,
           score: 0.95,
-          reason: GlobalFoodMatchReason.receiptAliasExact,
+          reason: GlobalFoodMatchReason.receiptAliasOwnExact,
           requiresPersistence: true,
         ),
       ];
@@ -184,6 +189,104 @@ void main() {
       expect(milkLookup.brand, 'Ja!');
       expect(milkLookup.weight, '1L');
     });
+
+    test(
+      'resolveBatch hands the readable names of the lines to the matcher',
+      () async {
+        await resolver.resolveBatch(
+          items: const [
+            ReceiptLineItem(
+              id: 'a',
+              rawName: 'Bananen Lose MT',
+              productName: 'Bananen lose',
+              totalPrice: 1,
+            ),
+            ReceiptLineItem(id: 'b', rawName: 'Milch', totalPrice: 1),
+          ],
+          storeName: 'REWE',
+        );
+
+        expect(matcher.recordedReadableNames, {'a': 'Bananen lose'});
+      },
+    );
+
+    test(
+      'lists candidates in four groups: own, others, server, rest',
+      () async {
+        GlobalFoodMatchCandidate candidate(
+          String id,
+          GlobalFoodMatchReason reason,
+        ) => GlobalFoodMatchCandidate(
+          item: GlobalFoodItem.create(id: id, name: id, now: DateTime(2026)),
+          score: 1,
+          reason: reason,
+        );
+        matcher.candidatesToReturn = [
+          candidate('name-hit', GlobalFoodMatchReason.nameTokenMatch),
+          candidate('server-1', GlobalFoodMatchReason.externalSearch),
+          candidate('history-hit', GlobalFoodMatchReason.nameExact),
+          candidate('others', GlobalFoodMatchReason.receiptAliasOthersExact),
+          candidate('server-2', GlobalFoodMatchReason.externalSearch),
+          candidate('own', GlobalFoodMatchReason.receiptAliasOwnExact),
+          candidate('similar', GlobalFoodMatchReason.receiptAliasSuggestion),
+        ];
+        const items = [
+          ReceiptLineItem(id: 'l', rawName: 'Bananen Lose MT', totalPrice: 1),
+        ];
+        const expected = [
+          'own',
+          'others',
+          'server-1',
+          'server-2',
+          'name-hit',
+          'history-hit',
+          'similar',
+        ];
+
+        final batch = await resolver.resolveBatch(
+          items: items,
+          storeName: 'REWE',
+        );
+        final single = await resolver.resolveCandidates(
+          rawLineText: 'Bananen Lose MT',
+          storeName: 'REWE',
+        );
+
+        expect(batch['l']!.map((c) => c.id), expected);
+        expect(single.map((c) => c.id), expected);
+      },
+    );
+
+    test(
+      'only the own exact alias maps to CandidateSource.aliasExact',
+      () async {
+        GlobalFoodMatchCandidate candidate(GlobalFoodMatchReason reason) =>
+            GlobalFoodMatchCandidate(
+              item: testGlobalItem,
+              score: 1,
+              reason: reason,
+            );
+
+        Future<CandidateSource> sourceOf(GlobalFoodMatchReason reason) async {
+          matcher.candidatesToReturn = [candidate(reason)];
+          final result = await resolver.resolveCandidates(rawLineText: 'x y z');
+          return result.single.source;
+        }
+
+        expect(
+          await sourceOf(GlobalFoodMatchReason.receiptAliasOwnExact),
+          CandidateSource.aliasExact,
+        );
+        expect(
+          await sourceOf(GlobalFoodMatchReason.receiptAliasOthersExact),
+          isNot(CandidateSource.aliasExact),
+        );
+        expect(
+          await sourceOf(GlobalFoodMatchReason.receiptAliasSuggestion),
+          isNot(CandidateSource.aliasExact),
+        );
+      },
+    );
 
     test(
       'resolveByBarcode handles empty and present barcode lookups',

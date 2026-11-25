@@ -14,7 +14,7 @@ void main() {
   });
 
   group('ReceiptScanFlowCoordinator product resolution', () {
-    testWidgets('pre-resolves alias exact and catalog fuzzy products', (
+    testWidgets('pre-fills only the own exact alias; others only suggest', (
       tester,
     ) async {
       const exactCandidate = ProductCandidate(
@@ -53,8 +53,91 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Beleg prüfen'), findsOneWidget);
+      // The own exact alias fills the line.
       expect(find.text('Frische Vollmilch 3.8%'), findsOneWidget);
+      expect(find.byKey(const Key('receipt_suggestion_1')), findsNothing);
+      // Any other first candidate is only a suggestion tile.
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('receipt_suggestion_2')),
+          matching: find.text('Bananen Bio'),
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Bananen Bio'), findsOneWidget);
+    });
+
+    testWidgets('a suggested line has no product and keeps all candidates', (
+      tester,
+    ) async {
+      const first = ProductCandidate(id: 'p-1', name: 'Bananen lose');
+      const second = ProductCandidate(id: 'p-2', name: 'Bananenchips');
+      harness.fakeResolver.registerCandidatesForText('BANANEN', [
+        first,
+        second,
+      ]);
+      harness.fakeReceiptAi.nextReceipt = const ScannedReceipt(
+        id: 'sugg-receipt',
+        storeName: 'REWE',
+        items: [ReceiptLineItem(id: '2', rawName: 'BANANEN', totalPrice: 2.19)],
+      );
+      ScannedReceipt? reviewed;
+
+      await harness.pump(
+        tester,
+        builder: (context, ref) => ElevatedButton(
+          onPressed: () async {
+            await harness
+                .createCoordinator(
+                  reviewLauncher: (context, receipt) async {
+                    reviewed = receipt;
+                    return false;
+                  },
+                )
+                .processFilePaths(context, ['/tmp/rewe.png']);
+          },
+          child: const Text('Scan'),
+        ),
+      );
+      await tester.tap(find.text('Scan'));
+      await tester.pumpAndSettle();
+
+      final line = reviewed!.items.single;
+      expect(line.status, ReceiptItemStatus.suggested);
+      expect(line.matchedProduct, isNull);
+      expect(line.candidates, [first, second]);
+      expect(line.suggestion, first);
+    });
+
+    testWidgets('a line without candidates stays unmatched', (tester) async {
+      harness.fakeReceiptAi.nextReceipt = const ScannedReceipt(
+        id: 'none-receipt',
+        storeName: 'REWE',
+        items: [ReceiptLineItem(id: '2', rawName: 'XYZ', totalPrice: 1)],
+      );
+      ScannedReceipt? reviewed;
+
+      await harness.pump(
+        tester,
+        builder: (context, ref) => ElevatedButton(
+          onPressed: () async {
+            await harness
+                .createCoordinator(
+                  reviewLauncher: (context, receipt) async {
+                    reviewed = receipt;
+                    return false;
+                  },
+                )
+                .processFilePaths(context, ['/tmp/rewe.png']);
+          },
+          child: const Text('Scan'),
+        ),
+      );
+      await tester.tap(find.text('Scan'));
+      await tester.pumpAndSettle();
+
+      expect(reviewed!.items.single.status, ReceiptItemStatus.unmatched);
+      expect(reviewed!.items.single.suggestion, isNull);
     });
 
     testWidgets('keeps ignored non-food lines out of product resolution', (
