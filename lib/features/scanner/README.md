@@ -58,6 +58,13 @@ Other features may consume these scanner entry points:
 
 - Shared text or a shared url is not a receipt: `SharedReceiptService` puts it into `PendingSharedText` (`core/device/pending_shared_text.dart`), which the Kochbuch (`cookbook_new`) takes. A receipt file stays a receipt also when the sender adds a text to it, and any other file is no text then either. A link into the app, such as a household invite, goes to the router and never counts as text, even with words around it, and a share nothing can be read from raises a signal for the Kochbuch's message. On Android, a share that arrives before the service listens waits in `MainActivity.kt` until the service says so over `de.yamt.app/share_ready`.
 
+## Rules
+
+- Only a line the cook assigned before (own exact alias, same store) is pre-filled (`ReceiptLineItem.isPrefilled`). Every other line shows its first candidate as a suggestion (`ReceiptItemSuggestionTile`) that the cook taps to accept. There is no bulk "accept all" action.
+- Candidates come in four groups: own exact alias, others' exact alias, server hits in server order, own and catalog hits. There is no shared score across the groups.
+- A suggestion the cook did not touch writes no alias and sends no selection feedback. A pre-filled line the cook did not touch writes no alias again.
+- The receipt search sends the printed line as `raw` and the AI's readable name as `name`, when it differs.
+
 ## Migration Notes
 
 This reworked scanner feature completely replaces the legacy scanner architecture:

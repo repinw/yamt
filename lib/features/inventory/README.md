@@ -22,6 +22,10 @@ discard events, and inventory-backed calorie handoff context.
 - Inventory pages, widgets, controllers, and presentation-only helpers.
 - Global food item matching and serving suggestion persistence used by
   inventory flows.
+- The receipt candidate order: own exact alias, others' exact alias, server
+  hits in server order, then own and catalog hits with enough name overlap.
+  A fit score only ranks inside the last group. The receipt search sends the
+  AI's readable name as `name` next to `raw`.
 - The food a recipe line names (`domain/cook_line_food.dart`: `cookLineFood`,
   short, and `cookLineFoodName`, whole: "Öl" for "Öl, 30 g", "Zwiebel" for
   "Zwiebel, fein gewürfelt", "Butter" for "Butter 100 g", "Tomaten" for "eine
