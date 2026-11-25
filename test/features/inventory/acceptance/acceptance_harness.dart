@@ -1,0 +1,253 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:yamt/core/l10n/app_localizations_delegates.dart';
+import 'package:yamt/core/preferences/app_preferences.dart';
+import 'package:yamt/core/provider/clock_provider.dart';
+import 'package:yamt/features/auth/data/auth_service.dart';
+import 'package:yamt/features/calories/data/calorie_log_repository.dart';
+import 'package:yamt/features/calories/domain/calorie_entry.dart';
+import 'package:yamt/features/inventory/data/'
+    'inventory_calorie_entry_commit_store.dart';
+import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
+import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
+import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
+import 'package:yamt/features/inventory/presentation/controllers/'
+    'inventory_items_controller.dart';
+import 'package:yamt/features/inventory/presentation/inventory_item_hub_flow.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
+    'eat_amount_ruler.dart';
+import 'package:yamt/features/shoppinglist/data/shopping_list_repository.dart';
+import 'package:yamt/features/shoppinglist/data/'
+    'shopping_shelf_choice_repository.dart';
+import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
+import 'package:yamt/l10n/app_localizations.dart';
+
+import '../../../helpers/fake_inventory_item_repository.dart';
+import '../../../helpers/fake_shopping_shelf_choice_repository.dart';
+import '../../../helpers/household_members_overrides.dart';
+import '../../../helpers/memory_app_preferences.dart';
+import '../../calories/support/fake_calories_repositories.dart';
+import '../../shoppinglist/support/fake_shopping_list_repository.dart';
+
+/// A fixed "now" for every acceptance test.
+final acceptanceNow = DateTime(2026, 11, 25, 12);
+
+const _openKey = Key('inventory_acceptance_open_item');
+
+/// The main button of the eat page, "Ins Tagebuch".
+const _confirmKey = Key('inventory_item_amount_dialog_confirm_button');
+
+class _MockFirebaseAuth extends Mock implements FirebaseAuth;
+
+class _MockUser extends Mock implements User;
+
+/// A pack of "Magerquark" of 500 g with [grams] left.
+InventoryItem pack(String id, int grams, {String name = 'Magerquark'}) =>
+    InventoryItem.create(
+      id: id,
+      name: name,
+      entryDate: DateTime.utc(2026, 11),
+      storeName: 'Aldi',
+      quantity: 1,
+      weight: '500 g',
+      initialAmount: 500,
+      currentAmount: grams,
+      amountUnit: InventoryAmountUnit.gram,
+      nutrition: const GlobalFoodNutrition(
+        qualityStatus: GlobalFoodNutritionQualityStatus.verified,
+        per100Kcal: 67,
+        per100Fat: 0.2,
+        per100Carbs: 4,
+        per100Sugar: 4,
+        per100Protein: 12,
+        per100Salt: 0.1,
+      ),
+    );
+
+/// The Vorrat commit store of the app, as a fake: it saves the entry in the
+/// fake diary and takes each pending amount out of the item in the fake
+/// Vorrat, like the real one does.
+class _FakeCommitStore implements InventoryCalorieEntryCommitStore {
+  new(this._vorrat, this._diary);
+
+  final FakeInventoryItemRepository _vorrat;
+  final FakeCalorieLogRepository _diary;
+
+  @override
+  Future<List<InventoryCalorieEntryCommitResult>?>
+  commitEntryAndInventoryItems({
+    required CalorieEntry entry,
+    required List<PendingInventoryConsumption> pendingConsumptions,
+  }) async {
+    final results = <InventoryCalorieEntryCommitResult>[];
+    final items = List<InventoryItem>.of(_vorrat.items);
+    for (final pending in pendingConsumptions) {
+      final index = items.indexWhere((item) => item.id == pending.itemId);
+      final reduced = items[index].reducedBy(
+        pending.amount,
+        consumedAt: entry.loggedAt,
+      )!;
+      items[index] = reduced;
+      results.add(
+        InventoryCalorieEntryCommitResult(
+          itemId: reduced.id,
+          quantity: reduced.quantity,
+          currentAmount: reduced.currentAmount,
+        ),
+      );
+    }
+    await _vorrat.replaceItems(items);
+    await _diary.saveEntry(entry);
+    return results;
+  }
+
+  @override
+  Future<List<InventoryCalorieEntryCommitResult>?> saveEntryAndRestoreItems({
+    required CalorieEntry entry,
+    required Map<String, int> amountsByItemId,
+  }) async => null;
+
+  @override
+  Future<List<InventoryCalorieEntryCommitResult>?> deleteEntryAndRestoreItems({
+    required CalorieEntry entry,
+    required Map<String, int> amountsByItemId,
+  }) async => null;
+}
+
+/// What an acceptance test looks at after the app ran.
+class VorratAcceptance {
+  const new _({
+    required this.vorrat,
+    required this.shopping,
+    required this.diary,
+  });
+
+  /// The fake Vorrat.
+  final FakeInventoryItemRepository vorrat;
+
+  /// The fake shopping list.
+  final FakeShoppingListRepository shopping;
+
+  /// The fake diary.
+  final FakeCalorieLogRepository diary;
+
+  /// The entries on the shopping list that are open.
+  Future<List<ShoppingListItem>> openShoppingEntries() async => [
+    for (final item in await shopping.readAll())
+      if (item.isOpen) item,
+  ];
+}
+
+/// Opens a page with one button that opens the Vorrat item [openItemId] in
+/// German, with only the data layer faked. [shoppingItems] are on the
+/// shopping list before.
+Future<VorratAcceptance> pumpVorrat(
+  WidgetTester tester, {
+  required List<InventoryItem> items,
+  required String openItemId,
+  List<ShoppingListItem> shoppingItems = const [],
+}) async {
+  final vorrat = FakeInventoryItemRepository(items);
+  final shopping = FakeShoppingListRepository(initialItems: shoppingItems);
+  final shelves = FakeShoppingShelfChoiceRepository();
+  final diary = FakeCalorieLogRepository();
+  final auth = _MockFirebaseAuth();
+  final user = _MockUser();
+  when(() => user.uid).thenReturn('user-1');
+  when(() => auth.currentUser).thenReturn(user);
+  final container = ProviderContainer(
+    overrides: [
+      ...householdMembersOverrides(memberCount: 1),
+      firebaseAuthProvider.overrideWithValue(auth),
+      inventoryItemRepositoryProvider.overrideWithValue(vorrat),
+      inventoryCalorieEntryCommitStoreProvider.overrideWithValue(
+        _FakeCommitStore(vorrat, diary),
+      ),
+      calorieLogRepositoryProvider.overrideWithValue(diary),
+      shoppingListRepositoryProvider.overrideWithValue(shopping),
+      shoppingShelfChoiceRepositoryProvider.overrideWithValue(shelves),
+      appPreferencesProvider.overrideWithValue(MemoryAppPreferences()),
+      clockProvider.overrideWithValue(() => acceptanceNow),
+    ],
+  );
+  addTearDown(container.dispose);
+  addTearDown(diary.dispose);
+  addTearDown(shelves.dispose);
+  addTearDown(shopping.dispose);
+  // The app keeps the Vorrat warm, so its writes outlive a tap.
+  container.listen(inventoryItemsControllerProvider, (_, _) {});
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: MaterialApp(
+        locale: const Locale('de'),
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Consumer(
+          builder: (context, ref, _) => Scaffold(
+            body: Center(
+              child: FilledButton(
+                key: _openKey,
+                onPressed: () => InventoryItemHubFlow.open(
+                  context: context,
+                  ref: ref,
+                  item: items.firstWhere((item) => item.id == openItemId),
+                ),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  await settle(tester);
+  addTearDown(() async {
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+  return VorratAcceptance._(vorrat: vorrat, shopping: shopping, diary: diary);
+}
+
+/// Lets the asynchronous streams and the animations finish.
+Future<void> settle(WidgetTester tester) async {
+  for (var i = 0; i < 8; i++) {
+    await tester.pump(const Duration(milliseconds: 400));
+  }
+}
+
+/// Opens the item, picks [grams] to eat and taps "Ins Tagebuch".
+Future<void> eatGrams(WidgetTester tester, int grams) async {
+  await tester.tap(find.byKey(_openKey));
+  await settle(tester);
+  final field = find.byKey(EatAmountRuler.fieldKey);
+  expect(field, findsOneWidget, reason: 'the eat page has its amount field');
+  await tester.enterText(field, '$grams');
+  await settle(tester);
+  final diaryButton = find.byKey(_confirmKey);
+  expect(diaryButton, findsOneWidget, reason: 'the eat page has its button');
+  await tester.ensureVisible(diaryButton);
+  await tester.tap(diaryButton);
+  await settle(tester);
+}
+
+/// A text with the words [expected], whatever its letter case.
+Finder textWords(String expected) => find.byWidgetPredicate(
+  (widget) =>
+      widget is Text &&
+      (widget.data ?? '').toLowerCase() == expected.toLowerCase(),
+  description: 'text "$expected" (any case)',
+);
+
+/// The question after eating (K1).
+Finder get lowStockQuestion =>
+    textWords('Vorrat ist bald leer, auf Einkaufsliste setzen?');
+
+/// The button that puts the food on the list.
+Finder get onTheListButton => textWords('Auf die Liste');
+
+/// The button that does not.
+Finder get notNowButton => textWords('Nicht jetzt');
