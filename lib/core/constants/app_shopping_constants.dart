@@ -18,6 +18,20 @@ abstract final class AppShopping {
   /// Text scale from which the shelf picker shows one choice per row.
   static const double shelfPickerLargeTextScale = 1.5;
 
+  /// Padding between the pill that holds the footer tabs and its tabs, and
+  /// the gap between the tabs. A tab is as high as a tap target (48), minus
+  /// this padding above and below, so the pill is as high as a tap target.
+  static const double tabsInset = 3;
+
+  /// Corner radius of the active tab inside the pill.
+  static const double tabRadius = 11;
+
+  /// Font size of a footer tab label.
+  static const double tabLabelSize = 13;
+
+  /// Opacity of the shadow under the active footer tab.
+  static const double tabShadowOpacity = 0.18;
+
   /// From this text scale the buttons of the open add line stand in a row
   /// above it, so the hits keep the full width.
   static const double addSideLargeTextScale = 1.5;
