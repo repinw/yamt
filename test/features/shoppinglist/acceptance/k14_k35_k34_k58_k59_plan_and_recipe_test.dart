@@ -142,14 +142,22 @@ void main() {
     },
   );
 
+  // Source: K59 in lib/features/shoppinglist/CRITERIA.md, made precise
+  // 2026-11-25: the count of pieces comes from the structured recipe line
+  // (amount with the unit "Stück"), not from its text. Each recipe is one
+  // source. The recipe lines pass their structure to addMissingLines.
   testWidgets('K59: two recipes with onions add up to one entry of 3', (
     tester,
   ) async {
     final app = await pumpShoppingPage(tester);
     final service = app.container.read(shoppingListNamesServiceProvider);
 
-    await service.addMissing(['1 mittlere Zwiebel']);
-    await service.addMissing(['2 kleine Zwiebeln']);
+    await service.addMissingLines([
+      (text: '1 mittlere Zwiebel', pieces: 1),
+    ], source: 'recipe-1');
+    await service.addMissingLines([
+      (text: '2 kleine Zwiebeln', pieces: 2),
+    ], source: 'recipe-2');
 
     final onions = [
       for (final item in await app.stored())
@@ -159,5 +167,24 @@ void main() {
     expect(onions.single.name, 'Zwiebeln');
     expect(onions.single.note, '1 mittlere, 2 kleine');
     expect(onions.single.quantity, 3);
+  });
+
+  // Source: K59/K34 in lib/features/shoppinglist/CRITERIA.md: lines in g or
+  // ml (no pieces) stay as before, "200 g Karotten" is 1x with the note
+  // "200 g".
+  testWidgets('K59: a line in grams stays 1x with its amount as the note', (
+    tester,
+  ) async {
+    final app = await pumpShoppingPage(tester);
+    final service = app.container.read(shoppingListNamesServiceProvider);
+
+    await service.addMissingLines([
+      (text: '200 g Karotten', pieces: null),
+    ], source: 'recipe-1');
+
+    final carrots = await app.storedNamed('Karotten');
+    expect(carrots, isNotNull);
+    expect(carrots!.note, '200 g');
+    expect(carrots.quantity, 1);
   });
 }
