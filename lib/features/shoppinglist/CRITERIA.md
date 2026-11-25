@@ -491,6 +491,13 @@ When I put the missing ingredients of a recipe that asks for "1 mittlere Zwiebel
 | nothing                                  | Zwiebeln, note "1 mittlere", quantity 1×     |
 | Zwiebeln 2×, added by hand, no note      | Zwiebeln, note "1 mittlere", quantity 3×     |
 Must not: an entry "Zwiebel" beside "Zwiebeln", or a second entry "Zwiebeln".
+A line without an addition raises the quantity too (user decision 2026-11-25, „Ja, erhöhen“: a line such as "2 Zwiebeln" raises the quantity when the item is already open on the list; before, it was skipped; the same source twice still does not double). When the recipe asks for "2 Zwiebeln":
+| On the list before                                          | Entry after                    |
+| ----------------------------------------------------------- | ------------------------------ |
+| Zwiebeln 2×, open, added by hand, no note                    | Zwiebeln, no note, quantity 4× |
+| Zwiebeln 2×, open, put there earlier from this same meal     | Zwiebeln, quantity 2× (unchanged) |
+Must not: the line is skipped because "Zwiebeln" is already open on the list.
+Not decided: what counts as "the same source" beyond the same meal, e.g. the same cooking run on another day; what happens when "Zwiebeln" stands under "Im Wagen" instead of open.
 
 ### K59 – Two recipes with the same ingredient add up
 Source: user decision 2026-11-17; user decision 2026-11-25 (the count of pieces comes from the recipe's structured line, amount with the unit "Stück", not from its text; no word list for size words, so it holds the same in every language; lines in g or ml and lines typed by hand stay as they are). Made precise 2026-11-25.
