@@ -16,7 +16,7 @@ class InventoryReplenishment {
   /// Product name.
   final String name;
 
-  /// Optional brand.
+  /// The brand of the food; null when its packs have several brands or none.
   final String? brand;
 
   /// Distinct receipts within the history window.
@@ -33,6 +33,10 @@ class InventoryReplenishment {
 }
 
 /// Evaluates stock across all batches and purchases from the last 180 days.
+/// A food is one product whatever the brand of its packs: its packs, its
+/// receipts and its purchases add up. A food counts as used up only when no
+/// pack of any brand is left (K76: this rule is the coordinator's proposal,
+/// not yet confirmed by the user).
 List<InventoryReplenishment> inventoryReplenishment(
   List<InventoryItem> items,
   DateTime now,
@@ -49,7 +53,7 @@ List<InventoryReplenishment> inventoryReplenishment(
 
 /// Whether the food of [item] is low in [items]: the same rule as the
 /// suggestion "Fast leer", at most a quarter of one pack across all packs of
-/// the food, and also when nothing of it is left.
+/// the food of any brand, and also when nothing of it is left.
 bool isInventoryFoodLow(
   List<InventoryItem> items,
   InventoryItem item,
@@ -95,15 +99,14 @@ void _addToMatchingGroups(
   }
 }
 
-bool _matchesGroup(List<InventoryItem> group, InventoryItem candidate) =>
-    group.any(
-      (item) =>
-          _sameBrand(item.brand, candidate.brand) &&
-          InventoryProductMatcher.matches(item.name, candidate.name),
-    );
+bool _matchesGroup(List<InventoryItem> group, InventoryItem candidate) => group
+    .any((item) => InventoryProductMatcher.matches(item.name, candidate.name));
 
-bool _sameBrand(String? left, String? right) =>
-    (left?.trim().toLowerCase() ?? '') == (right?.trim().toLowerCase() ?? '');
+/// The brand that all of [items] share, else null.
+String? _commonBrand(List<InventoryItem> items) {
+  final brands = {for (final item in items) item.brand?.trim().toLowerCase()};
+  return brands.length == 1 ? items.first.brand : null;
+}
 
 InventoryReplenishment _summarize(List<InventoryItem> items, DateTime now) {
   items.sort((a, b) => b.entryDate.compareTo(a.entryDate));
@@ -116,7 +119,7 @@ InventoryReplenishment _summarize(List<InventoryItem> items, DateTime now) {
   );
   return InventoryReplenishment(
     name: items.first.name.trim(),
-    brand: items.first.brand,
+    brand: _commonBrand(items),
     purchaseCount: _receipts(items, now).length,
     isLowStock:
         packs <= 0.25 &&
