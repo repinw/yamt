@@ -145,6 +145,52 @@ void main() {
     },
   );
 
+  // Source: K59 in lib/features/shoppinglist/CRITERIA.md (2026-11-25): the
+  // quantity is the count of pieces of the structured line; amounts in
+  // grams, ml, spoons or parts of a piece stay 1x with the amount as note.
+  group('the quantity on the list comes from the structured line', () {
+    Future<ShoppingListItem> put(String line) async {
+      await harness.start(
+        buildCookRun(
+          lines: [textLine('line-0', line, settlement: const LineShopping())],
+        ),
+      );
+      await service.pause('recipe-t1');
+      await harness.settle();
+      return (await list.readAll()).single;
+    }
+
+    test('"2 kleine Zwiebeln" goes on as two Zwiebeln', () async {
+      final item = await put('2 kleine Zwiebeln');
+
+      expect((item.name, item.quantity), ('Zwiebeln', 2));
+    });
+
+    test('"2 EL Öl" stays one with the amount as note', () async {
+      final item = await put('2 EL Öl');
+
+      expect((item.quantity, item.note), (1, '2 EL'));
+    });
+
+    test('"1 TL Salz" stays one with the amount as note', () async {
+      final item = await put('1 TL Salz');
+
+      expect((item.name, item.quantity, item.note), ('Salz', 1, '1 TL'));
+    });
+
+    test('"1/2 Zitrone" stays one with the note 1/2', () async {
+      final item = await put('1/2 Zitrone');
+
+      expect((item.name, item.quantity, item.note), ('Zitronen', 1, '1/2'));
+    });
+
+    test('"800 g Tomaten" stays one', () async {
+      final item = await put('800 g Tomaten');
+
+      expect((item.name, item.quantity, item.note), ('Tomaten', 1, '800 g'));
+    });
+  });
+
   test('the pieces the cook typed stay pieces on the list', () async {
     await harness.start(
       buildCookRun(
