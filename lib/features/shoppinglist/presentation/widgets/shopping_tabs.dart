@@ -21,6 +21,7 @@ class ShoppingTabs extends StatelessWidget {
     required this.counts,
     required this.onSelected,
     required this.listTabKey,
+    this.favoritesTabKey,
     super.key,
   });
 
@@ -35,6 +36,9 @@ class ShoppingTabs extends StatelessWidget {
 
   /// Marks the label of the tab "Liste", for tiles that fly into it.
   final GlobalKey listTabKey;
+
+  /// Marks the label of the tab "Favoriten", for tiles that fly into it.
+  final GlobalKey? favoritesTabKey;
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +56,11 @@ class ShoppingTabs extends StatelessWidget {
             value: tab,
             label: Text(
               label(tab),
-              key: tab == ShoppingTab.list ? listTabKey : null,
+              key: switch (tab) {
+                ShoppingTab.list => listTabKey,
+                ShoppingTab.favorites => favoritesTabKey,
+                ShoppingTab.suggestions => null,
+              },
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),

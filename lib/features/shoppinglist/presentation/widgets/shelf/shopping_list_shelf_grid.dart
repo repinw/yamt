@@ -20,6 +20,8 @@ class ShoppingListShelfGrid extends StatelessWidget {
     this.reasonOf,
     this.onPushBack,
     this.flyTo,
+    this.onDetails,
+    this.favoritesTab,
     super.key,
   });
 
@@ -43,6 +45,13 @@ class ShoppingListShelfGrid extends StatelessWidget {
 
   /// The tab a tapped tile flies into, or null.
   final GlobalKey? flyTo;
+
+  /// Opens the details of a long-pressed entry and says whether it was saved
+  /// as a favorite there; used in place of [onLongPress] with [favoritesTab].
+  final Future<bool> Function(ShoppingListItem item)? onDetails;
+
+  /// The tab "Favoriten", into which a tile flies that became a favorite.
+  final GlobalKey? favoritesTab;
 
   @override
   Widget build(BuildContext context) {
@@ -74,6 +83,8 @@ class ShoppingListShelfGrid extends StatelessWidget {
             reasonOf: reasonOf,
             onPushBack: onPushBack,
             flyTo: flyTo,
+            onDetails: onDetails,
+            favoritesTab: favoritesTab,
           ),
         ],
       ],

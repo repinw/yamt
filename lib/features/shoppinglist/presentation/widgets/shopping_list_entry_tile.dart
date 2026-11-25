@@ -28,6 +28,8 @@ class ShoppingListEntryTile extends ConsumerWidget {
     this.reason,
     this.onPushBack,
     this.flyTo,
+    this.onDetails,
+    this.favoritesTab,
     super.key,
   });
 
@@ -55,6 +57,26 @@ class ShoppingListEntryTile extends ConsumerWidget {
 
   /// The tab the tile flies into when it is tapped, or null.
   final GlobalKey? flyTo;
+
+  /// Opens the details in place of [onLongPress]; completes, once they are
+  /// closed, with whether the entry was saved as a favorite there.
+  final Future<bool> Function()? onDetails;
+
+  /// The tab "Favoriten", which the tile flies into when [onDetails] says
+  /// the entry became a favorite.
+  final GlobalKey? favoritesTab;
+
+  VoidCallback _longPress(BuildContext context) {
+    final open = onDetails;
+    final target = favoritesTab;
+    if (open == null || target == null) return onLongPress;
+    return () async {
+      final savedAsFavorite = await open();
+      if (savedAsFavorite && context.mounted) {
+        flyShoppingTile(context, target);
+      }
+    };
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -92,7 +114,7 @@ class ShoppingListEntryTile extends ConsumerWidget {
               if (flyTo case final target?) flyShoppingTile(context, target);
               onTap();
             },
-            onLongPress: onLongPress,
+            onLongPress: _longPress(context),
             child: ConstrainedBox(
               constraints: const BoxConstraints(
                 minHeight: AppShopping.tileMinHeight,

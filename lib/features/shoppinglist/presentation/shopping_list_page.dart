@@ -48,6 +48,7 @@ class ShoppingListPage extends ConsumerStatefulWidget {
 
 class _ShoppingListPageState extends ConsumerState<ShoppingListPage> {
   final GlobalKey<State<StatefulWidget>> _listTabKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _favoritesTabKey = GlobalKey();
   ShoppingTab _tab = ShoppingTab.list;
   var _isAdding = false;
 
@@ -112,6 +113,7 @@ class _ShoppingListPageState extends ConsumerState<ShoppingListPage> {
                           suggestions: widget.suggestions,
                           suggestionsError: widget.suggestionsError,
                           listTabKey: _listTabKey,
+                          favoritesTabKey: _favoritesTabKey,
                           scopeBar: isShared
                               ? ShoppingListScopeBar(counts: view.scopeCounts)
                               : null,
@@ -144,6 +146,7 @@ class _ShoppingListPageState extends ConsumerState<ShoppingListPage> {
                     viewAsync.value?.sections.favoriteCount ?? 0,
               },
               listTabKey: _listTabKey,
+              favoritesTabKey: _favoritesTabKey,
               onTab: (tab) => setState(() => _tab = tab),
               isAdding: _isAdding,
               onOpenAdd: () => _setAdding(adding: true),

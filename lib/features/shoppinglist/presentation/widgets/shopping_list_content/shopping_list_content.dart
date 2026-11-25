@@ -33,6 +33,7 @@ class ShoppingListContent extends ConsumerWidget {
     required this.tab,
     required this.suggestions,
     required this.listTabKey,
+    this.favoritesTabKey,
     this.suggestionsError,
     this.scopeBar,
     super.key,
@@ -52,6 +53,9 @@ class ShoppingListContent extends ConsumerWidget {
 
   /// The tab "Liste", into which a tapped suggestion or favorite flies.
   final GlobalKey listTabKey;
+
+  /// The tab "Favoriten", into which a tile flies that became a favorite.
+  final GlobalKey? favoritesTabKey;
 
   /// Optional slot at the top, for the switch between the lists.
   final Widget? scopeBar;
@@ -154,6 +158,8 @@ class ShoppingListContent extends ConsumerWidget {
               onTap: (item) => _toggle(context, ref, item),
               onLongPress: (item) =>
                   unawaited(showShoppingListEntrySheet(context, item.id)),
+              favoritesTab: favoritesTabKey,
+              onDetails: (item) => showShoppingListEntrySheet(context, item.id),
             ),
           if (sections.cart.isNotEmpty) ...[
             const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xs)),
@@ -195,6 +201,7 @@ class ShoppingListContent extends ConsumerWidget {
                 showShoppingOfferSheet(
                   context,
                   item: item,
+                  isStored: true,
                   placement: sections.favoriteGroups
                       .expand((group) => group.tiles)
                       .firstWhere((tile) => tile.item.id == item.id)

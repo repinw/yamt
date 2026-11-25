@@ -20,14 +20,31 @@ import 'package:yamt/l10n/app_localizations.dart';
 
 /// Opens the details of the entry with [itemId]: quantity, schedule, shelf,
 /// favorite, and the way off the list. Plus and minus count at once; the
-/// cross at the top, and a tap beside the sheet, close it.
-Future<void> showShoppingListEntrySheet(BuildContext context, String itemId) =>
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (_) => _EntrySheet(itemId: itemId),
-    );
+/// cross at the top, and a tap beside the sheet, close it. Completes when the
+/// sheet is closed, with whether the entry was saved as a favorite in it.
+Future<bool> showShoppingListEntrySheet(
+  BuildContext context,
+  String itemId,
+) async {
+  final container = ProviderScope.containerOf(context, listen: false);
+  bool isFavorite() =>
+      container
+          .read(shoppingListControllerProvider)
+          .asData
+          ?.value
+          .where((item) => item.id == itemId)
+          .firstOrNull
+          ?.isFavorite ??
+      false;
+  final wasFavorite = isFavorite();
+  await showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: (_) => _EntrySheet(itemId: itemId),
+  );
+  return !wasFavorite && isFavorite();
+}
 
 class _EntrySheet extends ConsumerWidget {
   const new({required this.itemId});
