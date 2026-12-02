@@ -70,6 +70,7 @@ class InventoryItem {
     this.isDiscount = false,
     this.origin = InventoryItemOrigin.standard,
     this.aiEstimated = false,
+    this.neverStocked = false,
   });
 
   /// Creates a [InventoryItem] for create.
@@ -194,6 +195,7 @@ class InventoryItem {
       origin: _readInventoryItemOrigin(json['origin']),
       // Items from before #701 are no AI estimates.
       aiEstimated: _readBool(json['ai_estimated']) ?? false,
+      neverStocked: _readBool(json['never_stocked']) ?? false,
     );
   }
 
@@ -300,6 +302,12 @@ class InventoryItem {
   /// Whether the AI estimated this food, such as a meal from a photo.
   final bool aiEstimated;
 
+  /// Whether the item never was stock: it was made only to eat it at once
+  /// into the diary, and its zero row stays. A plaster so that such a row is
+  /// neither a used-up food to suggest nor a reason to ask about the Vorrat
+  /// running low (K77, inventory K6); `inventoryReplenishment` skips it.
+  final bool neverStocked;
+
   /// Whether the food is the user's own and never reaches anything that
   /// other users read: the shared catalog, the barcode candidates, and the
   /// shared serving suggestions (#655, #701). `FoodSharing` builds on it for
@@ -333,6 +341,7 @@ class InventoryItem {
       'is_discount': isDiscount,
       'origin': origin.name,
       'ai_estimated': aiEstimated,
+      'never_stocked': neverStocked,
     };
   }
 
@@ -372,6 +381,7 @@ class InventoryItem {
     bool? isDiscount,
     InventoryItemOrigin? origin,
     bool? aiEstimated,
+    bool? neverStocked,
   }) {
     final nextProductSnapshot = (productSnapshot ?? this.productSnapshot)
         .copyWith(
@@ -424,6 +434,7 @@ class InventoryItem {
       isDiscount: isDiscount ?? this.isDiscount,
       origin: origin ?? this.origin,
       aiEstimated: aiEstimated ?? this.aiEstimated,
+      neverStocked: neverStocked ?? this.neverStocked,
     );
   }
 
@@ -587,7 +598,8 @@ class InventoryItem {
             other.isDeposit == isDeposit &&
             other.isDiscount == isDiscount &&
             other.origin == origin &&
-            other.aiEstimated == aiEstimated;
+            other.aiEstimated == aiEstimated &&
+            other.neverStocked == neverStocked;
   }
 
   @override
@@ -617,6 +629,7 @@ class InventoryItem {
       isDiscount,
       origin,
       aiEstimated,
+      neverStocked,
     ]);
   }
 }

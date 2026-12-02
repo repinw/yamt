@@ -92,6 +92,8 @@ void main() {
     expect(completion?.saved, isTrue);
     expect(completion?.shouldCloseHub, isTrue);
     expect(inventoryController.addedItems, hasLength(1));
+    // Source: K77/K6 (2026-12-02): "In den Vorrat" is real stock.
+    expect(inventoryController.addedItems.single.neverStocked, isFalse);
   });
 
   testWidgets('a diary food put into the Vorrat closes the hub alone', (
@@ -533,6 +535,8 @@ void main() {
     expect(inventoryController.addedItems.single.currentAmount, 200);
     expect(inventoryController.updatedItems, isEmpty);
     expect(inventoryController.stagedConsumptions.single.amount, 200);
+    // Source: K77/K6 (2026-12-02): no rest kept, so the item was never stock.
+    expect(inventoryController.addedItems.single.neverStocked, isTrue);
   });
 
   testWidgets('diary mode keeps the rest of the package in the Vorrat on yes', (
@@ -574,6 +578,8 @@ void main() {
     expect(inventoryController.addedItems.single.currentAmount, 500);
     expect(inventoryController.updatedItems, isEmpty);
     expect(inventoryController.stagedConsumptions.single.amount, 200);
+    // Source: K77/K6 (2026-12-02): a rest kept in the Vorrat is stock.
+    expect(inventoryController.addedItems.single.neverStocked, isFalse);
   });
 
   testWidgets('diary mode eats the picked amount from the picked Vorrat pack', (

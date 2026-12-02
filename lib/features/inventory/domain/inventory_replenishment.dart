@@ -53,12 +53,14 @@ List<InventoryReplenishment> inventoryReplenishment(
 
 /// Whether the food of [item] is low in [items]: the same rule as the
 /// suggestion "Fast leer", at most a quarter of one pack across all packs of
-/// the food of any brand, and also when nothing of it is left.
+/// the food of any brand, and also when nothing of it is left. An item that
+/// never was stock ([InventoryItem.neverStocked]) is not low.
 bool isInventoryFoodLow(
   List<InventoryItem> items,
   InventoryItem item,
   DateTime now,
 ) {
+  if (item.neverStocked) return false;
   final group = _groupProducts(
     items,
     now,
@@ -79,6 +81,7 @@ List<List<InventoryItem>> _groupProducts(
 }
 
 bool _canSuggest(InventoryItem item, DateTime now) =>
+    !item.neverStocked &&
     !item.isReviewOnly &&
     item.name.trim().isNotEmpty &&
     !item.entryDate.isAfter(now);
