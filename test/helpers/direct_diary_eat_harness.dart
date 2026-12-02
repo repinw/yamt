@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:yamt/core/domain/eat_selection.dart';
@@ -20,6 +21,7 @@ import 'package:yamt/features/inventory/data/global_food_item_repository.dart';
 import 'package:yamt/features/inventory/data/'
     'inventory_calorie_entry_commit_store.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
+import 'package:yamt/features/inventory/data/prepared_meal_repository.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
@@ -31,7 +33,6 @@ import 'package:yamt/features/inventory/presentation/controllers/'
 import 'package:yamt/features/inventory/presentation/inventory_combined_eat_flow.dart';
 import 'package:yamt/features/inventory/presentation/inventory_item_hub_flow.dart';
 import 'package:yamt/features/inventory/presentation/inventory_shopping_list_page.dart';
-import 'package:yamt/features/inventory/presentation/models/inventory_item_hub_result.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_amount_ruler.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
@@ -49,6 +50,7 @@ import '../features/product_search_hub/support/fake_product_search_sources.dart'
 import '../features/shoppinglist/support/fake_shopping_list_repository.dart';
 import 'fake_barcode_sources.dart';
 import 'fake_inventory_item_repository.dart';
+import 'fake_prepared_meal_repository.dart';
 import 'fake_shopping_shelf_choice_repository.dart';
 import 'household_members_overrides.dart';
 import 'memory_app_preferences.dart';
@@ -114,6 +116,7 @@ class DirectDiaryEatApp {
     required this.vorrat,
     required this.shopping,
     required this.diary,
+    required this.meals,
     required this.container,
   });
 
@@ -125,6 +128,9 @@ class DirectDiaryEatApp {
 
   /// The fake diary.
   final FakeCalorieLogRepository diary;
+
+  /// The fake prepared meals.
+  final FakePreparedMealRepository meals;
 
   /// The providers of the app.
   final ProviderContainer container;
@@ -185,6 +191,7 @@ Future<DirectDiaryEatApp> pumpDirectDiaryEat(
   final shopping = FakeShoppingListRepository();
   final shelves = FakeShoppingShelfChoiceRepository();
   final diary = FakeCalorieLogRepository();
+  final meals = FakePreparedMealRepository();
   final auth = _MockFirebaseAuth();
   final user = _MockUser();
   when(() => user.uid).thenReturn('user-1');
@@ -201,6 +208,7 @@ Future<DirectDiaryEatApp> pumpDirectDiaryEat(
       plannedEntryRepositoryProvider.overrideWithValue(
         FakePlannedEntryRepository(),
       ),
+      preparedMealRepositoryProvider.overrideWithValue(meals),
       shoppingListRepositoryProvider.overrideWithValue(shopping),
       shoppingShelfChoiceRepositoryProvider.overrideWithValue(shelves),
       appPreferencesProvider.overrideWithValue(MemoryAppPreferences()),
@@ -223,31 +231,42 @@ Future<DirectDiaryEatApp> pumpDirectDiaryEat(
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
-      child: MaterialApp(
+      child: MaterialApp.router(
         locale: const Locale('de'),
         localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
-          body: Consumer(
-            builder: (context, ref, _) => Column(
-              children: [
-                FilledButton(
-                  key: const Key('direct_eat_run'),
-                  onPressed: () => unawaited(_pending(context, ref)),
-                  child: const Text('run'),
-                ),
-                FilledButton(
-                  key: const Key('direct_eat_shopping'),
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const InventoryShoppingListPage(),
-                    ),
+        routerConfig: GoRouter(
+          routes: [
+            GoRoute(
+              path: '/',
+              builder: (_, _) => Scaffold(
+                body: Consumer(
+                  builder: (context, ref, _) => Column(
+                    children: [
+                      FilledButton(
+                        key: const Key('direct_eat_run'),
+                        onPressed: () => unawaited(_pending(context, ref)),
+                        child: const Text('run'),
+                      ),
+                      FilledButton(
+                        key: const Key('direct_eat_shopping'),
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const InventoryShoppingListPage(),
+                          ),
+                        ),
+                        child: const Text('shopping'),
+                      ),
+                    ],
                   ),
-                  child: const Text('shopping'),
                 ),
-              ],
+              ),
             ),
-          ),
+            GoRoute(
+              path: '/home/cooked/:id',
+              builder: (_, _) => const Scaffold(),
+            ),
+          ],
         ),
       ),
     ),
@@ -263,6 +282,7 @@ Future<DirectDiaryEatApp> pumpDirectDiaryEat(
     vorrat: vorrat,
     shopping: shopping,
     diary: diary,
+    meals: meals,
     container: container,
   );
 }
@@ -382,8 +402,9 @@ Future<void> eatCombinedWithFoundFood(
   String itemId,
   int grams,
   InventoryItem found,
-  int foundGrams,
-) async {
+  int foundGrams, {
+  bool keepInStock = false,
+}) async {
   final item = (await app.vorrat.readAll()).firstWhere(
     (item) => item.id == itemId,
   );
@@ -406,7 +427,10 @@ Future<void> eatCombinedWithFoundFood(
     searchResult: eatNowResult(found, foundGrams),
   );
   _pending = (context, ref) async {
-    await InventoryCombinedEatFlow.eat(
+    final run = keepInStock
+        ? InventoryCombinedEatFlow.storeAsMeal
+        : InventoryCombinedEatFlow.eat;
+    await run(
       context: context,
       ref: ref,
       item: item,
