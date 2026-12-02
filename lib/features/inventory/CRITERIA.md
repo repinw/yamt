@@ -77,6 +77,17 @@ When: an eat leaves it running low.
 Then: the question does not show.
 Not decided: which list ("Haushalt" or "Privat") the entry goes to in a shared household; whether a ticked entry under "Im Wagen" counts as "already on the list".
 
+### K6 – Eating straight into the diary never asks
+Source: bug report of the user 2026-12-02 (every AI scan of a meal created a shopping suggestion); user decision 2026-12-02 („Ja, nie vorschlagen“: only what was really put into the Vorrat, by receipt or "In den Vorrat", counts; what is eaten straight into the diary without keeping a rest never counts as used up); K2.
+| How I eat "Lasagne", which is not in the Vorrat, and keep no rest | Question after "Ins Tagebuch" |
+| ----------------------------------------------------------------- | ----------------------------- |
+| AI estimate by photo                                              | no                            |
+| AI estimate by text                                               | no                            |
+| product from the search                                           | no                            |
+| barcode scan                                                      | no                            |
+Afterwards "Lasagne" is not suggested on the shopping list either (shopping list criteria, K77).
+Not decided: when I keep a rest while eating straight into the diary and an eat later leaves that rest running low. Proposal of the coordinator, not confirmed by the user: it then lay in the Vorrat, so K1–K5 apply.
+
 ## Old piece items and the diary (finding "diary-writer-drops-piece-scale")
 
 Sources used below:
