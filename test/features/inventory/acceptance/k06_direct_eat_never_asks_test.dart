@@ -32,4 +32,27 @@ void main() {
       expect(await openShoppingEntries(app), isEmpty);
     });
   }
+
+  testWidgets('K6: "Kombinieren" with a catalog food Ketchup that is eaten: '
+      'no question after Ins Tagebuch', (tester) async {
+    final app = await pumpDirectDiaryEat(
+      tester,
+      items: [foundFood('Magerquark').copyWith(receiptId: 'receipt-1')],
+    );
+    final stored = (await app.vorrat.readAll()).single;
+
+    await eatCombinedWithFoundFood(
+      tester,
+      app,
+      stored.id,
+      200,
+      foundFood('Ketchup'),
+      50,
+    );
+
+    expect(app.diary.entries, hasLength(1), reason: 'the meal is eaten');
+    expect(lowStockQuestion, findsNothing);
+    final open = await openShoppingEntries(app);
+    expect(open.map((item) => item.name), isNot(contains('Ketchup')));
+  });
 }

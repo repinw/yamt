@@ -14,6 +14,7 @@ import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/calories/data/calorie_log_repository.dart';
 import 'package:yamt/features/calories/data/planned_entry_repository.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
+import 'package:yamt/features/calories/domain/calorie_entry_bundle_component.dart';
 import 'package:yamt/features/inventory/data/global_barcode_candidate_repository.dart';
 import 'package:yamt/features/inventory/data/global_food_item_repository.dart';
 import 'package:yamt/features/inventory/data/'
@@ -22,12 +23,15 @@ import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
+import 'package:yamt/features/inventory/domain/inventory_item_eat_request.dart';
 import 'package:yamt/features/inventory/domain/'
     'inventory_receipt_manual_product_models.dart';
 import 'package:yamt/features/inventory/presentation/controllers/'
     'inventory_items_controller.dart';
+import 'package:yamt/features/inventory/presentation/inventory_combined_eat_flow.dart';
 import 'package:yamt/features/inventory/presentation/inventory_item_hub_flow.dart';
 import 'package:yamt/features/inventory/presentation/inventory_shopping_list_page.dart';
+import 'package:yamt/features/inventory/presentation/models/inventory_item_hub_result.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_amount_ruler.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
@@ -365,5 +369,51 @@ Future<void> eatFromVorrat(
   );
   await tester.ensureVisible(confirm);
   await tester.tap(confirm);
+  await settleDirectEat(tester);
+}
+
+/// Eats the Vorrat item [itemId] ([grams]) together with the catalog food
+/// [found] ([foundGrams], not a Vorrat item): "Kombinieren" in the item hub
+/// and then eating the meal into the diary, the way the combined eat flow
+/// is run.
+Future<void> eatCombinedWithFoundFood(
+  WidgetTester tester,
+  DirectDiaryEatApp app,
+  String itemId,
+  int grams,
+  InventoryItem found,
+  int foundGrams,
+) async {
+  final item = (await app.vorrat.readAll()).firstWhere(
+    (item) => item.id == itemId,
+  );
+  InventoryItemEatRequest request(int amount) => InventoryItemEatRequest(
+    inventoryAmount: amount,
+    loggedAt: DateTime.now(),
+    mealType: MealType.lunch,
+  );
+  final pick = (
+    item: found,
+    request: request(foundGrams),
+    component: CalorieEntryBundleComponent(
+      name: found.name,
+      amountLabel: '$foundGrams g',
+      totalKcal: 150,
+      totalProtein: 8,
+      totalCarbs: 15,
+      totalFat: 6,
+    ),
+    searchResult: eatNowResult(found, foundGrams),
+  );
+  _pending = (context, ref) async {
+    await InventoryCombinedEatFlow.eat(
+      context: context,
+      ref: ref,
+      item: item,
+      request: request(grams),
+      picks: [pick],
+    );
+  };
+  await tester.tap(find.byKey(const Key('direct_eat_run')));
   await settleDirectEat(tester);
 }
