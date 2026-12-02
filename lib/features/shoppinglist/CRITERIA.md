@@ -675,3 +675,19 @@ Not decided: whether sorts become one tile, e.g. "Skyr Vanille" and "Skyr Natur"
 Not decided: the reason under the name (K31) of a merged tile. Proposal of the coordinator, not confirmed by the user: "Aufgebraucht" only when no pack of any brand of the item is left in the Vorrat; otherwise "Fast leer", or no suggestion at all.
 Not decided: which brand lands on the list when I tap a merged tile (K33). Proposal of the coordinator, not confirmed by the user: no brand.
 Not decided: whether × on a merged tile (K32) sends the whole item to the end of the queue.
+
+### K77 – What I eat straight into the diary is never suggested
+Source: bug report of the user 2026-12-02 (every AI scan of a meal created a shopping suggestion); user decision 2026-12-02 („Ja, nie vorschlagen“ to the rule put to the user: only what was really put into the Vorrat, by receipt or "In den Vorrat", is suggested; what is eaten straight into the diary without keeping a rest never counts as used up).
+| What I did with "Lasagne", which is not on the list                                   | "Lasagne" in "Vorschläge" as "Aufgebraucht" | "Lasagne" in the menu of the empty add line (K29) |
+| ------------------------------------------------------------------------------------- | ------------------------------------------- | ------------------------------------------------- |
+| ate it straight into the diary from an AI estimate by photo, no rest kept             | no                                          | no                                                |
+| ate it straight into the diary from an AI estimate by text, no rest kept              | no                                          | no                                                |
+| ate it straight into the diary as a product from the search, no rest kept             | no                                          | no                                                |
+| ate it straight into the diary after a barcode scan, not in the Vorrat, no rest kept  | no                                          | no                                                |
+| put it into the Vorrat by receipt, then ate it all from the Vorrat                    | yes (K31)                                   | yes                                               |
+| put it into the Vorrat with "In den Vorrat", then ate it all from the Vorrat          | yes (K31)                                   | yes                                               |
+The count on the tab "Vorschläge" (K64) counts only the "yes" rows.
+Must not: a suggestion created by eating something straight into the diary.
+Not decided: how entries eaten straight into the diary before this change are told apart (the decision note: they carry no mark).
+Not decided: when I keep a rest while eating straight into the diary and that rest is used up later. Proposal of the coordinator, not confirmed by the user: it then lay in the Vorrat and is suggested.
+The question "Vorrat ist bald leer, auf Einkaufsliste setzen?" for these cases: inventory criteria, K6.
