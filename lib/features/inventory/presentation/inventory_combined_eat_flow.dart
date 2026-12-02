@@ -57,6 +57,7 @@ abstract final class InventoryCombinedEatFlow {
         includesItem ? (item, request) : null,
         picks,
         added,
+        eatsAtOnce: true,
       );
       if (prepared == null) {
         return;
@@ -144,6 +145,7 @@ abstract final class InventoryCombinedEatFlow {
         includesItem ? (item, request) : null,
         picks,
         added,
+        eatsAtOnce: false,
       );
       if (prepared == null) {
         return;
@@ -187,14 +189,16 @@ abstract final class InventoryCombinedEatFlow {
   /// The stock item and amount of every food, starting with [hubFood] when
   /// the hub's item is part of the meal. Search finds are added to the
   /// inventory and collected in [added]. Returns null when the user cancels
-  /// adding a find; the finds added so far are deleted again.
+  /// adding a find; the finds added so far are deleted again. A find that is
+  /// [eatsAtOnce] is made only to be eaten, so it never was stock.
   static Future<List<(InventoryItem, InventoryItemEatRequest)>?> _prepare(
     BuildContext context,
     ProviderContainer container,
     (InventoryItem, InventoryItemEatRequest)? hubFood,
     List<InventoryCombinePick> picks,
-    List<InventoryItem> added,
-  ) async {
+    List<InventoryItem> added, {
+    required bool eatsAtOnce,
+  }) async {
     final parts = <(InventoryItem, InventoryItemEatRequest)>[?hubFood];
     for (final pick in picks) {
       final searchResult = pick.searchResult;
@@ -213,7 +217,7 @@ abstract final class InventoryCombinedEatFlow {
         adjustItem: (item) => resizeInventoryManualAddItemToConsumedAmount(
           item: item,
           inventoryAmount: pick.request.inventoryAmount,
-        ),
+        ).copyWith(neverStocked: eatsAtOnce),
       );
       final stockItem = outcome.item;
       switch (outcome.status) {
