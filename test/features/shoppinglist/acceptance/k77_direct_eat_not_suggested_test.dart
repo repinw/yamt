@@ -75,4 +75,35 @@ void main() {
     await tapAndSettle(tester, find.byKey(ShoppingListPageKeys.addButton));
     expect(addLineRow('Lasagne'), findsOneWidget);
   });
+
+  testWidgets('K77: "Kombinieren" with a catalog food Ketchup that is eaten: '
+      'Ketchup is not suggested, the used-up Magerquark is (K31)', (
+    tester,
+  ) async {
+    final app = await pumpDirectDiaryEat(
+      tester,
+      items: [foundFood('Magerquark').copyWith(receiptId: 'receipt-1')],
+    );
+    final stored = (await app.vorrat.readAll()).single;
+
+    await eatCombinedWithFoundFood(
+      tester,
+      app,
+      stored.id,
+      500,
+      foundFood('Ketchup'),
+      50,
+    );
+
+    expect(app.diary.entries, hasLength(1), reason: 'the meal is eaten');
+    await openShoppingPage(tester);
+    expect(textWords('Vorschläge · 1'), findsOneWidget);
+    await openTab(tester, 'Vorschläge · 1');
+    expect(find.text('Ketchup'), findsNothing);
+    expect(find.text('Magerquark'), findsOneWidget);
+    expect(textWords('Aufgebraucht'), findsOneWidget);
+    await tapAndSettle(tester, find.byKey(ShoppingListPageKeys.addButton));
+    expect(addLineRow('Ketchup'), findsNothing);
+    expect(addLineRow('Magerquark'), findsOneWidget);
+  });
 }
