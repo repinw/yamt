@@ -146,6 +146,29 @@ void main() {
       expect(await h.service.shouldAsk(_pack('a', 325), 200), isTrue);
     });
 
+    // Source: K6 in the inventory criteria (2026-12-02): eating straight into
+    // the diary never asks.
+    test('does not ask for an item that never was stock', () async {
+      final eaten = _pack('a', 200).copyWith(neverStocked: true);
+      final h = _Harness(
+        vorratAfter: [_pack('a', 0).copyWith(neverStocked: true)],
+      );
+
+      expect(await h.service.shouldAsk(eaten, 200), isFalse);
+    });
+
+    test('does not ask when the item is gone and was never stock', () async {
+      final h = _Harness(vorratAfter: const []);
+
+      expect(
+        await h.service.shouldAsk(
+          _pack('a', 200).copyWith(neverStocked: true),
+          200,
+        ),
+        isFalse,
+      );
+    });
+
     test('a failed read of the Vorrat throws', () async {
       final h = _Harness(vorratAfter: [_pack('a', 125)]);
       h.container.dispose();

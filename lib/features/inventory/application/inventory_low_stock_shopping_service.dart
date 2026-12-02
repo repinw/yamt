@@ -44,6 +44,7 @@ class InventoryLowStockShoppingService {
         if (item.id != eaten.id) item,
       if (stored == null) eaten else stored.restoredBy(amount) ?? stored,
     ];
+    if ((stored ?? eaten).neverStocked) return false;
     final now = _now();
     if (isInventoryFoodLow(before, eaten, now) ||
         !isInventoryFoodLow(after, eaten, now)) {
