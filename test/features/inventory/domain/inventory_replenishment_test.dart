@@ -285,4 +285,38 @@ void main() {
       }
     });
   });
+
+  group('an item that never was stock (K77, inventory K6)', () {
+    // Source: K77/K6 (2026-12-02): what was eaten straight into the diary is
+    // never suggested and never asks.
+    InventoryItem eatenAtOnce() =>
+        _item('x', name: 'Lasagne', remaining: 0).copyWith(neverStocked: true);
+
+    test('is not suggested, even used up and recent', () {
+      expect(inventoryReplenishment([eatenAtOnce()], _now), isEmpty);
+    });
+
+    test('is not suggested beside real stock of another food', () {
+      final results = inventoryReplenishment([
+        eatenAtOnce(),
+        _item('y', name: 'Bread', remaining: 100),
+      ], _now);
+
+      expect(results.map((item) => item.name), ['Bread']);
+    });
+
+    test('the food is not low (no question)', () {
+      final item = eatenAtOnce();
+
+      expect(isInventoryFoodLow([item], item, _now), isFalse);
+    });
+
+    test('does not hide a real used up pack of the same food', () {
+      final real = _item('r', name: 'Lasagne', remaining: 0);
+
+      final results = inventoryReplenishment([real, eatenAtOnce()], _now);
+
+      expect(results.single.isOutOfStock, isTrue);
+    });
+  });
 }

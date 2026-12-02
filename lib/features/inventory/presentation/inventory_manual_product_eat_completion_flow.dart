@@ -135,7 +135,8 @@ Future<InventoryManualProductSaveOutcome> _saveManualProductResultForEatFlow({
           : resizeInventoryManualAddItemToConsumedAmount(
               item: item,
               inventoryAmount: eatResult.request.inventoryAmount,
-            ),
+              // Made only to be eaten: no stock, so never a used-up food.
+            ).copyWith(neverStocked: true),
     );
     final savedItem = saveOutcome.item;
     if (saveOutcome.status != InventoryManualProductSaveStatus.saved ||
