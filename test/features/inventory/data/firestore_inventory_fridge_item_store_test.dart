@@ -180,4 +180,73 @@ void main() {
     );
     expect(recent.single.data['name'], 'Milk');
   });
+
+  // Source: architecture/errors.md (a failure is an exception), PR review
+  // 2026-12-05: false only for "gone" and "change gave null".
+  group('updateStored', () {
+    late FakeFirebaseFirestore firestore;
+    late FirestoreInventoryItemStore store;
+    late CollectionReference<Map<String, dynamic>> collection;
+
+    setUp(() async {
+      firestore = FakeFirebaseFirestore();
+      collection = _inventoryCollection(
+        firestore: firestore,
+        householdId: 'household-1',
+      );
+      store = FirestoreInventoryItemStore(firestore: firestore, cipher: cipher);
+      await put(collection, 'a', <String, dynamic>{'name': 'Milk'});
+    });
+
+    test('a failing transaction throws', () async {
+      await expectLater(
+        store.updateStored(
+          householdId: 'household-1',
+          id: 'a',
+          change: (stored) => throw StateError('transaction failed'),
+        ),
+        throwsA(isA<StateError>()),
+      );
+    });
+
+    test('a missing document gives false and never calls change', () async {
+      var called = false;
+      final result = await store.updateStored(
+        householdId: 'household-1',
+        id: 'gone',
+        change: (stored) {
+          called = true;
+          return stored;
+        },
+      );
+
+      expect(result, isFalse);
+      expect(called, isFalse);
+    });
+
+    test('a change that gives null writes nothing and gives false', () async {
+      final before = (await collection.doc('a').get()).data();
+
+      final result = await store.updateStored(
+        householdId: 'household-1',
+        id: 'a',
+        change: (stored) => null,
+      );
+
+      expect(result, isFalse);
+      expect((await collection.doc('a').get()).data(), before);
+    });
+
+    test('a change that gives content writes it and gives true', () async {
+      final result = await store.updateStored(
+        householdId: 'household-1',
+        id: 'a',
+        change: (stored) => {...stored, 'name': 'Oat milk'},
+      );
+
+      expect(result, isTrue);
+      final documents = await store.readAll(householdId: 'household-1');
+      expect(documents.single.data['name'], 'Oat milk');
+    });
+  });
 }

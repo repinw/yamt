@@ -4,14 +4,12 @@ import 'dart:developer' show log;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/utils/serialized_mutation_queue.dart';
 import 'package:yamt/features/household/application/household_scope_provider.dart';
-import 'package:yamt/features/household/application/'
-    'household_scoped_list_feed.dart';
-import 'package:yamt/features/inventory/application/'
-    'inventory_item_discard_service.dart';
+import 'package:yamt/features/household/application/household_scoped_list_feed.dart';
+import 'package:yamt/features/inventory/application/inventory_item_discard_service.dart';
 import 'package:yamt/features/inventory/application/inventory_item_edit_service.dart';
-import 'package:yamt/features/inventory/application/'
-    'inventory_item_mutation_service.dart';
+import 'package:yamt/features/inventory/application/inventory_item_mutation_service.dart';
 import 'package:yamt/features/inventory/application/inventory_item_writer.dart';
+import 'package:yamt/features/inventory/application/inventory_old_rows_migration.dart';
 import 'package:yamt/features/inventory/application/'
     'inventory_pending_consumption_store.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
@@ -71,7 +69,9 @@ class InventoryItemsController extends _$InventoryItemsController {
     await waitForHouseholdDataOwnerProfile(ref);
     if (!ref.mounted) return const <InventoryItem>[];
     ref.watch(activeHouseholdIdProvider);
-    return await _feed.start();
+    final loaded = _feed.start();
+    unawaited(migrateOldInventoryRows(ref, loaded));
+    return await loaded;
   }
 
   /// Refresh.

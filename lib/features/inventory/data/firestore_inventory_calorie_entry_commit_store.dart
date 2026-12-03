@@ -10,6 +10,7 @@ import 'package:yamt/features/household/application/household_key_session.dart';
 import 'package:yamt/features/household/data/household_key_repository.dart';
 import 'package:yamt/features/inventory/data/'
     'inventory_calorie_entry_commit_store.dart';
+import 'package:yamt/features/inventory/data/inventory_item_migration.dart';
 import 'package:yamt/features/inventory/domain/inventory_activity_event.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
@@ -197,10 +198,7 @@ class FirestoreInventoryCalorieEntryCommitStore
     final storedItem = await inventoryCollection.open(inventorySnapshot);
     final currentItem = storedItem == null
         ? null
-        : InventoryItem.fromJson(
-            Map<String, dynamic>.from(storedItem)
-              ..['id'] = inventorySnapshot.id,
-          );
+        : readStoredInventoryItem(inventorySnapshot.id, storedItem);
     final changedItem = currentItem == null ? null : change(currentItem);
     if (storedItem == null || currentItem == null || changedItem == null) {
       log(

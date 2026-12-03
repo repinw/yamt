@@ -1,12 +1,12 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/data/firestore_atomic_replace_service.dart';
-import 'package:yamt/core/data/firestore_json_normalizer.dart';
 import 'package:yamt/core/data/firestore_offline_writes.dart';
 import 'package:yamt/core/data/sealed_collection.dart';
 import 'package:yamt/features/household/application/household_data_scope.dart';
 import 'package:yamt/features/household/data/household_key_repository.dart';
 import 'package:yamt/features/inventory/data/inventory_activity_event_repository.dart';
+import 'package:yamt/features/inventory/data/inventory_item_migration.dart';
 import 'package:yamt/features/inventory/domain/inventory_activity_event.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
@@ -176,7 +176,7 @@ class CookedMealRepository {
       throw StateError('Item ${change.after.id} is gone.');
     }
     // A stock change since the cook's read would be overwritten.
-    final now = InventoryItem.fromJson(withDocumentId(reference.id, stored));
+    final now = readStoredInventoryItem(reference.id, stored);
     if (now.quantity != change.before.quantity ||
         now.availableAmount != change.before.availableAmount) {
       throw StateError('Item ${change.after.id} changed meanwhile.');

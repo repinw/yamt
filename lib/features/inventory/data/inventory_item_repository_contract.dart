@@ -58,3 +58,24 @@ abstract interface class InventoryItemRecentManualReader {
   /// Reads recent manual items, newest first.
   Future<List<InventoryItem>> readRecentManualItems({required int limit});
 }
+
+/// Changes the stored content of the item [id]: gets the content as it is
+/// stored now and returns the content to write, or null to write nothing.
+typedef InventoryItemStoredChange = Map<String, dynamic>? Function(
+  String id,
+  Map<String, dynamic> stored,
+);
+
+/// Temporary migration, added in 3.11.1: removed in 3.14.0. Repairs stored
+/// items from before `never_stocked` one by one.
+abstract interface class InventoryItemStoredUpdater {
+  /// The ids of the items that the last full read held without
+  /// `never_stocked`.
+  Set<String> get unmigratedIds;
+
+  /// Runs [change] on the content of the item [id] as the server holds it
+  /// right now, and writes the result in the same transaction. False when
+  /// nothing was written: the item is gone, [change] gave null, or the
+  /// transaction could not run (offline).
+  Future<bool> updateStored(String id, InventoryItemStoredChange change);
+}

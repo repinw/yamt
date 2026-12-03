@@ -195,7 +195,7 @@ class InventoryItem {
       origin: _readInventoryItemOrigin(json['origin']),
       // Items from before #701 are no AI estimates.
       aiEstimated: _readBool(json['ai_estimated']) ?? false,
-      neverStocked: _readBool(json['never_stocked']) ?? false,
+      neverStocked: _requiredBool(json['never_stocked'], 'never_stocked'),
     );
   }
 
@@ -670,6 +670,13 @@ String? _normalizeOcrName(Object? value) {
     return null;
   }
   return trimmed;
+}
+
+bool _requiredBool(Object? value, String key) {
+  if (value is bool) {
+    return value;
+  }
+  throw FormatException('Expected a bool for $key but got: $value');
 }
 
 bool? _readBool(Object? value) {

@@ -77,6 +77,7 @@ class PreparedMealComponent {
   final double totalFat;
 
   /// The source item snapshot.
+  @JsonKey(fromJson: readPreparedMealSourceItem)
   final InventoryItem sourceItemSnapshot;
 
   /// `true` when the Vorrat item was added only for this meal, such as a

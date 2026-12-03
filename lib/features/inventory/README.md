@@ -418,6 +418,9 @@ owned by `calories` and is not exposed through the activity timeline.
   Empty stock is labeled separately from a small positive remaining amount. Additional
   full batches prevent false low-stock suggestions. Deposits, discounts and
   future entries are excluded. Low stock sorts before purchase frequency.
+- A food that was only made to eat it at once into the diary
+  (`InventoryItem.neverStocked`) is never suggested and never asks about the
+  Vorrat running low.
 - `application/inventory_shopping_suggestions.dart` owns the live repository
   input and adapts these facts to shoppinglist's public suggestion model.
 - `InventoryShoppingListPage` injects that source and retry action into the
