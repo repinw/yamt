@@ -688,6 +688,18 @@ Source: bug report of the user 2026-12-02 (every AI scan of a meal created a sho
 | put it into the Vorrat with "In den Vorrat", then ate it all from the Vorrat          | yes (K31)                                   | yes                                               |
 The count on the tab "Vorschläge" (K64) counts only the "yes" rows.
 Must not: a suggestion created by eating something straight into the diary.
-Not decided: how entries eaten straight into the diary before this change are told apart (the decision note: they carry no mark).
+What I ate before this change is treated the same.
+Source of this part: orchestrator decision of 2026-12-03 under the user's standing rule "no backward compatibility, old data is fixed by a temporary migration" (architecture.md §12); the user is informed and may object. It is not a direct user answer. Old Vorrat items carry no mark, so a one-time migration marks them: an old item counts as eaten straight into the diary when it was added by hand, not from a receipt, nothing of it is left, and it was used up at the moment it was added.
+| Old Vorrat item of "Lasagne", from before this change, not on the list                   | "Lasagne" in "Vorschläge" as "Aufgebraucht" |
+| ---------------------------------------------------------------------------------------- | ------------------------------------------- |
+| added by hand, no receipt, nothing left, used up at the moment it was added              | no                                          |
+| added by hand, no receipt, nothing left, last use 30 seconds after adding                | no                                          |
+| added by hand, no receipt, nothing left, last use at breakfast time, added in the evening | no                                         |
+| added by hand, no receipt, nothing left, last use 2 minutes after adding                 | yes (K31)                                   |
+| added by hand, no receipt, nothing left, used up later than the moment it was added      | yes (K31)                                   |
+| added from a receipt, nothing left                                                       | yes (K31)                                   |
+| added by hand, no receipt, some of it still left                                         | no suggestion as "Aufgebraucht" (not used up) |
+Known and accepted: food I really put into the Vorrat by hand and ate up completely at the same moment is no longer suggested either.
+"At the moment it was added" means: the last use is not later than one minute after the item was added. A last use before the adding time counts too (a meal logged for an earlier time of day or an earlier day carries that time). A last use later than one minute after adding means it was really stocked, and it stays suggested (K31). Source: coordinator decision of 2026-12-03 (a small point the user leaves to the coordinator, "Decide small things yourself"; the user was told "in derselben Minute" in the question of 2026-12-02 and may object).
 Not decided: when I keep a rest while eating straight into the diary and that rest is used up later. Proposal of the coordinator, not confirmed by the user: it then lay in the Vorrat and is suggested.
 The question "Vorrat ist bald leer, auf Einkaufsliste setzen?" for these cases: inventory criteria, K6.
