@@ -125,6 +125,9 @@ class _StaticShoppingListController extends ShoppingListController {
   Future<List<ShoppingListItem>> build() async => const <ShoppingListItem>[];
 }
 
+String _describe(ShoppingListItem item) =>
+    '${item.name}|${item.note}|${item.quantity}';
+
 /// Records the rows it saves on the shopping list in [calls].
 class _RecordingShoppingList extends FakeShoppingListRepository {
   new(this.calls);
@@ -133,7 +136,7 @@ class _RecordingShoppingList extends FakeShoppingListRepository {
 
   @override
   Future<bool> saveAll(List<ShoppingListItem> items) {
-    calls.add('list ${items.map((item) => item.name).join(',')}');
+    calls.add('list ${items.map(_describe).join(',')}');
     return super.saveAll(items);
   }
 }
@@ -404,7 +407,9 @@ void main() {
     await tester.tap(shoppingList);
     await _settle(tester);
 
-    expect(calls, ['list $_row']);
+    // Source: shoppinglist K34: "200 g Reis" is the entry "Reis" with the
+    // note "200 g" and quantity 1.
+    expect(calls, ['list Reis|200 g|1']);
     // The row stays open.
     expect(find.byKey(const ValueKey('eat_meal_fill_$_row')), findsOneWidget);
     expect(tester.takeException(), isNull);
