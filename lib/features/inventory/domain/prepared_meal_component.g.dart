@@ -19,9 +19,7 @@ PreparedMealComponent _$PreparedMealComponentFromJson(
   totalProtein: readPreparedMealDouble(json['total_protein']),
   totalCarbs: readPreparedMealDouble(json['total_carbs']),
   totalFat: readPreparedMealDouble(json['total_fat']),
-  sourceItemSnapshot: InventoryItem.fromJson(
-    json['source_item_snapshot'] as Map<String, dynamic>,
-  ),
+  sourceItemSnapshot: readPreparedMealSourceItem(json['source_item_snapshot']),
   addedForMeal: json['added_for_meal'] as bool?,
   pendingRecipeIngredient: json['pending_recipe_ingredient'] as String?,
 );

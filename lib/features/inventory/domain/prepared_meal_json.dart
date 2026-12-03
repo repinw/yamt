@@ -1,4 +1,5 @@
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/inventory/domain/inventory_item_stored_json.dart';
 
 // JSON values of Vorrat meals and their foods.
 //
@@ -72,3 +73,9 @@ int? readPreparedMealOptionalInt(Object? value) {
   }
   return null;
 }
+
+/// The Vorrat item that a component stored as its snapshot: strict, but an
+/// item from before `never_stocked` reads as not marked (temporary migration,
+/// see [readStoredSourceItemSnapshot]).
+InventoryItem readPreparedMealSourceItem(Object? value) =>
+    readStoredSourceItemSnapshot(value);

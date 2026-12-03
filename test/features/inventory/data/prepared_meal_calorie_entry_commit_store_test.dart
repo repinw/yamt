@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cryptography/cryptography.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
@@ -14,6 +16,8 @@ import 'package:yamt/features/inventory/data/'
     'prepared_meal_calorie_entry_commit_store.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_component.dart';
+
+import '../../../support/prepared_meal_test_data.dart';
 
 const _usersCollection = 'users';
 const _householdsCollection = 'households';
@@ -145,6 +149,33 @@ void main() {
     _householdCipherKey = await PayloadCipher.newDataKey();
     _householdCipher = PayloadCipher(_householdCipherKey);
   });
+  test('a meal stored in master shape (snapshots without never_stocked) '
+      'is committed, not refused', () async {
+    final firestore = FakeFirebaseFirestore();
+    final json = jsonDecode(
+      jsonEncode(preparedMealTestData().toJson()),
+    ) as Map<String, dynamic>;
+    for (final component in json['components'] as List<dynamic>) {
+      ((component as Map<String, dynamic>)['source_item_snapshot']
+              as Map<String, dynamic>)
+          .remove('never_stocked');
+    }
+    await _putMeal(firestore, json);
+    final store = FirestorePreparedMealCalorieEntryCommitStore(
+      firestore: firestore,
+      diary: _diary(firestore, 'user-1'),
+      householdCipher: _household('household-1'),
+      now: () => _writtenAt,
+    );
+
+    final saved = await store.commitEntryAndPreparedMeal(
+      entry: _entry(consumedPortions: 1),
+    );
+
+    expect(saved, isTrue);
+    expect((await _openMeal(firestore))['remaining_portions'], 1);
+  });
+
   test(
     'commitEntryAndPreparedMeal saves entry and reduces meal together',
     () async {

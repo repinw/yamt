@@ -2,17 +2,19 @@ import 'dart:developer' show log;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:yamt/core/data/delivered_watches.dart';
-import 'package:yamt/core/data/firestore_json_normalizer.dart';
 import 'package:yamt/core/provider/session_shutdown_controller.dart';
 import 'package:yamt/features/household/application/household_data_scope.dart';
+import 'package:yamt/features/inventory/data/inventory_item_migration.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository_contract.dart';
 import 'package:yamt/features/inventory/data/inventory_item_store.dart';
+import 'package:yamt/features/inventory/data/inventory_item_write_queue.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 
 const String _repositoryLogName = 'FirestoreInventoryItemRepository';
 
 /// Defines firestore inventory item repository.
 class FirestoreInventoryItemRepository
+    with InventoryItemWriteQueue, InventoryItemUnmigratedTracking
     implements InventoryItemRepository, InventoryItemRecentManualReader {
   /// Creates an instance.
   new({required this._household, required this._sessionShutdownSignal});
@@ -22,7 +24,6 @@ class FirestoreInventoryItemRepository
 
   /// Only called after [_currentHouseholdId] returned a household.
   InventoryItemStore get _store => _household!.store;
-  Future<void> _writeBarrier = Future<void>.value();
 
   /// The running [watchAll] streams that have delivered a list. While one
   /// runs, the local cache holds the household's items and follows the
@@ -68,7 +69,7 @@ class FirestoreInventoryItemRepository
     if (householdId == null) {
       return Future<bool>.value(false);
     }
-    return _runExclusiveWrite(
+    return runExclusiveWrite(
       () => _store.save(
         householdId: householdId,
         id: item.id,
@@ -78,12 +79,20 @@ class FirestoreInventoryItemRepository
   }
 
   @override
+  Future<bool> updateStored(String id, InventoryItemStoredChange change) {
+    final householdId = _currentHouseholdId();
+    return householdId == null
+        ? Future<bool>.value(false)
+        : updateStoredItem(_store, householdId, id, change);
+  }
+
+  @override
   Future<bool> delete(String itemId) {
     final householdId = _currentHouseholdId();
     if (householdId == null) {
       return Future<bool>.value(false);
     }
-    return _runExclusiveWrite(
+    return runExclusiveWrite(
       () => _store.delete(householdId: householdId, id: itemId),
     );
   }
@@ -94,7 +103,7 @@ class FirestoreInventoryItemRepository
     if (householdId == null) {
       return Future<bool>.value(false);
     }
-    return _runExclusiveWrite(() => _upsertAllForHousehold(householdId, items));
+    return runExclusiveWrite(() => _upsertAllForHousehold(householdId, items));
   }
 
   String? _currentHouseholdId() {
@@ -114,7 +123,7 @@ class FirestoreInventoryItemRepository
     final shutdownEpoch = _sessionShutdownSignal.epoch;
     try {
       await for (final documents in _store.watchAll(householdId: householdId)) {
-        yield _decodeDocuments(documents);
+        yield _decodeDocuments(noteUnmigrated(documents));
       }
     } on FirebaseException catch (error, stackTrace) {
       if (_isShutdownRelatedPermissionDenied(
@@ -162,7 +171,7 @@ class FirestoreInventoryItemRepository
       final documents = localFirst
           ? await _store.readAllLocal(householdId: householdId)
           : await _store.readAll(householdId: householdId);
-      return _decodeDocuments(documents);
+      return _decodeDocuments(noteUnmigrated(documents));
     } on FirebaseException catch (error, stackTrace) {
       log(
         _isPermissionDenied(error)
@@ -250,7 +259,8 @@ class FirestoreInventoryItemRepository
     final items = <InventoryItem>[];
     for (var index = 0; index < documents.length; index++) {
       try {
-        items.add(_decode(documents[index].id, documents[index].data));
+        final InventoryItemDocument(:id, :data) = documents[index];
+        items.add(_normalizeItem(readStoredInventoryItem(id, data)));
       } on Object catch (error, stackTrace) {
         log(
           'Skipping corrupted inventory item at index $index.',
@@ -263,9 +273,6 @@ class FirestoreInventoryItemRepository
     return items;
   }
 
-  InventoryItem _decode(String id, Map<String, dynamic> data) =>
-      _normalizeItem(InventoryItem.fromJson(withDocumentId(id, data)));
-
   InventoryItem _normalizeItem(InventoryItem item) {
     final barcode = item.normalizedBarcode;
     return item.copyWith(
@@ -273,15 +280,6 @@ class FirestoreInventoryItemRepository
       barcode: barcode,
       foodFingerprint: item.resolvedFoodFingerprint,
     );
-  }
-
-  Future<T> _runExclusiveWrite<T>(Future<T> Function() operation) {
-    final queuedOperation = _writeBarrier.then((_) => operation());
-    _writeBarrier = queuedOperation.then<void>(
-      (_) {},
-      onError: (Object error, StackTrace stackTrace) {},
-    );
-    return queuedOperation;
   }
 
   bool _isPermissionDenied(FirebaseException error) {

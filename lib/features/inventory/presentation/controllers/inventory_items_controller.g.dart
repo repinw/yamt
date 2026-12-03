@@ -38,7 +38,7 @@ final class InventoryItemsControllerProvider
 }
 
 String _$inventoryItemsControllerHash() =>
-    r'451de7a84de3e898358a1b8296825ab2a6e939bf';
+    r'cf8cc6a47ac831cc126f0715f9df21a7f390d47b';
 
 /// Defines inventory items controller.
 
