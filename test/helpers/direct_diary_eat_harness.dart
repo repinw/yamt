@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:yamt/core/data/app_version_config_repository.dart';
+import 'package:yamt/core/domain/app_update_status.dart';
 import 'package:yamt/core/domain/eat_selection.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
@@ -217,6 +219,10 @@ Future<DirectDiaryEatApp> pumpDirectDiaryEat(
       ),
       globalFoodItemRepositoryProvider.overrideWithValue(
         FakeGlobalFoodItemRepository(),
+      ),
+      // A one-time migration of stored data waits for a known update status.
+      appUpdateStatusProvider.overrideWith(
+        (ref) => Stream.value(const AppUpToDate()),
       ),
       clockProvider.overrideWithValue(DateTime.now),
     ],
