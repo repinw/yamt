@@ -7,7 +7,9 @@ or a meal without a recipe.
 
 ## Owns
 
-- Domain: cook durations, voice commands, the pot split, the meal name,
+- Domain: cook durations, voice commands, the pot split, the meal name, the
+  step sentence with its marked amounts (`cookStepSentence`), the reading of
+  the recipe's AI assignment for a run (`cookAssignmentOf`, `cookLineSymbol`),
   whether a name is a food (`cookNameIsFood`, `cookFoodWords`), and the fill
   order over Vorrat items (`fillInOrder`). Three readings of a line's text live
   elsewhere, because other features read them too: `cookLineNotCounted` and
@@ -35,9 +37,23 @@ or a meal without a recipe.
   (`KochmodusNutritionLabel`). The done
   view takes one serving's values and its kind (portion, piece, or can) from
   the view model (`KochmodusDone`, `KochmodusServing`).
-- The guide step (`KochmodusGuideStep`) shows the instruction and, under its
-  times, the hint why a timer may not ring as it should (`KochmodusTimerHint`).
-  It lists no recipe lines.
+- The guide step (`KochmodusGuideStep`) shows the instruction as a sentence in
+  which the amounts of the lines the recipe's AI assignment gave the step stand
+  marked (the line's amount in this cooking; a step that does not name a food
+  keeps its sentence), the tiles under it (`KochmodusStepTiles`), and, under
+  its times, the hint why a timer may not ring as it should
+  (`KochmodusTimerHint`). One tile per assigned line shows its symbol, its
+  food's name small, its weight, and its state: "wiegen" and "≈" while the
+  weight is a guess, "statt 2 EL" when the cook said another amount than the
+  recipe's, and the plain weight once weighed. A tap opens the "Wiegen" sheet
+  of that line. A step with no assigned line, or a recipe without its
+  assignment, shows no tile. "Noch zu wiegen" under the step leaves out the
+  lines that have a tile in it.
+- The picture of a line (`KochmodusLinePicture`, built on `cookbook_new`'s
+  `RecipeLinePicture`) is the photo of the Vorrat item the cook chose for it,
+  else the symbol the AI gave the line, the general symbol without one. It
+  shows on the cards, the lists, and the Portion rows and replaces the old
+  letter tile. A symbol does not grow with the text size.
 - The step Töpfe: a pot the cook adds there is chosen at once; one that is gone
   again after the undo of adding it is not.
 - The amount sheet of a line (typed amount, "Vorhandenes" and "Rezept"
@@ -201,6 +217,12 @@ or a meal without a recipe.
   a failed write never leaves the food with the old amount. A pack from the
   search or a scan asks the same question under the same rule, when the line
   takes that one food alone.
+- A said amount in the measure of a line ("3 EL Mayo" for "2 EL Mayonnaise",
+  `parseCookSaidMeasure`) replaces the recipe amount of that line, it is not
+  added to it; a measure the line does not count in adds a new line. "nein"
+  (`KochmodusSaidController`) restores the recipe amount. A said weight in g or
+  ml keeps its own rule: it counts as what the line weighed, and a second one
+  adds up.
 - A said weight lands by `cookNameIsFood` (head word of a compound or a part of
   the same food), kept in Kochmodus; the shared inventory matcher stays as it
   is for other callers. The picker scores the line's name too, so a name match
@@ -382,6 +404,8 @@ or a meal without a recipe.
   until the cook declines once (its own marker, independent of the
   notification ask).
 - `KochmodusAssignPage` is reached by the route `AppRoutes.homeCook` (a
-  recipe, optionally with its portions).
+  recipe, optionally with its portions and, as the `line` parameter, the
+  index of the recipe line whose card opens first; the recipe page's row tap
+  uses it). `KochmodusAssignPage(line:)` asks that line first.
 - `KochmodusPage` is reached by the routes `AppRoutes.homeCookRun` (a run) and
   `homeFreeCooking` (no recipe).

@@ -59,6 +59,9 @@ favorites, and products that come back on a schedule.
   A badge shows the count of open entries on both lists, "99+" from 100.
   With `onlyWithOpenEntries` it hides while nothing is open.
 - `showShoppingListImport` opens the list import.
+- `ShoppingItemDisc` (presentation/widgets/shelf) draws the symbol of an entry
+  on a small rounded square. `cookbook_new` and `kochmodus` use it for the
+  symbol the AI gives a recipe line.
 - `ShoppingPlanNeedsFlow.offer` asks whether a plan's missing foods go on
   the list, each one tickable, and adds the ticked ones; cookbook calls it
   after planning a recipe. With `offerNeverAsk` it adds a "Nicht mehr fragen"

@@ -142,6 +142,13 @@ Other features may consume these public Inventory entry points:
   (`RecipeEstimate.lines`, a `RecipeLineNutrition` per line, in the order of
   the lines); the estimate of the recipe estimate template has none. They are
   stored inside the encrypted template.
+- `PreparedMeal.recipeAiAssignment` (`RecipeAiAssignment`,
+  `domain/recipe_ai_assignment.dart`): what the AI made of a template's
+  ingredient lines and steps, a symbol for each line and the ingredient lines
+  each step uses. It carries the key over the lines and steps it was made
+  from (`recipeAssignmentKey`) and is read only while that key fits. An unknown
+  symbol name reads as `ShoppingItemIcon.other`. `cookbook_new` writes it;
+  `kochmodus` reads it.
 - `application/prepared_meal_reminder_plan_service.dart`: keeps a meal's
   plans in step with its rows (reminders while a row is open, the meal's values once
   none is). The meals controller runs it after every change of the rows
@@ -299,7 +306,7 @@ already documented as a reusable presentation surface.
   food's unit), `packWeight` (the app cannot tell the pack's weight), or
   `howMany` (a count of pieces). Its widgets sit under `widgets/stock_amount/`.
   `presentation/widgets/stock_amount_text.dart` (`stockAmountText`) writes an
-  amount of a food for it and for `kochmodus`.
+  amount of a food for it, for `kochmodus`, and for `cookbook_new`.
 - `InventoryPage.openMealId`: the Vorrat meal whose page opens once the meals
   are loaded, once per id. The route `AppRoutes.homeInventoryMealPath` sets it
   through the query parameter `?meal=<id>`; "Jetzt essen" of the cooking uses it.

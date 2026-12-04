@@ -1071,33 +1071,49 @@ and feature description docs. This is product-facing; architecture rules stay in
   runs (picture, name, status, "du" or the member's name with the start
   time, "Weiter"), and below them, under "Aus der alten Version · N offen",
   Vorrat meals that are still in the pot or have open rows, newest first;
-  "Vorlagen" is a horizontal strip of templates combined from Vorrat foods,
-  led by a "Neue Vorlage" tile; "Rezepte" is a two-column grid of recipe
-  templates.
+  "Ohne Rezept" is a horizontal strip that starts with the tile "Frei kochen"
+  ("Zutaten sagen oder schreiben") and the tile "Neue Vorlage" ("aus dem Vorrat
+  kombinieren"), followed by the saved Vorlagen; "Rezepte" is a two-column grid
+  of recipe templates.
 - A template with recipe ingredients counts as a recipe; one without is a
   Vorlage.
 - Each Vorlage shows one square per food: ink when the Vorrat holds a matching
   food, the low color when it is missing, followed by "Alles da" or the missing
   count.
 - A recipe card shows its AI estimate, with protein, carbohydrates and fat in
-  their colours beside the kcal, and is not matched against the Vorrat.
-  Once its cook run has a line assigned by hand, it also shows one square per
-  line the run does not ignore: ink when assigned, the low color when open,
-  followed by "Alles da" or the open count. A tap opens the recipe page; the
-  card has no cook button.
+  their colours beside the kcal. It says nothing about the Vorrat: no "Alles
+  da", no "N fehlen", no squares. A tap opens the recipe page; the card has no
+  cook button.
 - A food that names no amount, such as "Salz" or "Pfeffer", counts as there
   in plans when the Vorrat holds an item of its name. Cooking takes nothing
   from that item and leaves no open row. An amount the app cannot read ("1 cup
   Milch", "eine Dose Tomaten", "etwas Mehl", "Bund Petersilie") still stays an
   open row, and so does a row without an amount.
-- The "Kochen" button offers "Frei kochen" (opens the cooking page without a
-  recipe, see Kochmodus). The Kochbuch header offers the kitchen utensils and
-  "Neu".
+- The tile "Frei kochen" opens the cooking page without a recipe (see
+  Kochmodus). The Kochbuch header offers the kitchen utensils and no "Neu".
+- The lime button at the bottom right says "Rezept" with a plus. It opens the
+  menu "Neues Rezept" with "Scannen" (up to 3 pages), "Liste einfügen" (from
+  the clipboard), "Selbst tippen" ("Wir führen dich durch"), "Aus Link" (reads
+  a recipe page), and "Rezeptidee", and a button "Menü schließen". "Frei
+  kochen" is not in it.
 - A Kochbuch without a recipe says so and offers "Rezept hinzufügen", which
-  opens the same menu as "Neu".
-- "Neu" opens the menu "Neues Rezept": "Scannen" (up to 3 pages), "Liste
-  einfügen" (from the clipboard), "Selbst tippen" (starts empty), "Aus Link"
-  (reads a recipe page), and "Rezeptidee".
+  opens the same menu.
+- "Selbst tippen" leads through a new recipe on three pages, one question
+  each, with the header "Neues Rezept · 1 von 3". Page 1 asks "Wie heißt dein
+  Gericht?" and "Für wie viele Portionen?" and offers "Foto dazu" ("geht auch
+  später"); "Weiter zu den Zutaten" stays locked until there is a name. Page 2
+  asks "Was kommt rein?": the cook types an ingredient with its amount and
+  adds it with the plus or Enter, and the added lines stand in a list, each
+  with "Entfernen". "Weiter zur Zubereitung" stays locked until one line is
+  added; text that is typed but not added does not count. A comma or a
+  semicolon splits a typed line into several ("200 g Nudeln, Dose Mais, 1
+  Zwiebel" becomes three lines); a comma between digits ("0,5 l Milch") and a
+  period do not split. After a split the note "Aus deiner Zeile haben wir 3
+  Zutaten gemacht." offers "Als eine Zeile", which puts the typed line back as
+  one. "Liste abfotografieren" and "Einfügen" fill the list. Page 3 asks "Wie
+  machst du es?" and is voluntary: "Ohne Anleitung speichern" while there is no
+  step, "Rezept speichern" once there is one. "Zurück" goes one page back and
+  "Schließen" leaves, asking first when something would be lost.
 - "Rezeptidee" asks in three rows without a title: "Vorrat zuerst" (on by
   default) with "Unbedingt rein", "Wünsche" as pills, and the stored "Bloß
   nicht" list (see AI Chef), then "Rezept vorschlagen". While we put the
@@ -1111,16 +1127,21 @@ and feature description docs. This is product-facing; architecture rules stay in
   later and fades in without holding the recipe up; it goes onto the saved
   recipe when it is ready. Closing the window without saving keeps nothing,
   not even the picture.
-- The recipe editor (new recipe, and "Bearbeiten" on a saved one) has the
-  name, the portions, the ingredient lines, and the steps. A line is free text
-  exactly as read; the app does not check it. Lines are edited where they stand:
-  a tap on a line of the ingredients or the steps turns it into a field in the
-  same place, with a button that removes it, and "Rückgängig" in the message
-  brings a removed line back. A line whose text changed loses its estimated
+- The recipe editor ("Bearbeiten" on a saved recipe, and the page that opens
+  after a scan, a pasted list, an unreadable link, or shared text) is one page
+  with visible fields: "Wie heißt dein Gericht?" with a "Foto" button, "Für wie
+  viele Portionen?", "Was kommt rein?" with the lines and a field "Nächste
+  Zutat, z. B. 1 Zwiebel", and "Wie machst du es?" ("wenn du magst") with the
+  steps and a field for the next one; "Scannen", "Einfügen", and "Rezept
+  speichern" stand at the bottom. A line is free text exactly as read; the app
+  does not check it. Lines stand as fields that can be typed into at once, each
+  with a button that removes it, and "Rückgängig" in the message brings a
+  removed line back. A typed line splits at a comma or semicolon as in "Selbst
+  tippen", with the same note and "Als eine Zeile". A line whose text changed loses its estimated
   weight (in g or ml); the next estimate fills it.
   "Einfügen", and a scan, fill the editor: the name only while it is empty,
   the portions when the list names them, and the lines and steps are added to
-  the typed ones. A long recipe name wraps over up to three lines. Pasted or shared text is read by the AI (title, portions,
+  the typed ones. Pasted or shared text is read by the AI (title, portions,
   ingredient lines as written, steps, without headings, bullets, step numbers,
   or nutrition notes); without an answer, rules read it by its headings
   ("Zutaten", "Zubereitung", "Schritte") or else by its empty lines, and leave
@@ -1131,6 +1152,16 @@ and feature description docs. This is product-facing; architecture rules stay in
   says what is still needed ("Noch nötig: Name und eine Zutat", "Noch nötig:
   Name", or "Noch nötig: eine Zutat"). The field that adds a line stays in view
   as the list grows. Closing the editor with changes asks first ("Rezept verwerfen?").
+- Every saved recipe and Vorlage gets, from the AI, a symbol for each ingredient
+  and the ingredients each step uses, in the background after saving (typed,
+  scanned, pasted, from a link, a recipe idea, "Ins Kochbuch", or a Vorlage), and
+  once for the recipes from before. It is asked once per recipe, and again after
+  an edit only when a line or a step changed, not for the name, the portions, or
+  the photo. When the AI does not answer for a recipe that was just saved, the
+  recipe is saved all the same and a message says so; its ingredients show the
+  general symbol and its cooking steps show no ingredient tiles until a later
+  try gets an answer. A symbol this app version does not know shows the general
+  symbol.
 - Link intake: "Aus Link" reads a recipe page, shows its review, and opens the
   saved recipe. A page the app cannot read, or one without ingredient lines,
   opens the editor with the link as the recipe's source and with the name and
@@ -1167,7 +1198,7 @@ and feature description docs. This is product-facing; architecture rules stay in
   "Milchreis" for "Reis" (#891).
   A food that shares only a colour or kind word with the ingredient is a weak
   match too: "Schwarzer Tee" is no stock for "Schwarzer Pfeffer", on the recipe
-  page, in the cookbook's check, and in the cooking. A food that shares its
+  page and in the cooking. A food that shares its
   name is a match: "Zwiebeln rot" is stock for "2 Zwiebeln, fein gewürfelt",
   and "Eier Freiland" for "4 Eier (Größe M)". "Rote Beete" and "Rote Bete"
   count as the same food.
@@ -1252,23 +1283,33 @@ and feature description docs. This is product-facing; architecture rules stay in
   A line shows at least one piece.
 - A recipe opens its recipe page: the recipe photo with its source and name
   over it, the portions (stepper, "Original für N"), the ingredients sized
-  for those portions, and the steps. Each ingredient is its amount and text,
-  muted when the recipe ignores it.
+  for those portions, and the steps. Each ingredient is its picture, its amount
+  in bold, and its text, muted when the recipe ignores it. The picture is the
+  symbol the AI gave the ingredient. Only when the cook chose a Vorrat item for
+  the line in "Vorbereiten" does the row show that item's product photo and
+  "Aus deinem Vorrat gewählt"; the app never picks an item itself, and a row
+  without such a choice says nothing about the Vorrat ("da", "fehlt"). Amounts
+  from 1000 g or 1000 ml read as kg and l ("1 kg", "1,5 l", "1,25 kg"), below
+  that g and ml. A tap on an ingredient opens "Vorbereiten" ("Hast du das da?")
+  at that ingredient and chooses nothing.
 - The recipe page also shows the estimate line ("≈ N kcal pro Portion ·
-  geschätzt", with protein, carbs, and fat as coloured columns). While the
+  geschätzt", with protein, carbs, and fat as coloured columns); this is the
+  only place with kcal on the page. While the
   estimate is being made, the line says "Wir schätzen die Nährwerte …" in
-  their place and keeps their height, so nothing moves when they come. Under
-  the ingredients, a food label shows one estimated portion ("1 Portion ·
-  geschätzt"), in the recipe page and in the idea window, above the folded row
+  their place and keeps their height, so nothing moves when they come. Between
+  the ingredients and the steps stands the closed row "Nährwerte im Detail",
+  from the first frame, so the steps stay in place when the estimate comes. A
+  tap opens a food label of one estimated portion ("1 Portion · geschätzt"), in
+  the recipe page and in the idea window, above the folded row
   "Nährwerte je Zutat" described next. The steps
   ("Zubereitung") show only when the recipe has some. When the recipe has
   values per ingredient, a folded row "Nährwerte je Zutat" under the
-  ingredients opens a small table with kcal, protein, carbohydrates and fat of
+  food label opens a small table with kcal, protein, carbohydrates and fat of
   each ingredient. Its head row says "Für N Portionen", following the portion
   stepper (a recipe idea shows its own portions), and each row names the food
   alone ("Knoblauch" for "2 Zehen Knoblauch", "Zitrone" for "½ Zitrone",
   "Tomaten" for "1 Dose (400 g) Tomaten"). A recipe idea has them from the
-  start; in its window an ingredient that the Vorrat holds shows a check. A
+  start; its window shows no check for the Vorrat. A
   scaled amount reads exactly ("2,5 TL", not "3 TL"). The page reads a line
   like the cooking does: "½ Zitrone", "eine halbe Zitrone", "zwei Zwiebeln",
   and "1,250 kg Mehl" (1250 g) get their amount. A line whose amount is too
@@ -1343,7 +1384,8 @@ and feature description docs. This is product-facing; architecture rules stay in
   ingredient at a time on a card: the amount very large, the food under it, and
   "Hab ich", "Kaufen", or "Weglassen". After an answer the next ingredient
   takes the card. Under the card, "Alle Zutaten" lists every ingredient with
-  a picture, a badge (check, cart, or minus) and its state in a word; a tap on
+  its symbol (the photo of the Vorrat item once the cook chose one for it, never
+  one picked by the app; the symbols do not grow with the text size), a badge (check, cart, or minus) and its state in a word; a tap on
   a row puts that ingredient on the card again. "+" at the top adds an
   ingredient. The portions come from the recipe page. The top of the page says
   "N von M geklärt" with a thin bar. Once every ingredient is settled the card
@@ -1527,16 +1569,28 @@ and feature description docs. This is product-facing; architecture rules stay in
   not. On Android the ask for exact alarms comes when cooking starts, not when
   an existing run is reopened, and it repeats at each start until the cook
   declines once.
-- The guide shows a step's text and times only; it lists no ingredients under
-  a step. "Zurück" on the first
-  step goes to Töpfe. A tap on a single time in a step starts the timer at
+- The guide shows a step's sentence with the amounts of the ingredients the
+  AI assigned to it marked in it ("1 Zwiebel würfeln und mit 1 Dose Thunfisch
+  … verrühren"); a step that names no food keeps its sentence unchanged.
+  Under the sentence stands one tile per assigned ingredient with its symbol,
+  its name small, its weight and its state: "≈ 80 g" and "wiegen" while the
+  weight is a guess, "statt 2 EL" when the cook said another amount than the
+  recipe's, and the plain weight once it is weighed. A tap on a tile opens
+  "Wiegen" for that ingredient (grams; other amounts go through speaking or
+  typing). Under the tiles: "Tipp auf eine Zutat oder sag, was du nimmst. Ohne
+  Wiegen schätzen wir das Gewicht." A step without an assigned ingredient, or
+  of a recipe without its assignment yet, shows no tile. "Noch zu wiegen" under
+  a step leaves out the ingredients that have a tile there. "Zurück" on the
+  first step goes to Töpfe. A tap on a single time in a step starts the timer at
   once, none while a timer of that name still counts; a span of two times asks which end. When notifications are off
   or Android may let the timer ring late, a hint with "Erlauben" stands under
   the times. Lines added while cooking sit under "Gerade dazu".
 - The cook can speak or type what else goes into the pot. A said or typed
   weight ("30 g Öl", "Öl 30 Gramm", "1,5 kg Mehl") counts for the assigned
   ingredient with that name instead of adding a line; a second mention adds
-  up, and "nein" undoes the last action, also after a switch between the guide
+  up, but an amount in the measure of the ingredient ("3 EL Mayo" for "2 EL
+  Mayonnaise") replaces the recipe's amount ("2 EL" becomes 3 EL, not 5),
+  and "nein" puts the recipe's amount back. "nein" undoes the last action, also after a switch between the guide
   and the list or between tabs; it does not undo a line the cook changed
   after speaking, but the one before. Parts without a weight in g, kg, ml,
   or l, or without a matching assigned ingredient, still become new lines.
