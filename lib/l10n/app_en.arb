@@ -6712,6 +6712,32 @@
       }
     }
   },
+  "kochmodusStepTilesTip": "Tap an ingredient or say what you take. Without weighing, we estimate the weight.",
+  "@kochmodusStepTilesTip": {
+    "description": "Tip under the ingredient tiles of a cooking step."
+  },
+  "kochmodusTileWeighState": "weigh",
+  "@kochmodusTileWeighState": {
+    "description": "State under an ingredient tile whose weight is still an estimate."
+  },
+  "kochmodusTileReplacedState": "instead of {amount}",
+  "@kochmodusTileReplacedState": {
+    "description": "State under an ingredient tile when a said amount replaced the recipe amount.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "kochmodusTileEstimate": "≈ {amount}",
+  "@kochmodusTileEstimate": {
+    "description": "Estimated weight shown on an ingredient tile, e.g. 80 g.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "kochmodusRemoveLine": "Remove",
   "@kochmodusRemoveLine": {
     "description": "Tooltip of the remove button of a line added while cooking (list row and guide chip)."
@@ -7279,6 +7305,170 @@
   "@cookbookNewRecipeAiDescription": {
     "description": "Subtitle of the AI menu entry."
   },
+  "cookbookWithoutRecipeTitle": "Without a recipe",
+  "@cookbookWithoutRecipeTitle": {
+    "description": "Heading above the Kochbuch tiles for cooking without a recipe."
+  },
+  "cookbookFreeCookingLine": "Say or type the ingredients",
+  "@cookbookFreeCookingLine": {
+    "description": "Line under the \"Frei kochen\" tile on the Kochbuch page."
+  },
+  "cookbookNewRecipeFab": "Recipe",
+  "@cookbookNewRecipeFab": {
+    "description": "Label of the bottom-right button on the Kochbuch page that opens the new-recipe menu."
+  },
+  "cookbookNewRecipeScanLine": "Cookbook or paper page",
+  "@cookbookNewRecipeScanLine": {
+    "description": "Line under the \"Scannen\" entry of the new-recipe menu."
+  },
+  "cookbookNewRecipePasteLine": "Paste copied text",
+  "@cookbookNewRecipePasteLine": {
+    "description": "Line under the \"Liste einfügen\" entry of the new-recipe menu."
+  },
+  "cookbookNewRecipeTypeLine": "We guide you through",
+  "@cookbookNewRecipeTypeLine": {
+    "description": "Line under the \"Selbst tippen\" entry of the new-recipe menu."
+  },
+  "cookbookNewRecipeLinkLine": "Recipe from a website",
+  "@cookbookNewRecipeLinkLine": {
+    "description": "Line under the \"Aus Link\" entry of the new-recipe menu."
+  },
+  "cookbookNewRecipeIdeaLine": "We suggest one to you",
+  "@cookbookNewRecipeIdeaLine": {
+    "description": "Line under the \"Rezeptidee\" entry of the new-recipe menu."
+  },
+  "cookbookGuidedStep1Title": "New recipe · 1 of 3",
+  "@cookbookGuidedStep1Title": {
+    "description": "Header of the first page of the guided new recipe."
+  },
+  "cookbookGuidedStep2Title": "{name} · 2 of 3",
+  "@cookbookGuidedStep2Title": {
+    "description": "Header of the second page of the guided new recipe; name is the typed recipe name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cookbookGuidedStep3Title": "{name} · 3 of 3 · optional",
+  "@cookbookGuidedStep3Title": {
+    "description": "Header of the optional third page of the guided new recipe; name is the recipe name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cookbookGuidedClose": "Close",
+  "@cookbookGuidedClose": {
+    "description": "Close button in the header of the guided new recipe."
+  },
+  "cookbookGuidedBack": "Back",
+  "@cookbookGuidedBack": {
+    "description": "Back button on the second and third page of the guided new recipe."
+  },
+  "cookbookGuidedNameQuestion": "What is your dish called?",
+  "@cookbookGuidedNameQuestion": {
+    "description": "Question above the name field on guided page 1 and on the recipe edit page."
+  },
+  "cookbookGuidedNameHint": "e.g. pasta salad",
+  "@cookbookGuidedNameHint": {
+    "description": "Hint in the name field of guided page 1."
+  },
+  "cookbookGuidedPortionsQuestion": "For how many servings?",
+  "@cookbookGuidedPortionsQuestion": {
+    "description": "Question above the portions stepper on guided page 1 and on the recipe edit page."
+  },
+  "cookbookGuidedPhotoAction": "Add photo",
+  "@cookbookGuidedPhotoAction": {
+    "description": "Button on guided page 1 to add a photo to the recipe."
+  },
+  "cookbookGuidedPhotoLaterNote": "· can also come later",
+  "@cookbookGuidedPhotoLaterNote": {
+    "description": "Note shown after the photo button on guided page 1; it continues that button's label."
+  },
+  "cookbookGuidedToIngredients": "Next: ingredients",
+  "@cookbookGuidedToIngredients": {
+    "description": "Main button of guided page 1."
+  },
+  "cookbookGuidedIngredientsQuestion": "What goes in?",
+  "@cookbookGuidedIngredientsQuestion": {
+    "description": "Question above the ingredient list on guided page 2 and on the recipe edit page."
+  },
+  "cookbookGuidedIngredientsLead": "Type an ingredient with its amount and tap the plus.",
+  "@cookbookGuidedIngredientsLead": {
+    "description": "Instruction under the ingredients question on guided page 2."
+  },
+  "cookbookGuidedIngredientHint": "e.g. 1 onion",
+  "@cookbookGuidedIngredientHint": {
+    "description": "Hint in the ingredient field of guided page 2."
+  },
+  "cookbookGuidedAddIngredient": "Add ingredient",
+  "@cookbookGuidedAddIngredient": {
+    "description": "Plus button that adds the typed ingredient; guided page 2 and the recipe edit page."
+  },
+  "cookbookGuidedIngredientCount": "{count, plural, =1{1 ingredient. Several at once? Separate them with a comma.} other{{count} ingredients. Several at once? Separate them with a comma.}}",
+  "@cookbookGuidedIngredientCount": {
+    "description": "Counter under the ingredient list on guided page 2.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cookbookGuidedPhotoList": "Photograph a list",
+  "@cookbookGuidedPhotoList": {
+    "description": "Button on guided page 2 to photograph an ingredient list."
+  },
+  "cookbookGuidedToSteps": "Next: preparation",
+  "@cookbookGuidedToSteps": {
+    "description": "Main button of guided page 2."
+  },
+  "cookbookGuidedStepsQuestion": "How do you make it?",
+  "@cookbookGuidedStepsQuestion": {
+    "description": "Question above the step list on guided page 3 and on the recipe edit page."
+  },
+  "cookbookGuidedStepsLead": "Optional. Later, while cooking, we guide you through the recipe step by step.",
+  "@cookbookGuidedStepsLead": {
+    "description": "Explanation under the steps question on guided page 3."
+  },
+  "cookbookGuidedStepHint": "First step, e.g. boil the pasta",
+  "@cookbookGuidedStepHint": {
+    "description": "Hint in the step field of guided page 3."
+  },
+  "cookbookGuidedAddStep": "Add step",
+  "@cookbookGuidedAddStep": {
+    "description": "Plus button that adds the typed step; guided page 3 and the recipe edit page."
+  },
+  "cookbookGuidedNutritionNote": "After saving we estimate the nutrition per serving.",
+  "@cookbookGuidedNutritionNote": {
+    "description": "Note on guided page 3 that the nutrition estimate follows saving."
+  },
+  "cookbookGuidedSaveWithoutSteps": "Save without instructions",
+  "@cookbookGuidedSaveWithoutSteps": {
+    "description": "Main button of guided page 3 while no step is entered."
+  },
+  "cookbookSplitNote": "{count, plural, =1{From your line we made 1 ingredient.} other{From your line we made {count} ingredients.}}",
+  "@cookbookSplitNote": {
+    "description": "Note shown after one typed line was split into several ingredients.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cookbookSplitMerge": "As one line",
+  "@cookbookSplitMerge": {
+    "description": "Button that joins the split ingredients back into one line; guided page 2 and the recipe edit page."
+  },
+  "cookbookEditIngredientHint": "Next ingredient, e.g. 1 onion",
+  "@cookbookEditIngredientHint": {
+    "description": "Hint in the ingredient field of the recipe edit page."
+  },
+  "cookbookEditStepsOptional": "if you like",
+  "@cookbookEditStepsOptional": {
+    "description": "Hint next to the steps question on the recipe edit page; steps are optional there."
+  },
   "recipeEditorEditTitle": "Edit recipe",
   "@recipeEditorEditTitle": {
     "description": "Title of the recipe editor when editing a saved recipe."
@@ -7361,6 +7551,14 @@
   "recipeLinkReading": "Reading the recipe …",
   "@recipeLinkReading": {
     "description": "Status shown while the page of a recipe link is being read."
+  },
+  "recipeLineFromStockChosen": "Chosen from your inventory",
+  "@recipeLineFromStockChosen": {
+    "description": "Note on a recipe row whose Vorrat item the cook chose himself."
+  },
+  "recipeNutritionDetails": "Nutrition in detail",
+  "@recipeNutritionDetails": {
+    "description": "Closed row on the recipe page that opens the full nutrition table."
   },
   "recipeEstimateKcal": "≈ {kcal} kcal per serving · estimated",
   "@recipeEstimateKcal": {
