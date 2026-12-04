@@ -139,7 +139,7 @@ void main() {
   group('K13: tool names in normal case', () {
     const words = {
       AcceptanceTab.vorrat: ['Verlauf', 'Einkauf'],
-      AcceptanceTab.kochbuch: ['Neu', 'Einkauf'],
+      AcceptanceTab.kochbuch: ['Einkauf'],
     };
     for (final entry in words.entries) {
       testWidgets('K13: ${entry.key.name} reads ${entry.value.join(', ')}', (
@@ -163,6 +163,10 @@ void main() {
         for (final word in entry.value) {
           expect(headerTool(word), findsOneWidget, reason: word);
           expect(headerTool(word.toUpperCase()), findsNothing, reason: word);
+        }
+        if (entry.key == AcceptanceTab.kochbuch) {
+          expect(headerTool('Neu'), findsNothing);
+          expect(headerTool('NEU'), findsNothing);
         }
       });
     }

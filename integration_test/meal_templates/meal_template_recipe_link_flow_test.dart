@@ -13,22 +13,22 @@ import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/cookbook_new/data/recipe_assignment_repository.dart';
 import 'package:yamt/features/cookbook_new/data/recipe_estimate_repository.dart';
-import 'package:yamt/features/cookbook_new/domain/recipe_editor_draft.dart';
 import 'package:yamt/features/cookbook_new/presentation/cookbook_page.dart';
 import 'package:yamt/features/cookbook_new/presentation/models/'
     'recipe_editor_route_args.dart';
 import 'package:yamt/features/cookbook_new/presentation/recipe_editor_page.dart';
+import 'package:yamt/features/cookbook_new/presentation/recipe_link_flow.dart';
 import 'package:yamt/features/cookbook_new/presentation/recipe_page.dart';
-import 'package:yamt/features/cookbook_new/presentation/widgets/'
-    'new_recipe_sheet.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'recipe_editor_actions.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
+    'recipe_editor_form.dart';
+import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'recipe_editor_header.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
-    'recipe_editor_lines.dart';
-import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'recipe_link_failed_card.dart';
+import 'package:yamt/features/cookbook_new/presentation/widgets/'
+    'recipe_photo_button.dart';
 import 'package:yamt/features/home/home_page.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_image_picker.dart';
@@ -377,9 +377,9 @@ Future<void> _submitLink(
   String? name,
   String? portions,
 }) async {
-  await tester.tap(find.byKey(CookbookPage.newRecipeKey));
-  await tester.pumpAndSettle();
-  await tester.tap(find.byKey(NewRecipeSheet.entryKey(NewRecipeChoice.link)));
+  // The entry "Aus Link" of the menu "Neues Rezept" starts the flow like this.
+  final page = tester.element(find.byType(CookbookPage));
+  unawaited(RecipeLinkFlow.start(page, page as WidgetRef));
   await tester.pump();
   await _pumpUntilFound(
     tester,
@@ -422,9 +422,7 @@ Future<void> _openFailedEditor(
 
 /// Types [text] into the field that adds an ingredient and submits it.
 Future<void> _addIngredient(WidgetTester tester, String text) async {
-  final field = find.byKey(
-    RecipeEditorLines.addKey(RecipeEditorSection.ingredients),
-  );
+  final field = find.byKey(RecipeEditorForm.addIngredientKey);
   await tester.ensureVisible(field);
   await tester.pumpAndSettle();
   await tester.enterText(field, text);
@@ -628,9 +626,7 @@ void main() {
       final harness = _buildHarness();
       await _openFailedEditor(tester, harness);
       final card = find.byKey(RecipeLinkFailedCard.cardKey);
-      final field = find.byKey(
-        RecipeEditorLines.addKey(RecipeEditorSection.ingredients),
-      );
+      final field = find.byKey(RecipeEditorForm.addIngredientKey);
 
       await tester.enterText(find.byKey(RecipeEditorHeader.nameKey), 'Suppe');
       await tester.pump();
@@ -646,7 +642,7 @@ void main() {
       await tester.pump();
       expect(card, findsOneWidget);
 
-      await tester.tap(find.byKey(RecipeEditorHeader.photoKey));
+      await tester.tap(find.byKey(RecipePhotoButton.photoKey));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Add image'));
       await tester.pumpAndSettle();

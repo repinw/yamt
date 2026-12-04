@@ -196,80 +196,34 @@ void main() {
     expect(find.text('Sauce dazugeben.'), findsOneWidget);
   });
 
-  testWidgets('marks the ingredient that the Vorrat holds', (tester) async {
+  testWidgets('R7: shows no check on an ingredient the Vorrat holds', (
+    tester,
+  ) async {
     final h = await _harness(tester, stock: [_pasta()]);
     await _open(tester);
     await _real(tester);
 
-    RecipeIngredientTile tile(int index) => tester.widget<RecipeIngredientTile>(
-      find.byKey(RecipeIngredientTile.tileKey(index)),
-    );
-    expect(tile(0).inStock, isTrue);
-    expect(tile(1).inStock, isFalse);
+    for (final index in [0, 1]) {
+      expect(
+        find.descendant(
+          of: find.byKey(RecipeIngredientTile.tileKey(index)),
+          matching: find.byIcon(Icons.check_rounded),
+        ),
+        findsNothing,
+      );
+    }
     expect(
-      find.descendant(
-        of: find.byKey(RecipeIngredientTile.tileKey(0)),
-        matching: find.byIcon(Icons.check_rounded),
-      ),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(
-        of: find.byKey(RecipeIngredientTile.tileKey(1)),
-        matching: find.byIcon(Icons.check_rounded),
-      ),
-      findsNothing,
+      tester
+          .getTopLeft(
+            find.descendant(
+              of: find.byKey(RecipeIngredientTile.tileKey(0)),
+              matching: find.byType(Text),
+            ),
+          )
+          .dx,
+      tester.getTopLeft(find.text('Tomatenpasta')).dx,
     );
     expect(h.closed, isFalse);
-  });
-
-  group('the ingredient column', () {
-    double textLeft(WidgetTester tester, int index) => tester
-        .getTopLeft(
-          find.descendant(
-            of: find.byKey(RecipeIngredientTile.tileKey(index)),
-            matching: find.byType(Text),
-          ),
-        )
-        .dx;
-
-    testWidgets('starts at the text edge while the Vorrat holds none', (
-      tester,
-    ) async {
-      await _harness(tester);
-      await _open(tester);
-      await _real(tester);
-
-      for (final index in [0, 1]) {
-        expect(
-          tester
-              .widget<RecipeIngredientTile>(
-                find.byKey(RecipeIngredientTile.tileKey(index)),
-              )
-              .inStock,
-          isNull,
-        );
-      }
-      expect(
-        textLeft(tester, 0),
-        tester.getTopLeft(find.text('Tomatenpasta')).dx,
-      );
-      expect(textLeft(tester, 1), textLeft(tester, 0));
-    });
-
-    testWidgets('has the check column for every row once a line is in stock', (
-      tester,
-    ) async {
-      await _harness(tester, stock: [_pasta()]);
-      await _open(tester);
-      await _real(tester);
-
-      expect(
-        textLeft(tester, 0),
-        greaterThan(tester.getTopLeft(find.text('Tomatenpasta')).dx),
-      );
-      expect(textLeft(tester, 1), textLeft(tester, 0));
-    });
   });
 
   testWidgets('shows the food label of one estimated portion above the '

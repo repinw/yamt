@@ -33,7 +33,7 @@ void main() {
       expect(overview.recipes.single.inStock, isEmpty);
     });
 
-    group('recipe stock from the cook run', () {
+    group('B6: recipe stock claims nothing, whatever the cook run says', () {
       final recipe = preparedMealTestData(id: 't1').copyWith(
         recipeIngredients: const ['500 g Beans', '1 Onion', '2 Peppers'],
       );
@@ -63,7 +63,7 @@ void main() {
         expect(stockOf([run]), isEmpty);
       });
 
-      test('lists each line that is not ignored, assigned or not', () {
+      test('B6: stays empty even when the run assigned lines', () {
         final run = buildCookRun(
           lines: [
             cookLine(
@@ -78,7 +78,7 @@ void main() {
           ],
         );
 
-        expect(stockOf([run]), [true, false]);
+        expect(stockOf([run]), isEmpty);
       });
     });
 

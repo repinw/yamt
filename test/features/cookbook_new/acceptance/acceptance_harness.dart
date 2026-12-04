@@ -37,6 +37,7 @@ import 'package:yamt/features/inventory/domain/recipe_ai_assignment.dart';
 import 'package:yamt/features/inventory/domain/recipe_estimate.dart';
 import 'package:yamt/features/kitchen_utensils/data/kitchen_utensil_repository.dart';
 import 'package:yamt/features/recipes/data/cook_run_repository.dart';
+import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../../helpers/fake_kitchen_utensil_repository.dart';
@@ -108,6 +109,11 @@ Map<String, Object?> assignmentOf(
       },
   ],
 };
+
+/// [run] without its network picture: the fixture's `imageUrl` would start a
+/// 10 s timer of the network image widget that no test waits for.
+CookRun withoutPicture(CookRun run) =>
+    CookRun.fromJson({...run.toJson(), 'image_url': null});
 
 /// [recipe] with an estimate of one portion and the given macros.
 PreparedMeal withEstimate(

@@ -22,7 +22,7 @@ const _entries = <(String, String)>[
 
 /// The widget that holds the menu heading and its entries together.
 Finder _menu(WidgetTester tester) {
-  final heading = tester.element(find.text('Neues Rezept'));
+  final heading = tester.element(textIgnoringCase('Neues Rezept'));
   final entry = tester.element(find.text('Scannen'));
   final entryAncestors = <Element>{};
   entry.visitAncestorElements((element) {
@@ -59,8 +59,8 @@ void main() {
 
       await app.openNewRecipeMenu(tester);
 
-      expect(find.text('Neues Rezept'), findsOneWidget);
-      var previousY = tester.getTopLeft(find.text('Neues Rezept')).dy;
+      expect(textIgnoringCase('Neues Rezept'), findsOneWidget);
+      var previousY = tester.getTopLeft(textIgnoringCase('Neues Rezept')).dy;
       for (final (title, line) in _entries) {
         expect(find.text(title), findsOneWidget, reason: 'Entry "$title".');
         expect(find.text(line), findsOneWidget, reason: 'Line of "$title".');
@@ -84,7 +84,7 @@ void main() {
 
     await app.openNewRecipeMenu(tester);
 
-    expect(find.text('Neues Rezept'), findsOneWidget);
+    expect(textIgnoringCase('Neues Rezept'), findsOneWidget);
     expect(
       find.descendant(of: _menu(tester), matching: find.text('Frei kochen')),
       findsNothing,
@@ -187,11 +187,11 @@ void main() {
       final app = await CookbookAcceptance.open();
       await app.start(tester);
       await app.openNewRecipeMenu(tester);
-      expect(find.text('Neues Rezept'), findsOneWidget);
+      expect(textIgnoringCase('Neues Rezept'), findsOneWidget);
 
       await app.tapLabel(tester, 'Menü schließen');
 
-      expect(find.text('Neues Rezept'), findsNothing);
+      expect(textIgnoringCase('Neues Rezept'), findsNothing);
       expect(find.text('Scannen'), findsNothing);
       expect(find.text('Neues Rezept · 1 von 3'), findsNothing);
       expect(find.byType(AiChefSheet), findsNothing);

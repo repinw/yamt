@@ -21,7 +21,7 @@ void main() {
       await app.start(tester);
 
       expect(find.byType(CookbookPage), findsOneWidget);
-      expect(find.text('Ohne Rezept'), findsOneWidget);
+      expect(textIgnoringCase('Ohne Rezept'), findsOneWidget);
       expect(find.text('Frei kochen'), findsOneWidget);
       expect(find.text('Zutaten sagen oder schreiben'), findsOneWidget);
       expect(find.text('Neue Vorlage'), findsOneWidget);

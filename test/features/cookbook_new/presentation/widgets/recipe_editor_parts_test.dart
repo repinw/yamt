@@ -1,23 +1,15 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
-import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/features/cookbook_new/domain/recipe_editor_draft.dart';
 import 'package:yamt/features/cookbook_new/domain/recipe_ingredient_lines.dart';
-import 'package:yamt/features/cookbook_new/presentation/controllers/'
-    'recipe_editor_controller.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'recipe_editor_actions.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
-    'recipe_editor_line_row.dart';
+    'recipe_line_add_field.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
-    'recipe_editor_lines.dart';
-import 'package:yamt/features/inventory/data/'
-    'prepared_meal_template_repository.dart';
+    'recipe_line_list.dart';
 import 'package:yamt/l10n/app_localizations.dart';
-
-import '../../../../helpers/fake_prepared_meal_template_repository.dart';
 
 Widget _host(Widget child, {Widget? bottom}) => MaterialApp(
   locale: const Locale('en'),
@@ -89,150 +81,100 @@ void main() {
     });
   });
 
-  group('RecipeEditorLines', () {
-    const section = RecipeEditorSection.ingredients;
+  group('RecipeLineList and RecipeLineAddField', () {
+    const addKey = ValueKey<String>('add');
 
-    Future<ProviderContainer> pump(
-      WidgetTester tester, {
-      List<String> ingredients = const [],
-      List<String> steps = const [],
-      Widget? bottom,
+    /// A list of [initial] lines with an add field under it; `texts` holds
+    /// what the page knows.
+    Future<List<String>> pump(
+      WidgetTester tester,
+      List<String> initial, {
+      Size size = const Size(400, 500),
+      double barHeight = 0,
     }) async {
-      final container = ProviderContainer(
-        overrides: [
-          clockProvider.overrideWithValue(() => DateTime.utc(2026, 11, 12)),
-          preparedMealTemplateRepositoryProvider.overrideWithValue(
-            FakePreparedMealTemplateRepository(),
-          ),
-        ],
-      );
-      addTearDown(container.dispose);
-      final sub = container.listen(
-        recipeEditorControllerProvider('new', null),
-        (_, _) {},
-      );
-      addTearDown(sub.close);
-      await container.read(recipeEditorControllerProvider('new', null).future);
-      final controller = container.read(
-        recipeEditorControllerProvider('new', null).notifier,
-      );
-      for (final line in ingredients) {
-        controller.addLine(.ingredients, line);
-      }
-      for (final line in steps) {
-        controller.addLine(.steps, line);
-      }
-      final adds = {
-        for (final s in RecipeEditorSection.values) s: TextEditingController(),
-      };
-      addTearDown(() {
-        for (final c in adds.values) {
-          c.dispose();
-        }
-      });
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final texts = [...initial];
+      final adds = TextEditingController();
+      addTearDown(adds.dispose);
       await tester.pumpWidget(
-        UncontrolledProviderScope(
-          container: container,
-          child: _host(
-            SingleChildScrollView(
-              child: Consumer(
-                builder: (context, ref, _) => RecipeEditorLines(
-                  editorId: 'new',
-                  recipeId: null,
-                  draft: ref
-                      .watch(recipeEditorControllerProvider('new', null))
-                      .requireValue!
-                      .draft,
-                  addControllers: adds,
-                  onEditPendingChanged: (_) {},
-                ),
+        _host(
+          StatefulBuilder(
+            builder: (context, setState) => SingleChildScrollView(
+              child: Column(
+                children: [
+                  RecipeLineList(
+                    lines: [for (final t in texts) RecipeEditorLine(text: t)],
+                    onChanged: (index, text) => setState(() {
+                      if (text.isEmpty) {
+                        texts.removeAt(index);
+                      } else {
+                        texts[index] = text;
+                      }
+                    }),
+                    onRemove: (index) => setState(() => texts.removeAt(index)),
+                  ),
+                  RecipeLineAddField(
+                    fieldKey: addKey,
+                    controller: adds,
+                    hint: 'hint',
+                    addTooltip: 'Add',
+                    onAdd: (text) => setState(() => texts.add(text)),
+                  ),
+                ],
               ),
             ),
-            bottom: bottom,
           ),
+          bottom: SizedBox(height: barHeight),
         ),
       );
-      await tester.pump();
-      return container;
+      return texts;
     }
 
-    List<String> texts(ProviderContainer container, RecipeEditorSection s) =>
-        container
-            .read(recipeEditorControllerProvider('new', null))
-            .requireValue!
-            .draft
-            .linesOf(s)
-            .map((line) => line.text)
-            .toList();
-
-    testWidgets('typing in the field of a tapped line changes that line', (
+    testWidgets('typing in a line and pressing done changes that line', (
       tester,
     ) async {
-      final container = await pump(
-        tester,
-        ingredients: ['200 g Flour', '1 Onion'],
-      );
+      final texts = await pump(tester, ['200 g Flour', '1 Onion']);
 
-      await tester.tap(find.byKey(RecipeEditorLines.lineKey(section, 1)));
-      await tester.pump();
-      await tester.enterText(
-        find.byKey(RecipeEditorLineRow.fieldKey),
-        '2 Onions',
-      );
+      await tester.enterText(find.text('1 Onion'), '2 Onions');
       await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pumpAndSettle();
 
-      expect(texts(container, section), ['200 g Flour', '2 Onions']);
-      expect(find.byKey(RecipeEditorLineRow.fieldKey), findsNothing);
+      expect(texts, ['200 g Flour', '2 Onions']);
     });
 
-    testWidgets('the remove button removes the line and the snack bar '
-        'brings it back where it stood', (tester) async {
-      final container = await pump(
-        tester,
-        ingredients: ['200 g Flour', '1 Onion', 'Salt'],
-      );
+    testWidgets('the remove button removes its line', (tester) async {
+      final texts = await pump(tester, ['200 g Flour', '1 Onion', 'Salt']);
 
-      await tester.tap(find.byKey(RecipeEditorLines.lineKey(section, 1)));
-      await tester.pump();
-      await tester.tap(find.byKey(RecipeEditorLineRow.removeKey));
+      await tester.tap(find.byTooltip('Remove').at(1));
       await tester.pumpAndSettle();
 
-      expect(texts(container, section), ['200 g Flour', 'Salt']);
-      expect(find.byKey(RecipeEditorLines.removedKey), findsOneWidget);
-
-      await tester.tap(find.text('Undo'));
-      await tester.pumpAndSettle();
-
-      expect(texts(container, section), ['200 g Flour', '1 Onion', 'Salt']);
+      expect(texts, ['200 g Flour', 'Salt']);
+      expect(find.text('1 Onion'), findsNothing);
     });
 
-    testWidgets('an emptied field removes the line', (tester) async {
-      final container = await pump(tester, steps: ['Knead', 'Bake']);
+    testWidgets('an emptied line goes away', (tester) async {
+      final texts = await pump(tester, ['Knead', 'Bake']);
 
-      await tester.tap(
-        find.byKey(RecipeEditorLines.lineKey(RecipeEditorSection.steps, 0)),
-      );
-      await tester.pump();
-      await tester.enterText(find.byKey(RecipeEditorLineRow.fieldKey), '  ');
+      await tester.enterText(find.text('Knead'), '  ');
       await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pumpAndSettle();
 
-      expect(texts(container, RecipeEditorSection.steps), ['Bake']);
+      expect(texts, ['Bake']);
     });
 
     testWidgets('the add field stays in view above the bottom bar after '
         'each added line', (tester) async {
-      tester.view.physicalSize = const Size(400, 500);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
       const barHeight = 120.0;
-      final container = await pump(
-        tester,
-        ingredients: ['a', 'b', 'c', 'd', 'e'],
-        bottom: const SizedBox(height: barHeight),
-      );
-      final field = find.byKey(RecipeEditorLines.addKey(section));
+      final texts = await pump(tester, [
+        'a',
+        'b',
+        'c',
+        'd',
+        'e',
+      ], barHeight: barHeight);
+      final field = find.byKey(addKey);
       await tester.ensureVisible(field);
       await tester.pumpAndSettle();
 
@@ -245,16 +187,17 @@ void main() {
         expect(rect.top, greaterThanOrEqualTo(0));
         expect(rect.bottom, lessThanOrEqualTo(500 - barHeight));
       }
-      expect(texts(container, section), [
-        'a',
-        'b',
-        'c',
-        'd',
-        'e',
-        'f',
-        'g',
-        'h',
-      ]);
+      expect(texts, ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']);
+    });
+
+    testWidgets('an empty add field adds nothing', (tester) async {
+      final texts = await pump(tester, ['a']);
+
+      await tester.enterText(find.byKey(addKey), '   ');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+
+      expect(texts, ['a']);
     });
   });
 }

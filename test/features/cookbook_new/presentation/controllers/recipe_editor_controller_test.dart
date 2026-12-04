@@ -328,6 +328,91 @@ void main() {
       expect(setup.draft()!.ingredients.map((line) => line.text), ['Meersalz']);
     });
 
+    group('addIngredients', () {
+      List<String> texts(_Setup setup) =>
+          setup.draft()!.ingredients.map((line) => line.text).toList();
+
+      test('a typed line without a separator is one line, no split', () {
+        final setup = _Setup();
+
+        setup.controller().addIngredients(' 200 g Nudeln ');
+
+        expect(texts(setup), ['200 g Nudeln']);
+        expect(setup.editor()!.split, isNull);
+      });
+
+      test('a comma or semicolon splits it and remembers the typed text', () {
+        final setup = _Setup();
+
+        setup.controller().addIngredients('200 g Nudeln, 1 Dose Mais; Salz');
+
+        expect(texts(setup), ['200 g Nudeln', '1 Dose Mais', 'Salz']);
+        expect(setup.editor()!.split, (
+          text: '200 g Nudeln, 1 Dose Mais; Salz',
+          count: 3,
+        ));
+      });
+
+      test('a decimal comma does not split', () {
+        final setup = _Setup();
+
+        setup.controller().addIngredients('0,5 l Milch');
+
+        expect(texts(setup), ['0,5 l Milch']);
+        expect(setup.editor()!.split, isNull);
+      });
+
+      test('a blank text adds nothing and keeps an earlier split', () {
+        final setup = _Setup();
+        setup.controller()
+          ..addIngredients('a, b')
+          ..addIngredients('  ');
+
+        expect(texts(setup), ['a', 'b']);
+        expect(setup.editor()!.split, isNotNull);
+      });
+
+      test('mergeSplit puts the split lines back as the typed line', () {
+        final setup = _Setup();
+        setup.controller()
+          ..addLine(.ingredients, 'Salz')
+          ..addIngredients('Mehl, Zucker')
+          ..mergeSplit();
+
+        expect(texts(setup), ['Salz', 'Mehl, Zucker']);
+        expect(setup.editor()!.split, isNull);
+      });
+
+      test('mergeSplit without a split changes nothing', () {
+        final setup = _Setup();
+        setup.controller()
+          ..addIngredients('Mehl')
+          ..mergeSplit();
+
+        expect(texts(setup), ['Mehl']);
+      });
+
+      test('every other change of the draft ends the split', () {
+        void Function(RecipeEditorController) change(int i) => switch (i) {
+          0 => (c) => c.setName('Suppe'),
+          1 => (c) => c.setPortions(4),
+          2 => (c) => c.addLine(.steps, 'Kochen'),
+          3 => (c) => c.setLine(.ingredients, 0, 'Reis'),
+          4 => (c) => c.removeLine(.ingredients, 0),
+          _ => (c) => c.addIngredients('Honig'),
+        };
+        for (var i = 0; i < 6; i++) {
+          final setup = _Setup();
+          final controller = setup.controller()..addIngredients('a, b');
+          expect(setup.editor()!.split, isNotNull);
+
+          change(i)(controller);
+
+          expect(setup.editor()!.split, isNull, reason: 'change $i');
+        }
+      });
+    });
+
     test('paste says empty for a blank text and does not ask the AI', () async {
       final setup = _Setup();
 

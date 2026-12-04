@@ -560,5 +560,48 @@ void main() {
       expect(copy.ingredients, draft.ingredients);
       expect(copy.steps, draft.steps);
     });
+
+    group('withLastIngredientsMerged', () {
+      test('replaces the last lines by the one typed line', () {
+        final draft = const RecipeEditorDraft(
+          ingredients: [RecipeEditorLine(text: 'Salz')],
+        ).withAddedLines(.ingredients, ['Mehl', 'Zucker']);
+
+        final merged = draft.withLastIngredientsMerged(2, 'Mehl, Zucker');
+
+        expect(merged.ingredients.map((line) => line.text), [
+          'Salz',
+          'Mehl, Zucker',
+        ]);
+      });
+
+      test('leaves the steps and the name alone', () {
+        final draft = const RecipeEditorDraft(name: 'Brot')
+            .withAddedLines(.steps, ['Kneten'])
+            .withAddedLines(.ingredients, ['Mehl', 'Zucker']);
+
+        final merged = draft.withLastIngredientsMerged(2, 'Mehl, Zucker');
+
+        expect(merged.name, 'Brot');
+        expect(merged.steps.map((line) => line.text), ['Kneten']);
+        expect(merged.ingredients.map((line) => line.text), ['Mehl, Zucker']);
+      });
+
+      test('a count of all lines leaves only the typed line', () {
+        final draft = const RecipeEditorDraft().withAddedLines(.ingredients, [
+          'a',
+          'b',
+          'c',
+        ]);
+
+        expect(
+          draft
+              .withLastIngredientsMerged(3, 'a, b, c')
+              .ingredients
+              .map((line) => line.text),
+          ['a, b, c'],
+        );
+      });
+    });
   });
 }
