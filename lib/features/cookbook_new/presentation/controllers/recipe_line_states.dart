@@ -189,6 +189,18 @@ RecipeLineOwnAmount? _ownAmount(CookRunLine line, int portions) {
 int? _recipeLineIndex(String lineId) =>
     lineId.startsWith('line-') ? int.tryParse(lineId.substring(5)) : null;
 
+/// The state of the line [index] in [states], `null` when the run has none
+/// there or took another [ingredient] at that index: a shifted or renamed line
+/// shows no state rather than another food's.
+RecipeLineState? recipeLineStateAt(
+  Map<int, RecipeLineState>? states,
+  int index,
+  String ingredient,
+) => switch (states?[index]) {
+  final state? when state.text == ingredient => state,
+  _ => null,
+};
+
 /// How many lines of [states] are ready, on the shopping list (also those
 /// whose rest waits there), left out by the cook, and open. A line that does
 /// not count in the nutrition counts nowhere.

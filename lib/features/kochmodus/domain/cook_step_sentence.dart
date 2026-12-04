@@ -19,12 +19,12 @@ List<CookSentencePart> cookStepSentence(
   final found = <({int start, int end, String amount})>[];
   for (final (:mention, :amount) in mentions) {
     if (mention.isEmpty || amount == null || amount.isEmpty) continue;
-    var start = step.indexOf(mention);
+    var start = _wordStart(step, mention, 0);
     while (start >= 0 &&
         found.any(
           (other) => start < other.end && other.start < start + mention.length,
         )) {
-      start = step.indexOf(mention, start + 1);
+      start = _wordStart(step, mention, start + 1);
     }
     if (start >= 0) {
       found.add((start: start, end: start + mention.length, amount: amount));
@@ -43,3 +43,20 @@ List<CookSentencePart> cookStepSentence(
   }
   return parts.isEmpty ? [(text: step, marked: false)] : parts;
 }
+
+// The first place of [mention] in [step] from [from] on that no letter stands
+// directly before or after ("Salz" is not in "Salzwasser"); -1 without one.
+int _wordStart(String step, String mention, int from) {
+  var start = step.indexOf(mention, from);
+  while (start >= 0 &&
+      (_isLetterAt(step, start - 1) ||
+          _isLetterAt(step, start + mention.length))) {
+    start = step.indexOf(mention, start + 1);
+  }
+  return start;
+}
+
+bool _isLetterAt(String text, int index) =>
+    index >= 0 && index < text.length && _letter.hasMatch(text[index]);
+
+final _letter = RegExp(r'\p{L}', unicode: true);

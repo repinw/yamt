@@ -100,9 +100,13 @@ class RecipeAssignmentService {
     final recipe = (await _templates.readAll()).firstWhereOrNull(
       (t) => t.id == recipeId,
     );
-    if (recipe == null) {
-      return false;
-    }
+    return recipe != null && await assignRecipe(recipe);
+  }
+
+  /// Assigns [recipe] as it is known to the caller, which spares [assign]'s
+  /// read of every recipe; the answer is only saved when the saved recipe
+  /// still has these lines and steps. Otherwise as [assign].
+  Future<bool> assignRecipe(PreparedMeal recipe) async {
     if (!recipe.needsRecipeAssignment) {
       return true;
     }

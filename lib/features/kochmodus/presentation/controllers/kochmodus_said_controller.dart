@@ -86,6 +86,8 @@ CookRun _undone(CookRun run, KochmodusSaid said, CookRefill refill) =>
 
 // [run] with the amount [before] had on its line, when [after] changed it.
 CookRun _withAmountOf(CookRun run, CookRunLine before, CookRunLine after) =>
-    before.amount == after.amount && before.amountUnit == after.amountUnit
+    before.amount == after.amount &&
+        before.amountPortions == after.amountPortions &&
+        before.amountUnit == after.amountUnit
     ? run
-    : run.withAmount(before.id, before.amount, unit: before.amountUnit);
+    : run.withAmountOf(before);

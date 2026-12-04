@@ -98,6 +98,10 @@ KochmodusLineView kochmodusLineView(
     ),
     parsed: parsed,
     need: need,
+    replaced:
+        line.amount != null &&
+        parsed != null &&
+        (need?.amount != parsed.amount || need?.unit != parsed.unit),
     roughNeed: rough,
     shown: shown,
     amountUnit: need?.unit ?? cookOwnAmountUnit(first),

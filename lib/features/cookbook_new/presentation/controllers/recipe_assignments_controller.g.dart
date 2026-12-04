@@ -18,6 +18,10 @@ part of 'recipe_assignments_controller.dart';
 /// an unusable answer stops the sweep for this app run, since the next
 /// recipe would fail too.
 ///
+/// The sweep waits for the update status and stays off while the app needs an
+/// update (see `architecture/hygiene.md`); [assignSaved], which the cook's own
+/// save asks for, does not wait.
+///
 /// The state holds the id of every saved recipe that [assignSaved] could not
 /// assign, in the order it happened; the listener tells the cook.
 
@@ -35,6 +39,10 @@ final recipeAssignmentsControllerProvider =
 /// an unusable answer stops the sweep for this app run, since the next
 /// recipe would fail too.
 ///
+/// The sweep waits for the update status and stays off while the app needs an
+/// update (see `architecture/hygiene.md`); [assignSaved], which the cook's own
+/// save asks for, does not wait.
+///
 /// The state holds the id of every saved recipe that [assignSaved] could not
 /// assign, in the order it happened; the listener tells the cook.
 final class RecipeAssignmentsControllerProvider
@@ -48,6 +56,10 @@ final class RecipeAssignmentsControllerProvider
   /// lives, which is until the next app start. The first failure that is not
   /// an unusable answer stops the sweep for this app run, since the next
   /// recipe would fail too.
+  ///
+  /// The sweep waits for the update status and stays off while the app needs an
+  /// update (see `architecture/hygiene.md`); [assignSaved], which the cook's own
+  /// save asks for, does not wait.
   ///
   /// The state holds the id of every saved recipe that [assignSaved] could not
   /// assign, in the order it happened; the listener tells the cook.
@@ -79,7 +91,7 @@ final class RecipeAssignmentsControllerProvider
 }
 
 String _$recipeAssignmentsControllerHash() =>
-    r'6da017d2ada756d065e3764142d3b9d2ad4e2b7d';
+    r'a48fb3ff1c91b2a6ee01801c7b95c9ea543e4925';
 
 /// Asks the AI for the symbols and the step assignment of every saved recipe
 /// and Vorlage that lacks them: those saved by any flow, those from before
@@ -90,6 +102,10 @@ String _$recipeAssignmentsControllerHash() =>
 /// lives, which is until the next app start. The first failure that is not
 /// an unusable answer stops the sweep for this app run, since the next
 /// recipe would fail too.
+///
+/// The sweep waits for the update status and stays off while the app needs an
+/// update (see `architecture/hygiene.md`); [assignSaved], which the cook's own
+/// save asks for, does not wait.
 ///
 /// The state holds the id of every saved recipe that [assignSaved] could not
 /// assign, in the order it happened; the listener tells the cook.

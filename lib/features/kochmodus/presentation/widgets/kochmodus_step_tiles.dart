@@ -94,11 +94,7 @@ class _Tile extends StatelessWidget {
           : InventoryAmountUnit.gram,
     );
     final recipe = line.parsed;
-    final replaced =
-        line.line.amount != null &&
-            recipe != null &&
-            (line.need?.amount != recipe.amount ||
-                line.need?.unit != recipe.unit)
+    final replaced = line.replaced && recipe != null
         ? l10n.kochmodusTileReplacedState(kochmodusNeedText(l10n, recipe))
         : null;
     final toWeigh = replaced ?? l10n.kochmodusTileWeighState;

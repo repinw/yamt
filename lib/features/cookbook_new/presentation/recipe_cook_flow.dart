@@ -39,12 +39,12 @@ abstract final class RecipeCookFlow {
   }
 
   /// Opens "Zuweisen" of the recipe [recipeId] for [portions] portions at
-  /// the ingredient [line] (its index in the recipe). The tap itself chooses
-  /// no Vorrat item.
+  /// the ingredient [line] (its index in the recipe), or at none for `null`.
+  /// The tap itself chooses no Vorrat item.
   static void openLine({
     required BuildContext context,
     required String recipeId,
-    required int line,
+    required int? line,
     required int portions,
   }) {
     if (!(ModalRoute.of(context)?.isCurrent ?? false)) {

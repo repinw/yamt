@@ -53,12 +53,15 @@ import 'package:yamt/features/recipes/domain/template_ingredient_requirement.dar
 
 /// Whether the amount of [line] counts in [measure], the measure of a said
 /// amount ([parseCookSaidMeasure]), so that the said amount can replace it:
-/// "EL" for "2 EL Mayonnaise", not for "20 g Öl" or "1 TL Salz".
+/// "EL" or "Esslöffel" for "2 EL Mayonnaise", not for "20 g Öl" or "1 TL Salz".
 bool cookLineCountsIn(CookRunLine line, String measure) {
-  final read = readCookLineText(const TemplateIngredientParser(), line.text);
+  const parser = TemplateIngredientParser();
+  final read = readCookLineText(parser, line.text);
+  final label = read?.countMeasureLabel;
   return read != null &&
       read.unit == TemplateIngredientUnit.piece &&
-      read.countMeasureLabel?.trim().toLowerCase() == measure.toLowerCase();
+      label != null &&
+      parser.sameCountMeasure(label, measure);
 }
 
 // "30 g" alone leaves the unit as its name, which is no food.
