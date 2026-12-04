@@ -17,6 +17,7 @@ import 'package:yamt/features/app_update/application/'
     'app_client_version_record.dart';
 import 'package:yamt/features/app_update/presentation/widgets/'
     'app_update_hint_listener.dart';
+import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_assignment_listener.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/shared_recipe_listener.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_pace_notification_listener.dart';
 import 'package:yamt/features/home_widget/application/'
@@ -125,8 +126,10 @@ class _YAMTState extends ConsumerState<YAMT> {
                         onReceiptSaved: () =>
                             ref.invalidate(inventoryItemsControllerProvider),
                         child: SharedRecipeListener(
-                          child: RecipeReminderPlanListener(
-                            child: child ?? const SizedBox.shrink(),
+                          child: RecipeAssignmentListener(
+                            child: RecipeReminderPlanListener(
+                              child: child ?? const SizedBox.shrink(),
+                            ),
                           ),
                         ),
                       ),
