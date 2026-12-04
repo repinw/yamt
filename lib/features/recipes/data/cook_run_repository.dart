@@ -3,12 +3,14 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:collection/collection.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:uuid/uuid.dart';
 import 'package:yamt/core/data/firestore_json_normalizer.dart';
 import 'package:yamt/core/data/firestore_offline_writes.dart';
 import 'package:yamt/core/data/sealed_collection.dart';
 import 'package:yamt/core/data/sealed_document.dart';
 import 'package:yamt/core/utils/log_failure.dart';
 import 'package:yamt/features/household/application/household_data_scope.dart';
+import 'package:yamt/features/recipes/data/cook_run_own_write.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/recipes_exceptions.dart';
 
@@ -16,23 +18,11 @@ part 'cook_run_repository.g.dart';
 
 const _logName = 'CookRunRepository';
 
-/// A write of this repository, which the local cache may not show yet.
-typedef _OwnWrite = ({
-  /// The stored documents it replaces. A read that returns one of them ran
-  /// before the write was applied; the seal's random nonce makes them unique.
-  List<Map<String, dynamic>> replaced,
+/// The plaintext field next to the payload that holds a run's generation.
+const _generationField = 'generation';
 
-  /// The stored document it wrote.
-  Map<String, dynamic> sealed,
-
-  /// The run it wrote.
-  CookRun run,
-
-  /// The document [CookRunRepository.create] wrote while it may not have
-  /// landed yet: until its commit completes or a read shows a document of
-  /// the run, a read of none ran before it. `null` after that.
-  Map<String, dynamic>? created,
-});
+/// The server rejected a create or a change of the run `id`.
+typedef CookRunRejection = ({String id, bool created});
 
 /// The cook run repository of the active household.
 @riverpod
@@ -40,29 +30,34 @@ CookRunRepository cookRunRepository(Ref ref) {
   return CookRunRepository(scope: ref.watch(householdDataScopeProvider));
 }
 
-/// Stores the cook runs of a household, one encrypted document per run
-/// without plaintext fields.
+/// Stores the cook runs of a household, one encrypted document per run plus
+/// a plaintext `generation`.
 ///
 /// A run is written whole once by [create]. After that every write is a
 /// [mutate]: a change applied to the freshest local copy, one after another,
 /// written with `update`, so a run that another device ended never comes
 /// back. When two devices change the same line at once, the later wins.
 ///
+/// The next cooking of a recipe reuses the run id, so a change of the ended
+/// cooking that waits offline would land on it. So [create] stores a random
+/// `generation`, every [mutate] sends the one it read, and the rules refuse
+/// a change with another one.
+///
 /// A commit is only posted, so a read right after it can overtake it. A
 /// [mutate] or [load] whose read still returns a document this instance
 /// already replaced goes on from the run it wrote; any other document wins,
 /// because the write landed or another device wrote. So does a read of no
 /// document right after [create], until the create's commit completes or a
-/// read shows the run: only after that does no document mean the run is gone.
-/// A change that changes nothing writes nothing.
+/// read shows the run: only then does no document mean the run is gone. A
+/// change that changes nothing writes nothing.
 ///
 /// The write order, [pending] and the own writes hold per instance, so they
-/// end with the household's scope. The provider is auto-dispose, so a caller
+/// end with the household's scope. The provider is auto-dispose: a caller
 /// keeps it alive (`ref.keepAlive()`, closed in `finally`) until its writes
 /// are staged.
 ///
 /// The scope is `null` while signed out or while the household key is not
-/// ready. Reads then return no runs and writes throw a [StateError].
+/// ready: reads then return no runs and writes throw a [StateError].
 class CookRunRepository {
   /// Creates the repository for [scope].
   new({required HouseholdDataScope? scope})
@@ -78,12 +73,11 @@ class CookRunRepository {
 
   final SealedCollection? _collection;
   Future<void> _writeBarrier = Future<void>.value();
-  final _ownWrites = <String, _OwnWrite>{};
-  final _rejected = StreamController<String>.broadcast(sync: true);
+  final _ownWrites = <String, CookRunOwnWrite>{};
+  final _rejected = StreamController<CookRunRejection>.broadcast(sync: true);
 
-  /// The ids of runs whose create or change the server rejected; the local
-  /// cache then rolls the write back.
-  Stream<String> get rejected => _rejected.stream;
+  /// The writes the server rejected; the local cache rolls them back.
+  Stream<CookRunRejection> get rejected => _rejected.stream;
 
   /// Completes when every write started so far is staged.
   Future<void> get pending => _writeBarrier;
@@ -124,13 +118,15 @@ class CookRunRepository {
     );
   }
 
-  /// Writes the new [run]. Firestore queues the write offline, so this does
-  /// not wait for the server; a later rejection is logged and reported on
-  /// [rejected]. It replaces a
-  /// run with the same id, so a caller opens an existing run instead (a
-  /// recipe has one run per household).
+  /// Writes the new [run] with a new generation. Firestore queues the write
+  /// offline, so this does not wait for the server; a later rejection is
+  /// logged and reported on [rejected]. It replaces a run with the same id,
+  /// so a caller opens an existing run (a recipe has one per household).
   Future<void> create(CookRun run) => _queue((collection) async {
-    final sealed = await collection.seal(run.id, run.toJson());
+    final sealed = {
+      ...await collection.seal(run.id, run.toJson()),
+      _generationField: const Uuid().v4(),
+    };
     _ownWrites[run.id] = (
       replaced: const [],
       sealed: sealed,
@@ -144,16 +140,16 @@ class CookRunRepository {
         (_) => _landed(run.id, sealed),
         onError: (Object error, StackTrace stackTrace) {
           _log('Server rejected cook run ${run.id}.', error, stackTrace);
-          _reject(run.id);
+          _reject(run.id, created: true);
         },
       ),
     );
   });
 
   /// Applies [change] to the freshest local copy of the run [id] and writes
-  /// the result, after every earlier write of this repository. Returns the
-  /// changed run. Throws a [CookRunGoneException] when the run is gone;
-  /// then nothing is written. A later rejection is reported on [rejected].
+  /// the result, after every earlier write of this repository; returns the
+  /// changed run. Throws a [CookRunGoneException] when the run is gone, then
+  /// writes nothing. A later rejection is reported on [rejected].
   Future<CookRun> mutate(String id, CookRun Function(CookRun run) change) =>
       _queue((collection) async {
         final reference = collection.reference.doc(id);
@@ -169,7 +165,12 @@ class CookRunRepository {
           throw ArgumentError.value(changed.id, 'change', 'changed the id');
         }
         if (changed == run) return run;
-        final sealed = await collection.seal(id, changed.toJson());
+        final generation = (ownWrite?.sealed ?? stored)?[_generationField];
+        final sealed = {
+          ...await collection.seal(id, changed.toJson()),
+          // Temporary compatibility, added in 3.11.2; remove past min_version.
+          _generationField: ?generation,
+        };
         _ownWrites[id] = (
           replaced: ownWrite == null
               ? [?stored]
@@ -211,7 +212,7 @@ class CookRunRepository {
   // The last write of the run [id] when the read that returned [stored] ran
   // before that write was applied. A read of no document did so only while
   // the run's create may not have landed; a read of one shows it landed.
-  _OwnWrite? _notAppliedYet(String id, Map<String, dynamic>? stored) {
+  CookRunOwnWrite? _notAppliedYet(String id, Map<String, dynamic>? stored) {
     final ownWrite = _ownWrites[id];
     if (ownWrite == null) {
       return null;
@@ -254,15 +255,14 @@ class CookRunRepository {
       batch,
       failureMessage: 'Server rejected cook run $id.',
       logName: _logName,
-      onFailure: (_) => _reject(id),
+      onFailure: (_) => _reject(id, created: false),
     );
   }
 
-  // The server rejected a write of the run [id]: what this instance wrote
-  // of it no longer stands.
-  void _reject(String id) {
+  // What this instance wrote of the run [id] no longer stands.
+  void _reject(String id, {required bool created}) {
     _ownWrites.remove(id);
-    _rejected.add(id);
+    _rejected.add((id: id, created: created));
   }
 
   SealedCollection _require() {

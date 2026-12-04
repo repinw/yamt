@@ -21,7 +21,7 @@ class FakeCookRunRepository implements CookRunRepository {
   Future<void> get pending => Future<void>.value();
 
   @override
-  Stream<String> get rejected => const Stream.empty();
+  Stream<CookRunRejection> get rejected => const Stream.empty();
 
   @override
   Stream<List<CookRun>> watchAll() {
