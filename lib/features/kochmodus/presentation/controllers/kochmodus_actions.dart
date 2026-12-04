@@ -155,33 +155,47 @@ extension KochmodusActions on KochmodusController {
 
   /// Takes the line [said] while cooking: a weight that names an assigned
   /// line ("30 g Öl", see `parseCookSaidWeight`, `cookLineForFood`) adds to
-  /// what that line weighed, because it went in in several goes; anything
-  /// else becomes a new line. [items] is the Vorrat by id; names match in
-  /// the language [localeCode]. Returns what it did, for "nein"; `null` when
-  /// it failed.
+  /// what that line weighed, because it went in in several goes; an amount in
+  /// the spoon or measure of an assigned line ("3 EL Mayo" for "2 EL
+  /// Mayonnaise", see `parseCookSaidMeasure`) replaces that line's amount, it
+  /// is not added;
+  /// anything else becomes a new line. [items] is the Vorrat by id; names
+  /// match in the language [localeCode]. Returns what it did, for "nein";
+  /// `null` when it failed.
   Future<KochmodusSaid?> takeSaid(
     String said, {
     required Map<String, InventoryItem> items,
     required String localeCode,
   }) async {
     final weight = parseCookSaidWeight(said);
+    final count = weight == null ? parseCookSaidMeasure(said) : null;
     final added = kochmodusNewLine(said, CookLineOrigin.cooking);
     KochmodusSaid? taken;
     final done = await change((run) {
-      final line = weight == null
+      final name = weight?.name ?? count?.name;
+      final food = name == null
           ? null
           : cookLineForFood(
-              weight.name,
+              name,
               lines: run.lines,
               items: items,
               localeCode: localeCode,
             );
-      final changed = weight == null || line == null
-          ? run.addLine(added)
-          : _refillLine(
-              run.weigh(line.id, (line.weighed ?? 0) + weight.grams),
-              line.id,
-            );
+      // A said measure replaces only the amount of a line in that measure.
+      final line = count != null && food != null
+          ? (cookLineCountsIn(food, count.measure) ? food : null)
+          : food;
+      final changed = switch ((weight, count, line)) {
+        (final weight?, _, final line?) => _refillLine(
+          run.weigh(line.id, (line.weighed ?? 0) + weight.grams),
+          line.id,
+        ),
+        (_, final count?, final line?) => _refillLine(
+          run.withAmount(line.id, count.amount),
+          line.id,
+        ),
+        _ => run.addLine(added),
+      };
       final id = line?.id ?? added.id;
       taken = (lineId: id, before: line, after: changed.lineOf(id)!);
       return changed;

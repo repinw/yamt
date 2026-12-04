@@ -6,6 +6,7 @@ import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_contr
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_target.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_changes.dart';
+import 'package:yamt/features/recipes/domain/cook_run_line.dart';
 
 part 'kochmodus_said_controller.g.dart';
 
@@ -66,15 +67,25 @@ class KochmodusSaidController extends _$KochmodusSaidController {
 }
 
 // [run] without what [said] did: its new line gone, or its assigned line
-// weighed and taking as before ([refill]).
+// weighed, counted and taking as before ([refill]).
 CookRun _undone(CookRun run, KochmodusSaid said, CookRefill refill) =>
     switch (said.before) {
       null => run.removeLine(said.lineId),
       final before => cookRefillLine(
-        run
-            .weigh(before.id, before.weighed)
-            .settle(before.id, before.settlement),
+        _withAmountOf(
+          run
+              .weigh(before.id, before.weighed)
+              .settle(before.id, before.settlement),
+          before,
+          said.after,
+        ),
         before.id,
         refill,
       ),
     };
+
+// [run] with the amount [before] had on its line, when [after] changed it.
+CookRun _withAmountOf(CookRun run, CookRunLine before, CookRunLine after) =>
+    before.amount == after.amount && before.amountUnit == after.amountUnit
+    ? run
+    : run.withAmount(before.id, before.amount, unit: before.amountUnit);

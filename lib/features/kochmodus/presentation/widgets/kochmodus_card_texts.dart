@@ -3,15 +3,16 @@ import 'package:yamt/features/kochmodus/presentation/models/kochmodus_line_view.
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_amount_text.dart';
 import 'package:yamt/features/recipes/domain/cook_line_measure.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
+import 'package:yamt/features/recipes/domain/template_ingredient_requirement.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// One calm line on the card of a line; `warn` for what is missing.
 typedef KochmodusCardHint = ({String text, bool warn});
 
-/// What the card of [line] says large: the amount ("250 g", "3", "≈ 20 g",
-/// "1 Prise", what was weighed) and the food under it ("Mehl", "Butter zum
-/// Braten", "Salz"). A text with a measure of its own that cannot be split
-/// safely stays whole as the name, without an amount.
+/// What the card of [line] says large: the amount ("250 g", "3", "1 Dose",
+/// "≈ 20 g", "1 Prise", what was weighed) and the food under it ("Mehl",
+/// "Butter zum Braten", "Salz"). A text with a measure of its own that cannot
+/// be split safely stays whole as the name, without an amount.
 ({String? amount, String name}) kochmodusCardTitle(
   AppLocalizations l10n,
   KochmodusLineView line,
@@ -20,20 +21,51 @@ typedef KochmodusCardHint = ({String text, bool warn});
   final text = line.line.text.trim();
   final weighed = line.weighsInstead ? line.line.weighed : null;
   if (weighed != null) {
-    return (amount: l10n.cookAmountGrams('$weighed'), name: need?.name ?? text);
+    return (
+      amount: l10n.cookAmountGrams('$weighed'),
+      name: need == null ? text : kochmodusNeedParts(l10n, need).name,
+    );
   }
   // A rough weight adds nothing to a text with its own measure.
   if (need != null && !(line.roughNeed && cookTextStartsWithMeasure(text))) {
-    final amount = kochmodusNeedText(l10n, need);
+    final (:amount, :name) = kochmodusNeedParts(l10n, need);
     return (
       amount: line.roughNeed ? l10n.eatPageApprox(amount) : amount,
-      name: need.name,
+      name: name,
     );
   }
   final measure = cookTextMeasure(text);
   return measure == null
       ? (amount: null, name: line.text)
       : (amount: measure.measure, name: measure.food);
+}
+
+/// [need] as its amount and its food: "1 Dose" and "Mais" for "1 Dose Mais",
+/// "2 EL" and "Mayonnaise", "500 g" and "Hack". A measure word the parser
+/// left in the name of a count ("Dose") goes to the amount.
+({String amount, String name}) kochmodusNeedParts(
+  AppLocalizations l10n,
+  TemplateIngredientRequirement need,
+) {
+  final amount = kochmodusNeedText(l10n, need);
+  final measure =
+      need.unit == TemplateIngredientUnit.piece &&
+          need.countMeasureLabel == null
+      ? cookTextMeasure(need.name)
+      : null;
+  return measure == null
+      ? (amount: amount, name: need.name)
+      : (amount: '$amount ${measure.measure}', name: measure.food);
+}
+
+/// The amount [line] has in this cooking, as a step's sentence says it before
+/// the food it names ("1 Dose", "2 EL"); `null` for a line without an amount
+/// and one with only the recipe's rough weight.
+String? kochmodusSentenceAmount(AppLocalizations l10n, KochmodusLineView line) {
+  final need = line.shown;
+  return need == null || line.roughNeed
+      ? null
+      : kochmodusNeedParts(l10n, need).amount;
 }
 
 /// What the card of [line] asks or says in small capitals, before they are

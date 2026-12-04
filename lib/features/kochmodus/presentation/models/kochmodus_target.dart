@@ -1,5 +1,7 @@
+import 'package:collection/collection.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:yamt/features/kochmodus/application/cook_run_start_service.dart';
+import 'package:yamt/features/recipes/domain/cook_run.dart';
 
 part 'kochmodus_target.freezed.dart';
 
@@ -26,5 +28,14 @@ sealed class KochmodusTarget with _$KochmodusTarget {
     KochmodusRecipeTarget(:final recipeId) => cookRecipeRunId(recipeId),
     KochmodusRunTarget(:final runId) ||
     KochmodusFreeTarget(:final runId) => runId,
+  };
+
+  /// The recipe the page cooks: the recipe itself, or that of the run among
+  /// [runs]; `null` for free cooking and a run that is not there. A run reads
+  /// its recipe for the AI assignment of symbols and steps.
+  String? recipeIdIn(List<CookRun> runs) => switch (this) {
+    KochmodusRecipeTarget(:final recipeId) => recipeId,
+    KochmodusRunTarget() || KochmodusFreeTarget() =>
+      runs.firstWhereOrNull((run) => run.id == cookRunId)?.recipeId,
   };
 }

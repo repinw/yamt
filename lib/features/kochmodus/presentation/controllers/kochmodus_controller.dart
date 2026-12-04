@@ -6,6 +6,7 @@ import 'package:yamt/core/utils/log_failure.dart';
 import 'package:yamt/core/utils/serialized_mutation_queue.dart';
 import 'package:yamt/features/inventory/application/inventory_quick_eat_data_providers.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/inventory/domain/recipe_ai_assignment.dart';
 import 'package:yamt/features/kitchen_utensils/application/kitchen_utensil_list_provider.dart';
 import 'package:yamt/features/kitchen_utensils/domain/kitchen_utensil.dart';
 import 'package:yamt/features/kochmodus/application/cook_recipe_source.dart';
@@ -53,18 +54,13 @@ class KochmodusController extends _$KochmodusController {
   List<KitchenUtensil> _utensils = const [];
   late TemplateIngredientParser _parser;
   late CookRunStartService _start;
+  RecipeAiAssignment? _assignment;
 
   @override
   FutureOr<KochmodusView?> build(KochmodusTarget target) {
     final runsValue = ref.watch(cookRunsProvider);
     final itemsValue = ref.watch(inventoryQuickEatItemsProvider);
     final utensilsValue = ref.watch(kitchenUtensilListProvider);
-    final templateValue = switch (target) {
-      KochmodusRecipeTarget(:final recipeId) => ref.watch(
-        cookRecipeTemplateProvider(recipeId),
-      ),
-      KochmodusRunTarget() || KochmodusFreeTarget() => const AsyncData(null),
-    };
     _parser = ref.watch(templateIngredientParserProvider);
     final runRepository = ref.watch(cookRunRepositoryProvider);
     ref.onDispose(runRepository.rejected.listen(_onRejected).cancel);
@@ -75,12 +71,15 @@ class KochmodusController extends _$KochmodusController {
     final runs = runsValue.requireValue;
     _items = itemsValue.requireValue;
     _utensils = utensilsValue.requireValue;
-    final template = templateValue.requireValue;
-    final id = target.cookRunId;
+    final recipeId = target.recipeIdIn(runs);
+    final template = recipeId == null
+        ? null
+        : ref.watch(cookRecipeTemplateProvider(recipeId)).requireValue;
+    _assignment = template?.recipeAiAssignment;
     // Gone while the stream lacks a run it had; a new run may come later.
-    final wasThere = _runs.any((run) => run.id == id);
+    final wasThere = _runs.any((run) => run.id == target.cookRunId);
     _runs = runs;
-    final stored = runs.firstWhereOrNull((run) => run.id == id);
+    final stored = runs.firstWhereOrNull((run) => run.id == target.cookRunId);
     // The first build binds the page: to the stored run, else a draft.
     if (!state.hasValue && stored == null && _draft == null) {
       _draft = kochmodusDraft(target, template, _start);
@@ -291,6 +290,7 @@ class KochmodusController extends _$KochmodusController {
       holders: kochmodusItemHolders(_runs, run.id),
       utensils: _utensils,
       parser: _parser,
+      assignment: _assignment,
     );
   }
 

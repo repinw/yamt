@@ -8,6 +8,7 @@ import 'package:yamt/features/recipes/domain/cook_line_not_counted.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run_line.dart';
 import 'package:yamt/features/recipes/domain/template_ingredient_requirement.dart';
+import 'package:yamt/features/shoppinglist/domain/shopping_shelf.dart';
 
 /// What a line takes from one Vorrat item: `item` is `null` when the item
 /// is no longer in the Vorrat ("Eintrag fehlt"). `amount` is in the item's
@@ -104,6 +105,7 @@ class KochmodusLineView {
     required this.uncounted,
     required this.shortBy,
     required this.recipeHasPart,
+    required this.symbol,
   });
 
   /// The stored line: its text as written, its own amount and weight, the
@@ -205,6 +207,11 @@ class KochmodusLineView {
   /// Mehl" ("Mehl zählt noch nicht mit: Gewicht fehlt"); `null` when there is
   /// none.
   final InventoryItem? uncounted;
+
+  /// The symbol the AI gave the line; [ShoppingItemIcon.other], the general
+  /// symbol, while the recipe has no usable assignment or for a line that is
+  /// not a recipe line.
+  final ShoppingItemIcon symbol;
 
   /// The line's id.
   String get id => line.id;
