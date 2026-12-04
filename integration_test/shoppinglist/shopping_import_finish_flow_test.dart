@@ -99,7 +99,8 @@ void main() {
     await _waitFor(tester, find.byKey(ShoppingListPageKeys.tile('Milch')));
 
     // Paste a list: Milch is on the list already, so only Hackfleisch is
-    // picked. "Import" stands in the open add line.
+    // picked. "Import" stands in the head while the add line is open, in
+    // place of the sort button (K70).
     await _tap(tester, find.byKey(ShoppingListPageKeys.addButton));
     await _waitFor(tester, find.byKey(ShoppingListPageKeys.addLine));
     await tester.pumpAndSettle();

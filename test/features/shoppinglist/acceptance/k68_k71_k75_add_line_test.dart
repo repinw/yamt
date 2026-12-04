@@ -21,6 +21,7 @@ void main() {
     );
     final buttonCenter = tester.getCenter(_addButton);
     expect(textWords('Liste · 2'), findsOneWidget);
+    expect(textWords('Nach Regal'), findsOneWidget);
 
     await openAddLine(tester);
 
@@ -36,6 +37,9 @@ void main() {
     expect(textWords('Liste · 2'), findsNothing, reason: 'tabs are hidden');
     expect(textWords('Vorschläge · 1'), findsNothing);
     expect(find.byKey(ShoppingListPageKeys.finishButton), findsOneWidget);
+    // K70 (user decision 2026-12-04): "Import" replaces "Nach Regal".
+    expect(textWords('Import'), findsOneWidget);
+    expect(textWords('Nach Regal'), findsNothing);
     expect(sheetOrDialogOpen(), isFalse);
 
     await typeInAddField(tester, 'ban');
@@ -49,6 +53,8 @@ void main() {
     await closeAddLine(tester);
     expect(textWords('Liste · 2'), findsOneWidget);
     expect(textWords('Vorschläge · 1'), findsOneWidget);
+    expect(textWords('Nach Regal'), findsOneWidget);
+    expect(textWords('Import'), findsNothing);
   });
 
   group('K69: comma and Enter add the first hit', () {
@@ -119,41 +125,116 @@ void main() {
     });
   });
 
-  group('K70: Import sits in the open add line', () {
-    testWidgets('K70: no import icon in the head, Import shows in the line', (
-      tester,
-    ) async {
+  group('K70: Import takes the place of the sort button in the head', () {
+    final order = find.byKey(ShoppingListPageKeys.orderButton);
+    final import = find.byKey(ShoppingListPageKeys.importButton);
+
+    // "Import" stands where the sort button stood: the same row of the head,
+    // not in the bottom row with the input line and "Fertig".
+    void expectInPlaceOf(WidgetTester tester, Offset sortCenter) {
+      expect(import, findsOneWidget);
+      expect(
+        (tester.getCenter(import).dy - sortCenter.dy).abs(),
+        lessThan(8),
+        reason: 'Import stands in the row of the sort button',
+      );
+      expect(
+        isAbove(tester, import, addLine),
+        isTrue,
+        reason: 'Import is not in the bottom row',
+      );
+    }
+
+    testWidgets('K70: Import replaces Nach Regal while the line is open, '
+        'nothing ticked', (tester) async {
       useTallScreen(tester);
       await pumpShoppingPage(
         tester,
         items: [for (var i = 1; i <= 3; i++) entry('Artikel $i')],
       );
-      expect(find.byKey(ShoppingListPageKeys.importButton), findsNothing);
+      expect(textWords('Nach Regal'), findsOneWidget);
+      expect(import, findsNothing);
       expect(textWords('Import'), findsNothing);
+      final sortCenter = tester.getCenter(order);
 
       await openAddLine(tester);
 
-      expect(find.byKey(ShoppingListPageKeys.finishButton), findsNothing);
+      expect(order, findsNothing);
+      expect(textWords('Nach Regal'), findsNothing);
       expect(textWords('Import'), findsOneWidget);
+      expectInPlaceOf(tester, sortCenter);
+      expect(find.byKey(ShoppingListPageKeys.finishButton), findsNothing);
 
       await tapAndSettle(tester, textWords('Import'));
       expect(textWords('Liste importieren'), findsWidgets);
     });
 
-    testWidgets('K70: with one entry ticked Import stands above Fertig', (
-      tester,
-    ) async {
+    testWidgets('K70: with one entry ticked Import is in the head and the '
+        'bottom row holds the line and Fertig', (tester) async {
       useTallScreen(tester);
       await pumpShoppingPage(
         tester,
         items: [entry('Brot', isDone: true), entry('Milch')],
       );
+      final sortCenter = tester.getCenter(order);
 
       await openAddLine(tester);
 
-      expect(textWords('Import'), findsOneWidget);
+      expectInPlaceOf(tester, sortCenter);
       expect(find.text('Fertig'), findsOneWidget);
-      expect(isAbove(tester, textWords('Import'), find.text('Fertig')), isTrue);
+      expect(
+        (tester.getCenter(find.text('Fertig')).dy -
+                tester.getCenter(addInput).dy)
+            .abs(),
+        lessThan(60),
+        reason: 'Fertig stands beside the line',
+      );
+      expect(
+        (tester.getCenter(import).dy - tester.getCenter(find.text('Fertig')).dy)
+            .abs(),
+        greaterThan(100),
+        reason: 'Import is not beside or above Fertig in the bottom row',
+      );
+    });
+
+    testWidgets('K70: closing the line brings Nach Regal back and Import '
+        'goes', (tester) async {
+      useTallScreen(tester);
+      await pumpShoppingPage(
+        tester,
+        items: [for (var i = 1; i <= 3; i++) entry('Artikel $i')],
+      );
+      await openAddLine(tester);
+
+      await closeAddLine(tester);
+
+      expect(textWords('Nach Regal'), findsOneWidget);
+      expect(order, findsOneWidget);
+      expect(import, findsNothing);
+      expect(textWords('Import'), findsNothing);
+    });
+
+    testWidgets('K70: sorted A-Z Import replaces the sort button too '
+        '(session decision 2026-12-04)', (tester) async {
+      useTallScreen(tester);
+      await pumpShoppingPage(
+        tester,
+        items: [for (var i = 1; i <= 3; i++) entry('Artikel $i')],
+      );
+      await tapAndSettle(tester, order);
+      expect(textWords('A–Z'), findsOneWidget);
+      final sortCenter = tester.getCenter(order);
+
+      await openAddLine(tester);
+
+      expect(order, findsNothing);
+      expect(textWords('A–Z'), findsNothing);
+      expectInPlaceOf(tester, sortCenter);
+
+      await closeAddLine(tester);
+
+      expect(textWords('A–Z'), findsOneWidget);
+      expect(import, findsNothing);
     });
   });
 

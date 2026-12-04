@@ -175,7 +175,8 @@ Finder textIn(Finder of, String text) =>
 ///
 /// Assumed key (the builder provides it): the container of the open add line
 /// with its input, its hit rows, the rows of added items and its close
-/// button. "Import" and "Fertig" stand beside it, not inside.
+/// button. "Fertig" stands beside it, not inside; "Import" stands in the
+/// head in place of the sort button (K70).
 const addLineKey = Key('shopping_list_add_line');
 
 /// The open add line.
