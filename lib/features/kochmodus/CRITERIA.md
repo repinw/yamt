@@ -3,6 +3,9 @@
 Criteria for the cooking mode. This file covers only the parts listed below;
 the rest of Kochmodus has no criteria yet.
 
+The sections "Kochschritt mit Zutaten" and "Vorbereiten mit Symbolen" were
+added 2026-12-04 for the round "Rezeptseite weiterbauen" (#323).
+
 Source "built rule" means: the behavior on master fd983367e, taken over as a
 criterion by the caller on 2026-11-18 (no mock or user decision behind it yet).
 
@@ -11,7 +14,7 @@ criterion by the caller on 2026-11-18 (no mock or user decision behind it yet).
 User decision 2026-11-18 ("Erstmal raus"): the app does not match a step's
 text to the recipe lines at all. Any later automatic assignment runs
 machine-based without fixed word lists (issue #994). K1–K8 are retired; K9
-replaces them.
+replaced them and is itself retired 2026-12-04 in favour of K10–K16.
 
 ### K1 – A step shows the lines it names
 Retired 2026-11-18: no ingredient lines under a step any more (user decision 2026-11-18, issue #994); see K9.
@@ -38,14 +41,150 @@ Retired 2026-11-18: no ingredient lines under a step any more (user decision 202
 Retired 2026-11-18: no ingredient lines under a step any more (user decision 2026-11-18, issue #994); see K9.
 
 ### K9 – A step shows its sentence and no recipe lines
-Source: user decision 2026-11-18 ("Erstmal raus"); issue #994.
-Given: a recipe with the lines "1 Zwiebel" and "2 Knoblauchzehen", and the
-step "Zwiebel und Knoblauch im selben Topf andünsten".
-When: I am on the tab "Kochen" at that step.
-Then: the step shows its sentence, with its timers and "Noch zu wiegen" as
-before.
-And: no line of the recipe stands below the step, neither "1 Zwiebel" nor
-"2 Knoblauchzehen", nor any other line; the cook reads the ingredient list.
+Retired 2026-12-04: user decision 2026-12-04 (Kochschritt variant E; the AI assigns ingredients to steps, no word list); see K10–K16.
+
+## Kochschritt mit Zutaten (Variante E)
+
+Sources: user decisions 2026-11-25 (direction: tiles with a symbol per
+ingredient, the tile shows that it should still be weighed, say "3 EL Mayo"
+or tap the tile); 2026-12-04 (variant E: amounts marked in the sentence,
+tiles with symbol, weight and state below; the name stands small in the
+tile; a said amount replaces the recipe amount, it is not added; the AI
+assigns ingredients to steps and chooses the symbols); mock G-E ("Kochschritt
+E · B + C").
+
+Which lines a step uses and each line's symbol come from the recipe's AI
+assignment (cookbook_new Z1–Z5). The voice feedback line "Gehört: …" stays
+as it is (user decision 2026-11-25) and has no criterion here.
+
+### K10 – A step shows one tile per line it uses
+Source: user decisions 2026-11-25 and 2026-12-04; mock G-E.
+Given: the recipe "Nudeln mit Mais und Thunfisch" with the lines "200 g
+Nudeln", "1 Zwiebel", "1 Dose Thunfisch", "1 Dose Mais", "2 EL Mayonnaise",
+and the step 2 "Zwiebel würfeln und mit Thunfisch, Mais und Mayonnaise
+verrühren.", to which the AI assigned the last four lines.
+When: I am on the tab "Kochen" at step 2.
+Then: below the sentence stand four tiles, one each for "1 Zwiebel", "1 Dose
+Thunfisch", "1 Dose Mais", "2 EL Mayonnaise", and none for "200 g Nudeln".
+And: each tile shows a symbol, the food's name small ("Zwiebel",
+"Thunfisch", "Mais", "Mayonnaise"), a weight, and a state.
+And: below the tiles reads "Tipp auf eine Zutat oder sag, was du nimmst.
+Ohne Wiegen schätzen wir das Gewicht."
+And: a step to which the AI assigned no line shows no tile.
+Phone only: that two similar symbols stay apart by the name under them.
+
+### K11 – The amounts stand marked in the sentence
+Source: user decision 2026-12-04 (amounts marked in the sentence); mock G-E.
+Given: the recipe and step of K10, cooked for the recipe's own portions.
+When: I am at step 2.
+Then: the sentence reads "1 Zwiebel würfeln und mit 1 Dose Thunfisch, 1 Dose
+Mais und 2 EL Mayonnaise verrühren."
+And: each of "1 Zwiebel", "1 Dose Thunfisch", "1 Dose Mais", "2 EL
+Mayonnaise" is marked.
+And: the amount in the sentence is the line's amount in this cooking, the
+same as in the ingredient list of the run.
+Phone only: how the marking looks.
+
+### K12 – The tile shows whether the weight is estimated
+Source: user decision 2026-11-25 (the tile shows that the food should still
+be weighed, because otherwise it is estimated); user decision 2026-12-04
+(tile with weight and state); mock G-E.
+Given: the step of K10; for "1 Zwiebel" no weight is weighed or said yet.
+When: I am at step 2.
+Then: the tile "Zwiebel" shows an estimated weight with "≈" (e.g. "≈ 80 g")
+and the state "wiegen".
+
+### K13 – A said amount replaces the recipe amount
+Source: user decision 2026-12-04 (2 EL Mayonnaise in the recipe, the cook
+says "3 EL Mayo": this replaces the 2 EL, it is not added); mock G-E.
+Given: the step of K10, with the line "2 EL Mayonnaise".
+When: I say "3 EL Mayo".
+Then: the line's amount in this cooking is 3 EL, not 5 EL.
+And: the sentence reads "… und 3 EL Mayonnaise verrühren."
+And: the tile "Mayonnaise" shows the estimated weight of 3 EL with "≈" and
+the state "statt 2 EL".
+And: what the meal counts for Mayonnaise is 3 EL.
+| Recipe line        | Said             | Amount afterwards |
+| ------------------ | ---------------- | ----------------- |
+| 2 EL Mayonnaise    | 3 EL Mayo        | 3 EL              |
+| 2 EL Mayonnaise    | 1 EL Mayo        | 1 EL              |
+| 1 Zwiebel (≈ 80 g) | Zwiebel 90 g     | 90 g              |
+
+### K14 – Tapping a tile opens "Wiegen"
+Source: user decision 2026-11-25 (tap the tile and change what one really
+took); user decision 2026-12-04 (Lücke 1: a tap on an ingredient tile opens
+the existing sheet "Wiegen": type grams or take the estimate; other amounts
+such as "3 EL" go through Sprechen or Schreiben); mock G-E.
+Given: the step of K10; the tile "Zwiebel" shows an estimate with "≈" and
+"wiegen" (K12).
+When: I tap the tile "Zwiebel".
+Then: the sheet "Wiegen" opens for the line "1 Zwiebel".
+| In "Wiegen" I                 | Tile "Zwiebel" afterwards                  |
+| ----------------------------- | ------------------------------------------ |
+| type 90 g and confirm         | "90 g" without "≈"; the line's weight is 90 g |
+And: an amount in spoons or pieces, such as 3 EL instead of "2 EL
+Mayonnaise", I give by Sprechen or Schreiben ("3 EL Mayo", K13), not in
+this sheet.
+
+### K15 – A step that does not name its food keeps its sentence
+Source: user decision 2026-12-04 (answer to criteria question 2: the
+sentence stays unchanged; only the tiles show food and amount).
+Given: the recipe of K10 with the step "Alles verrühren.", to which the AI
+assigned "1 Dose Thunfisch", "1 Dose Mais", "2 EL Mayonnaise".
+When: I am at that step.
+Then: the sentence reads exactly "Alles verrühren.", with no amount added
+and nothing marked.
+And: below it stand the tiles "Thunfisch", "Mais", "Mayonnaise", each with
+its weight and state (K10, K12).
+| Step sentence                                                    | Sentence shown                                                            |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Alles verrühren.                                                 | Alles verrühren.                                                          |
+| Zwiebel würfeln und mit Thunfisch, Mais und Mayonnaise verrühren. | 1 Zwiebel würfeln und mit 1 Dose Thunfisch, 1 Dose Mais und 2 EL Mayonnaise verrühren. (K11) |
+| Zwiebel würfeln, dann alles verrühren. (assigned: Zwiebel, Mais) | 1 Zwiebel würfeln, dann alles verrühren.                                  |
+
+### K16 – A recipe without its assignment yet shows no tiles
+Source: user decision 2026-12-04 (answer to criteria question 1: without
+an AI answer the recipe shows the general symbol and no tiles in the
+cooking step; the assignment comes later).
+Given: a recipe saved while the AI gave no answer, so it has no symbols and
+no step assignment yet (cookbook_new Z6).
+When: I prepare and cook it.
+Then: every row under "Alle Zutaten" and the card "Hast du das da?" show
+the general symbol.
+And: every step shows its sentence unchanged and no tile.
+And: cooking works to the end as with any other recipe.
+
+## Vorbereiten mit Symbolen (Variante B)
+
+Sources: user decision 2026-11-25 ("so hab ich es mir vorgestellt": a
+general symbol in the list and large on the card; once the cook assigns a
+Vorrat item, the row shows that product's picture instead of the symbol);
+mock V-B; the standing rule that the app never picks a Vorrat item itself
+(user decision 2026-11-13).
+
+### V1 – Rows and the card show the line's symbol
+Source: user decision 2026-11-25; mock V-B.
+Given: a recipe with the lines "200 g Nudeln", "1 Dose Thunfisch", "1 Dose
+Mais", "1 Zwiebel", "2 EL Mayonnaise", and the AI gave each line a symbol.
+When: I tap "Vorbereiten" and "Hast du das da?" asks for "1 Dose Mais".
+Then: the card shows the symbol of "Mais" large, with "1 Dose" and "Mais",
+and the answers "Hab ich", "Kaufen", "Weglassen".
+And: every row under "Alle Zutaten" shows its line's symbol, no letter tile.
+
+### V2 – Only my own choice puts a product photo on a row
+Source: user decision 2026-11-25; user decision 2026-11-13 (the app never
+picks a Vorrat item for a line); mock V-B (a row with a chosen item:
+"Foto vom gewählten Vorrat-Artikel").
+Given: the recipe of V1, and the Vorrat holds "Nudeln" and "Mayonnaise",
+both with a product photo.
+When: I answer each line as below.
+Then:
+| Line              | What I did                                              | Row in "Alle Zutaten"         |
+| ----------------- | ------------------------------------------------------- | ----------------------------- |
+| 200 g Nudeln      | "Hab ich", chose the Vorrat item "Nudeln"               | the product photo of "Nudeln" |
+| 1 Dose Mais       | "Kaufen"                                                | the symbol                    |
+| 1 Zwiebel         | "Weglassen"                                             | the symbol                    |
+| 2 EL Mayonnaise   | not answered yet, although the Vorrat has "Mayonnaise"  | the symbol, no photo          |
 
 ## Erlaubnis für genaue Wecker beim Kochstart
 
