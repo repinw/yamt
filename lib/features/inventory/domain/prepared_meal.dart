@@ -7,6 +7,7 @@ import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_component.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_json.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_pot_weighing.dart';
+import 'package:yamt/features/inventory/domain/recipe_ai_assignment.dart';
 import 'package:yamt/features/inventory/domain/recipe_estimate.dart';
 
 part 'prepared_meal.g.dart';
@@ -89,6 +90,7 @@ class PreparedMeal {
     this.pendingRecipeIngredients = const <String>[],
     this.ignoredPendingRecipeIngredients = const <String>[],
     this.recipeEstimate,
+    this.recipeAiAssignment,
     this.recipeLineWeights = const <String, RecipeLineWeight>{},
     this.finalNetWeight,
     this.inPot,
@@ -163,6 +165,12 @@ class PreparedMeal {
   /// lines and portions ([RecipeEstimate.isFor]).
   @JsonKey(includeIfNull: false)
   final RecipeEstimate? recipeEstimate;
+
+  /// What the AI made of the recipe's ingredient lines and steps; absent
+  /// until it is made. Read it only while it matches the lines and steps
+  /// ([RecipeAiAssignment.isFor]).
+  @JsonKey(includeIfNull: false)
+  final RecipeAiAssignment? recipeAiAssignment;
 
   /// The rough weight of each ingredient line of a recipe, by line text.
   @JsonKey(defaultValue: <String, RecipeLineWeight>{})
@@ -272,6 +280,7 @@ class PreparedMeal {
     List<String>? pendingRecipeIngredients,
     List<String>? ignoredPendingRecipeIngredients,
     Object? recipeEstimate = _keepValue,
+    Object? recipeAiAssignment = _keepValue,
     Map<String, RecipeLineWeight>? recipeLineWeights,
     Object? finalNetWeight = _keepValue,
     Object? inPot = _keepValue,
@@ -316,6 +325,9 @@ class PreparedMeal {
       recipeEstimate: recipeEstimate == _keepValue
           ? this.recipeEstimate
           : recipeEstimate as RecipeEstimate?,
+      recipeAiAssignment: recipeAiAssignment == _keepValue
+          ? this.recipeAiAssignment
+          : recipeAiAssignment as RecipeAiAssignment?,
       recipeLineWeights: recipeLineWeights ?? this.recipeLineWeights,
       finalNetWeight: finalNetWeight == _keepValue
           ? this.finalNetWeight
@@ -423,6 +435,7 @@ class PreparedMeal {
     pendingRecipeIngredients,
     ignoredPendingRecipeIngredients,
     recipeEstimate,
+    recipeAiAssignment,
     recipeLineWeights,
     finalNetWeight,
     inPot,
