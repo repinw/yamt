@@ -15,7 +15,7 @@ import 'package:yamt/features/cookbook_new/presentation/cookbook_remove_flow.dar
 import 'package:yamt/features/cookbook_new/presentation/models/recipe_view.dart';
 import 'package:yamt/features/cookbook_new/presentation/recipe_cook_flow.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_async_view.dart';
-import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_bottom_bar.dart';
+import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_cook_bar.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_hero.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_ingredient_tile.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_line_status_card.dart';
@@ -24,7 +24,6 @@ import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_portions_
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_section_header.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_step_list.dart';
 import 'package:yamt/features/recipes/application/cook_run_providers.dart';
-import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// A saved recipe or Vorlage: photo, name, portions, ingredients and steps,
@@ -41,7 +40,7 @@ class RecipePage extends ConsumerStatefulWidget {
   const new({required this.recipeId, super.key});
 
   /// Key of the "Vorbereiten", "Weiter", or "Kochen" button.
-  static const cookKey = ValueKey<String>('recipe-cook');
+  static const ValueKey<String> cookKey = RecipeCookBar.cookKey;
 
   /// Key of the portion count.
   static const portionsKey = ValueKey<String>('recipe-portions');
@@ -53,7 +52,7 @@ class RecipePage extends ConsumerStatefulWidget {
   static const editKey = ValueKey<String>('recipe-edit');
 
   /// Key of the note that cooking needs every ingredient settled.
-  static const openHintKey = ValueKey<String>('recipe-open-hint');
+  static const ValueKey<String> openHintKey = RecipeCookBar.openHintKey;
 
   /// Key of the retry button after a load failure.
   static const retryKey = ValueKey<String>('recipe-retry');
@@ -126,8 +125,6 @@ class _RecipeBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final colors = FoodLabelColors.of(context);
-    final textTheme = Theme.of(context).textTheme;
     final recipe = view.recipe;
     final provider = recipeControllerProvider(recipe.id);
     final lineStates = this.lineStates;
@@ -247,54 +244,13 @@ class _RecipeBody extends ConsumerWidget {
             ),
           ),
         ),
-        RecipeBottomBar(
-          header: hasOpenLines
-              ? Text(
-                  l10n.recipeCookNeedsAllLines,
-                  key: RecipePage.openHintKey,
-                  textAlign: TextAlign.center,
-                  style: textTheme.bodySmall?.copyWith(color: colors.muted),
-                )
-              : null,
-          buttonKey: RecipePage.cookKey,
-          label: switch ((view.isVorlage, run)) {
-            // A Vorlage goes straight into the pot.
-            (true, _) => l10n.cookingCookAction,
-            (false, null) => l10n.recipePrepareAction,
-            (
-              false,
-              CookRun(
-                needsAssigning: false,
-                step: CookRunStep.pots || CookRunStep.assign,
-              ),
-            ) =>
-              l10n.cookingCookAction,
-            (false, _) => l10n.cookbookContinueAction,
-          },
-          onPressed: isCooking || (run == null && view.activeLines.isEmpty)
-              ? null
-              : () => _cook(context, ref, run),
+        RecipeCookBar(
+          view: view,
+          run: run,
+          isCooking: isCooking,
+          hasOpenLines: hasOpenLines,
         ),
       ],
     );
-  }
-
-  void _cook(BuildContext context, WidgetRef ref, CookRun? run) {
-    if (view.isVorlage) {
-      unawaited(
-        RecipeCookFlow.cook(
-          context: context,
-          ref: ref,
-          recipeId: view.recipe.id,
-        ),
-      );
-    } else {
-      RecipeCookFlow.open(
-        context: context,
-        recipeId: view.recipe.id,
-        run: run,
-        portions: view.portions,
-      );
-    }
   }
 }

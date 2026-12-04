@@ -6,7 +6,7 @@ import 'package:yamt/features/inventory/presentation/models/'
     'inventory_list_entry.dart';
 import 'package:yamt/features/inventory/presentation/widgets/inventory_list/'
     'inventory_entry_row.dart';
-import 'package:yamt/features/kochmodus/presentation/models/kochmodus_line_view.dart';
+import 'package:yamt/features/kochmodus/presentation/models/kochmodus_picker_row.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// One Vorrat row of the picker; a tapped row carries its place in the tap

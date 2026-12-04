@@ -5,7 +5,7 @@ import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/features/inventory/presentation/widgets/inventory_list/'
     'inventory_sort_sheet.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_picker_offers.dart';
-import 'package:yamt/features/kochmodus/presentation/models/kochmodus_line_view.dart';
+import 'package:yamt/features/kochmodus/presentation/models/kochmodus_picker_row.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_group_title.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_picker_item_row.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_picker_parts.dart';

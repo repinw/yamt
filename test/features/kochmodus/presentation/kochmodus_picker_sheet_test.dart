@@ -6,7 +6,7 @@ import 'package:yamt/features/inventory/presentation/models/'
     'inventory_list_view_preferences.dart';
 import 'package:yamt/features/inventory/presentation/widgets/inventory_list/'
     'inventory_sort_sheet.dart';
-import 'package:yamt/features/kochmodus/presentation/models/kochmodus_line_view.dart';
+import 'package:yamt/features/kochmodus/presentation/models/kochmodus_picker_row.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_item_picker_sheet.dart';
 import 'package:yamt/features/recipes/domain/template_ingredient_requirement.dart';
 
