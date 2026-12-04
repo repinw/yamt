@@ -589,9 +589,9 @@ Not decided: that "Artikel hinzufügen" then takes the full width (the decision 
 Source: user decisions 2026-11-25 (no new widget or dialog; the button grows into the input line; "Fertig" stays beside it unchanged; the tabs hide while typing, approved with H5 and H6); canvas H6; live mock 2026-11-25.
 Given: the list is open in the tab "Liste" and one entry is ticked.
 When: I tap "Artikel hinzufügen".
-Then: the button becomes an input line in the same place, the keyboard opens, the hits show inside the line above the input, the tabs of K64 are hidden, and "Fertig" still stands beside the line.
+Then: the button becomes an input line in the same place, the keyboard opens, the hits show inside the line above the input, the tabs of K64 are hidden, "Fertig" still stands beside the line, and "Import" replaces "Nach Regal" in the head (K70; user decision 2026-12-04).
 When: I close the line (K24).
-Then: the tabs are back.
+Then: the tabs and "Nach Regal" are back.
 Must not: a sheet or dialog opens.
 Not decided: how many hits the line shows (the decision note's "as many as fit above the keyboard" is the session's own choice).
 
@@ -607,15 +607,20 @@ The first hit is the one that stands first by K27 and K56. When the catalog has 
 | Enter with an empty input      | nothing is added                                                                           |
 Must not: an entry "Banane" beside "Bananen". "Banane" finds "Bananen" through the search of K27, never through a list of word forms (project rule: no word lists in matchers).
 
-### K70 – "Import" sits in the open add line
-Source: user decisions 2026-11-25 (the import icon leaves the head; "Import" sits above "Fertig" while the line is open; "Import" always shows in the open line, also when nothing is in the cart and "Fertig" is missing); canvas H6; live mock 2026-11-25.
-Given: the list is open with 3 open entries, none ticked.
-Then: the head has no import icon.
+### K70 – While the add line is open, "Import" takes the place of the sort button in the head
+Source: user decisions 2026-11-25 (the import icon leaves the head while the line is closed; "Import" shows whenever the line is open, also when nothing is in the cart and "Fertig" is missing); user decisions on the phone test 2026-12-04 („der import button soll oben hin oder so“; „wenn man artikel hinzufügen drückt soll oben "nach regal" ersetzt werden“), which override the 2026-11-25 place "above Fertig". Changed 2026-12-04.
+Given: the list is open with 3 open entries, none ticked, sorted "Nach Regal".
+Then: the head shows "Nach Regal" (K55) and no "Import".
 When: I tap "Artikel hinzufügen".
-Then: a button "Import" shows beside the line, although "Fertig" is missing; a tap on it opens the page "Liste importieren" (K36).
-When: one entry is ticked and I open the line.
-Then: "Import" stands above "Fertig".
-Note: the user wants to look at the place and look of "Import" again later (decision 2026-11-25).
+Then: the head shows "Import" where "Nach Regal" stood, and "Nach Regal" is not shown; the bottom row holds only the input line, with no "Import" and no "Fertig".
+When: I tap "Import".
+Then: the page "Liste importieren" opens (K36).
+Given: one entry is ticked and I open the line.
+Then: "Import" stands in the head; the bottom row holds the input line and "Fertig".
+When: I close the line (K24).
+Then: the head shows "Nach Regal" again, and "Import" is gone.
+Must not: "Import" beside or above "Fertig" in the bottom row.
+Not decided: whether "Import" is a word or an icon in the head (the user said "import button"; 2026-11-25 sources used the word "Import"); whether "Import" also replaces the sort button while the list is sorted "A–Z" (the user named only "Nach Regal").
 
 ### K71 – Adding from another tab goes to "Liste" first
 Source: user decision 2026-11-25 ("Artikel hinzufügen" always adds to the list; in "Vorschläge" or "Favoriten" the app first jumps to the tab "Liste" and then opens the line); live mock 2026-11-25.
