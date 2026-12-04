@@ -218,6 +218,14 @@ class _RecipeBody extends ConsumerWidget {
                     child: RecipeIngredientTile(
                       key: RecipeIngredientTile.tileKey(index),
                       line: line,
+                      onTap: view.isVorlage
+                          ? null
+                          : () => RecipeCookFlow.openLine(
+                              context: context,
+                              recipeId: recipe.id,
+                              line: index,
+                              portions: view.portions,
+                            ),
                       // A shifted or renamed line shows no state rather than
                       // another food's stock.
                       state: switch (lineStates?[index]) {
@@ -227,7 +235,7 @@ class _RecipeBody extends ConsumerWidget {
                       },
                     ),
                   ),
-                RecipeNutritionSection(view: view),
+                RecipeNutritionSection(view: view, isEstimating: isEstimating),
                 // Without steps there is no "Zubereitung" either.
                 if (recipe.recipeInstructions.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.lg),

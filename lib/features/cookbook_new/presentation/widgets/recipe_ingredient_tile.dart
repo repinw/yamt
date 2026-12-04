@@ -2,22 +2,33 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/recipe_line_states.dart';
 import 'package:yamt/features/cookbook_new/presentation/models/recipe_view.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/ingredient_amount_labels.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/ingredient_stock_text.dart';
+import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_line_picture.dart';
 import 'package:yamt/features/recipes/domain/template_ingredient_requirement.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// One ingredient of the recipe page: the amount and the food, and, while
-/// the recipe has a cook run, where the line stands in it: a check and how
-/// much its Vorrat food holds, a cart and "im Einkauf", a minus and
-/// "weggelassen" (muted) or "zählt nicht mit", or a hollow dot and "offen".
-/// The amount is what the run takes when the cook changed it. Without a
-/// cook run, the line claims nothing about the Vorrat.
+/// One ingredient of the recipe page: its picture, the amount in bold and
+/// the food, and, while the recipe has a cook run, where the line stands in
+/// it: "Aus deinem Vorrat gewählt" and how much its Vorrat food holds, "im
+/// Einkauf", "weggelassen" (muted) or "zählt nicht mit", or "offen". The
+/// picture is the symbol the AI gave the line, or the photo of the Vorrat
+/// item the cook chose for it. The amount is what the run takes when the cook
+/// changed it. Without a cook run, the line claims nothing about the Vorrat.
 class RecipeIngredientTile extends StatelessWidget {
-  /// Creates the tile for [line] with its cook session [state].
-  const new({required this.line, this.state, super.key});
+  /// Creates the tile for [line] with its cook session [state]; a tap calls
+  /// [onTap]. Without [showPicture] the tile starts with the text, as for a
+  /// recipe idea that has no assignment.
+  const new({
+    required this.line,
+    this.state,
+    this.onTap,
+    this.showPicture = true,
+    super.key,
+  });
 
   /// Key of the tile for the ingredient at [index].
   static ValueKey<String> tileKey(int index) =>
@@ -29,6 +40,12 @@ class RecipeIngredientTile extends StatelessWidget {
   /// Where the line stands in the cook run; `null` without one, or when the
   /// run took another line at this place.
   final RecipeLineState? state;
+
+  /// Called when the cook taps the tile; `null` turns the tap off.
+  final VoidCallback? onTap;
+
+  /// Whether the tile starts with the picture of the line.
+  final bool showPicture;
 
   @override
   Widget build(BuildContext context) {
@@ -54,65 +71,83 @@ class RecipeIngredientTile extends StatelessWidget {
       color: colors.muted,
       fontWeight: FontWeight.w600,
     );
+    final assigned = state is RecipeLineAssigned ? state : null;
 
     return DecoratedBox(
       decoration: BoxDecoration(
         border: Border(top: BorderSide(color: colors.rule)),
       ),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: AppGraphit.buttonHeight),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-          child: Row(
-            spacing: AppSpacing.md,
-            children: [
-              if (state case final state?) _Lead(state: state),
-              Expanded(
-                child: Text.rich(
-                  TextSpan(
+      child: AppInkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: AppGraphit.buttonHeight),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+            child: Row(
+              spacing: AppSpacing.md,
+              children: [
+                if (showPicture)
+                  RecipeLinePicture(
+                    symbol: line.symbol,
+                    imageUrl: switch (assigned) {
+                      RecipeLineAssigned(:final imageUrl) => imageUrl,
+                      _ => null,
+                    },
+                  ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (amount != null)
+                      Text.rich(
                         TextSpan(
-                          text: '$amount ',
-                          style: textStyle?.copyWith(
-                            fontWeight: FontWeight.w800,
-                          ),
+                          children: [
+                            if (amount != null)
+                              TextSpan(
+                                text: '$amount ',
+                                style: textStyle?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            TextSpan(text: row.foodName),
+                          ],
                         ),
-                      TextSpan(text: row.foodName),
+                        style: textStyle,
+                      ),
+                      if (assigned != null)
+                        Text(l10n.recipeLineFromStockChosen, style: stateStyle),
                     ],
                   ),
-                  style: textStyle,
                 ),
-              ),
-              switch (state) {
-                null => const SizedBox.shrink(),
-                RecipeLineAssigned(:final stock?, :final rest?) => Text(
-                  l10n.recipeLineStockAndRest(
-                    ingredientStockLabel(l10n, stock.amount, stock.unit),
-                    ingredientStockLabel(l10n, rest.amount, rest.unit),
+                switch (state) {
+                  null => const SizedBox.shrink(),
+                  RecipeLineAssigned(:final stock?, :final rest?) => Text(
+                    l10n.recipeLineStockAndRest(
+                      ingredientStockLabel(l10n, stock.amount, stock.unit),
+                      ingredientStockLabel(l10n, rest.amount, rest.unit),
+                    ),
+                    style: stateStyle,
                   ),
-                  style: stateStyle,
-                ),
-                RecipeLineAssigned(:final stock?) => IngredientStockText(
-                  stock: stock,
-                ),
-                RecipeLineAssigned() => const SizedBox.shrink(),
-                RecipeLineShopping() => Text(
-                  l10n.recipeLineShopping,
-                  style: stateStyle,
-                ),
-                RecipeLineOpen() => Text(
-                  l10n.recipeLineOpen,
-                  style: stateStyle,
-                ),
-                RecipeLineIgnored(:final notCounted) => Text(
-                  notCounted
-                      ? l10n.recipeLineNotCounted
-                      : l10n.recipeLineIgnored,
-                  style: stateStyle,
-                ),
-              },
-            ],
+                  RecipeLineAssigned(:final stock?) => IngredientStockText(
+                    stock: stock,
+                  ),
+                  RecipeLineAssigned() => const SizedBox.shrink(),
+                  RecipeLineShopping() => Text(
+                    l10n.recipeLineShopping,
+                    style: stateStyle,
+                  ),
+                  RecipeLineOpen() => Text(
+                    l10n.recipeLineOpen,
+                    style: stateStyle,
+                  ),
+                  RecipeLineIgnored(:final notCounted) => Text(
+                    notCounted
+                        ? l10n.recipeLineNotCounted
+                        : l10n.recipeLineIgnored,
+                    style: stateStyle,
+                  ),
+                },
+              ],
+            ),
           ),
         ),
       ),
@@ -135,34 +170,4 @@ TemplateIngredientRequirement? _withOwn(
     name: requirement?.name ?? '',
     countMeasureLabel: requirement?.countMeasureLabel,
   );
-}
-
-/// The mark before a line in a cook run, never a box to tick: a check for
-/// "bereit", a cart for "im Einkauf", a minus for "weggelassen", a hollow
-/// dot for "offen".
-class _Lead extends StatelessWidget {
-  const new({required this.state});
-
-  final RecipeLineState state;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = FoodLabelColors.of(context);
-    final (icon, color) = switch (state) {
-      RecipeLineAssigned(rest: _?) => (
-        Icons.shopping_cart_outlined,
-        colors.ink,
-      ),
-      RecipeLineAssigned() => (Icons.check_rounded, colors.ink),
-      RecipeLineShopping() => (Icons.shopping_cart_outlined, colors.ink),
-      RecipeLineIgnored() => (Icons.remove_rounded, colors.muted),
-      RecipeLineOpen() => (Icons.circle_outlined, colors.muted),
-    };
-    return SizedBox(
-      width: AppGraphit.rowTile,
-      child: Center(
-        child: Icon(icon, size: AppGraphit.toolIcon, color: color),
-      ),
-    );
-  }
 }

@@ -2,6 +2,7 @@ import 'dart:math' show max;
 
 import 'package:collection/collection.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:yamt/features/cookbook_new/application/recipe_assignment_service.dart';
 import 'package:yamt/features/cookbook_new/application/vorlage_as_recipe.dart';
 import 'package:yamt/features/cookbook_new/domain/recipe_ingredient_row.dart';
 import 'package:yamt/features/cookbook_new/presentation/models/recipe_view.dart';
@@ -12,6 +13,7 @@ import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/recipes/application/ingredient_exact_quantity.dart';
 import 'package:yamt/features/recipes/application/template_ingredient_parser.dart';
 import 'package:yamt/features/recipes/domain/template_ingredient_requirement.dart';
+import 'package:yamt/features/shoppinglist/domain/shopping_shelf.dart';
 
 /// The recipe [recipeId] from [templates] with its ingredients for
 /// [portions] (`null` for its own) and their Vorrat [items], or `null` when
@@ -55,6 +57,13 @@ AsyncValue<RecipeView?> buildRecipeView({
   // A recipe needs at least one portion to scale from.
   final basePortions = max(1, recipe.totalPortions);
   final chosen = (isVorlage ? null : runPortions) ?? portions ?? basePortions;
+  // Read only an assignment made for these lines and steps.
+  final assignment = switch (stored.recipeAiAssignment) {
+    final made?
+        when made.isFor(stored.assignmentLines, stored.recipeInstructions) =>
+      made,
+    _ => null,
+  };
 
   return AsyncData(
     RecipeView(
@@ -62,9 +71,15 @@ AsyncValue<RecipeView?> buildRecipeView({
       saved: stored,
       portions: chosen,
       lines: [
-        for (final ingredient in recipe.recipeIngredients)
+        for (final (index, ingredient) in recipe.recipeIngredients.indexed)
           _line(
             ingredient: ingredient,
+            symbol: switch (assignment) {
+              final made? when index < made.lines.length => made.symbolOf(
+                index,
+              ),
+              _ => ShoppingItemIcon.other,
+            },
             recipe: recipe,
             requirement: switch (vorlageFoodByLine[ingredient]) {
               final food? => TemplateIngredientRequirement(
@@ -99,6 +114,7 @@ AsyncValue<RecipeView?> buildRecipeView({
 
 RecipeIngredientLine _line({
   required String ingredient,
+  required ShoppingItemIcon symbol,
   required PreparedMeal recipe,
   required TemplateIngredientRequirement? requirement,
   required TemplateIngredientRequirement? shown,
@@ -126,5 +142,6 @@ RecipeIngredientLine _line({
     ),
     isIgnored: recipe.ignoredRecipeIngredients.contains(ingredient),
     items: stock,
+    symbol: symbol,
   );
 }

@@ -223,6 +223,9 @@ List<RouteBase> buildAppRoutes(Ref ref) {
           final portions? when portions >= 1 => portions,
           _ => null,
         },
+        line: int.tryParse(
+          state.uri.queryParameters[AppRoutes.homeCookLineParam] ?? '',
+        ),
       ),
     ),
     GoRoute(

@@ -18,18 +18,23 @@ import 'package:yamt/l10n/app_localizations.dart';
 /// it asks now, and under it every line in "Alle Zutaten". The card asks the
 /// first line still to answer (`KochmodusView.toAnswer`); after an answer the
 /// next one takes it, unless the answered line still needs one (too little
-/// is there), which stays. A tap on a row puts that line on the card until
-/// the cook answers it or closes the card. Once nothing is left to answer
-/// the card is `KochmodusReadyCard`, and with "Alles bereit" the food label
-/// of one portion stands under it, headed "Portion · geschätzt" while a
-/// line's weight is only estimated (`KochmodusView.estimated`). Once "Hab
-/// ich" brought a food that the line takes something of, or a new food it
-/// cannot take from yet, a line under the card says what went in
-/// (`KochmodusEnteredCard`, `KochmodusLineView.confirms`) until the next
-/// answer.
+/// is there), which stays. A tap on a row, or [firstLineId], puts that line on
+/// the card until the cook answers it or closes the card. Once nothing is
+/// left to answer the card is `KochmodusReadyCard`, and with "Alles bereit"
+/// the food label of one portion stands under it, headed "Portion ·
+/// geschätzt" while a line's weight is only estimated
+/// (`KochmodusView.estimated`). Once "Hab ich" brought a food that the line
+/// takes something of, or a new food it cannot take from yet, a line under
+/// the card says what went in (`KochmodusEnteredCard`,
+/// `KochmodusLineView.confirms`) until the next answer.
 class KochmodusAssignStep extends StatefulWidget {
   /// Creates the step of [view] for the cooking of [target].
-  const new({required this.target, required this.view, super.key});
+  const new({
+    required this.target,
+    required this.view,
+    this.firstLineId,
+    super.key,
+  });
 
   /// Key of the card.
   static const cardKey = ValueKey<String>('kochmodus-assign-card');
@@ -43,6 +48,10 @@ class KochmodusAssignStep extends StatefulWidget {
   /// The cooking as it is now.
   final KochmodusView view;
 
+  /// The line the card asks first, as if the cook had tapped it in the list;
+  /// `null` for the first line still to answer.
+  final String? firstLineId;
+
   @override
   State<KochmodusAssignStep> createState() => _KochmodusAssignStepState();
 }
@@ -51,7 +60,7 @@ class _KochmodusAssignStepState extends State<KochmodusAssignStep> {
   final _scroll = ScrollController();
 
   // The line the cook tapped in the list.
-  String? _picked;
+  late String? _picked = widget.firstLineId;
 
   // The line answered last; it keeps the card while it still needs an answer.
   String? _answered;
