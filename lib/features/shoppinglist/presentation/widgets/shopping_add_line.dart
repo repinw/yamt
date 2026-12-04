@@ -58,7 +58,7 @@ class ShoppingAddLine extends ConsumerStatefulWidget {
   /// Closes the line; also a tap anywhere outside it and [side] does.
   final VoidCallback onClose;
 
-  /// The buttons that stand beside the input, or above the line when
+  /// The button that stands beside the input, or above the line when
   /// [sideAbove]; the hits take the full width either way.
   final Widget? side;
 
