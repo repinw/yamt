@@ -69,7 +69,7 @@ final class RecipeIdeaControllerProvider
 }
 
 String _$recipeIdeaControllerHash() =>
-    r'9fdacd98924dc8f9e811d45276d9f37a6c209ee6';
+    r'17ab26ccb0958b88f126d498a6f8c4268ab97d0a';
 
 /// The picture of the recipe [idea], which comes after its text, and saving
 /// the idea to the Kochbuch.

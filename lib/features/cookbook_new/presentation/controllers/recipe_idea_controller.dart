@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/features/ai_chef/data/ai_chef_image_generator.dart';
 import 'package:yamt/features/ai_chef/data/ai_chef_repository.dart';
+import 'package:yamt/features/cookbook_new/presentation/controllers/recipe_assignments_controller.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/recipe_view_builder.dart';
 import 'package:yamt/features/cookbook_new/presentation/models/recipe_view.dart';
 import 'package:yamt/features/inventory/application/inventory_quick_eat_data_providers.dart';
@@ -58,6 +59,10 @@ class RecipeIdeaController extends _$RecipeIdeaController {
       link.close();
       return null;
     }
+    ref
+        .read(recipeAssignmentsControllerProvider.notifier)
+        .assignSaved(saved.id)
+        .ignore();
     unawaited(
       _addPicture(
         saved.id,

@@ -2,8 +2,8 @@ import 'dart:math' show max;
 
 import 'package:collection/collection.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:yamt/features/cookbook_new/application/vorlage_as_recipe.dart';
 import 'package:yamt/features/cookbook_new/domain/recipe_ingredient_row.dart';
-import 'package:yamt/features/cookbook_new/presentation/controllers/vorlage_as_recipe.dart';
 import 'package:yamt/features/cookbook_new/presentation/models/recipe_view.dart';
 import 'package:yamt/features/inventory/application/ingredient_stock_match.dart';
 import 'package:yamt/features/inventory/application/template_ingredient_unit_mapper.dart';

@@ -13,6 +13,8 @@ import 'package:yamt/features/cookbook_new/domain/recipe_editor_draft.dart';
 import 'package:yamt/features/cookbook_new/domain/recipe_ingredient_lines.dart';
 import 'package:yamt/features/cookbook_new/domain/scanned_ingredient_list.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/'
+    'recipe_assignments_controller.dart';
+import 'package:yamt/features/cookbook_new/presentation/controllers/'
     'recipe_editor_state.dart';
 import 'package:yamt/features/inventory/application/'
     'prepared_meal_template_writer.dart';
@@ -196,9 +198,9 @@ class RecipeEditorController extends _$RecipeEditorController {
   }
 
   /// Saves the draft: a new recipe, or the changes onto the saved one as it
-  /// is now, with everything the editor does not show, then estimates the
-  /// saved recipe in the background. Returns the recipe's id, or `null`
-  /// when the draft cannot be saved or saving failed.
+  /// is now, with everything the editor does not show, then estimates and
+  /// assigns the saved recipe in the background. Returns the recipe's id, or
+  /// `null` when the draft cannot be saved or saving failed.
   Future<String?> save() async {
     final editor = state.value;
     if (editor == null || !editor.canSave) {
@@ -212,6 +214,9 @@ class RecipeEditorController extends _$RecipeEditorController {
       final writer = ref.read(preparedMealTemplateWriterProvider);
       final templates = ref.read(preparedMealTemplateRepositoryProvider);
       final estimates = ref.read(recipeEstimateServiceProvider);
+      final assignments = ref.read(
+        recipeAssignmentsControllerProvider.notifier,
+      );
       final imageAssetId = await _savePhoto(draft);
       final original = draft.original;
       if (original == null) {
@@ -219,6 +224,7 @@ class RecipeEditorController extends _$RecipeEditorController {
           draft.newRecipe(now: now, imageAssetId: imageAssetId),
         );
         estimates.estimateInBackground(template.id);
+        assignments.assignSaved(template.id).ignore();
         // Stays saving: the page leaves for the recipe.
         return template.id;
       }
@@ -238,6 +244,8 @@ class RecipeEditorController extends _$RecipeEditorController {
       }
       // The estimate skips a recipe whose lines and portions it still fits.
       estimates.estimateInBackground(original.id);
+      // The assignment skips a recipe whose lines and steps it still fits.
+      assignments.assignSaved(original.id).ignore();
       return original.id;
     } on Object catch (error, stackTrace) {
       log(
