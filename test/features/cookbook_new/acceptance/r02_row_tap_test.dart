@@ -5,11 +5,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/widgets/app_cached_network_image.dart';
+import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_assign_step.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_card_answers.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_item_picker_sheet.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
-import 'package:yamt/features/inventory/domain/inventory_item.dart';
 
 import 'acceptance_harness.dart';
 
@@ -30,7 +30,7 @@ void main() {
 
   Finder broth() => find.descendant(
     of: find.byKey(const ValueKey<String>('recipe-ingredient-1')),
-    matching: find.byType(RichText),
+    matching: find.textContaining('Gemüsebrühe', findRichText: true),
   );
 
   Future<CookbookAcceptance> openSoup(WidgetTester tester) async {
@@ -84,10 +84,13 @@ void main() {
         () => app.kitchen.runs.load('recipe-soup'),
       );
       expect(
-        run?.lines.where((line) => line.settlement is LineAssigned),
+        (run?.lines ?? const []).where(
+          (line) => line.settlement is LineAssigned,
+        ),
         isEmpty,
         reason: 'The tap itself assigns no Vorrat item.',
       );
+      await app.drainImageCache(tester);
     },
   );
 
@@ -120,6 +123,7 @@ void main() {
         ),
         findsOneWidget,
       );
+      await app.drainImageCache(tester);
     },
   );
 }

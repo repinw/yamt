@@ -318,6 +318,13 @@ class CookbookAcceptance {
     }
   }
 
+  /// Lets the cleanup timer that a network picture of the image cache starts
+  /// (10 s, `flutter_cache_manager`) run out, so that no timer outlives the
+  /// test. Call it at the end of a test that shows a Vorrat photo.
+  Future<void> drainImageCache(WidgetTester tester) async {
+    await tester.pump(const Duration(seconds: 11));
+  }
+
   /// Taps the one widget whose text is [text]. A missing or ambiguous text
   /// fails with that text in the message.
   Future<void> tapText(WidgetTester tester, String text) async {

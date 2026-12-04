@@ -116,6 +116,7 @@ void main() {
   testWidgets('V2: only the chosen Vorrat item puts a photo on a row', (
     tester,
   ) async {
+    allowPhotos(tester);
     await open(tester);
 
     // Nudeln: "Hab ich", then the Vorrat item "Nudeln".
@@ -144,5 +145,6 @@ void main() {
       expect(iconsIn(tester, row(i)), [_symbols[i]], reason: _lines[i]);
       expect(photoIn(row(i)), findsNothing, reason: _lines[i]);
     }
+    await drainImageCache(tester);
   });
 }

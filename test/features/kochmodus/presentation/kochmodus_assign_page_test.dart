@@ -41,10 +41,11 @@ void main() {
     WidgetTester tester, {
     String recipeId = 't1',
     int? portions,
+    int? line,
   }) => openPage(
     tester,
     harness,
-    KochmodusAssignPage(recipeId: recipeId, portions: portions),
+    KochmodusAssignPage(recipeId: recipeId, portions: portions, line: line),
     routes: [_cookRoute],
   );
 
@@ -87,6 +88,50 @@ void main() {
     expect(find.byKey(KochmodusIngredientRow.rowKey('line-1')), findsOne);
     // The first change stores the draft, not opening the page.
     expect(await stored(tester), isNull);
+  });
+
+  group('the line of the page', () {
+    Finder inCard(String food) => find.descendant(
+      of: find.byKey(KochmodusAssignStep.cardKey),
+      matching: find.textContaining(food, findRichText: true),
+    );
+
+    testWidgets('without one the card asks the first line', (tester) async {
+      await open(tester);
+
+      expect(inCard('Hackfleisch'), findsWidgets);
+      expect(inCard('Karotten'), findsNothing);
+    });
+
+    testWidgets('puts that line on the card first', (tester) async {
+      await open(tester, line: 1);
+
+      expect(inCard('Karotten'), findsWidgets);
+      expect(inCard('Hackfleisch'), findsNothing);
+    });
+
+    testWidgets('line 0 is the first line, not no line', (tester) async {
+      await open(tester, line: 0);
+
+      expect(inCard('Hackfleisch'), findsWidgets);
+    });
+
+    testWidgets('an answer to that line lets the card go on with the line '
+        'still to answer', (tester) async {
+      await open(tester, line: 1);
+
+      await tester.tap(find.byKey(KochmodusCardAnswers.ignoreKey));
+      await harness.idle(tester);
+
+      expect(inCard('Hackfleisch'), findsWidgets);
+    });
+
+    testWidgets('a line that is not there leaves the first line on the '
+        'card', (tester) async {
+      await open(tester, line: 7);
+
+      expect(inCard('Hackfleisch'), findsWidgets);
+    });
   });
 
   testWidgets('the portions of the route are the portions cooked', (

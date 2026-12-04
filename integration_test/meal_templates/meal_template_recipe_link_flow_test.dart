@@ -642,6 +642,9 @@ void main() {
       await tester.pump();
       expect(card, findsOneWidget);
 
+      // The photo stands at the top of the page.
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, 5000));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(RecipePhotoButton.photoKey));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Add image'));

@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -161,6 +164,21 @@ Future<void> openPrepare(
     locale: const Locale('de'),
   );
 }
+
+/// Lets a test show a Vorrat photo: the image cache of product photos asks
+/// the platform for a folder, and its cleanup timer (10 s,
+/// `flutter_cache_manager`) must not outlive the test, so [drainImageCache]
+/// at the end of the test lets it run out.
+void allowPhotos(WidgetTester tester) {
+  tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+    const MethodChannel('plugins.flutter.io/path_provider'),
+    (call) async => Directory.systemTemp.path,
+  );
+}
+
+/// Lets the cleanup timer of the image cache run out (see [allowPhotos]).
+Future<void> drainImageCache(WidgetTester tester) =>
+    tester.pump(const Duration(seconds: 11));
 
 /// Key of the tile of the line [lineId] in a cooking step.
 ValueKey<String> tileKey(String lineId) =>

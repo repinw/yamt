@@ -18,7 +18,7 @@ void main() {
     );
     await app.start(tester);
     final idea = (
-      recipe: savedRecipe(id: 'idea', name: 'Nudelsalat'),
+      recipe: savedRecipe(id: 'idea'),
       imagePrompt: 'Ein Nudelsalat',
     );
     RecipeIdeaSheet.show(

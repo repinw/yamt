@@ -122,7 +122,6 @@ void main() {
           buildCookRun(
             id: 'recipe-soup',
             recipeId: 'soup',
-            portions: 4,
             lines: [
               textLine(
                 'line-0',
@@ -157,6 +156,7 @@ void main() {
         ),
         findsOneWidget,
       );
+      await app.drainImageCache(tester);
     },
   );
 
@@ -172,7 +172,6 @@ void main() {
           buildCookRun(
             id: 'recipe-soup',
             recipeId: 'soup',
-            portions: 4,
             lines: [
               textLine('line-0', '1 kg Kartoffeln'),
               textLine('line-1', '1 l Gemüsebrühe'),

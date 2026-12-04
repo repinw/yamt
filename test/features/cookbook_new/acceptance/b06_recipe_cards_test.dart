@@ -9,7 +9,7 @@ import '../../recipes/cook_run_fixtures.dart';
 import 'acceptance_harness.dart';
 
 void main() {
-  final recipe = savedRecipe(name: 'Nudelsalat');
+  final recipe = savedRecipe();
 
   Future<void> expectNoClaim(CookbookAcceptance app) async {
     // The page has loaded: the card of the recipe stands there.
