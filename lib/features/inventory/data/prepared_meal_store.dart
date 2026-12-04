@@ -46,10 +46,24 @@ abstract interface class PreparedMealStore {
   Future<bool> delete({required String householdId, required String id});
 }
 
+/// Changes one stored meal in a transaction.
+abstract interface class PreparedMealUpdateStore {
+  /// Changes the meal [id] in a transaction: [change] gets its data from the
+  /// server and returns what to write, or `null` to write nothing. Returns
+  /// whether the meal was written; one that is gone stays gone. Throws when
+  /// the transaction fails, as it does offline.
+  Future<bool> update({
+    required String householdId,
+    required String id,
+    required Map<String, dynamic>? Function(Map<String, dynamic> current)
+    change,
+  });
+}
+
 /// Stores prepared meals encrypted with the household key [_cipher].
 class FirestorePreparedMealStore
     with SealedHouseholdDocumentWrites
-    implements PreparedMealStore {
+    implements PreparedMealStore, PreparedMealUpdateStore {
   /// The firestore prepared meal store.
   const new({required this._firestore, required this._cipher});
 

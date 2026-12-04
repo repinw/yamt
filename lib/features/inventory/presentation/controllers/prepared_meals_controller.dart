@@ -8,6 +8,7 @@ import 'package:yamt/features/inventory/application/pending_ingredient_stock.dar
 import 'package:yamt/features/inventory/application/prepared_meal_mutation_models.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_mutation_service.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_reminder_plan_service.dart';
+import 'package:yamt/features/inventory/application/prepared_meal_snapshots_migration.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_discard_event.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
@@ -16,8 +17,7 @@ import 'package:yamt/features/inventory/domain/prepared_meal_component.dart';
 import 'package:yamt/features/recipes/application/template_ingredient_parser.dart';
 import 'package:yamt/features/shoppinglist/application/shopping_list_names_service.dart';
 
-export 'package:yamt/features/inventory/application/'
-    'prepared_meal_mutation_models.dart'
+export 'package:yamt/features/inventory/application/prepared_meal_mutation_models.dart'
     show
         PreparedMealCreationFailureReason,
         PreparedMealCreationResult,
@@ -52,7 +52,7 @@ class PreparedMealsController extends _$PreparedMealsController {
       return const <PreparedMeal>[];
     }
     ref.watch(activeHouseholdIdProvider);
-    return await _feed.start();
+    return await migrateOldMealSnapshots(ref, _feed.start());
   }
 
   /// Refresh.

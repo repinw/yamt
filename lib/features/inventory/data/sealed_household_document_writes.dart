@@ -51,4 +51,28 @@ mixin SealedHouseholdDocumentWrites {
     );
     return true;
   }
+
+  /// Changes the document [id] in a transaction: [change] gets its data from
+  /// the server and returns what to write, or `null` to write nothing.
+  /// Returns whether the document was written; one that is gone stays gone.
+  /// Throws when the transaction fails, as it does offline.
+  Future<bool> update({
+    required String householdId,
+    required String id,
+    required Map<String, dynamic>? Function(Map<String, dynamic> current)
+    change,
+  }) {
+    final collection = householdCollection(householdId);
+    final document = collection.reference.doc(id);
+    return document.firestore.runTransaction((transaction) async {
+      final current = await collection.open(await transaction.get(document));
+      final next = current == null ? null : change(current);
+      if (next == null) {
+        return false;
+      }
+      // Not a set, which would bring back a document deleted meanwhile.
+      transaction.update(document, await collection.seal(id, next));
+      return true;
+    });
+  }
 }

@@ -23,6 +23,7 @@ import 'package:yamt/features/home_widget/application/'
     'home_widget_click_action_provider.dart';
 import 'package:yamt/features/home_widget/presentation/controllers/'
     'home_widget_sync_controller.dart';
+import 'package:yamt/features/inventory/application/prepared_meal_snapshots_migration.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/presentation/controllers/inventory_items_controller.dart';
@@ -53,6 +54,7 @@ class _YAMTState extends ConsumerState<YAMT> {
   _inventoryWarmupSubscription;
   ProviderSubscription<AsyncValue<List<PreparedMeal>>>?
   _preparedMealsWarmupSubscription;
+  ProviderSubscription<AsyncValue<void>>? _templateMigrationSubscription;
   ProviderSubscription<AsyncValue<ProductSearchHubInitialIntent>>?
   _homeWidgetClickSubscription;
   ProviderSubscription<void>? _homeWidgetSyncSubscription;
@@ -88,6 +90,7 @@ class _YAMTState extends ConsumerState<YAMT> {
   void dispose() {
     _inventoryWarmupSubscription?.close();
     _preparedMealsWarmupSubscription?.close();
+    _templateMigrationSubscription?.close();
     _homeWidgetClickSubscription?.close();
     _homeWidgetSyncSubscription?.close();
     _nativeThemeModeSubscription?.close();
@@ -153,6 +156,16 @@ class _YAMTState extends ConsumerState<YAMT> {
           _keepProviderWarm,
           fireImmediately: true,
         );
+    _startTemplateMigration();
+  }
+
+  // Temporary migration, added in 3.11.1: removed in 3.14.0.
+  void _startTemplateMigration() {
+    _templateMigrationSubscription ??= ref.listenManual<AsyncValue<void>>(
+      preparedMealTemplatesMigrationProvider,
+      _keepProviderWarm,
+      fireImmediately: true,
+    );
   }
 
   void _keepProviderWarm<T>(T? previous, T next) {}
