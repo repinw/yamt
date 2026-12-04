@@ -6040,12 +6040,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get cookbookTemplatesTitle => 'Templates';
-
-  @override
-  String get cookbookTemplatesCaption => 'From stock';
-
-  @override
   String get cookbookNewTemplateTitle => 'New template';
 
   @override
@@ -6094,9 +6088,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get homeActionCook => 'Cook';
-
-  @override
   String get homeActionWeigh => 'Weigh in';
 
   @override
@@ -6104,10 +6095,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cookbookFreeCookingAction => 'Cook freely';
-
-  @override
-  String get cookbookFreeCookingDescription =>
-      'Say or type ingredients while you cook';
 
   @override
   String get cookingIngredientsTitle => 'Ingredients';
@@ -8789,40 +8776,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diaryEntryNutritionEstimated => '≈ Estimated values';
 
   @override
-  String get cookbookNewTool => 'New';
-
-  @override
   String get cookbookNewRecipeTitle => 'New recipe';
 
   @override
   String get cookbookNewRecipeScan => 'Scan';
 
   @override
-  String get cookbookNewRecipeScanDescription =>
-      'Cookbook page or note, up to 3 pages';
-
-  @override
   String get cookbookNewRecipePaste => 'Paste a list';
-
-  @override
-  String get cookbookNewRecipePasteDescription =>
-      'Paste copied text, for example from a message';
 
   @override
   String get cookbookNewRecipeType => 'Type it yourself';
 
   @override
-  String get cookbookNewRecipeTypeDescription => 'Start empty, line by line';
-
-  @override
   String get cookbookNewRecipeLink => 'From a link';
-
-  @override
-  String get cookbookNewRecipeLinkDescription =>
-      'We read the recipe from a web page';
-
-  @override
-  String get cookbookNewRecipeAiDescription => 'We suggest a recipe for you';
 
   @override
   String get cookbookWithoutRecipeTitle => 'Without a recipe';
@@ -8962,28 +8928,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recipeEditorPhoto => 'Photo';
 
   @override
-  String recipeEditorIngredientsTitle(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count lines',
-      one: '1 line',
-    );
-    return 'Ingredients · $_temp0';
-  }
-
-  @override
-  String recipeEditorStepsTitle(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count steps',
-      one: '1 step',
-    );
-    return 'Preparation · $_temp0';
-  }
-
-  @override
   String get recipeEditorEdit => 'Edit';
 
   @override
@@ -8995,12 +8939,6 @@ class AppLocalizationsEn extends AppLocalizations {
     });
     return '$_temp0';
   }
-
-  @override
-  String get recipeEditorAddIngredient => '+ Ingredient';
-
-  @override
-  String get recipeEditorAddStep => '+ Step';
 
   @override
   String get recipeEditorPaste => 'Paste';
@@ -9048,22 +8986,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recipeShareUnreadable => 'We couldn\'t read that.';
-
-  @override
-  String recipeEditorEditLine(String line) {
-    return 'Edit line: $line';
-  }
-
-  @override
-  String recipeEditorEditStep(String step) {
-    return 'Edit step: $step';
-  }
-
-  @override
-  String get recipeEditorRemoveLine => 'Remove line';
-
-  @override
-  String get recipeEditorRemoveStep => 'Remove step';
 
   @override
   String get recipeEditorLineRemoved => 'Line removed';
@@ -9121,12 +9043,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get recipeCookNeedsAllLines =>
       'Cooking starts once every ingredient is ready or left out.';
-
-  @override
-  String get recipeFromListName => 'Name';
-
-  @override
-  String get recipeFromListPortions => 'Portions';
 
   @override
   String get recipeFromListScan => 'Scan';

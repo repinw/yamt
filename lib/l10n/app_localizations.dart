@@ -10039,18 +10039,6 @@ abstract class AppLocalizations {
   /// **'In the pot since {time} · {count, plural, =1{1 row open} other{{count} rows open}}'**
   String cookbookInPotOpenRows(int count, String time);
 
-  /// No description provided for @cookbookTemplatesTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Templates'**
-  String get cookbookTemplatesTitle;
-
-  /// No description provided for @cookbookTemplatesCaption.
-  ///
-  /// In en, this message translates to:
-  /// **'From stock'**
-  String get cookbookTemplatesCaption;
-
   /// No description provided for @cookbookNewTemplateTitle.
   ///
   /// In en, this message translates to:
@@ -10129,12 +10117,6 @@ abstract class AppLocalizations {
   /// **'Could not remove {name}.'**
   String cookbookRemoveFailed(String name);
 
-  /// No description provided for @homeActionCook.
-  ///
-  /// In en, this message translates to:
-  /// **'Cook'**
-  String get homeActionCook;
-
   /// No description provided for @homeActionWeigh.
   ///
   /// In en, this message translates to:
@@ -10152,12 +10134,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cook freely'**
   String get cookbookFreeCookingAction;
-
-  /// No description provided for @cookbookFreeCookingDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Say or type ingredients while you cook'**
-  String get cookbookFreeCookingDescription;
 
   /// No description provided for @cookingIngredientsTitle.
   ///
@@ -14141,12 +14117,6 @@ abstract class AppLocalizations {
   /// **'≈ Estimated values'**
   String get diaryEntryNutritionEstimated;
 
-  /// Label of the Kochbuch header action that opens the new recipe menu.
-  ///
-  /// In en, this message translates to:
-  /// **'New'**
-  String get cookbookNewTool;
-
   /// Title of the new recipe menu sheet.
   ///
   /// In en, this message translates to:
@@ -14159,23 +14129,11 @@ abstract class AppLocalizations {
   /// **'Scan'**
   String get cookbookNewRecipeScan;
 
-  /// Subtitle of the scan menu entry.
-  ///
-  /// In en, this message translates to:
-  /// **'Cookbook page or note, up to 3 pages'**
-  String get cookbookNewRecipeScanDescription;
-
   /// Menu entry title: paste a recipe list from the clipboard.
   ///
   /// In en, this message translates to:
   /// **'Paste a list'**
   String get cookbookNewRecipePaste;
-
-  /// Subtitle of the paste menu entry.
-  ///
-  /// In en, this message translates to:
-  /// **'Paste copied text, for example from a message'**
-  String get cookbookNewRecipePasteDescription;
 
   /// Menu entry title: start an empty recipe.
   ///
@@ -14183,29 +14141,11 @@ abstract class AppLocalizations {
   /// **'Type it yourself'**
   String get cookbookNewRecipeType;
 
-  /// Subtitle of the type-it-yourself menu entry.
-  ///
-  /// In en, this message translates to:
-  /// **'Start empty, line by line'**
-  String get cookbookNewRecipeTypeDescription;
-
   /// Menu entry title: import a recipe from a web link.
   ///
   /// In en, this message translates to:
   /// **'From a link'**
   String get cookbookNewRecipeLink;
-
-  /// Subtitle of the link menu entry.
-  ///
-  /// In en, this message translates to:
-  /// **'We read the recipe from a web page'**
-  String get cookbookNewRecipeLinkDescription;
-
-  /// Subtitle of the AI menu entry.
-  ///
-  /// In en, this message translates to:
-  /// **'We suggest a recipe for you'**
-  String get cookbookNewRecipeAiDescription;
 
   /// Heading above the Kochbuch tiles for cooking without a recipe.
   ///
@@ -14435,18 +14375,6 @@ abstract class AppLocalizations {
   /// **'Photo'**
   String get recipeEditorPhoto;
 
-  /// Section title of the ingredient lines in the recipe editor, with the line count.
-  ///
-  /// In en, this message translates to:
-  /// **'Ingredients · {count, plural, =1{1 line} other{{count} lines}}'**
-  String recipeEditorIngredientsTitle(int count);
-
-  /// Section title of the preparation steps in the recipe editor, with the step count.
-  ///
-  /// In en, this message translates to:
-  /// **'Preparation · {count, plural, =1{1 step} other{{count} steps}}'**
-  String recipeEditorStepsTitle(int count);
-
   /// Tooltip of the button in the recipe page header that opens the recipe editor.
   ///
   /// In en, this message translates to:
@@ -14458,18 +14386,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{missing, select, both{Still needed: a name and an ingredient} name{Still needed: a name} other{Still needed: an ingredient}}'**
   String recipeEditorMissing(String missing);
-
-  /// Button that adds an empty ingredient line in the recipe editor.
-  ///
-  /// In en, this message translates to:
-  /// **'+ Ingredient'**
-  String get recipeEditorAddIngredient;
-
-  /// Button that adds an empty preparation step in the recipe editor.
-  ///
-  /// In en, this message translates to:
-  /// **'+ Step'**
-  String get recipeEditorAddStep;
 
   /// Action that pastes a recipe list from the clipboard into the editor.
   ///
@@ -14555,30 +14471,6 @@ abstract class AppLocalizations {
   /// **'We couldn\'t read that.'**
   String get recipeShareUnreadable;
 
-  /// Screen reader label of an ingredient line in the recipe editor; a tap turns it into a text field in its place.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit line: {line}'**
-  String recipeEditorEditLine(String line);
-
-  /// Screen reader label of a preparation step in the recipe editor; a tap turns it into a text field in its place.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit step: {step}'**
-  String recipeEditorEditStep(String step);
-
-  /// Tooltip of the button beside the ingredient line in edit that deletes it.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove line'**
-  String get recipeEditorRemoveLine;
-
-  /// Tooltip of the button beside the preparation step in edit that deletes it.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove step'**
-  String get recipeEditorRemoveStep;
-
   /// Message after an ingredient line was removed in the recipe editor, with an undo action.
   ///
   /// In en, this message translates to:
@@ -14662,18 +14554,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cooking starts once every ingredient is ready or left out.'**
   String get recipeCookNeedsAllLines;
-
-  /// Label of the recipe name field.
-  ///
-  /// In en, this message translates to:
-  /// **'Name'**
-  String get recipeFromListName;
-
-  /// Label of the portion count field.
-  ///
-  /// In en, this message translates to:
-  /// **'Portions'**
-  String get recipeFromListPortions;
 
   /// Visible label under the scan tool icon on the recipe-from-list page, next to the save button. Scans pages of an ingredient list with the camera.
   ///
