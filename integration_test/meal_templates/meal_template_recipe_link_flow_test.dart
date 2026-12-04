@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
+import 'package:yamt/features/cookbook_new/data/recipe_assignment_repository.dart';
 import 'package:yamt/features/cookbook_new/data/recipe_estimate_repository.dart';
 import 'package:yamt/features/cookbook_new/domain/recipe_editor_draft.dart';
 import 'package:yamt/features/cookbook_new/presentation/cookbook_page.dart';
@@ -45,6 +46,7 @@ import 'package:yamt/features/meal_templates/presentation/models/'
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../test/helpers/fake_prepared_meal_repository.dart';
+import '../../test/helpers/fake_recipe_assignment_client.dart';
 import '../../test/helpers/fake_recipe_estimate_client.dart';
 import '../../test/helpers/inventory_item_whole_list_writes.dart';
 
@@ -291,6 +293,9 @@ _RecipeLinkHarness _buildHarness() {
       preparedMealRecipeImporterProvider.overrideWithValue(importer),
       preparedMealImagePickerProvider.overrideWithValue(_FakeImagePicker()),
       recipeEstimateTemplateClientProvider.overrideWithValue(estimates.request),
+      recipeAssignmentTemplateClientProvider.overrideWithValue(
+        FakeRecipeAssignmentClient().request,
+      ),
       preparedMealTemplateRepositoryProvider.overrideWithValue(
         templateRepository,
       ),

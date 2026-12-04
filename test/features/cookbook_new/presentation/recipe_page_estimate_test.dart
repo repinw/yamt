@@ -6,6 +6,7 @@ import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
+import 'package:yamt/features/cookbook_new/data/recipe_assignment_repository.dart';
 import 'package:yamt/features/cookbook_new/data/recipe_estimate_repository.dart';
 import 'package:yamt/features/cookbook_new/presentation/recipe_page.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_estimate_line.dart';
@@ -23,6 +24,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 import '../../../helpers/fake_cook_run_repository.dart';
 import '../../../helpers/fake_inventory_item_repository.dart';
 import '../../../helpers/fake_prepared_meal_template_repository.dart';
+import '../../../helpers/fake_recipe_assignment_client.dart';
 import '../../../helpers/fake_recipe_estimate_client.dart';
 import '../../../helpers/fake_signed_in_user.dart';
 import '../../../support/prepared_meal_test_data.dart';
@@ -81,6 +83,9 @@ class _Setup {
       overrides: [
         preparedMealTemplateRepositoryProvider.overrideWithValue(templates),
         recipeEstimateTemplateClientProvider.overrideWithValue(client.request),
+        recipeAssignmentTemplateClientProvider.overrideWithValue(
+          FakeRecipeAssignmentClient().request,
+        ),
         clockProvider.overrideWithValue(() => DateTime.utc(2026, 11, 13, 12)),
         authStateChangesProvider.overrideWith(
           (ref) => Stream.value(FakeSignedInUser('uid-1')),

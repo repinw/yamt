@@ -7,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/features/ai_chef/data/ai_chef_image_generator.dart';
 import 'package:yamt/features/ai_chef/data/ai_chef_repository.dart';
+import 'package:yamt/features/cookbook_new/data/recipe_assignment_repository.dart';
+import 'package:yamt/features/cookbook_new/presentation/controllers/recipe_assignments_controller.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/'
     'recipe_idea_controller.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
@@ -17,8 +19,18 @@ import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import '../../../../helpers/fake_ai_chef.dart';
 import '../../../../helpers/fake_inventory_item_repository.dart';
 import '../../../../helpers/fake_prepared_meal_template_repository.dart';
+import '../../../../helpers/fake_recipe_assignment_client.dart';
 
 final _now = DateTime.utc(2026, 11, 13, 10);
+
+/// Stands in for the AI assignment: it never watches the Kochbuch or asks.
+class _NoAssignments extends RecipeAssignmentsController {
+  @override
+  List<String> build() => const [];
+
+  @override
+  Future<void> assignSaved(String recipeId) async {}
+}
 
 class _Setup {
   new({
@@ -36,6 +48,12 @@ class _Setup {
     final templates = FakePreparedMealTemplateRepository();
     final container = ProviderContainer(
       overrides: [
+        recipeAssignmentTemplateClientProvider.overrideWithValue(
+          FakeRecipeAssignmentClient().request,
+        ),
+        // The AI assignment watches the Kochbuch as well; these tests count
+        // who watches it for the picture, so it stays out.
+        recipeAssignmentsControllerProvider.overrideWith(_NoAssignments.new),
         clockProvider.overrideWithValue(() => _now),
         aiChefRepositoryProvider.overrideWithValue(fake.repository),
         aiChefImageGeneratorProvider.overrideWithValue(fake.imageGenerator),
@@ -150,6 +168,9 @@ void main() {
       final fake = FakeAiChef();
       final container = ProviderContainer(
         overrides: [
+          recipeAssignmentTemplateClientProvider.overrideWithValue(
+            FakeRecipeAssignmentClient().request,
+          ),
           aiChefImageGeneratorProvider.overrideWithValue(
             AiChefImageGenerator(
               imageBytesClient: (_) {

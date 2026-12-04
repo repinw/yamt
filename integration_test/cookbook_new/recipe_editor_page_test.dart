@@ -10,6 +10,7 @@ import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/features/cookbook_new/data/'
     'ingredient_list_scan_repository.dart';
+import 'package:yamt/features/cookbook_new/data/recipe_assignment_repository.dart';
 import 'package:yamt/features/cookbook_new/data/recipe_estimate_repository.dart';
 import 'package:yamt/features/cookbook_new/domain/recipe_editor_draft.dart';
 import 'package:yamt/features/cookbook_new/domain/scanned_ingredient_list.dart';
@@ -48,6 +49,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 import '../../test/helpers/fake_cook_run_repository.dart';
 import '../../test/helpers/fake_prepared_meal_repository.dart';
 import '../../test/helpers/fake_prepared_meal_template_repository.dart';
+import '../../test/helpers/fake_recipe_assignment_client.dart';
 import '../../test/helpers/fake_recipe_estimate_client.dart';
 
 void main() {
@@ -996,6 +998,9 @@ Widget _app({
       ),
       recipeEstimateTemplateClientProvider.overrideWithValue(
         (estimates ?? FakeRecipeEstimateClient()).request,
+      ),
+      recipeAssignmentTemplateClientProvider.overrideWithValue(
+        FakeRecipeAssignmentClient().request,
       ),
     ],
   );

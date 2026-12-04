@@ -10,6 +10,7 @@ import 'package:yamt/core/router/app_router.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/cookbook_new/data/'
     'ingredient_list_scan_repository.dart';
+import 'package:yamt/features/cookbook_new/data/recipe_assignment_repository.dart';
 import 'package:yamt/features/cookbook_new/data/recipe_estimate_repository.dart';
 import 'package:yamt/features/cookbook_new/presentation/models/'
     'recipe_editor_route_args.dart';
@@ -31,6 +32,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 
 import 'fake_cook_run_repository.dart';
 import 'fake_prepared_meal_template_repository.dart';
+import 'fake_recipe_assignment_client.dart';
 import 'fake_signed_in_user.dart';
 import 'inventory_item_whole_list_writes.dart';
 
@@ -127,6 +129,9 @@ SharedRecipeHarness buildSharedRecipeHarness({
         await Future<void>.delayed(const Duration(milliseconds: 10));
         return null;
       }),
+      recipeAssignmentTemplateClientProvider.overrideWithValue(
+        FakeRecipeAssignmentClient().request,
+      ),
       preparedMealTemplateRepositoryProvider.overrideWithValue(templates),
       inventoryItemRepositoryProvider.overrideWithValue(
         const _FakeInventoryItemRepository(),

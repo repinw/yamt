@@ -7,6 +7,7 @@ import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/features/calories/application/calorie_day_log_service.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/cookbook_new/application/recipe_estimate_service.dart';
+import 'package:yamt/features/cookbook_new/data/recipe_assignment_repository.dart';
 import 'package:yamt/features/cookbook_new/data/recipe_estimate_repository.dart';
 import 'package:yamt/features/cookbook_new/domain/recipe_ingredient_lines.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/'
@@ -33,6 +34,7 @@ import 'package:yamt/features/recipes/domain/template_ingredient_requirement.dar
 
 import '../../../../helpers/fake_cook_run_repository.dart';
 import '../../../../helpers/fake_prepared_meal_template_repository.dart';
+import '../../../../helpers/fake_recipe_assignment_client.dart';
 import '../../../../helpers/fake_recipe_estimate_client.dart';
 import '../../../recipes/cook_run_fixtures.dart';
 
@@ -592,6 +594,9 @@ void main() {
         overrides: [
           preparedMealTemplateRepositoryProvider.overrideWithValue(templates),
           recipeEstimateTemplateClientProvider.overrideWithValue(fake.request),
+          recipeAssignmentTemplateClientProvider.overrideWithValue(
+            FakeRecipeAssignmentClient().request,
+          ),
           clockProvider.overrideWithValue(() => DateTime(2026, 10, 9, 12)),
           ...overrides,
         ],

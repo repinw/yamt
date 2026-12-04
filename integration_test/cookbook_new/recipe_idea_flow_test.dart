@@ -22,6 +22,7 @@ import 'package:yamt/features/ai_chef/presentation/widgets/'
 import 'package:yamt/features/ai_chef/presentation/widgets/'
     'ai_chef_sheet/ai_chef_sheet.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
+import 'package:yamt/features/cookbook_new/data/recipe_assignment_repository.dart';
 import 'package:yamt/features/cookbook_new/presentation/cookbook_page.dart';
 import 'package:yamt/features/cookbook_new/presentation/recipe_idea_flow.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
@@ -50,6 +51,7 @@ import '../../test/helpers/fake_cook_run_repository.dart';
 import '../../test/helpers/fake_inventory_item_repository.dart';
 import '../../test/helpers/fake_prepared_meal_repository.dart';
 import '../../test/helpers/fake_prepared_meal_template_repository.dart';
+import '../../test/helpers/fake_recipe_assignment_client.dart';
 import '../../test/helpers/fake_signed_in_user.dart';
 
 Widget _app({
@@ -72,6 +74,9 @@ Widget _app({
   addTearDown(router.dispose);
   final container = ProviderContainer(
     overrides: [
+      recipeAssignmentTemplateClientProvider.overrideWithValue(
+        FakeRecipeAssignmentClient().request,
+      ),
       clockProvider.overrideWithValue(() => DateTime(2026, 11, 13, 12)),
       aiChefRepositoryProvider.overrideWithValue(chef.repository),
       aiChefExclusionsRepositoryProvider.overrideWithValue(

@@ -10,6 +10,7 @@ import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/calories/data/closed_day_repository.dart';
 import 'package:yamt/features/calories/data/planned_entry_repository.dart';
+import 'package:yamt/features/cookbook_new/data/recipe_assignment_repository.dart';
 import 'package:yamt/features/cookbook_new/data/recipe_estimate_repository.dart';
 import 'package:yamt/features/cookbook_new/presentation/cookbook_page.dart';
 import 'package:yamt/features/cookbook_new/presentation/'
@@ -68,6 +69,7 @@ import '../../test/features/recipes/cook_run_fixtures.dart';
 import '../../test/features/shoppinglist/support/fake_shopping_list_repository.dart';
 import '../../test/helpers/fake_cook_run_repository.dart';
 import '../../test/helpers/fake_prepared_meal_template_repository.dart';
+import '../../test/helpers/fake_recipe_assignment_client.dart';
 import '../../test/helpers/fake_recipe_estimate_client.dart';
 import '../../test/helpers/fake_signed_in_user.dart';
 import '../../test/helpers/inventory_item_whole_list_writes.dart';
@@ -971,6 +973,9 @@ Widget _app({
       // the test wrote it.
       recipeEstimateTemplateClientProvider.overrideWithValue(
         (estimates ?? FakeRecipeEstimateClient(noAnswer: true)).request,
+      ),
+      recipeAssignmentTemplateClientProvider.overrideWithValue(
+        FakeRecipeAssignmentClient().request,
       ),
       preparedMealTemplateRepositoryProvider.overrideWithValue(
         templates ?? FakePreparedMealTemplateRepository(templates: [_recipe]),

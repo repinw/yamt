@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
+import 'package:yamt/features/cookbook_new/data/recipe_assignment_repository.dart';
 import 'package:yamt/features/cookbook_new/presentation/cookbook_page.dart';
 import 'package:yamt/features/cookbook_new/presentation/recipe_editor_page.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
@@ -24,6 +25,7 @@ import '../../../helpers/fake_cook_run_repository.dart';
 import '../../../helpers/fake_inventory_item_repository.dart';
 import '../../../helpers/fake_prepared_meal_repository.dart';
 import '../../../helpers/fake_prepared_meal_template_repository.dart';
+import '../../../helpers/fake_recipe_assignment_client.dart';
 import '../../../helpers/fake_signed_in_user.dart';
 import '../../../support/prepared_meal_test_data.dart';
 import '../../shoppinglist/support/fake_shopping_list_repository.dart';
@@ -50,6 +52,9 @@ Widget _app({List<PreparedMeal> recipes = const []}) {
   addTearDown(router.dispose);
   final container = ProviderContainer(
     overrides: [
+      recipeAssignmentTemplateClientProvider.overrideWithValue(
+        FakeRecipeAssignmentClient().request,
+      ),
       preparedMealTemplateRepositoryProvider.overrideWithValue(
         FakePreparedMealTemplateRepository(templates: recipes),
       ),
