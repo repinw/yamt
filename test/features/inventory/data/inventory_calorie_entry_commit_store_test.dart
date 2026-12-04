@@ -217,6 +217,8 @@ void main() {
       final savedItem = InventoryItem.fromJson(await _openItem(firestore));
       expect(savedItem.name, 'Milk');
       expect(savedItem.currentAmount, 500);
+      expect(savedItem.initialAmount, 1000);
+      expect(savedItem.amountScale, 1);
       expect(savedItem.quantity, 1);
       expect(savedItem.lastConsumedAt, _entry().loggedAt);
 
@@ -460,6 +462,118 @@ void main() {
 
       expect(results, isNull);
     });
+  });
+
+  group('K10: an old piece item without a scale', () {
+    Future<FirestoreInventoryCalorieEntryCommitStore> storeWithEggs(
+      FakeFirebaseFirestore firestore,
+    ) async {
+      final legacy = {
+        ...InventoryItem.create(
+          id: 'inventory-1',
+          name: 'Eier',
+          entryDate: DateTime.utc(2026, 3),
+          storeName: 'Store',
+          quantity: 6,
+          initialAmount: 6,
+          currentAmount: 6,
+          amountUnit: InventoryAmountUnit.piece,
+        ).toJson(),
+        'initial_amount': 6,
+        'current_amount': 6,
+      }..remove('amount_scale');
+      await _putItem(firestore, legacy);
+      return FirestoreInventoryCalorieEntryCommitStore(
+        firestore: firestore,
+        diary: _diary(firestore, 'user-1'),
+        householdCipher: _household('household-1'),
+        actor: _actor,
+      );
+    }
+
+    const onePiece = PendingInventoryConsumption(
+      id: 'pending-1',
+      itemId: 'inventory-1',
+      amount: inventoryPieceAmountScale,
+    );
+
+    test('K10: eating one piece stores 5 of 6 pieces', () async {
+      final firestore = FakeFirebaseFirestore();
+      final store = await storeWithEggs(firestore);
+
+      await store.commitEntryAndInventoryItems(
+        entry: _entry(),
+        pendingConsumptions: const [onePiece],
+      );
+      await pumpEventQueue();
+
+      final stored = InventoryItem.fromJson(await _openItem(firestore));
+      expect(stored.amountScale, inventoryPieceAmountScale);
+      expect(stored.currentAmount, 5000);
+      expect(stored.initialAmount, 6000);
+    });
+
+    test('K10: restoring the eaten piece stores 6 of 6 pieces', () async {
+      final firestore = FakeFirebaseFirestore();
+      final store = await storeWithEggs(firestore);
+      await store.commitEntryAndInventoryItems(
+        entry: _entry(),
+        pendingConsumptions: const [onePiece],
+      );
+      await pumpEventQueue();
+
+      await store.deleteEntryAndRestoreItems(
+        entry: _entry(),
+        amountsByItemId: {'inventory-1': inventoryPieceAmountScale},
+      );
+      await pumpEventQueue();
+
+      final stored = InventoryItem.fromJson(await _openItem(firestore));
+      expect(stored.amountScale, inventoryPieceAmountScale);
+      expect(stored.currentAmount, 6000);
+      expect(stored.initialAmount, 6000);
+    });
+  });
+
+  test('a piece item with a stored scale keeps its pieces', () async {
+    final firestore = FakeFirebaseFirestore();
+    await _putItem(
+      firestore,
+      InventoryItem.create(
+        id: 'inventory-1',
+        name: 'Eier',
+        entryDate: DateTime.utc(2026, 3),
+        storeName: 'Store',
+        quantity: 6,
+        initialAmount: 6 * inventoryPieceAmountScale,
+        currentAmount: 6 * inventoryPieceAmountScale,
+        amountScale: inventoryPieceAmountScale,
+        amountUnit: InventoryAmountUnit.piece,
+      ).toJson(),
+    );
+    final store = FirestoreInventoryCalorieEntryCommitStore(
+      firestore: firestore,
+      diary: _diary(firestore, 'user-1'),
+      householdCipher: _household('household-1'),
+      actor: _actor,
+    );
+
+    await store.commitEntryAndInventoryItems(
+      entry: _entry(),
+      pendingConsumptions: const [
+        PendingInventoryConsumption(
+          id: 'pending-1',
+          itemId: 'inventory-1',
+          amount: inventoryPieceAmountScale,
+        ),
+      ],
+    );
+    await pumpEventQueue();
+
+    final stored = InventoryItem.fromJson(await _openItem(firestore));
+    expect(stored.amountScale, inventoryPieceAmountScale);
+    expect(stored.currentAmount, 5 * inventoryPieceAmountScale);
+    expect(stored.initialAmount, 6 * inventoryPieceAmountScale);
   });
 
   test('the diary cache follows the commits of the store', () async {

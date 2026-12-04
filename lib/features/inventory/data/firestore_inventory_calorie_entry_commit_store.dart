@@ -212,13 +212,17 @@ class FirestoreInventoryCalorieEntryCommitStore
     }
 
     // The item is encrypted as a whole, so the batch writes the full
-    // document instead of updating single fields.
+    // document instead of updating single fields. The scale goes with the
+    // scaled amounts: an old piece item stored without one would read 1000
+    // times too high (InventoryItem.fromJson).
     batch.set(
       inventoryRef,
       await inventoryCollection.seal(inventoryRef.id, {
         ...storedItem,
         'quantity': changedItem.quantity,
+        'initial_amount': currentItem.initialAmount,
         'current_amount': changedItem.currentAmount,
+        'amount_scale': currentItem.amountScale,
         'last_consumed_at': changedItem.lastConsumedAt?.toIso8601String(),
       }),
     );
