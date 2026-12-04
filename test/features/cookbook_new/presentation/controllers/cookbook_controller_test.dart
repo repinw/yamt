@@ -145,7 +145,7 @@ void main() {
     expect(overview.recipes.single.inStock, isEmpty);
   });
 
-  test('shows the lines that the cook run of a recipe assigned', () async {
+  test('B6: claims nothing for the lines that a cook run assigned', () async {
     final recipe = preparedMealTestData(id: 't1')
         .copyWith(recipeIngredients: const ['500 g Beans', '1 Onion']);
     final container = _container(
@@ -169,7 +169,7 @@ void main() {
 
     final overview = await _overview(container);
 
-    expect(overview.recipes.single.inStock, [true, false]);
+    expect(overview.recipes.single.inStock, isEmpty);
   });
 
   test('lists the household runs', () async {

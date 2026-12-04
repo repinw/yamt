@@ -28,10 +28,6 @@ import 'package:yamt/features/cookbook_new/presentation/recipe_idea_flow.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'cookbook_recipe_card.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
-    'cookbook_recipe_grid.dart';
-import 'package:yamt/features/cookbook_new/presentation/widgets/'
-    'new_recipe_sheet.dart';
-import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'recipe_idea_sheet.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'recipe_nutrition_section.dart';
@@ -110,12 +106,8 @@ Widget _app({
 }
 
 Future<void> _openSetup(WidgetTester tester) async {
-  final add = find.byKey(CookbookRecipeGrid.addKey);
-  await Scrollable.ensureVisible(tester.element(add), alignment: 0.3);
-  await tester.pumpAndSettle();
-  await tester.tap(add);
-  await tester.pumpAndSettle();
-  await tester.tap(find.byKey(NewRecipeSheet.entryKey(NewRecipeChoice.ai)));
+  // The menu "Neues Rezept" of the lime button starts the idea like this.
+  unawaited(RecipeIdeaFlow.start(tester.element(find.byType(CookbookPage))));
   await tester.pumpAndSettle();
   expect(find.byType(AiChefSheet), findsOneWidget);
 }

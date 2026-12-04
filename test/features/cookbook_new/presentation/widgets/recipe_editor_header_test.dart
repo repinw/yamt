@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'recipe_editor_header.dart';
+import 'package:yamt/features/cookbook_new/presentation/widgets/'
+    'recipe_photo_button.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 const _long =
@@ -51,9 +53,11 @@ Future<TextEditingController> _pump(
             onNameChanged: (_) {},
             portions: portions,
             onPortionsChanged: onPortions ?? (_) {},
-            photo: photo,
-            original: null,
-            onPhoto: () {},
+            namePhoto: RecipePhotoButton(
+              photo: photo,
+              original: null,
+              onPressed: () {},
+            ),
           ),
         ),
       ),
@@ -95,18 +99,18 @@ void main() {
     expect(field.minLines, 1);
   });
 
-  testWidgets('the portions stand under the photo and the name', (
+  testWidgets('the portions stand under the name and the photo beside it', (
     tester,
   ) async {
     await _pump(tester, name: _long);
 
-    final photo = _rect(tester, RecipeEditorHeader.photoKey);
+    final photo = _rect(tester, RecipePhotoButton.photoKey);
     final name = _rect(tester, RecipeEditorHeader.nameKey);
     final portions = _rect(tester, RecipeEditorHeader.portionsKey);
 
     expect(portions.top, greaterThanOrEqualTo(photo.bottom));
     expect(portions.top, greaterThanOrEqualTo(name.bottom));
-    expect(name.left, greaterThanOrEqualTo(photo.right));
+    expect(photo.left, greaterThanOrEqualTo(name.right));
   });
 
   testWidgets('the portion stepper still counts', (tester) async {

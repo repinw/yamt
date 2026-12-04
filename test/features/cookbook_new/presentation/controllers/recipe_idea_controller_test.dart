@@ -559,7 +559,7 @@ void main() {
     });
 
     test(
-      'adds the Vorrat items of an ingredient once the Vorrat comes',
+      'R7: never adds Vorrat items to a line, whatever the Vorrat holds',
       () async {
         final s = await _Setup.create(stock: [_pasta()]);
         final views = <int>[];
@@ -568,12 +568,12 @@ void main() {
           (_, next) => views.add(next.lines.first.items.length),
           fireImmediately: true,
         );
-
-        await _until(() => views.last == 1);
+        // Let the Vorrat come.
+        await Future<void>.delayed(const Duration(milliseconds: 50));
 
         final view = s.container.read(recipeIdeaViewProvider(s.idea, 'de'));
-        expect(view.lines.first.items.single.id, 'pasta-1');
-        expect(view.lines.last.items, isEmpty);
+        expect(view.lines.every((line) => line.items.isEmpty), isTrue);
+        expect(views, everyElement(0));
       },
     );
 

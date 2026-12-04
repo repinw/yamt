@@ -27,8 +27,6 @@ import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'cookbook_template_strip.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'cookbook_template_tile.dart';
-import 'package:yamt/features/cookbook_new/presentation/widgets/'
-    'new_recipe_sheet.dart';
 import 'package:yamt/features/home/home_page.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_repository.dart';
@@ -383,7 +381,7 @@ void main() {
     expect(find.text('Template saved.'), findsOneWidget);
   });
 
-  testWidgets('an empty Kochbuch offers a first recipe; with one the button '
+  testWidgets('an empty Kochbuch offers "Add a recipe"; with one the button '
       'is gone', (tester) async {
     await tester.pumpWidget(
       _app(templates: FakePreparedMealTemplateRepository(), meals: const []),
@@ -398,13 +396,7 @@ void main() {
       findsOneWidget,
     );
 
-    await tester.tap(add);
-    await tester.pumpAndSettle();
-
-    expect(find.byType(NewRecipeSheet), findsOneWidget);
-    for (final choice in NewRecipeChoice.values) {
-      expect(find.byKey(NewRecipeSheet.entryKey(choice)), findsOneWidget);
-    }
+    // The button opens the menu of the lime button; the home shell owns it.
 
     await tester.pumpWidget(
       _app(

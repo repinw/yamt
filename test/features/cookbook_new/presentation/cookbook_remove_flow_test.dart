@@ -10,7 +10,6 @@ import 'package:yamt/features/cookbook_new/data/recipe_assignment_repository.dar
 import 'package:yamt/features/cookbook_new/presentation/cookbook_page.dart';
 import 'package:yamt/features/cookbook_new/presentation/'
     'cookbook_remove_flow.dart';
-import 'package:yamt/features/cookbook_new/presentation/recipe_editor_page.dart';
 import 'package:yamt/features/cookbook_new/presentation/recipe_page.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'cookbook_entry_ink_well.dart';
@@ -18,8 +17,6 @@ import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'cookbook_recipe_card.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'cookbook_template_tile.dart';
-import 'package:yamt/features/cookbook_new/presentation/widgets/'
-    'new_recipe_sheet.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'recipe_hero.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
@@ -67,10 +64,6 @@ Widget _app({
       GoRoute(
         path: AppRoutes.homeInventoryTemplates,
         builder: (context, state) => const CookbookPage(),
-      ),
-      GoRoute(
-        path: AppRoutes.homeRecipeNew,
-        builder: (context, state) => const RecipeEditorPage(),
       ),
       GoRoute(
         path: AppRoutes.homeRecipe,
@@ -276,23 +269,6 @@ void main() {
 
     expect(templates.templates, [_recipe]);
     expect(_recipeCard, findsOneWidget);
-  });
-
-  testWidgets('the header tool opens the new recipe menu, and typing it '
-      'opens the recipe editor', (tester) async {
-    await tester.pumpWidget(
-      _app(templates: FakePreparedMealTemplateRepository()),
-    );
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byKey(CookbookPage.newRecipeKey));
-    await tester.pumpAndSettle();
-    expect(find.byType(NewRecipeSheet), findsOneWidget);
-
-    await tester.tap(find.byKey(NewRecipeSheet.entryKey(NewRecipeChoice.type)));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(RecipeEditorPage), findsOneWidget);
   });
 }
 

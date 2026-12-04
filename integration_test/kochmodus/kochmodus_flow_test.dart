@@ -8,18 +8,17 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
-import 'package:yamt/core/widgets/home_bottom_nav_bar.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/calories/data/closed_day_repository.dart';
 import 'package:yamt/features/calories/data/planned_entry_repository.dart';
 import 'package:yamt/features/cookbook_new/presentation/cookbook_page.dart';
 import 'package:yamt/features/cookbook_new/presentation/recipe_page.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
-    'cookbook_cook_actions.dart';
-import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'cookbook_recipe_card.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'cookbook_running_section.dart';
+import 'package:yamt/features/cookbook_new/presentation/widgets/'
+    'cookbook_template_strip.dart';
 import 'package:yamt/features/home/home_page.dart';
 import 'package:yamt/features/inventory/application/'
     'inventory_quick_eat_data_providers.dart';
@@ -541,8 +540,7 @@ void main() {
     await harness.stock(tester, [_named('flour', 'Mehl', 1000)]);
     await _openCookbook(tester, harness, FakeShoppingListRepository());
 
-    await _tap(tester, harness, HomeBottomNavBar.actionKey);
-    await _tap(tester, harness, CookbookCookActionKeys.freeCooking);
+    await _tap(tester, harness, CookbookTemplateStrip.freeCookingKey);
     expect(find.byType(KochmodusPage), findsOneWidget);
     await _tap(tester, harness, KochmodusPotsStep.potKey('pot-1'));
     await _tap(tester, harness, KochmodusPotsStep.nextKey);

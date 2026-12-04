@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/recipe_view_builder.dart';
 import 'package:yamt/features/cookbook_new/presentation/models/recipe_view.dart';
-import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/recipe_estimate.dart';
 import 'package:yamt/features/recipes/application/template_ingredient_parser.dart';
@@ -151,40 +150,6 @@ void main() {
         expect(view.lineNutrition!.single.food, food);
       });
     }
-  });
-
-  group('RecipeView.anyLineInStock', () {
-    final flour = InventoryItem.create(
-      id: 'flour',
-      name: 'Pasta',
-      entryDate: DateTime.utc(2026, 11),
-      storeName: 'Store',
-      quantity: 1,
-      initialAmount: 500,
-      currentAmount: 500,
-      amountUnit: InventoryAmountUnit.gram,
-    );
-
-    RecipeView viewWith(List<InventoryItem> items) => buildRecipeView(
-      recipeId: 'r1',
-      templates: AsyncData([_recipe()]),
-      items: AsyncData(items),
-      parser: const TemplateIngredientParser(),
-      localeCode: 'de',
-      portions: null,
-    ).requireValue!;
-
-    test('is false while the Vorrat supplies none of the lines', () {
-      expect(viewWith(const []).anyLineInStock, isFalse);
-    });
-
-    test('is true once one line has a Vorrat item', () {
-      final view = viewWith([flour]);
-
-      expect(view.lines.first.items, isNotEmpty);
-      expect(view.lines.last.items, isEmpty);
-      expect(view.anyLineInStock, isTrue);
-    });
   });
 
   group('RecipeView.portionFacts', () {

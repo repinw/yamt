@@ -17,24 +17,23 @@ import 'package:yamt/features/cookbook_new/domain/scanned_ingredient_list.dart';
 import 'package:yamt/features/cookbook_new/presentation/cookbook_page.dart';
 import 'package:yamt/features/cookbook_new/presentation/models/'
     'recipe_editor_route_args.dart';
+import 'package:yamt/features/cookbook_new/presentation/recipe_editor_flow.dart';
 import 'package:yamt/features/cookbook_new/presentation/recipe_editor_page.dart';
 import 'package:yamt/features/cookbook_new/presentation/recipe_page.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'free_cooking_discard_dialog.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
-    'new_recipe_sheet.dart';
-import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'recipe_editor_actions.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
+    'recipe_editor_form.dart';
+import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'recipe_editor_header.dart';
-import 'package:yamt/features/cookbook_new/presentation/widgets/'
-    'recipe_editor_line_row.dart';
-import 'package:yamt/features/cookbook_new/presentation/widgets/'
-    'recipe_editor_lines.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'recipe_estimate_line.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'recipe_ingredient_tile.dart';
+import 'package:yamt/features/cookbook_new/presentation/widgets/'
+    'recipe_line_list.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_repository.dart';
 import 'package:yamt/features/inventory/data/'
@@ -63,10 +62,7 @@ void main() {
     await tester.pumpWidget(_app(templates: templates, estimates: estimates));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(CookbookPage.newRecipeKey));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(NewRecipeSheet.entryKey(NewRecipeChoice.type)));
-    await tester.pumpAndSettle();
+    await _openEditor(tester, RecipeEditorStart.blank);
 
     expect(find.byType(RecipeEditorPage), findsOneWidget);
     // Nothing to save yet, and the editor says what is missing.
@@ -74,10 +70,7 @@ void main() {
     expect(_hint(tester), contains('name'));
     expect(_hint(tester), contains('ingredient'));
     // An empty list has no line to edit.
-    expect(
-      find.byKey(RecipeEditorLines.lineKey(RecipeEditorSection.ingredients, 0)),
-      findsNothing,
-    );
+    expect(_ingredientLine(0), findsNothing);
 
     await tester.enterText(
       find.byKey(RecipeEditorHeader.nameKey),
@@ -92,14 +85,8 @@ void main() {
     expect(find.byKey(RecipeEditorActions.missingKey), findsNothing);
     await _addLine(tester, RecipeEditorSection.ingredients, '1 Zwiebel');
     await _addLine(tester, RecipeEditorSection.steps, 'Zwiebel anbraten');
-    expect(
-      find.byKey(RecipeEditorLines.lineKey(RecipeEditorSection.ingredients, 0)),
-      findsOneWidget,
-    );
-    expect(
-      find.byKey(RecipeEditorLines.lineKey(RecipeEditorSection.ingredients, 1)),
-      findsOneWidget,
-    );
+    expect(_ingredientLine(0), findsOneWidget);
+    expect(_ingredientLine(1), findsOneWidget);
 
     await tester.tap(find.byKey(RecipeEditorActions.saveKey));
     await tester.pumpAndSettle();
@@ -129,24 +116,12 @@ void main() {
     await tester.tap(find.byKey(RecipePage.editKey));
     await tester.pumpAndSettle();
     expect(find.byType(RecipeEditorPage), findsOneWidget);
-    expect(
-      find.byKey(RecipeEditorLines.lineKey(RecipeEditorSection.ingredients, 0)),
-      findsOneWidget,
-    );
+    expect(_ingredientLine(0), findsOneWidget);
 
-    await tester.tap(
-      find.byKey(RecipeEditorLines.lineKey(RecipeEditorSection.ingredients, 0)),
-    );
-    await tester.pumpAndSettle();
-    // The text turns into a field in the same place: no sheet opens.
-    expect(find.byKey(RecipeEditorLineRow.fieldKey), findsOneWidget);
-    await tester.enterText(
-      find.byKey(RecipeEditorLineRow.fieldKey),
-      '250 g Mehl',
-    );
+    // The line is a field at once: no sheet opens.
+    await tester.enterText(_ingredientLine(0), '250 g Mehl');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
-    expect(find.byKey(RecipeEditorLineRow.fieldKey), findsNothing);
     estimates.hold();
     await tester.tap(find.byKey(RecipeEditorActions.saveKey));
     await tester.pumpAndSettle();
@@ -202,20 +177,14 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(CookbookPage.newRecipeKey));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(NewRecipeSheet.entryKey(NewRecipeChoice.scan)));
-    await tester.pumpAndSettle();
+    await _openEditor(tester, RecipeEditorStart.scan);
 
     expect(_text(tester, RecipeEditorHeader.nameKey), 'Brot');
     expect(
       tester.widget<Text>(find.byKey(RecipeEditorHeader.portionsKey)).data,
       '6',
     );
-    expect(
-      find.byKey(RecipeEditorLines.lineKey(RecipeEditorSection.ingredients, 1)),
-      findsOneWidget,
-    );
+    expect(_ingredientLine(1), findsOneWidget);
 
     await tester.tap(find.byKey(RecipeEditorActions.saveKey));
     await tester.pumpAndSettle();
@@ -249,22 +218,14 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(CookbookPage.newRecipeKey));
-    await tester.pumpAndSettle();
-    await tester.tap(
-      find.byKey(NewRecipeSheet.entryKey(NewRecipeChoice.paste)),
-    );
-    await tester.pumpAndSettle();
+    await _openEditor(tester, RecipeEditorStart.paste);
 
     expect(_text(tester, RecipeEditorHeader.nameKey), 'Roggenbrot');
     expect(
       tester.widget<Text>(find.byKey(RecipeEditorHeader.portionsKey)).data,
       '5',
     );
-    expect(
-      find.byKey(RecipeEditorLines.lineKey(RecipeEditorSection.ingredients, 1)),
-      findsOneWidget,
-    );
+    expect(_ingredientLine(1), findsOneWidget);
 
     await tester.tap(find.byKey(RecipeEditorActions.saveKey));
     await tester.pumpAndSettle();
@@ -285,24 +246,15 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(CookbookPage.newRecipeKey));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(NewRecipeSheet.entryKey(NewRecipeChoice.type)));
-    await tester.pumpAndSettle();
+    await _openEditor(tester, RecipeEditorStart.blank);
     await _addLine(tester, RecipeEditorSection.ingredients, 'Salz');
 
     await tester.tap(find.byKey(RecipeEditorActions.scanKey));
     await tester.pumpAndSettle();
 
     expect(find.byIcon(Icons.error_outline_rounded), findsOneWidget);
-    expect(
-      find.byKey(RecipeEditorLines.lineKey(RecipeEditorSection.ingredients, 0)),
-      findsOneWidget,
-    );
-    expect(
-      find.byKey(RecipeEditorLines.lineKey(RecipeEditorSection.ingredients, 1)),
-      findsNothing,
-    );
+    expect(_ingredientLine(0), findsOneWidget);
+    expect(_ingredientLine(1), findsNothing);
   });
 
   testWidgets('a scan that shows no line keeps what was typed and says so', (
@@ -322,10 +274,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(CookbookPage.newRecipeKey));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(NewRecipeSheet.entryKey(NewRecipeChoice.type)));
-    await tester.pumpAndSettle();
+    await _openEditor(tester, RecipeEditorStart.blank);
     await tester.enterText(find.byKey(RecipeEditorHeader.nameKey), 'Brot');
 
     await tester.tap(find.byKey(RecipeEditorActions.scanKey));
@@ -343,10 +292,7 @@ void main() {
     final templates = FakePreparedMealTemplateRepository()..failWrites = true;
     await tester.pumpWidget(_app(templates: templates));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(CookbookPage.newRecipeKey));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(NewRecipeSheet.entryKey(NewRecipeChoice.type)));
-    await tester.pumpAndSettle();
+    await _openEditor(tester, RecipeEditorStart.blank);
     await tester.enterText(find.byKey(RecipeEditorHeader.nameKey), 'Brot');
     await _addLine(tester, RecipeEditorSection.ingredients, 'Salz');
 
@@ -358,10 +304,7 @@ void main() {
     expect(find.byType(RecipePage), findsNothing);
     expect(templates.templates, isEmpty);
     // The typed line is still there, so the cook can save again.
-    expect(
-      find.byKey(RecipeEditorLines.lineKey(RecipeEditorSection.ingredients, 0)),
-      findsOneWidget,
-    );
+    expect(_ingredientLine(0), findsOneWidget);
     expect(_saveButton(tester).onPressed, isNotNull);
   });
 
@@ -370,26 +313,18 @@ void main() {
     final templates = FakePreparedMealTemplateRepository();
     await tester.pumpWidget(_app(templates: templates));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(CookbookPage.newRecipeKey));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(NewRecipeSheet.entryKey(NewRecipeChoice.type)));
-    await tester.pumpAndSettle();
+    await _openEditor(tester, RecipeEditorStart.blank);
     await tester.enterText(find.byKey(RecipeEditorHeader.nameKey), 'Brot');
     for (final text in ['200 g Mehl', '1 Zwiebel', 'Salz']) {
       await _addLine(tester, RecipeEditorSection.ingredients, text);
     }
-    Finder line(int index) => find.byKey(
-      RecipeEditorLines.lineKey(RecipeEditorSection.ingredients, index),
-    );
+    Finder line(int index) => _ingredientLine(index);
 
-    await tester.tap(line(1));
-    await tester.pumpAndSettle();
-    expect(find.byKey(RecipeEditorLineRow.removeKey), findsOneWidget);
-    await tester.tap(find.byKey(RecipeEditorLineRow.removeKey));
+    await tester.tap(_removeButton(1));
     await tester.pumpAndSettle();
 
     expect(line(2), findsNothing);
-    expect(find.byKey(RecipeEditorLines.removedKey), findsOneWidget);
+    expect(find.byKey(RecipeEditorFlow.removedKey), findsOneWidget);
 
     await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();
@@ -408,10 +343,7 @@ void main() {
     final templates = FakePreparedMealTemplateRepository();
     await tester.pumpWidget(_app(templates: templates));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(CookbookPage.newRecipeKey));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(NewRecipeSheet.entryKey(NewRecipeChoice.type)));
-    await tester.pumpAndSettle();
+    await _openEditor(tester, RecipeEditorStart.blank);
     await tester.enterText(find.byKey(RecipeEditorHeader.nameKey), 'Alpha');
     await _addLine(tester, RecipeEditorSection.ingredients, 'Salz');
 
@@ -423,10 +355,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(RecipeEditorPage), findsOneWidget);
     expect(_text(tester, RecipeEditorHeader.nameKey), isEmpty);
-    expect(
-      find.byKey(RecipeEditorLines.lineKey(RecipeEditorSection.ingredients, 0)),
-      findsNothing,
-    );
+    expect(_ingredientLine(0), findsNothing);
     expect(_saveButton(tester).onPressed, isNull);
 
     await tester.enterText(find.byKey(RecipeEditorHeader.nameKey), 'Beta');
@@ -443,10 +372,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(RecipeEditorPage), findsOneWidget);
     expect(_text(tester, RecipeEditorHeader.nameKey), 'Alpha');
-    expect(
-      find.byKey(RecipeEditorLines.lineKey(RecipeEditorSection.ingredients, 0)),
-      findsOneWidget,
-    );
+    expect(_ingredientLine(0), findsOneWidget);
     expect(_saveButton(tester).onPressed, isNotNull);
 
     await tester.tap(find.byKey(RecipeEditorActions.saveKey));
@@ -488,10 +414,7 @@ void main() {
 
     expect(find.byKey(RecipeEditorPage.retryKey), findsNothing);
     expect(_text(tester, RecipeEditorHeader.nameKey), _savedRecipe.name);
-    expect(
-      find.byKey(RecipeEditorLines.lineKey(RecipeEditorSection.ingredients, 0)),
-      findsOneWidget,
-    );
+    expect(_ingredientLine(0), findsOneWidget);
   });
 
   group('a line still in its field', () {
@@ -578,18 +501,8 @@ void main() {
         tester.element(find.byType(RecipeEditorPage)),
       )!;
       expect(find.text(l10n.recipeEditorPasteEmpty), findsOneWidget);
-      expect(
-        find.byKey(
-          RecipeEditorLines.lineKey(RecipeEditorSection.ingredients, 0),
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.byKey(
-          RecipeEditorLines.lineKey(RecipeEditorSection.ingredients, 1),
-        ),
-        findsNothing,
-      );
+      expect(_ingredientLine(0), findsOneWidget);
+      expect(_ingredientLine(1), findsNothing);
     });
 
     testWidgets('says so when the clipboard holds too long a text', (
@@ -612,18 +525,8 @@ void main() {
       expect(find.text(l10n.recipeEditorPasteTooLong), findsOneWidget);
       expect(find.text(l10n.recipeEditorPasteEmpty), findsNothing);
       // Neither the AI nor the rules got the text.
-      expect(
-        find.byKey(
-          RecipeEditorLines.lineKey(RecipeEditorSection.ingredients, 0),
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.byKey(
-          RecipeEditorLines.lineKey(RecipeEditorSection.ingredients, 1),
-        ),
-        findsNothing,
-      );
+      expect(_ingredientLine(0), findsOneWidget);
+      expect(_ingredientLine(1), findsNothing);
     });
   });
 
@@ -641,10 +544,7 @@ void main() {
       tester.element(find.byType(RecipeEditorPage)),
     )!;
     expect(find.text(l10n.recipeEditorPasteTooLong), findsOneWidget);
-    expect(
-      find.byKey(RecipeEditorLines.lineKey(RecipeEditorSection.ingredients, 0)),
-      findsNothing,
-    );
+    expect(_ingredientLine(0), findsNothing);
   });
 
   group('closing the editor', () {
@@ -886,6 +786,39 @@ Future<void> _openNewEditor(
   await tester.pumpAndSettle();
 }
 
+/// Pushes the editor of a new recipe that starts as [start] says, on top of
+/// the Kochbuch (the menu "Neues Rezept" does that for scanning and pasting).
+Future<void> _openEditor(WidgetTester tester, RecipeEditorStart start) async {
+  unawaited(
+    GoRouter.of(
+      tester.element(find.byType(CookbookPage)),
+    ).push(AppRoutes.homeRecipeNew, extra: RecipeEditorRouteArgs(start: start)),
+  );
+  await tester.pumpAndSettle();
+}
+
+/// The text field of the ingredient line at [index]; the lines have no keys.
+Finder _ingredientLine(int index) => find
+    .descendant(
+      of: find.byType(RecipeLineList).first,
+      matching: find.byType(TextField),
+    )
+    .at(index);
+
+/// The remove button of the ingredient line at [index].
+Finder _removeButton(int index) => find
+    .descendant(
+      of: find.byType(RecipeLineList).first,
+      matching: find.byIcon(Icons.close_rounded),
+    )
+    .at(index);
+
+/// The key of the field that adds a line to [section].
+Key _addFieldKey(RecipeEditorSection section) => switch (section) {
+  RecipeEditorSection.ingredients => RecipeEditorForm.addIngredientKey,
+  RecipeEditorSection.steps => RecipeEditorForm.addStepKey,
+};
+
 /// Taps "Cancel" in the open dialog; the button has no key.
 Future<void> _cancelDialog(WidgetTester tester) async {
   await tester.tap(find.text('Cancel'));
@@ -921,7 +854,7 @@ Future<void> _addLine(
   RecipeEditorSection section,
   String text,
 ) async {
-  final field = find.byKey(RecipeEditorLines.addKey(section));
+  final field = find.byKey(_addFieldKey(section));
   await tester.ensureVisible(field);
   await tester.pumpAndSettle();
   await tester.enterText(field, text);
@@ -936,7 +869,7 @@ Future<void> _typeLine(
   RecipeEditorSection section,
   String text,
 ) async {
-  final field = find.byKey(RecipeEditorLines.addKey(section));
+  final field = find.byKey(_addFieldKey(section));
   await tester.ensureVisible(field);
   await tester.pumpAndSettle();
   await tester.enterText(field, text);

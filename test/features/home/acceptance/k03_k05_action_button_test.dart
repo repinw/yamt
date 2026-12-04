@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/widgets/home_bottom_nav_bar.dart';
@@ -10,9 +8,14 @@ import 'acceptance_harness.dart';
 const Map<AcceptanceTab, String> _words = {
   AcceptanceTab.tagebuch: 'Essen',
   AcceptanceTab.vorrat: 'Hinzufügen',
-  AcceptanceTab.kochbuch: 'Kochen',
+  AcceptanceTab.kochbuch: 'Rezept',
   AcceptanceTab.fortschritt: 'Erfassen',
 };
+
+final Finder _menuHeading = find.byWidgetPredicate(
+  (widget) =>
+      widget is Text && (widget.data ?? '').toLowerCase() == 'neues rezept',
+);
 
 void main() {
   final button = find.byKey(HomeBottomNavBar.actionKey);
@@ -44,6 +47,9 @@ void main() {
   });
 
   for (final tab in AcceptanceTab.values) {
+    if (tab == AcceptanceTab.kochbuch) {
+      continue;
+    }
     testWidgets('K5: the lime button opens the actions on ${tab.name}', (
       tester,
     ) async {
@@ -55,4 +61,24 @@ void main() {
       expect(find.byType(HomeActionPanel), findsOneWidget);
     });
   }
+
+  testWidgets('K5: on kochbuch the lime button opens the menu "Neues Rezept"', (
+    tester,
+  ) async {
+    await pumpHomeShell(tester, tab: AcceptanceTab.kochbuch);
+    expect(_menuHeading, findsNothing);
+
+    await tapAndSettle(tester, button);
+
+    expect(_menuHeading, findsOneWidget);
+    for (final entry in [
+      'Scannen',
+      'Liste einfügen',
+      'Selbst tippen',
+      'Aus Link',
+      'Rezeptidee',
+    ]) {
+      expect(find.text(entry), findsOneWidget, reason: entry);
+    }
+  });
 }

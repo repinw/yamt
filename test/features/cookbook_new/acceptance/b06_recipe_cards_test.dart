@@ -56,16 +56,18 @@ void main() {
     );
     await tester.runAsync(
       () => app.kitchen.start(
-        buildCookRun(
-          recipeId: 'recipe-1',
-          lines: [
-            textLine(
-              'line-0',
-              '200 g Nudeln',
-              settlement: assigned({'s1': 200}),
-            ),
-            textLine('line-1', '1 Dose Mais'),
-          ],
+        withoutPicture(
+          buildCookRun(
+            recipeId: 'recipe-1',
+            lines: [
+              textLine(
+                'line-0',
+                '200 g Nudeln',
+                settlement: assigned({'s1': 200}),
+              ),
+              textLine('line-1', '1 Dose Mais'),
+            ],
+          ),
         ),
       ),
     );

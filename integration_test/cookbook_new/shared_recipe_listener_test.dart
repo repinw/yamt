@@ -5,11 +5,10 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/device/pending_shared_text.dart';
 import 'package:yamt/core/device/pending_unreadable_share.dart';
-import 'package:yamt/features/cookbook_new/domain/recipe_editor_draft.dart';
 import 'package:yamt/features/cookbook_new/presentation/recipe_editor_page.dart';
 import 'package:yamt/features/cookbook_new/presentation/recipe_page.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
-    'recipe_editor_lines.dart';
+    'recipe_line_list.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'recipe_link_failed_card.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
@@ -47,14 +46,8 @@ void main() {
 
     expect(harness.container.read(pendingSharedTextProvider), isNull);
     expect(find.byType(RecipeEditorPage), findsOneWidget);
-    expect(
-      find.byKey(RecipeEditorLines.lineKey(RecipeEditorSection.ingredients, 0)),
-      findsOneWidget,
-    );
-    expect(
-      find.byKey(RecipeEditorLines.lineKey(RecipeEditorSection.ingredients, 1)),
-      findsOneWidget,
-    );
+    expect(_ingredientLine(0), findsOneWidget);
+    expect(_ingredientLine(1), findsOneWidget);
     // The kicker has no key yet.
     final l10n = AppLocalizations.of(
       tester.element(find.byType(RecipeEditorPage)),
@@ -177,14 +170,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(RecipeEditorPage), findsOneWidget);
-    expect(
-      find.byKey(RecipeEditorLines.lineKey(RecipeEditorSection.ingredients, 0)),
-      findsOneWidget,
-    );
-    expect(
-      find.byKey(RecipeEditorLines.lineKey(RecipeEditorSection.ingredients, 1)),
-      findsOneWidget,
-    );
+    expect(_ingredientLine(0), findsOneWidget);
+    expect(_ingredientLine(1), findsOneWidget);
     expect(dialog, findsNothing);
   });
 
@@ -244,3 +231,11 @@ void main() {
     expect(find.byKey(SharedRecipeListener.unreadableKey), findsNothing);
   });
 }
+
+/// The text field of the ingredient line at [index]; the lines have no keys.
+Finder _ingredientLine(int index) => find
+    .descendant(
+      of: find.byType(RecipeLineList).first,
+      matching: find.byType(TextField),
+    )
+    .at(index);
