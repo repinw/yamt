@@ -74,6 +74,14 @@ service cloud.firestore {
       return !(key in data) || data[key] == null || data[key] is string;
     }
 
+    // The generation of a cook run: a short random string.
+    function isOptionalGeneration(data) {
+      // Temporary compatibility, added in 3.11.2: runs and apps without a
+      // generation; remove once min_version is past it.
+      return !('generation' in data)
+        || (data.generation is string && data.generation.size() <= 64);
+    }
+
     function isOptionalNumber(data, key) {
       return !(key in data) || data[key] == null || data[key] is number;
     }
@@ -1011,10 +1019,22 @@ service cloud.firestore {
           && isEncryptedDocument(request.resource.data, []);
       }
 
+      // A run has one id per recipe, so a later cooking reuses it. The
+      // plaintext generation, set once on create, lets a change of an ended
+      // cooking be refused instead of landing on the next one.
       match /cook_runs/{runId} {
         allow read, delete: if isHouseholdMember(householdId);
-        allow create, update: if isHouseholdMember(householdId)
-          && isEncryptedDocument(request.resource.data, []);
+        allow create: if isHouseholdMember(householdId)
+          && isEncryptedDocument(request.resource.data, ['generation'])
+          && isOptionalGeneration(request.resource.data);
+        allow update: if isHouseholdMember(householdId)
+          && isEncryptedDocument(request.resource.data, ['generation'])
+          && isOptionalGeneration(request.resource.data)
+          && ('generation' in resource.data
+            ? request.resource.data.get('generation', null) == resource.data.generation
+            // Temporary compatibility, added in 3.11.2: runs and apps without
+            // a generation; remove once min_version is past it.
+            : !('generation' in request.resource.data));
       }
 
       match /inventory_discard_events/{eventId} {

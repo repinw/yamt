@@ -60,7 +60,7 @@ final class KochmodusControllerProvider
 }
 
 String _$kochmodusControllerHash() =>
-    r'aeefd5e335c8f74c2cccc4d549333555df6eab63';
+    r'25e60490f866d9b808c0b3b24565a0ad9dab4641';
 
 /// Assigning or cooking a [KochmodusTarget]: the household's run, or a draft
 /// until its first change; `null` when the recipe or run never existed.

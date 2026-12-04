@@ -54,7 +54,7 @@ void main() {
   test('a create the server rejects is reported, and the run is gone '
       'afterwards', () async {
     final repo = repository();
-    final rejected = <String>[];
+    final rejected = <CookRunRejection>[];
     repo.rejected.listen(rejected.add);
     final run = buildCookRun();
     firestore.rejects = true;
@@ -62,7 +62,7 @@ void main() {
     await repo.create(run);
     await settle(repo);
 
-    expect(rejected, [run.id]);
+    expect(rejected, [(id: run.id, created: true)]);
     expect(await repo.load(run.id), isNull);
     await expectLater(
       repo.mutate(run.id, (r) => r.copyWith(portions: 6)),
@@ -72,7 +72,7 @@ void main() {
 
   test('a change the server rejects is reported', () async {
     final repo = repository();
-    final rejected = <String>[];
+    final rejected = <CookRunRejection>[];
     repo.rejected.listen(rejected.add);
     final run = buildCookRun();
     await repo.create(run);
@@ -82,13 +82,13 @@ void main() {
     await repo.mutate(run.id, (r) => r.copyWith(portions: 6));
     await settle(repo);
 
-    expect(rejected, [run.id]);
+    expect(rejected, [(id: run.id, created: false)]);
     expect(await repo.load(run.id), run);
   });
 
   test('a write the server takes reports nothing', () async {
     final repo = repository();
-    final rejected = <String>[];
+    final rejected = <CookRunRejection>[];
     repo.rejected.listen(rejected.add);
     final run = buildCookRun();
 

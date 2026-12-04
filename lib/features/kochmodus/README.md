@@ -58,8 +58,9 @@ or a meal without a recipe.
 
 - A service keeps itself alive until its write is issued.
 - A write of the run that the server rejects later (`CookRunRepository.rejected`)
-  does not end the page: what the cook sees stays as a draft that the next
-  change stores again, and the page says the cooking could not be saved.
+  does not end the page, and the page says the cooking could not be saved. A
+  refused create leaves what the cook sees as a draft that the next change
+  stores again; a refused change leaves the stored run shown and saved.
 - Finish writes the Kochbuch recipe before the batch. Each recipe line says
   what this cooking used: the cook's amount, or the takes of a line whose
   text names no amount.

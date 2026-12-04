@@ -62,6 +62,8 @@ class CookRunDiscardService {
 
   /// Brings back the discarded [run] ("Rückgängig"). An item it added and
   /// the discard deleted stays gone; its line then shows "Eintrag fehlt".
+  /// The run gets a new generation, so a change of the discarded cooking that
+  /// still waits offline cannot land on it.
   /// Throws a [StateError] when a run with its id exists again, such as a
   /// new cooking of the same recipe, which the restore must not overwrite.
   Future<void> restore(CookRun run) async {

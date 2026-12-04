@@ -67,7 +67,7 @@ class KochmodusController extends _$KochmodusController {
     };
     _parser = ref.watch(templateIngredientParserProvider);
     final runRepository = ref.watch(cookRunRepositoryProvider);
-    ref.onDispose(runRepository.rejected.listen(_keepRejectedAsDraft).cancel);
+    ref.onDispose(runRepository.rejected.listen(_onRejected).cancel);
     _start = ref.watch(cookRunStartServiceProvider);
     // What was said for "nein" lasts as long as this page's controller.
     ref.listen(kochmodusSaidControllerProvider(target), (_, _) {});
@@ -202,8 +202,7 @@ class KochmodusController extends _$KochmodusController {
         _finished = await ref.read(cookRunFinishServiceProvider).finish(id),
   ).then((result) => result ?? (_finishing = null));
 
-  /// Discards the run ("Verwerfen") and returns it as it was, for
-  /// [restore]; `null` when it failed.
+  /// "Verwerfen": discards the run and returns it for [restore], else `null`.
   Future<CookRun?> discard() => _end(
     'discard',
     (id) => ref.read(cookRunDiscardServiceProvider).discard(id),
@@ -259,9 +258,10 @@ class KochmodusController extends _$KochmodusController {
     }
   }
 
-  void _keepRejectedAsDraft(String id) {
-    if (id != target.cookRunId || _finishing != null) return;
+  void _onRejected(CookRunRejection rejection) {
+    if (rejection.id != target.cookRunId || _finishing != null) return;
     _rejected++;
+    if (!rejection.created) return _emit();
     _draft = _stored ?? _draft;
     _stored = null;
     _ended = false;

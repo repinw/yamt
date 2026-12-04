@@ -33,14 +33,15 @@ class SlowCookRuns implements CookRunRepository {
   /// How many `mutate` calls started.
   int mutates = 0;
 
-  /// What [rejected] reports.
+  /// The ids [rejected] reports as rejected creates.
   final serverRejects = StreamController<String>.broadcast(sync: true);
 
   @override
   Future<void> get pending => inner.pending;
 
   @override
-  Stream<String> get rejected => serverRejects.stream;
+  Stream<CookRunRejection> get rejected => serverRejects.stream
+      .map((id) => (id: id, created: true));
 
   @override
   Stream<List<CookRun>> watchAll() => inner.watchAll();
