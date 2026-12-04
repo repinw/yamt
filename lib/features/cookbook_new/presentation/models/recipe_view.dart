@@ -65,9 +65,6 @@ class RecipeView {
   Iterable<RecipeIngredientLine> get activeLines =>
       lines.where((line) => !line.isIgnored);
 
-  /// Whether the Vorrat supplies any of the ingredients.
-  bool get anyLineInStock => lines.any((line) => line.items.isNotEmpty);
-
   /// Whether this is a Vorlage combined from Vorrat foods, which shows its
   /// foods as ingredients.
   bool get isVorlage => saved.recipeIngredients.isEmpty;

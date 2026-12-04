@@ -70,7 +70,7 @@ final class RecipeEditorControllerProvider
 }
 
 String _$recipeEditorControllerHash() =>
-    r'dca008797f9268206828a0bfe48c95a28e09536a';
+    r'2cd36725a7e6a0255475f810352a3af0f18e4f1e';
 
 /// Holds the state of the open editor [editorId]: a new recipe when
 /// [recipeId] is `null`, else the saved recipe [recipeId]. The state is

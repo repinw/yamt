@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/widgets/app_state_views.dart';
-import 'package:yamt/core/widgets/home_header_tool.dart';
+import 'package:yamt/core/widgets/home_shell_menu_scope.dart';
 import 'package:yamt/core/widgets/home_shell_tab_top_chrome.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/'
     'cookbook_controller.dart';
@@ -13,14 +13,9 @@ import 'package:yamt/features/cookbook_new/presentation/controllers/'
     'recipe_estimates_controller.dart';
 import 'package:yamt/features/cookbook_new/presentation/'
     'cookbook_remove_flow.dart';
-import 'package:yamt/features/cookbook_new/presentation/models/recipe_editor_route_args.dart';
-import 'package:yamt/features/cookbook_new/presentation/recipe_idea_flow.dart';
-import 'package:yamt/features/cookbook_new/presentation/recipe_link_flow.dart';
 import 'package:yamt/features/cookbook_new/presentation/recipe_plan_flow.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'cookbook_sections.dart';
-import 'package:yamt/features/cookbook_new/presentation/widgets/'
-    'new_recipe_sheet.dart';
 import 'package:yamt/features/inventory/presentation/'
     'inventory_template_create_flow.dart';
 import 'package:yamt/features/inventory/presentation/'
@@ -31,17 +26,15 @@ import 'package:yamt/features/shoppinglist/presentation/widgets/'
     'shopping_header_tool.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// Kochbuch tab: meals still in the pot, Vorlagen combined from the Vorrat,
-/// and recipes with the stock state of their ingredients.
+/// Kochbuch tab: meals still in the pot, the strip "Ohne Rezept" with free
+/// cooking and the Vorlagen combined from the Vorrat, and the recipes. New
+/// recipes start from the lime "Rezept" button of the home bar.
 class CookbookPage extends ConsumerWidget {
   /// Creates the Kochbuch page.
   const new({super.key});
 
   /// Key of the retry button after a load failure.
   static const retryKey = ValueKey<String>('cookbook-retry');
-
-  /// Key of the header tool that opens "Neues Rezept".
-  static const newRecipeKey = ValueKey<String>('cookbook-new-recipe');
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -68,7 +61,11 @@ class CookbookPage extends ConsumerWidget {
           onCreateTemplate: () => unawaited(
             InventoryTemplateCreateFlow.create(context: context, ref: ref),
           ),
-          onAddRecipe: () => unawaited(_newRecipe(context, ref)),
+          onFreeCooking: () =>
+              unawaited(context.push<void>(AppRoutes.homeFreeCooking)),
+          // The same menu as the lime button opens.
+          onAddRecipe: () =>
+              HomeShellMenuScope.maybeOf(context)?.openActions?.call(),
           onOpenTemplate: (template) =>
               unawaited(context.push(AppRoutes.homeRecipePath(template.id))),
           onOpenRecipe: (recipe) =>
@@ -108,15 +105,9 @@ class CookbookPage extends ConsumerWidget {
             kicker: recipeCount == null
                 ? null
                 : l10n.cookbookRecipeCount(recipeCount),
-            tools: [
-              HomeHeaderTool(
-                key: newRecipeKey,
-                symbol: const Icon(Icons.add_rounded),
-                label: l10n.cookbookNewTool,
-                onPressed: () => unawaited(_newRecipe(context, ref)),
-              ),
-              const KitchenUtensilsButton(),
-              const ShoppingHeaderTool(onlyWithOpenEntries: true),
+            tools: const [
+              KitchenUtensilsButton(),
+              ShoppingHeaderTool(onlyWithOpenEntries: true),
             ],
           ),
           body,
@@ -124,30 +115,4 @@ class CookbookPage extends ConsumerWidget {
       ),
     );
   }
-
-  /// Asks how the new recipe starts and starts it.
-  static Future<void> _newRecipe(BuildContext context, WidgetRef ref) async {
-    final choice = await NewRecipeSheet.show(context);
-    if (choice == null || !context.mounted) return;
-    switch (choice) {
-      case NewRecipeChoice.scan:
-        _openEditor(context, RecipeEditorStart.scan);
-      case NewRecipeChoice.paste:
-        _openEditor(context, RecipeEditorStart.paste);
-      case NewRecipeChoice.type:
-        _openEditor(context, RecipeEditorStart.blank);
-      case NewRecipeChoice.link:
-        unawaited(RecipeLinkFlow.start(context, ref));
-      case NewRecipeChoice.ai:
-        unawaited(RecipeIdeaFlow.start(context));
-    }
-  }
-
-  static void _openEditor(BuildContext context, RecipeEditorStart start) =>
-      unawaited(
-        context.push(
-          AppRoutes.homeRecipeNew,
-          extra: RecipeEditorRouteArgs(start: start),
-        ),
-      );
 }

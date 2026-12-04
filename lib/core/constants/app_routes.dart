@@ -77,6 +77,9 @@ abstract final class AppRoutes {
   /// The editor of a new recipe; extra: `RecipeEditorRouteArgs`.
   static const homeRecipeNew = '/home/recipe-new';
 
+  /// The guided pages of a new recipe that the cook types by hand.
+  static const homeRecipeGuided = '/home/recipe-new/guided';
+
   /// The editor of a saved recipe, with recipe id parameter.
   static const homeRecipeEdit = '/home/recipe/:recipeId/edit';
 

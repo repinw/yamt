@@ -53,18 +53,32 @@ class RecipeStepRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: AppSpacing.md,
         children: [
-          SizedBox(
-            width: AppGraphit.chipHeight,
-            child: Text(
-              '$number',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                color: FoodLabelColors.of(context).ink,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ),
+          RecipeStepNumber(number: number),
           Expanded(child: child),
         ],
+      ),
+    );
+  }
+}
+
+/// The number of a step, in the width that lines the steps up.
+class RecipeStepNumber extends StatelessWidget {
+  /// Creates the number of the step [number], counted from 1.
+  const new({required this.number, super.key});
+
+  /// The step's place, counted from 1.
+  final int number;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: AppGraphit.chipHeight,
+      child: Text(
+        '$number',
+        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+          color: FoodLabelColors.of(context).ink,
+          fontWeight: FontWeight.w800,
+        ),
       ),
     );
   }

@@ -14,12 +14,14 @@ import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// Sections of the Kochbuch: "Läuft" when cook runs are running or old meals
-/// are in the pot or have open rows, the Vorlagen strip, and the recipe grid.
+/// are in the pot or have open rows, the strip "Ohne Rezept", and the recipe
+/// grid.
 class CookbookSections extends StatelessWidget {
   /// Creates the sections of [overview].
   const new({
     required this.overview,
     required this.onContinueMeal,
+    required this.onFreeCooking,
     required this.onCreateTemplate,
     required this.onAddRecipe,
     required this.onOpenTemplate,
@@ -38,6 +40,9 @@ class CookbookSections extends StatelessWidget {
 
   /// Opens an old meal that is in the pot or still has open rows.
   final ValueChanged<PreparedMeal> onContinueMeal;
+
+  /// Starts free cooking.
+  final VoidCallback onFreeCooking;
 
   /// Starts combining a new Vorlage.
   final VoidCallback onCreateTemplate;
@@ -88,13 +93,13 @@ class CookbookSections extends StatelessWidget {
               Padding(
                 padding: inset,
                 child: CookbookSectionTitle(
-                  title: l10n.cookbookTemplatesTitle,
-                  caption: l10n.cookbookTemplatesCaption,
+                  title: l10n.cookbookWithoutRecipeTitle,
                 ),
               ),
               CookbookTemplateStrip(
                 templates: overview.templates,
                 horizontalPadding: horizontal,
+                onFreeCooking: onFreeCooking,
                 onCreate: onCreateTemplate,
                 onOpen: (entry) => onOpenTemplate(entry.meal),
                 onRemove: (entry) => onRemove(entry.meal),

@@ -53,13 +53,14 @@ class _RecipeEditorPageState extends ConsumerState<RecipeEditorPage> {
   /// another one, such as one that a shared text opens on top.
   late final String _editorId = widget.recipeId ?? const Uuid().v4();
 
-  /// Whether a typed line waits in a field that adds lines.
-  bool _hasPendingLine = false;
+  /// Whether a typed line waits in a field that adds lines. Only what
+  /// depends on it listens, so typing does not rebuild the fields.
+  final _hasPendingLine = ValueNotifier<bool>(false);
 
-  void _setHasPendingLine(bool hasPendingLine) {
-    if (hasPendingLine != _hasPendingLine) {
-      setState(() => _hasPendingLine = hasPendingLine);
-    }
+  @override
+  void dispose() {
+    _hasPendingLine.dispose();
+    super.dispose();
   }
 
   Future<void> _confirmClose() async {
@@ -82,68 +83,75 @@ class _RecipeEditorPageState extends ConsumerState<RecipeEditorPage> {
     final value = ref.watch(provider);
     final editor = value.asData?.value;
     final isBusy = editor?.isBusy ?? false;
-    final hasUnsaved = _hasPendingLine || (editor?.draft.hasChanges ?? false);
+    final body = value.when(
+      data: (editor) => editor == null
+          ? Padding(
+              padding: const EdgeInsets.all(AppSpacing.xxl),
+              child: Text(
+                l10n.recipeNotFound,
+                key: RecipeEditorPage.notFoundKey,
+                textAlign: TextAlign.center,
+              ),
+            )
+          : RecipeEditorForm(
+              editorId: _editorId,
+              recipeId: recipeId,
+              args: widget.args,
+              onPendingChanged: (pending) => _hasPendingLine.value = pending,
+            ),
+      error: (_, _) => AppErrorRetryView(
+        retryButtonKey: RecipeEditorPage.retryKey,
+        message: l10n.recipeLoadFailed,
+        retryLabel: l10n.inventoryRetryAction,
+        onRetry: () => ref.invalidate(provider),
+      ),
+      loading: () => const AppLoadingView(),
+    );
 
     // A scan or a save finishes before the page closes, and leaving unsaved
     // input asks first.
-    return PopScope(
-      canPop: !isBusy && !hasUnsaved,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && !isBusy) unawaited(_confirmClose());
-      },
-      child: Scaffold(
-        backgroundColor: FoodLabelColors.of(context).paper,
-        body: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              RecipeFlowTopBar(
-                closeKey: RecipeEditorPage.closeKey,
-                onClose: isBusy
-                    ? null
-                    : hasUnsaved
-                    ? () => unawaited(_confirmClose())
-                    : () => context.pop(),
-                caption: switch (Uri.tryParse(recipeUrl ?? '')?.host) {
-                  final host? when host.isNotEmpty => host.replaceFirst(
-                    'www.',
-                    '',
+    return ValueListenableBuilder<bool>(
+      valueListenable: _hasPendingLine,
+      child: body,
+      builder: (context, hasPendingLine, body) {
+        final hasUnsaved =
+            hasPendingLine || (editor?.draft.hasChanges ?? false);
+        return PopScope(
+          canPop: !isBusy && !hasUnsaved,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop && !isBusy) unawaited(_confirmClose());
+          },
+          child: Scaffold(
+            backgroundColor: FoodLabelColors.of(context).paper,
+            body: SafeArea(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  RecipeFlowTopBar(
+                    closeKey: RecipeEditorPage.closeKey,
+                    onClose: isBusy
+                        ? null
+                        : hasUnsaved
+                        ? () => unawaited(_confirmClose())
+                        : () => context.pop(),
+                    caption: switch (Uri.tryParse(recipeUrl ?? '')?.host) {
+                      final host? when host.isNotEmpty => host.replaceFirst(
+                        'www.',
+                        '',
+                      ),
+                      _ when sharedText != null =>
+                        l10n.recipeEditorSharedKicker,
+                      _ when recipeId == null => l10n.cookbookNewRecipeTitle,
+                      _ => l10n.recipeEditorEditTitle,
+                    },
                   ),
-                  _ when sharedText != null => l10n.recipeEditorSharedKicker,
-                  _ when recipeId == null => l10n.cookbookNewRecipeTitle,
-                  _ => l10n.recipeEditorEditTitle,
-                },
+                  Expanded(child: body!),
+                ],
               ),
-              Expanded(
-                child: value.when(
-                  data: (editor) => editor == null
-                      ? Padding(
-                          padding: const EdgeInsets.all(AppSpacing.xxl),
-                          child: Text(
-                            l10n.recipeNotFound,
-                            key: RecipeEditorPage.notFoundKey,
-                            textAlign: TextAlign.center,
-                          ),
-                        )
-                      : RecipeEditorForm(
-                          editorId: _editorId,
-                          recipeId: recipeId,
-                          args: widget.args,
-                          onPendingChanged: _setHasPendingLine,
-                        ),
-                  error: (_, _) => AppErrorRetryView(
-                    retryButtonKey: RecipeEditorPage.retryKey,
-                    message: l10n.recipeLoadFailed,
-                    retryLabel: l10n.inventoryRetryAction,
-                    onRetry: () => ref.invalidate(provider),
-                  ),
-                  loading: () => const AppLoadingView(),
-                ),
-              ),
-            ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
