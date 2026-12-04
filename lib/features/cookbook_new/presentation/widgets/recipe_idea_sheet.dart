@@ -21,9 +21,9 @@ import 'package:yamt/l10n/app_localizations.dart';
 
 /// A recipe idea as the recipe page shows it, in a tall window: its picture
 /// once it is there, the name, the estimate per portion, the portions, the
-/// ingredients with a check for those the Vorrat holds (and no room for one
-/// while it holds none), the food label of one portion and the nutrition of
-/// each ingredient folded under them, and the steps.
+/// ingredients, which claim nothing about the Vorrat, the food label of one
+/// portion and the nutrition of each ingredient folded under them, and the
+/// steps.
 /// "Im Kochbuch speichern" saves it and closes the window; `RecipeIdeaFlow`
 /// says how saving went, also when the cook closes the window while it
 /// saves. Closing it before saving drops the idea.
@@ -164,14 +164,12 @@ class _RecipeIdeaSheetState extends ConsumerState<RecipeIdeaSheet> {
               ),
               const SizedBox(height: AppSpacing.md),
               RecipeSectionHeader(title: l10n.cookingIngredientsTitle),
-              // Without a check to show, the lines start at the text edge.
               for (final (index, line) in view.lines.indexed)
                 Padding(
                   padding: inset,
                   child: RecipeIngredientTile(
                     key: RecipeIngredientTile.tileKey(index),
                     line: line,
-                    inStock: view.anyLineInStock ? line.items.isNotEmpty : null,
                   ),
                 ),
               RecipeNutritionSection(view: view),

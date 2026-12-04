@@ -3,12 +3,10 @@ import 'dart:developer' show log;
 
 import 'package:collection/collection.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:uuid/uuid.dart';
-import 'package:yamt/core/data/local_image_asset_ref.dart';
-import 'package:yamt/core/data/local_image_store_provider.dart';
-import 'package:yamt/core/provider/clock_provider.dart';
+import 'package:yamt/features/cookbook_new/application/recipe_draft_service.dart';
 import 'package:yamt/features/cookbook_new/application/recipe_estimate_service.dart';
 import 'package:yamt/features/cookbook_new/data/ingredient_list_scan_repository.dart';
+import 'package:yamt/features/cookbook_new/domain/ingredient_input_split.dart';
 import 'package:yamt/features/cookbook_new/domain/recipe_editor_draft.dart';
 import 'package:yamt/features/cookbook_new/domain/recipe_ingredient_lines.dart';
 import 'package:yamt/features/cookbook_new/domain/scanned_ingredient_list.dart';
@@ -16,8 +14,6 @@ import 'package:yamt/features/cookbook_new/presentation/controllers/'
     'recipe_assignments_controller.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/'
     'recipe_editor_state.dart';
-import 'package:yamt/features/inventory/application/'
-    'prepared_meal_template_writer.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_image_picker.dart';
 import 'package:yamt/features/inventory/data/'
     'prepared_meal_template_repository.dart';
@@ -44,8 +40,6 @@ enum RecipePasteResult {
 /// share a draft; the editor of a saved recipe uses the recipe's id.
 @riverpod
 class RecipeEditorController extends _$RecipeEditorController {
-  static const _uuid = Uuid();
-
   @override
   FutureOr<RecipeEditorState?> build(String editorId, String? recipeId) {
     // A new recipe starts at once, so the page can scan or paste right away.
@@ -85,6 +79,30 @@ class RecipeEditorController extends _$RecipeEditorController {
   /// Sets the line at [index] of [section] to [text].
   void setLine(RecipeEditorSection section, int index, String text) =>
       _change((draft) => draft.withLine(section, index, text));
+
+  /// Adds the typed [text] to the ingredient lines. A comma or semicolon
+  /// splits it into several lines (see [splitIngredientInput]); then
+  /// [RecipeEditorState.split] lets [mergeSplit] take that back.
+  void addIngredients(String text) {
+    final editor = state.value;
+    final lines = splitIngredientInput(text);
+    if (editor == null || lines.isEmpty) return;
+    final draft = editor.draft.withAddedLines(.ingredients, lines);
+    state = AsyncData(
+      lines.length > 1
+          ? editor.withSplit(draft, (text: text.trim(), count: lines.length))
+          : editor.copyWith(draft: draft),
+    );
+  }
+
+  /// Puts the lines of the last split back as the one line that was typed.
+  void mergeSplit() {
+    if (state.value?.split case final split?) {
+      _change(
+        (draft) => draft.withLastIngredientsMerged(split.count, split.text),
+      );
+    }
+  }
 
   /// Removes the line at [index] of [section].
   void removeLine(RecipeEditorSection section, int index) =>
@@ -197,8 +215,7 @@ class RecipeEditorController extends _$RecipeEditorController {
     }
   }
 
-  /// Saves the draft: a new recipe, or the changes onto the saved one as it
-  /// is now, with everything the editor does not show, then estimates and
+  /// Saves the draft (see [RecipeDraftService.save]), then estimates and
   /// assigns the saved recipe in the background. Returns the recipe's id, or
   /// `null` when the draft cannot be saved or saving failed.
   Future<String?> save() async {
@@ -206,47 +223,23 @@ class RecipeEditorController extends _$RecipeEditorController {
     if (editor == null || !editor.canSave) {
       return null;
     }
-    final draft = editor.draft;
     final link = ref.keepAlive();
     _setProgress(isSaving: true);
     try {
-      final now = ref.read(clockProvider)();
-      final writer = ref.read(preparedMealTemplateWriterProvider);
-      final templates = ref.read(preparedMealTemplateRepositoryProvider);
+      // Read before the await: the editor can go away while the photo is
+      // stored, and a read after that fails.
+      final drafts = ref.read(recipeDraftServiceProvider);
       final estimates = ref.read(recipeEstimateServiceProvider);
       final assignments = ref.read(
         recipeAssignmentsControllerProvider.notifier,
       );
-      final imageAssetId = await _savePhoto(draft);
-      final original = draft.original;
-      if (original == null) {
-        final template = await writer.addFromMeal(
-          draft.newRecipe(now: now, imageAssetId: imageAssetId),
-        );
-        estimates.estimateInBackground(template.id);
-        assignments.assignSaved(template.id).ignore();
-        // Stays saving: the page leaves for the recipe.
-        return template.id;
-      }
-      // The latest recipe: an estimate or a cook's choices may have arrived
-      // since the editor opened.
-      final latest = (await templates.readAll()).firstWhereOrNull(
-        (t) => t.id == original.id,
-      );
-      if (latest == null) {
-        throw StateError('The recipe is gone.');
-      }
-      final saved = await templates.save(
-        draft.editedRecipe(latest, now: now, imageAssetId: imageAssetId),
-      );
-      if (!saved) {
-        throw StateError('The recipe was not saved.');
-      }
-      // The estimate skips a recipe whose lines and portions it still fits.
-      estimates.estimateInBackground(original.id);
-      // The assignment skips a recipe whose lines and steps it still fits.
-      assignments.assignSaved(original.id).ignore();
-      return original.id;
+      final recipeId = await drafts.save(editor.draft);
+      // The estimate skips a recipe whose lines and portions it still fits,
+      // and so does the assignment for lines and steps.
+      estimates.estimateInBackground(recipeId);
+      assignments.assignSaved(recipeId).ignore();
+      // A new recipe stays saving: the page leaves for the recipe.
+      return recipeId;
     } on Object catch (error, stackTrace) {
       log(
         'Saving the recipe failed.',
@@ -261,24 +254,6 @@ class RecipeEditorController extends _$RecipeEditorController {
     } finally {
       link.close();
     }
-  }
-
-  /// Stores the picked photo and returns its asset id, or `null` without
-  /// one.
-  Future<String?> _savePhoto(RecipeEditorDraft draft) async {
-    final photo = draft.photo;
-    if (photo == null) {
-      return null;
-    }
-    final imageAssetId = _uuid.v4();
-    final imageRef = localImageAssetRef(imageAssetId);
-    await ref
-        .read(localImageStoreProvider)
-        .saveBytes(imageRef: imageRef, bytes: photo);
-    if (ref.mounted) {
-      ref.invalidate(localImageBytesProvider(imageRef));
-    }
-    return imageAssetId;
   }
 
   void _change(RecipeEditorDraft Function(RecipeEditorDraft draft) change) {

@@ -137,6 +137,14 @@ class RecipeEditorDraft {
   RecipeEditorDraft withoutLine(RecipeEditorSection section, int index) =>
       _withLines(section, [...linesOf(section)]..removeAt(index));
 
+  /// The draft with the last [count] ingredient lines replaced by the one
+  /// line [text], which takes back a split of a typed line.
+  RecipeEditorDraft withLastIngredientsMerged(int count, String text) =>
+      _withLines(.ingredients, [
+        ...ingredients.take(ingredients.length - count),
+        RecipeEditorLine(text: text),
+      ]);
+
   /// The draft with the removed [line] back at [index] of [section], or
   /// last when the list is shorter by now.
   RecipeEditorDraft withRestoredLine(

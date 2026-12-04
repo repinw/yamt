@@ -14,11 +14,10 @@ import 'package:yamt/l10n/app_localizations.dart';
 /// much its Vorrat food holds, a cart and "im Einkauf", a minus and
 /// "weggelassen" (muted) or "zählt nicht mit", or a hollow dot and "offen".
 /// The amount is what the run takes when the cook changed it. Without a
-/// cook run, [inStock] marks an ingredient that the Vorrat holds with the
-/// same check.
+/// cook run, the line claims nothing about the Vorrat.
 class RecipeIngredientTile extends StatelessWidget {
   /// Creates the tile for [line] with its cook session [state].
-  const new({required this.line, this.state, this.inStock, super.key});
+  const new({required this.line, this.state, super.key});
 
   /// Key of the tile for the ingredient at [index].
   static ValueKey<String> tileKey(int index) =>
@@ -30,11 +29,6 @@ class RecipeIngredientTile extends StatelessWidget {
   /// Where the line stands in the cook run; `null` without one, or when the
   /// run took another line at this place.
   final RecipeLineState? state;
-
-  /// Whether the Vorrat holds the ingredient, shown while there is no
-  /// [state]: a check, else an empty place for one, so the lines stay
-  /// aligned; `null` shows neither.
-  final bool? inStock;
 
   @override
   Widget build(BuildContext context) {
@@ -72,19 +66,7 @@ class RecipeIngredientTile extends StatelessWidget {
           child: Row(
             spacing: AppSpacing.md,
             children: [
-              if (state case final state?)
-                _Lead(state: state)
-              else if (inStock case final inStock?)
-                SizedBox(
-                  width: AppGraphit.rowTile,
-                  child: inStock
-                      ? Icon(
-                          Icons.check_rounded,
-                          size: AppGraphit.toolIcon,
-                          color: colors.ink,
-                        )
-                      : null,
-                ),
+              if (state case final state?) _Lead(state: state),
               Expanded(
                 child: Text.rich(
                   TextSpan(

@@ -14,7 +14,7 @@ import 'package:yamt/core/widgets/home_nav_entry.dart';
 import 'package:yamt/core/widgets/home_nav_item.dart';
 import 'package:yamt/core/widgets/home_shell_chrome.dart';
 import 'package:yamt/core/widgets/home_shell_menu_scope.dart';
-import 'package:yamt/features/cookbook_new/presentation/widgets/cookbook_cook_actions.dart';
+import 'package:yamt/features/cookbook_new/presentation/widgets/cookbook_recipe_actions.dart';
 import 'package:yamt/features/diary/presentation/diary_tab_change_flow.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_quick_eat_actions.dart';
 import 'package:yamt/features/home/domain/home_action_ranking.dart';
@@ -122,7 +122,7 @@ class _HomePageState extends ConsumerState<HomePage> with RouteAware {
     return switch (tab) {
       HomeTabType.inventory => l10n.inventoryDockAddAction,
       HomeTabType.diary => l10n.homeActionEat,
-      HomeTabType.cookbook => l10n.homeActionCook,
+      HomeTabType.cookbook => l10n.cookbookNewRecipeFab,
       HomeTabType.progress => l10n.homeActionProgress,
     };
   }
@@ -135,7 +135,7 @@ class _HomePageState extends ConsumerState<HomePage> with RouteAware {
     return switch (tab) {
       HomeTabType.inventory => inventoryAddActions(context, ref),
       HomeTabType.diary => diaryQuickEatActions(context, ref),
-      HomeTabType.cookbook => cookbookCookActions(context),
+      HomeTabType.cookbook => cookbookRecipeActions(context, ref),
       HomeTabType.progress => progressActions(
         context,
         weightEntry: _weightEntry,
@@ -232,6 +232,7 @@ class _HomePageState extends ConsumerState<HomePage> with RouteAware {
       extendBody: true,
       body: HomeShellMenuScope(
         openMenu: () => _open(const HomeSideMenuPanel()),
+        openActions: _onActionPressed,
         child: Stack(
           children: [
             ContentVisibility(

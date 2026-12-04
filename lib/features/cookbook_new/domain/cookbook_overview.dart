@@ -2,22 +2,8 @@ import 'package:collection/collection.dart';
 import 'package:meta/meta.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_rules.dart';
-import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
-import 'package:yamt/features/recipes/domain/cook_run_line.dart';
 import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
-
-/// Whether [run] assigned each recipe line it does not ignore, or nothing
-/// while no run exists or no line is assigned yet.
-List<bool> _assignedLines(CookRun? run) {
-  final lines = [
-    for (final line in run?.lines ?? const <CookRunLine>[])
-      if (line.origin == CookLineOrigin.recipe &&
-          line.settlement is! LineIgnored)
-        line.settlement is LineAssigned,
-  ];
-  return lines.contains(true) ? lines : const [];
-}
 
 /// A saved Vorlage or recipe with the stock state of each of its foods.
 @immutable
@@ -28,13 +14,11 @@ class CookbookEntry {
   /// The saved template.
   final PreparedMeal meal;
 
-  /// Whether the Vorrat holds each food, in the order of the foods. For a
-  /// recipe, whether its cook run assigned each line it does not ignore;
-  /// empty until the cook assigned the first line by hand.
+  /// Whether the Vorrat holds each food of a Vorlage, in the order of the
+  /// foods. Empty for a recipe, which claims nothing about the Vorrat.
   final List<bool> inStock;
 
-  /// Number of foods that the Vorrat does not hold; for a recipe, of the
-  /// lines its cook run has not assigned.
+  /// Number of foods of a Vorlage that the Vorrat does not hold.
   int get missingCount => inStock.where((isInStock) => !isInStock).length;
 }
 
@@ -79,7 +63,7 @@ class CookbookOverview {
   /// A template with recipe ingredients is a recipe; one without is a Vorlage
   /// combined from Vorrat foods. [isInStock] tells whether the Vorrat holds a
   /// food of a Vorlage by its name. A recipe is never matched against the
-  /// Vorrat: its lines show what its cook run assigned by hand.
+  /// Vorrat.
   factory fromMeals({
     required List<CookRun> runs,
     required String? userId,
@@ -102,14 +86,7 @@ class CookbookOverview {
           ),
         );
       } else {
-        recipes.add(
-          CookbookEntry(
-            meal: template,
-            inStock: _assignedLines(
-              runs.firstWhereOrNull((run) => run.recipeId == template.id),
-            ),
-          ),
-        );
+        recipes.add(CookbookEntry(meal: template, inStock: const []));
       }
     }
     final openMeals = meals.where((meal) => meal.isOpen).toList()

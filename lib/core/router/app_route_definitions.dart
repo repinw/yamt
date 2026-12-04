@@ -12,6 +12,7 @@ import 'package:yamt/features/auth/presentation/welcome_page.dart';
 import 'package:yamt/features/cookbook_new/presentation/cooked_meal_page.dart';
 import 'package:yamt/features/cookbook_new/presentation/models/recipe_editor_route_args.dart';
 import 'package:yamt/features/cookbook_new/presentation/recipe_editor_page.dart';
+import 'package:yamt/features/cookbook_new/presentation/recipe_guided_page.dart';
 import 'package:yamt/features/cookbook_new/presentation/recipe_page.dart';
 import 'package:yamt/features/data_export/presentation/data_export_page.dart';
 import 'package:yamt/features/diary/presentation/diary_entry_details_page.dart';
@@ -241,6 +242,10 @@ List<RouteBase> buildAppRoutes(Ref ref) {
           'The new recipe editor route requires RecipeEditorRouteArgs.',
         ),
       ),
+    ),
+    GoRoute(
+      path: AppRoutes.homeRecipeGuided,
+      builder: (context, state) => const RecipeGuidedPage(),
     ),
     GoRoute(
       path: AppRoutes.homeRecipeEdit,

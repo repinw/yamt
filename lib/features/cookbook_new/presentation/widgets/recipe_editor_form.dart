@@ -1,31 +1,39 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
-import 'package:yamt/core/constants/app_routes.dart';
-import 'package:yamt/core/widgets/app_snack_bar.dart';
+import 'package:yamt/features/cookbook_new/domain/ingredient_input_split.dart';
 import 'package:yamt/features/cookbook_new/domain/recipe_editor_draft.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/'
     'recipe_editor_controller.dart';
 import 'package:yamt/features/cookbook_new/presentation/models/'
     'recipe_editor_route_args.dart';
+import 'package:yamt/features/cookbook_new/presentation/recipe_editor_flow.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'recipe_editor_actions.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'recipe_editor_header.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
-    'recipe_editor_lines.dart';
-import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'recipe_editor_scan_progress.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
+    'recipe_line_add_field.dart';
+import 'package:yamt/features/cookbook_new/presentation/widgets/'
+    'recipe_line_list.dart';
+import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'recipe_link_failed_card.dart';
+import 'package:yamt/features/cookbook_new/presentation/widgets/'
+    'recipe_photo_button.dart';
+import 'package:yamt/features/cookbook_new/presentation/widgets/'
+    'recipe_question.dart';
+import 'package:yamt/features/cookbook_new/presentation/widgets/'
+    'recipe_split_note.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// The loaded recipe editor: photo, name, portions, the ingredient lines
-/// and steps, and the scan, paste, and save actions.
+/// The loaded recipe editor on one page, for a saved recipe and for a new
+/// one that a scan, a pasted text, or an unreadable link starts: the
+/// questions with their fields in view, the lines and steps added so far,
+/// and the scan, paste, and save actions.
 class RecipeEditorForm extends ConsumerStatefulWidget {
   /// Creates the form for the editor [editorId] of [recipeId], which starts
   /// as [args] say.
@@ -37,6 +45,12 @@ class RecipeEditorForm extends ConsumerStatefulWidget {
     super.key,
   });
 
+  /// Key of the field that adds an ingredient line.
+  static const addIngredientKey = ValueKey<String>('recipe-editor-add-line');
+
+  /// Key of the field that adds a step.
+  static const addStepKey = ValueKey<String>('recipe-editor-add-step');
+
   /// The id of the open editor (see [RecipeEditorController]).
   final String editorId;
 
@@ -47,8 +61,7 @@ class RecipeEditorForm extends ConsumerStatefulWidget {
   /// not be read, a card offers to read it again.
   final RecipeEditorRouteArgs args;
 
-  /// Called with whether a typed line waits in a field that adds lines or
-  /// in the line in edit.
+  /// Called with whether a typed line waits in a field that adds lines.
   final ValueChanged<bool> onPendingChanged;
 
   @override
@@ -57,15 +70,8 @@ class RecipeEditorForm extends ConsumerStatefulWidget {
 
 class _RecipeEditorFormState extends ConsumerState<RecipeEditorForm> {
   late final TextEditingController _name;
-
-  /// The typed lines that are not added yet, by list.
-  final Map<RecipeEditorSection, TextEditingController> _pending = {
-    for (final section in RecipeEditorSection.values)
-      section: TextEditingController(),
-  };
-
-  /// Whether the line in edit holds a text it does not have yet.
-  bool _editPending = false;
+  final _ingredient = TextEditingController();
+  final _step = TextEditingController();
 
   RecipeEditorController get _controller => ref.read(
     recipeEditorControllerProvider(widget.editorId, widget.recipeId).notifier,
@@ -78,9 +84,8 @@ class _RecipeEditorFormState extends ConsumerState<RecipeEditorForm> {
       recipeEditorControllerProvider(widget.editorId, widget.recipeId),
     );
     _name = TextEditingController(text: editor.value?.draft.name ?? '');
-    for (final field in _pending.values) {
-      field.addListener(_reportPending);
-    }
+    _ingredient.addListener(_reportPending);
+    _step.addListener(_reportPending);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final args = widget.args;
@@ -88,18 +93,17 @@ class _RecipeEditorFormState extends ConsumerState<RecipeEditorForm> {
       if (args.portions case final portions?) _controller.setPortions(portions);
       if (args.name.isNotEmpty) {
         _controller.setName(args.name);
-        _showDraftName();
       }
       if (args.sharedText case final text?) {
-        unawaited(_pasteText(text));
+        unawaited(RecipeEditorFlow.pasteText(context, _controller, text));
       }
       switch (args.start) {
         case RecipeEditorStart.blank:
           break;
         case RecipeEditorStart.scan:
-          unawaited(_scan());
+          unawaited(RecipeEditorFlow.scan(context, _controller));
         case RecipeEditorStart.paste:
-          unawaited(_paste());
+          unawaited(RecipeEditorFlow.paste(context, _controller));
       }
     });
   }
@@ -107,183 +111,178 @@ class _RecipeEditorFormState extends ConsumerState<RecipeEditorForm> {
   @override
   void dispose() {
     _name.dispose();
-    for (final field in _pending.values) {
-      field.dispose();
-    }
+    _ingredient.dispose();
+    _step.dispose();
     super.dispose();
   }
 
   void _reportPending() => widget.onPendingChanged(
-    _editPending ||
-        _pending.values.any((field) => field.text.trim().isNotEmpty),
+    _ingredient.text.trim().isNotEmpty || _step.text.trim().isNotEmpty,
   );
 
-  Future<void> _scan() async {
-    final l10n = AppLocalizations.of(context)!;
-    final messenger = ScaffoldMessenger.of(context);
-    final read = await _controller.scan();
-    if (!mounted) return;
-    if (!read) {
-      messenger.showAppSnackBar(
-        l10n.recipeFromListScanFailed,
-        tone: AppSnackBarTone.error,
-      );
-      return;
-    }
-    _showDraftName();
-  }
-
-  // A scan or paste names the recipe while it has no name; the field shows
-  // it.
-  void _showDraftName() {
-    final name = ref
-        .read(recipeEditorControllerProvider(widget.editorId, widget.recipeId))
-        .value
-        ?.draft
-        .name;
-    if (name != null && _name.text != name) _name.text = name;
-  }
-
-  Future<void> _paste() async {
-    final l10n = AppLocalizations.of(context)!;
-    final messenger = ScaffoldMessenger.of(context);
-    final clipboard = await Clipboard.getData(Clipboard.kTextPlain);
-    if (!mounted) return;
-    if (await _pasteText(clipboard?.text ?? '') == RecipePasteResult.empty) {
-      messenger.showAppSnackBar(l10n.recipeEditorPasteEmpty);
-    }
-  }
-
-  Future<RecipePasteResult> _pasteText(String text) async {
-    final l10n = AppLocalizations.of(context)!;
-    final messenger = ScaffoldMessenger.of(context);
-    final result = await _controller.paste(text);
-    if (result == RecipePasteResult.tooLong) {
-      messenger.showAppSnackBar(l10n.recipeEditorPasteTooLong);
-    } else if (result == RecipePasteResult.read && mounted) {
-      _showDraftName();
-    }
-    return result;
-  }
-
-  Future<void> _pickPhoto() async {
-    final l10n = AppLocalizations.of(context)!;
-    final messenger = ScaffoldMessenger.of(context);
-    final source = await chooseRecipePhotoSource(
-      context,
-      canUseCamera: _controller.canUseCamera(),
-    );
-    if (source == null || !mounted) return;
-    final picked = await _controller.pickPhoto(
-      camera: source == RecipePhotoSource.camera,
-    );
-    if (picked || !mounted) return;
-    messenger.showAppSnackBar(
-      l10n.preparedMealImagePickFailed,
-      tone: AppSnackBarTone.error,
-    );
-  }
-
   /// [draft] with the typed lines that are not added yet.
-  RecipeEditorDraft _withPending(RecipeEditorDraft draft) => _pending.entries
-      .fold(draft, (draft, e) => draft.withAddedLines(e.key, [e.value.text]));
+  RecipeEditorDraft _withPending(RecipeEditorDraft draft) => draft
+      .withAddedLines(.ingredients, splitIngredientInput(_ingredient.text))
+      .withAddedLines(.steps, [_step.text]);
 
   Future<void> _save() async {
-    final l10n = AppLocalizations.of(context)!;
-    final messenger = ScaffoldMessenger.of(context);
-    // Leaving the line in edit keeps its text before the draft is saved.
-    FocusManager.instance.primaryFocus?.unfocus();
-    FocusManager.instance.applyFocusChangesIfNeeded();
-    // A typed line counts without its own "done".
-    for (final MapEntry(key: section, value: field) in _pending.entries) {
-      if (field.text.trim().isNotEmpty) {
-        _controller.addLine(section, field.text);
-        field.clear();
-      }
+    // A typed line counts without its own plus.
+    if (_ingredient.text.trim().isNotEmpty) {
+      _controller.addIngredients(_ingredient.text);
+      _ingredient.clear();
     }
-    final recipeId = await _controller.save();
-    if (!mounted) return;
-    if (recipeId == null) {
-      messenger.showAppSnackBar(
-        l10n.recipeFromListSaveFailed,
-        tone: AppSnackBarTone.error,
-      );
-      return;
+    if (_step.text.trim().isNotEmpty) {
+      _controller.addLine(.steps, _step.text);
+      _step.clear();
     }
-    if (widget.recipeId == null) {
-      context.pushReplacement(AppRoutes.homeRecipePath(recipeId));
-    } else {
-      context.pop();
-    }
+    await RecipeEditorFlow.save(
+      context,
+      _controller,
+      isNew: widget.recipeId == null,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final editor = ref
-        .watch(recipeEditorControllerProvider(widget.editorId, widget.recipeId))
-        .requireValue!;
+    final l10n = AppLocalizations.of(context)!;
+    final provider = recipeEditorControllerProvider(
+      widget.editorId,
+      widget.recipeId,
+    );
+    // A scan or paste names the recipe while it has no name; the field shows
+    // it.
+    ref.listen(provider.select((editor) => editor.value?.draft.name), (
+      _,
+      name,
+    ) {
+      if (name != null && _name.text != name) _name.text = name;
+    });
+    final editor = ref.watch(provider).requireValue!;
     final draft = editor.draft;
     final failedLink = widget.args.recipeUrl;
+    final pending = Listenable.merge([_ingredient, _step]);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (editor.isScanning) const RecipeEditorScanProgress(),
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+            padding: const EdgeInsets.all(AppSpacing.xl),
             children: [
-              if (editor.isScanning) const RecipeEditorScanProgress(),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.xl,
-                  AppSpacing.lg,
-                  AppSpacing.xl,
-                  0,
-                ),
-                child: RecipeEditorHeader(
-                  nameController: _name,
-                  onNameChanged: (name) => _controller.setName(name),
-                  portions: draft.portions,
-                  onPortionsChanged: (count) => _controller.setPortions(count),
-                  photo: draft.photo,
-                  original: draft.original,
-                  onPhoto: () => unawaited(_pickPhoto()),
-                ),
-              ),
-              // Until the cook has lines, say why the link gave none. A photo
-              // or a typed line would not survive reading the page again, so
-              // they take the offer away.
-              if (failedLink != null && draft.photo == null)
-                ListenableBuilder(
-                  listenable: Listenable.merge(_pending.values),
-                  builder: (context, _) => _withPending(draft).isEmpty
-                      ? RecipeLinkFailedCard(
-                          recipeUrl: failedLink,
-                          name: draft.name,
-                          portions: draft.portionsSetFrom(widget.args.portions),
-                        )
-                      : const SizedBox.shrink(),
-                ),
-              RecipeEditorLines(
-                editorId: widget.editorId,
-                recipeId: widget.recipeId,
-                draft: draft,
-                addControllers: _pending,
-                onEditPendingChanged: (pending) {
-                  _editPending = pending;
-                  _reportPending();
-                },
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: AppSpacing.md,
+                children: [
+                  RecipeEditorHeader(
+                    nameController: _name,
+                    onNameChanged: _controller.setName,
+                    portions: draft.portions,
+                    onPortionsChanged: _controller.setPortions,
+                    namePhoto: RecipePhotoButton(
+                      photo: draft.photo,
+                      original: draft.original,
+                      onPressed: () => unawaited(
+                        RecipeEditorFlow.pickPhoto(context, _controller),
+                      ),
+                    ),
+                  ),
+                  // Until the cook has lines, say why the link gave none. A
+                  // photo or a typed line would not survive reading the page
+                  // again, so they take the offer away.
+                  if (failedLink != null && draft.photo == null)
+                    ListenableBuilder(
+                      listenable: pending,
+                      builder: (context, _) => _withPending(draft).isEmpty
+                          ? RecipeLinkFailedCard(
+                              recipeUrl: failedLink,
+                              name: draft.name,
+                              portions: draft.portionsSetFrom(
+                                widget.args.portions,
+                              ),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                  const SizedBox(height: AppSpacing.xs),
+                  RecipeQuestion(text: l10n.cookbookGuidedIngredientsQuestion),
+                  RecipeLineList(
+                    lines: draft.ingredients,
+                    onChanged: (index, text) => RecipeEditorFlow.editLine(
+                      context,
+                      _controller,
+                      draft,
+                      .ingredients,
+                      index,
+                      text,
+                    ),
+                    onRemove: (index) => RecipeEditorFlow.removeLine(
+                      context,
+                      _controller,
+                      draft,
+                      .ingredients,
+                      index,
+                    ),
+                  ),
+                  if (editor.split case final split?)
+                    RecipeSplitNote(
+                      count: split.count,
+                      onMerge: _controller.mergeSplit,
+                    ),
+                  RecipeLineAddField(
+                    fieldKey: RecipeEditorForm.addIngredientKey,
+                    controller: _ingredient,
+                    hint: l10n.cookbookEditIngredientHint,
+                    addTooltip: l10n.cookbookGuidedAddIngredient,
+                    onAdd: _controller.addIngredients,
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  RecipeQuestion(
+                    text: l10n.cookbookGuidedStepsQuestion,
+                    note: l10n.cookbookEditStepsOptional,
+                  ),
+                  RecipeLineList(
+                    numbered: true,
+                    section: 'step',
+                    lines: draft.steps,
+                    onChanged: (index, text) => RecipeEditorFlow.editLine(
+                      context,
+                      _controller,
+                      draft,
+                      .steps,
+                      index,
+                      text,
+                    ),
+                    onRemove: (index) => RecipeEditorFlow.removeLine(
+                      context,
+                      _controller,
+                      draft,
+                      .steps,
+                      index,
+                    ),
+                  ),
+                  RecipeLineAddField(
+                    fieldKey: RecipeEditorForm.addStepKey,
+                    controller: _step,
+                    hint: l10n.cookbookGuidedStepHint,
+                    addTooltip: l10n.cookbookGuidedAddStep,
+                    onAdd: (text) => _controller.addLine(.steps, text),
+                  ),
+                ],
               ),
             ],
           ),
         ),
         ListenableBuilder(
-          listenable: Listenable.merge(_pending.values),
+          listenable: pending,
           builder: (context, _) => RecipeEditorActions(
             draft: _withPending(draft),
             isSaving: editor.isSaving,
-            onScan: editor.isBusy ? null : () => unawaited(_scan()),
-            onPaste: editor.isBusy ? null : () => unawaited(_paste()),
+            onScan: editor.isBusy
+                ? null
+                : () => unawaited(RecipeEditorFlow.scan(context, _controller)),
+            onPaste: editor.isBusy
+                ? null
+                : () => unawaited(RecipeEditorFlow.paste(context, _controller)),
             onSave: !editor.isBusy && _withPending(draft).canSave
                 ? () => unawaited(_save())
                 : null,

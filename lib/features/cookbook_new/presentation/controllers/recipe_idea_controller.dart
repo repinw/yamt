@@ -8,7 +8,6 @@ import 'package:yamt/features/ai_chef/data/ai_chef_repository.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/recipe_assignments_controller.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/recipe_view_builder.dart';
 import 'package:yamt/features/cookbook_new/presentation/models/recipe_view.dart';
-import 'package:yamt/features/inventory/application/inventory_quick_eat_data_providers.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_template_writer.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_template_repository.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
@@ -108,16 +107,14 @@ class RecipeIdeaController extends _$RecipeIdeaController {
 }
 
 /// The recipe of [idea] as the recipe page shows it, for its own portions,
-/// with the Vorrat items of each ingredient ([buildRecipeView]). The Vorrat
-/// adds its items when it is there; the recipe never waits for it.
+/// without any Vorrat item: an idea claims nothing about the Vorrat
+/// ([buildRecipeView]).
 @riverpod
 RecipeView recipeIdeaView(Ref ref, AiChefRecipeIdea idea, String localeCode) =>
     buildRecipeView(
       recipeId: idea.recipe.id,
       templates: AsyncData([idea.recipe]),
-      items: AsyncData(
-        ref.watch(inventoryQuickEatItemsProvider).value ?? const [],
-      ),
+      items: const AsyncData([]),
       parser: ref.watch(templateIngredientParserProvider),
       localeCode: localeCode,
       portions: null,

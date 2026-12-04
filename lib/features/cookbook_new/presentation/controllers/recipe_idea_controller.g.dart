@@ -139,22 +139,22 @@ abstract class _$RecipeIdeaController extends $AsyncNotifier<Uint8List> {
 }
 
 /// The recipe of [idea] as the recipe page shows it, for its own portions,
-/// with the Vorrat items of each ingredient ([buildRecipeView]). The Vorrat
-/// adds its items when it is there; the recipe never waits for it.
+/// without any Vorrat item: an idea claims nothing about the Vorrat
+/// ([buildRecipeView]).
 
 @ProviderFor(recipeIdeaView)
 final recipeIdeaViewProvider = RecipeIdeaViewFamily._();
 
 /// The recipe of [idea] as the recipe page shows it, for its own portions,
-/// with the Vorrat items of each ingredient ([buildRecipeView]). The Vorrat
-/// adds its items when it is there; the recipe never waits for it.
+/// without any Vorrat item: an idea claims nothing about the Vorrat
+/// ([buildRecipeView]).
 
 final class RecipeIdeaViewProvider
     extends $FunctionalProvider<RecipeView, RecipeView, RecipeView>
     with $Provider<RecipeView> {
   /// The recipe of [idea] as the recipe page shows it, for its own portions,
-  /// with the Vorrat items of each ingredient ([buildRecipeView]). The Vorrat
-  /// adds its items when it is there; the recipe never waits for it.
+  /// without any Vorrat item: an idea claims nothing about the Vorrat
+  /// ([buildRecipeView]).
   RecipeIdeaViewProvider._({
     required RecipeIdeaViewFamily super.from,
     required (AiChefRecipeIdea, String) super.argument,
@@ -206,11 +206,11 @@ final class RecipeIdeaViewProvider
   }
 }
 
-String _$recipeIdeaViewHash() => r'1923157f956af2db966ff31f8f8f5df2172ea634';
+String _$recipeIdeaViewHash() => r'78265cc7cce8fa898864903943461c13760628c8';
 
 /// The recipe of [idea] as the recipe page shows it, for its own portions,
-/// with the Vorrat items of each ingredient ([buildRecipeView]). The Vorrat
-/// adds its items when it is there; the recipe never waits for it.
+/// without any Vorrat item: an idea claims nothing about the Vorrat
+/// ([buildRecipeView]).
 
 final class RecipeIdeaViewFamily extends $Family
     with $FunctionalFamilyOverride<RecipeView, (AiChefRecipeIdea, String)> {
@@ -224,8 +224,8 @@ final class RecipeIdeaViewFamily extends $Family
       );
 
   /// The recipe of [idea] as the recipe page shows it, for its own portions,
-  /// with the Vorrat items of each ingredient ([buildRecipeView]). The Vorrat
-  /// adds its items when it is there; the recipe never waits for it.
+  /// without any Vorrat item: an idea claims nothing about the Vorrat
+  /// ([buildRecipeView]).
 
   RecipeIdeaViewProvider call(AiChefRecipeIdea idea, String localeCode) =>
       RecipeIdeaViewProvider._(argument: (idea, localeCode), from: this);

@@ -12,13 +12,10 @@ import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'cookbook_entry_ink_well.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'cookbook_meal_picture.dart';
-import 'package:yamt/features/cookbook_new/presentation/widgets/'
-    'cookbook_stock_line.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// Recipe in the Kochbuch grid: square picture, name, the AI's kcal and
-/// macros per portion, and the lines its cook run assigned by hand. A tap
-/// opens the recipe page.
+/// Recipe in the Kochbuch grid: square picture, name, and the AI's kcal and
+/// macros per portion. A tap opens the recipe page.
 class CookbookRecipeCard extends ConsumerWidget {
   /// Creates the card for [entry].
   const new({
@@ -42,7 +39,7 @@ class CookbookRecipeCard extends ConsumerWidget {
   static ValueKey<String> estimateKey(String id) =>
       ValueKey<String>('cookbook-recipe-estimate-$id');
 
-  /// The recipe with its stock flags.
+  /// The recipe.
   final CookbookEntry entry;
 
   /// Opens the recipe.
@@ -127,7 +124,6 @@ class CookbookRecipeCard extends ConsumerWidget {
                     isEstimating: isEstimating,
                     estimatingKey: estimatingKey(entry.meal.id),
                   ),
-                  if (entry.inStock.isNotEmpty) CookbookStockLine(entry: entry),
                 ],
               ),
             ),
