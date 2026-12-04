@@ -10,6 +10,7 @@ import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/features/cookbook_new/application/recipe_estimate_service.dart';
 import 'package:yamt/features/cookbook_new/data/'
     'ingredient_list_scan_repository.dart';
+import 'package:yamt/features/cookbook_new/data/recipe_assignment_repository.dart';
 import 'package:yamt/features/cookbook_new/domain/recipe_editor_draft.dart';
 import 'package:yamt/features/cookbook_new/domain/recipe_ingredient_lines.dart';
 import 'package:yamt/features/cookbook_new/domain/scanned_ingredient_list.dart';
@@ -24,6 +25,7 @@ import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/recipe_estimate.dart';
 
 import '../../../../helpers/fake_prepared_meal_template_repository.dart';
+import '../../../../helpers/fake_recipe_assignment_client.dart';
 
 final _now = DateTime.utc(2026, 11, 7, 12);
 
@@ -178,6 +180,9 @@ class _Setup {
        estimates = _RecordingEstimates() {
     container = ProviderContainer(
       overrides: [
+        recipeAssignmentTemplateClientProvider.overrideWithValue(
+          FakeRecipeAssignmentClient().request,
+        ),
         clockProvider.overrideWithValue(() => _now),
         preparedMealTemplateRepositoryProvider.overrideWithValue(templates),
         ingredientListScanRepositoryProvider.overrideWithValue(this.scans),

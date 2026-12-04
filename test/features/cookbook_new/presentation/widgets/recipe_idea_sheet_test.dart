@@ -7,6 +7,7 @@ import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/features/ai_chef/data/ai_chef_image_generator.dart';
 import 'package:yamt/features/ai_chef/data/ai_chef_repository.dart';
+import 'package:yamt/features/cookbook_new/data/recipe_assignment_repository.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'recipe_idea_sheet.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
@@ -26,6 +27,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 import '../../../../helpers/fake_ai_chef.dart';
 import '../../../../helpers/fake_inventory_item_repository.dart';
 import '../../../../helpers/fake_prepared_meal_template_repository.dart';
+import '../../../../helpers/fake_recipe_assignment_client.dart';
 
 final _now = DateTime.utc(2026, 11, 13, 10);
 const _openKey = ValueKey<String>('open-idea');
@@ -72,6 +74,9 @@ Future<_Harness> _harness(
   final app = UncontrolledProviderScope(
     container: ProviderContainer.test(
       overrides: [
+        recipeAssignmentTemplateClientProvider.overrideWithValue(
+          FakeRecipeAssignmentClient().request,
+        ),
         clockProvider.overrideWithValue(() => _now),
         aiChefRepositoryProvider.overrideWithValue(fake.repository),
         aiChefImageGeneratorProvider.overrideWithValue(fake.imageGenerator),

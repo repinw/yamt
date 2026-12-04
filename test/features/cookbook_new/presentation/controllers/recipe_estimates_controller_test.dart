@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
+import 'package:yamt/features/cookbook_new/data/recipe_assignment_repository.dart';
 import 'package:yamt/features/cookbook_new/data/recipe_estimate_repository.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/recipe_estimates_controller.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_template_repository.dart';
@@ -8,6 +9,7 @@ import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/recipe_estimate.dart';
 
 import '../../../../helpers/fake_prepared_meal_template_repository.dart';
+import '../../../../helpers/fake_recipe_assignment_client.dart';
 import '../../../../helpers/fake_recipe_estimate_client.dart';
 
 final _now = DateTime.utc(2026, 11, 8, 12);
@@ -57,6 +59,9 @@ _setup(List<PreparedMeal> recipes) {
     overrides: [
       preparedMealTemplateRepositoryProvider.overrideWithValue(templates),
       recipeEstimateTemplateClientProvider.overrideWithValue(client.request),
+      recipeAssignmentTemplateClientProvider.overrideWithValue(
+        FakeRecipeAssignmentClient().request,
+      ),
       clockProvider.overrideWithValue(() => _now),
     ],
   );

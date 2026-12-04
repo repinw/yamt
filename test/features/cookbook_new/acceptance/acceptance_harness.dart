@@ -25,6 +25,7 @@ import 'package:yamt/core/router/app_route_observer.dart';
 import 'package:yamt/core/router/app_router.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/cookbook_new/data/ingredient_list_scan_repository.dart';
+import 'package:yamt/features/cookbook_new/data/recipe_assignment_repository.dart';
 import 'package:yamt/features/cookbook_new/data/recipe_estimate_repository.dart';
 import 'package:yamt/features/household/application/household_data_scope.dart';
 import 'package:yamt/features/inventory/data/cooked_meal_repository.dart';
@@ -41,6 +42,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 import '../../../helpers/fake_kitchen_utensil_repository.dart';
 import '../../../helpers/fake_local_notifications.dart';
 import '../../../helpers/fake_prepared_meal_template_repository.dart';
+import '../../../helpers/fake_recipe_assignment_client.dart';
 import '../../../helpers/fake_recipe_estimate_client.dart';
 import '../../../helpers/fake_signed_in_user.dart';
 import '../../../helpers/fake_voice_search_service.dart';
@@ -257,6 +259,13 @@ class CookbookAcceptance {
         recipeEstimateTemplateClientProvider.overrideWithValue(
           estimate.request,
         ),
+        // The Z tests bring their own fake AI.
+        if (!extraOverrides.any(
+          (o) => o.origin == recipeAssignmentTemplateClientProvider,
+        ))
+          recipeAssignmentTemplateClientProvider.overrideWithValue(
+            FakeRecipeAssignmentClient().request,
+          ),
         navigatorKeyProvider.overrideWithValue(navigatorKey),
         appRouteObserverProvider.overrideWithValue(observer),
         appRouterProvider.overrideWith(

@@ -12,6 +12,7 @@ import 'package:yamt/features/ai_chef/presentation/widgets/'
     'ai_chef_sheet/ai_chef_setup_view.dart';
 import 'package:yamt/features/ai_chef/presentation/widgets/'
     'ai_chef_sheet/ai_chef_sheet.dart';
+import 'package:yamt/features/cookbook_new/data/recipe_assignment_repository.dart';
 import 'package:yamt/features/cookbook_new/presentation/recipe_idea_flow.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'recipe_idea_sheet.dart';
@@ -24,6 +25,7 @@ import '../../../helpers/fake_ai_chef.dart';
 import '../../../helpers/fake_ai_chef_exclusions_repository.dart';
 import '../../../helpers/fake_inventory_item_repository.dart';
 import '../../../helpers/fake_prepared_meal_template_repository.dart';
+import '../../../helpers/fake_recipe_assignment_client.dart';
 
 const _openKey = ValueKey<String>('start-idea');
 
@@ -38,6 +40,9 @@ Future<({FakeAiChef chef, FakePreparedMealTemplateRepository templates})> _pump(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        recipeAssignmentTemplateClientProvider.overrideWithValue(
+          FakeRecipeAssignmentClient().request,
+        ),
         clockProvider.overrideWithValue(() => DateTime.utc(2026, 11, 13)),
         aiChefRepositoryProvider.overrideWithValue(chef.repository),
         aiChefExclusionsRepositoryProvider.overrideWithValue(
