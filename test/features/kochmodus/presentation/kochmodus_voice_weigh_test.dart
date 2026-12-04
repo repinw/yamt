@@ -154,7 +154,8 @@ void main() {
       await close(tester);
     });
 
-    testWidgets('pieces, spoons and no amount stay new lines', (tester) async {
+    testWidgets('pieces, spoons of another measure and no amount stay new '
+        'lines', (tester) async {
       await open(tester, _run());
       await listen(tester);
 
@@ -170,6 +171,29 @@ void main() {
       final run = await stored(tester);
       expect(run.lineOf('oil')!.weighed, isNull);
       expect(find.byKey(KochmodusVoiceBar.weighedKey('oil')), findsNothing);
+      await close(tester);
+    });
+
+    testWidgets('a said spoon amount in the measure of the line replaces its '
+        'amount and adds no line', (tester) async {
+      await open(
+        tester,
+        buildCookRun(
+          step: CookRunStep.cook,
+          pots: CookPotsChosen(pots: const [cookPotA], inCans: false),
+          lines: [
+            textLine('oil', '2 EL Öl', settlement: assigned({'oil': 30})),
+          ],
+        ),
+      );
+      await listen(tester);
+
+      await say(tester, '3 EL Öl');
+
+      expect(await added(tester), isEmpty);
+      final run = await stored(tester);
+      expect(run.lineOf('oil')!.amount, 3);
+      expect(run.lineOf('oil')!.weighed, isNull);
       await close(tester);
     });
 

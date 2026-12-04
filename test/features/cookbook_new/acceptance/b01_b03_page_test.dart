@@ -47,9 +47,7 @@ void main() {
   });
 
   testWidgets('B3: the header has no "Neu"', (tester) async {
-    final app = await CookbookAcceptance.open(
-      recipes: [savedRecipe(name: 'Nudelsalat')],
-    );
+    final app = await CookbookAcceptance.open(recipes: [savedRecipe()]);
     await app.start(tester);
 
     // The page has loaded: its title and a recipe card stand there.

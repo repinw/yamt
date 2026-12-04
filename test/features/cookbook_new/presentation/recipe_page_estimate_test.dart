@@ -230,6 +230,14 @@ void main() {
 
   group('the food label of one estimated portion', () {
     final label = find.byKey(RecipeNutritionSection.labelKey);
+    final detail = find.byKey(RecipeNutritionSection.toggleKey);
+
+    // The label stands behind "Nährwerte im Detail".
+    Future<void> openDetail(WidgetTester tester) async {
+      await tester.ensureVisible(detail);
+      await tester.tap(detail);
+      await _run(tester);
+    }
 
     testWidgets('stands above "Nährwerte je Zutat" with four rows', (
       tester,
@@ -243,6 +251,8 @@ void main() {
         tester.element(find.byType(RecipePage)),
       )!;
       final toggle = find.byKey(RecipeLineNutritionSection.toggleKey);
+      expect(label, findsNothing, reason: 'Closed at first.');
+      await openDetail(tester);
 
       expect(label, findsOneWidget);
       expect(toggle, findsOneWidget);
@@ -265,6 +275,7 @@ void main() {
     testWidgets('shows the same values at other portions', (tester) async {
       await _pump(tester, _Setup(_recipe(estimate: _estimate())));
       await _run(tester);
+      await openDetail(tester);
       final before = [
         for (final row in tester.widget<EatLabelTable>(label).rows) row.eaten,
       ];
@@ -283,6 +294,7 @@ void main() {
       await _pump(tester, setup);
       await _run(tester);
 
+      expect(detail, findsNothing);
       expect(label, findsNothing);
     });
 
@@ -292,6 +304,9 @@ void main() {
       await _pump(tester, setup);
       await _untilPage(tester);
 
+      // The row stands from the first frame; opened, it has no label yet.
+      expect(detail, findsOneWidget);
+      await openDetail(tester);
       expect(label, findsNothing);
 
       setup.client.release();
@@ -304,6 +319,7 @@ void main() {
         'line', (tester) async {
       await _pump(tester, _Setup(_recipe(estimate: _estimate())));
       await _run(tester);
+      await openDetail(tester);
 
       expect(label, findsOneWidget);
       expect(find.byKey(RecipeLineNutritionSection.toggleKey), findsNothing);

@@ -116,6 +116,36 @@ void main() {
     expect(meals.saved, isEmpty);
   });
 
+  testWidgets('a tap on an ingredient opens "Vorbereiten" at that line', (
+    tester,
+  ) async {
+    final meals = _FakeMealRepository();
+    await tester.pumpWidget(
+      _app(
+        meals: meals,
+        inventory: _FakeInventoryRepository([
+          _item('mince', 'Hackfleisch'),
+          _item('carrots', 'Karotten'),
+        ]),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await _openRecipe(tester);
+
+    final row = find.byKey(RecipeIngredientTile.tileKey(1));
+    await tester.scrollUntilVisible(row, 100);
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+
+    final opened = Uri.parse(
+      tester.widget<Text>(find.byKey(_cookPageKey)).data!,
+    );
+    expect(opened.path, '/home/cook/stew');
+    expect(opened.queryParameters[AppRoutes.homeCookLineParam], '1');
+    // Nothing is chosen by the tap itself.
+    expect(meals.saved, isEmpty);
+  });
+
   testWidgets('"Weiter" opens "Zuweisen" while a line of the run is open', (
     tester,
   ) async {
@@ -265,7 +295,7 @@ void main() {
     await tester.pumpAndSettle();
     await _openRecipe(tester);
 
-    // Two portions in the recipe, six in the run: 500 g become 1500 g.
+    // Two portions in the recipe, six in the run: 500 g become 1.5 kg.
     expect(tester.widget<Text>(find.byKey(RecipePage.portionsKey)).data, '6');
     await tester.scrollUntilVisible(
       find.byKey(RecipeIngredientTile.tileKey(0)),
@@ -274,7 +304,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(RecipeIngredientTile.tileKey(0)),
-        matching: find.textContaining('1500 g'),
+        matching: find.textContaining('1.5 kg'),
       ),
       findsOneWidget,
     );
@@ -308,7 +338,7 @@ void main() {
     expect(inTile(0, '1/2 Zitrone'), findsOneWidget);
     expect(inTile(1, '1/2 Zitrone'), findsOneWidget);
     expect(inTile(2, '2 Zwiebeln'), findsOneWidget);
-    expect(inTile(3, '1250 g Mehl'), findsOneWidget);
+    expect(inTile(3, '1.25 kg Mehl'), findsOneWidget);
   });
 
   testWidgets('cooks a Vorlage from its foods', (tester) async {
@@ -667,10 +697,17 @@ void main() {
     // The values replace the place, and the food label comes with them.
     expect(find.byKey(RecipeEstimateLine.waitKey), findsNothing);
     expect(find.byKey(RecipeEstimateLine.lineKey), findsOneWidget);
+    // The food label stands behind "Nährwerte im Detail", closed at first.
+    expect(find.byKey(RecipeNutritionSection.labelKey), findsNothing);
     await tester.scrollUntilVisible(
-      find.byKey(RecipeNutritionSection.labelKey),
+      find.byKey(RecipeNutritionSection.toggleKey),
       200,
     );
+    // Clear of the lower edge, so the tap hits it.
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -150));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(RecipeNutritionSection.toggleKey));
+    await tester.pumpAndSettle();
     expect(find.byKey(RecipeNutritionSection.labelKey), findsOneWidget);
   });
 
@@ -772,6 +809,12 @@ void main() {
 
     // The food label of one portion stands above the nutrition per
     // ingredient.
+    final detail = find.byKey(RecipeNutritionSection.toggleKey);
+    await tester.scrollUntilVisible(detail, 200);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -150));
+    await tester.pumpAndSettle();
+    await tester.tap(detail);
+    await tester.pumpAndSettle();
     final label = find.byKey(RecipeNutritionSection.labelKey);
     await tester.scrollUntilVisible(label, 200);
     expect(label, findsOneWidget);
@@ -794,10 +837,9 @@ void main() {
       find.descendant(of: table, matching: find.text('For 2 portions')),
       findsOneWidget,
     );
-    await tester.scrollUntilVisible(
-      find.byKey(RecipePage.morePortionsKey),
-      -200,
-    );
+    // The portions stand at the top of the page.
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 5000));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(RecipePage.morePortionsKey));
     await tester.pumpAndSettle();
     expect(
@@ -819,7 +861,12 @@ void main() {
 
     expect(find.byType(RecipePage), findsOneWidget);
     expect(find.byKey(RecipeLineNutritionSection.toggleKey), findsNothing);
-    // The label stands alone then.
+    // The label stands alone then, behind "Nährwerte im Detail".
+    await tester.scrollUntilVisible(detail, 200);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -150));
+    await tester.pumpAndSettle();
+    await tester.tap(detail);
+    await tester.pumpAndSettle();
     await tester.scrollUntilVisible(label, 200);
     expect(label, findsOneWidget);
   });

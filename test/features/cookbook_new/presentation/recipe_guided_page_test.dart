@@ -111,6 +111,8 @@ void main() {
       find.byKey(RecipeGuidedIngredientsStep.addKey),
       '200 g Nudeln',
     );
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
     await _next(tester);
     expect(find.text('Nudelsalat · 3 von 3 · freiwillig'), findsOneWidget);
 

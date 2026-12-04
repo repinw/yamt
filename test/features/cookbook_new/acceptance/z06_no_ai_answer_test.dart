@@ -4,8 +4,8 @@
 // does not compile until the builder adds RecipeAssignmentListener (with
 // noticeKey) and the plan's other names (allowed for Z files). Once they
 // exist, the tests are red for behaviour (no notice, no retry).
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/cookbook_new/presentation/cookbook_page.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_idea_sheet.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_shelf.dart';
@@ -58,7 +58,6 @@ void main() {
       final z = await AssignmentAcceptance.open(
         recipes: [
           savedRecipe(
-            lines: lines,
             steps: steps,
             assignment: assignmentOf(lines, steps, symbols: ['pasta', 'can']),
           ),
@@ -89,10 +88,7 @@ void main() {
       await z.app.start(tester);
       RecipeIdeaSheet.show(
         tester.element(find.byType(CookbookPage)),
-        idea: (
-          recipe: savedRecipe(id: 'idea', name: 'Nudelsalat'),
-          imagePrompt: 'Ein Nudelsalat',
-        ),
+        idea: (recipe: savedRecipe(id: 'idea'), imagePrompt: 'Ein Nudelsalat'),
         onSaving: (_) {},
       ).ignore();
       await z.app.settle(tester);

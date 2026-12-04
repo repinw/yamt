@@ -13,16 +13,18 @@ import 'package:yamt/features/recipes/domain/cook_run_line.dart';
 import '../../../kochmodus/kochmodus_fixtures.dart';
 import '../../../recipes/cook_run_fixtures.dart';
 
-InventoryItem _item(String id, {int amount = 2000}) => InventoryItem.create(
-  id: id,
-  name: 'Food $id',
-  entryDate: DateTime.utc(2026, 10, 9),
-  storeName: 'Store',
-  quantity: 1,
-  initialAmount: 2000,
-  currentAmount: amount,
-  amountUnit: InventoryAmountUnit.gram,
-);
+InventoryItem _item(String id, {int amount = 2000, String? imageUrl}) =>
+    InventoryItem.create(
+      id: id,
+      name: 'Food $id',
+      entryDate: DateTime.utc(2026, 10, 9),
+      storeName: 'Store',
+      quantity: 1,
+      initialAmount: 2000,
+      currentAmount: amount,
+      amountUnit: InventoryAmountUnit.gram,
+      imageUrl: imageUrl,
+    );
 
 Future<Map<int, RecipeLineState>?> _states({
   required List<CookRun> runs,
@@ -80,6 +82,66 @@ void main() {
       amount: 300,
       unit: InventoryAmountUnit.gram,
     ));
+  });
+
+  group('the photo of an assigned line', () {
+    Future<RecipeLineAssigned> assignedOf(
+      List<ItemTake> takes,
+      List<InventoryItem> items,
+    ) async {
+      final states = await _states(
+        runs: [
+          buildCookRun(
+            lines: [cookLine('line-0', settlement: LineAssigned(takes))],
+          ),
+        ],
+        items: items,
+      );
+      return states![0]! as RecipeLineAssigned;
+    }
+
+    test('is the photo of the item the line takes from', () async {
+      final state = await assignedOf(
+        const [ItemTake(itemId: 'a', amount: 1)],
+        [_item('a', imageUrl: 'https://example.test/a.jpg')],
+      );
+
+      expect(state.imageUrl, 'https://example.test/a.jpg');
+    });
+
+    test('is none when the item has no photo', () async {
+      final state = await assignedOf(
+        const [ItemTake(itemId: 'a', amount: 1)],
+        [_item('a')],
+      );
+
+      expect(state.imageUrl, isNull);
+    });
+
+    test('is none when the item is gone', () async {
+      final state = await assignedOf(
+        const [ItemTake(itemId: 'gone', amount: 1)],
+        [_item('a', imageUrl: 'https://example.test/a.jpg')],
+      );
+
+      expect(state.imageUrl, isNull);
+    });
+
+    test('is the photo of the first item that takes, not of a spare '
+        'one', () async {
+      final state = await assignedOf(
+        const [
+          ItemTake(itemId: 'spare', amount: 0),
+          ItemTake(itemId: 'used', amount: 1),
+        ],
+        [
+          _item('spare', imageUrl: 'https://example.test/spare.jpg'),
+          _item('used', imageUrl: 'https://example.test/used.jpg'),
+        ],
+      );
+
+      expect(state.imageUrl, 'https://example.test/used.jpg');
+    });
   });
 
   test('a run without an assigned line still has states', () async {

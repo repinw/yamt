@@ -121,10 +121,7 @@ void main() {
     await z.app.start(tester);
     RecipeIdeaSheet.show(
       tester.element(find.byType(CookbookPage)),
-      idea: (
-        recipe: savedRecipe(id: 'idea', name: 'Nudelsalat'),
-        imagePrompt: 'Ein Nudelsalat',
-      ),
+      idea: (recipe: savedRecipe(id: 'idea'), imagePrompt: 'Ein Nudelsalat'),
       onSaving: (_) {},
     ).ignore();
     await z.app.settle(tester);
@@ -152,7 +149,6 @@ void main() {
       await z.app.start(tester);
       await z.app.typeWholeRecipe(
         tester,
-        name: 'Nudelsalat',
         lines: [
           '1 Zwiebel',
           '1 Dose Thunfisch',

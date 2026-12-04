@@ -10,6 +10,7 @@ import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_hero.dart
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_ingredient_tile.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'recipe_line_nutrition_section.dart';
+import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_nutrition_section.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/data/'
     'prepared_meal_template_repository.dart';
@@ -115,10 +116,22 @@ Future<void> _pump(
   await tester.pumpAndSettle();
 }
 
+/// Opens "Nährwerte im Detail", behind which the label and the table of the
+/// ingredients stand.
+Future<void> _openDetail(WidgetTester tester) async {
+  await tester.ensureVisible(find.byKey(RecipeNutritionSection.toggleKey));
+  await tester.tap(find.byKey(RecipeNutritionSection.toggleKey));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets('shows the nutrition per ingredient folded when the estimate has '
       'values per line', (tester) async {
     await _pump(tester, _recipe(estimate: _estimate(lines: _perLine)));
+
+    // Closed detail: neither the section nor its table is there.
+    expect(find.byKey(RecipeLineNutritionSection.toggleKey), findsNothing);
+    await _openDetail(tester);
 
     expect(find.byKey(RecipeLineNutritionSection.toggleKey), findsOneWidget);
     expect(find.byKey(RecipeLineNutritionSection.tableKey), findsNothing);
@@ -139,6 +152,7 @@ void main() {
     await _pump(tester, _recipe(estimate: _estimate(lines: _perLine)));
     await tester.tap(find.byKey(RecipePage.morePortionsKey));
     await tester.pumpAndSettle();
+    await _openDetail(tester);
 
     await tester.ensureVisible(
       find.byKey(RecipeLineNutritionSection.toggleKey),
@@ -163,6 +177,7 @@ void main() {
     tester,
   ) async {
     await _pump(tester, _recipe(estimate: _estimate(lines: _perLine)));
+    await _openDetail(tester);
     await tester.ensureVisible(
       find.byKey(RecipeLineNutritionSection.toggleKey),
     );
@@ -180,6 +195,7 @@ void main() {
     tester,
   ) async {
     await _pump(tester, _recipe(estimate: _estimate()));
+    await _openDetail(tester);
 
     expect(find.byKey(RecipeLineNutritionSection.toggleKey), findsNothing);
   });
@@ -188,6 +204,7 @@ void main() {
     tester,
   ) async {
     await _pump(tester, _recipe(estimate: _estimate(lines: [_perLine.first])));
+    await _openDetail(tester);
 
     expect(find.byKey(RecipeLineNutritionSection.toggleKey), findsNothing);
   });

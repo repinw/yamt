@@ -45,12 +45,18 @@ Future<void> _pump(WidgetTester tester, RecipeView view) => tester.pumpWidget(
   ),
 );
 
+// The text of the line: the tile starts with the picture, whose symbol is
+// a RichText too, so the one that holds the letters of the line is meant.
 String _shown(WidgetTester tester, int index) => tester
     .widget<RichText>(
       find
           .descendant(
             of: find.byKey(RecipeIngredientTile.tileKey(index)),
-            matching: find.byType(RichText),
+            matching: find.byWidgetPredicate(
+              (widget) =>
+                  widget is RichText &&
+                  RegExp('[A-Za-z]').hasMatch(widget.text.toPlainText()),
+            ),
           )
           .first,
     )
@@ -94,7 +100,7 @@ void main() {
       expect(_shown(tester, 0), '1/2 Zitrone');
       expect(_shown(tester, 1), '1/2 Zitrone');
       expect(_shown(tester, 2), '2 Zwiebeln');
-      expect(_shown(tester, 3), '1250 g Mehl');
+      expect(_shown(tester, 3), '1,25 kg Mehl');
       expect(tester.takeException(), isNull);
     });
 

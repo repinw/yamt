@@ -1050,7 +1050,7 @@ void main() {
 
     // The builder is called without building the page, which would load
     // the household's data.
-    int? portionsOf(String query) {
+    KochmodusAssignPage pageOf(String query) {
       final uri = Uri.parse('/home/cook/stew$query');
       final page = route.builder!(
         context,
@@ -1064,8 +1064,10 @@ void main() {
         ),
       ) as KochmodusAssignPage;
       expect(page.recipeId, 'stew');
-      return page.portions;
+      return page;
     }
+
+    int? portionsOf(String query) => pageOf(query).portions;
 
     expect(portionsOf('?${AppRoutes.homeCookPortionsParam}=3'), 3);
     // Fewer than one portion, or no number, cooks the recipe's own.
@@ -1073,6 +1075,16 @@ void main() {
     expect(portionsOf('?${AppRoutes.homeCookPortionsParam}=-2'), isNull);
     expect(portionsOf('?${AppRoutes.homeCookPortionsParam}=x'), isNull);
     expect(portionsOf(''), isNull);
+
+    // The line is the index of the recipe line "Zuweisen" asks first.
+    expect(pageOf('?${AppRoutes.homeCookLineParam}=2').line, 2);
+    expect(pageOf('?${AppRoutes.homeCookLineParam}=0').line, 0);
+    expect(pageOf('?${AppRoutes.homeCookLineParam}=x').line, isNull);
+    expect(pageOf('').line, isNull);
+    final both = pageOf(
+      '?${AppRoutes.homeCookPortionsParam}=3&${AppRoutes.homeCookLineParam}=1',
+    );
+    expect((both.portions, both.line), (3, 1));
   });
 
   testWidgets('appRouterProvider supports overrideWithValue', (tester) async {

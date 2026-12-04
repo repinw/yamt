@@ -99,7 +99,7 @@ void main() {
         find.byKey(const ValueKey<String>('recipe-ingredient-1')),
       );
       final row = tester.getTopLeft(find.text('Nährwerte im Detail'));
-      final steps = tester.getTopLeft(find.text('Zubereitung'));
+      final steps = tester.getTopLeft(textIgnoringCase('Zubereitung'));
       expect(row.dy, greaterThan(lastLine.dy));
       expect(row.dy, lessThan(steps.dy));
       expect(find.text('Brennwert'), findsNothing);
@@ -135,7 +135,7 @@ void main() {
         tester.getTopLeft(find.text('Nährwerte im Detail')).dy,
         greaterThan(lastLine.dy),
       );
-      final headingBefore = tester.getTopLeft(find.text('Zubereitung'));
+      final headingBefore = tester.getTopLeft(textIgnoringCase('Zubereitung'));
       final stepBefore = tester.getTopLeft(find.text('Kartoffeln schälen.'));
 
       app.estimate.release();
@@ -143,7 +143,7 @@ void main() {
 
       expect(find.text('Wir schätzen die Nährwerte …'), findsNothing);
       expect(find.textContaining('kcal pro Portion'), findsOneWidget);
-      expect(tester.getTopLeft(find.text('Zubereitung')), headingBefore);
+      expect(tester.getTopLeft(textIgnoringCase('Zubereitung')), headingBefore);
       expect(tester.getTopLeft(find.text('Kartoffeln schälen.')), stepBefore);
     },
   );

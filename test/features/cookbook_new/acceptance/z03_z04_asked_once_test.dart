@@ -20,7 +20,6 @@ void main() {
       final z = await AssignmentAcceptance.open(
         recipes: [
           savedRecipe(
-            lines: lines,
             steps: steps,
             assignment: assignmentOf(
               lines,
@@ -50,7 +49,7 @@ void main() {
   ) async {
     final z = await AssignmentAcceptance.open(
       recipes: [
-        savedRecipe(id: 'alt-1', name: 'Alt eins', lines: lines, steps: steps),
+        savedRecipe(id: 'alt-1', name: 'Alt eins', steps: steps),
         savedRecipe(
           id: 'alt-2',
           name: 'Alt zwei',
@@ -60,7 +59,6 @@ void main() {
         savedRecipe(
           id: 'neu',
           name: 'Schon fertig',
-          lines: lines,
           steps: steps,
           assignment: assignmentOf(lines, steps, symbols: ['pasta', 'can']),
         ),

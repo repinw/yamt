@@ -42,7 +42,6 @@ void main() {
     z = await AssignmentAcceptance.open(
       recipes: [
         savedRecipe(
-          lines: _lines,
           steps: _steps,
           assignment: assignmentOf(
             _lines,

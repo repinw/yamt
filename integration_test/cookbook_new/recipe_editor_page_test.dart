@@ -797,21 +797,13 @@ Future<void> _openEditor(WidgetTester tester, RecipeEditorStart start) async {
   await tester.pumpAndSettle();
 }
 
-/// The text field of the ingredient line at [index]; the lines have no keys.
-Finder _ingredientLine(int index) => find
-    .descendant(
-      of: find.byType(RecipeLineList).first,
-      matching: find.byType(TextField),
-    )
-    .at(index);
+/// The text field of the ingredient line at [index].
+Finder _ingredientLine(int index) =>
+    find.byKey(RecipeLineList.fieldKey('ingredient', index));
 
 /// The remove button of the ingredient line at [index].
-Finder _removeButton(int index) => find
-    .descendant(
-      of: find.byType(RecipeLineList).first,
-      matching: find.byIcon(Icons.close_rounded),
-    )
-    .at(index);
+Finder _removeButton(int index) =>
+    find.byKey(RecipeLineList.removeKey('ingredient', index));
 
 /// The key of the field that adds a line to [section].
 Key _addFieldKey(RecipeEditorSection section) => switch (section) {
