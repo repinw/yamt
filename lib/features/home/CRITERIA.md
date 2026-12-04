@@ -23,25 +23,26 @@ Then: the four tabs lie in a floating capsule; the selected tab has a soft backg
 Phone only: how floating, soft and lime look on the screen.
 
 ### K3 – The lime button carries a plus and the tab's word
-Source: issue #1002; mock Leiste2.dc.html; user decision 2026-11-19 (variant 2b).
+Source: issue #1002; mock Leiste2.dc.html; user decision 2026-11-19 (variant 2b). Kochbuch row: user decision 2026-11-25 ("ja genau" on "Taste + Rezept offen"); mock K-FAB; cookbook_new B4 (the button opens the menu "Neues Rezept").
 | Selected tab | Word under the plus |
 | ------------ | ------------------- |
 | Tagebuch     | Essen               |
 | Vorrat       | Hinzufügen          |
-| Kochbuch     | Kochen              |
+| Kochbuch     | Rezept              |
 | Fortschritt  | Erfassen            |
 
 ### K4 – The lime button keeps its size for every word
-Source: issue #1002; user decision 2026-11-19 (variant 2b).
+Source: issue #1002; user decision 2026-11-19 (variant 2b). Word "Rezept": user decision 2026-11-25 ("ja genau" on "Taste + Rezept offen"); mock K-FAB; cookbook_new B4.
 Given: I switch between the four tabs.
-When: the word on the lime button changes from "Essen" to "Hinzufügen", "Kochen" or "Erfassen".
+When: the word on the lime button changes from "Essen" to "Hinzufügen", "Rezept" or "Erfassen".
 Then: the button has the same width and height in all four tabs.
 
 ### K5 – The lime button opens the tab's actions
-Source: issue #1002.
+Source: issue #1002. Kochbuch: user decision 2026-11-25 ("ja genau" on "Taste + Rezept offen"); mock K-FAB; cookbook_new B4.
 Given: I am in a tab.
 When: I tap the lime button.
 Then: the actions of that tab open, the same ones the plus button opens there today.
+In Kochbuch the button opens the menu "Neues Rezept" (entries as in cookbook_new B4).
 
 ## Köpfe der Tabs
 
@@ -109,10 +110,10 @@ Source: issue #1002; user decision 2026-11-19 (household plus private); user dec
 | household list 2 ticked off, private list 0   | no number         |
 
 ### K13 – Tool names in the headers in normal case
-Source: issue #1002 ("Die Namen unter den Werkzeugen … in normaler Schreibung"); user decision 2026-11-19 ("Normal, wie unten").
+Source: issue #1002 ("Die Namen unter den Werkzeugen … in normaler Schreibung"); user decision 2026-11-19 ("Normal, wie unten"). No "Neu" in Kochbuch: user decision 2026-11-25 ("+ Neu" oben rechts fällt weg); mock K-C; cookbook_new B3.
 Given: I am in Vorrat or Kochbuch.
 When: I look at the names under the header tools.
-Then: each tool keeps its word as today, written in normal case, e.g. "Verlauf", "Einkauf", "Neu", not "VERLAUF", "EINKAUF", "NEU".
+Then: each tool keeps its word as today, written in normal case, e.g. "Verlauf", "Einkauf", not "VERLAUF", "EINKAUF". The Kochbuch header has no tool "Neu".
 Only the case changes, not the words. The tool word "Geräte" in mock Schnell-D-Tabs.dc.html and in the issue's list does not apply.
 
 ### K14 – Einkauf carries its word in every header
