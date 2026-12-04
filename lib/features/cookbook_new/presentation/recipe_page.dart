@@ -149,6 +149,8 @@ class _RecipeBody extends ConsumerWidget {
         : () =>
               unawaited(context.push(AppRoutes.homeRecipeEditPath(recipe.id)));
     const inset = EdgeInsets.symmetric(horizontal: AppSpacing.xl);
+    RecipeLineState? stateAt(int index, String text) =>
+        recipeLineStateAt(lineStates, index, text);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -223,16 +225,14 @@ class _RecipeBody extends ConsumerWidget {
                           : () => RecipeCookFlow.openLine(
                               context: context,
                               recipeId: recipe.id,
-                              line: index,
+                              line:
+                                  run == null ||
+                                      stateAt(index, line.ingredient) != null
+                                  ? index
+                                  : null,
                               portions: view.portions,
                             ),
-                      // A shifted or renamed line shows no state rather than
-                      // another food's stock.
-                      state: switch (lineStates?[index]) {
-                        final state? when state.text == line.ingredient =>
-                          state,
-                        _ => null,
-                      },
+                      state: stateAt(index, line.ingredient),
                     ),
                   ),
                 RecipeNutritionSection(view: view, isEstimating: isEstimating),

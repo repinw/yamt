@@ -3,6 +3,8 @@ import 'dart:developer' show log;
 
 import 'package:collection/collection.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:yamt/core/data/app_version_config_repository.dart';
+import 'package:yamt/core/domain/app_update_status.dart';
 import 'package:yamt/features/cookbook_new/application/recipe_assignment_service.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/cookbook_controller.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
@@ -19,6 +21,10 @@ part 'recipe_assignments_controller.g.dart';
 /// an unusable answer stops the sweep for this app run, since the next
 /// recipe would fail too.
 ///
+/// The sweep waits for the update status and stays off while the app needs an
+/// update (see `architecture/hygiene.md`); [assignSaved], which the cook's own
+/// save asks for, does not wait.
+///
 /// The state holds the id of every saved recipe that [assignSaved] could not
 /// assign, in the order it happened; the listener tells the cook.
 @riverpod
@@ -27,12 +33,25 @@ class RecipeAssignmentsController extends _$RecipeAssignmentsController {
   List<PreparedMeal> _templates = const [];
   bool _sweeping = false;
   bool _stopped = false;
+  bool _mayWrite = false;
 
   /// The saved recipes [assignSaved] waits for to show in the Kochbuch.
   final Map<String, Completer<void>> _appearing = {};
 
   @override
   List<String> build() {
+    ref.onDispose(() {
+      for (final waiting in _appearing.values) {
+        waiting.complete();
+      }
+      _appearing.clear();
+    });
+    // An unknown or failed check keeps the sweep off.
+    ref.listen(appUpdateStatusProvider, (_, next) {
+      final status = next.value;
+      _mayWrite = status != null && status is! AppUpdateRequired;
+      scheduleMicrotask(_sweep);
+    }, fireImmediately: true);
     ref.listen(cookbookTemplatesProvider, (_, next) {
       if (next.value case final templates?) {
         _templates = templates;
@@ -60,6 +79,7 @@ class RecipeAssignmentsController extends _$RecipeAssignmentsController {
       if (_templates.none((recipe) => recipe.id == recipeId)) {
         await (_appearing[recipeId] ??= Completer<void>()).future;
       }
+      if (!ref.mounted) return;
       assigned = await ref
           .read(recipeAssignmentServiceProvider)
           .assign(recipeId);
@@ -98,7 +118,7 @@ class RecipeAssignmentsController extends _$RecipeAssignmentsController {
     if (_sweeping) return;
     _sweeping = true;
     try {
-      while (ref.mounted && !_stopped) {
+      while (ref.mounted && !_stopped && _mayWrite) {
         final next = _templates.firstWhereOrNull(
           (recipe) =>
               recipe.needsRecipeAssignment &&
@@ -106,22 +126,22 @@ class RecipeAssignmentsController extends _$RecipeAssignmentsController {
         );
         if (next == null) return;
         _tried.add(next.recipeAssignmentRunKey);
-        await _assign(next.id);
+        await _assign(next);
       }
     } finally {
       _sweeping = false;
     }
   }
 
-  Future<void> _assign(String recipeId) async {
+  Future<void> _assign(PreparedMeal recipe) async {
     try {
       // Inside the future, so a service that cannot be built fails like an
       // ask.
-      await ref.read(recipeAssignmentServiceProvider).assign(recipeId);
+      await ref.read(recipeAssignmentServiceProvider).assignRecipe(recipe);
     } on FormatException catch (error, stackTrace) {
-      _log(recipeId, error, stackTrace);
+      _log(recipe.id, error, stackTrace);
     } on Object catch (error, stackTrace) {
-      _log(recipeId, error, stackTrace);
+      _log(recipe.id, error, stackTrace);
       _stopped = true;
     }
   }

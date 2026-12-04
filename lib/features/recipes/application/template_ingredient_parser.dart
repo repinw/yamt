@@ -22,6 +22,14 @@ class TemplateIngredientParser {
     basePortions,
   );
 
+  /// Whether the count labels [a] and [b] name the same measure, as "EL" and
+  /// "Esslöffel" do.
+  bool sameCountMeasure(String a, String b) {
+    final measure = _unitConversions[_normalizeToken(a)]?.measure;
+    return measure != null &&
+        measure == _unitConversions[_normalizeToken(b)]?.measure;
+  }
+
   /// What the name of a food or product says, read as written: a pack size
   /// ("Mozzarella 125 g"), but no number word ("Drei …" names no amount).
   TemplateIngredientRequirement? parseName(String name) =>
@@ -380,6 +388,7 @@ class _TemplateIngredientUnitConversion {
     required this.multiplier,
     required this.consumesUnitToken,
     this.countMeasureLabel,
+    this.measure,
     this.allowsDirectPieceInventoryMatch = true,
   });
 
@@ -387,6 +396,9 @@ class _TemplateIngredientUnitConversion {
   final double multiplier;
   final bool consumesUnitToken;
   final String? countMeasureLabel;
+
+  // The measure the spellings of a count have in common ("EL", "Esslöffel").
+  final String? measure;
   final bool allowsDirectPieceInventoryMatch;
 
   _TemplateIngredientUnitConversion copyWith({String? countMeasureLabel}) {
@@ -395,6 +407,7 @@ class _TemplateIngredientUnitConversion {
       multiplier: multiplier,
       consumesUnitToken: consumesUnitToken,
       countMeasureLabel: countMeasureLabel ?? this.countMeasureLabel,
+      measure: measure,
       allowsDirectPieceInventoryMatch: allowsDirectPieceInventoryMatch,
     );
   }
@@ -515,100 +528,118 @@ const _unitConversions = <String, _TemplateIngredientUnitConversion>{
     unit: TemplateIngredientUnit.piece,
     multiplier: 1,
     consumesUnitToken: true,
+    measure: 'piece',
   ),
   'piece': _TemplateIngredientUnitConversion(
     unit: TemplateIngredientUnit.piece,
     multiplier: 1,
     consumesUnitToken: true,
+    measure: 'piece',
   ),
   'pieces': _TemplateIngredientUnitConversion(
     unit: TemplateIngredientUnit.piece,
     multiplier: 1,
     consumesUnitToken: true,
+    measure: 'piece',
   ),
   'stk': _TemplateIngredientUnitConversion(
     unit: TemplateIngredientUnit.piece,
     multiplier: 1,
     consumesUnitToken: true,
+    measure: 'piece',
   ),
   'stuck': _TemplateIngredientUnitConversion(
     unit: TemplateIngredientUnit.piece,
     multiplier: 1,
     consumesUnitToken: true,
+    measure: 'piece',
   ),
   'stueck': _TemplateIngredientUnitConversion(
     unit: TemplateIngredientUnit.piece,
     multiplier: 1,
     consumesUnitToken: true,
+    measure: 'piece',
   ),
   'stück': _TemplateIngredientUnitConversion(
     unit: TemplateIngredientUnit.piece,
     multiplier: 1,
     consumesUnitToken: true,
+    measure: 'piece',
   ),
   'stücke': _TemplateIngredientUnitConversion(
     unit: TemplateIngredientUnit.piece,
     multiplier: 1,
     consumesUnitToken: true,
+    measure: 'piece',
   ),
   'el': _TemplateIngredientUnitConversion(
     unit: TemplateIngredientUnit.piece,
     multiplier: 1,
     consumesUnitToken: true,
+    measure: 'tablespoon',
     allowsDirectPieceInventoryMatch: false,
   ),
   'essloeffel': _TemplateIngredientUnitConversion(
     unit: TemplateIngredientUnit.piece,
     multiplier: 1,
     consumesUnitToken: true,
+    measure: 'tablespoon',
     allowsDirectPieceInventoryMatch: false,
   ),
   'esslöffel': _TemplateIngredientUnitConversion(
     unit: TemplateIngredientUnit.piece,
     multiplier: 1,
     consumesUnitToken: true,
+    measure: 'tablespoon',
     allowsDirectPieceInventoryMatch: false,
   ),
   'tbsp': _TemplateIngredientUnitConversion(
     unit: TemplateIngredientUnit.piece,
     multiplier: 1,
     consumesUnitToken: true,
+    measure: 'tablespoon',
     allowsDirectPieceInventoryMatch: false,
   ),
   'tl': _TemplateIngredientUnitConversion(
     unit: TemplateIngredientUnit.piece,
     multiplier: 1,
     consumesUnitToken: true,
+    measure: 'teaspoon',
     allowsDirectPieceInventoryMatch: false,
   ),
   'teeloeffel': _TemplateIngredientUnitConversion(
     unit: TemplateIngredientUnit.piece,
     multiplier: 1,
     consumesUnitToken: true,
+    measure: 'teaspoon',
     allowsDirectPieceInventoryMatch: false,
   ),
   'teelöffel': _TemplateIngredientUnitConversion(
     unit: TemplateIngredientUnit.piece,
     multiplier: 1,
     consumesUnitToken: true,
+    measure: 'teaspoon',
     allowsDirectPieceInventoryMatch: false,
   ),
   'teaspoon': _TemplateIngredientUnitConversion(
     unit: TemplateIngredientUnit.piece,
     multiplier: 1,
     consumesUnitToken: true,
+    measure: 'teaspoon',
     allowsDirectPieceInventoryMatch: false,
   ),
   'teaspoons': _TemplateIngredientUnitConversion(
     unit: TemplateIngredientUnit.piece,
     multiplier: 1,
     consumesUnitToken: true,
+    measure: 'teaspoon',
     allowsDirectPieceInventoryMatch: false,
   ),
   'tsp': _TemplateIngredientUnitConversion(
     unit: TemplateIngredientUnit.piece,
     multiplier: 1,
     consumesUnitToken: true,
+    measure: 'teaspoon',
     allowsDirectPieceInventoryMatch: false,
   ),
 };

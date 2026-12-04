@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
-import 'package:yamt/features/kochmodus/application/cook_ai_assignment.dart';
+import 'package:yamt/features/kochmodus/domain/cook_ai_assignment.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/cook_timer_alarm_controller.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_actions.dart';
 import 'package:yamt/features/kochmodus/presentation/kochmodus_action_flow.dart';

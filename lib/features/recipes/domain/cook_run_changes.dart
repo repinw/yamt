@@ -72,6 +72,17 @@ extension CookRunChanges on CookRun {
     );
   }
 
+  /// The line with the id of [from] with the amount of [from], the portions
+  /// that amount was made for, and its unit. The caller refills the takes.
+  CookRun withAmountOf(CookRunLine from) => _line(
+    from.id,
+    (line) => line.copyWith(
+      amount: () => from.amount,
+      amountPortions: () => from.amountPortions,
+      amountUnit: () => from.amountUnit,
+    ),
+  );
+
   /// The line [lineId] weighed at [grams]; `null` clears the weight.
   CookRun weigh(String lineId, int? grams) {
     if (grams != null && grams < 0) {

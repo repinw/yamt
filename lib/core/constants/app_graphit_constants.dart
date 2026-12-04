@@ -164,9 +164,6 @@ abstract final class AppGraphit {
   /// Width to height of the picture at the top of a recipe idea.
   static const double recipeIdeaPictureAspectRatio = 16 / 9;
 
-  /// Edge length of the photo button of the recipe editor.
-  static const double editorPhoto = 72;
-
   /// Opacity of the dark scrim at the lower edge of a photo with text on it.
   static const double photoScrimOpacity = 0.92;
 

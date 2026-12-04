@@ -83,6 +83,7 @@ class KochmodusLineView {
     required this.text,
     required this.parsed,
     required this.need,
+    required this.replaced,
     required this.roughNeed,
     required this.shown,
     required this.amountUnit,
@@ -123,6 +124,10 @@ class KochmodusLineView {
   /// What this cooking needs: the cook's own amount, else [parsed], else
   /// the recipe's rough weight of the line.
   final TemplateIngredientRequirement? need;
+
+  /// Whether the cook's own amount differs from what the recipe says
+  /// ([parsed]), so the row names the recipe's.
+  final bool replaced;
 
   /// Whether [need] is only the recipe's rough weight ("≈ 20 g").
   final bool roughNeed;

@@ -1,5 +1,6 @@
 import 'package:yamt/features/inventory/domain/recipe_ai_assignment.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
+import 'package:yamt/features/recipes/domain/cook_run_line.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_shelf.dart';
 
 /// The id the start service gives recipe line [index] of a run.
@@ -16,6 +17,10 @@ RecipeAiAssignment? cookAssignmentOf(
   RecipeAiAssignment? assignment,
 ) {
   if (assignment == null) return null;
+  final recipeLines = run.lines.where(
+    (line) => line.origin == CookLineOrigin.recipe,
+  );
+  if (recipeLines.length > assignment.lines.length) return null;
   final lines = [
     for (var index = 0; index < assignment.lines.length; index++)
       run.lineOf(cookRecipeLineId(index))?.text,
