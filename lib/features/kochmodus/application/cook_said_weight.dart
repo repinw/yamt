@@ -33,6 +33,34 @@ import 'package:yamt/features/recipes/domain/template_ingredient_requirement.dar
   return (grams: parsed.amount, name: parsed.name);
 }
 
+/// What [said] names as a whole amount in a spoon or another measure and a
+/// food, in either order: "3 EL Mayo" (`measure` is "EL"). `null` when it
+/// names no food, no amount, one in g or ml (see [parseCookSaidWeight]), plain
+/// pieces ("2 Zwiebeln"), a part of a unit ("1,5 EL"), or packs.
+({int amount, String measure, String name})? parseCookSaidMeasure(String said) {
+  final parsed = readCookLineText(const TemplateIngredientParser(), said);
+  final measure = parsed?.countMeasureLabel?.trim() ?? '';
+  if (parsed == null ||
+      measure.isEmpty ||
+      parsed.unit != TemplateIngredientUnit.piece ||
+      parsed.packageCountLabel != null ||
+      parsed.exactQuantity != parsed.amount.toDouble() ||
+      !_namesFood(parsed.name)) {
+    return null;
+  }
+  return (amount: parsed.amount, measure: measure, name: parsed.name);
+}
+
+/// Whether the amount of [line] counts in [measure], the measure of a said
+/// amount ([parseCookSaidMeasure]), so that the said amount can replace it:
+/// "EL" for "2 EL Mayonnaise", not for "20 g Öl" or "1 TL Salz".
+bool cookLineCountsIn(CookRunLine line, String measure) {
+  final read = readCookLineText(const TemplateIngredientParser(), line.text);
+  return read != null &&
+      read.unit == TemplateIngredientUnit.piece &&
+      read.countMeasureLabel?.trim().toLowerCase() == measure.toLowerCase();
+}
+
 // "30 g" alone leaves the unit as its name, which is no food.
 bool _namesFood(String name) => cookFoodWords(name).isNotEmpty;
 

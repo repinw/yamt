@@ -13,10 +13,12 @@ import 'package:yamt/features/recipes/domain/cook_line_measure.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_line.dart';
+import 'package:yamt/features/shoppinglist/domain/shopping_shelf.dart';
 
 /// [line] of [run] as the page shows it, with the Vorrat [items] by id, why
 /// "In Vorrat" waits ([blocks]), the pot [potId] it goes into, and what the
-/// household's other runs take ([otherReservations]).
+/// household's other runs take ([otherReservations]). [symbol] is the AI's
+/// symbol of the line.
 KochmodusLineView kochmodusLineView(
   CookRun run,
   CookRunLine line,
@@ -24,8 +26,9 @@ KochmodusLineView kochmodusLineView(
   Map<String, InventoryItem> items,
   List<CookFinishBlock> blocks,
   String? potId,
-  Map<String, int> otherReservations,
-) {
+  Map<String, int> otherReservations, {
+  ShoppingItemIcon symbol = ShoppingItemIcon.other,
+}) {
   final parsed = parseKochmodusLine(parser, run, line);
   final lineTakes = switch (line.settlement) {
     LineAssigned(:final takes) => takes,
@@ -148,6 +151,7 @@ KochmodusLineView kochmodusLineView(
       _ => null,
     },
     recipeHasPart: hasPart,
+    symbol: symbol,
   );
 }
 

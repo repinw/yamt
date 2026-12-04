@@ -30,6 +30,19 @@ abstract final class AppGraphit {
   /// Edge length of the framed picture tile in a list row.
   static const double rowTile = 44;
 
+  /// Edge length of the symbol large on the card of a line of "Was hast du
+  /// da?".
+  static const double cardSymbol = 64;
+
+  /// Edge length of the symbol in a tile of a cooking step.
+  static const double stepTileSymbol = 36;
+
+  /// How many tiles of a cooking step stand in one row.
+  static const int stepTileColumns = 4;
+
+  /// How many tiles of a cooking step stand in one row at a large text.
+  static const int stepTileColumnsLargeText = 2;
+
   /// Edge length of the framed picture in a Vorrat row.
   static const double stockRowPicture = 42;
 

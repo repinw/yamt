@@ -14,7 +14,9 @@ import 'package:yamt/features/kochmodus/presentation/models/kochmodus_view.dart'
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_amount_sheet.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_card_answers.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_card_texts.dart';
+import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_timer_bar.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
+import 'package:yamt/features/shoppinglist/presentation/widgets/shelf/shopping_item_disc.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 // An empty text one line high.
@@ -95,6 +97,56 @@ class KochmodusIngredientCard extends StatelessWidget {
       height: AppGraphit.displayLineHeight,
     );
     final amount = title.amount;
+    // A picture, not text: large text does not make it larger.
+    final symbol = MediaQuery.withNoTextScaling(
+      child: ShoppingItemDisc(icon: line.symbol, size: AppGraphit.cardSymbol),
+    );
+    final texts = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (assigned && amount == null)
+          OutlinedButton(
+            key: amountKey,
+            onPressed: () => unawaited(_editAmount(context)),
+            child: Text(l10n.kochmodusAssignSetAmount),
+          )
+        else if (assigned && amount != null)
+          Tooltip(
+            message: l10n.kochmodusCardChangeAmount,
+            child: AppInkWell(
+              key: amountKey,
+              onTap: () => unawaited(_editAmount(context)),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minHeight: AppSizes.minTapTarget,
+                ),
+                child: Text(
+                  amount,
+                  style: amountStyle?.copyWith(
+                    color: colors.accentText,
+                    decoration: TextDecoration.underline,
+                    decorationColor: colors.accentText,
+                  ),
+                ),
+              ),
+            ),
+          )
+        else if (amount != null)
+          Text(amount, style: amountStyle),
+        Text(
+          title.name,
+          style: textTheme.headlineSmall?.copyWith(
+            color: colors.ink,
+            // A line that does not count still goes into the pot.
+            decoration: line.settlement is LineIgnored && !line.notCounted
+                ? TextDecoration.lineThrough
+                : null,
+          ),
+        ),
+      ],
+    );
+    final large =
+        MediaQuery.textScalerOf(context).scale(1) > kochmodusLargeText;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.md,
@@ -119,50 +171,20 @@ class KochmodusIngredientCard extends StatelessWidget {
               ),
           ],
         ),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (assigned && amount == null)
-              OutlinedButton(
-                key: amountKey,
-                onPressed: () => unawaited(_editAmount(context)),
-                child: Text(l10n.kochmodusAssignSetAmount),
-              )
-            else if (assigned && amount != null)
-              Tooltip(
-                message: l10n.kochmodusCardChangeAmount,
-                child: AppInkWell(
-                  key: amountKey,
-                  onTap: () => unawaited(_editAmount(context)),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      minHeight: AppSizes.minTapTarget,
-                    ),
-                    child: Text(
-                      amount,
-                      style: amountStyle?.copyWith(
-                        color: colors.accentText,
-                        decoration: TextDecoration.underline,
-                        decorationColor: colors.accentText,
-                      ),
-                    ),
-                  ),
-                ),
-              )
-            else if (amount != null)
-              Text(amount, style: amountStyle),
-            Text(
-              title.name,
-              style: textTheme.headlineSmall?.copyWith(
-                color: colors.ink,
-                // A line that does not count still goes into the pot.
-                decoration: line.settlement is LineIgnored && !line.notCounted
-                    ? TextDecoration.lineThrough
-                    : null,
-              ),
-            ),
-          ],
-        ),
+        if (large)
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: AppSpacing.md,
+            children: [symbol, texts],
+          )
+        else
+          Row(
+            spacing: AppSpacing.md,
+            children: [
+              symbol,
+              Expanded(child: texts),
+            ],
+          ),
         // Room for two hints of one line each, spaced like the real ones, so
         // the answers stay in place from one line to the next.
         Stack(

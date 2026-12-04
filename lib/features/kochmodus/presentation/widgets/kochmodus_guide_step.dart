@@ -5,12 +5,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/features/kochmodus/application/cook_step_sentence.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_actions.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_controller.dart';
 import 'package:yamt/features/kochmodus/presentation/kochmodus_action_flow.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_target.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_view.dart';
+import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_card_texts.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_step_foot.dart';
+import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_step_tiles.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_timer_bar.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_timer_sheet.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_to_weigh.dart';
@@ -65,10 +68,19 @@ class KochmodusGuideStep extends StatelessWidget {
     final colors = FoodLabelColors.of(context);
     final textTheme = Theme.of(context).textTheme;
     final muted = textTheme.bodySmall?.copyWith(color: colors.muted);
+    final sentenceStyle = textTheme.headlineSmall?.copyWith(
+      color: colors.ink,
+      fontWeight: FontWeight.w700,
+    );
     final count = view.guide.length;
     final index = min(view.run.guideStep, count - 1);
     final step = view.guide[index];
     final last = index == count - 1;
+    // A line with a tile under this step is weighed there.
+    final toWeigh = [
+      for (final line in view.toWeigh)
+        if (step.uses.every((use) => use.line.id != line.id)) line,
+    ];
     // A step with several times numbers its timers.
     String timerName(int at) => step.timerSteps.length > 1
         ? l10n.kochmodusGuideTimerLabelNumbered(index + 1, at + 1)
@@ -114,13 +126,36 @@ class KochmodusGuideStep extends StatelessWidget {
               ),
               _GuideProgress(index: index, count: count),
               const SizedBox(height: AppSpacing.xxl),
-              Text(
-                step.text,
-                style: textTheme.headlineSmall?.copyWith(
-                  color: colors.ink,
-                  fontWeight: FontWeight.w700,
+              Text.rich(
+                TextSpan(
+                  children: [
+                    for (final part in cookStepSentence(step.text, [
+                      for (final (:line, :mention) in step.uses)
+                        (
+                          mention: mention,
+                          amount: kochmodusSentenceAmount(l10n, line),
+                        ),
+                    ]))
+                      TextSpan(
+                        text: part.text,
+                        style: part.marked
+                            ? sentenceStyle?.copyWith(
+                                backgroundColor: colors.accent,
+                                color: colors.onAccent,
+                              )
+                            : null,
+                      ),
+                  ],
                 ),
+                style: sentenceStyle,
               ),
+              if (step.uses.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.xl),
+                KochmodusStepTiles(
+                  target: target,
+                  lines: {for (final use in step.uses) use.line}.toList(),
+                ),
+              ],
               if (step.timerSteps.isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.xl),
                 Wrap(
@@ -153,9 +188,9 @@ class KochmodusGuideStep extends StatelessWidget {
                 Text(l10n.kochmodusGuideTimerHint, style: muted),
                 const KochmodusTimerHint(),
               ],
-              if (view.toWeigh.isNotEmpty) ...[
+              if (toWeigh.isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.xxl),
-                KochmodusToWeigh(target: target, lines: view.toWeigh),
+                KochmodusToWeigh(target: target, lines: toWeigh),
               ],
               if (view.newLines.isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.xxl),

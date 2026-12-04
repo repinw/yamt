@@ -1,7 +1,9 @@
 import 'package:collection/collection.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
+import 'package:yamt/features/inventory/domain/recipe_ai_assignment.dart';
 import 'package:yamt/features/kitchen_utensils/domain/kitchen_utensil.dart';
+import 'package:yamt/features/kochmodus/application/cook_ai_assignment.dart';
 import 'package:yamt/features/kochmodus/application/cook_finish_check.dart';
 import 'package:yamt/features/kochmodus/application/cook_line_amount.dart';
 import 'package:yamt/features/kochmodus/application/cook_line_parse.dart';
@@ -25,7 +27,10 @@ import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
 /// The cooking page of [run] with the Vorrat [items], what the household's
 /// other runs take from them ([otherReservations]) and their names
 /// ([holders], see [kochmodusItemHolders]), and the [utensils]. [tab] is the
-/// tab the cook opened, `null` to follow the run's step.
+/// tab the cook opened, `null` to follow the run's step. [assignment] is the
+/// AI assignment stored on the recipe the run cooks; it gives the lines their
+/// symbols and the guide steps their tiles while it fits the run
+/// ([cookAssignmentOf]).
 KochmodusView buildKochmodusView({
   required CookRun run,
   required bool saved,
@@ -40,7 +45,10 @@ KochmodusView buildKochmodusView({
   required TemplateIngredientParser parser,
   Map<String, String> holders = const {},
   int rejected = 0,
+  RecipeAiAssignment? assignment,
 }) {
+  // Read only while it was made for the lines and steps this run holds.
+  final usable = cookAssignmentOf(run, assignment);
   final byId = {for (final item in items) item.id: item};
   final blocks = cookFinishBlocks(run, byId);
   final byPot = cookLinesByPot(run);
@@ -58,6 +66,7 @@ KochmodusView buildKochmodusView({
         blocks,
         potOf[line.id],
         otherReservations,
+        symbol: cookLineSymbol(usable, line.id),
       ),
   ];
   final viewOf = {for (final line in lines) line.id: line};
@@ -117,7 +126,13 @@ KochmodusView buildKochmodusView({
         ? null
         : kochmodusPortionMacros(portionLabel),
     portionLabel: portionLabel,
-    guide: [for (final text in run.steps) _guideLine(text)],
+    guide: [
+      for (final (index, text) in run.steps.indexed)
+        _guideLine(
+          text,
+          usable == null ? const [] : _uses(usable, index, viewOf),
+        ),
+    ],
     timers: run.timers.sortedBy((timer) => timer.endsAt),
     estimated: [
       for (final line in assigned)
@@ -143,12 +158,27 @@ KochmodusView buildKochmodusView({
   );
 }
 
-// The instruction [text] with the timers of the times it names.
-KochmodusGuideLine _guideLine(String text) => (
+// The lines the AI [assignment] gives step [index], with the words that name
+// each, in the AI's order; a line the run no longer has is left out.
+List<KochmodusStepUse> _uses(
+  RecipeAiAssignment assignment,
+  int index,
+  Map<String, KochmodusLineView> viewOf,
+) => [
+  if (index < assignment.steps.length)
+    for (final use in assignment.linesOfStep(index))
+      if (viewOf[cookRecipeLineId(use.line)] case final line?)
+        (line: line, mention: use.mention),
+];
+
+// The instruction [text] with the timers of the times it names and the lines
+// [uses] the AI assigned to it.
+KochmodusGuideLine _guideLine(String text, List<KochmodusStepUse> uses) => (
   text: text,
   timerSteps: [
     for (final duration in cookDurationsIn(text)) cookTimerSteps(duration),
   ],
+  uses: uses,
 );
 
 // What "Guten Appetit!" shows of [finished]: each meal served in pieces, in
