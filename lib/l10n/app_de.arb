@@ -3134,6 +3134,7 @@
   "cookingGuideKeepsScreenOn": "Bildschirm bleibt an",
   "recipeNotFound": "Das Rezept gibt es nicht mehr.",
   "recipeLoadFailed": "Das Rezept oder der Vorrat konnte nicht geladen werden.",
+  "recipeAssignmentNoAnswer": "Wir konnten die Zutaten gerade nicht zuordnen. Wir holen das später nach.",
   "cookedDoneElsewhere": "Diese Mahlzeit ist schon gekocht und im Vorrat.",
   "cookedLoadFailed": "Die Mahlzeit konnte nicht geladen werden.",
   "preparedMealGone": "Mahlzeit nicht mehr im Vorrat",
