@@ -8410,6 +8410,23 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get kochmodusStepTilesTip =>
+      'Tap an ingredient or say what you take. Without weighing, we estimate the weight.';
+
+  @override
+  String get kochmodusTileWeighState => 'weigh';
+
+  @override
+  String kochmodusTileReplacedState(String amount) {
+    return 'instead of $amount';
+  }
+
+  @override
+  String kochmodusTileEstimate(String amount) {
+    return '≈ $amount';
+  }
+
+  @override
   String get kochmodusRemoveLine => 'Remove';
 
   @override
@@ -8808,6 +8825,137 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cookbookNewRecipeAiDescription => 'We suggest a recipe for you';
 
   @override
+  String get cookbookWithoutRecipeTitle => 'Without a recipe';
+
+  @override
+  String get cookbookFreeCookingLine => 'Say or type the ingredients';
+
+  @override
+  String get cookbookNewRecipeFab => 'Recipe';
+
+  @override
+  String get cookbookNewRecipeScanLine => 'Cookbook or paper page';
+
+  @override
+  String get cookbookNewRecipePasteLine => 'Paste copied text';
+
+  @override
+  String get cookbookNewRecipeTypeLine => 'We guide you through';
+
+  @override
+  String get cookbookNewRecipeLinkLine => 'Recipe from a website';
+
+  @override
+  String get cookbookNewRecipeIdeaLine => 'We suggest one to you';
+
+  @override
+  String get cookbookGuidedStep1Title => 'New recipe · 1 of 3';
+
+  @override
+  String cookbookGuidedStep2Title(String name) {
+    return '$name · 2 of 3';
+  }
+
+  @override
+  String cookbookGuidedStep3Title(String name) {
+    return '$name · 3 of 3 · optional';
+  }
+
+  @override
+  String get cookbookGuidedClose => 'Close';
+
+  @override
+  String get cookbookGuidedBack => 'Back';
+
+  @override
+  String get cookbookGuidedNameQuestion => 'What is your dish called?';
+
+  @override
+  String get cookbookGuidedNameHint => 'e.g. pasta salad';
+
+  @override
+  String get cookbookGuidedPortionsQuestion => 'For how many servings?';
+
+  @override
+  String get cookbookGuidedPhotoAction => 'Add photo';
+
+  @override
+  String get cookbookGuidedPhotoLaterNote => '· can also come later';
+
+  @override
+  String get cookbookGuidedToIngredients => 'Next: ingredients';
+
+  @override
+  String get cookbookGuidedIngredientsQuestion => 'What goes in?';
+
+  @override
+  String get cookbookGuidedIngredientsLead =>
+      'Type an ingredient with its amount and tap the plus.';
+
+  @override
+  String get cookbookGuidedIngredientHint => 'e.g. 1 onion';
+
+  @override
+  String get cookbookGuidedAddIngredient => 'Add ingredient';
+
+  @override
+  String cookbookGuidedIngredientCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ingredients. Several at once? Separate them with a comma.',
+      one: '1 ingredient. Several at once? Separate them with a comma.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cookbookGuidedPhotoList => 'Photograph a list';
+
+  @override
+  String get cookbookGuidedToSteps => 'Next: preparation';
+
+  @override
+  String get cookbookGuidedStepsQuestion => 'How do you make it?';
+
+  @override
+  String get cookbookGuidedStepsLead =>
+      'Optional. Later, while cooking, we guide you through the recipe step by step.';
+
+  @override
+  String get cookbookGuidedStepHint => 'First step, e.g. boil the pasta';
+
+  @override
+  String get cookbookGuidedAddStep => 'Add step';
+
+  @override
+  String get cookbookGuidedNutritionNote =>
+      'After saving we estimate the nutrition per serving.';
+
+  @override
+  String get cookbookGuidedSaveWithoutSteps => 'Save without instructions';
+
+  @override
+  String cookbookSplitNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'From your line we made $count ingredients.',
+      one: 'From your line we made 1 ingredient.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cookbookSplitMerge => 'As one line';
+
+  @override
+  String get cookbookEditIngredientHint => 'Next ingredient, e.g. 1 onion';
+
+  @override
+  String get cookbookEditStepsOptional => 'if you like';
+
+  @override
   String get recipeEditorEditTitle => 'Edit recipe';
 
   @override
@@ -8883,6 +9031,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recipeLinkReading => 'Reading the recipe …';
+
+  @override
+  String get recipeLineFromStockChosen => 'Chosen from your inventory';
+
+  @override
+  String get recipeNutritionDetails => 'Nutrition in detail';
 
   @override
   String recipeEstimateKcal(int kcal) {

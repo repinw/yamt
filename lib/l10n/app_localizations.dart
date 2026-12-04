@@ -13655,6 +13655,30 @@ abstract class AppLocalizations {
   /// **'{food} · {weight}'**
   String kochmodusCookLineSub(String food, String weight);
 
+  /// Tip under the ingredient tiles of a cooking step.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap an ingredient or say what you take. Without weighing, we estimate the weight.'**
+  String get kochmodusStepTilesTip;
+
+  /// State under an ingredient tile whose weight is still an estimate.
+  ///
+  /// In en, this message translates to:
+  /// **'weigh'**
+  String get kochmodusTileWeighState;
+
+  /// State under an ingredient tile when a said amount replaced the recipe amount.
+  ///
+  /// In en, this message translates to:
+  /// **'instead of {amount}'**
+  String kochmodusTileReplacedState(String amount);
+
+  /// Estimated weight shown on an ingredient tile, e.g. 80 g.
+  ///
+  /// In en, this message translates to:
+  /// **'≈ {amount}'**
+  String kochmodusTileEstimate(String amount);
+
   /// Tooltip of the remove button of a line added while cooking (list row and guide chip).
   ///
   /// In en, this message translates to:
@@ -14183,6 +14207,222 @@ abstract class AppLocalizations {
   /// **'We suggest a recipe for you'**
   String get cookbookNewRecipeAiDescription;
 
+  /// Heading above the Kochbuch tiles for cooking without a recipe.
+  ///
+  /// In en, this message translates to:
+  /// **'Without a recipe'**
+  String get cookbookWithoutRecipeTitle;
+
+  /// Line under the "Frei kochen" tile on the Kochbuch page.
+  ///
+  /// In en, this message translates to:
+  /// **'Say or type the ingredients'**
+  String get cookbookFreeCookingLine;
+
+  /// Label of the bottom-right button on the Kochbuch page that opens the new-recipe menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipe'**
+  String get cookbookNewRecipeFab;
+
+  /// Line under the "Scannen" entry of the new-recipe menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Cookbook or paper page'**
+  String get cookbookNewRecipeScanLine;
+
+  /// Line under the "Liste einfügen" entry of the new-recipe menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste copied text'**
+  String get cookbookNewRecipePasteLine;
+
+  /// Line under the "Selbst tippen" entry of the new-recipe menu.
+  ///
+  /// In en, this message translates to:
+  /// **'We guide you through'**
+  String get cookbookNewRecipeTypeLine;
+
+  /// Line under the "Aus Link" entry of the new-recipe menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipe from a website'**
+  String get cookbookNewRecipeLinkLine;
+
+  /// Line under the "Rezeptidee" entry of the new-recipe menu.
+  ///
+  /// In en, this message translates to:
+  /// **'We suggest one to you'**
+  String get cookbookNewRecipeIdeaLine;
+
+  /// Header of the first page of the guided new recipe.
+  ///
+  /// In en, this message translates to:
+  /// **'New recipe · 1 of 3'**
+  String get cookbookGuidedStep1Title;
+
+  /// Header of the second page of the guided new recipe; name is the typed recipe name.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · 2 of 3'**
+  String cookbookGuidedStep2Title(String name);
+
+  /// Header of the optional third page of the guided new recipe; name is the recipe name.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · 3 of 3 · optional'**
+  String cookbookGuidedStep3Title(String name);
+
+  /// Close button in the header of the guided new recipe.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get cookbookGuidedClose;
+
+  /// Back button on the second and third page of the guided new recipe.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get cookbookGuidedBack;
+
+  /// Question above the name field on guided page 1 and on the recipe edit page.
+  ///
+  /// In en, this message translates to:
+  /// **'What is your dish called?'**
+  String get cookbookGuidedNameQuestion;
+
+  /// Hint in the name field of guided page 1.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. pasta salad'**
+  String get cookbookGuidedNameHint;
+
+  /// Question above the portions stepper on guided page 1 and on the recipe edit page.
+  ///
+  /// In en, this message translates to:
+  /// **'For how many servings?'**
+  String get cookbookGuidedPortionsQuestion;
+
+  /// Button on guided page 1 to add a photo to the recipe.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photo'**
+  String get cookbookGuidedPhotoAction;
+
+  /// Note shown after the photo button on guided page 1; it continues that button's label.
+  ///
+  /// In en, this message translates to:
+  /// **'· can also come later'**
+  String get cookbookGuidedPhotoLaterNote;
+
+  /// Main button of guided page 1.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: ingredients'**
+  String get cookbookGuidedToIngredients;
+
+  /// Question above the ingredient list on guided page 2 and on the recipe edit page.
+  ///
+  /// In en, this message translates to:
+  /// **'What goes in?'**
+  String get cookbookGuidedIngredientsQuestion;
+
+  /// Instruction under the ingredients question on guided page 2.
+  ///
+  /// In en, this message translates to:
+  /// **'Type an ingredient with its amount and tap the plus.'**
+  String get cookbookGuidedIngredientsLead;
+
+  /// Hint in the ingredient field of guided page 2.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 1 onion'**
+  String get cookbookGuidedIngredientHint;
+
+  /// Plus button that adds the typed ingredient; guided page 2 and the recipe edit page.
+  ///
+  /// In en, this message translates to:
+  /// **'Add ingredient'**
+  String get cookbookGuidedAddIngredient;
+
+  /// Counter under the ingredient list on guided page 2.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 ingredient. Several at once? Separate them with a comma.} other{{count} ingredients. Several at once? Separate them with a comma.}}'**
+  String cookbookGuidedIngredientCount(int count);
+
+  /// Button on guided page 2 to photograph an ingredient list.
+  ///
+  /// In en, this message translates to:
+  /// **'Photograph a list'**
+  String get cookbookGuidedPhotoList;
+
+  /// Main button of guided page 2.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: preparation'**
+  String get cookbookGuidedToSteps;
+
+  /// Question above the step list on guided page 3 and on the recipe edit page.
+  ///
+  /// In en, this message translates to:
+  /// **'How do you make it?'**
+  String get cookbookGuidedStepsQuestion;
+
+  /// Explanation under the steps question on guided page 3.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Later, while cooking, we guide you through the recipe step by step.'**
+  String get cookbookGuidedStepsLead;
+
+  /// Hint in the step field of guided page 3.
+  ///
+  /// In en, this message translates to:
+  /// **'First step, e.g. boil the pasta'**
+  String get cookbookGuidedStepHint;
+
+  /// Plus button that adds the typed step; guided page 3 and the recipe edit page.
+  ///
+  /// In en, this message translates to:
+  /// **'Add step'**
+  String get cookbookGuidedAddStep;
+
+  /// Note on guided page 3 that the nutrition estimate follows saving.
+  ///
+  /// In en, this message translates to:
+  /// **'After saving we estimate the nutrition per serving.'**
+  String get cookbookGuidedNutritionNote;
+
+  /// Main button of guided page 3 while no step is entered.
+  ///
+  /// In en, this message translates to:
+  /// **'Save without instructions'**
+  String get cookbookGuidedSaveWithoutSteps;
+
+  /// Note shown after one typed line was split into several ingredients.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{From your line we made 1 ingredient.} other{From your line we made {count} ingredients.}}'**
+  String cookbookSplitNote(int count);
+
+  /// Button that joins the split ingredients back into one line; guided page 2 and the recipe edit page.
+  ///
+  /// In en, this message translates to:
+  /// **'As one line'**
+  String get cookbookSplitMerge;
+
+  /// Hint in the ingredient field of the recipe edit page.
+  ///
+  /// In en, this message translates to:
+  /// **'Next ingredient, e.g. 1 onion'**
+  String get cookbookEditIngredientHint;
+
+  /// Hint next to the steps question on the recipe edit page; steps are optional there.
+  ///
+  /// In en, this message translates to:
+  /// **'if you like'**
+  String get cookbookEditStepsOptional;
+
   /// Title of the recipe editor when editing a saved recipe.
   ///
   /// In en, this message translates to:
@@ -14284,6 +14524,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reading the recipe …'**
   String get recipeLinkReading;
+
+  /// Note on a recipe row whose Vorrat item the cook chose himself.
+  ///
+  /// In en, this message translates to:
+  /// **'Chosen from your inventory'**
+  String get recipeLineFromStockChosen;
+
+  /// Closed row on the recipe page that opens the full nutrition table.
+  ///
+  /// In en, this message translates to:
+  /// **'Nutrition in detail'**
+  String get recipeNutritionDetails;
 
   /// Calorie estimate of a recipe per serving, shown on the recipe page; the AI estimated it.
   ///
