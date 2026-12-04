@@ -62,11 +62,15 @@ abstract final class AppRoutes {
   static const homeInventoryItemEdit = '/home/inventory/items/:itemId/edit';
 
   /// "Zuweisen" of one recipe before its cooking, with recipe id parameter
-  /// and the optional [homeCookPortionsParam].
+  /// and the optional [homeCookPortionsParam] and [homeCookLineParam].
   static const homeCook = '/home/cook/:recipeId';
 
   /// Query parameter of [homeCook] with the portions to cook.
   static const homeCookPortionsParam = 'portions';
+
+  /// Query parameter of [homeCook] with the index of the recipe line that
+  /// "Zuweisen" asks first.
+  static const homeCookLineParam = 'line';
 
   /// A cook run of the household, with run id parameter.
   static const homeCookRun = '/home/cook-run/:runId';
@@ -193,13 +197,18 @@ abstract final class AppRoutes {
   static String homeRecipePath(String recipeId) => '/home/recipe/$recipeId';
 
   /// Builds the path of "Zuweisen" of the recipe [recipeId] for [portions]
-  /// portions, the recipe's own when `null`.
-  static String homeCookPath(String recipeId, {int? portions}) => Uri(
-    path: '/home/cook/$recipeId',
-    queryParameters: portions == null
-        ? null
-        : {homeCookPortionsParam: '$portions'},
-  ).toString();
+  /// portions, the recipe's own when `null`, asking the recipe line at the
+  /// index [line] first when given.
+  static String homeCookPath(String recipeId, {int? portions, int? line}) {
+    final query = {
+      if (portions != null) homeCookPortionsParam: '$portions',
+      if (line != null) homeCookLineParam: '$line',
+    };
+    return Uri(
+      path: '/home/cook/$recipeId',
+      queryParameters: query.isEmpty ? null : query,
+    ).toString();
+  }
 
   /// Builds the path of the cook run [runId].
   static String homeCookRunPath(String runId) => '/home/cook-run/$runId';

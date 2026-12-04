@@ -32,12 +32,12 @@ sealed class RecipeLineState {
   final RecipeLineOwnAmount? own;
 }
 
-/// The line takes Vorrat food, which has [stock] left for this cooking
-/// ("bereit"); with [rest], what it lacks waits on the shopping list ("300 ml
-/// da · 200 ml im Einkauf").
+/// The line takes Vorrat food the cook chose, which has [stock] left for
+/// this cooking ("bereit"); with [rest], what it lacks waits on the shopping
+/// list ("300 ml da · 200 ml im Einkauf").
 final class RecipeLineAssigned extends RecipeLineState {
   /// Creates the state of the line [text] with what the Vorrat food holds.
-  const new(super.text, this.stock, {super.own, this.rest});
+  const new(super.text, this.stock, {super.own, this.rest, this.imageUrl});
 
   /// How much the Vorrat food has left for this cooking, such as 750 g, or
   /// `null` while its items are not loaded or gone.
@@ -46,6 +46,10 @@ final class RecipeLineAssigned extends RecipeLineState {
   /// What the cook run's line for the rest ([cookRestLineId]) puts on the
   /// shopping list, such as 200 ml; `null` when nothing waits there.
   final ({int amount, InventoryAmountUnit unit})? rest;
+
+  /// The product photo of the first Vorrat item the line takes; `null` when
+  /// it has none or the item is gone.
+  final String? imageUrl;
 }
 
 /// The line waits on the shopping list ("im Einkauf").
@@ -122,27 +126,13 @@ RecipeLineState _lineState(
   required TemplateIngredientRequirement? rest,
 }) => switch (line.settlement) {
   // A take of 0 only keeps its item with the line while another one takes.
-  LineAssigned(:final takes) => RecipeLineAssigned(
-    line.text,
-    RecipeIngredientRow(
-      text: line.text,
-      stockItems: [
-        for (final take in takes)
-          if (take.amount > 0 || takes.every((other) => other.amount <= 0))
-            ?items[take.itemId],
-      ],
-    ).stockLeft({
-      for (final take in takes)
-        // Until the reservations are read, only the line's own take is known.
-        take.itemId: max(
-          0,
-          (reserved[take.itemId] ?? take.amount) - take.amount,
-        ),
-    }),
-    own: _ownAmount(line, portions),
-    rest: rest == null
-        ? null
-        : (amount: rest.amount, unit: rest.unit.toInventoryAmountUnit()),
+  LineAssigned(:final takes) => _assigned(
+    line,
+    portions,
+    takes,
+    items,
+    reserved,
+    rest: rest,
   ),
   LineShopping() => RecipeLineShopping(
     line.text,
@@ -154,6 +144,37 @@ RecipeLineState _lineState(
   ),
   LineOpen() => RecipeLineOpen(line.text),
 };
+
+RecipeLineAssigned _assigned(
+  CookRunLine line,
+  int portions,
+  List<ItemTake> takes,
+  Map<String, InventoryItem> items,
+  Map<String, int> reserved, {
+  required TemplateIngredientRequirement? rest,
+}) {
+  final stockItems = [
+    for (final take in takes)
+      if (take.amount > 0 || takes.every((other) => other.amount <= 0))
+        ?items[take.itemId],
+  ];
+  return RecipeLineAssigned(
+    line.text,
+    RecipeIngredientRow(text: line.text, stockItems: stockItems).stockLeft({
+      for (final take in takes)
+        // Until the reservations are read, only the line's own take is known.
+        take.itemId: max(
+          0,
+          (reserved[take.itemId] ?? take.amount) - take.amount,
+        ),
+    }),
+    own: _ownAmount(line, portions),
+    rest: rest == null
+        ? null
+        : (amount: rest.amount, unit: rest.unit.toInventoryAmountUnit()),
+    imageUrl: stockItems.firstOrNull?.imageUrl,
+  );
+}
 
 // The cook's amount of a recipe line, scaled from the portions it was set
 // for to the run's [portions], as cooking reads it; never below 1.

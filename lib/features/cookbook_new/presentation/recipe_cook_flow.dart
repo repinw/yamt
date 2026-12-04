@@ -9,8 +9,8 @@ import 'package:yamt/features/cookbook_new/presentation/controllers/recipe_contr
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// Puts a Vorlage in the pot from its recipe page, or opens "Zuweisen" or
-/// the cooking page of a recipe.
+/// Puts a Vorlage in the pot from its recipe page, or opens "Zuweisen" (at
+/// one ingredient) or the cooking page of a recipe.
 abstract final class RecipeCookFlow {
   /// Opens the cooking page of the cook [run] of the recipe [recipeId]
   /// once its lines are assigned, else "Zuweisen" for [portions] portions.
@@ -34,6 +34,25 @@ abstract final class RecipeCookFlow {
           runId: run == null || run.needsAssigning ? null : run.id,
           portions: portions,
         ),
+      ),
+    );
+  }
+
+  /// Opens "Zuweisen" of the recipe [recipeId] for [portions] portions at
+  /// the ingredient [line] (its index in the recipe). The tap itself chooses
+  /// no Vorrat item.
+  static void openLine({
+    required BuildContext context,
+    required String recipeId,
+    required int line,
+    required int portions,
+  }) {
+    if (!(ModalRoute.of(context)?.isCurrent ?? false)) {
+      return;
+    }
+    unawaited(
+      context.push<void>(
+        AppRoutes.homeCookPath(recipeId, portions: portions, line: line),
       ),
     );
   }

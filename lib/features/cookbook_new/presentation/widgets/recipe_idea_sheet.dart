@@ -170,9 +170,10 @@ class _RecipeIdeaSheetState extends ConsumerState<RecipeIdeaSheet> {
                   child: RecipeIngredientTile(
                     key: RecipeIngredientTile.tileKey(index),
                     line: line,
+                    showPicture: false,
                   ),
                 ),
-              RecipeNutritionSection(view: view),
+              RecipeNutritionSection(view: view, initiallyOpen: true),
               if (recipe.recipeInstructions.isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.lg),
                 RecipeSectionHeader(title: l10n.recipeStepsTitle),

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/features/kochmodus/application/cook_ai_assignment.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/cook_timer_alarm_controller.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_actions.dart';
 import 'package:yamt/features/kochmodus/presentation/kochmodus_action_flow.dart';
@@ -24,7 +25,8 @@ import 'package:yamt/l10n/app_localizations.dart';
 class KochmodusAssignPage extends ConsumerStatefulWidget {
   /// Assigns the recipe [recipeId] for [portions] portions, the recipe's own
   /// when `null`; goes on with the household's run of it when there is one.
-  const new({required this.recipeId, this.portions, super.key});
+  /// With [line], the card asks that recipe line first.
+  const new({required this.recipeId, this.portions, this.line, super.key});
 
   /// Key of "Weitere Zutat", the plus in the top bar.
   static const addLineKey = ValueKey<String>('kochmodus-assign-add-line');
@@ -34,6 +36,10 @@ class KochmodusAssignPage extends ConsumerStatefulWidget {
 
   /// The portions asked for.
   final int? portions;
+
+  /// The index of the recipe line the card asks first; `null` for the first
+  /// line still to answer.
+  final int? line;
 
   @override
   ConsumerState<KochmodusAssignPage> createState() =>
@@ -78,7 +84,14 @@ class _KochmodusAssignPageState extends ConsumerState<KochmodusAssignPage> {
           children: [
             _TopBar(target: _target, view: view),
             Expanded(
-              child: KochmodusAssignStep(target: _target, view: view),
+              child: KochmodusAssignStep(
+                target: _target,
+                view: view,
+                firstLineId: switch (widget.line) {
+                  final index? => cookRecipeLineId(index),
+                  null => null,
+                },
+              ),
             ),
           ],
         ),
