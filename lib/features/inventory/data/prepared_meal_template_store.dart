@@ -83,27 +83,6 @@ class FirestorePreparedMealTemplateStore
   }
 
   @override
-  Future<bool> update({
-    required String householdId,
-    required String id,
-    required Map<String, dynamic>? Function(Map<String, dynamic> current)
-    change,
-  }) {
-    final collection = householdCollection(householdId);
-    final document = collection.reference.doc(id);
-    return _firestore.runTransaction((transaction) async {
-      final current = await collection.open(await transaction.get(document));
-      final next = current == null ? null : change(current);
-      if (next == null) {
-        return false;
-      }
-      // Not a set, which would bring back a template deleted meanwhile.
-      transaction.update(document, await collection.seal(id, next));
-      return true;
-    });
-  }
-
-  @override
   String get writeLogName => _storeLogName;
 
   @override

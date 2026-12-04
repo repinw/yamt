@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:yamt/core/data/firestore_json_normalizer.dart';
 import 'package:yamt/core/provider/session_shutdown_controller.dart';
 import 'package:yamt/features/household/application/household_data_scope.dart';
+import 'package:yamt/features/inventory/data/prepared_meal_snapshot_migration.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_template_repository_contract.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_template_store.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
@@ -12,6 +13,7 @@ const String _repositoryLogName = 'FirestorePreparedMealTemplateRepository';
 
 /// Defines firestore prepared meal template repository.
 class FirestorePreparedMealTemplateRepository
+    with OldSnapshotTracking
     implements PreparedMealTemplateRepository {
   /// Creates an instance.
   new({required this._household, required this._sessionShutdownSignal});
@@ -82,6 +84,21 @@ class FirestorePreparedMealTemplateRepository
     }
     return _runExclusiveWrite(
       () => _store.delete(householdId: householdId, id: templateId),
+    );
+  }
+
+  @override
+  Future<bool> migrateOldSnapshots(String id) {
+    final householdId = _currentHouseholdId();
+    if (householdId == null) {
+      return Future<bool>.value(false);
+    }
+    return _runExclusiveWrite(
+      () => _store.update(
+        householdId: householdId,
+        id: id,
+        change: addNeverStockedToSnapshots,
+      ),
     );
   }
 
@@ -157,6 +174,7 @@ class FirestorePreparedMealTemplateRepository
   List<PreparedMeal> _decodeDocuments(
     List<PreparedMealTemplateDocument> documents,
   ) {
+    noteOldSnapshots([for (final d in documents) (d.id, d.data)]);
     final templates = <PreparedMeal>[];
     for (var index = 0; index < documents.length; index += 1) {
       try {
