@@ -25,28 +25,77 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const channel = MethodChannel('cunning_document_scanner');
 
-  void answerScanner(Future<Object?> Function(MethodCall call) handler) {
+  // Like native 3.1.0: only scanDocuments and cleanCache exist.
+  void answerScanner(Future<Object?> Function(MethodCall call) scan) {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(channel, handler);
+        .setMockMethodCallHandler(channel, (call) async {
+          switch (call.method) {
+            case 'cleanCache':
+              return null;
+            case 'scanDocuments':
+              return await scan(call);
+          }
+          throw MissingPluginException(call.method);
+        });
   }
 
+  Map<String, Object?> result(List<String> images) => {
+    'images': images,
+    'pdf': null,
+    'discardedPages': 0,
+  };
+
   tearDown(() => answerScanner((_) async => null));
+
+  test('calls the scanner the way the package itself does', () async {
+    // The package's own call pins the method and argument names, so a
+    // renamed method in a plugin upgrade fails here (#984).
+    final calls = <MethodCall>[];
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(MethodChannelCunningDocumentScanner.channel, (
+          call,
+        ) async {
+          calls.add(call);
+          return result(['/tmp/a.jpg']);
+        });
+
+    await MethodChannelCunningDocumentScanner().scanDocuments(
+      noOfPages: 1,
+      scannerSource: ScannerSource.camera,
+      output: ScanOutput.images,
+      androidScannerMode: AndroidScannerMode.full,
+      iosScannerOptions: IosScannerOptions(imageFormat: IosImageFormat.jpg),
+    );
+    await scanDocumentPages(maxPages: 1, fallbackPicker: _FakePicker());
+
+    final [package, ours] = [
+      for (final call in calls)
+        if (call.method != 'cleanCache') call,
+    ];
+    expect(ours.method, package.method);
+    expect(
+      (ours.arguments as Map).keys.toSet(),
+      (package.arguments as Map).keys.toSet(),
+    );
+  });
 
   test('returns the scanned pages', () async {
     late MethodCall request;
     answerScanner((call) async {
       request = call;
-      return ['/tmp/a.jpg', '/tmp/b.jpg'];
+      return result(['/tmp/a.jpg', '/tmp/b.jpg']);
     });
     final picker = _FakePicker();
 
     final pages = await scanDocumentPages(maxPages: 3, fallbackPicker: picker);
 
     expect(pages, ['/tmp/a.jpg', '/tmp/b.jpg']);
+    expect(request.method, 'scanDocuments');
     final arguments = request.arguments as Map;
     expect(arguments['noOfPages'], 3);
     expect(arguments['scannerSource'], 'camera');
-    expect(arguments['asPdf'], false);
+    expect(arguments['output'], 'images');
+    expect(arguments['androidScannerMode'], 'full');
     expect(arguments['iosScannerOptions'], containsPair('imageFormat', 'jpg'));
     expect(picker.calls, 0);
   });
@@ -57,11 +106,12 @@ void main() {
       late MethodCall request;
       answerScanner((call) async {
         request = call;
-        return ['/tmp/a.jpg'];
+        return result(['/tmp/a.jpg']);
       });
 
       await scanDocumentPages(maxPages: 1, allowGallery: true);
 
+      expect(request.method, 'scanDocuments');
       expect((request.arguments as Map)['scannerSource'], 'camera_and_gallery');
     },
   );
@@ -80,7 +130,7 @@ void main() {
   test(
     'a scan without a page and without a cancel takes a camera photo',
     () async {
-      answerScanner((_) async => <String>[]);
+      answerScanner((_) async => result([]));
       final picker = _FakePicker();
 
       final pages = await scanDocumentPages(
@@ -123,6 +173,17 @@ void main() {
     await expectLater(
       scanDocumentPages(maxPages: 1, fallbackPicker: picker),
       throwsA(isA<CunningDocumentScannerException>()),
+    );
+    expect(picker.calls, 0);
+  });
+
+  test('a scanner method that is not implemented throws, no camera', () async {
+    answerScanner((_) async => throw MissingPluginException('scanDocuments'));
+    final picker = _FakePicker();
+
+    await expectLater(
+      scanDocumentPages(maxPages: 1, fallbackPicker: picker),
+      throwsA(isA<MissingPluginException>()),
     );
     expect(picker.calls, 0);
   });

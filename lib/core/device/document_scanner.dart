@@ -5,8 +5,11 @@ import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
-// The plugin's own getPictures turns an empty result into null, the same as
-// a cancel; its channel keeps the two apart (#764).
+// The scan goes through the plugin's channel here because its public
+// CunningDocumentScanner.scanDocuments folds an empty result into null, the
+// same as a cancel, and so loses #764. The test compares this call with the
+// package's own: a plugin upgrade that renames the method or its arguments
+// fails a test instead of silently opening the camera.
 const _scannerChannel = MethodChannel('cunning_document_scanner');
 
 /// Takes up to [maxPages] photos with the native document scanner, which
@@ -16,9 +19,12 @@ const _scannerChannel = MethodChannel('cunning_document_scanner');
 /// A scan that ends without a cancel but also without a page takes the
 /// camera photo, so a lost scan never looks like a cancel.
 ///
-/// When the scanner fails, for example on a device without it, a plain
-/// camera photo from [fallbackPicker] stands in for it. A denied camera
-/// permission throws the scanner's exception.
+/// When the scanner reports a failure ([CunningDocumentScannerException]),
+/// for example on a device without it, a plain camera photo from
+/// [fallbackPicker] stands in for it. A denied camera permission throws the
+/// scanner's exception. Any other error, such as a plugin method that does
+/// not exist, is thrown as it is, so a broken plugin never looks like a
+/// working camera.
 ///
 /// With [allowGallery], the scanner also offers a photo from the gallery to
 /// crop: a button in the Android scanner, a camera or gallery choice first on
@@ -42,14 +48,12 @@ Future<List<String>?> scanDocumentPages({
   }
   final List<String>? pages;
   try {
-    pages = await _getPictures(maxPages, allowGallery: allowGallery);
-  } on Object catch (error, stackTrace) {
-    if (error is CunningDocumentScannerException) {
-      // A second tap while a scan runs: the running scan answers.
-      if (error.code == 'ALREADY_ACTIVE') return null;
-      // The plain camera needs the same permission.
-      if (error.code == 'permission_denied') rethrow;
-    }
+    pages = await _scanPages(maxPages, allowGallery: allowGallery);
+  } on CunningDocumentScannerException catch (error, stackTrace) {
+    // A second tap while a scan runs: the running scan answers.
+    if (error.code == 'ALREADY_ACTIVE') return null;
+    // The plain camera needs the same permission.
+    if (error.code == 'permission_denied') rethrow;
     // Release builds drop developer.log; debugPrint still reaches logcat.
     debugPrint(
       '[DocumentScanner] The scanner failed: $error; using the camera.',
@@ -61,6 +65,15 @@ Future<List<String>?> scanDocumentPages({
       stackTrace: stackTrace,
     );
     return await _pickCameraPhoto(fallbackPicker);
+  } on Object catch (error, stackTrace) {
+    debugPrint('[DocumentScanner] The scan call is broken: $error');
+    log(
+      'The document scan call failed.',
+      name: 'DocumentScanner',
+      error: error,
+      stackTrace: stackTrace,
+    );
+    rethrow;
   }
   if (pages == null) {
     // Also the plugin's answer to a scan that ended without RESULT_OK.
@@ -72,24 +85,23 @@ Future<List<String>?> scanDocumentPages({
   return await _pickCameraPhoto(fallbackPicker);
 }
 
-/// The plugin's getPictures without its null for an empty result.
-Future<List<String>?> _getPictures(
+/// The plugin's scanDocuments without its null for an empty result.
+Future<List<String>?> _scanPages(
   int maxPages, {
   required bool allowGallery,
 }) async {
   try {
-    final pages = await _scannerChannel.invokeMethod<List<Object?>>(
-      'getPictures',
+    final result = await _scannerChannel.invokeMethod<Map<Object?, Object?>>(
+      'scanDocuments',
       {
         'noOfPages': maxPages,
-        'isGalleryImportAllowed': allowGallery,
         'scannerSource':
             (allowGallery
                     ? ScannerSource.cameraAndGallery
                     : ScannerSource.camera)
                 .methodChannelValue,
+        'output': ScanOutput.images.methodChannelValue,
         'androidScannerMode': AndroidScannerMode.full.methodChannelValue,
-        'asPdf': false,
         // iOS writes PNG by default; JPEG keeps the pages small.
         'iosScannerOptions': IosScannerOptions(
           imageFormat: IosImageFormat.jpg,
@@ -97,7 +109,7 @@ Future<List<String>?> _getPictures(
         ).toMap(),
       },
     );
-    return pages == null ? null : [for (final page in pages) page! as String];
+    return result == null ? null : ScanResult.fromMap(result).images;
   } on PlatformException catch (error) {
     throw CunningDocumentScannerException(
       error.message ?? 'The document scan failed',
