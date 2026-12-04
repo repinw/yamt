@@ -6475,6 +6475,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Das Rezept oder der Vorrat konnte nicht geladen werden.';
 
   @override
+  String get recipeAssignmentNoAnswer =>
+      'Wir konnten die Zutaten gerade nicht zuordnen. Wir holen das später nach.';
+
+  @override
   String get cookedDoneElsewhere =>
       'Diese Mahlzeit ist schon gekocht und im Vorrat.';
 

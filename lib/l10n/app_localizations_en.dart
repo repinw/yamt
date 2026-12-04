@@ -6392,6 +6392,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recipeLoadFailed => 'Could not load the recipe or the stock.';
 
   @override
+  String get recipeAssignmentNoAnswer =>
+      'We couldn\'t sort the ingredients right now. We\'ll do it later.';
+
+  @override
   String get cookedDoneElsewhere =>
       'This meal is already cooked and in your stock.';
 

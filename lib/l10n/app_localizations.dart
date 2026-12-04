@@ -10609,6 +10609,12 @@ abstract class AppLocalizations {
   /// **'Could not load the recipe or the stock.'**
   String get recipeLoadFailed;
 
+  /// Notice shown after a recipe was saved when the AI that assigns symbols and steps to the ingredients gave no answer.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t sort the ingredients right now. We\'ll do it later.'**
+  String get recipeAssignmentNoAnswer;
+
   /// No description provided for @cookedDoneElsewhere.
   ///
   /// In en, this message translates to:

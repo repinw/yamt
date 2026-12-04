@@ -4108,6 +4108,10 @@
   "cookingGuideKeepsScreenOn": "Screen stays on",
   "recipeNotFound": "This recipe is gone.",
   "recipeLoadFailed": "Could not load the recipe or the stock.",
+  "recipeAssignmentNoAnswer": "We couldn't sort the ingredients right now. We'll do it later.",
+  "@recipeAssignmentNoAnswer": {
+    "description": "Notice shown after a recipe was saved when the AI that assigns symbols and steps to the ingredients gave no answer."
+  },
   "cookedDoneElsewhere": "This meal is already cooked and in your stock.",
   "cookedLoadFailed": "Could not load the meal.",
   "preparedMealGone": "Meal is no longer in stock",
