@@ -3830,8 +3830,6 @@
       "time": {"type": "String"}
     }
   },
-  "cookbookTemplatesTitle": "Templates",
-  "cookbookTemplatesCaption": "From stock",
   "cookbookNewTemplateTitle": "New template",
   "cookbookNewTemplateCaption": "combine from stock",
   "cookbookRecipesTitle": "Recipes",
@@ -3871,14 +3869,12 @@
       "name": {"type": "String"}
     }
   },
-  "homeActionCook": "Cook",
   "homeActionWeigh": "Weigh in",
   "homeActionProgress": "Log",
   "@homeActionProgress": {
     "description": "Fortschritt bar button that opens the weigh-in and photo actions."
   },
   "cookbookFreeCookingAction": "Cook freely",
-  "cookbookFreeCookingDescription": "Say or type ingredients while you cook",
   "cookingIngredientsTitle": "Ingredients",
   "cookingStockLeft": "{amount} in stock",
   "@cookingStockLeft": {
@@ -7261,10 +7257,6 @@
   "@diaryEntryNutritionEstimated": {
     "description": "Label on a diary entry whose nutrition values were estimated by the AI, not measured."
   },
-  "cookbookNewTool": "New",
-  "@cookbookNewTool": {
-    "description": "Label of the Kochbuch header action that opens the new recipe menu."
-  },
   "cookbookNewRecipeTitle": "New recipe",
   "@cookbookNewRecipeTitle": {
     "description": "Title of the new recipe menu sheet."
@@ -7273,37 +7265,17 @@
   "@cookbookNewRecipeScan": {
     "description": "Menu entry title: scan a cookbook page or note."
   },
-  "cookbookNewRecipeScanDescription": "Cookbook page or note, up to 3 pages",
-  "@cookbookNewRecipeScanDescription": {
-    "description": "Subtitle of the scan menu entry."
-  },
   "cookbookNewRecipePaste": "Paste a list",
   "@cookbookNewRecipePaste": {
     "description": "Menu entry title: paste a recipe list from the clipboard."
-  },
-  "cookbookNewRecipePasteDescription": "Paste copied text, for example from a message",
-  "@cookbookNewRecipePasteDescription": {
-    "description": "Subtitle of the paste menu entry."
   },
   "cookbookNewRecipeType": "Type it yourself",
   "@cookbookNewRecipeType": {
     "description": "Menu entry title: start an empty recipe."
   },
-  "cookbookNewRecipeTypeDescription": "Start empty, line by line",
-  "@cookbookNewRecipeTypeDescription": {
-    "description": "Subtitle of the type-it-yourself menu entry."
-  },
   "cookbookNewRecipeLink": "From a link",
   "@cookbookNewRecipeLink": {
     "description": "Menu entry title: import a recipe from a web link."
-  },
-  "cookbookNewRecipeLinkDescription": "We read the recipe from a web page",
-  "@cookbookNewRecipeLinkDescription": {
-    "description": "Subtitle of the link menu entry."
-  },
-  "cookbookNewRecipeAiDescription": "We suggest a recipe for you",
-  "@cookbookNewRecipeAiDescription": {
-    "description": "Subtitle of the AI menu entry."
   },
   "cookbookWithoutRecipeTitle": "Without a recipe",
   "@cookbookWithoutRecipeTitle": {
@@ -7477,24 +7449,6 @@
   "@recipeEditorPhoto": {
     "description": "Label of the recipe photo control in the editor header."
   },
-  "recipeEditorIngredientsTitle": "Ingredients · {count, plural, =1{1 line} other{{count} lines}}",
-  "@recipeEditorIngredientsTitle": {
-    "description": "Section title of the ingredient lines in the recipe editor, with the line count.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "recipeEditorStepsTitle": "Preparation · {count, plural, =1{1 step} other{{count} steps}}",
-  "@recipeEditorStepsTitle": {
-    "description": "Section title of the preparation steps in the recipe editor, with the step count.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "recipeEditorEdit": "Edit",
   "@recipeEditorEdit": {
     "description": "Tooltip of the button in the recipe page header that opens the recipe editor."
@@ -7507,14 +7461,6 @@
         "type": "String"
       }
     }
-  },
-  "recipeEditorAddIngredient": "+ Ingredient",
-  "@recipeEditorAddIngredient": {
-    "description": "Button that adds an empty ingredient line in the recipe editor."
-  },
-  "recipeEditorAddStep": "+ Step",
-  "@recipeEditorAddStep": {
-    "description": "Button that adds an empty preparation step in the recipe editor."
   },
   "recipeEditorPaste": "Paste",
   "@recipeEditorPaste": {
@@ -7576,32 +7522,6 @@
   "recipeShareUnreadable": "We couldn't read that.",
   "@recipeShareUnreadable": {
     "description": "Message after another app shared something into the app that it cannot read, such as a text file."
-  },
-  "recipeEditorEditLine": "Edit line: {line}",
-  "@recipeEditorEditLine": {
-    "description": "Screen reader label of an ingredient line in the recipe editor; a tap turns it into a text field in its place.",
-    "placeholders": {
-      "line": {
-        "type": "String"
-      }
-    }
-  },
-  "recipeEditorEditStep": "Edit step: {step}",
-  "@recipeEditorEditStep": {
-    "description": "Screen reader label of a preparation step in the recipe editor; a tap turns it into a text field in its place.",
-    "placeholders": {
-      "step": {
-        "type": "String"
-      }
-    }
-  },
-  "recipeEditorRemoveLine": "Remove line",
-  "@recipeEditorRemoveLine": {
-    "description": "Tooltip of the button beside the ingredient line in edit that deletes it."
-  },
-  "recipeEditorRemoveStep": "Remove step",
-  "@recipeEditorRemoveStep": {
-    "description": "Tooltip of the button beside the preparation step in edit that deletes it."
   },
   "recipeEditorLineRemoved": "Line removed",
   "@recipeEditorLineRemoved": {
@@ -7698,14 +7618,6 @@
   "recipeCookNeedsAllLines": "Cooking starts once every ingredient is ready or left out.",
   "@recipeCookNeedsAllLines": {
     "description": "Hint on the recipe page explaining that cooking waits until every ingredient line is assigned or ignored."
-  },
-  "recipeFromListName": "Name",
-  "@recipeFromListName": {
-    "description": "Label of the recipe name field."
-  },
-  "recipeFromListPortions": "Portions",
-  "@recipeFromListPortions": {
-    "description": "Label of the portion count field."
   },
   "recipeFromListScan": "Scan",
   "@recipeFromListScan": {
