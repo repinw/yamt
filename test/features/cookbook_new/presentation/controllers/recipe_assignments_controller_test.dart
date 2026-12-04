@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yamt/core/data/app_version_config_repository.dart';
+import 'package:yamt/core/domain/app_update_status.dart';
 import 'package:yamt/features/cookbook_new/data/recipe_assignment_repository.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/recipe_assignments_controller.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_template_repository.dart';
@@ -55,6 +57,9 @@ _setup(
     overrides: [
       preparedMealTemplateRepositoryProvider.overrideWithValue(repository),
       recipeAssignmentTemplateClientProvider.overrideWithValue(fake.request),
+      appUpdateStatusProvider.overrideWith(
+        (ref) => Stream.value(const AppUpToDate()),
+      ),
     ],
   );
   addTearDown(container.dispose);

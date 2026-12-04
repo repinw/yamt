@@ -1,7 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/inventory/domain/recipe_ai_assignment.dart';
-import 'package:yamt/features/kochmodus/application/cook_ai_assignment.dart';
+import 'package:yamt/features/kochmodus/domain/cook_ai_assignment.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
+import 'package:yamt/features/recipes/domain/cook_run_line.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_shelf.dart';
 
 import '../../recipes/cook_run_fixtures.dart';
@@ -70,11 +71,11 @@ void main() {
       );
     });
 
-    test('stays usable when the run has more lines than the assignment '
-        'has symbols for: the extra line has the general symbol', () {
+    test('is null when the run has more recipe lines than the assignment '
+        'has symbols for: the symbols would sit on the wrong lines', () {
       final run = _run(lines: [..._lines, '1 Dose Mais']);
 
-      expect(cookAssignmentOf(run, _assignment()), _assignment());
+      expect(cookAssignmentOf(run, _assignment()), isNull);
       expect(
         cookLineSymbol(cookAssignmentOf(run, _assignment()), 'line-2'),
         ShoppingItemIcon.other,
@@ -87,7 +88,7 @@ void main() {
         lines: [
           for (final (index, text) in _lines.indexed)
             textLine(cookRecipeLineId(index), text),
-          textLine('added-1', '1 Dose Mais'),
+          textLine('added-1', '1 Dose Mais', origin: CookLineOrigin.added),
         ],
       );
 

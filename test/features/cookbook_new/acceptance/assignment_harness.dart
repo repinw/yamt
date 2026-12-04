@@ -8,8 +8,10 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yamt/core/data/app_version_config_repository.dart';
 import 'package:yamt/core/data/local_image_store.dart';
 import 'package:yamt/core/data/local_image_store_provider.dart';
+import 'package:yamt/core/domain/app_update_status.dart';
 import 'package:yamt/features/cookbook_new/data/recipe_assignment_repository.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/recipe_assignments_controller.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_assignment_listener.dart';
@@ -38,6 +40,10 @@ class AssignmentAcceptance {
     final acceptance = AssignmentAcceptance._(app, ai);
     app
       ..extraOverrides = [
+        // The sweep waits for the update status.
+        appUpdateStatusProvider.overrideWith(
+          (ref) => Stream.value(const AppUpToDate()),
+        ),
         recipeAssignmentTemplateClientProvider.overrideWithValue(ai.request),
         preparedMealImagePickerProvider.overrideWithValue(_FakeImagePicker()),
         localImageStoreProvider.overrideWithValue(_MemoryImageStore()),
