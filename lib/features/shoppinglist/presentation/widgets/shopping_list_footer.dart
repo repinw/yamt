@@ -9,8 +9,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 
 /// The foot of the list page: the tabs, and under them the button that grows
 /// into the add line, with "Fertig" beside it while something is in the
-/// cart. While the line is open the tabs are gone and "Import" stands above
-/// "Fertig".
+/// cart. While the line is open the tabs are gone.
 class ShoppingListFooter extends StatelessWidget {
   /// Creates the foot.
   const new({
@@ -23,7 +22,6 @@ class ShoppingListFooter extends StatelessWidget {
     required this.onCloseAdd,
     required this.suggestions,
     required this.hitsMaxHeight,
-    required this.onImport,
     required this.onFinish,
     this.addLabel,
     this.favoritesTabKey,
@@ -57,9 +55,6 @@ class ShoppingListFooter extends StatelessWidget {
   /// Most height the hits of the open line take.
   final double hitsMaxHeight;
 
-  /// Opens the list import.
-  final VoidCallback onImport;
-
   /// Finishes the trip; null while nothing is in the cart.
   final VoidCallback? onFinish;
 
@@ -76,6 +71,20 @@ class ShoppingListFooter extends StatelessWidget {
     final stacked =
         MediaQuery.textScalerOf(context).scale(1) >=
         AppShopping.addSideLargeTextScale;
+    final finish = onFinish == null
+        ? null
+        : FilledButton(
+            key: ShoppingListPageKeys.finishButton,
+            onPressed: onFinish,
+            child: Text(l10n.shoppingListFinishAction),
+          );
+    // At large text "Fertig" stands above the line, in its full width.
+    final finishAbove = finish == null
+        ? null
+        : Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+            child: finish,
+          );
     return SafeArea(
       minimum: const EdgeInsets.fromLTRB(
         AppSpacing.xxl,
@@ -111,15 +120,14 @@ class ShoppingListFooter extends StatelessWidget {
                     suggestions: suggestions,
                     hitsMaxHeight: hitsMaxHeight,
                     onClose: onCloseAdd,
-                    side: _sideButtons(l10n, row: stacked),
+                    side: stacked ? finishAbove : finish,
                     sideAbove: stacked,
                   )
                 : Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      if (stacked && onFinish != null)
-                        _sideButtons(l10n, row: true),
+                      if (stacked) ?finishAbove,
                       Row(
                         children: [
                           Expanded(
@@ -133,61 +141,15 @@ class ShoppingListFooter extends StatelessWidget {
                               ),
                             ),
                           ),
-                          if (!stacked && onFinish != null) ...[
+                          if (!stacked && finish != null) ...[
                             const SizedBox(width: AppSpacing.xs),
-                            _sideButtons(l10n, row: false),
+                            finish,
                           ],
                         ],
                       ),
                     ],
                   ),
           ),
-        ],
-      ),
-    );
-  }
-
-  /// "Import" while the line is open and "Fertig" while the cart is full:
-  /// in a column beside the line, or in a row above it at large text.
-  Widget _sideButtons(AppLocalizations l10n, {required bool row}) {
-    final import = isAdding
-        ? FilledButton.tonalIcon(
-            key: ShoppingListPageKeys.importButton,
-            onPressed: onImport,
-            icon: const Icon(Icons.playlist_add_rounded),
-            label: Text(l10n.shoppingAddLineImportAction),
-          )
-        : null;
-    final finish = onFinish == null
-        ? null
-        : FilledButton(
-            key: ShoppingListPageKeys.finishButton,
-            onPressed: onFinish,
-            child: Text(l10n.shoppingListFinishAction),
-          );
-    final buttons = [?import, ?finish];
-    if (row) {
-      return Padding(
-        padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-        child: Row(
-          children: [
-            for (var i = 0; i < buttons.length; i++) ...[
-              if (i > 0) const SizedBox(width: AppSpacing.xs),
-              Expanded(child: buttons[i]),
-            ],
-          ],
-        ),
-      );
-    }
-    return IntrinsicWidth(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (var i = 0; i < buttons.length; i++) ...[
-            if (i > 0) const SizedBox(height: AppSpacing.xs),
-            buttons[i],
-          ],
         ],
       ),
     );

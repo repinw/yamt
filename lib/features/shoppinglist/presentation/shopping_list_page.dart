@@ -90,7 +90,17 @@ class _ShoppingListPageState extends ConsumerState<ShoppingListPage> {
         ),
         title: Text(l10n.homeShopping),
         actions: [
-          _OrderButton(),
+          // While the add line is open "Import" stands where the sort button
+          // stands.
+          if (_isAdding)
+            TextButton.icon(
+              key: ShoppingListPageKeys.importButton,
+              onPressed: _import,
+              icon: const Icon(Icons.playlist_add_rounded),
+              label: Text(l10n.shoppingAddLineImportAction),
+            )
+          else
+            _OrderButton(),
           const SizedBox(width: AppSpacing.xs),
         ],
       ),
@@ -153,7 +163,6 @@ class _ShoppingListPageState extends ConsumerState<ShoppingListPage> {
               onCloseAdd: () => _setAdding(adding: false),
               suggestions: suggestions,
               hitsMaxHeight: room.maxHeight * AppShopping.addHitsHeightFraction,
-              onImport: _import,
               addLabel: switch (scope) {
                 ShoppingListScope.household => l10n.shoppingListAddHousehold,
                 ShoppingListScope.private => l10n.shoppingListAddPrivate,
