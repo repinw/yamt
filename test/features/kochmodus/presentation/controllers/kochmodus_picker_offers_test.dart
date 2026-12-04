@@ -10,7 +10,7 @@ import 'package:yamt/features/inventory/presentation/models/'
     'inventory_list_view_preferences.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_picker_offers.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_view_builder.dart';
-import 'package:yamt/features/kochmodus/presentation/models/kochmodus_line_view.dart';
+import 'package:yamt/features/kochmodus/presentation/models/kochmodus_picker_row.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_view.dart';
 import 'package:yamt/features/recipes/application/template_ingredient_parser.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
