@@ -538,4 +538,43 @@ void main() {
       expect(reservationsOf(const []), isEmpty);
     });
   });
+
+  test('withAmountOf copies amount, its portions and unit, not the run '
+      'portions', () {
+    final run = buildCookRun(portions: 6);
+    final from = textLine(
+      'line-0',
+      'Mayonnaise',
+      amount: 3,
+      amountPortions: 2,
+      amountUnit: TemplateIngredientUnit.piece,
+    );
+
+    final line = run.withAmountOf(from).lineOf('line-0')!;
+
+    expect(line.amount, 3);
+    expect(line.amountPortions, 2);
+    expect(line.amountUnit, TemplateIngredientUnit.piece);
+  });
+
+  test('withAmountOf with a line without amount clears all three', () {
+    final run = buildCookRun().withAmount(
+      'line-0',
+      3,
+      unit: TemplateIngredientUnit.piece,
+    );
+
+    final line = run.withAmountOf(textLine('line-0', 'x')).lineOf('line-0')!;
+
+    expect(line.amount, isNull);
+    expect(line.amountPortions, isNull);
+    expect(line.amountUnit, isNull);
+  });
+
+  test('withAmountOf throws for a line the run has not', () {
+    expect(
+      () => buildCookRun().withAmountOf(textLine('nope', 'x')),
+      throwsStateError,
+    );
+  });
 }

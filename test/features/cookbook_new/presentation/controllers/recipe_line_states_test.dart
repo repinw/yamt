@@ -386,4 +386,24 @@ void main() {
 
     expect(counts, (ready: 1, shopping: 1, ignored: 1, open: 2));
   });
+
+  group('recipeLineStateAt', () {
+    const states = {0: RecipeLineOpen('2 Eier'), 1: RecipeLineOpen('Salz')};
+
+    test('is the state at the index when it was taken from that text', () {
+      expect(recipeLineStateAt(states, 1, 'Salz'), states[1]);
+    });
+
+    test('is null when the run took another text at that index', () {
+      expect(recipeLineStateAt(states, 0, 'Salz'), isNull);
+    });
+
+    test('is null for an index the run has no line at', () {
+      expect(recipeLineStateAt(states, 2, 'Salz'), isNull);
+    });
+
+    test('is null without any states', () {
+      expect(recipeLineStateAt(null, 0, 'Salz'), isNull);
+    });
+  });
 }

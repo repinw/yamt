@@ -467,4 +467,23 @@ void main() {
       expect(requirement.name, 'Mozzarella');
     });
   });
+
+  group('sameCountMeasure', () {
+    test('spellings of one measure are the same', () {
+      expect(parser.sameCountMeasure('EL', 'Esslöffel'), isTrue);
+      expect(parser.sameCountMeasure('Esslöffel', 'el'), isTrue);
+      expect(parser.sameCountMeasure('EL', 'EL'), isTrue);
+    });
+
+    test('different measures are not', () {
+      expect(parser.sameCountMeasure('EL', 'TL'), isFalse);
+      expect(parser.sameCountMeasure('EL', 'Stück'), isFalse);
+    });
+
+    test('an unknown token is not, not even with itself', () {
+      expect(parser.sameCountMeasure('EL', 'Schippe'), isFalse);
+      expect(parser.sameCountMeasure('Schippe', 'EL'), isFalse);
+      expect(parser.sameCountMeasure('Schippe', 'Schippe'), isFalse);
+    });
+  });
 }

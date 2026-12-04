@@ -30,6 +30,9 @@ class FakePreparedMealTemplateRepository
   /// How often a template was saved or deleted.
   int writeCount = 0;
 
+  /// How often [readAll] was called.
+  int readAllCount = 0;
+
   final _watchers = <StreamController<List<PreparedMeal>>>{};
 
   /// How many [watchAll] streams are listened to right now.
@@ -61,7 +64,10 @@ class FakePreparedMealTemplateRepository
   }
 
   @override
-  Future<List<PreparedMeal>> readAll() async => templates;
+  Future<List<PreparedMeal>> readAll() async {
+    readAllCount += 1;
+    return templates;
+  }
 
   @override
   Future<bool> save(PreparedMeal template) => _write([

@@ -62,4 +62,19 @@ void main() {
       expect(cookLineCountsIn(textLine('salt', 'Salz'), 'EL'), isFalse);
     });
   });
+
+  group('cookLineCountsIn spelled out', () {
+    test('"Esslöffel" counts in the measure of "2 EL Mayonnaise"', () {
+      final line = textLine('mayo', '2 EL Mayonnaise');
+
+      expect(cookLineCountsIn(line, 'Esslöffel'), isTrue);
+      expect(cookLineCountsIn(line, 'Teelöffel'), isFalse);
+    });
+
+    test('"EL" counts in the measure of "2 Esslöffel Mayonnaise"', () {
+      final line = textLine('mayo', '2 Esslöffel Mayonnaise');
+
+      expect(cookLineCountsIn(line, 'EL'), isTrue);
+    });
+  });
 }

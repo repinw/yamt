@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yamt/features/kochmodus/application/cook_step_sentence.dart';
+import 'package:yamt/features/kochmodus/domain/cook_step_sentence.dart';
 
 CookSentencePart _plain(String text) => (text: text, marked: false);
 CookSentencePart _marked(String text) => (text: text, marked: true);
@@ -106,5 +106,55 @@ void main() {
       ]),
       [_marked('1 Zwiebel'), _plain(' schneiden, Zwiebel braten.')],
     );
+  });
+
+  test('a food inside a longer word is not marked, a later whole word is', () {
+    expect(
+      cookStepSentence('Salzwasser kochen, dann Salz zugeben.', [
+        (mention: 'Salz', amount: '1 TL'),
+      ]),
+      [
+        _plain('Salzwasser kochen, dann '),
+        _marked('1 TL Salz'),
+        _plain(' zugeben.'),
+      ],
+    );
+  });
+
+  test('a food at the start of a longer word is not marked', () {
+    expect(
+      cookStepSentence('Eine Pfanne erhitzen.', [(mention: 'Ei', amount: '2')]),
+      [_plain('Eine Pfanne erhitzen.')],
+    );
+  });
+
+  test('a letter in front of the food keeps it unmarked', () {
+    expect(
+      cookStepSentence('Spiegelei braten.', [(mention: 'Ei', amount: '2')]),
+      [_plain('Spiegelei braten.')],
+    );
+  });
+
+  test('umlauts count as letters next to a mention', () {
+    expect(
+      cookStepSentence('Mehlüberzug machen.', [
+        (mention: 'Mehl', amount: '100 g'),
+      ]),
+      [_plain('Mehlüberzug machen.')],
+    );
+    expect(
+      cookStepSentence('Käse reiben, Gekäse.', [
+        (mention: 'Käse', amount: '50 g'),
+      ]),
+      [_marked('50 g Käse'), _plain(' reiben, Gekäse.')],
+    );
+  });
+
+  test('punctuation and spaces around a mention do not hinder it', () {
+    expect(cookStepSentence('(Ei), Ei.', [(mention: 'Ei', amount: '2')]), [
+      _plain('('),
+      _marked('2 Ei'),
+      _plain('), Ei.'),
+    ]);
   });
 }

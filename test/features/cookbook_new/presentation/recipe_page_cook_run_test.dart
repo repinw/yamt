@@ -434,4 +434,74 @@ void main() {
     expect(find.byKey(RecipeLineStatusCard.cardKey), findsOneWidget);
     expect(find.byKey(RecipePage.openHintKey), findsOneWidget);
   });
+
+  testWidgets('a tap on a row that no run line belongs to opens Zuweisen '
+      'without a line', (tester) async {
+    tester.view.physicalSize = const Size(800, 3000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    // The run took "200 g Mehl", "2 Eier", "Salz"; the recipe lost the flour.
+    final edited = _recipe.copyWith(
+      recipeIngredients: const ['2 Eier', 'Salz'],
+    );
+    final run = buildCookRun(
+      id: 'run-1',
+      recipeId: 'pasta',
+      lines: [
+        textLine('line-0', '200 g Mehl'),
+        textLine('line-1', '2 Eier'),
+        textLine('line-2', 'Salz'),
+      ],
+    );
+    await tester.pumpWidget(
+      _app(
+        runs: FakeCookRunRepository(runs: [run]),
+        recipe: edited,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(_tile(tester, 0).state, isNull);
+
+    await tester.tap(find.byKey(RecipeIngredientTile.tileKey(0)));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('assign ${AppRoutes.homeCookPath('pasta', portions: 4)}'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a tap on a row of the run opens Zuweisen at its index', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 3000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final recipe = _recipe.copyWith(
+      recipeIngredients: const ['200 g Mehl', '2 Eier'],
+    );
+    final run = buildCookRun(
+      id: 'run-1',
+      recipeId: 'pasta',
+      lines: [textLine('line-0', '200 g Mehl'), textLine('line-1', '2 Eier')],
+    );
+    await tester.pumpWidget(
+      _app(
+        runs: FakeCookRunRepository(runs: [run]),
+        recipe: recipe,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(_tile(tester, 1).state, isNotNull);
+
+    await tester.tap(find.byKey(RecipeIngredientTile.tileKey(1)));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        'assign ${AppRoutes.homeCookPath('pasta', portions: 4, line: 1)}',
+      ),
+      findsOneWidget,
+    );
+  });
 }

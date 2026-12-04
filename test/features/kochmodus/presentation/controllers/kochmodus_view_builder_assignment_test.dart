@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/inventory/domain/recipe_ai_assignment.dart';
-import 'package:yamt/features/kochmodus/application/cook_ai_assignment.dart';
+import 'package:yamt/features/kochmodus/domain/cook_ai_assignment.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_view_builder.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_view.dart';
 import 'package:yamt/features/recipes/application/template_ingredient_parser.dart';

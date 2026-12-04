@@ -162,4 +162,63 @@ void main() {
     expect(run.lineOf('mayo')!.weighed, 40);
     expect(run.lineOf('mayo')!.amount, isNull);
   });
+
+  test('an amount spelled "Esslöffel" replaces the amount of an "EL" '
+      'line', () async {
+    final controller = await open();
+
+    final taken = await say(controller, '3 Esslöffel Mayonnaise');
+
+    expect(taken?.lineId, 'mayo');
+    final run = await stored();
+    expect(run!.lines, hasLength(2));
+    expect(run.lineOf('mayo')!.amount, 3);
+  });
+
+  test('the line view says "replaced" only while the own amount differs '
+      'from the recipe', () async {
+    final controller = await open();
+    bool replaced() =>
+        view().lines.firstWhere((line) => line.id == 'mayo').replaced;
+    expect(replaced(), isFalse);
+
+    await say(controller, '3 EL Mayonnaise');
+    expect(replaced(), isTrue);
+
+    await say(controller, '2 EL Mayonnaise');
+    expect(replaced(), isFalse);
+  });
+
+  test('"nein" restores the amount for the portions it was made for', () async {
+    // 3 EL were said at 2 portions; the cook then raised the run to 4.
+    await harness.cook.start(
+      buildCookRun(
+        step: CookRunStep.cook,
+        pots: CookPotsChosen(pots: const [cookPotA], inCans: false),
+        lines: [
+          textLine(
+            'mayo',
+            '2 EL Mayonnaise',
+            settlement: assigned({'mayo': 90}),
+            amount: 3,
+            amountPortions: 2,
+          ),
+        ],
+      ),
+    );
+    final controller = await harness.openPage(_recipe);
+    int? shown() =>
+        view().lines.firstWhere((line) => line.id == 'mayo').need?.amount;
+    expect(shown(), 6);
+
+    await say(controller, '4 EL Mayonnaise');
+    expect(shown(), 4);
+    await undoLast(controller);
+    await harness.settle();
+
+    final line = (await stored())!.lineOf('mayo')!;
+    expect(line.amount, 3);
+    expect(line.amountPortions, 2);
+    expect(shown(), 6);
+  });
 }
