@@ -305,11 +305,13 @@ When I put the missing ingredients of a recipe on the list, and the catalog has 
 | 1 mittlere Zwiebel | Zwiebeln, note "1 mittlere", quantity 1× |
 | 200 g Karotten     | Karotten, note "200 g", quantity 1×      |
 | 2 Zwiebeln         | Zwiebeln, quantity 2×                    |
-| amount "1 g", name "1 Prise Salz" (shown in the recipe as "1 Prise Salz · 1 g"), the catalog has "Salz" | Salz, note "1 Prise", quantity 1× |
+| amount "1 g", name "1 Prise Salz" (shown in the recipe as "1 Prise Salz · 1 g"), the catalog has "Salz" | Salz, note "1 g, 1 Prise", quantity 1× |
+| amount "200 g", name "1 Packung Spaghetti", the catalog has "Spaghetti" | Spaghetti, note "200 g, 1 Packung", quantity 1× |
 Two recipes with the same ingredient: K59. The same item already on the list: K58.
-The last row: phone test finding F16 and user decision 2026-12-05 (on "Soll ‚1 Prise Salz' auf der Liste als ‚Salz' mit der Notiz ‚1 Prise' stehen?": „Ja, sauberer Name"). Must not: an amount stays in the name, e.g. an entry "1 Prise Salz".
+The pinch row: phone test finding F16 and user decision 2026-12-05 (on "Soll ‚1 Prise Salz' auf der Liste als ‚Salz' mit der Notiz ‚1 Prise' stehen?": „Ja, sauberer Name"). Must not: an amount stays in the name, e.g. an entry "1 Prise Salz".
 Not decided: lines without an amount.
-Not decided: the note when a line carries two amounts that both say something, e.g. "200 g" and "1 Packung Spaghetti"; the user confirmed only the pinch, where the amount in the name ("1 Prise") becomes the note and "1 g" is dropped.
+A line with two amounts: user decision 2026-12-05 (on the open question of PR #1022: "Die Notiz soll auch das Gewicht zeigen, also beide Mengen"). The note keeps both amounts in the order of the line, joined by a comma. Changed 2026-12-05: before, the note kept only the amount next to the product ("1 Prise") and dropped the weight. Must not: the weight is missing from the note. When the entry is on the list already (K58), the note takes in only the amounts it does not name yet: "1 g, 1 Prise" added twice stays "1 g, 1 Prise".
+Not decided: a bare count in front of a second amount ("2 400 g Dosen Tomaten"); the code takes the count as the quantity (2×) and "400 g Dosen" as the note.
 
 ### K35 – Plan and recipe adds carry the plan note
 Source: user decision 2026-11-15 (adds from the plan and from the ingredient check get the note "Für Mo · Mittagessen").
