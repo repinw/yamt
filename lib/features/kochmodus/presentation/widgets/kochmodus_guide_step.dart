@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' show min;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_graphit_constants.dart';
@@ -9,6 +8,7 @@ import 'package:yamt/features/kochmodus/domain/cook_step_sentence.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_actions.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_controller.dart';
 import 'package:yamt/features/kochmodus/presentation/kochmodus_action_flow.dart';
+import 'package:yamt/features/kochmodus/presentation/models/kochmodus_guide_index.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_target.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_view.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_card_texts.dart';
@@ -73,7 +73,7 @@ class KochmodusGuideStep extends StatelessWidget {
       fontWeight: FontWeight.w700,
     );
     final count = view.guide.length;
-    final index = min(view.run.guideStep, count - 1);
+    final index = kochmodusGuideIndex(view);
     final step = view.guide[index];
     final last = index == count - 1;
     // A line with a tile under this step is weighed there.

@@ -157,8 +157,7 @@ extension KochmodusActions on KochmodusController {
   /// line ("30 g Öl", `cookLineForFood`) adds to what it weighed; an amount in
   /// its measure ("3 EL Mayo" for "2 EL Mayonnaise", `parseCookSaidMeasure`)
   /// replaces its amount, also by the start of its food among [stepLineIds],
-  /// the current step's lines (`cookLineByFoodStart`); else a new line. Names
-  /// match in [localeCode]. Returns what it did, for "nein"; `null` on failure.
+  /// the step's lines; else a new line. Returns what it did, `null` on failure.
   Future<KochmodusSaid?> takeSaid(
     String said, {
     required Map<String, InventoryItem> items,
@@ -179,16 +178,14 @@ extension KochmodusActions on KochmodusController {
               items: items,
               localeCode: localeCode,
             );
-      final line = switch ((count, food)) {
-        (final count?, null) => cookLineByFoodStart(
-          count.name,
-          lines: run.lines.where((line) => stepLineIds.contains(line.id)),
-          measure: count.measure,
-        ),
-        (final count?, final food?) =>
-          cookLineCountsIn(food, count.measure) ? food : null,
-        _ => food,
-      };
+      final line = count == null
+          ? food
+          : cookLineForSaidMeasure(
+              count.name,
+              count.measure,
+              whole: food,
+              stepLines: run.lines.where((l) => stepLineIds.contains(l.id)),
+            );
       final changed = switch ((weight, count, line)) {
         (final weight?, _, final line?) => _refillLine(
           run.weigh(line.id, (line.weighed ?? 0) + weight.grams),

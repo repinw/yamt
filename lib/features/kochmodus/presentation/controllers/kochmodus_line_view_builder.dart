@@ -143,6 +143,7 @@ KochmodusLineView kochmodusLineView(
     weight: weight,
     recipeEstimate:
         weight is CookWeightMissing &&
+            line.origin == CookLineOrigin.recipe &&
             !entryMissing &&
             line.amount == null &&
             recipeWeight != null

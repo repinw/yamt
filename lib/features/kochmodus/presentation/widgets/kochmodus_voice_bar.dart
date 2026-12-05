@@ -14,6 +14,7 @@ import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_contr
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_said_controller.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_timer_controller.dart';
 import 'package:yamt/features/kochmodus/presentation/kochmodus_action_flow.dart';
+import 'package:yamt/features/kochmodus/presentation/models/kochmodus_guide_index.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_target.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_view.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_timer_bar.dart';
@@ -122,10 +123,10 @@ class _KochmodusVoiceBarState extends ConsumerState<KochmodusVoiceBar>
   Future<void> _take(String said) async {
     final view = widget.view;
     final guide = view.showGuide;
-    final index = view.run.guideStep;
     final localeCode = Localizations.localeOf(context).languageCode;
+    final index = view.guide.isEmpty ? 0 : kochmodusGuideIndex(view);
     final stepLineIds = {
-      if (guide && index < view.guide.length)
+      if (guide && view.guide.isNotEmpty)
         for (final use in view.guide[index].uses) use.line.line.id,
     };
     switch (parseCookVoiceCommand(said)) {
