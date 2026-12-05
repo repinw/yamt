@@ -396,8 +396,13 @@ class CookbookAcceptance {
   }) async {
     await typeNameAndLines(tester, name: name, lines: lines);
     await tapText(tester, 'Weiter zur Zubereitung');
-    for (final step in steps) {
-      await typeInto(tester, 'Erster Schritt, z. B. Nudeln kochen', step);
+    for (final (i, step) in steps.indexed) {
+      // E4: the hint names the first step, then the next one.
+      await typeInto(
+        tester,
+        i == 0 ? 'Erster Schritt, z. B. Nudeln kochen' : 'Nächster Schritt',
+        step,
+      );
       await tapLabel(tester, 'Schritt hinzufügen');
     }
   }
