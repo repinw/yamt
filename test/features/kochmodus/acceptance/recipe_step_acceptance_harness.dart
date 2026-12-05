@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/recipe_ai_assignment.dart';
+import 'package:yamt/features/inventory/domain/recipe_estimate.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_changes.dart';
 import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
@@ -35,6 +36,13 @@ const List<ShoppingItemIcon> noodleSymbols = [
   ShoppingItemIcon.can,
   ShoppingItemIcon.spice,
 ];
+
+/// The weights the AI estimated for the lines of cans (K17), keyed by the
+/// line text, for the recipe's own portions.
+const Map<String, int> noodleEstimates = {
+  '1 Dose Thunfisch': 150,
+  '1 Dose Mais': 285,
+};
 
 /// Step 1 of K10 (index 1): the sentence the amounts are marked in.
 const String mixStep =
@@ -78,16 +86,26 @@ List<InventoryItem> noodleStock() => [
 /// The recipe `t1` with [ingredients] and [steps]. With [symbols] it carries
 /// the AI assignment of those symbols and [stepLines] (the marker matches the
 /// recipe); without, it is a recipe the AI gave no answer for (K16).
+/// [lineWeights] are the AI's estimated weights in grams by line text
+/// ([noodleEstimates]; `{}` for a recipe with no estimate, K17).
 PreparedMeal assignedRecipe({
   List<String> ingredients = noodleLines,
   List<String> steps = noodleSteps,
   List<ShoppingItemIcon>? symbols = noodleSymbols,
   List<StepLines> stepLines = noodleStepLines,
+  Map<String, int> lineWeights = noodleEstimates,
 }) {
-  final base = kochmodusRecipe(
-    ingredients: ingredients,
-    steps: steps,
-  ).copyWith(name: 'Nudeln mit Mais und Thunfisch');
+  final base = kochmodusRecipe(ingredients: ingredients, steps: steps).copyWith(
+    name: 'Nudeln mit Mais und Thunfisch',
+    recipeLineWeights: {
+      for (final MapEntry(:key, :value) in lineWeights.entries)
+        key: RecipeLineWeight(
+          amount: value,
+          unit: RecipeLineWeightUnit.gram,
+          source: RecipeLineWeightSource.ai,
+        ),
+    },
+  );
   if (symbols == null) return base;
   return base.copyWith(
     recipeAiAssignment: RecipeAiAssignment(
