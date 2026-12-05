@@ -145,6 +145,28 @@ class ManualProductSaveController extends _$ManualProductSaveController {
     }
   }
 
+  /// Takes the item [itemId], which [save] just added, out of the Vorrat
+  /// again, for a caller that does not use it after all. Returns whether the
+  /// Vorrat deleted it.
+  Future<bool> remove(String itemId) async {
+    final link = ref.keepAlive();
+    // Without a listener the Vorrat controller is gone before the delete is
+    // written.
+    final inventory = ref.listen(inventoryItemsControllerProvider, (_, _) {});
+    try {
+      final removed = await ref
+          .read(inventoryItemsControllerProvider.notifier)
+          .deleteItem(itemId);
+      if (!removed) {
+        log('The item $itemId stayed in the Vorrat.', name: _controllerLogName);
+      }
+      return removed;
+    } finally {
+      inventory.close();
+      link.close();
+    }
+  }
+
   /// Writes [product] to the shared catalog, see
   /// [ManualProductCatalogService.share].
   ///

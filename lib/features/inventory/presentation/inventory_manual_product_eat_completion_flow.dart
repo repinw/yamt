@@ -13,6 +13,8 @@ import 'package:yamt/features/inventory/presentation/controllers/'
     'inventory_item_eat_controller.dart';
 import 'package:yamt/features/inventory/presentation/controllers/'
     'inventory_items_controller.dart';
+import 'package:yamt/features/inventory/presentation/controllers/'
+    'manual_product_save_controller.dart';
 import 'package:yamt/features/inventory/presentation/'
     'inventory_amount_unit_l10n.dart';
 import 'package:yamt/features/inventory/presentation/'
@@ -163,7 +165,9 @@ Future<InventoryManualProductSaveOutcome> _saveManualProductResultForEatFlow({
         'deleting the saved inventory item.',
         name: _inventoryManualProductEatFlowLogName,
       );
-      await _deleteSavedItem(container, savedItem);
+      await container
+          .read(manualProductSaveControllerProvider.notifier)
+          .remove(savedItem.id);
       return const InventoryManualProductSaveOutcome.canceled();
     }
     return InventoryManualProductSaveOutcome.saved(savedItem);
@@ -251,13 +255,4 @@ Future<bool> _askKeepRest(
       unit.localizedName(l10n),
     ),
   );
-}
-
-Future<void> _deleteSavedItem(
-  ProviderContainer container,
-  InventoryItem savedItem,
-) {
-  return container
-      .read(inventoryItemsControllerProvider.notifier)
-      .deleteItem(savedItem.id);
 }
