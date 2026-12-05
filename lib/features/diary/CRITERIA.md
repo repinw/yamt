@@ -149,7 +149,7 @@ And: it is the same on every other day of the run, whatever I ate before.
 Source: notes ("das soll nicht stehen, wenn man nicht verrechnet": no sign, no row in the details); issue #911.
 Given: mode "Aus" or "Anzeigen", and earlier days of the run were over or under the goal.
 When: I open "Details" on the budget card.
-Then: the ledger has no row "Übertrag aus der Woche", there is no chip "… aus der Woche", and nothing on the card mentions the week.
+Then: the ledger has no row "Übertrag aus der Woche", and nothing on the card mentions the week.
 
 ### K8 – Without the carryover, the macro targets follow the plain goal
 Source: issue #911 ("Die Makroziele folgen dann auch nur dem Tagesziel"); KF list 5.
@@ -178,13 +178,13 @@ And: in mode "Mit Übertrag" the section is there.
 Source: notes ("Übertrag ist ein Schalter, an = verrechnet wie die App heute"); FREIGABE; mock; KF list 12.
 Given: mode "Mit Übertrag"; this run: Monday 2.200, Tuesday 1.900, Wednesday 3.000 eaten.
 When: I open the diary on Thursday before eating.
+Changed 2026-12-05: the chip "<goal> − <carryover> aus der Woche" under the big number is gone; the ledger row carries the carryover alone (user 2026-12-05, phone test #1006: "der Chip soll weg, wenn man Details öffnet, steht ja unten schon −350 aus der Woche").
 Then: the budget card shows "2.075" "kcal übrig" (budget per K11).
 When: I open "Details".
-Then: under the big number stands the chip "2.200 − 125 aus der Woche", and the ledger has the row "Übertrag aus der Woche" with "−125".
-When: I close "Details".
-Then: the chip is gone.
-And: on a day with a positive carryover the chip adds it, e.g. Sunday after six days of 1.900: "2.200 + 350 aus der Woche" and the row "+350" (mock).
-And: on a day with carryover 0 there is neither chip nor row.
+Then: the ledger has the row "Übertrag aus der Woche" with "−125".
+And: no chip "… aus der Woche" stands under the big number or anywhere else on the card, with details open or closed.
+And: on a day with a positive carryover the row adds it, e.g. Sunday after six days of 1.900: the row "+350" (mock).
+And: on a day with carryover 0 there is no such row.
 
 ### K11 – The carryover of a day
 Source: notes ("Stand am 2026-11-17", point 2; "ja, in beide richtungen"; "Ja, nie unter 1.200"; Ist-Zustand: balance of the run's finished days divided by the run's remaining days, today included; user report "budget von 2700 […] jeden tag an die 300 eingespart"); FREIGABE ("in beide Richtungen gedeckelt (20 % / 350 kcal, nie unter 1.200)"); KF 2 (empty day does not count); KF list 4 (20 % of the day's goal, training day included); mock scenarios.
@@ -400,7 +400,7 @@ Source: notes, entry "2026-11-18, Review-Frage zu K28" (user: "neues ziel setzt 
 Given: mode "Mit Übertrag"; a run started on Monday with goal 2.200; Mo 2.200, Tu 1.900, We 3.000 eaten; on Thursday I set a new goal of 2.000 that counts from Thursday.
 When: I open today (Thursday).
 Then: the strip shows the new run from Thursday to next Wednesday: the fields are named "Heute", "Fr", "Sa", "So", "Mo", "Di", "Mi", and none of them holds a day of the old run.
-And: the budget card shows "2.000" "kcal übrig", with no chip "… aus der Woche" (K11, last row).
+And: the budget card shows "2.000" "kcal übrig", and with "Details" open its ledger has no row "Übertrag aus der Woche" (K11, last row; K10).
 And: Friday to next Wednesday carry no piece from the old run's balance of −500; with nothing eaten yet today, their fields have no dark piece and their budget cards show "2.000".
 When: I page the diary to Tuesday.
 Then: the strip shows the old run with the frame on Tuesday; no field is named "Heute", and no field shows Thursday or a later day with a piece from the old run's balance.
@@ -432,7 +432,7 @@ When: I page the diary to Tuesday.
 Then: the strip shows only "Mo", "Di", "Mi" (K47), with no field for Thursday or later.
 When: I open Thursday (today), then Friday.
 Then: neither shows a week card (K37): the steps card follows the budget card directly.
-And: each budget card counts against the plain new goal "2.000", with no carryover and no chip "… aus der Woche"; the old run's balance of −500 does not reach them.
+And: each budget card counts against the plain new goal "2.000", with no carryover and no ledger row "Übertrag aus der Woche"; the old run's balance of −500 does not reach them.
 When: I open Saturday.
 Then: the strip shows the new run from Saturday to the next Friday, named "Sa", "So", "Mo", "Di", "Mi", "Do", "Fr"; Thursday and Friday appear in no strip.
 And: Saturday's carryover is 0 and its budget card shows "2.000" (K11, first day of a new run).
@@ -464,7 +464,7 @@ Then: no menu opens and nothing on the screen changes.
 Source: notes (Vorschlag Version 34, points 1–2, approved as "gefällt mir" and in FREIGABE); mock; KF list 2 (against that day's budget).
 Given: the week card is shown.
 Then: each field of a finished day fills from the left like the line of the budget card, against that day's budget.
-And: a day over its budget shows the whole day, and only the part above the budget is red (e.g. 6.750 eaten at 2.200: about two thirds red).
+And: a day over its budget shows the whole day, and only the part above the budget is in the warning colour of K22 (orange for "Abnehmen" and "Halten", e.g. 6.750 eaten at 2.200: about two thirds orange; none for "Zunehmen", K23).
 And: a day under its budget keeps an empty tip at the end.
 And: the days do not run into each other; each field shows only its own day.
 And: all seven fields have the same width; a training day is measured against its higher budget but its field is not wider (mock; notes, entry "Kriterien-Fragen · letzte Punkte").
@@ -478,14 +478,14 @@ Then: the fields of the days after today are empty with a dashed outline.
 ### K18 – A pause day has its own field and does not count
 Source: notes ("bei pause tag soll der balken anders gezeichnet werden"; "Klärung: […] Pausentage […] zählen nicht"); mock.
 Given: Tuesday of this run was a pause day on which I ate 3.000.
-Then: Tuesday's field is drawn hatched, not as a kcal bar, and it has no red part.
+Then: Tuesday's field is drawn hatched, not as a kcal bar, and it has no orange and no red part.
 And: with "Details" open it is labelled "Pause" instead of a number.
 And: in mode "Mit Übertrag" Tuesday adds nothing to the balance (K11).
 
 ### K25 – An empty day is "leer" and does not count
 Source: KF 2 ("der tag soll leer sein"; "ENTSCHIEDEN: Ein Tag ohne Einträge ist ‚leer‘ und zählt im Übertrag nicht"); mock (label "leer").
 Given: Tuesday of this run is over and has no entries, and it is no pause day.
-Then: Tuesday's field is an empty track, with no fill and no red part.
+Then: Tuesday's field is an empty track, with no fill and no orange and no red part.
 And: with "Details" open it is labelled "leer" instead of a number.
 And: in mode "Mit Übertrag" Tuesday adds nothing to the balance (K11).
 
@@ -519,7 +519,7 @@ The number is never capped (notes: "Anzeige ungedeckelt, Verrechnung gedeckelt")
 ### K21 – With the carryover, each field shows its share
 Source: FREIGABE ("Schuld als dunkles Stück vorne in allen Folgetagen, Zusatz gestrichelt hinten"); notes ("der übertrag wirkt sich auf alle folgetage aus, nicht nur auf den nächsten"; "ja, mal es in den mock" for the piece that runs into the next day); KF list 3; mock.
 Given: mode "Mit Übertrag".
-Then: a day with less budget (negative carryover) has a dark piece at the front of its field as long as the carryover; what was eaten that day follows behind it, and red starts at that day's budget.
+Then: a day with less budget (negative carryover) has a dark piece at the front of its field as long as the carryover; what was eaten that day follows behind it, and the warning colour of K22 (orange) starts at that day's budget.
 And: a day with more budget (positive carryover) has a dashed extra piece at the end of its field as long as the carryover.
 And: today and every coming day of the run show their piece at once, not only tomorrow; coming days use the preview of K26, or K39 once today is closed (KF 3 O4).
 And: in mode "Anzeigen" no field has such a piece.
@@ -527,17 +527,21 @@ Phone only: whether the dark piece reads as "from the days before" and whether a
 
 **Group: colours follow the weight goal**
 
-### K22 – Weight goals "Abnehmen" and "Halten": over is red
-Source: notes ("Sollen die Farben dem Ziel folgen, und zwar in beiden Karten?" → "Ja, gleich mit"); KF list 7 ("Halten" like "Abnehmen"); mock (goal "Abnehmen").
+### K22 – Weight goals "Abnehmen" and "Halten": over is orange
+Source: notes ("Sollen die Farben dem Ziel folgen, und zwar in beiden Karten?" → "Ja, gleich mit"); KF list 7 ("Halten" like "Abnehmen"); mock (goal "Abnehmen"); issue #1006 (user decision 2026-11-19, "Orange statt Pink") for the budget card's colour; user 2026-12-05, B-Q3 (the week card turns orange too).
+Changed 2026-12-05: on the budget card the warning colour is orange, no longer red (B7). Changed again 2026-12-05 (B-Q3): the week card's "over" is orange too, no longer red.
 Given: weight goal "Abnehmen" or "Halten", "Details" open.
-Then: on the budget card "kcal drüber" and the part of the line over the budget are red.
-And: in the week card "+800" under a day is red, "−300" is grey, and the field of a day under its budget is not red.
+Then: on the budget card "kcal drüber" and the part of the line over the budget are orange (B7).
+And: in the week card "+800" under a day is orange, and the part of a finished day's field above its budget is orange (K16), the same orange as on the budget card (B7).
+And: "−300" is grey, and the field of a day under its budget has no orange and no red.
+And: nothing in the week card is red or pink.
 
 ### K23 – Weight goal "Zunehmen": short is red, over is not
-Source: notes ("Ja, gleich mit"); mock (goal "Zunehmen").
+Source: notes ("Ja, gleich mit"); mock (goal "Zunehmen"); user 2026-12-05, B-Q3 (only "over" turns orange; nothing said about "short", so the short warning keeps red).
 Given: weight goal "Zunehmen", "Details" open.
-Then: on the budget card "kcal drüber" and the part of the line over the budget are not red.
-And: in the week card "+800" under a day is not red; "−300" under a day is red and that day's field is red.
+Then: on the budget card "kcal drüber" and the part of the line over the budget are neither orange nor red (B7).
+And: in the week card "+800" under a day is neither orange nor red, and the field's part above the budget is neither orange nor red.
+And: "−300" under a day is red and that day's field is red, as before #1006 (the short warning stays red, not orange).
 And: the words and directions stay the same as for "Abnehmen" ("kcal übrig", "kcal drüber", "+" = more eaten).
 And: today never turns red for being under, because the day is not over yet.
 
@@ -549,12 +553,15 @@ And: today never turns red for being under, because the day is not over yet.
 - O2 (KF 2): asking the next day whether an empty or very low day was a
   fasting day. Separate issue idea, not part of #911.
 - O3: whether the strip "Tagesarten im Run" in the budget card's details stays
-  next to the new week card.
+  next to the new week card. Answered by issue #1006 (user decision
+  2026-11-19): the opened card still shows "Tagesarten im Run" (B3).
 
 ## Ruhiger Tagebuch-Kopf (#1002)
 
 Not covered here: the "Budgetkarte" and "Bewegung" parts of issue #1002; the
-budget card waits for #930 (user decision 2026-11-19).
+budget card waited for #930 (user decision 2026-11-19). They moved to issue
+#1006 and stand in the section "Ruhigere Budgetkarte und Bewegung (#1006)"
+(B1 ff.).
 
 Criteria for the diary page header and the meal header (issue #1002). The
 Menü button, the bottom bar and the Einkauf count are in
@@ -921,3 +928,221 @@ With own meal times the jumps follow them, e.g. day start 7:00: 0 at 6:30,
 So the marker and the notice show the same: at 11:00 with 400 eaten, the
 marker stands 800 ahead of the kcal eaten, and the notice says "800 kcal".
 Not: 250 at 8:30 (the old even rise).
+
+## Ruhigere Budgetkarte und Bewegung (#1006)
+
+The rest of #1002: the budget card, the week card colours and the motion.
+The small dashboard tiles (kcal, macros, day type) are reworked separately,
+not in #1006 (user, 2026-12-05).
+These criteria are numbered **B1 ff.**, because K (#911) and R (#1002) are
+taken. The open questions B-Q1 … B-Q5 were answered by the user on
+2026-12-05 (see the sources below). The phone test of 2026-12-05 changed
+B2, B3, B4, B12 and K10; none is open.
+
+Sources used below:
+
+- **Issue** = issue #1006; every point in it is a user decision of
+  2026-11-19.
+- **Notes** = `tagebuch-ruhe-spielplatz.md` (session ui-spielplatz), entries
+  of 2026-11-19 and 2026-11-20.
+- **User 2026-12-05** = the user in the #1006 session on 2026-12-05: "was ist
+  mit den knöpfen? ich wollte ja, dass sie weg sind und fett und kcal aligned
+  sind" and "und dieses details unten".
+- **Mock** = artboard `Idee-Mitte.dc.html` (Runde 5, Idee B, setting
+  "luecke: mitte") on the design canvas KjEfMaYAMKRmxASEB1jBMW. Where the mock
+  and the issue differ, the issue wins. Not a source: the mock's grey macro
+  bars with white target marks, the size of "Pausentag", the page header,
+  the bottom bar and the meal list.
+- **Mock Plan-Unten** = artboard `Plan-Unten.dc.html` (variant A, „Nach Plan“
+  unten links, „Details ⌄“ rechts) on the same canvas KjEfMaYAMKRmxASEB1jBMW,
+  chosen by the user on 2026-12-05 as the answer to B-Q1 and B-Q2. It wins
+  over the mock Idee-Mitte for the card's top and bottom rows. Not a source
+  here: the same parts as for Idee-Mitte above.
+- **User 2026-12-05, B-Q3** = the user's answer: the week card (#911) turns
+  orange for "drüber" too.
+- **User 2026-12-05, B-Q4** = the user's answer on the big kcal number: "soll
+  den Platz füllen und die Größe entsprechend anpassen".
+- **User 2026-12-05, scope** = the user on 2026-12-05: "vermerk es als Issue
+  oder gib es an Orchestrator weiter, ich muss die kleinen Widgets sowieso
+  anpassen". The small dashboard tiles (kcal, macros, day type) are reworked
+  separately, outside #1006. This also answers B-Q5 (the kcal tile's number
+  size): not part of #1006.
+- **Orchestrator 2026-12-05** = not a user decision: the orchestrator set the
+  upper limit of 56 for the big number, because #1006 asks for a calmer card.
+  Replaced by the user's 64 (user 2026-12-05, phone test). The orchestrator
+  also chose, on 2026-12-05, the open-details layout of B2 (centered beside
+  the whole macro column, no invisible line); not a user decision.
+- **User 2026-12-05, phone test** = the user after testing the branch build
+  on the phone on 2026-12-05: the number "wirkt in der Luft schwebend"; the
+  number a bit bigger, number, words and kcal bar one block, centered beside
+  the macro column ("Zahl und Balken bleiben zusammen, sie rutschen einfach
+  paar pixel höher"); asked about a test build with the block centered and
+  the number capped at 64: "ich denke schon". "Nach Plan" looked bigger than
+  "Details" because of its icon. On the carryover chip: "der Chip soll weg,
+  wenn man Details öffnet, steht ja unten schon −350 aus der Woche".
+  Confirmed unchanged: only the macro furthest from its target is coloured,
+  none when all are reached ("ja"); the last row's texts have the same size.
+
+Words used below:
+
+- **Budget card**: the wide "Budget" tile of the diary dashboard (#930).
+- **Fett bar**: the bar of the macro "Fett", the lowest of the three macro
+  bars.
+- **Orange**: the orange warning colour, the same as the meal sum over its
+  target (R6).
+
+Example values (from the mock) unless a criterion says otherwise: budget
+2.098 kcal, weight goal "Abnehmen"; "unter" = 1.198 eaten (900 kcal übrig),
+"drüber" = 2.211 eaten (+113 kcal drüber).
+
+### Aufbau
+
+#### B1 – The card ends with one text row: "Nach Plan" left, "Details ⌄" right
+Source: issue ("Der Details-Umschalter wird zu „Details ⌄“ unten an der Karte, der Pfeil dreht sich beim Öffnen"); notes 2026-11-19 ("du bist ein genie"); user 2026-12-05 ("und dieses details unten"; B-Q1 + B-Q2: variant A); mock Plan-Unten.
+Changed 2026-12-05: "Details ⌄" no longer stands centered; it stands at the right end of the last row (mock Plan-Unten).
+Given: the budget card shows, details closed.
+Then: the last thing in the card is one row of plain text buttons: "Details" with an arrow pointing down at its right end, and "Nach Plan" at its left end when the day has open plans (B12).
+And: no "Details" button stands in the top row, and none under the kcal number or the kcal bar.
+When: I tap "Details ⌄".
+Then: the card opens (B3); the row with "Details" is still the last thing in the card, below what opened, and the arrow points up.
+When: I tap it again.
+Then: the card closes and the arrow points down again.
+Not fixed: where this row stands against "<Wochentag> abschließen" and the practice-day note; no source names it.
+
+#### B11 – The round view buttons are gone; the top row stays
+Source: user 2026-12-05 ("was ist mit den knöpfen? ich wollte ja, dass sie weg sind"; B-Q1 + B-Q2: variant A); issue (Übrig/Gegessen and Training/Pause stay in the top row); mock Plan-Unten.
+Given: the budget card shows a normal day of a run, with open plans.
+Then: the top row shows the switch "Übrig" / "Gegessen" on the left and the day-type buttons "Training" and "Pause" on the right, as in the mock.
+And: no round icon button "Details" and no round icon button "Nach Plan" stands anywhere on the card.
+And: "Nach Plan" and "Details" exist only as the text buttons of the last row (B1, B12).
+
+#### B12 – "Nach Plan" keeps today's behaviour, now in the last row
+Source: user 2026-12-05, B-Q1 + B-Q2 (variant A: "Nach Plan" with calendar icon and text at the left of the last row, active colour, aria-pressed); user 2026-12-05 on the follow-up questions ("ja, so lassen": "Nach Plan" behaves as in the app today, only its place changes); mock Plan-Unten (the place and the look only).
+Changed 2026-12-05: the mock's rule that hides "Nach Plan" on a day over its budget and on a pause day does not apply; the button behaves as today.
+Example: budget 2.098, 630 kcal open plans (not yet eaten).
+When "Nach Plan" shows in the last row:
+| Day                                                   | "Nach Plan" in the last row |
+| ----------------------------------------------------- | --------------------------- |
+| today, open plans                                     | shows                       |
+| today, over its budget (2.211 eaten), open plans      | shows                       |
+| today, pause day, open plans                          | shows                       |
+| tomorrow after a closed today (K39), open plans       | shows                       |
+| today, no open plans                                  | does not show               |
+| a past day with plans                                 | does not show               |
+| a coming day that is still planned                    | does not show               |
+| practice day, open plans                              | does not show               |
+| day of a scheduled restart, open plans                | does not show               |
+Both views show it; it stands at the left end of the row and "Details ⌄" at the right end.
+The calendar icon of "Nach Plan" is set visibly smaller than the icon size of the arrow of "Details ⌄", so that the drawn calendar looks as tall as the drawn chevron; both texts have the same size, so neither button looks bigger (user 2026-12-05, phone test: same box size still made "Nach Plan" look bigger, "ja" to shrinking the calendar until it looks as tall as the arrow; changed 2026-12-05, twice).
+Phone only: whether the calendar and the arrow look equally tall.
+Each time the diary opens, "Nach Plan" is on: it shows in its active colour and reports itself as pressed (aria-pressed true). Tapping it turns it off (muted colour, aria-pressed false); tapping again turns it on. Turning it off is not kept after the diary closes.
+What the big number shows:
+| Day                     | View     | "Nach Plan" on                       | "Nach Plan" off                  |
+| ----------------------- | -------- | ------------------------------------ | -------------------------------- |
+| 1.198 eaten             | Übrig    | 270, "kcal übrig nach Plan"          | 900, "kcal übrig"                |
+| 1.198 eaten             | Gegessen | 1.828, "kcal mit Plan von 2.098"     | 1.198, "kcal gegessen von 2.098" |
+| 2.211 eaten (drüber)    | Übrig    | "+743", "kcal drüber"                | "+113", "kcal drüber"            |
+| 1.600 eaten             | Übrig    | "+132", "kcal drüber"                | 498, "kcal übrig"                |
+| pause day, 1.198 eaten  | —        | "Pausentag"                          | "Pausentag"                      |
+With "Nach Plan" on, the kcal bar also shows the planned part, as today.
+Phone only: the tone of the active colour.
+
+#### B2 – The kcal block stands centered beside the macro column
+Source: issue ("Zahl, Text und kcal-Balken stehen links zusammen"; "Das bleibt auch bei offenen Details so"); notes 2026-11-19 (Idee B: "das widget springt auch nicht mehr nach unten"); user 2026-12-05, phone test ("Zahl und Balken bleiben zusammen, sie rutschen einfach paar pixel höher"; centered block: "ich denke schon"); mock (the parts of the block only).
+Changed 2026-12-05: the kcal bar is no longer level with the Fett bar; the whole block is centered vertically beside the macro column (user 2026-12-05, phone test).
+The big number, its words and the kcal bar stand together as one block in the left column, in this order from top to bottom, with no free space opening between them. The block's vertical middle lies at the middle between the top of the label "Eiweiß" and the lower edge of the Fett bar.
+| View     | Details | Day                                   | Block centered beside Eiweiß … Fett bar | Under the kcal bar                      |
+| -------- | ------- | ------------------------------------- | --------------------------------------- | --------------------------------------- |
+| Übrig    | closed  | unter (900 kcal übrig)                | yes                                     | nothing                                 |
+| Übrig    | closed  | drüber (+113 kcal drüber)             | yes                                     | nothing                                 |
+| Gegessen | closed  | unter                                 | yes                                     | nothing                                 |
+| Übrig    | closed  | 2.211 or +12.500 (number shrunk, B4)  | yes                                     | nothing                                 |
+| —        | closed  | pause day                             | yes                                     | nothing                                 |
+| Übrig    | open    | unter                                 | beside the whole column (see below)     | "1.198 / 2.098 kcal"                    |
+| Übrig    | open    | drüber                                | beside the whole column (see below)     | "2.211 / 2.098 kcal"                    |
+| Übrig    | open    | mode "Mit Übertrag", carryover not 0  | beside the whole column (see below)     | "<eaten> / <budget> kcal"               |
+| Gegessen | open    | unter                                 | beside the whole column (see below)     | nothing, no invisible line              |
+| —        | open    | pause day                             | beside the whole column (see below)     | nothing, no invisible line              |
+Not: the number standing apart from its words or from the kcal bar; the macro column pushed down by the kcal column.
+With details open (orchestrator 2026-12-05, not a user decision; the user saw it in the test build and did not object): the block, its line under the kcal bar included, is centered vertically beside the whole macro column, the lines under the macro bars included.
+Without a line under the kcal bar, no invisible line keeps its place (orchestrator 2026-12-05, not a user decision: it only served the old level rule).
+Phone only: whether the block still looks like it floats.
+
+#### B3 – Opened, the card shows the same as today
+Source: issue ("Aufgeklappt zeigt die Karte dasselbe wie heute: gegessen/Ziel bei kcal und Makros; die Rechnung mit „Alle Tage“; die Tagesarten im Run").
+Given: the budget card shows a day of a run, view "Übrig".
+When: details are closed.
+Then: no "eaten / target" line shows under any bar, and neither the ledger, "Alle Tage" nor "Tagesarten im Run" shows.
+When: I open the details.
+Then: "<eaten> / <target> kcal" stands under the kcal bar (B2), "<eaten> / <target> g" under each macro bar, the ledger with "Alle Tage" shows, and the strip "Tagesarten im Run" shows (K51).
+And: unlike today, no chip "… aus der Woche" stands in the kcal column; the carryover shows only as the ledger row "Übertrag aus der Woche" (K10; user 2026-12-05, phone test; changed 2026-12-05).
+
+#### B4 – The big kcal number fills its column, at most 64
+Source: issue ("Die große kcal-Zahl wird kleiner … Die übrigen Schriftgrößen bleiben wie heute"); user 2026-12-05, B-Q4 ("soll den Platz füllen und die Größe entsprechend anpassen"); user 2026-12-05, phone test (the number a bit bigger; cap 64: "ich denke schon").
+Changed 2026-12-05: longer numbers shrink to fit the kcal column instead of keeping 56.
+Changed 2026-12-05 (phone test): the upper limit rises from 56 to 64.
+The big number stands on one line and fills the width of the kcal column: it is as large as fits, but never larger than 64. It never runs into the macro column, never wraps, and is never cut off.
+| Big number shown              | Font size                                      |
+| ----------------------------- | ---------------------------------------------- |
+| 900 (kcal übrig)              | 64                                             |
+| +113 (kcal drüber)            | 64                                             |
+| 0                             | 64                                             |
+| 270 (kcal übrig nach Plan)    | 64                                             |
+| 2.211 (view Gegessen)         | 64 if it fits the column, else smaller to fit  |
+| 1.250 or +1.250               | 64 if it fits the column, else smaller to fit  |
+| +12.500                       | 64 if it fits the column; smaller only where it does not fit at 64, e.g. on a 360 wide screen |
+A wider column (a wider screen) never makes the number larger than 64.
+All other texts of the card keep today's size, "Pausentag" included (the mock's smaller "Pausentag" does not apply).
+Phone only: whether the size reads calm on a small and on a large phone.
+
+#### B5 – The bars keep their thickness
+Source: issue ("Die Balken behalten die Dicke von heute: kcal 10, Makros 7").
+Then: the kcal bar is 10 thick and each macro bar 7, as today.
+
+### Farben
+
+#### B6 – The macro bars stay coloured
+Source: issue ("Die Makro-Balken bleiben wie heute: farbige Balken, Ziel-Striche in Lime … Der Mock zeigt sie grau mit weißem Strich, das gilt nicht"); notes 2026-11-19.
+Then: each macro bar fills in its macro colour and its target mark is lime, as today.
+Not: grey macro bars, white target marks.
+Phone only: the tones.
+
+#### B7 – Orange is the warning colour for "drüber" on the budget card
+Source: issue ("Orange statt Pink ist der Warnton für „drüber“, bei der Zahl und beim Überlauf der Balken"; "Der Ton ist in allen Designs fest orange, auch in „Individuell“"); notes 2026-11-20; K22, K23 (which weight goals warn); mock (Gegessen view, pause day).
+| Weight goal | Day                              | View     | Big number              | Part of the kcal bar over the budget |
+| ----------- | -------------------------------- | -------- | ----------------------- | ------------------------------------ |
+| Abnehmen    | drüber                           | Übrig    | "+113", orange          | orange                               |
+| Halten      | drüber                           | Übrig    | "+113", orange          | orange                               |
+| Zunehmen    | drüber                           | Übrig    | "+113", not orange      | not orange                           |
+| Abnehmen    | drüber                           | Gegessen | "2.211", not orange     | orange                               |
+| Abnehmen    | unter                            | Übrig    | "900", not orange       | no such part                         |
+| Abnehmen    | 2.098 eaten (exactly the budget) | Übrig    | "0", not orange         | no such part                         |
+| Abnehmen    | pause day, 2.211 eaten           | —        | "Pausentag", not orange | no orange                            |
+Macro bars (weight goal "Abnehmen"): Eiweiß 120 g eaten of 100 g → the part of the Eiweiß bar over its target is orange; 80 g of 100 g → no orange.
+The orange stays the same in every design, "Individuell" included, also when that design's signal colour is another.
+Nothing on the budget card is pink.
+Phone only: the exact tone.
+
+#### B8 – The kcal and macros tiles warn in orange too
+Retired 2026-12-05: the small dashboard tiles are reworked separately, outside #1006 (user 2026-12-05, scope).
+
+### Bewegung
+
+#### B9 – Soft spring motion on the budget card
+Source: issue ("Sanfte Federanimationen mit wenig Überschwingen: Die Details klappen weich auf, die Zusatzzeilen federn herein. Die Balken gleiten auf neue Werte. Das Wort am Tagestyp-Knopf springt auf. Knöpfe geben beim Drücken leicht nach."; "Die Punkte unten gehen deshalb auf die Kacheln über"); notes 2026-11-19.
+Changed 2026-12-05: the small dashboard tiles are no longer part of it (user 2026-12-05, scope).
+- When I open the details, the card grows softly to its new height and the extra lines spring in; closing shrinks it the same way.
+- When I add or remove an entry, every kcal and macro bar on the budget card glides to its new value.
+- When I tap "Training" or "Pause" on the budget card, the word on the pressed button springs open.
+- A button on the card gives slightly while I press it.
+- The arrow of "Details ⌄" turns while the card opens or closes.
+After the motion settles, the screen shows the same as without motion (B1–B7, B11, B12).
+Phone only: how the motion feels, the small overshoot, and that it reads as calm.
+
+#### B10 – "Bewegung reduzieren" turns the motion off
+Source: issue ("Bei „Bewegung reduzieren“ entfallen alle Animationen").
+Given: the phone's setting to reduce motion is on.
+When: I open or close the details, add an entry, or tap "Training".
+Then: the new state shows at once in the next frame: the card at its full new height with all extra lines, the bars at their new values, the word on the button, the arrow turned.
+And: no button shrinks while pressed.
+This covers the motions of B9. The blinking of R10 is not part of it.
