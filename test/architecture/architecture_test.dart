@@ -2,6 +2,15 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'architecture_baseline.dart';
 import 'architecture_rules.dart';
+import 'look_baseline.dart';
+import 'look_rules.dart';
+
+final List<ArchitectureRule> _rules = [...architectureRules, ...lookRules];
+
+final Map<String, Map<String, int>> _baseline = {
+  ...architectureBaseline,
+  ...lookBaseline,
+};
 
 void main() {
   late List<String> featureOrder;
@@ -31,22 +40,24 @@ void main() {
   });
 
   test('the baseline names only known rules', () {
-    final ruleIds = architectureRules.map((rule) => rule.id).toSet();
-    expect(architectureBaseline.keys.toSet().difference(ruleIds), isEmpty);
+    final ruleIds = _rules.map((rule) => rule.id).toSet();
+    expect(ruleIds.length, _rules.length, reason: 'Two rules share an id.');
+    expect(_baseline.keys.toSet().difference(ruleIds), isEmpty);
   });
 
   group('architecture rule', () {
-    for (final rule in architectureRules) {
+    for (final rule in _rules) {
       test(rule.id, () {
         final problems = _compareWithBaseline(
           rule.check(project),
-          architectureBaseline[rule.id] ?? const {},
+          _baseline[rule.id] ?? const {},
         );
         if (problems.isEmpty) return;
         fail(
           'architecture/${rule.rule}\n\n${problems.join('\n')}\n\n'
           'NEW: fix the code. NEVER add it to '
-          'test/architecture/architecture_baseline.dart.\n'
+          'test/architecture/architecture_baseline.dart or '
+          'test/architecture/look_baseline.dart.\n'
           'FIXED: lower or remove the entry in the baseline.',
         );
       });
