@@ -1,3 +1,5 @@
+import 'dart:developer' show log;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:yamt/features/inventory/application/inventory_migration_pass.dart';
 import 'package:yamt/features/inventory/data/inventory_item_migration.dart';
@@ -53,7 +55,17 @@ bool _isUnmarkedDirectEat(InventoryItem item) =>
 
 Future<void> _migrateStored(InventoryItemStoredUpdater updater) async {
   for (final id in updater.unmigratedIds.toList()) {
-    await updater.updateStored(id, _fieldOntoStored);
+    try {
+      await updater.updateStored(id, _fieldOntoStored);
+    } on Object catch (error, stackTrace) {
+      // The item stays unmigrated; the next start tries it again.
+      log(
+        'Old stored item $id stays unmigrated.',
+        name: 'InventoryOldRowsMigration',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
   }
 }
 

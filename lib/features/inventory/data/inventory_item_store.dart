@@ -72,8 +72,8 @@ abstract interface class InventoryItemRecentManualStore {
 abstract interface class InventoryItemStoredUpdateStore {
   /// Reads the item [id] from the server, calls [change] with its stored
   /// content and writes the content it returns, all in one transaction.
-  /// False when nothing was written: the item is gone, [change] gave null,
-  /// or the transaction failed (offline).
+  /// False when nothing was written: the item is gone or [change] gave null.
+  /// Throws when the transaction fails, as it does offline.
   Future<bool> updateStored({
     required String householdId,
     required String id,
@@ -154,26 +154,16 @@ class FirestoreInventoryItemStore
     required String householdId,
     required String id,
     required Map<String, dynamic>? Function(Map<String, dynamic> stored) change,
-  }) async {
+  }) {
     final collection = householdCollection(householdId);
     final reference = collection.reference.doc(id);
-    try {
-      return await _firestore.runTransaction((transaction) async {
-        final stored = await collection.open(await transaction.get(reference));
-        final next = stored == null ? null : change(stored);
-        if (next == null) return false;
-        transaction.set(reference, await collection.seal(id, next));
-        return true;
-      });
-    } on Object catch (error, stackTrace) {
-      log(
-        'Could not update inventory item $id of household $householdId.',
-        name: _storeLogName,
-        error: error,
-        stackTrace: stackTrace,
-      );
-      return false;
-    }
+    return _firestore.runTransaction((transaction) async {
+      final stored = await collection.open(await transaction.get(reference));
+      final next = stored == null ? null : change(stored);
+      if (next == null) return false;
+      transaction.set(reference, await collection.seal(id, next));
+      return true;
+    });
   }
 
   @override
