@@ -8,6 +8,7 @@ import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/utils/text_measure.dart';
 import 'package:yamt/features/diary/presentation/models/diary_budget_card_data.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_card_keys.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_press_scale.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_burn_week_card/diary_daily_budget_details_sheet.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -52,25 +53,27 @@ class DiaryBudgetLedger extends StatelessWidget {
             if (details != null)
               Align(
                 alignment: AlignmentDirectional.centerEnd,
-                child: TextButton(
-                  key: DiaryBudgetCardKeys.allDaysLink,
-                  style: TextButton.styleFrom(
-                    foregroundColor: colors.muted,
-                    minimumSize: const Size(0, AppSizes.minTapTarget),
-                    textStyle: Theme.of(context).textTheme.labelMedium
-                        ?.copyWith(
-                          fontFamily: AppFonts.geist,
-                          fontWeight: FontWeight.w600,
-                          decoration: TextDecoration.underline,
-                        ),
+                child: DiaryBudgetPressScale(
+                  child: TextButton(
+                    key: DiaryBudgetCardKeys.allDaysLink,
+                    style: TextButton.styleFrom(
+                      foregroundColor: colors.muted,
+                      minimumSize: const Size(0, AppSizes.minTapTarget),
+                      textStyle: Theme.of(context).textTheme.labelMedium
+                          ?.copyWith(
+                            fontFamily: AppFonts.geist,
+                            fontWeight: FontWeight.w600,
+                            decoration: TextDecoration.underline,
+                          ),
+                    ),
+                    onPressed: () => showDiaryDailyBudgetDetailsSheet(
+                      context: context,
+                      data: details,
+                      numberFormat: numberFormat,
+                      plannedKcal: data.countsPlans ? planned : null,
+                    ),
+                    child: Text(l10n.diaryBudgetAllDays),
                   ),
-                  onPressed: () => showDiaryDailyBudgetDetailsSheet(
-                    context: context,
-                    data: details,
-                    numberFormat: numberFormat,
-                    plannedKcal: data.countsPlans ? planned : null,
-                  ),
-                  child: Text(l10n.diaryBudgetAllDays),
                 ),
               ),
           ],

@@ -3392,8 +3392,6 @@
   "diaryWeekDayEmpty": "leer",
   "diaryWeekDayOver": "+{kcal}",
   "diaryWeekDayUnder": "−{kcal}",
-  "diaryBudgetCarryoverChipLess": "{goal} − {kcal} aus der Woche",
-  "diaryBudgetCarryoverChipMore": "{goal} + {kcal} aus der Woche",
   "diaryBudgetPlannedCountedRow": "Geplant · eingerechnet",
   "diaryBudgetOverRow": "Drüber",
   "diaryBudgetAllDays": "Alle Tage",

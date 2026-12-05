@@ -27,6 +27,21 @@ double measureLineWidth(BuildContext context, InlineSpan span) {
 double measureTextWidth(BuildContext context, String text, TextStyle? style) =>
     measureLineWidth(context, _plainSpan(context, text, style));
 
+/// Distance from the top of [text] set on one line in [style] to its
+/// baseline, as `Text(text, style: style)` sets it.
+double measureTextAscent(BuildContext context, String text, TextStyle? style) {
+  final painter = _painter(
+    context,
+    _plainSpan(context, text, style),
+    maxLines: 1,
+  )..layout();
+  try {
+    return painter.computeDistanceToActualBaseline(TextBaseline.alphabetic);
+  } finally {
+    painter.dispose();
+  }
+}
+
 /// Whether [text] set in [style] fits [maxWidth] by [maxHeight] in at most
 /// [maxLines] lines without breaking inside a word.
 ///

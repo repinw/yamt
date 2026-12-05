@@ -19,7 +19,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 /// Right column of the budget card: protein, carbs, and fat, each with the
 /// grams left (or over, or eaten) and a thin line. The macro with the
 /// lowest share of its target takes its color, or every macro when the user
-/// picked "Makros immer bunt"; over shows red only in the line.
+/// picked "Makros immer bunt"; over shows orange only in the line.
 class DiaryBudgetMacroColumn extends StatelessWidget {
   /// Creates the column.
   const new({
@@ -101,6 +101,17 @@ class DiaryBudgetMacroColumn extends StatelessWidget {
       },
     );
   }
+}
+
+/// How far the top of a macro's name stands below the top of the macro
+/// column: the grams beside it rise higher above the shared baseline. The
+/// kcal block is centered from the name's top, so it takes this as its top
+/// inset. At large text the grams may stand under the name, so there it is 0.
+double diaryBudgetMacroNameInset(BuildContext context) {
+  if (isLargeText(context)) return 0;
+  final name = measureTextAscent(context, 'M', _nameStyle(context));
+  final value = measureTextAscent(context, '0', _valueStyle(context));
+  return math.max(0, value - name);
 }
 
 TextStyle? _nameStyle(BuildContext context) =>
@@ -199,6 +210,8 @@ class _MacroRow extends StatelessWidget {
           target: isPauseDay ? null : macro.target,
           scaleKcal: macro.target,
           compact: true,
+          overColor: colors.over,
+          partKeys: DiaryBudgetCardKeys.macroBar(macro.kind),
           eatenColor: isPauseDay
               ? colors.muted
               : isPlannedDay

@@ -96,6 +96,9 @@ abstract final class AppDurations {
   /// How long a snack bar stays on screen.
   static const Duration snackBar = Duration(seconds: 4);
 
+  /// How long a soft spring motion takes to settle.
+  static const Duration spring = Duration(milliseconds: 600);
+
   /// Expansion duration for compact metric controls.
   static const Duration compactMetricExpansion = Duration(milliseconds: 220);
 

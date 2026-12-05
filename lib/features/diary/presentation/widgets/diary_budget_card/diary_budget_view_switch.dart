@@ -6,6 +6,7 @@ import 'package:yamt/core/theme/app_fonts.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_card_keys.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_press_scale.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// "Übrig | Gegessen": whether the card's numbers show what is left or what
@@ -85,34 +86,38 @@ class _ViewSegment extends StatelessWidget {
       button: true,
       selected: selected,
       onTap: onTap,
-      child: AppInkWell(
-        onTap: onTap,
-        customBorder: const StadiumBorder(),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: AppSizes.minTapTarget),
-          child: Center(
-            widthFactor: 1,
-            child: DecoratedBox(
-              decoration: ShapeDecoration(
-                color: selected ? colors.tile : Colors.transparent,
-                shape: const StadiumBorder(),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    minHeight:
-                        AppBudgetCard.viewSwitch -
-                        2 * AppBudgetCard.viewSwitchInset,
+      child: DiaryBudgetPressScale(
+        child: AppInkWell(
+          onTap: onTap,
+          customBorder: const StadiumBorder(),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: AppSizes.minTapTarget),
+            child: Center(
+              widthFactor: 1,
+              child: DecoratedBox(
+                decoration: ShapeDecoration(
+                  color: selected ? colors.tile : Colors.transparent,
+                  shape: const StadiumBorder(),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
                   ),
-                  child: Center(
-                    widthFactor: 1,
-                    child: Text(
-                      label,
-                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        fontFamily: AppFonts.geist,
-                        fontWeight: FontWeight.w600,
-                        color: selected ? colors.ink : colors.muted,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      minHeight:
+                          AppBudgetCard.viewSwitch -
+                          2 * AppBudgetCard.viewSwitchInset,
+                    ),
+                    child: Center(
+                      widthFactor: 1,
+                      child: Text(
+                        label,
+                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          fontFamily: AppFonts.geist,
+                          fontWeight: FontWeight.w600,
+                          color: selected ? colors.ink : colors.muted,
+                        ),
                       ),
                     ),
                   ),

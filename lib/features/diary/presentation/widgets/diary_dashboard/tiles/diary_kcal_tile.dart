@@ -132,7 +132,7 @@ DiaryKcalTileView _view(
     );
   }
 
-  final (:value, :unit, :color, amount: _) = diaryBudgetKcalTexts(
+  final (:value, :unit, :color) = diaryBudgetKcalTexts(
     context,
     data: data,
     showEaten: showEaten,

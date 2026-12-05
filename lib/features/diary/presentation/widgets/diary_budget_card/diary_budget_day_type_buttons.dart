@@ -1,12 +1,16 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_budget_card_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/core/theme/app_fonts.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/utils/app_spring_curve.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/features/diary/domain/diary_day_type.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_card_keys.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_press_scale.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_day_type_labels.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -59,8 +63,8 @@ class DiaryBudgetDayTypeButtons extends StatelessWidget {
   }
 }
 
-/// Round training or pause button; pressed, it widens and shows its word.
-/// [hitPadding] widens the tap area past the visible button.
+/// Round training or pause button; pressed, its word springs open at its
+/// side. [hitPadding] widens the tap area past the visible button.
 class _DayTypeButton extends StatelessWidget {
   const new({
     required this.type,
@@ -80,63 +84,86 @@ class _DayTypeButton extends StatelessWidget {
     final colors = FoodLabelColors.of(context);
     final foreground = selected ? colors.tile : colors.muted;
 
+    // Pressed, the button opens from its round shape on a soft spring.
+    Widget pill(double open) => DecoratedBox(
+      decoration: ShapeDecoration(
+        color: selected ? colors.ink : colors.paper,
+        shape: const StadiumBorder(),
+      ),
+      child: Padding(
+        padding: EdgeInsetsDirectional.only(start: AppSpacing.xs * open),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minWidth: AppBudgetCard.dayButton,
+            minHeight: AppBudgetCard.dayButton,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                diaryBudgetDayTypeIcon(type),
+                size: AppBudgetCard.dayIcon,
+                color: foreground,
+              ),
+              if (selected)
+                ClipRect(
+                  key: DiaryBudgetCardKeys.dayTypeWord(type),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    widthFactor: math.max(0, open),
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.only(
+                        start: AppSpacing.xxs,
+                        end: AppSpacing.md,
+                      ),
+                      child: Text(
+                        diaryDayTypeShortLabel(type, l10n),
+                        style: Theme.of(context).textTheme.labelMedium
+                            ?.copyWith(
+                              fontFamily: AppFonts.geist,
+                              fontWeight: FontWeight.w600,
+                              color: foreground,
+                            ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+
     return Semantics(
       button: true,
       selected: selected,
       label: diaryDayTypeLabel(type, l10n),
       onTap: onTap,
       excludeSemantics: true,
-      child: AppInkWell(
-        key: DiaryBudgetCardKeys.dayTypeButton(type),
-        onTap: onTap,
-        customBorder: const StadiumBorder(),
-        child: Padding(
-          padding: hitPadding,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: AppSizes.minTapTarget),
-            child: Center(
-              widthFactor: 1,
-              child: DecoratedBox(
-                decoration: ShapeDecoration(
-                  color: selected ? colors.ink : colors.paper,
-                  shape: const StadiumBorder(),
-                ),
-                child: Padding(
-                  padding: selected
-                      ? const EdgeInsetsDirectional.only(
-                          start: AppSpacing.xs,
-                          end: AppSpacing.md,
-                        )
-                      : EdgeInsets.zero,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      minWidth: AppBudgetCard.dayButton,
-                      minHeight: AppBudgetCard.dayButton,
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      spacing: AppSpacing.xxs,
-                      children: [
-                        Icon(
-                          diaryBudgetDayTypeIcon(type),
-                          size: AppBudgetCard.dayIcon,
-                          color: foreground,
-                        ),
-                        if (selected)
-                          Text(
-                            diaryDayTypeShortLabel(type, l10n),
-                            style: Theme.of(context).textTheme.labelMedium
-                                ?.copyWith(
-                                  fontFamily: AppFonts.geist,
-                                  fontWeight: FontWeight.w600,
-                                  color: foreground,
-                                ),
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
+      child: DiaryBudgetPressScale(
+        child: AppInkWell(
+          key: DiaryBudgetCardKeys.dayTypeButton(type),
+          onTap: onTap,
+          customBorder: const StadiumBorder(),
+          child: Padding(
+            padding: hitPadding,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                minHeight: AppSizes.minTapTarget,
+              ),
+              child: Center(
+                widthFactor: 1,
+                child: selected
+                    ? TweenAnimationBuilder<double>(
+                        tween: Tween(begin: 0, end: 1),
+                        duration: MediaQuery.disableAnimationsOf(context)
+                            ? Duration.zero
+                            : AppDurations.spring,
+                        curve: const AppSpringCurve(),
+                        builder: (context, open, _) => pill(open),
+                      )
+                    : pill(0),
               ),
             ),
           ),

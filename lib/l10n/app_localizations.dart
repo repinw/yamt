@@ -11557,18 +11557,6 @@ abstract class AppLocalizations {
   /// **'−{kcal}'**
   String diaryWeekDayUnder(String kcal);
 
-  /// Chip under the budget: goal minus the carryover taken from the week.
-  ///
-  /// In en, this message translates to:
-  /// **'{goal} − {kcal} from the week'**
-  String diaryBudgetCarryoverChipLess(String goal, String kcal);
-
-  /// Chip under the budget: goal plus the carryover added from the week.
-  ///
-  /// In en, this message translates to:
-  /// **'{goal} + {kcal} from the week'**
-  String diaryBudgetCarryoverChipMore(String goal, String kcal);
-
   /// No description provided for @diaryBudgetPlannedCountedRow.
   ///
   /// In en, this message translates to:

@@ -6987,16 +6987,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String diaryBudgetCarryoverChipLess(String goal, String kcal) {
-    return '$goal − $kcal from the week';
-  }
-
-  @override
-  String diaryBudgetCarryoverChipMore(String goal, String kcal) {
-    return '$goal + $kcal from the week';
-  }
-
-  @override
   String get diaryBudgetPlannedCountedRow => 'Planned · counted';
 
   @override

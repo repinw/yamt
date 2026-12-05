@@ -5,14 +5,8 @@ import 'package:yamt/features/diary/presentation/models/diary_budget_card_data.d
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// What the big kcal number of the budget card shows on a day that is not
-/// a pause day: the value as text, the unit under it, its color, and
-/// the amount behind the value.
-typedef DiaryBudgetKcalTexts = ({
-  String value,
-  String unit,
-  Color color,
-  double amount,
-});
+/// a pause day: the value as text, the unit under it, and its color.
+typedef DiaryBudgetKcalTexts = ({String value, String unit, Color color});
 
 /// The big kcal number of [data]: the kcal left (or over, in the error color
 /// when going over is a miss), or with [showEaten] the kcal eaten with the
@@ -54,6 +48,5 @@ DiaryBudgetKcalTexts diaryBudgetKcalTexts(
         : data.isPlannedDay
         ? colors.plan
         : colors.accentText,
-    amount: showEaten ? counted : left,
   );
 }

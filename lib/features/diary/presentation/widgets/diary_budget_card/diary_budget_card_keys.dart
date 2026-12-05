@@ -7,11 +7,41 @@ abstract final class DiaryBudgetCardKeys {
   /// The card.
   static const card = ValueKey<String>('diary-budget-card');
 
-  /// The "Details" chip.
+  /// The "Details" button of the last row.
   static const detailsChip = ValueKey<String>('diary-budget-details-chip');
 
-  /// The "Nach Plan" chip.
+  /// The "Nach Plan" button of the last row.
   static const afterPlanChip = ValueKey<String>('diary-budget-after-plan-chip');
+
+  /// The last row of the card.
+  static const lastRow = ValueKey<String>('diary-budget-last-row');
+
+  /// The arrow of the "Details" button.
+  static const detailsArrow = ValueKey<String>('diary-budget-details-arrow');
+
+  /// The left column: big number, its words and the kcal bar.
+  static const kcalColumn = ValueKey<String>('diary-budget-kcal-column');
+
+  /// The track of the kcal bar.
+  static const kcalBar = ValueKey<String>('diary-budget-kcal-bar');
+
+  /// The eaten part of the kcal bar.
+  static const kcalBarEaten = ValueKey<String>('diary-budget-kcal-bar-eaten');
+
+  /// The part of the kcal bar over the budget.
+  static const kcalBarOver = ValueKey<String>('diary-budget-kcal-bar-over');
+
+  /// The keys of the bar of the macro [kind].
+  static ({Key bar, Key eaten, Key over}) macroBar(DiaryBudgetMacroKind kind) =>
+      (
+        bar: ValueKey<String>('diary-budget-macro-bar-${kind.name}'),
+        eaten: ValueKey<String>('diary-budget-macro-bar-eaten-${kind.name}'),
+        over: ValueKey<String>('diary-budget-macro-bar-over-${kind.name}'),
+      );
+
+  /// The word on the pressed day type button of [type].
+  static ValueKey<String> dayTypeWord(DiaryDayType type) =>
+      ValueKey<String>('diary-budget-day-type-word-${type.name}');
 
   /// The "Übrig" or, when [eaten], the "Gegessen" segment.
   static ValueKey<String> viewSegment({required bool eaten}) =>

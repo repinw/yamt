@@ -4713,30 +4713,6 @@
       }
     }
   },
-  "diaryBudgetCarryoverChipLess": "{goal} − {kcal} from the week",
-  "@diaryBudgetCarryoverChipLess": {
-    "description": "Chip under the budget: goal minus the carryover taken from the week.",
-    "placeholders": {
-      "goal": {
-        "type": "String"
-      },
-      "kcal": {
-        "type": "String"
-      }
-    }
-  },
-  "diaryBudgetCarryoverChipMore": "{goal} + {kcal} from the week",
-  "@diaryBudgetCarryoverChipMore": {
-    "description": "Chip under the budget: goal plus the carryover added from the week.",
-    "placeholders": {
-      "goal": {
-        "type": "String"
-      },
-      "kcal": {
-        "type": "String"
-      }
-    }
-  },
   "diaryBudgetPlannedCountedRow": "Planned · counted",
   "diaryBudgetOverRow": "Over",
   "diaryBudgetAllDays": "All days",
