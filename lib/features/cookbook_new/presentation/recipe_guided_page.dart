@@ -20,6 +20,8 @@ import 'package:yamt/features/cookbook_new/presentation/widgets/'
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'recipe_guided_name_step.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
+    'recipe_guided_progress.dart';
+import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'recipe_guided_steps_step.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -33,6 +35,9 @@ class RecipeGuidedPage extends ConsumerStatefulWidget {
 
   /// Key of the close and back button.
   static const leaveKey = ValueKey<String>('recipe-guided-leave');
+
+  /// Key of the progress bar under the title.
+  static const ValueKey<String> progressKey = RecipeGuidedProgress.barKey;
 
   /// Key of the main button.
   static const nextKey = ValueKey<String>('recipe-guided-next');
@@ -228,6 +233,7 @@ class _RecipeGuidedPageState extends ConsumerState<RecipeGuidedPage> {
                     : Icons.arrow_back_rounded,
                 onLeave: isBusy ? null : () => _leave(hasUnsaved: hasUnsaved),
               ),
+              RecipeGuidedProgress(filled: _page + 1),
               Expanded(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.all(AppSpacing.xl),
