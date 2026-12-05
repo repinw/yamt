@@ -23,7 +23,10 @@ changes.
   Übertrag"), stored per account in the calorie goal settings (default
   "Anzeigen"), and `WeekBalance`, the seven days of
   a goal run with their budget and carryover, which the diary's week card
-  and the week overview read.
+  and the week overview read. Each day also keeps the balance it brings in
+  and the days left of the full seven-day run (also when a new goal cut the
+  run short), so the diary's budget details explain the carryover
+  from it without computing it again.
 - The carryover rule and its limit: the balance of the finished days of the
   run, spread over the days left, at most 20 % of the day's goal and 350 kcal
   in both directions, and never below 1.200 kcal

@@ -35,6 +35,8 @@ class WeekBalanceDay {
     required this.eatenKcal,
     required this.hasEntries,
     required this.isPauseDay,
+    required this.balanceBeforeKcal,
+    required this.daysLeft,
     required this.carryoverKcal,
   });
 
@@ -59,8 +61,19 @@ class WeekBalanceDay {
   /// Whether the day is a pause day.
   final bool isPauseDay;
 
+  /// The balance the run brings into the day: goal minus eaten of the days
+  /// before it, the coming ones assumed (see [WeekBalance]).
+  final double balanceBeforeKcal;
+
+  /// The days of the full seven-day run from this one to its end, this one
+  /// included: what the carryover is spread over, also in a run that a new
+  /// goal cut short (see [WeekBalance.days]).
+  final int daysLeft;
+
   /// What the week adds to the goal or takes from it; 0 unless the mode
   /// carries over. For a day after today it is the preview.
+  /// [CalorieBudgetCalculator.distributeCarryover] spreads
+  /// [balanceBeforeKcal] over [daysLeft] into it.
   final double carryoverKcal;
 
   /// What the day is measured against: the goal and the carryover.
@@ -68,6 +81,15 @@ class WeekBalanceDay {
 
   /// Eaten minus the budget: positive when more was eaten.
   double get differenceKcal => eatenKcal - budgetKcal;
+
+  /// What the day adds to the balance once it is finished: goal minus eaten,
+  /// and nothing for a pause day or a day without entries.
+  double get finishedBalanceKcal => _finishedBalanceOf(
+    goalKcal: goalKcal,
+    eatenKcal: eatenKcal,
+    hasEntries: hasEntries,
+    isPauseDay: isPauseDay,
+  );
 
   /// Whether the day is off its budget by at least [weekBalanceNoticeKcal].
   bool get isOffBudget => differenceKcal.abs() >= weekBalanceNoticeKcal;
@@ -80,6 +102,8 @@ class WeekBalanceDay {
       other.eatenKcal == eatenKcal &&
       other.hasEntries == hasEntries &&
       other.isPauseDay == isPauseDay &&
+      other.balanceBeforeKcal == balanceBeforeKcal &&
+      other.daysLeft == daysLeft &&
       other.carryoverKcal == carryoverKcal;
 
   @override
@@ -89,6 +113,8 @@ class WeekBalanceDay {
     eatenKcal,
     hasEntries,
     isPauseDay,
+    balanceBeforeKcal,
+    daysLeft,
     carryoverKcal,
   );
 }
@@ -123,10 +149,12 @@ class WeekBalance {
     final normalizedToday = normalizeLocalDay(today);
     final resolved = <WeekBalanceDay>[];
     for (final (index, day) in days.indexed) {
+      final balanceBefore = balance;
+      final daysLeft = days.length - index;
       final carryover = mode.carriesOver && !day.isPauseDay
           ? CalorieBudgetCalculator.distributeCarryover(
-              carryoverKcal: balance,
-              remainingDays: days.length - index,
+              carryoverKcal: balanceBefore,
+              remainingDays: daysLeft,
               baseGoalKcal: day.goalKcal,
             )
           : 0.0;
@@ -144,6 +172,8 @@ class WeekBalance {
           eatenKcal: day.eatenKcal,
           hasEntries: day.hasEntries,
           isPauseDay: day.isPauseDay,
+          balanceBeforeKcal: balanceBefore,
+          daysLeft: daysLeft,
           carryoverKcal: carryover,
         ),
       );
@@ -184,6 +214,23 @@ class WeekBalance {
       day.isOffBudget &&
       (day.differenceKcal > 0) == overIsMiss;
 
+  /// Whether Schutzregel C cut the share of a negative balance that [day]
+  /// gets. Only the mode that carries over cuts; a capped plus, and a pause
+  /// day with no carryover, are no cuts.
+  bool isCarryoverCut(WeekBalanceDay day) {
+    if (!mode.carriesOver || day.isPauseDay || day.balanceBeforeKcal >= 0) {
+      return false;
+    }
+    final shareKcal = day.balanceBeforeKcal / day.daysLeft;
+    return shareKcal.abs() > day.carryoverKcal.abs() + 0.5;
+  }
+
+  /// The days of the run before [day].
+  Iterable<WeekBalanceDay> daysBefore(DateTime day) {
+    final normalizedDay = normalizeLocalDay(day);
+    return days.where((candidate) => candidate.date.isBefore(normalizedDay));
+  }
+
   /// The day of [day], or null when it is no day of the run.
   WeekBalanceDay? dayOf(DateTime day) {
     for (final candidate in days) {
@@ -219,15 +266,29 @@ double _balanceOf(
   required DateTime today,
   required bool isTodayClosed,
 }) {
-  if (day.isPauseDay) {
-    return 0;
-  }
   if (day.date.isBefore(today) ||
       (isTodayClosed && isSameLocalDay(day.date, today))) {
-    return day.hasEntries ? day.goalKcal - day.eatenKcal : 0;
+    return _finishedBalanceOf(
+      goalKcal: day.goalKcal,
+      eatenKcal: day.eatenKcal,
+      hasEntries: day.hasEntries,
+      isPauseDay: day.isPauseDay,
+    );
+  }
+  if (day.isPauseDay) {
+    return 0;
   }
   final counted = isSameLocalDay(day.date, today)
       ? math.max(day.eatenKcal, budget)
       : budget;
   return day.goalKcal - counted;
 }
+
+/// What a finished day adds to the balance: goal minus eaten, and nothing for
+/// a pause day or a day without entries.
+double _finishedBalanceOf({
+  required double goalKcal,
+  required double eatenKcal,
+  required bool hasEntries,
+  required bool isPauseDay,
+}) => isPauseDay || !hasEntries ? 0 : goalKcal - eatenKcal;

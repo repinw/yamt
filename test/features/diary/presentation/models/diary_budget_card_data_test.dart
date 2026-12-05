@@ -219,6 +219,8 @@ void main() {
             eatenKcal: 0,
             hasEntries: false,
             isPauseDay: false,
+            balanceBeforeKcal: 0,
+            daysLeft: 1,
             carryoverKcal: 0,
           ),
       ],
