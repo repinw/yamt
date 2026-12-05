@@ -109,14 +109,19 @@ abstract final class KochmodusActionFlow {
   ) async {
     final l10n = AppLocalizations.of(context)!;
     final food = line.pictureItem?.name;
+    final estimate = switch (line.weight) {
+      CookWeightEstimated(:final grams) => grams,
+      CookWeightMissing() => line.recipeEstimate?.amount,
+      _ => null,
+    };
     final (hint, sub) = switch (line.weight) {
-      CookWeightEstimated(:final grams) => (
-        grams,
+      _ when estimate != null => (
+        estimate,
         food == null
-            ? l10n.kochmodusWeighRecipeEstimate(grams)
+            ? l10n.kochmodusWeighRecipeEstimate(estimate)
             : l10n.kochmodusCookLineSub(
                 food,
-                l10n.kochmodusWeighRecipeEstimate(grams),
+                l10n.kochmodusWeighRecipeEstimate(estimate),
               ),
       ),
       CookWeightWeighed(:final grams) => (grams, food),
