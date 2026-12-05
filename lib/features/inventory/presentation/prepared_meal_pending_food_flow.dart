@@ -1,5 +1,3 @@
-import 'dart:developer' show log;
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,6 +9,8 @@ import 'package:yamt/features/inventory/domain/inventory_item_eat_request.dart';
 import 'package:yamt/features/inventory/domain/inventory_manual_add_amount_service.dart';
 import 'package:yamt/features/inventory/presentation/controllers/'
     'inventory_items_controller.dart';
+import 'package:yamt/features/inventory/presentation/controllers/'
+    'manual_product_save_controller.dart';
 import 'package:yamt/features/inventory/presentation/'
     'inventory_manual_product_save_flow.dart';
 import 'package:yamt/features/inventory/presentation/inventory_stock_amount_flow.dart';
@@ -169,21 +169,9 @@ abstract final class PreparedMealPendingFoodFlow {
   /// Takes a food that [fill] added out of the Vorrat again, for a caller
   /// that uses it only later and then does not.
   static Future<void> remove(ProviderContainer container, String itemId) async {
-    // Without a listener the controller is gone before the delete is written.
-    final keep = container.listen(inventoryItemsControllerProvider, (_, _) {});
-    try {
-      final removed = await container
-          .read(inventoryItemsControllerProvider.notifier)
-          .deleteItem(itemId);
-      if (!removed) {
-        log(
-          'The food added for a row stayed in the Vorrat.',
-          name: 'PreparedMealPendingFoodFlow',
-        );
-      }
-    } finally {
-      keep.close();
-    }
+    await container
+        .read(manualProductSaveControllerProvider.notifier)
+        .remove(itemId);
   }
 
   // [item] kept in pieces without a piece weight takes the one the cook

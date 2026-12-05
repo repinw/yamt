@@ -251,6 +251,29 @@ void main() {
       expect(inventory.watches, 1);
     },
   );
+
+  test('remove deletes the item and reports it', () async {
+    final inventory = _MemoryInventory([]);
+    final container = containerOf(inventory);
+    final outcome = await saveWith(container);
+    await pumpEventQueue();
+
+    final removed = await container
+        .read(manualProductSaveControllerProvider.notifier)
+        .remove(outcome.item!.id);
+
+    expect(removed, isTrue);
+    expect(inventory.items, isEmpty);
+  });
+
+  test('remove returns false for an unknown id', () async {
+    final inventory = _MemoryInventory([]);
+    final removed = await containerOf(inventory)
+        .read(manualProductSaveControllerProvider.notifier)
+        .remove('missing');
+
+    expect(removed, isFalse);
+  });
 }
 
 class _GatedCatalog extends FakeGlobalFoodItemRepository {

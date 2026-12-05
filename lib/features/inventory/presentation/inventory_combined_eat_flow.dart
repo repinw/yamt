@@ -14,6 +14,7 @@ import 'package:yamt/features/inventory/domain/inventory_item_eat_request.dart';
 import 'package:yamt/features/inventory/domain/inventory_manual_add_amount_service.dart';
 import 'package:yamt/features/inventory/presentation/controllers/inventory_item_eat_controller.dart';
 import 'package:yamt/features/inventory/presentation/controllers/inventory_items_controller.dart';
+import 'package:yamt/features/inventory/presentation/controllers/manual_product_save_controller.dart';
 import 'package:yamt/features/inventory/presentation/controllers/prepared_meals_controller.dart';
 import 'package:yamt/features/inventory/presentation/inventory_item_eat_flow.dart';
 import 'package:yamt/features/inventory/presentation/inventory_low_stock_flow.dart';
@@ -93,7 +94,7 @@ abstract final class InventoryCombinedEatFlow {
             entry: entry,
           );
           if (undone) {
-            await _deleteAll(inventory, added);
+            await _deleteAll(container, added);
           }
           return undone;
         },
@@ -116,7 +117,7 @@ abstract final class InventoryCombinedEatFlow {
       for (final food in foods) {
         await eating.discard(food.pending.id);
       }
-      await _deleteAll(inventory, added);
+      await _deleteAll(container, added);
       messenger.showAppSnackBar(
         l10n.eatPageCombineFailed,
         tone: AppSnackBarTone.error,
@@ -140,7 +141,6 @@ abstract final class InventoryCombinedEatFlow {
     final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
     final container = ref.container;
-    final inventory = container.read(inventoryItemsControllerProvider.notifier);
     final mealsSubscription = container.listen(
       preparedMealsControllerProvider,
       (_, _) {},
@@ -185,7 +185,7 @@ abstract final class InventoryCombinedEatFlow {
         error: error,
         stackTrace: stackTrace,
       );
-      await _deleteAll(inventory, added);
+      await _deleteAll(container, added);
       messenger.showAppSnackBar(
         l10n.preparedMealActionFailed,
         tone: AppSnackBarTone.error,
@@ -231,10 +231,7 @@ abstract final class InventoryCombinedEatFlow {
       final stockItem = outcome.item;
       switch (outcome.status) {
         case InventoryManualProductSaveStatus.canceled:
-          await _deleteAll(
-            container.read(inventoryItemsControllerProvider.notifier),
-            added,
-          );
+          await _deleteAll(container, added);
           return null;
         case InventoryManualProductSaveStatus.saved when stockItem != null:
           added.add(stockItem);
@@ -250,11 +247,14 @@ abstract final class InventoryCombinedEatFlow {
   }
 
   static Future<void> _deleteAll(
-    InventoryItemsController inventory,
+    ProviderContainer container,
     List<InventoryItem> items,
   ) async {
     for (final item in items) {
-      await inventory.deleteItem(item.id);
+      // Read each time: the controller may be gone between two removes.
+      await container
+          .read(manualProductSaveControllerProvider.notifier)
+          .remove(item.id);
     }
   }
 }
