@@ -66,7 +66,11 @@ check-in composition.
 - `presentation/widgets/diary_budget_card/` owns the daily budget card
   (#907): the gold foil (#945, `HoloFoilCard` from `core/widgets`) when eaten
   plus open planned kcal land within 5 % of the target
-  (`DiaryBudgetCardData.hitsTarget`), kcal and macro columns, the "Details" and "Nach Plan" chips, the
+  (`DiaryBudgetCardData.hitsTarget`), kcal and macro columns, the last row with "Nach Plan" and "Details"
+  (`diary_budget_last_row.dart`), the big number
+  (`diary_budget_big_text.dart`), the press scale
+  (`diary_budget_press_scale.dart`) and spring motion
+  (`core/utils/app_spring_curve.dart`), the
   training and pause toggles that set the day type through
   `DiaryDayTypeUpdater`, the ledger with the link to the budget sheet, the
   run week's day types, closing the day before, and the menu a long press
