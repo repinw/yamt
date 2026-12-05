@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_week_card_constants.dart';
 import 'package:yamt/core/domain/local_day_window.dart';
+import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/features/calories/domain/calorie_calculator_profile.dart';
 import 'package:yamt/features/calories/domain/calorie_week_balance.dart';
 import 'package:yamt/features/calories/domain/week_balance_mode.dart';
@@ -75,6 +76,9 @@ double _widthOf(WidgetTester tester, Key key) =>
 Color _error(WidgetTester tester) =>
     Theme.of(tester.element(find.byKey(_barKey))).colorScheme.error;
 
+Color _over(WidgetTester tester) =>
+    FoodLabelColors.of(tester.element(find.byKey(_barKey))).over;
+
 /// The colours that boxes inside the field are filled with.
 Iterable<Color?> _fills(WidgetTester tester) => tester
     .widgetList<DecoratedBox>(
@@ -101,10 +105,10 @@ void main() {
     });
 
     testWidgets('a day over its budget shows the whole day, only the part '
-        'above the budget red', (tester) async {
+        'above the budget orange', (tester) async {
       await _pump(tester, _dayOn(1, eaten: 6750));
 
-      // About two thirds red (6.750 eaten at 2.200).
+      // About two thirds orange (6.750 eaten at 2.200).
       final over = _widthOf(tester, DiaryWeekCardKeys.overPart);
       expect(over / _width, closeTo(4550 / 6750, 0.01));
       expect(
@@ -114,7 +118,7 @@ void main() {
       final overBox = tester.widget<DecoratedBox>(
         find.byKey(DiaryWeekCardKeys.overPart),
       );
-      expect((overBox.decoration as BoxDecoration).color, _error(tester));
+      expect((overBox.decoration as BoxDecoration).color, _over(tester));
     });
 
     testWidgets('a training day is measured against its own budget', (
