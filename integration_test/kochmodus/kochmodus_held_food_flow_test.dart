@@ -110,7 +110,11 @@ void main() {
       await tester.tap(find.byKey(_pickKey));
       await harness.idle(tester);
       expect(find.byKey(KochmodusEnteredCard.cardKey), findsNothing);
-      for (final answer in KochmodusTakeAnswer.values) {
+      for (final answer in [
+        KochmodusTakeAnswer.recipe,
+        KochmodusTakeAnswer.all,
+        KochmodusTakeAnswer.other,
+      ]) {
         expect(
           find.byKey(KochmodusTakeSheet.answerKey(answer)),
           findsOneWidget,

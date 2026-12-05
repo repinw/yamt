@@ -15,6 +15,7 @@ import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_meal_box.
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_portion_line.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_portion_lines.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_portion_step.dart';
+import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_take_sheet.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_weigh_sheet.dart';
 import 'package:yamt/features/recipes/application/template_ingredient_parser.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
@@ -845,6 +846,12 @@ void main() {
       // The Vorrat food of that name is taken once the cook taps its row.
       expect(find.text(l10n.kochmodusNewLines(1)), findsOneWidget);
       await tapVisible(tester, KochmodusItemPickerSheet.rowKey('rice'));
+      // K18: rice is kept by weight on a line without an amount, so the sheet
+      // asks how much; the answer leaves the weight to the cooking.
+      await tapVisible(
+        tester,
+        KochmodusTakeSheet.answerKey(KochmodusTakeAnswer.later),
+      );
 
       expect(find.text(l10n.kochmodusNewLines(1)), findsNothing);
       final stored = await harness.storedRun(tester, 'recipe-t1');

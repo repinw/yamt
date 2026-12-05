@@ -93,12 +93,22 @@ void main() {
       await pick(tester, 'f');
 
       expect(sheet, findsOneWidget);
-      for (final answer in KochmodusTakeAnswer.values) {
+      for (final answer in [
+        KochmodusTakeAnswer.recipe,
+        KochmodusTakeAnswer.all,
+        KochmodusTakeAnswer.other,
+      ]) {
         expect(
           find.byKey(KochmodusTakeSheet.answerKey(answer)),
           findsOneWidget,
         );
       }
+      // "Beim Kochen wiegen" belongs to a food kept by weight on a line that
+      // does not count in it (K18).
+      expect(
+        find.byKey(KochmodusTakeSheet.answerKey(KochmodusTakeAnswer.later)),
+        findsNothing,
+      );
       // Nothing is stored before the answer.
       expect(await harness.storedRun(tester, 'recipe-t1'), isNotNull);
       expect((await lineA(tester)).settlement, isA<LineOpen>());
@@ -292,8 +302,13 @@ void main() {
       );
 
       await pick(tester, 'f');
-      // The weight comes while cooking, so the tapped food covers the line and
-      // the picker closes at once.
+      // K18: the food is kept by weight, so the sheet asks how much; the
+      // answer "Beim Kochen wiegen" leaves the weight to the cooking.
+      expect(sheet, findsOneWidget);
+      await tap(
+        tester,
+        KochmodusTakeSheet.answerKey(KochmodusTakeAnswer.later),
+      );
       final l10n = harness.l10n(tester);
 
       expect(sheet, findsNothing);
