@@ -70,6 +70,16 @@ void main() {
   const recipeLines = <(String, String, String?, int)>[
     ('1 mittlere Zwiebel', 'Zwiebeln', '1 mittlere', 1),
     ('200 g Karotten', 'Karotten', '200 g', 1),
+    // Last row of K34 (phone test finding F16, user decision 2026-12-05): the
+    // recipe shows "1 Prise Salz · 1 g" and hands the list the text "1 g 1
+    // Prise Salz" (amount "1 g", name "1 Prise Salz").
+    ('1 g 1 Prise Salz', 'Salz', '1 Prise', 1),
+    // Reviewer finding of 2026-12-05 on the second-amount rule: a mixed
+    // number is one amount, the note is the whole amount of the line (K34).
+    // Before 8948dd2bc "1 1/2 TL Zucker" gave the name "1/2 TL Zucker" and
+    // "2 ½ Tassen Mehl" the name "½ Tassen Mehl" (quantity 2).
+    ('1 1/2 TL Zucker', 'Zucker', '1 1/2 TL', 1),
+    ('2 ½ Tassen Mehl', 'Mehl', '2 ½ Tassen', 1),
   ];
   for (final (line, name, note, quantity) in recipeLines) {
     testWidgets(
@@ -88,6 +98,19 @@ void main() {
       },
     );
   }
+
+  testWidgets('K34 must not: the amount "1 Prise" stays in the name', (
+    tester,
+  ) async {
+    final app = await pumpShoppingPage(tester);
+
+    await app.container.read(shoppingListNamesServiceProvider).addMissing([
+      '1 g 1 Prise Salz',
+    ]);
+
+    final names = await _namesOnList(app);
+    expect(names, ['Salz'], reason: 'one clean entry, no "1 Prise Salz"');
+  });
 
   testWidgets('K34: "2 Zwiebeln" lands as Zwiebeln with quantity 2', (
     tester,
