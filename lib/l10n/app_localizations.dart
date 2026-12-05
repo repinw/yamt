@@ -14357,6 +14357,12 @@ abstract class AppLocalizations {
   /// **'Next ingredient, e.g. 1 onion'**
   String get cookbookEditIngredientHint;
 
+  /// Hint in the step field of guided page 3 once the recipe has at least one step (criterion E4 in lib/features/cookbook_new/CRITERIA.md).
+  ///
+  /// In en, this message translates to:
+  /// **'Next step'**
+  String get cookbookStepHintNext;
+
   /// Hint next to the steps question on the recipe edit page; steps are optional there.
   ///
   /// In en, this message translates to:

@@ -7437,6 +7437,10 @@
   "@cookbookEditIngredientHint": {
     "description": "Hint in the ingredient field of the recipe edit page."
   },
+  "cookbookStepHintNext": "Next step",
+  "@cookbookStepHintNext": {
+    "description": "Hint in the step field of guided page 3 once the recipe has at least one step (criterion E4 in lib/features/cookbook_new/CRITERIA.md)."
+  },
   "cookbookEditStepsOptional": "if you like",
   "@cookbookEditStepsOptional": {
     "description": "Hint next to the steps question on the recipe edit page; steps are optional there."
