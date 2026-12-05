@@ -124,6 +124,15 @@ void main() {
       );
     });
 
+    test('is null for a line added while cooking, whatever its text', () {
+      final added = buildCookRun(
+        pots: _pots,
+        lines: [textLine('l', text, origin: CookLineOrigin.cooking)],
+      );
+
+      expect(estimate(added, {text: _weight(30)}), isNull);
+    });
+
     test('is null when the cook set an own amount', () {
       expect(estimate(run(amount: 3), {text: _weight(30)}), isNull);
     });
