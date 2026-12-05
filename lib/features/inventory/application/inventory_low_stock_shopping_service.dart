@@ -35,14 +35,30 @@ class InventoryLowStockShoppingService {
   /// taken [amount]: when that eat took it from above the mark of "Fast leer"
   /// to at or below it, so that the question comes once until the food is
   /// restocked, and when the food is not on the shopping list already.
-  /// [eaten] is the item the eat was started on.
-  Future<bool> shouldAsk(InventoryItem eaten, int amount) async {
+  /// [eaten] is the item the eat was started on. A meal that took from more
+  /// packs of the food lists them with their amounts in [alsoEaten]; all of
+  /// them count as eaten from before the meal.
+  Future<bool> shouldAsk(
+    InventoryItem eaten,
+    int amount, {
+    List<(InventoryItem, int)> alsoEaten = const [],
+  }) async {
     final after = await _items.readAll();
     final stored = after.where((item) => item.id == eaten.id).firstOrNull;
+    final taken = {
+      eaten.id: (eaten, amount),
+      for (final pair in alsoEaten)
+        if (isSameInventoryFood(pair.$1, eaten)) pair.$1.id: pair,
+    };
     final before = [
       for (final item in after)
-        if (item.id != eaten.id) item,
-      if (stored == null) eaten else stored.restoredBy(amount) ?? stored,
+        if (taken[item.id] case (_, final takenAmount))
+          item.restoredBy(takenAmount) ?? item
+        else
+          item,
+      // A pack the meal used up is gone from the Vorrat.
+      for (final MapEntry(:key, value: (item, _)) in taken.entries)
+        if (!after.any((stored) => stored.id == key)) item,
     ];
     if ((stored ?? eaten).neverStocked) return false;
     final now = _now();

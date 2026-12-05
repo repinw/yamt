@@ -16,6 +16,7 @@ import 'package:yamt/features/inventory/presentation/controllers/inventory_item_
 import 'package:yamt/features/inventory/presentation/controllers/inventory_items_controller.dart';
 import 'package:yamt/features/inventory/presentation/controllers/prepared_meals_controller.dart';
 import 'package:yamt/features/inventory/presentation/inventory_item_eat_flow.dart';
+import 'package:yamt/features/inventory/presentation/inventory_low_stock_flow.dart';
 import 'package:yamt/features/inventory/presentation/inventory_manual_product_save_flow.dart';
 import 'package:yamt/features/inventory/presentation/models/inventory_item_hub_result.dart';
 import 'package:yamt/features/inventory/presentation/models/inventory_manual_product_save_outcome.dart';
@@ -97,6 +98,14 @@ abstract final class InventoryCombinedEatFlow {
           return undone;
         },
       );
+      if (context.mounted) {
+        // One question for the whole meal; a found food never was stock.
+        unawaited(
+          InventoryLowStockFlow.askAll(context, container, [
+            for (final food in foods) (food.item, food.pending.amount),
+          ]),
+        );
+      }
     } on Object catch (error, stackTrace) {
       developer.log(
         'Logging the combined entry failed.',

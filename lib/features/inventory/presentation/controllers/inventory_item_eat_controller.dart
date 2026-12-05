@@ -82,11 +82,14 @@ class InventoryItemEatController extends _$InventoryItemEatController {
   /// Whether to ask about putting the food of [item], from which an eat has
   /// just taken [amount], on the shopping list
   /// ([InventoryLowStockShoppingService]).
-  Future<bool> shouldAskLowStock(InventoryItem item, int amount) =>
-      ref.whileAlive(
-        inventoryLowStockShoppingServiceProvider,
-        (service) => service.shouldAsk(item, amount),
-      );
+  Future<bool> shouldAskLowStock(
+    InventoryItem item,
+    int amount, {
+    List<(InventoryItem, int)> alsoEaten = const [],
+  }) => ref.whileAlive(
+    inventoryLowStockShoppingServiceProvider,
+    (service) => service.shouldAsk(item, amount, alsoEaten: alsoEaten),
+  );
 
   /// Puts the food of [item] on the shopping list.
   Future<void> addToShoppingList(InventoryItem item) => ref.whileAlive(
