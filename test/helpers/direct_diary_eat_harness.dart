@@ -447,3 +447,48 @@ Future<void> eatCombinedWithFoundFood(
   await tester.tap(find.byKey(const Key('direct_eat_run')));
   await settleDirectEat(tester);
 }
+
+/// Eats the Vorrat item [itemId] ([grams]) together with another Vorrat item
+/// [otherItemId] ([otherGrams]): "Kombinieren" with a second stock item, then
+/// "Mahlzeit ins Tagebuch".
+Future<void> eatCombinedWithStockItem(
+  WidgetTester tester,
+  DirectDiaryEatApp app,
+  String itemId,
+  int grams,
+  String otherItemId,
+  int otherGrams,
+) async {
+  final items = await app.vorrat.readAll();
+  final item = items.firstWhere((item) => item.id == itemId);
+  final other = items.firstWhere((item) => item.id == otherItemId);
+  InventoryItemEatRequest request(int amount) => InventoryItemEatRequest(
+    inventoryAmount: amount,
+    loggedAt: DateTime.now(),
+    mealType: MealType.lunch,
+  );
+  final pick = (
+    item: other,
+    request: request(otherGrams),
+    component: CalorieEntryBundleComponent(
+      name: other.name,
+      amountLabel: '$otherGrams g',
+      totalKcal: 150,
+      totalProtein: 8,
+      totalCarbs: 15,
+      totalFat: 6,
+    ),
+    searchResult: null,
+  );
+  _pending = (context, ref) async {
+    await InventoryCombinedEatFlow.eat(
+      context: context,
+      ref: ref,
+      item: item,
+      request: request(grams),
+      picks: [pick],
+    );
+  };
+  await tester.tap(find.byKey(const Key('direct_eat_run')));
+  await settleDirectEat(tester);
+}
