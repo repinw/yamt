@@ -112,6 +112,11 @@ void main() {
           isNot(contains('Übertrag aus der Woche')),
           reason: "the old run's balance does not reach $day",
         );
+        expect(
+          budgetCardText(tester),
+          isNot(contains('aus der Woche')),
+          reason: '$day: no chip "… aus der Woche" with details open',
+        );
         await toggleDetails(tester);
       }
     });

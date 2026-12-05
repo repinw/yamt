@@ -1,12 +1,11 @@
-// K22 and K23 of lib/features/diary/CRITERIA.md (#911): the colours follow
-// the weight goal, on the budget card and in the week card. "Red" is the
-// app's error colour (see acceptance_contract.dart).
+// K22 and K23 of lib/features/diary/CRITERIA.md (#911, #1006): the colours
+// follow the weight goal, on the budget card and in the week card. "Over" is
+// orange on both cards (B7, B-Q3), no longer red; "short" under "Zunehmen"
+// stays red, the app's error colour (see acceptance_contract.dart).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/calories/domain/calorie_calculator_profile.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_card_keys.dart';
-import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_kcal_column.dart';
-import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_line.dart';
 
 import 'acceptance_harness.dart';
 
@@ -23,11 +22,8 @@ DiaryAcceptanceHarness _run(CalorieGoalMode goal, {required double today}) =>
       },
     );
 
-/// The kcal line of the budget card (not the macro lines).
-final Finder _kcalLine = find.descendant(
-  of: find.byType(DiaryBudgetKcalColumn),
-  matching: find.byType(DiaryBudgetLine),
-);
+/// The kcal bar of the budget card (not the macro bars).
+final Finder _kcalBar = find.byKey(BudgetCardKeys.kcalBar);
 
 /// The colours of the words "kcal drüber" and of the number above them.
 List<Color?> _overLabelColors(WidgetTester tester) => [
@@ -44,30 +40,56 @@ void main() {
     (CalorieGoalMode.maintain, 'Halten'),
   ]) {
     group('K22', () {
-      testWidgets('K22: weight goal "$name": over is red on the budget card '
-          'and in the week card, under is not', (tester) async {
-        // Thursday 2.500 of 2.200: over.
-        await _run(goal, today: 2500).pumpDiary(tester);
+      testWidgets('K22: weight goal "$name": over is orange on the budget '
+          'card and in the week card (never red or pink), under is not', (
+        tester,
+      ) async {
+        // Thursday 2.500 of 2.200: over. The theme's error colour is a pink:
+        // the orange does not follow it.
+        await _run(
+          goal,
+          today: 2500,
+        ).pumpDiary(tester, theme: pinkErrorTheme());
         await toggleDetails(tester);
         final red = redOf(tester);
 
-        // "kcal drüber": the words, the number above them, or both are red.
+        // "kcal drüber": the words, the number above them, or both are
+        // orange.
         expect(budgetUnitText(tester), 'kcal drüber');
-        expect(_overLabelColors(tester), contains(red));
+        expect(_overLabelColors(tester).any(isOrange), isTrue);
         expect(
-          fillColorsUnder(tester, _kcalLine),
-          contains(red),
-          reason: 'the part of the line over the budget is red',
+          fillColorsUnder(tester, _kcalBar).any(isOrange),
+          isTrue,
+          reason: 'the part of the bar over the budget is orange',
         );
 
+        // Week card: "+800" and the part of Wednesday above its budget.
         expect(dayNumberText(tester, 2), '+800');
-        expect(_numberColor(tester, 2), red);
+        expect(isOrange(_numberColor(tester, 2)), isTrue);
+        expect(
+          isOrange(fillColorOf(tester, partOfDay(2, WeekCardKeys.overPart))),
+          isTrue,
+          reason: 'the part of a finished day above its budget is orange',
+        );
         expect(dayNumberText(tester, 1), '−300');
+        expect(isOrange(_numberColor(tester, 1)), isFalse);
         expect(_numberColor(tester, 1), isNot(red), reason: '"−300" is grey');
         expect(
           fillColorsUnder(tester, find.byKey(WeekCardKeys.day(1))),
+          allOf(isNot(contains(red)), isNot(contains(themePink))),
+          reason: 'the field of a day under its budget has no red or pink',
+        );
+        expect(
+          fillColorsUnder(
+            tester,
+            find.byKey(WeekCardKeys.card),
+          ).where(isOrange),
+          isNotEmpty,
+        );
+        expect(
+          fillColorsUnder(tester, find.byKey(WeekCardKeys.card)),
           isNot(contains(red)),
-          reason: 'the field of a day under its budget is not red',
+          reason: 'nothing in the week card is red or pink',
         );
       });
     });
@@ -86,14 +108,30 @@ void main() {
         reason: 'same words as for "Abnehmen"',
       );
       expect(_overLabelColors(tester), isNot(contains(red)));
+      expect(_overLabelColors(tester).any(isOrange), isFalse);
       expect(
-        fillColorsUnder(tester, _kcalLine),
+        fillColorsUnder(tester, _kcalBar),
         isNot(contains(red)),
-        reason: 'the part of the line over the budget is not red',
+        reason: 'the part of the bar over the budget is not red',
       );
+      expect(fillColorsUnder(tester, _kcalBar).any(isOrange), isFalse);
 
       expect(dayNumberText(tester, 2), '+800');
       expect(_numberColor(tester, 2), isNot(red));
+      expect(isOrange(_numberColor(tester, 2)), isFalse);
+      expect(
+        fillColorsUnder(tester, find.byKey(WeekCardKeys.day(2))),
+        allOf(
+          isNot(contains(red)),
+          isNot(
+            predicate<List<Color>>(
+              (fills) => fills.any(isOrange),
+              'has orange',
+            ),
+          ),
+        ),
+        reason: 'the part above the budget is neither orange nor red',
+      );
       expect(dayNumberText(tester, 1), '−300');
       expect(_numberColor(tester, 1), red);
       expect(

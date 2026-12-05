@@ -140,6 +140,11 @@ void main() {
         isNot(contains('Übertrag aus der Woche')),
         reason: "the old run's balance never reaches the new run",
       );
+      expect(
+        budgetCardText(tester),
+        isNot(contains('aus der Woche')),
+        reason: 'no chip "… aus der Woche" with details open',
+      );
     });
 
     testWidgets('K47: Friday to next Wednesday carry no piece of the old '

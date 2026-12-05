@@ -46,9 +46,7 @@ bool _foil(WidgetTester tester) {
 void main() {
   group('K10', () {
     testWidgets('K10: Thursday shows "2.075" "kcal übrig"; the details show '
-        'the chip "2.200 − 125 aus der Woche" and the row "−125"', (
-      tester,
-    ) async {
+        'the row "−125" and no chip "… aus der Woche"', (tester) async {
       await thursdayRun().pumpDiary(tester);
       await chooseModeInDiary(tester, WeekBalanceMode.carryover);
 
@@ -57,16 +55,21 @@ void main() {
 
       await toggleDetails(tester);
 
-      expect(_inCard(find.text('2.200 − 125 aus der Woche')), findsOneWidget);
       expect(ledgerText(tester), contains('Übertrag aus der Woche −125'));
+      expect(find.text('2.200 − 125 aus der Woche'), findsNothing);
+      expect(
+        budgetCardText(tester).replaceAll('Übertrag aus der Woche', ''),
+        isNot(contains('aus der Woche')),
+        reason: 'no chip with details open',
+      );
 
       await toggleDetails(tester);
 
       expect(_inCard(find.textContaining('aus der Woche')), findsNothing);
     });
 
-    testWidgets('K10: Sunday after six days of 1.900 shows the chip '
-        '"2.200 + 350 aus der Woche" and the row "+350"', (tester) async {
+    testWidgets('K10: Sunday after six days of 1.900 shows the row '
+        '"+350" and no chip "2.200 + 350 aus der Woche"', (tester) async {
       await DiaryAcceptanceHarness(
         now: morningOf(runDay(6)),
         eaten: {for (var i = 0; i < 6; i += 1) runDay(i): 1900},
@@ -75,11 +78,15 @@ void main() {
 
       await toggleDetails(tester);
 
-      expect(_inCard(find.text('2.200 + 350 aus der Woche')), findsOneWidget);
       expect(ledgerText(tester), contains('Übertrag aus der Woche +350'));
+      expect(find.text('2.200 + 350 aus der Woche'), findsNothing);
+      expect(
+        budgetCardText(tester).replaceAll('Übertrag aus der Woche', ''),
+        isNot(contains('aus der Woche')),
+      );
     });
 
-    testWidgets('K10: a day with carryover 0 has neither chip nor row', (
+    testWidgets('K10: a day with carryover 0 has no ledger row', (
       tester,
     ) async {
       await DiaryAcceptanceHarness(
