@@ -141,6 +141,7 @@ Then: the header reads "Nudelsalat · 3 von 3 · freiwillig".
 And: the page asks "Wie machst du es?" with the line "Freiwillig. Mit
 Schritten führen wir dich später beim Kochen durch das Rezept."
 And: it has a step field with the hint "Erster Schritt, z. B. Nudeln kochen"
+while no step is added (once a step is added, the hint changes as E4 says)
 and a plus button "Schritt hinzufügen".
 And: it reads "Nach dem Speichern schätzen wir die Nährwerte pro Portion."
 And: while no step is entered, the main button reads "Ohne Anleitung
@@ -210,6 +211,24 @@ Source: user decision 2026-12-04 (answer to criteria question 4).
 | 2    | the only line removed again ("Entfernen") | "Weiter zur Zubereitung" locked      |
 And: tapping a locked button does not change the page.
 
+### T10 – A bar with three segments shows how far I am
+Source: mock canvas of this round (guided "Selbst tippen" pages: a bar with
+three segments under the title, one more filled per page); user rule
+2026-11-14 (build all of a mocked end result); session choice 2026-12-05
+(the bar has no own screen-reader label).
+| Page | Header reads                          | Segments filled |
+| ---- | ------------------------------------- | --------------- |
+| 1    | "Neues Rezept · 1 von 3"              | 1 of 3          |
+| 2    | "Nudelsalat · 2 von 3"                | 2 of 3          |
+| 3    | "Nudelsalat · 3 von 3 · freiwillig"   | 3 of 3          |
+And: the bar stands below the title on each of the three pages.
+And: going back with "Zurück" from page 3 to page 2 shows 2 of 3 again.
+And: tapping the bar does nothing; the page does not change.
+And: a screen reader reads no own label for the bar; the header already
+says "1 von 3".
+And: the edit page (E1) shows no such bar.
+Phone only: how the bar looks (segment sizes, colors, spacing).
+
 ## Gespeichertes Rezept bearbeiten
 
 ### E1 – Editing a saved recipe is one page, not guided
@@ -249,6 +268,18 @@ Zwiebel, 2 Tomaten; 0,5 l Milch" becomes "1 Zwiebel", "2 Tomaten", "0,5 l
 Milch".
 And: the note "Aus deiner Zeile haben wir 3 Zutaten gemacht." with "Als
 eine Zeile" shows, and "Als eine Zeile" takes the split back, as in T8.
+
+### E4 – The step field's hint names the first or the next step
+Source: session choice 2026-12-05 (the step hint changes like the
+ingredient field's "Nächste Zutat, z. B. 1 Zwiebel").
+Holds on the edit page (E1) and on guided page 3 (T4).
+| Page        | Steps in the recipe                      | Step field hint                        |
+| ----------- | ---------------------------------------- | -------------------------------------- |
+| guided p. 3 | none                                     | "Erster Schritt, z. B. Nudeln kochen"  |
+| guided p. 3 | "Nudeln kochen" just added               | "Nächster Schritt"                     |
+| edit page   | none                                     | "Erster Schritt, z. B. Nudeln kochen"  |
+| edit page   | "Nudeln kochen" (saved, as in E1)        | "Nächster Schritt"                     |
+| edit page   | "Nudeln kochen", "Alles verrühren"       | "Nächster Schritt"                     |
 
 ## Rezeptseite
 
