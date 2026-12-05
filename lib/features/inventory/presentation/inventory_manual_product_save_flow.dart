@@ -1,31 +1,23 @@
-import 'dart:async';
 import 'dart:developer' show log;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:uuid/uuid.dart';
-import 'package:yamt/core/utils/product_image_url.dart';
-import 'package:yamt/features/inventory/application/'
-    'inventory_manual_add_product_factory.dart';
-import 'package:yamt/features/inventory/domain/food_sharing.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/'
     'inventory_receipt_manual_product_models.dart';
 import 'package:yamt/features/inventory/presentation/controllers/'
-    'inventory_items_controller.dart';
-import 'package:yamt/features/inventory/presentation/controllers/'
-    'manual_product_share_controller.dart';
+    'manual_product_save_controller.dart';
 import 'package:yamt/features/inventory/presentation/models/'
     'inventory_manual_product_save_outcome.dart';
 import 'package:yamt/features/inventory/presentation/widgets/'
     'inventory_manual_missing_barcode_dialog.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-const _inventoryManualProductSaveItemId = Uuid();
-const _inventoryManualProductSaveGlobalFoodItemId = Uuid();
 const _inventoryManualProductSaveLogName = 'InventoryManualProductSaveFlow';
 
-/// Saves edited manual product result using inventory persistence rules.
+/// Saves edited manual product result using inventory persistence rules: asks
+/// for a missing barcode, then lets [ManualProductSaveController.save] write
+/// the item and the shared catalog product.
 ///
 /// [adjustItem] changes the built item before its only write, for example to
 /// size it to the eaten amount. Without [addToInventory], the item is only
@@ -40,14 +32,28 @@ Future<InventoryManualProductSaveOutcome> saveManualProductResultToInventory({
   bool addToInventory = true,
 }) async {
   try {
-    return await _saveManualProductResultToInventory(
-      context: context,
-      container: container,
-      l10n: l10n,
-      result: result,
-      adjustItem: adjustItem,
-      addToInventory: addToInventory,
-    );
+    // A meal the AI estimated has no package barcode to ask for (#701).
+    final promptResult =
+        result.skipMissingBarcodePrompt || result.item.staysPrivate
+        ? _ManualBarcodePromptResult(
+            item: result.item,
+            barcode: result.item.normalizedBarcode,
+          )
+        : await _resolveMissingBarcode(context, result.item);
+    if (!context.mounted || promptResult == null) {
+      return const InventoryManualProductSaveOutcome.canceled();
+    }
+    return await container
+        .read(manualProductSaveControllerProvider.notifier)
+        .save(
+          result: result,
+          item: promptResult.item,
+          barcode: promptResult.barcode,
+          storeName: l10n.inventoryManualAddStoreName,
+          adjustItem: adjustItem,
+          addToInventory: addToInventory,
+          isWanted: () => context.mounted,
+        );
   } on Object catch (error, stackTrace) {
     log(
       'Failed to save manual product result.',
@@ -57,164 +63,6 @@ Future<InventoryManualProductSaveOutcome> saveManualProductResultToInventory({
     );
     return const InventoryManualProductSaveOutcome.failed();
   }
-}
-
-Future<InventoryManualProductSaveOutcome> _saveManualProductResultToInventory({
-  required BuildContext context,
-  required ProviderContainer container,
-  required AppLocalizations l10n,
-  required InventoryReceiptManualProductResult result,
-  required InventoryItem Function(InventoryItem item)? adjustItem,
-  required bool addToInventory,
-}) async {
-  // A meal the AI estimated has no package barcode to ask for (#701).
-  final promptResult =
-      result.skipMissingBarcodePrompt || result.item.staysPrivate
-      ? _ManualBarcodePromptResult(
-          item: result.item,
-          barcode: result.item.normalizedBarcode,
-        )
-      : await _resolveMissingBarcode(context, result.item);
-  if (!context.mounted || promptResult == null) {
-    return const InventoryManualProductSaveOutcome.canceled();
-  }
-
-  final now = DateTime.now();
-  if (!addToInventory) {
-    return await _saveManualProductWithReadyInventory(
-      container: container,
-      l10n: l10n,
-      result: result,
-      promptResult: promptResult,
-      now: now,
-      inventoryItemsController: null,
-      adjustItem: adjustItem,
-    );
-  }
-  final inventorySubscription = container.listen(
-    inventoryItemsControllerProvider,
-    (_, _) {},
-    fireImmediately: true,
-  );
-  try {
-    await _waitForInitializedInventory(container);
-    if (!context.mounted) {
-      return const InventoryManualProductSaveOutcome.canceled();
-    }
-    final inventoryItemsController = container.read(
-      inventoryItemsControllerProvider.notifier,
-    );
-    return await _saveManualProductWithReadyInventory(
-      container: container,
-      l10n: l10n,
-      result: result,
-      promptResult: promptResult,
-      now: now,
-      inventoryItemsController: inventoryItemsController,
-      adjustItem: adjustItem,
-    );
-  } finally {
-    inventorySubscription.close();
-  }
-}
-
-Future<void> _waitForInitializedInventory(ProviderContainer container) async {
-  final current = container.read(inventoryItemsControllerProvider);
-  if (current is! AsyncLoading) {
-    return;
-  }
-  final completer = Completer<void>();
-  final sub = container.listen<AsyncValue<List<InventoryItem>>>(
-    inventoryItemsControllerProvider,
-    (_, next) {
-      if (next is! AsyncLoading && !completer.isCompleted) {
-        completer.complete();
-      }
-    },
-  );
-  try {
-    await completer.future;
-  } finally {
-    sub.close();
-  }
-}
-
-/// Builds the item and the shared catalog product for [promptResult], adds
-/// the item to the Vorrat through [inventoryItemsController] when there is
-/// one, and writes the catalog product in the background.
-Future<InventoryManualProductSaveOutcome> _saveManualProductWithReadyInventory({
-  required ProviderContainer container,
-  required AppLocalizations l10n,
-  required InventoryReceiptManualProductResult result,
-  required _ManualBarcodePromptResult promptResult,
-  required DateTime now,
-  required InventoryItemsController? inventoryItemsController,
-  required InventoryItem Function(InventoryItem item)? adjustItem,
-}) async {
-  final sharing = FoodSharing.forNewItem(
-    staysPrivate: promptResult.item.staysPrivate,
-    requiresGlobalPersistence: result.requiresGlobalPersistence,
-    picksCatalogProduct: result.selectedGlobalFoodItemId != null,
-    picksExternalProduct: result.selectedProduct != null,
-    hasBarcode: promptResult.barcode != null,
-  );
-  final globalProduct = buildInventoryManualAddGlobalFoodItem(
-    item: promptResult.item,
-    barcode: promptResult.barcode,
-    now: now,
-    selectedProduct: result.selectedProduct,
-    selectedGlobalFoodItemId: result.selectedGlobalFoodItemId,
-    packageWeight: result.globalPackageWeight,
-    manualGlobalFoodItemId: _inventoryManualProductSaveGlobalFoodItemId.v4(),
-  );
-  final builtItem = buildInventoryManualAddSavedItem(
-    id: _inventoryManualProductSaveItemId.v4(),
-    globalProduct: globalProduct,
-    now: now,
-    storeName: l10n.inventoryManualAddStoreName,
-    inventoryWeight: resolveInventoryManualAddInventoryWeight(
-      promptResult.item.weight,
-    ),
-    // A private food photo stays on the user's own item only.
-    imageUrl: normalizeProductImageUrl(promptResult.item.imageUrl),
-    aiEstimated: promptResult.item.aiEstimated,
-    aiEstimate: promptResult.item.productSnapshot.aiEstimate,
-    inCatalog: sharing.catalogIdAtOnce,
-  );
-  final savedItem = adjustItem?.call(builtItem) ?? builtItem;
-  final inventorySaved =
-      await inventoryItemsController?.addItem(savedItem) ?? true;
-  if (!inventorySaved) {
-    log(
-      'Inventory rejected manual product ${savedItem.id} '
-      '(${savedItem.name}).',
-      name: _inventoryManualProductSaveLogName,
-    );
-    return const InventoryManualProductSaveOutcome.failed();
-  }
-  if (sharing.sharesAnything) {
-    final pendingItem =
-        !sharing.catalogIdAtOnce && inventoryItemsController != null
-        ? savedItem
-        : null;
-    // The Vorrat controller, and with it its queue, stays for the link.
-    final inventory = pendingItem == null
-        ? null
-        : container.listen(inventoryItemsControllerProvider, (_, _) {});
-    unawaited(
-      container
-          .read(manualProductShareControllerProvider.notifier)
-          .share(
-            product: globalProduct,
-            append: sharing.catalogProduct,
-            barcode: promptResult.barcode,
-            selectedAt: now,
-            pendingItem: pendingItem,
-          )
-          .whenComplete(() => inventory?.close()),
-    );
-  }
-  return InventoryManualProductSaveOutcome.saved(savedItem);
 }
 
 Future<_ManualBarcodePromptResult?> _resolveMissingBarcode(
