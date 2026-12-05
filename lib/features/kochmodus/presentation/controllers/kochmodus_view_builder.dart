@@ -2,6 +2,7 @@ import 'package:collection/collection.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/recipe_ai_assignment.dart';
+import 'package:yamt/features/inventory/domain/recipe_estimate.dart';
 import 'package:yamt/features/kitchen_utensils/domain/kitchen_utensil.dart';
 import 'package:yamt/features/kochmodus/application/cook_finish_check.dart';
 import 'package:yamt/features/kochmodus/application/cook_line_amount.dart';
@@ -30,7 +31,8 @@ import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
 /// tab the cook opened, `null` to follow the run's step. [assignment] is the
 /// AI assignment stored on the recipe the run cooks; it gives the lines their
 /// symbols and the guide steps their tiles while it fits the run
-/// ([cookAssignmentOf]).
+/// ([cookAssignmentOf]). [recipeWeights] are the recipe's rough weights by
+/// line text.
 KochmodusView buildKochmodusView({
   required CookRun run,
   required bool saved,
@@ -46,6 +48,7 @@ KochmodusView buildKochmodusView({
   Map<String, String> holders = const {},
   int rejected = 0,
   RecipeAiAssignment? assignment,
+  Map<String, RecipeLineWeight> recipeWeights = const {},
 }) {
   // Read only while it was made for the lines and steps this run holds.
   final usable = cookAssignmentOf(run, assignment);
@@ -67,6 +70,7 @@ KochmodusView buildKochmodusView({
         potOf[line.id],
         otherReservations,
         symbol: cookLineSymbol(usable, line.id),
+        recipeWeight: recipeWeights[line.text],
       ),
   ];
   final viewOf = {for (final line in lines) line.id: line};

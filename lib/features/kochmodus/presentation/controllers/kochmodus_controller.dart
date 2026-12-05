@@ -6,7 +6,7 @@ import 'package:yamt/core/utils/log_failure.dart';
 import 'package:yamt/core/utils/serialized_mutation_queue.dart';
 import 'package:yamt/features/inventory/application/inventory_quick_eat_data_providers.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
-import 'package:yamt/features/inventory/domain/recipe_ai_assignment.dart';
+import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/kitchen_utensils/application/kitchen_utensil_list_provider.dart';
 import 'package:yamt/features/kitchen_utensils/domain/kitchen_utensil.dart';
 import 'package:yamt/features/kochmodus/application/cook_recipe_source.dart';
@@ -54,7 +54,7 @@ class KochmodusController extends _$KochmodusController {
   List<KitchenUtensil> _utensils = const [];
   late TemplateIngredientParser _parser;
   late CookRunStartService _start;
-  RecipeAiAssignment? _assignment;
+  PreparedMeal? _recipe;
 
   @override
   FutureOr<KochmodusView?> build(KochmodusTarget target) {
@@ -72,17 +72,16 @@ class KochmodusController extends _$KochmodusController {
     _items = itemsValue.requireValue;
     _utensils = utensilsValue.requireValue;
     final recipeId = target.recipeIdIn(runs);
-    final template = recipeId == null
+    _recipe = recipeId == null
         ? null
         : ref.watch(cookRecipeTemplateProvider(recipeId)).requireValue;
-    _assignment = template?.recipeAiAssignment;
     // Gone while the stream lacks a run it had; a new run may come later.
     final wasThere = _runs.any((run) => run.id == target.cookRunId);
     _runs = runs;
     final stored = runs.firstWhereOrNull((run) => run.id == target.cookRunId);
     // The first build binds the page: to the stored run, else a draft.
     if (!state.hasValue && stored == null && _draft == null) {
-      _draft = kochmodusDraft(target, template, _start);
+      _draft = kochmodusDraft(target, _recipe, _start);
     }
     if (stored != null) {
       _stored = stored;
@@ -290,7 +289,8 @@ class KochmodusController extends _$KochmodusController {
       holders: kochmodusItemHolders(_runs, run.id),
       utensils: _utensils,
       parser: _parser,
-      assignment: _assignment,
+      assignment: _recipe?.recipeAiAssignment,
+      recipeWeights: _recipe?.recipeLineWeights ?? const {},
     );
   }
 

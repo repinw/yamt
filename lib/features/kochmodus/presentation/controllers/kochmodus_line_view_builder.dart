@@ -1,11 +1,15 @@
+import 'dart:math';
+
 import 'package:collection/collection.dart';
 import 'package:yamt/features/inventory/domain/cook_line_food.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/inventory/domain/recipe_estimate.dart';
 import 'package:yamt/features/kochmodus/application/cook_finish_check.dart';
 import 'package:yamt/features/kochmodus/application/cook_line_amount.dart';
 import 'package:yamt/features/kochmodus/application/cook_line_parse.dart';
 import 'package:yamt/features/kochmodus/application/cook_pick_need.dart';
 import 'package:yamt/features/kochmodus/application/cook_takes.dart';
+import 'package:yamt/features/kochmodus/domain/cook_line_weight.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_line_view.dart';
 import 'package:yamt/features/recipes/application/ingredient_exact_quantity.dart';
 import 'package:yamt/features/recipes/application/template_ingredient_parser.dart';
@@ -18,7 +22,9 @@ import 'package:yamt/features/shoppinglist/domain/shopping_shelf.dart';
 /// [line] of [run] as the page shows it, with the Vorrat [items] by id, why
 /// "In Vorrat" waits ([blocks]), the pot [potId] it goes into, and what the
 /// household's other runs take ([otherReservations]). [symbol] is the AI's
-/// symbol of the line.
+/// symbol of the line. [recipeWeight] is the recipe's rough weight of the
+/// line (`PreparedMeal.recipeLineWeights`), which a line without any other
+/// weight shows as its estimate ([KochmodusLineView.recipeEstimate]).
 KochmodusLineView kochmodusLineView(
   CookRun run,
   CookRunLine line,
@@ -28,6 +34,7 @@ KochmodusLineView kochmodusLineView(
   String? potId,
   Map<String, int> otherReservations, {
   ShoppingItemIcon symbol = ShoppingItemIcon.other,
+  RecipeLineWeight? recipeWeight,
 }) {
   final parsed = parseKochmodusLine(parser, run, line);
   final lineTakes = switch (line.settlement) {
@@ -83,6 +90,7 @@ KochmodusLineView kochmodusLineView(
   );
   final hasPart = shown?.exactQuantity != null && cookNeedHasPart(parsed);
   final guessed = cookTakeGuessed(line, need, first);
+  final weight = cookLineWeightOf(line, items);
   final counts =
       line.settlement is LineAssigned &&
       !weighsInstead &&
@@ -132,7 +140,24 @@ KochmodusLineView kochmodusLineView(
     takesNothing: takesNothing,
     canFollowWeight: canFollowWeight,
     weighsInstead: weighsInstead,
-    weight: cookLineWeightOf(line, items),
+    weight: weight,
+    recipeEstimate:
+        weight is CookWeightMissing &&
+            !entryMissing &&
+            line.amount == null &&
+            recipeWeight != null
+        ? (
+            amount: max(
+              1,
+              (recipeWeight.amount * run.portions / max(1, run.basePortions))
+                  .round(),
+            ),
+            unit: switch (recipeWeight.unit) {
+              RecipeLineWeightUnit.gram => InventoryAmountUnit.gram,
+              RecipeLineWeightUnit.milliliter => InventoryAmountUnit.milliliter,
+            },
+          )
+        : null,
     potId: potId,
     pictureItem: first,
     itemCount: named?.count ?? 0,

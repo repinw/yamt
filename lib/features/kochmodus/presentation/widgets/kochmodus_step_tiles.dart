@@ -86,12 +86,14 @@ class _Tile extends StatelessWidget {
   // The weight and the state of the line, as its row on the cooking list
   // says them; `warn` while the weight is only a guess.
   ({String weight, String? state, bool warn}) _texts(AppLocalizations l10n) {
-    String grams(int amount) => stockAmountText(
+    String grams(int amount, [InventoryAmountUnit? unit]) => stockAmountText(
       l10n,
       amount: amount,
-      unit: line.pictureItem?.amountUnit == InventoryAmountUnit.milliliter
-          ? InventoryAmountUnit.milliliter
-          : InventoryAmountUnit.gram,
+      unit:
+          unit ??
+          (line.pictureItem?.amountUnit == InventoryAmountUnit.milliliter
+              ? InventoryAmountUnit.milliliter
+              : InventoryAmountUnit.gram),
     );
     final recipe = line.parsed;
     final replaced = line.replaced && recipe != null
@@ -111,6 +113,17 @@ class _Tile extends StatelessWidget {
         state: toWeigh,
         warn: replaced == null,
       ),
+      // The recipe's own estimate, scaled to this cooking, where no weight
+      // comes from a food, the editor, weighing or saying.
+      CookWeightMissing()
+          when line.recipeEstimate != null && !line.needsOtherFood =>
+        (
+          weight: l10n.kochmodusTileEstimate(
+            grams(line.recipeEstimate!.amount, line.recipeEstimate!.unit),
+          ),
+          state: toWeigh,
+          warn: replaced == null,
+        ),
       CookWeightMissing() => (
         weight: l10n.kochmodusWeightMissing,
         state: line.needsOtherFood ? replaced : toWeigh,

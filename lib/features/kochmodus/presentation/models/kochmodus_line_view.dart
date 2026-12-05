@@ -48,6 +48,7 @@ class KochmodusLineView {
     required this.canFollowWeight,
     required this.weighsInstead,
     required this.weight,
+    required this.recipeEstimate,
     required this.potId,
     required this.pictureItem,
     required this.itemCount,
@@ -138,6 +139,11 @@ class KochmodusLineView {
   /// What the line brings into the pot: weighed, exact, estimated
   /// ("≈ geschätzt"), missing ("Gewicht fehlt") or not counted.
   final CookLineWeight weight;
+
+  /// What the recipe's own estimate says the line weighs in this cooking, for
+  /// a line whose [weight] is missing and that has no amount of the cook's
+  /// own; `null` without such an estimate. The tile shows it as "≈ 285 g".
+  final ({int amount, InventoryAmountUnit unit})? recipeEstimate;
 
   /// The pot the line goes into (a `CookPot.id` or `countedMealPotId`);
   /// `null` for an ignored line or before the pots are chosen.
