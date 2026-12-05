@@ -26,8 +26,9 @@ void main() {
     WidgetTester tester, {
     CookRun Function(CookRun run)? change,
     int step = _mixStep,
+    Map<String, int> lineWeights = noodleEstimates,
   }) async {
-    final recipe = assignedRecipe();
+    final recipe = assignedRecipe(lineWeights: lineWeights);
     addRecipe(harness, recipe);
     await harness.stock(tester, noodleStock());
     final run = change?.call(guideRun(recipe, step)) ?? guideRun(recipe, step);
@@ -156,5 +157,37 @@ void main() {
     expect(allTiles, findsNothing);
     expect(find.byKey(KochmodusToWeigh.chipKey('line-4')), findsOneWidget);
     await close(tester);
+  });
+
+  group('"Wiegen" of a line whose weight is missing', () {
+    // line-2 is a can of tuna: no weight, the recipe says 150 g.
+    String hintText(WidgetTester tester) => joined(
+      tester,
+      find.byKey(KochmodusWeighSheet.hintKey),
+    ).replaceAll(RegExp(r'\s+'), ' ');
+
+    testWidgets("offers the recipe's estimate as the hint", (tester) async {
+      await open(tester);
+
+      await tester.tap(tile('line-2'));
+      await harness.idle(tester);
+
+      expect(hintText(tester), '150 g');
+      expect(
+        joined(tester, find.byType(KochmodusWeighSheet)),
+        contains('Etwa 150 g'),
+      );
+      await close(tester);
+    });
+
+    testWidgets('offers no hint without an estimate', (tester) async {
+      await open(tester, lineWeights: const {});
+
+      await tester.tap(tile('line-2'));
+      await harness.idle(tester);
+
+      expect(hintText(tester), isEmpty);
+      await close(tester);
+    });
   });
 }
