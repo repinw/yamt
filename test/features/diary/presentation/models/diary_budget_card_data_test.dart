@@ -139,7 +139,6 @@ void main() {
           showGameControls: false,
           runWeekNumber: 1,
         ),
-        runWeekStart: day,
       ),
     );
 
@@ -239,13 +238,29 @@ void main() {
               showGameControls: false,
               runWeekNumber: 1,
             ),
-            runWeekStart: monday,
             weekBalance: weekBalance,
           ),
         );
 
     test('K51: a run cut short to three days has three days', () {
       expect(countOf(loaded(balanceOf(3))), 3);
+    });
+
+    test('the run week starts on the first day of the goal run', () {
+      expect(
+        DiaryBudgetCardData.from(
+          card: loaded(balanceOf(7)),
+          today: monday,
+        ).runWeekStart,
+        monday,
+      );
+      expect(
+        DiaryBudgetCardData.from(
+          card: loaded(null),
+          today: monday,
+        ).runWeekStart,
+        isNull,
+      );
     });
 
     test('a full run has seven days', () {

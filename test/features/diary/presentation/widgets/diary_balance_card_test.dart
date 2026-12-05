@@ -882,6 +882,22 @@ Future<void> _pumpToday(
     baseGoalKcal: 2000,
     showDetails: showDetails,
     paceMarkerOn: paceMarkerOn,
+    // Today is the first day of its goal run.
+    weekBalance: WeekBalance.resolve(
+      mode: WeekBalanceMode.show,
+      weightGoal: CalorieGoalMode.lose,
+      today: day,
+      days: [
+        for (var index = 0; index < 7; index += 1)
+          (
+            date: addLocalDays(day, index),
+            goalKcal: 2000,
+            eatenKcal: index == 0 ? 800 : 0,
+            hasEntries: index == 0,
+            isPauseDay: false,
+          ),
+      ],
+    ),
   );
 }
 

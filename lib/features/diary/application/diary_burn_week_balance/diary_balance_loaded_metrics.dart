@@ -14,7 +14,6 @@ class DiaryBalanceLoadedMetrics {
     required this.selectedDay,
     required this.daily,
     required this.state,
-    required this.runWeekStart,
     this.budgetDetails,
     this.weekBalance,
     this.previousDayCarryoverKcal,
@@ -30,15 +29,19 @@ class DiaryBalanceLoadedMetrics {
   /// Loaded card display state.
   final DiaryBalanceLoadedState state;
 
-  /// First day of the run week that holds the selected day.
-  final DateTime runWeekStart;
-
   /// Detailed budget and carryover breakdown for the selected day.
   final DiaryDailyBudgetDetailsData? budgetDetails;
 
   /// The budgets of the seven days of the run that holds the selected day,
   /// or null when the day has no run.
   final WeekBalance? weekBalance;
+
+  /// First day of the goal run that holds the selected day, or null when the
+  /// day has no run.
+  DateTime? get runWeekStart {
+    final days = weekBalance?.days;
+    return days == null || days.isEmpty ? null : days.first.date;
+  }
 
   /// Carryover per day the selected day gets from closing the day before.
   /// Set only on tomorrow, in the mode that carries over, while its run has
@@ -101,15 +104,13 @@ DiaryBalanceLoadedMetrics resolveDiaryBalanceLoadedMetrics({
 DiaryBalanceLoadedMetrics _resolveDiaryBalanceLoadedMetrics(
   _DiaryBalanceLoadedContext context,
 ) {
-  final weekStart = _resolveCurrentWeekStartDate(context);
   final state = _resolveLoadedState(context);
   final daily = _resolveDailyMetrics(context);
-  return _buildDiaryBalanceLoadedMetrics(context, weekStart, state, daily);
+  return _buildDiaryBalanceLoadedMetrics(context, state, daily);
 }
 
 DiaryBalanceLoadedMetrics _buildDiaryBalanceLoadedMetrics(
   _DiaryBalanceLoadedContext context,
-  DateTime weekStart,
   DiaryBalanceLoadedState state,
   DiaryDailyBalanceMetrics daily,
 ) {
@@ -117,20 +118,12 @@ DiaryBalanceLoadedMetrics _buildDiaryBalanceLoadedMetrics(
     selectedDay: context.selectedDayOverview.date,
     daily: daily,
     state: state,
-    runWeekStart: weekStart,
     budgetDetails: _resolveBudgetDetails(context, state, daily),
     weekBalance: context.weekOverview.weekBalance,
     previousDayCarryoverKcal: context.weekOverview.previousDayCarryoverKcal,
     isPreviousDayClosed: context.weekOverview.isPreviousDayClosed,
   );
 }
-
-DateTime _resolveCurrentWeekStartDate(_DiaryBalanceLoadedContext context) =>
-    resolveBurnWeekLiveWeekStartDate(
-      currentDay: context.selectedDayOverview.date,
-      balanceStartDate: context.weekOverview.balanceStartDate,
-      storedWeekStartDayKey: context.runState.currentWeekStartDayKey,
-    );
 
 DiaryDailyBalanceMetrics _resolveDailyMetrics(
   _DiaryBalanceLoadedContext context,

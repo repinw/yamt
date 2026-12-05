@@ -43,7 +43,6 @@ DiaryBalanceCardData _loaded({bool isPauseDay = false, double eaten = 0}) =>
           showGameControls: false,
           runWeekNumber: 1,
         ),
-        runWeekStart: _today,
       ),
     );
 
