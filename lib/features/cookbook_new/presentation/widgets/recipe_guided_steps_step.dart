@@ -55,7 +55,9 @@ class RecipeGuidedStepsStep extends StatelessWidget {
         RecipeLineAddField(
           fieldKey: addKey,
           controller: addController,
-          hint: l10n.cookbookGuidedStepHint,
+          hint: steps.isEmpty
+              ? l10n.cookbookGuidedStepHint
+              : l10n.cookbookStepHintNext,
           addTooltip: l10n.cookbookGuidedAddStep,
           onAdd: onAdd,
           autofocus: true,

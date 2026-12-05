@@ -263,7 +263,9 @@ class _RecipeEditorFormState extends ConsumerState<RecipeEditorForm> {
                   RecipeLineAddField(
                     fieldKey: RecipeEditorForm.addStepKey,
                     controller: _step,
-                    hint: l10n.cookbookGuidedStepHint,
+                    hint: draft.steps.isEmpty
+                        ? l10n.cookbookGuidedStepHint
+                        : l10n.cookbookStepHintNext,
                     addTooltip: l10n.cookbookGuidedAddStep,
                     onAdd: (text) => _controller.addLine(.steps, text),
                   ),
