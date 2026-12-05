@@ -6,6 +6,7 @@ import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_changes.dart';
 import 'package:yamt/features/recipes/domain/cook_run_line.dart';
+import 'package:yamt/features/recipes/domain/template_ingredient_requirement.dart';
 
 /// What "+1 Min" adds to a timer.
 const kochmodusTimerExtension = Duration(minutes: 1);
@@ -63,4 +64,19 @@ CookRun kochmodusWithRest(CookRun run, String lineId, String rest) {
       id: restId,
     ).copyWith(settlement: const LineShopping()),
   );
+}
+
+/// [run] with the line [lineId] at the amount [own] the cook answered and at
+/// the weight [weighed] in grams, as "Wiegen" stores it; each `null` leaves
+/// the line as it is. The caller refills the takes.
+CookRun kochmodusWithOwn(
+  CookRun run,
+  String lineId,
+  ({int? amount, TemplateIngredientUnit? unit})? own,
+  int? weighed,
+) {
+  final amounted = own == null
+      ? run
+      : run.withAmount(lineId, own.amount, unit: own.unit);
+  return weighed == null ? amounted : amounted.weigh(lineId, weighed);
 }

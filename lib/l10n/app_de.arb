@@ -3722,6 +3722,7 @@
     }
   },
   "kochmodusTakeAskOther": "Andere Menge",
+  "kochmodusTakeAskLater": "Beim Kochen wiegen",
   "kochmodusEnteredFromStockTake": "Aus dem Vorrat. Wir nehmen {take} von {there}.",
   "@kochmodusEnteredFromStockTake": {
     "placeholders": {

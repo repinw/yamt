@@ -61,18 +61,18 @@ extension KochmodusActions on KochmodusController {
       change((run) => run.settle(lineId, settlement));
 
   /// Takes the line [lineId] from the Vorrat items [itemIds] in that order,
-  /// after its amount [own] and with [rest] on the shopping list
+  /// after its amount [own] and the weight [weighed] in grams ("Wiegen"), and
+  /// with [rest] on the shopping list
   /// ([kochmodusWithRest]) in the same change; without items it opens again.
   /// Fails when all of them left the Vorrat since the cook picked them.
   Future<bool> assignItems(
     String lineId,
     List<String> itemIds, {
     ({int? amount, TemplateIngredientUnit? unit})? own,
+    int? weighed,
     String? rest,
   }) => change((run) {
-    final amounted = own == null
-        ? run
-        : run.withAmount(lineId, own.amount, unit: own.unit);
+    final amounted = kochmodusWithOwn(run, lineId, own, weighed);
     final rested = rest == null
         ? amounted
         : kochmodusWithRest(amounted, lineId, rest);
@@ -84,7 +84,8 @@ extension KochmodusActions on KochmodusController {
   });
 
   /// Takes the food [found] that search, barcode or AI just put into the
-  /// Vorrat for the line [lineId], after its amount [own] in the same change:
+  /// Vorrat for the line [lineId], after its amount [own] and the weight
+  /// [weighed] in grams in the same change:
   /// the line names it first and takes from it what it needs, at most what the
   /// cook has (see `cookTakesFor`); its other items give only what is still
   /// missing, or leave the line when it takes the found food [alone]
@@ -95,11 +96,10 @@ extension KochmodusActions on KochmodusController {
     String lineId,
     InventoryItem found, {
     ({int? amount, TemplateIngredientUnit? unit})? own,
+    int? weighed,
     bool alone = false,
   }) => change((run) {
-    final amounted = own == null
-        ? run
-        : run.withAmount(lineId, own.amount, unit: own.unit);
+    final amounted = kochmodusWithOwn(run, lineId, own, weighed);
     final others = switch (amounted.lineOf(lineId)?.settlement) {
       LineAssigned(:final takes) when !alone => [
         for (final take in takes)

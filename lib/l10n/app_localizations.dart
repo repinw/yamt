@@ -12863,6 +12863,12 @@ abstract class AppLocalizations {
   /// **'Another amount'**
   String get kochmodusTakeAskOther;
 
+  /// Answer to 'How much do you take?': the cook weighs the amount later while cooking instead of now.
+  ///
+  /// In en, this message translates to:
+  /// **'Weigh while cooking'**
+  String get kochmodusTakeAskLater;
+
   /// Confirmation under the card after the cook picked a food from the stock: how much the line takes of what the food holds.
   ///
   /// In en, this message translates to:

@@ -17,12 +17,17 @@ enum KochmodusTakeAnswer {
 
   /// Another amount ("Andere Menge"), typed on the amount sheet.
   other,
+
+  /// Weigh later, while cooking ("Beim Kochen wiegen"); only on a sheet
+  /// without the recipe's amount.
+  later,
 }
 
 /// "Wie viel nimmst du?" once the cook picked a Vorrat food that holds a bit
 /// more than the line needs: the line, the question, the food with what it
-/// has, and the answers. It pops with the answer, or `null` when it is
-/// closed. It scrolls when the text is large.
+/// has, and the answers; a food kept by weight on a line that does not count
+/// in it has no recipe answer, but "Beim Kochen wiegen". It pops with the
+/// answer, or `null` when it is closed. It scrolls when the text is large.
 class KochmodusTakeSheet extends StatelessWidget {
   /// Creates the sheet for the line [line] and the food [food].
   const new({
@@ -44,8 +49,9 @@ class KochmodusTakeSheet extends StatelessWidget {
   /// The food with what it has, such as "Hähnchenbrustfilet · 500 g da".
   final String food;
 
-  /// What the line takes, such as "400 g".
-  final String keep;
+  /// What the line takes, such as "400 g"; `null` for a line that does not
+  /// count in the unit of the food, which has no recipe answer.
+  final String? keep;
 
   /// Whether [keep] is the recipe's amount ("400 g · wie im Rezept"), not the
   /// cook's own on a line whose text names none ("450 g").
@@ -59,7 +65,7 @@ class KochmodusTakeSheet extends StatelessWidget {
     BuildContext context, {
     required String line,
     required String food,
-    required String keep,
+    required String? keep,
     required bool fromRecipe,
     required String all,
   }) => showModalBottomSheet<KochmodusTakeAnswer>(
@@ -120,31 +126,49 @@ class KochmodusTakeSheet extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.xs),
-          FilledButton(
-            key: answerKey(KochmodusTakeAnswer.recipe),
-            onPressed: () => answer(KochmodusTakeAnswer.recipe),
-            style: KochmodusCardAnswers.mainStyle(context),
-            child: Text(
-              fromRecipe ? l10n.kochmodusTakeAskRecipe(keep) : keep,
-              textAlign: TextAlign.center,
+          if (keep case final keep?)
+            FilledButton(
+              key: answerKey(KochmodusTakeAnswer.recipe),
+              onPressed: () => answer(KochmodusTakeAnswer.recipe),
+              style: KochmodusCardAnswers.mainStyle(context),
+              child: Text(
+                fromRecipe ? l10n.kochmodusTakeAskRecipe(keep) : keep,
+                textAlign: TextAlign.center,
+              ),
             ),
-          ),
-          FilledButton.tonal(
-            key: answerKey(KochmodusTakeAnswer.all),
-            onPressed: () => answer(KochmodusTakeAnswer.all),
-            style: FilledButton.styleFrom(
-              minimumSize: const Size.fromHeight(AppGraphit.buttonHeight),
+          if (keep == null)
+            FilledButton(
+              key: answerKey(KochmodusTakeAnswer.all),
+              onPressed: () => answer(KochmodusTakeAnswer.all),
+              style: KochmodusCardAnswers.mainStyle(context),
+              child: Text(
+                l10n.kochmodusTakeAskAll(all),
+                textAlign: TextAlign.center,
+              ),
+            )
+          else
+            FilledButton.tonal(
+              key: answerKey(KochmodusTakeAnswer.all),
+              onPressed: () => answer(KochmodusTakeAnswer.all),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(AppGraphit.buttonHeight),
+              ),
+              child: Text(
+                l10n.kochmodusTakeAskAll(all),
+                textAlign: TextAlign.center,
+              ),
             ),
-            child: Text(
-              l10n.kochmodusTakeAskAll(all),
-              textAlign: TextAlign.center,
-            ),
-          ),
           TextButton(
             key: answerKey(KochmodusTakeAnswer.other),
             onPressed: () => answer(KochmodusTakeAnswer.other),
             child: Text(l10n.kochmodusTakeAskOther),
           ),
+          if (keep == null)
+            TextButton(
+              key: answerKey(KochmodusTakeAnswer.later),
+              onPressed: () => answer(KochmodusTakeAnswer.later),
+              child: Text(l10n.kochmodusTakeAskLater),
+            ),
         ],
       ),
     );

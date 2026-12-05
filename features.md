@@ -1447,6 +1447,12 @@ and feature description docs. This is product-facing; architecture rules stay in
   Food and amount are stored in one step. It asks the same after "Aus dem
   Vorrat nehmen" and for a pack from the search or a scan. It never asks for a
   weighed ingredient or one with only a rough amount.
+  When the one food is kept by weight and the ingredient has no amount or
+  counts in pieces, spoons or cans and is not weighed yet, the question has no
+  "wie im Rezept": "Alles · 500 g" weighs the ingredient at all the food has,
+  "Andere Menge" opens "Wiegen", and "Beim Kochen wiegen" or closing leaves it
+  unweighed. Ingredients in g or ml and ones with only a rough weight are not
+  asked. Food and weight are stored in one step.
   With an empty Vorrat "Hab ich" opens the question "Welches Mehl hast
   du?": a large scan button first, "oder aussuchen" with the search (the
   ingredient's food already in it), "Aus dem Vorrat nehmen" as the first row,

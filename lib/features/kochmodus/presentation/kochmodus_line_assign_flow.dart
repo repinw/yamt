@@ -122,8 +122,10 @@ abstract final class KochmodusLineAssignFlow {
     String lineId,
     List<String> itemIds, [
     KochmodusTakeAmount? own,
+    int? weighed,
   ]) =>
-      (controller) => controller.assignItems(lineId, itemIds, own: own);
+      (controller) =>
+          controller.assignItems(lineId, itemIds, own: own, weighed: weighed);
 
   /// "Hab ich" of [line] of the cooking of [target], without storing it: the
   /// Vorrat picker ("Welches nimmst du?") whenever the Vorrat holds a food,
@@ -243,8 +245,8 @@ abstract final class KochmodusLineAssignFlow {
       view: view,
       line: line,
       items: picked,
-      choice: (own) => KochmodusTakeFlow.told(
-        _assigned(lineId, itemIds, own),
+      choice: (own, {weighed}) => KochmodusTakeFlow.told(
+        _assigned(lineId, itemIds, own, weighed),
         onFood,
         (lineId: lineId, item: picked.first, fromStock: true),
       ),

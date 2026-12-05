@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/inventory/presentation/widgets/stock_amount_text.dart';
 import 'package:yamt/features/kochmodus/application/cook_take_ask.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_controller.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_line_view.dart';
@@ -7,6 +8,7 @@ import 'package:yamt/features/kochmodus/presentation/models/kochmodus_view.dart'
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_amount_sheet.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_amount_text.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_take_sheet.dart';
+import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_weigh_sheet.dart';
 import 'package:yamt/features/recipes/domain/template_ingredient_requirement.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -28,18 +30,50 @@ abstract final class KochmodusTakeFlow {
 
   /// What [choice] stores, which takes [items] from the Vorrat for [line] of
   /// [view]: when that is one food, with the line's own amount the cook
-  /// answers to "Wie viel nimmst du?", in the same change; with `null` (the
-  /// line keeps its amount) for several foods, when nothing is asked, and when
-  /// he keeps the line's amount.
+  /// answers to "Wie viel nimmst du?", or with the weight in grams he gives
+  /// for a food kept by weight on a line that does not count in its unit, in
+  /// the same change; with `null` (the line keeps its amount and weight) for
+  /// several foods, when nothing is asked, and when he keeps the line's amount
+  /// or weighs while cooking.
   static Future<KochmodusLineChoice> taken(
     BuildContext context, {
     required KochmodusView view,
     required KochmodusLineView line,
     required List<InventoryItem> items,
-    required KochmodusLineChoice Function(KochmodusTakeAmount? own) choice,
+    required KochmodusLineChoice Function(
+      KochmodusTakeAmount? own, {
+      int? weighed,
+    })
+    choice,
   }) async {
     if (items.length != 1) return choice(null);
-    final own = await _ask(context, view: view, line: line, item: items.single);
+    final item = items.single;
+    final food = view.items[item.id] ?? item;
+    final there = view.stockLeftOf(line, food);
+    final byWeight = cookTakeAsksWeight(
+      line: line.line,
+      need: line.parsed ?? line.need,
+      item: food,
+      there: there,
+    );
+    if (byWeight) {
+      return choice(
+        null,
+        weighed: await _askWeight(
+          context,
+          line: line,
+          food: food,
+          there: there,
+        ),
+      );
+    }
+    final own = await _ask(
+      context,
+      view: view,
+      line: line,
+      food: food,
+      there: there,
+    );
     return choice(
       own == null
           ? null
@@ -73,10 +107,9 @@ abstract final class KochmodusTakeFlow {
     BuildContext context, {
     required KochmodusView view,
     required KochmodusLineView line,
-    required InventoryItem item,
+    required InventoryItem food,
+    required int there,
   }) async {
-    final food = view.items[item.id] ?? item;
-    final there = view.stockLeftOf(line, food);
     final recipe = line.parsed;
     final ask = cookTakeAsk(
       line: line.line,
@@ -108,6 +141,42 @@ abstract final class KochmodusTakeFlow {
         line: line,
         portions: view.run.portions,
       ),
+      KochmodusTakeAnswer.later => null,
+    };
+  }
+
+  // Asks how much of [food] the cook takes for [line] by weight, as [there]
+  // holds, when the line does not count in the unit of [food]
+  // (`cookTakeAsksWeight`); "Andere Menge" opens the keypad of "Wiegen".
+  // Returns the grams the line weighs, or `null` to weigh while cooking:
+  // "Beim Kochen wiegen", closing the question or the keypad.
+  static Future<int?> _askWeight(
+    BuildContext context, {
+    required KochmodusLineView line,
+    required InventoryItem food,
+    required int there,
+  }) async {
+    final l10n = AppLocalizations.of(context)!;
+    // Kept by weight, so the unit is grams or ml: "1 kg" from 1000 on.
+    final amount = stockAmountText(l10n, amount: there, unit: food.amountUnit!);
+    final answer = await KochmodusTakeSheet.show(
+      context,
+      line: line.text,
+      food: l10n.kochmodusAssignItemThere(food.name, amount),
+      keep: null,
+      fromRecipe: false,
+      all: amount,
+    );
+    if (!context.mounted) return null;
+    return switch (answer) {
+      KochmodusTakeAnswer.all => there,
+      KochmodusTakeAnswer.other => await KochmodusWeighSheet.show(
+        context,
+        title: line.text,
+        sub: food.name,
+        hint: line.recipeEstimate?.amount,
+      ),
+      _ => null,
     };
   }
 }
