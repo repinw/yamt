@@ -8,7 +8,10 @@ import 'package:yamt/features/calories/application/calorie_week_overview_provide
 import 'package:yamt/features/calories/application/daily_nutrition_target_resolver_service.dart';
 import 'package:yamt/features/calories/application/day_budget.dart';
 import 'package:yamt/features/calories/domain/burn_week_run_state.dart';
+import 'package:yamt/features/calories/domain/calorie_calculator_profile.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
+import 'package:yamt/features/calories/domain/calorie_week_balance.dart';
+import 'package:yamt/features/calories/domain/week_balance_mode.dart';
 import 'package:yamt/features/diary/application/diary_balance_provider.dart';
 import 'package:yamt/features/diary/application/diary_day_dashboard_data.dart';
 import 'package:yamt/features/diary/application/diary_day_dashboard_mappers.dart';
@@ -94,29 +97,46 @@ void main() {
     },
   );
 
-  test('resolve starts a fresh run week when the stored one expired', () async {
+  test('the budget details and the run week follow the goal run, not a '
+      'stored Burn Week start', () async {
     final selectedDay = DateTime(2026, 4, 15);
-    final expiredWeekStart = DateTime(2026, 4, 8);
+    final staleBurnWeekStart = DateTime(2026, 4, 8);
+    // The goal run starts on the selected day.
+    final weekBalance = WeekBalance.resolve(
+      mode: WeekBalanceMode.carryover,
+      weightGoal: CalorieGoalMode.lose,
+      today: selectedDay,
+      days: [
+        for (var index = 0; index < 7; index += 1)
+          (
+            date: addLocalDays(selectedDay, index),
+            goalKcal: 2600,
+            eatenKcal: 0,
+            hasEntries: false,
+            isPauseDay: false,
+          ),
+      ],
+    );
+    final weekOverview = _weekOverview(
+      selectedDay: selectedDay,
+      balanceStartDate: staleBurnWeekStart,
+      dayTotals: const <double>[2500, 2600, 2550, 2700, 2600, 2830, 0],
+      goalKcal: 2600,
+      weekBalance: weekBalance,
+    );
     final data = await _resolveBalanceData(
       selectedDay: selectedDay,
       now: selectedDay.add(const Duration(hours: 12)),
       runState: const BurnWeekRunState.initial().copyWith(
-        currentWeekStartDayKey: localDayKey(expiredWeekStart),
+        currentWeekStartDayKey: localDayKey(staleBurnWeekStart),
         runWeekNumber: 2,
       ),
-      weekOverview: _weekOverview(
-        selectedDay: selectedDay,
-        balanceStartDate: expiredWeekStart,
-        dayTotals: const <double>[2500, 2600, 2550, 2700, 2600, 2830, 0],
-        goalKcal: 2600,
-      ),
+      weekOverview: weekOverview,
     );
 
-    // The expired week start would explain the carryover with the seven
-    // days before; the fresh week starts on the selected day.
-    final details = data.loadedMetrics?.budgetDetails;
-    expect(details, isNotNull);
-    expect(details!.previousDays, isEmpty);
+    final loaded = data.loadedMetrics;
+    expect(loaded?.runWeekStart, selectedDay);
+    expect(loaded?.budgetDetails?.previousDays, isEmpty);
   });
 
   group('diaryDayBudgetKcal', () {
@@ -223,6 +243,7 @@ CalorieWeekOverview _weekOverview({
   double? futureGoalKcal,
   bool lastDayIsPause = false,
   double? flexibleGoalKcal,
+  WeekBalance? weekBalance,
 }) {
   final normalizedSelectedDay = normalizeLocalDay(selectedDay);
   final days = [
@@ -253,6 +274,7 @@ CalorieWeekOverview _weekOverview({
     goalStartsInFuture: goalStartsInFuture,
     nextGoalStartDate: nextGoalStartDate,
     futureGoalKcal: futureGoalKcal,
+    weekBalance: weekBalance,
   );
 }
 

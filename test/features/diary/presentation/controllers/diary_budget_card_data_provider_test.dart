@@ -39,7 +39,6 @@ DiaryBalanceCardData _card({bool isPauseDay = false}) =>
           showGameControls: false,
           runWeekNumber: 1,
         ),
-        runWeekStart: _day,
       ),
     );
 
