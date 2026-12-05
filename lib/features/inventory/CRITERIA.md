@@ -42,6 +42,7 @@ Source: user decision 2026-11-25 (only when the eat really takes from the Vorrat
 | scanned by barcode, "Skyr" is in the Vorrat and is taken off by itself        | yes                           |
 | picked as a catalog product, nothing is taken off the Vorrat                  | no                            |
 | from the Vorrat with "Nicht abziehen"                                         | no                            |
+| from its Vorrat item, combined with another food, "Mahlzeit ins Tagebuch"     | yes (K7; user decision 2026-12-05) |
 Phone only: the barcode scan itself needs the camera; a test can start after the scan.
 
 ### K3 – The question comes once until the food is restocked
@@ -87,6 +88,22 @@ Source: bug report of the user 2026-12-02 (every AI scan of a meal created a sho
 | barcode scan                                                      | no                            |
 Afterwards "Lasagne" is not suggested on the shopping list either (shopping list criteria, K77).
 Not decided: when I keep a rest while eating straight into the diary and an eat later leaves that rest running low. Proposal of the coordinator, not confirmed by the user: it then lay in the Vorrat, so K1–K5 apply.
+
+### K7 – A combined meal asks too when it leaves a Vorrat item running low
+Source: phone test finding F13 of 2026-12-05 ("Sauerkraut" from the Vorrat, used up completely, combined with "Apfelmus" from the catalog search, "Mahlzeit ins Tagebuch": the question did not come); user decision 2026-12-05 („Ja, auch dort“); that the food from the search asks nothing was explained to the user without an objection (K6).
+Given: "Sauerkraut" is in the Vorrat and not on the shopping list. In the Vorrat I pick "Mit anderem Lebensmittel kombinieren" and combine it with "Apfelmus" from the catalog search.
+| What the meal leaves of "Sauerkraut" (K4)    | After "Mahlzeit ins Tagebuch" and the entry is saved                         |
+| -------------------------------------------- | ---------------------------------------------------------------------------- |
+| nothing left                                 | the question of K1, with "Auf die Liste" and "Nicht jetzt"                   |
+| at most a quarter of one pack                | the question of K1                                                           |
+| more than a quarter of one pack              | no question                                                                  |
+When: the question shows and I tap "Auf die Liste".
+Then: the shopping list has an open entry "Sauerkraut" with quantity 1 (K5), and no entry "Apfelmus".
+K3 (once until restocked) and K5 (no question when "Sauerkraut" is already on the list) hold the same way.
+Must not: the question or a shopping list entry for "Apfelmus", which never lay in the Vorrat.
+Not decided: a meal that leaves several Vorrat items running low. Proposal of the coordinator, not confirmed by the user: one question, and "Auf die Liste" puts all of them on the list.
+Not decided: storing the combined meal in the Vorrat as a dish instead of eating it ("In Vorrat").
+Not decided: eating a dish that was stored before.
 
 ## Old piece items and the diary (finding "diary-writer-drops-piece-scale")
 
