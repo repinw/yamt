@@ -10,8 +10,8 @@ import 'package:yamt/l10n/app_localizations.dart';
 /// typed into at once, with a button that removes it. [numbered] counts the
 /// lines like the steps of a recipe.
 ///
-/// A line keeps its text until the cook leaves the field or presses "done";
-/// then [onChanged] gets the text, which may be empty.
+/// A line keeps its text until the cook leaves the field, taps outside it or
+/// presses "done"; then [onChanged] gets the text, which may be empty.
 class RecipeLineList extends StatelessWidget {
   /// Creates the list of [lines].
   const new({
@@ -147,6 +147,13 @@ class _LineFieldState extends State<_LineField> {
       onEditingComplete: () {
         _commit();
         _focus.unfocus();
+      },
+      // The keyboard may be closed while the field keeps the focus; a tap
+      // on "Weiter" or "Speichern" then has to find the edited text. An
+      // emptied line waits for "done" or the focus loss: removing it here
+      // would shift the lines under the very tap that is still running.
+      onTapUpOutside: (_) {
+        if (_controller.text.trim().isNotEmpty) _commit();
       },
       style: Theme.of(context).textTheme.bodyLarge
           ?.copyWith(color: FoodLabelColors.of(context).ink),
