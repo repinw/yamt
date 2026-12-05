@@ -19,8 +19,6 @@ const lookBaseline = <String, Map<String, int>>{
     'lib/features/cookbook_new/presentation/widgets/cookbook_template_tile.dart':
         1,
     'lib/features/cookbook_new/presentation/widgets/cooked_meal_header.dart': 1,
-    'lib/features/cookbook_new/presentation/widgets/recipe_editor_header.dart':
-        1,
     'lib/features/cookbook_new/presentation/widgets/recipe_flow_top_bar.dart':
         1,
     'lib/features/cookbook_new/presentation/widgets/recipe_hero.dart': 1,
@@ -85,8 +83,6 @@ const lookBaseline = <String, Map<String, int>>{
     'lib/features/kochmodus/presentation/widgets/kochmodus_group_title.dart': 1,
     'lib/features/kochmodus/presentation/widgets/kochmodus_guide_step.dart': 1,
     'lib/features/kochmodus/presentation/widgets/kochmodus_ingredient_card.dart':
-        1,
-    'lib/features/kochmodus/presentation/widgets/kochmodus_line_picture.dart':
         1,
     'lib/features/kochmodus/presentation/widgets/kochmodus_picker_parts.dart':
         1,
@@ -166,16 +162,16 @@ const lookBaseline = <String, Map<String, int>>{
         1,
     'lib/features/calories/presentation/widgets/calorie_new_goal_form.dart': 5,
     'lib/features/calories/presentation/widgets/week_balance_menu.dart': 1,
+    'lib/features/cookbook_new/presentation/recipe_editor_flow.dart': 2,
+    'lib/features/cookbook_new/presentation/widgets/cookbook_recipe_actions.dart':
+        2,
     'lib/features/cookbook_new/presentation/widgets/cooked_meal_cookbook_switch.dart':
         1,
-    'lib/features/cookbook_new/presentation/widgets/new_recipe_sheet.dart': 2,
     'lib/features/cookbook_new/presentation/widgets/recipe_editor_actions.dart':
         1,
-    'lib/features/cookbook_new/presentation/widgets/recipe_editor_header.dart':
-        3,
     'lib/features/cookbook_new/presentation/widgets/recipe_hero.dart': 1,
-    'lib/features/cookbook_new/presentation/widgets/recipe_ingredient_tile.dart':
-        3,
+    'lib/features/cookbook_new/presentation/widgets/recipe_photo_button.dart':
+        1,
     'lib/features/data_export/presentation/widgets/data_export_purpose_tile.dart':
         1,
     'lib/features/diary/presentation/diary_inventory_food_picker.dart': 1,
@@ -369,7 +365,8 @@ const lookBaseline = <String, Map<String, int>>{
         1,
   },
   'look-sparkle-icon': {
-    'lib/features/cookbook_new/presentation/widgets/new_recipe_sheet.dart': 1,
+    'lib/features/cookbook_new/presentation/widgets/cookbook_recipe_actions.dart':
+        1,
     'lib/features/data_export/presentation/widgets/data_export_purpose_tile.dart':
         1,
     'lib/features/diary/presentation/widgets/diary_holo_preview_tile.dart': 1,
