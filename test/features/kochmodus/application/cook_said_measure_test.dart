@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/kochmodus/application/cook_said_weight.dart';
+import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
+import 'package:yamt/features/recipes/domain/cook_run_line.dart';
 
 import '../kochmodus_fixtures.dart';
 
@@ -75,6 +77,93 @@ void main() {
       final line = textLine('mayo', '2 Esslöffel Mayonnaise');
 
       expect(cookLineCountsIn(line, 'EL'), isTrue);
+    });
+  });
+
+  group('cookLineByFoodStart', () {
+    final mayo = textLine(
+      'mayo',
+      '2 EL Mayonnaise',
+      settlement: assigned({'mayo': 30}),
+    );
+
+    CookRunLine? find(String name, List<CookRunLine> lines) =>
+        cookLineByFoodStart(name, lines: lines, measure: 'EL');
+
+    test('the beginning of the food names the one line', () {
+      expect(find('Mayo', [mayo])?.id, 'mayo');
+    });
+
+    test('case does not matter', () {
+      expect(find('mayo', [mayo])?.id, 'mayo');
+      expect(find('MAYO', [mayo])?.id, 'mayo');
+    });
+
+    test('a line that is not assigned is not found', () {
+      final open = textLine('mayo', '2 EL Mayonnaise');
+      final ignored = textLine(
+        'mayo2',
+        '2 EL Mayonnaise',
+        settlement: const LineIgnored(),
+      );
+
+      expect(find('Mayo', [open, ignored]), isNull);
+    });
+
+    test('a line in another measure is not found', () {
+      final grams = textLine(
+        'mayo',
+        '200 g Mayonnaise',
+        settlement: assigned({'mayo': 200}),
+      );
+      final teaspoons = textLine(
+        'mayo',
+        '2 TL Mayonnaise',
+        settlement: assigned({'mayo': 10}),
+      );
+
+      expect(find('Mayo', [grams]), isNull);
+      expect(find('Mayo', [teaspoons]), isNull);
+    });
+
+    test('two lines with that beginning find none', () {
+      final sauce = textLine(
+        'sauce',
+        '2 EL Sojasauce',
+        settlement: assigned({'sauce': 30}),
+      );
+      final oil = textLine(
+        'oil',
+        '1 EL Sojaöl',
+        settlement: assigned({'oil': 15}),
+      );
+
+      expect(find('Soja', [sauce, oil]), isNull);
+    });
+
+    test('of two lines only the one in the measure is found', () {
+      final sauce = textLine(
+        'sauce',
+        '2 EL Sojasauce',
+        settlement: assigned({'sauce': 30}),
+      );
+      final milk = textLine(
+        'milk',
+        '200 ml Sojamilch',
+        settlement: assigned({'milk': 200}),
+      );
+
+      expect(find('Soja', [sauce, milk])?.id, 'sauce');
+    });
+
+    test('a word that begins no line is not found', () {
+      expect(find('Ketchup', [mayo]), isNull);
+      expect(find('onnaise', [mayo]), isNull);
+    });
+
+    test('a blank name finds none', () {
+      expect(find('', [mayo]), isNull);
+      expect(find('   ', [mayo]), isNull);
     });
   });
 }

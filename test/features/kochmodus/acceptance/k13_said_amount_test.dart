@@ -70,4 +70,125 @@ void main() {
     expect(text, isNot(contains('≈')));
     await close(tester);
   });
+
+  // Rows of the table "Which line a short said word names". Lines are
+  // `line-0`, `line-1`; the steps are [steps], [stepLines] what the AI
+  // assigned to them, and the cook is at step [at].
+  Future<void> sayShort(
+    WidgetTester tester, {
+    required List<String> lines,
+    required List<String> steps,
+    required List<StepLines> stepLines,
+    required int at,
+    required String said,
+  }) async {
+    final recipe = assignedRecipe(
+      ingredients: lines,
+      steps: steps,
+      symbols: [for (final _ in lines) noodleSymbols.first],
+      stepLines: stepLines,
+      lineWeights: const {},
+    );
+    await openGuide(tester, harness, recipe, at);
+    await say(tester, said);
+  }
+
+  void expectNothingReplaced(CookRun run, List<String> lines, String said) {
+    for (var i = 0; i < lines.length; i++) {
+      expect(run.lineOf('line-$i')!.amount, isNull, reason: lines[i]);
+    }
+    expect(run.lines, hasLength(lines.length + 1));
+    expect(run.lines.last.text, said);
+    expect(run.lines.last.origin, CookLineOrigin.cooking);
+  }
+
+  testWidgets('K13: "3 EL Soja" with Sojasauce and Sojaöl in the step '
+      'replaces nothing', (tester) async {
+    const lines = ['2 EL Sojasauce', '1 EL Sojaöl'];
+    await sayShort(
+      tester,
+      lines: lines,
+      steps: ['Sojasauce und Sojaöl verrühren.'],
+      stepLines: [
+        [(0, 'Sojasauce'), (1, 'Sojaöl')],
+      ],
+      at: 0,
+      said: '3 EL Soja',
+    );
+
+    expectNothingReplaced(await stored(tester), lines, '3 EL Soja');
+    await close(tester);
+  });
+
+  testWidgets('K13: "3 EL Ketchup" with only "2 EL Mayonnaise" replaces '
+      'nothing', (tester) async {
+    const lines = ['2 EL Mayonnaise'];
+    await sayShort(
+      tester,
+      lines: lines,
+      steps: ['Mayonnaise verrühren.'],
+      stepLines: [
+        [(0, 'Mayonnaise')],
+      ],
+      at: 0,
+      said: '3 EL Ketchup',
+    );
+
+    expectNothingReplaced(await stored(tester), lines, '3 EL Ketchup');
+    await close(tester);
+  });
+
+  testWidgets('K13: "3 EL Soja" with Sojasauce and "200 ml Sojamilch" '
+      'replaces Sojasauce only', (tester) async {
+    await sayShort(
+      tester,
+      lines: ['2 EL Sojasauce', '200 ml Sojamilch'],
+      steps: ['Sojasauce und Sojamilch verrühren.'],
+      stepLines: [
+        [(0, 'Sojasauce'), (1, 'Sojamilch')],
+      ],
+      at: 0,
+      said: '3 EL Soja',
+    );
+
+    final run = await stored(tester);
+    expect(run.lines, hasLength(2));
+    expect(run.lineOf('line-0')!.amount, 3);
+    expect(run.lineOf('line-1')!.amount, isNull);
+    expect(run.lineOf('line-1')!.weighed, isNull);
+    await close(tester);
+  });
+
+  testWidgets('K13: "3 EL Mayo" at step 1 ignores "2 EL Mayonnaise" of '
+      'step 2', (tester) async {
+    const lines = ['1 Zwiebel', '2 EL Mayonnaise'];
+    await sayShort(
+      tester,
+      lines: lines,
+      steps: ['Zwiebel würfeln.', 'Mayonnaise unterrühren.'],
+      stepLines: [
+        [(0, 'Zwiebel')],
+        [(1, 'Mayonnaise')],
+      ],
+      at: 0,
+      said: '3 EL Mayo',
+    );
+
+    expectNothingReplaced(await stored(tester), lines, '3 EL Mayo');
+    await close(tester);
+  });
+
+  testWidgets('K13: "3 EL Mayo" leaves "1 Zwiebel" of the step unchanged', (
+    tester,
+  ) async {
+    await openGuide(tester, harness, assignedRecipe(), 1);
+
+    await say(tester, '3 EL Mayo');
+
+    final run = await stored(tester);
+    expect(run.lineOf('line-4')!.amount, 3);
+    expect(run.lineOf('line-1')!.amount, isNull);
+    expect(run.lineOf('line-1')!.weighed, isNull);
+    await close(tester);
+  });
 }

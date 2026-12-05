@@ -221,4 +221,117 @@ void main() {
     expect(line.amountPortions, 2);
     expect(shown(), 6);
   });
+
+  group('a short said word', () {
+    Future<KochmodusSaid?> sayShort(
+      KochmodusController controller,
+      String said, {
+      Set<String> stepLineIds = const {'mayo'},
+    }) async {
+      final taken = await harness.container
+          .read(kochmodusSaidControllerProvider(_recipe).notifier)
+          .take(
+            controller,
+            said,
+            items: view().items,
+            localeCode: 'de',
+            stepLineIds: stepLineIds,
+          );
+      await harness.settle();
+      return taken;
+    }
+
+    for (final said in ['3 EL Mayo', '3 EL mayo', '3 EL MAYO']) {
+      test('"$said" replaces the amount of the line of the step', () async {
+        final controller = await open();
+
+        final taken = await sayShort(controller, said);
+
+        expect(taken?.lineId, 'mayo');
+        final run = await stored();
+        expect(run!.lines, hasLength(2));
+        expect(run.lineOf('mayo')!.amount, 3);
+        expect(_takesOf(run, 'mayo'), {'mayo': 45});
+      });
+    }
+
+    test('"nein" restores the amount of the recipe', () async {
+      final controller = await open();
+      await sayShort(controller, '3 EL Mayo');
+
+      await undoLast(controller);
+      await harness.settle();
+
+      final run = await stored();
+      expect(run!.lineOf('mayo')!.amount, isNull);
+      expect(_takesOf(run, 'mayo'), {'mayo': 30});
+    });
+
+    test('with no lines of the step it becomes a new line', () async {
+      final controller = await open();
+
+      final taken = await sayShort(
+        controller,
+        '3 EL Mayo',
+        stepLineIds: const {},
+      );
+
+      expect(taken?.before, isNull);
+      final run = await stored();
+      expect(run!.lines.last.text, '3 EL Mayo');
+      expect(run.lineOf('mayo')!.amount, isNull);
+      expect(run.lines, hasLength(3));
+    });
+
+    test('the default is no lines of the step: a new line', () async {
+      final controller = await open();
+
+      final taken = await harness.container
+          .read(kochmodusSaidControllerProvider(_recipe).notifier)
+          .take(controller, '3 EL Mayo', items: view().items, localeCode: 'de');
+      await harness.settle();
+
+      expect(taken?.before, isNull);
+      expect((await stored())!.lines, hasLength(3));
+    });
+
+    test('a line that is not one of the step stays', () async {
+      final controller = await open();
+
+      await sayShort(controller, '3 EL Mayo', stepLineIds: const {'salt'});
+
+      final run = await stored();
+      expect(run!.lineOf('mayo')!.amount, isNull);
+      expect(run.lines.last.text, '3 EL Mayo');
+    });
+
+    test('a weight "Mayo 30 g" is not matched by the beginning', () async {
+      final controller = await open();
+
+      final taken = await sayShort(controller, 'Mayo 30 g');
+
+      expect(taken?.before, isNull);
+      final run = await stored();
+      expect(run!.lineOf('mayo')!.weighed, isNull);
+      expect(run.lineOf('mayo')!.amount, isNull);
+      expect(run.lines.last.text, 'Mayo 30 g');
+    });
+
+    test('a line that is not assigned is not found', () async {
+      await harness.cook.start(
+        buildCookRun(
+          step: CookRunStep.cook,
+          pots: CookPotsChosen(pots: const [cookPotA], inCans: false),
+          lines: [textLine('mayo', '2 EL Mayonnaise')],
+        ),
+      );
+      final controller = await harness.openPage(_recipe);
+
+      await sayShort(controller, '3 EL Mayo');
+
+      final run = await stored();
+      expect(run!.lineOf('mayo')!.amount, isNull);
+      expect(run.lines.last.text, '3 EL Mayo');
+    });
+  });
 }
