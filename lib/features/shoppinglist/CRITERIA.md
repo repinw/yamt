@@ -305,8 +305,11 @@ When I put the missing ingredients of a recipe on the list, and the catalog has 
 | 1 mittlere Zwiebel | Zwiebeln, note "1 mittlere", quantity 1× |
 | 200 g Karotten     | Karotten, note "200 g", quantity 1×      |
 | 2 Zwiebeln         | Zwiebeln, quantity 2×                    |
+| amount "1 g", name "1 Prise Salz" (shown in the recipe as "1 Prise Salz · 1 g"), the catalog has "Salz" | Salz, note "1 Prise", quantity 1× |
 Two recipes with the same ingredient: K59. The same item already on the list: K58.
+The last row: phone test finding F16 and user decision 2026-12-05 (on "Soll ‚1 Prise Salz' auf der Liste als ‚Salz' mit der Notiz ‚1 Prise' stehen?": „Ja, sauberer Name"). Must not: an amount stays in the name, e.g. an entry "1 Prise Salz".
 Not decided: lines without an amount.
+Not decided: the note when a line carries two amounts that both say something, e.g. "200 g" and "1 Packung Spaghetti"; the user confirmed only the pinch, where the amount in the name ("1 Prise") becomes the note and "1 g" is dropped.
 
 ### K35 – Plan and recipe adds carry the plan note
 Source: user decision 2026-11-15 (adds from the plan and from the ingredient check get the note "Für Mo · Mittagessen").
