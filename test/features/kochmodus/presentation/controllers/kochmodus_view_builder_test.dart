@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
+import 'package:yamt/features/inventory/domain/recipe_estimate.dart';
 import 'package:yamt/features/kochmodus/application/cook_finish_check.dart';
 import 'package:yamt/features/kochmodus/domain/cook_line_weight.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_line_view_builder.dart';
@@ -34,6 +35,7 @@ KochmodusView _view(
   Map<String, int> others = const {},
   bool busy = false,
   bool ended = false,
+  Map<String, RecipeLineWeight> recipeWeights = const {},
 }) => buildKochmodusView(
   run: run,
   saved: saved,
@@ -46,12 +48,97 @@ KochmodusView _view(
   otherReservations: others,
   utensils: const [],
   parser: const TemplateIngredientParser(),
+  recipeWeights: recipeWeights,
 );
 
 KochmodusLineView _line(KochmodusView view, String id) =>
     view.lines.singleWhere((line) => line.id == id);
 
+RecipeLineWeight _weight(
+  int amount, [
+  RecipeLineWeightUnit unit = RecipeLineWeightUnit.gram,
+]) => RecipeLineWeight(
+  amount: amount,
+  unit: unit,
+  source: RecipeLineWeightSource.user,
+);
+
 void main() {
+  group('recipeEstimate', () {
+    const text = '2 EL Mayonnaise';
+
+    ({int amount, InventoryAmountUnit unit})? estimate(
+      CookRun run,
+      Map<String, RecipeLineWeight> weights, {
+      List<InventoryItem> items = const [],
+    }) => _line(
+      _view(run, items: items, recipeWeights: weights),
+      'l',
+    ).recipeEstimate;
+
+    CookRun run({
+      int portions = 4,
+      LineSettlement settlement = const LineOpen(),
+      int? amount,
+    }) => buildCookRun(
+      pots: _pots,
+      portions: portions,
+      lines: [textLine('l', text, settlement: settlement, amount: amount)],
+    );
+
+    test('is the recipe weight of a line without a weight', () {
+      expect(estimate(run(), {text: _weight(30)}), (
+        amount: 30,
+        unit: InventoryAmountUnit.gram,
+      ));
+    });
+
+    test("scales with the portions against the recipe's", () {
+      expect(estimate(run(portions: 2), {text: _weight(30)})?.amount, 15);
+      expect(estimate(run(portions: 8), {text: _weight(30)})?.amount, 60);
+    });
+
+    test('rounds and is at least 1', () {
+      expect(estimate(run(portions: 1), {text: _weight(30)})?.amount, 8);
+      expect(estimate(run(portions: 1), {text: _weight(2)})?.amount, 1);
+    });
+
+    test('keeps milliliters', () {
+      expect(
+        estimate(run(), {
+          text: _weight(30, RecipeLineWeightUnit.milliliter),
+        })?.unit,
+        InventoryAmountUnit.milliliter,
+      );
+    });
+
+    test('is null without a recipe weight for the line text', () {
+      expect(estimate(run(), {'Etwas anderes': _weight(30)}), isNull);
+      expect(estimate(run(), const {}), isNull);
+    });
+
+    test('is null for a line whose entry is missing', () {
+      expect(
+        estimate(run(settlement: assigned({'gone': 1})), {text: _weight(30)}),
+        isNull,
+      );
+    });
+
+    test('is null when the cook set an own amount', () {
+      expect(estimate(run(amount: 3), {text: _weight(30)}), isNull);
+    });
+
+    test('is null when the weight is not missing', () {
+      final items = [stockItem('i1', 100)];
+      expect(
+        estimate(run(settlement: assigned({'i1': 50})), {
+          text: _weight(30),
+        }, items: items),
+        isNull,
+      );
+    });
+  });
+
   group('groups', () {
     test('sorts the lines by their settlement and origin', () {
       final view = _view(
