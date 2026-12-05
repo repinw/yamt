@@ -30,6 +30,14 @@ void main() {
     ));
   });
 
+  test('a bare count before an amount is the quantity, not a note part', () {
+    expect(splitShoppingLine('2 400 g Dosen Tomaten'), (
+      name: 'Tomaten',
+      note: '400 g Dosen',
+      quantity: 2,
+    ));
+  });
+
   test('a bare count becomes the quantity', () {
     expect(splitShoppingLine('2 Zwiebeln'), (
       name: 'Zwiebeln',
