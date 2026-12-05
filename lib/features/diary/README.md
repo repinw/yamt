@@ -84,6 +84,10 @@ check-in composition.
   Holding the card opens the Calories menu `showWeekBalanceMenu`; a tap
   does nothing. The card shows nothing in the
   mode "Aus" or without a run. Calories owns the mode and `WeekBalance`.
+- The budget details sheet (`DiaryDailyBudgetDetailsData`) takes the
+  carryover, the finished days before the shown day, the days left, and the
+  safety-rule cut from that day of `WeekBalance`; it never computes them
+  itself.
 - The budget card offers "<Wochentag> abschließen" on a coming day only in the
   mode "Mit Übertrag", only for tomorrow, and not when tomorrow starts a new
   run or is a pause day (`DiaryBudgetCardData.canClosePreviousDay`). Closing

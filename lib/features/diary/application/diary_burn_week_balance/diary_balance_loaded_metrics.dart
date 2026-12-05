@@ -118,7 +118,7 @@ DiaryBalanceLoadedMetrics _buildDiaryBalanceLoadedMetrics(
     daily: daily,
     state: state,
     runWeekStart: weekStart,
-    budgetDetails: _resolveBudgetDetails(context, weekStart, state, daily),
+    budgetDetails: _resolveBudgetDetails(context, state, daily),
     weekBalance: context.weekOverview.weekBalance,
     previousDayCarryoverKcal: context.weekOverview.previousDayCarryoverKcal,
     isPreviousDayClosed: context.weekOverview.isPreviousDayClosed,
@@ -145,7 +145,6 @@ DiaryDailyBalanceMetrics _resolveDailyMetrics(
 /// its carryover but has no budget details, which explain finished days.
 DiaryDailyBudgetDetailsData? _resolveBudgetDetails(
   _DiaryBalanceLoadedContext context,
-  DateTime weekStart,
   DiaryBalanceLoadedState state,
   DiaryDailyBalanceMetrics daily,
 ) =>
@@ -156,11 +155,10 @@ DiaryDailyBudgetDetailsData? _resolveBudgetDetails(
     ).isPlanned
     ? null
     : DiaryDailyBudgetDetailsData.from(
-        weekOverview: context.weekOverview,
+        weekBalance: context.weekOverview.weekBalance,
         selectedDayOverview: context.selectedDayOverview,
         metrics: daily,
         isPauseDay: state.isPauseDay,
-        carryoverStartDate: weekStart,
         carryoverMacroDelta: context.carryoverMacroDelta,
       );
 

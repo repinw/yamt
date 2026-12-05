@@ -2,7 +2,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/metric_accent_colors.dart';
-import 'package:yamt/features/diary/application/diary_burn_week_balance/diary_daily_budget_details_data.dart';
+import 'package:yamt/features/calories/domain/calorie_week_balance.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// Row displaying a single previous day's consumed vs goal calories
@@ -11,8 +11,8 @@ class DiaryDailyBudgetPreviousDayRow extends StatelessWidget {
   /// Creates the previous day row.
   const new({required this.day, required this.numberFormat, super.key});
 
-  /// Day detail model.
-  final DiaryCarryoverDayDetail day;
+  /// The finished day of the run.
+  final WeekBalanceDay day;
 
   /// Locale-aware number format.
   final NumberFormat numberFormat;
@@ -56,7 +56,7 @@ class DiaryDailyBudgetPreviousDayRow extends StatelessWidget {
       );
     }
 
-    final diff = day.differenceKcal.round();
+    final diff = day.finishedBalanceKcal.round();
     final (diffText, diffColor) = switch (diff) {
       > 0 => (
         '+${numberFormat.format(diff)} $unit '
@@ -87,7 +87,7 @@ class DiaryDailyBudgetPreviousDayRow extends StatelessWidget {
                 ),
               ),
               Text(
-                '${numberFormat.format(day.consumedKcal.round())} / '
+                '${numberFormat.format(day.eatenKcal.round())} / '
                 '${numberFormat.format(day.goalKcal.round())} $unit',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: colors.onSurfaceVariant,

@@ -32,6 +32,8 @@ WeekBalanceDay _dayOn(
   eatenKcal: eaten,
   hasEntries: hasEntries,
   isPauseDay: isPauseDay,
+  balanceBeforeKcal: 0,
+  daysLeft: 1,
   carryoverKcal: carryover,
 );
 

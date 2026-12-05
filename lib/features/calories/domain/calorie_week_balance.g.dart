@@ -13,6 +13,8 @@ WeekBalanceDay _$WeekBalanceDayFromJson(Map<String, dynamic> json) =>
       eatenKcal: (json['eaten_kcal'] as num).toDouble(),
       hasEntries: json['has_entries'] as bool,
       isPauseDay: json['is_pause_day'] as bool,
+      balanceBeforeKcal: (json['balance_before_kcal'] as num).toDouble(),
+      daysLeft: (json['days_left'] as num).toInt(),
       carryoverKcal: (json['carryover_kcal'] as num).toDouble(),
     );
 
@@ -23,6 +25,8 @@ Map<String, dynamic> _$WeekBalanceDayToJson(WeekBalanceDay instance) =>
       'eaten_kcal': instance.eatenKcal,
       'has_entries': instance.hasEntries,
       'is_pause_day': instance.isPauseDay,
+      'balance_before_kcal': instance.balanceBeforeKcal,
+      'days_left': instance.daysLeft,
       'carryover_kcal': instance.carryoverKcal,
     };
 

@@ -496,6 +496,8 @@ void main() {
       eatenKcal: eaten,
       hasEntries: hasEntries,
       isPauseDay: isPauseDay,
+      balanceBeforeKcal: 0,
+      daysLeft: 1,
       carryoverKcal: 0,
     );
 
@@ -560,6 +562,8 @@ void main() {
       eatenKcal: 1900,
       hasEntries: true,
       isPauseDay: false,
+      balanceBeforeKcal: 0,
+      daysLeft: 1,
       carryoverKcal: carryover,
     );
 
@@ -585,6 +589,136 @@ void main() {
       expect(balance(), isNot(balance(mode: WeekBalanceMode.show)));
       expect(balance(), isNot(balance(goal: CalorieGoalMode.gain)));
       expect(balance(), isNot(balance(carryover: 60)));
+    });
+  });
+
+  group('what a day knows about the balance it carries', () {
+    test('each day keeps the balance it brings in and the days left', () {
+      final balance = _resolve(
+        todayIndex: 3,
+        goal: 2000,
+        eaten: {0: 1800, 1: 2300, 2: 1900, 3: 500},
+      );
+
+      expect(
+        [for (final day in balance.days) day.daysLeft],
+        [7, 6, 5, 4, 3, 2, 1],
+      );
+      expect(
+        [for (final day in balance.days.take(4)) day.balanceBeforeKcal],
+        [0, 200, -100, 0],
+      );
+      expect(
+        [for (final day in balance.days.take(3)) day.finishedBalanceKcal],
+        [200, -300, 100],
+      );
+    });
+
+    test('a pause day and a day without entries add nothing once '
+        'finished', () {
+      final balance = _resolve(
+        todayIndex: 3,
+        goal: 2000,
+        eaten: {0: 2500},
+        pauseDays: {0},
+      );
+
+      expect(balance.days[0].finishedBalanceKcal, 0);
+      expect(balance.days[1].finishedBalanceKcal, 0);
+      expect(balance.dayOf(_day(3))!.balanceBeforeKcal, 0);
+    });
+
+    test('a negative balance the limit cuts is a cut', () {
+      final balance = _resolve(todayIndex: 5, goal: 2000, eaten: {0: 4000});
+      final today = balance.dayOf(_day(5))!;
+
+      expect(today.balanceBeforeKcal, -2000);
+      expect(today.daysLeft, 2);
+      expect(today.carryoverKcal, -350);
+      expect(balance.isCarryoverCut(today), isTrue);
+    });
+
+    test('a capped plus is no cut', () {
+      final balance = _resolve(todayIndex: 5, goal: 2000, eaten: {0: 0});
+      final today = balance.dayOf(_day(5))!;
+
+      expect(today.balanceBeforeKcal, 2000);
+      expect(today.carryoverKcal, 350);
+      expect(balance.isCarryoverCut(today), isFalse);
+    });
+
+    test('a negative balance within the limit is no cut', () {
+      final balance = _resolve(todayIndex: 2, goal: 2000, eaten: {0: 2400});
+      final today = balance.dayOf(_day(2))!;
+
+      expect(today.balanceBeforeKcal, -400);
+      expect(today.carryoverKcal, -80);
+      expect(balance.isCarryoverCut(today), isFalse);
+    });
+
+    test('a pause day is no cut, though it has no carryover', () {
+      final balance = _resolve(
+        todayIndex: 5,
+        goal: 2000,
+        eaten: {0: 4000},
+        pauseDays: {5},
+      );
+
+      expect(balance.isCarryoverCut(balance.dayOf(_day(5))!), isFalse);
+    });
+
+    test('without the carryover mode nothing is cut', () {
+      final balance = _resolve(
+        todayIndex: 2,
+        goal: 2000,
+        eaten: {0: 2400},
+        mode: WeekBalanceMode.show,
+      );
+      final today = balance.dayOf(_day(2))!;
+
+      expect(today.balanceBeforeKcal, -400);
+      expect(today.carryoverKcal, 0);
+      expect(balance.isCarryoverCut(today), isFalse);
+    });
+
+    test('a closed today brings its own balance into tomorrow', () {
+      final balance = WeekBalance.resolve(
+        mode: WeekBalanceMode.carryover,
+        weightGoal: CalorieGoalMode.lose,
+        today: _day(3).add(const Duration(hours: 10)),
+        isTodayClosed: true,
+        days: [
+          for (var index = 0; index < 7; index += 1)
+            (
+              date: _day(index),
+              goalKcal: 2000,
+              eatenKcal: const {0: 1800.0, 1: 2300.0, 3: 1500.0}[index] ?? 0,
+              hasEntries: const {0, 1, 3}.contains(index),
+              isPauseDay: false,
+            ),
+        ],
+      );
+      final tomorrow = balance.dayOf(_day(4))!;
+
+      expect(tomorrow.balanceBeforeKcal, 400);
+      expect(
+        balance
+            .daysBefore(_day(4))
+            .fold<double>(0, (sum, day) => sum + day.finishedBalanceKcal),
+        tomorrow.balanceBeforeKcal,
+      );
+      expect(tomorrow.daysLeft, 3);
+      expect(tomorrow.carryoverKcal, 133);
+    });
+
+    test('daysBefore lists the days of the run before a day', () {
+      final balance = _resolve(todayIndex: 3);
+
+      expect(
+        [for (final day in balance.daysBefore(_day(3))) day.date],
+        [_day(0), _day(1), _day(2)],
+      );
+      expect(balance.daysBefore(_day(0)), isEmpty);
     });
   });
 }

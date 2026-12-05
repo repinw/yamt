@@ -37,6 +37,8 @@ WeekBalance _balance(int dayCount) => WeekBalance(
         eatenKcal: 2200,
         hasEntries: true,
         isPauseDay: false,
+        balanceBeforeKcal: 0,
+        daysLeft: 1,
         carryoverKcal: 0,
       ),
   ],

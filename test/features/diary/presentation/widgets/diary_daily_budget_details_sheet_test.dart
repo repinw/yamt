@@ -3,11 +3,45 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/theme/metric_accent_colors.dart';
+import 'package:yamt/features/calories/domain/calorie_week_balance.dart';
 import 'package:yamt/features/diary/application/diary_burn_week_balance/diary_daily_budget_details_data.dart';
 import 'package:yamt/features/diary/domain/diary_macro_targets.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_burn_week_card/diary_balance_card_keys.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_burn_week_card/diary_daily_budget_details_sheet.dart';
 import 'package:yamt/l10n/app_localizations.dart';
+
+/// The selected day of the run: what the run brings into it over the days
+/// left.
+WeekBalanceDay _runDay({
+  required double balanceBefore,
+  required int daysLeft,
+}) => WeekBalanceDay(
+  date: DateTime(2026, 4, 15),
+  goalKcal: 2000,
+  eatenKcal: 0,
+  hasEntries: false,
+  isPauseDay: false,
+  balanceBeforeKcal: balanceBefore,
+  daysLeft: daysLeft,
+  carryoverKcal: 0,
+);
+
+/// A finished day of the run.
+WeekBalanceDay _finishedDay({
+  required DateTime date,
+  required double goalKcal,
+  required double eatenKcal,
+  required bool isPauseDay,
+}) => WeekBalanceDay(
+  date: date,
+  goalKcal: goalKcal,
+  eatenKcal: eatenKcal,
+  hasEntries: true,
+  isPauseDay: isPauseDay,
+  balanceBeforeKcal: 0,
+  daysLeft: 1,
+  carryoverKcal: 0,
+);
 
 void main() {
   Widget buildTestWidget(
@@ -59,8 +93,7 @@ void main() {
         eatenKcal: 1000,
         dayLeftKcal: 1000,
         isPauseDay: false,
-        totalCarryoverBeforeTodayKcal: 0,
-        remainingRunDays: 7,
+        runDay: _runDay(balanceBefore: 0, daysLeft: 7),
         previousDays: const [],
         carryoverMacroDelta: const DiaryMacroTargets(
           carbs: 0,
@@ -129,21 +162,18 @@ void main() {
         eatenKcal: 650,
         dayLeftKcal: 1700,
         isPauseDay: false,
-        totalCarryoverBeforeTodayKcal: 300,
-        remainingRunDays: 2,
+        runDay: _runDay(balanceBefore: 300, daysLeft: 2),
         previousDays: [
-          DiaryCarryoverDayDetail(
+          _finishedDay(
             date: monday,
             goalKcal: 2000,
-            consumedKcal: 1850,
-            differenceKcal: 150,
+            eatenKcal: 1850,
             isPauseDay: false,
           ),
-          DiaryCarryoverDayDetail(
+          _finishedDay(
             date: tuesday,
             goalKcal: 2000,
-            consumedKcal: 1850,
-            differenceKcal: 150,
+            eatenKcal: 1850,
             isPauseDay: false,
           ),
         ],
@@ -215,8 +245,7 @@ void main() {
         eatenKcal: 400,
         dayLeftKcal: 1600,
         isPauseDay: false,
-        totalCarryoverBeforeTodayKcal: 0,
-        remainingRunDays: 7,
+        runDay: _runDay(balanceBefore: 0, daysLeft: 7),
         previousDays: const [],
         carryoverMacroDelta: const DiaryMacroTargets(
           carbs: 0,
@@ -254,14 +283,12 @@ void main() {
             eatenKcal: 650,
             dayLeftKcal: 1350,
             isPauseDay: false,
-            totalCarryoverBeforeTodayKcal: 300,
-            remainingRunDays: 5,
+            runDay: _runDay(balanceBefore: 300, daysLeft: 5),
             previousDays: [
-              DiaryCarryoverDayDetail(
+              _finishedDay(
                 date: DateTime(2026, 4, 13),
                 goalKcal: 2000,
-                consumedKcal: 1700,
-                differenceKcal: 300,
+                eatenKcal: 1700,
                 isPauseDay: false,
               ),
             ],
@@ -321,8 +348,7 @@ void main() {
           eatenKcal: 1155,
           dayLeftKcal: 1122,
           isPauseDay: false,
-          totalCarryoverBeforeTodayKcal: -126,
-          remainingRunDays: 6,
+          runDay: _runDay(balanceBefore: -126, daysLeft: 6),
           previousDays: const [],
           carryoverMacroDelta: const DiaryMacroTargets(
             carbs: 0,

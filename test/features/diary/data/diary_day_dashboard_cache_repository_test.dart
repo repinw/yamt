@@ -207,7 +207,7 @@ CalorieWeekOverview _weekOverview(DateTime day) {
 }
 
 String _cacheKey(String userId, DateTime day) {
-  return 'diary_day_dashboard_v6:$userId:${_dayKey(day)}';
+  return 'diary_day_dashboard_v7:$userId:${_dayKey(day)}';
 }
 
 String _dayKey(DateTime day) => localDayKey(day);
