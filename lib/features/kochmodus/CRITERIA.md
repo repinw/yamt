@@ -111,6 +111,25 @@ And: what the meal counts for Mayonnaise is 3 EL.
 | 2 EL Mayonnaise    | 1 EL Mayo        | 1 EL              |
 | 1 Zwiebel (≈ 80 g) | Zwiebel 90 g     | 90 g              |
 
+Which line a short said word names:
+Source: session choice 2026-12-05 (how a short said word finds its line;
+the user decided 2026-11-25 and 2026-12-04 that "say 3 EL Mayo" works).
+- A said food word that is not the whole name of a line of the current
+  step names a line only when it is the beginning of the food name of
+  exactly one line of the current step whose amount counts in the said
+  measure ("Mayo" → "Mayonnaise").
+- When it is the beginning of two or more such lines, or of none, nothing
+  is replaced; the said words are handled as an unknown word is today.
+- Only the lines of the current step are looked at; lines of other steps
+  and any list of short words play no part.
+| Lines of the current step            | Said        | Afterwards                                  |
+| ------------------------------------ | ----------- | ------------------------------------------- |
+| 2 EL Mayonnaise, 1 Zwiebel           | 3 EL Mayo   | Mayonnaise 3 EL; Zwiebel unchanged          |
+| 2 EL Sojasauce, 1 EL Sojaöl          | 3 EL Soja   | nothing replaced: 2 EL Sojasauce, 1 EL Sojaöl |
+| 2 EL Mayonnaise                      | 3 EL Ketchup | nothing replaced: 2 EL Mayonnaise          |
+| 2 EL Sojasauce, 200 ml Sojamilch     | 3 EL Soja   | Sojasauce 3 EL; Sojamilch unchanged         |
+| 1 Zwiebel (step 1); 2 EL Mayonnaise (step 2), I am at step 1 | 3 EL Mayo | nothing replaced: 2 EL Mayonnaise |
+
 ### K14 – Tapping a tile opens "Wiegen"
 Source: user decision 2026-11-25 (tap the tile and change what one really
 took); user decision 2026-12-04 (Lücke 1: a tap on an ingredient tile opens
