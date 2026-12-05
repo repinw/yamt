@@ -75,7 +75,7 @@ abstract interface class InventoryItemStoredUpdater {
 
   /// Runs [change] on the content of the item [id] as the server holds it
   /// right now, and writes the result in the same transaction. False when
-  /// nothing was written: the item is gone, [change] gave null, or the
-  /// transaction could not run (offline).
+  /// nothing was written: the item is gone or [change] gave null. Throws when
+  /// the transaction fails, as it does offline.
   Future<bool> updateStored(String id, InventoryItemStoredChange change);
 }
