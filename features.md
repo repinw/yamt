@@ -1099,7 +1099,8 @@ and feature description docs. This is product-facing; architecture rules stay in
 - A Kochbuch without a recipe says so and offers "Rezept hinzufügen", which
   opens the same menu.
 - "Selbst tippen" leads through a new recipe on three pages, one question
-  each, with the header "Neues Rezept · 1 von 3". Page 1 asks "Wie heißt dein
+  each, with the header "Neues Rezept · 1 von 3" and a bar of three segments under
+  it that lights one more segment on each page. Page 1 asks "Wie heißt dein
   Gericht?" and "Für wie viele Portionen?" and offers "Foto dazu" ("geht auch
   später"); "Weiter zu den Zutaten" stays locked until there is a name. Page 2
   asks "Was kommt rein?": the cook types an ingredient with its amount and
@@ -1112,7 +1113,8 @@ and feature description docs. This is product-facing; architecture rules stay in
   Zutaten gemacht." offers "Als eine Zeile", which puts the typed line back as
   one. "Liste abfotografieren" and "Einfügen" fill the list. Page 3 asks "Wie
   machst du es?" and is voluntary: "Ohne Anleitung speichern" while there is no
-  step, "Rezept speichern" once there is one. "Zurück" goes one page back and
+  step, "Rezept speichern" once there is one. The step field says "Erster Schritt,
+  z. B. Nudeln kochen" until a step exists, then "Nächster Schritt". "Zurück" goes one page back and
   "Schließen" leaves, asking first when something would be lost.
 - "Rezeptidee" asks in three rows without a title: "Vorrat zuerst" (on by
   default) with "Unbedingt rein", "Wünsche" as pills, and the stored "Bloß
@@ -1132,7 +1134,8 @@ and feature description docs. This is product-facing; architecture rules stay in
   with visible fields: "Wie heißt dein Gericht?" with a "Foto" button, "Für wie
   viele Portionen?", "Was kommt rein?" with the lines and a field "Nächste
   Zutat, z. B. 1 Zwiebel", and "Wie machst du es?" ("wenn du magst") with the
-  steps and a field for the next one; "Scannen", "Einfügen", and "Rezept
+  steps and a field for the next one ("Erster Schritt, z. B. Nudeln kochen",
+  then "Nächster Schritt" once a step exists); "Scannen", "Einfügen", and "Rezept
   speichern" stand at the bottom. A line is free text exactly as read; the app
   does not check it. Lines stand as fields that can be typed into at once, each
   with a button that removes it, and "Rückgängig" in the message brings a

@@ -28,10 +28,13 @@ run. It replaces the meal templates list.
   Kochbuch" switch that also saves the cooked meal as a template.
 - "Selbst tippen" (`RecipeGuidedPage`): a new recipe in three pages with one
   question each: name, portions, and photo; ingredients; and the optional
-  steps. The header counts the pages ("1 von 3"), and a main button stays
+  steps. The header counts the pages ("1 von 3") and a display-only bar of three
+  segments under it (`RecipeGuidedProgress`) lights one more on each page. A
+  main button stays
   locked until its page has what it asks for (a name; one added line). The
   last page saves with "Ohne Anleitung speichern", or with "Rezept speichern"
-  once a step is typed.
+  once a step is typed. The step field's hint is "Nächster Schritt" once a
+  step exists, here and in the editor.
 - The editor for a saved recipe (`RecipeEditorPage`, "Bearbeiten"): one page
   with visible fields for the name, portions, ingredient lines, and steps,
   and "Scannen", "Einfügen", and "Rezept speichern" at the bottom. The same
