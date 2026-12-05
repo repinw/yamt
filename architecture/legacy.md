@@ -6,7 +6,8 @@ entry, or compatibility code. Index: [architecture.md](../architecture.md).
 Much existing code breaks these rules. It is not precedent.
 
 - `test/architecture/architecture_baseline.dart` counts the known violations
-  of each architecture test rule per file. The allowlist in
+  of each architecture test rule per file, and
+  `test/architecture/look_baseline.dart` those of the `look-*` rules. The allowlist in
   `test/architecture/file_size_test.dart` lists the files over 300 lines.
 - The tests do not catch these legacy patterns:
   - interfaces with one production implementation, and store layers with
@@ -56,6 +57,7 @@ Do these only in dedicated refactoring tasks:
 ## Enforced By
 
 - Architecture test (`test/architecture/architecture_test.dart`) with
-  `test/architecture/architecture_baseline.dart`: fails when a count is higher
+  `test/architecture/architecture_baseline.dart` and
+  `test/architecture/look_baseline.dart`: fails when a count is higher
   or lower than the baseline.
 - `test/architecture/file_size_test.dart` with its allowlist.

@@ -46,6 +46,32 @@ touch colors, text styles, spacing, accessibility, or strings. Index:
 - Tap targets are at least 48 by 48 logical pixels. An icon-only button MUST
   have a `tooltip` or a `Semantics` label.
 
+## Look
+
+One look for the whole app. These rules keep the generic tells out of new
+code; old code is counted in `test/architecture/look_baseline.dart` and only
+goes down. They apply to `lib/core/widgets/` and to every feature folder except
+`domain/`, `data/`, `application/`, and `provider/`; the emoji rule applies to
+all of `lib/`, ARB files included. Each match counts, so a second hit on a
+counted line fails too.
+
+- NEVER call `toUpperCase()` in UI code. Labels use sentence case. An initial
+  or a code (a hex color) comes from a helper in `lib/core/`.
+- NEVER use `FontWeight.w900`. Weights come from the theme.
+- Icons are `Icons.*_rounded` only, no `CupertinoIcons`. NEVER use
+  `Icons.auto_awesome`: show what happens (a photo, a search, a recipe)
+  instead of a sparkle.
+- NEVER use emoji. Use an icon or words. The text symbols ©, ® and ™ are
+  allowed.
+- NEVER use `BoxShadow`, a gradient (`*Gradient(`, `Gradient.linear`),
+  `ShaderMask`, or `MaskFilter.blur`. Depth comes from the surface color and
+  a hairline.
+- `EdgeInsets` and `Radius` take tokens from `lib/core/constants/`, never a
+  number literal other than 0. A factor next to `*` or `/` is allowed
+  (`height / 2` for a pill).
+
+*Enforced by: architecture test (`look-*` rules).*
+
 ## Localization
 
 - NEVER write a user-facing string literal in a widget. This includes labels,
@@ -57,7 +83,7 @@ touch colors, text styles, spacing, accessibility, or strings. Index:
 ## Enforced By
 
 - Architecture test (`test/architecture/architecture_test.dart`): rule
-  `theme-values`.
+  `theme-values` and the `look-*` rules of `test/architecture/look_rules.dart`.
 - `test/architecture/file_size_test.dart`.
 - Lints: `max_file_lines` (`tools/architecture_lints`),
   `prefer_const_constructors`, `use_build_context_synchronously`.
