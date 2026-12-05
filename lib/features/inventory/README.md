@@ -242,7 +242,8 @@ already documented as a reusable presentation surface.
   count now get their values.
 - `presentation/inventory_manual_product_save_flow.dart`:
   `saveManualProductResultToInventory` saves a product picked in the product
-  search hub to the Vorrat.
+  search hub to the Vorrat: it asks for a missing barcode, then hands the rest
+  to `ManualProductSaveController`.
 - `presentation/inventory_manual_product_eat_completion_flow.dart`:
   `saveManualProductResultForEatFlow` eats a product picked in the product
   search hub, or plans it on a later day. When the Vorrat holds the product
