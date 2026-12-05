@@ -154,18 +154,16 @@ extension KochmodusActions on KochmodusController {
   }
 
   /// Takes the line [said] while cooking: a weight that names an assigned
-  /// line ("30 g Öl", see `parseCookSaidWeight`, `cookLineForFood`) adds to
-  /// what that line weighed, because it went in in several goes; an amount in
-  /// the spoon or measure of an assigned line ("3 EL Mayo" for "2 EL
-  /// Mayonnaise", see `parseCookSaidMeasure`) replaces that line's amount, it
-  /// is not added;
-  /// anything else becomes a new line. [items] is the Vorrat by id; names
-  /// match in the language [localeCode]. Returns what it did, for "nein";
-  /// `null` when it failed.
+  /// line ("30 g Öl", `cookLineForFood`) adds to what it weighed; an amount in
+  /// its measure ("3 EL Mayo" for "2 EL Mayonnaise", `parseCookSaidMeasure`)
+  /// replaces its amount, also by the start of its food among [stepLineIds],
+  /// the current step's lines (`cookLineByFoodStart`); else a new line. Names
+  /// match in [localeCode]. Returns what it did, for "nein"; `null` on failure.
   Future<KochmodusSaid?> takeSaid(
     String said, {
     required Map<String, InventoryItem> items,
     required String localeCode,
+    Set<String> stepLineIds = const {},
   }) async {
     final weight = parseCookSaidWeight(said);
     final count = weight == null ? parseCookSaidMeasure(said) : null;
@@ -181,10 +179,16 @@ extension KochmodusActions on KochmodusController {
               items: items,
               localeCode: localeCode,
             );
-      // A said measure replaces only the amount of a line in that measure.
-      final line = count != null && food != null
-          ? (cookLineCountsIn(food, count.measure) ? food : null)
-          : food;
+      final line = switch ((count, food)) {
+        (final count?, null) => cookLineByFoodStart(
+          count.name,
+          lines: run.lines.where((line) => stepLineIds.contains(line.id)),
+          measure: count.measure,
+        ),
+        (final count?, final food?) =>
+          cookLineCountsIn(food, count.measure) ? food : null,
+        _ => food,
+      };
       final changed = switch ((weight, count, line)) {
         (final weight?, _, final line?) => _refillLine(
           run.weigh(line.id, (line.weighed ?? 0) + weight.grams),

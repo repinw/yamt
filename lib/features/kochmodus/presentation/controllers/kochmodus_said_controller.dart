@@ -23,17 +23,20 @@ class KochmodusSaidController extends _$KochmodusSaidController {
 
   /// Takes the line [said] into the run of [cooking]
   /// (`KochmodusActions.takeSaid`) with the Vorrat [items] by id and names in
-  /// the language [localeCode], and keeps what it did. `null` when it failed.
+  /// the language [localeCode], and keeps what it did; [stepLineIds] are the
+  /// lines of the current step. `null` when it failed.
   Future<KochmodusSaid?> take(
     KochmodusController cooking,
     String said, {
     required Map<String, InventoryItem> items,
     required String localeCode,
+    Set<String> stepLineIds = const {},
   }) async {
     final taken = await cooking.takeSaid(
       said,
       items: items,
       localeCode: localeCode,
+      stepLineIds: stepLineIds,
     );
     if (taken != null && ref.mounted) state = [...state, taken];
     return taken;

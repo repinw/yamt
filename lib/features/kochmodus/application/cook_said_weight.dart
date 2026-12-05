@@ -100,6 +100,35 @@ CookRunLine? cookLineForFood(
   return best;
 }
 
+/// The one assigned line of [lines], the lines of one step, that the said food
+/// [name] names by its beginning: [name] begins the food name of that line
+/// ("Mayo" for "2 EL Mayonnaise") and its amount counts in [measure]
+/// ([cookLineCountsIn]), as with "3 EL Mayo". `null` when none or several
+/// do ("Soja" for "Sojasauce" and "Sojaöl"), so the said text is handled as
+/// an unknown food.
+CookRunLine? cookLineByFoodStart(
+  String name, {
+  required Iterable<CookRunLine> lines,
+  required String measure,
+}) {
+  final said = cookFoodWords(name).join(' ');
+  if (said.isEmpty) return null;
+  final named = [
+    for (final line in lines)
+      if (line.settlement is LineAssigned &&
+          cookLineCountsIn(line, measure) &&
+          cookFoodWords(_lineFood(line)).join(' ').startsWith(said))
+        line,
+  ];
+  return named.length == 1 ? named.single : null;
+}
+
+// What [line] names first, as the food it is.
+String _lineFood(CookRunLine line) => _firstFood(
+  readCookLineText(const TemplateIngredientParser(), line.text)?.name ??
+      cookTextForMatch(line.text),
+);
+
 bool _toWeigh(CookRunLine line, Map<String, InventoryItem> items) =>
     switch (cookLineWeightOf(line, items)) {
       CookWeightEstimated() || CookWeightMissing() => true,
@@ -117,10 +146,7 @@ int _score(
   Map<String, InventoryItem> items,
   String? localeCode,
 ) {
-  final food = _firstFood(
-    readCookLineText(const TemplateIngredientParser(), line.text)?.name ??
-        cookTextForMatch(line.text),
-  );
+  final food = _lineFood(line);
   var best = cookNameIsFood(food, name)
       ? max(
           1,
