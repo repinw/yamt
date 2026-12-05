@@ -258,15 +258,20 @@ and feature description docs. This is product-facing; architecture rules stay in
   Last in the menu is the switch "Makros
   immer bunt" (off by default, saved on the device), the same choice as in
   the Individuell color editor. Over the goal
-  the number turns red as "+N" with "kcal drüber"; a macro over its target
-  shows "+N g" in normal text and only the overage part of its line is
-  red. On today and later days the macro with the lowest share of its
+  the number turns orange as "+N" with "kcal drüber", and so does the
+  over part of the kcal bar; with the goal "Zunehmen" it stays plain. A
+  macro over its target shows "+N g" in normal text and only the overage
+  part of its line is orange. The big kcal number fills the kcal column, up
+  to size 56, and shrinks only when it does not fit; the kcal bar is level
+  with the Fett bar. The bars and the card move on springs; Reduce Motion
+  keeps them still. On today and later days the macro with the lowest share of its
   target takes its macro color; with "Makros immer bunt" every macro
   does. A pause day shows "Pausentag" in grey,
   "N kcal gegessen", and "Fürs Lernen ignoriert", with the eaten grams of
   the macros in grey. A practice day before the goal starts, and a day
   after a run ended before the new run starts, can be tracked but do not
-  count: a note at the bottom of the card says so. The chip "Details" (not
+  count: a note at the bottom of the card says so. The last row of the card ends with
+  "Details ⌄" on the right (the arrow turns when open). "Details" (not
   saved, closed after a restart) shows eaten of target per macro, a ledger
   (base, training or normal day, buffer, carryover, eaten, counted plans,
   and what is left) with the link "Alle Tage" to the budget sheet, and the
@@ -368,9 +373,9 @@ and feature description docs. This is product-facing; architecture rules stay in
   each day of the run that holds the shown day, named "Mo" to "So", with
   "Heute" in bold and the shown day framed. A finished day's field fills like
   the kcal line against that day's budget, and only the part above the budget
-  is red; a pause day is hatched, a day without entries is an empty track,
+  is orange; a pause day is hatched, a day without entries is an empty track,
   and coming days are dashed outlines. With "Details" open, numbers stand
-  under the finished days: eaten minus that day's budget (+ more, − less, from
+  under the finished days: eaten minus that day's budget (+ more in orange, − less, from
   50 kcal off), "Pause", or "leer". A gain goal turns red when short, not
   when over. With the carryover, a day with less budget has a dark piece at
   the front of its field and a day with more has a dashed piece at the end;
@@ -392,15 +397,15 @@ and feature description docs. This is product-facing; architecture rules stay in
   of the old run shows only its own days, and the budgets of the old run's
   past days stay as they were.
 - Plans on today, or on a closed tomorrow, show in the plan color after the
-  eaten share of the kcal and macro lines. The chip "Nach Plan" shows only
+  eaten share of the kcal and macro lines. The text "Nach Plan" on the left of the card's last row shows only
   when the day has such plans; on by default, it counts them: the card then
   reads "kcal übrig nach Plan", the details add "<kcal> ohne Plan" and
   "· N geplant" per macro, and the ledger a row "Geplant · eingerechnet".
   Each macro shows the grams left after the plans. The budget sheet then
   lists "Offene Pläne" under what was eaten and ends with "Übrig nach
-  Plan". The kcal totals of the meal headings count them too while the
-  chip is on; a reminder without kcal is no counted row. A pause day offers
-  the chip too, though nothing counts there. A practice day and a
+  Plan". The kcal totals of the meal headings count them too while it
+  is on; a reminder without kcal is no counted row. A pause day offers
+  it too, though nothing counts there. A practice day and a
   scheduled restart count no plans. The choice is saved on the
   device. Plans of past days never count.
 - Plans of the last week that were never eaten or removed stay on their
