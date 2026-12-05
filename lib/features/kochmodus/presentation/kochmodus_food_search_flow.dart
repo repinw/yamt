@@ -65,7 +65,8 @@ abstract final class KochmodusFoodSearchFlow {
           for (final take in line.takes)
             if (!ids.contains(take.itemId)) take.itemId,
       ];
-      KochmodusLineChoice Function(KochmodusTakeAmount? own)? found;
+      KochmodusLineChoice Function(KochmodusTakeAmount? own, {int? weighed})?
+      found;
       // Asked only when the line takes this one food alone.
       var taken = const <InventoryItem>[];
       final filled = await PreparedMealPendingFoodFlow.fill(
@@ -80,12 +81,13 @@ abstract final class KochmodusFoodSearchFlow {
             : kochmodusHeldItemIds(view, lineId),
         onFill: (item, _) async {
           if (!context.mounted) return false;
-          found = (own) => KochmodusTakeFlow.told(
+          found = (own, {weighed}) => KochmodusTakeFlow.told(
             (controller) async {
               final stored = await controller.assignFound(
                 lineId,
                 item,
                 own: own,
+                weighed: weighed,
                 alone: !keep,
               );
               if (!stored) {
@@ -103,11 +105,13 @@ abstract final class KochmodusFoodSearchFlow {
           if (!context.mounted) return false;
           final ids = [for (final item in items) item.id];
           // Like a found food, the taken ones come first.
-          found = (own) => KochmodusTakeFlow.told(
-            (controller) => controller.assignItems(lineId, [
-              ...ids,
-              ...others(ids),
-            ], own: own),
+          found = (own, {weighed}) => KochmodusTakeFlow.told(
+            (controller) => controller.assignItems(
+              lineId,
+              [...ids, ...others(ids)],
+              own: own,
+              weighed: weighed,
+            ),
             onFood,
             (lineId: lineId, item: items.first, fromStock: true),
           );

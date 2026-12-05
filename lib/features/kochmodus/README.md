@@ -60,7 +60,7 @@ or a meal without a recipe.
   again after the undo of adding it is not.
 - The amount sheet of a line (typed amount, "Vorhandenes" and "Rezept"
   presets), the question "Wie viel nimmst du?" (`KochmodusTakeFlow`,
-  `KochmodusTakeSheet`), and the Vorrat picker "Welches nimmst du?": the
+  `KochmodusTakeSheet`, also by weight), and the Vorrat picker "Welches nimmst du?": the
   whole Vorrat, name matches on top, search, and the order and receipt groups
   of the Vorrat's saved sort preferences, which `inventory` owns.
 
@@ -219,6 +219,12 @@ or a meal without a recipe.
   a failed write never leaves the food with the old amount. A pack from the
   search or a scan asks the same question under the same rule, when the line
   takes that one food alone.
+- A food kept by weight on a line with no amount or one in pieces, spoons or
+  cans, not weighed yet, asks by weight (`cookTakeAsksWeight`): "Alles · 500 g"
+  weighs the line at all the food has, "Andere Menge" opens "Wiegen", and
+  "Beim Kochen wiegen" or closing leaves it unweighed. Lines in g or ml and
+  lines with only a rough weight are not asked. Food and weight are one change
+  (`kochmodusWithOwn`, `assignItems(weighed:)`, `assignFound(weighed:)`).
 - A said amount in the measure of a line ("3 EL Mayo" for "2 EL Mayonnaise",
   `parseCookSaidMeasure`) replaces the recipe amount of that line, it is not
   added to it; a measure the line does not count in adds a new line. "nein"

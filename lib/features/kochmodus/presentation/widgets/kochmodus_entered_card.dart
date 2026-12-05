@@ -192,7 +192,12 @@ class KochmodusEnteredCard extends StatelessWidget {
           view.toWeigh.any((other) => other.id == line.id)) {
         return l10n.kochmodusEnteredFromStockWeigh(there);
       }
-      return taken > 0 && !line.roughNeed && cookNeedInItemUnit(line.need, item)
+      // A weight the cook gave says what the line takes of a food kept by
+      // weight, in any unit of the line.
+      final known =
+          (line.line.weighed != null && cookKeptByWeight(item)) ||
+          cookNeedInItemUnit(line.need, item);
+      return taken > 0 && !line.roughNeed && known
           ? l10n.kochmodusEnteredFromStockTake(amount(taken), there)
           : l10n.kochmodusEnteredFromStock(there);
     }

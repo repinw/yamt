@@ -7854,6 +7854,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kochmodusTakeAskOther => 'Another amount';
 
   @override
+  String get kochmodusTakeAskLater => 'Weigh while cooking';
+
+  @override
   String kochmodusEnteredFromStockTake(String take, String there) {
     return 'From your stock. We take $take of $there.';
   }

@@ -55,3 +55,22 @@ bool cookNeedInItemUnit(
   if (there % scale != 0) return null;
   return (needed: needed, all: there ~/ scale);
 }
+
+/// Whether the cook is asked how much of [item] he takes by weight, once he
+/// picked it as the one food of [line] and it holds [there] for it: [item] is
+/// kept in grams or ml, the line has no amount of its own ([need] is `null`) or
+/// counts in pieces, spoons or a can, and the cook did not weigh the line yet.
+/// A line in grams or ml counts on [item] whatever the unit, and a rough
+/// weight stays a guess, so neither is asked here; lines that count in the
+/// unit of [item] ask by [cookTakeAsk]. The answer is what [item] takes in
+/// grams or ml, which the line then weighs.
+bool cookTakeAsksWeight({
+  required CookRunLine line,
+  required TemplateIngredientRequirement? need,
+  required InventoryItem item,
+  required int there,
+}) =>
+    line.weighed == null &&
+    there > 0 &&
+    cookKeptByWeight(item) &&
+    (need == null || need.unit == TemplateIngredientUnit.piece);

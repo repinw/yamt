@@ -5992,6 +5992,10 @@
   "@kochmodusTakeAskOther": {
     "description": "Answer to 'How much do you take?': opens the amount sheet."
   },
+  "kochmodusTakeAskLater": "Weigh while cooking",
+  "@kochmodusTakeAskLater": {
+    "description": "Answer to 'How much do you take?': the cook weighs the amount later while cooking instead of now."
+  },
   "kochmodusEnteredFromStockTake": "From your stock. We take {take} of {there}.",
   "@kochmodusEnteredFromStockTake": {
     "description": "Confirmation under the card after the cook picked a food from the stock: how much the line takes of what the food holds.",

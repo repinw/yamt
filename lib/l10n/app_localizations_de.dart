@@ -7952,6 +7952,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get kochmodusTakeAskOther => 'Andere Menge';
 
   @override
+  String get kochmodusTakeAskLater => 'Beim Kochen wiegen';
+
+  @override
   String kochmodusEnteredFromStockTake(String take, String there) {
     return 'Aus dem Vorrat. Wir nehmen $take von $there.';
   }

@@ -202,6 +202,48 @@ whose weight the cook typed in the recipe editor, and a line whose assigned
 Vorrat item yields a weight (K12), show that weight as before; K17 changes
 nothing for them.
 
+## Wie viel nimmst du? (Vorrat nach Gewicht)
+
+### K18 – A food kept by weight asks how much, also when the line counts otherwise
+Source: user, 2026-12-05 (emulator walkthrough of "Hast du das da?";
+question: "Soll das Fenster dort trotzdem kommen, mit „Alles · 500 g“ und
+„Selbst angeben“?"; answer: "ja, soll trotzdem kommen. vielleicht möchte die
+person jetzt wiegen"); K14 (the sheet "Wiegen"); session choice 2026-12-05
+(the answer "Beim Kochen wiegen", and what closing the sheets does).
+Given: the recipe of K10; in "Hast du das da?" I answer "Hab ich" for the
+line "1 Zwiebel" and choose exactly one Vorrat food, "Zwiebel rot", kept in
+grams with 500 g there for the line; the line has no weight yet.
+When: I have chosen the food.
+Then: the sheet "Wie viel nimmst du?" opens.
+And: it has no answer "… · wie im Rezept".
+And: its answers are "Alles · 500 g", "Andere Menge" and "Beim Kochen
+wiegen".
+| In "Wie viel nimmst du?" I            | Afterwards                                                        |
+| ------------------------------------- | ----------------------------------------------------------------- |
+| tap "Alles · 500 g"                   | the line's weight is 500 g; at step 2 the tile "Zwiebel" shows "500 g" without "≈" and not "wiegen" |
+| tap "Andere Menge"                    | the sheet "Wiegen" opens for "1 Zwiebel" (K14)                     |
+| tap "Andere Menge", type 90 g, confirm | the line's weight is 90 g; the tile shows "90 g" without "≈"      |
+| tap "Andere Menge", close "Wiegen" without confirming | as "Beim Kochen wiegen"                            |
+| tap "Beim Kochen wiegen"              | the line has no weight; the card reads "Aus dem Vorrat. 500 g da. Gewogen wird beim Kochen."; at step 2 the tile shows "≈ … g" and "wiegen" (K12) |
+| close the sheet                       | as "Beim Kochen wiegen"                                            |
+And: a weight given here counts as a weight given in "Wiegen" while cooking.
+When the sheet opens, by the line and the chosen food:
+| Line                                  | Chosen Vorrat food(s)                    | Sheet                                   |
+| ------------------------------------- | ---------------------------------------- | --------------------------------------- |
+| 1 Zwiebel                             | Zwiebel rot, 500 g                       | opens, no "wie im Rezept" (this criterion) |
+| 2 EL Mayonnaise                       | Mayonnaise, 250 ml                       | opens, no "wie im Rezept"               |
+| 1 Dose Mais                           | Mais, 285 g                              | opens, no "wie im Rezept"               |
+| Salz (no amount)                      | Salz, 1000 g                             | opens, no "wie im Rezept"               |
+| 1 Zwiebel, already weighed 90 g       | Zwiebel rot, 500 g                       | does not open                           |
+| 1 Zwiebel                             | Zwiebel rot, 500 g, and Zwiebel weiß, 300 g | does not open                        |
+| 400 g Nudeln                          | Nudeln, 500 g                            | opens with "400 g · wie im Rezept" (unchanged) |
+| 200 g Nudeln                          | Nudeln, 1 kg                             | does not open (unchanged)               |
+And: the rule for lines whose amount counts in the food's unit (grams on
+grams, ml on ml, pieces on pieces) stays as it is: only the last two rows
+show it, and K18 changes nothing there.
+And: the app still never chooses a Vorrat food for the line; the sheet
+opens only after my own choice (V2).
+
 ## Vorbereiten mit Symbolen (Variante B)
 
 Sources: user decision 2026-11-25 ("so hab ich es mir vorgestellt": a
