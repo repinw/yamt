@@ -84,7 +84,12 @@ bool shoppingNoteHas(String? of, String part) =>
 
 String? _joinNotes(String? current, String? added) {
   if (added == null || current == null) return added ?? current;
-  return shoppingNoteHas(current, added) ? current : '$current, $added';
+  // A note can carry several comma parts ("200 g, 1 Packung"): only the
+  // parts the listed note lacks are added.
+  final missing = added
+      .split(', ')
+      .where((part) => !shoppingNoteHas(current, part));
+  return [current, ...missing].join(', ');
 }
 
 /// Validated addition payload.

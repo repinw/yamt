@@ -39,14 +39,14 @@ int _numberEnd(List<String> words, int from) =>
 /// "2 Zwiebeln" is two of "Zwiebeln", "600 g Karotten" is "Karotten" with
 /// the note "600 g", "1 mittlere Zwiebel" is "Zwiebel" with "1 mittlere". A
 /// line without a leading amount stays the name whole; a line that is all
-/// amount too. When a second amount with a word follows the first, only the
-/// one next to the product is kept: "1 g 1 Prise Salz" is "Salz" with "1
-/// Prise".
+/// amount too. When a second amount with a word follows the first, the note
+/// keeps both: "200 g 1 Packung Spaghetti" is "Spaghetti" with "200 g, 1
+/// Packung".
 ShoppingLineSplit splitShoppingLine(String line) {
   final whole = (name: line.trim(), note: null, quantity: 1);
   final words = line.trim().split(RegExp(r'\s+'));
   if (words.isEmpty || !_amount.hasMatch(words.first)) return whole;
-  var start = 0;
+  final starts = [0];
   var end = _numberEnd(words, 0);
   while (true) {
     while (end < words.length && _isAmountWord(words[end])) {
@@ -55,7 +55,7 @@ ShoppingLineSplit splitShoppingLine(String line) {
     if (end >= words.length || !_amount.hasMatch(words[end])) break;
     final numberEnd = _numberEnd(words, end);
     if (numberEnd >= words.length || !_isAmountWord(words[numberEnd])) break;
-    start = end;
+    starts.add(end);
     end = numberEnd;
   }
   if (end == words.length) return whole;
@@ -63,5 +63,25 @@ ShoppingLineSplit splitShoppingLine(String line) {
   if (end == 1 && _count.hasMatch(words.first)) {
     return (name: name, note: null, quantity: int.parse(words.first));
   }
-  return (name: name, note: words.sublist(start, end).join(' '), quantity: 1);
+  // A bare count in front of a second amount is the quantity: "2 400 g
+  // Dosen Tomaten" is two of "Tomaten" with "400 g Dosen".
+  if (starts.length > 1 && starts[1] == 1 && _count.hasMatch(words.first)) {
+    return (
+      name: name,
+      note: _amountNote(words, starts.sublist(1), end),
+      quantity: int.parse(words.first),
+    );
+  }
+  return (name: name, note: _amountNote(words, starts, end), quantity: 1);
+}
+
+/// The amounts that start at [starts] and end at [end], joined by a comma.
+String _amountNote(List<String> words, List<int> starts, int end) {
+  final amounts = [
+    for (final (index, start) in starts.indexed)
+      words
+          .sublist(start, index + 1 < starts.length ? starts[index + 1] : end)
+          .join(' '),
+  ];
+  return amounts.join(', ');
 }
