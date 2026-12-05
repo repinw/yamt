@@ -45,8 +45,10 @@ or a meal without a recipe.
   (`KochmodusTimerHint`). One tile per assigned line shows its symbol, its
   food's name small, its weight, and its state: "wiegen" and "≈" while the
   weight is a guess, "statt 2 EL" when the cook said another amount than the
-  recipe's, and the plain weight once weighed. A tap opens the "Wiegen" sheet
-  of that line. A step with no assigned line, or a recipe without its
+  recipe's, and the plain weight once weighed. A line without any weight
+  shows the recipe's estimate scaled with the portions (`recipeLineWeights`);
+  "Gewicht fehlt" shows only when the recipe has none. A tap opens the
+  "Wiegen" sheet of that line, with that estimate as the hint. A step with no assigned line, or a recipe without its
   assignment, shows no tile. "Noch zu wiegen" under the step leaves out the
   lines that have a tile in it.
 - The picture of a line (`KochmodusLinePicture`, built on `cookbook_new`'s

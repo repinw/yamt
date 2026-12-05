@@ -1575,7 +1575,10 @@ and feature description docs. This is product-facing; architecture rules stay in
   Under the sentence stands one tile per assigned ingredient with its symbol,
   its name small, its weight and its state: "≈ 80 g" and "wiegen" while the
   weight is a guess, "statt 2 EL" when the cook said another amount than the
-  recipe's, and the plain weight once it is weighed. A tap on a tile opens
+  recipe's, and the plain weight once it is weighed. An ingredient without any
+  weight ("1 Dose Mais") shows the recipe's estimate for the portions you
+  cook ("≈ 285 g", "wiegen"); "Gewicht fehlt" shows only when the recipe has
+  no estimate. A tap on a tile opens
   "Wiegen" for that ingredient (grams; other amounts go through speaking or
   typing). Under the tiles: "Tipp auf eine Zutat oder sag, was du nimmst. Ohne
   Wiegen schätzen wir das Gewicht." A step without an assigned ingredient, or
