@@ -10,14 +10,39 @@ abstract final class AppBudgetCard {
   /// visible buttons 14 below the card's edge, as in the mock.
   static const double topPadding = 14 - (AppSizes.minTapTarget - dayButton) / 2;
 
+  /// Bottom padding of the card: the last row's 48 high tap areas put its
+  /// words as far from the card's edge as [padding].
+  static const double bottomPadding =
+      padding - (AppSizes.minTapTarget - lastRowText) / 2;
+
+  /// Height of the words and the arrow in the last row.
+  static const double lastRowText = 20;
+
+  /// Size of the calendar icon of "Nach Plan". The drawn calendar fills its
+  /// whole box, while the thin arrow of "Details" fills a part of its box, so
+  /// the calendar needs a smaller box to look as tall as the arrow.
+  static const double lastRowPlanIcon = 16;
+
   /// Gap between the sections of the card.
   static const double sectionGap = 16;
 
-  /// Font size of the kcal number.
-  static const double bigNumber = 68;
+  /// Gap between the toggle row and the body under it. The row's 48 high tap
+  /// areas already leave part of the visible gap, so the buttons stand
+  /// [macroGap] above the macro column, as far as two macro rows stand apart.
+  static const double toggleRowGap =
+      macroGap - (AppSizes.minTapTarget - dayButton) / 2;
 
-  /// Font size of the kcal number with more than three digits.
-  static const double bigNumberLong = 52;
+  /// Largest font size of the kcal number; longer numbers shrink to fit
+  /// their column.
+  static const double bigNumber = 64;
+
+  /// Share of its column that a shrunk big number takes, so that rounding
+  /// never pushes it out of the column.
+  static const double fitMargin = 0.995;
+
+  /// Most times that a big number is measured and shrunk again until it
+  /// fits its column.
+  static const int fitSteps = 6;
 
   /// Font size of a word in place of the kcal number, such as "Pausentag".
   static const double bigWord = 38;
@@ -54,6 +79,17 @@ abstract final class AppBudgetCard {
 
   /// Height of the bar inside a macro line.
   static const double macroLineBar = 6.8;
+
+  /// How much further the kcal bar's lower edge stands from the end of its
+  /// line than the macro bar's does. The budget card cuts this off the kcal
+  /// line, so that the room under the kcal bar is that under a macro bar.
+  static const double kcalLineLift =
+      (line - lineBar) / 2 - (macroLine - macroLineBar) / 2;
+
+  /// How much of the kcal line's height lies under its bar. The budget card
+  /// cuts this off the kcal line where no text follows, so that the block of
+  /// the kcal column ends where the bar does.
+  static const double kcalLineBelowBar = (line - lineBar) / 2;
 
   /// Width of the goal marker of the kcal line.
   static const double goalMarker = 3;
@@ -110,6 +146,9 @@ abstract final class AppBudgetCard {
 
   /// How long a part of the details takes to fade in.
   static const Duration fadeIn = Duration(milliseconds: 260);
+
+  /// Scale of a button while it is pressed.
+  static const double pressScale = 0.96;
 
   /// How much later each lower part of the details starts to fade in.
   static const Duration fadeInStagger = Duration(milliseconds: 40);

@@ -71,7 +71,7 @@ class DiaryWeekDayBar extends StatelessWidget {
                 );
           final eaten = math.min(day.eatenKcal, day.budgetKcal);
           final over = math.max<double>(0, day.eatenKcal - day.budgetKcal);
-          final overColor = balance.overIsMiss ? error : colors.ink;
+          final overColor = balance.overIsMiss ? colors.over : colors.ink;
           // A small piece stays visible; the eaten part gives way to it.
           double lengthOf(double kcal) => kcal >= 1
               ? math.max(AppWeekCard.minPieceWidth, kcal / span * width)

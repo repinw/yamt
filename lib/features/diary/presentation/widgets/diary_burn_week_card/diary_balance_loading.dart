@@ -103,7 +103,7 @@ class _ShimmerSkeletonState extends State<_ShimmerSkeleton>
 }
 
 /// The budget card's shape while it loads: the toggle row, the kcal column
-/// with its line and icon buttons, and the three macros.
+/// with its line centered beside the three macros, and the last row.
 class _DiaryDailyBalanceSkeleton extends StatelessWidget {
   const new();
 
@@ -114,11 +114,10 @@ class _DiaryDailyBalanceSkeleton extends StatelessWidget {
         AppBudgetCard.padding,
         AppBudgetCard.topPadding,
         AppBudgetCard.padding,
-        AppBudgetCard.padding,
+        AppBudgetCard.bottomPadding,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: AppBudgetCard.sectionGap,
         children: [
           SizedBox(
             height: AppSizes.minTapTarget,
@@ -143,8 +142,8 @@ class _DiaryDailyBalanceSkeleton extends StatelessWidget {
               ],
             ),
           ),
+          SizedBox(height: AppBudgetCard.toggleRowGap),
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             spacing: AppBudgetCard.columnGap,
             children: [
               Expanded(
@@ -161,26 +160,6 @@ class _DiaryDailyBalanceSkeleton extends StatelessWidget {
                     ),
                     _SkeletonBlock(width: 96, height: 14),
                     _SkeletonBlock(height: AppBudgetCard.lineBar),
-                    SizedBox(
-                      height: AppSizes.minTapTarget,
-                      child: Row(
-                        spacing: AppSpacing.md,
-                        children: [
-                          Flexible(
-                            child: _SkeletonBlock(
-                              width: AppBudgetCard.dayButton,
-                              height: AppBudgetCard.dayButton,
-                            ),
-                          ),
-                          Flexible(
-                            child: _SkeletonBlock(
-                              width: AppBudgetCard.dayButton,
-                              height: AppBudgetCard.dayButton,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
                   ],
                 ),
               ),
@@ -197,6 +176,17 @@ class _DiaryDailyBalanceSkeleton extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+          // The row's 48 high tap area leaves the gap above it.
+          SizedBox(
+            height: AppSizes.minTapTarget,
+            child: Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: _SkeletonBlock(
+                width: 72,
+                height: AppBudgetCard.lastRowText,
+              ),
+            ),
           ),
         ],
       ),

@@ -2,7 +2,9 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_budget_card_constants.dart';
+import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/utils/app_spring_curve.dart';
 
 /// Thin progress line of the budget card: the eaten part, the planned part
 /// as its own rounded pill in the plan color, and the overage in the error
@@ -10,8 +12,8 @@ import 'package:yamt/core/theme/food_label_colors.dart';
 /// marker at 100 %. A [pace] adds a notch where the day should be by now.
 ///
 /// Without a [target] (a pause day) it only shows the eaten and the planned
-/// part, measured against [scaleKcal]. The parts grow and shrink to new
-/// amounts, unless the system asks for less motion.
+/// part, measured against [scaleKcal]. The parts glide to new amounts on a
+/// soft spring, unless the system asks for less motion.
 class DiaryBudgetLine extends StatelessWidget {
   /// Creates a line.
   const new({
@@ -24,6 +26,7 @@ class DiaryBudgetLine extends StatelessWidget {
     this.pace,
     this.overColor,
     this.wrapPlanArea,
+    this.partKeys,
     super.key,
   });
 
@@ -55,6 +58,9 @@ class DiaryBudgetLine extends StatelessWidget {
   /// example to give that part its own tap.
   final Widget Function(Widget area)? wrapPlanArea;
 
+  /// Keys of the bar and of its eaten and over parts, for tests.
+  final ({Key bar, Key eaten, Key over})? partKeys;
+
   /// Key of the pace marker, for tests.
   static const paceKey = ValueKey<String>('diary-budget-line-pace');
 
@@ -76,8 +82,8 @@ class DiaryBudgetLine extends StatelessWidget {
         tween: _PartsTween(end: (eaten: eaten, planned: planned)),
         duration: MediaQuery.disableAnimationsOf(context)
             ? Duration.zero
-            : AppBudgetCard.fadeIn,
-        curve: Curves.easeOutCubic,
+            : AppDurations.spring,
+        curve: const AppSpringCurve(),
         builder: (context, parts, _) => LayoutBuilder(
           builder: (context, constraints) {
             final (:eaten, :planned) = parts;
@@ -95,38 +101,60 @@ class DiaryBudgetLine extends StatelessWidget {
             final radius = Radius.circular(bar / 2);
             final paceAt = pace == null ? null : at(pace!);
 
+            // The parts lie in the bar's box, which starts where the line
+            // does.
             Widget part(
               double left,
               double right,
               Color color,
-              BorderRadius r,
-            ) => Positioned(
+              BorderRadius r, {
+              Key? key,
+            }) => Positioned(
               left: left,
-              top: top,
+              top: 0,
               width: math.max(0, right - left),
               height: bar,
               child: DecoratedBox(
+                key: key,
                 decoration: BoxDecoration(color: color, borderRadius: r),
               ),
             );
 
             return Stack(
               children: [
-                part(0, width, colors.track, BorderRadius.all(radius)),
-                part(
-                  0,
-                  eatenEnd,
-                  eatenColor ?? colors.ink,
-                  BorderRadius.all(radius),
-                ),
-                part(eatenEnd, planEnd, colors.plan, BorderRadius.all(radius)),
-                if (goal != null)
-                  part(
-                    goalAt,
-                    overEnd,
-                    error,
-                    BorderRadius.horizontal(right: radius),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: top,
+                  height: bar,
+                  child: Stack(
+                    key: partKeys?.bar,
+                    children: [
+                      part(0, width, colors.track, BorderRadius.all(radius)),
+                      part(
+                        0,
+                        eatenEnd,
+                        eatenColor ?? colors.ink,
+                        BorderRadius.all(radius),
+                        key: partKeys?.eaten,
+                      ),
+                      part(
+                        eatenEnd,
+                        planEnd,
+                        colors.plan,
+                        BorderRadius.all(radius),
+                      ),
+                      if (goal != null)
+                        part(
+                          goalAt,
+                          overEnd,
+                          error,
+                          BorderRadius.horizontal(right: radius),
+                          key: partKeys?.over,
+                        ),
+                    ],
                   ),
+                ),
                 if (goal != null)
                   Positioned(
                     left: goalAt - marker / 2,

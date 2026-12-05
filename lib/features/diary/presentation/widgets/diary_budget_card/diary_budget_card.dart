@@ -8,6 +8,7 @@ import 'package:yamt/core/constants/app_budget_card_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/app_fonts.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/utils/app_spring_curve.dart';
 import 'package:yamt/core/widgets/app_haptic_feedback.dart';
 import 'package:yamt/core/widgets/holo_foil_card.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_holo_preview_controller.dart';
@@ -16,17 +17,18 @@ import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_card_menu.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_fade_in.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_kcal_column.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_last_row.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_ledger.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_macro_column.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_previous_day_button.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_toggle_row.dart';
-import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_view_chips.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_week_strip.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// The diary's daily budget: the kcal left next to the macros, the toggles
-/// for details, plans and the day type, and with details the ledger and the
-/// day types of the run week. A long press opens the card's menu.
+/// for the view and the day type, and with details the ledger and the day
+/// types of the run week. The last row holds "Nach Plan" and "Details". A
+/// long press opens the card's menu.
 class DiaryBudgetCard extends StatelessWidget {
   /// Creates the card.
   const new({
@@ -90,26 +92,24 @@ class DiaryBudgetCard extends StatelessWidget {
                 AppBudgetCard.padding,
                 AppBudgetCard.topPadding,
                 AppBudgetCard.padding - AppBudgetCard.dayTypeHitOverhang,
-                AppBudgetCard.padding,
+                AppBudgetCard.bottomPadding,
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: AppBudgetCard.sectionGap,
                 children: [
                   DiaryBudgetToggleRow(
                     day: data.day,
                     showViewSwitch: !data.isPauseDay,
                   ),
+                  const SizedBox(height: AppBudgetCard.toggleRowGap),
                   Padding(
                     padding: const EdgeInsetsDirectional.only(
                       end: AppBudgetCard.dayTypeHitOverhang,
                     ),
-                    // Opening the details grows the card smoothly downward.
-                    child: AnimatedSize(
-                      duration: AppDurations.compactMetricExpansion,
-                      curve: Curves.easeOutCubic,
-                      alignment: Alignment.topCenter,
+                    // Opening the details grows the card on a soft spring;
+                    // with less motion it shows its new height at once.
+                    child: _Spring(
                       child: _Body(
                         data: data,
                         showDetails: showDetails,
@@ -118,12 +118,40 @@ class DiaryBudgetCard extends StatelessWidget {
                       ),
                     ),
                   ),
+                  // The row's 48 high tap areas leave the gap above it.
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      end: AppBudgetCard.dayTypeHitOverhang,
+                    ),
+                    child: DiaryBudgetLastRow(
+                      showAfterPlan: data.openPlans != null,
+                    ),
+                  ),
                 ],
               ),
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Lets [child] change its height on a soft spring, unless the system asks
+/// for less motion.
+class _Spring extends StatelessWidget {
+  const new({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.disableAnimationsOf(context)) return child;
+    return AnimatedSize(
+      duration: AppDurations.spring,
+      curve: const AppSpringCurve(),
+      alignment: Alignment.topCenter,
+      child: child,
     );
   }
 }
@@ -155,25 +183,24 @@ class _Body extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppBudgetCard.sectionGap,
       children: [
-        // Both columns start at the top, so the details only push down.
+        // The kcal block stands centered beside the macro column, closed and
+        // open.
         Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
           spacing: AppBudgetCard.columnGap,
           children: [
             Expanded(
               flex: AppBudgetCard.kcalColumnFlex,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: AppSpacing.xs,
-                children: [
-                  DiaryBudgetKcalColumn(
-                    data: data,
-                    showDetails: showDetails,
-                    showEaten: showEaten,
-                    numberFormat: numberFormat,
-                  ),
-                  DiaryBudgetViewChips(showAfterPlan: data.openPlans != null),
-                ],
+              // The block is centered from the top of the macro names.
+              child: Padding(
+                padding: EdgeInsetsDirectional.only(
+                  top: diaryBudgetMacroNameInset(context),
+                ),
+                child: DiaryBudgetKcalColumn(
+                  data: data,
+                  showDetails: showDetails,
+                  showEaten: showEaten,
+                  numberFormat: numberFormat,
+                ),
               ),
             ),
             Expanded(

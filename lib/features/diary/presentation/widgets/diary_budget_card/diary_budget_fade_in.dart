@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_budget_card_constants.dart';
+import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/utils/app_spring_curve.dart';
 
-/// Fades [child] in and slides it down a little when it first shows, as the
-/// details of the budget card do when they open. Off when the system asks
-/// for less motion.
+/// Springs [child] in when it first shows: it fades in and slides down a
+/// little, as the details of the budget card do when they open. Off when the
+/// system asks for less motion.
 class DiaryBudgetFadeIn extends StatelessWidget {
   /// Creates the fade.
   const new({required this.child, this.order = 0, super.key});
@@ -19,17 +21,17 @@ class DiaryBudgetFadeIn extends StatelessWidget {
   Widget build(BuildContext context) {
     if (MediaQuery.disableAnimationsOf(context)) return child;
     final delay = AppBudgetCard.fadeInStagger * order;
-    final total = AppBudgetCard.fadeIn + delay;
+    final total = AppDurations.spring + delay;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
       duration: total,
       curve: Interval(
         delay.inMicroseconds / total.inMicroseconds,
         1,
-        curve: Curves.easeOutCubic,
+        curve: const AppSpringCurve(),
       ),
       builder: (context, shown, child) => Opacity(
-        opacity: shown,
+        opacity: shown.clamp(0.0, 1.0),
         child: Transform.translate(
           offset: Offset(0, (shown - 1) * AppBudgetCard.fadeInOffset),
           child: child,

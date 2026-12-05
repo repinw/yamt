@@ -16,6 +16,7 @@ import 'package:yamt/features/diary/domain/diary_day_type.dart';
 import 'package:yamt/features/diary/presentation/diary_day_type_flow.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_card_keys.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_day_type_buttons.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_press_scale.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_day_type_labels.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -162,6 +163,62 @@ class _WeekDay extends StatelessWidget {
     final isTraining = type == DiaryDayType.training;
     final foreground = isTraining && !isFuture ? colors.tile : colors.muted;
 
+    final ink = AppInkWell(
+      onTap: onTap,
+      customBorder: const StadiumBorder(),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: AppSizes.minTapTarget),
+        child: Column(
+          spacing: AppSpacing.xxs,
+          children: [
+            Text(
+              weekday,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                fontFamily: AppFonts.geist,
+                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w400,
+                color: isSelected ? colors.ink : colors.muted,
+              ),
+            ),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: isFuture
+                    ? Colors.transparent
+                    : isTraining
+                    ? colors.ink
+                    : colors.track,
+                border: isFuture
+                    ? Border.all(
+                        color: isTraining ? colors.ink : colors.muted,
+                        width: AppBudgetCard.chipOutline,
+                      )
+                    : null,
+              ),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: isSelected
+                      ? Border.all(
+                          color: colors.accentText,
+                          width: AppBudgetCard.weekSelectedRing,
+                        )
+                      : null,
+                ),
+                child: SizedBox.square(
+                  dimension: AppBudgetCard.dayButton,
+                  child: Icon(
+                    diaryBudgetDayTypeIcon(type),
+                    size: AppBudgetCard.dayIcon,
+                    color: isFuture && isTraining ? colors.ink : foreground,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+
     return Semantics(
       button: onTap != null,
       selected: isSelected,
@@ -174,61 +231,8 @@ class _WeekDay extends StatelessWidget {
           ),
       onTap: onTap,
       excludeSemantics: true,
-      child: AppInkWell(
-        onTap: onTap,
-        customBorder: const StadiumBorder(),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: AppSizes.minTapTarget),
-          child: Column(
-            spacing: AppSpacing.xxs,
-            children: [
-              Text(
-                weekday,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  fontFamily: AppFonts.geist,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w400,
-                  color: isSelected ? colors.ink : colors.muted,
-                ),
-              ),
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: isFuture
-                      ? Colors.transparent
-                      : isTraining
-                      ? colors.ink
-                      : colors.track,
-                  border: isFuture
-                      ? Border.all(
-                          color: isTraining ? colors.ink : colors.muted,
-                          width: AppBudgetCard.chipOutline,
-                        )
-                      : null,
-                ),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: isSelected
-                        ? Border.all(
-                            color: colors.accentText,
-                            width: AppBudgetCard.weekSelectedRing,
-                          )
-                        : null,
-                  ),
-                  child: SizedBox.square(
-                    dimension: AppBudgetCard.dayButton,
-                    child: Icon(
-                      diaryBudgetDayTypeIcon(type),
-                      size: AppBudgetCard.dayIcon,
-                      color: isFuture && isTraining ? colors.ink : foreground,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+      // A day that cannot be switched does not give.
+      child: onTap == null ? ink : DiaryBudgetPressScale(child: ink),
     );
   }
 }

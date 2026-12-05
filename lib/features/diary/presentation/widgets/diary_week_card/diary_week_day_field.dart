@@ -124,7 +124,9 @@ class DiaryWeekDayField extends StatelessWidget {
     return (
       text: over ? l10n.diaryWeekDayOver(kcal) : l10n.diaryWeekDayUnder(kcal),
       color: balance.isMiss(day)
-          ? error
+          ? over
+                ? colors.over
+                : error
           : over
           ? colors.ink
           : colors.muted,
