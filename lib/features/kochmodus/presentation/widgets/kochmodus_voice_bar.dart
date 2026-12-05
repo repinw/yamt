@@ -124,6 +124,10 @@ class _KochmodusVoiceBarState extends ConsumerState<KochmodusVoiceBar>
     final guide = view.showGuide;
     final index = view.run.guideStep;
     final localeCode = Localizations.localeOf(context).languageCode;
+    final stepLineIds = {
+      if (guide && index < view.guide.length)
+        for (final use in view.guide[index].uses) use.line.line.id,
+    };
     switch (parseCookVoiceCommand(said)) {
       case CookVoiceAddLines(:final lines):
         for (final line in lines) {
@@ -136,6 +140,7 @@ class _KochmodusVoiceBarState extends ConsumerState<KochmodusVoiceBar>
               line,
               items: view.items,
               localeCode: localeCode,
+              stepLineIds: stepLineIds,
             ),
           );
           if (taken == null || !mounted) continue;
