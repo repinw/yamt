@@ -67,7 +67,8 @@ When: I am on the tab "Kochen" at step 2.
 Then: below the sentence stand four tiles, one each for "1 Zwiebel", "1 Dose
 Thunfisch", "1 Dose Mais", "2 EL Mayonnaise", and none for "200 g Nudeln".
 And: each tile shows a symbol, the food's name small ("Zwiebel",
-"Thunfisch", "Mais", "Mayonnaise"), a weight, and a state.
+"Thunfisch", "Mais", "Mayonnaise"), a weight (or "Gewicht fehlt" when there
+is no estimate, K17), and a state.
 And: below the tiles reads "Tipp auf eine Zutat oder sag, was du nimmst.
 Ohne Wiegen schätzen wir das Gewicht."
 And: a step to which the AI assigned no line shows no tile.
@@ -135,7 +136,7 @@ When: I am at that step.
 Then: the sentence reads exactly "Alles verrühren.", with no amount added
 and nothing marked.
 And: below it stand the tiles "Thunfisch", "Mais", "Mayonnaise", each with
-its weight and state (K10, K12).
+its weight and state (K10, K12, K17).
 | Step sentence                                                    | Sentence shown                                                            |
 | ---------------------------------------------------------------- | ------------------------------------------------------------------------- |
 | Alles verrühren.                                                 | Alles verrühren.                                                          |
@@ -153,6 +154,34 @@ Then: every row under "Alle Zutaten" and the card "Hast du das da?" show
 the general symbol.
 And: every step shows its sentence unchanged and no tile.
 And: cooking works to the end as with any other recipe.
+
+### K17 – A line in cans or packs shows the recipe's estimated weight
+Source: user decision 2026-12-05 (question: "Soll eine Kachel wie „1 Dose
+Mais“ ein geschätztes Gewicht zeigen („≈ … · wiegen“) – ja, schätzen, oder
+nein, „Gewicht fehlt · wiegen“?"; answer: "ja schätzen, die ki hat ja schon
+vorgeschätzt oder"); K11 (amounts follow the portions of this cooking);
+K12; session choice 2026-12-05, small thing decided by the session; the
+user decided only the estimate fallback (scope: K17 changes only the tiles
+that would read "Gewicht fehlt" before it).
+Given: the step of K10; the line "1 Dose Mais" names no weight; when the
+recipe's nutrition was estimated, the AI estimated 285 g for this line; no
+weight is weighed or said for it yet; no Vorrat item with a known weight is
+assigned to it (none at all, or one without a usable weight).
+When: I am at step 2.
+Then: the tile "Mais" shows "≈ 285 g" and the state "wiegen".
+| Recipe's estimate for "1 Dose Mais" | Portions cooked        | Tile "Mais"            |
+| ----------------------------------- | ---------------------- | ---------------------- |
+| 285 g                               | the recipe's own       | "≈ 285 g", "wiegen"    |
+| 285 g                               | twice the recipe's own | "≈ 570 g", "wiegen"    |
+| none (the AI gave no weight for it) | the recipe's own       | "Gewicht fehlt", "wiegen" |
+And: the same holds for "1 Dose Thunfisch" and any other line whose measure
+is no weight.
+And: "Gewicht fehlt" shows only when the recipe has no estimate for the line.
+And: the recipe's estimate shows only when no weight comes from an assigned
+Vorrat item, from the recipe editor, or from weighing or saying. A line
+whose weight the cook typed in the recipe editor, and a line whose assigned
+Vorrat item yields a weight (K12), show that weight as before; K17 changes
+nothing for them.
 
 ## Vorbereiten mit Symbolen (Variante B)
 
