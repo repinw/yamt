@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
+import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/inventory/presentation/widgets/stock_amount_text.dart';
 import 'package:yamt/features/kochmodus/domain/cook_line_weight.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_actions.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_controller.dart';
@@ -114,15 +116,24 @@ abstract final class KochmodusActionFlow {
       CookWeightMissing() => line.recipeEstimate?.amount,
       _ => null,
     };
+    // A recipe estimate in ml reads in ml, as on the tile.
+    final about = switch (line.recipeEstimate) {
+      (:final amount, unit: InventoryAmountUnit.milliliter)
+          when line.weight is CookWeightMissing =>
+        l10n.kochmodusTileEstimate(
+          stockAmountText(
+            l10n,
+            amount: amount,
+            unit: InventoryAmountUnit.milliliter,
+          ),
+        ),
+      _ =>
+        estimate == null ? null : l10n.kochmodusWeighRecipeEstimate(estimate),
+    };
     final (hint, sub) = switch (line.weight) {
-      _ when estimate != null => (
+      _ when estimate != null && about != null => (
         estimate,
-        food == null
-            ? l10n.kochmodusWeighRecipeEstimate(estimate)
-            : l10n.kochmodusCookLineSub(
-                food,
-                l10n.kochmodusWeighRecipeEstimate(estimate),
-              ),
+        food == null ? about : l10n.kochmodusCookLineSub(food, about),
       ),
       CookWeightWeighed(:final grams) => (grams, food),
       _ => (null, food),

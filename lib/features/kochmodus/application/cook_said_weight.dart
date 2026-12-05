@@ -123,6 +123,24 @@ CookRunLine? cookLineByFoodStart(
   return named.length == 1 ? named.single : null;
 }
 
+/// The line whose amount a said amount in [measure] of the food [name]
+/// replaces: [whole], the line the whole name found, when it counts in
+/// [measure]; else the one of [stepLines], the lines of the current step, that
+/// [name] begins ([cookLineByFoodStart]). A [whole] that is a line of the step
+/// itself and does not count in [measure] blocks that: `null`, as for none.
+CookRunLine? cookLineForSaidMeasure(
+  String name,
+  String measure, {
+  required CookRunLine? whole,
+  required Iterable<CookRunLine> stepLines,
+}) {
+  if (whole != null && cookLineCountsIn(whole, measure)) return whole;
+  if (whole != null && stepLines.any((line) => line.id == whole.id)) {
+    return null;
+  }
+  return cookLineByFoodStart(name, lines: stepLines, measure: measure);
+}
+
 // What [line] names first, as the food it is.
 String _lineFood(CookRunLine line) => _firstFood(
   readCookLineText(const TemplateIngredientParser(), line.text)?.name ??
