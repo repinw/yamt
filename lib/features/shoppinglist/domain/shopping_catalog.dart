@@ -78,6 +78,12 @@ String _umlautFree(String word) =>
 String shoppingCatalogKey(String name) =>
     name.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
 
+/// The catalog entry whose name is the whole of [name], or null. No word or
+/// ending of the name counts: for a product with a brand, whose name says
+/// more than the product.
+ShoppingCatalogEntry? lookUpShoppingCatalogWholeName(String name) =>
+    _byName[shoppingCatalogKey(name)];
+
 final _wordSplit = RegExp("[^a-zäöüß']+");
 
 /// Words after which a product name only adds what comes with it ("Cup a

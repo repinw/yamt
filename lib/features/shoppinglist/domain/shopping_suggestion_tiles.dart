@@ -29,7 +29,11 @@ List<ShoppingListTileGroup> groupShoppingSuggestions(
 }) {
   ShoppingListTile tile(ShoppingSuggestion suggestion) => (
     item: shoppingSuggestionAsItem(suggestion),
-    placement: placeShoppingItem(suggestion.name, choices),
+    placement: placeShoppingItem(
+      suggestion.name,
+      choices,
+      brand: suggestion.brand,
+    ),
   );
   final planned = [
     for (final suggestion in suggestions)

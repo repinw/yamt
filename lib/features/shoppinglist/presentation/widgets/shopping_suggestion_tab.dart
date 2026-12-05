@@ -90,7 +90,7 @@ class ShoppingSuggestionTab extends ConsumerWidget {
         onLongPress: (item) => showShoppingOfferSheet(
           context,
           item: item,
-          placement: placeShoppingItem(item.name, choices),
+          placement: placeShoppingItem(item.name, choices, brand: item.brand),
         ),
         onPushBack: (item) => ref
             .read(shoppingSuggestionQueueControllerProvider.notifier)
