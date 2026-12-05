@@ -144,6 +144,43 @@ void main() {
       expect(texts, ['200 g Flour', '2 Onions']);
     });
 
+    testWidgets('a tap on a button outside the field commits the edit that '
+        'was not sent with done and keeps no focus', (tester) async {
+      final texts = ['200 g Flour', '1 Onion'];
+      List<String>? atSave;
+      await tester.pumpWidget(
+        _host(
+          StatefulBuilder(
+            builder: (context, setState) => Column(
+              children: [
+                RecipeLineList(
+                  lines: [for (final t in texts) RecipeEditorLine(text: t)],
+                  onChanged: (index, text) => setState(() {
+                    texts[index] = text;
+                  }),
+                  onRemove: (index) => setState(() => texts.removeAt(index)),
+                ),
+                TextButton(
+                  key: const ValueKey<String>('save'),
+                  onPressed: () => atSave = [...texts],
+                  child: const Text('Save'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      // The keyboard is closed by hand: the field keeps its focus and never
+      // gets "done".
+      await tester.enterText(find.text('1 Onion'), '2 Onions');
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey<String>('save')));
+      await tester.pumpAndSettle();
+
+      expect(atSave, ['200 g Flour', '2 Onions']);
+    });
+
     testWidgets('the remove button removes its line', (tester) async {
       final texts = await pump(tester, ['200 g Flour', '1 Onion', 'Salt']);
 
@@ -152,6 +189,65 @@ void main() {
 
       expect(texts, ['200 g Flour', 'Salt']);
       expect(find.text('1 Onion'), findsNothing);
+    });
+
+    testWidgets('an emptied line, removed with its own x, takes no other '
+        'line with it', (tester) async {
+      final texts = await pump(tester, ['A', 'B', 'C']);
+
+      await tester.enterText(find.text('A'), '');
+      await tester.pump();
+      await tester.tap(find.byTooltip('Remove').at(0));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(texts, ['B', 'C']);
+    });
+
+    testWidgets('an emptied last line, removed with its own x, throws '
+        'nothing', (tester) async {
+      final texts = await pump(tester, ['A', 'B', 'C']);
+
+      await tester.enterText(find.text('C'), '');
+      await tester.pump();
+      await tester.tap(find.byTooltip('Remove').at(2));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(texts, ['A', 'B']);
+    });
+
+    testWidgets('an emptied line and the x of another line: only the '
+        'tapped line goes by the tap', (tester) async {
+      final texts = await pump(tester, ['A', 'B', 'C']);
+
+      await tester.enterText(find.text('A'), '');
+      await tester.pump();
+      await tester.tap(find.byTooltip('Remove').at(1));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      // B is gone by the tap; A may go as it lost the focus while empty.
+      expect(texts, isNot(contains('B')));
+      expect(texts, contains('C'));
+    });
+
+    testWidgets('a scroll outside an edited field keeps its focus', (
+      tester,
+    ) async {
+      await pump(tester, [
+        'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', //
+      ], size: const Size(400, 300));
+
+      await tester.enterText(find.text('a'), 'a2');
+      await tester.pump();
+      await tester.drag(find.text('l'), const Offset(0, -150));
+      await tester.pumpAndSettle();
+
+      final field = tester.widget<EditableText>(
+        find.byType(EditableText).first,
+      );
+      expect(field.focusNode.hasFocus, isTrue);
     });
 
     testWidgets('an emptied line goes away', (tester) async {
