@@ -102,8 +102,13 @@ void _addToMatchingGroups(
   }
 }
 
-bool _matchesGroup(List<InventoryItem> group, InventoryItem candidate) => group
-    .any((item) => InventoryProductMatcher.matches(item.name, candidate.name));
+bool _matchesGroup(List<InventoryItem> group, InventoryItem candidate) =>
+    group.any((item) => isSameInventoryFood(item, candidate));
+
+/// Whether [a] and [b] are packs of one food, the way the Vorrat groups them
+/// for "Fast leer".
+bool isSameInventoryFood(InventoryItem a, InventoryItem b) =>
+    InventoryProductMatcher.matches(a.name, b.name);
 
 /// The brand that all of [items] share, else null.
 String? _commonBrand(List<InventoryItem> items) {
