@@ -78,7 +78,7 @@ class ShoppingListSections {
         // What it was for last time is no reason to buy it now.
         favorites.add((
           item: item.copyWith(clearNote: true, clearPlannedFor: true),
-          placement: placeShoppingItem(item.name, choices),
+          placement: placeShoppingItem(item.name, choices, brand: item.brand),
         ));
       }
       if (item.isArchived) continue;
@@ -87,7 +87,7 @@ class ShoppingListSections {
       if (item.isOpen || justTicked.contains(item.id)) {
         tiles.add((
           item: item,
-          placement: placeShoppingItem(item.name, choices),
+          placement: placeShoppingItem(item.name, choices, brand: item.brand),
         ));
       } else {
         cart.add(item);

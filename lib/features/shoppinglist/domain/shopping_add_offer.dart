@@ -51,7 +51,10 @@ ShoppingAddOffer shoppingAddOffer(
         suggestions: suggestions,
         catalog: catalog,
       ))
-        (hit: hit, placement: placeShoppingItem(hit.name, choices)),
+        (
+          hit: hit,
+          placement: placeShoppingItem(hit.name, choices, brand: hit.brand),
+        ),
     ],
   );
 }

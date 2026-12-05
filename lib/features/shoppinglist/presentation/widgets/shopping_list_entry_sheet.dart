@@ -75,6 +75,7 @@ class _EntrySheet extends ConsumerWidget {
     final placement = placeShoppingItem(
       item.name,
       ref.watch(shoppingShelfChoicesControllerProvider).value ?? const {},
+      brand: item.brand,
     );
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(

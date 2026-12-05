@@ -14,11 +14,17 @@ typedef ShoppingShelfPlacement = ({
 
 /// Places the product called [name]: the household's own choice wins, then
 /// the catalog. A product neither knows stays under "Other", not assigned.
+/// A product with a [brand] has a name that says more than the product
+/// ("Jaffa cakes orange"), so only the whole name counts in the catalog, never
+/// a word or an ending of it.
 ShoppingShelfPlacement placeShoppingItem(
   String name,
-  ShoppingShelfChoices choices,
-) {
-  final known = lookUpShoppingCatalog(name);
+  ShoppingShelfChoices choices, {
+  String? brand,
+}) {
+  final known = brand == null || brand.trim().isEmpty
+      ? lookUpShoppingCatalog(name)
+      : lookUpShoppingCatalogWholeName(name);
   final chosen = choices[shoppingCatalogKey(name)];
   if (chosen != null) {
     return (
