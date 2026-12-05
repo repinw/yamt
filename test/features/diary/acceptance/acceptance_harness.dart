@@ -6,6 +6,7 @@ import 'dart:async';
 
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -137,7 +138,8 @@ class DiaryAcceptanceHarness {
   /// [newGoal] is a second goal that counts from its start day on,
   /// set after the first one (K47); [goalChange] is one that may count from
   /// a later day than it is set (K49). [trainingWeekdays] are the planned
-  /// training weekdays of the first goal (1 = Monday).
+  /// training weekdays of the first goal (1 = Monday). [planned] maps a day
+  /// to the kcal of one open plan on it.
   new({
     required this.now,
     DateTime? goalStart,
@@ -152,10 +154,12 @@ class DiaryAcceptanceHarness {
     NewGoal? newGoal,
     GoalChange? goalChange,
     List<int> trainingWeekdays = const <int>[],
+    Map<DateTime, double> planned = const <DateTime, double>{},
   }) : firestore = FakeFirebaseFirestore(),
        preferences = _phonePreferences(),
        runStateRepository = FakeBurnWeekRunStateRepository(runState),
        log = FakeCalorieLogRepository(),
+       plans = FakePlannedEntryRepository(),
        settings = FakeCalorieSettingsRepository(
          initialSettings: hasGoal
              ? _withGoalChange(
@@ -196,6 +200,9 @@ class DiaryAcceptanceHarness {
     for (final MapEntry(key: day, value: kcal) in eaten.entries) {
       unawaited(log.saveEntry(_entryOf(day, kcal)));
     }
+    for (final MapEntry(key: day, value: kcal) in planned.entries) {
+      plans.plans.add(_entryOf(day, kcal));
+    }
   }
 
   /// The same account signed in on a second phone: the remote data is
@@ -208,6 +215,7 @@ class DiaryAcceptanceHarness {
       preferences = _phonePreferences(),
       runStateRepository = first.runStateRepository,
       log = first.log,
+      plans = first.plans,
       settings = first.settings;
 
   /// Wall clock of the test.
@@ -230,6 +238,9 @@ class DiaryAcceptanceHarness {
 
   /// Logged food of the account.
   final FakeCalorieLogRepository log;
+
+  /// Open plans of the account.
+  final FakePlannedEntryRepository plans;
 
   /// Goal settings of the account.
   final FakeCalorieSettingsRepository settings;
@@ -367,6 +378,17 @@ class DiaryAcceptanceHarness {
     await settle(tester);
   }
 
+  /// Logs [kcal] more on [day] like [eat], but lets no frame run after it:
+  /// the caller pumps the frames itself, to look at a motion (B9, B10).
+  Future<void> eatWithoutSettling(
+    WidgetTester tester,
+    DateTime day,
+    double kcal,
+  ) async {
+    final save = container.read(calorieEntrySaverProvider);
+    await tester.runAsync(() => save(_entryOf(day, kcal)));
+  }
+
   /// The overrides of one phone signed in to this account.
   List<Override> overrides() => [
     clockProvider.overrideWithValue(() => now),
@@ -388,9 +410,7 @@ class DiaryAcceptanceHarness {
     shoppingListRepositoryProvider.overrideWithValue(
       FakeShoppingListRepository(),
     ),
-    plannedEntryRepositoryProvider.overrideWithValue(
-      FakePlannedEntryRepository(),
-    ),
+    plannedEntryRepositoryProvider.overrideWithValue(plans),
     burnWeekRunStateRepositoryProvider.overrideWithValue(runStateRepository),
     burnWeekLiveSyncTickerPeriodProvider.overrideWithValue(null),
     burnWeekLiveSyncProvider.overrideWith((ref) => null),
@@ -428,11 +448,13 @@ class DiaryAcceptanceHarness {
   Future<void> pumpDiary(
     WidgetTester tester, {
     Locale locale = const Locale('de'),
+    ThemeData? theme,
   }) async {
     await pumpApp(
       tester,
       const DiaryPage(includeHomeShellChrome: true),
       locale: locale,
+      theme: theme,
     );
   }
 
@@ -441,6 +463,7 @@ class DiaryAcceptanceHarness {
     WidgetTester tester,
     Widget home, {
     Locale locale = const Locale('de'),
+    ThemeData? theme,
   }) async {
     // 560 x 1600 logical pixels: the diary's widest content, tall enough
     // for the budget, week and steps cards. The test font is wider than the
@@ -461,6 +484,7 @@ class DiaryAcceptanceHarness {
         child: MaterialApp(
           navigatorKey: navigatorKey,
           locale: locale,
+          theme: theme,
           localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(body: home),
@@ -788,3 +812,110 @@ Future<void> reopenToday(WidgetTester tester) async {
 
 /// The undo action of the snack bar on the screen.
 Finder get undoAction => find.text('Rückgängig');
+
+/// Whether [color] is the orange warning colour of #1006 (B7, R6): a warm
+/// hue between red and yellow with strong saturation. The exact tone is a
+/// phone check.
+bool isOrange(Color? color) {
+  if (color == null) return false;
+  final hsl = HSLColor.fromColor(color);
+  return hsl.hue >= 15 && hsl.hue <= 45 && hsl.saturation >= 0.6;
+}
+
+/// Whether [color] is a pink: what the budget card used for "drüber" before
+/// #1006.
+bool isPink(Color? color) {
+  if (color == null) return false;
+  final hsl = HSLColor.fromColor(color);
+  return hsl.hue >= 300 && hsl.hue <= 350 && hsl.saturation >= 0.4;
+}
+
+/// A theme whose error colour is a pink, so that a card that still takes
+/// its warning colour from the theme shows it. The orange of #1006 is fixed
+/// in every design, "Individuell" included (B7).
+ThemeData pinkErrorTheme() => ThemeData(
+  colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF2E7D32))
+      .copyWith(error: const Color(0xFFE91E63)),
+);
+
+/// The pink of [pinkErrorTheme].
+const Color themePink = Color(0xFFE91E63);
+
+/// The rectangle of the widget [finder] finds on the screen, with every
+/// scale and turn above it applied (a scaled-down number reports its
+/// shrunk size).
+Rect globalRect(WidgetTester tester, Finder finder) {
+  expect(
+    finder,
+    findsWidgets,
+    reason:
+        'the widget is on the screen (a missing key is reported in the '
+        'list of keys for the builder)',
+  );
+  final box = tester.renderObject<RenderBox>(finder.first);
+  return MatrixUtils.transformRect(
+    box.getTransformTo(null),
+    Offset.zero & box.size,
+  );
+}
+
+/// The scale that every widget above [finder] puts on it together.
+double scaleOf(WidgetTester tester, Finder finder) {
+  expect(finder, findsWidgets, reason: 'the widget is on the screen');
+  final matrix = tester
+      .renderObject<RenderBox>(finder.first)
+      .getTransformTo(null);
+  // The length of the drawn unit x-vector: a 2D scale below 1 reads below 1
+  // and the perspective of a card does not read as a scale.
+  final origin = MatrixUtils.transformPoint(matrix, Offset.zero);
+  final unitX = MatrixUtils.transformPoint(matrix, const Offset(1, 0));
+  return (unitX - origin).distance;
+}
+
+/// The font size that the first text under [finder] is drawn in, after the
+/// scale that its parents put on it.
+double drawnFontSize(WidgetTester tester, Finder finder) {
+  final text = find
+      .descendant(of: finder, matching: find.byType(Text), matchRoot: true)
+      .first;
+  final style = DefaultTextStyle.of(tester.element(text)).style
+      .merge(tester.widget<Text>(text).style);
+  return style.fontSize! * scaleOf(tester, text);
+}
+
+/// The direction that the arrow [finder] points to: true when it points
+/// down, false when it points up (a down arrow turned by half a turn).
+bool arrowPointsDown(WidgetTester tester, Finder finder) {
+  expect(finder, findsWidgets, reason: 'the arrow is on the screen');
+  final box = tester.renderObject<RenderBox>(finder.first);
+  final transform = box.getTransformTo(null);
+  final from = MatrixUtils.transformPoint(transform, Offset.zero);
+  final to = MatrixUtils.transformPoint(transform, const Offset(0, 1));
+  return to.dy > from.dy;
+}
+
+/// How far the arrow [finder] has turned from pointing down: 0 = down,
+/// 1 = up, in between while it turns.
+double arrowTurn(WidgetTester tester, Finder finder) {
+  expect(finder, findsWidgets, reason: 'the arrow is on the screen');
+  final box = tester.renderObject<RenderBox>(finder.first);
+  final transform = box.getTransformTo(null);
+  final from = MatrixUtils.transformPoint(transform, Offset.zero);
+  final to = MatrixUtils.transformPoint(transform, const Offset(0, 1));
+  return (1 - (to.dy - from.dy)) / 2;
+}
+
+/// How opaque [finder] is on the screen: the product of every opacity above
+/// it.
+double effectiveOpacity(WidgetTester tester, Finder finder) {
+  var opacity = 1.0;
+  RenderObject? object = tester.renderObject(finder.first);
+  while (object != null) {
+    if (object is RenderOpacity) opacity *= object.opacity;
+    if (object is RenderAnimatedOpacityMixin<RenderBox>) {
+      opacity *= object.opacity.value;
+    }
+    object = object.parent;
+  }
+  return opacity;
+}

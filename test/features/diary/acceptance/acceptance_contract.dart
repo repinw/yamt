@@ -9,6 +9,9 @@
 // colour (or `BoxDecoration.color`) the tests read; a dashed or hatched part
 // is recognised by its key only.
 import 'package:flutter/widgets.dart';
+import 'package:yamt/features/diary/domain/diary_day_type.dart';
+import 'package:yamt/features/diary/presentation/models/diary_budget_card_data.dart'
+    show DiaryBudgetMacroKind;
 
 /// The three modes of K2, with the German label the criteria give.
 enum WeekBalanceMode {
@@ -97,4 +100,58 @@ abstract final class WeekCardKeys {
   /// The settings row "Wochenzielbalance", next to "Schritte im Tagebuch",
   /// with the chosen mode as its subtitle (K4). Tapping it opens [menu].
   static const settingsTile = ValueKey<String>('settings-week-balance-tile');
+}
+
+/// Keys of the budget card that the acceptance tests of #1006 (B1 ff.) need
+/// and that the card does not have yet. The builder gives these exact keys.
+/// The keys that `DiaryBudgetCardKeys` has (`detailsChip`, `afterPlanChip`,
+/// `kcalValue`, `kcalUnit`, `kcalTotal`, `macroTotal`, `ledger`,
+/// `weekStrip`, `viewSegment`, `dayTypeButton`) stay as they are; the keyed
+/// "Details" and "Nach Plan" are now the plain text buttons of the last row.
+abstract final class BudgetCardKeys {
+  /// The left column of the card: big number, its text and the kcal bar.
+  static const kcalColumn = ValueKey<String>('diary-budget-kcal-column');
+
+  /// The kcal bar: its track, as thick as the bar (B2, B5). Its lower edge
+  /// is the bar's lower edge.
+  static const kcalBar = ValueKey<String>('diary-budget-kcal-bar');
+
+  /// The eaten part of [kcalBar]; its width grows with the eaten kcal (B9).
+  static const kcalBarEaten = ValueKey<String>('diary-budget-kcal-bar-eaten');
+
+  /// The part of [kcalBar] over the budget (B7). A box with a fill colour,
+  /// inside [kcalBar]; absent, or zero wide, when nothing is over.
+  static const kcalBarOver = ValueKey<String>('diary-budget-kcal-bar-over');
+
+  /// The bar of [kind]: its track, as thick as the bar (B2, B5).
+  static ValueKey<String> macroBar(DiaryBudgetMacroKind kind) =>
+      ValueKey<String>('diary-budget-macro-bar-${kind.name}');
+
+  /// The part of [macroBar] over the macro's target (B7). A box with a fill
+  /// colour, inside the bar; absent, or zero wide, when nothing is over.
+  static ValueKey<String> macroBarOver(DiaryBudgetMacroKind kind) =>
+      ValueKey<String>('diary-budget-macro-bar-over-${kind.name}');
+
+  /// The eaten part of the macro bar [kind]; its width grows with the eaten
+  /// grams (B9).
+  static ValueKey<String> macroBarEaten(DiaryBudgetMacroKind kind) =>
+      ValueKey<String>('diary-budget-macro-bar-eaten-${kind.name}');
+
+  /// The last row of the card: "Nach Plan" at its left end, "Details" at its
+  /// right end (B1, B12). It is the lowest thing in the card.
+  static const lastRow = ValueKey<String>('diary-budget-last-row');
+
+  /// The arrow of "Details ⌄" (B1, B9, B10): always the same down-pointing
+  /// icon, turned by half a turn while the details are open. The tests read
+  /// the turn from its render transform, so swapping the icon would not do.
+  static const detailsArrow = ValueKey<String>('diary-budget-details-arrow');
+
+  /// The word on the day-type button of [type] ("Training", "Pause"), which
+  /// springs open when the button is pressed (B9, B10). The keyed widget is
+  /// the one whose own width opens (for example a clip with a width factor),
+  /// not a fixed-size text inside an animated parent: the tests read the
+  /// width of the keyed widget on the screen. Absent while the word is not
+  /// shown.
+  static ValueKey<String> dayTypeWord(DiaryDayType type) =>
+      ValueKey<String>('diary-budget-day-type-word-${type.name}');
 }
