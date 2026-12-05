@@ -170,6 +170,7 @@ Source: mocks 4, 5 ("Landet unter Sonstiges, Regal später wählbar"), 8c ("komm
 Given: I add free text that is not in the catalog, e.g. "Zaubertrank", and no shelf is remembered for it.
 When: it lands on the list.
 Then: it stands under "Sonstiges".
+A product with a brand: K78 (since 2026-12-05).
 
 ### K19 – Choosing a shelf
 Source: mock 6 (texts, there for "Tahini"); mock 4 ("Regal zuordnen"); mock 7c (row "Regal"); issue #968 (Baustein 4, 5); user decision 2026-11-17 (the mock's exact wording of the hint is not a decision).
@@ -708,3 +709,23 @@ Known and accepted: food I really put into the Vorrat by hand and ate up complet
 "At the moment it was added" means: the last use is not later than one minute after the item was added. A last use before the adding time counts too (a meal logged for an earlier time of day or an earlier day carries that time). A last use later than one minute after adding means it was really stocked, and it stays suggested (K31). Source: coordinator decision of 2026-12-03 (a small point the user leaves to the coordinator, "Decide small things yourself"; the user was told "in derselben Minute" in the question of 2026-12-02 and may object).
 Not decided: when I keep a rest while eating straight into the diary and that rest is used up later. Proposal of the coordinator, not confirmed by the user: it then lay in the Vorrat and is suggested.
 The question "Vorrat ist bald leer, auf Einkaufsliste setzen?" for these cases: inventory criteria, K6.
+
+### K78 – A product with a brand is not put on a shelf by a word in its name
+Source: phone test finding of 2026-12-05 (under "Obst & Gemüse" stood "Jaffa cakes orange" by Biscoteria, "Feiner Nudelsalat" by WALTER POPPS, "Hähnchenbrust Filetstücke" by Chef Select, "Cashews Sour Creme…" by Clarkys, "Dr Pepper Cherry"); user decisions 2026-12-05 („Ja, richtiges Regal“; no AI per item, „ich kann nicht für jedes item die ki bezahlen“; „ja mach“ to "only stop the wrong guessing for #943: branded products under Sonstiges"); K21 (the household's choice of shelf). Simple names keeping their shelf was explained to the user before that answer, without an objection (coordinator, 2026-12-05).
+| Item                                                                  | Shelf                         |
+| --------------------------------------------------------------------- | ----------------------------- |
+| "Jaffa cakes orange", brand Biscoteria, no shelf chosen in the household | Sonstiges                  |
+| "Hähnchenbrust Filetstücke", brand Chef Select, no shelf chosen        | Sonstiges                     |
+| "Feiner Nudelsalat", brand WALTER POPPS, no shelf chosen               | Sonstiges                     |
+| "Jaffa cakes orange", brand Biscoteria, household chose "Süßes & Snacks" (K21) | Süßes & Snacks        |
+| "Tomaten", no brand, from the catalog                                  | Obst & Gemüse (as before)     |
+| "Knoblauch", no brand, from the catalog                                | Obst & Gemüse (as before)     |
+The same shelf holds in every place the item shows: the tab "Vorschläge" (K65), the open entries on the list (K15), the chips under "Im Wagen", the hit rows of the add line, and the details (K9).
+Given: "Jaffa cakes orange" by Biscoteria is used up in the Vorrat and stands in "Vorschläge" under "Sonstiges".
+When: I tap its tile.
+Then: on the list it stands under "Sonstiges" too.
+Must not: a product with a brand stands under a shelf because of a word in its name, e.g. "Jaffa cakes orange" under "Obst & Gemüse" because of "orange".
+Not decided: a product with a brand whose whole name is a catalog name, e.g. "Bananen" by a brand. Proposal of the coordinator, not confirmed by the user: it gets the catalog's shelf ("Obst & Gemüse").
+Not decided: names without a brand that carry a taste word, e.g. "Dr Pepper Cherry" (whether it carries a brand is not checked).
+Not decided: whether a suggestion can get a shelf before it is tapped onto the list, other than by the household's choice.
+Out of scope: a later service that assigns shelves in bulk (its own issue, not #943).
