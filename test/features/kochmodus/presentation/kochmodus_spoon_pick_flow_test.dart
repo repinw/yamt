@@ -17,6 +17,7 @@ import 'package:yamt/features/kochmodus/presentation/kochmodus_page.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_card_answers.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_entered_card.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_item_picker_sheet.dart';
+import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_take_sheet.dart';
 import 'package:yamt/features/product_search_hub/domain/recipe_guess_item.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
@@ -255,6 +256,13 @@ void main() {
       // Not by itself: the picker waits for the cook.
       expect(find.byKey(KochmodusEnteredCard.cardKey), findsNothing);
       await tap(tester, KochmodusItemPickerSheet.rowKey('jar'));
+      // K18: the jar is kept by weight on a line in spoons, so the sheet asks
+      // how much; the answer leaves the weight to the cooking.
+      expect(find.byType(KochmodusTakeSheet), findsOneWidget);
+      await tap(
+        tester,
+        KochmodusTakeSheet.answerKey(KochmodusTakeAnswer.later),
+      );
 
       expect(pickArgs, isNull);
       expect(find.byKey(KochmodusEnteredCard.cardKey), findsOneWidget);
@@ -283,6 +291,13 @@ void main() {
       answer = () => newFood(guessed.item, amount: guessed.amount);
 
       await tap(tester, _pickKey);
+      // K18: the jar is kept by weight on a line in spoons, so the sheet asks
+      // how much; the answer leaves the weight to the cooking.
+      expect(find.byType(KochmodusTakeSheet), findsOneWidget);
+      await tap(
+        tester,
+        KochmodusTakeSheet.answerKey(KochmodusTakeAnswer.later),
+      );
 
       expect(find.byKey(KochmodusEnteredCard.cardKey), findsOneWidget);
       expect((await takesOf(tester, 'a')).values.single, 50);
@@ -308,6 +323,13 @@ void main() {
       );
       answer = () => newFood(guessed.item, amount: guessed.amount);
       await tap(tester, _pickKey);
+      // K18: the jar is kept by weight on a line in spoons, so the sheet asks
+      // how much; the answer leaves the weight to the cooking.
+      expect(find.byType(KochmodusTakeSheet), findsOneWidget);
+      await tap(
+        tester,
+        KochmodusTakeSheet.answerKey(KochmodusTakeAnswer.later),
+      );
 
       await tap(tester, KochmodusEnteredCard.changeKey);
 

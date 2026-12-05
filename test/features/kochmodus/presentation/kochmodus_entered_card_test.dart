@@ -10,6 +10,7 @@ import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_card_answ
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_entered_card.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_item_picker_sheet.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_take_sheet.dart';
+import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_weigh_sheet.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_line.dart';
@@ -153,6 +154,8 @@ void main() {
 
     await tap(tester, KochmodusCardAnswers.haveKey);
     await tap(tester, KochmodusItemPickerSheet.rowKey('milk'));
+    // K18: a food kept by weight on a line without an amount asks how much.
+    await tap(tester, KochmodusTakeSheet.answerKey(KochmodusTakeAnswer.later));
 
     expect(find.byKey(KochmodusEnteredCard.cardKey), findsOneWidget);
   });
@@ -200,6 +203,9 @@ void main() {
 
     await tap(tester, KochmodusCardAnswers.haveKey);
     await tap(tester, _pickKey);
+    // K18: the pack is kept by weight, so the sheet asks how much first.
+    expect(find.byType(KochmodusTakeSheet), findsOneWidget);
+    await tap(tester, KochmodusTakeSheet.answerKey(KochmodusTakeAnswer.later));
     final l10n = harness.l10n(tester);
 
     expect(
@@ -308,7 +314,11 @@ void main() {
       final l10n = harness.l10n(tester);
 
       expect(find.byType(KochmodusTakeSheet), findsOneWidget);
-      for (final answer in KochmodusTakeAnswer.values) {
+      for (final answer in [
+        KochmodusTakeAnswer.recipe,
+        KochmodusTakeAnswer.all,
+        KochmodusTakeAnswer.other,
+      ]) {
         expect(
           find.byKey(KochmodusTakeSheet.answerKey(answer)),
           findsOneWidget,
@@ -334,6 +344,23 @@ void main() {
       expect(line.amount, 500);
       expect((line.settlement as LineAssigned).takes.single.amount, 500);
       expect(find.byKey(KochmodusEnteredCard.cardKey), findsOneWidget);
+    });
+
+    testWidgets('K18: a pack in grams on "1 Zwiebel" asks by weight and '
+        '"Alles" weighs the line at the pack', (tester) async {
+      await find400(tester, 500, '1 Zwiebel');
+
+      expect(find.byType(KochmodusTakeSheet), findsOneWidget);
+      expect(
+        find.byKey(KochmodusTakeSheet.answerKey(KochmodusTakeAnswer.recipe)),
+        findsNothing,
+      );
+      await tap(tester, KochmodusTakeSheet.answerKey(KochmodusTakeAnswer.all));
+
+      final run = await harness.storedRun(tester, 'recipe-t1');
+      final line = run.lines.singleWhere((line) => line.id == 'a');
+      expect(line.weighed, 500);
+      expect((line.settlement as LineAssigned).takes.single.amount, 500);
     });
 
     testWidgets('200 g in the recipe and a 1 kg pack ask nothing', (
@@ -408,6 +435,49 @@ void main() {
         findsOneWidget,
       );
       expect(l10n.localeName, 'de');
+    });
+  });
+
+  group('K18: a weighed line from the Vorrat on "1 Zwiebel"', () {
+    Future<void> openOnion(WidgetTester tester) async {
+      await open(
+        tester,
+        _run([textLine('a', '1 Zwiebel'), textLine('b', 'Milch')]),
+        items: [namedStock('onion', 'Zwiebel', 420)],
+        locale: const Locale('de'),
+      );
+      await tap(tester, KochmodusCardAnswers.haveKey);
+      await tap(tester, KochmodusItemPickerSheet.rowKey('onion'));
+    }
+
+    testWidgets('"Andere Menge" with 80 g says "Wir nehmen 80 g von 420 g"', (
+      tester,
+    ) async {
+      await openOnion(tester);
+      await tap(
+        tester,
+        KochmodusTakeSheet.answerKey(KochmodusTakeAnswer.other),
+      );
+      for (final digit in [8, 0]) {
+        await tester.tap(find.byKey(KochmodusWeighSheet.digitKey(digit)));
+        await tester.pump();
+      }
+      await tap(tester, KochmodusWeighSheet.confirmKey);
+
+      expect(
+        find.text('Aus dem Vorrat. Wir nehmen 80${_nbsp}g von 420${_nbsp}g.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('"Alles" says "Wir nehmen 420 g von 420 g"', (tester) async {
+      await openOnion(tester);
+      await tap(tester, KochmodusTakeSheet.answerKey(KochmodusTakeAnswer.all));
+
+      expect(
+        find.text('Aus dem Vorrat. Wir nehmen 420${_nbsp}g von 420${_nbsp}g.'),
+        findsOneWidget,
+      );
     });
   });
 

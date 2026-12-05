@@ -13,6 +13,7 @@ import 'package:yamt/features/kochmodus/presentation/kochmodus_page.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_card_answers.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_entered_card.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_item_picker_sheet.dart';
+import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_take_sheet.dart';
 import 'package:yamt/features/product_search_hub/domain/recipe_guess_item.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
@@ -123,6 +124,12 @@ void main() {
     expect(find.byKey(_pickKey), findsOneWidget);
     await tester.tap(find.byKey(_pickKey));
     await harness.idle(tester);
+    // K18: a food kept by weight on a line in spoons or pieces asks how much;
+    // "Beim Kochen wiegen" leaves the weight to the cooking.
+    await tester.tap(
+      find.byKey(KochmodusTakeSheet.answerKey(KochmodusTakeAnswer.later)),
+    );
+    await harness.idle(tester);
 
     expect(find.byKey(KochmodusEnteredCard.cardKey), findsOneWidget);
     final stored = await harness.storedRun(tester, 'recipe-t1');
@@ -156,6 +163,12 @@ void main() {
     expect(find.byKey(KochmodusEnteredCard.cardKey), findsNothing);
     await tester.tap(find.byKey(KochmodusItemPickerSheet.rowKey('jar')));
     await harness.idle(tester);
+    // K18: a food kept by weight on a line in spoons or pieces asks how much;
+    // "Beim Kochen wiegen" leaves the weight to the cooking.
+    await tester.tap(
+      find.byKey(KochmodusTakeSheet.answerKey(KochmodusTakeAnswer.later)),
+    );
+    await harness.idle(tester);
 
     expect(find.byKey(_pickKey), findsNothing);
     expect(find.byKey(KochmodusEnteredCard.cardKey), findsOneWidget);
@@ -186,6 +199,12 @@ void main() {
     await tester.tap(find.byKey(KochmodusCardAnswers.haveKey));
     await harness.idle(tester);
     await tester.tap(find.byKey(KochmodusItemPickerSheet.rowKey('z')));
+    await harness.idle(tester);
+    // K18: a food kept by weight on a line in spoons or pieces asks how much;
+    // "Beim Kochen wiegen" leaves the weight to the cooking.
+    await tester.tap(
+      find.byKey(KochmodusTakeSheet.answerKey(KochmodusTakeAnswer.later)),
+    );
     await harness.idle(tester);
 
     expect(find.byKey(KochmodusEnteredCard.cardKey), findsOneWidget);
@@ -220,6 +239,12 @@ void main() {
     await tester.tap(find.byKey(KochmodusCardAnswers.haveKey));
     await harness.idle(tester);
     await tester.tap(find.byKey(KochmodusItemPickerSheet.rowKey('onion')));
+    await harness.idle(tester);
+    // K18: a food kept by weight on a line in spoons or pieces asks how much;
+    // "Beim Kochen wiegen" leaves the weight to the cooking.
+    await tester.tap(
+      find.byKey(KochmodusTakeSheet.answerKey(KochmodusTakeAnswer.later)),
+    );
     await harness.idle(tester);
     // The weight comes while cooking: the tapped food covers the line and the
     // picker closes at once.
