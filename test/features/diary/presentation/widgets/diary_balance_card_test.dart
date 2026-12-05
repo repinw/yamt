@@ -12,6 +12,7 @@ import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
+import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/auth/data/user_data_key_session.dart';
 import 'package:yamt/features/calories/application/burn_week_live_sync_provider.dart';
@@ -109,7 +110,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('over the target the overage shows in the error color', (
+  testWidgets('over the target the overage shows in the orange of B7', (
     tester,
   ) async {
     final now = DateTime(2026, 4, 28, 12);
@@ -133,7 +134,7 @@ void main() {
     expect(value.data, '+500');
     expect(
       value.style?.color,
-      Theme.of(tester.element(find.byType(DiaryBalanceCard))).colorScheme.error,
+      FoodLabelColors.of(tester.element(find.byType(DiaryBalanceCard))).over,
     );
     expect(_textOf(tester, DiaryBudgetCardKeys.kcalUnit), 'kcal over');
   });
@@ -202,6 +203,7 @@ void main() {
     expect(find.text('Base'), findsOneWidget);
     expect(find.text('−800'), findsOneWidget);
 
+    await tester.ensureVisible(find.byKey(DiaryBudgetCardKeys.detailsChip));
     await tester.tap(find.byKey(DiaryBudgetCardKeys.detailsChip));
     await tester.pumpAndSettle();
 
@@ -331,6 +333,7 @@ void main() {
       '1,200 / 2,218 kcal\n300 planned',
     );
 
+    await tester.ensureVisible(find.byKey(DiaryBudgetCardKeys.afterPlanChip));
     await tester.tap(find.byKey(DiaryBudgetCardKeys.afterPlanChip));
     await tester.pumpAndSettle();
 

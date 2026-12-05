@@ -188,11 +188,12 @@ void main() {
 
   group('K22/K23: colours follow the weight goal', () {
     for (final goal in [CalorieGoalMode.lose, CalorieGoalMode.maintain]) {
-      testWidgets('K22 (${goal.name}): "+800" is red, "−300" is grey', (
+      testWidgets('K22 (${goal.name}): "+800" is orange, "−300" is grey', (
         tester,
       ) async {
         await _pump(tester, _dayOn(0, eaten: 3000), weightGoal: goal);
-        expect(_numberColor(tester, 0), _error(tester));
+        expect(_numberColor(tester, 0), FoodLabelColors.light.over);
+        expect(_numberColor(tester, 0), isNot(_error(tester)));
 
         await _pump(tester, _dayOn(0, eaten: 1900), weightGoal: goal);
         expect(_numberColor(tester, 0), isNot(_error(tester)));
