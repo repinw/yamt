@@ -9021,6 +9021,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get cookbookEditIngredientHint => 'Nächste Zutat, z. B. 1 Zwiebel';
 
   @override
+  String get cookbookStepHintNext => 'Nächster Schritt';
+
+  @override
   String get cookbookEditStepsOptional => 'wenn du magst';
 
   @override

@@ -4559,6 +4559,7 @@
   "cookbookSplitNote": "{count, plural, =1{Aus deiner Zeile haben wir 1 Zutat gemacht.} other{Aus deiner Zeile haben wir {count} Zutaten gemacht.}}",
   "cookbookSplitMerge": "Als eine Zeile",
   "cookbookEditIngredientHint": "Nächste Zutat, z. B. 1 Zwiebel",
+  "cookbookStepHintNext": "Nächster Schritt",
   "cookbookEditStepsOptional": "wenn du magst",
   "recipeEditorEditTitle": "Rezept bearbeiten",
   "recipeEditorPhoto": "Foto",

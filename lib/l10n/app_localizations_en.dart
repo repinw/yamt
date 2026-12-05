@@ -8919,6 +8919,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cookbookEditIngredientHint => 'Next ingredient, e.g. 1 onion';
 
   @override
+  String get cookbookStepHintNext => 'Next step';
+
+  @override
   String get cookbookEditStepsOptional => 'if you like';
 
   @override
