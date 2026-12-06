@@ -17,8 +17,11 @@ void main() {
     testWidgets('shows the brand copy', (tester) async {
       await tester.pumpWidget(_wrapWithApp(const EditorialAside()));
 
-      expect(find.text('Yamt'), findsOneWidget);
-      expect(find.text('Yet Another Meal Tracker'), findsOneWidget);
+      expect(find.text('yamt'), findsOneWidget);
+      expect(
+        find.text('Track what you eat and cook what you have.'),
+        findsOneWidget,
+      );
     });
   });
 }
