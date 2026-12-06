@@ -468,7 +468,7 @@ void main() {
     );
 
     expect(find.text('Brötchen'), findsOneWidget);
-    expect(find.textContaining(_currentMealName().toUpperCase()), findsWidgets);
+    expect(find.textContaining(_currentMealName()), findsWidgets);
     expect(find.byKey(_inventoryItemAmountFieldKey), findsOneWidget);
     expect(find.byKey(_inventoryItemAmountConfirmButtonKey), findsOneWidget);
   });
@@ -518,7 +518,7 @@ void main() {
     );
 
     expect(find.text('Chili sin Carne'), findsOneWidget);
-    expect(find.textContaining(_currentMealName().toUpperCase()), findsWidgets);
+    expect(find.textContaining(_currentMealName()), findsWidgets);
     expect(find.byKey(_preparedMealPortionsFieldKey), findsOneWidget);
 
     final confirmButton = find.byKey(_preparedMealConfirmButtonKey);

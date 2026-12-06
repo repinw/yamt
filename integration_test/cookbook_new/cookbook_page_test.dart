@@ -202,9 +202,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('1 RECIPE'), findsOneWidget);
-    expect(find.text('IN PROGRESS'), findsOneWidget);
-    expect(find.text('FROM THE OLD VERSION · 1 OPEN'), findsOneWidget);
+    expect(find.text('Recipes'), findsOneWidget);
+    // The old open meal sits under "In progress" now.
+    expect(find.text('In progress'), findsOneWidget);
+    expect(find.byType(CookbookOpenMealCard), findsOneWidget);
     expect(find.text('Chicken with rice'), findsOneWidget);
     expect(find.text('In stock · 2 rows open'), findsOneWidget);
     expect(find.text('Rice bowl'), findsOneWidget);
@@ -480,7 +481,7 @@ void main() {
     );
   });
 
-  testWidgets('estimate lines of two recipes in one row line up, whatever the '
+  testWidgets('two recipes in one row end at the same height, whatever the '
       'length of the names', (tester) async {
     final short = preparedMealTestData(
       id: 'short',
@@ -498,16 +499,17 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final shortButton = find.byKey(CookbookRecipeCard.estimateKey('short'));
-    final longButton = find.byKey(CookbookRecipeCard.estimateKey('long'));
-    await Scrollable.ensureVisible(tester.element(shortButton), alignment: 0.3);
+    final shortCard = find.byKey(CookbookRecipeCard.cardKey('short'));
+    final longCard = find.byKey(CookbookRecipeCard.cardKey('long'));
+    await Scrollable.ensureVisible(tester.element(shortCard), alignment: 0.3);
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
-    expect(tester.getTopLeft(shortButton).dy, tester.getTopLeft(longButton).dy);
+    expect(tester.getTopLeft(shortCard).dy, tester.getTopLeft(longCard).dy);
+    expect(tester.getSize(shortCard).height, tester.getSize(longCard).height);
     expect(
-      tester.getTopLeft(shortButton).dx,
-      isNot(tester.getTopLeft(longButton).dx),
+      tester.getTopLeft(shortCard).dx,
+      isNot(tester.getTopLeft(longCard).dx),
     );
   });
 

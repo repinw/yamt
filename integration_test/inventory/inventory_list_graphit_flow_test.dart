@@ -219,7 +219,10 @@ void main() {
       'a meal and its editor', (tester) async {
     await _pumpHarness(tester);
 
-    expect(find.text('3 LEBENSMITTEL'), findsOneWidget);
+    // The page no longer shows a food count; the three foods are the rows.
+    for (final id in const ['quark', 'skyr', 'chili']) {
+      expect(find.byKey(ValueKey('inventory_entry_row_$id')), findsOne);
+    }
 
     await _tapChip(tester, InventoryQuickFilter.low);
     await _settle(tester);

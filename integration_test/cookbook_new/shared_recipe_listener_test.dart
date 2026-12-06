@@ -48,12 +48,12 @@ void main() {
     expect(find.byType(RecipeEditorPage), findsOneWidget);
     expect(_ingredientLine(0), findsOneWidget);
     expect(_ingredientLine(1), findsOneWidget);
-    // The kicker has no key yet.
+    // The caption has no key yet.
     final l10n = AppLocalizations.of(
       tester.element(find.byType(RecipeEditorPage)),
     )!;
     expect(
-      find.text(l10n.recipeEditorSharedKicker.toUpperCase()),
+      find.text(l10n.recipeEditorSharedKicker),
       findsOneWidget,
     );
     expect(harness.importer.imported, isEmpty);
