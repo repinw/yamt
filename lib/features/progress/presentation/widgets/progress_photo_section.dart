@@ -90,7 +90,7 @@ class _ProgressPhotoSectionState extends ConsumerState<ProgressPhotoSection> {
                 OutlinedButton.icon(
                   key: ProgressPhotoSection.addKey,
                   onPressed: () => unawaited(showProgressPhotoCapture(context)),
-                  icon: const Icon(Icons.add_a_photo_outlined),
+                  icon: const Icon(Icons.add_a_photo_rounded),
                   label: Text(l10n.progressPhotosAdd),
                 ),
               // Photos of other goals stay reachable from a goal scope.
@@ -190,7 +190,7 @@ class ProgressPhotoTile extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: AppSpacing.xs,
       children: [
-        Text(kicker.toUpperCase(), style: progressKickerStyle(context)),
+        Text(kicker, style: progressKickerStyle(context)),
         if (photo == null)
           AspectRatio(
             aspectRatio: AppSizes.progressPhotoAspectRatio,

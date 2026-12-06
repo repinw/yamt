@@ -104,7 +104,7 @@ class _TdeeContent extends StatelessWidget {
             todayLabel: endsToday ? l10n.progressToday : null,
             locale: locale,
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.xs),
           ProgressLegend(
             items: [
               ProgressLegendItem(
