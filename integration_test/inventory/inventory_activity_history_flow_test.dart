@@ -270,7 +270,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(InventoryActivityEventPicture.badgeKey('event-new')),
-        matching: find.byIcon(Icons.add),
+        matching: find.byIcon(Icons.add_rounded),
       ),
       findsOneWidget,
     );
@@ -315,7 +315,7 @@ void main() {
       lessThan(tester.getTopLeft(find.text('Alex added 1 item of Milk.')).dy),
     );
 
-    await tester.tap(find.byIcon(Icons.inventory_2_outlined));
+    await tester.tap(find.byIcon(Icons.inventory_2_rounded));
     await _pumpUntilFound(
       tester,
       find.byIcon(Icons.history_rounded),
