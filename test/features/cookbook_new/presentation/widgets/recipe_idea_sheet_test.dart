@@ -181,17 +181,14 @@ void main() {
     await _harness(tester).then((h) => _open(tester));
     final l10n = _l10n(tester);
 
-    expect(
-      find.text(l10n.cookingIngredientsTitle.toUpperCase()),
-      findsOneWidget,
-    );
+    expect(find.text(l10n.cookingIngredientsTitle), findsOneWidget);
     expect(find.byKey(RecipeIngredientTile.tileKey(0)), findsOneWidget);
     expect(find.byKey(RecipeIngredientTile.tileKey(1)), findsOneWidget);
     expect(find.byKey(RecipeIngredientTile.tileKey(2)), findsNothing);
     // The label of the portion and the nutrition per ingredient come before
     // the steps.
-    await _scrollTo(tester, find.text(l10n.recipeStepsTitle.toUpperCase()));
-    expect(find.text(l10n.recipeStepsTitle.toUpperCase()), findsOneWidget);
+    await _scrollTo(tester, find.text(l10n.recipeStepsTitle));
+    expect(find.text(l10n.recipeStepsTitle), findsOneWidget);
     expect(find.text('Pasta kochen.'), findsOneWidget);
     expect(find.text('Sauce dazugeben.'), findsOneWidget);
   });

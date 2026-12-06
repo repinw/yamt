@@ -93,7 +93,8 @@ void main() {
     expect(find.text('Paused until shopped'), findsOneWidget);
     expect(find.text('Cooking'), findsOneWidget);
     expect(find.text('Portioning'), findsOneWidget);
-    expect(find.text('5 IN THE HOUSEHOLD'), findsOneWidget);
+    // The caption "N im Haushalt" is gone (#1021 plan: no counts).
+    expect(find.textContaining('ousehold'), findsNothing);
   });
 
   testWidgets('an assign step without open lines says all is ready', (
@@ -302,7 +303,7 @@ void main() {
     expect(router.state.uri.toString(), AppRoutes.homeCookPath('t1'));
   });
 
-  testWidgets('old open meals sit under "From the old version"', (
+  testWidgets('old open meals sit under "In progress", with no extra heading', (
     tester,
   ) async {
     PreparedMeal? continued;
@@ -317,7 +318,11 @@ void main() {
       onContinueMeal: (meal) => continued = meal,
     );
 
-    expect(find.text('FROM THE OLD VERSION · 2 OPEN'), findsOneWidget);
+    // The heading "Aus der alten Version" is gone; the old meals sit under
+    // "In progress" with the runs.
+    expect(find.text('In progress'), findsOneWidget);
+    expect(find.textContaining('old version'), findsNothing);
+    expect(find.textContaining('OLD VERSION'), findsNothing);
 
     // A meal in the pot continues, one with open rows is filled.
     await tester.tap(find.text('Continue').last);
@@ -335,8 +340,8 @@ void main() {
       openMeals: [preparedMealTestData(id: 'old').copyWith(inPot: true)],
     );
 
-    expect(find.text('IN PROGRESS'), findsOneWidget);
-    expect(find.text('FROM THE OLD VERSION · 1 OPEN'), findsOneWidget);
-    expect(find.textContaining('IN THE HOUSEHOLD'), findsNothing);
+    expect(find.text('In progress'), findsOneWidget);
+    expect(find.textContaining('old version'), findsNothing);
+    expect(find.textContaining('ousehold'), findsNothing);
   });
 }

@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
+import 'package:yamt/core/widgets/app_card.dart';
+import 'package:yamt/core/widgets/app_macro_line.dart';
 import 'package:yamt/core/widgets/macro_grams.dart';
 import 'package:yamt/features/cookbook_new/domain/cookbook_overview.dart';
 import 'package:yamt/features/cookbook_new/domain/recipe_ingredient_lines.dart';
@@ -51,14 +53,20 @@ Widget _card(
     localizationsDelegates: appLocalizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(
-      body: SizedBox(
-        width: 200,
-        child: CookbookRecipeCard(
-          entry: CookbookEntry(meal: meal, inStock: const [true]),
-          onOpen: onOpen ?? () {},
-          onRemove: () {},
-          onPlan: () {},
-          isEstimating: isEstimating,
+      // Top left and as tall as the content, like a row of the grid.
+      body: Align(
+        alignment: Alignment.topLeft,
+        child: SizedBox(
+          width: 200,
+          child: IntrinsicHeight(
+            child: CookbookRecipeCard(
+              entry: CookbookEntry(meal: meal, inStock: const [true]),
+              onOpen: onOpen ?? () {},
+              onRemove: () {},
+              onPlan: () {},
+              isEstimating: isEstimating,
+            ),
+          ),
         ),
       ),
     ),
@@ -75,55 +83,73 @@ Future<void> _pump(
 }
 
 void main() {
-  Finder lines(String id) => find.descendant(
+  Finder macroLine(String id) => find.descendant(
     of: find.byKey(CookbookRecipeCard.estimateKey(id)),
-    matching: find.byType(Text),
+    matching: find.byType(AppMacroLine),
   );
 
-  testWidgets('shows kcal and macros of a fitting estimate', (tester) async {
+  String plain(WidgetTester tester, String id) => tester
+      .widget<RichText>(
+        find.descendant(of: macroLine(id), matching: find.byType(RichText)),
+      )
+      .text
+      .toPlainText();
+
+  testWidgets('sits on an AppCard and shows kcal and macros of a fitting '
+      'estimate as one AppMacroLine', (tester) async {
     await _pump(tester, _chili(estimate: _estimate()));
 
-    final texts = tester.widgetList<Text>(lines('chili')).toList();
-    expect(texts, hasLength(2));
-    expect(texts.first.data, '≈ 412 kcal');
     expect(
-      texts.last.textSpan!.toPlainText(),
-      'P\u00A024 · C\u00A040 · F\u00A010',
+      find.descendant(
+        of: find.byType(CookbookRecipeCard),
+        matching: find.byType(AppCard),
+      ),
+      findsOneWidget,
     );
-    expect(find.byType(MacroGrams), findsOneWidget);
+    expect(macroLine('chili'), findsOneWidget);
+    // An estimate shows "≈" through kcalText, rounded.
+    expect(plain(tester, 'chili'), '≈ 412 kcal · P 23.6 · C 40 · F 10');
+    expect(find.byType(MacroGrams), findsNothing);
   });
 
-  testWidgets('shows empty lines for a stale estimate', (tester) async {
+  testWidgets('keeps no empty lines for a stale estimate', (tester) async {
     await _pump(
       tester,
       _chili(estimate: _estimate(lines: const ['1 kg Other'])),
     );
 
-    expect(tester.widgetList<Text>(lines('chili')).map((text) => text.data), [
-      '',
-      '',
-    ]);
+    expect(macroLine('chili'), findsNothing);
     expect(
-      tester
-          .getSize(find.byKey(CookbookRecipeCard.estimateKey('chili')))
-          .height,
-      greaterThan(0),
+      find.descendant(
+        of: find.byKey(CookbookRecipeCard.estimateKey('chili')),
+        matching: find.byType(Text),
+      ),
+      findsNothing,
     );
   });
 
-  testWidgets('shows empty lines without an estimate and keeps the height of '
-      'the card when it arrives', (tester) async {
+  testWidgets('keeps no empty lines without an estimate, so the card is as '
+      'tall as its content, and grows when the estimate arrives', (
+    tester,
+  ) async {
     await _pump(tester, _chili());
     final without = tester.getSize(find.byType(CookbookRecipeCard)).height;
 
-    expect(tester.widgetList<Text>(lines('chili')).map((text) => text.data), [
-      '',
-      '',
-    ]);
+    expect(macroLine('chili'), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byKey(CookbookRecipeCard.estimateKey('chili')),
+        matching: find.byType(Text),
+      ),
+      findsNothing,
+    );
 
     await _pump(tester, _chili(estimate: _estimate()));
 
-    expect(tester.getSize(find.byType(CookbookRecipeCard)).height, without);
+    expect(
+      tester.getSize(find.byType(CookbookRecipeCard)).height,
+      greaterThan(without),
+    );
   });
 
   testWidgets('shows a spinner while the estimate is coming', (tester) async {
@@ -153,7 +179,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(CookbookRecipeCard.estimatingKey('chili')), findsNothing);
-    expect(find.text('≈ 412 kcal'), findsOneWidget);
+    expect(macroLine('chili'), findsOneWidget);
+    expect(plain(tester, 'chili'), startsWith('≈ 412 kcal'));
   });
 
   testWidgets('a stale estimate gives way to the spinner', (tester) async {
