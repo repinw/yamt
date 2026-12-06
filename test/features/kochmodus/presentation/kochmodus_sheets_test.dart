@@ -41,7 +41,7 @@ void main() {
       final l10n = sheetL10n(tester);
       expect(find.text('2 Zwiebeln'), findsOneWidget);
       expect(find.text('Zwiebeln rot · Rezept etwa 160 g'), findsOneWidget);
-      expect(find.text(l10n.kochmodusWeigh.toUpperCase()), findsOneWidget);
+      expect(find.text(l10n.kochmodusWeigh), findsOneWidget);
       expect(find.text(l10n.cookAmountGrams('0')), findsOneWidget);
       expect(_confirm(tester).onPressed, isNull);
 
@@ -80,7 +80,7 @@ void main() {
       final results = <int?>[];
       await openWeigh(tester, results);
       final l10n = sheetL10n(tester);
-      final delete = find.byIcon(Icons.backspace_outlined);
+      final delete = find.byIcon(Icons.backspace_rounded);
 
       await _digits(tester, '42');
       await tester.tap(delete);
@@ -128,11 +128,8 @@ void main() {
       await openWeigh(tester, results, estimate: true);
       final l10n = sheetL10n(tester);
 
-      expect(
-        find.text(l10n.kochmodusEstimateKicker.toUpperCase()),
-        findsOneWidget,
-      );
-      expect(find.text(l10n.kochmodusWeigh.toUpperCase()), findsNothing);
+      expect(find.text(l10n.kochmodusEstimateKicker), findsOneWidget);
+      expect(find.text(l10n.kochmodusWeigh), findsNothing);
       await _digits(tester, '90');
       expect(find.text(l10n.kochmodusEstimateConfirm(90)), findsOneWidget);
       await tapKey(tester, KochmodusWeighSheet.confirmKey);
