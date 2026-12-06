@@ -370,7 +370,7 @@ void main() {
     await _analyze(tester);
 
     expect(find.text('Döner Kebab'), findsOneWidget);
-    expect(find.text('AI ESTIMATE'), findsOneWidget);
+    expect(find.text('AI estimate'), findsOneWidget);
     expect(find.text('Döner ohne Zwiebeln'), findsOneWidget);
     expect(find.text('Kalbfleisch'), findsOneWidget);
     expect(find.text('800 kcal'), findsWidgets);

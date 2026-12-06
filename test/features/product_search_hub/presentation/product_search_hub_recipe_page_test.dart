@@ -174,7 +174,7 @@ void main() {
       await _open(tester, stockItems: [_stock('flour', 'Flour')]);
 
       expect(find.byType(ProductSearchHubRecipeView), findsOneWidget);
-      expect(find.text('FOR 250 G FLOUR'), findsOneWidget);
+      expect(find.text('For 250 g Flour'), findsOneWidget);
       expect(find.text('What kind of Flour do you have?'), findsOneWidget);
       expect(find.byKey(RecipeScanButton.buttonKey), findsOneWidget);
       expect(find.text('or pick one'), findsOneWidget);
