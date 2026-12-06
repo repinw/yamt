@@ -128,7 +128,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Größe'), findsWidgets);
-    expect(find.text('Das ändert sich ab heute'.toUpperCase()), findsNothing);
+    expect(find.text('Das ändert sich ab heute'), findsNothing);
 
     await tester.enterText(find.byType(ProfileNumberInput), '100');
     await tester.pump();
@@ -137,7 +137,7 @@ void main() {
     await tester.enterText(find.byType(ProfileNumberInput), '190');
     await tester.pump();
     expect(
-      find.text('Das ändert sich ab Zielstart am 1.9.2026'.toUpperCase()),
+      find.text('Das ändert sich ab Zielstart am 1.9.2026'),
       findsOneWidget,
     );
     // 10 × 80 + 6,25 × 190 − 5 × 30 + 5 = 1.842,5 kcal BMR, × 1,2 PAL.
@@ -181,7 +181,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(ProfileWeightCard.startWeightKey),
-        matching: find.byIcon(Icons.edit_outlined),
+        matching: find.byIcon(Icons.edit_rounded),
       ),
       findsNothing,
     );
