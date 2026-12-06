@@ -23,12 +23,12 @@ class RecoveryKeyTile extends ConsumerWidget {
     final colorScheme = Theme.of(context).colorScheme;
     return ListTile(
       leading: Icon(
-        needsConfirmation ? Icons.key_off_outlined : Icons.key_outlined,
+        needsConfirmation ? Icons.key_off_rounded : Icons.key_rounded,
         color: needsConfirmation ? colorScheme.error : null,
       ),
       title: Text(l10n.recoveryKeyTitle),
       subtitle: needsConfirmation ? Text(l10n.recoveryKeyNotSavedHint) : null,
-      trailing: const Icon(Icons.chevron_right),
+      trailing: const Icon(Icons.chevron_right_rounded),
       onTap: () => context.push(AppRoutes.homeSettingsRecoveryKey),
     );
   }

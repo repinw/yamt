@@ -117,7 +117,7 @@ class _RecoveryKeyFormState extends ConsumerState<RecoveryKeyForm> {
         if (canUsePasswordManager) ...[
           FilledButton.icon(
             onPressed: isBusy ? null : () => _pickFromPasswordManager(l10n),
-            icon: const Icon(Icons.password),
+            icon: const Icon(Icons.password_rounded),
             label: Text(l10n.dataKeyPickFromPasswordManagerAction),
           ),
           const SizedBox(height: AppSpacing.md),

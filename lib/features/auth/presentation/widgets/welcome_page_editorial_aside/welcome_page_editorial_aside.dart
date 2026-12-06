@@ -22,11 +22,6 @@ class EditorialAside extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              l10n.authBrandSubtitle.toUpperCase(),
-              style: textTheme.labelSmall?.copyWith(color: colors.secondary),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Text(
               l10n.authBrandTitle,
               style: textTheme.displaySmall?.copyWith(color: colors.onSurface),
             ),
@@ -35,40 +30,6 @@ class EditorialAside extends StatelessWidget {
               l10n.authBrandSubtitle,
               style: textTheme.bodyLarge?.copyWith(
                 color: colors.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.xxxxl),
-            Expanded(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(
-                    CredentialFormUi.cardRadius,
-                  ),
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      colors.primaryContainer.withValues(alpha: 0.4),
-                      colors.surfaceContainerLowest,
-                    ],
-                  ),
-                ),
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    Positioned(
-                      top: -40,
-                      right: -30,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: colors.primaryContainer.withValues(alpha: 0.4),
-                          shape: BoxShape.circle,
-                        ),
-                        child: const SizedBox(width: 180, height: 180),
-                      ),
-                    ),
-                  ],
-                ),
               ),
             ),
           ],

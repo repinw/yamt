@@ -78,7 +78,7 @@ class RecoveryKeyPage extends ConsumerWidget {
                 onPressed: isBusy
                     ? null
                     : () => _saveToPasswordManager(context, ref, l10n),
-                icon: const Icon(Icons.password),
+                icon: const Icon(Icons.password_rounded),
                 label: Text(l10n.recoveryKeySaveToPasswordManagerAction),
               ),
             if (ready.needsRecoveryKeyConfirmation) ...[

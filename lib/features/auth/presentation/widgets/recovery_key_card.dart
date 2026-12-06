@@ -43,7 +43,7 @@ class RecoveryKeyCard extends StatelessWidget {
                 IconButton(
                   tooltip: l10n.recoveryKeyCopyTooltip,
                   onPressed: () => _copy(context, l10n),
-                  icon: const Icon(Icons.copy),
+                  icon: const Icon(Icons.copy_rounded),
                 ),
               ],
             ),
