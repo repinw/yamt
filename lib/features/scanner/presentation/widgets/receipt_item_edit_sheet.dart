@@ -71,9 +71,9 @@ class ReceiptItemEditSheet extends StatelessWidget {
               _buildHandle(colors),
               const SizedBox(height: AppSpacing.md),
               _buildHeader(context, colors),
-              const SizedBox(height: AppSpacing.lg),
+              const SizedBox(height: AppSpacing.md),
               _buildStepperAndPrice(context, colors),
-              const SizedBox(height: AppSpacing.lg),
+              const SizedBox(height: AppSpacing.md),
               _buildMatchedProductCard(colors),
               if (item.candidates.isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.md),
@@ -82,7 +82,7 @@ class ReceiptItemEditSheet extends StatelessWidget {
                   onSelectCandidate: onSelectCandidate,
                 ),
               ],
-              const SizedBox(height: AppSpacing.lg),
+              const SizedBox(height: AppSpacing.md),
               _buildActionButtons(context, colors, isIgnored),
             ],
           ),
@@ -139,7 +139,7 @@ class ReceiptItemEditSheet extends StatelessWidget {
           visualDensity: VisualDensity.compact,
         ),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
           child: Text(
             qty,
             style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
