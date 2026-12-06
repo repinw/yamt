@@ -136,7 +136,7 @@ class _ReadingDialog extends StatelessWidget {
           padding: AppInsets.card,
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            spacing: AppSpacing.lg,
+            spacing: AppSpacing.md,
             children: [
               const AppLoadingView(),
               Text(label, textAlign: TextAlign.center),
