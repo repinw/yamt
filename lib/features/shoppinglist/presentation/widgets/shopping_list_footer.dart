@@ -134,7 +134,7 @@ class ShoppingListFooter extends StatelessWidget {
                             child: FilledButton.tonalIcon(
                               key: ShoppingListPageKeys.addButton,
                               onPressed: onOpenAdd,
-                              icon: const Icon(Icons.add),
+                              icon: const Icon(Icons.add_rounded),
                               label: Text(
                                 addLabel ?? l10n.shoppingListAddAction,
                                 overflow: TextOverflow.ellipsis,

@@ -47,7 +47,7 @@ class ShoppingScheduleForm extends StatelessWidget {
       const SizedBox(height: 12),
       TextButton.icon(
         onPressed: onPickDate,
-        icon: const Icon(Icons.calendar_today),
+        icon: const Icon(Icons.calendar_today_rounded),
         label: Text(_dateLabel(context)),
       ),
     ];

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
-import 'package:yamt/core/constants/app_shopping_constants.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_sections.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shelf/shopping_shelf_labels.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_entry_grid.dart';
@@ -23,7 +23,6 @@ class ShoppingListShelfGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
     return SliverMainAxisGroup(
       slivers: [
         for (final group in groups) ...[
@@ -32,13 +31,9 @@ class ShoppingListShelfGrid extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
                 child: Text(
-                  text.toUpperCase(),
+                  text,
                   key: ShoppingListPageKeys.shelfHeading(key),
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: AppShopping.shelfHeadingLetterSpacing,
-                  ),
+                  style: context.graphitHeadingStyle,
                 ),
               ),
             ),

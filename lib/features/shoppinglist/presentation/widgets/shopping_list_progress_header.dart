@@ -29,7 +29,6 @@ class ShoppingListProgressHeader extends StatelessWidget {
               : l10n.shoppingListProgress(doneCount, entryCount),
           key: ShoppingListPageKeys.progressLabel,
           style: theme.textTheme.labelLarge?.copyWith(
-            fontWeight: FontWeight.w700,
             color: doneCount == 0 ? theme.colorScheme.onSurfaceVariant : null,
           ),
         ),

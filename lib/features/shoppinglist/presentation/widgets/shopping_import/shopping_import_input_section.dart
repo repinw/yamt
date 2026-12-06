@@ -103,7 +103,7 @@ class _ShoppingImportInputSectionState
                   ),
                   ButtonSegment(
                     value: _Mode.scan,
-                    icon: const Icon(Icons.document_scanner_outlined),
+                    icon: const Icon(Icons.document_scanner_rounded),
                     label: Text(
                       l10n.shoppingImportModeScan,
                       key: ShoppingImportKeys.modeScan,
@@ -151,7 +151,7 @@ class _ShoppingImportInputSectionState
                 : FilledButton.icon(
                     key: ShoppingImportKeys.scanButton,
                     onPressed: _scan,
-                    icon: const Icon(Icons.document_scanner_outlined),
+                    icon: const Icon(Icons.document_scanner_rounded),
                     label: Text(l10n.shoppingImportScanAction),
                   ),
           ),
