@@ -320,8 +320,8 @@ class _AuthPasswordFieldState extends State<AuthPasswordField> {
                         : l10n.authHidePassword,
                     icon: Icon(
                       _isObscured
-                          ? Icons.visibility_outlined
-                          : Icons.visibility_off_outlined,
+                          ? Icons.visibility_rounded
+                          : Icons.visibility_off_rounded,
                     ),
                   )
                 : null,
@@ -364,62 +364,32 @@ class AuthSubmitButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final gradientEnd = Color.alphaBlend(
-      colors.primaryContainer.withValues(alpha: 0.24),
-      colors.primary,
-    );
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [colors.primary, gradientEnd],
-        ),
-        borderRadius: BorderRadius.circular(CredentialFormUi.buttonRadius),
-        boxShadow: [
-          BoxShadow(
-            color: colors.primary.withValues(alpha: 0.18),
-            blurRadius: 24,
-            offset: const Offset(0, 14),
-          ),
-        ],
-      ),
-      child: FilledButton(
-        key: buttonKey,
-        onPressed: isLoading ? null : onPressed,
-        style: FilledButton.styleFrom(
-          backgroundColor: Colors.transparent,
-          disabledBackgroundColor: Colors.transparent,
-          shadowColor: Colors.transparent,
-          foregroundColor: colors.onPrimary,
-          disabledForegroundColor: colors.onPrimary.withValues(alpha: 0.82),
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(CredentialFormUi.buttonRadius),
-          ),
-        ),
-        child: isLoading
-            ? SizedBox(
-                width: AppSizes.inlineProgressIndicator,
-                height: AppSizes.inlineProgressIndicator,
-                child: CircularProgressIndicator(
-                  strokeWidth: AppSizes.progressStrokeWidth,
-                  color: colors.onPrimary,
-                ),
-              )
-            : Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(label),
-                  if (trailingIcon != null) ...[
-                    const SizedBox(width: AppSpacing.xs),
-                    trailingIcon!,
-                  ],
-                ],
+    return FilledButton(
+      key: buttonKey,
+      onPressed: isLoading ? null : onPressed,
+      child: isLoading
+          // The button is disabled while loading: its fill is a light tint of
+          // onSurface, so the spinner takes onSurfaceVariant to show on it.
+          ? SizedBox(
+              width: AppSizes.inlineProgressIndicator,
+              height: AppSizes.inlineProgressIndicator,
+              child: CircularProgressIndicator(
+                strokeWidth: AppSizes.progressStrokeWidth,
+                color: colors.onSurfaceVariant,
               ),
-      ),
+            )
+          : Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(label),
+                if (trailingIcon != null) ...[
+                  const SizedBox(width: AppSpacing.xs),
+                  trailingIcon!,
+                ],
+              ],
+            ),
     );
   }
 }
@@ -434,7 +404,7 @@ class _AuthFieldLabel extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
 
     return Text(
-      text.toUpperCase(),
+      text,
       style: Theme.of(context).textTheme.labelSmall
           ?.copyWith(color: colors.onSurfaceVariant),
     );
@@ -449,7 +419,7 @@ InputDecoration _authInputDecoration(
 }) {
   final colors = Theme.of(context).colorScheme;
   final borderRadius = BorderRadius.circular(CredentialFormUi.fieldRadius);
-  final borderColor = colors.outlineVariant.withValues(alpha: 0.16);
+  final borderColor = colors.outlineVariant;
 
   return InputDecoration(
     hintText: hintText,
@@ -459,8 +429,8 @@ InputDecoration _authInputDecoration(
     fillColor: colors.surfaceContainerLow,
     prefixIcon: prefixIcon,
     contentPadding: const EdgeInsets.symmetric(
-      horizontal: AppSpacing.lg,
-      vertical: AppSpacing.lg,
+      horizontal: AppSpacing.md,
+      vertical: AppSpacing.md,
     ),
     suffixIcon: suffixIcon,
     border: OutlineInputBorder(
@@ -473,18 +443,15 @@ InputDecoration _authInputDecoration(
     ),
     focusedBorder: OutlineInputBorder(
       borderRadius: borderRadius,
-      borderSide: BorderSide(
-        color: colors.primary.withValues(alpha: 0.34),
-        width: 1.2,
-      ),
+      borderSide: BorderSide(color: colors.primary),
     ),
     errorBorder: OutlineInputBorder(
       borderRadius: borderRadius,
-      borderSide: BorderSide(color: colors.error.withValues(alpha: 0.42)),
+      borderSide: BorderSide(color: colors.error),
     ),
     focusedErrorBorder: OutlineInputBorder(
       borderRadius: borderRadius,
-      borderSide: BorderSide(color: colors.error.withValues(alpha: 0.72)),
+      borderSide: BorderSide(color: colors.error),
     ),
   );
 }
