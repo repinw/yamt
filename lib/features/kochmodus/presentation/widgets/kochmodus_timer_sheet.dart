@@ -94,24 +94,18 @@ class KochmodusTimerSheet extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: AppSpacing.sm,
+          spacing: AppSpacing.xs,
           children: [
             Text(
-              l10n.kochmodusTimerAction.toUpperCase(),
-              style: textTheme.labelMedium?.copyWith(
-                color: colors.muted,
-                letterSpacing: AppGraphit.kickerTracking,
-              ),
+              l10n.kochmodusTimerAction,
+              style: textTheme.labelMedium?.copyWith(color: colors.muted),
             ),
             Text(
               name,
-              style: textTheme.titleLarge?.copyWith(
-                color: colors.ink,
-                fontWeight: FontWeight.w800,
-              ),
+              style: textTheme.titleLarge?.copyWith(color: colors.ink),
             ),
             Row(
-              spacing: AppSpacing.sm,
+              spacing: AppSpacing.xs,
               children: [
                 for (final (index, choice) in choices.indexed)
                   Expanded(

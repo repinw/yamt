@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/presentation/widgets/stock_amount_text.dart';
@@ -166,10 +167,9 @@ class _Tile extends StatelessWidget {
           Text(
             texts.weight,
             textAlign: TextAlign.center,
-            style: textTheme.labelLarge?.copyWith(
-              color: colors.ink,
-              fontWeight: FontWeight.w700,
-            ),
+            style: context
+                .graphitRegularNumberOn(textTheme.labelLarge)
+                ?.copyWith(color: colors.ink),
           ),
           if (texts.state case final state?)
             Text(
@@ -177,7 +177,6 @@ class _Tile extends StatelessWidget {
               textAlign: TextAlign.center,
               style: textTheme.bodySmall?.copyWith(
                 color: texts.warn ? colors.low : colors.ink,
-                fontWeight: FontWeight.w700,
               ),
             ),
         ],

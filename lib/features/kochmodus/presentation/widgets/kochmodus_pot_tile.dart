@@ -58,8 +58,10 @@ class KochmodusPotTile extends ConsumerWidget {
             ? colors.ink
             : (isAdd ? Colors.transparent : colors.card),
         shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.lg),
           side: BorderSide(color: selected ? colors.ink : colors.rule),
         ),
+        clipBehavior: Clip.antiAlias,
         child: AppInkWell(
           onTap: onTap,
           child: Padding(
@@ -86,7 +88,7 @@ class KochmodusPotTile extends ConsumerWidget {
                       Icon(
                         selected
                             ? Icons.check_circle_rounded
-                            : Icons.circle_outlined,
+                            : Icons.radio_button_unchecked_rounded,
                         size: AppGraphit.toolIcon,
                         color: selected ? colors.paper : colors.muted,
                       ),
@@ -101,10 +103,7 @@ class KochmodusPotTile extends ConsumerWidget {
                       name,
                       maxLines: isAdd ? null : 1,
                       overflow: isAdd ? null : TextOverflow.ellipsis,
-                      style: textTheme.bodyLarge?.copyWith(
-                        color: foreground,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: textTheme.titleMedium?.copyWith(color: foreground),
                     ),
                     if (subText != null)
                       Text(

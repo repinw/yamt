@@ -48,7 +48,7 @@ class KochmodusToWeigh extends StatelessWidget {
             for (final line in lines)
               ActionChip(
                 key: chipKey(line.id),
-                avatar: const Icon(Icons.scale_outlined),
+                avatar: Icon(Icons.scale_rounded, color: colors.ink),
                 label: Text(line.text, overflow: TextOverflow.ellipsis),
                 onPressed: () =>
                     unawaited(KochmodusActionFlow.weigh(context, target, line)),

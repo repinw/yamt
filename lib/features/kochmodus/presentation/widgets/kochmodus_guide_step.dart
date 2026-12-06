@@ -68,10 +68,7 @@ class KochmodusGuideStep extends StatelessWidget {
     final colors = FoodLabelColors.of(context);
     final textTheme = Theme.of(context).textTheme;
     final muted = textTheme.bodySmall?.copyWith(color: colors.muted);
-    final sentenceStyle = textTheme.headlineSmall?.copyWith(
-      color: colors.ink,
-      fontWeight: FontWeight.w700,
-    );
+    final sentenceStyle = textTheme.headlineSmall?.copyWith(color: colors.ink);
     final count = view.guide.length;
     final index = kochmodusGuideIndex(view);
     final step = view.guide[index];
@@ -97,12 +94,9 @@ class KochmodusGuideStep extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      l10n
-                          .kochmodusGuideProgress(index + 1, count)
-                          .toUpperCase(),
+                      l10n.kochmodusGuideProgress(index + 1, count),
                       style: textTheme.labelMedium?.copyWith(
                         color: colors.muted,
-                        letterSpacing: AppGraphit.kickerTracking,
                       ),
                     ),
                   ),
@@ -124,7 +118,6 @@ class KochmodusGuideStep extends StatelessWidget {
                   ),
                 ],
               ),
-              _GuideProgress(index: index, count: count),
               const SizedBox(height: AppSpacing.xxl),
               Text.rich(
                 TextSpan(
@@ -177,7 +170,7 @@ class KochmodusGuideStep extends StatelessWidget {
                           backgroundColor: colors.ink,
                           foregroundColor: colors.paper,
                         ),
-                        icon: const Icon(Icons.timer_outlined),
+                        icon: const Icon(Icons.timer_rounded),
                         label: Text(
                           KochmodusTimerSheet.choicesText(l10n, choices),
                         ),
@@ -232,7 +225,7 @@ class KochmodusGuideStep extends StatelessWidget {
               KochmodusTimerBar(target: target, timers: view.timers),
             KochmodusVoiceBar(target: target, view: view),
             Row(
-              spacing: AppSpacing.sm,
+              spacing: AppSpacing.xs,
               children: [
                 OutlinedButton(
                   key: backKey,
@@ -266,31 +259,6 @@ class KochmodusGuideStep extends StatelessWidget {
             ),
           ],
         ),
-      ],
-    );
-  }
-}
-
-// One segment per instruction; the done ones and the shown one filled.
-class _GuideProgress extends StatelessWidget {
-  const new({required this.index, required this.count});
-
-  final int index;
-  final int count;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = FoodLabelColors.of(context);
-    return Row(
-      spacing: AppGraphit.progressSegmentGap,
-      children: [
-        for (var at = 0; at < count; at++)
-          Expanded(
-            child: SizedBox(
-              height: AppGraphit.progressSegmentHeight,
-              child: ColoredBox(color: at <= index ? colors.ink : colors.track),
-            ),
-          ),
       ],
     );
   }

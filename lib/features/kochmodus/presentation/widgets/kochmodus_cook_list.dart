@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_actions.dart';
@@ -118,7 +117,7 @@ class _CookHead extends StatelessWidget {
         MediaQuery.textScalerOf(context).scale(1) > kochmodusLargeText;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpacing.sm,
+      spacing: AppSpacing.xs,
       children: [
         Row(
           crossAxisAlignment: CrossAxisAlignment.end,
@@ -130,20 +129,14 @@ class _CookHead extends StatelessWidget {
                 children: [
                   if (run.name.isNotEmpty)
                     Text(
-                      l10n
-                          .kochmodusRunKicker(run.name, run.portions)
-                          .toUpperCase(),
+                      l10n.kochmodusRunKicker(run.name, run.portions),
                       style: textTheme.labelMedium?.copyWith(
                         color: colors.muted,
-                        letterSpacing: AppGraphit.kickerTracking,
                       ),
                     ),
                   Text(
                     l10n.cookStepCooking,
-                    style: textTheme.headlineSmall?.copyWith(
-                      color: colors.ink,
-                      fontWeight: FontWeight.w800,
-                    ),
+                    style: textTheme.headlineSmall?.copyWith(color: colors.ink),
                   ),
                 ],
               ),
@@ -159,20 +152,20 @@ class _CookHead extends StatelessWidget {
                     (controller) => controller.setGuide(on: true),
                   ),
                 ),
-                icon: const Icon(Icons.menu_book_outlined),
+                icon: const Icon(Icons.menu_book_rounded),
               ),
             if (large)
               IconButton(
                 key: KochmodusCookList.timerKey,
                 tooltip: l10n.kochmodusTimerAction,
                 onPressed: () => unawaited(_startTimer(context)),
-                icon: const Icon(Icons.timer_outlined),
+                icon: const Icon(Icons.timer_rounded),
               )
             else
               OutlinedButton.icon(
                 key: KochmodusCookList.timerKey,
                 onPressed: () => unawaited(_startTimer(context)),
-                icon: const Icon(Icons.timer_outlined),
+                icon: const Icon(Icons.timer_rounded),
                 label: Text(l10n.kochmodusTimerAction),
               ),
           ],

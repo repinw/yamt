@@ -72,8 +72,8 @@ class KochmodusStepBar extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.only(
                       left: AppGraphit.progressSegmentGap,
-                      top: AppSpacing.sm,
-                      bottom: AppSpacing.sm,
+                      top: AppSpacing.xs,
+                      bottom: AppSpacing.xs,
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -105,9 +105,6 @@ class KochmodusStepBar extends StatelessWidget {
                                   : step == current
                                   ? colors.ink
                                   : colors.muted,
-                              fontWeight: step == current
-                                  ? FontWeight.w800
-                                  : FontWeight.w500,
                             ),
                           ),
                         ),
