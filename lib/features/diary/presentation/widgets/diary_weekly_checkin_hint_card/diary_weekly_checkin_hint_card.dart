@@ -68,8 +68,8 @@ class DiaryWeeklyCheckInHintCard extends StatelessWidget {
             DiaryWeeklyCheckInHintBody(checkInData: checkInData),
             const SizedBox(height: AppSpacing.md),
             Wrap(
-              spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.sm,
+              spacing: AppSpacing.xs,
+              runSpacing: AppSpacing.xs,
               children: <Widget>[
                 if (pending != null) _ContinueButton(onPressed: onContinue),
                 if (diaryCheckInCanTrackMissingWeight(checkInData))

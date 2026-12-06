@@ -5,6 +5,7 @@ import 'package:yamt/core/constants/hero_tags.dart';
 import 'package:yamt/core/data/local_image_asset_ref.dart';
 import 'package:yamt/core/data/local_image_store_provider.dart';
 import 'package:yamt/core/widgets/app_cached_network_image.dart';
+import 'package:yamt/core/widgets/app_image_placeholder.dart';
 import 'package:yamt/features/calories/domain/calorie_entry_bundle_component.dart';
 import 'package:yamt/features/diary/domain/diary_meal_section.dart';
 
@@ -49,7 +50,7 @@ class MealThumb extends ConsumerWidget {
         ? null
         : ref.watch(localImageBytesProvider(imageRef)).asData?.value;
     final imageUrl = this.imageUrl;
-    final fallback = _MealThumbFallback(label: name);
+    final fallback = AppImagePlaceholder(name: name);
     final thumb = ClipRRect(
       borderRadius: BorderRadius.circular(AppRadius.md),
       child: SizedBox.square(
@@ -72,31 +73,5 @@ class MealThumb extends ConsumerWidget {
       return thumb;
     }
     return Hero(tag: HeroTags.loggedEntryImage(heroEntryId), child: thumb);
-  }
-}
-
-class _MealThumbFallback extends StatelessWidget {
-  const new({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final trimmed = label.trim();
-    final initial = trimmed.isEmpty ? '?' : trimmed.substring(0, 1);
-    return ColoredBox(
-      color: colors.primary.withValues(alpha: 0.12),
-      child: Center(
-        child: Text(
-          initial.toUpperCase(),
-          style: theme.textTheme.titleLarge?.copyWith(
-            color: colors.secondary,
-            fontWeight: FontWeight.w900,
-          ),
-        ),
-      ),
-    );
   }
 }

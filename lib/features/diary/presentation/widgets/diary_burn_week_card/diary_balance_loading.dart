@@ -11,94 +11,13 @@ class DiaryBalanceLoading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final baseColor = colors.surfaceContainerHigh;
-    final highlightColor = colors.surfaceBright;
-
     return DecoratedBox(
       decoration: BoxDecoration(
         color: FoodLabelColors.of(context).card,
         borderRadius: BorderRadius.circular(AppRadius.xl),
       ),
-      child: _ShimmerSkeleton(
-        baseColor: baseColor,
-        highlightColor: highlightColor,
-        child: const _DiaryDailyBalanceSkeleton(),
-      ),
+      child: const _DiaryDailyBalanceSkeleton(),
     );
-  }
-}
-
-class _ShimmerSkeleton extends StatefulWidget {
-  const new({
-    required this.baseColor,
-    required this.highlightColor,
-    required this.child,
-  });
-
-  final Color baseColor;
-  final Color highlightColor;
-  final Widget child;
-
-  @override
-  State<_ShimmerSkeleton> createState() => _ShimmerSkeletonState();
-}
-
-class _ShimmerSkeletonState extends State<_ShimmerSkeleton>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1300),
-    );
-    _controller.repeat();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, child) {
-        final shaderOffset = boundsWidthMultiplier(_controller.value);
-
-        return ShaderMask(
-          blendMode: BlendMode.srcATop,
-          shaderCallback: (bounds) {
-            return LinearGradient(
-              colors: [
-                widget.baseColor,
-                widget.highlightColor,
-                widget.baseColor,
-              ],
-              stops: const [0.28, 0.5, 0.72],
-            ).createShader(
-              Rect.fromLTWH(
-                bounds.left + (bounds.width * shaderOffset),
-                bounds.top,
-                bounds.width,
-                bounds.height,
-              ),
-            );
-          },
-          child: child,
-        );
-      },
-      child: widget.child,
-    );
-  }
-
-  double boundsWidthMultiplier(double animationValue) {
-    return -1 + (animationValue * 2);
   }
 }
 
@@ -229,14 +148,13 @@ class _SkeletonBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // The shimmer paints over this block, so only its shape matters. It is
-    // round like the budget card's lines and buttons.
+    // Round like the budget card's lines and buttons.
     return SizedBox(
       width: width,
       height: height,
       child: DecoratedBox(
         decoration: ShapeDecoration(
-          color: Theme.of(context).colorScheme.onSurface,
+          color: Theme.of(context).colorScheme.surfaceContainerHigh,
           shape: const StadiumBorder(),
         ),
       ),

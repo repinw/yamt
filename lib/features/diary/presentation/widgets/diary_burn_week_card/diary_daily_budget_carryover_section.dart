@@ -2,11 +2,13 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/metric_accent_colors.dart';
+import 'package:yamt/core/widgets/app_card.dart';
+import 'package:yamt/core/widgets/app_section_header.dart';
 import 'package:yamt/features/diary/application/diary_burn_week_balance/diary_daily_budget_details_data.dart';
 import 'package:yamt/features/diary/presentation/models/diary_burn_week_balance/diary_balance_formatters.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_burn_week_card/diary_daily_budget_carryover_formula_box.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_burn_week_card/diary_daily_budget_previous_day_row.dart';
-import 'package:yamt/features/diary/presentation/widgets/diary_burn_week_card/diary_daily_budget_sheet_card.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_burn_week_card/diary_daily_budget_row.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// Section explaining the origin and distribution of carryover
@@ -33,14 +35,7 @@ class DiaryDailyBudgetCarryoverSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          l10n.diaryBudgetDetailsCarryoverSectionTitle,
-          style: theme.textTheme.labelMedium?.copyWith(
-            color: colors.onSurfaceVariant,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 0.5,
-          ),
-        ),
+        AppSectionHeader(title: l10n.diaryBudgetDetailsCarryoverSectionTitle),
         const SizedBox(height: AppSpacing.xs),
         Text(
           l10n.diaryBudgetDetailsCarryoverExplanation,
@@ -48,9 +43,9 @@ class DiaryDailyBudgetCarryoverSection extends StatelessWidget {
             color: colors.onSurfaceVariant,
           ),
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.xs),
         if (data.previousDays.isEmpty)
-          DiaryDailyBudgetSheetCard(
+          AppCard(
             child: Row(
               children: [
                 Icon(
@@ -58,7 +53,7 @@ class DiaryDailyBudgetCarryoverSection extends StatelessWidget {
                   size: 20,
                   color: colors.onSurfaceVariant,
                 ),
-                const SizedBox(width: AppSpacing.sm),
+                const SizedBox(width: AppSpacing.xs),
                 Expanded(
                   child: Text(
                     l10n.diaryBudgetDetailsNoPreviousDays,
@@ -71,7 +66,7 @@ class DiaryDailyBudgetCarryoverSection extends StatelessWidget {
             ),
           )
         else ...[
-          DiaryDailyBudgetSheetCard(
+          AppCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -100,12 +95,11 @@ class DiaryDailyBudgetCarryoverSection extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.xs),
           DiaryDailyBudgetCarryoverFormulaBox(
             data: data,
             numberFormat: numberFormat,
             unit: unit,
-            primary: primary,
           ),
         ],
       ],

@@ -4,21 +4,17 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/utils/product_image_url.dart';
 import 'package:yamt/core/widgets/app_cached_network_image.dart';
+import 'package:yamt/core/widgets/app_image_placeholder.dart';
 
-/// Displays an inventory or prepared-meal image with a themed fallback.
+/// An inventory or prepared-meal image, with the calm placeholder as fallback.
 class DiaryInventoryFoodImage extends StatelessWidget {
   /// Creates an inventory food image.
-  const new({
-    required this.fallbackIcon,
-    this.imageUrl,
-    this.imageBytes,
-    super.key,
-  });
+  const new({required this.name, this.imageUrl, this.imageBytes, super.key});
 
   static const double _size = 44;
 
-  /// Icon shown when no image is available.
-  final IconData fallbackIcon;
+  /// Name whose initial shows when no image is available.
+  final String name;
 
   /// Optional remote image URL.
   final String? imageUrl;
@@ -28,13 +24,7 @@ class DiaryInventoryFoodImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final fallback = ColoredBox(
-      color: colors.secondaryContainer.withValues(alpha: 0.75),
-      child: Center(
-        child: Icon(fallbackIcon, size: 22, color: colors.onSecondaryContainer),
-      ),
-    );
+    final fallback = AppImagePlaceholder(name: name);
     final normalizedImageUrl = normalizeProductImageUrl(imageUrl);
     final pixelRatio = MediaQuery.devicePixelRatioOf(context);
 

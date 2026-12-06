@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_budget_card_constants.dart';
 import 'package:yamt/core/theme/app_fonts.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/utils/text_measure.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_card_keys.dart';
 
@@ -22,15 +23,14 @@ class DiaryBudgetBigText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    TextStyle? styleOf(double fontSize) =>
-        Theme.of(context).textTheme.displayLarge?.copyWith(
+    TextStyle? styleOf(double fontSize) => context
+        .graphitNumberOn(Theme.of(context).textTheme.displayLarge)
+        ?.copyWith(
           fontFamily: AppFonts.geist,
           fontSize: fontSize,
-          fontWeight: FontWeight.w800,
           height: AppBudgetCard.bigNumberLineHeight,
           letterSpacing: fontSize * AppBudgetCard.bigNumberTracking,
           color: color,
-          fontFeatures: const [FontFeature.tabularFigures()],
         );
 
     return LayoutBuilder(

@@ -6,7 +6,7 @@ import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// Outlined "Heute" pill on the right of the diary top bar, shown while
+/// Outlined "Heute" button on the right of the diary top bar, shown while
 /// another day is selected; a tap selects today.
 class DiaryTodayButton extends StatelessWidget {
   /// Creates the button.
@@ -17,6 +17,9 @@ class DiaryTodayButton extends StatelessWidget {
 
   /// Called to select today.
   final VoidCallback onPressed;
+
+  static const _radius = BorderRadius.all(Radius.circular(AppRadius.sm));
+  static const _shape = RoundedRectangleBorder(borderRadius: _radius);
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +34,7 @@ class DiaryTodayButton extends StatelessWidget {
       child: AppInkWell(
         key: buttonKey,
         onTap: onPressed,
-        customBorder: const StadiumBorder(),
+        customBorder: _shape,
         child: ConstrainedBox(
           constraints: const BoxConstraints(
             minWidth: AppSizes.minTapTarget,
@@ -41,7 +44,8 @@ class DiaryTodayButton extends StatelessWidget {
             widthFactor: 1,
             child: DecoratedBox(
               decoration: ShapeDecoration(
-                shape: StadiumBorder(
+                shape: RoundedRectangleBorder(
+                  borderRadius: _radius,
                   side: BorderSide(
                     color: colors.track,
                     width: AppBudgetCard.chipOutline,

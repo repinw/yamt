@@ -2,8 +2,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_budget_card_constants.dart';
-import 'package:yamt/core/theme/app_fonts.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/utils/text_measure.dart';
 
 /// The big number of a tile in Geist, shrunk to fit the space it gets.
@@ -79,15 +79,14 @@ class DiaryTileNumber extends StatelessWidget {
     final colors = FoodLabelColors.of(context);
     final textTheme = Theme.of(context).textTheme;
     final numberStyle =
-        (compact ? textTheme.titleMedium : textTheme.displaySmall)?.copyWith(
-          fontFamily: AppFonts.geist,
-          fontWeight: compact ? FontWeight.w700 : FontWeight.w800,
-          height: compact ? null : AppBudgetCard.bigNumberLineHeight,
-          color: color ?? colors.ink,
-          fontFeatures: const [FontFeature.tabularFigures()],
-        );
+        (compact
+                ? context.graphitRegularNumberOn(textTheme.titleMedium)
+                : context.graphitNumberOn(textTheme.displaySmall))
+            ?.copyWith(
+              height: compact ? null : AppBudgetCard.bigNumberLineHeight,
+              color: color ?? colors.ink,
+            );
     final unitStyle = textTheme.bodyMedium?.copyWith(
-      fontFamily: AppFonts.geist,
       fontWeight: FontWeight.w500,
       color: colors.muted,
     );

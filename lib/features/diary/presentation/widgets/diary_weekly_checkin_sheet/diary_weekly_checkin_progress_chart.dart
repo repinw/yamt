@@ -5,7 +5,7 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_progress_constants.dart';
 import 'package:yamt/core/domain/local_day_window.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
-import 'package:yamt/core/theme/graphit_text_styles.dart';
+import 'package:yamt/core/widgets/app_section_header.dart';
 import 'package:yamt/features/calories/domain/calorie_goal_progress.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -47,10 +47,7 @@ class DiaryWeeklyCheckInProgressChart extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          l10n.diaryCheckInWeightChart.toUpperCase(),
-          style: context.graphitKickerStyle,
-        ),
+        AppSectionHeader(title: l10n.diaryCheckInWeightChart),
         const SizedBox(height: AppSpacing.xs),
         SizedBox(
           height: AppProgress.chartHeight,
@@ -73,10 +70,7 @@ class DiaryWeeklyCheckInProgressChart extends StatelessWidget {
         ),
         if (showTdee && progress.tdeePoints.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.md),
-          Text(
-            l10n.diaryCheckInTdeeChart.toUpperCase(),
-            style: context.graphitKickerStyle,
-          ),
+          AppSectionHeader(title: l10n.diaryCheckInTdeeChart),
           const SizedBox(height: AppSpacing.xs),
           SizedBox(
             height: AppProgress.chartHeight / 2,

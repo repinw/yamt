@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/domain/local_day_window.dart';
 import 'package:yamt/core/utils/date_utils.dart';
+import 'package:yamt/core/widgets/app_section_header.dart';
 import 'package:yamt/features/calories/domain/diary_day_window.dart';
 import 'package:yamt/features/diary/application/diary_plan_days_provider.dart';
 import 'package:yamt/features/diary/domain/diary_calendar_bounds.dart';
@@ -38,12 +39,7 @@ class DiaryPlanDaysGrid extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
     final localeName = Localizations.localeOf(context).toLanguageTag();
-    final kick = theme.textTheme.labelSmall?.copyWith(
-      color: theme.colorScheme.onSurfaceVariant,
-      fontWeight: FontWeight.w700,
-    );
     final first = dateOnly(today);
     final last = addLocalDays(first, diaryPlanAheadDayCount);
     final planDays =
@@ -64,13 +60,12 @@ class DiaryPlanDaysGrid extends ConsumerWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              l10n
-                  .diaryPlanCopyRange(DateFormat.MMMM(localeName).format(first))
-                  .toUpperCase(),
-              style: kick,
+            AppSectionHeader(
+              title: l10n.diaryPlanCopyRange(
+                DateFormat.MMMM(localeName).format(first),
+              ),
             ),
-            Text(l10n.diaryPlanCopyPlannedLegend.toUpperCase(), style: kick),
+            AppSectionHeader(title: l10n.diaryPlanCopyPlannedLegend),
           ],
         ),
         Column(

@@ -5,7 +5,6 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_steps_card_constants.dart';
-import 'package:yamt/core/theme/app_fonts.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/widgets/app_haptic_feedback.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
@@ -81,10 +80,7 @@ class DiaryStepsGoalRaisePrompt extends ConsumerWidget {
               ),
               child: Text(
                 l10n.diaryStepsRaiseText(more),
-                style: textTheme.bodyMedium?.copyWith(
-                  fontFamily: AppFonts.geist,
-                  color: colors.ink,
-                ),
+                style: textTheme.bodyMedium?.copyWith(color: colors.ink),
               ),
             ),
             OverflowBar(

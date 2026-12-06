@@ -47,10 +47,10 @@ class DiaryWeeklyCheckInReviewStep extends StatelessWidget {
           title: l10n.diaryCheckInReviewTitle,
           subtitle: _subtitle(l10n),
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.md),
         DiaryWeeklyCheckInFacts(facts: _facts(l10n)),
         if (progress != null) ...[
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.md),
           DiaryWeeklyCheckInProgressChart(
             progress: progress,
             formatKcal: format.kcal,
@@ -58,7 +58,7 @@ class DiaryWeeklyCheckInReviewStep extends StatelessWidget {
           ),
         ],
         if (measurement != null) ...[
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.md),
           DiaryWeeklyCheckInChoiceTile(
             key: DiaryWeeklyCheckInSheetKeys.measuredTdeeRow,
             leading: const Icon(Icons.insights_rounded),
@@ -72,7 +72,7 @@ class DiaryWeeklyCheckInReviewStep extends StatelessWidget {
             ),
           ),
           if (lowConfidence) ...[
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.xs),
             Text(
               l10n.caloriesWeeklyCheckInDialogLowConfidence,
               style: Theme.of(context).textTheme.bodySmall
@@ -80,7 +80,7 @@ class DiaryWeeklyCheckInReviewStep extends StatelessWidget {
             ),
           ],
         ],
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.md),
         DiaryWeeklyCheckInChoiceTile(
           key: DiaryWeeklyCheckInSheetKeys.changeGoalButton,
           leading: const Icon(Icons.track_changes_rounded),

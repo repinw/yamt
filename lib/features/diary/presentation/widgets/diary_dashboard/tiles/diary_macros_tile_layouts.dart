@@ -59,7 +59,7 @@ class _BarsLayout extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = sideBySide
-            ? (constraints.maxWidth - 2 * AppSpacing.sm) / 3
+            ? (constraints.maxWidth - 2 * AppSpacing.xs) / 3
             : constraints.maxWidth;
         final names = diaryMacroNames(
           context,
@@ -92,7 +92,7 @@ class _BarsLayout extends StatelessWidget {
                 .copyWith(minHeight: constraints.maxHeight),
             child: sideBySide
                 ? Row(
-                    spacing: AppSpacing.sm,
+                    spacing: AppSpacing.xs,
                     children: [for (final bar in bars) Expanded(child: bar)],
                   )
                 : Column(
@@ -232,7 +232,7 @@ class _RingsLayout extends StatelessWidget {
     };
 
     return Row(
-      spacing: AppSpacing.sm,
+      spacing: AppSpacing.xs,
       children: [for (final macro in macros) Expanded(child: item(macro))],
     );
   }
@@ -258,7 +258,7 @@ class _NumbersLayout extends StatelessWidget {
         final names = diaryMacroNames(
           context,
           macros,
-          maxWidth: (constraints.maxWidth - 2 * AppSpacing.sm) / 3,
+          maxWidth: (constraints.maxWidth - 2 * AppSpacing.xs) / 3,
           style: DiaryTileCaption.styleOf(context),
           allowFull: size.columns == DiaryTileSize.s4x1.columns,
         );
@@ -266,7 +266,7 @@ class _NumbersLayout extends StatelessWidget {
           for (final macro in macros) macro.value,
         ]);
         return Row(
-          spacing: AppSpacing.sm,
+          spacing: AppSpacing.xs,
           children: [
             for (final (index, macro) in macros.indexed)
               Expanded(

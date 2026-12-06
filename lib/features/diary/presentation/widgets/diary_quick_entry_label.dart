@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_food_label_constants.dart';
-import 'package:yamt/core/theme/app_fonts.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/theme/metric_accent_colors.dart';
 import 'package:yamt/features/diary/presentation/controllers/'
@@ -59,7 +58,6 @@ class DiaryQuickEntryLabel extends StatelessWidget {
               Text(
                 l10n.diaryQuickEntryValuesHeader,
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  fontFamily: AppFonts.mono,
                   fontWeight: FontWeight.w500,
                   color: colors.muted,
                 ),

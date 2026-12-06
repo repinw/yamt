@@ -4,6 +4,7 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/l10n/meal_type_l10n.dart';
 import 'package:yamt/core/utils/date_utils.dart';
+import 'package:yamt/core/widgets/app_section_header.dart';
 import 'package:yamt/core/widgets/app_selection_list_tiles.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_plan_days_grid.dart';
@@ -93,10 +94,6 @@ class _DiaryMealCopySheetState extends State<DiaryMealCopySheet> {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final localeName = Localizations.localeOf(context).toLanguageTag();
-    final kick = theme.textTheme.labelSmall?.copyWith(
-      color: theme.colorScheme.onSurfaceVariant,
-      fontWeight: FontWeight.w700,
-    );
     final picked = _picked;
     final kcal =
         picked.fold<double>(0, (sum, entry) => sum + entry.totalKcal) *
@@ -109,7 +106,7 @@ class _DiaryMealCopySheetState extends State<DiaryMealCopySheet> {
           AppSpacing.md,
           0,
           AppSpacing.md,
-          AppSpacing.lg,
+          AppSpacing.md,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -119,12 +116,10 @@ class _DiaryMealCopySheetState extends State<DiaryMealCopySheet> {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: AppSpacing.xxs,
               children: [
-                Text(l10n.diaryMealCopyAction.toUpperCase(), style: kick),
+                AppSectionHeader(title: l10n.diaryMealCopyAction),
                 Text(
                   DateFormat.MMMMEEEEd(localeName).format(widget.day),
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
+                  style: theme.textTheme.titleLarge,
                 ),
               ],
             ),
@@ -133,7 +128,7 @@ class _DiaryMealCopySheetState extends State<DiaryMealCopySheet> {
                 for (final type in MealType.sectionOrder) ?_mealRow(type, l10n),
               ],
             ),
-            Text(l10n.diaryMealCopyDaysLabel.toUpperCase(), style: kick),
+            AppSectionHeader(title: l10n.diaryMealCopyDaysLabel),
             DiaryPlanDaysGrid(
               today: dateOnly(widget.today),
               selected: _days,

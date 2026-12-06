@@ -46,7 +46,7 @@ class DiaryBudgetCardMenu extends ConsumerWidget {
       spacing: AppSpacing.md,
       children: [
         AppDashboardSheetHeading(
-          icon: Icons.donut_large_outlined,
+          icon: Icons.donut_large_rounded,
           label: l10n.diaryBudgetMenuTitle,
         ),
         AppSwitchListTile(
@@ -72,8 +72,8 @@ class DiaryBudgetCardMenu extends ConsumerWidget {
                   spacing: AppSpacing.md,
                   children: [
                     Text(
-                      l10n.diaryMealSharesTitle.toUpperCase(),
-                      style: context.graphitKickerStyle,
+                      l10n.diaryMealSharesTitle,
+                      style: context.graphitHeadingStyle,
                     ),
                     DiaryMealSharesEditor(targetKcal: targetKcal),
                     const DiaryPaceNotificationSwitch(),

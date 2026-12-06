@@ -17,11 +17,7 @@ class DiaryWeeklyCheckInHintTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
-    return Text(
-      _title(l10n),
-      style: Theme.of(context).textTheme.titleMedium
-          ?.copyWith(fontWeight: FontWeight.w700),
-    );
+    return Text(_title(l10n), style: Theme.of(context).textTheme.titleMedium);
   }
 
   String _title(AppLocalizations l10n) {
