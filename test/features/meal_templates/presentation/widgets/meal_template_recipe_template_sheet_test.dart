@@ -152,7 +152,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Verify Clipboard paste card is shown with new localized strings
-    expect(find.text('Aus Zwischenablage einfügen ✨'), findsOneWidget);
+    expect(find.text('Aus Zwischenablage einfügen'), findsOneWidget);
     expect(
       find.text(
         'Hier tippen, um die Zwischenablage nach einem Rezept-Link '
@@ -162,11 +162,11 @@ void main() {
     );
 
     // Tap on clipboard paste card
-    await tester.tap(find.text('Aus Zwischenablage einfügen ✨'));
+    await tester.tap(find.text('Aus Zwischenablage einfügen'));
     await tester.pumpAndSettle();
 
     // The clipboard paste card should disappear (since URL is now filled)
-    expect(find.text('Aus Zwischenablage einfügen ✨'), findsNothing);
+    expect(find.text('Aus Zwischenablage einfügen'), findsNothing);
 
     // The textfield should have the recipe URL
     final urlFinder = find.byType(TextField).first;
