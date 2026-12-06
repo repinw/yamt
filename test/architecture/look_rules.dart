@@ -34,6 +34,7 @@ final List<ArchitectureRule> lookRules = [
   ),
   _uiLineRule(
     id: 'look-glow-gradient',
+    exempt: glowGradientExceptions.keys.toSet(),
     rule:
         'widgets-and-ui.md, Look: no BoxShadow, gradient, ShaderMask, or '
         'blur glow. Depth comes from the surface and a hairline.',
@@ -49,7 +50,7 @@ final List<ArchitectureRule> lookRules = [
         'included. Use an icon or words.',
     check: (project) => [
       for (final file in [...project.files, ..._arbFiles()])
-        ..._lineFindings(file, _emoji),
+        ..._lineFindings(file, lookEmojiPattern),
     ],
   ),
   ArchitectureRule(
@@ -65,8 +66,31 @@ final List<ArchitectureRule> lookRules = [
   ),
 ];
 
+/// Files that keep a gradient, shadow, or glow on purpose, so they are exempt
+/// from `look-glow-gradient` only (CRITERIA M1, B2, B2a; user, 2026-12-05).
+/// Every other look rule still applies to them.
+const glowGradientExceptions = <String, String>{
+  'lib/features/cookbook_new/presentation/widgets/recipe_hero.dart':
+      'recipe hero: the scrim keeps the title readable on the photo',
+  'lib/core/widgets/home_bottom_nav_bar.dart':
+      'bottom bar fade: content fades out under the bar instead of being cut',
+  'lib/core/widgets/app_color_wheel_painter.dart':
+      'colour wheel: the hue sweep and saturation fade are the control',
+  'lib/core/widgets/app_color_picker.dart':
+      'colour sliders: the gradient track shows the value range',
+  'lib/core/widgets/barcode_scanner/barcode_scanner_overlay.dart':
+      'scanner beam: functional glow around the scan frame',
+  'lib/core/widgets/barcode_scanner/barcode_scanner_overlay_painter.dart':
+      'scanner beam: functional gradient of the moving beam',
+  'lib/core/widgets/holo_foil_painter.dart':
+      'holo gold budget card keeps its look (B2)',
+  'lib/features/diary/presentation/widgets/diary_steps_card/'
+          'diary_steps_card_fire.dart':
+      'steps fire at twice the goal is a reward and stays (B2a)',
+};
+
 /// Emoji, flags, and keycaps; ©, ® and ™ are text symbols and pass.
-final _emoji = RegExp(
+final lookEmojiPattern = RegExp(
   r'(?![\u{A9}\u{AE}\u{2122}])\p{Extended_Pictographic}'
   r'|\p{Regional_Indicator}|\u{20E3}',
   unicode: true,
@@ -84,13 +108,15 @@ ArchitectureRule _uiLineRule({
   required String id,
   required String rule,
   required RegExp pattern,
+  Set<String> exempt = const {},
 }) {
   return ArchitectureRule(
     id: id,
     rule: rule,
     check: (project) => [
-      for (final file in project.files.where((f) => _isUi(f.path)))
-        ..._lineFindings(file, pattern),
+      for (final file in project.files)
+        if (_isUi(file.path) && !exempt.contains(file.path))
+          ..._lineFindings(file, pattern),
     ],
   );
 }
