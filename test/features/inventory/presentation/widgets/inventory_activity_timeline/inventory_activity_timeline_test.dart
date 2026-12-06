@@ -49,7 +49,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(InventoryActivityEventPicture.badgeKey('with-picture')),
-        matching: find.byIcon(Icons.restaurant),
+        matching: find.byIcon(Icons.restaurant_rounded),
       ),
       findsOneWidget,
     );
@@ -67,7 +67,7 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.descendant(of: iconRow, matching: find.byIcon(Icons.add)),
+      find.descendant(of: iconRow, matching: find.byIcon(Icons.add_rounded)),
       findsOneWidget,
     );
     expect(

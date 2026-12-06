@@ -382,7 +382,7 @@ void main() {
     await _tap(tester, find.byKey(EatWhenMenu.pickDayKey));
     await _tap(tester, find.text('Cancel'));
 
-    expect(find.textContaining('TODAY'), findsOneWidget);
+    expect(find.textContaining('Today'), findsOneWidget);
     await _tap(tester, find.byKey(_confirmKey));
 
     expect(

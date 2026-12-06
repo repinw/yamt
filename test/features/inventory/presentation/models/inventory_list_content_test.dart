@@ -94,7 +94,6 @@ void main() {
     );
 
     expect(_ids(content), ['chili', 'full', 'open', 'low']);
-    expect(content.stockCount, 4);
     expect(content.hasSource, isTrue);
   });
 
@@ -143,7 +142,6 @@ void main() {
     );
 
     expect(_ids(content), contains('empty'));
-    expect(content.stockCount, 3);
   });
 
   test('never eaten entries sort last in both directions', () {

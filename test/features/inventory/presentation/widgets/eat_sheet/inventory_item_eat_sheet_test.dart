@@ -423,7 +423,7 @@ void main() {
       _amountItem().copyWith(imageUrl: 'not-a-valid-url'),
     );
 
-    expect(find.text('ACME'), findsOneWidget);
+    expect(find.text('Acme'), findsOneWidget);
     expect(find.text('Milk'), findsOneWidget);
     expect(find.text('1000 g in stock'), findsOneWidget);
     expect(
@@ -481,7 +481,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(
-      find.text('TODAY · ${_mealTypeLabel(targetMealType).toUpperCase()}'),
+      find.text('Today · ${_mealTypeLabel(targetMealType)}'),
       findsOneWidget,
     );
     await _tapConfirmButton(tester);
@@ -520,7 +520,7 @@ void main() {
     );
 
     await _pickLoggedAtDate(tester, targetDate);
-    expect(find.textContaining('TODAY'), findsNothing);
+    expect(find.textContaining('Today'), findsNothing);
     await _tapConfirmButton(tester);
 
     expect(

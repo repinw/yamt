@@ -68,7 +68,10 @@ void main() {
     );
     expect(image.imageUrl, _imageUrl);
     expect(
-      find.descendant(of: _badge(), matching: find.byIcon(Icons.restaurant)),
+      find.descendant(
+        of: _badge(),
+        matching: find.byIcon(Icons.restaurant_rounded),
+      ),
       findsOneWidget,
     );
     expect(
@@ -96,7 +99,7 @@ void main() {
     expect(
       find.descendant(
         of: _badge(),
-        matching: find.byIcon(Icons.delete_outline),
+        matching: find.byIcon(Icons.delete_rounded),
       ),
       findsOneWidget,
     );
@@ -113,7 +116,7 @@ void main() {
 
       final icon = find.byKey(InventoryActivityEventPicture.iconKey('event-1'));
       expect(icon, findsOneWidget);
-      expect(tester.widget<Icon>(icon).icon, Icons.add);
+      expect(tester.widget<Icon>(icon).icon, Icons.add_rounded);
       expect(
         find.byKey(InventoryActivityEventPicture.pictureKey('event-1')),
         findsNothing,

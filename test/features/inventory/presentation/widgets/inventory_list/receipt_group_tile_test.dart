@@ -146,14 +146,14 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('light theme shows item count pill', (tester) async {
+  testWidgets('light theme shows the item count as plain text', (tester) async {
     await _pump(tester, theme: lightTheme);
-    expect(find.text('2 ITEMS'), findsOneWidget);
+    expect(find.text('2 items'), findsOneWidget);
   });
 
-  testWidgets('dark theme shows item count pill', (tester) async {
+  testWidgets('dark theme shows the item count as plain text', (tester) async {
     await _pump(tester, theme: darkTheme);
-    expect(find.text('2 ITEMS'), findsOneWidget);
+    expect(find.text('2 items'), findsOneWidget);
   });
 
   testWidgets('shows expand indicator and rotates it on tap', (tester) async {

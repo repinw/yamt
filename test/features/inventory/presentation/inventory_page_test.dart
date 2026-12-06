@@ -770,8 +770,8 @@ void main() {
     await tester.tap(find.byIcon(Icons.history_rounded));
     await tester.pumpAndSettle();
 
-    expect(find.text('No inventory history yet.'), findsOneWidget);
-    expect(find.byIcon(Icons.inventory_2_outlined), findsOneWidget);
+    expect(find.text('No inventory history yet'), findsOneWidget);
+    expect(find.byIcon(Icons.inventory_2_rounded), findsOneWidget);
   });
 
   testWidgets('empty state card stays above fab overlay chrome', (
@@ -1907,11 +1907,11 @@ void main() {
       find.byKey(InventorySelectionCatalogSliver.searchKey),
     );
     await _tapVisible(tester, find.text('pick bread'));
-    expect(find.text('PICK A FOOD FROM THE INVENTORY'), findsNothing);
+    expect(find.text('Pick a food from the inventory'), findsNothing);
 
     await _tapVisible(tester, find.text('Milk'));
 
-    expect(find.text('PICK A FOOD FROM THE INVENTORY'), findsOneWidget);
+    expect(find.text('Pick a food from the inventory'), findsOneWidget);
     expect(find.text('1 selected'), findsOneWidget);
   });
 
