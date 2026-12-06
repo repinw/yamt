@@ -110,7 +110,7 @@ void main() {
                 );
 
                 expect(tester.takeException(), isNull);
-                expect(find.byIcon(Icons.event_busy_outlined), findsOneWidget);
+                expect(find.byIcon(Icons.event_busy_rounded), findsOneWidget);
               },
             );
 

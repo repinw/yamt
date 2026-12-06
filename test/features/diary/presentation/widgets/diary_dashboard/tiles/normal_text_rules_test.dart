@@ -150,17 +150,17 @@ void main() {
       final widths = [
         for (final name in names) tester.getSize(find.text(name)).width,
       ];
-      expect(widths[0], closeTo(45.81, 0.5), reason: names[0]);
-      expect(widths[1], closeTo(59.54, 0.5), reason: names[1]);
-      expect(widths[2], closeTo(28.72, 0.5), reason: names[2]);
+      expect(widths[0], closeTo(44.66, 0.5), reason: names[0]);
+      expect(widths[1], closeTo(58.12, 0.5), reason: names[1]);
+      expect(widths[2], closeTo(27.85, 0.5), reason: names[2]);
     });
 
-    // Where each text of the first bar sits in the tile, as in master.
+    // Where each text of the first bar sits in the tile (Geist, 8 dp gaps).
     Rect inTile(WidgetTester tester, String text) => tester
         .getRect(find.text(text))
         .shift(-tester.getTopLeft(find.byKey(largeTextSlotKey)));
 
-    testWidgets('bars 4×1 draw the names and grams of master at their places', (
+    testWidgets('bars 4×1 draw the names and grams at their places', (
       tester,
     ) async {
       await _pumpMacros(tester, DiaryTileSize.s4x1, DiaryTileModes.bars, 311);
@@ -168,12 +168,14 @@ void main() {
       final first = inTile(tester, names[0]);
       expect(first.left, closeTo(0, 0.01));
       expect(first.top, closeTo(4.43, 0.01));
-      expect(inTile(tester, names[1]).left, closeTo(99, 0.01));
-      expect(inTile(tester, names[2]).left, closeTo(198, 0.01));
+      // The bars sit 8 dp apart instead of 12 since the 4 grid (#1021); the
+      // macro names are w600 (T2), so they are narrower.
+      expect(inTile(tester, names[1]).left, closeTo(98.33, 0.01));
+      expect(inTile(tester, names[2]).left, closeTo(196.67, 0.01));
       final grams = inTile(tester, normalTextGrams[0]);
-      expect(grams.left, closeTo(53.81, 0.01));
-      expect(grams.top, closeTo(5.05, 0.01));
-      expect(grams.width, closeTo(35.19, 0.01));
+      expect(grams.left, closeTo(52.66, 0.01));
+      expect(grams.top, closeTo(4.39, 0.01));
+      expect(grams.width, closeTo(37.68, 0.01));
     });
 
     testWidgets('bars 4×1 on a 320 dp phone no longer overflow their tile', (
