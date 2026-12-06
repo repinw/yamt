@@ -12,7 +12,7 @@ import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// Start of the row text: icon width plus the gap after it.
-const double _rowTextIndent = AppSizes.setupRowIcon + AppSpacing.lg;
+const double _rowTextIndent = AppSizes.setupRowIcon + AppSpacing.md;
 
 /// Sets up a recipe idea in three rows without a title: "Vorrat zuerst"
 /// with the "Unbedingt rein" picks, the wishes, and the stored "Bloß nicht"
@@ -112,7 +112,7 @@ class AiChefSetupView extends StatelessWidget {
           onChanged: onIncludeInventoryChanged,
           contentPadding: EdgeInsets.zero,
           secondary: Icon(
-            Icons.kitchen_outlined,
+            Icons.kitchen_rounded,
             size: AppSizes.setupRowIcon,
             color: colors.muted,
           ),
@@ -140,7 +140,7 @@ class AiChefSetupView extends StatelessWidget {
           ),
         const Divider(height: 1),
         _IconRow(
-          icon: Icons.edit_outlined,
+          icon: Icons.edit_rounded,
           child: AiChefPillRow(
             keyPrefix: wishKeys,
             label: l10n.aiChefWishesLabel,
@@ -205,7 +205,7 @@ class _IconRow extends StatelessWidget {
             size: AppSizes.setupRowIcon,
             color: FoodLabelColors.of(context).muted,
           ),
-          const SizedBox(width: AppSpacing.lg),
+          const SizedBox(width: AppSpacing.md),
           Expanded(child: child),
         ],
       ),
