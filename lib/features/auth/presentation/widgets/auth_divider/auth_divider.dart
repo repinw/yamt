@@ -25,9 +25,9 @@ class AuthDivider extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
           child: Text(
-            label.toUpperCase(),
+            label,
             style: Theme.of(context).textTheme.labelSmall
-                ?.copyWith(color: colors.outlineVariant),
+                ?.copyWith(color: colors.onSurfaceVariant),
           ),
         ),
         Expanded(
