@@ -32,7 +32,7 @@ void main() {
     for (final id in ['old', 'mid', 'new', 'side']) {
       expect(find.byKey(ProgressPhotosPage.photoKey(id)), findsOneWidget);
     }
-    expect(find.text('VOR DEM ERSTEN ZIEL'), findsOneWidget);
+    expect(find.text('Vor dem ersten Ziel'), findsOneWidget);
     // The goal group comes first, the days before the goals last.
     expect(
       tester.getTopLeft(find.byKey(ProgressPhotosPage.photoKey('new'))).dy,

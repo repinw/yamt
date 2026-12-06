@@ -73,7 +73,7 @@ void main() {
     expect(find.byKey(ProgressWeekSection.sectionKey), findsOneWidget);
     // The run started on Monday 21 September; today is Thursday.
     expect(find.byType(ProgressDayRow), findsNWidgets(7));
-    expect(find.text('RUN 3 · TAG 4 VON 7'), findsOneWidget);
+    expect(find.text('Run 3 · Tag 4 von 7'), findsOneWidget);
     expect(find.byKey(ProgressWeightSection.sectionKey), findsOneWidget);
     expect(find.byKey(ProgressTdeeSection.sectionKey), findsOneWidget);
     expect(find.byKey(ProgressDayTypeSection.sectionKey), findsOneWidget);
@@ -170,9 +170,7 @@ void main() {
       expect(find.byType(ProgressGoalDetails), findsOneWidget);
       expect(find.text('Abnehmen auf 80,0 kg'), findsOneWidget);
       expect(
-        find.text(
-          AppLocalizationsDe().progressDayTypeKickerPastGoal(1).toUpperCase(),
-        ),
+        find.text(AppLocalizationsDe().progressDayTypeKickerPastGoal(1)),
         findsOneWidget,
       );
       expect(find.byKey(ProgressWeekSection.sectionKey), findsNothing);
@@ -226,7 +224,7 @@ void main() {
     expect(find.byKey(ProgressWeekSection.sectionKey), findsNothing);
     expect(find.byKey(ProgressWeightSection.sectionKey), findsOneWidget);
     expect(find.byKey(ProgressTdeeSection.sectionKey), findsOneWidget);
-    expect(find.text('ALLE ZIELE · SCHNITT'), findsOneWidget);
+    expect(find.text('Alle Ziele · Schnitt'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
