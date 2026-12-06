@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/features/calories/domain/calorie_run_training_plan.dart';
 import 'package:yamt/features/settings/presentation/widgets/profile/profile_formatters.dart';
@@ -87,7 +88,7 @@ class _DayButton extends StatelessWidget {
           onTap: isPause ? null : onTap,
           borderRadius: radius,
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
             child: ConstrainedBox(
               constraints: const BoxConstraints(
                 minHeight: AppSizes.minTapTarget,
@@ -103,10 +104,9 @@ class _DayButton extends StatelessWidget {
                   ),
                   Text(
                     format.dayOfMonth(day),
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: foreground,
-                    ),
+                    style: context
+                        .graphitNumberOn(theme.textTheme.titleSmall)
+                        ?.copyWith(color: foreground),
                   ),
                 ],
               ),

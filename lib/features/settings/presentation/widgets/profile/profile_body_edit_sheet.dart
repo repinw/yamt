@@ -131,7 +131,7 @@ class _State extends ConsumerState<ProfileBodyEditSheet> {
         },
       ),
       ProfileBodyField.birthDate => ProfilePillButton(
-        icon: Icons.calendar_today_outlined,
+        icon: Icons.calendar_today_rounded,
         label: birthDate == null
             ? l10n.profileNoValue
             : format.longDate(birthDate),

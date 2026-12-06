@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/core/theme/app_recent_colors_controller.dart';
+import 'package:yamt/core/utils/hex_of.dart';
 import 'package:yamt/core/widgets/app_color_picker.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/features/settings/presentation/widgets/settings_custom_colors/settings_custom_color_strip.dart';
@@ -81,7 +82,7 @@ class _SettingsCustomColorPanelState
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: AppSpacing.sm,
+        spacing: AppSpacing.xs,
         children: [
           AppColorPicker(
             key: ValueKey(_restarts),
@@ -90,7 +91,7 @@ class _SettingsCustomColorPanelState
             wheelSize: AppSizes.customColorWheel,
             besideWheel: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: AppSpacing.sm,
+              spacing: AppSpacing.xs,
               children: [
                 Text(
                   widget.label,
@@ -98,7 +99,7 @@ class _SettingsCustomColorPanelState
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.titleMedium,
                 ),
-                Text(_hexOf(_color), style: muted),
+                Text(hexOf(_color), style: muted),
                 if (recent.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.xs),
                   Text(l10n.settingsCustomColorRecent, style: muted),
@@ -109,7 +110,7 @@ class _SettingsCustomColorPanelState
                         Semantics(
                           button: true,
                           label: l10n.settingsCustomColorRecentSwatch(
-                            _hexOf(color),
+                            hexOf(color),
                           ),
                           excludeSemantics: true,
                           child: AppInkWell(
@@ -136,7 +137,7 @@ class _SettingsCustomColorPanelState
           // The buttons stack when large text leaves no room side by side.
           OverflowBar(
             alignment: MainAxisAlignment.end,
-            spacing: AppSpacing.sm,
+            spacing: AppSpacing.xs,
             overflowAlignment: OverflowBarAlignment.end,
             children: [
               TextButton(
@@ -156,8 +157,4 @@ class _SettingsCustomColorPanelState
       ),
     );
   }
-
-  // The color as #RRGGBB.
-  static String _hexOf(Color color) =>
-      '#${color.toARGB32().toRadixString(16).substring(2).toUpperCase()}';
 }

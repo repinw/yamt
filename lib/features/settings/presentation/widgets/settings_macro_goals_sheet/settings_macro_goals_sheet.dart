@@ -186,7 +186,7 @@ class _SettingsMacroGoalsSheetState
       padding: EdgeInsets.only(
         left: AppSpacing.xl,
         right: AppSpacing.xl,
-        top: AppSpacing.sm,
+        top: AppSpacing.xs,
         bottom: MediaQuery.of(context).viewInsets.bottom + AppSpacing.xxl,
       ),
       child: Column(
@@ -194,8 +194,7 @@ class _SettingsMacroGoalsSheetState
         children: [
           Text(
             l10n.settingsMacroGoalsSheetTitle,
-            style: Theme.of(context).textTheme.titleLarge
-                ?.copyWith(fontWeight: FontWeight.w900),
+            style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: AppSpacing.xxs),
           Text(
@@ -203,12 +202,12 @@ class _SettingsMacroGoalsSheetState
             style: Theme.of(context).textTheme.bodySmall
                 ?.copyWith(color: colors.onSurfaceVariant),
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.md),
           SettingsMacroGoalsActivityTile(
             isSportActive: _isSportActive,
             onChanged: _onToggleSport,
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.md),
           SettingsMacroGoalsMultiplierCard(
             sliderKey: SettingsMacroGoalsSheetKeys.proteinSlider,
             label: l10n.settingsMacroGoalsProteinLabel,
@@ -256,7 +255,7 @@ class _SettingsMacroGoalsSheetState
               adjustedWeightKg: adjustedWeightKg,
             ),
           ],
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.md),
           SettingsMacroGoalsPreviewCard(
             goalKcal: goalKcal,
             weightKg: weightKg,

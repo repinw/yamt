@@ -31,7 +31,7 @@ class SettingsPlanShortageReminderTile extends StatelessWidget {
           }) => SettingsTile(
             key: SettingsPageKeys.planShortageReminderTile,
             icon: blocked
-                ? Icons.notifications_off_outlined
+                ? Icons.notifications_off_rounded
                 : Icons.notifications_none_rounded,
             iconColor: blocked ? Theme.of(context).colorScheme.error : null,
             title: l10n.settingsPlanShortageReminderTitle,
