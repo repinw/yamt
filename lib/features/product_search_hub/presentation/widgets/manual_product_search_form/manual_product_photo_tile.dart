@@ -91,20 +91,17 @@ class _Prompt extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     // Large text shrinks instead of overflowing the fixed tile.
     return Padding(
-      padding: const EdgeInsets.all(AppSpacing.sm),
+      padding: const EdgeInsets.all(AppSpacing.xs),
       child: FittedBox(
         fit: BoxFit.scaleDown,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           spacing: AppSpacing.xxs,
           children: [
-            Icon(Icons.photo_camera_outlined, color: colors.muted),
+            Icon(Icons.photo_camera_rounded, color: colors.muted),
             Text(
               title,
-              style: textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: colors.ink,
-              ),
+              style: textTheme.titleSmall?.copyWith(color: colors.ink),
             ),
             Text(
               hint,
@@ -203,7 +200,7 @@ class _Tag extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.sm,
+          horizontal: AppSpacing.xs,
           vertical: AppSpacing.xxs,
         ),
         child: Row(
@@ -227,7 +224,7 @@ class _Tag extends StatelessWidget {
             Text(
               text,
               style: Theme.of(context).textTheme.labelSmall
-                  ?.copyWith(fontWeight: FontWeight.w700, color: foreground),
+                  ?.copyWith(color: foreground),
             ),
           ],
         ),

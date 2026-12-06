@@ -51,7 +51,7 @@ class ManualProductServingChoice extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.md),
       child: Wrap(
-        spacing: AppSpacing.sm,
+        spacing: AppSpacing.xs,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           Text(

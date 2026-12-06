@@ -4,6 +4,7 @@ import 'package:yamt/core/constants/app_food_label_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/app_fonts.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_chip.dart';
 import 'package:yamt/features/product_search_hub/domain/product_photo.dart';
@@ -88,7 +89,7 @@ class ManualProductPhotoSection extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpacing.sm,
+      spacing: AppSpacing.xs,
       children: [
         Text(
           l10n.productEditorPhotosHint,
@@ -130,7 +131,7 @@ class ManualProductPhotoSection extends StatelessWidget {
           ],
         ),
         Row(
-          spacing: AppSpacing.sm,
+          spacing: AppSpacing.xs,
           children: [
             Expanded(
               child: TextField(
@@ -141,11 +142,9 @@ class ManualProductPhotoSection extends StatelessWidget {
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 cursorColor: colors.ink,
-                style: textTheme.bodyMedium?.copyWith(
-                  fontFamily: AppFonts.mono,
-                  fontWeight: FontWeight.w700,
-                  color: colors.ink,
-                ),
+                style: context
+                    .graphitRegularNumberOn(textTheme.bodyMedium)
+                    ?.copyWith(fontFamily: AppFonts.geist, color: colors.ink),
                 onChanged: onBarcodeChanged,
                 onTapUpOutside: (_) =>
                     FocusManager.instance.primaryFocus?.unfocus(),
@@ -178,7 +177,7 @@ class ManualProductPhotoSection extends StatelessWidget {
           ],
         ),
         Wrap(
-          spacing: AppSpacing.sm,
+          spacing: AppSpacing.xs,
           runSpacing: AppSpacing.xs,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [

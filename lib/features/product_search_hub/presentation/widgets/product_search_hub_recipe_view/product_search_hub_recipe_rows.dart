@@ -3,6 +3,7 @@ import 'package:yamt/core/constants/app_food_label_constants.dart';
 import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/utils/initial_of.dart';
 import 'package:yamt/core/widgets/app_cached_network_image.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -49,10 +50,7 @@ class RecipeScanButton extends StatelessWidget {
               children: [
                 Text(
                   l10n.recipeFoodScanTitle,
-                  style: textTheme.titleLarge?.copyWith(
-                    color: colors.onAccent,
-                    fontWeight: FontWeight.w800,
-                  ),
+                  style: textTheme.titleLarge?.copyWith(color: colors.onAccent),
                 ),
                 const SizedBox(height: AppSpacing.xxs),
                 Text(
@@ -123,7 +121,7 @@ class RecipeFoodRow extends StatelessWidget {
             child: Row(
               children: [
                 _FoodPicture(title: title, imageUrl: imageUrl, icon: icon),
-                const SizedBox(width: AppSpacing.lg),
+                const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -134,7 +132,6 @@ class RecipeFoodRow extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: textTheme.titleMedium?.copyWith(
                           color: colors.ink,
-                          fontWeight: FontWeight.w700,
                         ),
                       ),
                       if (subtitle != null)
@@ -236,9 +233,9 @@ class _FoodPicture extends StatelessWidget {
       child: icon != null
           ? Icon(icon, color: colors.ink)
           : Text(
-              title.isEmpty ? '' : title.characters.first.toUpperCase(),
+              initialOf(title),
               style: Theme.of(context).textTheme.titleMedium
-                  ?.copyWith(color: colors.muted, fontWeight: FontWeight.w800),
+                  ?.copyWith(color: colors.muted),
             ),
     );
     return Transform.rotate(
