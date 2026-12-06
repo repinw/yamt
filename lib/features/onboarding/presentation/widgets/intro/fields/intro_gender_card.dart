@@ -58,7 +58,7 @@ class IntroGenderCard extends StatelessWidget {
           child: AnimatedContainer(
             duration: AppIntroLayout.selectionTransition,
             padding: const EdgeInsets.symmetric(
-              vertical: AppSpacing.lg,
+              vertical: AppSpacing.md,
               horizontal: AppSpacing.md,
             ),
             decoration: BoxDecoration(
@@ -79,7 +79,7 @@ class IntroGenderCard extends StatelessWidget {
                   isSelected: isSelected,
                   hasError: hasError,
                 ),
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.xs),
                 Text(
                   label,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(

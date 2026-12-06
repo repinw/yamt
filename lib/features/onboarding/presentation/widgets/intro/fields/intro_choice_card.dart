@@ -91,7 +91,7 @@ class IntroChoiceCard extends StatelessWidget {
             ),
           ),
           if (trailingLabel case final label?) ...[
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.xs),
             _ValueChip(label: label, isSelected: isSelected),
           ],
         ],

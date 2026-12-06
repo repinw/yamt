@@ -24,8 +24,8 @@ class IntroScrollBody extends StatelessWidget {
   static const _padding = EdgeInsets.only(
     top: AppIntroLayout.chromeClearance,
     bottom: AppIntroLayout.controlsClearance,
-    left: AppSpacing.lg,
-    right: AppSpacing.lg,
+    left: AppSpacing.md,
+    right: AppSpacing.md,
   );
 
   @override

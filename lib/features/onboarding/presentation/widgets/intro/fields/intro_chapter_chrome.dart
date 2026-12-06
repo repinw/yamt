@@ -35,9 +35,9 @@ class IntroChapterChrome extends StatelessWidget {
       bottom: false,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
-          AppSpacing.lg,
           AppSpacing.md,
-          AppSpacing.lg,
+          AppSpacing.md,
+          AppSpacing.md,
           0,
         ),
         child: Row(
