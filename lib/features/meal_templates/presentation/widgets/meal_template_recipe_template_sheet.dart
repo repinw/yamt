@@ -4,6 +4,7 @@ import 'dart:developer' show log;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_recipe_url_parser.dart';
@@ -141,7 +142,7 @@ class _PreparedMealRecipeTemplateSheetState
       child: Padding(
         padding: EdgeInsets.fromLTRB(
           AppSpacing.xl,
-          AppSpacing.lg,
+          AppSpacing.md,
           AppSpacing.xl,
           bottomInset + AppSpacing.xxl,
         ),
@@ -168,7 +169,7 @@ class _PreparedMealRecipeTemplateSheetState
                   _WelcomeHeaderCard(
                     message: l10n.preparedMealTemplateRecipeGreetingSubtitle,
                   ),
-                  const SizedBox(height: AppSpacing.lg),
+                  const SizedBox(height: AppSpacing.md),
                   TextField(
                     controller: _recipeUrlController,
                     keyboardType: TextInputType.url,
@@ -178,15 +179,7 @@ class _PreparedMealRecipeTemplateSheetState
                       labelText: l10n.preparedMealTemplateRecipeUrlLabel,
                       hintText: l10n.preparedMealTemplateRecipeUrlHint,
                       errorText: _recipeUrlErrorText,
-                      prefixIcon: ShaderMask(
-                        shaderCallback: (bounds) => LinearGradient(
-                          colors: [colors.primary, colors.primary],
-                        ).createShader(bounds),
-                        child: const Icon(
-                          Icons.link_rounded,
-                          color: Colors.white,
-                        ),
-                      ),
+                      prefixIcon: const Icon(Icons.link_rounded),
                       suffixIcon: ValueListenableBuilder<TextEditingValue>(
                         valueListenable: _recipeUrlController,
                         builder: (context, value, _) {
@@ -213,7 +206,7 @@ class _PreparedMealRecipeTemplateSheetState
                       return _ClipboardPasteCard(onTap: _handleClipboardPaste);
                     },
                   ),
-                  const SizedBox(height: AppSpacing.lg),
+                  const SizedBox(height: AppSpacing.md),
                   _AdvancedOptionsPanel(
                     isExpanded: _advancedExpanded,
                     nameController: _nameController,
@@ -308,11 +301,11 @@ class _SheetHandleIndicator extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Container(
-        width: 36,
-        height: 4,
+        width: AppSizes.sheetHandleWidth,
+        height: AppSizes.sheetHandleHeight,
         margin: const EdgeInsets.only(bottom: AppSpacing.md),
         decoration: BoxDecoration(
-          color: colors.onSurfaceVariant.withValues(alpha: 0.2),
+          color: colors.outlineVariant,
           borderRadius: BorderRadius.circular(AppRadius.pill),
         ),
       ),
@@ -346,7 +339,6 @@ class _SheetHeader extends StatelessWidget {
               Text(
                 title,
                 style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w900,
                   color: colors.onSurface,
                 ),
               ),
@@ -363,20 +355,14 @@ class _SheetHeader extends StatelessWidget {
         IconButton(
           icon: const Icon(Icons.close_rounded),
           onPressed: onClose,
-          style: IconButton.styleFrom(
-            backgroundColor: colors.surfaceContainerHighest.withValues(
-              alpha: 0.3,
-            ),
-            foregroundColor: colors.onSurfaceVariant,
-            padding: const EdgeInsets.all(AppSpacing.xs),
-          ),
+          style: IconButton.styleFrom(foregroundColor: colors.onSurfaceVariant),
         ),
       ],
     );
   }
 }
 
-/// A compact, warm welcome card replacing bulky banners.
+/// A compact welcome line above the link field.
 class _WelcomeHeaderCard extends StatelessWidget {
   const new({required this.message});
 
@@ -387,36 +373,28 @@ class _WelcomeHeaderCard extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
 
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.sm,
-      ),
-      decoration: BoxDecoration(
-        color: colors.primary.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: colors.primary.withValues(alpha: 0.1)),
-      ),
-      child: Row(
-        children: [
-          const Text('🍳', style: TextStyle(fontSize: 22)),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Text(
-              message,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: colors.onSurfaceVariant,
-                height: 1.3,
-              ),
+    return Row(
+      children: [
+        Icon(
+          Icons.restaurant_menu_rounded,
+          size: AppSizes.iconMedium,
+          color: colors.onSurfaceVariant,
+        ),
+        const SizedBox(width: AppSpacing.xs),
+        Expanded(
+          child: Text(
+            message,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: colors.onSurfaceVariant,
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
 
-/// A beautiful magic card prompting the user to paste their clipboard.
+/// A flat card prompting the user to paste their clipboard.
 class _ClipboardPasteCard extends StatelessWidget {
   const new({required this.onTap});
 
@@ -428,48 +406,25 @@ class _ClipboardPasteCard extends StatelessWidget {
     final colors = theme.colorScheme;
     final l10n = AppLocalizations.of(context)!;
 
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 300),
-      margin: const EdgeInsets.only(top: AppSpacing.md),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            colors.primary.withValues(alpha: 0.12),
-            colors.secondary.withValues(alpha: 0.06),
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: colors.primary.withValues(alpha: 0.2)),
-        boxShadow: [
-          BoxShadow(
-            color: colors.primary.withValues(alpha: 0.05),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.md),
       child: Material(
         color: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          side: BorderSide(color: colors.outlineVariant),
+        ),
+        clipBehavior: Clip.antiAlias,
         child: AppInkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(AppRadius.lg),
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.md),
             child: Row(
               children: [
-                Container(
-                  padding: const EdgeInsets.all(AppSpacing.xs),
-                  decoration: BoxDecoration(
-                    color: colors.primary.withValues(alpha: 0.15),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.assignment_turned_in_rounded,
-                    color: colors.secondary,
-                    size: 20,
-                  ),
+                Icon(
+                  Icons.content_paste_rounded,
+                  color: colors.onSurfaceVariant,
+                  size: AppSizes.iconSmall,
                 ),
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
@@ -479,7 +434,6 @@ class _ClipboardPasteCard extends StatelessWidget {
                       Text(
                         l10n.preparedMealTemplateClipboardTitle,
                         style: theme.textTheme.labelLarge?.copyWith(
-                          fontWeight: FontWeight.bold,
                           color: colors.onSurface,
                         ),
                       ),
@@ -497,8 +451,8 @@ class _ClipboardPasteCard extends StatelessWidget {
                 ),
                 Icon(
                   Icons.arrow_forward_rounded,
-                  color: colors.secondary,
-                  size: 18,
+                  color: colors.onSurfaceVariant,
+                  size: AppSizes.iconSmall,
                 ),
               ],
             ),
@@ -538,20 +492,19 @@ class _AdvancedOptionsPanel extends StatelessWidget {
           onTap: onToggle,
           borderRadius: BorderRadius.circular(AppRadius.md),
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
             child: Row(
               children: [
                 Icon(
                   Icons.tune_rounded,
                   color: isExpanded ? colors.primary : colors.onSurfaceVariant,
-                  size: 20,
+                  size: AppSizes.iconSmall,
                 ),
-                const SizedBox(width: AppSpacing.sm),
+                const SizedBox(width: AppSpacing.xs),
                 Expanded(
                   child: Text(
                     l10n.preparedMealTemplateAdvancedOptionsTitle,
                     style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
                       color: isExpanded
                           ? colors.primary
                           : colors.onSurfaceVariant,
@@ -576,7 +529,7 @@ class _AdvancedOptionsPanel extends StatelessWidget {
           child: !isExpanded
               ? const SizedBox.shrink()
               : Padding(
-                  padding: const EdgeInsets.only(top: AppSpacing.sm),
+                  padding: const EdgeInsets.only(top: AppSpacing.xs),
                   child: Column(
                     children: [
                       TextField(
@@ -638,33 +591,9 @@ class _ActionButtonsRow extends StatelessWidget {
         ),
         const SizedBox(width: AppSpacing.md),
         Expanded(
-          child: Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [colors.primary, colors.primary],
-              ),
-              borderRadius: BorderRadius.circular(AppRadius.pill),
-              boxShadow: [
-                BoxShadow(
-                  color: colors.primary.withValues(alpha: 0.3),
-                  blurRadius: 8,
-                  offset: const Offset(0, 3),
-                ),
-              ],
-            ),
-            child: FilledButton.icon(
-              onPressed: onSubmit,
-              style: FilledButton.styleFrom(
-                backgroundColor: Colors.transparent,
-                shadowColor: Colors.transparent,
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-              ),
-              icon: const Icon(Icons.auto_awesome_rounded),
-              label: Text(
-                l10n.preparedMealTemplateCreateFromRecipeAction,
-                style: const TextStyle(fontWeight: FontWeight.bold),
-              ),
-            ),
+          child: FilledButton(
+            onPressed: onSubmit,
+            child: Text(l10n.preparedMealTemplateCreateFromRecipeAction),
           ),
         ),
       ],
