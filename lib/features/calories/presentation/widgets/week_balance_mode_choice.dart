@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_week_card_constants.dart';
-import 'package:yamt/core/theme/app_fonts.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
@@ -200,7 +199,6 @@ class _Option extends StatelessWidget {
                     Text(
                       label,
                       style: textTheme.titleSmall?.copyWith(
-                        fontFamily: AppFonts.geist,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -208,7 +206,6 @@ class _Option extends StatelessWidget {
                       Text(
                         hint!,
                         style: textTheme.bodySmall?.copyWith(
-                          fontFamily: AppFonts.geist,
                           color: colors.muted,
                         ),
                       ),
