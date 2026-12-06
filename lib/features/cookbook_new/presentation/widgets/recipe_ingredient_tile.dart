@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/recipe_line_states.dart';
 import 'package:yamt/features/cookbook_new/presentation/models/recipe_view.dart';
@@ -104,9 +105,7 @@ class RecipeIngredientTile extends StatelessWidget {
                             if (amount != null)
                               TextSpan(
                                 text: '$amount ',
-                                style: textStyle?.copyWith(
-                                  fontWeight: FontWeight.w800,
-                                ),
+                                style: context.graphitNumberOn(textStyle),
                               ),
                             TextSpan(text: row.foodName),
                           ],

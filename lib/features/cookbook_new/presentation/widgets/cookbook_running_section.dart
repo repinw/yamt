@@ -7,6 +7,7 @@ import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
+import 'package:yamt/core/widgets/app_section_header.dart';
 import 'package:yamt/features/cookbook_new/domain/cookbook_overview.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'cookbook_meal_picture.dart';
@@ -14,8 +15,6 @@ import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'cookbook_open_meal_card.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'cookbook_running_card.dart';
-import 'package:yamt/features/cookbook_new/presentation/widgets/'
-    'cookbook_section_title.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -51,22 +50,13 @@ class CookbookRunningSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.xs,
       children: [
-        CookbookSectionTitle(
-          title: l10n.cookbookRunningTitle,
-          caption: runs.isEmpty ? null : l10n.cookbookRunningCount(runs.length),
-        ),
+        AppSectionHeader(title: l10n.cookbookRunningTitle),
         for (final run in runs) _RunCard(row: run),
-        if (openMeals.isNotEmpty) ...[
-          if (runs.isNotEmpty) const SizedBox(height: AppSpacing.sm),
-          CookbookSectionTitle(
-            title: l10n.cookbookOldMealsTitle(openMeals.length),
+        for (final meal in openMeals)
+          CookbookOpenMealCard(
+            meal: meal,
+            onContinue: () => onContinueMeal(meal),
           ),
-          for (final meal in openMeals)
-            CookbookOpenMealCard(
-              meal: meal,
-              onContinue: () => onContinueMeal(meal),
-            ),
-        ],
       ],
     );
   }

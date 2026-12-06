@@ -180,7 +180,7 @@ class _RecipeBody extends ConsumerWidget {
                   Padding(
                     padding: const EdgeInsets.fromLTRB(
                       AppSpacing.xl,
-                      AppSpacing.lg,
+                      AppSpacing.md,
                       AppSpacing.xl,
                       0,
                     ),
@@ -194,7 +194,7 @@ class _RecipeBody extends ConsumerWidget {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(
                     AppSpacing.xl,
-                    AppSpacing.lg,
+                    AppSpacing.md,
                     AppSpacing.xl,
                     0,
                   ),
@@ -235,7 +235,7 @@ class _RecipeBody extends ConsumerWidget {
                 RecipeNutritionSection(view: view, isEstimating: isEstimating),
                 // Without steps there is no "Zubereitung" either.
                 if (recipe.recipeInstructions.isNotEmpty) ...[
-                  const SizedBox(height: AppSpacing.lg),
+                  const SizedBox(height: AppSpacing.md),
                   RecipeSectionHeader(title: l10n.recipeStepsTitle),
                   RecipeStepList(steps: recipe.recipeInstructions),
                 ],

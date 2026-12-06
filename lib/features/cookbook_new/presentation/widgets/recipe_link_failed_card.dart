@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/constants/app_food_label_constants.dart';
 import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/widgets/app_card.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/cookbook_new/presentation/recipe_link_flow.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -75,7 +75,7 @@ class _RecipeLinkFailedCardState extends ConsumerState<RecipeLinkFailedCard> {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.xl,
-        AppSpacing.lg,
+        AppSpacing.md,
         AppSpacing.xl,
         0,
       ),
@@ -83,54 +83,41 @@ class _RecipeLinkFailedCardState extends ConsumerState<RecipeLinkFailedCard> {
         key: RecipeLinkFailedCard.cardKey,
         container: true,
         liveRegion: true,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: colors.card,
-            border: Border.all(
-              color: colors.ink,
-              width: AppFoodLabel.chipOutline,
-            ),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: AppSpacing.md,
-              children: [
-                Text(
-                  l10n.recipeLinkFailedTitle,
-                  style: textTheme.titleMedium?.copyWith(
-                    color: colors.ink,
-                    fontWeight: FontWeight.w800,
-                  ),
+        child: AppCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: AppSpacing.md,
+            children: [
+              Text(
+                l10n.recipeLinkFailedTitle,
+                style: textTheme.titleMedium?.copyWith(color: colors.ink),
+              ),
+              Text(
+                l10n.recipeLinkFailedHint,
+                style: textTheme.bodySmall?.copyWith(
+                  color: colors.muted,
+                  fontWeight: FontWeight.w600,
                 ),
-                Text(
-                  l10n.recipeLinkFailedHint,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: colors.muted,
-                    fontWeight: FontWeight.w600,
-                  ),
+              ),
+              FilledButton(
+                key: RecipeLinkFailedCard.retryKey,
+                onPressed: _isRetrying ? null : _retry,
+                style: FilledButton.styleFrom(
+                  backgroundColor: colors.paper,
+                  foregroundColor: colors.ink,
+                  minimumSize: const Size(0, AppGraphit.buttonHeight),
                 ),
-                FilledButton(
-                  key: RecipeLinkFailedCard.retryKey,
-                  onPressed: _isRetrying ? null : _retry,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: colors.paper,
-                    foregroundColor: colors.ink,
-                    minimumSize: const Size(0, AppGraphit.buttonHeight),
-                  ),
-                  child: _isRetrying
-                      ? SizedBox.square(
-                          dimension: AppGraphit.toolIcon,
-                          child: CircularProgressIndicator(
-                            strokeWidth: AppGraphit.highlightUnderline,
-                            color: colors.ink,
-                          ),
-                        )
-                      : Text(l10n.recipeLinkRetry),
-                ),
-              ],
-            ),
+                child: _isRetrying
+                    ? SizedBox.square(
+                        dimension: AppGraphit.toolIcon,
+                        child: CircularProgressIndicator(
+                          strokeWidth: AppGraphit.highlightUnderline,
+                          color: colors.ink,
+                        ),
+                      )
+                    : Text(l10n.recipeLinkRetry),
+              ),
+            ],
           ),
         ),
       ),

@@ -129,13 +129,13 @@ class _RecipeIdeaSheetState extends ConsumerState<RecipeIdeaSheet> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(
                   AppSpacing.xl,
-                  AppSpacing.lg,
+                  AppSpacing.md,
                   AppSpacing.xl,
                   0,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: AppSpacing.sm,
+                  spacing: AppSpacing.xs,
                   children: [
                     Text(
                       recipe.name,
@@ -143,7 +143,6 @@ class _RecipeIdeaSheetState extends ConsumerState<RecipeIdeaSheet> {
                       overflow: TextOverflow.ellipsis,
                       style: textTheme.headlineSmall?.copyWith(
                         color: colors.ink,
-                        fontWeight: FontWeight.w800,
                       ),
                     ),
                     if (view.estimate case final estimate?)
@@ -175,7 +174,7 @@ class _RecipeIdeaSheetState extends ConsumerState<RecipeIdeaSheet> {
                 ),
               RecipeNutritionSection(view: view, initiallyOpen: true),
               if (recipe.recipeInstructions.isNotEmpty) ...[
-                const SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: AppSpacing.md),
                 RecipeSectionHeader(title: l10n.recipeStepsTitle),
                 RecipeStepList(steps: recipe.recipeInstructions),
               ],

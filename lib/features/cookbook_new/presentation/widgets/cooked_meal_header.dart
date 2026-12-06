@@ -11,7 +11,7 @@ class CookedMealHeader extends StatelessWidget {
   /// Key of the close button.
   static const closeKey = ValueKey<String>('cooked-close');
 
-  /// Short name of the step, shown in capitals.
+  /// Short name of the step.
   final String kicker;
 
   /// Closes the step, or `null` while it cannot close.
@@ -23,7 +23,7 @@ class CookedMealHeader extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.xs,
-        AppSpacing.sm,
+        AppSpacing.xs,
         AppSpacing.xxl,
         0,
       ),
@@ -36,7 +36,7 @@ class CookedMealHeader extends StatelessWidget {
             onPressed: onClose,
             icon: Icon(Icons.close_rounded, color: colors.ink),
           ),
-          Text(kicker.toUpperCase(), style: context.graphitKickerStyle),
+          Text(kicker, style: context.graphitHeadingStyle),
         ],
       ),
     );

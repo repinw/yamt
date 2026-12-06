@@ -1,13 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/widgets/app_responsive_viewport.dart';
+import 'package:yamt/core/widgets/app_section_header.dart';
 import 'package:yamt/features/cookbook_new/domain/cookbook_overview.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'cookbook_recipe_grid.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'cookbook_running_section.dart';
-import 'package:yamt/features/cookbook_new/presentation/widgets/'
-    'cookbook_section_title.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'cookbook_template_strip.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
@@ -88,13 +87,11 @@ class CookbookSections extends StatelessWidget {
             ),
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: AppSpacing.sm,
+            spacing: AppSpacing.xs,
             children: [
               Padding(
                 padding: inset,
-                child: CookbookSectionTitle(
-                  title: l10n.cookbookWithoutRecipeTitle,
-                ),
+                child: AppSectionHeader(title: l10n.cookbookWithoutRecipeTitle),
               ),
               CookbookTemplateStrip(
                 templates: overview.templates,
@@ -111,9 +108,9 @@ class CookbookSections extends StatelessWidget {
             padding: inset,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: AppSpacing.sm,
+              spacing: AppSpacing.xs,
               children: [
-                CookbookSectionTitle(title: l10n.cookbookRecipesTitle),
+                AppSectionHeader(title: l10n.cookbookRecipesTitle),
                 CookbookRecipeGrid(
                   estimating: estimating,
                   recipes: overview.recipes,

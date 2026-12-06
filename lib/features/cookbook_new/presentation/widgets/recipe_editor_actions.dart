@@ -62,11 +62,11 @@ class RecipeEditorActions extends StatelessWidget {
         AppSpacing.xl,
       ),
       child: Row(
-        spacing: AppSpacing.sm,
+        spacing: AppSpacing.xs,
         children: [
           HomeHeaderTool(
             key: scanKey,
-            symbol: Icon(Icons.document_scanner_outlined, color: colors.ink),
+            symbol: Icon(Icons.document_scanner_rounded, color: colors.ink),
             label: l10n.recipeFromListScan,
             color: colors.ink,
             onPressed: onScan,

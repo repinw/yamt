@@ -49,7 +49,7 @@ List<HomeActionSection> cookbookRecipeActions(
       entries: [
         HomeActionEntry(
           key: CookbookRecipeActionKeys.scan,
-          icon: Icons.document_scanner_outlined,
+          icon: Icons.document_scanner_rounded,
           title: l10n.cookbookNewRecipeScan,
           description: l10n.cookbookNewRecipeScanLine,
           onSelected: () => openEditor(RecipeEditorStart.scan),
@@ -63,7 +63,7 @@ List<HomeActionSection> cookbookRecipeActions(
         ),
         HomeActionEntry(
           key: CookbookRecipeActionKeys.type,
-          icon: Icons.edit_outlined,
+          icon: Icons.edit_rounded,
           title: l10n.cookbookNewRecipeType,
           description: l10n.cookbookNewRecipeTypeLine,
           onSelected: () =>
@@ -78,7 +78,7 @@ List<HomeActionSection> cookbookRecipeActions(
         ),
         HomeActionEntry(
           key: CookbookRecipeActionKeys.idea,
-          icon: Icons.auto_awesome_rounded,
+          icon: Icons.lightbulb_rounded,
           title: l10n.aiChefIdeaTitle,
           description: l10n.cookbookNewRecipeIdeaLine,
           onSelected: () => unawaited(RecipeIdeaFlow.start(context)),
