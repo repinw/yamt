@@ -174,17 +174,17 @@ abstract final class RecipeEditorFlow {
           children: [
             if (canUseCamera)
               ListTile(
-                leading: const Icon(Icons.photo_camera_outlined),
+                leading: const Icon(Icons.photo_camera_rounded),
                 title: Text(l10n.preparedMealImageCameraAction),
                 onTap: () =>
                     Navigator.of(context).pop(RecipePhotoSource.camera),
               ),
             ListTile(
-              leading: const Icon(Icons.photo_library_outlined),
+              leading: const Icon(Icons.photo_library_rounded),
               title: Text(l10n.preparedMealAddImageAction),
               onTap: () => Navigator.of(context).pop(RecipePhotoSource.files),
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.xs),
           ],
         ),
       ),

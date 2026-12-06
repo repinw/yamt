@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 
 /// The steps of a recipe, numbered.
 class RecipeStepList extends StatelessWidget {
@@ -45,9 +46,9 @@ class RecipeStepRow extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.xl,
-        AppSpacing.sm,
+        AppSpacing.xs,
         AppSpacing.xl,
-        AppSpacing.sm,
+        AppSpacing.xs,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -75,10 +76,9 @@ class RecipeStepNumber extends StatelessWidget {
       width: AppGraphit.chipHeight,
       child: Text(
         '$number',
-        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-          color: FoodLabelColors.of(context).ink,
-          fontWeight: FontWeight.w800,
-        ),
+        style: context
+            .graphitNumberOn(Theme.of(context).textTheme.titleMedium)
+            ?.copyWith(color: FoodLabelColors.of(context).ink),
       ),
     );
   }

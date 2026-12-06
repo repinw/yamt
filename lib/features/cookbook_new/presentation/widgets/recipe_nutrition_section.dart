@@ -59,7 +59,7 @@ class _RecipeNutritionSectionState extends State<RecipeNutritionSection> {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.xl,
-        AppSpacing.lg,
+        AppSpacing.md,
         AppSpacing.xl,
         0,
       ),
@@ -81,14 +81,13 @@ class _RecipeNutritionSectionState extends State<RecipeNutritionSection> {
                     minHeight: AppGraphit.buttonHeight,
                   ),
                   child: Row(
-                    spacing: AppSpacing.sm,
+                    spacing: AppSpacing.xs,
                     children: [
                       Expanded(
                         child: Text(
                           l10n.recipeNutritionDetails,
                           style: textTheme.titleSmall?.copyWith(
                             color: colors.ink,
-                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),

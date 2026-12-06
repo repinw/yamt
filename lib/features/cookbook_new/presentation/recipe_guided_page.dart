@@ -270,8 +270,8 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.sm,
-        AppSpacing.sm,
+        AppSpacing.xs,
+        AppSpacing.xs,
         AppSpacing.xl,
         0,
       ),

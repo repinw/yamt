@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 
 /// Minus, the count, and plus; the count never goes below one. Without
 /// [onChanged] both buttons are off and the count only shows.
@@ -55,10 +56,9 @@ class PortionStepper extends StatelessWidget {
             '$count',
             key: countKey,
             textAlign: TextAlign.center,
-            style: textTheme.titleLarge?.copyWith(
-              color: colors.ink,
-              fontWeight: FontWeight.w800,
-            ),
+            style: context
+                .graphitNumberOn(textTheme.titleLarge)
+                ?.copyWith(color: colors.ink),
           ),
         ),
         IconButton.filledTonal(

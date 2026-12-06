@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/constants/app_food_label_constants.dart';
 import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/widgets/app_card.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/features/cookbook_new/domain/cookbook_overview.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
@@ -60,7 +60,7 @@ class CookbookTemplateStrip extends StatelessWidget {
       child: IntrinsicHeight(
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: AppSpacing.sm,
+          spacing: AppSpacing.xs,
           children: [
             _StartTile(
               key: freeCookingKey,
@@ -111,52 +111,34 @@ class _StartTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = FoodLabelColors.of(context);
     final textTheme = Theme.of(context).textTheme;
-    final radius = BorderRadius.circular(AppRadius.md);
+    final radius = BorderRadius.circular(AppRadius.lg);
 
-    return ConstrainedBox(
-      constraints: const BoxConstraints(
-        minHeight: AppGraphit.stripTileMinHeight,
-      ),
-      child: SizedBox(
-        width: AppGraphit.stripStartTileWidth,
-        child: AppInkWell(
-          onTap: onTap,
-          borderRadius: radius,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: radius,
-              border: Border.all(
-                color: colors.muted,
-                width: AppFoodLabel.chipOutline,
+    return SizedBox(
+      width: AppGraphit.stripStartTileWidth,
+      child: AppInkWell(
+        onTap: onTap,
+        borderRadius: radius,
+        child: AppCard(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            spacing: AppSpacing.xs,
+            children: [
+              CircleAvatar(
+                backgroundColor: colors.tile,
+                foregroundColor: colors.ink,
+                child: Icon(icon),
               ),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                spacing: AppSpacing.xs,
-                children: [
-                  CircleAvatar(
-                    backgroundColor: colors.tile,
-                    foregroundColor: colors.ink,
-                    child: Icon(icon),
-                  ),
-                  Text(
-                    title,
-                    textAlign: TextAlign.center,
-                    style: textTheme.titleSmall?.copyWith(
-                      color: colors.ink,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  Text(
-                    caption,
-                    textAlign: TextAlign.center,
-                    style: textTheme.labelSmall?.copyWith(color: colors.muted),
-                  ),
-                ],
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                style: textTheme.titleSmall?.copyWith(color: colors.ink),
               ),
-            ),
+              Text(
+                caption,
+                textAlign: TextAlign.center,
+                style: textTheme.labelSmall?.copyWith(color: colors.muted),
+              ),
+            ],
           ),
         ),
       ),

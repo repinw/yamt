@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/constants/app_food_label_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/widgets/app_card.dart';
 
-/// Framed row of something still on its way into the Vorrat: a tilted
+/// Card row of something still on its way into the Vorrat: a
 /// picture, a name, a status, an optional [detail] line, and one button.
 class CookbookRunningCard extends StatelessWidget {
   /// Creates the row.
@@ -58,59 +58,46 @@ class CookbookRunningCard extends StatelessWidget {
     final colors = FoodLabelColors.of(context);
     final textTheme = Theme.of(context).textTheme;
     final detail = this.detail;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.card,
-        border: Border.all(color: colors.ink, width: AppFoodLabel.chipOutline),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Row(
-          spacing: AppSpacing.md,
-          children: [
-            Transform.rotate(angle: AppFoodLabel.imageTilt, child: picture),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: AppSpacing.xxs,
-                children: [
+    return AppCard(
+      child: Row(
+        spacing: AppSpacing.md,
+        children: [
+          picture,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: AppSpacing.xxs,
+              children: [
+                Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.titleMedium?.copyWith(color: colors.ink),
+                ),
+                Text(
+                  status,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.labelMedium?.copyWith(
+                    color: attention ? colors.low : colors.ink,
+                  ),
+                ),
+                if (detail != null)
                   Text(
-                    name,
+                    detail,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: textTheme.titleMedium?.copyWith(
-                      color: colors.ink,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: textTheme.labelSmall?.copyWith(color: colors.muted),
                   ),
-                  Text(
-                    status,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: textTheme.labelSmall?.copyWith(
-                      color: attention ? colors.low : colors.ink,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  if (detail != null)
-                    Text(
-                      detail,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: textTheme.labelSmall?.copyWith(
-                        color: colors.muted,
-                      ),
-                    ),
-                ],
-              ),
+              ],
             ),
-            FilledButton.tonal(
-              key: actionKey,
-              onPressed: onAction,
-              child: Text(action),
-            ),
-          ],
-        ),
+          ),
+          FilledButton.tonal(
+            key: actionKey,
+            onPressed: onAction,
+            child: Text(action),
+          ),
+        ],
       ),
     );
   }

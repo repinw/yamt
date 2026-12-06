@@ -91,10 +91,7 @@ class RecipeEditorHeader extends StatelessWidget {
             Expanded(
               child: Text(
                 l10n.cookbookGuidedPortionsQuestion,
-                style: textTheme.titleMedium?.copyWith(
-                  color: colors.ink,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: textTheme.titleMedium?.copyWith(color: colors.ink),
               ),
             ),
             PortionStepper(

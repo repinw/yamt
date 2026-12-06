@@ -24,10 +24,8 @@ class IngredientStockText extends StatelessWidget {
           : l10n.cookingStockLeft(
               ingredientStockLabel(l10n, stock.amount, stock.unit),
             ),
-      style: Theme.of(context).textTheme.labelMedium?.copyWith(
-        color: stock == null ? colors.low : colors.muted,
-        fontWeight: stock == null ? FontWeight.w700 : null,
-      ),
+      style: Theme.of(context).textTheme.labelMedium
+          ?.copyWith(color: stock == null ? colors.low : colors.muted),
     );
   }
 }
