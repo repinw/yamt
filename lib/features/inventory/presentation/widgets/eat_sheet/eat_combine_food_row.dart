@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -75,13 +76,14 @@ class EatCombineFoodRow extends StatelessWidget {
     final errorText = this.errorText;
     final amountText = Text(
       amount,
-      style: textTheme.titleMedium?.copyWith(
-        fontWeight: FontWeight.w800,
-        color: colors.ink,
-        decoration: ruler == null ? null : TextDecoration.underline,
-        decorationStyle: TextDecorationStyle.dashed,
-        decorationColor: colors.muted,
-      ),
+      style: context
+          .graphitNumberOn(textTheme.titleMedium)
+          ?.copyWith(
+            color: colors.ink,
+            decoration: ruler == null ? null : TextDecoration.underline,
+            decorationStyle: TextDecorationStyle.dashed,
+            decorationColor: colors.muted,
+          ),
     );
 
     return DecoratedBox(
@@ -101,14 +103,16 @@ class EatCombineFoodRow extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
                 child: Row(
-                  spacing: AppSpacing.sm,
+                  spacing: AppSpacing.xs,
                   children: [
                     Expanded(
                       child: Text(
                         name,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: style?.copyWith(fontWeight: FontWeight.w700),
+                        style: textTheme.titleSmall?.copyWith(
+                          color: colors.ink,
+                        ),
                       ),
                     ),
                     if (onAmountTap == null)
@@ -144,16 +148,16 @@ class EatCombineFoodRow extends StatelessWidget {
           ),
           if (isOpen && ruler != null)
             Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+              padding: const EdgeInsets.only(bottom: AppSpacing.xs),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: AppSpacing.sm,
+                spacing: AppSpacing.xs,
                 children: [?amountField, ruler],
               ),
             ),
           if (errorText != null)
             Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+              padding: const EdgeInsets.only(bottom: AppSpacing.xs),
               child: Text(
                 errorText,
                 style: textTheme.bodySmall?.copyWith(

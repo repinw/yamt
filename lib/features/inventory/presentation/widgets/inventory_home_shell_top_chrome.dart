@@ -12,7 +12,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 /// Home-shell top chrome for the inventory tab.
 class InventoryHomeShellTopChrome extends ConsumerWidget {
   /// Creates inventory top chrome.
-  const new({super.key, this.tools = const <Widget>[], this.stockCount});
+  const new({super.key, this.tools = const <Widget>[]});
 
   /// Key of the button that turns the selection into a meal.
   static const confirmSelectionKey = Key('inventory_selection_confirm');
@@ -20,26 +20,20 @@ class InventoryHomeShellTopChrome extends ConsumerWidget {
   /// Tools of the current view, placed before Einkauf.
   final List<Widget> tools;
 
-  /// Foods and meals in stock, shown as the kicker above the title.
-  final int? stockCount;
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final selectionState = ref.watch(preparedMealSelectionControllerProvider);
-    final stockCount = this.stockCount;
     return HomeShellTabTopChrome(
       // While selecting, the header holds the selection actions.
       pinned: selectionState.isSelectionMode,
       showMenu: !selectionState.isSelectionMode,
       // Only catalog foods: confirming waits for a stock food (#728).
-      kicker: selectionState.isSelectionMode
-          ? selectionState.selectedItemIds.isEmpty
-                ? l10n.preparedMealSelectionNeedsStockFood
-                : null
-          : stockCount == null
-          ? null
-          : l10n.inventoryPageKicker(stockCount),
+      kicker:
+          selectionState.isSelectionMode &&
+              selectionState.selectedItemIds.isEmpty
+          ? l10n.preparedMealSelectionNeedsStockFood
+          : null,
       title: selectionState.isSelectionMode
           ? l10n.preparedMealSelectionCount(selectionState.selectedCount)
           : l10n.inventoryPageTitle,

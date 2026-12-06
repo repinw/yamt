@@ -12,7 +12,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 
 /// Small top-right control for the day and meal of a food log.
 ///
-/// Shows "TODAY · SNACK" and opens a menu with the meal types and a date
+/// Shows "Today · Snack" and opens a menu with the meal types and a date
 /// picker from 2000 up to [today], or up to the last day that can be planned
 /// when [allowsPlanDays] is set, for a page whose save plans a later day.
 class EatWhenMenu extends StatelessWidget {
@@ -121,12 +121,11 @@ class EatWhenMenu extends StatelessWidget {
                   children: [
                     Flexible(
                       child: Text(
-                        label.toUpperCase(),
+                        label,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: AppFoodLabel.navLabelTracking,
+                          fontWeight: FontWeight.w500,
                           color: colors.ink,
                         ),
                       ),

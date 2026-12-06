@@ -4,6 +4,7 @@ import 'package:yamt/core/constants/app_food_label_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/app_fonts.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// A row of an editable food label: the nutrient name and its number input
@@ -63,7 +64,7 @@ class EatLabelInputRow extends StatelessWidget {
     final colors = FoodLabelColors.of(context);
     final textTheme = Theme.of(context).textTheme;
     final color = accent ?? (isPart ? colors.muted : colors.ink);
-    // Names in the app font, values in mono.
+    // Names in regular text, values in tabular figures.
     final base = (isPart ? textTheme.bodySmall : textTheme.bodyMedium)
         ?.copyWith(color: color);
     final isMissing = isRequired && controller.text.trim().isEmpty;
@@ -77,7 +78,7 @@ class EatLabelInputRow extends StatelessWidget {
           bottom: AppSpacing.xxs,
         ),
         child: Row(
-          spacing: AppSpacing.sm,
+          spacing: AppSpacing.xs,
           children: [
             Expanded(
               child: Text(
@@ -87,7 +88,7 @@ class EatLabelInputRow extends StatelessWidget {
                       ? FontWeight.w400
                       : accent == null
                       ? FontWeight.w500
-                      : FontWeight.w700,
+                      : FontWeight.w600,
                 ),
               ),
             ),
@@ -106,11 +107,9 @@ class EatLabelInputRow extends StatelessWidget {
                     ? TextInputAction.next
                     : TextInputAction.done,
                 cursorColor: colors.ink,
-                style: textTheme.bodySmall?.copyWith(
-                  fontFamily: AppFonts.mono,
-                  fontWeight: FontWeight.w700,
-                  color: colors.ink,
-                ),
+                style: context
+                    .graphitRegularNumberOn(textTheme.bodySmall)
+                    ?.copyWith(fontFamily: AppFonts.geist, color: colors.ink),
                 onChanged: onChanged,
                 onSubmitted: (_) => onSubmitted(),
                 onTapUpOutside: (_) =>
@@ -120,12 +119,13 @@ class EatLabelInputRow extends StatelessWidget {
                   hintText: AppLocalizations.of(context)!.eatPageAmountUnknown,
                   suffixText: unit,
                   suffixStyle: textTheme.labelSmall?.copyWith(
-                    fontFamily: AppFonts.mono,
+                    fontFamily: AppFonts.geist,
+                    fontFeatures: const [FontFeature.tabularFigures()],
                     color: colors.muted,
                   ),
                   contentPadding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm,
-                    vertical: AppSpacing.sm,
+                    horizontal: AppSpacing.xs,
+                    vertical: AppSpacing.xs,
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.zero,

@@ -3,6 +3,7 @@ import 'package:yamt/core/constants/app_food_label_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/app_fonts.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/widgets/nutrition_facts_rows.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_framed_box.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_label_title.dart';
@@ -36,9 +37,10 @@ class EatLabelTable extends StatelessWidget {
     final colors = FoodLabelColors.of(context);
     final textTheme = Theme.of(context).textTheme;
     final per100 = per100Header;
-    // Values and their column headers stay in mono so the digits line up.
+    // Values and their headers use tabular figures, so digits line up.
     final headerStyle = textTheme.labelSmall?.copyWith(
-      fontFamily: AppFonts.mono,
+      fontFamily: AppFonts.geist,
+      fontFeatures: const [FontFeature.tabularFigures()],
       fontWeight: FontWeight.w500,
       color: colors.muted,
     );
@@ -120,12 +122,13 @@ class _LabelRow extends StatelessWidget {
     final colors = FoodLabelColors.of(context);
     final textTheme = Theme.of(context).textTheme;
     final color = row.accent ?? (row.isPart ? colors.muted : colors.ink);
-    // Names in the app font, values in mono.
+    // Names in regular text, values in tabular figures.
     final nameStyle = (row.isPart ? textTheme.bodySmall : textTheme.bodyMedium)
         ?.copyWith(color: color);
     final base = (row.isPart ? textTheme.labelSmall : textTheme.bodySmall)
         ?.copyWith(
-          fontFamily: AppFonts.mono,
+          fontFamily: AppFonts.geist,
+          fontFeatures: const [FontFeature.tabularFigures()],
           fontWeight: FontWeight.w400,
           color: color,
         );
@@ -149,7 +152,7 @@ class _LabelRow extends StatelessWidget {
                       ? FontWeight.w400
                       : row.accent == null
                       ? FontWeight.w500
-                      : FontWeight.w700,
+                      : FontWeight.w600,
                 ),
               ),
             ),
@@ -169,7 +172,7 @@ class _LabelRow extends StatelessWidget {
               child: Text(
                 row.eaten,
                 textAlign: TextAlign.end,
-                style: base?.copyWith(fontWeight: FontWeight.w700),
+                style: context.graphitRegularNumberOn(base),
               ),
             ),
           ],

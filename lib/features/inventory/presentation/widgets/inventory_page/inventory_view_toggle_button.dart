@@ -19,7 +19,7 @@ class InventoryViewToggleButton extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     return HomeHeaderTool(
       symbol: Icon(
-        isShowingStock ? Icons.history_rounded : Icons.inventory_2_outlined,
+        isShowingStock ? Icons.history_rounded : Icons.inventory_2_rounded,
       ),
       label: isShowingStock
           ? l10n.inventoryViewHistory

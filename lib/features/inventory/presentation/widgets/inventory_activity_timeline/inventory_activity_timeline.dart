@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/widgets/app_responsive_viewport.dart';
+import 'package:yamt/core/widgets/app_section_header.dart';
 import 'package:yamt/features/inventory/data/'
     'inventory_activity_event_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_activity_event.dart';
@@ -85,13 +86,13 @@ class InventoryActivityTimeline extends ConsumerWidget {
     return SliverPadding(
       padding: EdgeInsets.fromLTRB(
         horizontalPadding,
-        AppSpacing.lg,
+        AppSpacing.md,
         horizontalPadding,
         AppSpacing.xl,
       ),
       sliver: SliverList.separated(
         itemCount: groupedEvents.length,
-        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.lg),
+        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
         itemBuilder: (context, index) {
           final group = groupedEvents[index];
           return _InventoryActivityDayGroup(
@@ -156,12 +157,12 @@ class _InventoryActivityDayGroup extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: Theme.of(context).textTheme.titleSmall),
-        const SizedBox(height: AppSpacing.sm),
+        AppSectionHeader(title: title),
+        const SizedBox(height: AppSpacing.xs),
         DecoratedBox(
           decoration: BoxDecoration(
-            color: colors.surface,
-            borderRadius: BorderRadius.circular(8),
+            color: colors.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(AppRadius.lg),
             border: Border.all(color: colors.outlineVariant),
           ),
           child: Column(

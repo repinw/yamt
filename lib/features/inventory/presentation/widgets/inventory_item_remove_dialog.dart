@@ -75,7 +75,7 @@ class _InventoryItemRemoveDialog extends StatelessWidget {
             onPressed: () =>
                 _close(context, InventoryItemRemovalChoice.discarded),
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.xs),
           InventoryActionPickerOptionTile(
             icon: Icons.restaurant_rounded,
             title: l10n.inventoryItemRemoveConsumeElsewhereAction,
@@ -85,7 +85,7 @@ class _InventoryItemRemoveDialog extends StatelessWidget {
             onPressed: () =>
                 _close(context, InventoryItemRemovalChoice.consumedElsewhere),
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.xs),
         ],
         InventoryActionPickerOptionTile(
           icon: Icons.close_rounded,

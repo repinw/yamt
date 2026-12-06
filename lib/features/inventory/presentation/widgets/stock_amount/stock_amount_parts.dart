@@ -145,7 +145,9 @@ class _StockAmountNutritionRowState extends State<StockAmountNutritionRow> {
             alignment: Alignment.centerLeft,
             padding: EdgeInsets.zero,
           ),
-          icon: Icon(_isOpen ? Icons.expand_less : Icons.expand_more),
+          icon: Icon(
+            _isOpen ? Icons.expand_less_rounded : Icons.expand_more_rounded,
+          ),
           label: Text(l10n.stockAmountNutrition(kcal, unit)),
         ),
         if (_isOpen)

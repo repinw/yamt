@@ -40,7 +40,7 @@ class EatPageConfirmButton extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, constraints) => Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          spacing: AppSpacing.sm,
+          spacing: AppSpacing.xs,
           children: [
             // A long label next to a second button shrinks instead of
             // overflowing.
@@ -67,16 +67,13 @@ class EatPageConfirmButton extends StatelessWidget {
                     ),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.sm,
+                        horizontal: AppSpacing.xs,
                         vertical: AppSpacing.xxs,
                       ),
                       child: Text(
                         trailingText,
                         style: Theme.of(context).textTheme.labelMedium
-                            ?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: colors.onAccent,
-                            ),
+                            ?.copyWith(color: colors.onAccent),
                       ),
                     ),
                   ),

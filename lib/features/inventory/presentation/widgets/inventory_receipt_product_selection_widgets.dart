@@ -1,10 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/utils/product_image_url.dart';
 import 'package:yamt/core/widgets/app_cached_network_image.dart';
+import 'package:yamt/core/widgets/app_macro_line.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
+import 'package:yamt/l10n/app_localizations.dart';
 
-/// Compact nutrition badges shown for a selected or suggested product.
+/// The nutrition of a selected or suggested product in one line, with the
+/// package weight before it. Shows the macro line when kcal, protein, carbs
+/// and fat are all known, and kcal alone when only they are known.
 class InventoryReceiptNutritionChips extends StatelessWidget {
   /// The inventory receipt nutrition chips.
   const new({required this.nutrition, super.key, this.leadingLabel});
@@ -17,79 +22,40 @@ class InventoryReceiptNutritionChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final chips = <Widget>[
-      if (leadingLabel case final String label when label.trim().isNotEmpty)
-        _NutritionChip(label: label.trim()),
-      if (nutrition.per100Kcal != null)
-        _NutritionChip(
-          label: '${nutrition.per100Kcal!.round()} kcal',
-          emphasized: true,
-        ),
-      if (nutrition.per100Carbs != null)
-        _NutritionChip(label: 'KH ${_formatMacro(nutrition.per100Carbs!)}'),
-      if (nutrition.per100Protein != null)
-        _NutritionChip(
-          label: 'Eiweiß ${_formatMacro(nutrition.per100Protein!)}',
-        ),
-      if (nutrition.per100Fat != null)
-        _NutritionChip(label: 'Fett ${_formatMacro(nutrition.per100Fat!)}'),
-      if (nutrition.per100Salt != null)
-        _NutritionChip(label: 'Salz ${_formatMacro(nutrition.per100Salt!)}'),
-    ];
+    final label = leadingLabel?.trim();
+    final kcal = nutrition.per100Kcal;
+    final protein = nutrition.per100Protein;
+    final carbs = nutrition.per100Carbs;
+    final fat = nutrition.per100Fat;
+    final hasLabel = label != null && label.isNotEmpty;
+    final hasMacros =
+        kcal != null && protein != null && carbs != null && fat != null;
 
-    if (chips.isEmpty) {
+    if (!hasLabel && kcal == null) {
       return const SizedBox.shrink();
     }
 
+    final theme = Theme.of(context);
     return Wrap(
       spacing: AppSpacing.xs,
-      runSpacing: AppSpacing.xs,
-      children: chips,
-    );
-  }
-
-  String _formatMacro(double value) {
-    final rounded = value.toStringAsFixed(
-      value.truncateToDouble() == value ? 0 : 1,
-    );
-    return '$rounded g';
-  }
-}
-
-class _NutritionChip extends StatelessWidget {
-  const new({required this.label, this.emphasized = false});
-
-  final String label;
-  final bool emphasized;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final background = emphasized
-        ? colors.primaryContainer
-        : colors.surfaceContainerHighest;
-    final foreground = emphasized
-        ? colors.onPrimaryContainer
-        : colors.onSurfaceVariant;
-    final borderColor = emphasized ? colors.primary : colors.outlineVariant;
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: borderColor),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-        child: Text(
-          label,
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-            color: foreground,
-            fontWeight: FontWeight.w700,
-            fontSize: 10,
+      runSpacing: AppSpacing.xxs,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        if (hasLabel)
+          Text(
+            label,
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           ),
-        ),
-      ),
+        if (hasMacros)
+          AppMacroLine(kcal: kcal, protein: protein, carbs: carbs, fat: fat)
+        else if (kcal != null)
+          Text(
+            AppLocalizations.of(context)!.commonKcalValue(kcal.round()),
+            style: context.graphitNumberStyle,
+          ),
+      ],
     );
   }
 }
@@ -100,7 +66,7 @@ class InventoryReceiptSelectionThumbnail extends StatelessWidget {
   const new({
     required this.imageUrl,
     super.key,
-    this.icon = Icons.inventory_2_outlined,
+    this.icon = Icons.inventory_2_rounded,
     this.backgroundColor,
     this.foregroundColor,
     this.dimension = 28,
@@ -132,7 +98,7 @@ class InventoryReceiptSelectionThumbnail extends StatelessWidget {
     final effectiveForeground = foregroundColor ?? colors.onSurfaceVariant;
 
     return ClipRRect(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(AppRadius.md),
       child: SizedBox.square(
         dimension: dimension,
         child: hasImage

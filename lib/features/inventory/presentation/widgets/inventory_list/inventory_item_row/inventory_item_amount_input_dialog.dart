@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 
 /// Defines inventory item amount input dialog.
@@ -116,7 +117,7 @@ class _InventoryItemAmountInputDialogState
             suffixIcon: widget.quickFillLabel == null
                 ? null
                 : Padding(
-                    padding: const EdgeInsets.only(right: 8),
+                    padding: const EdgeInsets.only(right: AppSpacing.xs),
                     child: TextButton(
                       key: const Key(
                         'inventory_item_amount_dialog_fill_button',

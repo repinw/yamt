@@ -51,14 +51,14 @@ class EatMealActionsCard extends StatelessWidget {
       actions: [
         (
           key: const Key('eat_meal_action_edit'),
-          icon: Icons.edit_outlined,
+          icon: Icons.edit_rounded,
           label: l10n.inventoryReceiptReviewEditAction,
           color: colors.ink,
           onPressed: onEdit,
         ),
         (
           key: const Key('eat_meal_action_save_template'),
-          icon: Icons.bookmark_add_outlined,
+          icon: Icons.bookmark_add_rounded,
           label: l10n.preparedMealSaveTemplateAction,
           color: colors.ink,
           onPressed: onSaveTemplate,
@@ -67,7 +67,7 @@ class EatMealActionsCard extends StatelessWidget {
         if (meal.allows(PreparedMealAction.changeWeight))
           (
             key: weightKey,
-            icon: Icons.scale_outlined,
+            icon: Icons.scale_rounded,
             label: l10n.preparedMealWeightAction,
             color: colors.ink,
             onPressed: onChangeWeight,
