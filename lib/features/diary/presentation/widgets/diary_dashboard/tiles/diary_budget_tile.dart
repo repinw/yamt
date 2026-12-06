@@ -7,12 +7,12 @@ import 'package:yamt/l10n/app_localizations.dart';
 /// The full daily budget card as a wide tile.
 const diaryBudgetTile = DiaryDashboardTile(
   spec: diaryBudgetTileSpec,
-  icon: Icons.donut_large_outlined,
+  icon: Icons.donut_large_rounded,
   label: _label,
   modes: [
     DiaryTileMode(
       id: DiaryTileModes.card,
-      icon: Icons.view_agenda_outlined,
+      icon: Icons.view_agenda_rounded,
       label: _label,
     ),
   ],

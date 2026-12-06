@@ -16,12 +16,12 @@ import 'package:yamt/l10n/app_localizations.dart';
 /// The daily TDEE the app learned, alone or against the day's goal.
 const diaryTdeeTile = DiaryDashboardTile(
   spec: diaryTdeeTileSpec,
-  icon: Icons.local_fire_department_outlined,
+  icon: Icons.speed_rounded,
   label: _label,
   modes: [
     DiaryTileMode(
       id: DiaryTileModes.number,
-      icon: Icons.pin_outlined,
+      icon: Icons.pin_rounded,
       label: _number,
     ),
     DiaryTileMode(
@@ -94,7 +94,7 @@ class _NumberView extends StatelessWidget {
       captions: [
         DiaryTileCaption(
           l10n.diaryDashboardTdeePerDay,
-          icon: Icons.local_fire_department_outlined,
+          icon: Icons.speed_rounded,
         ),
       ],
     );

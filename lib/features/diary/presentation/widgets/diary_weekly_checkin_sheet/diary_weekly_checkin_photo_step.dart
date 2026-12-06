@@ -4,8 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_sizes.dart';
-import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
+import 'package:yamt/core/widgets/app_section_header.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_weekly_checkin_photos_provider.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_weekly_checkin_sheet_controller.dart';
 import 'package:yamt/features/diary/presentation/progress_photo_capture_flow.dart';
@@ -66,7 +66,7 @@ class _DiaryWeeklyCheckInPhotoStepState
           title: l10n.diaryCheckInPhotoTitle,
           subtitle: l10n.diaryCheckInPhotoSubtitle,
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.md),
         Wrap(
           spacing: AppSpacing.xs,
           children: [
@@ -79,7 +79,7 @@ class _DiaryWeeklyCheckInPhotoStepState
               ),
           ],
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.md),
         photos.when(
           data: (photos) => _slots(l10n, photos),
           loading: () =>
@@ -184,7 +184,7 @@ class _Slot extends StatelessWidget {
                   : Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(Icons.add_a_photo_outlined),
+                        const Icon(Icons.add_a_photo_rounded),
                         Text(addLabel ?? '', style: theme.textTheme.labelLarge),
                       ],
                     ),
@@ -202,7 +202,7 @@ class _Slot extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: AppSpacing.xs,
       children: [
-        Text(kicker.toUpperCase(), style: context.graphitKickerStyle),
+        AppSectionHeader(title: kicker),
         frame,
         Text(caption ?? '–', style: theme.textTheme.bodySmall),
       ],

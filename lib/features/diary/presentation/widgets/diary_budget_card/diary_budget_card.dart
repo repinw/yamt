@@ -270,7 +270,7 @@ class _NotCountingNote extends StatelessWidget {
           spacing: AppSpacing.xs,
           children: [
             Icon(
-              Icons.spa_outlined,
+              Icons.spa_rounded,
               size: AppBudgetCard.chipIcon,
               color: colors.accentText,
             ),

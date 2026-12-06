@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/theme/graphit_text_styles.dart';
+import 'package:yamt/core/widgets/app_section_header.dart';
 
 /// One number in [DiaryWeeklyCheckInFacts].
 typedef DiaryWeeklyCheckInFact = ({
@@ -37,10 +38,7 @@ class DiaryWeeklyCheckInFacts extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      fact.kicker.toUpperCase(),
-                      style: context.graphitKickerStyle,
-                    ),
+                    AppSectionHeader(title: fact.kicker),
                     const SizedBox(height: AppSpacing.xs),
                     Text.rich(
                       TextSpan(

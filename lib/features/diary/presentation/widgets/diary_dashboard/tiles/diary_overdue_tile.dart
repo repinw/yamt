@@ -21,7 +21,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 /// weekdays. A tap opens the last of them, like the overdue plans hint.
 const diaryOverdueTile = DiaryDashboardTile(
   spec: diaryOverdueTileSpec,
-  icon: Icons.event_busy_outlined,
+  icon: Icons.event_busy_rounded,
   label: _label,
   modes: [
     DiaryTileMode(
@@ -31,7 +31,7 @@ const diaryOverdueTile = DiaryDashboardTile(
     ),
     DiaryTileMode(
       id: DiaryTileModes.days,
-      icon: Icons.calendar_view_week_outlined,
+      icon: Icons.calendar_view_week_rounded,
       label: _days,
     ),
   ],
@@ -105,7 +105,7 @@ class _DiaryOverdueTileBody extends ConsumerWidget {
               spacing: AppSpacing.xxs,
               children: [
                 Icon(
-                  Icons.event_busy_outlined,
+                  Icons.event_busy_rounded,
                   size: AppDashboard.captionIcon,
                   color: colors.low,
                 ),
@@ -122,7 +122,7 @@ class _DiaryOverdueTileBody extends ConsumerWidget {
                   args.size.columns < DiaryTileSize.s4x1.columns
                       ? l10n.diaryDashboardTileOverdue
                       : l10n.diaryDashboardOverdueDays(days.length),
-                  icon: Icons.event_busy_outlined,
+                  icon: Icons.event_busy_rounded,
                   color: colors.low,
                   wholeOnly: true,
                 ),

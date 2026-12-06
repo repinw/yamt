@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/utils/flexible_decimal_parser.dart';
+import 'package:yamt/core/widgets/app_section_header.dart';
 import 'package:yamt/features/diary/presentation/controllers/progress_photo_capture_controller.dart';
 import 'package:yamt/features/health/data/progress_photo_repository.dart';
 import 'package:yamt/features/health/domain/progress_photo.dart';
@@ -111,7 +112,6 @@ class _ProgressPhotoCaptureSheetState
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final muted = theme.colorScheme.onSurfaceVariant;
-    final kick = theme.textTheme.labelSmall?.copyWith(color: muted);
     final capture = ref.watch(progressPhotoCaptureControllerProvider);
     final saving = capture.isLoading;
     final replaces = ref.watch(progressPhotoExistsProvider(_day, _pose));
@@ -134,7 +134,7 @@ class _ProgressPhotoCaptureSheetState
               l10n.progressPhotoCaptureTitle,
               style: theme.textTheme.titleLarge,
             ),
-            Text(l10n.progressPhotoPoseLabel.toUpperCase(), style: kick),
+            AppSectionHeader(title: l10n.progressPhotoPoseLabel),
             Wrap(
               spacing: AppSpacing.xs,
               children: [
@@ -149,7 +149,7 @@ class _ProgressPhotoCaptureSheetState
                   ),
               ],
             ),
-            Text(l10n.progressPhotoDayLabel.toUpperCase(), style: kick),
+            AppSectionHeader(title: l10n.progressPhotoDayLabel),
             FilledButton.tonal(
               key: ProgressPhotoCaptureSheet.dayKey,
               onPressed: saving || widget.replacing != null
@@ -189,7 +189,7 @@ class _ProgressPhotoCaptureSheetState
               ),
             if (saving) const LinearProgressIndicator(),
             Row(
-              spacing: AppSpacing.sm,
+              spacing: AppSpacing.xs,
               children: [
                 Expanded(
                   child: FilledButton.tonal(

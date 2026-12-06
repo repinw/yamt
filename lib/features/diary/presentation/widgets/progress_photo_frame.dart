@@ -30,7 +30,7 @@ class ProgressPhotoFrame extends ConsumerWidget {
           ),
           loading: () => const SizedBox.expand(),
           error: (_, _) => Icon(
-            Icons.broken_image_outlined,
+            Icons.broken_image_rounded,
             color: colors.onSurfaceVariant,
             semanticLabel: AppLocalizations.of(context)!
                 .progressPhotoLoadFailed,

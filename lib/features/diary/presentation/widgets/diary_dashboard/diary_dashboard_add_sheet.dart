@@ -38,7 +38,7 @@ class DiaryDashboardAddSheet extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AppDashboardSheetHeading(
-          icon: Icons.add,
+          icon: Icons.add_rounded,
           label: l10n.diaryDashboardAddTile,
         ),
         for (final id in hidden)

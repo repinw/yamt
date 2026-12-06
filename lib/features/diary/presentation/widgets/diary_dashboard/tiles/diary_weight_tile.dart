@@ -23,12 +23,12 @@ import 'package:yamt/l10n/app_localizations.dart';
 /// The trend weight as a number or as a line of the recent days.
 const diaryWeightTile = DiaryDashboardTile(
   spec: diaryWeightTileSpec,
-  icon: Icons.monitor_weight_outlined,
+  icon: Icons.monitor_weight_rounded,
   label: _label,
   modes: [
     DiaryTileMode(
       id: DiaryTileModes.number,
-      icon: Icons.pin_outlined,
+      icon: Icons.pin_rounded,
       label: _number,
     ),
     DiaryTileMode(

@@ -6,8 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_steps_card_constants.dart';
 import 'package:yamt/core/domain/local_day_window.dart';
-import 'package:yamt/core/theme/app_fonts.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/widgets/app_haptic_feedback.dart';
 import 'package:yamt/core/widgets/holo_foil_card.dart';
 import 'package:yamt/features/calories/application/diary_today_provider.dart';
@@ -90,10 +90,7 @@ class DiaryStepsCard extends ConsumerWidget {
         ? l10n.diaryStepsValue(value, steps ?? 0)
         : l10n.diaryStepsOfGoal(value, numberFormat.format(goal));
     final numberAt = line.indexOf(value);
-    final quiet = textTheme.bodyMedium?.copyWith(
-      fontFamily: AppFonts.geist,
-      color: colors.muted,
-    );
+    final quiet = textTheme.bodyMedium?.copyWith(color: colors.muted);
     final radius = BorderRadius.circular(AppStepsCard.radius);
     final reached = goal != null && steps != null && steps >= goal;
     // Twice the goal sets the card on fire.
@@ -116,7 +113,7 @@ class DiaryStepsCard extends ConsumerWidget {
           spacing: AppStepsCard.goalLineGap,
           children: [
             Row(
-              spacing: AppSpacing.sm,
+              spacing: AppSpacing.xs,
               children: [
                 if (onFire)
                   const DiaryStepsFlame(key: fireKey)
@@ -140,15 +137,15 @@ class DiaryStepsCard extends ConsumerWidget {
                           TextSpan(text: line.substring(0, numberAt)),
                           TextSpan(
                             text: value,
-                            style: textTheme.titleLarge?.copyWith(
-                              fontFamily: AppFonts.geist,
-                              fontSize: AppStepsCard.value,
-                              fontWeight: FontWeight.w700,
-                              color: colors.ink,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures(),
-                              ],
-                            ),
+                            style: context
+                                .graphitRegularNumberOn(textTheme.titleLarge)
+                                ?.copyWith(
+                                  fontSize: AppStepsCard.value,
+                                  color: colors.ink,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
                           ),
                           TextSpan(
                             text: line.substring(numberAt + value.length),

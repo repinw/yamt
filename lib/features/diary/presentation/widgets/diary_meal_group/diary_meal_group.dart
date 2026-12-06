@@ -65,7 +65,6 @@ class DiaryMealGroup extends StatelessWidget {
     final theme = Theme.of(context);
     final labelStyle = theme.textTheme.labelLarge?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
-      fontWeight: FontWeight.w700,
     );
     final l10n = AppLocalizations.of(context)!;
     final numberFormat = NumberFormat.decimalPattern(

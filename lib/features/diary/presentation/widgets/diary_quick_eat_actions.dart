@@ -70,7 +70,7 @@ List<HomeActionSection> diaryQuickEatActions(
         ),
         entry(
           DiaryQuickEatSource.ai,
-          const Icon(Icons.auto_awesome_rounded),
+          const Icon(Icons.edit_note_rounded),
           l10n.diaryQuickEatSourceAi,
           l10n.diaryQuickEatAiDescription,
         ),

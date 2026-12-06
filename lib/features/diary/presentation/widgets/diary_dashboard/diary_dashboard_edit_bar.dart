@@ -50,7 +50,7 @@ class DiaryDashboardEditBar extends ConsumerWidget {
             onPressed: hasHidden
                 ? () => unawaited(showDiaryDashboardAddSheet(context, tiles))
                 : null,
-            icon: const Icon(Icons.add),
+            icon: const Icon(Icons.add_rounded),
           ),
           FilledButton(
             key: DiaryDashboardKeys.done,

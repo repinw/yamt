@@ -210,7 +210,7 @@ class _EditChrome extends StatelessWidget {
           end: 0,
           child: _EditButton(
             key: DiaryDashboardKeys.menu(tile.id),
-            icon: Icons.more_horiz,
+            icon: Icons.more_horiz_rounded,
             tooltip: l10n.diaryDashboardTileMenu,
             onTap: onMenu,
           ),
@@ -234,7 +234,7 @@ class _EditChrome extends StatelessWidget {
               },
               child: _EditButton(
                 key: DiaryDashboardKeys.resize(tile.id),
-                icon: Icons.open_in_full,
+                icon: Icons.open_in_full_rounded,
                 tooltip: l10n.diaryDashboardResizeTile,
                 alignment: AlignmentDirectional.bottomEnd,
               ),

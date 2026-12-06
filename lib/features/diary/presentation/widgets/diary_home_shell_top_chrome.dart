@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/core/utils/date_utils.dart';
 import 'package:yamt/core/widgets/home_header_tool.dart';
@@ -15,12 +14,11 @@ import 'package:yamt/features/shoppinglist/presentation/widgets/'
     'shopping_header_tool.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// Height of the bar at normal text: a one-row header, whose tools are
-/// [AppSizes.headerTool] tall, with the padding around it. Large text, or a
-/// header in two rows, makes the bar taller.
-const double _diaryTopChromeMinHeight = 68;
+/// Padding above and below the one-row header at normal text, so that the bar
+/// is [AppSizes.homeHeader] high. Large text, or a header in two rows, makes
+/// the bar taller.
 const double _diaryTopChromeVerticalPadding =
-    (_diaryTopChromeMinHeight - AppSizes.headerTool) / 2;
+    (AppSizes.homeHeader - AppSizes.headerTool) / 2;
 
 /// A count that the shopping badge shows as "99+": its widest look.
 const int _widestBadgeCount = 100;
@@ -54,10 +52,10 @@ class _DiaryTopBar extends ConsumerWidget {
     return SafeArea(
       bottom: false,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: _diaryTopChromeMinHeight),
+        constraints: const BoxConstraints(minHeight: AppSizes.homeHeader),
         child: Padding(
           padding: EdgeInsets.symmetric(
-            horizontal: compact ? AppSpacing.xs : AppSpacing.md,
+            horizontal: homeHeaderInset(compact: compact),
             vertical: _diaryTopChromeVerticalPadding,
           ),
           child: Center(

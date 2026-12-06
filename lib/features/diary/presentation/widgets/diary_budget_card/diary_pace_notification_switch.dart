@@ -46,7 +46,7 @@ class DiaryPaceNotificationSwitch extends ConsumerWidget {
         if (pace != null)
           TextButton.icon(
             key: DiaryBudgetCardKeys.paceNoticeDebugButton,
-            icon: const Icon(Icons.bug_report_outlined),
+            icon: const Icon(Icons.bug_report_rounded),
             label: Text(l10n.diaryBudgetMenuPaceNoticeDebug),
             onPressed: () => unawaited(
               controller().debugShowSoon(pace, diaryPaceNoticeTexts(l10n)),

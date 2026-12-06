@@ -12,7 +12,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 /// The kcal of each meal of the day, as bars or as a list.
 const diaryMealsTile = DiaryDashboardTile(
   spec: diaryMealsTileSpec,
-  icon: Icons.restaurant_outlined,
+  icon: Icons.restaurant_rounded,
   label: _label,
   modes: [
     DiaryTileMode(
