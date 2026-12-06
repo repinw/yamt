@@ -2,11 +2,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
+import 'package:yamt/core/widgets/app_section_header.dart';
 
 /// Shared max width for the settings content column.
 const double settingsMaxWidth = AppSizes.narrowContentMaxWidth;
-
-const _settingsTileIconSize = 34.0;
 
 /// Section wrapper for grouped settings rows.
 class SettingsSection extends StatelessWidget {
@@ -23,24 +22,16 @@ class SettingsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+      padding: const EdgeInsets.only(bottom: AppSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
             padding: const EdgeInsets.only(
               left: AppSpacing.xs,
-              bottom: AppSpacing.sm,
+              bottom: AppSpacing.xs,
             ),
-            child: Text(
-              title,
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: colors.secondary,
-                fontSize: 11,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 0.8,
-              ),
-            ),
+            child: AppSectionHeader(title: title),
           ),
           SettingsCard(
             child: Column(
@@ -50,8 +41,8 @@ class SettingsSection extends StatelessWidget {
                   if (index < children.length - 1)
                     Divider(
                       height: 1,
-                      indent: 58,
-                      color: colors.outlineVariant.withValues(alpha: 0.34),
+                      indent: SettingsTile.contentIndent,
+                      color: colors.outlineVariant,
                     ),
                 ],
               ],
@@ -127,12 +118,16 @@ class SettingsTile extends StatelessWidget {
   /// Optional leading icon color override.
   final Color? iconColor;
 
+  /// Distance from the row's left edge to its text.
+  static const double contentIndent =
+      AppSpacing.md + AppSizes.iconSmall + AppSpacing.md;
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final resolvedIconColor = iconColor ?? colors.secondary;
+    final resolvedIconColor = iconColor ?? colors.onSurface;
     final effectiveOnTap = enabled ? onTap : null;
-    final opacity = enabled ? 1.0 : 0.45;
+    final opacity = enabled ? 1.0 : AppOpacities.disabledContent;
 
     return Material(
       color: Colors.transparent,
@@ -143,19 +138,11 @@ class SettingsTile extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.md,
-              vertical: AppSpacing.sm,
+              vertical: AppSpacing.xs,
             ),
             child: Row(
               children: [
-                Container(
-                  width: _settingsTileIconSize,
-                  height: _settingsTileIconSize,
-                  decoration: BoxDecoration(
-                    color: resolvedIconColor.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(11),
-                  ),
-                  child: Icon(icon, color: resolvedIconColor, size: 18),
-                ),
+                Icon(icon, color: resolvedIconColor, size: AppSizes.iconSmall),
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Column(
@@ -166,28 +153,23 @@ class SettingsTile extends StatelessWidget {
                         title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.titleSmall
-                            ?.copyWith(fontWeight: FontWeight.w800),
+                        style: Theme.of(context).textTheme.titleSmall,
                       ),
                       if (subtitle case final subtitle?) ...[
-                        const SizedBox(height: 2),
+                        const SizedBox(height: AppSpacing.xxs),
                         Text(
                           subtitle,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(
-                                color: colors.onSurfaceVariant,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                              ),
+                              ?.copyWith(color: colors.onSurfaceVariant),
                         ),
                       ],
                     ],
                   ),
                 ),
                 if (trailing case final trailing?) ...[
-                  const SizedBox(width: AppSpacing.sm),
+                  const SizedBox(width: AppSpacing.xs),
                   trailing,
                 ],
                 if (showChevron) const SettingsChevron(),
@@ -209,8 +191,8 @@ class SettingsChevron extends StatelessWidget {
   Widget build(BuildContext context) {
     return Icon(
       Icons.chevron_right_rounded,
-      color: Theme.of(context).colorScheme.secondary,
-      size: 22,
+      color: Theme.of(context).colorScheme.onSurfaceVariant,
+      size: AppSizes.iconMedium,
     );
   }
 }
@@ -234,21 +216,21 @@ class SettingsTrailingValue extends StatelessWidget {
       children: [
         if (swatchColor case final swatchColor?) ...[
           Container(
-            width: 11,
-            height: 11,
+            width: AppSizes.settingsSwatch,
+            height: AppSizes.settingsSwatch,
             decoration: BoxDecoration(
               color: swatchColor,
               shape: BoxShape.circle,
             ),
           ),
-          const SizedBox(width: 6),
+          const SizedBox(width: AppSpacing.xs),
         ],
         Text(
           value,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: Theme.of(context).textTheme.labelMedium
-              ?.copyWith(color: colors.secondary, fontWeight: FontWeight.w800),
+              ?.copyWith(color: colors.onSurfaceVariant),
         ),
       ],
     );

@@ -81,7 +81,7 @@ class _FrameState extends State<ProfileEditSheetFrame> {
           AppSpacing.md,
           0,
           AppSpacing.md,
-          AppSpacing.lg,
+          AppSpacing.md,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -92,12 +92,7 @@ class _FrameState extends State<ProfileEditSheetFrame> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 ProfileKicker(text: widget.kicker),
-                Text(
-                  widget.title,
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
+                Text(widget.title, style: theme.textTheme.headlineSmall),
               ],
             ),
             widget.input,
@@ -145,7 +140,7 @@ class _Actions extends StatelessWidget {
       borderRadius: BorderRadius.circular(AppRadius.md),
     );
     return Row(
-      spacing: AppSpacing.sm,
+      spacing: AppSpacing.xs,
       children: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
@@ -154,7 +149,6 @@ class _Actions extends StatelessWidget {
             minimumSize: const Size(0, AppSizes.minTapTarget),
             shape: shape,
             textStyle: textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w700,
               decoration: TextDecoration.underline,
             ),
           ),
@@ -169,9 +163,7 @@ class _Actions extends StatelessWidget {
               foregroundColor: label.onAccent,
               minimumSize: const Size.fromHeight(AppSizes.minTapTarget),
               shape: shape,
-              textStyle: textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+              textStyle: textTheme.titleSmall,
             ),
             child: Text(l10n.profileEditApply),
           ),

@@ -43,14 +43,14 @@ class AccountGuestCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.md),
             FilledButton.icon(
               onPressed: isActionLoading ? null : onLinkWithGoogle,
-              icon: const Icon(Icons.link),
+              icon: const Icon(Icons.link_rounded),
               label: Text(l10n.accountPageLinkGoogle),
             ),
             const SizedBox(height: AppSpacing.xs),
             OutlinedButton.icon(
               key: AccountGuestCardKeys.linkEmailPasswordButton,
               onPressed: isActionLoading ? null : onLinkWithEmailPassword,
-              icon: const Icon(Icons.email_outlined),
+              icon: const Icon(Icons.email_rounded),
               label: Text(l10n.accountPageLinkEmailPassword),
             ),
           ],

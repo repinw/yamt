@@ -31,19 +31,19 @@ class AccountUserInfoCard extends StatelessWidget {
           children: [
             ListTile(
               contentPadding: AppInsets.zero,
-              leading: const Icon(Icons.person_outline),
+              leading: const Icon(Icons.person_outline_rounded),
               title: Text(l10n.accountPageDisplayName),
               subtitle: Text(_valueOrFallback(user.displayName)),
             ),
             ListTile(
               contentPadding: AppInsets.zero,
-              leading: const Icon(Icons.email_outlined),
+              leading: const Icon(Icons.email_rounded),
               title: Text(l10n.accountPageEmail),
               subtitle: Text(_valueOrFallback(user.email)),
             ),
             ListTile(
               contentPadding: AppInsets.zero,
-              leading: const Icon(Icons.fingerprint_outlined),
+              leading: const Icon(Icons.fingerprint_rounded),
               title: Text(l10n.accountPageUserId),
               subtitle: Text(user.uid),
             ),

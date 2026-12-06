@@ -34,17 +34,12 @@ class ProfileIdentityRow extends StatelessWidget {
         child: Row(
           children: [
             InitialTile(text: title),
-            const SizedBox(width: AppSpacing.lg),
+            const SizedBox(width: AppSpacing.md),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    title,
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
+                  Text(title, style: theme.textTheme.titleLarge),
                   if (subtitle != null && subtitle != title)
                     Text(
                       subtitle,

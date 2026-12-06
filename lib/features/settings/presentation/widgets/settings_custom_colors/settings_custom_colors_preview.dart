@@ -70,7 +70,7 @@ class _Day extends StatelessWidget {
           border: Border.all(color: colors.rule),
         ),
         child: const Padding(
-          padding: EdgeInsets.all(AppSpacing.sm),
+          padding: EdgeInsets.all(AppSpacing.xs),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: AppSpacing.xs,
@@ -136,9 +136,9 @@ class _Meal extends StatelessWidget {
         ),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
+            AppSpacing.md,
             AppSpacing.xs,
-            AppSpacing.lg,
+            AppSpacing.md,
             AppSpacing.xs,
           ),
           child: Column(
@@ -180,7 +180,7 @@ class _SnackBar extends StatelessWidget {
       color: AppCustomColor.accent,
       child: AppSnackBarCard(
         message: l10n.settingsCustomPreviewLogged,
-        icon: Icons.check_circle,
+        icon: Icons.check_circle_rounded,
         background: scheme.primaryContainer,
         foreground: scheme.onPrimaryContainer,
         actionLabel: l10n.commonUndoAction,

@@ -16,6 +16,8 @@ import 'package:yamt/features/calories/presentation/widgets/'
     'calorie_goal_calculator_sheet.dart';
 import 'package:yamt/features/calories/presentation/widgets/'
     'calorie_goal_start_dialog.dart';
+import 'package:yamt/features/health/application/health_connection_controller.dart';
+import 'package:yamt/features/health/domain/health_connection_models.dart';
 import 'package:yamt/features/settings/presentation/pages/settings_page_keys.dart';
 import 'package:yamt/features/settings/presentation/widgets/settings_appearance_section.dart';
 import 'package:yamt/features/settings/presentation/widgets/settings_health_connect_tile/settings_health_connect_tile.dart';
@@ -61,25 +63,13 @@ class SettingsPage extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        _SettingsIntro(l10n: l10n),
-                        const SizedBox(height: AppSpacing.lg),
                         const SettingsProfileCard(),
-                        const SizedBox(height: AppSpacing.lg),
+                        const SizedBox(height: AppSpacing.md),
                         SettingsSection(
                           title: l10n.settingsAccountHouseholdSectionTitle,
                           children: [_HouseholdTile(l10n: l10n)],
                         ),
-                        SettingsSection(
-                          title: l10n.settingsHealthGoalsSectionTitle,
-                          children: const [
-                            SettingsHealthConnectTile(),
-                            SettingsStepsTile(),
-                            SettingsWeekBalanceTile(),
-                            _CalorieGoalStartTile(),
-                            _CalorieGoalCalculatorTile(),
-                            _MacroGoalsTile(),
-                          ],
-                        ),
+                        const _HealthGoalsSection(),
                         SettingsAppearanceSection(reveal: revealAppearance),
                         SettingsSection(
                           title: l10n.settingsAppSectionTitle,
@@ -122,20 +112,28 @@ class SettingsPage extends ConsumerWidget {
   }
 }
 
-class _SettingsIntro extends StatelessWidget {
-  const new({required this.l10n});
-
-  final AppLocalizations l10n;
+/// Health and goals. A Health Connect row that the device cannot use sits at
+/// the bottom instead of leading the section.
+class _HealthGoalsSection extends ConsumerWidget {
+  const new();
 
   @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Text(
-      l10n.settingsManagePreferencesSubtitle,
-      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-        color: colors.onSurfaceVariant,
-        fontWeight: FontWeight.w600,
-      ),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final unsupported =
+        ref.watch(healthConnectionControllerProvider).value?.accessState ==
+        HealthDataAccessState.unsupported;
+    return SettingsSection(
+      title: l10n.settingsHealthGoalsSectionTitle,
+      children: [
+        if (!unsupported) const SettingsHealthConnectTile(),
+        const SettingsStepsTile(),
+        const SettingsWeekBalanceTile(),
+        const _CalorieGoalStartTile(),
+        const _CalorieGoalCalculatorTile(),
+        const _MacroGoalsTile(),
+        if (unsupported) const SettingsHealthConnectTile(),
+      ],
     );
   }
 }
@@ -267,7 +265,7 @@ class _HouseholdTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return SettingsTile(
       key: SettingsPageKeys.householdTile,
-      icon: Icons.groups_2_outlined,
+      icon: Icons.groups_2_rounded,
       title: l10n.settingsHouseholdTitle,
       subtitle: l10n.settingsHouseholdSubtitle,
       onTap: () => context.push(AppRoutes.homeSettingsHousehold),

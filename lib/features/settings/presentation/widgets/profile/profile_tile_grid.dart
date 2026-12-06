@@ -12,13 +12,13 @@ class ProfileTileGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
-      spacing: AppSpacing.sm,
+      spacing: AppSpacing.xs,
       children: [
         for (var index = 0; index < tiles.length; index += 2)
           IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: AppSpacing.sm,
+              spacing: AppSpacing.xs,
               children: [
                 Expanded(child: tiles[index]),
                 Expanded(

@@ -177,7 +177,7 @@ class _SettingsCustomColorsPageState
                 .select(value: value),
           ),
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.md),
       ],
     );
   }

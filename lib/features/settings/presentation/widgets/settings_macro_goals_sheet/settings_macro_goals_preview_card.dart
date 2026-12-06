@@ -1,9 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/theme/metric_accent_colors.dart';
+import 'package:yamt/core/widgets/app_card.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// Card showing live preview of calculated macro distribution and percentages.
+/// Card showing live preview of calculated macro distribution: the three
+/// amounts in their macro colours on a calm surface.
 class SettingsMacroGoalsPreviewCard extends StatelessWidget {
   /// Creates a macro goals preview card.
   const new({
@@ -49,63 +52,51 @@ class SettingsMacroGoalsPreviewCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final colors = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     final accents = MetricAccentColors.of(context);
 
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: colors.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-      ),
+    return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: AppSpacing.xs,
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
                 l10n.settingsMacroGoalsPreviewTitle,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w900,
-                  fontSize: 12,
-                  letterSpacing: 0.2,
-                ),
+                style: theme.textTheme.titleSmall,
               ),
               Text(
                 '${goalKcal.round()} kcal · '
                 '${weightKg.toStringAsFixed(0)} kg',
-                style: TextStyle(
+                style: theme.textTheme.bodySmall?.copyWith(
                   color: colors.onSurfaceVariant,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.sm),
           Row(
             children: [
               Expanded(
-                child: SettingsMacroGoalsPreviewPill(
+                child: SettingsMacroGoalsPreviewValue(
                   label: l10n.caloriesProteinLabel,
                   grams: proteinGrams,
                   percentage: proteinPct,
                   color: accents.protein,
                 ),
               ),
-              const SizedBox(width: AppSpacing.xs),
               Expanded(
-                child: SettingsMacroGoalsPreviewPill(
+                child: SettingsMacroGoalsPreviewValue(
                   label: l10n.caloriesCarbsLabel,
                   grams: carbsGrams,
                   percentage: carbsPct,
                   color: accents.carbs,
                 ),
               ),
-              const SizedBox(width: AppSpacing.xs),
               Expanded(
-                child: SettingsMacroGoalsPreviewPill(
+                child: SettingsMacroGoalsPreviewValue(
                   label: l10n.caloriesFatLabel,
                   grams: fatGrams,
                   percentage: fatPct,
@@ -114,26 +105,21 @@ class SettingsMacroGoalsPreviewCard extends StatelessWidget {
               ),
             ],
           ),
-          if (isBudgetExceeded) ...[
-            const SizedBox(height: AppSpacing.sm),
+          if (isBudgetExceeded)
             Text(
               l10n.settingsMacroGoalsWarningBudgetExceeded,
-              style: TextStyle(
-                color: colors.error,
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-              ),
+              style: theme.textTheme.bodySmall?.copyWith(color: colors.error),
             ),
-          ],
         ],
       ),
     );
   }
 }
 
-/// Pill widget rendering an individual macronutrient in the preview card.
-class SettingsMacroGoalsPreviewPill extends StatelessWidget {
-  /// Creates a macro preview pill.
+/// One macronutrient in the preview: its amount in the macro colour, its
+/// name and its share of the calorie target in muted text.
+class SettingsMacroGoalsPreviewValue extends StatelessWidget {
+  /// Creates a macro preview value.
   const new({
     required this.label,
     required this.grams,
@@ -156,50 +142,23 @@ class SettingsMacroGoalsPreviewPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final isDark = colors.brightness == Brightness.dark;
+    final theme = Theme.of(context);
+    final muted = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
 
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.xs,
-        vertical: AppSpacing.xs,
-      ),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: isDark ? 0.12 : 0.07),
-        borderRadius: BorderRadius.circular(AppRadius.sm),
-        border: Border.all(color: color.withValues(alpha: 0.2)),
-      ),
-      child: Column(
-        children: [
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: color,
-              fontSize: 10,
-              fontWeight: FontWeight.w900,
-            ),
+    return Column(
+      children: [
+        Text(
+          '${grams}g',
+          style: context.graphitStrongNumberStyle.copyWith(
+            color: color,
+            fontSize: theme.textTheme.titleMedium?.fontSize,
           ),
-          const SizedBox(height: 2),
-          Text(
-            '${grams}g',
-            style: TextStyle(
-              color: colors.onSurface,
-              fontSize: 13,
-              fontWeight: FontWeight.w900,
-            ),
-          ),
-          Text(
-            '$percentage%',
-            style: TextStyle(
-              color: colors.onSurfaceVariant,
-              fontSize: 10,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
-      ),
+        ),
+        Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: muted),
+        Text('$percentage%', style: muted),
+      ],
     );
   }
 }

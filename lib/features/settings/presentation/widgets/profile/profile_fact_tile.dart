@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/features/settings/presentation/widgets/profile/profile_kicker.dart';
 
@@ -57,7 +58,7 @@ class ProfileFactTile extends StatelessWidget {
                   Expanded(child: ProfileKicker(text: label)),
                   if (isEditable)
                     Icon(
-                      Icons.edit_outlined,
+                      Icons.edit_rounded,
                       size: AppFontSizes.bodyMedium,
                       color: colors.muted,
                     ),
@@ -65,9 +66,7 @@ class ProfileFactTile extends StatelessWidget {
               ),
               Text(
                 value,
-                style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
+                style: context.graphitNumberOn(theme.textTheme.titleLarge),
               ),
               if (note != null)
                 Text(

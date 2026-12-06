@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
+import 'package:yamt/core/widgets/app_card.dart';
 
 /// Card containing a slider to configure an individual macro multiplier (g/kg).
 class SettingsMacroGoalsMultiplierCard extends StatelessWidget {
@@ -50,42 +52,34 @@ class SettingsMacroGoalsMultiplierCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
 
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.sm,
-      ),
-      decoration: BoxDecoration(
-        color: colors.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-      ),
+    return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(label, style: const TextStyle(fontWeight: FontWeight.w800)),
-              Row(
-                children: [
-                  Text(
-                    '${grams}g ',
-                    style: TextStyle(
-                      color: colors.onSurface,
-                      fontWeight: FontWeight.w900,
+              Text(label, style: theme.textTheme.titleSmall),
+              Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(
+                      text: '${grams}g ',
+                      style: context.graphitNumberStyle.copyWith(
+                        color: colors.onSurface,
+                      ),
                     ),
-                  ),
-                  Text(
-                    '(${formatGramPerKg(multiplier)})',
-                    style: TextStyle(
-                      color: accentColor,
-                      fontWeight: FontWeight.w800,
-                      fontSize: 12,
+                    TextSpan(
+                      text: '(${formatGramPerKg(multiplier)})',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: accentColor,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ],
           ),
@@ -93,7 +87,9 @@ class SettingsMacroGoalsMultiplierCard extends StatelessWidget {
             data: SliderTheme.of(context).copyWith(
               activeTrackColor: accentColor,
               thumbColor: accentColor,
-              overlayColor: accentColor.withValues(alpha: 0.15),
+              overlayColor: accentColor.withValues(
+                alpha: AppOpacities.strongTint,
+              ),
             ),
             child: Slider(
               key: sliderKey,

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/features/settings/presentation/widgets/profile/profile_kicker.dart';
 
 /// A framed box that lists what an edit changes, with a note below.
@@ -32,7 +33,7 @@ class ProfileEffectBox extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
+          vertical: AppSpacing.xs,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -43,7 +44,7 @@ class ProfileEffectBox extends StatelessWidget {
             ),
             ...rows,
             Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.sm),
+              padding: const EdgeInsets.only(top: AppSpacing.xs),
               child: Text(
                 note,
                 style: theme.textTheme.bodySmall?.copyWith(color: label.muted),
@@ -82,7 +83,7 @@ class ProfileEffectRow extends StatelessWidget {
         ),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
         child: Row(
           spacing: AppSpacing.xs,
           children: [
@@ -94,9 +95,7 @@ class ProfileEffectRow extends StatelessWidget {
             Expanded(child: Text(label, style: theme.textTheme.bodyMedium)),
             Text(
               value,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+              style: context.graphitRegularNumberOn(theme.textTheme.bodyMedium),
             ),
           ],
         ),
