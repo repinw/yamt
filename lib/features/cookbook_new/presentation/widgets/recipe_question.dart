@@ -29,15 +29,12 @@ class RecipeQuestion extends StatelessWidget {
       spacing: AppSpacing.xs,
       children: [
         Wrap(
-          spacing: AppSpacing.sm,
+          spacing: AppSpacing.xs,
           crossAxisAlignment: WrapCrossAlignment.end,
           children: [
             Text(
               text,
-              style: textTheme.titleLarge?.copyWith(
-                color: colors.ink,
-                fontWeight: FontWeight.w800,
-              ),
+              style: textTheme.titleLarge?.copyWith(color: colors.ink),
             ),
             if (note != null)
               Text(

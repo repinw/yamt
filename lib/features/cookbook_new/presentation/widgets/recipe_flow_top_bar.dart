@@ -1,10 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 
 /// The top row of the recipe editor: a close button and a [caption] at the
-/// end, in small capitals.
+/// end.
 class RecipeFlowTopBar extends StatelessWidget {
   /// Creates the row.
   const new({
@@ -27,8 +26,8 @@ class RecipeFlowTopBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.sm,
-        AppSpacing.sm,
+        AppSpacing.xs,
+        AppSpacing.xs,
         AppSpacing.xl,
         0,
       ),
@@ -43,12 +42,10 @@ class RecipeFlowTopBar extends StatelessWidget {
           // A long caption wraps instead of running out of the row.
           Expanded(
             child: Text(
-              caption.toUpperCase(),
+              caption,
               textAlign: TextAlign.end,
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                color: FoodLabelColors.of(context).muted,
-                letterSpacing: AppGraphit.kickerTracking,
-              ),
+              style: Theme.of(context).textTheme.labelMedium
+                  ?.copyWith(color: FoodLabelColors.of(context).muted),
             ),
           ),
         ],

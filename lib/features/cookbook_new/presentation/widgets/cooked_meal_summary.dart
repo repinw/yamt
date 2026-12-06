@@ -61,10 +61,7 @@ class CookedMealSummary extends StatelessWidget {
           controller: nameController,
           textCapitalization: TextCapitalization.sentences,
           onTapUpOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
-          style: textTheme.headlineSmall?.copyWith(
-            color: colors.ink,
-            fontWeight: FontWeight.w800,
-          ),
+          style: textTheme.headlineSmall?.copyWith(color: colors.ink),
           decoration: InputDecoration(
             hintText: meal.name,
             border: UnderlineInputBorder(
@@ -72,7 +69,7 @@ class CookedMealSummary extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.md),
         if (meal.components.isNotEmpty)
           EatComponentsList(
             initiallyExpanded: true,
@@ -95,10 +92,7 @@ class CookedMealSummary extends StatelessWidget {
               Expanded(
                 child: Text(
                   l10n.cookedOpenRows(openRows),
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: colors.low,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: textTheme.bodyMedium?.copyWith(color: colors.low),
                 ),
               ),
               TextButton(

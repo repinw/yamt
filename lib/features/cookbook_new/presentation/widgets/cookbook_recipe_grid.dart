@@ -67,17 +67,19 @@ class CookbookRecipeGrid extends StatelessWidget {
       spacing: AppSpacing.xl,
       children: [
         for (var index = 0; index < recipes.length; index += 2)
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: AppSpacing.md,
-            children: [
-              Expanded(child: _card(recipes[index])),
-              Expanded(
-                child: index + 1 < recipes.length
-                    ? _card(recipes[index + 1])
-                    : const SizedBox.shrink(),
-              ),
-            ],
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: AppSpacing.md,
+              children: [
+                Expanded(child: _card(recipes[index])),
+                Expanded(
+                  child: index + 1 < recipes.length
+                      ? _card(recipes[index + 1])
+                      : const SizedBox.shrink(),
+                ),
+              ],
+            ),
           ),
       ],
     );

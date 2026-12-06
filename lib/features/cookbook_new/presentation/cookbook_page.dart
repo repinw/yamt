@@ -41,7 +41,6 @@ class CookbookPage extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final provider = cookbookControllerProvider(l10n.localeName);
     final overviewAsync = ref.watch(provider);
-    final recipeCount = overviewAsync.asData?.value.recipes.length;
     final estimating = ref.watch(recipeEstimatesControllerProvider);
 
     final body = overviewAsync.when(
@@ -102,9 +101,6 @@ class CookbookPage extends ConsumerWidget {
         slivers: [
           HomeShellTabTopChrome(
             title: l10n.homeCookbook,
-            kicker: recipeCount == null
-                ? null
-                : l10n.cookbookRecipeCount(recipeCount),
             tools: const [
               KitchenUtensilsButton(),
               ShoppingHeaderTool(onlyWithOpenEntries: true),

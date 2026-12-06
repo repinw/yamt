@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/constants/app_food_label_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/widgets/app_card.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// Where the ingredients of a recipe stand in its cook run: "Noch N offen",
@@ -55,37 +55,24 @@ class RecipeLineStatusCard extends StatelessWidget {
       key: cardKey,
       container: true,
       liveRegion: true,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: colors.card,
-          border: Border.all(
-            color: colors.ink,
-            width: AppFoodLabel.chipOutline,
-          ),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: AppSpacing.sm,
-            children: [
+      child: AppCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: AppSpacing.xs,
+          children: [
+            Text(
+              title,
+              style: textTheme.titleMedium?.copyWith(color: colors.ink),
+            ),
+            if (counts.isNotEmpty)
               Text(
-                title,
-                style: textTheme.titleMedium?.copyWith(
-                  color: colors.ink,
-                  fontWeight: FontWeight.w800,
+                counts.reduce(l10n.recipeLinesJoined),
+                style: textTheme.bodySmall?.copyWith(
+                  color: colors.muted,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
-              if (counts.isNotEmpty)
-                Text(
-                  counts.reduce(l10n.recipeLinesJoined),
-                  style: textTheme.bodySmall?.copyWith(
-                    color: colors.muted,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-            ],
-          ),
+          ],
         ),
       ),
     );

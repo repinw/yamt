@@ -23,7 +23,7 @@ class CookbookStockLine extends StatelessWidget {
     final missing = entry.missingCount;
 
     return Row(
-      spacing: AppSpacing.sm,
+      spacing: AppSpacing.xs,
       children: [
         if (inStock.length <= AppGraphit.stockSquareMaxCount)
           Row(
@@ -43,10 +43,8 @@ class CookbookStockLine extends StatelessWidget {
                 : l10n.cookbookStockMissing(missing),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: missing == 0 ? colors.muted : colors.low,
-              fontWeight: FontWeight.w700,
-            ),
+            style: Theme.of(context).textTheme.labelSmall
+                ?.copyWith(color: missing == 0 ? colors.muted : colors.low),
           ),
         ),
       ],

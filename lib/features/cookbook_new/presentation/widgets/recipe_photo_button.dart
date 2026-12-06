@@ -39,7 +39,7 @@ class RecipePhotoButton extends StatelessWidget {
     final colors = FoodLabelColors.of(context);
     final photo = this.photo;
     final recipe = original;
-    final camera = Icon(Icons.photo_camera_outlined, color: colors.ink);
+    final camera = Icon(Icons.photo_camera_rounded, color: colors.ink);
     final picture = switch (photo) {
       // Bytes that are no picture leave the camera.
       final Uint8List bytes => Image.memory(
