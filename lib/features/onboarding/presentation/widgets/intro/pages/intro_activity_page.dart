@@ -30,7 +30,7 @@ class IntroActivityPage extends StatelessWidget {
       title: l10n.introActivityTitle,
       subtitle: l10n.introActivitySubtitle,
       children: [
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.md),
         for (final option in IntroActivityOption.values)
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.xs),

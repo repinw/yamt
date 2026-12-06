@@ -86,7 +86,7 @@ class IntroFieldCard extends StatelessWidget {
                   ),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.sm,
+                      horizontal: AppSpacing.xs,
                       vertical: AppSpacing.xs,
                     ),
                     child: FittedBox(
@@ -105,7 +105,7 @@ class IntroFieldCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.xs),
           if (expand) Expanded(child: child) else child,
           if (hasError) ...[
             const SizedBox(height: AppSpacing.xs),

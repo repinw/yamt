@@ -54,7 +54,7 @@ class IntroStartDaySelector extends StatelessWidget {
             fontWeight: FontWeight.w700,
           ),
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.xs),
         IntroChoiceCard(
           key: CalorieGoalOnboardingKeys.introStartTodayChoice,
           icon: Icons.today_outlined,

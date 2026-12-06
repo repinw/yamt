@@ -85,7 +85,7 @@ class IntroSummaryResultCard extends StatelessWidget {
                 ),
                 emphasized: false,
               ),
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.xs),
               _ResultRow(
                 icon: Icons.weekend_outlined,
                 label: l10n.onboardingTrainingDaysRestResult(restDays),
