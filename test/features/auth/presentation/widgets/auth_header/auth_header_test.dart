@@ -31,10 +31,13 @@ void main() {
         _wrapWithApp(const AuthHeader(isWide: false, metrics: _metrics)),
       );
 
-      final title = tester.widget<Text>(find.text('Yamt'));
+      final title = tester.widget<Text>(find.text('yamt'));
 
       expect(find.byKey(const Key('auth_header_badge')), findsOneWidget);
-      expect(find.text('Yet Another Meal Tracker'), findsOneWidget);
+      expect(
+        find.text('Track what you eat and cook what you have.'),
+        findsOneWidget,
+      );
       expect(title.textAlign, TextAlign.center);
     });
 
@@ -45,7 +48,7 @@ void main() {
         _wrapWithApp(const AuthHeader(isWide: true, metrics: _metrics)),
       );
 
-      final title = tester.widget<Text>(find.text('Yamt'));
+      final title = tester.widget<Text>(find.text('yamt'));
 
       expect(find.byKey(const Key('auth_header_badge')), findsOneWidget);
       expect(title.textAlign, TextAlign.start);
