@@ -43,14 +43,7 @@ class HomeMenuEntry extends StatelessWidget {
               child: Icon(icon, size: AppSizes.homeMenuIcon),
             ),
             const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Text(
-                label,
-                style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
+            Expanded(child: Text(label, style: theme.textTheme.titleSmall)),
           ],
         ),
       ),

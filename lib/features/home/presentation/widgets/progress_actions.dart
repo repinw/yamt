@@ -37,7 +37,7 @@ List<HomeActionSection> progressActions(
       entries: [
         HomeActionEntry(
           key: ProgressActionKeys.weigh,
-          icon: Icons.monitor_weight_outlined,
+          icon: Icons.monitor_weight_rounded,
           title: l10n.homeActionWeigh,
           description: l10n.progressActionWeighDescription,
           onSelected: () => unawaited(
@@ -46,7 +46,7 @@ List<HomeActionSection> progressActions(
         ),
         HomeActionEntry(
           key: ProgressActionKeys.photo,
-          icon: Icons.photo_camera_outlined,
+          icon: Icons.photo_camera_rounded,
           title: l10n.progressActionPhoto,
           description: l10n.progressActionPhotoDescription,
           onSelected: () => unawaited(showProgressPhotoCapture(context)),

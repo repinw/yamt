@@ -188,12 +188,7 @@ class _ActionEntry extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      entry.title,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
+                    Text(entry.title, style: theme.textTheme.titleSmall),
                     Text(
                       entry.description,
                       style: theme.textTheme.bodySmall?.copyWith(
