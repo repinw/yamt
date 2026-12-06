@@ -728,18 +728,18 @@ void main() {
       ],
     );
 
-    expect(find.text('MEAL PREP'), findsOneWidget);
+    expect(find.text('Meal Prep'), findsOneWidget);
     expect(
       find.descendant(
         of: find.byKey(DiaryMealsSectionKeys.plannedEntryTile('curry')),
-        matching: find.text('MEAL PREP'),
+        matching: find.text('Meal Prep'),
       ),
       findsOneWidget,
     );
-    final tag = tester.widget<Text>(find.text('MEAL PREP'));
+    final tag = tester.widget<Text>(find.text('Meal Prep'));
     expect(
       tag.style?.color,
-      FoodLabelColors.of(tester.element(find.text('MEAL PREP'))).plan,
+      FoodLabelColors.of(tester.element(find.text('Meal Prep'))).plan,
     );
   });
 
@@ -1168,7 +1168,7 @@ void main() {
     expect(find.text('Oats'), findsOneWidget);
     expect(find.text('225 kcal'), findsOneWidget);
     expect(find.text('60 g'), findsOneWidget);
-    expect(find.text('3'), findsOneWidget);
+    expect(find.text('3 entries'), findsOneWidget);
     final semantics = tester.ensureSemantics();
     expect(find.bySemanticsLabel(RegExp('3 entries')), findsOneWidget);
     semantics.dispose();

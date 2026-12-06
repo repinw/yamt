@@ -105,6 +105,6 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Congratulations!'), findsOneWidget);
+    expect(find.textContaining('You reached your goal weight'), findsOneWidget);
   });
 }

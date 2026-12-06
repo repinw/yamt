@@ -69,9 +69,9 @@ final Finder _editor = find.byType(DiaryMealSharesEditor);
 AppLocalizations _l10n(WidgetTester tester) =>
     AppLocalizations.of(tester.element(find.byKey(DiaryBudgetCardKeys.menu)))!;
 
-/// The label above the parts of the day, which shows in capitals.
+/// The label above the parts of the day, in sentence case.
 Finder _kicker(WidgetTester tester) =>
-    find.text(_l10n(tester).diaryMealSharesTitle.toUpperCase());
+    find.text(_l10n(tester).diaryMealSharesTitle);
 
 void main() {
   testWidgets('opens with its heading and the pace marker switch, off', (
