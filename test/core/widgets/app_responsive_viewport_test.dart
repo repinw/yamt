@@ -70,7 +70,7 @@ void main() {
         builder: (context) {
           padding = responsivePagePadding(
             context,
-            top: AppSpacing.lg,
+            top: AppSpacing.md,
             bottom: AppSpacing.xl,
           );
           return const SizedBox.shrink();
@@ -82,7 +82,7 @@ void main() {
       padding,
       const EdgeInsets.fromLTRB(
         AppSpacing.md,
-        AppSpacing.lg,
+        AppSpacing.md,
         AppSpacing.md,
         AppSpacing.xl,
       ),

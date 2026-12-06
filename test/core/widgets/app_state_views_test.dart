@@ -35,7 +35,7 @@ void main() {
 
     expect(find.text('Could not load data.'), findsOneWidget);
     expect(find.byKey(retryKey), findsOneWidget);
-    expect(find.byIcon(Icons.error_outline), findsOneWidget);
+    expect(find.byIcon(Icons.error_outline_rounded), findsOneWidget);
 
     await tester.tap(find.byKey(retryKey));
     await tester.pump();
@@ -56,6 +56,6 @@ void main() {
     );
 
     expect(find.byIcon(Icons.wifi_tethering_error_rounded), findsOneWidget);
-    expect(find.byIcon(Icons.error_outline), findsNothing);
+    expect(find.byIcon(Icons.error_outline_rounded), findsNothing);
   });
 }
