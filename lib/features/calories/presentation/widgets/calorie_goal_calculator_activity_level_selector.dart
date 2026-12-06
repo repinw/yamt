@@ -45,7 +45,7 @@ class CalorieGoalCalculatorActivityLevelSelector extends StatelessWidget {
             onTap: () => onSelected(option),
           ),
           if (option != CalorieActivityLevelOption.values.last)
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.xs),
         ],
       ],
     );
@@ -140,11 +140,7 @@ class _ActivityLevelOptionCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      title,
-                      style: Theme.of(context).textTheme.titleSmall
-                          ?.copyWith(fontWeight: FontWeight.w700),
-                    ),
+                    Text(title, style: Theme.of(context).textTheme.titleSmall),
                     const SizedBox(height: AppSpacing.xs),
                     Text(
                       description,

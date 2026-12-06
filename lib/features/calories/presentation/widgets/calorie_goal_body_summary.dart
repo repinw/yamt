@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_routes.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/features/calories/domain/calorie_calculator_profile.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -64,7 +65,7 @@ class CalorieGoalBodySummary extends StatelessWidget {
           child: TextButton.icon(
             key: editInProfileKey,
             onPressed: () => _openProfile(context),
-            icon: const Icon(Icons.edit_outlined),
+            icon: const Icon(Icons.edit_rounded),
             label: Text(l10n.caloriesGoalBodyEditInProfile),
           ),
         ),
@@ -95,7 +96,7 @@ class _BodyRow extends StatelessWidget {
         ),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
         child: Row(
           children: [
             Expanded(
@@ -108,9 +109,7 @@ class _BodyRow extends StatelessWidget {
             ),
             Text(
               value,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+              style: context.graphitRegularNumberOn(theme.textTheme.bodyMedium),
             ),
           ],
         ),
