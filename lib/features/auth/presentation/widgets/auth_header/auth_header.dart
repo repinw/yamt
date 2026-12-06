@@ -38,6 +38,7 @@ class AuthHeader extends StatelessWidget {
               child: Icon(
                 Icons.restaurant_menu_rounded,
                 size: metrics.heroIconSize,
+                color: colors.onPrimaryContainer,
               ),
             ),
           ),
@@ -51,7 +52,7 @@ class AuthHeader extends StatelessWidget {
             height: 0.98,
           ),
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.xs),
         Text(
           l10n.authBrandSubtitle,
           textAlign: isCentered ? TextAlign.center : TextAlign.start,
