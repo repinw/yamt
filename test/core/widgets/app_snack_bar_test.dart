@@ -37,7 +37,7 @@ void main() {
     await tester.pump();
 
     expect(find.text('Saved'), findsOneWidget);
-    expect(find.byIcon(Icons.check_circle), findsOneWidget);
+    expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
     expect(find.byType(TextButton), findsNothing);
   });
 
