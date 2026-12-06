@@ -41,7 +41,7 @@ class IntroWarningNote extends StatelessWidget {
               size: AppIntroLayout.choiceIcon,
               color: colors.error,
             ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.xs),
             Expanded(
               child: Text(
                 message,

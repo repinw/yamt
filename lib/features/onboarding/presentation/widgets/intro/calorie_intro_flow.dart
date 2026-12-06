@@ -237,7 +237,7 @@ class _CalorieIntroFlowState extends ConsumerState<CalorieIntroFlow> {
               ),
             ),
             overrideBack: (context, _) => Padding(
-              padding: const EdgeInsets.only(right: AppSpacing.sm),
+              padding: const EdgeInsets.only(right: AppSpacing.xs),
               child: OutlinedButton(
                 key: CalorieGoalOnboardingKeys.introBackAction,
                 style: OutlinedButton.styleFrom(

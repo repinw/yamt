@@ -73,7 +73,7 @@ class IntroStoryPage extends StatelessWidget {
           alignment: CrossAxisAlignment.center,
         ),
         if (note != null) ...[
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.md),
           Text(
             note,
             textAlign: TextAlign.center,
