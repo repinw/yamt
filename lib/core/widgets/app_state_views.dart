@@ -28,7 +28,7 @@ class AppErrorRetryView extends StatelessWidget {
     required this.message,
     required this.retryLabel,
     this.retryButtonKey,
-    this.icon = Icons.error_outline,
+    this.icon = Icons.error_outline_rounded,
     super.key,
   });
 
@@ -72,7 +72,7 @@ class AppErrorRetryView extends StatelessWidget {
                 FilledButton.icon(
                   key: retryButtonKey,
                   onPressed: onRetry,
-                  icon: const Icon(Icons.refresh),
+                  icon: const Icon(Icons.refresh_rounded),
                   label: Text(retryLabel),
                 ),
               ],

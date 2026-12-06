@@ -119,7 +119,7 @@ class _AppColorPickerState extends State<AppColorPicker> {
       children: [
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: AppSpacing.lg,
+          spacing: AppSpacing.md,
           children: [
             wheel,
             Expanded(child: widget.besideWheel),

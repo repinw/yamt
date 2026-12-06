@@ -61,7 +61,7 @@ class AppSnackBarCard extends StatelessWidget {
             Row(
               children: [
                 Icon(icon, color: foreground, size: AppSizes.snackBarIcon),
-                const SizedBox(width: AppSpacing.sm),
+                const SizedBox(width: AppSpacing.xs),
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(

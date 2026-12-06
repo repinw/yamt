@@ -80,7 +80,7 @@ extension AppSnackBar on ScaffoldMessengerState {
           AppSnackBarTone.success => (
             colors.primaryContainer,
             colors.onPrimaryContainer,
-            Icons.check_circle,
+            Icons.check_circle_rounded,
           ),
           AppSnackBarTone.error => (
             colors.errorContainer,

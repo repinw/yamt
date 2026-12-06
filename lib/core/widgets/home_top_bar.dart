@@ -1,10 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/constants/app_sizes.dart';
+import 'package:yamt/core/widgets/home_shell_chrome.dart';
 
-const _regularHomeTopBarHeight = 76.0;
-const _compactHomeTopBarHeight = 88.0;
-const double _homeTopBarTextVerticalPadding = AppSpacing.xxl;
+const double _homeTopBarTextVerticalPadding = AppSpacing.xl;
 
 /// Largest share of the screen width that the leading tool and the tools may
 /// take together.
@@ -27,7 +26,7 @@ class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
   /// The title.
   final String title;
 
-  /// Small uppercase caption above the title, such as "23 Lebensmittel".
+  /// Small caption above the title.
   final String? kicker;
 
   /// Labeled tools at the end of the bar, usually `HomeHeaderTool`s.
@@ -58,9 +57,7 @@ class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
       return painter.height;
     }
 
-    final baseHeight = compact
-        ? _compactHomeTopBarHeight
-        : _regularHomeTopBarHeight;
+    const baseHeight = AppSizes.homeHeader;
     final kickerHeight = hasKicker
         ? lineHeight(_kickerStyle(context)) + AppSpacing.xxs
         : 0.0;
@@ -72,10 +69,8 @@ class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
   }
 
   @override
-  Size get preferredSize => Size.fromHeight(
-    preferredHeight ??
-        (compact ? _compactHomeTopBarHeight : _regularHomeTopBarHeight),
-  );
+  Size get preferredSize =>
+      Size.fromHeight(preferredHeight ?? AppSizes.homeHeader);
   @override
   Widget build(BuildContext context) {
     final kicker = this.kicker;
@@ -95,13 +90,13 @@ class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
         height: resolvedHeight,
         child: Padding(
           padding: EdgeInsets.symmetric(
-            horizontal: compact ? AppSpacing.lg : AppSpacing.xl,
+            horizontal: homeHeaderInset(compact: compact),
           ),
           child: Row(
             children: [
               if (leading case final leading?) ...[
                 _ScaledToWidth(maxWidth: toolShare, child: leading),
-                SizedBox(width: compact ? AppSpacing.xs : AppSpacing.sm),
+                const SizedBox(width: AppSpacing.xs),
               ],
               Expanded(
                 child: Column(
@@ -111,7 +106,7 @@ class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
                   children: [
                     if (kicker != null)
                       Text(
-                        kicker.toUpperCase(),
+                        kicker,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: _kickerStyle(context),
@@ -126,7 +121,7 @@ class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
                 ),
               ),
               if (tools.isNotEmpty) ...[
-                SizedBox(width: compact ? AppSpacing.xs : AppSpacing.sm),
+                const SizedBox(width: AppSpacing.xs),
                 _ScaledToWidth(
                   maxWidth: toolShare * tools.length,
                   child: Row(mainAxisSize: MainAxisSize.min, children: tools),
@@ -164,11 +159,8 @@ TextStyle? _titleStyle(BuildContext context, {required bool compact}) =>
           fontSize: compact
               ? AppFontSizes.homeTabTitleCompact
               : AppFontSizes.homeTabTitle,
-          fontWeight: FontWeight.w800,
         );
 
 TextStyle? _kickerStyle(BuildContext context) =>
-    Theme.of(context).textTheme.labelSmall?.copyWith(
-      color: Theme.of(context).colorScheme.onSurfaceVariant,
-      letterSpacing: AppGraphit.kickerTracking,
-    );
+    Theme.of(context).textTheme.labelSmall
+        ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant);
