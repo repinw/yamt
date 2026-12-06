@@ -66,7 +66,7 @@ List<HomeActionSection> inventoryAddActions(
         ),
         HomeActionEntry(
           key: InventoryAddActionKeys.ai,
-          icon: Icons.auto_awesome_rounded,
+          icon: Icons.restaurant_menu_rounded,
           title: l10n.inventoryActionAiSuggestion,
           description: l10n.inventoryAddAiDescription,
           onSelected: () => unawaited(

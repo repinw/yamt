@@ -114,6 +114,9 @@ class _HomeSlideMenuState extends State<HomeSlideMenu>
                   ),
                   top: size.height * AppSizes.homeSlideMenuGhostTop,
                   scale: AppSizes.homeSlideMenuGhostScale,
+                  borderColor: colors.outlineVariant.withValues(
+                    alpha: progress,
+                  ),
                   child: IgnorePointer(
                     child: ColoredBox(
                       color: colors.surfaceContainerHighest.withValues(
@@ -130,8 +133,8 @@ class _HomeSlideMenuState extends State<HomeSlideMenu>
                   ),
                   top: size.height * AppSizes.homeSlideMenuPageTop,
                   scale: AppSizes.homeSlideMenuPageScale,
-                  shadowColor: colors.shadow.withValues(
-                    alpha: AppOpacities.homeSlideMenuPageShadow * progress,
+                  borderColor: colors.outlineVariant.withValues(
+                    alpha: progress,
                   ),
                   child: Stack(
                     children: [
@@ -171,14 +174,14 @@ class _SlidCard extends StatelessWidget {
     required this.top,
     required this.scale,
     required this.child,
-    this.shadowColor,
+    required this.borderColor,
   });
 
   final double progress;
   final double left;
   final double top;
   final double scale;
-  final Color? shadowColor;
+  final Color borderColor;
   final Widget child;
 
   @override
@@ -186,27 +189,16 @@ class _SlidCard extends StatelessWidget {
     final radius = BorderRadius.circular(
       AppSizes.homeSlideMenuPageRadius * progress,
     );
-    final shadowColor = this.shadowColor;
     final currentScale = 1 - (1 - scale) * progress;
     return Positioned.fill(
       child: Transform(
         transform: Matrix4.translationValues(left * progress, top * progress, 0)
           ..scaleByDouble(currentScale, currentScale, 1, 1),
         child: DecoratedBox(
+          position: DecorationPosition.foreground,
           decoration: BoxDecoration(
             borderRadius: radius,
-            boxShadow: shadowColor == null
-                ? null
-                : [
-                    BoxShadow(
-                      color: shadowColor,
-                      blurRadius: AppSizes.homeSlideMenuPageShadowBlur,
-                      offset: const Offset(
-                        0,
-                        AppSizes.homeSlideMenuPageShadowOffset,
-                      ),
-                    ),
-                  ],
+            border: Border.all(color: borderColor),
           ),
           child: ClipRRect(borderRadius: radius, child: child),
         ),
