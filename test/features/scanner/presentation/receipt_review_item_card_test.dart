@@ -227,12 +227,12 @@ void main() {
       expect(find.text('1.4 g'), findsOneWidget);
       expect(find.text('KH'), findsOneWidget);
       expect(find.text('6.8 g'), findsOneWidget);
-      expect(find.text('Protein'), findsOneWidget);
+      expect(find.text('Eiweiß'), findsOneWidget);
       expect(find.text('0.8 g'), findsOneWidget);
 
       final fatX = tester.getTopLeft(find.text('Fett')).dx;
       final carbsX = tester.getTopLeft(find.text('KH')).dx;
-      final proteinX = tester.getTopLeft(find.text('Protein')).dx;
+      final proteinX = tester.getTopLeft(find.text('Eiweiß')).dx;
       expect(fatX, lessThan(carbsX));
       expect(carbsX, lessThan(proteinX));
     });
