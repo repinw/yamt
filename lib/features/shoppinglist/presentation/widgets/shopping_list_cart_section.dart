@@ -27,7 +27,6 @@ class ShoppingListCartSection extends StatelessWidget {
           l10n.shoppingListCartTitle,
           style: theme.textTheme.labelMedium?.copyWith(
             color: colors.onSurfaceVariant,
-            fontWeight: FontWeight.w700,
           ),
         ),
         const SizedBox(height: AppSpacing.xs),

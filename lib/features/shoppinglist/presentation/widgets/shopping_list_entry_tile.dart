@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_shopping_constants.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_shelf_placement.dart';
@@ -125,7 +126,7 @@ class ShoppingListEntryTile extends ConsumerWidget {
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
                         horizontal: AppSpacing.xs,
-                        vertical: AppSpacing.sm,
+                        vertical: AppSpacing.xs,
                       ),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
@@ -141,9 +142,7 @@ class ShoppingListEntryTile extends ConsumerWidget {
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             textAlign: TextAlign.center,
-                            style: theme.textTheme.labelLarge?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
+                            style: theme.textTheme.labelLarge,
                           ),
                           for (final line in [brand, reason ?? note])
                             if (line.isNotEmpty)
@@ -161,8 +160,8 @@ class ShoppingListEntryTile extends ConsumerWidget {
                   ),
                   if (markPrivate && item.isPrivate)
                     PositionedDirectional(
-                      top: AppSpacing.sm,
-                      start: AppSpacing.sm,
+                      top: AppSpacing.xs,
+                      start: AppSpacing.xs,
                       child: Icon(
                         Icons.lock_outline_rounded,
                         size: AppShopping.privateLockSize,
@@ -227,10 +226,9 @@ class _QuantityBadge extends StatelessWidget {
       child: Text(
         '${item.quantity}',
         key: ShoppingListPageKeys.tileQuantity(item.id),
-        style: theme.textTheme.labelMedium?.copyWith(
-          color: colors.onInverseSurface,
-          fontWeight: FontWeight.w700,
-        ),
+        style: context
+            .graphitRegularNumberOn(theme.textTheme.labelMedium)
+            ?.copyWith(color: colors.onInverseSurface),
       ),
     );
   }

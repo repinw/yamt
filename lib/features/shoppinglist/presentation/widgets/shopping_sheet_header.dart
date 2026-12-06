@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_shopping_constants.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_shelf_placement.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shelf/shopping_item_disc.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_page_keys.dart';
@@ -91,19 +92,19 @@ class ShoppingSheetHeader extends StatelessWidget {
             IconButton(
               tooltip: l10n.shoppingListDecreaseQuantityAction,
               onPressed: onDecrease,
-              icon: const Icon(Icons.remove_circle_outline),
+              icon: const Icon(Icons.remove_rounded),
             ),
             Text(
               '$quantity',
               key: ShoppingListPageKeys.sheetQuantity,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
+              style: context.graphitRegularNumberOn(
+                theme.textTheme.titleMedium,
               ),
             ),
             IconButton(
               tooltip: l10n.shoppingListIncreaseQuantityAction,
               onPressed: onIncrease,
-              icon: const Icon(Icons.add_circle_outline),
+              icon: const Icon(Icons.add_rounded),
             ),
           ],
         ),

@@ -48,7 +48,7 @@ class ShoppingAddInputRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Padding(
-      padding: const EdgeInsetsDirectional.only(start: AppSpacing.lg),
+      padding: const EdgeInsetsDirectional.only(start: AppSpacing.md),
       child: Row(
         children: [
           const Icon(Icons.add_rounded),
