@@ -2,6 +2,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/features/progress/domain/progress_intake.dart';
 import 'package:yamt/features/progress/presentation/widgets/progress_section_header.dart';
 import 'package:yamt/features/progress/presentation/widgets/progress_segment_bar.dart';
@@ -35,12 +36,10 @@ class ProgressWeekBudget extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                l10n
-                    .progressWeekBudgetKicker(
-                      date.format(intake.weekDays.first.day),
-                      date.format(intake.weekDays.last.day),
-                    )
-                    .toUpperCase(),
+                l10n.progressWeekBudgetKicker(
+                  date.format(intake.weekDays.first.day),
+                  date.format(intake.weekDays.last.day),
+                ),
                 style: progressKickerStyle(context),
               ),
             ),
@@ -49,10 +48,9 @@ class ProgressWeekBudget extends StatelessWidget {
                 number.format(eaten.round()),
                 number.format(goal.round()),
               ),
-              style: textTheme.labelMedium?.copyWith(
-                color: colors.ink,
-                fontWeight: FontWeight.w700,
-              ),
+              style: context
+                  .graphitRegularNumberOn(textTheme.labelMedium)
+                  ?.copyWith(color: colors.ink),
             ),
           ],
         ),

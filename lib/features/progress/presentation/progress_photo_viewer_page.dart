@@ -55,7 +55,7 @@ class ProgressPhotoViewerPage extends ConsumerWidget {
             IconButton(
               key: replaceKey,
               tooltip: l10n.progressPhotoReplace,
-              icon: const Icon(Icons.photo_camera_outlined),
+              icon: const Icon(Icons.photo_camera_rounded),
               onPressed: busy
                   ? null
                   : () => unawaited(_replace(context, photo)),
@@ -63,7 +63,7 @@ class ProgressPhotoViewerPage extends ConsumerWidget {
             IconButton(
               key: moveKey,
               tooltip: l10n.progressPhotoMove,
-              icon: const Icon(Icons.edit_calendar_outlined),
+              icon: const Icon(Icons.edit_calendar_rounded),
               onPressed: busy
                   ? null
                   : () => unawaited(moveProgressPhoto(context, ref, photo)),
@@ -71,7 +71,7 @@ class ProgressPhotoViewerPage extends ConsumerWidget {
             IconButton(
               key: deleteKey,
               tooltip: l10n.progressPhotoDelete,
-              icon: const Icon(Icons.delete_outline),
+              icon: const Icon(Icons.delete_outline_rounded),
               onPressed: busy
                   ? null
                   : () => unawaited(_delete(context, ref, photo)),
@@ -106,7 +106,7 @@ class ProgressPhotoViewerPage extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     return [
       ProgressPhotoFrame(photoId: photo.id),
-      const SizedBox(height: AppSpacing.sm),
+      const SizedBox(height: AppSpacing.xs),
       Text(
         l10n.progressPhotoViewerCaption(
           progressPhotoPoseLabel(l10n, photo.pose),

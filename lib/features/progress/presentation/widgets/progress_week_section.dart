@@ -86,9 +86,9 @@ class _WeekContent extends StatelessWidget {
             ],
           ],
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.md),
         ProgressWeekBudget(intake: intake),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.md),
         for (final day in days) ...[
           ProgressDayRow(day: day, isToday: day.day == today),
           const SizedBox(height: AppSpacing.xs),
