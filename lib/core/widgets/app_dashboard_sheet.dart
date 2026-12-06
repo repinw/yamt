@@ -22,7 +22,7 @@ Future<void> showAppDashboardSheet(
           AppSpacing.md,
           0,
           AppSpacing.md,
-          AppSpacing.lg,
+          AppSpacing.md,
         ),
         child: builder(context),
       ),
@@ -45,17 +45,10 @@ class AppDashboardSheetHeading extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Row(
-      spacing: AppSpacing.sm,
+      spacing: AppSpacing.xs,
       children: [
         Icon(icon),
-        Expanded(
-          child: Text(
-            label,
-            style: theme.textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ),
+        Expanded(child: Text(label, style: theme.textTheme.titleLarge)),
       ],
     );
   }

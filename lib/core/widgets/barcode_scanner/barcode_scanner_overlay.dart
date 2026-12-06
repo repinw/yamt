@@ -212,7 +212,7 @@ class _BarcodeScannerOverlayState extends State<BarcodeScannerOverlay>
             child: Align(
               alignment: Alignment.topRight,
               child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.lg),
+                padding: const EdgeInsets.all(AppSpacing.md),
                 child: BarcodeScannerTorchToggleButton(
                   isTorchOn: widget.isTorchOn,
                   onPressed: widget.onToggleTorch!,

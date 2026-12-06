@@ -114,7 +114,7 @@ HomeNavLabelSizes homeNavLabelSizes(
 }) {
   final tabWidth =
       (width -
-          2 * AppSpacing.lg -
+          2 * AppSpacing.md -
           AppSpacing.xs -
           AppGraphit.navActionWidth -
           2 * AppGraphit.navCapsulePadding) /
@@ -131,7 +131,7 @@ HomeNavLabelSizes homeNavLabelSizes(
   final action = _fittingSize(
     context,
     [actionWord],
-    weight: FontWeight.w700,
+    weight: FontWeight.w600,
     size: tab,
     width: AppGraphit.navActionWidth - 2 * AppGraphit.navWordGap,
   );

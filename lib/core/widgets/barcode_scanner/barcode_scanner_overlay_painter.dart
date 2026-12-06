@@ -38,6 +38,9 @@ class BarcodeScannerOverlayPainter extends CustomPainter {
   final double scale;
 
   static const double _cornerRadius = 16;
+
+  /// Rounds the ends of the scan beam.
+  static const double _beamRadius = 2;
   static const double _bracketLength = 26;
   static const double _bracketThickness = 3.5;
 
@@ -182,7 +185,7 @@ class BarcodeScannerOverlayPainter extends CustomPainter {
 
     final beamPaint = Paint()..shader = beamShader;
     canvas.drawRRect(
-      RRect.fromRectAndRadius(beamRect, const Radius.circular(2)),
+      RRect.fromRectAndRadius(beamRect, const Radius.circular(_beamRadius)),
       beamPaint,
     );
 

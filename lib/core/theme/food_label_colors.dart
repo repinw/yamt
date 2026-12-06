@@ -47,7 +47,7 @@ class FoodLabelColors extends ThemeExtension<FoodLabelColors> {
     low: Color(0xFFC2410C),
     over: Color(0xFFC85A08),
     track: Color(0xFFD6D6D1),
-    plan: Color(0xFF9C6B3C),
+    plan: Color(0xFF0E9F7B),
   );
 
   /// Dark Graphit colors.
@@ -65,7 +65,7 @@ class FoodLabelColors extends ThemeExtension<FoodLabelColors> {
     low: Color(0xFFFF7A59),
     over: Color(0xFFFF9A3C),
     track: Color(0xFF2A2B2B),
-    plan: Color(0xFFD3A272),
+    plan: Color(0xFF53F2BC),
   );
 
   /// Page background.

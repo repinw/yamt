@@ -1,3 +1,4 @@
+import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_sizes.dart';
 
 /// Sizes of the diary budget card: one big kcal number, thin lines and
@@ -157,7 +158,7 @@ abstract final class AppBudgetCard {
   static const double fadeInOffset = 6;
 
   /// Corner radius of the ledger and the week strip.
-  static const double boxRadius = 14;
+  static const double boxRadius = AppRadius.md;
 
   /// Height of one ledger row.
   static const double ledgerRow = 26;

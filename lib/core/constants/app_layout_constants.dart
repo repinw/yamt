@@ -1,21 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Shared spacing scale for layout and component padding.
+/// Shared spacing scale for layout and component padding, on a 4 grid.
 abstract final class AppSpacing {
   /// Extra-extra-small spacing.
   static const double xxs = 2;
 
+  /// Tight spacing, such as between a name and its second line.
+  static const double tight = 4;
+
   /// Extra-small spacing.
   static const double xs = 8;
 
-  /// Small spacing.
-  static const double sm = 10;
-
   /// Medium spacing.
   static const double md = 12;
-
-  /// Large spacing.
-  static const double lg = 14;
 
   /// Extra-large spacing.
   static const double xl = 16;
@@ -65,7 +62,7 @@ abstract final class AppInsets {
 
   /// Padding used by action list tiles.
   static const EdgeInsets actionTilePadding = EdgeInsets.symmetric(
-    horizontal: AppSpacing.lg,
+    horizontal: AppSpacing.md,
     vertical: AppSpacing.md,
   );
 }
@@ -79,7 +76,7 @@ abstract final class AppRadius {
   static const double sm = 8;
 
   /// Medium radius.
-  static const double md = 14;
+  static const double md = 12;
 
   /// Large radius.
   static const double lg = 16;
@@ -162,6 +159,13 @@ abstract final class AppOpacities {
   /// A weighing that the user left out of every count.
   static const double ignoredWeighing = 0.4;
 
+  /// Weak tint: a faint surface in a color, such as the soft fill of a
+  /// selected row.
+  static const double weakTint = 0.08;
+
+  /// Strong tint: a clear surface in a color, such as the fill of a badge.
+  static const double strongTint = 0.16;
+
   /// Tinted background of an icon badge.
   static const double iconBadgeBackground = 0.12;
 
@@ -170,9 +174,6 @@ abstract final class AppOpacities {
 
   /// Faded card behind the home page while the side menu is open.
   static const double homeSlideMenuGhost = 0.55;
-
-  /// Shadow under the home page while the side menu is open.
-  static const double homeSlideMenuPageShadow = 0.35;
 
   /// Background of a small tag inside a filled button, such as the calories
   /// on the eat page's confirm button.

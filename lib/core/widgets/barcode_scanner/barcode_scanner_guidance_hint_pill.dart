@@ -27,8 +27,8 @@ class BarcodeScannerGuidanceHintPill extends StatelessWidget {
             filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
             child: Container(
               padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.lg,
-                vertical: AppSpacing.sm,
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.xs,
               ),
               decoration: BoxDecoration(
                 color: Colors.black.withValues(alpha: 0.45),
@@ -39,7 +39,7 @@ class BarcodeScannerGuidanceHintPill extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const Icon(
-                    Icons.document_scanner_outlined,
+                    Icons.document_scanner_rounded,
                     color: Colors.white70,
                     size: 16,
                   ),

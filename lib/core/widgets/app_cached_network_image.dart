@@ -97,7 +97,7 @@ class AppCachedNetworkImage extends StatelessWidget {
           color: colors.surfaceContainerHighest.withValues(alpha: 0.24),
           child: Center(
             child: Icon(
-              Icons.image_outlined,
+              Icons.image_rounded,
               size: iconSize,
               color: colors.onSurfaceVariant,
             ),
