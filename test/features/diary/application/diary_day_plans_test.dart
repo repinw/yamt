@@ -75,4 +75,68 @@ void main() {
       300,
     );
   });
+
+  test('a day after a closed one offers and counts its plans', () {
+    final plans = _plans(status: DiaryDayStatus.afterClosedDay);
+
+    expect(plans.isOffered, isTrue);
+    expect(plans.counted, isTrue);
+    expect(plans.kcal, 500);
+  });
+
+  test('plans are offered but not counted when the user does not count '
+      'them', () {
+    for (final status in [
+      DiaryDayStatus.today,
+      DiaryDayStatus.afterClosedDay,
+    ]) {
+      final plans = _plans(status: status, userCounts: false);
+
+      expect(plans.isOffered, isTrue, reason: '$status');
+      expect(plans.counted, isFalse, reason: '$status');
+      expect(plans.kcal, 500, reason: '$status');
+    }
+  });
+
+  test('a past or planned day neither offers nor counts, whatever the user '
+      'chose', () {
+    for (final status in [DiaryDayStatus.past, DiaryDayStatus.planned]) {
+      for (final userCounts in [true, false]) {
+        final plans = _plans(status: status, userCounts: userCounts);
+
+        expect(plans.isOffered, isFalse, reason: '$status $userCounts');
+        expect(plans.counted, isFalse, reason: '$status $userCounts');
+        expect(plans.kcal, 0, reason: '$status $userCounts');
+        expect(plans.protein, 0, reason: '$status $userCounts');
+      }
+    }
+  });
+
+  test('a day that is not offerable offers and counts nothing', () {
+    for (final status in DiaryDayStatus.values) {
+      final plans = _plans(status: status, offerable: false);
+
+      expect(plans.isOffered, isFalse, reason: '$status');
+      expect(plans.counted, isFalse, reason: '$status');
+      expect(plans.kcal, 0, reason: '$status');
+    }
+  });
+
+  test('reminders with open nutrition stay out of every sum', () {
+    final reminder = _plan(900).copyWith(nutritionPending: true);
+
+    final plans = _plans(
+      status: DiaryDayStatus.today,
+      plans: [reminder, _plan(300)],
+    );
+
+    expect(plans.kcal, 300);
+    expect(plans.protein, 10);
+    expect(plans.carbs, 20);
+    expect(plans.fat, 5);
+    expect(
+      _plans(status: DiaryDayStatus.afterClosedDay, plans: [reminder]).counted,
+      isFalse,
+    );
+  });
 }

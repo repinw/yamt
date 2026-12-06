@@ -117,6 +117,94 @@ void main() {
     });
   });
 
+  group('plans by status', () {
+    const plans = DiaryDayPlans(
+      isOffered: true,
+      counted: true,
+      kcal: 300,
+      protein: 10,
+      carbs: 50,
+      fat: 5,
+    );
+    const offeredOnly = DiaryDayPlans(
+      isOffered: true,
+      counted: false,
+      kcal: 300,
+      protein: 10,
+      carbs: 50,
+      fat: 5,
+    );
+    const none = DiaryDayPlans(
+      isOffered: false,
+      counted: false,
+      kcal: 0,
+      protein: 0,
+      carbs: 0,
+      fat: 0,
+    );
+
+    test('counted plans on today are offered, counted and included', () {
+      final data = _data(plans: plans);
+
+      expect(data.offersPlans, isTrue);
+      expect(data.countsPlans, isTrue);
+      expect(data.countedPlannedKcal, 300);
+      expect(data.isPlannedDay, isFalse);
+      expect(data.includesPlans, isTrue);
+    });
+
+    test('offered but uncounted plans add nothing and are not included', () {
+      final data = _data(plans: offeredOnly);
+
+      expect(data.offersPlans, isTrue);
+      expect(data.countsPlans, isFalse);
+      expect(data.countedPlannedKcal, 0);
+      expect(data.includesPlans, isFalse);
+    });
+
+    test('a day without plans offers, counts and adds nothing', () {
+      for (final given in <DiaryDayPlans?>[null, none]) {
+        final data = _data(plans: given);
+
+        expect(data.offersPlans, isFalse);
+        expect(data.countsPlans, isFalse);
+        expect(data.countedPlannedKcal, 0);
+        expect(data.includesPlans, isFalse);
+      }
+    });
+
+    test('a planned day includes its plans but adds 0 on top', () {
+      final data = _data(status: DiaryDayStatus.planned, plans: none);
+
+      expect(data.isPlannedDay, isTrue);
+      expect(data.offersPlans, isFalse);
+      expect(data.countedPlannedKcal, 0);
+      expect(data.includesPlans, isTrue);
+      expect(data.leftKcal, 1000);
+    });
+
+    test('past and after-closed-day follow the plans they are given', () {
+      expect(
+        _data(status: DiaryDayStatus.past, plans: none).includesPlans,
+        isFalse,
+      );
+      expect(
+        _data(
+          status: DiaryDayStatus.afterClosedDay,
+          plans: plans,
+        ).includesPlans,
+        isTrue,
+      );
+      expect(
+        _data(
+          status: DiaryDayStatus.afterClosedDay,
+          plans: plans,
+        ).countedPlannedKcal,
+        300,
+      );
+    });
+  });
+
   group('paceKcal', () {
     final day = DateTime(2026, 4, 27);
 
