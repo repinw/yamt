@@ -236,7 +236,7 @@ void main() {
       );
       await tap(tester, KochmodusCardAnswers.shopKey);
       await tap(tester, KochmodusCardAnswers.ignoreKey);
-      expect(badge('a', Icons.shopping_cart_outlined), findsOneWidget);
+      expect(badge('a', Icons.shopping_cart_rounded), findsOneWidget);
       expect(badge('b', Icons.remove_rounded), findsOneWidget);
       expect(badge('c', Icons.check_rounded), findsNothing);
 

@@ -111,7 +111,7 @@ void main() {
         ),
       );
       // The line is the kicker, the question the title.
-      expect(find.text('750 G HACK'), findsOneWidget);
+      expect(find.text('750 g Hack'), findsOneWidget);
       expect(find.text(sheetL10n(tester).kochmodusPickerTitle), findsOne);
       expect(find.text(sheetL10n(tester).cookPickerHint), findsOneWidget);
 
@@ -168,14 +168,8 @@ void main() {
 
         expect(find.byKey(KochmodusItemPickerSheet.suggestedKey), findsOne);
         expect(find.byKey(KochmodusItemPickerSheet.allKey), findsOne);
-        expect(
-          find.text(l10n.kochmodusPickerSuggested.toUpperCase()),
-          findsOneWidget,
-        );
-        expect(
-          find.text(l10n.kochmodusPickerAll.toUpperCase()),
-          findsOneWidget,
-        );
+        expect(find.text(l10n.kochmodusPickerSuggested), findsOneWidget);
+        expect(find.text(l10n.kochmodusPickerAll), findsOneWidget);
         expect(row('a'), findsOneWidget);
         expect(row('x'), findsOneWidget);
         expect(row('y'), findsOneWidget);

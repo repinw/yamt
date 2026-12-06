@@ -54,10 +54,7 @@ void main() {
       await open(tester, _run());
       final l10n = harness.l10n(tester);
 
-      expect(
-        find.text(l10n.kochmodusGuideProgress(1, 3).toUpperCase()),
-        findsOneWidget,
-      );
+      expect(find.text(l10n.kochmodusGuideProgress(1, 3)), findsOneWidget);
       expect(find.text(_steps[0]), findsOneWidget);
       expect(find.text(_steps[1]), findsNothing);
       // No time in it, so no timer button; the first step goes back to the
@@ -82,10 +79,7 @@ void main() {
 
       await tester.tap(find.byKey(KochmodusGuideStep.nextKey));
       await harness.idle(tester);
-      expect(
-        find.text(l10n.kochmodusGuideProgress(2, 3).toUpperCase()),
-        findsOneWidget,
-      );
+      expect(find.text(l10n.kochmodusGuideProgress(2, 3)), findsOneWidget);
       expect(find.text(_steps[1]), findsOneWidget);
       expect((await harness.storedRun(tester, 'recipe-t1')).guideStep, 1);
 

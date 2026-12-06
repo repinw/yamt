@@ -123,10 +123,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.byKey(KochmodusItemPickerSheet.suggestedKey), findsNothing);
-      expect(
-        find.text(l10n.kochmodusPickerSuggested.toUpperCase()),
-        findsNothing,
-      );
+      expect(find.text(l10n.kochmodusPickerSuggested), findsNothing);
     });
   });
 
@@ -286,11 +283,8 @@ void main() {
       await openPicker(tester, other: otherRun({'rice': 800}));
       final l10n = harness.l10n(tester);
 
-      expect(
-        find.text(l10n.kochmodusPickerSuggested.toUpperCase()),
-        findsOneWidget,
-      );
-      expect(find.text(l10n.kochmodusPickerAll.toUpperCase()), findsOneWidget);
+      expect(find.text(l10n.kochmodusPickerSuggested), findsOneWidget);
+      expect(find.text(l10n.kochmodusPickerAll), findsOneWidget);
       expect(
         find.byKey(KochmodusItemPickerSheet.rowKey('noodles')),
         findsOneWidget,
