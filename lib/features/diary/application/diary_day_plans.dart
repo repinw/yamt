@@ -3,8 +3,9 @@ import 'package:yamt/features/diary/application/diary_day_dashboard_data.dart';
 
 /// What the plans of one diary day mean for what the screen shows: whether
 /// they are on offer to count ("Nach Plan") and whether the user counts them.
-/// The offer follows the day's status. Everything that adds open plans to a
-/// number reads this value, so the meal headings and the budget card agree.
+/// The offer follows the day's status, which the dashboard data computes
+/// once. Everything that adds open plans to a number reads this value, so the
+/// meal headings and the budget card agree.
 ///
 /// A planned day never offers them: its plans are the day itself, and the
 /// dashboard already counts them in its meal totals, bars and balance.
@@ -19,9 +20,8 @@ class DiaryDayPlans {
     required this.fat,
   });
 
-  /// The plans of [data] on a day with [status]. [offerable] is false for a
-  /// day without a "Nach Plan" chip; [userCounts] is the user's choice to
-  /// count the plans.
+  /// The plans of [data]. [offerable] is false for a day without a "Nach
+  /// Plan" chip; [userCounts] is the user's choice to count the plans.
   ///
   /// The plans are on offer on today and on a day after a closed one, when
   /// they carry kcal. A past day's plans are overdue and a planned day's
@@ -29,7 +29,6 @@ class DiaryDayPlans {
   /// counts there.
   factory of(
     DiaryDayDashboardData data, {
-    required DiaryDayStatus status,
     required bool offerable,
     required bool userCounts,
   }) {
@@ -41,7 +40,7 @@ class DiaryDayPlans {
     final isOffered =
         offerable &&
         plans.isNotEmpty &&
-        switch (status) {
+        switch (data.status) {
           DiaryDayStatus.past || DiaryDayStatus.planned => false,
           DiaryDayStatus.today || DiaryDayStatus.afterClosedDay => true,
         };

@@ -35,7 +35,6 @@ DiaryDayPlans _plans({
     plannedEntries: plans ?? [_plan(300), _plan(200)],
     status: status,
   ).data!,
-  status: status,
   offerable: offerable,
   userCounts: userCounts,
 );

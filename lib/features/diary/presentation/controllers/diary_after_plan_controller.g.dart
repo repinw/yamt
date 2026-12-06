@@ -146,7 +146,7 @@ final class DiaryDayPlansProvider
   }
 }
 
-String _$diaryDayPlansHash() => r'867ee5baca79e0ed391d479c748401c619b2ceaa';
+String _$diaryDayPlansHash() => r'5ad78d8582bb8a0e6f484f20170df23d1b028fa6';
 
 /// The plans of [day], counted when the user counts them; null while the
 /// day loads. A practice day and a scheduled restart have no "Nach Plan"
