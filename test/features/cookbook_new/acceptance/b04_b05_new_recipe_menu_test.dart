@@ -167,7 +167,8 @@ void main() {
 
       await app.tapText(tester, 'Aus Link');
 
-      expect(fieldWithHint('https://www.chefkoch.de/...'), findsOneWidget);
+      // lib/core/theme/CRITERIA.md M6: the hint ends with "…", not "...".
+      expect(fieldWithHint('https://www.chefkoch.de/…'), findsOneWidget);
     });
 
     testWidgets('Rezeptidee opens the recipe idea', (tester) async {
