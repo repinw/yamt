@@ -415,7 +415,7 @@ and feature description docs. This is product-facing; architecture rules stay in
   Days before the first goal are left out, since the calendar cannot open
   them.
 - Weekly check-in prompts and success/hint cards.
-- Side menu from the menu button on the left of every tab header ("Menü"). The page slides to the right as a
+- Side menu from the menu button on the left of every tab header ("Menü"), at the same place on every tab. The page slides to the right as a
   shrunken card and the menu shows behind it: the user, then Profile,
   household (You), kitchen utensils, shopping list (Kitchen),
   settings, appearance, about (App), and "Link account" for guests at the
@@ -511,7 +511,8 @@ and feature description docs. This is product-facing; architecture rules stay in
   up to more than the goal. Above a BMI of 25 only 40 percent
   of the extra weight counts (adjusted body weight), so heavy users get
   realistic targets. Those users see the adjusted weight and a medical
-  disclaimer on the onboarding summary and in the macro settings. No training
+  disclaimer on the onboarding summary and in the macro settings. There the
+  long note shows a few lines and "Mehr" opens it; "Weniger" closes it again. No training
   days are preset.
 - The body weight for the protein and fat targets follows the user week by
   week. Each 7-day check-in saves the trend weight of its last day, and a
@@ -669,7 +670,7 @@ and feature description docs. This is product-facing; architecture rules stay in
 ## Inventory
 
 - The Vorrat is one flat list of foods and prepared meals. The header shows
-  "Vorrat" with the count of foods and meals in stock above it. Next to the
+  "Vorrat" with no count above it. Next to the
   search field sit "Sortieren" and a Liste/Kacheln button; Kacheln shows a
   grid of small tiles for a quick overview. While the list scrolls, the
   header scrolls away and the search row with both buttons stays at the top;
@@ -1076,7 +1077,7 @@ and feature description docs. This is product-facing; architecture rules stay in
 
 - The Kochbuch tab shows three sections: "Läuft" lists the household's cook
   runs (picture, name, status, "du" or the member's name with the start
-  time, "Weiter"), and below them, under "Aus der alten Version · N offen",
+  time, "Weiter"), and below them, under no heading of their own,
   Vorrat meals that are still in the pot or have open rows, newest first;
   "Ohne Rezept" is a horizontal strip that starts with the tile "Frei kochen"
   ("Zutaten sagen oder schreiben") and the tile "Neue Vorlage" ("aus dem Vorrat
@@ -1088,7 +1089,7 @@ and feature description docs. This is product-facing; architecture rules stay in
   food, the low color when it is missing, followed by "Alles da" or the missing
   count.
 - A recipe card shows its AI estimate, with protein, carbohydrates and fat in
-  their colours beside the kcal. It says nothing about the Vorrat: no "Alles
+  their colours beside the kcal. No heading of the Kochbuch shows a count. It says nothing about the Vorrat: no "Alles
   da", no "N fehlen", no squares. A tap opens the recipe page; the card has no
   cook button.
 - A food that names no amount, such as "Salz" or "Pfeffer", counts as there
@@ -1126,7 +1127,7 @@ and feature description docs. This is product-facing; architecture rules stay in
 - "Rezeptidee" asks in three rows without a title: "Vorrat zuerst" (on by
   default) with "Unbedingt rein", "Wünsche" as pills, and the stored "Bloß
   nicht" list (see AI Chef), then "Rezept vorschlagen". While we put the
-  recipe together, a calm wait shows; closing the sheet drops the idea. If
+  recipe together, one status sentence shows; closing the sheet drops the idea. If
   it fails, the sheet says "Wir konnten gerade kein Rezept zusammenstellen."
   with "Erneut versuchen". The idea then opens in a tall window as a normal
   recipe: name, portions, ingredients with kcal and macros, steps. The values
@@ -1725,7 +1726,7 @@ and feature description docs. This is product-facing; architecture rules stay in
   cooking used. "Verwerfen" in the menu gives everything back and offers an
   undo; a food that was added to the Vorrat for this cooking and that nobody
   uses is deleted again.
-- "Guten Appetit!" follows: one sentence per meal ("8 Stück Pfannkuchen liegen
+- "Guten Appetit" follows: one sentence per meal ("8 Stück Pfannkuchen liegen
   jetzt im Vorrat.", with portions or cans, "Dose" and "Dosen" for cans), and
   "Das Rezept steht jetzt auch im Kochbuch." for free cooking saved as a
   recipe. "Jetzt essen" opens the page of the first meal in the Vorrat, and
@@ -1892,7 +1893,9 @@ and feature description docs. This is product-facing; architecture rules stay in
 
 - Profile card and account entry point.
 - Household management entry point.
-- Health connection entry point.
+- Health connection entry point. Where the device cannot use Health Connect,
+  its row sits at the bottom of the section "Gesundheit und Ziele". The page
+  has no subtitle under its title.
 - Calorie goal-start and calorie calculator entry points.
 - Design: System (default), Light, Dark, or Individuell, as segments under
   Darstellung. A tap switches the app at once. The choice is saved on the
@@ -1904,7 +1907,7 @@ and feature description docs. This is product-facing; architecture rules stay in
   the kcal number and bar, links, selected chips such as training days) and
   the home-screen widget's kcal value and bar. In these designs macro,
   plan, weight, activity, and onboarding chapter colors are fixed; the plan
-  color is brown. A plan color picked under the earlier "Plan-Farbe" row (never
+  color is teal. A plan color picked under the earlier "Plan-Farbe" row (never
   released) is dropped on purpose; own plan colors live in Individuell.
 - Individuell: the first switch asks "Worauf aufbauen?" with a sample of
   Hell and Dunkel; the own colors start as a copy of that design with the
