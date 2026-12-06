@@ -214,7 +214,7 @@ void main() {
   ) async {
     await _pump(tester, _recipe(estimate: _estimate()));
 
-    expect(find.text('PREPARATION'), findsOneWidget);
+    expect(find.text('Preparation'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Cook the pasta.'), 200);
     expect(find.text('Cook the pasta.'), findsOneWidget);
   });
@@ -222,7 +222,6 @@ void main() {
   testWidgets('shows no "Preparation" without steps', (tester) async {
     await _pump(tester, _recipe(estimate: _estimate(), steps: const []));
 
-    expect(find.text('PREPARATION'), findsNothing);
     expect(find.text('Preparation'), findsNothing);
   });
 
