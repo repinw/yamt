@@ -11,6 +11,7 @@ import 'package:yamt/features/calories/domain/burn_week_run_state.dart';
 import 'package:yamt/features/calories/domain/calorie_calculator_profile.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/domain/calorie_week_balance.dart';
+import 'package:yamt/features/calories/domain/diary_day_status.dart';
 import 'package:yamt/features/calories/domain/week_balance_mode.dart';
 import 'package:yamt/features/diary/application/diary_balance_provider.dart';
 import 'package:yamt/features/diary/application/diary_day_dashboard_data.dart';
@@ -208,7 +209,11 @@ Future<DiaryBalanceCardData> _resolveBalanceData({
       weekOverview: weekOverview,
       selectedDayEntries: entries,
       plannedEntries: const <CalorieEntry>[],
-      countsPlans: false,
+      status: DiaryDayStatus.of(
+        day: selectedDay,
+        today: now,
+        isPreviousDayClosed: weekOverview.isPreviousDayClosed,
+      ),
       runState: runState,
       mealSections: buildDiaryDashboardMealSections(
         entries,

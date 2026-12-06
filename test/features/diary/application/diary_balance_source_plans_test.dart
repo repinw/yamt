@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/domain/meal_type.dart';
+import 'package:yamt/features/calories/domain/diary_day_status.dart';
 import 'package:yamt/features/calories/domain/quick_calorie_entry.dart';
 import 'package:yamt/features/diary/application/diary_balance_provider.dart';
 
@@ -26,7 +27,9 @@ void main() {
         dayTotals: const [0, 0, 0, 0, 0, 0, 200],
       ),
       plannedEntries: [plan],
-      countsPlans: countsPlans,
+      status: countsPlans
+          ? DiaryDayStatus.planned
+          : DiaryDayStatus.afterClosedDay,
     ).data!;
     return DiaryBalanceSource.fromDashboardData(data)
         .resolve(now: now)

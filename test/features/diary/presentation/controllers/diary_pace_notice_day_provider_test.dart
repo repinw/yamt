@@ -4,6 +4,7 @@ import 'package:yamt/core/device/local_notifications.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/features/auth/data/user_data_key_session.dart';
+import 'package:yamt/features/calories/domain/diary_day_status.dart';
 import 'package:yamt/features/diary/application/diary_balance_provider.dart';
 import 'package:yamt/features/diary/application/diary_burn_week_balance/diary_balance_loaded_metrics.dart';
 import 'package:yamt/features/diary/application/diary_burn_week_balance/diary_daily_balance_metrics.dart';
@@ -37,6 +38,7 @@ DiaryBalanceCardData _loaded({bool isPauseDay = false, double eaten = 0}) =>
     DiaryBalanceCardData.loaded(
       loadedMetrics: DiaryBalanceLoadedMetrics(
         selectedDay: _today,
+        status: DiaryDayStatus.today,
         daily: _daily(1588, eaten: eaten),
         state: DiaryBalanceLoadedState(
           isPauseDay: isPauseDay,

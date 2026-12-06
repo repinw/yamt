@@ -11,7 +11,7 @@ part of 'diary_balance_card_provider.dart';
 /// The resolved balance of [day], read by the budget card and the home
 /// widget, so both show the same numbers and move to the new day together.
 /// The card adds today's open plans on top when the user counts them
-/// (`diaryOpenPlansProvider`); the home widget shows what was eaten. `null`
+/// (`diaryDayPlansProvider`); the home widget shows what was eaten. `null`
 /// while the day's dashboard has not loaded yet.
 ///
 /// Lives in `presentation/` because it derives from the dashboard
@@ -23,7 +23,7 @@ final diaryBalanceCardProvider = DiaryBalanceCardFamily._();
 /// The resolved balance of [day], read by the budget card and the home
 /// widget, so both show the same numbers and move to the new day together.
 /// The card adds today's open plans on top when the user counts them
-/// (`diaryOpenPlansProvider`); the home widget shows what was eaten. `null`
+/// (`diaryDayPlansProvider`); the home widget shows what was eaten. `null`
 /// while the day's dashboard has not loaded yet.
 ///
 /// Lives in `presentation/` because it derives from the dashboard
@@ -40,7 +40,7 @@ final class DiaryBalanceCardProvider
   /// The resolved balance of [day], read by the budget card and the home
   /// widget, so both show the same numbers and move to the new day together.
   /// The card adds today's open plans on top when the user counts them
-  /// (`diaryOpenPlansProvider`); the home widget shows what was eaten. `null`
+  /// (`diaryDayPlansProvider`); the home widget shows what was eaten. `null`
   /// while the day's dashboard has not loaded yet.
   ///
   /// Lives in `presentation/` because it derives from the dashboard
@@ -102,7 +102,7 @@ String _$diaryBalanceCardHash() => r'e422579d44984b4119c06f15dce362507e04b0c9';
 /// The resolved balance of [day], read by the budget card and the home
 /// widget, so both show the same numbers and move to the new day together.
 /// The card adds today's open plans on top when the user counts them
-/// (`diaryOpenPlansProvider`); the home widget shows what was eaten. `null`
+/// (`diaryDayPlansProvider`); the home widget shows what was eaten. `null`
 /// while the day's dashboard has not loaded yet.
 ///
 /// Lives in `presentation/` because it derives from the dashboard
@@ -122,7 +122,7 @@ final class DiaryBalanceCardFamily extends $Family
   /// The resolved balance of [day], read by the budget card and the home
   /// widget, so both show the same numbers and move to the new day together.
   /// The card adds today's open plans on top when the user counts them
-  /// (`diaryOpenPlansProvider`); the home widget shows what was eaten. `null`
+  /// (`diaryDayPlansProvider`); the home widget shows what was eaten. `null`
   /// while the day's dashboard has not loaded yet.
   ///
   /// Lives in `presentation/` because it derives from the dashboard

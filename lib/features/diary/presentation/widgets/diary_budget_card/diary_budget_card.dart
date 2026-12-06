@@ -123,9 +123,7 @@ class DiaryBudgetCard extends StatelessWidget {
                     padding: const EdgeInsetsDirectional.only(
                       end: AppBudgetCard.dayTypeHitOverhang,
                     ),
-                    child: DiaryBudgetLastRow(
-                      showAfterPlan: data.openPlans != null,
-                    ),
+                    child: DiaryBudgetLastRow(showAfterPlan: data.offersPlans),
                   ),
                 ],
               ),

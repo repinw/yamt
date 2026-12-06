@@ -18,7 +18,7 @@ List<DiaryMealKcal>? diaryMealKcals(Ref ref, DateTime day) {
   );
   if (sections == null) return null;
   final withOpenPlans = ref.watch(
-    diaryOpenPlansProvider(day).select((plans) => plans?.counted ?? false),
+    diaryDayPlansProvider(day).select((plans) => plans?.counted ?? false),
   );
   return diaryMealKcalsOf(sections, withOpenPlans: withOpenPlans);
 }

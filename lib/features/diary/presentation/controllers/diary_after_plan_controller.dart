@@ -1,6 +1,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
-import 'package:yamt/features/diary/application/diary_open_plans.dart';
+import 'package:yamt/features/calories/domain/diary_day_status.dart';
+import 'package:yamt/features/diary/application/diary_day_plans.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_balance_card_provider.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_day_dashboard_controller.dart';
 
@@ -18,21 +19,27 @@ class DiaryAfterPlanController extends _$DiaryAfterPlanController {
   void toggle() => state = !state;
 }
 
-/// The open plans of [day], counted when the user counts them; null when the
-/// day offers none. A practice day and a scheduled restart have no "Nach
-/// Plan" chip, so they offer none either: the budget card and the meal
-/// headings both follow this one answer.
+/// The plans of [day], counted when the user counts them; null while the
+/// day loads. A practice day and a scheduled restart have no "Nach Plan"
+/// chip, so they offer none: the budget card and the meal headings both
+/// follow this one answer.
 @riverpod
-DiaryOpenPlans? diaryOpenPlans(Ref ref, DateTime day) {
+DiaryDayPlans? diaryDayPlans(Ref ref, DateTime day) {
   final data = ref.watch(diaryDayDashboardControllerProvider(day)).data;
   if (data == null) return null;
   final card = ref.watch(diaryBalanceCardProvider(day));
-  if (card?.practiceDay != null || card?.scheduledRestart != null) {
-    return null;
-  }
-  return DiaryOpenPlans.of(
+  return DiaryDayPlans.of(
     data,
-    today: ref.watch(clockProvider)(),
-    counted: ref.watch(diaryAfterPlanControllerProvider),
+    status: DiaryDayStatus.of(
+      day: data.selectedDay,
+      today: ref.watch(clockProvider)(),
+      isPreviousDayClosed: data.weekOverview.isPreviousDayClosed,
+    ),
+    // The plans of a day the dashboard holds as planned count already.
+    offerable:
+        !data.status.isPlanned &&
+        card?.practiceDay == null &&
+        card?.scheduledRestart == null,
+    userCounts: ref.watch(diaryAfterPlanControllerProvider),
   );
 }

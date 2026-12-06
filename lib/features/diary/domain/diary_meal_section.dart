@@ -108,7 +108,9 @@ class DiaryMealSection {
   /// Plans in this meal. They show below [entries] and never merge with them.
   final List<DiaryMealEntry> plannedEntries;
 
-  /// Whether [plannedEntries] count toward the day and so toward [totalKcal].
+  /// Whether [plannedEntries] are the day itself, as on a planned day, and
+  /// so count toward [totalKcal]. The open plans of today count on the
+  /// user's choice instead, in [headingTotal].
   final bool countsPlans;
 
   /// Section kcal total, with the plans when they count toward the day.

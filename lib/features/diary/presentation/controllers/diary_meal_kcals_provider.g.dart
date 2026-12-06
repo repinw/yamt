@@ -82,7 +82,7 @@ final class DiaryMealKcalsProvider
   }
 }
 
-String _$diaryMealKcalsHash() => r'e395d3148eb161faa6d8d568b6ae33dc6f01980a';
+String _$diaryMealKcalsHash() => r'c6e47fd664bcdec2a2d664912ef0da61911fcafc';
 
 /// The kcal of each meal of the normalized [day], as the meal headings
 /// below the dashboard count them: eaten, plus the plans the heading

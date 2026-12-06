@@ -23,7 +23,7 @@ DiaryBudgetCardData? diaryBudgetCardData(Ref ref, DateTime day) {
       diaryDayDashboardControllerProvider(day)
           .select((s) => s.data?.nutritionBars),
     ),
-    openPlans: ref.watch(diaryOpenPlansProvider(day)),
+    plans: ref.watch(diaryDayPlansProvider(day)),
     paceShare: ref.watch(diaryPaceShareProvider(day)),
   );
 }

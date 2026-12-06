@@ -96,7 +96,7 @@ class DiaryMealsSection extends ConsumerWidget {
         const <String>{};
     final planMeals = ref.watch(diaryPlanMealsProvider(normalizedDay));
     final countsOpenPlans = ref.watch(
-      diaryOpenPlansProvider(normalizedDay)
+      diaryDayPlansProvider(normalizedDay)
           .select((plans) => plans?.counted ?? false),
     );
     final targets = ref.watch(diaryMealTargetsProvider(normalizedDay));

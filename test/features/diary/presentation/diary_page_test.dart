@@ -1481,6 +1481,7 @@ Future<ProviderContainer> _pumpDiaryPage(
           dashboardState ??
               diaryDashboardLoadedStateForTest(
                 selectedDay: normalizedSelectedDay,
+                today: today,
                 weekOverview: weekOverview,
                 selectedDayEntries: selectedDayEntries,
                 runState: burnWeekRunState ?? const BurnWeekRunState.initial(),
