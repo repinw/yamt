@@ -57,12 +57,12 @@ class KitchenUtensilsPage extends ConsumerWidget {
           return ListView.separated(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.xl,
-              AppSpacing.lg,
+              AppSpacing.md,
               AppSpacing.xl,
               AppSpacing.xxl,
             ),
             itemCount: utensils.length,
-            separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.lg),
+            separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
             itemBuilder: (context, index) {
               final utensil = utensils[index];
               return KitchenUtensilCard(
@@ -106,7 +106,7 @@ class KitchenUtensilsPage extends ConsumerWidget {
                       const SizedBox(height: AppSpacing.md),
                       FilledButton.icon(
                         onPressed: utensilsController.refresh,
-                        icon: const Icon(Icons.refresh),
+                        icon: const Icon(Icons.refresh_rounded),
                         label: Text(l10n.inventoryRetryAction),
                       ),
                     ],

@@ -118,8 +118,7 @@ class _KitchenUtensilSheetState extends ConsumerState<KitchenUtensilSheet> {
           initialUtensil == null
               ? widget.title ?? l10n.kitchenUtensilAddTitle
               : l10n.kitchenUtensilEditTitle,
-          style: Theme.of(context).textTheme.titleLarge
-              ?.copyWith(fontWeight: FontWeight.w800),
+          style: Theme.of(context).textTheme.titleLarge,
         ),
         const SizedBox(height: AppSpacing.md),
         TextFormField(
@@ -138,7 +137,7 @@ class _KitchenUtensilSheetState extends ConsumerState<KitchenUtensilSheet> {
           ),
           validator: _validateWeight,
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.md),
         KitchenUtensilImageField(
           label: _nameController.text,
           imageBytes: _imageBytes,
@@ -148,7 +147,7 @@ class _KitchenUtensilSheetState extends ConsumerState<KitchenUtensilSheet> {
           onPickImage: _pickImage,
           onClearImage: _clearImage,
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.md),
         PreparedMealSheetActions(
           primaryLabel: initialUtensil == null
               ? l10n.kitchenUtensilAddShort

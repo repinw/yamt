@@ -61,10 +61,9 @@ class KitchenUtensilImageField extends StatelessWidget {
       children: [
         Text(
           l10n.kitchenUtensilImageLabel,
-          style: Theme.of(context).textTheme.titleMedium
-              ?.copyWith(fontWeight: FontWeight.w700),
+          style: Theme.of(context).textTheme.titleMedium,
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.xs),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -118,22 +117,22 @@ class _KitchenUtensilImageActions extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Wrap(
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.sm,
+          spacing: AppSpacing.xs,
+          runSpacing: AppSpacing.xs,
           children: [
             if (supportsCamera)
               FilledButton.tonalIcon(
                 onPressed: isPickingImage
                     ? null
                     : () => onPickImage(KitchenUtensilImageSource.camera),
-                icon: const Icon(Icons.photo_camera_outlined),
+                icon: const Icon(Icons.photo_camera_rounded),
                 label: Text(l10n.kitchenUtensilImageCameraAction),
               ),
             FilledButton.tonalIcon(
               onPressed: isPickingImage
                   ? null
                   : () => onPickImage(KitchenUtensilImageSource.file),
-              icon: const Icon(Icons.add_photo_alternate_outlined),
+              icon: const Icon(Icons.add_photo_alternate_rounded),
               label: Text(
                 hasImage
                     ? l10n.kitchenUtensilChangeImageAction
