@@ -56,7 +56,7 @@ void main() {
               ),
             ],
             child: MaterialApp(
-              theme: ThemeData(fontFamily: AppFonts.sans),
+              theme: ThemeData(fontFamily: AppFonts.geist),
               locale: const Locale('de'),
               localizationsDelegates: appLocalizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,

@@ -136,7 +136,7 @@ void main() {
     );
 
     expect(find.byKey(DiaryWeeklyCheckInSheetKeys.sheet), findsOneWidget);
-    expect(find.textContaining('APR 20 – APR 26'), findsOneWidget);
+    expect(find.textContaining('Apr 20 – Apr 26'), findsOneWidget);
   });
 
   testWidgets('does not warm quick-eat inventory providers on diary open', (
@@ -276,7 +276,7 @@ void main() {
     await _pumpFrames(tester);
 
     expect(find.byKey(DiaryWeeklyCheckInSheetKeys.sheet), findsOneWidget);
-    expect(find.textContaining('APR 20 – APR 26'), findsOneWidget);
+    expect(find.textContaining('Apr 20 – Apr 26'), findsOneWidget);
   });
 
   testWidgets('a closed check-in comes back with its choices', (tester) async {
@@ -438,7 +438,7 @@ void main() {
     await _pumpFrames(tester);
 
     expect(find.byKey(DiaryWeeklyCheckInSheetKeys.sheet), findsOneWidget);
-    expect(find.textContaining('APR 21 – APR 27'), findsOneWidget);
+    expect(find.textContaining('Apr 21 – Apr 27'), findsOneWidget);
   });
 
   testWidgets('weekly check-in hint opens missing weight day', (tester) async {
@@ -560,7 +560,7 @@ void main() {
     );
 
     expect(find.byKey(DiaryWeeklyCheckInSheetKeys.sheet), findsOneWidget);
-    expect(find.textContaining('APR 13 – APR 19'), findsOneWidget);
+    expect(find.textContaining('Apr 13 – Apr 19'), findsOneWidget);
 
     _setWeeklyCheckInData(
       container,
@@ -568,14 +568,14 @@ void main() {
     );
     await _pumpFrames(tester);
 
-    expect(find.textContaining('APR 13 – APR 19'), findsOneWidget);
-    expect(find.textContaining('APR 20 – APR 26'), findsNothing);
+    expect(find.textContaining('Apr 13 – Apr 19'), findsOneWidget);
+    expect(find.textContaining('Apr 20 – Apr 26'), findsNothing);
 
     await tester.tap(find.byKey(DiaryWeeklyCheckInSheetKeys.laterButton));
     await _pumpFrames(tester, count: 12);
 
     expect(find.byKey(DiaryWeeklyCheckInSheetKeys.sheet), findsOneWidget);
-    expect(find.textContaining('APR 20 – APR 26'), findsOneWidget);
+    expect(find.textContaining('Apr 20 – Apr 26'), findsOneWidget);
   });
 
   testWidgets('hides weekly check-in hint immediately while apply saves', (
@@ -1388,7 +1388,7 @@ void main() {
     await _pumpFrames(tester);
 
     expect(find.byKey(DiaryWeeklyCheckInSheetKeys.sheet), findsOneWidget);
-    expect(find.textContaining('APR 8 – APR 14'), findsOneWidget);
+    expect(find.textContaining('Apr 8 – Apr 14'), findsOneWidget);
   });
 }
 
