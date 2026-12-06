@@ -89,13 +89,11 @@ class CredentialConflictDialog extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.md),
             Text(
               title,
               textAlign: TextAlign.center,
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+              style: theme.textTheme.titleLarge,
             ),
             const SizedBox(height: AppSpacing.xs),
             Text(
@@ -112,7 +110,7 @@ class CredentialConflictDialog extends StatelessWidget {
               subtitle: overwriteSubtitle,
               onTap: onOverwrite,
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.xs),
             _ConflictActionTile(
               icon: Icons.delete_outline_rounded,
               title: deleteGuestAction,
@@ -182,12 +180,7 @@ class _ConflictActionTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      title,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
+                    Text(title, style: theme.textTheme.titleSmall),
                     const SizedBox(height: AppSpacing.xxs),
                     Text(
                       subtitle,

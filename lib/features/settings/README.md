@@ -48,7 +48,9 @@ settings.
   `ProfileTrainingEditSheet`, which sets them for this run only
   (`ProfileTrainingEditController`, calories `CalorieRunTrainingService`).
 - `presentation/widgets/settings_health_connect_tile/settings_health_connect_tile.dart` is the settings-owned tile that
-  delegates Health connection actions to the Health feature.
+  delegates Health connection actions to the Health feature. A device that
+  cannot use Health Connect gets this row at the bottom of its section, not
+  at the top.
 - `presentation/widgets/settings_steps_tile.dart` is the switch for the steps
   in the diary. Turning it on connects Health when needed. Health owns the
   choice.

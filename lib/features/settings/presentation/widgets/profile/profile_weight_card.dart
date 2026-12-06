@@ -9,6 +9,7 @@ import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/core/domain/local_day_window.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/features/activity/presentation/diary_weight_tracking_flow.dart';
 import 'package:yamt/features/health/domain/recent_weight_trend.dart';
@@ -74,10 +75,9 @@ class ProfileWeightCard extends ConsumerWidget {
                             : l10n.settingsProfileSummaryWeightValue(
                                 format.decimal(trendKg),
                               ),
-                        style: theme.textTheme.displaySmall?.copyWith(
-                          fontWeight: FontWeight.w800,
-                          color: label.accentText,
-                        ),
+                        style: context
+                            .graphitNumberOn(theme.textTheme.displaySmall)
+                            ?.copyWith(color: label.accentText),
                       ),
                     ],
                   ),
@@ -226,7 +226,7 @@ class _WeightFact extends StatelessWidget {
               ),
               if (onTap != null)
                 Icon(
-                  Icons.edit_outlined,
+                  Icons.edit_rounded,
                   size: AppFontSizes.bodySmall,
                   color: muted,
                 ),
@@ -234,9 +234,7 @@ class _WeightFact extends StatelessWidget {
           ),
           Text(
             value,
-            style: theme.textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
+            style: context.graphitRegularNumberOn(theme.textTheme.titleSmall),
           ),
           if (note != null)
             Text(

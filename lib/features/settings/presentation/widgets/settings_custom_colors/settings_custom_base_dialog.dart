@@ -102,7 +102,7 @@ class _BaseOption extends StatelessWidget {
           padding: const EdgeInsets.all(AppSpacing.md),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: AppSpacing.sm,
+            spacing: AppSpacing.xs,
             children: [
               DecoratedBox(
                 decoration: BoxDecoration(
@@ -110,7 +110,7 @@ class _BaseOption extends StatelessWidget {
                   borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.sm),
+                  padding: const EdgeInsets.all(AppSpacing.xs),
                   child: Row(
                     spacing: AppSpacing.xxs,
                     children: [

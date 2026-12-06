@@ -292,7 +292,7 @@ class _AccountPageState extends ConsumerState<AccountPage> {
         const SizedBox(height: AppSpacing.xl),
         FilledButton.icon(
           onPressed: isActionLoading ? null : () => _signOut(l10n),
-          icon: const Icon(Icons.logout),
+          icon: const Icon(Icons.logout_rounded),
           label: Text(l10n.accountPageSignOut),
         ),
         const SizedBox(height: AppSpacing.md),
@@ -300,7 +300,7 @@ class _AccountPageState extends ConsumerState<AccountPage> {
           onPressed: isActionLoading
               ? null
               : () => _confirmAndDeleteAccount(l10n),
-          icon: const Icon(Icons.delete_outline),
+          icon: const Icon(Icons.delete_outline_rounded),
           label: Text(l10n.accountPageDeleteAction),
         ),
       ],

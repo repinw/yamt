@@ -20,7 +20,7 @@ class SettingsAccentTile extends ConsumerWidget {
 
     return SettingsTile(
       key: SettingsPageKeys.accentTile,
-      icon: Icons.palette_outlined,
+      icon: Icons.palette_rounded,
       title: l10n.settingsAccentTitle,
       trailing: SettingsTrailingValue(
         value: settingsAccentLabel(l10n, accent),

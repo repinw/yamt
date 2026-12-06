@@ -26,7 +26,7 @@ class SettingsWeekBalanceTile extends ConsumerWidget {
 
     return SettingsTile(
       key: SettingsPageKeys.weekBalanceTile,
-      icon: Icons.calendar_month_outlined,
+      icon: Icons.calendar_month_rounded,
       title: l10n.weekBalanceTitle,
       subtitle: mode?.label(l10n),
       onTap: () =>

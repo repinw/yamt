@@ -20,7 +20,7 @@ class SettingsHomeWidgetTile extends StatelessWidget {
     return HomeWidgetVerboseModeBuilder(
       builder: (context, {required verbose, required toggle}) => SettingsTile(
         key: SettingsPageKeys.homeWidgetVerboseModeTile,
-        icon: Icons.widgets_outlined,
+        icon: Icons.widgets_rounded,
         title: l10n.settingsHomeWidgetVerboseModeTitle,
         subtitle: l10n.settingsHomeWidgetVerboseModeSubtitle,
         showChevron: false,

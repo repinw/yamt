@@ -33,7 +33,7 @@ class SettingsMacroGoalsActivityTile extends StatelessWidget {
         onChanged: onChanged,
         title: Text(
           l10n.settingsMacroGoalsSportActiveLabel,
-          style: textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w800),
+          style: textTheme.titleMedium,
         ),
         subtitle: Text(
           l10n.settingsMacroGoalsSportActiveSubtitle,

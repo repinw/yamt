@@ -1,8 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/constants/app_food_label_constants.dart';
-import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 
-/// A small caption above a value, in capitals.
+/// A small caption above a value, in sentence case.
 class ProfileKicker extends StatelessWidget {
   /// Creates a caption.
   const new({required this.text, super.key});
@@ -11,14 +10,6 @@ class ProfileKicker extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Text(
-      text.toUpperCase(),
-      style: theme.textTheme.labelSmall?.copyWith(
-        color: FoodLabelColors.of(context).muted,
-        letterSpacing: AppFoodLabel.brandTracking,
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      Text(text, style: context.graphitHeadingStyle);
 }

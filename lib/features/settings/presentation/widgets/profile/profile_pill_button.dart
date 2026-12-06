@@ -53,7 +53,6 @@ class ProfilePillButton extends StatelessWidget {
                 Text(
                   label,
                   style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
                     color: foreground,
                   ),
                 ),
