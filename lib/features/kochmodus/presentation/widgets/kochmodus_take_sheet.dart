@@ -100,24 +100,18 @@ class KochmodusTakeSheet extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: AppSpacing.sm,
+        spacing: AppSpacing.xs,
         children: [
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                line.toUpperCase(),
-                style: textTheme.labelMedium?.copyWith(
-                  color: colors.muted,
-                  letterSpacing: AppGraphit.kickerTracking,
-                ),
+                line,
+                style: textTheme.labelMedium?.copyWith(color: colors.muted),
               ),
               Text(
                 l10n.kochmodusTakeAskTitle,
-                style: textTheme.titleLarge?.copyWith(
-                  color: colors.ink,
-                  fontWeight: FontWeight.w800,
-                ),
+                style: textTheme.titleLarge?.copyWith(color: colors.ink),
               ),
               Text(
                 food,

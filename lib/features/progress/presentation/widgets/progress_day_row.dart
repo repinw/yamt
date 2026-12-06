@@ -2,7 +2,9 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_progress_constants.dart';
+import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/features/diary/domain/diary_day_type.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_day_type_labels.dart';
 import 'package:yamt/features/progress/domain/progress_day.dart';
@@ -39,7 +41,6 @@ class ProgressDayRow extends StatelessWidget {
             child: Text(
               DateFormat.E(locale).format(day.day),
               style: textTheme.labelMedium?.copyWith(
-                fontWeight: FontWeight.w700,
                 color: colors.ink,
                 decoration: isToday ? TextDecoration.underline : null,
               ),
@@ -47,10 +48,10 @@ class ProgressDayRow extends StatelessWidget {
           ),
           SizedBox(
             width: AppProgress.dayTypeWidth,
-            child: Text(
-              diaryDayTypeEmoji(type),
-              textAlign: TextAlign.center,
-              style: textTheme.labelMedium,
+            child: Icon(
+              diaryDayTypeIcon(type),
+              size: AppSizes.iconSmall,
+              color: colors.muted,
             ),
           ),
           const SizedBox(width: AppSpacing.xs),
@@ -63,11 +64,12 @@ class ProgressDayRow extends StatelessWidget {
                   : NumberFormat.decimalPattern(locale)
                         .format(day.eatenKcal.round()),
               textAlign: TextAlign.end,
-              style: textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w800,
-                color: isOver ? colors.low : colors.ink,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
+              style: context
+                  .graphitNumberOn(textTheme.titleSmall)
+                  ?.copyWith(
+                    color: isOver ? colors.low : colors.ink,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
             ),
           ),
         ],

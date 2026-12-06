@@ -168,10 +168,7 @@ void main() {
       );
       final l10n = harness.l10n(tester);
 
-      expect(
-        find.text(l10n.kochmodusRunKicker('Eintopf', 4).toUpperCase()),
-        findsOneWidget,
-      );
+      expect(find.text(l10n.kochmodusRunKicker('Eintopf', 4)), findsOneWidget);
     });
 
     testWidgets('a new line is dashed, says it is open and can be removed', (

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_food_label_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/widgets/app_scroll_wheel.dart';
 import 'package:yamt/features/inventory/domain/inventory_amount_parser.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet_l10n.dart';
@@ -78,8 +79,9 @@ class EatCountWheel extends StatelessWidget {
             ),
             onSelected: (index) => onChanged((index + 1) * step),
             itemExtent: AppFoodLabel.countWheelItem,
-            textStyle: Theme.of(context).textTheme.headlineMedium
-                ?.copyWith(fontWeight: FontWeight.w800, color: colors.ink),
+            textStyle: context
+                .graphitNumberOn(Theme.of(context).textTheme.headlineMedium)
+                ?.copyWith(color: colors.ink),
           ),
         ),
       ),

@@ -23,7 +23,7 @@ class ProductNutritionSummary extends StatelessWidget {
     return Container(
       key: const Key('product_nutrition_summary'),
       width: double.infinity,
-      padding: const EdgeInsets.all(AppSpacing.sm),
+      padding: const EdgeInsets.all(AppSpacing.xs),
       decoration: BoxDecoration(
         color: colors.primaryContainer.withValues(alpha: 0.38),
         borderRadius: BorderRadius.circular(8),

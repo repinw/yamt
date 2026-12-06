@@ -19,22 +19,22 @@ import 'package:yamt/l10n/app_localizations.dart';
 /// card's macro column shows them.
 const diaryMacrosTile = DiaryDashboardTile(
   spec: diaryMacrosTileSpec,
-  icon: Icons.pie_chart_outline,
+  icon: Icons.pie_chart_outline_rounded,
   label: _label,
   modes: [
     DiaryTileMode(
       id: DiaryTileModes.bars,
-      icon: Icons.view_headline,
+      icon: Icons.view_headline_rounded,
       label: _barsLabel,
     ),
     DiaryTileMode(
       id: DiaryTileModes.rings,
-      icon: Icons.data_usage,
+      icon: Icons.data_usage_rounded,
       label: _ringsLabel,
     ),
     DiaryTileMode(
       id: DiaryTileModes.numbers,
-      icon: Icons.pin_outlined,
+      icon: Icons.pin_rounded,
       label: _numbersLabel,
     ),
   ],

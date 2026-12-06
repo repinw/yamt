@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_budget_card_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/app_custom_colors.dart';
-import 'package:yamt/core/theme/app_fonts.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/theme/metric_accent_colors.dart';
 import 'package:yamt/features/diary/domain/diary_day_type.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_day_type_buttons.dart';
@@ -136,19 +136,19 @@ class SettingsCustomPreviewBudget extends StatelessWidget {
                               child: Text(
                                 number.format(742),
                                 maxLines: 1,
-                                style: textTheme.displayLarge?.copyWith(
-                                  fontFamily: AppFonts.geist,
-                                  fontSize: AppBudgetCard.bigNumber,
-                                  fontWeight: FontWeight.w800,
-                                  height: AppBudgetCard.bigNumberLineHeight,
-                                  letterSpacing:
-                                      AppBudgetCard.bigNumber *
-                                      AppBudgetCard.bigNumberTracking,
-                                  color: colors.accentText,
-                                  fontFeatures: const [
-                                    FontFeature.tabularFigures(),
-                                  ],
-                                ),
+                                style: context
+                                    .graphitNumberOn(textTheme.displayLarge)
+                                    ?.copyWith(
+                                      fontSize: AppBudgetCard.bigNumber,
+                                      height: AppBudgetCard.bigNumberLineHeight,
+                                      letterSpacing:
+                                          AppBudgetCard.bigNumber *
+                                          AppBudgetCard.bigNumberTracking,
+                                      color: colors.accentText,
+                                      fontFeatures: const [
+                                        FontFeature.tabularFigures(),
+                                      ],
+                                    ),
                               ),
                             ),
                           ),
@@ -157,7 +157,6 @@ class SettingsCustomPreviewBudget extends StatelessWidget {
                             child: Text(
                               l10n.diaryBudgetKcalLeftAfterPlan,
                               style: textTheme.bodyMedium?.copyWith(
-                                fontFamily: AppFonts.geist,
                                 fontWeight: FontWeight.w500,
                                 color: colors.muted,
                               ),
@@ -249,7 +248,6 @@ class _MacroRow extends StatelessWidget {
               Text(
                 value,
                 style: textTheme.titleSmall?.copyWith(
-                  fontFamily: AppFonts.geist,
                   // An overage keeps its text in ink, as on the diary card.
                   color: isColored && left >= 0 ? macro.color : colors.ink,
                 ),

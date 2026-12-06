@@ -14,10 +14,8 @@ Future<Uint8List> writeDataExportPdf(
   DataExportReport report,
   DataExportLabels t,
 ) async {
-  final regular = await rootBundle.load(
-    'assets/fonts/PlusJakartaSans-Regular.ttf',
-  );
-  final bold = await rootBundle.load('assets/fonts/PlusJakartaSans-Bold.ttf');
+  final regular = await rootBundle.load('assets/fonts/Geist-Regular.ttf');
+  final bold = await rootBundle.load('assets/fonts/Geist-Bold.ttf');
   final document = pw.Document(
     title: t.l10n.dataExportReportTitle,
     theme: pw.ThemeData.withFont(

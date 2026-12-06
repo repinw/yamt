@@ -157,14 +157,14 @@ void main() {
     );
 
     expect(tester.widget<EditableText>(editablePassword).obscureText, isTrue);
-    expect(find.byIcon(Icons.visibility_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.visibility_rounded), findsOneWidget);
     expect(find.byTooltip('Show password'), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.visibility_outlined));
+    await tester.tap(find.byIcon(Icons.visibility_rounded));
     await tester.pumpAndSettle();
 
     expect(tester.widget<EditableText>(editablePassword).obscureText, isFalse);
-    expect(find.byIcon(Icons.visibility_off_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.visibility_off_rounded), findsOneWidget);
     expect(find.byTooltip('Hide password'), findsOneWidget);
   });
 
@@ -228,8 +228,11 @@ void main() {
     );
 
     expect(find.byType(LoginForm), findsOneWidget);
-    expect(find.text('Yamt'), findsOneWidget);
-    expect(find.text('Yet Another Meal Tracker'), findsOneWidget);
+    expect(find.text('yamt'), findsOneWidget);
+    expect(
+      find.text('Track what you eat and cook what you have.'),
+      findsOneWidget,
+    );
     expect(find.text('Login with Google'), findsOneWidget);
     expect(find.byKey(const Key('auth_guest_button')), findsOneWidget);
     expect(

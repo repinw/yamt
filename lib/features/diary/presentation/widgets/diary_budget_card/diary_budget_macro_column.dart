@@ -6,6 +6,7 @@ import 'package:yamt/core/constants/app_budget_card_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/app_fonts.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/theme/metric_accent_colors.dart';
 import 'package:yamt/core/utils/text_measure.dart';
 import 'package:yamt/features/diary/presentation/models/diary_budget_card_data.dart';
@@ -118,13 +119,9 @@ TextStyle? _nameStyle(BuildContext context) =>
     Theme.of(context).textTheme.bodyMedium
         ?.copyWith(fontFamily: AppFonts.geist);
 
-TextStyle? _valueStyle(BuildContext context) =>
-    Theme.of(context).textTheme.titleLarge?.copyWith(
-      fontFamily: AppFonts.geist,
-      fontSize: AppBudgetCard.macroValue,
-      fontWeight: FontWeight.w700,
-      fontFeatures: const [FontFeature.tabularFigures()],
-    );
+TextStyle? _valueStyle(BuildContext context) => context
+    .graphitRegularNumberOn(Theme.of(context).textTheme.titleLarge)
+    ?.copyWith(fontFamily: AppFonts.geist, fontSize: AppBudgetCard.macroValue);
 
 class _MacroRow extends StatelessWidget {
   const new({

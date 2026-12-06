@@ -95,7 +95,7 @@ class _EatFoodEstimateHeaderState extends ConsumerState<EatFoodEstimateHeader> {
       state: ref.watch(inventoryItemEatSheetControllerProvider(item: item)),
       brand: l10n.foodEstimateOverline,
       belowHeader: Wrap(
-        spacing: AppSpacing.sm,
+        spacing: AppSpacing.xs,
         children: [
           for (final level in FoodEstimateLevel.values)
             EatChip(

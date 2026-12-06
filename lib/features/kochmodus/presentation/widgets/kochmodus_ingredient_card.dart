@@ -155,11 +155,8 @@ class KochmodusIngredientCard extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                kochmodusCardLabel(l10n, line).toUpperCase(),
-                style: textTheme.labelMedium?.copyWith(
-                  color: colors.muted,
-                  letterSpacing: AppGraphit.kickerTracking,
-                ),
+                kochmodusCardLabel(l10n, line),
+                style: textTheme.labelMedium?.copyWith(color: colors.muted),
               ),
             ),
             if (onClose case final close?)
@@ -210,7 +207,6 @@ class KochmodusIngredientCard extends StatelessWidget {
                     hint.text,
                     style: textTheme.bodyMedium?.copyWith(
                       color: hint.warn ? colors.low : colors.muted,
-                      fontWeight: hint.warn ? FontWeight.w700 : null,
                     ),
                   ),
               ],

@@ -84,7 +84,6 @@ class ManualProductEditorHeader extends StatelessWidget {
                     wiring: _wiring(ManualProductFormField.name),
                     hint: l10n.inventoryReceiptReviewFieldName,
                     style: textTheme.headlineMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
                       color: colors.ink,
                     ),
                   ),

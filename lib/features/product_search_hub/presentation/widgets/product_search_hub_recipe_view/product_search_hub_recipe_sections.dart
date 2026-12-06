@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/features/inventory/data/off_product_search_repository.dart';
@@ -31,22 +30,15 @@ class RecipeHead extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            l10n.recipeFoodFor(args.ingredient ?? '').toUpperCase(),
-            style: textTheme.labelMedium?.copyWith(
-              color: colors.muted,
-              fontWeight: FontWeight.w700,
-              letterSpacing: AppGraphit.kickerTracking,
-            ),
+            l10n.recipeFoodFor(args.ingredient ?? ''),
+            style: textTheme.labelMedium?.copyWith(color: colors.muted),
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
             food.isEmpty
                 ? l10n.recipeFoodTitleFallback
                 : l10n.recipeFoodTitle(food),
-            style: textTheme.headlineMedium?.copyWith(
-              color: colors.ink,
-              fontWeight: FontWeight.w800,
-            ),
+            style: textTheme.headlineMedium?.copyWith(color: colors.ink),
           ),
         ],
       ),

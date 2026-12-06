@@ -122,7 +122,7 @@ class _DiaryCalendarOverviewState extends State<DiaryCalendarOverview> {
           AppSpacing.md,
           0,
           AppSpacing.md,
-          AppSpacing.lg,
+          AppSpacing.md,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -201,8 +201,7 @@ class _DiaryCalendarMonthHeader extends StatelessWidget {
           child: Text(
             DateFormat.yMMMM(localeName).format(month),
             textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.titleMedium
-                ?.copyWith(fontWeight: FontWeight.w800),
+            style: Theme.of(context).textTheme.titleMedium,
           ),
         ),
         IconButton(

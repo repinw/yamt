@@ -15,7 +15,7 @@ class ShoppingSuggestionsRetryButton extends StatelessWidget {
     alignment: AlignmentDirectional.centerStart,
     child: TextButton.icon(
       onPressed: onRetry,
-      icon: const Icon(Icons.refresh),
+      icon: const Icon(Icons.refresh_rounded),
       label: Text(AppLocalizations.of(context)!.shoppingListSuggestionsRetry),
     ),
   );

@@ -10,15 +10,16 @@ run. It replaces the meal templates list.
 
 - The Kochbuch page and its sections. The strip "Ohne Rezept" starts with
   the tile "Frei kochen" and the tile "Neue Vorlage", then the saved Vorlagen.
-  The header has no "Neu" tool. A recipe card shows the picture, the name, and
-  the estimate, and claims nothing about the Vorrat: no "Alles da", no "N
-  fehlen". A Kochbuch without a recipe shows "Rezept hinzufügen", which opens
+  The header has no "Neu" tool, and no section heading carries a count. A
+  recipe card (`AppCard`) shows the picture (`AppImagePlaceholder` without
+  one), the name, and the macro line `AppMacroLine`, and claims nothing about
+  the Vorrat: no "Alles da", no "N fehlen". A Kochbuch without a recipe shows "Rezept hinzufügen", which opens
   the menu "Neues Rezept".
 - The menu "Neues Rezept" (`cookbookRecipeActions`), which the lime button
   "Rezept" of the home shell opens: Scannen, Liste einfügen, Selbst tippen,
   Aus Link, and the recipe idea ("Rezeptidee"). "Frei kochen" is not in it.
 - The "Läuft" section: the household's cook runs, each with "Weiter", and
-  below them the old open meals under "Aus der alten Version".
+  below them the old open meals, under no heading of their own.
 - The entries into the cooking (`kochmodus`): the recipe page's "Vorbereiten",
   "Weiter", or "Kochen", a tap on an ingredient row, "Weiter" in "Läuft", and
   the tile "Frei kochen".
@@ -205,7 +206,7 @@ run. It replaces the meal templates list.
   the "Gekocht" page (`RecipeCookFlow.cook`).
 - A line that does not count (`cookLineNotCounted`, in `recipes`) reads "zählt
   nicht mit" and is not counted on the status card.
-- The recipe cards show the macro line with coloured numbers (`MacroGrams`,
+- The recipe cards show the macro line with coloured numbers (`AppMacroLine`,
   `core`).
 - The status card shows whenever a run exists. Its title is "Noch N offen"
   while a line is open, else "N im Einkauf" while a line waits for shopping,

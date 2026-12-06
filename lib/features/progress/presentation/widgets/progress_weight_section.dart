@@ -131,7 +131,7 @@ class _WeightContent extends StatelessWidget {
               goalStarts: weight.goalStarts,
               endsToday: endsToday,
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.xs),
             ProgressLegend(
               items: [
                 ProgressLegendItem(

@@ -28,7 +28,7 @@ void main() {
   });
 
   group('HomeTopBar', () {
-    test('returns preferred size for regular and compact layouts', () {
+    test('gives regular and compact layouts the same home header height', () {
       const regular = HomeTopBar(title: 'Diary', tools: <Widget>[]);
       const compact = HomeTopBar(
         title: 'Diary',
@@ -36,8 +36,8 @@ void main() {
         tools: <Widget>[],
       );
 
-      expect(regular.preferredSize.height, 76);
-      expect(compact.preferredSize.height, 88);
+      expect(regular.preferredSize.height, 68);
+      expect(compact.preferredSize.height, 68);
     });
 
     testWidgets('shows the title in ink next to labeled tools', (tester) async {

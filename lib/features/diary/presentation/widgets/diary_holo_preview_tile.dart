@@ -13,7 +13,7 @@ class DiaryHoloPreviewTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return AppSwitchListTile(
-      secondary: const Icon(Icons.auto_awesome_outlined),
+      secondary: const Icon(Icons.preview_rounded),
       title: Text(AppLocalizations.of(context)!.diaryHoloPreviewAction),
       value: ref.watch(diaryHoloPreviewControllerProvider),
       onChanged: (_) =>

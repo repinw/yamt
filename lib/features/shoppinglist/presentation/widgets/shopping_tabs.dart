@@ -168,35 +168,20 @@ class _Tab extends StatelessWidget {
             padding: const EdgeInsets.symmetric(
               vertical: AppShopping.tabsInset,
             ),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: radius,
-                boxShadow: [
-                  if (isSelected)
-                    BoxShadow(
-                      color: colors.shadow.withValues(
-                        alpha: AppShopping.tabShadowOpacity,
-                      ),
-                      blurRadius: AppSpacing.xxs,
-                      offset: const Offset(0, 1),
+            child: Material(
+              color: isSelected ? colors.surface : Colors.transparent,
+              borderRadius: radius,
+              clipBehavior: Clip.antiAlias,
+              child: AppInkWell(
+                onTap: onTap,
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.xxs,
                     ),
-                ],
-              ),
-              child: Material(
-                color: isSelected ? colors.surface : Colors.transparent,
-                borderRadius: radius,
-                clipBehavior: Clip.antiAlias,
-                child: AppInkWell(
-                  onTap: onTap,
-                  child: Center(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.xxs,
-                      ),
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(label, key: labelKey, style: style),
-                      ),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(label, key: labelKey, style: style),
                     ),
                   ),
                 ),

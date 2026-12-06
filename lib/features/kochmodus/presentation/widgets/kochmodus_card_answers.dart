@@ -147,7 +147,7 @@ class KochmodusCardAnswers extends StatelessWidget {
       (
         key: buyRestKey,
         label: l10n.kochmodusAmountBuyRest(amount(missing)),
-        icon: Icons.shopping_cart_outlined,
+        icon: Icons.shopping_cart_rounded,
         run: (_) => _buyRest(context, need, missing),
       ),
       (
@@ -225,7 +225,7 @@ class KochmodusCardAnswers extends StatelessWidget {
         (
           key: shopKey,
           label: l10n.kochmodusAssignShop,
-          icon: Icons.shopping_cart_outlined,
+          icon: Icons.shopping_cart_rounded,
           run: (onFood) => _store(context, KochmodusChange.shop, onFood),
         ),
       if (settlement is! LineIgnored)
@@ -259,7 +259,7 @@ class KochmodusCardAnswers extends StatelessWidget {
         : _answers(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpacing.sm,
+      spacing: AppSpacing.xs,
       children: [
         FilledButton.icon(
           key: main.key,
@@ -273,7 +273,7 @@ class KochmodusCardAnswers extends StatelessWidget {
           IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: AppSpacing.sm,
+              spacing: AppSpacing.xs,
               children: [
                 for (final answer in others)
                   Expanded(

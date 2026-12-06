@@ -52,7 +52,7 @@ void main() {
       DiaryQuickEatSource.ai,
       DiaryQuickEatSource.manualSearch,
     ]);
-    expect(find.text('ESSEN'), findsOneWidget);
+    expect(find.text('Essen'), findsOneWidget);
   });
 
   testWidgets('the quick entry opens the quick entry page', (tester) async {

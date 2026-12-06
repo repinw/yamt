@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_dashboard_constants.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
+import 'package:yamt/core/theme/app_theme.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_layout.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_grid_block.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -52,6 +53,7 @@ Future<void> pumpInTileSlot(
   final textScaler = TextScaler.linear(textScale);
   final metrics = DiaryDashboardMetrics.of(gridWidth, textScaler);
   Widget app = MaterialApp(
+    theme: AppTheme.light(),
     locale: Locale(locale),
     localizationsDelegates: appLocalizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,

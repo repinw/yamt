@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/utils/initial_of.dart';
 import 'package:yamt/core/widgets/app_cached_network_image.dart';
 
 /// Square cover for kitchen utensils.
@@ -83,9 +84,9 @@ class _KitchenUtensilCoverFallback extends StatelessWidget {
 
     return Center(
       child: Text(
-        trimmed.substring(0, 1).toUpperCase(),
+        initialOf(trimmed),
         style: Theme.of(context).textTheme.titleMedium
-            ?.copyWith(color: colors.secondary, fontWeight: FontWeight.w800),
+            ?.copyWith(color: colors.secondary),
       ),
     );
   }

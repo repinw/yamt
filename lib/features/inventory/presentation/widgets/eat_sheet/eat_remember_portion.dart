@@ -73,7 +73,7 @@ class _EatRememberPortionState extends State<EatRememberPortion> {
     );
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
-      spacing: AppSpacing.sm,
+      spacing: AppSpacing.xs,
       children: [
         Expanded(
           child: TextField(

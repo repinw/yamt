@@ -121,7 +121,7 @@ class CalorieEntryEditorFormScaffold extends StatelessWidget {
                 onConsumedUnitChanged: onConsumedUnitChanged,
                 positiveNumberValidator: positiveNumberValidator,
               ),
-              const SizedBox(height: AppSpacing.lg),
+              const SizedBox(height: AppSpacing.md),
               _CalorieEntryNutritionSection(
                 per100KcalController: per100KcalController,
                 per100ProteinController: per100ProteinController,
@@ -130,7 +130,7 @@ class CalorieEntryEditorFormScaffold extends StatelessWidget {
                 positiveNumberValidator: positiveNumberValidator,
                 nonNegativeNumberValidator: nonNegativeNumberValidator,
               ),
-              const SizedBox(height: AppSpacing.lg),
+              const SizedBox(height: AppSpacing.md),
               _CalorieEntryLoggedAtSection(
                 loggedAt: loggedAt,
                 onPickDate: onPickDate,
@@ -288,7 +288,7 @@ class _CalorieEntryNutritionSection extends StatelessWidget {
           l10n.caloriesPer100SectionTitle,
           style: Theme.of(context).textTheme.titleMedium,
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.xs),
         TextFormField(
           key: CalorieEntryEditorKeys.per100KcalField,
           controller: per100KcalController,
@@ -350,13 +350,13 @@ class _CalorieEntryLoggedAtSection extends StatelessWidget {
           l10n.caloriesEntryDateTimeLabel,
           style: Theme.of(context).textTheme.titleMedium,
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.xs),
         Row(
           children: <Widget>[
             Expanded(
               child: OutlinedButton.icon(
                 onPressed: onPickDate,
-                icon: const Icon(Icons.calendar_today_outlined),
+                icon: const Icon(Icons.calendar_today_rounded),
                 label: Text(materialL10n.formatMediumDate(loggedAt)),
               ),
             ),
@@ -364,7 +364,7 @@ class _CalorieEntryLoggedAtSection extends StatelessWidget {
             Expanded(
               child: OutlinedButton.icon(
                 onPressed: onPickTime,
-                icon: const Icon(Icons.access_time_outlined),
+                icon: const Icon(Icons.access_time_rounded),
                 label: Text(
                   materialL10n.formatTimeOfDay(
                     TimeOfDay.fromDateTime(loggedAt),

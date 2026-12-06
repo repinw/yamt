@@ -30,7 +30,7 @@ class DiaryMealEntryTile extends StatelessWidget {
   /// How many logged entries the row stands for.
   final int count;
 
-  /// What the count badge reads aloud; defaults to "N entries".
+  /// The count of a merged row as text; defaults to "N entries".
   final String? countLabel;
 
   /// Expansion state of a merged group; `null` for a single entry.
@@ -55,6 +55,7 @@ class DiaryMealEntryTile extends StatelessWidget {
     );
     final portionText =
         this.portionText ?? formatDiaryMealPortionLabel(context, entry);
+    final countText = countLabel ?? l10n.diaryMealEntryCount(count);
     final expanded = this.expanded;
 
     return Material(
@@ -69,14 +70,7 @@ class DiaryMealEntryTile extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
             child: Row(
               children: [
-                if (count > 1)
-                  _CountBadge(
-                    count: count,
-                    label: countLabel ?? l10n.diaryMealEntryCount(count),
-                    child: MealThumb(entry: entry),
-                  )
-                else
-                  MealThumb(entry: entry, heroEnabled: true),
+                MealThumb(entry: entry, heroEnabled: count == 1),
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Column(
@@ -133,6 +127,15 @@ class DiaryMealEntryTile extends StatelessWidget {
                           color: colors.onSurfaceVariant,
                         ),
                       ),
+                    // A combined entry already says its foods as the amount.
+                    if (count > 1 && countText != portionText)
+                      Text(
+                        countText,
+                        maxLines: 1,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
                   ],
                 ),
                 if (expanded != null) ...[
@@ -150,60 +153,6 @@ class DiaryMealEntryTile extends StatelessWidget {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// Shows how many entries a merged row stands for, on the food image.
-class _CountBadge extends StatelessWidget {
-  const new({required this.count, required this.label, required this.child});
-
-  final int count;
-  final String label;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-
-    return Semantics(
-      label: label,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          child,
-          Positioned(
-            right: -AppSpacing.xxs,
-            bottom: -AppSpacing.xxs,
-            child: ExcludeSemantics(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: colors.primary,
-                  borderRadius: BorderRadius.circular(AppRadius.pill),
-                  border: Border.all(
-                    color: colors.surface,
-                    width: AppSizes.badgeBorderWidth,
-                  ),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.xs,
-                    vertical: AppSpacing.xxs,
-                  ),
-                  child: Text(
-                    '$count',
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: colors.onPrimary,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

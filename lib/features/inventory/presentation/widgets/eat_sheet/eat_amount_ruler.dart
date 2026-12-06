@@ -3,6 +3,7 @@ import 'package:yamt/core/constants/app_food_label_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_ruler.dart';
 
 /// Amount input of the eat page: a typeable number with its unit and a
@@ -95,7 +96,7 @@ class EatAmountRuler extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpacing.sm,
+      spacing: AppSpacing.xs,
       children: [
         Row(
           children: [
@@ -120,10 +121,9 @@ class EatAmountRuler extends StatelessWidget {
                             ),
                             textInputAction: TextInputAction.done,
                             cursorColor: colors.ink,
-                            style: textTheme.displaySmall?.copyWith(
-                              fontWeight: FontWeight.w800,
-                              color: colors.ink,
-                            ),
+                            style: context
+                                .graphitNumberOn(textTheme.displaySmall)
+                                ?.copyWith(color: colors.ink),
                             decoration: InputDecoration(
                               isDense: true,
                               contentPadding: EdgeInsets.zero,
@@ -146,7 +146,7 @@ class EatAmountRuler extends StatelessWidget {
                           ),
                         ),
                       ),
-                      const SizedBox(width: AppSpacing.sm),
+                      const SizedBox(width: AppSpacing.xs),
                       if (onUnit == null)
                         Text(unitLabel, style: unitStyle)
                       else
@@ -173,10 +173,7 @@ class EatAmountRuler extends StatelessWidget {
                   if (captionText != null)
                     Text(
                       captionText,
-                      style: textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: colors.ink,
-                      ),
+                      style: textTheme.titleSmall?.copyWith(color: colors.ink),
                     ),
                 ],
               ),
@@ -190,10 +187,7 @@ class EatAmountRuler extends StatelessWidget {
                 child: Text(
                   hintText,
                   textAlign: TextAlign.end,
-                  style: textTheme.labelMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: colors.ink,
-                  ),
+                  style: textTheme.labelMedium?.copyWith(color: colors.ink),
                 ),
               ),
           ],

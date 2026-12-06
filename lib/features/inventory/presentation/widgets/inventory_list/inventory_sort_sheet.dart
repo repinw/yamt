@@ -74,7 +74,6 @@ class InventorySortSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final textTheme = Theme.of(context).textTheme;
     final preferences = ref.watch(
       inventoryListViewControllerProvider.select((state) => state.preferences),
     );
@@ -92,12 +91,10 @@ class InventorySortSheet extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            padding: const EdgeInsets.only(bottom: AppSpacing.xs),
             child: Text(
               l10n.inventorySortAction,
-              style: textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w800,
-              ),
+              style: Theme.of(context).textTheme.titleLarge,
             ),
           ),
           for (final criterion in InventorySortCriterion.values)
@@ -228,10 +225,7 @@ class _CriterionRow extends StatelessWidget {
                   ),
                   Text(
                     direction,
-                    style: textTheme.labelMedium?.copyWith(
-                      color: colors.muted,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: textTheme.labelMedium?.copyWith(color: colors.muted),
                   ),
                 ],
               ),

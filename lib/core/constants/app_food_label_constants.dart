@@ -11,9 +11,6 @@ abstract final class AppFoodLabel {
   /// tile edge.
   static const double imageFallbackIconShare = 40 / imageTile;
 
-  /// Share of the image tile that the fallback letter fills.
-  static const double imageFallbackLetterShare = 0.43;
-
   /// Edge length of one food image in a meal header.
   static const double mealImageTile = 56;
 
@@ -83,9 +80,6 @@ abstract final class AppFoodLabel {
 
   /// Letter spacing of the brand line.
   static const double brandTracking = 1.6;
-
-  /// Letter spacing of the bottom navigation labels.
-  static const double navLabelTracking = 0.8;
 
   /// Opacity of the slider's touch halo.
   static const double sliderOverlayAlpha = 0.24;

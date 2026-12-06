@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_food_label_constants.dart';
 import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
-import 'package:yamt/core/theme/app_fonts.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/features/diary/domain/diary_meal_section.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_entry_tile.dart';
@@ -90,23 +89,10 @@ class _MealPrepTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = FoodLabelColors.of(context).plan;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border.all(color: color),
-        borderRadius: BorderRadius.circular(AppRadius.xs),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-        child: Text(
-          AppLocalizations.of(context)!.diaryPlanMealPrepTag.toUpperCase(),
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-            fontFamily: AppFonts.mono,
-            color: color,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ),
+    return Text(
+      AppLocalizations.of(context)!.diaryPlanMealPrepTag,
+      style: Theme.of(context).textTheme.labelSmall
+          ?.copyWith(color: FoodLabelColors.of(context).plan),
     );
   }
 }
@@ -120,10 +106,8 @@ class _ShortTag extends StatelessWidget {
     return Text(
       AppLocalizations.of(context)!.diaryPlanShortTag,
       key: DiaryMealsSectionKeys.planShortTag,
-      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-        color: FoodLabelColors.of(context).low,
-        fontWeight: FontWeight.w700,
-      ),
+      style: Theme.of(context).textTheme.labelSmall
+          ?.copyWith(color: FoodLabelColors.of(context).low),
     );
   }
 }

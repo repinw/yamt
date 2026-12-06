@@ -60,7 +60,6 @@ class DiaryWeeklyCheckInChoiceTile extends StatelessWidget {
                     Text(
                       title,
                       style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
                         color: colors.onTile,
                       ),
                     ),
@@ -75,7 +74,7 @@ class DiaryWeeklyCheckInChoiceTile extends StatelessWidget {
                 ),
               ),
               if (trailing != null) ...[
-                const SizedBox(width: AppSpacing.sm),
+                const SizedBox(width: AppSpacing.xs),
                 trailing,
               ],
             ],

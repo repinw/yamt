@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_dashboard_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_sizes.dart';
-import 'package:yamt/core/theme/app_fonts.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/utils/text_measure.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
@@ -15,7 +14,6 @@ import 'package:yamt/features/diary/domain/diary_dashboard_layout.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_tiles.dart';
 import 'package:yamt/features/diary/domain/diary_day_type.dart';
 import 'package:yamt/features/diary/presentation/diary_day_type_flow.dart';
-import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_day_type_buttons.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_tile.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/tiles/diary_tile_no_value.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_day_type_labels.dart';
@@ -29,12 +27,12 @@ const diaryDayTypeTile = DiaryDashboardTile(
   modes: [
     DiaryTileMode(
       id: DiaryTileModes.icon,
-      icon: Icons.label_outline,
+      icon: Icons.label_outline_rounded,
       label: _iconLabel,
     ),
     DiaryTileMode(
       id: DiaryTileModes.toggle,
-      icon: Icons.toggle_on_outlined,
+      icon: Icons.toggle_on_rounded,
       label: _toggleLabel,
     ),
   ],
@@ -49,7 +47,7 @@ String _toggleLabel(AppLocalizations l10n) => l10n.diaryDashboardModeToggle;
 
 Widget _build(DiaryTileArgs args) => DiaryDayTypeTile(args: args);
 
-/// Lines the name of the day type may take beside its emoji.
+/// Lines the name of the day type may take beside its icon.
 const _nameLines = 2;
 
 /// Inside of the day type tile.
@@ -106,7 +104,7 @@ class DiaryDayTypeTile extends ConsumerWidget {
   }
 }
 
-/// Emoji of the day type, with its name when there is room for it whole.
+/// Icon of the day type, with its name when there is room for it whole.
 class _TypeIcon extends StatelessWidget {
   const new({required this.type, required this.showName});
 
@@ -117,44 +115,38 @@ class _TypeIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final textTheme = Theme.of(context).textTheme;
-    final emoji = FittedBox(
+    final icon = FittedBox(
       fit: BoxFit.scaleDown,
-      child: Text(diaryDayTypeEmoji(type), style: textTheme.headlineMedium),
+      child: Icon(diaryDayTypeIcon(type), size: AppSizes.iconMedium),
     );
     if (!showName) {
       return Semantics(
         label: diaryDayTypeLabel(type, l10n),
         excludeSemantics: true,
-        child: Center(child: emoji),
+        child: Center(child: icon),
       );
     }
-    // The emoji shrinks only when the row is narrower than it, as while a
+    // The icon shrinks only when the row is narrower than it, as while a
     // resized tile slides from 1×1 to 2×1 and its slot is still narrow.
     final nameStyle = textTheme.titleSmall?.copyWith(
-      fontFamily: AppFonts.geist,
-      fontWeight: FontWeight.w600,
       color: FoodLabelColors.of(context).ink,
     );
     final name = diaryDayTypeLabel(type, l10n);
     return LayoutBuilder(
       builder: (context, constraints) {
-        final emojiWidth = math.min(
-          measureTextWidth(
-            context,
-            diaryDayTypeEmoji(type),
-            textTheme.headlineMedium,
-          ),
-          math.max(0, constraints.maxWidth - AppSpacing.sm),
+        final iconWidth = math.min(
+          AppSizes.iconMedium,
+          math.max(0, constraints.maxWidth - AppSpacing.xs),
         );
         // With large text the name goes before it would break inside a word
-        // or be cut at the bottom; the emoji says the type alone.
+        // or be cut at the bottom; the icon says the type alone.
         final nameFits =
             !isLargeText(context) ||
             textFitsWholeWords(
               context,
               name,
               nameStyle,
-              maxWidth: constraints.maxWidth - emojiWidth - AppSpacing.sm,
+              maxWidth: constraints.maxWidth - iconWidth - AppSpacing.xs,
               maxHeight: constraints.maxHeight,
               maxLines: _nameLines,
             );
@@ -162,17 +154,17 @@ class _TypeIcon extends StatelessWidget {
           return Semantics(
             label: name,
             excludeSemantics: true,
-            child: Center(child: emoji),
+            child: Center(child: icon),
           );
         }
         return Row(
-          spacing: AppSpacing.sm,
+          spacing: AppSpacing.xs,
           children: [
             ConstrainedBox(
               constraints: BoxConstraints(
-                maxWidth: math.max(0, constraints.maxWidth - AppSpacing.sm),
+                maxWidth: math.max(0, constraints.maxWidth - AppSpacing.xs),
               ),
-              child: emoji,
+              child: icon,
             ),
             Expanded(
               child: Text(
@@ -220,7 +212,7 @@ class _TypeButton extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: AppSizes.minTapTarget),
             child: Center(
               child: Icon(
-                diaryBudgetDayTypeIcon(type),
+                diaryDayTypeIcon(type),
                 size: AppDashboard.dayTypeIcon,
                 color: selected ? colors.tile : colors.muted,
               ),
@@ -261,7 +253,7 @@ class _CurrentTypeButton extends StatelessWidget {
           ),
           child: Center(
             child: Icon(
-              diaryBudgetDayTypeIcon(type),
+              diaryDayTypeIcon(type),
               size: AppDashboard.dayTypeIcon,
               color: pressed ? colors.tile : colors.muted,
             ),

@@ -144,10 +144,7 @@ class KochmodusEnteredCard extends StatelessWidget {
                       item.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: textTheme.titleSmall?.copyWith(
-                        color: colors.ink,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: textTheme.titleSmall?.copyWith(color: colors.ink),
                     ),
                     if (booked != null)
                       Text(

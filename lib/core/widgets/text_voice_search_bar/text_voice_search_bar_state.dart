@@ -122,7 +122,7 @@ class TextVoiceSearchBarState extends State<TextVoiceSearchBar>
           ),
         ),
         for (final action in widget.trailingActions) ...[
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.xs),
           action,
         ],
       ],

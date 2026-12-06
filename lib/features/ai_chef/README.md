@@ -12,8 +12,9 @@ with its picture. It saves nothing; the cookbook shows and saves the idea.
   chips (`AiChefMustUseChips`), the wish pills and the "Bloß nicht" pills
   (both `AiChefPillRow`). What the cook set up for one idea lives in
   `AiChefSetupDraft` (not stored). Errors of the list and the picks show in
-  the sheet, not as snack bars under it. While the idea loads it shows a
-  calm wait. A failed idea says so and offers "Erneut versuchen". Closing the sheet
+  the sheet, not as snack bars under it. While the idea loads it shows one
+  status sentence ("Wir stellen ein Rezept zusammen …") with the progress
+  indicator. A failed idea says so and offers "Erneut versuchen". Closing the sheet
   drops the idea.
 - The idea (`AiChefRecipeIdea`, a `PreparedMeal` and the prompt for its
   picture) and the call that makes it (`aiChefRepositoryProvider`,

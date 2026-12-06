@@ -100,35 +100,17 @@ abstract final class AppGraphit {
   /// Edge length of a letter tile that stands for one food of a meal.
   static const double letterTile = 34;
 
-  /// How far overlapping letter tiles reach under the previous tile.
-  static const double letterTileOverlap = 10;
-
   /// Width of a tile in a horizontal strip, such as a Vorlage.
   static const double stripTileWidth = 156;
 
   /// Width of the tile that starts a new entry at the head of a strip.
-  static const double stripStartTileWidth = 112;
-
-  /// Height of the picture on a recipe card.
-  static const double recipeCardPicture = 116;
-
-  /// Blur of the light shadow under a recipe card.
-  static const double recipeCardShadowBlur = 8;
-
-  /// Downward offset of the light shadow under a recipe card.
-  static const double recipeCardShadowOffset = 2;
+  static const double stripStartTileWidth = 136;
 
   /// Size of the spinner where a recipe card's estimate will stand.
   static const double recipeCardSpinner = 12;
 
   /// Stroke of the spinner on a recipe card.
   static const double recipeCardSpinnerStroke = 1.5;
-
-  /// Opacity of the light shadow under a recipe card.
-  static const double recipeCardShadowAlpha = 0.18;
-
-  /// Smallest height of a Vorlage tile.
-  static const double stripTileMinHeight = 150;
 
   /// Smallest height of a Vorrat row.
   static const double stockRowMinHeight = 70;
@@ -138,9 +120,6 @@ abstract final class AppGraphit {
 
   /// Width of a number field that shows a large value, such as portions.
   static const double numberField = 88;
-
-  /// Letter spacing of a small uppercase caption.
-  static const double kickerTracking = 1.8;
 
   /// Line height of a large display number or name.
   static const double displayLineHeight = 1;

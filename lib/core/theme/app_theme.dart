@@ -10,8 +10,8 @@ import 'package:yamt/core/theme/metric_accent_colors.dart';
 
 /// Centralized app themes for light and dark modes.
 ///
-/// The themes follow the Graphit design language: one font (Plus Jakarta
-/// Sans) where the weight separates names and numbers from text, one main
+/// The themes follow the Graphit design language: one font (Geist) where the
+/// weight separates titles and names from labels and text, one main
 /// button in the user's accent (lime by default), and rounded controls on
 /// soft surfaces without frames.
 abstract final class AppTheme {
@@ -115,21 +115,22 @@ abstract final class AppTheme {
 const _white = Color(0xFFFFFFFF);
 const _black = Color(0xFF000000);
 
-/// Weights of the Graphit type scale: 800 for titles, names and numbers,
-/// 600 to 700 for actions and labels, and the default 400 for text.
+/// Weights of the Graphit type scale: 600 for titles and names, 500 for
+/// second lines, labels and chips, and the default 400 for text. Numbers take
+/// their weight from the number style, not from here.
 const _textWeights = TextTheme(
-  displayLarge: TextStyle(fontWeight: FontWeight.w800),
-  displayMedium: TextStyle(fontWeight: FontWeight.w800),
-  displaySmall: TextStyle(fontWeight: FontWeight.w800),
-  headlineLarge: TextStyle(fontWeight: FontWeight.w800),
-  headlineMedium: TextStyle(fontWeight: FontWeight.w800),
-  headlineSmall: TextStyle(fontWeight: FontWeight.w800),
-  titleLarge: TextStyle(fontWeight: FontWeight.w800),
-  titleMedium: TextStyle(fontWeight: FontWeight.w700),
-  titleSmall: TextStyle(fontWeight: FontWeight.w700),
-  labelLarge: TextStyle(fontWeight: FontWeight.w700),
-  labelMedium: TextStyle(fontWeight: FontWeight.w600),
-  labelSmall: TextStyle(fontWeight: FontWeight.w600),
+  displayLarge: TextStyle(fontWeight: FontWeight.w600),
+  displayMedium: TextStyle(fontWeight: FontWeight.w600),
+  displaySmall: TextStyle(fontWeight: FontWeight.w600),
+  headlineLarge: TextStyle(fontWeight: FontWeight.w600),
+  headlineMedium: TextStyle(fontWeight: FontWeight.w600),
+  headlineSmall: TextStyle(fontWeight: FontWeight.w600),
+  titleLarge: TextStyle(fontWeight: FontWeight.w600),
+  titleMedium: TextStyle(fontWeight: FontWeight.w600),
+  titleSmall: TextStyle(fontWeight: FontWeight.w600),
+  labelLarge: TextStyle(fontWeight: FontWeight.w600),
+  labelMedium: TextStyle(fontWeight: FontWeight.w500),
+  labelSmall: TextStyle(fontWeight: FontWeight.w500),
 );
 
 /// Rounded shape of buttons, icon buttons and other controls.
@@ -150,7 +151,7 @@ ThemeData _theme(
     useMaterial3: true,
     brightness: colorScheme.brightness,
     colorScheme: colorScheme,
-    fontFamily: AppFonts.sans,
+    fontFamily: AppFonts.geist,
     textTheme: _textWeights,
     scaffoldBackgroundColor: colorScheme.surface,
     dividerColor: colorScheme.outlineVariant,

@@ -94,7 +94,7 @@ class KochmodusCookRow extends StatelessWidget {
             color: colors.rule,
           ),
         Padding(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
           child: Row(
             spacing: AppSpacing.md,
             children: [
@@ -108,9 +108,8 @@ class KochmodusCookRow extends StatelessWidget {
                   children: [
                     Text(
                       line.text,
-                      style: textTheme.bodyLarge?.copyWith(
+                      style: textTheme.titleMedium?.copyWith(
                         color: ignored ? colors.muted : colors.ink,
-                        fontWeight: FontWeight.w700,
                         decoration: ignored ? TextDecoration.lineThrough : null,
                       ),
                     ),

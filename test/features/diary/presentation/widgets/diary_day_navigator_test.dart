@@ -257,7 +257,7 @@ void main() {
       final isToday = day == todayValue;
       await tester.pumpWidget(
         MaterialApp(
-          theme: ThemeData(fontFamily: AppFonts.sans),
+          theme: ThemeData(fontFamily: AppFonts.geist),
           locale: const Locale('de'),
           localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
@@ -509,7 +509,7 @@ void main() {
       // Full size = the size the same tool has when nothing limits it.
       await tester.pumpWidget(
         MaterialApp(
-          theme: ThemeData(fontFamily: AppFonts.sans),
+          theme: ThemeData(fontFamily: AppFonts.geist),
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(context)
                 .copyWith(textScaler: const TextScaler.linear(2)),

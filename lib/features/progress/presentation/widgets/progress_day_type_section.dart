@@ -5,7 +5,9 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_progress_constants.dart';
+import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/theme/metric_accent_colors.dart';
 import 'package:yamt/features/diary/domain/diary_day_type.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_day_type_labels.dart';
@@ -75,14 +77,11 @@ class _DayTypeContent extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(kicker.toUpperCase(), style: progressKickerStyle(context)),
+        Text(kicker, style: progressKickerStyle(context)),
         const SizedBox(height: AppSpacing.xs),
         Text(
           l10n.progressDayTypeTitle,
-          style: textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.w800,
-            color: colors.ink,
-          ),
+          style: textTheme.titleLarge?.copyWith(color: colors.ink),
         ),
         const SizedBox(height: AppSpacing.md),
         if (isEmpty)
@@ -95,13 +94,23 @@ class _DayTypeContent extends StatelessWidget {
                 (DiaryDayType.training, training),
                 (DiaryDayType.normal, rest),
               ])
-                Text(
-                  l10n.progressDayTypeDays(
-                    diaryDayTypeEmoji(type),
-                    diaryDayTypeLabel(type, l10n),
-                    average.dayCount,
-                  ),
-                  style: textTheme.labelMedium?.copyWith(color: colors.ink),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: AppSpacing.xs,
+                  children: [
+                    Icon(
+                      diaryDayTypeIcon(type),
+                      size: AppSizes.iconSmall,
+                      color: colors.muted,
+                    ),
+                    Text(
+                      l10n.progressDayTypeDays(
+                        diaryDayTypeLabel(type, l10n),
+                        average.dayCount,
+                      ),
+                      style: textTheme.labelMedium?.copyWith(color: colors.ink),
+                    ),
+                  ],
                 ),
             ],
           ),
@@ -157,13 +166,7 @@ class _CompareGroup extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.xxs,
       children: [
-        Text(
-          label,
-          style: textTheme.labelLarge?.copyWith(
-            fontWeight: FontWeight.w700,
-            color: ink,
-          ),
-        ),
+        Text(label, style: textTheme.labelLarge?.copyWith(color: ink)),
         _CompareBar(
           type: DiaryDayType.training,
           value: training,
@@ -210,7 +213,11 @@ class _CompareBar extends StatelessWidget {
       children: [
         SizedBox(
           width: AppProgress.dayTypeWidth,
-          child: Text(diaryDayTypeEmoji(type), style: textTheme.labelMedium),
+          child: Icon(
+            diaryDayTypeIcon(type),
+            size: AppSizes.iconSmall,
+            color: colors.muted,
+          ),
         ),
         const SizedBox(width: AppSpacing.xs),
         Expanded(
@@ -230,10 +237,9 @@ class _CompareBar extends StatelessWidget {
           child: Text(
             isKcal ? l10n.progressKcal(number) : l10n.progressGrams(number),
             textAlign: TextAlign.end,
-            style: textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w800,
-              color: colors.ink,
-            ),
+            style: context
+                .graphitNumberOn(textTheme.titleSmall)
+                ?.copyWith(color: colors.ink),
           ),
         ),
       ],

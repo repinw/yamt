@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/theme/metric_accent_colors.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -18,32 +19,20 @@ class DiaryWeightMissingPromptCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final colors = Theme.of(context).colorScheme;
-    final isDark = colors.brightness == Brightness.dark;
     final accentColors = MetricAccentColors.of(context);
     final titleColor = accentColors.activityFor(colors.brightness);
     final textColor = accentColors.activityTextFor(colors.brightness);
     final backgroundColor = Color.alphaBlend(
-      titleColor.withValues(alpha: isDark ? 0.16 : 0.08),
+      titleColor.withValues(alpha: AppOpacities.weakTint),
       colors.surfaceContainerLow,
     );
-    final borderColor = titleColor.withValues(alpha: isDark ? 0.38 : 0.24);
+    final borderColor = titleColor.withValues(alpha: AppOpacities.strongTint);
 
     return DecoratedBox(
       decoration: BoxDecoration(
         color: backgroundColor,
         borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(color: borderColor),
-        // The glow reads as a blur on light backgrounds, so only dark mode
-        // gets it.
-        boxShadow: isDark
-            ? [
-                BoxShadow(
-                  color: titleColor.withValues(alpha: 0.1),
-                  blurRadius: 18,
-                  offset: const Offset(0, 8),
-                ),
-              ]
-            : null,
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(AppRadius.lg),
@@ -55,12 +44,12 @@ class DiaryWeightMissingPromptCard extends StatelessWidget {
               child: Icon(
                 Icons.trending_down_rounded,
                 size: 82,
-                color: titleColor.withValues(alpha: isDark ? 0.06 : 0.1),
+                color: titleColor.withValues(alpha: AppOpacities.weakTint),
               ),
             ),
             Positioned(
-              top: AppSpacing.lg,
-              right: AppSpacing.lg,
+              top: AppSpacing.md,
+              right: AppSpacing.md,
               child: Icon(Icons.add_rounded, color: titleColor, size: 18),
             ),
             Padding(
@@ -82,26 +71,16 @@ class DiaryWeightMissingPromptCard extends StatelessWidget {
                           l10n.diaryWeightTitle,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.labelSmall
-                              ?.copyWith(
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .onSurfaceVariant,
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: 0.8,
-                              ),
+                          style: context.graphitHeadingStyle,
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: AppSpacing.sm),
+                  const SizedBox(height: AppSpacing.xs),
                   Text(
                     l10n.diaryWeightMissingPrompt,
-                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: textColor,
-                      fontWeight: FontWeight.w900,
-                      height: 1.25,
-                    ),
+                    style: Theme.of(context).textTheme.labelMedium
+                        ?.copyWith(color: textColor, height: 1.25),
                   ),
                   const SizedBox(height: AppSpacing.md),
                   Row(
@@ -112,16 +91,15 @@ class DiaryWeightMissingPromptCard extends StatelessWidget {
                         style: TextButton.styleFrom(
                           foregroundColor: textColor,
                           backgroundColor: titleColor.withValues(
-                            alpha: isDark ? 0.18 : 0.12,
+                            alpha: AppOpacities.strongTint,
                           ),
                           minimumSize: const Size(44, 30),
                           padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.sm,
+                            horizontal: AppSpacing.xs,
                           ),
-                          textStyle: Theme.of(context).textTheme.labelSmall
-                              ?.copyWith(fontWeight: FontWeight.w900),
+                          textStyle: Theme.of(context).textTheme.labelSmall,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius: BorderRadius.circular(AppRadius.sm),
                           ),
                         ),
                         child: Text(l10n.diaryOkAction),
@@ -133,13 +111,9 @@ class DiaryWeightMissingPromptCard extends StatelessWidget {
                           style: TextButton.styleFrom(
                             foregroundColor: titleColor,
                             padding: const EdgeInsets.symmetric(
-                              horizontal: AppSpacing.sm,
+                              horizontal: AppSpacing.xs,
                             ),
-                            textStyle: Theme.of(context).textTheme.labelSmall
-                                ?.copyWith(
-                                  fontWeight: FontWeight.w900,
-                                  letterSpacing: 0.8,
-                                ),
+                            textStyle: Theme.of(context).textTheme.labelSmall,
                           ),
                           child: Text(l10n.diaryWeightTrackNowAction),
                         ),

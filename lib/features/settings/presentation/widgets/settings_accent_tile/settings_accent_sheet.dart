@@ -59,15 +59,14 @@ class SettingsAccentSheet extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+            padding: const EdgeInsets.only(bottom: AppSpacing.md),
             child: Text(
               l10n.settingsAccentTitle,
-              style: Theme.of(context).textTheme.titleLarge
-                  ?.copyWith(fontWeight: FontWeight.w800),
+              style: Theme.of(context).textTheme.titleLarge,
             ),
           ),
           Wrap(
-            spacing: AppSpacing.lg,
+            spacing: AppSpacing.md,
             runSpacing: AppSpacing.md,
             children: [
               for (final accent in AppAccent.values)

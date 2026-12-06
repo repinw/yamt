@@ -57,14 +57,12 @@ class _KochmodusTypeSheetState extends State<KochmodusTypeSheet> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: AppSpacing.sm,
+        spacing: AppSpacing.xs,
         children: [
           Text(
             l10n.kochmodusTypeTitle,
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-              color: FoodLabelColors.of(context).ink,
-              fontWeight: FontWeight.w800,
-            ),
+            style: Theme.of(context).textTheme.titleLarge
+                ?.copyWith(color: FoodLabelColors.of(context).ink),
           ),
           Row(
             spacing: AppSpacing.xs,

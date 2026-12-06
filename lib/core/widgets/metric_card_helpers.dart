@@ -58,13 +58,11 @@ class MetricErrorRetryContent extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Icon(Icons.error_outline_rounded, color: colors.error),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.xs),
         Text(
           message,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: colors.onSurfaceVariant,
-            fontWeight: FontWeight.w700,
-          ),
+          style: Theme.of(context).textTheme.titleSmall
+              ?.copyWith(color: colors.onSurfaceVariant),
         ),
         const SizedBox(height: AppSpacing.md),
         FilledButton.tonalIcon(

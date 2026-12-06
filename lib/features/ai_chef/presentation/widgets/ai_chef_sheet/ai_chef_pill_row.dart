@@ -152,7 +152,7 @@ class _AiChefPillRowState extends State<AiChefPillRow> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(widget.label, style: theme.textTheme.bodyLarge),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.xs),
         if (errorText != null)
           Row(
             children: [

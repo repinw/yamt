@@ -120,21 +120,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiChefSaveError => 'Failed to save recipe.';
 
   @override
-  String get aiChefQuoteLoveGarlic =>
-      'The secret ingredient is always love. And garlic.';
-
-  @override
-  String get aiChefQuoteCookingMagic =>
-      'Cooking is like magic, except you can eat the results.';
-
-  @override
-  String get aiChefQuoteGoodFood => 'Good food brings good mood.';
-
-  @override
-  String get aiChefQuoteKitchenTalks =>
-      'The best conversations always happen in the kitchen.';
-
-  @override
   String get homeQuickActionTooltip => 'Quick action';
 
   @override
@@ -156,7 +141,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get productSearchHubCreateOwnAction => 'Create';
 
   @override
-  String get productSearchHubSearchHint => 'Name, brand...';
+  String get productSearchHubSearchHint => 'Name, brand…';
 
   @override
   String get productSearchHubClearSearchAction => 'Clear search';
@@ -352,17 +337,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inventoryPageTitle => 'Inventory';
-
-  @override
-  String inventoryPageKicker(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count foods',
-      one: '1 food',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get inventorySortAction => 'Sort';
@@ -719,13 +693,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inventoryViewHistory => 'History';
 
   @override
-  String get inventoryActivityLoading => 'Loading history...';
+  String get inventoryActivityLoading => 'Loading history…';
 
   @override
   String get inventoryActivityLoadFailed => 'Could not load history.';
 
   @override
-  String get inventoryActivityEmptyTitle => 'No inventory history yet.';
+  String get inventoryActivityEmptyTitle => 'No inventory history yet';
 
   @override
   String get inventoryActivityActorFallback => 'Household member';
@@ -1239,7 +1213,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inventoryManualAddScanBarcodeAction => 'Scan barcode';
 
   @override
-  String get inventoryManualAddResolving => 'Looking up barcode...';
+  String get inventoryManualAddResolving => 'Looking up barcode…';
 
   @override
   String get inventoryManualAddCandidateTitle => 'Select product';
@@ -1609,7 +1583,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Simply copy the web address of your favorite recipe and we will read all ingredients automatically.';
 
   @override
-  String get preparedMealTemplateClipboardTitle => 'Paste from clipboard ✨';
+  String get preparedMealTemplateClipboardTitle => 'Paste from clipboard';
 
   @override
   String get preparedMealTemplateClipboardPasteHelper =>
@@ -1617,7 +1591,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String preparedMealTemplateClipboardPasteSuccess(String url) {
-    return 'Pasted recipe from $url!';
+    return 'Pasted recipe from $url';
   }
 
   @override
@@ -1632,7 +1606,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get preparedMealTemplateRecipeUrlLabel => 'Recipe link';
 
   @override
-  String get preparedMealTemplateRecipeUrlHint => 'https://www.chefkoch.de/...';
+  String get preparedMealTemplateRecipeUrlHint => 'https://www.chefkoch.de/…';
 
   @override
   String get preparedMealTemplateRecipeUrlInvalid =>
@@ -1747,7 +1721,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Short instructions';
 
   @override
-  String get preparedMealTemplateImportReviewSavingAction => 'Saving...';
+  String get preparedMealTemplateImportReviewSavingAction => 'Saving…';
 
   @override
   String preparedMealTemplatePortions(int count) {
@@ -2382,7 +2356,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get caloriesMaintainUntilClear => 'Remove end date';
 
   @override
-  String get caloriesGoalReachedTitle => 'Goal reached!';
+  String get caloriesGoalReachedTitle => 'Goal reached';
 
   @override
   String get caloriesGoalReachedBody =>
@@ -2414,6 +2388,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get caloriesNewGoalTargetLabel => 'Target weight';
+
+  @override
+  String get caloriesTrainingDaysTitle => 'Training days and calorie cycling';
+
+  @override
+  String get caloriesTrainingDaysHint =>
+      'Every session counts toward your burn and lands on its training day.';
+
+  @override
+  String get caloriesTrainingDaysPickLabel => 'Choose training days';
+
+  @override
+  String get caloriesTrainingDaysKcalLabel => 'Calories per session';
+
+  @override
+  String get caloriesTrainingDaysNoOffset => 'Don\'t count';
+
+  @override
+  String caloriesTrainingDaysTrainingResult(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return 'Training ($_temp0)';
+  }
+
+  @override
+  String caloriesTrainingDaysRestResult(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return 'Rest day ($_temp0)';
+  }
 
   @override
   String get caloriesCalculatorResultsTitle => 'Results';
@@ -3590,14 +3602,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get progressDayTypeTitle => 'Training vs. normal day';
 
   @override
-  String progressDayTypeDays(String emoji, String type, int count) {
+  String progressDayTypeDays(String type, int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count days',
       one: '1 day',
     );
-    return '$emoji $type · $_temp0';
+    return '$type · $_temp0';
   }
 
   @override
@@ -3829,9 +3841,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Settings action coming soon.';
 
   @override
-  String get settingsManagePreferencesSubtitle => 'Manage your preferences';
-
-  @override
   String get settingsProfileGuestSubtitle => 'Guest mode';
 
   @override
@@ -3877,7 +3886,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsAccountHouseholdSectionTitle => 'Household';
 
   @override
-  String get settingsHealthGoalsSectionTitle => 'Health & Goals';
+  String get settingsHealthGoalsSectionTitle => 'Health and goals';
 
   @override
   String get settingsMacroGoalsTitle => 'Macro Goals';
@@ -3929,6 +3938,12 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsMacroGoalsWarningBudgetExceeded =>
       'Protein and fat exceed the daily calorie goal';
+
+  @override
+  String get settingsMacroGoalsNoticeMore => 'More';
+
+  @override
+  String get settingsMacroGoalsNoticeLess => 'Less';
 
   @override
   String get settingsAppearanceSectionTitle => 'Appearance';
@@ -4518,10 +4533,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authHidePassword => 'Hide password';
 
   @override
-  String get authBrandTitle => 'Yamt';
+  String get authBrandTitle => 'yamt';
 
   @override
-  String get authBrandSubtitle => 'Yet Another Meal Tracker';
+  String get authBrandSubtitle => 'Track what you eat and cook what you have.';
 
   @override
   String get authContinueAsGuest => 'Continue as Guest';
@@ -4611,6 +4626,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonNotImplementedYet => 'Not implemented yet';
 
   @override
+  String commonKcalValue(int kcal) {
+    final intl.NumberFormat kcalNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String kcalString = kcalNumberFormat.format(kcal);
+
+    return '$kcalString kcal';
+  }
+
+  @override
   String get onboardingNextAction => 'Next';
 
   @override
@@ -4651,6 +4676,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get onboardingPaceWarningGainMessage =>
       'Gaining more than 0.5 kg per week is quite high. A more moderate pace helps build muscle without adding too much fat.';
+
+  @override
+  String trainingWeekDepotTrainingDays(int days) {
+    return 'Training ($days days)';
+  }
+
+  @override
+  String trainingWeekDepotRestDays(int days) {
+    return 'Normal day ($days days)';
+  }
 
   @override
   String onboardingTrainingDaysTrainingResult(int days) {
@@ -5148,7 +5183,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get receiptReviewStoreLabel => 'Store name';
 
   @override
-  String get receiptReviewAnalyzing => 'Analyzing receipt...';
+  String get receiptReviewAnalyzing => 'Analyzing receipt…';
 
   @override
   String get receiptReviewProcessingFailed => 'Could not process the receipt.';
@@ -5286,7 +5321,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get receiptReviewSearchProductDialogTitle => 'Search item';
 
   @override
-  String get receiptReviewSearchProductHint => 'Enter product name...';
+  String get receiptReviewSearchProductHint => 'Enter product name…';
 
   @override
   String get receiptReviewNoProductsFound => 'No items found';
@@ -5943,9 +5978,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diaryCheckInGoalReachedKicker => 'Goal reached';
 
   @override
-  String get diaryCheckInGoalReachedTitle => 'Congratulations!';
-
-  @override
   String diaryCheckInGoalReachedBody(int weeks) {
     String _temp0 = intl.Intl.pluralLogic(
       weeks,
@@ -6004,17 +6036,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Past days and pause days keep their type.';
 
   @override
-  String cookbookRecipeCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count recipes',
-      one: '1 recipe',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String cookbookOpenMealRows(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -6061,11 +6082,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String cookbookStockMissing(int count) {
     return '$count missing';
-  }
-
-  @override
-  String cookbookKcal(int kcal) {
-    return '$kcal kcal';
   }
 
   @override
@@ -6399,22 +6415,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cookbookRunningTitle => 'In progress';
-
-  @override
-  String cookbookRunningCount(int count) {
-    return '$count in the household';
-  }
-
-  @override
-  String cookbookOldMealsTitle(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'From the old version · $count open',
-      one: 'From the old version · 1 open',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get cookbookRunFreeName => 'Free cooking';
@@ -7938,11 +7938,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String cookbookCardKcal(int kcal) {
-    return '$kcal kcal';
-  }
-
-  @override
   String cookAmountGrams(String amount) {
     return '$amount g';
   }
@@ -8690,7 +8685,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get kochmodusDoneTitle => 'Enjoy your meal!';
+  String get kochmodusDoneTitle => 'Enjoy your meal';
 
   @override
   String kochmodusDonePortions(int count, String name) {

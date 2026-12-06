@@ -9,7 +9,6 @@ import 'package:yamt/features/diary/presentation/widgets/'
 class DiaryInventoryFoodTile extends StatelessWidget {
   /// Creates an inventory food row.
   const new({
-    required this.fallbackIcon,
     required this.title,
     required this.subtitle,
     required this.onTap,
@@ -18,9 +17,6 @@ class DiaryInventoryFoodTile extends StatelessWidget {
     this.isMuted = false,
     super.key,
   });
-
-  /// Icon shown when no image is available.
-  final IconData fallbackIcon;
 
   /// Food name.
   final String title;
@@ -54,7 +50,7 @@ class DiaryInventoryFoodTile extends StatelessWidget {
         leading: Opacity(
           opacity: isMuted ? AppGraphit.pendingRowOpacity : 1,
           child: DiaryInventoryFoodImage(
-            fallbackIcon: fallbackIcon,
+            name: title,
             imageUrl: imageUrl,
             imageBytes: imageBytes,
           ),

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/health/application/health_connection_controller.dart';
 import 'package:yamt/features/health/domain/health_connection_models.dart';
@@ -35,9 +36,9 @@ class SettingsHealthConnectTile extends ConsumerWidget {
     return SettingsTile(
       key: SettingsPageKeys.healthConnectTile,
       icon: isUnsupported
-          ? Icons.block_outlined
+          ? Icons.block_rounded
           : showsInstall
-          ? Icons.download_for_offline_outlined
+          ? Icons.download_for_offline_rounded
           : showsConnect
           ? Icons.favorite_border_rounded
           : Icons.link_off_rounded,
@@ -52,10 +53,11 @@ class SettingsHealthConnectTile extends ConsumerWidget {
                 : _connectSubtitle(l10n, status)
           : _disconnectSubtitle(l10n, status),
       trailing: statusAsync.isLoading
-          ? const SizedBox(
-              width: 18,
-              height: 18,
-              child: CircularProgressIndicator(strokeWidth: 2),
+          ? const SizedBox.square(
+              dimension: AppSizes.inlineProgressIndicator,
+              child: CircularProgressIndicator(
+                strokeWidth: AppSizes.progressStrokeWidth,
+              ),
             )
           : null,
       enabled: !statusAsync.isLoading && !isUnsupported,

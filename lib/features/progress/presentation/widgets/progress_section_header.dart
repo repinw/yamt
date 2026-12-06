@@ -2,13 +2,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 
-/// Kicker style of the Fortschritt tab: a small, tracked, muted caption.
+/// Kicker style of the Fortschritt tab: a small muted caption in sentence
+/// case.
 TextStyle? progressKickerStyle(BuildContext context) {
-  return Theme.of(context).textTheme.labelSmall?.copyWith(
-    color: FoodLabelColors.of(context).muted,
-    letterSpacing: AppGraphit.kickerTracking,
-  );
+  return Theme.of(context).textTheme.labelSmall
+      ?.copyWith(color: FoodLabelColors.of(context).muted);
 }
 
 /// Head of a Fortschritt section: a kicker, a large number with its unit on
@@ -48,12 +48,11 @@ class ProgressSectionHeader extends StatelessWidget {
     final colors = FoodLabelColors.of(context);
     final textTheme = Theme.of(context).textTheme;
     final valueColor = isMain ? colors.accentText : colors.ink;
-    final valueStyle =
-        (isMain ? textTheme.displayMedium : textTheme.headlineLarge)?.copyWith(
-          color: valueColor,
-          fontWeight: FontWeight.w800,
-          height: AppGraphit.displayLineHeight,
-        );
+    final valueStyle = context
+        .graphitNumberOn(
+          isMain ? textTheme.displayMedium : textTheme.headlineLarge,
+        )
+        ?.copyWith(color: valueColor, height: AppGraphit.displayLineHeight);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
@@ -61,7 +60,7 @@ class ProgressSectionHeader extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(kicker.toUpperCase(), style: progressKickerStyle(context)),
+              Text(kicker, style: progressKickerStyle(context)),
               const SizedBox(height: AppSpacing.xs),
               FittedBox(
                 fit: BoxFit.scaleDown,
@@ -97,10 +96,11 @@ class ProgressSectionHeader extends StatelessWidget {
                 Text(
                   line,
                   textAlign: TextAlign.end,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: index == 0 ? colors.ink : colors.muted,
-                    fontWeight: index == 0 ? FontWeight.w700 : null,
-                  ),
+                  style:
+                      (index == 0 ? textTheme.labelMedium : textTheme.bodySmall)
+                          ?.copyWith(
+                            color: index == 0 ? colors.ink : colors.muted,
+                          ),
                 ),
             ],
           ),

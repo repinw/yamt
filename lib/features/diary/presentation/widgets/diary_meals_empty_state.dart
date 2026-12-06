@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
-import 'package:yamt/core/theme/app_fonts.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashed_section.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meals_section_keys.dart';
@@ -32,20 +31,14 @@ class DiaryMealsEmptyState extends StatelessWidget {
                 ? l10n.diaryMealsPlanEmptyTitle
                 : l10n.diaryMealsEmptyTitle,
             textAlign: TextAlign.center,
-            style: textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.w800,
-              color: colors.ink,
-            ),
+            style: textTheme.titleLarge?.copyWith(color: colors.ink),
           ),
           Text(
             isFutureDay
                 ? l10n.diaryMealsPlanEmptyHint
                 : l10n.diaryMealsEmptyHint,
             textAlign: TextAlign.center,
-            style: textTheme.labelMedium?.copyWith(
-              fontFamily: AppFonts.mono,
-              color: colors.muted,
-            ),
+            style: textTheme.labelMedium?.copyWith(color: colors.muted),
           ),
         ],
       ),

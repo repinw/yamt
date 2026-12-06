@@ -42,8 +42,7 @@ class AuthActionButton extends StatelessWidget {
       onPressed: onPressed,
       style: OutlinedButton.styleFrom(
         minimumSize: Size.fromHeight(minimumHeight),
-        backgroundColor: colors.surfaceContainerLowest,
-        side: BorderSide(color: colors.outlineVariant.withValues(alpha: 0.22)),
+        side: BorderSide(color: colors.outlineVariant),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(CredentialFormUi.buttonRadius),
         ),

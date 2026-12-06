@@ -1,5 +1,11 @@
 /// Shared fixed dimensions used by widgets.
 abstract final class AppSizes {
+  /// Default icon size.
+  static const double iconSmall = 20;
+
+  /// Large icon size, such as a leading icon of a row.
+  static const double iconMedium = 24;
+
   /// Width to height of a progress photo, portrait 3:4.
   static const double progressPhotoAspectRatio = 3 / 4;
 
@@ -47,6 +53,18 @@ abstract final class AppSizes {
 
   /// Height of the snack bar handle.
   static const double snackBarHandleHeight = 4;
+
+  /// Width of the handle at the top of a bottom sheet.
+  static const double sheetHandleWidth = 32;
+
+  /// Height of the handle at the top of a bottom sheet.
+  static const double sheetHandleHeight = 4;
+
+  /// Diameter of the avatar on the settings profile card.
+  static const double settingsAvatar = 52;
+
+  /// Diameter of the color swatch in a settings row value.
+  static const double settingsSwatch = 12;
 
   /// Max width for settings-style content columns.
   static const double narrowContentMaxWidth = 560;
@@ -189,14 +207,13 @@ abstract final class AppSizes {
   /// Corner radius of the scaled home page, before scaling.
   static const double homeSlideMenuPageRadius = 36;
 
-  /// Blur of the shadow under the scaled home page.
-  static const double homeSlideMenuPageShadowBlur = 60;
-
-  /// Downward offset of the shadow under the scaled home page.
-  static const double homeSlideMenuPageShadowOffset = 24;
-
   /// Tap area of a labeled header tool.
   static const double headerTool = 56;
+
+  /// Height of the header of a home tab at normal text: one row of
+  /// [headerTool] with 6 above and below. The menu button of every tab sits
+  /// at the same place because every header has this height.
+  static const double homeHeader = 68;
 
   /// Icon or emoji of a labeled header tool.
   static const double headerToolSymbol = 20;

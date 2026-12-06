@@ -147,11 +147,11 @@ class _PhotoList extends StatelessWidget {
       for (final group in overview.groups) ...[
         () => Padding(
           padding: const EdgeInsets.only(
-            top: AppSpacing.sm,
-            bottom: AppSpacing.sm,
+            top: AppSpacing.xs,
+            bottom: AppSpacing.xs,
           ),
           child: Text(
-            ProgressPhotosPage._groupTitle(context, group).toUpperCase(),
+            ProgressPhotosPage._groupTitle(context, group),
             style: progressKickerStyle(context),
           ),
         ),

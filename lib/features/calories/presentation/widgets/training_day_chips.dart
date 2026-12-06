@@ -104,9 +104,6 @@ class _DayChip extends StatelessWidget {
                     label,
                     style: theme.textTheme.labelLarge?.copyWith(
                       color: foreground,
-                      fontWeight: isSelected
-                          ? FontWeight.w800
-                          : FontWeight.w600,
                     ),
                   ),
                   if (caption != null)

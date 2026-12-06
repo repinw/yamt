@@ -66,9 +66,29 @@ counted line fails too.
 - NEVER use `BoxShadow`, a gradient (`*Gradient(`, `Gradient.linear`),
   `ShaderMask`, or `MaskFilter.blur`. Depth comes from the surface color and
   a hairline.
+  Fixed exceptions: `glowGradientExceptions` in
+  `test/architecture/look_rules.dart` names the files that keep a gradient or
+  glow on purpose (colour wheel and sliders, scanner beam, holo gold budget
+  card, steps fire, bottom bar fade, recipe hero scrim), each with its reason. Only `look-glow-gradient` skips
+  them. Add a file there only with the user's yes.
 - `EdgeInsets` and `Radius` take tokens from `lib/core/constants/`, never a
   number literal other than 0. A factor next to `*` or `/` is allowed
   (`height / 2` for a pill).
+
+Building blocks for the look (spec: `lib/core/theme/CRITERIA.md`):
+
+- Cards are `AppCard` (radius 16, hairline, no shadow, padding 16). Section
+  headings are `AppSectionHeader` (sentence case, no count). A missing
+  picture is `AppImagePlaceholder` (calm surface, muted initial). kcal of a
+  food, meal or day shows through `AppMacroLine` with E, K and F in the macro
+  colours on the numbers.
+- Words take their weight from the theme; NEVER set a local `FontWeight` for
+  them. Numbers use `graphitNumberOn(base)`, `graphitRegularNumberOn(base)` or
+  `graphitStrongNumberStyle` (tabular figures). Headings use
+  `graphitHeadingStyle`.
+- Tinted surfaces use `AppOpacities.weakTint` or `strongTint`, never their own
+  alpha. Spacing and radius sit on the 4 grid (`AppSpacing`, `AppRadius`).
+- Pills only for toggles and filter chips; a counter is plain text.
 
 *Enforced by: architecture test (`look-*` rules).*
 

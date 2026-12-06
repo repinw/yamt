@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_progress_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/theme/metric_accent_colors.dart';
 import 'package:yamt/features/progress/domain/progress_average.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -45,7 +46,7 @@ class ProgressMacroAveragesRow extends StatelessWidget {
         border: Border(top: BorderSide(color: rule)),
       ),
       child: Padding(
-        padding: const EdgeInsets.only(top: AppSpacing.sm),
+        padding: const EdgeInsets.only(top: AppSpacing.xs),
         child: IntrinsicHeight(
           child: Row(
             children: [
@@ -106,10 +107,9 @@ class _MacroCell extends StatelessWidget {
         ),
         Text(
           l10n.progressGrams(number.format(grams.round())),
-          style: textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w800,
-            color: colors.ink,
-          ),
+          style: context
+              .graphitNumberOn(textTheme.titleMedium)
+              ?.copyWith(color: colors.ink),
         ),
         Text(
           l10n.progressMacroGoal(number.format(goalGrams.round())),

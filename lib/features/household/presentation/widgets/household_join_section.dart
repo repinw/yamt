@@ -79,7 +79,7 @@ class _HouseholdJoinSectionState extends ConsumerState<HouseholdJoinSection> {
                 onPressed: widget.isBusy
                     ? null
                     : () => _scanInvite(context, l10n),
-                icon: const Icon(Icons.qr_code_scanner),
+                icon: const Icon(Icons.qr_code_scanner_rounded),
                 tooltip: l10n.householdJoinScanQr,
               ),
             ),
@@ -87,7 +87,7 @@ class _HouseholdJoinSectionState extends ConsumerState<HouseholdJoinSection> {
             autocorrect: false,
           ),
         ),
-        const SizedBox(width: AppSpacing.sm),
+        const SizedBox(width: AppSpacing.xs),
         ValueListenableBuilder<TextEditingValue>(
           valueListenable: _linkController,
           builder: (context, value, _) {

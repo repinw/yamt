@@ -145,7 +145,7 @@ class ShoppingListContent extends ConsumerWidget {
             SliverToBoxAdapter(
               child: ShoppingEmptyMessage(
                 message: l10n.shoppingListEmptyState,
-                icon: Icons.shopping_bag_outlined,
+                icon: Icons.shopping_bag_rounded,
               ),
             )
           else if (sections.tileGroups.isEmpty)

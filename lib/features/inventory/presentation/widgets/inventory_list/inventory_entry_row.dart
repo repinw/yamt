@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/core/widgets/graphit_stock_bar.dart';
 import 'package:yamt/features/inventory/presentation/models/'
@@ -104,7 +105,7 @@ class InventoryEntryRow extends StatelessWidget {
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.baseline,
                         textBaseline: TextBaseline.alphabetic,
-                        spacing: AppSpacing.sm,
+                        spacing: AppSpacing.xs,
                         children: [
                           Expanded(
                             child: Text(
@@ -113,7 +114,7 @@ class InventoryEntryRow extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                               style: textTheme.titleMedium?.copyWith(
                                 color: colors.ink,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ),
@@ -122,10 +123,9 @@ class InventoryEntryRow extends StatelessWidget {
                               children: [
                                 TextSpan(
                                   text: texts.amount,
-                                  style: textTheme.titleMedium?.copyWith(
-                                    color: amountColor,
-                                    fontWeight: FontWeight.w800,
-                                  ),
+                                  style: context
+                                      .graphitNumberOn(textTheme.titleMedium)
+                                      ?.copyWith(color: amountColor),
                                 ),
                                 const TextSpan(text: ' '),
                                 TextSpan(
@@ -138,7 +138,7 @@ class InventoryEntryRow extends StatelessWidget {
                         ],
                       ),
                       Row(
-                        spacing: AppSpacing.sm,
+                        spacing: AppSpacing.xs,
                         children: [
                           Expanded(
                             child: Text(
@@ -146,20 +146,14 @@ class InventoryEntryRow extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: texts.infoIsWarning
-                                  ? small?.copyWith(
-                                      color: colors.low,
-                                      fontWeight: FontWeight.w700,
-                                    )
+                                  ? small?.copyWith(color: colors.low)
                                   : small,
                             ),
                           ),
                           Text(
                             status ?? texts.ofFull,
                             style: status == null && texts.ofFullIsWarning
-                                ? small?.copyWith(
-                                    color: colors.low,
-                                    fontWeight: FontWeight.w700,
-                                  )
+                                ? small?.copyWith(color: colors.low)
                                 : small,
                           ),
                         ],

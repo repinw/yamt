@@ -61,7 +61,7 @@ void main() {
       ),
     );
     expect(image.image, isA<MemoryImage>());
-    expect(find.text('ACME'), findsOneWidget);
+    expect(find.text('Acme'), findsOneWidget);
     expect(find.text('Rice bowl'), findsOneWidget);
     expect(find.text('2 port. in stock'), findsOneWidget);
   });

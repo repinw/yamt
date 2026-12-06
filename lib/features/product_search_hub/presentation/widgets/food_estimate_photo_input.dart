@@ -62,7 +62,7 @@ class FoodEstimatePhotoInput extends StatelessWidget {
               clipBehavior: Clip.none,
               padding: const EdgeInsets.only(top: AppSpacing.md),
               itemCount: photos.length + (canAddPhoto ? 1 : 0),
-              separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.lg),
+              separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.md),
               itemBuilder: (context, index) => index < photos.length
                   ? _PhotoTile(
                       bytes: photos[index],
@@ -78,7 +78,7 @@ class FoodEstimatePhotoInput extends StatelessWidget {
               key: galleryKey,
               onPressed: onGallery,
               style: TextButton.styleFrom(foregroundColor: colors.muted),
-              icon: const Icon(Icons.photo_library_outlined),
+              icon: const Icon(Icons.photo_library_rounded),
               label: Text(
                 l10n.foodEstimateFromGallery,
                 style: Theme.of(context).textTheme.labelLarge
@@ -122,10 +122,7 @@ class _CameraTile extends StatelessWidget {
               const _CameraBadge(size: AppFoodLabel.cameraBadge),
               Text(
                 l10n.foodEstimateTakePhoto,
-                style: textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: colors.ink,
-                ),
+                style: textTheme.titleMedium?.copyWith(color: colors.ink),
               ),
               Text(
                 l10n.foodEstimateTakePhotoHint,
@@ -188,7 +185,7 @@ class _CameraBadge extends StatelessWidget {
       child: SizedBox.square(
         dimension: size,
         child: Icon(
-          Icons.photo_camera_outlined,
+          Icons.photo_camera_rounded,
           color: colors.onAccent,
           size: size / 2,
         ),
@@ -226,8 +223,8 @@ class _PhotoTile extends StatelessWidget {
           ),
         ),
         Positioned(
-          top: -AppSpacing.lg,
-          right: -AppSpacing.lg,
+          top: -AppSpacing.md,
+          right: -AppSpacing.md,
           child: IconButton.filled(
             tooltip: AppLocalizations.of(context)!
                 .foodEstimateRemovePhoto(number),

@@ -71,7 +71,7 @@ class IntroSportPage extends StatelessWidget {
           ],
           onToggle: (index) => _toggleWeekday(weekdays[index].weekday),
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.xs),
         TrainingWeekDepotChart(
           days: [
             for (final day in weekdays)

@@ -4,6 +4,7 @@ import 'dart:developer' show log;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:uuid/uuid.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
+import 'package:yamt/core/utils/initial_of.dart';
 import 'package:yamt/core/utils/serialized_mutation_queue.dart';
 import 'package:yamt/features/household/application/household_scope_provider.dart';
 import 'package:yamt/features/household/application/'
@@ -394,7 +395,8 @@ String _capitalizeWord(String word) {
   if (word.isEmpty) {
     return word;
   }
-  return '${word[0].toUpperCase()}${word.substring(1)}';
+  final first = String.fromCharCode(word.runes.first);
+  return '${initialOf(word)}${word.substring(first.length)}';
 }
 
 List<PreparedMeal> _sortTemplates(List<PreparedMeal> templates) {

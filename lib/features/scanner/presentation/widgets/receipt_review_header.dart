@@ -112,7 +112,7 @@ class ReceiptReviewHeader extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(width: AppSpacing.sm),
+        const SizedBox(width: AppSpacing.xs),
         AppInkWell(
           onTap: onEditDate,
           borderRadius: BorderRadius.circular(8),

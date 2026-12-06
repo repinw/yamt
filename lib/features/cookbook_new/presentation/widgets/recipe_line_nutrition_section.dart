@@ -62,14 +62,13 @@ class _RecipeLineNutritionSectionState
                   minHeight: AppGraphit.buttonHeight,
                 ),
                 child: Row(
-                  spacing: AppSpacing.sm,
+                  spacing: AppSpacing.xs,
                   children: [
                     Expanded(
                       child: Text(
                         l10n.recipeLineNutritionTitle,
                         style: textTheme.titleSmall?.copyWith(
                           color: colors.ink,
-                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ),
@@ -87,7 +86,7 @@ class _RecipeLineNutritionSectionState
           ),
           if (_open)
             Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+              padding: const EdgeInsets.only(bottom: AppSpacing.xs),
               child: _Table(
                 key: RecipeLineNutritionSection.tableKey,
                 rows: widget.rows,
@@ -117,16 +116,18 @@ class _Table extends StatelessWidget {
     );
     final numberStyle = textTheme.bodySmall?.copyWith(
       color: colors.ink,
-      fontFamily: AppFonts.mono,
+      fontFamily: AppFonts.geist,
+      fontFeatures: const [FontFeature.tabularFigures()],
       fontWeight: FontWeight.w600,
     );
     final headerStyle = textTheme.labelSmall?.copyWith(
       color: colors.muted,
-      fontFamily: AppFonts.mono,
+      fontFamily: AppFonts.geist,
+      fontFeatures: const [FontFeature.tabularFigures()],
     );
     Widget cell(String text, TextStyle? style) => Padding(
       padding: const EdgeInsetsDirectional.only(
-        start: AppSpacing.sm,
+        start: AppSpacing.xs,
         top: AppSpacing.xs,
         bottom: AppSpacing.xs,
       ),

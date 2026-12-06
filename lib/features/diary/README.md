@@ -115,7 +115,7 @@ check-in composition.
   end.
 - The diary page shows the Activity missing-weight prompt below the weekly
   check-in, and only on today.
-- `presentation/widgets/diary_day_type_labels.dart` gives the emoji and the
+- `presentation/widgets/diary_day_type_labels.dart` gives the icon and the
   names of a day type. The Fortschritt tab uses them for its day rows.
 - `presentation/diary_tab_change_flow.dart` (`diaryTabLeft`) is public UI
   for `features/home`: the home shell tells the diary when the user leaves

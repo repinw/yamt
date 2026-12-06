@@ -1,20 +1,11 @@
 /// Sizes of the diary's week card (#911): seven fields, one for each day of
 /// the goal run.
 abstract final class AppWeekCard {
-  /// Corner radius of the card.
+  /// Corner radius of the card, the same as the steps card beside it.
   static const double radius = 18;
 
-  /// Horizontal padding of the card.
-  static const double horizontalPadding = 17;
-
-  /// Top padding of the card.
-  static const double topPadding = 15;
-
-  /// Bottom padding of the card.
-  static const double bottomPadding = 10;
-
   /// Gap between two fields.
-  static const double fieldGap = 6;
+  static const double fieldGap = 4;
 
   /// Height of a field.
   static const double fieldHeight = 14;
@@ -23,7 +14,7 @@ abstract final class AppWeekCard {
   static const double fieldRadius = 4;
 
   /// Gap between a field and the text under it.
-  static const double textGap = 5;
+  static const double textGap = 4;
 
   /// Width of the frame of the shown day and of a dashed outline.
   static const double outlineWidth = 1.5;
@@ -48,7 +39,7 @@ abstract final class AppWeekCard {
   static const double hatchStroke = 1.2;
 
   /// Gap between the text of an option of the week menu and its mark.
-  static const double optionGap = 14;
+  static const double optionGap = 12;
 
   /// Least height of an option of the week menu.
   static const double optionHeight = 64;

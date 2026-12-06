@@ -12,10 +12,10 @@ import 'package:yamt/l10n/app_localizations.dart';
 
 /// Icon of [mealType] in the meals tile.
 IconData diaryMealIcon(MealType mealType) => switch (mealType) {
-  MealType.breakfast => Icons.free_breakfast_outlined,
-  MealType.lunch => Icons.lunch_dining_outlined,
-  MealType.dinner => Icons.dinner_dining_outlined,
-  MealType.snack => Icons.cookie_outlined,
+  MealType.breakfast => Icons.free_breakfast_rounded,
+  MealType.lunch => Icons.lunch_dining_rounded,
+  MealType.dinner => Icons.dinner_dining_rounded,
+  MealType.snack => Icons.cookie_rounded,
 };
 
 /// Whether the tile shows the names of [meals] in [maxWidth] each: always at

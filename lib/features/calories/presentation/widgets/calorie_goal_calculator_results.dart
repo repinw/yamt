@@ -1,6 +1,7 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/features/calories/domain/calorie_goal_calculator.dart';
 import 'package:yamt/features/calories/presentation/widgets/'
     'calorie_goal_calculator_keys.dart';
@@ -37,8 +38,7 @@ class CalorieGoalCalculatorResultsCard extends StatelessWidget {
           children: [
             Text(
               l10n.caloriesCalculatorResultsTitle,
-              style: Theme.of(context).textTheme.titleMedium
-                  ?.copyWith(fontWeight: FontWeight.w700),
+              style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: AppSpacing.md),
             CalorieGoalResultRow(
@@ -47,14 +47,14 @@ class CalorieGoalCalculatorResultsCard extends StatelessWidget {
                   '${numberFormat.format(calculation.bmrKcal.round())} '
                   '$kcalUnit',
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.xs),
             CalorieGoalResultRow(
               label: l10n.caloriesCalculatorTdeeLabel,
               value:
                   '${numberFormat.format(calculation.tdeeKcal.round())} '
                   '$kcalUnit',
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.xs),
             CalorieGoalResultRow(
               label: l10n.caloriesCalculatorDailyGoalLabel,
               value:
@@ -92,7 +92,7 @@ class CalorieGoalCalculatorWarningCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Icon(Icons.warning_amber_rounded, color: colors.onErrorContainer),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.xs),
             Expanded(
               child: Text(
                 message,
@@ -141,8 +141,9 @@ class CalorieGoalCalculatorGoalStartCard extends StatelessWidget {
         Text(
           dateFormat.format(goalStartDate),
           key: CalorieGoalCalculatorSheetKeys.goalStartValue,
-          style: Theme.of(context).textTheme.bodyLarge
-              ?.copyWith(fontWeight: FontWeight.w700),
+          style: context.graphitRegularNumberOn(
+            Theme.of(context).textTheme.bodyLarge,
+          ),
         ),
         const SizedBox(height: AppSpacing.xs),
         _GoalStartCardHint(text: l10n.caloriesCalculatorGoalStartHint),
@@ -150,7 +151,7 @@ class CalorieGoalCalculatorGoalStartCard extends StatelessWidget {
         OutlinedButton.icon(
           key: CalorieGoalCalculatorSheetKeys.goalStartChangeButton,
           onPressed: enabled ? onChangeRequested : null,
-          icon: const Icon(Icons.event_outlined),
+          icon: const Icon(Icons.event_rounded),
           label: Text(l10n.caloriesCalculatorGoalStartChangeAction),
         ),
       ],
@@ -178,11 +179,7 @@ class _GoalStartCardShell extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              title,
-              style: Theme.of(context).textTheme.titleMedium
-                  ?.copyWith(fontWeight: FontWeight.w700),
-            ),
+            Text(title, style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: AppSpacing.md),
             ...children,
           ],

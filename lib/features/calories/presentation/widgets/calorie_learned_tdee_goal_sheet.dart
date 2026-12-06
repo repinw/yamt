@@ -223,9 +223,9 @@ class _CalorieLearnedTdeeGoalSheetState
       child: SingleChildScrollView(
         key: CalorieLearnedTdeeSheetKeys.sheet,
         padding: EdgeInsets.only(
-          left: AppSpacing.lg,
-          right: AppSpacing.lg,
-          bottom: AppSpacing.lg + viewInsets.bottom,
+          left: AppSpacing.md,
+          right: AppSpacing.md,
+          bottom: AppSpacing.md + viewInsets.bottom,
         ),
         // Locked while the save reads and asks (#721).
         child: IgnorePointer(
@@ -282,7 +282,7 @@ class _CalorieLearnedTdeeGoalSheetState
                   child: Text(l10n.caloriesLearnedTdeeUseProfileResetAction),
                 ),
               ],
-              const SizedBox(height: AppSpacing.lg),
+              const SizedBox(height: AppSpacing.md),
               Row(
                 children: <Widget>[
                   Expanded(
@@ -294,7 +294,7 @@ class _CalorieLearnedTdeeGoalSheetState
                       child: Text(l10n.inventoryReceiptReviewCancelAction),
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.sm),
+                  const SizedBox(width: AppSpacing.xs),
                   Expanded(
                     child: FilledButton(
                       key: CalorieLearnedTdeeSheetKeys.saveButton,
@@ -321,7 +321,7 @@ class _CalorieLearnedTdeeGoalSheetState
   ) {
     return <Widget>[
       Text(l10n.caloriesLearnedTdeeSheetSubtitle),
-      const SizedBox(height: AppSpacing.lg),
+      const SizedBox(height: AppSpacing.md),
       CalorieGoalResultRow(
         label: l10n.caloriesLearnedTdeeLabel,
         value:
@@ -330,25 +330,25 @@ class _CalorieLearnedTdeeGoalSheetState
       ),
       if (widget.initialSettings.calculatorProfile
           case final profile?) ...<Widget>[
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.md),
         Text(
           l10n.caloriesGoalBodyStepTitle,
           style: Theme.of(context).textTheme.titleMedium,
         ),
         CalorieGoalBodySummary(profile: profile, today: DateTime.now()),
       ],
-      const SizedBox(height: AppSpacing.lg),
+      const SizedBox(height: AppSpacing.md),
       Text(
         l10n.caloriesCalculatorGoalModeLabel,
         style: Theme.of(context).textTheme.titleMedium,
       ),
-      const SizedBox(height: AppSpacing.sm),
+      const SizedBox(height: AppSpacing.xs),
       CalorieGoalCalculatorGoalModeSegmentedControl(
         selectedGoalMode: _goalMode,
         onSelected: _updateGoalMode,
       ),
       if (_goalMode != CalorieGoalMode.maintain) ...<Widget>[
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.md),
         CalorieGoalCalculatorNumberField(
           fieldKey: CalorieGoalCalculatorSheetKeys.targetWeightField,
           controller: _targetWeightController,
@@ -365,14 +365,14 @@ class _CalorieLearnedTdeeGoalSheetState
           onChanged: _updateTypedValue,
         ),
       ],
-      const SizedBox(height: AppSpacing.lg),
+      const SizedBox(height: AppSpacing.md),
       CalorieGoalResultRow(
         label: l10n.caloriesLearnedTdeeResultLabel,
         value:
             '${numberFormat.format(_resolvedGoalKcal.round())} '
             '${l10n.caloriesUnitKcal}',
       ),
-      const SizedBox(height: AppSpacing.lg),
+      const SizedBox(height: AppSpacing.md),
       CalorieGoalCalculatorGoalStartCard(
         goalStartDate: _goalStartDate,
         onChangeRequested: _pickGoalStart,

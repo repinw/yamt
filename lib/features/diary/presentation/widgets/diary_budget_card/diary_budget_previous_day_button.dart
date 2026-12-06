@@ -90,7 +90,7 @@ class DiaryBudgetPreviousDayButton extends ConsumerWidget {
                   ),
                   child: Padding(
                     padding: const EdgeInsetsDirectional.only(
-                      start: AppSpacing.sm,
+                      start: AppSpacing.xs,
                       end: AppSpacing.md,
                     ),
                     child: ConstrainedBox(

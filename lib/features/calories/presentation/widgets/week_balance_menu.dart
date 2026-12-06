@@ -33,7 +33,7 @@ class _WeekBalanceMenu extends StatelessWidget {
       spacing: AppSpacing.md,
       children: [
         AppDashboardSheetHeading(
-          icon: Icons.calendar_month_outlined,
+          icon: Icons.calendar_month_rounded,
           label: l10n.weekBalanceTitle,
         ),
         WeekBalanceModeChoice(

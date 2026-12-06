@@ -62,7 +62,7 @@ class DiaryOverduePlansHint extends ConsumerWidget {
                 size: AppSizes.iconBadgeIcon,
                 color: theme.colorScheme.onErrorContainer,
               ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.xs),
               Expanded(
                 child: Text(
                   l10n.diaryOverduePlansHint(

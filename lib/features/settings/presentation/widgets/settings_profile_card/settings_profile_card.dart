@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_routes.dart';
+import 'package:yamt/core/constants/app_sizes.dart';
+import 'package:yamt/core/utils/initial_of.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/features/auth/data/auth_service.dart'
     show userProfileProvider;
@@ -45,17 +47,15 @@ class SettingsProfileCard extends ConsumerWidget {
                         name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(fontWeight: FontWeight.w800),
+                        style: Theme.of(context).textTheme.titleMedium,
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: AppSpacing.xxs),
                       Text(
                         subtitle,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
-                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ],
@@ -79,19 +79,18 @@ class _SettingsAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final initial = name.trim().isEmpty ? '?' : name.trim()[0].toUpperCase();
     return Container(
-      width: 52,
-      height: 52,
+      width: AppSizes.settingsAvatar,
+      height: AppSizes.settingsAvatar,
       decoration: BoxDecoration(
-        color: colors.primary.withValues(alpha: 0.12),
+        color: colors.surfaceContainerHighest,
         shape: BoxShape.circle,
       ),
       alignment: Alignment.center,
       child: Text(
-        initial,
+        initialOf(name),
         style: Theme.of(context).textTheme.titleLarge
-            ?.copyWith(color: colors.secondary, fontWeight: FontWeight.w900),
+            ?.copyWith(color: colors.onSurfaceVariant),
       ),
     );
   }

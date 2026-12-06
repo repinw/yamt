@@ -11,7 +11,6 @@ const architectureBaseline = <String, Map<String, int>>{
     'lib/features/auth/presentation/welcome_page.dart': 1,
     'lib/features/auth/presentation/widgets/auth_action_button/auth_action_button.dart':
         1,
-    'lib/features/auth/presentation/widgets/auth_card/auth_card.dart': 1,
     'lib/features/auth/presentation/widgets/auth_divider/auth_divider.dart': 1,
     'lib/features/auth/presentation/widgets/auth_ghost_text_button/auth_ghost_text_button.dart':
         1,
@@ -203,12 +202,6 @@ const architectureBaseline = <String, Map<String, int>>{
     'lib/features/inventory/data/global_food_receipt_alias_repository.dart': 1,
   },
   'theme-values': {
-    'lib/features/calories/presentation/widgets/calorie_goal_training_days_card.dart':
-        2,
-    'lib/features/inventory/presentation/widgets/inventory_action_picker_sheet.dart':
-        1,
-    'lib/features/meal_templates/presentation/widgets/meal_template_recipe_template_sheet.dart':
-        3,
     'lib/features/product_search_hub/presentation/widgets/product_search_barcode_scanner_page/product_search_barcode_scanner_resolving_indicator.dart':
         1,
     'lib/features/scanner/presentation/widgets/product_nutrition_summary.dart':
@@ -227,10 +220,6 @@ const architectureBaseline = <String, Map<String, int>>{
     'lib/features/scanner/presentation/widgets/receipt_review_header.dart': 6,
     'lib/features/scanner/presentation/widgets/receipt_review_item_card.dart':
         11,
-    'lib/features/settings/presentation/widgets/settings_macro_goals_sheet/settings_macro_goals_multiplier_card.dart':
-        3,
-    'lib/features/settings/presentation/widgets/settings_macro_goals_sheet/settings_macro_goals_preview_card.dart':
-        6,
   },
   'ignore-comment': {
     'lib/core/theme/metric_accent_colors.dart': 1,

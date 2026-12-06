@@ -67,7 +67,7 @@ void main() {
     );
 
     expect(find.byType(CachedNetworkImage), findsNothing);
-    expect(find.byIcon(Icons.image_outlined), findsNothing);
+    expect(find.byIcon(Icons.image_rounded), findsNothing);
   });
 
   testWidgets('empty url renders small placeholder icon below 56 px', (
@@ -83,7 +83,7 @@ void main() {
       ),
     );
 
-    final iconWidget = tester.widget<Icon>(find.byIcon(Icons.image_outlined));
+    final iconWidget = tester.widget<Icon>(find.byIcon(Icons.image_rounded));
     expect(iconWidget.size, 16);
   });
 
@@ -100,7 +100,7 @@ void main() {
       ),
     );
 
-    final iconWidget = tester.widget<Icon>(find.byIcon(Icons.image_outlined));
+    final iconWidget = tester.widget<Icon>(find.byIcon(Icons.image_rounded));
     expect(iconWidget.size, 20);
   });
 

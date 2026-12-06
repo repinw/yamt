@@ -5,6 +5,7 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/core/theme/app_fonts.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/utils/text_measure.dart';
 import 'package:yamt/features/diary/presentation/models/diary_budget_card_data.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_card_keys.dart';
@@ -41,9 +42,9 @@ class DiaryBudgetLedger extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
-          AppSpacing.lg,
-          AppSpacing.sm,
-          AppSpacing.lg,
+          AppSpacing.md,
+          AppSpacing.xs,
+          AppSpacing.md,
           AppSpacing.xxs,
         ),
         child: Column(
@@ -169,11 +170,12 @@ class _Row extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = FoodLabelColors.of(context);
-    final style = Theme.of(context).textTheme.bodyMedium?.copyWith(
-      fontFamily: AppFonts.geist,
-      fontWeight: isTotal ? FontWeight.w700 : FontWeight.w400,
-      fontFeatures: const [FontFeature.tabularFigures()],
-    );
+    final textTheme = Theme.of(context).textTheme;
+    final base = textTheme.bodyMedium;
+    final style = isTotal ? textTheme.titleSmall : base;
+    final valueStyle = isTotal
+        ? context.graphitRegularNumberOn(base)
+        : base?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
     final row = ConstrainedBox(
       constraints: const BoxConstraints(minHeight: AppBudgetCard.ledgerRow),
       // At large text a value may take at most part of the row and then
@@ -201,7 +203,7 @@ class _Row extends StatelessWidget {
                 alignment: AlignmentDirectional.centerEnd,
                 child: Text(
                   value,
-                  style: style?.copyWith(color: color ?? colors.ink),
+                  style: valueStyle?.copyWith(color: color ?? colors.ink),
                 ),
               ),
             ),

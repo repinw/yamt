@@ -1,12 +1,13 @@
+import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/diary/domain/diary_day_type.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// Emoji shown for a diary day type.
-String diaryDayTypeEmoji(DiaryDayType type) {
+/// Icon shown for a diary day type.
+IconData diaryDayTypeIcon(DiaryDayType type) {
   return switch (type) {
-    DiaryDayType.training => '🏋️',
-    DiaryDayType.normal => '🛋️',
-    DiaryDayType.pause => '⏸️',
+    DiaryDayType.training => Icons.fitness_center_rounded,
+    DiaryDayType.normal => Icons.radio_button_unchecked_rounded,
+    DiaryDayType.pause => Icons.pause_rounded,
   };
 }
 

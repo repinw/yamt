@@ -63,7 +63,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(DiaryWeeklyCheckInSheetKeys.nextButton));
     await tester.pumpAndSettle();
-    expect(find.text('Daily goal on average'.toUpperCase()), findsOneWidget);
+    expect(find.text('Daily goal on average'), findsOneWidget);
     expect(find.text('measured'), findsOneWidget);
 
     await tester.tap(find.byKey(DiaryWeeklyCheckInSheetKeys.startWeekButton));
@@ -243,7 +243,7 @@ void main() {
     );
     await _openSheet(tester);
 
-    expect(find.text('Congratulations!'), findsOneWidget);
+    expect(find.textContaining('You reached your goal weight'), findsOneWidget);
     expect(find.byKey(DiaryWeeklyCheckInSheetKeys.laterButton), findsNothing);
 
     await tester.tapAt(const Offset(5, 5));

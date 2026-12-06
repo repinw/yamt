@@ -658,10 +658,7 @@ void main() {
 
       expect(chipText('l-flour'), 'Topf');
       expect(chipText('l-eggs'), l10n.kochmodusPotNumbered(2));
-      expect(
-        find.text(l10n.kochmodusPortionLinesSwitch.toUpperCase()),
-        findsOneWidget,
-      );
+      expect(find.text(l10n.kochmodusPortionLinesSwitch), findsOneWidget);
 
       await tester.tap(chip('l-eggs'));
       await harness.idle(tester);
@@ -686,7 +683,7 @@ void main() {
       final l10n = harness.l10n(tester);
 
       expect(find.byKey(KochmodusPortionLine.potKey('l-flour')), findsNothing);
-      expect(find.text(l10n.cookIngredients.toUpperCase()), findsOneWidget);
+      expect(find.text(l10n.cookIngredients), findsOneWidget);
     });
   });
 
@@ -955,10 +952,7 @@ void main() {
 
       await tester.tap(find.byKey(KochmodusEstimatesSheet.changeKey('l-eggs')));
       await harness.idle(tester);
-      expect(
-        find.text(l10n.kochmodusEstimateKicker.toUpperCase()),
-        findsOneWidget,
-      );
+      expect(find.text(l10n.kochmodusEstimateKicker), findsOneWidget);
       await tester.tap(find.byKey(KochmodusWeighSheet.hintKey));
       await tester.tap(find.byKey(KochmodusWeighSheet.digitKey(5)));
       await tester.pump();

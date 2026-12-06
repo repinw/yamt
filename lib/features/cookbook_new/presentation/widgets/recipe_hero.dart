@@ -12,11 +12,10 @@ import 'package:yamt/l10n/app_localizations.dart';
 
 /// The top of the recipe page: the recipe photo with its source, name, and
 /// estimate per portion (or that it is being made) over the lower edge, and
-/// the back, "Planen",
-/// "Bearbeiten", and "Entfernen" buttons on it. Text over a photo needs the
-/// dark palette in both themes, so the plain background under a missing
-/// photo is dark too; without a picture the header is only as tall as its
-/// text and buttons.
+/// the back, "Planen", "Bearbeiten", and "Entfernen" buttons on it. Text over
+/// a photo needs the dark palette in both themes, so the plain background
+/// under a missing photo is dark too; without a picture the header is only as
+/// tall as its text and buttons.
 class RecipeHero extends StatelessWidget {
   /// Creates the header of [recipe].
   const new({
@@ -94,6 +93,7 @@ class RecipeHero extends StatelessWidget {
               meal: recipe,
               showInitial: false,
               background: photo.card,
+              borderRadius: BorderRadius.zero,
             ),
           ),
           Positioned.fill(
@@ -114,9 +114,9 @@ class RecipeHero extends StatelessWidget {
           Padding(
             padding: EdgeInsets.fromLTRB(
               AppSpacing.xl,
-              top + AppSpacing.sm * 2 + kMinInteractiveDimension,
+              top + AppSpacing.xs * 2 + kMinInteractiveDimension,
               AppSpacing.xl,
-              AppSpacing.lg,
+              AppSpacing.md,
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -125,20 +125,14 @@ class RecipeHero extends StatelessWidget {
               children: [
                 if (source != null)
                   Text(
-                    source.toUpperCase(),
-                    style: textTheme.labelMedium?.copyWith(
-                      color: photo.muted,
-                      letterSpacing: AppGraphit.kickerTracking,
-                    ),
+                    source,
+                    style: textTheme.labelMedium?.copyWith(color: photo.muted),
                   ),
                 Text(
                   recipe.name,
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
-                  style: textTheme.headlineMedium?.copyWith(
-                    color: photo.ink,
-                    fontWeight: FontWeight.w800,
-                  ),
+                  style: textTheme.headlineMedium?.copyWith(color: photo.ink),
                 ),
                 if (portion case final portion?)
                   RecipeEstimateLine(portion: portion, palette: photo)
@@ -148,8 +142,8 @@ class RecipeHero extends StatelessWidget {
             ),
           ),
           Positioned(
-            top: top + AppSpacing.sm,
-            left: AppSpacing.sm,
+            top: top + AppSpacing.xs,
+            left: AppSpacing.xs,
             child: IconButton.filled(
               tooltip: MaterialLocalizations.of(context).backButtonTooltip,
               style: buttonStyle,
@@ -158,10 +152,10 @@ class RecipeHero extends StatelessWidget {
             ),
           ),
           Positioned(
-            top: top + AppSpacing.sm,
-            right: AppSpacing.sm,
+            top: top + AppSpacing.xs,
+            right: AppSpacing.xs,
             child: Row(
-              spacing: AppSpacing.sm,
+              spacing: AppSpacing.xs,
               children: [
                 // Planning from the page is not built yet; the Kochbuch
                 // card's long press plans.
@@ -178,7 +172,7 @@ class RecipeHero extends StatelessWidget {
                     tooltip: l10n.recipeEditorEdit,
                     style: buttonStyle,
                     onPressed: onEdit,
-                    icon: const Icon(Icons.edit_outlined),
+                    icon: const Icon(Icons.edit_rounded),
                   ),
                 IconButton.filled(
                   key: removeKey,

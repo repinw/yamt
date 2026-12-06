@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_dashboard_constants.dart';
-import 'package:yamt/core/theme/app_fonts.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/utils/text_measure.dart';
 
@@ -37,8 +36,7 @@ class DiaryTileCaption extends StatelessWidget {
 
   /// The text style of a caption, without its color.
   static TextStyle? styleOf(BuildContext context) =>
-      Theme.of(context).textTheme.bodySmall
-          ?.copyWith(fontFamily: AppFonts.geist);
+      Theme.of(context).textTheme.bodySmall;
 
   @override
   Widget build(BuildContext context) {

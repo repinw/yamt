@@ -117,7 +117,7 @@ class HomeMenuPanel extends ConsumerWidget {
                         ),
                         HomeMenuEntry(
                           key: householdTileKey,
-                          icon: Icons.home_outlined,
+                          icon: Icons.home_rounded,
                           label: l10n.settingsHouseholdTitle,
                           onTap: () => open(AppRoutes.homeSettingsHousehold),
                         ),
@@ -128,13 +128,13 @@ class HomeMenuPanel extends ConsumerWidget {
                       entries: [
                         HomeMenuEntry(
                           key: kitchenUtensilsTileKey,
-                          icon: Icons.soup_kitchen_outlined,
+                          icon: Icons.soup_kitchen_rounded,
                           label: l10n.kitchenUtensilsPageTitle,
                           onTap: () => open(AppRoutes.homeKitchenUtensils),
                         ),
                         HomeMenuEntry(
                           key: shoppingTileKey,
-                          icon: Icons.shopping_cart_outlined,
+                          icon: Icons.shopping_cart_rounded,
                           label: l10n.homeShopping,
                           onTap: () => open(AppRoutes.homeShopping),
                         ),
@@ -151,7 +151,7 @@ class HomeMenuPanel extends ConsumerWidget {
                         ),
                         HomeMenuEntry(
                           key: appearanceTileKey,
-                          icon: Icons.palette_outlined,
+                          icon: Icons.palette_rounded,
                           label: l10n.settingsAppearanceSectionTitle,
                           onTap: () => open(AppRoutes.homeSettingsAppearance),
                         ),
@@ -167,7 +167,7 @@ class HomeMenuPanel extends ConsumerWidget {
                       ExpansionTile(
                         key: HomeMenuPanel.debugSectionKey,
                         title: Text(l10n.homeMenuDebugSection),
-                        leading: const Icon(Icons.bug_report_outlined),
+                        leading: const Icon(Icons.bug_report_rounded),
                         shape: const Border(),
                         collapsedShape: const Border(),
                         children: const [
@@ -186,7 +186,7 @@ class HomeMenuPanel extends ConsumerWidget {
                 key: accountTileKey,
                 icon: isGuest ?? true
                     ? Icons.link_rounded
-                    : Icons.account_circle_outlined,
+                    : Icons.account_circle_rounded,
                 label: isGuest ?? true
                     ? l10n.homeMenuLinkAccount
                     : l10n.settingsAccountTitle,
@@ -247,9 +247,7 @@ class _MenuIdentity extends ConsumerWidget {
                 title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
+                style: theme.textTheme.titleMedium,
               ),
               if (subtitle != null && subtitle != title)
                 Text(

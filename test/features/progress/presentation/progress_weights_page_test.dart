@@ -56,7 +56,7 @@ void main() {
     await _pump(tester);
 
     expect(find.byKey(ProgressWeightListSummary.summaryKey), findsOneWidget);
-    expect(find.text('SEIT ZIELSTART 7. SEPT.'), findsOneWidget);
+    expect(find.text('Seit Zielstart 7. Sept.'), findsOneWidget);
     expect(find.byType(ProgressWeightRunHeader), findsWidgets);
     expect(find.byType(ProgressWeighingRow), findsWidgets);
     // Health is unsupported, so nothing offers to connect it.
@@ -72,13 +72,13 @@ void main() {
       find.byKey(ProgressWeightsPage.rangeKey(ProgressWeightRange.fourWeeks)),
     );
     await tester.pumpAndSettle();
-    expect(find.text('SEIT 27. AUG.'), findsOneWidget);
+    expect(find.text('Seit 27. Aug.'), findsOneWidget);
 
     await tester.tap(
       find.byKey(ProgressWeightsPage.rangeKey(ProgressWeightRange.all)),
     );
     await tester.pumpAndSettle();
-    expect(find.text('SEIT 7. SEPT.'), findsOneWidget);
+    expect(find.text('Seit 7. Sept.'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

@@ -79,7 +79,7 @@ class EatItemActionsCard extends StatelessWidget {
       if (actions.contains(InventoryItemHubAction.addToShoppingList))
         (
           key: const Key('eat_item_action_shopping_list'),
-          icon: Icons.shopping_cart_outlined,
+          icon: Icons.shopping_cart_rounded,
           label: isOnShoppingList
               ? l10n.eatPageOnShoppingList
               : l10n.inventoryItemAddToShoppingListAction,
@@ -91,7 +91,7 @@ class EatItemActionsCard extends StatelessWidget {
       if (actions.contains(InventoryItemHubAction.edit))
         (
           key: const Key('eat_item_action_edit'),
-          icon: Icons.edit_outlined,
+          icon: Icons.edit_rounded,
           label: l10n.inventoryReceiptReviewEditAction,
           color: colors.ink,
           onPressed: () => onPicked(InventoryItemHubAction.edit),

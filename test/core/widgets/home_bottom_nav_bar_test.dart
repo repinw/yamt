@@ -40,7 +40,7 @@ Future<void> _pump(
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     MaterialApp(
-      theme: appFont ? ThemeData(fontFamily: AppFonts.sans) : null,
+      theme: appFont ? ThemeData(fontFamily: AppFonts.geist) : null,
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(context)
             .copyWith(textScaler: TextScaler.linear(textScale)),

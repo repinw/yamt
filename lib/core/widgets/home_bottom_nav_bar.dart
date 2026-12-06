@@ -97,9 +97,9 @@ class HomeBottomNavBar extends StatelessWidget {
           top: false,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
+              AppSpacing.md,
               AppGraphit.navBarFade,
-              AppSpacing.lg,
+              AppSpacing.md,
               AppGraphit.navBarBottomMargin,
             ),
             child: ConstrainedBox(
@@ -168,7 +168,7 @@ class _ActionButton extends StatelessWidget {
                     style: homeNavLabelStyle(
                       context,
                       colors.onAccent,
-                      weight: FontWeight.w700,
+                      weight: FontWeight.w600,
                       fontSize: sizes.action,
                     ),
                   ),

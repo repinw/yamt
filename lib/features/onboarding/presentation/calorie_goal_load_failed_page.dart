@@ -72,7 +72,7 @@ class CalorieGoalLoadFailedPage extends ConsumerWidget {
                 child: Text(l10n.calorieGoalLoadRetryAction),
               ),
               if (canSignOut) ...[
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.xs),
                 TextButton(
                   key: CalorieGoalOnboardingKeys.loadFailedSignOutAction,
                   onPressed: isSigningOut

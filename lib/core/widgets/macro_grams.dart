@@ -6,6 +6,7 @@ import 'package:yamt/core/constants/app_food_label_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/app_fonts.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/theme/metric_accent_colors.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -105,12 +106,14 @@ class MacroGrams extends StatelessWidget {
                 number: number,
                 style: textTheme.labelSmall!.copyWith(
                   color: colors.muted,
-                  fontFamily: AppFonts.mono,
+                  fontFamily: AppFonts.geist,
+                  fontWeight: FontWeight.w600,
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               )
             : Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: AppSpacing.sm,
+                spacing: AppSpacing.xs,
                 children: [
                   for (final ((grams, color), label) in [
                     (macros[0], l10n.caloriesProteinLabel),
@@ -127,10 +130,9 @@ class MacroGrams extends StatelessWidget {
                             // No-break space: number and unit stay together.
                             '${number.format(grams)} '
                             '${l10n.caloriesUnitGram}',
-                            style: textTheme.titleSmall?.copyWith(
-                              color: color,
-                              fontWeight: FontWeight.w700,
-                            ),
+                            style: context
+                                .graphitRegularNumberOn(textTheme.titleSmall)
+                                ?.copyWith(color: color),
                           ),
                           // A long label such as "Kohlenhydrate" shrinks
                           // at large text instead of being cut off.

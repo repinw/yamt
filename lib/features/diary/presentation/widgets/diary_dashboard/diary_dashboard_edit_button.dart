@@ -19,7 +19,7 @@ class DiaryDashboardEditButton extends ConsumerWidget {
         tooltip: AppLocalizations.of(context)!.diaryDashboardEdit,
         onPressed: () =>
             ref.read(diaryDashboardEditControllerProvider.notifier).start(),
-        icon: const Icon(Icons.dashboard_customize_outlined),
+        icon: const Icon(Icons.dashboard_customize_rounded),
       ),
     );
   }

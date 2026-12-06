@@ -104,7 +104,7 @@ class ShoppingAddHitRows extends StatelessWidget {
     required VoidCallback onTap,
   }) => ListTile(
     key: key,
-    contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+    contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
     leading: ShoppingItemDisc(icon: icon, size: AppShopping.itemDisc),
     title: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis),
     subtitle: details.isEmpty ? null : Text(details),

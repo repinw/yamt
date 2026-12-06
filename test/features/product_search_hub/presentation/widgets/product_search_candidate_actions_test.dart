@@ -21,7 +21,7 @@ void main() {
       ),
     );
 
-    expect(find.byIcon(Icons.restaurant_menu_outlined), findsOneWidget);
-    expect(find.byIcon(Icons.inventory_2_outlined), findsNothing);
+    expect(find.byIcon(Icons.restaurant_menu_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.inventory_2_rounded), findsNothing);
   });
 }

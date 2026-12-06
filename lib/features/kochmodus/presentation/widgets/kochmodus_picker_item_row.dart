@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/features/inventory/presentation/models/'
     'inventory_list_entry.dart';
 import 'package:yamt/features/inventory/presentation/widgets/inventory_list/'
@@ -78,10 +79,9 @@ class KochmodusPickerItemRow extends StatelessWidget {
                   foregroundColor: colors.paper,
                   child: Text(
                     '$number',
-                    style: textTheme.labelLarge?.copyWith(
-                      color: colors.paper,
-                      fontWeight: FontWeight.w800,
-                    ),
+                    style: context
+                        .graphitNumberOn(textTheme.labelLarge)
+                        ?.copyWith(color: colors.paper),
                   ),
                 ),
               ),

@@ -32,7 +32,7 @@ class CookedMealCookbookSwitch extends StatelessWidget {
         key: switchKey,
         value: value,
         onChanged: onChanged,
-        secondary: Icon(Icons.bookmark_add_outlined, color: colors.accentText),
+        secondary: Icon(Icons.bookmark_add_rounded, color: colors.accentText),
         title: Text(l10n.cookedToCookbook),
         subtitle: Text(
           l10n.cookedToCookbookNote,

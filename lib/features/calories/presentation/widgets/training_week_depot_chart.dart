@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_intro_layout_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/features/calories/domain/training_week_goals.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -73,7 +74,6 @@ class TrainingWeekDepotChart extends StatelessWidget {
             Text(
               l10n.introWeekDepotTitle,
               style: theme.textTheme.labelMedium?.copyWith(
-                fontWeight: FontWeight.w700,
                 color: colors.onSurfaceVariant,
               ),
             ),
@@ -209,7 +209,7 @@ class _DepotLegend extends StatelessWidget {
         if (trainingDays > 0) ...[
           _LegendRow(
             color: accent,
-            label: l10n.onboardingTrainingDaysTrainingResult(trainingDays),
+            label: l10n.trainingWeekDepotTrainingDays(trainingDays),
             value: l10n.introSummaryKcalValue(trainingGoal.round()),
           ),
           const SizedBox(height: AppSpacing.xs),
@@ -217,7 +217,7 @@ class _DepotLegend extends StatelessWidget {
         if (restDays > 0)
           _LegendRow(
             color: colors.surfaceContainerHighest,
-            label: l10n.onboardingTrainingDaysRestResult(restDays),
+            label: l10n.trainingWeekDepotRestDays(restDays),
             value: l10n.introSummaryKcalValue(restGoal.round()),
           ),
       ],
@@ -252,12 +252,7 @@ class _LegendRow extends StatelessWidget {
             ),
           ),
         ),
-        Text(
-          value,
-          style: theme.textTheme.bodySmall?.copyWith(
-            fontWeight: FontWeight.w800,
-          ),
-        ),
+        Text(value, style: context.graphitNumberOn(theme.textTheme.bodySmall)),
       ],
     );
   }

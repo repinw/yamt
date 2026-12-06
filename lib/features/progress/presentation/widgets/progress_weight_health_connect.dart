@@ -59,9 +59,7 @@ class ProgressWeightHealthCard extends ConsumerWidget {
               children: [
                 Text(
                   l10n.progressWeightsHealthTitle,
-                  style: textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: textTheme.titleSmall,
                 ),
                 Text(
                   l10n.progressWeightsHealthBody,

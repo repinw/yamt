@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 
 /// One label and value line of the calorie goal calculator results.
 class CalorieGoalResultRow extends StatelessWidget {
@@ -24,8 +25,9 @@ class CalorieGoalResultRow extends StatelessWidget {
         ),
         Text(
           value,
-          style: Theme.of(context).textTheme.bodyMedium
-              ?.copyWith(fontWeight: FontWeight.w800),
+          style: context.graphitNumberOn(
+            Theme.of(context).textTheme.bodyMedium,
+          ),
         ),
       ],
     );

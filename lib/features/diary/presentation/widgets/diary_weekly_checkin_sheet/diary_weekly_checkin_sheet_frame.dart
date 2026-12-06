@@ -3,6 +3,7 @@ import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/theme/graphit_text_styles.dart';
+import 'package:yamt/core/widgets/app_section_header.dart';
 import 'package:yamt/features/diary/presentation/widgets/'
     'diary_weekly_checkin_sheet/diary_weekly_checkin_sheet_keys.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -53,10 +54,10 @@ class DiaryWeeklyCheckInSheetFrame extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
             AppSpacing.md,
-            AppSpacing.sm,
-            AppSpacing.sm,
+            AppSpacing.md,
+            AppSpacing.xs,
+            AppSpacing.xs,
           ),
           child: Row(
             children: [
@@ -64,10 +65,7 @@ class DiaryWeeklyCheckInSheetFrame extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      kicker.toUpperCase(),
-                      style: context.graphitKickerStyle,
-                    ),
+                    AppSectionHeader(title: kicker),
                     const SizedBox(height: AppSpacing.xs),
                     _StepSegments(active: stepIndex),
                   ],
@@ -92,10 +90,10 @@ class DiaryWeeklyCheckInSheetFrame extends StatelessWidget {
         Expanded(
           child: ListView(
             padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.sm,
-              AppSpacing.lg,
-              AppSpacing.lg,
+              AppSpacing.md,
+              AppSpacing.xs,
+              AppSpacing.md,
+              AppSpacing.md,
             ),
             children: children,
           ),
@@ -111,7 +109,7 @@ class DiaryWeeklyCheckInSheetFrame extends StatelessWidget {
               child: Row(
                 children: [
                   for (final (index, button) in dock.indexed) ...[
-                    if (index > 0) const SizedBox(width: AppSpacing.sm),
+                    if (index > 0) const SizedBox(width: AppSpacing.xs),
                     Expanded(child: button),
                   ],
                 ],

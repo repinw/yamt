@@ -119,7 +119,7 @@ class EatRuler extends StatelessWidget {
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(
-            spacing: AppSpacing.sm,
+            spacing: AppSpacing.xs,
             children: [
               for (final mark in marks)
                 EatChip(

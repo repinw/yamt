@@ -238,7 +238,7 @@ class _FailedView extends StatelessWidget {
         Text(
           l10n.aiChefIdeaFailed,
           style: Theme.of(context).textTheme.titleMedium
-              ?.copyWith(color: colors.ink, fontWeight: FontWeight.w700),
+              ?.copyWith(color: colors.ink),
         ),
         FilledButton(
           key: AiChefSheet.retryKey,

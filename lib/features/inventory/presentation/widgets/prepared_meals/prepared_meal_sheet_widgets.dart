@@ -23,7 +23,7 @@ class PreparedMealSheetContainer extends StatelessWidget {
         padding: EdgeInsets.only(
           left: AppSpacing.xl,
           right: AppSpacing.xl,
-          top: AppSpacing.lg,
+          top: AppSpacing.md,
           bottom: MediaQuery.viewInsetsOf(context).bottom + AppSpacing.xxxl,
         ),
         child: DecoratedBox(
@@ -77,7 +77,7 @@ class PreparedMealSheetActions extends StatelessWidget {
             child: Text(l10n.inventoryReceiptReviewCancelAction),
           ),
         ),
-        const SizedBox(width: AppSpacing.sm),
+        const SizedBox(width: AppSpacing.xs),
         Expanded(
           child: FilledButton(
             onPressed: onPrimaryPressed,

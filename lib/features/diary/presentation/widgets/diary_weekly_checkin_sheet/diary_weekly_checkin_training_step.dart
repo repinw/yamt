@@ -4,6 +4,7 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/theme/intro_accent_colors.dart';
+import 'package:yamt/core/widgets/app_section_header.dart';
 import 'package:yamt/features/calories/domain/calorie_weekly_checkin_plan.dart';
 import 'package:yamt/features/calories/presentation/widgets/training_day_chips.dart';
 import 'package:yamt/features/calories/presentation/widgets/training_week_depot_chart.dart';
@@ -62,11 +63,8 @@ class DiaryWeeklyCheckInTrainingStep extends StatelessWidget {
           title: l10n.diaryCheckInTrainingTitle,
           subtitle: l10n.diaryCheckInTrainingSubtitle,
         ),
-        const SizedBox(height: AppSpacing.lg),
-        Text(
-          l10n.diaryCheckInSessions.toUpperCase(),
-          style: context.graphitKickerStyle,
-        ),
+        const SizedBox(height: AppSpacing.md),
+        AppSectionHeader(title: l10n.diaryCheckInSessions),
         Text(
           '${trainingDays.length}',
           style: context.graphitDisplayStyle(theme.textTheme.displaySmall),
@@ -97,7 +95,7 @@ class DiaryWeeklyCheckInTrainingStep extends StatelessWidget {
             ),
           ),
         ],
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.xs),
         TrainingWeekDepotChart(
           days: [
             for (final day in days)
@@ -115,7 +113,7 @@ class DiaryWeeklyCheckInTrainingStep extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.md),
         Wrap(
-          spacing: AppSpacing.sm,
+          spacing: AppSpacing.xs,
           children: [
             ActionChip(
               key: DiaryWeeklyCheckInSheetKeys.sameAsLastRunButton,

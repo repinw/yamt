@@ -56,16 +56,18 @@ class InventoryReceiptCandidatePickerSheet extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(AppRadius.xl),
+        ),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(AppSpacing.xxxl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _CandidatePickerHeader(draft: draft),
-            const SizedBox(height: 24),
+            const SizedBox(height: AppSpacing.xxxl),
             ConstrainedBox(
               constraints: BoxConstraints(
                 maxHeight: MediaQuery.sizeOf(context).height * 0.6,
@@ -84,11 +86,11 @@ class InventoryReceiptCandidatePickerSheet extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.sm),
+                    const SizedBox(height: AppSpacing.xs),
                   ],
                   const SizedBox(height: AppSpacing.md),
                   _FallbackSelectionTile(
-                    icon: Icons.edit_note,
+                    icon: Icons.edit_note_rounded,
                     isSelected: draft.selectedGlobalFoodItemId == null,
                     onTap: () {
                       context.pop(
@@ -127,10 +129,9 @@ class _CandidatePickerHeader extends StatelessWidget {
             children: [
               Text(
                 l10n.inventoryReceiptReviewProductSelectionLabel,
-                style: Theme.of(context).textTheme.titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w800),
+                style: Theme.of(context).textTheme.titleLarge,
               ),
-              const SizedBox(height: AppSpacing.xxs * 2),
+              const SizedBox(height: AppSpacing.tight),
               Text(
                 _sourceLabel(l10n),
                 style: Theme.of(context).textTheme.bodySmall
@@ -141,7 +142,7 @@ class _CandidatePickerHeader extends StatelessWidget {
         ),
         IconButton(
           onPressed: () => context.pop(),
-          icon: Icon(Icons.close, color: colors.onSurfaceVariant),
+          icon: Icon(Icons.close_rounded, color: colors.onSurfaceVariant),
           style: IconButton.styleFrom(
             backgroundColor: colors.surfaceContainerHighest,
           ),
@@ -175,20 +176,20 @@ class _CandidatePickerTile extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final borderColor = isSelected ? colors.primary : colors.outlineVariant;
     final background = isSelected
-        ? colors.primaryContainer.withValues(alpha: 0.35)
+        ? colors.primary.withValues(alpha: AppOpacities.weakTint)
         : colors.surface;
     final item = candidate.item;
 
     return Material(
       color: background,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(AppRadius.lg),
       child: AppInkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         child: Container(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppSpacing.xl),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppRadius.lg),
             border: Border.all(color: borderColor),
           ),
           child: Row(
@@ -209,7 +210,7 @@ class _CandidatePickerTile extends StatelessWidget {
                     ),
                     if (item.brand case final String brand
                         when brand.trim().isNotEmpty) ...[
-                      const SizedBox(height: AppSpacing.xxs * 2),
+                      const SizedBox(height: AppSpacing.tight),
                       Text(
                         brand,
                         style: Theme.of(context).textTheme.bodySmall
@@ -227,8 +228,8 @@ class _CandidatePickerTile extends StatelessWidget {
                 ),
               ),
               if (isSelected) ...[
-                const SizedBox(width: AppSpacing.sm),
-                Icon(Icons.check_circle, color: colors.secondary),
+                const SizedBox(width: AppSpacing.xs),
+                Icon(Icons.check_circle_rounded, color: colors.secondary),
               ],
             ],
           ),
@@ -257,7 +258,7 @@ class _FallbackSelectionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final background = isSelected
-        ? colors.primaryContainer.withValues(alpha: 0.35)
+        ? colors.primary.withValues(alpha: AppOpacities.weakTint)
         : colors.surface;
     final borderColor = isSelected ? colors.primary : colors.outlineVariant;
 
@@ -266,18 +267,18 @@ class _FallbackSelectionTile extends StatelessWidget {
         border: Border(top: BorderSide(color: colors.outlineVariant)),
       ),
       child: Padding(
-        padding: const EdgeInsets.only(top: 16),
+        padding: const EdgeInsets.only(top: AppSpacing.xl),
         child: AppInkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppRadius.lg),
           child: Ink(
             decoration: BoxDecoration(
               color: background,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: borderColor, width: 2),
+              borderRadius: BorderRadius.circular(AppRadius.lg),
+              border: Border.all(color: borderColor),
             ),
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(AppSpacing.xl),
               child: Row(
                 children: [
                   DecoratedBox(
@@ -286,21 +287,20 @@ class _FallbackSelectionTile extends StatelessWidget {
                       shape: BoxShape.circle,
                     ),
                     child: Padding(
-                      padding: const EdgeInsets.all(8),
+                      padding: const EdgeInsets.all(AppSpacing.xs),
                       child: Icon(icon, color: colors.onPrimaryContainer),
                     ),
                   ),
-                  const SizedBox(width: 16),
+                  const SizedBox(width: AppSpacing.xl),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           title,
-                          style: Theme.of(context).textTheme.labelLarge
-                              ?.copyWith(fontWeight: FontWeight.w700),
+                          style: Theme.of(context).textTheme.labelLarge,
                         ),
-                        const SizedBox(height: 2),
+                        const SizedBox(height: AppSpacing.xxs),
                         Text(
                           subtitle,
                           style: Theme.of(context).textTheme.bodySmall

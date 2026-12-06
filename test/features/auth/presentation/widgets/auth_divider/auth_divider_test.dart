@@ -8,10 +8,11 @@ Widget _wrapWithApp(Widget child) {
 
 void main() {
   group('AuthDivider', () {
-    testWidgets('renders uppercased label', (tester) async {
+    testWidgets('renders the label as given', (tester) async {
       await tester.pumpWidget(_wrapWithApp(const AuthDivider(label: 'or')));
 
-      expect(find.text('OR'), findsOneWidget);
+      expect(find.text('or'), findsOneWidget);
+      expect(find.text('OR'), findsNothing);
     });
   });
 }

@@ -35,10 +35,6 @@
   "aiChefSaveAction": "Save to cookbook",
   "aiChefSaveSuccess": "Saved to the cookbook.",
   "aiChefSaveError": "Failed to save recipe.",
-  "aiChefQuoteLoveGarlic": "The secret ingredient is always love. And garlic.",
-  "aiChefQuoteCookingMagic": "Cooking is like magic, except you can eat the results.",
-  "aiChefQuoteGoodFood": "Good food brings good mood.",
-  "aiChefQuoteKitchenTalks": "The best conversations always happen in the kitchen.",
   "homeQuickActionTooltip": "Quick action",
   "productSearchHubTitle": "Add product",
   "productSearchHubInventoryTitle": "Add to inventory",
@@ -46,7 +42,7 @@
   "productSearchHubBarcodeAction": "Barcode",
   "productSearchHubAiAction": "AI",
   "productSearchHubCreateOwnAction": "Create",
-  "productSearchHubSearchHint": "Name, brand...",
+  "productSearchHubSearchHint": "Name, brand…",
   "productSearchHubClearSearchAction": "Clear search",
   "productSearchHubSearchLoading": "Searching products",
   "productSearchHubSearchLoadFailed": "Product search failed.",
@@ -170,14 +166,6 @@
   "productSearchHubRecentlySelectedRetryAction": "Retry",
   "productSearchHubRecentlySelectedEmptyState": "No recently selected products yet.",
   "inventoryPageTitle": "Inventory",
-  "inventoryPageKicker": "{count, plural, =1{1 food} other{{count} foods}}",
-  "@inventoryPageKicker": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "inventorySortAction": "Sort",
   "inventoryQuickFilterAll": "All",
   "inventoryQuickFilterPlanned": "Planned",
@@ -439,9 +427,9 @@
   "inventoryListModeByReceipt": "By receipt",
   "inventoryViewStock": "Stock",
   "inventoryViewHistory": "History",
-  "inventoryActivityLoading": "Loading history...",
+  "inventoryActivityLoading": "Loading history…",
   "inventoryActivityLoadFailed": "Could not load history.",
-  "inventoryActivityEmptyTitle": "No inventory history yet.",
+  "inventoryActivityEmptyTitle": "No inventory history yet",
   "inventoryActivityActorFallback": "Household member",
   "inventoryActivityPieceAmount": "{amount, plural, =1{1 item} other{{amount} items}}",
   "@inventoryActivityPieceAmount": {
@@ -856,7 +844,7 @@
   "inventoryBarcodeScanUnsupported": "Barcode scanning is currently supported on Android and iOS.",
   "inventoryManualAddHint": "Scan a barcode. Then you can review the product, save it, or add nutrition values.",
   "inventoryManualAddScanBarcodeAction": "Scan barcode",
-  "inventoryManualAddResolving": "Looking up barcode...",
+  "inventoryManualAddResolving": "Looking up barcode…",
   "inventoryManualAddCandidateTitle": "Select product",
   "inventoryManualAddCandidateSubtitle": "Multiple matching products were found for this barcode.",
   "inventoryManualAddCandidateSourceLearned": "Community",
@@ -1015,7 +1003,7 @@
   "preparedMealTemplateRecipeSheetTitle": "Create template from recipe",
   "preparedMealTemplateRecipeSheetSubtitle": "Paste a recipe link, for example from Chefkoch.",
   "preparedMealTemplateRecipeGreetingSubtitle": "Simply copy the web address of your favorite recipe and we will read all ingredients automatically.",
-  "preparedMealTemplateClipboardTitle": "Paste from clipboard ✨",
+  "preparedMealTemplateClipboardTitle": "Paste from clipboard",
   "@preparedMealTemplateClipboardTitle": {
     "description": "Title shown when prompting the user to paste from clipboard"
   },
@@ -1023,7 +1011,7 @@
   "@preparedMealTemplateClipboardPasteHelper": {
     "description": "Helper description explaining that tapping will access the clipboard"
   },
-  "preparedMealTemplateClipboardPasteSuccess": "Pasted recipe from {url}!",
+  "preparedMealTemplateClipboardPasteSuccess": "Pasted recipe from {url}",
   "@preparedMealTemplateClipboardPasteSuccess": {
     "description": "Success message when recipe is pasted",
     "placeholders": {
@@ -1038,7 +1026,7 @@
   },
   "preparedMealTemplateAdvancedOptionsTitle": "More Options (Optional)",
   "preparedMealTemplateRecipeUrlLabel": "Recipe link",
-  "preparedMealTemplateRecipeUrlHint": "https://www.chefkoch.de/...",
+  "preparedMealTemplateRecipeUrlHint": "https://www.chefkoch.de/…",
   "preparedMealTemplateRecipeUrlInvalid": "Please enter a valid recipe link.",
   "preparedMealTemplateNameLabel": "Template name",
   "preparedMealTemplateNameHelper": "Optional. If empty, the name is derived from the link.",
@@ -1080,7 +1068,7 @@
   "kitchenUtensilIdentityRequired": "Add a name or photo.",
   "preparedMealTemplateImportReviewTitle": "Review recipe",
   "preparedMealTemplateImportReviewInstructionsTitle": "Short instructions",
-  "preparedMealTemplateImportReviewSavingAction": "Saving...",
+  "preparedMealTemplateImportReviewSavingAction": "Saving…",
   "preparedMealTemplatePortions": "{count} portions",
   "@preparedMealTemplatePortions": {
     "placeholders": {
@@ -1569,7 +1557,7 @@
   "caloriesMaintainUntilUnlimited": "No end date – until you choose a new goal",
   "caloriesMaintainUntilChoose": "Choose end date",
   "caloriesMaintainUntilClear": "Remove end date",
-  "caloriesGoalReachedTitle": "Goal reached!",
+  "caloriesGoalReachedTitle": "Goal reached",
   "caloriesGoalReachedBody": "You reached your target weight. Would you like to continue the current 7-day run or set a new goal now?",
   "caloriesGoalReachedContinue": "Continue run",
   "caloriesGoalReachedNewGoal": "Set new goal",
@@ -1594,6 +1582,44 @@
     }
   },
   "caloriesNewGoalTargetLabel": "Target weight",
+  "caloriesTrainingDaysTitle": "Training days and calorie cycling",
+  "@caloriesTrainingDaysTitle": {
+    "description": "Title of the training days card on the calorie goal page: which days are training days and how the calories are spread over the week."
+  },
+  "caloriesTrainingDaysHint": "Every session counts toward your burn and lands on its training day.",
+  "@caloriesTrainingDaysHint": {
+    "description": "Hint under the training days card title: each session adds to the energy burn and is placed on its training day."
+  },
+  "caloriesTrainingDaysPickLabel": "Choose training days",
+  "@caloriesTrainingDaysPickLabel": {
+    "description": "Label above the weekday chips where the user picks the training days."
+  },
+  "caloriesTrainingDaysKcalLabel": "Calories per session",
+  "@caloriesTrainingDaysKcalLabel": {
+    "description": "Label above the kcal chips for how many calories one training session adds."
+  },
+  "caloriesTrainingDaysNoOffset": "Don't count",
+  "@caloriesTrainingDaysNoOffset": {
+    "description": "Chip for a session amount of zero: the session is not counted in the day's calories."
+  },
+  "caloriesTrainingDaysTrainingResult": "Training ({count, plural, =1{1 day} other{{count} days}})",
+  "@caloriesTrainingDaysTrainingResult": {
+    "description": "Result chip of the training days card: how many days are training days.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "caloriesTrainingDaysRestResult": "Rest day ({count, plural, =1{1 day} other{{count} days}})",
+  "@caloriesTrainingDaysRestResult": {
+    "description": "Result chip of the training days card: how many days are rest days.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "caloriesCalculatorResultsTitle": "Results",
   "caloriesCalculatorBmrLabel": "Basal metabolic rate",
   "caloriesCalculatorTdeeLabel": "Maintenance calories",
@@ -2369,12 +2395,9 @@
   "progressTdeeLegendCheckIn": "Check-in",
   "progressTdeeEmpty": "The curve starts with your first goal.",
   "progressDayTypeTitle": "Training vs. normal day",
-  "progressDayTypeDays": "{emoji} {type} · {count, plural, =1{1 day} other{{count} days}}",
+  "progressDayTypeDays": "{type} · {count, plural, =1{1 day} other{{count} days}}",
   "@progressDayTypeDays": {
     "placeholders": {
-      "emoji": {
-        "type": "String"
-      },
       "type": {
         "type": "String"
       },
@@ -2562,7 +2585,6 @@
     }
   },
   "homeSettingsActionContextPlaceholder": "Settings action coming soon.",
-  "settingsManagePreferencesSubtitle": "Manage your preferences",
   "settingsProfileGuestSubtitle": "Guest mode",
   "settingsProfileSummaryHeightLabel": "Height",
   "settingsProfileSummaryHeightValue": "{height} cm",
@@ -2601,7 +2623,7 @@
   },
   "settingsProfileSummaryLoadFailed": "Could not load profile.",
   "settingsAccountHouseholdSectionTitle": "Household",
-  "settingsHealthGoalsSectionTitle": "Health & Goals",
+  "settingsHealthGoalsSectionTitle": "Health and goals",
   "settingsMacroGoalsTitle": "Macro Goals",
   "settingsMacroGoalsSubtitle": "Protein, fat & carbohydrate distribution",
   "settingsMacroGoalsSheetTitle": "Macro Distribution",
@@ -2637,6 +2659,14 @@
     }
   },
   "settingsMacroGoalsWarningBudgetExceeded": "Protein and fat exceed the daily calorie goal",
+  "settingsMacroGoalsNoticeMore": "More",
+  "@settingsMacroGoalsNoticeMore": {
+    "description": "Button under the long adjusted-weight note in the macro goals sheet that expands the note."
+  },
+  "settingsMacroGoalsNoticeLess": "Less",
+  "@settingsMacroGoalsNoticeLess": {
+    "description": "Button under the expanded adjusted-weight note in the macro goals sheet that collapses the note again."
+  },
   "settingsAppearanceSectionTitle": "Appearance",
   "settingsAppSectionTitle": "App",
   "settingsLanguageTitle": "Language",
@@ -2869,8 +2899,8 @@
   "loginWithGoogle": "Login with Google",
   "authShowPassword": "Show password",
   "authHidePassword": "Hide password",
-  "authBrandTitle": "Yamt",
-  "authBrandSubtitle": "Yet Another Meal Tracker",
+  "authBrandTitle": "yamt",
+  "authBrandSubtitle": "Track what you eat and cook what you have.",
   "authContinueAsGuest": "Continue as Guest",
   "authForgotPassword": "Forgot?",
   "emailLabel": "Email",
@@ -2897,6 +2927,16 @@
   "commonUndoAction": "Undo",
   "commonUndoFailed": "Could not undo.",
   "commonNotImplementedYet": "Not implemented yet",
+  "commonKcalValue": "{kcal} kcal",
+  "@commonKcalValue": {
+    "description": "An energy value with its unit, in the locale's number format (macro line, calorie goal chips).",
+    "placeholders": {
+      "kcal": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
   "onboardingNextAction": "Next",
   "onboardingFinishOffline": "No internet connection. Your answers are kept, so try again once you are online.",
   "onboardingGoalWeightSubtitle": "Let's set your goal weight.",
@@ -2909,6 +2949,24 @@
   "onboardingPaceMaintainMessage": "Since you want to maintain your weight, we will simply calculate your maintenance calories. You don't need to set a pace.",
   "onboardingPaceWarningLoseMessage": "Losing more than 0.5 kg per week is quite high. Make sure you still get enough nutrients!",
   "onboardingPaceWarningGainMessage": "Gaining more than 0.5 kg per week is quite high. A more moderate pace helps build muscle without adding too much fat.",
+  "trainingWeekDepotTrainingDays": "Training ({days} days)",
+  "@trainingWeekDepotTrainingDays": {
+    "description": "Legend of the week depot chart: the training days and their count.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "trainingWeekDepotRestDays": "Normal day ({days} days)",
+  "@trainingWeekDepotRestDays": {
+    "description": "Legend of the week depot chart: the normal days and their count.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "onboardingTrainingDaysTrainingResult": "🏋️ Training ({days} days)",
   "@onboardingTrainingDaysTrainingResult": {
     "placeholders": {
@@ -3237,7 +3295,7 @@
   "receiptReviewSaveAction": "Add to inventory",
   "receiptReviewStoreEdit": "Edit store",
   "receiptReviewStoreLabel": "Store name",
-  "receiptReviewAnalyzing": "Analyzing receipt...",
+  "receiptReviewAnalyzing": "Analyzing receipt…",
   "receiptReviewProcessingFailed": "Could not process the receipt.",
   "receiptCameraFailed": "Could not open the camera for the receipt.",
   "receiptReviewNoDate": "No date detected",
@@ -3309,7 +3367,7 @@
   "receiptReviewConfirmAction": "Confirm",
   "receiptReviewManualInputTooltip": "Enter manually",
   "receiptReviewSearchProductDialogTitle": "Search item",
-  "receiptReviewSearchProductHint": "Enter product name...",
+  "receiptReviewSearchProductHint": "Enter product name…",
   "receiptReviewNoProductsFound": "No items found",
   "receiptReviewNutritionPer100g": "Nutrition per 100 g/ml",
   "receiptReviewPackageSize": "Package: {size}",
@@ -3770,7 +3828,6 @@
   },
   "diaryCheckInStartWeek": "Start the week",
   "diaryCheckInGoalReachedKicker": "Goal reached",
-  "diaryCheckInGoalReachedTitle": "Congratulations!",
   "diaryCheckInGoalReachedBody": "You reached your goal weight in {weeks, plural, =1{1 week} other{{weeks} weeks}}.",
   "@diaryCheckInGoalReachedBody": {
     "placeholders": {
@@ -3810,12 +3867,6 @@
   "diaryCheckInMissingDataPreviewAction": "Preview missing data",
   "homeMenuDebugSection": "Debug",
   "diaryCheckInFixedDaysHint": "Past days and pause days keep their type.",
-  "cookbookRecipeCount": "{count, plural, =1{1 recipe} other{{count} recipes}}",
-  "@cookbookRecipeCount": {
-    "placeholders": {
-      "count": {"type": "int"}
-    }
-  },
   "cookbookOpenMealRows": "In stock · {count, plural, =1{1 row open} other{{count} rows open}}",
   "@cookbookOpenMealRows": {
     "placeholders": {
@@ -3843,12 +3894,6 @@
   "@cookbookStockMissing": {
     "placeholders": {
       "count": {"type": "int"}
-    }
-  },
-  "cookbookKcal": "{kcal} kcal",
-  "@cookbookKcal": {
-    "placeholders": {
-      "kcal": {"type": "int"}
     }
   },
   "cookbookLoadFailed": "Could not load the cookbook.",
@@ -4122,24 +4167,6 @@
   "cookbookRunningTitle": "In progress",
   "@cookbookRunningTitle": {
     "description": "Kochbuch: title of the section with running cook runs and old open meals (replaces 'Offen')."
-  },
-  "cookbookRunningCount": "{count} in the household",
-  "@cookbookRunningCount": {
-    "description": "Kochbuch 'Läuft' section caption: number of running cook runs in the household.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "cookbookOldMealsTitle": "{count, plural, =1{From the old version · 1 open} other{From the old version · {count} open}}",
-  "@cookbookOldMealsTitle": {
-    "description": "Kochbuch 'Läuft' section: sub-title above meals of the old cooking flow that are still in the pot or have open rows.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
   },
   "cookbookRunFreeName": "Free cooking",
   "@cookbookRunFreeName": {
@@ -6111,15 +6138,6 @@
       }
     }
   },
-  "cookbookCardKcal": "{kcal} kcal",
-  "@cookbookCardKcal": {
-    "description": "Kochbuch recipe card: energy per portion from the Vorrat foods planned for every ingredient; real values, not an estimate.",
-    "placeholders": {
-      "kcal": {
-        "type": "int"
-      }
-    }
-  },
   "cookAmountGrams": "{amount} g",
   "@cookAmountGrams": {
     "description": "An amount in grams in the cooking flow, such as \"150 g\".",
@@ -7138,7 +7156,7 @@
       }
     }
   },
-  "kochmodusDoneTitle": "Enjoy your meal!",
+  "kochmodusDoneTitle": "Enjoy your meal",
   "@kochmodusDoneTitle": {
     "description": "Headline after the cooked meals went into the stock."
   },

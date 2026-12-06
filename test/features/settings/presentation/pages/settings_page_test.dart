@@ -235,7 +235,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byIcon(Icons.groups_2_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.groups_2_rounded), findsOneWidget);
     expect(find.byKey(SettingsPageKeys.profileCard), findsOneWidget);
 
     expect(_settingsTile(SettingsPageKeys.householdTile), findsOneWidget);
@@ -267,7 +267,7 @@ void main() {
     expect(find.text('5:00 PM'), findsOneWidget);
 
     await _scrollToText(tester, 'Detailed home screen widget');
-    expect(find.byIcon(Icons.widgets_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.widgets_rounded), findsOneWidget);
     expect(find.text('Detailed home screen widget'), findsOneWidget);
     expect(
       find.text('Show meals and macros, not just kcal left'),

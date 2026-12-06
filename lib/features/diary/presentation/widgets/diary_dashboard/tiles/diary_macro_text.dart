@@ -2,15 +2,13 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_dashboard_constants.dart';
-import 'package:yamt/core/theme/app_fonts.dart';
 import 'package:yamt/core/utils/text_measure.dart';
 import 'package:yamt/features/diary/presentation/models/diary_macro_tile_view.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/tiles/diary_tile_number.dart';
 
 /// Text style of a macro's name or letter, without its color.
 TextStyle? diaryMacroNameStyle(BuildContext context) =>
-    Theme.of(context).textTheme.labelLarge
-        ?.copyWith(fontFamily: AppFonts.geist, fontWeight: FontWeight.w700);
+    Theme.of(context).textTheme.labelLarge;
 
 /// The names of [macros], all of them full or all of them letters: the
 /// letters where [allowFull] is false and, at large text, where a full name

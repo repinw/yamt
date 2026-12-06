@@ -65,7 +65,7 @@ class _InventoryDiscardReasonDialog extends StatelessWidget {
             onPressed: () => _close(context, reason),
           ),
           if (reason != InventoryDiscardReason.values.last)
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.xs),
         ],
       ],
     );
@@ -82,9 +82,9 @@ class _InventoryDiscardReasonDialog extends StatelessWidget {
 
   IconData _reasonIcon(InventoryDiscardReason reason) {
     return switch (reason) {
-      InventoryDiscardReason.expired => Icons.event_busy_outlined,
+      InventoryDiscardReason.expired => Icons.event_busy_rounded,
       InventoryDiscardReason.spoiled => Icons.delete_outline_rounded,
-      InventoryDiscardReason.cookedTooMuch => Icons.soup_kitchen_outlined,
+      InventoryDiscardReason.cookedTooMuch => Icons.soup_kitchen_rounded,
       InventoryDiscardReason.other => Icons.more_horiz_rounded,
     };
   }

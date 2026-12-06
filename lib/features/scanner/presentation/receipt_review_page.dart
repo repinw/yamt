@@ -71,7 +71,7 @@ class _ReceiptReviewPageState extends ConsumerState<ReceiptReviewPage> {
                   onEditStore: () => _editStoreName(receipt.storeName),
                   onEditDate: () => _editDate(receipt.dateTime),
                 ),
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.xs),
                 ...receipt.items.map((item) {
                   final suggestion = item.suggestion;
                   return ReceiptReviewItemCard(
@@ -84,7 +84,7 @@ class _ReceiptReviewPageState extends ConsumerState<ReceiptReviewPage> {
                     onToggleIgnore: () => _notifier.toggleIgnore(item.id),
                   );
                 }),
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.xs),
                 Center(
                   child: TextButton.icon(
                     key: const Key('add_item_button'),

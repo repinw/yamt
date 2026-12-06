@@ -1,0 +1,105 @@
+import 'dart:typed_data';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/l10n/app_localizations_delegates.dart';
+import 'package:yamt/features/household/application/household_scope_provider.dart';
+import 'package:yamt/features/kitchen_utensils/data/'
+    'kitchen_utensil_repository.dart';
+import 'package:yamt/features/kitchen_utensils/data/'
+    'kitchen_utensil_repository_contract.dart';
+import 'package:yamt/features/kitchen_utensils/domain/kitchen_utensil.dart';
+import 'package:yamt/features/kitchen_utensils/presentation/'
+    'kitchen_utensils_page.dart';
+import 'package:yamt/l10n/app_localizations.dart';
+
+/// Serves a fixed list through a real asynchronous stream.
+class _FakeRepository implements KitchenUtensilRepository {
+  new(this._utensils);
+
+  final List<KitchenUtensil> _utensils;
+
+  @override
+  Stream<List<KitchenUtensil>> watchAll() async* {
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    yield _utensils;
+  }
+
+  @override
+  Future<List<KitchenUtensil>> readAll() async => _utensils;
+
+  @override
+  Future<bool> save(KitchenUtensil utensil) async => true;
+
+  @override
+  Future<bool> delete(String utensilId) async => true;
+
+  @override
+  Future<String?> uploadImage({
+    required String utensilId,
+    required String imageId,
+    required Uint8List bytes,
+  }) async => null;
+
+  @override
+  Future<bool> deleteImage(String imageStoragePath) async => true;
+
+  @override
+  Future<String?> imageUrl(String imageStoragePath) async => null;
+}
+
+/// Smoke test for the unified look: the page opens empty and with utensils
+/// and throws nothing.
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  Future<void> openPage(
+    WidgetTester tester,
+    List<KitchenUtensil> utensils,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          householdDataOwnerUserIdProvider.overrideWith((ref) => 'owner-1'),
+          kitchenUtensilRepositoryProvider.overrideWithValue(
+            _FakeRepository(utensils),
+          ),
+        ],
+        child: const MaterialApp(
+          locale: Locale('en'),
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: KitchenUtensilsPage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('the kitchen utensils page opens without utensils', (
+    tester,
+  ) async {
+    await openPage(tester, const []);
+
+    expect(find.byType(KitchenUtensilsPage), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the kitchen utensils page opens with a utensil', (tester) async {
+    final now = DateTime(2026, 12, 6);
+    await openPage(tester, [
+      KitchenUtensil(
+        id: 'pot',
+        name: 'Pot',
+        weightGrams: 850,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    ]);
+
+    expect(find.text('Pot'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+}

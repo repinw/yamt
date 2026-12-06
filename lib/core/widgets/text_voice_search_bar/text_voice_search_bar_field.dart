@@ -163,7 +163,7 @@ class TextVoiceSearchField extends StatelessWidget {
                 : null,
             isDense: useCompactSurface ? true : null,
             contentPadding: useCompactSurface
-                ? const EdgeInsets.symmetric(vertical: AppSpacing.lg)
+                ? const EdgeInsets.symmetric(vertical: AppSpacing.md)
                 : null,
             border: border,
             enabledBorder: border,

@@ -57,6 +57,8 @@ class DiaryWeekCard extends ConsumerWidget {
             AppHapticFeedback.mediumImpact();
             openMenu();
           },
+          // No hairline: it sits beside the steps card, which has none
+          // (user, 2026-12-06).
           child: DecoratedBox(
             key: DiaryWeekCardKeys.card,
             decoration: BoxDecoration(
@@ -64,12 +66,7 @@ class DiaryWeekCard extends ConsumerWidget {
               borderRadius: BorderRadius.circular(AppWeekCard.radius),
             ),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppWeekCard.horizontalPadding,
-                AppWeekCard.topPadding,
-                AppWeekCard.horizontalPadding,
-                AppWeekCard.bottomPadding,
-              ),
+              padding: AppInsets.card,
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: AppWeekCard.fieldGap,

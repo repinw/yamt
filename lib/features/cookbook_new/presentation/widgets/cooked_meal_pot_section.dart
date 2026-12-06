@@ -3,9 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/widgets/app_dropdown_button.dart';
-import 'package:yamt/features/cookbook_new/presentation/widgets/'
-    'cookbook_section_title.dart';
+import 'package:yamt/core/widgets/app_section_header.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/portion_stepper.dart';
 import 'package:yamt/features/kitchen_utensils/domain/kitchen_utensil.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -126,7 +126,7 @@ class CookedMealPotSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.xs,
       children: [
-        CookbookSectionTitle(title: l10n.cookedPotTitle),
+        AppSectionHeader(title: l10n.cookedPotTitle),
         SegmentedButton<bool>(
           expandedInsets: EdgeInsets.zero,
           showSelectedIcon: false,
@@ -147,7 +147,7 @@ class CookedMealPotSection extends StatelessWidget {
           onSelectionChanged: (selection) =>
               onInPiecesChanged(selection.single),
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.xs),
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -262,10 +262,9 @@ class CookedMealPotSection extends StatelessWidget {
                   child: Text(
                     result,
                     textAlign: TextAlign.end,
-                    style: textTheme.titleSmall?.copyWith(
-                      color: colors.ink,
-                      fontWeight: FontWeight.w800,
-                    ),
+                    style: context
+                        .graphitNumberOn(textTheme.titleSmall)
+                        ?.copyWith(color: colors.ink),
                   ),
                 ),
               ),

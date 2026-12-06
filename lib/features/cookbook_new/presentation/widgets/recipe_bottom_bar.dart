@@ -50,7 +50,7 @@ class RecipeBottomBar extends StatelessWidget {
             : Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: AppSpacing.sm,
+                spacing: AppSpacing.xs,
                 children: [header, button],
               ),
       ),

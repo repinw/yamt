@@ -290,30 +290,6 @@ abstract class AppLocalizations {
   /// **'Failed to save recipe.'**
   String get aiChefSaveError;
 
-  /// No description provided for @aiChefQuoteLoveGarlic.
-  ///
-  /// In en, this message translates to:
-  /// **'The secret ingredient is always love. And garlic.'**
-  String get aiChefQuoteLoveGarlic;
-
-  /// No description provided for @aiChefQuoteCookingMagic.
-  ///
-  /// In en, this message translates to:
-  /// **'Cooking is like magic, except you can eat the results.'**
-  String get aiChefQuoteCookingMagic;
-
-  /// No description provided for @aiChefQuoteGoodFood.
-  ///
-  /// In en, this message translates to:
-  /// **'Good food brings good mood.'**
-  String get aiChefQuoteGoodFood;
-
-  /// No description provided for @aiChefQuoteKitchenTalks.
-  ///
-  /// In en, this message translates to:
-  /// **'The best conversations always happen in the kitchen.'**
-  String get aiChefQuoteKitchenTalks;
-
   /// No description provided for @homeQuickActionTooltip.
   ///
   /// In en, this message translates to:
@@ -359,7 +335,7 @@ abstract class AppLocalizations {
   /// No description provided for @productSearchHubSearchHint.
   ///
   /// In en, this message translates to:
-  /// **'Name, brand...'**
+  /// **'Name, brand…'**
   String get productSearchHubSearchHint;
 
   /// No description provided for @productSearchHubClearSearchAction.
@@ -691,12 +667,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Inventory'**
   String get inventoryPageTitle;
-
-  /// No description provided for @inventoryPageKicker.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 food} other{{count} foods}}'**
-  String inventoryPageKicker(int count);
 
   /// No description provided for @inventorySortAction.
   ///
@@ -1295,7 +1265,7 @@ abstract class AppLocalizations {
   /// No description provided for @inventoryActivityLoading.
   ///
   /// In en, this message translates to:
-  /// **'Loading history...'**
+  /// **'Loading history…'**
   String get inventoryActivityLoading;
 
   /// No description provided for @inventoryActivityLoadFailed.
@@ -1307,7 +1277,7 @@ abstract class AppLocalizations {
   /// No description provided for @inventoryActivityEmptyTitle.
   ///
   /// In en, this message translates to:
-  /// **'No inventory history yet.'**
+  /// **'No inventory history yet'**
   String get inventoryActivityEmptyTitle;
 
   /// No description provided for @inventoryActivityActorFallback.
@@ -2125,7 +2095,7 @@ abstract class AppLocalizations {
   /// No description provided for @inventoryManualAddResolving.
   ///
   /// In en, this message translates to:
-  /// **'Looking up barcode...'**
+  /// **'Looking up barcode…'**
   String get inventoryManualAddResolving;
 
   /// No description provided for @inventoryManualAddCandidateTitle.
@@ -2761,7 +2731,7 @@ abstract class AppLocalizations {
   /// Title shown when prompting the user to paste from clipboard
   ///
   /// In en, this message translates to:
-  /// **'Paste from clipboard ✨'**
+  /// **'Paste from clipboard'**
   String get preparedMealTemplateClipboardTitle;
 
   /// Helper description explaining that tapping will access the clipboard
@@ -2773,7 +2743,7 @@ abstract class AppLocalizations {
   /// Success message when recipe is pasted
   ///
   /// In en, this message translates to:
-  /// **'Pasted recipe from {url}!'**
+  /// **'Pasted recipe from {url}'**
   String preparedMealTemplateClipboardPasteSuccess(String url);
 
   /// Message shown when clipboard paste was clicked but no valid URL was found
@@ -2797,7 +2767,7 @@ abstract class AppLocalizations {
   /// No description provided for @preparedMealTemplateRecipeUrlHint.
   ///
   /// In en, this message translates to:
-  /// **'https://www.chefkoch.de/...'**
+  /// **'https://www.chefkoch.de/…'**
   String get preparedMealTemplateRecipeUrlHint;
 
   /// No description provided for @preparedMealTemplateRecipeUrlInvalid.
@@ -3007,7 +2977,7 @@ abstract class AppLocalizations {
   /// No description provided for @preparedMealTemplateImportReviewSavingAction.
   ///
   /// In en, this message translates to:
-  /// **'Saving...'**
+  /// **'Saving…'**
   String get preparedMealTemplateImportReviewSavingAction;
 
   /// No description provided for @preparedMealTemplatePortions.
@@ -4021,7 +3991,7 @@ abstract class AppLocalizations {
   /// No description provided for @caloriesGoalReachedTitle.
   ///
   /// In en, this message translates to:
-  /// **'Goal reached!'**
+  /// **'Goal reached'**
   String get caloriesGoalReachedTitle;
 
   /// No description provided for @caloriesGoalReachedBody.
@@ -4071,6 +4041,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Target weight'**
   String get caloriesNewGoalTargetLabel;
+
+  /// Title of the training days card on the calorie goal page: which days are training days and how the calories are spread over the week.
+  ///
+  /// In en, this message translates to:
+  /// **'Training days and calorie cycling'**
+  String get caloriesTrainingDaysTitle;
+
+  /// Hint under the training days card title: each session adds to the energy burn and is placed on its training day.
+  ///
+  /// In en, this message translates to:
+  /// **'Every session counts toward your burn and lands on its training day.'**
+  String get caloriesTrainingDaysHint;
+
+  /// Label above the weekday chips where the user picks the training days.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose training days'**
+  String get caloriesTrainingDaysPickLabel;
+
+  /// Label above the kcal chips for how many calories one training session adds.
+  ///
+  /// In en, this message translates to:
+  /// **'Calories per session'**
+  String get caloriesTrainingDaysKcalLabel;
+
+  /// Chip for a session amount of zero: the session is not counted in the day's calories.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t count'**
+  String get caloriesTrainingDaysNoOffset;
+
+  /// Result chip of the training days card: how many days are training days.
+  ///
+  /// In en, this message translates to:
+  /// **'Training ({count, plural, =1{1 day} other{{count} days}})'**
+  String caloriesTrainingDaysTrainingResult(int count);
+
+  /// Result chip of the training days card: how many days are rest days.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest day ({count, plural, =1{1 day} other{{count} days}})'**
+  String caloriesTrainingDaysRestResult(int count);
 
   /// No description provided for @caloriesCalculatorResultsTitle.
   ///
@@ -5971,8 +5983,8 @@ abstract class AppLocalizations {
   /// No description provided for @progressDayTypeDays.
   ///
   /// In en, this message translates to:
-  /// **'{emoji} {type} · {count, plural, =1{1 day} other{{count} days}}'**
-  String progressDayTypeDays(String emoji, String type, int count);
+  /// **'{type} · {count, plural, =1{1 day} other{{count} days}}'**
+  String progressDayTypeDays(String type, int count);
 
   /// No description provided for @progressKcal.
   ///
@@ -6331,12 +6343,6 @@ abstract class AppLocalizations {
   /// **'Settings action coming soon.'**
   String get homeSettingsActionContextPlaceholder;
 
-  /// No description provided for @settingsManagePreferencesSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Manage your preferences'**
-  String get settingsManagePreferencesSubtitle;
-
   /// No description provided for @settingsProfileGuestSubtitle.
   ///
   /// In en, this message translates to:
@@ -6400,7 +6406,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsHealthGoalsSectionTitle.
   ///
   /// In en, this message translates to:
-  /// **'Health & Goals'**
+  /// **'Health and goals'**
   String get settingsHealthGoalsSectionTitle;
 
   /// No description provided for @settingsMacroGoalsTitle.
@@ -6486,6 +6492,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Protein and fat exceed the daily calorie goal'**
   String get settingsMacroGoalsWarningBudgetExceeded;
+
+  /// Button under the long adjusted-weight note in the macro goals sheet that expands the note.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get settingsMacroGoalsNoticeMore;
+
+  /// Button under the expanded adjusted-weight note in the macro goals sheet that collapses the note again.
+  ///
+  /// In en, this message translates to:
+  /// **'Less'**
+  String get settingsMacroGoalsNoticeLess;
 
   /// No description provided for @settingsAppearanceSectionTitle.
   ///
@@ -7528,13 +7546,13 @@ abstract class AppLocalizations {
   /// No description provided for @authBrandTitle.
   ///
   /// In en, this message translates to:
-  /// **'Yamt'**
+  /// **'yamt'**
   String get authBrandTitle;
 
   /// No description provided for @authBrandSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Yet Another Meal Tracker'**
+  /// **'Track what you eat and cook what you have.'**
   String get authBrandSubtitle;
 
   /// No description provided for @authContinueAsGuest.
@@ -7693,6 +7711,12 @@ abstract class AppLocalizations {
   /// **'Not implemented yet'**
   String get commonNotImplementedYet;
 
+  /// An energy value with its unit, in the locale's number format (macro line, calorie goal chips).
+  ///
+  /// In en, this message translates to:
+  /// **'{kcal} kcal'**
+  String commonKcalValue(int kcal);
+
   /// No description provided for @onboardingNextAction.
   ///
   /// In en, this message translates to:
@@ -7764,6 +7788,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Gaining more than 0.5 kg per week is quite high. A more moderate pace helps build muscle without adding too much fat.'**
   String get onboardingPaceWarningGainMessage;
+
+  /// Legend of the week depot chart: the training days and their count.
+  ///
+  /// In en, this message translates to:
+  /// **'Training ({days} days)'**
+  String trainingWeekDepotTrainingDays(int days);
+
+  /// Legend of the week depot chart: the normal days and their count.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal day ({days} days)'**
+  String trainingWeekDepotRestDays(int days);
 
   /// No description provided for @onboardingTrainingDaysTrainingResult.
   ///
@@ -8602,7 +8638,7 @@ abstract class AppLocalizations {
   /// No description provided for @receiptReviewAnalyzing.
   ///
   /// In en, this message translates to:
-  /// **'Analyzing receipt...'**
+  /// **'Analyzing receipt…'**
   String get receiptReviewAnalyzing;
 
   /// No description provided for @receiptReviewProcessingFailed.
@@ -8848,7 +8884,7 @@ abstract class AppLocalizations {
   /// No description provided for @receiptReviewSearchProductHint.
   ///
   /// In en, this message translates to:
-  /// **'Enter product name...'**
+  /// **'Enter product name…'**
   String get receiptReviewSearchProductHint;
 
   /// No description provided for @receiptReviewNoProductsFound.
@@ -9919,12 +9955,6 @@ abstract class AppLocalizations {
   /// **'Goal reached'**
   String get diaryCheckInGoalReachedKicker;
 
-  /// No description provided for @diaryCheckInGoalReachedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Congratulations!'**
-  String get diaryCheckInGoalReachedTitle;
-
   /// No description provided for @diaryCheckInGoalReachedBody.
   ///
   /// In en, this message translates to:
@@ -10015,12 +10045,6 @@ abstract class AppLocalizations {
   /// **'Past days and pause days keep their type.'**
   String get diaryCheckInFixedDaysHint;
 
-  /// No description provided for @cookbookRecipeCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 recipe} other{{count} recipes}}'**
-  String cookbookRecipeCount(int count);
-
   /// No description provided for @cookbookOpenMealRows.
   ///
   /// In en, this message translates to:
@@ -10080,12 +10104,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} missing'**
   String cookbookStockMissing(int count);
-
-  /// No description provided for @cookbookKcal.
-  ///
-  /// In en, this message translates to:
-  /// **'{kcal} kcal'**
-  String cookbookKcal(int kcal);
 
   /// No description provided for @cookbookLoadFailed.
   ///
@@ -10620,18 +10638,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'In progress'**
   String get cookbookRunningTitle;
-
-  /// Kochbuch 'Läuft' section caption: number of running cook runs in the household.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} in the household'**
-  String cookbookRunningCount(int count);
-
-  /// Kochbuch 'Läuft' section: sub-title above meals of the old cooking flow that are still in the pot or have open rows.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{From the old version · 1 open} other{From the old version · {count} open}}'**
-  String cookbookOldMealsTitle(int count);
 
   /// Kochbuch 'Läuft' card: title and initial letter of a free cooking run (no recipe).
   ///
@@ -12977,12 +12983,6 @@ abstract class AppLocalizations {
   /// **'{label} is running'**
   String kochmodusTimerCountdownTitle(String label);
 
-  /// Kochbuch recipe card: energy per portion from the Vorrat foods planned for every ingredient; real values, not an estimate.
-  ///
-  /// In en, this message translates to:
-  /// **'{kcal} kcal'**
-  String cookbookCardKcal(int kcal);
-
   /// An amount in grams in the cooking flow, such as "150 g".
   ///
   /// In en, this message translates to:
@@ -14024,7 +14024,7 @@ abstract class AppLocalizations {
   /// Headline after the cooked meals went into the stock.
   ///
   /// In en, this message translates to:
-  /// **'Enjoy your meal!'**
+  /// **'Enjoy your meal'**
   String get kochmodusDoneTitle;
 
   /// What a cooked meal put into the stock, in portions.

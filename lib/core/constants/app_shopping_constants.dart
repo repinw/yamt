@@ -29,18 +29,12 @@ abstract final class AppShopping {
   /// Font size of a footer tab label.
   static const double tabLabelSize = 13;
 
-  /// Opacity of the shadow under the active footer tab.
-  static const double tabShadowOpacity = 0.18;
-
   /// From this text scale the buttons of the open add line stand in a row
   /// above it, so the hits keep the full width.
   static const double addSideLargeTextScale = 1.5;
 
   /// Size of the lock on a private tile among household tiles.
   static const double privateLockSize = 14;
-
-  /// Letter spacing of a shelf heading, which is in capitals.
-  static const double shelfHeadingLetterSpacing = 0.6;
 
   /// Stroke width of the dashed outline of an entry without a shelf.
   static const double unassignedOutlineWidth = 2;

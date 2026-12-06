@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_step_foot.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -105,24 +106,17 @@ class _KochmodusWeighSheetState extends State<KochmodusWeighSheet> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: AppSpacing.sm,
+          spacing: AppSpacing.xs,
           children: [
             Text(
-              (widget.estimate
-                      ? l10n.kochmodusEstimateKicker
-                      : l10n.kochmodusWeigh)
-                  .toUpperCase(),
-              style: textTheme.labelMedium?.copyWith(
-                color: colors.muted,
-                letterSpacing: AppGraphit.kickerTracking,
-              ),
+              widget.estimate
+                  ? l10n.kochmodusEstimateKicker
+                  : l10n.kochmodusWeigh,
+              style: textTheme.labelMedium?.copyWith(color: colors.muted),
             ),
             Text(
               widget.title,
-              style: textTheme.titleLarge?.copyWith(
-                color: colors.ink,
-                fontWeight: FontWeight.w800,
-              ),
+              style: textTheme.titleLarge?.copyWith(color: colors.ink),
             ),
             if (sub != null)
               Text(
@@ -132,10 +126,9 @@ class _KochmodusWeighSheetState extends State<KochmodusWeighSheet> {
             Center(
               child: Text(
                 l10n.cookAmountGrams('$grams'),
-                style: textTheme.displaySmall?.copyWith(
-                  color: colors.ink,
-                  fontWeight: FontWeight.w800,
-                ),
+                style: context
+                    .graphitNumberOn(textTheme.displaySmall)
+                    ?.copyWith(color: colors.ink),
               ),
             ),
             row(const [1, 2, 3]),
@@ -165,7 +158,7 @@ class _KochmodusWeighSheetState extends State<KochmodusWeighSheet> {
                           () => _value = _value.substring(0, _value.length - 1),
                         ),
                   child: Icon(
-                    Icons.backspace_outlined,
+                    Icons.backspace_rounded,
                     semanticLabel: MaterialLocalizations.of(context)
                         .deleteButtonTooltip,
                   ),

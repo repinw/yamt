@@ -1,6 +1,7 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/theme/metric_accent_colors.dart';
 import 'package:yamt/features/calories/domain/calorie_week_balance.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -47,9 +48,8 @@ class DiaryDailyBudgetPreviousDayRow extends StatelessWidget {
           const SizedBox(width: AppSpacing.xxs),
           Text(
             l10n.diaryBudgetDetailsPauseDayLabel,
-            style: theme.textTheme.bodySmall?.copyWith(
+            style: theme.textTheme.labelMedium?.copyWith(
               color: colors.onSurfaceVariant,
-              fontWeight: FontWeight.w700,
             ),
           ),
         ],
@@ -98,10 +98,9 @@ class DiaryDailyBudgetPreviousDayRow extends StatelessWidget {
         ),
         Text(
           diffText,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: diffColor,
-            fontWeight: FontWeight.w700,
-          ),
+          style: context
+              .graphitRegularNumberOn(theme.textTheme.bodySmall)
+              ?.copyWith(color: diffColor),
         ),
       ],
     );
