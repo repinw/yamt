@@ -132,7 +132,7 @@ class _HouseholdContent extends ConsumerWidget {
                   currentUserId: user.uid,
                   isOwnHousehold: isOwnHousehold,
                 ),
-          icon: const Icon(Icons.logout),
+          icon: const Icon(Icons.logout_rounded),
           label: Text(l10n.householdLeaveAction),
         ),
     ];
@@ -143,7 +143,7 @@ class _HouseholdContent extends ConsumerWidget {
         for (final (index, section) in sections.indexed) ...[
           if (index > 0)
             const Padding(
-              padding: EdgeInsets.symmetric(vertical: AppSpacing.lg),
+              padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
               child: Divider(height: 1),
             ),
           section,
@@ -170,8 +170,8 @@ class _HouseholdInfoBanner extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Icon(Icons.info_outline),
-            const SizedBox(width: AppSpacing.sm),
+            const Icon(Icons.info_outline_rounded),
+            const SizedBox(width: AppSpacing.xs),
             Expanded(child: Text(message)),
           ],
         ),

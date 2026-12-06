@@ -41,7 +41,7 @@ class HouseholdInviteSection extends ConsumerWidget {
                 strokeWidth: AppSizes.progressStrokeWidth,
               ),
             )
-          : const Icon(Icons.qr_code_2_outlined),
+          : const Icon(Icons.qr_code_2_rounded),
       label: Text(l10n.householdInviteCreate),
     );
   }
@@ -94,7 +94,7 @@ class _GeneratedInviteView extends ConsumerWidget {
             style: theme.textTheme.bodySmall,
           ),
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.xs),
         Row(
           children: [
             Expanded(
@@ -107,11 +107,11 @@ class _GeneratedInviteView extends ConsumerWidget {
                   ScaffoldMessenger.of(context)
                       .showAppSnackBar(l10n.householdInviteLinkCopied);
                 },
-                icon: const Icon(Icons.link),
+                icon: const Icon(Icons.link_rounded),
                 label: Text(l10n.householdInviteCopyLink),
               ),
             ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: AppSpacing.xs),
             IconButton(
               onPressed: isBusy
                   ? null
@@ -132,7 +132,7 @@ class _GeneratedInviteView extends ConsumerWidget {
                         );
                       }
                     },
-              icon: const Icon(Icons.refresh),
+              icon: const Icon(Icons.refresh_rounded),
               tooltip: l10n.householdInviteRefresh,
             ),
           ],
