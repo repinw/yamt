@@ -90,7 +90,7 @@ class ReceiptItemMatchedProductCard extends StatelessWidget {
             ],
           ),
           if (product?.hasNutrition == true) ...[
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.xs),
             ProductNutritionSummary(product: product!),
           ],
           Align(

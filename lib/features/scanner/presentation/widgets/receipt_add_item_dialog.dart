@@ -76,7 +76,7 @@ class _ReceiptAddItemDialogState extends State<ReceiptAddItemDialog> {
                     'z. B. Hafermilch Barista',
               ),
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.xs),
             Row(
               children: [
                 Expanded(
@@ -108,7 +108,7 @@ class _ReceiptAddItemDialogState extends State<ReceiptAddItemDialog> {
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.xs),
             AppSwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(l10n?.receiptReviewIsDepositLabel ?? 'Ist Pfand'),
