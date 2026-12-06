@@ -166,9 +166,7 @@ class _GoalsChip extends StatelessWidget {
                 children: [
                   Text(
                     l10n.progressGoalMarker(number),
-                    style: textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: textTheme.titleSmall,
                   ),
                   Text(switch (goal.endDate) {
                     final end? => l10n.progressGoalMenuRange(

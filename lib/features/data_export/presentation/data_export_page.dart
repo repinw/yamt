@@ -44,7 +44,7 @@ class _DataExportPageState extends ConsumerState<DataExportPage> {
     final l10n = AppLocalizations.of(context)!;
     final textTheme = Theme.of(context).textTheme;
     final report = ref.watch(dataExportReportProvider(_range));
-    final header = textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700);
+    final header = textTheme.labelLarge;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.dataExportTitle)),
       body: ListView(
@@ -152,7 +152,7 @@ class _ShareBar extends ConsumerWidget {
             // The Builder's context is the button's, which anchors the
             // share sheet on tablets.
             Row(
-              spacing: AppSpacing.sm,
+              spacing: AppSpacing.xs,
               children: [
                 // Some AI apps take no file; the text pastes anywhere.
                 if (purpose == DataExportPurpose.ai)
