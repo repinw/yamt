@@ -35,10 +35,6 @@
   "aiChefSaveAction": "Im Kochbuch speichern",
   "aiChefSaveSuccess": "Im Kochbuch gespeichert.",
   "aiChefSaveError": "Rezept konnte nicht gespeichert werden.",
-  "aiChefQuoteLoveGarlic": "Die Geheimzutat ist immer Liebe. Und Knoblauch.",
-  "aiChefQuoteCookingMagic": "Kochen ist wie Zaubern, nur dass man das Ergebnis essen kann.",
-  "aiChefQuoteGoodFood": "Gutes Essen bringt gute Laune.",
-  "aiChefQuoteKitchenTalks": "Die besten Gespräche finden immer in der Küche statt.",
   "homeQuickActionTooltip": "Schnellaktion",
   "productSearchHubTitle": "Produkt hinzufügen",
   "productSearchHubInventoryTitle": "Zum Vorrat hinzufügen",
@@ -46,7 +42,7 @@
   "productSearchHubBarcodeAction": "Barcode",
   "productSearchHubAiAction": "KI",
   "productSearchHubCreateOwnAction": "Erstellen",
-  "productSearchHubSearchHint": "Name, Marke...",
+  "productSearchHubSearchHint": "Name, Marke…",
   "productSearchHubClearSearchAction": "Suche leeren",
   "productSearchHubSearchLoading": "Produkte werden gesucht",
   "productSearchHubSearchLoadFailed": "Produktsuche fehlgeschlagen.",
@@ -102,14 +98,6 @@
   "productSearchHubRecentlySelectedRetryAction": "Erneut versuchen",
   "productSearchHubRecentlySelectedEmptyState": "Noch keine zuletzt ausgewählten Produkte.",
   "inventoryPageTitle": "Vorrat",
-  "inventoryPageKicker": "{count, plural, =1{1 Lebensmittel} other{{count} Lebensmittel}}",
-  "@inventoryPageKicker": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "inventorySortAction": "Sortieren",
   "inventoryQuickFilterAll": "Alle",
   "inventoryQuickFilterPlanned": "Verplant",
@@ -356,9 +344,9 @@
   "inventoryListModeByReceipt": "Nach Beleg",
   "inventoryViewStock": "Vorrat",
   "inventoryViewHistory": "Verlauf",
-  "inventoryActivityLoading": "Historie wird geladen...",
+  "inventoryActivityLoading": "Historie wird geladen…",
   "inventoryActivityLoadFailed": "Historie konnte nicht geladen werden.",
-  "inventoryActivityEmptyTitle": "Noch keine Vorratshistorie.",
+  "inventoryActivityEmptyTitle": "Noch keine Vorratshistorie",
   "inventoryActivityActorFallback": "Haushaltsmitglied",
   "inventoryActivityPieceAmount": "{amount, plural, =1{1 Artikel} other{{amount} Artikel}}",
   "@inventoryActivityPieceAmount": {
@@ -726,7 +714,7 @@
   "inventoryBarcodeScanUnsupported": "Barcode-Scan wird aktuell auf Android und iOS unterstützt.",
   "inventoryManualAddHint": "Scanne einen Barcode. Danach kannst du das Produkt prüfen, speichern oder Nährwerte ergänzen.",
   "inventoryManualAddScanBarcodeAction": "Barcode scannen",
-  "inventoryManualAddResolving": "Barcode wird gesucht...",
+  "inventoryManualAddResolving": "Barcode wird gesucht…",
   "inventoryManualAddCandidateTitle": "Produkt auswählen",
   "inventoryManualAddCandidateSubtitle": "Zu diesem Barcode wurden mehrere passende Produkte gefunden.",
   "inventoryManualAddCandidateSourceLearned": "Community",
@@ -863,7 +851,7 @@
   "preparedMealTemplateRecipeSheetTitle": "Rezept anlegen",
   "preparedMealTemplateRecipeSheetSubtitle": "Füge einen Rezept-Link ein, zum Beispiel von Chefkoch.",
   "preparedMealTemplateRecipeGreetingSubtitle": "Kopiere die Web-Adresse deines Lieblingsrezepts und wir lesen alle Zutaten automatisch für dich aus.",
-  "preparedMealTemplateClipboardTitle": "Aus Zwischenablage einfügen ✨",
+  "preparedMealTemplateClipboardTitle": "Aus Zwischenablage einfügen",
   "@preparedMealTemplateClipboardTitle": {
     "description": "Title shown when prompting the user to paste from clipboard"
   },
@@ -871,7 +859,7 @@
   "@preparedMealTemplateClipboardPasteHelper": {
     "description": "Helper description explaining that tapping will access the clipboard"
   },
-  "preparedMealTemplateClipboardPasteSuccess": "Rezept von {url} eingefügt!",
+  "preparedMealTemplateClipboardPasteSuccess": "Rezept von {url} eingefügt",
   "@preparedMealTemplateClipboardPasteSuccess": {
     "description": "Success message when recipe is pasted",
     "placeholders": {
@@ -886,7 +874,7 @@
   },
   "preparedMealTemplateAdvancedOptionsTitle": "Weitere Optionen (Optional)",
   "preparedMealTemplateRecipeUrlLabel": "Rezept-Link",
-  "preparedMealTemplateRecipeUrlHint": "https://www.chefkoch.de/...",
+  "preparedMealTemplateRecipeUrlHint": "https://www.chefkoch.de/…",
   "preparedMealTemplateRecipeUrlInvalid": "Bitte gib einen gültigen Rezept-Link ein.",
   "preparedMealTemplateNameLabel": "Rezeptname",
   "preparedMealTemplateNameHelper": "Optional. Wenn leer, wird der Name aus dem Link abgeleitet.",
@@ -928,7 +916,7 @@
   "kitchenUtensilIdentityRequired": "Füge einen Namen oder ein Foto hinzu.",
   "preparedMealTemplateImportReviewTitle": "Rezept prüfen",
   "preparedMealTemplateImportReviewInstructionsTitle": "Kurze Anleitung",
-  "preparedMealTemplateImportReviewSavingAction": "Speichert...",
+  "preparedMealTemplateImportReviewSavingAction": "Speichert…",
   "preparedMealTemplatePortions": "{count} Portionen",
   "@preparedMealTemplatePortions": {
     "placeholders": {
@@ -1321,7 +1309,7 @@
   "caloriesMaintainUntilUnlimited": "Unbegrenzt – bis du ein neues Ziel setzt",
   "caloriesMaintainUntilChoose": "Enddatum wählen",
   "caloriesMaintainUntilClear": "Enddatum entfernen",
-  "caloriesGoalReachedTitle": "Ziel erreicht!",
+  "caloriesGoalReachedTitle": "Ziel erreicht",
   "caloriesGoalReachedBody": "Du hast dein Zielgewicht erreicht. Möchtest du den aktuellen 7-Tage-Run fortsetzen oder jetzt ein neues Ziel setzen?",
   "caloriesGoalReachedContinue": "Run fortsetzen",
   "caloriesGoalReachedNewGoal": "Neues Ziel setzen",
@@ -1330,6 +1318,13 @@
   "caloriesNewGoalTdee": "TDEE {kcal} kcal",
   "caloriesNewGoalTargetDetail": "Aktuelles Gewicht: {weight} kg · {mode}",
   "caloriesNewGoalTargetLabel": "Zielgewicht",
+  "caloriesTrainingDaysTitle": "Trainingstage und Kalorienverteilung",
+  "caloriesTrainingDaysHint": "Jede Einheit zählt zum Verbrauch und landet auf ihrem Trainingstag.",
+  "caloriesTrainingDaysPickLabel": "Trainingstage wählen",
+  "caloriesTrainingDaysKcalLabel": "Kalorien pro Einheit",
+  "caloriesTrainingDaysNoOffset": "Nicht mitzählen",
+  "caloriesTrainingDaysTrainingResult": "Training ({count, plural, =1{1 Tag} other{{count} Tage}})",
+  "caloriesTrainingDaysRestResult": "Ruhetag ({count, plural, =1{1 Tag} other{{count} Tage}})",
   "caloriesCalculatorResultsTitle": "Ergebnisse",
   "caloriesCalculatorBmrLabel": "Grundumsatz",
   "caloriesCalculatorTdeeLabel": "Erhaltungskalorien",
@@ -1966,12 +1961,9 @@
   "progressTdeeLegendCheckIn": "Check-in",
   "progressTdeeEmpty": "Die Kurve beginnt mit deinem ersten Ziel.",
   "progressDayTypeTitle": "Training vs. normaler Tag",
-  "progressDayTypeDays": "{emoji} {type} · {count, plural, =1{1 Tag} other{{count} Tage}}",
+  "progressDayTypeDays": "{type} · {count, plural, =1{1 Tag} other{{count} Tage}}",
   "@progressDayTypeDays": {
     "placeholders": {
-      "emoji": {
-        "type": "String"
-      },
       "type": {
         "type": "String"
       },
@@ -2114,7 +2106,6 @@
     }
   },
   "homeSettingsActionContextPlaceholder": "Einstellungsaktion folgt bald.",
-  "settingsManagePreferencesSubtitle": "Verwalte deine Einstellungen",
   "settingsProfileGuestSubtitle": "Gastmodus",
   "settingsProfileSummaryHeightLabel": "Größe",
   "settingsProfileSummaryHeightValue": "{height} cm",
@@ -2125,13 +2116,13 @@
   "settingsProfileSummaryWeightValue": "{weight} kg",
   "settingsProfileSummaryLoadFailed": "Profil konnte nicht geladen werden.",
   "settingsAccountHouseholdSectionTitle": "Haushalt",
-  "settingsHealthGoalsSectionTitle": "Health & Ziele",
+  "settingsHealthGoalsSectionTitle": "Gesundheit und Ziele",
   "settingsMacroGoalsTitle": "Makronährstoff-Ziele",
   "settingsMacroGoalsSubtitle": "Eiweiß-, Fett- & Kohlenhydrate-Verteilung",
   "settingsMacroGoalsSheetTitle": "Makronährstoff-Verteilung",
   "settingsMacroGoalsSportActiveLabel": "Sportlich aktiv",
   "settingsMacroGoalsSportActiveSubtitle": "Passt die Empfehlungen an Training an",
-  "settingsMacroGoalsProteinLabel": "Protein-Multiplikator",
+  "settingsMacroGoalsProteinLabel": "Eiweiß-Multiplikator",
   "settingsMacroGoalsFatLabel": "Fett-Multiplikator",
   "settingsMacroGoalsCarbsAutoLabel": "Kohlenhydrate füllen die restlichen Kalorien auf, höchstens {percent} %",
   "@settingsMacroGoalsCarbsAutoLabel": {
@@ -2154,6 +2145,14 @@
   "settingsMacroGoalsSaveButton": "Speichern",
   "settingsMacroGoalsGramPerKg": "{value} g/kg",
   "settingsMacroGoalsWarningBudgetExceeded": "Eiweiß und Fett übersteigen das Tages-Kalorienziel",
+  "settingsMacroGoalsNoticeMore": "Mehr",
+  "@settingsMacroGoalsNoticeMore": {
+    "description": "Button under the long adjusted-weight note in the macro goals sheet that expands the note."
+  },
+  "settingsMacroGoalsNoticeLess": "Weniger",
+  "@settingsMacroGoalsNoticeLess": {
+    "description": "Button under the expanded adjusted-weight note in the macro goals sheet that collapses the note again."
+  },
   "settingsAppearanceSectionTitle": "Darstellung",
   "settingsAppSectionTitle": "App",
   "settingsLanguageTitle": "Sprache",
@@ -2376,8 +2375,8 @@
   "loginWithGoogle": "Mit Google anmelden",
   "authShowPassword": "Passwort anzeigen",
   "authHidePassword": "Passwort verbergen",
-  "authBrandTitle": "Yamt",
-  "authBrandSubtitle": "Yet Another Meal Tracker",
+  "authBrandTitle": "yamt",
+  "authBrandSubtitle": "Erfasse, was du isst, und koche, was du hast.",
   "authContinueAsGuest": "Als Gast fortfahren",
   "authForgotPassword": "Passwort vergessen?",
   "emailLabel": "E-Mail",
@@ -2404,6 +2403,7 @@
   "commonUndoAction": "Rückgängig",
   "commonUndoFailed": "Rückgängig fehlgeschlagen.",
   "commonNotImplementedYet": "Noch nicht implementiert",
+  "commonKcalValue": "{kcal} kcal",
   "onboardingNextAction": "Weiter",
   "onboardingFinishOffline": "Keine Internetverbindung. Deine Angaben bleiben erhalten, versuch es erneut, sobald du online bist.",
   "onboardingGoalWeightSubtitle": "Lass uns dein Zielgewicht festlegen.",
@@ -2416,6 +2416,24 @@
   "onboardingPaceMaintainMessage": "Da du dein Gewicht halten möchtest, berechnen wir einfach deinen Erhaltungsbedarf. Du brauchst kein Tempo festlegen.",
   "onboardingPaceWarningLoseMessage": "Mehr als 0,5 kg pro Woche abzunehmen ist recht hoch. Achte darauf, dass du ausreichend Nährstoffe zu dir nimmst!",
   "onboardingPaceWarningGainMessage": "Mehr als 0,5 kg pro Woche zuzunehmen ist recht hoch. Ein moderateres Tempo hilft dir, Muskeln aufzubauen, ohne zu viel Fett anzusetzen.",
+  "trainingWeekDepotTrainingDays": "Training ({days} Tage)",
+  "@trainingWeekDepotTrainingDays": {
+    "description": "Legend of the week depot chart: the training days and their count.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "trainingWeekDepotRestDays": "Normaler Tag ({days} Tage)",
+  "@trainingWeekDepotRestDays": {
+    "description": "Legend of the week depot chart: the normal days and their count.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "onboardingTrainingDaysTrainingResult": "🏋️ Training ({days} Tage)",
   "@onboardingTrainingDaysTrainingResult": {
     "placeholders": {
@@ -2743,7 +2761,7 @@
   "receiptReviewSaveAction": "Ins Inventar übernehmen",
   "receiptReviewStoreEdit": "Händler anpassen",
   "receiptReviewStoreLabel": "Händlername",
-  "receiptReviewAnalyzing": "Beleg wird analysiert...",
+  "receiptReviewAnalyzing": "Beleg wird analysiert…",
   "receiptReviewProcessingFailed": "Beleg konnte nicht verarbeitet werden.",
   "receiptCameraFailed": "Kamera für den Beleg konnte nicht geöffnet werden.",
   "receiptReviewNoDate": "Kein Datum erkannt",
@@ -2812,7 +2830,7 @@
   "receiptReviewConfirmAction": "Bestätigen",
   "receiptReviewManualInputTooltip": "Manuell eingeben",
   "receiptReviewSearchProductDialogTitle": "Artikel suchen",
-  "receiptReviewSearchProductHint": "Produktname eingeben...",
+  "receiptReviewSearchProductHint": "Produktname eingeben…",
   "receiptReviewNoProductsFound": "Keine Artikel gefunden",
   "receiptReviewNutritionPer100g": "Nährwerte je 100 g/ml",
   "receiptReviewPackageSize": "Packung: {size}",
@@ -2826,7 +2844,7 @@
   "receiptReviewNutritionEnergy": "Energie",
   "receiptReviewNutritionFat": "Fett",
   "receiptReviewNutritionCarbs": "KH",
-  "receiptReviewNutritionProtein": "Protein",
+  "receiptReviewNutritionProtein": "Eiweiß",
   "recoveryKeyTitle": "Wiederherstellungsschlüssel",
   "recoveryKeyExplanation": "Dein Tagebuch, dein Gewicht und deine Körperdaten werden verschlüsselt, bevor sie dieses Handy verlassen. Ein neues Handy mit demselben Google- oder Apple-Konto bekommt den Schlüssel meist automatisch. Diesen Wiederherstellungsschlüssel brauchst du nur, wenn du zwischen Android und iPhone wechselst oder dein Handy verlierst. Niemand kann ihn für dich wiederherstellen, auch wir nicht.",
   "recoveryKeySaveToPasswordManagerAction": "Im Passwortmanager speichern",
@@ -3005,7 +3023,6 @@
   "diaryCheckInMacroWeightDetail": "Eiweiß und Fett zählen mit {weight} kg.",
   "diaryCheckInStartWeek": "Woche starten",
   "diaryCheckInGoalReachedKicker": "Ziel erreicht",
-  "diaryCheckInGoalReachedTitle": "Glückwunsch!",
   "diaryCheckInGoalReachedBody": "Du hast dein Zielgewicht in {weeks, plural, =1{1 Woche} other{{weeks} Wochen}} erreicht.",
   "diaryCheckInStartFact": "Start",
   "diaryCheckInTodayFact": "Heute",
@@ -3021,7 +3038,6 @@
   "diaryCheckInMissingDataPreviewAction": "Vorschau Daten fehlen",
   "homeMenuDebugSection": "Debug",
   "diaryCheckInFixedDaysHint": "Vergangene Tage und Pausentage bleiben, wie sie sind.",
-  "cookbookRecipeCount": "{count, plural, =1{1 Rezept} other{{count} Rezepte}}",
   "cookbookOpenMealRows": "Im Vorrat · {count, plural, =1{1 Zeile offen} other{{count} Zeilen offen}}",
   "cookbookContinueAction": "Weiter",
   "cookbookInPotOpenRows": "Im Topf seit {time} · {count, plural, =1{1 Zeile offen} other{{count} Zeilen offen}}",
@@ -3032,7 +3048,6 @@
   "cookbookRecipesAdd": "Rezept hinzufügen",
   "cookbookStockComplete": "Alles da",
   "cookbookStockMissing": "{count, plural, =1{1 fehlt} other{{count} fehlen}}",
-  "cookbookKcal": "{kcal} kcal",
   "cookbookLoadFailed": "Das Kochbuch konnte nicht geladen werden.",
   "cookbookRemoveAction": "Entfernen",
   "cookbookEntryMenuHint": "Aktionen zeigen",
@@ -3136,22 +3151,6 @@
   "preparedMealGone": "Mahlzeit nicht mehr im Vorrat",
   "cookbookInPotSince": "Im Topf seit {time}",
   "cookbookRunningTitle": "Läuft",
-  "cookbookRunningCount": "{count} im Haushalt",
-  "@cookbookRunningCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "cookbookOldMealsTitle": "{count, plural, =1{Aus der alten Version · 1 offen} other{Aus der alten Version · {count} offen}}",
-  "@cookbookOldMealsTitle": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "cookbookRunFreeName": "Frei kochen",
   "cookbookRunStatusPots": "Töpfe wählen",
   "cookbookRunStatusPausedShopping": "{count, plural, =0{Pausiert bis eingekauft} =1{Pausiert bis eingekauft · 1 im Einkauf} other{Pausiert bis eingekauft · {count} im Einkauf}}",
@@ -3472,7 +3471,7 @@
   "dataExportReportPeriod": "{from} – {to} · {days, plural, =1{1 Tag} other{{days} Tage}}",
   "dataExportAiPrompt": "Ich tracke mein Essen mit der App yamt. Unten stehen meine Daten aus diesem Zeitraum. Bewerte bitte meine Ernährung: Was mache ich gut, was falsch, und was soll ich konkret ändern, um mein Ziel zu erreichen? Beachte Trainings- und Pausentage.",
   "dataExportFieldsHeader": "Felder",
-  "dataExportFieldsText": "- kcal: Kilokalorien. P, KH, F: Protein, Kohlenhydrate, Fett in Gramm.\n- Ziel: kcal- und Makroziel des Tages. Trainingstage haben ein höheres kcal-Ziel, Ruhetage ein niedrigeres, damit die Woche aufgeht.\n- Pausentag: ein Tag ohne Ziel, zum Beispiel bei Krankheit oder im Urlaub.\n- TDEE: geschätzter Tagesverbrauch, gelernt aus Gewicht und Essen, wie im Fortschritt. Das Training steckt schon drin; Trainingstage verschieben nur das Tagesziel.\n- Tageswert: der TDEE, den das geglättete Essen und der Gewichtstrend des Tages ergeben, vor Einlaufphase und Tagesdeckel des TDEE; er schwankt stark, der TDEE folgt ihm langsam.\n- Gewicht: Wiegung des Tages; Trend: geglättetes Gewicht.\n- Tagesabschnitte: wie sich das kcal-Ziel des Tages auf die Mahlzeiten aufteilt.",
+  "dataExportFieldsText": "- kcal: Kilokalorien. E, K, F: Eiweiß, Kohlenhydrate, Fett in Gramm.\n- Ziel: kcal- und Makroziel des Tages. Trainingstage haben ein höheres kcal-Ziel, Ruhetage ein niedrigeres, damit die Woche aufgeht.\n- Pausentag: ein Tag ohne Ziel, zum Beispiel bei Krankheit oder im Urlaub.\n- TDEE: geschätzter Tagesverbrauch, gelernt aus Gewicht und Essen, wie im Fortschritt. Das Training steckt schon drin; Trainingstage verschieben nur das Tagesziel.\n- Tageswert: der TDEE, den das geglättete Essen und der Gewichtstrend des Tages ergeben, vor Einlaufphase und Tagesdeckel des TDEE; er schwankt stark, der TDEE folgt ihm langsam.\n- Gewicht: Wiegung des Tages; Trend: geglättetes Gewicht.\n- Tagesabschnitte: wie sich das kcal-Ziel des Tages auf die Mahlzeiten aufteilt.",
   "dataExportGoalsHeader": "Ziele",
   "dataExportGoalLine": "Ziel {number}: {mode}, {start} – {end}, Startgewicht {startWeight} kg, Zielgewicht {targetWeight} kg, {speed} kg pro Woche, {kcal} kcal pro Tag vor Trainings- und Ruhetag-Ausgleich",
   "dataExportGoalRunning": "läuft",
@@ -3480,17 +3479,17 @@
   "dataExportMealShares": "Tagesabschnitte: {shares}",
   "dataExportMealShare": "{meal} {percent} %",
   "dataExportOverviewHeader": "Übersicht",
-  "dataExportOverviewLine": "Schnitt pro Tag mit Einträgen: {kcal} kcal, Protein {protein} g, Kohlenhydrate {carbs} g, Fett {fat} g. TDEE {tdee} kcal (wie im Fortschritt), Tageswert im Schnitt {dayValue} kcal (aus geglättetem Essen und Gewichtstrend, nicht weiter geglättet).",
+  "dataExportOverviewLine": "Schnitt pro Tag mit Einträgen: {kcal} kcal, Eiweiß {protein} g, Kohlenhydrate {carbs} g, Fett {fat} g. TDEE {tdee} kcal (wie im Fortschritt), Tageswert im Schnitt {dayValue} kcal (aus geglättetem Essen und Gewichtstrend, nicht weiter geglättet).",
   "dataExportWeightLine": "Gewicht: {first} kg → {last} kg ({change} kg)",
   "dataExportDayTypesLine": "Tage: {training} Training, {normal} normal, {pause} Pause",
   "dataExportDaysHeader": "Tage",
-  "dataExportDayLine": "{date} · {type} · {kcal} / {goal} kcal · P {protein}/{proteinGoal} g · KH {carbs}/{carbsGoal} g · F {fat}/{fatGoal} g",
+  "dataExportDayLine": "{date} · {type} · {kcal} / {goal} kcal · E {protein}/{proteinGoal} g · K {carbs}/{carbsGoal} g · F {fat}/{fatGoal} g",
   "dataExportDayWeight": "Gewicht {weight} kg, Trend {trend} kg",
   "dataExportDayTdee": "TDEE {tdee} kcal",
   "dataExportDayTdeeDayValue": "Tageswert {dayValue} kcal",
   "dataExportNoEntries": "Keine Einträge",
   "dataExportMealLine": "{meal} · {kcal} kcal",
-  "dataExportFoodLine": "{name} · {amount} · {kcal} kcal · P {protein} g · KH {carbs} g · F {fat} g",
+  "dataExportFoodLine": "{name} · {amount} · {kcal} kcal · E {protein} g · K {carbs} g · F {fat} g",
   "dataExportKpiEaten": "Ø gegessen",
   "dataExportKpiTdee": "Ø TDEE",
   "dataExportKpiTdeeDayValue": "kcal · Tageswert Ø {dayValue}",
@@ -3510,8 +3509,8 @@
   "dataExportColumnDayType": "Tagestyp",
   "dataExportColumnGoal": "Ziel kcal",
   "dataExportColumnKcal": "kcal",
-  "dataExportColumnProtein": "Protein g",
-  "dataExportColumnProteinGoal": "Protein Ziel g",
+  "dataExportColumnProtein": "Eiweiß g",
+  "dataExportColumnProteinGoal": "Eiweiß Ziel g",
   "dataExportColumnCarbs": "KH g",
   "dataExportColumnCarbsGoal": "KH Ziel g",
   "dataExportColumnFat": "Fett g",
@@ -3817,14 +3816,6 @@
     "placeholders": {
       "label": {
         "type": "String"
-      }
-    }
-  },
-  "cookbookCardKcal": "{kcal} kcal",
-  "@cookbookCardKcal": {
-    "placeholders": {
-      "kcal": {
-        "type": "int"
       }
     }
   },
@@ -4459,7 +4450,7 @@
       }
     }
   },
-  "kochmodusDoneTitle": "Guten Appetit!",
+  "kochmodusDoneTitle": "Guten Appetit",
   "kochmodusDonePortions": "{count, plural, =1{Eine Portion {name} liegt jetzt im Vorrat.} other{{count} Portionen {name} liegen jetzt im Vorrat.}}",
   "@kochmodusDonePortions": {
     "placeholders": {
