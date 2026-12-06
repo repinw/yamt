@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
+import 'package:yamt/features/calories/domain/diary_day_status.dart';
 import 'package:yamt/features/diary/application/diary_balance_provider.dart';
 import 'package:yamt/features/diary/application/diary_burn_week_balance/diary_balance_loaded_metrics.dart';
 import 'package:yamt/features/diary/application/diary_burn_week_balance/diary_daily_balance_metrics.dart';
@@ -31,6 +32,7 @@ DiaryBalanceCardData _loaded({double target = 2000, bool isPauseDay = false}) =>
     DiaryBalanceCardData.loaded(
       loadedMetrics: DiaryBalanceLoadedMetrics(
         selectedDay: _day,
+        status: DiaryDayStatus.today,
         daily: _daily(target),
         state: DiaryBalanceLoadedState(
           isPauseDay: isPauseDay,

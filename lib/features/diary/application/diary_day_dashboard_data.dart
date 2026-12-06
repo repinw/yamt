@@ -83,7 +83,7 @@ class DiaryDayDashboardData {
     required this.weekOverview,
     required this.selectedDayEntries,
     required this.plannedEntries,
-    required this.countsPlans,
+    required this.status,
     required this.runState,
     required this.mealSections,
     required this.nutritionBars,
@@ -95,18 +95,21 @@ class DiaryDayDashboardData {
     DiaryDayDashboardSnapshot snapshot, {
     required DateTime today,
   }) {
-    final countsPlans = DiaryDayStatus.of(
+    final status = DiaryDayStatus.of(
       day: snapshot.selectedDay,
       today: today,
       isPreviousDayClosed: snapshot.weekOverview.isPreviousDayClosed,
-    ).isPlanned;
+    );
+    // On a planned day its plans are the day: they count in the meal totals
+    // and the macro bars.
+    final countsPlans = status.isPlanned;
     return DiaryDayDashboardData(
       selectedDay: snapshot.selectedDay,
       refreshedAt: snapshot.refreshedAt,
       weekOverview: snapshot.weekOverview,
       selectedDayEntries: snapshot.selectedDayEntries,
       plannedEntries: snapshot.plannedEntries,
-      countsPlans: countsPlans,
+      status: status,
       runState: snapshot.runState,
       mealSections: buildDiaryDashboardMealSections(
         snapshot.selectedDayEntries,
@@ -140,9 +143,10 @@ class DiaryDayDashboardData {
   /// Plans for [selectedDay].
   final List<CalorieEntry> plannedEntries;
 
-  /// Whether [plannedEntries] count toward [selectedDay]: the head, the
-  /// macro bars, and the meal totals add them.
-  final bool countsPlans;
+  /// Where [selectedDay] stands relative to today, computed once here. The
+  /// plans are the day itself only when it is planned; `DiaryDayPlans`
+  /// answers the rest.
+  final DiaryDayStatus status;
 
   /// Burn Week run state used by diary chrome and balance widgets.
   final BurnWeekRunState runState;

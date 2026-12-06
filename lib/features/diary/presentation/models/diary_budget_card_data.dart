@@ -3,8 +3,8 @@ import 'package:yamt/features/calories/domain/diary_day_status.dart';
 import 'package:yamt/features/diary/application/diary_balance_provider.dart';
 import 'package:yamt/features/diary/application/diary_burn_week_balance/diary_daily_balance_metrics.dart';
 import 'package:yamt/features/diary/application/diary_burn_week_balance/diary_daily_budget_details_data.dart';
+import 'package:yamt/features/diary/application/diary_day_plans.dart';
 import 'package:yamt/features/diary/application/diary_nutrition_bars_data.dart';
-import 'package:yamt/features/diary/application/diary_open_plans.dart';
 
 /// The three macros of the budget card.
 enum DiaryBudgetMacroKind {
@@ -59,7 +59,7 @@ class DiaryBudgetCardData {
     required this.metrics,
     required this.isPauseDay,
     required this.macros,
-    this.openPlans,
+    this.plans,
     this.notCounting,
     this.budgetDetails,
     this.canClosePreviousDay = false,
@@ -75,7 +75,7 @@ class DiaryBudgetCardData {
     required DiaryBalanceCardData card,
     required DateTime today,
     DiaryNutritionBarsData? nutrition,
-    DiaryOpenPlans? openPlans,
+    DiaryDayPlans? plans,
     double? paceShare,
   }) {
     final practice = card.practiceDay;
@@ -83,12 +83,10 @@ class DiaryBudgetCardData {
     final loaded = card.loadedMetrics;
     final day = loaded?.selectedDay ?? practice?.day ?? restart!.day;
     final metrics = loaded?.daily ?? practice?.daily ?? restart!.daily;
-    final status = DiaryDayStatus.of(
-      day: day,
-      today: today,
-      isPreviousDayClosed: loaded?.isPreviousDayClosed ?? false,
-    );
-    final countedPlans = openPlans?.counted ?? false ? openPlans : null;
+    // A practice day or a restart has no loaded metrics, so no day before
+    // counts as closed there; the dashboard status is not used for them.
+    final status = loaded?.status ?? DiaryDayStatus.of(day: day, today: today);
+    final countedPlans = plans?.counted ?? false ? plans : null;
     final goals = nutrition?.goals;
     DiaryBudgetMacro macro(
       DiaryBudgetMacroKind kind,
@@ -107,7 +105,7 @@ class DiaryBudgetCardData {
       status: status,
       metrics: metrics,
       isPauseDay: loaded?.state.isPauseDay ?? false,
-      openPlans: openPlans,
+      plans: plans,
       notCounting: practice != null
           ? DiaryBudgetPracticeDay(practice.startDate)
           : restart != null
@@ -164,8 +162,9 @@ class DiaryBudgetCardData {
   /// Whether the day is a pause day, which counts nothing.
   final bool isPauseDay;
 
-  /// The open plans of the day, or null when it offers none.
-  final DiaryOpenPlans? openPlans;
+  /// What the plans of the day mean for the numbers, or null while they
+  /// load.
+  final DiaryDayPlans? plans;
 
   /// Set while the day can be tracked but does not count yet.
   final DiaryBudgetNotCounting? notCounting;
@@ -196,14 +195,21 @@ class DiaryBudgetCardData {
   /// a pause day and while the marker is off or the day is not today.
   final double? paceKcal;
 
+  /// Whether the head offers to count the open plans ("Nach Plan").
+  bool get offersPlans => plans?.isOffered ?? false;
+
   /// Whether the open plans count toward what is left ("Nach Plan").
-  bool get countsPlans => openPlans?.counted ?? false;
+  bool get countsPlans => plans?.counted ?? false;
 
   /// Planned kcal that count toward what is left.
-  double get countedPlannedKcal => countsPlans ? openPlans!.kcal : 0;
+  double get countedPlannedKcal => countsPlans ? plans!.kcal : 0;
 
   /// Whether the whole day is a plan: a future day whose day before is open.
   bool get isPlannedDay => status.isPlanned;
+
+  /// Whether the shown numbers include plans: those of a planned day, which
+  /// are the day, or the open plans the user counts.
+  bool get includesPlans => countsPlans || isPlannedDay;
 
   /// Kcal left, after the counted plans; negative when over the target.
   double get leftKcal => metrics.dayLeftKcal - countedPlannedKcal;
@@ -216,7 +222,7 @@ class DiaryBudgetCardData {
       !isPauseDay &&
       notCounting == null &&
       metrics.targetKcal > 0 &&
-      (metrics.eatenKcal + (openPlans?.kcal ?? 0) - metrics.targetKcal).abs() <=
+      (metrics.eatenKcal + (plans?.kcal ?? 0) - metrics.targetKcal).abs() <=
           metrics.targetKcal * _trophyBand;
 
   /// Whether more is eaten (and counted as planned) than the target.

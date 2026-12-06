@@ -14,10 +14,10 @@ class DiaryBalanceLoadedMetrics {
     required this.selectedDay,
     required this.daily,
     required this.state,
+    required this.status,
     this.budgetDetails,
     this.weekBalance,
     this.previousDayCarryoverKcal,
-    this.isPreviousDayClosed = false,
   });
 
   /// Date represented by the selected-day overview.
@@ -48,9 +48,9 @@ class DiaryBalanceLoadedMetrics {
   /// earlier days.
   final double? previousDayCarryoverKcal;
 
-  /// Whether the day before is closed, so the selected day counts like a
-  /// started day instead of a plan.
-  final bool isPreviousDayClosed;
+  /// Where the selected day stands relative to today, as the dashboard
+  /// computed it once.
+  final DiaryDayStatus status;
 }
 
 /// Loaded card display state that is not specific to the daily metrics.
@@ -77,7 +77,7 @@ typedef _DiaryBalanceLoadedContext = ({
   CalorieWeekDayOverview selectedDayOverview,
   BurnWeekRunState runState,
   bool isLiveDay,
-  DateTime now,
+  DiaryDayStatus status,
   DiaryMacroTargets carryoverMacroDelta,
 });
 
@@ -87,7 +87,7 @@ DiaryBalanceLoadedMetrics resolveDiaryBalanceLoadedMetrics({
   required CalorieWeekDayOverview selectedDayOverview,
   required BurnWeekRunState runState,
   required bool isLiveDay,
-  required DateTime now,
+  required DiaryDayStatus status,
   required DiaryMacroTargets carryoverMacroDelta,
 }) {
   final context = (
@@ -95,7 +95,7 @@ DiaryBalanceLoadedMetrics resolveDiaryBalanceLoadedMetrics({
     selectedDayOverview: selectedDayOverview,
     runState: runState,
     isLiveDay: isLiveDay,
-    now: now,
+    status: status,
     carryoverMacroDelta: carryoverMacroDelta,
   );
   return _resolveDiaryBalanceLoadedMetrics(context);
@@ -121,7 +121,7 @@ DiaryBalanceLoadedMetrics _buildDiaryBalanceLoadedMetrics(
     budgetDetails: _resolveBudgetDetails(context, state, daily),
     weekBalance: context.weekOverview.weekBalance,
     previousDayCarryoverKcal: context.weekOverview.previousDayCarryoverKcal,
-    isPreviousDayClosed: context.weekOverview.isPreviousDayClosed,
+    status: context.status,
   );
 }
 
@@ -140,12 +140,7 @@ DiaryDailyBudgetDetailsData? _resolveBudgetDetails(
   _DiaryBalanceLoadedContext context,
   DiaryBalanceLoadedState state,
   DiaryDailyBalanceMetrics daily,
-) =>
-    DiaryDayStatus.of(
-      day: context.selectedDayOverview.date,
-      today: context.now,
-      isPreviousDayClosed: context.weekOverview.isPreviousDayClosed,
-    ).isPlanned
+) => context.status.isPlanned
     ? null
     : DiaryDailyBudgetDetailsData.from(
         weekBalance: context.weekOverview.weekBalance,

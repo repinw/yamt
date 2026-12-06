@@ -2,6 +2,7 @@ import 'package:yamt/core/domain/local_day_window.dart';
 import 'package:yamt/features/calories/application/calorie_week_overview_models.dart';
 import 'package:yamt/features/calories/domain/burn_week_run_state.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
+import 'package:yamt/features/calories/domain/diary_day_status.dart';
 import 'package:yamt/features/diary/application/diary_day_dashboard_data.dart';
 import 'package:yamt/features/diary/application/diary_nutrition_bars_data.dart';
 import 'package:yamt/features/diary/domain/diary_macro_targets.dart';
@@ -9,12 +10,16 @@ import 'package:yamt/features/diary/domain/diary_meal_section.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_day_dashboard_controller.dart';
 
 /// Builds loaded dashboard state for Diary widget tests.
+///
+/// The day's [status] is that of [selectedDay] as seen from [today], or
+/// [DiaryDayStatus.today] when neither is given.
 DiaryDayDashboardState diaryDashboardLoadedStateForTest({
   required DateTime selectedDay,
   CalorieWeekOverview? weekOverview,
   List<CalorieEntry> selectedDayEntries = const <CalorieEntry>[],
   List<CalorieEntry> plannedEntries = const <CalorieEntry>[],
-  bool countsPlans = false,
+  DiaryDayStatus? status,
+  DateTime? today,
   BurnWeekRunState runState = const BurnWeekRunState.initial(),
   List<DiaryMealSection> mealSections = const <DiaryMealSection>[],
   DiaryNutritionBarsData nutritionBars = const DiaryNutritionBarsData(
@@ -27,15 +32,22 @@ DiaryDayDashboardState diaryDashboardLoadedStateForTest({
   bool isRefreshing = false,
 }) {
   final normalizedDay = normalizeLocalDay(selectedDay);
+  final overview =
+      weekOverview ?? diaryWeekOverviewForTest(selectedDay: normalizedDay);
   return DiaryDayDashboardState(
     data: DiaryDayDashboardData(
       selectedDay: normalizedDay,
       refreshedAt: DateTime(2026),
-      weekOverview:
-          weekOverview ?? diaryWeekOverviewForTest(selectedDay: normalizedDay),
+      weekOverview: overview,
       selectedDayEntries: selectedDayEntries,
       plannedEntries: plannedEntries,
-      countsPlans: countsPlans,
+      status:
+          status ??
+          DiaryDayStatus.of(
+            day: normalizedDay,
+            today: today ?? normalizedDay,
+            isPreviousDayClosed: overview.isPreviousDayClosed,
+          ),
       runState: runState,
       mealSections: mealSections,
       nutritionBars: nutritionBars,

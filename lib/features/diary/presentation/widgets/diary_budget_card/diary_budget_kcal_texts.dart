@@ -24,7 +24,7 @@ DiaryBudgetKcalTexts diaryBudgetKcalTexts(
 
   final left = data.leftKcal;
   final counted = metrics.eatenKcal + data.countedPlannedKcal;
-  final withPlans = data.countsPlans || data.isPlannedDay;
+  final withPlans = data.includesPlans;
   return (
     value: showEaten
         ? kcal(counted)

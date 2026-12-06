@@ -7,7 +7,7 @@ import 'package:yamt/features/calories/domain/week_balance_mode.dart';
 import 'package:yamt/features/diary/application/diary_balance_provider.dart';
 import 'package:yamt/features/diary/application/diary_burn_week_balance/diary_balance_loaded_metrics.dart';
 import 'package:yamt/features/diary/application/diary_burn_week_balance/diary_daily_balance_metrics.dart';
-import 'package:yamt/features/diary/application/diary_open_plans.dart';
+import 'package:yamt/features/diary/application/diary_day_plans.dart';
 import 'package:yamt/features/diary/presentation/models/diary_budget_card_data.dart';
 
 DiaryBudgetCardData _data({
@@ -19,7 +19,7 @@ DiaryBudgetCardData _data({
     carbs: 100,
     fat: 30,
   ),
-  DiaryOpenPlans? openPlans,
+  DiaryDayPlans? plans,
   DiaryBudgetNotCounting? notCounting,
   double targetKcal = 2000,
 }) {
@@ -38,7 +38,7 @@ DiaryBudgetCardData _data({
     ),
     isPauseDay: isPauseDay,
     notCounting: notCounting,
-    openPlans: openPlans,
+    plans: plans,
     macros: [
       macro(DiaryBudgetMacroKind.protein, eaten.protein),
       macro(DiaryBudgetMacroKind.carbs, eaten.carbs),
@@ -78,16 +78,17 @@ void main() {
   });
 
   group('kcal left', () {
-    const plans = DiaryOpenPlans(
+    const plans = DiaryDayPlans(
+      isOffered: true,
+      counted: true,
       kcal: 300,
       protein: 10,
       carbs: 50,
       fat: 5,
-      counted: true,
     );
 
     test('counted plans come off what is left', () {
-      final data = _data(openPlans: plans);
+      final data = _data(plans: plans);
 
       expect(data.countsPlans, isTrue);
       expect(data.leftKcal, 700);
@@ -95,12 +96,13 @@ void main() {
 
     test('plans the user does not count leave it as it is', () {
       final data = _data(
-        openPlans: const DiaryOpenPlans(
+        plans: const DiaryDayPlans(
+          isOffered: true,
+          counted: false,
           kcal: 300,
           protein: 10,
           carbs: 50,
           fat: 5,
-          counted: false,
         ),
       );
 
@@ -110,7 +112,7 @@ void main() {
 
     test('is over below zero, but never on a pause day', () {
       expect(_data(dayLeftKcal: -1).isOver, isTrue);
-      expect(_data(dayLeftKcal: 200, openPlans: plans).isOver, isTrue);
+      expect(_data(dayLeftKcal: 200, plans: plans).isOver, isTrue);
       expect(_data(dayLeftKcal: -500, isPauseDay: true).isOver, isFalse);
     });
   });
@@ -133,6 +135,7 @@ void main() {
     }) => DiaryBalanceCardData.loaded(
       loadedMetrics: DiaryBalanceLoadedMetrics(
         selectedDay: day,
+        status: DiaryDayStatus.today,
         daily: daily(target),
         state: DiaryBalanceLoadedState(
           isPauseDay: isPauseDay,
@@ -232,6 +235,7 @@ void main() {
         DiaryBalanceCardData.loaded(
           loadedMetrics: DiaryBalanceLoadedMetrics(
             selectedDay: addLocalDays(monday, 1),
+            status: DiaryDayStatus.planned,
             daily: daily,
             state: const DiaryBalanceLoadedState(
               isPauseDay: false,
@@ -324,28 +328,26 @@ void main() {
       expect(_data(targetKcal: 0, dayLeftKcal: 0).hitsTarget, isFalse);
     });
 
-    DiaryOpenPlans plans(double kcal, {bool counted = true}) => DiaryOpenPlans(
+    DiaryDayPlans plans(double kcal, {bool counted = true}) => DiaryDayPlans(
+      isOffered: true,
+      counted: counted,
       kcal: kcal,
       protein: 0,
       carbs: 0,
       fat: 0,
-      counted: counted,
     );
 
     test('holds when eaten and planned land on the target', () {
-      expect(_data(openPlans: plans(1000)).hitsTarget, isTrue);
-      expect(
-        _data(dayLeftKcal: 2000, openPlans: plans(2000)).hitsTarget,
-        isTrue,
-      );
+      expect(_data(plans: plans(1000)).hitsTarget, isTrue);
+      expect(_data(dayLeftKcal: 2000, plans: plans(2000)).hitsTarget, isTrue);
     });
 
     test('counts plans the user does not count toward what is left', () {
-      expect(_data(openPlans: plans(1000, counted: false)).hitsTarget, isTrue);
+      expect(_data(plans: plans(1000, counted: false)).hitsTarget, isTrue);
     });
 
     test('does not hold when eaten and planned go over the band', () {
-      expect(_data(dayLeftKcal: 0, openPlans: plans(300)).hitsTarget, isFalse);
+      expect(_data(dayLeftKcal: 0, plans: plans(300)).hitsTarget, isFalse);
     });
   });
 }

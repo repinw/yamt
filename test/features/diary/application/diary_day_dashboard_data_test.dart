@@ -3,6 +3,7 @@ import 'package:yamt/core/domain/local_day_window.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/features/calories/domain/burn_week_run_state.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
+import 'package:yamt/features/calories/domain/diary_day_status.dart';
 import 'package:yamt/features/diary/application/diary_day_dashboard_data.dart';
 import 'package:yamt/features/diary/domain/diary_macro_targets.dart';
 
@@ -38,7 +39,7 @@ void main() {
       today: _today,
     );
 
-    expect(data.countsPlans, isTrue);
+    expect(data.status, DiaryDayStatus.planned);
     expect(data.mealSections.first.totalKcal, 140);
     expect(data.nutritionBars.protein, 14);
   });
@@ -49,7 +50,7 @@ void main() {
       today: _today,
     );
 
-    expect(data.countsPlans, isFalse);
+    expect(data.status, DiaryDayStatus.afterClosedDay);
     expect(data.mealSections.first.totalKcal, 100);
     expect(data.nutritionBars.protein, 10);
   });
@@ -60,7 +61,7 @@ void main() {
       today: _tomorrow,
     );
 
-    expect(data.countsPlans, isFalse);
+    expect(data.status, DiaryDayStatus.today);
     expect(data.mealSections.first.totalKcal, 100);
   });
 

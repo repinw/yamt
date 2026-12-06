@@ -6,6 +6,7 @@ import 'package:yamt/features/calories/application/calorie_week_overview_provide
 import 'package:yamt/features/calories/application/day_budget.dart';
 import 'package:yamt/features/calories/domain/burn_week_run_state.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
+import 'package:yamt/features/calories/domain/diary_day_status.dart';
 import 'package:yamt/features/diary/application/diary_burn_week_balance/diary_balance_loaded_metrics.dart';
 import 'package:yamt/features/diary/application/diary_burn_week_balance/diary_daily_balance_metrics.dart';
 import 'package:yamt/features/diary/application/diary_day_dashboard_data.dart';
@@ -66,6 +67,7 @@ class DiaryBalanceSource {
     required this._weekOverview,
     required this._selectedDayOverview,
     required this._runState,
+    required this._status,
     required this._carryoverMacroDelta,
     required this._countedPlans,
   });
@@ -76,8 +78,9 @@ class DiaryBalanceSource {
       weekOverview: data.weekOverview,
       selectedDayOverview: data.weekOverview.days.last,
       runState: data.runState,
+      status: data.status,
       carryoverMacroDelta: data.carryoverMacroDelta,
-      countedPlans: data.countsPlans
+      countedPlans: data.status.isPlanned
           ? data.plannedEntries
           : const <CalorieEntry>[],
     );
@@ -86,6 +89,7 @@ class DiaryBalanceSource {
   final CalorieWeekOverview _weekOverview;
   final CalorieWeekDayOverview _selectedDayOverview;
   final BurnWeekRunState _runState;
+  final DiaryDayStatus _status;
   final DiaryMacroTargets _carryoverMacroDelta;
   final List<CalorieEntry> _countedPlans;
 
@@ -145,7 +149,7 @@ class DiaryBalanceSource {
         selectedDayOverview: selectedDayOverview,
         runState: _runState,
         isLiveDay: isLiveDay,
-        now: now,
+        status: _status,
         carryoverMacroDelta: _carryoverMacroDelta,
       ),
     );

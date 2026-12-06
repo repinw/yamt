@@ -13,7 +13,7 @@ import 'package:yamt/features/calories/data/planned_entry_repository.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/domain/calorie_entry_bundle_component.dart';
 import 'package:yamt/features/calories/domain/quick_calorie_entry.dart';
-import 'package:yamt/features/diary/application/diary_open_plans.dart';
+import 'package:yamt/features/diary/application/diary_day_plans.dart';
 import 'package:yamt/features/diary/domain/diary_meal_section.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_after_plan_controller.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_day_dashboard_controller.dart';
@@ -590,13 +590,14 @@ void main() {
           ),
         ],
         overrides: [
-          diaryOpenPlansProvider(selectedDay).overrideWithValue(
-            DiaryOpenPlans(
+          diaryDayPlansProvider(selectedDay).overrideWithValue(
+            DiaryDayPlans(
+              isOffered: true,
+              counted: counted,
               kcal: 250,
               protein: 0,
               carbs: 0,
               fat: 0,
-              counted: counted,
             ),
           ),
         ],

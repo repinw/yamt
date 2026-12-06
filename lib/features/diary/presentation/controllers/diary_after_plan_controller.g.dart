@@ -75,70 +75,69 @@ abstract class _$DiaryAfterPlanController extends $Notifier<bool> {
   }
 }
 
-/// The open plans of [day], counted when the user counts them; null when the
-/// day offers none. A practice day and a scheduled restart have no "Nach
-/// Plan" chip, so they offer none either: the budget card and the meal
-/// headings both follow this one answer.
+/// The plans of [day], counted when the user counts them; null while the
+/// day loads. A practice day and a scheduled restart have no "Nach Plan"
+/// chip, so they offer none: the budget card and the meal headings both
+/// follow this one answer.
 
-@ProviderFor(diaryOpenPlans)
-final diaryOpenPlansProvider = DiaryOpenPlansFamily._();
+@ProviderFor(diaryDayPlans)
+final diaryDayPlansProvider = DiaryDayPlansFamily._();
 
-/// The open plans of [day], counted when the user counts them; null when the
-/// day offers none. A practice day and a scheduled restart have no "Nach
-/// Plan" chip, so they offer none either: the budget card and the meal
-/// headings both follow this one answer.
+/// The plans of [day], counted when the user counts them; null while the
+/// day loads. A practice day and a scheduled restart have no "Nach Plan"
+/// chip, so they offer none: the budget card and the meal headings both
+/// follow this one answer.
 
-final class DiaryOpenPlansProvider
-    extends
-        $FunctionalProvider<DiaryOpenPlans?, DiaryOpenPlans?, DiaryOpenPlans?>
-    with $Provider<DiaryOpenPlans?> {
-  /// The open plans of [day], counted when the user counts them; null when the
-  /// day offers none. A practice day and a scheduled restart have no "Nach
-  /// Plan" chip, so they offer none either: the budget card and the meal
-  /// headings both follow this one answer.
-  DiaryOpenPlansProvider._({
-    required DiaryOpenPlansFamily super.from,
+final class DiaryDayPlansProvider
+    extends $FunctionalProvider<DiaryDayPlans?, DiaryDayPlans?, DiaryDayPlans?>
+    with $Provider<DiaryDayPlans?> {
+  /// The plans of [day], counted when the user counts them; null while the
+  /// day loads. A practice day and a scheduled restart have no "Nach Plan"
+  /// chip, so they offer none: the budget card and the meal headings both
+  /// follow this one answer.
+  DiaryDayPlansProvider._({
+    required DiaryDayPlansFamily super.from,
     required DateTime super.argument,
   }) : super(
          retry: null,
-         name: r'diaryOpenPlansProvider',
+         name: r'diaryDayPlansProvider',
          isAutoDispose: true,
          dependencies: null,
          $allTransitiveDependencies: null,
        );
 
   @override
-  String debugGetCreateSourceHash() => _$diaryOpenPlansHash();
+  String debugGetCreateSourceHash() => _$diaryDayPlansHash();
 
   @override
   String toString() {
-    return r'diaryOpenPlansProvider'
+    return r'diaryDayPlansProvider'
         ''
         '($argument)';
   }
 
   @$internal
   @override
-  $ProviderElement<DiaryOpenPlans?> $createElement($ProviderPointer pointer) =>
+  $ProviderElement<DiaryDayPlans?> $createElement($ProviderPointer pointer) =>
       $ProviderElement(pointer);
 
   @override
-  DiaryOpenPlans? create(Ref ref) {
+  DiaryDayPlans? create(Ref ref) {
     final argument = this.argument as DateTime;
-    return diaryOpenPlans(ref, argument);
+    return diaryDayPlans(ref, argument);
   }
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(DiaryOpenPlans? value) {
+  Override overrideWithValue(DiaryDayPlans? value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<DiaryOpenPlans?>(value),
+      providerOverride: $SyncValueProvider<DiaryDayPlans?>(value),
     );
   }
 
   @override
   bool operator ==(Object other) {
-    return other is DiaryOpenPlansProvider && other.argument == argument;
+    return other is DiaryDayPlansProvider && other.argument == argument;
   }
 
   @override
@@ -147,32 +146,32 @@ final class DiaryOpenPlansProvider
   }
 }
 
-String _$diaryOpenPlansHash() => r'8bfd4ff852fa2b3acacf527e1075aa2854d89f33';
+String _$diaryDayPlansHash() => r'867ee5baca79e0ed391d479c748401c619b2ceaa';
 
-/// The open plans of [day], counted when the user counts them; null when the
-/// day offers none. A practice day and a scheduled restart have no "Nach
-/// Plan" chip, so they offer none either: the budget card and the meal
-/// headings both follow this one answer.
+/// The plans of [day], counted when the user counts them; null while the
+/// day loads. A practice day and a scheduled restart have no "Nach Plan"
+/// chip, so they offer none: the budget card and the meal headings both
+/// follow this one answer.
 
-final class DiaryOpenPlansFamily extends $Family
-    with $FunctionalFamilyOverride<DiaryOpenPlans?, DateTime> {
-  DiaryOpenPlansFamily._()
+final class DiaryDayPlansFamily extends $Family
+    with $FunctionalFamilyOverride<DiaryDayPlans?, DateTime> {
+  DiaryDayPlansFamily._()
     : super(
         retry: null,
-        name: r'diaryOpenPlansProvider',
+        name: r'diaryDayPlansProvider',
         dependencies: null,
         $allTransitiveDependencies: null,
         isAutoDispose: true,
       );
 
-  /// The open plans of [day], counted when the user counts them; null when the
-  /// day offers none. A practice day and a scheduled restart have no "Nach
-  /// Plan" chip, so they offer none either: the budget card and the meal
-  /// headings both follow this one answer.
+  /// The plans of [day], counted when the user counts them; null while the
+  /// day loads. A practice day and a scheduled restart have no "Nach Plan"
+  /// chip, so they offer none: the budget card and the meal headings both
+  /// follow this one answer.
 
-  DiaryOpenPlansProvider call(DateTime day) =>
-      DiaryOpenPlansProvider._(argument: day, from: this);
+  DiaryDayPlansProvider call(DateTime day) =>
+      DiaryDayPlansProvider._(argument: day, from: this);
 
   @override
-  String toString() => r'diaryOpenPlansProvider';
+  String toString() => r'diaryDayPlansProvider';
 }

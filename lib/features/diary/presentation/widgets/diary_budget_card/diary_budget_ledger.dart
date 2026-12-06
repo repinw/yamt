@@ -147,7 +147,7 @@ class DiaryBudgetLedger extends StatelessWidget {
         _Row(
           data.isOver
               ? l10n.diaryBudgetOverRow
-              : data.countsPlans || data.isPlannedDay
+              : data.includesPlans
               ? l10n.diaryBalanceLeftAfterPlanLabel
               : l10n.diaryBalanceLeftLabel,
           data.isOver ? l10n.diaryBudgetOverValue(kcal(-left)) : kcal(left),

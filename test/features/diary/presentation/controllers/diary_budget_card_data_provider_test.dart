@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:riverpod/riverpod.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
+import 'package:yamt/features/calories/domain/diary_day_status.dart';
 import 'package:yamt/features/diary/application/diary_balance_provider.dart';
 import 'package:yamt/features/diary/application/diary_burn_week_balance/diary_balance_loaded_metrics.dart';
 import 'package:yamt/features/diary/application/diary_burn_week_balance/diary_daily_balance_metrics.dart';
@@ -26,6 +27,7 @@ DiaryBalanceCardData _card({bool isPauseDay = false}) =>
     DiaryBalanceCardData.loaded(
       loadedMetrics: DiaryBalanceLoadedMetrics(
         selectedDay: _day,
+        status: DiaryDayStatus.today,
         daily: const DiaryDailyBalanceMetrics(
           bufferAdjustmentKcal: 0,
           realEatenKcal: 0,
