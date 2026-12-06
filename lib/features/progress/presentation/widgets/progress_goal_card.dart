@@ -5,6 +5,7 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_progress_constants.dart';
 import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/theme/metric_accent_colors.dart';
 import 'package:yamt/features/progress/application/progress_goal_provider.dart';
 import 'package:yamt/features/progress/domain/progress_goal.dart';
@@ -189,15 +190,13 @@ class _GoalTargets extends StatelessWidget {
       return Text(l10n.progressGoalNone, style: theme.textTheme.bodyMedium);
     }
     return Wrap(
-      spacing: AppSpacing.lg,
+      spacing: AppSpacing.md,
       runSpacing: AppSpacing.xs,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         Text(
           l10n.progressGoalAverageKcal(whole.format(goalKcal)),
-          style: theme.textTheme.bodyMedium?.copyWith(
-            fontWeight: FontWeight.w800,
-          ),
+          style: context.graphitNumberOn(theme.textTheme.bodyMedium),
         ),
         if (macros != null)
           for (final (color, name, grams) in [

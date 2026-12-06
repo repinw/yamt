@@ -56,10 +56,10 @@ class _ProgressPhotoMoveSheetState extends State<ProgressPhotoMoveSheet> {
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
-          AppSpacing.lg,
+          AppSpacing.md,
           0,
-          AppSpacing.lg,
-          AppSpacing.lg,
+          AppSpacing.md,
+          AppSpacing.md,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,

@@ -180,7 +180,7 @@ class _DayPicker extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label.toUpperCase(), style: progressKickerStyle(context)),
+        Text(label, style: progressKickerStyle(context)),
         AppDropdownButtonFormField<ProgressPhoto>(
           // A new key resets the field when the pose changes the selection.
           key: ValueKey<String>(selected.id),

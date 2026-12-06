@@ -21,18 +21,14 @@ class ProgressGoalTitle extends StatelessWidget {
       '0.0',
       Localizations.localeOf(context).toLanguageTag(),
     );
-    return Text(
-      switch ((mode, targetKg)) {
-        (CalorieGoalMode.lose, final target?) => l10n.progressGoalLose(
-          kg.format(target),
-        ),
-        (CalorieGoalMode.gain, final target?) => l10n.progressGoalGain(
-          kg.format(target),
-        ),
-        _ => l10n.progressGoalMaintain,
-      },
-      style: Theme.of(context).textTheme.titleLarge
-          ?.copyWith(fontWeight: FontWeight.w800),
-    );
+    return Text(switch ((mode, targetKg)) {
+      (CalorieGoalMode.lose, final target?) => l10n.progressGoalLose(
+        kg.format(target),
+      ),
+      (CalorieGoalMode.gain, final target?) => l10n.progressGoalGain(
+        kg.format(target),
+      ),
+      _ => l10n.progressGoalMaintain,
+    }, style: Theme.of(context).textTheme.titleLarge);
   }
 }

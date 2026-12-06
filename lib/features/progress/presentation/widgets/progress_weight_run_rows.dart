@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/features/progress/domain/progress_weight_list.dart';
 import 'package:yamt/features/progress/presentation/widgets/progress_section_header.dart';
@@ -39,18 +40,15 @@ class ProgressWeightRunHeader extends StatelessWidget {
     final change = run.changeKg;
     final style = progressKickerStyle(context);
     return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.lg, bottom: AppSpacing.xs),
+      padding: const EdgeInsets.only(top: AppSpacing.md, bottom: AppSpacing.xs),
       child: Row(
-        spacing: AppSpacing.sm,
+        spacing: AppSpacing.xs,
         children: [
           Expanded(
-            child: Text(
-              switch (run.number) {
-                final number? => l10n.progressWeightsRun(number, day),
-                null => l10n.progressWeightsSince(day),
-              }.toUpperCase(),
-              style: style,
-            ),
+            child: Text(switch (run.number) {
+              final number? => l10n.progressWeightsRun(number, day),
+              null => l10n.progressWeightsSince(day),
+            }, style: style),
           ),
           if (trend != null)
             Flexible(
@@ -108,7 +106,7 @@ class ProgressWeighingRow extends StatelessWidget {
     final row = Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
       child: Row(
-        spacing: AppSpacing.sm,
+        spacing: AppSpacing.xs,
         children: [
           Expanded(
             child: Text(
@@ -130,9 +128,7 @@ class ProgressWeighingRow extends StatelessWidget {
                 NumberFormat('0.0', locale).format(weighing.weightKg),
               ),
               textAlign: TextAlign.end,
-              style: textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+              style: context.graphitRegularNumberOn(textTheme.bodyMedium),
             ),
           ),
           Expanded(

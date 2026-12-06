@@ -2,6 +2,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/features/progress/domain/progress_weight_list.dart';
 import 'package:yamt/features/progress/presentation/models/progress_weighing_action.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -39,10 +40,10 @@ class ProgressWeighingInfoSheet extends StatelessWidget {
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
-          AppSpacing.lg,
+          AppSpacing.md,
           0,
-          AppSpacing.lg,
-          AppSpacing.lg,
+          AppSpacing.md,
+          AppSpacing.md,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -63,9 +64,7 @@ class ProgressWeighingInfoSheet extends StatelessWidget {
               l10n.settingsProfileSummaryWeightValue(
                 NumberFormat('0.0', locale).format(weighing.weightKg),
               ),
-              style: textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+              style: context.graphitRegularNumberOn(textTheme.headlineSmall),
             ),
             if (ownWeighing)
               Text(

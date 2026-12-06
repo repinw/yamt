@@ -43,7 +43,7 @@ class ProgressLegend extends StatelessWidget {
         ?.copyWith(color: FoodLabelColors.of(context).muted);
     final note = this.note;
     return Wrap(
-      spacing: AppSpacing.lg,
+      spacing: AppSpacing.md,
       runSpacing: AppSpacing.xxs,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [

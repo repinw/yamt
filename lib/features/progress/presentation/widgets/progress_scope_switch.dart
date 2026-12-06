@@ -102,9 +102,7 @@ class _GoalMenuChip extends ConsumerWidget {
                     index == 0
                         ? l10n.progressGoalMenuRunning(number)
                         : l10n.progressGoalMarker(number),
-                    style: textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: textTheme.titleSmall,
                   ),
                   Text(switch (goal.endDate) {
                     // The last day the goal covers, as its sections show it.
@@ -136,7 +134,7 @@ class _GoalMenuChip extends ConsumerWidget {
               ),
               _ => l10n.progressScopePastGoal,
             }),
-            const Icon(Icons.arrow_drop_down),
+            const Icon(Icons.arrow_drop_down_rounded),
           ],
         ),
         selected: selected is ProgressPastGoalScope,
