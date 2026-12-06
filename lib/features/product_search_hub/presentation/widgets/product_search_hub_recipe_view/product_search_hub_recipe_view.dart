@@ -167,7 +167,7 @@ class ProductSearchHubRecipeView extends ConsumerWidget {
                               key: stockRowKey,
                               title: l10n.recipeFoodFromStock,
                               subtitle: l10n.recipeFoodFromStockLine,
-                              icon: Icons.kitchen_outlined,
+                              icon: Icons.kitchen_rounded,
                               showsChevron: true,
                               onTap: () => _pickFromStock(context),
                             ),

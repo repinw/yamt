@@ -127,7 +127,7 @@ class _FoodEstimateResultPageState extends State<FoodEstimateResultPage> {
         spacing: AppSpacing.xxl,
         children: [
           Wrap(
-            spacing: AppSpacing.sm,
+            spacing: AppSpacing.xs,
             children: [
               for (final level in FoodEstimateLevel.values)
                 EatChip(

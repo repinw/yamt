@@ -117,7 +117,7 @@ class RecipeGuessButton extends ConsumerWidget {
                         color: colors.ink,
                       ),
                     )
-                  : const Icon(Icons.auto_awesome_outlined),
+                  : const Icon(Icons.search_rounded),
               label: Text(l10n.recipeFoodGuess),
             ),
             Text(

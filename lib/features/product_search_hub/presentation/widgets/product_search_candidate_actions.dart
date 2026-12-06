@@ -59,15 +59,15 @@ class InventoryProductCandidateActions extends StatelessWidget {
                   _InventoryCandidateActionButton(
                     buttonKey: inventoryButtonKey,
                     tooltip: inventoryLabel,
-                    icon: Icons.inventory_2_outlined,
+                    icon: Icons.inventory_2_rounded,
                     onPressed: onInventory,
                   ),
-                  const SizedBox(height: AppSpacing.sm),
+                  const SizedBox(height: AppSpacing.xs),
                 ],
                 _InventoryCandidateActionButton(
                   buttonKey: eatButtonKey,
                   tooltip: eatLabel,
-                  icon: Icons.restaurant_menu_outlined,
+                  icon: Icons.restaurant_menu_rounded,
                   onPressed: onEat,
                   highlighted: true,
                 ),
