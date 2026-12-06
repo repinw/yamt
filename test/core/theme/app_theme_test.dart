@@ -66,10 +66,10 @@ void main() {
     ('dark', AppTheme.dark(), FoodLabelColors.dark),
   ]) {
     group('AppTheme.$name', () {
-      test('sets all text in Plus Jakarta Sans', () {
-        expect(theme.textTheme.bodyMedium?.fontFamily, AppFonts.sans);
-        expect(theme.textTheme.titleLarge?.fontFamily, AppFonts.sans);
-        expect(theme.textTheme.labelLarge?.fontFamily, AppFonts.sans);
+      test('sets all text in Geist', () {
+        expect(theme.textTheme.bodyMedium?.fontFamily, AppFonts.geist);
+        expect(theme.textTheme.titleLarge?.fontFamily, AppFonts.geist);
+        expect(theme.textTheme.labelLarge?.fontFamily, AppFonts.geist);
       });
 
       test('separates titles, actions and text by weight', () {
@@ -77,9 +77,11 @@ void main() {
           theme,
           Typography.englishLike2021,
         ).textTheme;
-        expect(textTheme.headlineSmall?.fontWeight, FontWeight.w800);
-        expect(textTheme.titleLarge?.fontWeight, FontWeight.w800);
-        expect(textTheme.labelLarge?.fontWeight, FontWeight.w700);
+        expect(textTheme.headlineSmall?.fontWeight, FontWeight.w600);
+        expect(textTheme.titleLarge?.fontWeight, FontWeight.w600);
+        expect(textTheme.labelLarge?.fontWeight, FontWeight.w600);
+        expect(textTheme.labelMedium?.fontWeight, FontWeight.w500);
+        expect(textTheme.labelSmall?.fontWeight, FontWeight.w500);
         expect(textTheme.bodyMedium?.fontWeight, FontWeight.w400);
       });
 
