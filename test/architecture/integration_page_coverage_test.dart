@@ -8,9 +8,6 @@ import 'package:flutter_test/flutter_test.dart';
 /// a test or is deleted, remove its entry in the same change.
 const _legacyPagesWithoutIntegrationTest = <String>{
   'lib/features/auth/presentation/data_key_page.dart',
-  'lib/features/auth/presentation/recovery_key_page.dart',
-  'lib/features/auth/presentation/welcome_page.dart',
-  'lib/features/kitchen_utensils/presentation/kitchen_utensils_page.dart',
   'lib/features/onboarding/presentation/calorie_goal_onboarding_page.dart',
 };
 
