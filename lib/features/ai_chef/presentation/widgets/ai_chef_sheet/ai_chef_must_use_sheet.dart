@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_sheet_constants.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/widgets/app_selection_list_tiles.dart';
 import 'package:yamt/features/ai_chef/application/'
     'ai_chef_inventory_input_builder.dart';
@@ -122,11 +122,8 @@ class _AiChefMustUseSheetState extends State<AiChefMustUseSheet> {
             ),
             const SizedBox(height: AppSpacing.md),
             Text(
-              l10n.aiChefMustUseOldestFirst.toUpperCase(),
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: colors.onSurfaceVariant,
-                letterSpacing: AppGraphit.kickerTracking,
-              ),
+              l10n.aiChefMustUseOldestFirst,
+              style: context.graphitHeadingStyle,
             ),
             Expanded(
               child: widget.items.isEmpty
