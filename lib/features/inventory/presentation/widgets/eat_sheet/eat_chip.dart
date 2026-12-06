@@ -53,14 +53,13 @@ class EatChip extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: AppFoodLabel.chip),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
             child: Center(
               widthFactor: 1,
               heightFactor: 1,
               child: Text(
                 label,
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
                   decoration: TextDecoration.none,
                   color: isSelected
                       ? (isAccent ? colors.onAccent : colors.paper)

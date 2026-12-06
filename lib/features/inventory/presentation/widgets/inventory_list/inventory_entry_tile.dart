@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/core/widgets/graphit_stock_bar.dart';
 import 'package:yamt/features/inventory/presentation/models/'
@@ -67,7 +68,7 @@ class InventoryEntryTile extends StatelessWidget {
         onTap: onTap,
         onLongPress: onLongPress,
         child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.sm),
+          padding: const EdgeInsets.all(AppSpacing.xs),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: AppSpacing.xs,
@@ -86,16 +87,15 @@ class InventoryEntryTile extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: textTheme.labelLarge?.copyWith(
                   color: colors.ink,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               Text(
                 l10n.inventoryEatSheetAmountWithUnit(texts.amount, texts.unit),
                 maxLines: 1,
-                style: textTheme.labelLarge?.copyWith(
-                  color: amountColor,
-                  fontWeight: FontWeight.w800,
-                ),
+                style: context
+                    .graphitNumberOn(textTheme.labelLarge)
+                    ?.copyWith(color: amountColor),
               ),
               GraphitStockBar(
                 share: entry.remainingShare,

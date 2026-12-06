@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/features/inventory/domain/inventory_amount_parser.dart';
 import 'package:yamt/features/inventory/presentation/inventory_amount_unit_l10n.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_chip.dart';
@@ -34,10 +35,9 @@ class StockAmountField extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = FoodLabelColors.of(context);
     final textTheme = Theme.of(context).textTheme;
-    final big = textTheme.displayMedium?.copyWith(
-      color: colors.ink,
-      fontWeight: FontWeight.w800,
-    );
+    final big = context
+        .graphitNumberOn(textTheme.displayMedium)
+        ?.copyWith(color: colors.ink);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.baseline,
       textBaseline: TextBaseline.alphabetic,
@@ -170,7 +170,7 @@ class StockAmountCountRow extends StatelessWidget {
           tooltip: l10n.stockAmountLess,
           style: buttonStyle,
           onPressed: count > 1 ? () => onChanged(count - 1) : null,
-          icon: const Icon(Icons.remove),
+          icon: const Icon(Icons.remove_rounded),
         ),
         Expanded(
           child: Text(
@@ -180,10 +180,9 @@ class StockAmountCountRow extends StatelessWidget {
             ),
             key: countKey,
             textAlign: TextAlign.center,
-            style: textTheme.displayMedium?.copyWith(
-              color: colors.ink,
-              fontWeight: FontWeight.w800,
-            ),
+            style: context
+                .graphitNumberOn(textTheme.displayMedium)
+                ?.copyWith(color: colors.ink),
           ),
         ),
         IconButton(
@@ -191,7 +190,7 @@ class StockAmountCountRow extends StatelessWidget {
           tooltip: l10n.stockAmountMore,
           style: buttonStyle,
           onPressed: () => onChanged(count + 1),
-          icon: const Icon(Icons.add),
+          icon: const Icon(Icons.add_rounded),
         ),
       ],
     );

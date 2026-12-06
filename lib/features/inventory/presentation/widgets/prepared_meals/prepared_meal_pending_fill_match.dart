@@ -36,17 +36,16 @@ class PreparedMealPendingFillMatch extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(border: Border.all(color: colors.rule)),
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
+        padding: const EdgeInsets.all(AppSpacing.md),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: AppSpacing.md,
           children: [
             Text(
-              l10n.preparedMealFillStockMatch.toUpperCase(),
+              l10n.preparedMealFillStockMatch,
               style: textTheme.labelSmall?.copyWith(
                 color: colors.muted,
-                fontWeight: FontWeight.w700,
-                letterSpacing: AppGraphit.kickerTracking,
+                fontWeight: FontWeight.w500,
               ),
             ),
             Column(
@@ -55,10 +54,7 @@ class PreparedMealPendingFillMatch extends StatelessWidget {
               children: [
                 Text(
                   item.name,
-                  style: textTheme.titleMedium?.copyWith(
-                    color: colors.ink,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: textTheme.titleMedium?.copyWith(color: colors.ink),
                 ),
                 Text(
                   l10n.preparedMealFillStockLeft(

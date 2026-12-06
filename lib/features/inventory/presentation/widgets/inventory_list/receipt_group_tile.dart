@@ -2,6 +2,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
+import 'package:yamt/core/widgets/app_section_header.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/presentation/models/'
     'inventory_list_entry.dart';
@@ -100,33 +101,14 @@ class _ReceiptGroupTileState extends State<ReceiptGroupTile> {
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
             child: Row(
               children: [
-                Expanded(
-                  child: Text(
-                    title,
-                    style: Theme.of(context).textTheme.headlineSmall
-                        ?.copyWith(fontWeight: FontWeight.w800),
-                  ),
+                Expanded(child: AppSectionHeader(title: title)),
+                Text(
+                  '${widget.group.items.length} '
+                  '${l10n.inventoryReceiptGroupItems}',
+                  style: Theme.of(context).textTheme.labelSmall
+                      ?.copyWith(color: colors.onSurfaceVariant),
                 ),
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: colors.surfaceContainerHigh.withValues(alpha: 0.7),
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.lg,
-                      vertical: AppSpacing.xs,
-                    ),
-                    child: Text(
-                      '${widget.group.items.length} '
-                              '${l10n.inventoryReceiptGroupItems}'
-                          .toUpperCase(),
-                      style: Theme.of(context).textTheme.labelSmall
-                          ?.copyWith(color: colors.onSurfaceVariant),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.sm),
+                const SizedBox(width: AppSpacing.xs),
                 InventoryExpandIndicator(
                   isExpanded: _isExpanded,
                   enabled: !widget.selection.isSelectionMode,
@@ -144,7 +126,7 @@ class _ReceiptGroupTileState extends State<ReceiptGroupTile> {
           alignment: Alignment.topCenter,
           child: _isExpanded
               ? Padding(
-                  padding: const EdgeInsets.only(top: AppSpacing.lg),
+                  padding: const EdgeInsets.only(top: AppSpacing.md),
                   child: Column(
                     children: widget.group.items.indexed
                         .map((indexed) {

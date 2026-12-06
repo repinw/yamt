@@ -22,7 +22,7 @@ class EatFramedBox extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.md,
-          AppSpacing.sm,
+          AppSpacing.xs,
           AppSpacing.md,
           AppSpacing.xs,
         ),

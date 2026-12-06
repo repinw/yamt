@@ -65,7 +65,7 @@ class _EatPotWeighingSectionState extends State<EatPotWeighingSection> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpacing.sm,
+      spacing: AppSpacing.xs,
       children: [
         if (widget.showsReminder && net == null)
           Text(

@@ -84,7 +84,7 @@ class _PackChoiceSheet extends ConsumerWidget {
           Text(
             l10n.inventoryPackChoiceTitle,
             style: Theme.of(context).textTheme.headlineSmall
-                ?.copyWith(color: colors.ink, fontWeight: FontWeight.w800),
+                ?.copyWith(color: colors.ink),
           ),
           const SizedBox(height: AppSpacing.md),
           Flexible(

@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/utils/initial_of.dart';
 import 'package:yamt/core/utils/product_image_url.dart';
 import 'package:yamt/core/widgets/app_cached_network_image.dart';
 import 'package:yamt/core/widgets/product_image_collage.dart';
@@ -42,7 +43,8 @@ class PreparedMealCover extends StatelessWidget {
   /// The border radius.
   final BorderRadius? borderRadius;
 
-  /// The plain color under the image; `null` for the theme's gradient.
+  /// The plain color under the image; `null` for the calm surface of the
+  /// theme.
   final Color? background;
 
   @override
@@ -53,18 +55,11 @@ class PreparedMealCover extends StatelessWidget {
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: background,
-        gradient: background != null
-            ? null
-            : LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  colors.primary.withValues(alpha: 0.14),
-                  colors.surfaceContainerLow,
-                ],
-              ),
+        color: background ?? colors.surfaceContainerHighest,
         borderRadius: radius,
+        border: background == null
+            ? Border.all(color: colors.outlineVariant)
+            : null,
       ),
       child: SizedBox.square(
         dimension: size,
@@ -113,15 +108,14 @@ class _PreparedMealCoverFallback extends StatelessWidget {
   Widget build(BuildContext context) {
     final label = this.label;
     if (label == null) return const SizedBox.shrink();
-    final trimmed = label.trim();
-    final initial = trimmed.isEmpty ? '?' : trimmed.substring(0, 1);
+    final initial = initialOf(label);
     final colors = Theme.of(context).colorScheme;
 
     return Center(
       child: Text(
-        initial.toUpperCase(),
+        initial.isEmpty ? '?' : initial,
         style: Theme.of(context).textTheme.titleMedium
-            ?.copyWith(color: colors.secondary, fontWeight: FontWeight.w800),
+            ?.copyWith(color: colors.onSurfaceVariant),
       ),
     );
   }

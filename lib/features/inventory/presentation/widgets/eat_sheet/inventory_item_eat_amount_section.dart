@@ -157,7 +157,7 @@ class InventoryItemEatAmountSection extends StatelessWidget {
           ),
         if (pieces) ...[
           Wrap(
-            spacing: AppSpacing.sm,
+            spacing: AppSpacing.xs,
             children: [
               for (final size in state.pieceSizes)
                 EatChip(

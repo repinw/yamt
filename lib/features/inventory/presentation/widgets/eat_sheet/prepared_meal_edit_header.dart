@@ -63,7 +63,7 @@ class PreparedMealEditHeader extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final colors = FoodLabelColors.of(context);
     final style = Theme.of(context).textTheme.headlineMedium
-        ?.copyWith(fontWeight: FontWeight.w800, color: colors.ink);
+        ?.copyWith(color: colors.ink);
 
     return Row(
       spacing: AppSpacing.xl,
@@ -123,13 +123,13 @@ class PreparedMealEditHeader extends StatelessWidget {
               _choiceTile(
                 context,
                 _PictureChoice.camera,
-                Icons.photo_camera_outlined,
+                Icons.photo_camera_rounded,
                 l10n.preparedMealImageCameraAction,
               ),
             _choiceTile(
               context,
               _PictureChoice.file,
-              Icons.photo_library_outlined,
+              Icons.photo_library_rounded,
               hasPicture
                   ? l10n.preparedMealChangeImageAction
                   : l10n.preparedMealAddImageAction,
@@ -141,7 +141,7 @@ class PreparedMealEditHeader extends StatelessWidget {
                 Icons.delete_outline_rounded,
                 l10n.preparedMealRemoveImageAction,
               ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.xs),
           ],
         ),
       ),

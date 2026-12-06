@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/widgets/barcode_icon.dart';
@@ -136,26 +135,22 @@ class PreparedMealPendingFillSheet extends StatelessWidget {
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: AppSpacing.lg,
+          spacing: AppSpacing.md,
           children: [
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: AppSpacing.xxs,
               children: [
                 Text(
-                  l10n.preparedMealFillTitle.toUpperCase(),
+                  l10n.preparedMealFillTitle,
                   style: textTheme.labelSmall?.copyWith(
                     color: colors.muted,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: AppGraphit.kickerTracking,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
                 Text(
                   ingredient,
-                  style: textTheme.headlineSmall?.copyWith(
-                    color: colors.ink,
-                    fontWeight: FontWeight.w800,
-                  ),
+                  style: textTheme.headlineSmall?.copyWith(color: colors.ink),
                 ),
               ],
             ),
@@ -171,7 +166,7 @@ class PreparedMealPendingFillSheet extends StatelessWidget {
               children: [
                 PreparedMealPendingFillOption(
                   key: stockKey,
-                  icon: const Icon(Icons.inventory_2_outlined),
+                  icon: const Icon(Icons.inventory_2_rounded),
                   title: l10n.preparedMealFillStock,
                   description: l10n.preparedMealFillStockDescription,
                   onTap: () =>
@@ -202,7 +197,7 @@ class PreparedMealPendingFillSheet extends StatelessWidget {
                 ),
                 PreparedMealPendingFillOption(
                   key: sourceKey(PreparedMealFoodSource.ai),
-                  icon: const Icon(Icons.auto_awesome_rounded),
+                  icon: const Icon(Icons.photo_camera_rounded),
                   title: l10n.preparedMealFillAi,
                   description: l10n.preparedMealFillAiDescription,
                   onTap: () => Navigator.of(context).pop(

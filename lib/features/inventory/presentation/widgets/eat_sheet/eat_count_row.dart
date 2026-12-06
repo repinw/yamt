@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_chip.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet_l10n.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -75,10 +76,9 @@ class EatCountRow extends StatelessWidget {
         Text(
           formatEatCount(AppLocalizations.of(context)!, count),
           key: valueKey,
-          style: textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w700,
-            color: colors.ink,
-          ),
+          style: context
+              .graphitRegularNumberOn(textTheme.titleMedium)
+              ?.copyWith(color: colors.ink),
         ),
         Tooltip(
           message: increaseTooltip,
