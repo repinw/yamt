@@ -104,7 +104,7 @@ class KochmodusPortionLine extends StatelessWidget {
         border: Border(top: BorderSide(color: colors.rule)),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
         // At the top, the first line stays in place whether a second line
         // follows it or not.
         child: Row(
@@ -118,9 +118,8 @@ class KochmodusPortionLine extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: textTheme.bodyLarge?.copyWith(
+                    style: textTheme.titleMedium?.copyWith(
                       color: struck ? colors.muted : colors.ink,
-                      fontWeight: FontWeight.w700,
                       decoration: struck ? TextDecoration.lineThrough : null,
                     ),
                   ),
@@ -178,7 +177,7 @@ class KochmodusPortionLine extends StatelessWidget {
                 key: KochmodusPortionLine.editKey(line.id),
                 tooltip: l10n.kochmodusChange,
                 onPressed: () => _edit(context),
-                icon: const Icon(Icons.edit_outlined),
+                icon: const Icon(Icons.edit_rounded),
               ),
               IconButton(
                 key: KochmodusPortionLine.removeKey(line.id),

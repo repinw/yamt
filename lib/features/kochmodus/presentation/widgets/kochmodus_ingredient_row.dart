@@ -49,11 +49,7 @@ class KochmodusIngredientRow extends StatelessWidget {
     final badge = switch (line.settlement) {
       LineAssigned() when warn || line.needsOtherFood => null,
       LineAssigned() => (Icons.check_rounded, colors.accent, colors.onAccent),
-      LineShopping() => (
-        Icons.shopping_cart_outlined,
-        colors.ink,
-        colors.paper,
-      ),
+      LineShopping() => (Icons.shopping_cart_rounded, colors.ink, colors.paper),
       LineIgnored() => (Icons.remove_rounded, colors.muted, colors.paper),
       LineOpen() => null,
     };
@@ -101,10 +97,8 @@ class KochmodusIngredientRow extends StatelessWidget {
               Expanded(
                 child: Text(
                   line.approxText ? l10n.eatPageApprox(line.text) : line.text,
-                  style: textTheme.bodyLarge?.copyWith(
-                    color: colors.ink,
-                    fontWeight: onCard ? FontWeight.w800 : FontWeight.w500,
-                  ),
+                  style: (onCard ? textTheme.titleMedium : textTheme.bodyLarge)
+                      ?.copyWith(color: colors.ink),
                 ),
               ),
               Text(

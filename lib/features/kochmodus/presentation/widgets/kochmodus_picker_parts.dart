@@ -42,18 +42,12 @@ class KochmodusPickerHead extends StatelessWidget {
           // The keyboard leaves room only for the field and the list.
           if (MediaQuery.viewInsetsOf(context).bottom == 0) ...[
             Text(
-              title.toUpperCase(),
-              style: textTheme.labelMedium?.copyWith(
-                color: colors.muted,
-                letterSpacing: AppGraphit.kickerTracking,
-              ),
+              title,
+              style: textTheme.labelMedium?.copyWith(color: colors.muted),
             ),
             Text(
               l10n.kochmodusPickerTitle,
-              style: textTheme.titleLarge?.copyWith(
-                color: colors.ink,
-                fontWeight: FontWeight.w800,
-              ),
+              style: textTheme.titleLarge?.copyWith(color: colors.ink),
             ),
           ],
           if (MediaQuery.viewInsetsOf(context).bottom == 0)
@@ -144,10 +138,8 @@ class KochmodusPickerKeep extends StatelessWidget {
         Text(
           l10n.kochmodusPickerStillMissing(amount(missing)),
           key: KochmodusItemPickerSheet.missingKey,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: FoodLabelColors.of(context).low,
-            fontWeight: FontWeight.w700,
-          ),
+          style: Theme.of(context).textTheme.bodyMedium
+              ?.copyWith(color: FoodLabelColors.of(context).low),
         ),
         FilledButton(
           key: KochmodusItemPickerSheet.takeOnlyKey,

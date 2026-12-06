@@ -35,7 +35,7 @@ class KochmodusStepFoot extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: AppSpacing.sm,
+          spacing: AppSpacing.xs,
           children: children,
         ),
       ),

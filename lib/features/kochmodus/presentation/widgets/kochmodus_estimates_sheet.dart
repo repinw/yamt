@@ -92,7 +92,7 @@ class KochmodusEstimatesSheet extends ConsumerWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: AppSpacing.sm,
+          spacing: AppSpacing.xs,
           children: [
             Flexible(
               child: ListView(
@@ -100,29 +100,25 @@ class KochmodusEstimatesSheet extends ConsumerWidget {
                 children: [
                   Text(
                     unweighed.isEmpty ? estimatedTitle : l10n.kochmodusToWeigh,
-                    style: textTheme.titleLarge?.copyWith(
-                      color: colors.ink,
-                      fontWeight: FontWeight.w800,
-                    ),
+                    style: textTheme.titleLarge?.copyWith(color: colors.ink),
                   ),
-                  const SizedBox(height: AppSpacing.sm),
+                  const SizedBox(height: AppSpacing.xs),
                   Text(
                     note,
                     style: textTheme.bodySmall?.copyWith(color: colors.muted),
                   ),
-                  const SizedBox(height: AppSpacing.sm),
+                  const SizedBox(height: AppSpacing.xs),
                   for (final line in unweighed)
                     _EstimateRow(target: target, line: line),
                   if (unweighed.isNotEmpty && guessed.isNotEmpty)
                     Padding(
                       padding: const EdgeInsets.symmetric(
-                        vertical: AppSpacing.sm,
+                        vertical: AppSpacing.xs,
                       ),
                       child: Text(
                         estimatedTitle,
                         style: textTheme.titleMedium?.copyWith(
                           color: colors.ink,
-                          fontWeight: FontWeight.w800,
                         ),
                       ),
                     ),
@@ -183,7 +179,7 @@ class _EstimateRow extends StatelessWidget {
         border: Border(top: BorderSide(color: colors.rule)),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
         child: Row(
           spacing: AppSpacing.md,
           children: [
@@ -193,10 +189,7 @@ class _EstimateRow extends StatelessWidget {
                 children: [
                   Text(
                     line.text,
-                    style: textTheme.bodyLarge?.copyWith(
-                      color: colors.ink,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: textTheme.titleMedium?.copyWith(color: colors.ink),
                   ),
                   Text(
                     estimate == null

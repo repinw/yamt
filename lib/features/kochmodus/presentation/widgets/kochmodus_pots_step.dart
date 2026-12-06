@@ -155,20 +155,12 @@ class _KochmodusPotsStepState extends ConsumerState<KochmodusPotsStep> {
             children: [
               if (!view.isFree)
                 Text(
-                  l10n
-                      .kochmodusRunKicker(view.run.name, view.run.portions)
-                      .toUpperCase(),
-                  style: textTheme.labelMedium?.copyWith(
-                    color: colors.muted,
-                    letterSpacing: AppGraphit.kickerTracking,
-                  ),
+                  l10n.kochmodusRunKicker(view.run.name, view.run.portions),
+                  style: textTheme.labelMedium?.copyWith(color: colors.muted),
                 ),
               Text(
                 l10n.kochmodusPotsTitle,
-                style: textTheme.headlineSmall?.copyWith(
-                  color: colors.ink,
-                  fontWeight: FontWeight.w800,
-                ),
+                style: textTheme.headlineSmall?.copyWith(color: colors.ink),
               ),
               const SizedBox(height: AppSpacing.xs),
               Text(
@@ -178,11 +170,11 @@ class _KochmodusPotsStepState extends ConsumerState<KochmodusPotsStep> {
               const SizedBox(height: AppSpacing.md),
               for (var i = 0; i < tiles.length; i += 2)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                  padding: const EdgeInsets.only(bottom: AppSpacing.xs),
                   child: IntrinsicHeight(
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: AppSpacing.sm,
+                      spacing: AppSpacing.xs,
                       children: [
                         Expanded(child: tiles[i]),
                         Expanded(
@@ -195,7 +187,7 @@ class _KochmodusPotsStepState extends ConsumerState<KochmodusPotsStep> {
                   ),
                 ),
               KochmodusCountedRow(selected: _counted, onTap: _chooseCounted),
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.xs),
               AppSwitchListTile(
                 key: KochmodusPotsStep.cansKey,
                 contentPadding: EdgeInsets.zero,
@@ -273,13 +265,7 @@ class _ResultLine extends StatelessWidget {
         ),
         Text(label, style: style?.copyWith(color: colors.muted)),
         Expanded(
-          child: Text(
-            result,
-            style: style?.copyWith(
-              color: colors.ink,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
+          child: Text(result, style: style?.copyWith(color: colors.ink)),
         ),
       ],
     );

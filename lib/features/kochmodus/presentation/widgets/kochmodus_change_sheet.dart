@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -74,20 +73,11 @@ class KochmodusChangeSheet extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            line.toUpperCase(),
-            style: textTheme.labelMedium?.copyWith(
-              color: colors.muted,
-              letterSpacing: AppGraphit.kickerTracking,
-            ),
+            line,
+            style: textTheme.labelMedium?.copyWith(color: colors.muted),
           ),
-          Text(
-            title,
-            style: textTheme.titleLarge?.copyWith(
-              color: colors.ink,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
+          Text(title, style: textTheme.titleLarge?.copyWith(color: colors.ink)),
+          const SizedBox(height: AppSpacing.xs),
           for (final answer in answers)
             ListTile(
               key: answerKey(answer),

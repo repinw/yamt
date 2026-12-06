@@ -28,9 +28,9 @@ class KochmodusCountedRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
           child: Row(
-            spacing: AppSpacing.sm,
+            spacing: AppSpacing.xs,
             children: [
               Expanded(child: Divider(color: colors.rule)),
               Text(
