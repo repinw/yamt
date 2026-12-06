@@ -262,7 +262,7 @@ extension _CalorieGoalCalculatorFlowLayout on _CalorieGoalCalculatorFlowState {
         padding: EdgeInsets.only(
           left: AppSpacing.xl,
           right: AppSpacing.xl,
-          top: AppSpacing.lg,
+          top: AppSpacing.md,
           bottom: MediaQuery.viewInsetsOf(context).bottom + AppSpacing.xxxl,
         ),
         child: _buildCard(context: context, l10n: l10n),
@@ -298,8 +298,7 @@ extension _CalorieGoalCalculatorFlowLayout on _CalorieGoalCalculatorFlowState {
             children: [
               CalorieGoalSheetTitle(
                 title: l10n.caloriesCalculatorSheetTitle,
-                style: Theme.of(context).textTheme.titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w800),
+                style: Theme.of(context).textTheme.titleLarge,
                 showBackButton: widget.showBackButton,
                 enabled: !state.isSaving,
               ),
@@ -310,12 +309,10 @@ extension _CalorieGoalCalculatorFlowLayout on _CalorieGoalCalculatorFlowState {
                   totalSteps,
                 ),
                 key: CalorieGoalCalculatorSheetKeys.stepCounter,
-                style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: colors.onSurfaceVariant,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: Theme.of(context).textTheme.labelLarge
+                    ?.copyWith(color: colors.onSurfaceVariant),
               ),
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.xs),
               IgnorePointer(
                 ignoring: state.isSaving,
                 child: AnimatedSwitcher(
@@ -343,7 +340,7 @@ extension _CalorieGoalCalculatorFlowLayout on _CalorieGoalCalculatorFlowState {
                       currentStep: currentStep,
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.sm),
+                  const SizedBox(width: AppSpacing.xs),
                   Expanded(
                     child: currentStep == _CalculatorStep.results
                         ? FilledButton(
@@ -671,11 +668,7 @@ class _SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(
-      label,
-      style: Theme.of(context).textTheme.titleMedium
-          ?.copyWith(fontWeight: FontWeight.w700),
-    );
+    return Text(label, style: Theme.of(context).textTheme.titleMedium);
   }
 }
 
@@ -692,7 +685,7 @@ class _StepPanel extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _SectionTitle(label: title),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.xs),
         child,
       ],
     );

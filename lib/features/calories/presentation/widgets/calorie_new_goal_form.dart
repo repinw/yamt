@@ -2,6 +2,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_sizes.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/features/calories/domain/calorie_calculator_profile.dart';
 import 'package:yamt/features/calories/domain/calorie_goal_pace.dart';
@@ -120,9 +121,7 @@ class CalorieNewGoalForm extends StatelessWidget {
           '${numberFormat.format(goalKcal.round())} ${l10n.caloriesUnitKcal}',
           key: CalorieLearnedTdeeSheetKeys.goalValue,
           textAlign: TextAlign.center,
-          style: theme.textTheme.displaySmall?.copyWith(
-            fontWeight: FontWeight.w800,
-          ),
+          style: context.graphitNumberOn(theme.textTheme.displaySmall),
         ),
         Text(
           l10n.caloriesNewGoalTdee(
@@ -133,7 +132,7 @@ class CalorieNewGoalForm extends StatelessWidget {
             color: theme.colorScheme.onSurfaceVariant,
           ),
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.md),
         Material(
           color: theme.colorScheme.surfaceContainerHigh,
           borderRadius: BorderRadius.circular(AppRadius.lg),
@@ -151,8 +150,8 @@ class CalorieNewGoalForm extends StatelessWidget {
                 value:
                     '${_formatWeight(targetWeightKg)} ${l10n.caloriesUnitKg}',
                 icon: expandedRow == CalorieNewGoalRow.target
-                    ? Icons.expand_less
-                    : Icons.expand_more,
+                    ? Icons.expand_less_rounded
+                    : Icons.expand_more_rounded,
                 onTap: () => onRowTapped(CalorieNewGoalRow.target),
               ),
               if (expandedRow == CalorieNewGoalRow.target)
@@ -168,8 +167,8 @@ class CalorieNewGoalForm extends StatelessWidget {
                   label: l10n.introPaceLabel,
                   value: '$paceText ${l10n.introPacePerWeekUnit}',
                   icon: expandedRow == CalorieNewGoalRow.pace
-                      ? Icons.expand_less
-                      : Icons.expand_more,
+                      ? Icons.expand_less_rounded
+                      : Icons.expand_more_rounded,
                   onTap: () => onRowTapped(CalorieNewGoalRow.pace),
                 ),
                 if (expandedRow == CalorieNewGoalRow.pace) ...[
@@ -201,7 +200,7 @@ class CalorieNewGoalForm extends StatelessWidget {
                 key: CalorieLearnedTdeeSheetKeys.startRow,
                 label: l10n.caloriesCalculatorGoalStartLabel,
                 value: startText,
-                icon: Icons.chevron_right,
+                icon: Icons.chevron_right_rounded,
                 onTap: onStartTapped,
               ),
             ],
@@ -242,7 +241,7 @@ class _GoalRow extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.md,
-            vertical: AppSpacing.sm,
+            vertical: AppSpacing.xs,
           ),
           child: Row(
             children: [
@@ -262,11 +261,11 @@ class _GoalRow extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.xs),
               Text(
                 value,
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  fontWeight: FontWeight.w700,
+                style: context.graphitRegularNumberOn(
+                  theme.textTheme.bodyLarge,
                 ),
               ),
               Icon(icon),
