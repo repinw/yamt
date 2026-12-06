@@ -4,7 +4,6 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_food_label_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
-import 'package:yamt/core/theme/app_fonts.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_weekly_checkin_card_keys.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -51,7 +50,7 @@ class DiaryWeeklyCheckInSuccessCard extends StatelessWidget {
                 '${numberFormat.format(goalKcal.round())} '
                 '${l10n.caloriesUnitKcal}.',
                 style: Theme.of(context).textTheme.labelMedium
-                    ?.copyWith(fontFamily: AppFonts.mono, color: colors.ink),
+                    ?.copyWith(color: colors.ink),
               ),
             ),
             if (onRedo case final onRedo?)

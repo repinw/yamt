@@ -97,7 +97,7 @@ class _BarLayout extends StatelessWidget {
           child: size == DiaryTileSize.s4x1
               ? Row(
                   crossAxisAlignment: CrossAxisAlignment.end,
-                  spacing: AppSpacing.sm,
+                  spacing: AppSpacing.xs,
                   children: [
                     Flexible(child: number),
                     Expanded(child: DiaryTileCaption(view.caption)),
@@ -167,7 +167,7 @@ class _RingLayout extends StatelessWidget {
         ],
       ),
       _ => Row(
-        spacing: AppSpacing.sm,
+        spacing: AppSpacing.xs,
         children: [
           ring(stroke: AppDashboard.ringStrokeSmall),
           Expanded(

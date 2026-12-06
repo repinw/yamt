@@ -20,22 +20,22 @@ import 'package:yamt/l10n/app_localizations.dart';
 /// The kcal left of the day, as the budget card's big number shows them.
 const diaryKcalTile = DiaryDashboardTile(
   spec: diaryKcalTileSpec,
-  icon: Icons.local_fire_department_outlined,
+  icon: Icons.local_fire_department_rounded,
   label: _label,
   modes: [
     DiaryTileMode(
       id: DiaryTileModes.number,
-      icon: Icons.pin_outlined,
+      icon: Icons.pin_rounded,
       label: _numberLabel,
     ),
     DiaryTileMode(
       id: DiaryTileModes.bar,
-      icon: Icons.linear_scale,
+      icon: Icons.linear_scale_rounded,
       label: _barLabel,
     ),
     DiaryTileMode(
       id: DiaryTileModes.ring,
-      icon: Icons.data_usage,
+      icon: Icons.data_usage_rounded,
       label: _ringLabel,
     ),
   ],

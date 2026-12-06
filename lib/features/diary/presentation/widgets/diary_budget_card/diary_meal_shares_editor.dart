@@ -7,6 +7,7 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/l10n/meal_type_l10n.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/features/diary/domain/diary_meal_shares.dart';
 import 'package:yamt/features/diary/domain/diary_meal_times.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_meal_shares_controller.dart';
@@ -167,14 +168,14 @@ class _Row extends StatelessWidget {
     final label = Wrap(
       alignment: WrapAlignment.spaceBetween,
       crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: AppSpacing.sm,
+      spacing: AppSpacing.xs,
       children: [
         Text(name, style: style),
         if (part case final part?)
           Text(
             part,
             key: partKey,
-            style: style?.copyWith(fontWeight: FontWeight.w700),
+            style: context.graphitRegularNumberOn(style),
           ),
       ],
     );

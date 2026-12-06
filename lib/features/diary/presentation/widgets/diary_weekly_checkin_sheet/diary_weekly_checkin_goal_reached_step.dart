@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/domain/local_day_window.dart';
-import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/features/calories/domain/calorie_goal_progress.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_weekly_checkin_sheet/diary_weekly_checkin_facts.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_weekly_checkin_sheet/diary_weekly_checkin_number_format.dart';
@@ -39,19 +38,13 @@ class DiaryWeeklyCheckInGoalReachedStep extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          l10n.diaryCheckInGoalReachedKicker.toUpperCase(),
-          style: context.graphitKickerStyle,
-        ),
-        const SizedBox(height: AppSpacing.xs),
         DiaryWeeklyCheckInHeading(
-          title: l10n.diaryCheckInGoalReachedTitle,
-          subtitle: l10n.diaryCheckInGoalReachedBody(weeks),
+          title: l10n.diaryCheckInGoalReachedBody(weeks),
         ),
         if (progress != null) ...[
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.md),
           DiaryWeeklyCheckInFacts(facts: _facts(l10n, progress, weeks)),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.md),
           DiaryWeeklyCheckInProgressChart(
             progress: progress,
             formatKcal: format.kcal,

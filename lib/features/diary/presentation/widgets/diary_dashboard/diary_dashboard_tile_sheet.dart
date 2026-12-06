@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
-import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/widgets/app_dashboard_sheet.dart';
+import 'package:yamt/core/widgets/app_section_header.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_layout.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_dashboard_layout_controller.dart';
 import 'package:yamt/features/diary/presentation/diary_dashboard_flow.dart';
@@ -46,10 +46,7 @@ class DiaryDashboardTileSheet extends ConsumerWidget {
       children: [
         AppDashboardSheetHeading(icon: tile.icon, label: tile.label(l10n)),
         if (tile.modes.length > 1) ...[
-          Text(
-            l10n.diaryDashboardModesLabel.toUpperCase(),
-            style: context.graphitKickerStyle,
-          ),
+          AppSectionHeader(title: l10n.diaryDashboardModesLabel),
           Wrap(
             spacing: AppSpacing.xs,
             runSpacing: AppSpacing.xs,
@@ -76,10 +73,7 @@ class DiaryDashboardTileSheet extends ConsumerWidget {
           ),
         ],
         if (tile.sizes.length > 1) ...[
-          Text(
-            l10n.diaryDashboardSizesLabel.toUpperCase(),
-            style: context.graphitKickerStyle,
-          ),
+          AppSectionHeader(title: l10n.diaryDashboardSizesLabel),
           Wrap(
             spacing: AppSpacing.xs,
             runSpacing: AppSpacing.xs,
@@ -102,7 +96,7 @@ class DiaryDashboardTileSheet extends ConsumerWidget {
             change((layout) => layout.hide(tile.id));
             Navigator.of(context).pop();
           },
-          icon: const Icon(Icons.visibility_off_outlined),
+          icon: const Icon(Icons.visibility_off_rounded),
           label: Text(l10n.diaryDashboardHideTile),
         ),
       ],

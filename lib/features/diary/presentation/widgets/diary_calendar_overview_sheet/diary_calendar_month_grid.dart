@@ -32,11 +32,10 @@ class DiaryCalendarWeekdayRow extends StatelessWidget {
               calendarWeekdayLabel(
                 DateTime(monday.year, monday.month, monday.day + offset),
                 localeName,
-              ).toUpperCase(),
+              ),
               textAlign: TextAlign.center,
               style: theme.textTheme.labelSmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
-                fontWeight: FontWeight.w700,
               ),
             ),
           ),
@@ -177,7 +176,7 @@ class DiaryCalendarDayCell extends StatelessWidget {
         ? colors.onPrimary
         : onTap != null
         ? colors.onSurface
-        : colors.onSurface.withValues(alpha: 0.3);
+        : colors.onSurface.withValues(alpha: AppOpacities.disabledContent);
     final dotColor = switch ((isSelected, plan)) {
       (true, null) => null,
       (true, _) => colors.onPrimary,
@@ -190,7 +189,11 @@ class DiaryCalendarDayCell extends StatelessWidget {
 
     return Center(
       child: Material(
-        color: isSelected ? accent : Colors.transparent,
+        color: isSelected
+            ? accent
+            : isToday
+            ? accent.withValues(alpha: AppOpacities.strongTint)
+            : Colors.transparent,
         shape: const CircleBorder(),
         child: AppInkWell(
           customBorder: const CircleBorder(),
@@ -202,12 +205,7 @@ class DiaryCalendarDayCell extends StatelessWidget {
               children: [
                 Text(
                   '${day.day}',
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    color: textColor,
-                    fontWeight: isSelected || isToday
-                        ? FontWeight.w900
-                        : FontWeight.w600,
-                  ),
+                  style: theme.textTheme.bodyLarge?.copyWith(color: textColor),
                 ),
                 if (dotColor != null)
                   Positioned(

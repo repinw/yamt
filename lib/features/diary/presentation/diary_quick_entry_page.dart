@@ -208,7 +208,7 @@ class _NameInput extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = FoodLabelColors.of(context);
     final style = Theme.of(context).textTheme.headlineMedium
-        ?.copyWith(fontWeight: FontWeight.w800, color: colors.ink);
+        ?.copyWith(color: colors.ink);
 
     return TextField(
       key: DiaryQuickEntryPage.nameKey,

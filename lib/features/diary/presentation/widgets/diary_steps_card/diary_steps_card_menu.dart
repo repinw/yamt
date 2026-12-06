@@ -6,11 +6,11 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_steps_card_constants.dart';
-import 'package:yamt/core/theme/app_fonts.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/widgets/app_dashboard_sheet.dart';
 import 'package:yamt/core/widgets/app_haptic_feedback.dart';
+import 'package:yamt/core/widgets/app_section_header.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/core/widgets/app_switch_list_tile.dart';
 import 'package:yamt/features/health/application/health_steps_controller.dart';
@@ -113,10 +113,7 @@ class DiaryStepsCardMenu extends ConsumerWidget {
           icon: Icons.directions_walk_rounded,
           label: l10n.diaryStepsMenuTitle,
         ),
-        Text(
-          l10n.diaryStepsMenuGoal.toUpperCase(),
-          style: context.graphitKickerStyle,
-        ),
+        AppSectionHeader(title: l10n.diaryStepsMenuGoal),
         Row(
           children: [
             IconButton.filledTonal(
@@ -136,19 +133,18 @@ class DiaryStepsCardMenu extends ConsumerWidget {
                           ? l10n.diaryStepsMenuGoalNone
                           : numberFormat.format(goal),
                       key: goalKey,
-                      style: textTheme.displaySmall?.copyWith(
-                        fontFamily: AppFonts.geist,
-                        fontWeight: FontWeight.w700,
-                        color: goal == null ? colors.muted : colors.ink,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
+                      style: context
+                          .graphitRegularNumberOn(textTheme.displaySmall)
+                          ?.copyWith(
+                            color: goal == null ? colors.muted : colors.ink,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
                     ),
                   ),
                   if (goal != null)
                     Text(
                       l10n.diaryStepsMenuPerDay,
                       style: textTheme.bodyMedium?.copyWith(
-                        fontFamily: AppFonts.geist,
                         color: colors.muted,
                       ),
                     ),

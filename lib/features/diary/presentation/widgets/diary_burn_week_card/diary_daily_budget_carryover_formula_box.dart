@@ -1,6 +1,7 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/features/diary/application/diary_burn_week_balance/diary_daily_budget_details_data.dart';
 import 'package:yamt/features/diary/presentation/models/diary_burn_week_balance/diary_balance_formatters.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -13,7 +14,6 @@ class DiaryDailyBudgetCarryoverFormulaBox extends StatelessWidget {
     required this.data,
     required this.numberFormat,
     required this.unit,
-    required this.primary,
     super.key,
   });
 
@@ -26,13 +26,9 @@ class DiaryDailyBudgetCarryoverFormulaBox extends StatelessWidget {
   /// Energy unit label (e.g. kcal).
   final String unit;
 
-  /// Accent primary color.
-  final Color primary;
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final colors = Theme.of(context).colorScheme;
     final theme = Theme.of(context);
 
     final hasCarryover = data.carryoverKcal.round() != 0;
@@ -51,109 +47,67 @@ class DiaryDailyBudgetCarryoverFormulaBox extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.xs,
       children: [
-        Container(
-          decoration: BoxDecoration(
-            color: primary.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(AppRadius.md),
-            border: Border.all(color: primary.withValues(alpha: 0.2)),
-          ),
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.sm,
-          ),
-          child: Row(
-            children: [
-              Icon(Icons.swap_horiz_rounded, size: 20, color: primary),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: Text(
-                  l10n.diaryBudgetDetailsDistributionFormula(
-                    formatDiarySignedKcal(
-                      data.totalCarryoverBeforeTodayKcal,
-                      numberFormat,
-                      unit,
-                    ),
-                    data.remainingRunDays,
-                    formatDiarySignedKcal(
-                      data.carryoverKcal,
-                      numberFormat,
-                      unit,
-                    ),
-                  ),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colors.onSurface,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ],
+        _FormulaLine(
+          icon: Icons.swap_horiz_rounded,
+          style: theme.textTheme.bodySmall,
+          text: l10n.diaryBudgetDetailsDistributionFormula(
+            formatDiarySignedKcal(
+              data.totalCarryoverBeforeTodayKcal,
+              numberFormat,
+              unit,
+            ),
+            data.remainingRunDays,
+            formatDiarySignedKcal(data.carryoverKcal, numberFormat, unit),
           ),
         ),
-        if (hasCarryover) ...[
-          const SizedBox(height: AppSpacing.xs),
-          Container(
-            decoration: BoxDecoration(
-              color: colors.surfaceContainerHighest.withValues(alpha: 0.5),
-              borderRadius: BorderRadius.circular(AppRadius.md),
-            ),
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.sm,
-            ),
-            child: Row(
-              children: [
-                Icon(
-                  Icons.pie_chart_outline_rounded,
-                  size: 16,
-                  color: colors.onSurfaceVariant,
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: Text(
-                    l10n.diaryBudgetDetailsMacroAdjustment(carbsStr, fatStr),
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: colors.onSurfaceVariant,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ],
-            ),
+        if (hasCarryover)
+          _FormulaLine(
+            icon: Icons.pie_chart_outline_rounded,
+            style: theme.textTheme.labelSmall,
+            text: l10n.diaryBudgetDetailsMacroAdjustment(carbsStr, fatStr),
           ),
-        ],
-        if (data.wasSafetyCapActive) ...[
-          const SizedBox(height: AppSpacing.xs),
-          Container(
-            decoration: BoxDecoration(
-              color: colors.tertiary.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(AppRadius.md),
-              border: Border.all(
-                color: colors.tertiary.withValues(alpha: 0.25),
-              ),
-            ),
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.xs,
-            ),
-            child: Row(
-              children: [
-                Icon(Icons.shield_outlined, size: 16, color: colors.tertiary),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: Text(
-                    l10n.diaryBudgetDetailsSafetyCapActive,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: colors.onSurface,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
-              ],
-            ),
+        if (data.wasSafetyCapActive)
+          _FormulaLine(
+            icon: Icons.shield_rounded,
+            style: theme.textTheme.labelSmall,
+            text: l10n.diaryBudgetDetailsSafetyCapActive,
           ),
-        ],
       ],
+    );
+  }
+}
+
+/// One line of the formula box: an icon and a text on a calm surface.
+class _FormulaLine extends StatelessWidget {
+  const new({required this.icon, required this.text, required this.style});
+
+  final IconData icon;
+  final String text;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.xs,
+        ),
+        child: Row(
+          children: [
+            Icon(icon, size: AppSizes.iconSmall, color: colors.onSurface),
+            const SizedBox(width: AppSpacing.xs),
+            Expanded(child: Text(text, style: style)),
+          ],
+        ),
+      ),
     );
   }
 }

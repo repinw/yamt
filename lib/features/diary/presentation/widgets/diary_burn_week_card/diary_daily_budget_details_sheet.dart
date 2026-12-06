@@ -72,7 +72,7 @@ class DiaryDailyBudgetDetailsSheet extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           child: SingleChildScrollView(
             child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.lg),
+              padding: const EdgeInsets.all(AppSpacing.md),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,
@@ -83,7 +83,7 @@ class DiaryDailyBudgetDetailsSheet extends StatelessWidget {
                       height: 4,
                       decoration: BoxDecoration(
                         color: colors.outlineVariant,
-                        borderRadius: BorderRadius.circular(2),
+                        borderRadius: BorderRadius.circular(AppRadius.xs),
                       ),
                     ),
                   ),
@@ -91,13 +91,11 @@ class DiaryDailyBudgetDetailsSheet extends StatelessWidget {
                   Row(
                     children: [
                       Icon(Icons.tune_rounded, size: 20, color: primary),
-                      const SizedBox(width: AppSpacing.sm),
+                      const SizedBox(width: AppSpacing.xs),
                       Expanded(
                         child: Text(
                           l10n.diaryBudgetDetailsTitle,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w800,
-                          ),
+                          style: theme.textTheme.titleMedium,
                         ),
                       ),
                       IconButton(
@@ -114,7 +112,7 @@ class DiaryDailyBudgetDetailsSheet extends StatelessWidget {
                     plannedKcal: plannedKcal,
                   ),
                   if (data.carriesOver) ...[
-                    const SizedBox(height: AppSpacing.lg),
+                    const SizedBox(height: AppSpacing.md),
                     DiaryDailyBudgetCarryoverSection(
                       data: data,
                       numberFormat: numberFormat,

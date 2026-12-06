@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/theme/graphit_text_styles.dart';
+import 'package:yamt/core/widgets/app_section_header.dart';
 import 'package:yamt/features/calories/domain/calorie_weekly_checkin_plan.dart';
 import 'package:yamt/features/diary/domain/diary_day_type.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_day_type_labels.dart';
@@ -42,10 +43,7 @@ class DiaryWeeklyCheckInTargetsStep extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          l10n.diaryCheckInAverageGoal.toUpperCase(),
-          style: context.graphitKickerStyle,
-        ),
+        AppSectionHeader(title: l10n.diaryCheckInAverageGoal),
         const SizedBox(height: AppSpacing.xs),
         Row(
           crossAxisAlignment: CrossAxisAlignment.end,
@@ -75,9 +73,7 @@ class DiaryWeeklyCheckInTargetsStep extends StatelessWidget {
                   targets.isMeasured
                       ? l10n.diaryCheckInMeasuredSource
                       : l10n.diaryCheckInPreviousSource,
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: theme.textTheme.labelLarge,
                 ),
                 Text(
                   l10n.diaryCheckInGoalChange(
@@ -89,14 +85,14 @@ class DiaryWeeklyCheckInTargetsStep extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.md),
         DiaryWeeklyCheckInFacts(
           facts: [
             _dayFact(l10n, DiaryDayType.training, trainingDayCount, targets),
             _dayFact(l10n, DiaryDayType.normal, restDayCount, targets),
           ],
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.md),
         _MacroTable(targets: targets),
         const SizedBox(height: AppSpacing.md),
         Text(
@@ -117,8 +113,7 @@ class DiaryWeeklyCheckInTargetsStep extends StatelessWidget {
         ? targets.trainingDayKcal
         : targets.restDayKcal;
     return (
-      kicker:
-          '${diaryDayTypeEmoji(type)} ${diaryDayTypeShortLabel(type, l10n)}',
+      kicker: diaryDayTypeShortLabel(type, l10n),
       value: format.kcal(kcal),
       unit: null,
       caption: l10n.diaryCheckInDayCount(count),
@@ -136,11 +131,8 @@ class _MacroTable extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final colors = FoodLabelColors.of(context);
     final theme = Theme.of(context);
-    final header = context.graphitKickerStyle;
-    final value = theme.textTheme.bodyMedium?.copyWith(
-      fontWeight: FontWeight.w700,
-      fontFeatures: const [FontFeature.tabularFigures()],
-    );
+    final header = context.graphitHeadingStyle;
+    final value = context.graphitRegularNumberOn(theme.textTheme.bodyMedium);
     final rows = [
       (
         l10n.caloriesProteinLabel,
@@ -166,17 +158,9 @@ class _MacroTable extends StatelessWidget {
       children: [
         TableRow(
           children: [
-            _Cell(l10n.diaryCheckInMacros.toUpperCase(), style: header),
-            _Cell(
-              l10n.diaryCheckInMacrosPrevious.toUpperCase(),
-              style: header,
-              end: true,
-            ),
-            _Cell(
-              l10n.diaryCheckInMacrosNew.toUpperCase(),
-              style: header,
-              end: true,
-            ),
+            _Cell(l10n.diaryCheckInMacros, style: header),
+            _Cell(l10n.diaryCheckInMacrosPrevious, style: header, end: true),
+            _Cell(l10n.diaryCheckInMacrosNew, style: header, end: true),
           ],
         ),
         for (final (label, before, after) in rows)
@@ -210,7 +194,7 @@ class _Cell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
       child: Text(
         text,
         style: style,

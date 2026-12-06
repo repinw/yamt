@@ -3,6 +3,8 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/l10n/meal_type_l10n.dart';
 import 'package:yamt/core/utils/date_utils.dart';
+import 'package:yamt/core/widgets/app_macro_line.dart';
+import 'package:yamt/core/widgets/app_section_header.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_plan_days_grid.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -64,10 +66,6 @@ class _DiaryPlanDaysSheetState extends State<DiaryPlanDaysSheet> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final kick = theme.textTheme.labelSmall?.copyWith(
-      color: theme.colorScheme.onSurfaceVariant,
-      fontWeight: FontWeight.w700,
-    );
     final kcal = widget.plan.totalKcal * _days.length;
 
     return SafeArea(
@@ -76,66 +74,68 @@ class _DiaryPlanDaysSheetState extends State<DiaryPlanDaysSheet> {
           AppSpacing.md,
           0,
           AppSpacing.md,
-          AppSpacing.lg,
+          AppSpacing.md,
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: AppSpacing.md,
-          children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: AppSpacing.xxs,
-              children: [
-                Text(l10n.diaryPlanCopyTitle.toUpperCase(), style: kick),
-                Text(
-                  widget.plan.name,
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w800,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: AppSpacing.md,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: AppSpacing.xxs,
+                children: [
+                  AppSectionHeader(title: l10n.diaryPlanCopyTitle),
+                  Text(widget.plan.name, style: theme.textTheme.titleLarge),
+                  AppMacroLine(
+                    kcal: widget.plan.totalKcal,
+                    protein: widget.plan.totalProtein,
+                    carbs: widget.plan.totalCarbs,
+                    fat: widget.plan.totalFat,
                   ),
-                ),
-                Text(
-                  l10n.eatPageKcal(widget.plan.totalKcal.round()),
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
-            DiaryPlanDaysGrid(
-              today: _today,
-              selected: _days,
-              onToggle: (day) => setState(
-                () => _days.contains(day) ? _days.remove(day) : _days.add(day),
+                ],
               ),
-            ),
-            Text(l10n.diaryPlanCopyMealLabel.toUpperCase(), style: kick),
-            Wrap(
-              spacing: AppSpacing.xs,
-              children: [
-                for (final type in MealType.sectionOrder)
-                  ChoiceChip(
-                    key: DiaryPlanDaysSheet.mealKey(type),
-                    label: Text(type.localizedName(l10n)),
-                    selected: type == _mealType,
-                    onSelected: (_) => setState(() => _mealType = type),
-                  ),
-              ],
-            ),
-            FilledButton(
-              key: DiaryPlanDaysSheet.confirmKey,
-              onPressed: _days.isEmpty
-                  ? null
-                  : () => Navigator.of(
-                      context,
-                    ).pop((days: _days.toList()..sort(), mealType: _mealType)),
-              child: Text(
-                _days.isEmpty
-                    ? l10n.diaryPlanCopyConfirm(0)
-                    : l10n.diaryPlanCopyConfirmKcal(_days.length, kcal.round()),
+              DiaryPlanDaysGrid(
+                today: _today,
+                selected: _days,
+                onToggle: (day) => setState(
+                  () =>
+                      _days.contains(day) ? _days.remove(day) : _days.add(day),
+                ),
               ),
-            ),
-          ],
+              AppSectionHeader(title: l10n.diaryPlanCopyMealLabel),
+              Wrap(
+                spacing: AppSpacing.xs,
+                children: [
+                  for (final type in MealType.sectionOrder)
+                    ChoiceChip(
+                      key: DiaryPlanDaysSheet.mealKey(type),
+                      label: Text(type.localizedName(l10n)),
+                      selected: type == _mealType,
+                      onSelected: (_) => setState(() => _mealType = type),
+                    ),
+                ],
+              ),
+              FilledButton(
+                key: DiaryPlanDaysSheet.confirmKey,
+                onPressed: _days.isEmpty
+                    ? null
+                    : () => Navigator.of(context).pop((
+                        days: _days.toList()..sort(),
+                        mealType: _mealType,
+                      )),
+                child: Text(
+                  _days.isEmpty
+                      ? l10n.diaryPlanCopyConfirm(0)
+                      : l10n.diaryPlanCopyConfirmKcal(
+                          _days.length,
+                          kcal.round(),
+                        ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

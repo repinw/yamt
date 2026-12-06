@@ -152,8 +152,7 @@ class _DiaryInventoryFoodPickerShell extends StatelessWidget {
                       Expanded(
                         child: Text(
                           l10n.diaryQuickEatInventoryTitle,
-                          style: Theme.of(context).textTheme.titleLarge
-                              ?.copyWith(fontWeight: FontWeight.w800),
+                          style: Theme.of(context).textTheme.titleLarge,
                         ),
                       ),
                       IconButton(
@@ -162,7 +161,7 @@ class _DiaryInventoryFoodPickerShell extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: AppSpacing.lg),
+                  const SizedBox(height: AppSpacing.md),
                   Flexible(
                     child: ConstrainedBox(
                       constraints: BoxConstraints(
@@ -214,7 +213,6 @@ class _DiaryInventoryFoodPickerContent extends ConsumerWidget {
           final item = items[index];
           return DiaryInventoryFoodTile(
             key: DiaryInventoryFoodPicker.itemKey(item.id),
-            fallbackIcon: Icons.kitchen_outlined,
             imageUrl: item.imageUrl,
             title: item.name,
             subtitle: item.brand,
@@ -228,7 +226,6 @@ class _DiaryInventoryFoodPickerContent extends ConsumerWidget {
           final meal = openMeals[index - mealCount];
           return DiaryInventoryFoodTile(
             key: DiaryInventoryFoodPicker.mealKey(meal.id),
-            fallbackIcon: Icons.restaurant_menu_rounded,
             imageUrl: meal.imageUrl,
             imageBytes: _storedMealImageBytes(ref, meal),
             title: meal.name,
@@ -245,7 +242,6 @@ class _DiaryInventoryFoodPickerContent extends ConsumerWidget {
         final meal = meals[index - items.length];
         return DiaryInventoryFoodTile(
           key: DiaryInventoryFoodPicker.mealKey(meal.id),
-          fallbackIcon: Icons.restaurant_menu_rounded,
           imageUrl: meal.imageUrl,
           imageBytes: _storedMealImageBytes(ref, meal),
           title: meal.name,

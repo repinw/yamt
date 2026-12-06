@@ -26,11 +26,10 @@ class DiaryWeeklyCheckInPreviewTiles extends ConsumerWidget {
           ListTile(
             key: tileKey(kind),
             leading: Icon(switch (kind) {
-              DiaryWeeklyCheckInPreviewKind.checkIn =>
-                Icons.fact_check_outlined,
+              DiaryWeeklyCheckInPreviewKind.checkIn => Icons.fact_check_rounded,
               DiaryWeeklyCheckInPreviewKind.goalReached =>
-                Icons.emoji_events_outlined,
-              DiaryWeeklyCheckInPreviewKind.missingData => Icons.scale_outlined,
+                Icons.emoji_events_rounded,
+              DiaryWeeklyCheckInPreviewKind.missingData => Icons.scale_rounded,
             }),
             title: Text(switch (kind) {
               DiaryWeeklyCheckInPreviewKind.checkIn =>
