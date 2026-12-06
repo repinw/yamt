@@ -35,7 +35,7 @@ class DataExportPurposeTile extends StatelessWidget {
     final colors = theme.colorScheme;
     final (icon, title, description) = switch (purpose) {
       DataExportPurpose.ai => (
-        Icons.auto_awesome_outlined,
+        Icons.chat_bubble_outline_rounded,
         l10n.dataExportPurposeAi,
         l10n.dataExportPurposeAiDescription,
       ),
@@ -69,7 +69,7 @@ class DataExportPurposeTile extends StatelessWidget {
           onTap: () => onSelected(purpose),
           child: Padding(
             padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.lg,
+              horizontal: AppSpacing.md,
               vertical: AppSpacing.md,
             ),
             child: Row(
@@ -80,12 +80,7 @@ class DataExportPurposeTile extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        title,
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
+                      Text(title, style: theme.textTheme.titleSmall),
                       Text(
                         description,
                         style: theme.textTheme.bodySmall?.copyWith(
