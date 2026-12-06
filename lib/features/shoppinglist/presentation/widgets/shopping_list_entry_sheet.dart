@@ -124,7 +124,9 @@ class _EntrySheet extends ConsumerWidget {
             ),
             // The household keeps the shelf choices, so a private entry
             // does not offer one.
-            trailing: item.isPrivate ? null : const Icon(Icons.chevron_right),
+            trailing: item.isPrivate
+                ? null
+                : const Icon(Icons.chevron_right_rounded),
             onTap: item.isPrivate
                 ? null
                 : () => showShoppingShelfPicker(
@@ -136,10 +138,10 @@ class _EntrySheet extends ConsumerWidget {
           ListTile(
             key: ShoppingListPageKeys.sheetSchedule,
             contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.event_repeat),
+            leading: const Icon(Icons.event_repeat_rounded),
             title: Text(l10n.shoppingListSchedule),
             subtitle: schedule == null ? null : Text(schedule),
-            trailing: const Icon(Icons.chevron_right),
+            trailing: const Icon(Icons.chevron_right_rounded),
             onTap: () => ShoppingListEntryFlow.editSchedule(context, ref, item),
           ),
           const SizedBox(height: AppSpacing.md),

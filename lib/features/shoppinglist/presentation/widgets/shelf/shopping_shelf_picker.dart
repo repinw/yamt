@@ -183,14 +183,11 @@ class _ShelfChoices extends StatelessWidget {
                         ? colors.onPrimaryContainer
                         : colors.onSurface,
                   ),
-                  const SizedBox(width: AppSpacing.sm),
+                  const SizedBox(width: AppSpacing.xs),
                   Expanded(
                     child: Text(
                       shoppingShelfLabel(AppLocalizations.of(context)!, shelf),
                       style: theme.textTheme.labelLarge?.copyWith(
-                        fontWeight: isSelected
-                            ? FontWeight.w800
-                            : FontWeight.w600,
                         color: isSelected
                             ? colors.onPrimaryContainer
                             : colors.onSurface,

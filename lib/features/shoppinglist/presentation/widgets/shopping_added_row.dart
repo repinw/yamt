@@ -31,9 +31,9 @@ class ShoppingAddedRow extends StatelessWidget {
     final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+        AppSpacing.md,
         AppSpacing.xs,
-        AppSpacing.lg,
+        AppSpacing.md,
         0,
       ),
       child: Wrap(
@@ -67,9 +67,7 @@ class ShoppingAddedRow extends StatelessWidget {
                         ),
                         child: Text(
                           l10n.shoppingAddedLabel(entry.label),
-                          style: theme.textTheme.labelMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
+                          style: theme.textTheme.labelMedium,
                         ),
                       ),
                     ),

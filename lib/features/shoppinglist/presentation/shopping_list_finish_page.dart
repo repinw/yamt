@@ -54,9 +54,7 @@ class ShoppingListFinishPage extends StatelessWidget {
         children: [
           Text(
             l10n.shoppingFinishDoneCount(cart.length),
-            style: theme.textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.w800,
-            ),
+            style: theme.textTheme.headlineSmall,
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
