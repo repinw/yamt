@@ -68,7 +68,7 @@ class ReceiptReviewItemCard extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.md,
-            vertical: AppSpacing.sm,
+            vertical: AppSpacing.xs,
           ),
           child: Column(
             children: [
@@ -80,7 +80,7 @@ class ReceiptReviewItemCard extends StatelessWidget {
                   Expanded(
                     child: _buildItemDetails(context, colors, isIgnored),
                   ),
-                  const SizedBox(width: AppSpacing.sm),
+                  const SizedBox(width: AppSpacing.xs),
                   _buildPriceAndActions(context, colors, formatter, isIgnored),
                 ],
               ),
@@ -91,7 +91,7 @@ class ReceiptReviewItemCard extends StatelessWidget {
                   onAccept: onConfirmSuggestion,
                 ),
               if (item.matchedProduct?.hasNutrition == true) ...[
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.xs),
                 ProductNutritionSummary(
                   product: item.matchedProduct!,
                   packageSize:
