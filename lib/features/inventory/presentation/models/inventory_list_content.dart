@@ -19,7 +19,6 @@ class InventoryListContent {
   const new({
     required this.entries,
     required this.counts,
-    required this.stockCount,
     required this.hasSource,
     this.receiptGroups,
   });
@@ -62,7 +61,6 @@ class InventoryListContent {
               .where((entry) => filter.matches(entry, plannedIds))
               .length,
       },
-      stockCount: stock.where((entry) => !entry.isEmpty).length,
       hasSource: stock.isNotEmpty,
       receiptGroups: preferences.groupByReceipt
           ? groupInventoryItemsByReceipt([
@@ -78,9 +76,6 @@ class InventoryListContent {
 
   /// Number of entries each quick filter chip would show.
   final Map<InventoryQuickFilter, int> counts;
-
-  /// Foods and meals with something left, for the header kicker.
-  final int stockCount;
 
   /// Whether the Vorrat has any food or meal at all.
   final bool hasSource;

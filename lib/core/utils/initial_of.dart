@@ -7,3 +7,11 @@ String initialOf(String name) {
   if (trimmed.isEmpty) return '';
   return trimmed.characters.first.toUpperCase();
 }
+
+/// [word] with its first letter in upper case. The first letter is a whole
+/// grapheme, so a letter written with a combining accent keeps one accent.
+String capitalizeFirst(String word) {
+  if (word.isEmpty) return word;
+  final first = word.characters.first;
+  return '${first.toUpperCase()}${word.substring(first.length)}';
+}

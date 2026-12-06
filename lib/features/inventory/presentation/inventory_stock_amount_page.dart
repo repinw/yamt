@@ -152,10 +152,8 @@ class _InventoryStockAmountPageState extends State<InventoryStockAmountPage> {
                       StockAmountQuestion.howMany =>
                         l10n.stockAmountCountQuestion,
                     },
-                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      color: colors.ink,
-                      fontWeight: FontWeight.w800,
-                    ),
+                    style: Theme.of(context).textTheme.headlineMedium
+                        ?.copyWith(color: colors.ink),
                   ),
                   const SizedBox(height: AppSpacing.xxl),
                   ..._inputs(),

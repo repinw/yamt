@@ -117,7 +117,7 @@ class EatPageScaffold extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.xs,
-                AppSpacing.sm,
+                AppSpacing.xs,
                 AppSpacing.md,
                 0,
               ),
@@ -201,7 +201,7 @@ class EatPageScaffold extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: AppSpacing.sm,
+              spacing: AppSpacing.xs,
               children: [
                 if (confirmHint case final hint?)
                   Text(

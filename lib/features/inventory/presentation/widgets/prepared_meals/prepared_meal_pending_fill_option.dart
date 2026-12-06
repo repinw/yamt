@@ -40,7 +40,7 @@ class PreparedMealPendingFillOption extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: AppGraphit.toolButton),
           child: Row(
-            spacing: AppSpacing.lg,
+            spacing: AppSpacing.md,
             children: [
               DecoratedBox(
                 decoration: BoxDecoration(
@@ -48,7 +48,7 @@ class PreparedMealPendingFillOption extends StatelessWidget {
                   borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.sm),
+                  padding: const EdgeInsets.all(AppSpacing.xs),
                   child: IconTheme(
                     data: IconThemeData(
                       color: colors.ink,
@@ -65,10 +65,7 @@ class PreparedMealPendingFillOption extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: textTheme.titleSmall?.copyWith(
-                        color: colors.ink,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: textTheme.titleSmall?.copyWith(color: colors.ink),
                     ),
                     Text(
                       description,

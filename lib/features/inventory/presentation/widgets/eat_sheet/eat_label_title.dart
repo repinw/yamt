@@ -34,11 +34,8 @@ class EatLabelTitle extends StatelessWidget {
             Expanded(
               child: Text(
                 text,
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: colors.ink,
-                  height: 1,
-                ),
+                style: Theme.of(context).textTheme.titleLarge
+                    ?.copyWith(color: colors.ink, height: 1),
               ),
             ),
             ...trailing,

@@ -52,9 +52,8 @@ class EatMealMissingRow extends StatelessWidget {
       children: [
         Text(
           name,
-          style: textTheme.bodyMedium?.copyWith(
+          style: textTheme.titleSmall?.copyWith(
             color: color,
-            fontWeight: FontWeight.w700,
             decoration: isIgnored ? TextDecoration.lineThrough : null,
             decorationColor: color,
           ),
@@ -66,7 +65,7 @@ class EatMealMissingRow extends StatelessWidget {
           style: textTheme.labelSmall?.copyWith(color: color),
         ),
         Wrap(
-          spacing: AppSpacing.lg,
+          spacing: AppSpacing.md,
           children: [
             if (onFill != null)
               EatTextLink(

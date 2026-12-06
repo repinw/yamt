@@ -109,12 +109,14 @@ class _ActionBadge extends StatelessWidget {
 
 IconData _actionIcon(InventoryActivityEventType type) {
   return switch (type) {
-    InventoryActivityEventType.itemAdded => Icons.add,
-    InventoryActivityEventType.itemConsumed => Icons.restaurant,
-    InventoryActivityEventType.itemDiscarded => Icons.delete_outline,
-    InventoryActivityEventType.itemDeleted => Icons.remove_circle_outline,
-    InventoryActivityEventType.itemRestored => Icons.restore,
-    InventoryActivityEventType.itemUsedInPreparedMeal => Icons.soup_kitchen,
-    InventoryActivityEventType.itemReturnedFromPreparedMeal => Icons.undo,
+    InventoryActivityEventType.itemAdded => Icons.add_rounded,
+    InventoryActivityEventType.itemConsumed => Icons.restaurant_rounded,
+    InventoryActivityEventType.itemDiscarded => Icons.delete_rounded,
+    InventoryActivityEventType.itemDeleted => Icons.remove_circle_rounded,
+    InventoryActivityEventType.itemRestored => Icons.restore_rounded,
+    InventoryActivityEventType.itemUsedInPreparedMeal =>
+      Icons.soup_kitchen_rounded,
+    InventoryActivityEventType.itemReturnedFromPreparedMeal =>
+      Icons.undo_rounded,
   };
 }

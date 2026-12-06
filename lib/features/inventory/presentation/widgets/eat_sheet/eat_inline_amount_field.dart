@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_food_label_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 
 /// One line with a small number field, such as "1 piece = [50] g".
 class EatInlineAmountField extends StatelessWidget {
@@ -62,11 +63,11 @@ class EatInlineAmountField extends StatelessWidget {
     final style = Theme.of(context).textTheme.bodyMedium
         ?.copyWith(color: colors.ink);
     final onUnit = onUnitPressed;
-    const textPadding = EdgeInsets.only(top: AppSpacing.sm);
+    const textPadding = EdgeInsets.only(top: AppSpacing.xs);
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: AppSpacing.sm,
+      spacing: AppSpacing.xs,
       children: [
         Flexible(
           child: Padding(
@@ -85,13 +86,13 @@ class EatInlineAmountField extends StatelessWidget {
             onTapUpOutside: (_) =>
                 FocusManager.instance.primaryFocus?.unfocus(),
             cursorColor: colors.ink,
-            style: style?.copyWith(fontWeight: FontWeight.w700),
+            style: context.graphitRegularNumberOn(style),
             decoration: InputDecoration(
               isDense: true,
               errorText: errorText,
               errorMaxLines: 2,
               contentPadding: isAmountMissing
-                  ? const EdgeInsets.all(AppSpacing.sm)
+                  ? const EdgeInsets.all(AppSpacing.xs)
                   : null,
               enabledBorder: isAmountMissing
                   ? OutlineInputBorder(

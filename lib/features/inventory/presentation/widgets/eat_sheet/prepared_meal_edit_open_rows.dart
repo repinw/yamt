@@ -79,7 +79,7 @@ class _Row extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
           child: Row(
-            spacing: AppSpacing.sm,
+            spacing: AppSpacing.xs,
             children: [
               Expanded(
                 child: Column(
@@ -93,9 +93,8 @@ class _Row extends StatelessWidget {
                   children: [
                     Text(
                       name,
-                      style: textTheme.bodyMedium?.copyWith(
+                      style: textTheme.titleSmall?.copyWith(
                         color: color,
-                        fontWeight: FontWeight.w700,
                         decoration: isIgnored
                             ? TextDecoration.lineThrough
                             : null,

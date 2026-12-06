@@ -25,7 +25,7 @@ class EatMealHeader extends StatelessWidget {
         .toList(growable: false);
 
     return Row(
-      spacing: AppSpacing.lg,
+      spacing: AppSpacing.md,
       children: [
         SizedBox(
           width: size + step * (shown.length - 1),
@@ -53,7 +53,6 @@ class EatMealHeader extends StatelessWidget {
             maxLines: 3,
             overflow: TextOverflow.ellipsis,
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.w800,
               color: FoodLabelColors.of(context).ink,
               height: 1.05,
             ),

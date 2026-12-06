@@ -51,7 +51,7 @@ class InventoryActionPickerSheet extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final mediaQuery = MediaQuery.of(context);
     const borderRadius = BorderRadius.vertical(
-      top: Radius.circular(AppRadius.xl + AppSpacing.xs),
+      top: Radius.circular(AppRadius.xl),
     );
     final subtitleText = subtitle?.trim();
     final hasSubtitle = subtitleText != null && subtitleText.isNotEmpty;
@@ -81,8 +81,7 @@ class InventoryActionPickerSheet extends StatelessWidget {
                         children: [
                           Text(
                             title,
-                            style: Theme.of(context).textTheme.headlineSmall
-                                ?.copyWith(fontWeight: FontWeight.w800),
+                            style: Theme.of(context).textTheme.headlineSmall,
                           ),
                           if (hasSubtitle) ...[
                             const SizedBox(height: AppSpacing.xs),
@@ -103,7 +102,10 @@ class InventoryActionPickerSheet extends StatelessWidget {
                       onPressed: onClose,
                       tooltip: MaterialLocalizations.of(context)
                           .closeButtonTooltip,
-                      icon: Icon(Icons.close, color: colors.onSurfaceVariant),
+                      icon: Icon(
+                        Icons.close_rounded,
+                        color: colors.onSurfaceVariant,
+                      ),
                       style: IconButton.styleFrom(
                         backgroundColor: colors.surfaceContainerHighest,
                       ),
@@ -138,38 +140,27 @@ class InventoryActionPickerSheet extends StatelessWidget {
 /// Shared leading icon chip for inventory action picker options.
 class InventoryActionPickerOptionIcon extends StatelessWidget {
   /// The inventory action picker option icon.
-  const new({
-    required this.icon,
-    required this.foregroundColor,
-    required this.backgroundColor,
-    super.key,
-  });
+  const new({required this.icon, required this.foregroundColor, super.key});
 
   /// The icon data.
   final IconData icon;
 
-  /// The foreground color used in light theme.
+  /// The icon color, which contrasts with the surface circle in both themes.
   final Color foregroundColor;
-
-  /// The background color reused for the icon in dark theme.
-  final Color backgroundColor;
 
   @override
   Widget build(BuildContext context) {
-    final brightness = Theme.of(context).brightness;
-    final iconColor = brightness == Brightness.dark
-        ? backgroundColor
-        : foregroundColor;
+    final theme = Theme.of(context);
 
     return Container(
       width: AppSizes.dialogIconContainer,
       height: AppSizes.dialogIconContainer,
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.72),
+        color: theme.colorScheme.surface,
         shape: BoxShape.circle,
       ),
       alignment: Alignment.center,
-      child: Icon(icon, color: iconColor),
+      child: Icon(icon, color: foregroundColor),
     );
   }
 }
@@ -224,7 +215,6 @@ class InventoryActionPickerOptionTile extends StatelessWidget {
               InventoryActionPickerOptionIcon(
                 icon: icon,
                 foregroundColor: foregroundColor,
-                backgroundColor: backgroundColor,
               ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
@@ -234,7 +224,7 @@ class InventoryActionPickerOptionTile extends StatelessWidget {
                         style: Theme.of(context).textTheme.titleMedium
                             ?.copyWith(
                               color: foregroundColor,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w600,
                             ),
                       )
                     : Column(
@@ -245,7 +235,7 @@ class InventoryActionPickerOptionTile extends StatelessWidget {
                             style: Theme.of(context).textTheme.titleMedium
                                 ?.copyWith(
                                   color: foregroundColor,
-                                  fontWeight: FontWeight.w800,
+                                  fontWeight: FontWeight.w600,
                                 ),
                           ),
                           const SizedBox(height: AppSpacing.xxs),

@@ -18,7 +18,7 @@ class _PendingIngredientPreview extends StatelessWidget {
     final normalizedImageUrl = normalizeProductImageUrl(imageUrl);
 
     return ClipRRect(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(AppRadius.md),
       child: SizedBox.square(
         dimension: 44,
         child: normalizedImageUrl == null
@@ -93,7 +93,12 @@ Future<List<String>?> showPendingIngredientSelectionSheet({
             child: ConstrainedBox(
               constraints: BoxConstraints(maxHeight: maxHeight),
               child: Padding(
-                padding: EdgeInsets.fromLTRB(24, 24, 24, 24 + bottomInset),
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.xxxl,
+                  AppSpacing.xxxl,
+                  AppSpacing.xxxl,
+                  AppSpacing.xxxl + bottomInset,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -112,7 +117,7 @@ Future<List<String>?> showPendingIngredientSelectionSheet({
                         l10n.preparedMealPendingIngredientSelectionUnitHint,
                         style: Theme.of(dialogContext).textTheme.bodySmall,
                       ),
-                    const SizedBox(height: AppSpacing.lg),
+                    const SizedBox(height: AppSpacing.md),
                     Expanded(
                       child: candidates.isEmpty
                           ? Center(child: Text(emptySelectionMessage))
@@ -155,7 +160,7 @@ Future<List<String>?> showPendingIngredientSelectionSheet({
                           onPressed: () => Navigator.of(dialogContext).pop(),
                           child: Text(l10n.inventoryReceiptReviewCancelAction),
                         ),
-                        const SizedBox(width: AppSpacing.sm),
+                        const SizedBox(width: AppSpacing.xs),
                         FilledButton(
                           key: pendingIngredientSaveKey,
                           onPressed: () =>

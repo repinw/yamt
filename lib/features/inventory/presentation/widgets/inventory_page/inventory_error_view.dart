@@ -67,7 +67,7 @@ class InventoryErrorView extends StatelessWidget {
                       const SizedBox(height: AppSpacing.md),
                       FilledButton.icon(
                         onPressed: onRetry,
-                        icon: const Icon(Icons.refresh),
+                        icon: const Icon(Icons.refresh_rounded),
                         label: Text(retryLabel),
                       ),
                     ],

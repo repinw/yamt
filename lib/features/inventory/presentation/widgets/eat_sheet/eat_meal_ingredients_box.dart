@@ -2,8 +2,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_component.dart';
+import 'package:yamt/features/inventory/presentation/models/'
+    'inventory_list_entry.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_components_list.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
@@ -149,7 +152,7 @@ class _Ruled extends StatelessWidget {
         ),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
         child: child,
       ),
     );
@@ -185,7 +188,6 @@ class _IngredientRow extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final colors = FoodLabelColors.of(context);
     final textTheme = Theme.of(context).textTheme;
-    final trimmed = name.trim();
     final onRemove = this.onRemove;
     return Row(
       spacing: AppSpacing.md,
@@ -194,9 +196,7 @@ class _IngredientRow extends StatelessWidget {
           imageUrl: imageUrl,
           size: AppGraphit.rowTile,
           angle: tiltLeft ? -AppGraphit.pictureTilt : AppGraphit.pictureTilt,
-          fallbackLetter: trimmed.isEmpty
-              ? null
-              : trimmed.characters.first.toUpperCase(),
+          fallbackLetter: inventoryPictureLetter(name),
         ),
         Expanded(
           child: Column(
@@ -205,10 +205,7 @@ class _IngredientRow extends StatelessWidget {
             children: [
               Text(
                 name,
-                style: textTheme.bodyMedium?.copyWith(
-                  color: colors.ink,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: textTheme.titleSmall?.copyWith(color: colors.ink),
               ),
               if (isIncomplete)
                 Text(
@@ -221,10 +218,9 @@ class _IngredientRow extends StatelessWidget {
         ),
         Text(
           amount,
-          style: textTheme.bodyMedium?.copyWith(
-            color: colors.ink,
-            fontWeight: FontWeight.w700,
-          ),
+          style: context
+              .graphitRegularNumberOn(textTheme.bodyMedium)
+              ?.copyWith(color: colors.ink),
         ),
         if (onRemove != null)
           IconButton(

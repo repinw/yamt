@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/features/inventory/domain/inventory_amount_parser.dart';
 import 'package:yamt/features/inventory/presentation/formatters/inventory_nutrition_format.dart';
@@ -72,10 +73,7 @@ class _EatComponentsListState extends State<EatComponentsList> {
                   Expanded(
                     child: Text(
                       l10n.preparedMealIngredientsTitle,
-                      style: textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        color: colors.ink,
-                      ),
+                      style: textTheme.titleMedium?.copyWith(color: colors.ink),
                     ),
                   ),
                   Text(
@@ -99,24 +97,25 @@ class _EatComponentsListState extends State<EatComponentsList> {
                   border: Border(top: BorderSide(color: colors.rule)),
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
                   child: Row(
                     spacing: AppSpacing.md,
                     children: [
                       Expanded(child: Text(name, style: rowStyle)),
                       Text(
                         amount,
-                        style: rowStyle?.copyWith(
-                          fontWeight: kcal == null ? FontWeight.w700 : null,
-                          color: kcal == null ? null : colors.muted,
-                        ),
+                        style:
+                            (kcal == null
+                                    ? context.graphitRegularNumberOn(rowStyle)
+                                    : rowStyle)
+                                ?.copyWith(
+                                  color: kcal == null ? null : colors.muted,
+                                ),
                       ),
                       if (kcal != null)
                         Text(
                           l10n.eatPageKcal(kcal.round()),
-                          style: rowStyle?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
+                          style: context.graphitRegularNumberOn(rowStyle),
                         ),
                     ],
                   ),

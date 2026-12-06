@@ -107,11 +107,11 @@ class InventoryEntriesSliver extends ConsumerWidget {
           itemBuilder: (context, row) {
             final start = row * _tileColumns;
             return Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+              padding: const EdgeInsets.only(bottom: AppSpacing.xs),
               child: IntrinsicHeight(
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: AppSpacing.sm,
+                  spacing: AppSpacing.xs,
                   children: [
                     for (
                       var index = start;

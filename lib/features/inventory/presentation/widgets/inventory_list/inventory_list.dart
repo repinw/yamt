@@ -120,10 +120,7 @@ class _InventoryListState extends ConsumerState<InventoryList> {
         if (widget.includeHomeShellChrome)
           const InventoryHomeShellStatusBarSliver(),
         if (widget.includeHomeShellChrome)
-          InventoryHomeShellTopChrome(
-            tools: widget.topChromeActions,
-            stockCount: content?.stockCount,
-          ),
+          InventoryHomeShellTopChrome(tools: widget.topChromeActions),
         InventoryListTopControlsSliver(
           showSearch: content?.hasSource ?? false,
           searchController: _searchController,
@@ -146,7 +143,7 @@ class _InventoryListState extends ConsumerState<InventoryList> {
               horizontalPadding,
               0,
               horizontalPadding,
-              AppSpacing.sm,
+              AppSpacing.xs,
             ),
             sliver: SliverToBoxAdapter(
               child: InventoryQuickFilterChips(
