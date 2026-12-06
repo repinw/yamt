@@ -63,7 +63,7 @@ void main() {
     expect(find.text('Confirm password'), findsOneWidget);
     expect(find.byIcon(Icons.mail_outline_rounded), findsOneWidget);
     expect(find.byIcon(Icons.lock_outline_rounded), findsNWidgets(2));
-    expect(find.byIcon(Icons.visibility_outlined), findsNWidgets(2));
+    expect(find.byIcon(Icons.visibility_rounded), findsNWidgets(2));
   });
 
   testWidgets('fails form validation and does not submit if fields are empty', (
