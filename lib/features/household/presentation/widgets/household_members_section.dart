@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/utils/initial_of.dart';
 import 'package:yamt/features/household/domain/household_member.dart';
 import 'package:yamt/features/household/presentation/household_membership_flow.dart';
 import 'package:yamt/features/household/presentation/models/household_member_label.dart';
@@ -85,7 +86,7 @@ class _MemberRow extends ConsumerWidget {
 
     return ListTile(
       contentPadding: EdgeInsets.zero,
-      leading: CircleAvatar(child: Text(name.characters.first.toUpperCase())),
+      leading: CircleAvatar(child: Text(initialOf(name))),
       title: Text(isCurrentUser ? l10n.householdMemberSelf(name) : name),
       subtitle: email != null && member.displayName != null
           ? Text(email)
@@ -97,7 +98,7 @@ class _MemberRow extends ConsumerWidget {
             Tooltip(
               message: l10n.householdAdminBadge,
               child: Icon(
-                Icons.shield_outlined,
+                Icons.shield_rounded,
                 key: HouseholdMembersSection.adminBadgeKey,
                 semanticLabel: l10n.householdAdminBadge,
               ),
