@@ -131,11 +131,8 @@ class ManualProductNutritionEditor extends StatelessWidget {
             child: Text(
               per100Header,
               textAlign: TextAlign.end,
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                fontFamily: AppFonts.mono,
-                fontWeight: FontWeight.w700,
-                color: colors.ink,
-              ),
+              style: Theme.of(context).textTheme.labelSmall
+                  ?.copyWith(fontFamily: AppFonts.geist, color: colors.ink),
             ),
           ),
           for (final (index, row) in rows.indexed)
@@ -237,7 +234,7 @@ class _AddNutrientButton extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: AppSizes.minTapTarget),
         child: Row(
-          spacing: AppSpacing.sm,
+          spacing: AppSpacing.xs,
           children: [
             Icon(Icons.add_rounded, color: colors.muted),
             Flexible(

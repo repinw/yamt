@@ -57,7 +57,7 @@ class ProductSearchHubSearchRecentSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+          padding: const EdgeInsets.only(bottom: AppSpacing.xs),
           child: Text(
             l10n.productSearchHubRecentlySelectedTab,
             style: Theme.of(context).textTheme.titleSmall,

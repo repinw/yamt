@@ -193,7 +193,7 @@ class _EditableEatPage extends StatelessWidget {
         actions: [
           (
             key: productSearchHubEatPageEditKey,
-            icon: Icons.edit_outlined,
+            icon: Icons.edit_rounded,
             label: l10n.inventoryReceiptReviewEditAction,
             color: FoodLabelColors.of(context).ink,
             onPressed: () => Navigator.of(context).pop(const _EatEdit()),

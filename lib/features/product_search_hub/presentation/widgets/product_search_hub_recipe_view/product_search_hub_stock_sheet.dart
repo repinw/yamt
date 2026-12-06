@@ -71,7 +71,7 @@ class RecipeStockSheet extends ConsumerWidget {
               child: Text(
                 l10n.recipeFoodStockSheetTitle,
                 style: Theme.of(context).textTheme.titleLarge
-                    ?.copyWith(color: colors.ink, fontWeight: FontWeight.w800),
+                    ?.copyWith(color: colors.ink),
               ),
             ),
             Expanded(

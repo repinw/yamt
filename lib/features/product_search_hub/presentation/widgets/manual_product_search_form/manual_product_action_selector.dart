@@ -21,7 +21,7 @@ class ManualProductActionSelector extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Wrap(
-      spacing: AppSpacing.sm,
+      spacing: AppSpacing.xs,
       children: [
         EatChip(
           key: const Key('receipt_review_manual_inventory_action_button'),

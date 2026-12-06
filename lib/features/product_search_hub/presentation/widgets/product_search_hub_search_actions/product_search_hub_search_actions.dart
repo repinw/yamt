@@ -34,7 +34,7 @@ class ProductSearchHubSearchActions extends StatelessWidget {
       builder: (context, constraints) {
         final itemWidth =
             (constraints.maxWidth -
-                (AppSpacing.sm *
+                (AppSpacing.xs *
                     (_productSearchHubSearchActionColumnCount - 1))) /
             _productSearchHubSearchActionColumnCount;
         final actionWidth = itemWidth < _productSearchHubSearchActionMinWidth
@@ -45,12 +45,12 @@ class ProductSearchHubSearchActions extends StatelessWidget {
           canRequestFocus: false,
           descendantsAreFocusable: false,
           child: Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xs,
             children: [
               _ProductSearchHubSearchActionButton(
                 key: const Key('product_search_hub_search_ai_action'),
-                icon: Icons.auto_awesome_rounded,
+                icon: Icons.edit_note_rounded,
                 label: l10n.productSearchHubAiAction,
                 width: actionWidth,
                 onPressed: onAiPressed,

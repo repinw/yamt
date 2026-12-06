@@ -59,10 +59,12 @@ class InventoryBarcodeCandidatePickerSheet extends StatelessWidget {
         key: inventoryBarcodeCandidateSheetKey,
         decoration: BoxDecoration(
           color: colors.surface,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(AppRadius.xl),
+          ),
         ),
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(AppSpacing.xxxl),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -71,7 +73,7 @@ class InventoryBarcodeCandidatePickerSheet extends StatelessWidget {
                 title: l10n.inventoryManualAddCandidateTitle,
                 subtitle: l10n.inventoryManualAddCandidateSubtitle,
               ),
-              const SizedBox(height: AppSpacing.lg),
+              const SizedBox(height: AppSpacing.md),
               ConstrainedBox(
                 constraints: BoxConstraints(
                   maxHeight: MediaQuery.sizeOf(context).height * 0.6,
@@ -80,7 +82,7 @@ class InventoryBarcodeCandidatePickerSheet extends StatelessWidget {
                   shrinkWrap: true,
                   itemCount: candidates.length,
                   separatorBuilder: (_, _) =>
-                      const SizedBox(height: AppSpacing.sm),
+                      const SizedBox(height: AppSpacing.xs),
                   itemBuilder: (context, index) {
                     final candidate = candidates[index];
                     return _BarcodeCandidateTile(
@@ -93,7 +95,7 @@ class InventoryBarcodeCandidatePickerSheet extends StatelessWidget {
                 ),
               ),
               if (onCreateManual != null) ...[
-                const SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: AppSpacing.md),
                 OutlinedButton.icon(
                   key: const Key(
                     'inventory_barcode_candidate_create_manual_button',
@@ -127,11 +129,7 @@ class _BarcodeCandidatePickerHeader extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text(
-                title,
-                style: Theme.of(context).textTheme.titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w800),
-              ),
+              Text(title, style: Theme.of(context).textTheme.titleLarge),
               const SizedBox(height: AppSpacing.xxs * 2),
               Text(
                 subtitle,
@@ -143,7 +141,7 @@ class _BarcodeCandidatePickerHeader extends StatelessWidget {
         ),
         IconButton(
           onPressed: () => _close(context),
-          icon: Icon(Icons.close, color: colors.onSurfaceVariant),
+          icon: Icon(Icons.close_rounded, color: colors.onSurfaceVariant),
           style: IconButton.styleFrom(
             backgroundColor: colors.surfaceContainerHighest,
           ),

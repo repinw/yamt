@@ -153,10 +153,7 @@ class _ManualProductAiSearchPageState
           children: [
             Text(
               l10n.foodEstimateHeadline,
-              style: textTheme.displaySmall?.copyWith(
-                fontWeight: FontWeight.w800,
-                color: colors.ink,
-              ),
+              style: textTheme.displaySmall?.copyWith(color: colors.ink),
             ),
             Text(
               l10n.foodEstimateHint,
@@ -186,8 +183,8 @@ class _ManualProductAiSearchPageState
           voiceSearchController: _voice,
         ),
         Wrap(
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.sm,
+          spacing: AppSpacing.xs,
+          runSpacing: AppSpacing.xs,
           children: [
             for (final phrase in [
               l10n.foodEstimateChipLargePortion,
