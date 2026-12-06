@@ -224,7 +224,7 @@ class _KochmodusVoiceBarState extends ConsumerState<KochmodusVoiceBar>
                 style: textTheme.bodySmall?.copyWith(color: colors.ink),
               ),
         Row(
-          spacing: AppSpacing.sm,
+          spacing: AppSpacing.xs,
           children: [
             Expanded(
               child: FilledButton.tonalIcon(
@@ -245,13 +245,13 @@ class _KochmodusVoiceBarState extends ConsumerState<KochmodusVoiceBar>
                 key: KochmodusVoiceBar.typeKey,
                 tooltip: l10n.cookingTypeAction,
                 onPressed: () => unawaited(_type()),
-                icon: const Icon(Icons.keyboard_outlined),
+                icon: const Icon(Icons.keyboard_rounded),
               )
             else
               OutlinedButton.icon(
                 key: KochmodusVoiceBar.typeKey,
                 onPressed: () => unawaited(_type()),
-                icon: const Icon(Icons.keyboard_outlined),
+                icon: const Icon(Icons.keyboard_rounded),
                 label: Text(l10n.cookingTypeAction),
               ),
           ],

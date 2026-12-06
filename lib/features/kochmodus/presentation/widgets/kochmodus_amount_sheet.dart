@@ -2,9 +2,9 @@ import 'dart:math' show max, min;
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_line_view.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_amount_presets.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_amount_text.dart';
@@ -159,18 +159,12 @@ class _KochmodusAmountSheetState extends State<KochmodusAmountSheet> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  l10n.kochmodusAmountKicker.toUpperCase(),
-                  style: textTheme.labelMedium?.copyWith(
-                    color: colors.muted,
-                    letterSpacing: AppGraphit.kickerTracking,
-                  ),
+                  l10n.kochmodusAmountKicker,
+                  style: textTheme.labelMedium?.copyWith(color: colors.muted),
                 ),
                 Text(
                   need?.name ?? widget.line.line.text,
-                  style: textTheme.titleLarge?.copyWith(
-                    color: colors.ink,
-                    fontWeight: FontWeight.w800,
-                  ),
+                  style: textTheme.titleLarge?.copyWith(color: colors.ink),
                 ),
                 if (parsed != null)
                   Text(
@@ -184,7 +178,7 @@ class _KochmodusAmountSheetState extends State<KochmodusAmountSheet> {
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
-              spacing: AppSpacing.lg,
+              spacing: AppSpacing.md,
               children: [
                 IconButton.filledTonal(
                   key: KochmodusAmountSheet.fewerKey,
@@ -208,10 +202,9 @@ class _KochmodusAmountSheetState extends State<KochmodusAmountSheet> {
                         ),
                       ],
                       textAlign: TextAlign.center,
-                      style: textTheme.headlineMedium?.copyWith(
-                        color: colors.ink,
-                        fontWeight: FontWeight.w800,
-                      ),
+                      style: context
+                          .graphitNumberOn(textTheme.headlineMedium)
+                          ?.copyWith(color: colors.ink),
                       decoration: InputDecoration(
                         hintText: part == null
                             ? '0'

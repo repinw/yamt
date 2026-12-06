@@ -96,10 +96,7 @@ class KochmodusPortionStep extends StatelessWidget {
             children: [
               Text(
                 l10n.cookPortionTitle,
-                style: textTheme.headlineSmall?.copyWith(
-                  color: colors.ink,
-                  fontWeight: FontWeight.w800,
-                ),
+                style: textTheme.headlineSmall?.copyWith(color: colors.ink),
               ),
               for (final meal in portion.meals)
                 Padding(
@@ -128,7 +125,7 @@ class KochmodusPortionStep extends StatelessWidget {
               // push "In den Vorrat legen" off a small screen at large text.
               if (view.estimated.isNotEmpty)
                 Padding(
-                  padding: const EdgeInsets.only(top: AppSpacing.sm),
+                  padding: const EdgeInsets.only(top: AppSpacing.xs),
                   child: Row(
                     children: [
                       Expanded(
@@ -180,10 +177,7 @@ class KochmodusPortionStep extends StatelessWidget {
                 _blockText(l10n, blocks, portion),
                 key: blockKey,
                 textAlign: TextAlign.center,
-                style: textTheme.bodyMedium?.copyWith(
-                  color: colors.low,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: textTheme.bodyMedium?.copyWith(color: colors.low),
               ),
             FilledButton(
               key: toStockKey,
@@ -277,13 +271,7 @@ class _MealNutrition extends StatelessWidget {
       spacing: AppSpacing.xs,
       children: [
         if (title != null)
-          Text(
-            title,
-            style: textTheme.titleSmall?.copyWith(
-              color: colors.ink,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
+          Text(title, style: textTheme.titleSmall?.copyWith(color: colors.ink)),
         KochmodusNutritionLabel(
           eaten: meal.nutrition.perPortion(meal.count),
           per100: meal.per100,

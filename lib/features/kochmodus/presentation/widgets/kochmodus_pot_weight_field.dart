@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_portion_view.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -46,7 +47,7 @@ class KochmodusPotWeightField extends StatelessWidget {
             errorText: meal.weighedTooLow
                 ? l10n.cookWeightTooLow(emptyWeight)
                 : null,
-            suffixIcon: Icon(Icons.scale_outlined, color: colors.muted),
+            suffixIcon: Icon(Icons.scale_rounded, color: colors.muted),
           ),
           child: Text(
             gross == null
@@ -54,10 +55,9 @@ class KochmodusPotWeightField extends StatelessWidget {
                 : l10n.cookAmountGrams('$gross'),
             style: gross == null
                 ? textTheme.bodyLarge?.copyWith(color: colors.muted)
-                : textTheme.bodyLarge?.copyWith(
-                    color: colors.ink,
-                    fontWeight: FontWeight.w700,
-                  ),
+                : context
+                      .graphitRegularNumberOn(textTheme.bodyLarge)
+                      ?.copyWith(color: colors.ink),
           ),
         ),
       ),

@@ -29,15 +29,17 @@ or a meal without a recipe.
   entered, and the finished card. The change sheet (`KochmodusChangeSheet`)
   of the Portion rows. The cooking page (`KochmodusPage`)
   with its steps Töpfe, Kochen, and Portion (one row per line), the done view
-  "Guten Appetit!", the controller both pages share, the controller that
+  "Guten Appetit", the controller both pages share, the controller that
   starts, extends, and stops the timers (`KochmodusTimerController`), and the
   timer alarms.
-  "Alles bereit" and "Guten Appetit!" show the macros of the meal, and "Alles
+  "Alles bereit" and "Guten Appetit" show the macros of the meal, and "Alles
   bereit" has the food label of one portion under the card
   (`KochmodusNutritionLabel`). The done
   view takes one serving's values and its kind (portion, piece, or can) from
   the view model (`KochmodusDone`, `KochmodusServing`).
-- The guide step (`KochmodusGuideStep`) shows the instruction as a sentence in
+- The guide step (`KochmodusGuideStep`) counts its steps in the line "Schritt
+  N von M", in sentence case and without a progress bar. It shows the
+  instruction as a sentence in
   which the amounts of the lines the recipe's AI assignment gave the step stand
   marked (the line's amount in this cooking; a step that does not name a food
   keeps its sentence), the tiles under it (`KochmodusStepTiles`), and, under
@@ -390,7 +392,7 @@ or a meal without a recipe.
   from cooking opens there from "Läuft" and from `AppRoutes.homeCookRun`
   (`CookRun.needsAssigning`). Free cooking has no assigning.
 - "In den Vorrat legen" ends the run in one batch: stock, one meal per pot, and
-  the run's deletion. The done view says "Guten Appetit!", one sentence per meal
+  the run's deletion. The done view says "Guten Appetit", one sentence per meal
   (portions, pieces, or cans) with the macros per portion, piece, or container
   of each booked meal, "Das Rezept steht jetzt auch im Kochbuch." for
   free cooking saved as a recipe, "Jetzt essen", which opens the Vorrat page of

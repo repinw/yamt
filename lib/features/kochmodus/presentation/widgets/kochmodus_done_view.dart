@@ -50,15 +50,12 @@ class KochmodusDoneView extends StatelessWidget {
             child: SingleChildScrollView(
               padding: AppInsets.pageLarge,
               child: Column(
-                spacing: AppSpacing.lg,
+                spacing: AppSpacing.md,
                 children: [
                   Text(
                     l10n.kochmodusDoneTitle,
                     textAlign: TextAlign.center,
-                    style: textTheme.headlineSmall?.copyWith(
-                      color: colors.ink,
-                      fontWeight: FontWeight.w800,
-                    ),
+                    style: textTheme.headlineSmall?.copyWith(color: colors.ink),
                   ),
                   for (final meal in finished.meals)
                     _DoneMeal(meal: meal, style: sentenceStyle),
@@ -113,7 +110,7 @@ class _DoneMeal extends StatelessWidget {
     final colors = FoodLabelColors.of(context);
     final (count, name) = (meal.count, meal.name);
     return Column(
-      spacing: AppSpacing.sm,
+      spacing: AppSpacing.xs,
       children: [
         Text(
           switch (meal.serving) {

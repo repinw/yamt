@@ -6,6 +6,7 @@ import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/widgets/app_haptic_feedback.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_timer_controller.dart';
 import 'package:yamt/features/kochmodus/presentation/kochmodus_action_flow.dart';
@@ -170,7 +171,7 @@ class _TimerRow extends StatelessWidget {
         child: Row(
           spacing: AppSpacing.xs,
           children: [
-            Icon(Icons.timer_outlined, color: ink),
+            Icon(Icons.timer_rounded, color: ink),
             Expanded(
               child: Text(
                 timer.label,
@@ -189,16 +190,14 @@ class _TimerRow extends StatelessWidget {
                         '0',
                       ),
                     ),
-              style: textTheme.titleMedium?.copyWith(
-                color: ink,
-                fontWeight: FontWeight.w800,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
+              style: context
+                  .graphitNumberOn(textTheme.titleMedium)
+                  ?.copyWith(color: ink),
             ),
             _TimerAction(
               key: KochmodusTimerBar.extendKey(timer.id),
               label: l10n.kochmodusTimerExtend,
-              icon: Icons.more_time,
+              icon: Icons.more_time_rounded,
               color: ink,
               onPressed: () => unawaited(
                 KochmodusActionFlow.run(
@@ -213,7 +212,7 @@ class _TimerRow extends StatelessWidget {
             _TimerAction(
               key: KochmodusTimerBar.stopKey(timer.id),
               label: l10n.kochmodusTimerStop,
-              icon: Icons.stop,
+              icon: Icons.stop_rounded,
               color: ink,
               onPressed: () => unawaited(
                 KochmodusActionFlow.run(

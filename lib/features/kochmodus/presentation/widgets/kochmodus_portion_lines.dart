@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_controller.dart';
@@ -78,10 +77,7 @@ class KochmodusPortionLines extends StatelessWidget {
                   children: [
                     Text(
                       l10n.kochmodusNewLines(newLines.length),
-                      style: textTheme.titleSmall?.copyWith(
-                        color: colors.ink,
-                        fontWeight: FontWeight.w800,
-                      ),
+                      style: textTheme.titleSmall?.copyWith(color: colors.ink),
                     ),
                     for (final line in newLines)
                       Text(
@@ -101,14 +97,10 @@ class KochmodusPortionLines extends StatelessWidget {
             ),
           ),
         Text(
-          (pots.length > 1
-                  ? l10n.kochmodusPortionLinesSwitch
-                  : l10n.cookIngredients)
-              .toUpperCase(),
-          style: textTheme.labelMedium?.copyWith(
-            color: colors.muted,
-            letterSpacing: AppGraphit.kickerTracking,
-          ),
+          pots.length > 1
+              ? l10n.kochmodusPortionLinesSwitch
+              : l10n.cookIngredients,
+          style: textTheme.labelMedium?.copyWith(color: colors.muted),
         ),
         for (final line in portion.lines)
           KochmodusPortionLine(
