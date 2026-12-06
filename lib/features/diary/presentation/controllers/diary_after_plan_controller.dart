@@ -1,6 +1,4 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:yamt/core/provider/clock_provider.dart';
-import 'package:yamt/features/calories/domain/diary_day_status.dart';
 import 'package:yamt/features/diary/application/diary_day_plans.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_balance_card_provider.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_day_dashboard_controller.dart';
@@ -30,16 +28,7 @@ DiaryDayPlans? diaryDayPlans(Ref ref, DateTime day) {
   final card = ref.watch(diaryBalanceCardProvider(day));
   return DiaryDayPlans.of(
     data,
-    status: DiaryDayStatus.of(
-      day: data.selectedDay,
-      today: ref.watch(clockProvider)(),
-      isPreviousDayClosed: data.weekOverview.isPreviousDayClosed,
-    ),
-    // The plans of a day the dashboard holds as planned count already.
-    offerable:
-        !data.status.isPlanned &&
-        card?.practiceDay == null &&
-        card?.scheduledRestart == null,
+    offerable: card?.practiceDay == null && card?.scheduledRestart == null,
     userCounts: ref.watch(diaryAfterPlanControllerProvider),
   );
 }
