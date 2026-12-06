@@ -16,13 +16,13 @@ abstract final class CredentialFormUi {
   static const double heroBadgeSize = 88;
 
   /// The card radius.
-  static const double cardRadius = 32;
+  static const double cardRadius = AppRadius.xl;
 
   /// The field radius.
-  static const double fieldRadius = 18;
+  static const double fieldRadius = AppRadius.md;
 
   /// The button radius.
-  static const double buttonRadius = 18;
+  static const double buttonRadius = AppRadius.md;
 
   /// The social button height.
   static const double socialButtonHeight = 56;
@@ -42,77 +42,30 @@ abstract final class CredentialFormUi {
   );
 }
 
-/// Shared credential form surface decorations.
+/// Shared credential form surface decorations: flat, with a hairline.
 abstract final class CredentialFormSurfaces {
-  /// Panel.
-  static BoxDecoration panel(ColorScheme colors) {
-    return BoxDecoration(
-      color: colors.surfaceContainerLowest.withValues(alpha: 0.96),
-      borderRadius: BorderRadius.circular(CredentialFormUi.cardRadius),
-      border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.12)),
-      boxShadow: [
-        BoxShadow(
-          color: colors.shadow.withValues(alpha: 0.08),
-          blurRadius: 40,
-          offset: const Offset(0, 24),
-        ),
-      ],
-    );
-  }
-
   /// Hero badge.
   static BoxDecoration heroBadge(ColorScheme colors) {
     return BoxDecoration(
-      gradient: LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [
-          colors.primaryContainer,
-          Color.alphaBlend(
-            colors.primary.withValues(alpha: 0.22),
-            colors.primaryContainer,
-          ),
-        ],
-      ),
+      color: colors.primaryContainer,
       borderRadius: BorderRadius.circular(AppRadius.xl),
-      boxShadow: [
-        BoxShadow(
-          color: colors.primary.withValues(alpha: 0.16),
-          blurRadius: 28,
-          offset: const Offset(0, 16),
-        ),
-      ],
     );
   }
 
   /// Divider.
   static BoxDecoration divider(ColorScheme colors) {
     return BoxDecoration(
-      color: colors.outlineVariant.withValues(alpha: 0.22),
-      borderRadius: BorderRadius.circular(999),
+      color: colors.outlineVariant,
+      borderRadius: BorderRadius.circular(AppRadius.pill),
     );
   }
 
   /// Editorial aside.
   static BoxDecoration editorialAside(ColorScheme colors) {
     return BoxDecoration(
-      gradient: LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [
-          colors.surfaceContainerLow.withValues(alpha: 0.9),
-          colors.surfaceContainerLowest.withValues(alpha: 0.95),
-        ],
-      ),
+      color: colors.surfaceContainerLow,
       borderRadius: BorderRadius.circular(CredentialFormUi.cardRadius),
-      border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.1)),
-      boxShadow: [
-        BoxShadow(
-          color: colors.shadow.withValues(alpha: 0.05),
-          blurRadius: 36,
-          offset: const Offset(0, 20),
-        ),
-      ],
+      border: Border.all(color: colors.outlineVariant),
     );
   }
 }
