@@ -43,7 +43,7 @@ void main() {
       expect(find.byType(EditorialAside), findsOneWidget);
       expect(find.byType(AuthHeader), findsOneWidget);
       expect(find.byType(AuthCard), findsOneWidget);
-      expect(find.text('Yamt'), findsWidgets);
+      expect(find.text('yamt'), findsWidgets);
       expect(find.text('Login with Google'), findsOneWidget);
       expect(
         find.byKey(const Key('auth_switch_to_register_button')),
