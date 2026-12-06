@@ -38,7 +38,7 @@ void main() {
     expect(icon.color, theme.colorScheme.error);
   });
 
-  testWidgets('remove dialog uses background icon color in dark theme', (
+  testWidgets('remove dialog keeps the foreground icon color in dark theme', (
     tester,
   ) async {
     final theme = ThemeData(
@@ -66,7 +66,8 @@ void main() {
     await tester.pumpAndSettle();
 
     final icon = tester.widget<Icon>(find.byIcon(Icons.delete_outline_rounded));
-    expect(icon.color, theme.colorScheme.errorContainer.withValues(alpha: 0.5));
+    // The icon sits on a surface circle, so one color reads in both themes.
+    expect(icon.color, theme.colorScheme.error);
   });
 
   testWidgets(
@@ -89,13 +90,13 @@ void main() {
       await tester.tap(find.text('Open discard reason'));
       await tester.pumpAndSettle();
 
-      final icon = tester.widget<Icon>(find.byIcon(Icons.event_busy_outlined));
+      final icon = tester.widget<Icon>(find.byIcon(Icons.event_busy_rounded));
       expect(icon.color, theme.colorScheme.error);
     },
   );
 
   testWidgets(
-    'discard reason dialog uses background icon color in dark theme',
+    'discard reason dialog keeps the foreground icon color in dark theme',
     (tester) async {
       final theme = ThemeData(
         colorScheme: ColorScheme.fromSeed(
@@ -117,11 +118,9 @@ void main() {
       await tester.tap(find.text('Open discard reason'));
       await tester.pumpAndSettle();
 
-      final icon = tester.widget<Icon>(find.byIcon(Icons.event_busy_outlined));
-      expect(
-        icon.color,
-        theme.colorScheme.errorContainer.withValues(alpha: 0.34),
-      );
+      final icon = tester.widget<Icon>(find.byIcon(Icons.event_busy_rounded));
+      // The icon sits on a surface circle, so one color reads in both themes.
+      expect(icon.color, theme.colorScheme.error);
     },
   );
 }
