@@ -20,7 +20,7 @@ void main() {
       200,
     );
 
-    final row = PreparedMealEditRow.ofComponent(rice, available: 800);
+    final row = PreparedMealEditRow.ofComponent(rice, index: 0, available: 800);
     final doubled = row.withAmount(400);
 
     expect(row.eaten.kcal, 700);
@@ -43,7 +43,7 @@ void main() {
       nutrition: riceLabelTestData,
     );
 
-    final row = PreparedMealEditRow.ofItem(eggs, 2)!;
+    final row = PreparedMealEditRow.ofItem(eggs, 2, 1)!;
     final stored = PreparedMealEditRow.ofComponent(
       buildPreparedMealComponent(
         item: eggs,
@@ -51,6 +51,7 @@ void main() {
         usedUnit: InventoryAmountUnit.piece,
         nutrition: riceLabelTestData,
       ),
+      index: 0,
     );
 
     expect(row.eaten.kcal, stored.eaten.kcal);
@@ -79,7 +80,7 @@ void main() {
         final item = buns(progress: progress);
         final pieces = progress ? 3000 : 3;
 
-        final row = PreparedMealEditRow.ofItem(item, pieces)!;
+        final row = PreparedMealEditRow.ofItem(item, pieces, 1)!;
         final stored = PreparedMealEditRow.ofComponent(
           buildPreparedMealComponent(
             item: item,
@@ -87,6 +88,7 @@ void main() {
             usedUnit: InventoryAmountUnit.piece,
             nutrition: riceLabelTestData,
           ),
+          index: 0,
         );
 
         // 3 pieces of 60 g are 180 g of a 350 kcal food.
@@ -99,7 +101,7 @@ void main() {
         final item = buns(progress: progress);
         final one = progress ? 1000 : 1;
 
-        final row = PreparedMealEditRow.ofItem(item, one)!;
+        final row = PreparedMealEditRow.ofItem(item, one, 1)!;
 
         expect(row.eaten.kcal, closeTo(210, 1e-6));
         expect(row.withAmount(one * 2).eaten.kcal, closeTo(420, 1e-6));

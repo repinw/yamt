@@ -58,6 +58,8 @@ class PreparedMealItemInput {
     required this.usedAmount,
     this.manualNutrition,
     this.addedForMeal = false,
+    this.componentIndex,
+    this.isNewFood = false,
   });
 
   /// The item id.
@@ -72,6 +74,16 @@ class PreparedMealItemInput {
   /// Whether the item was added to the Vorrat only for this meal, such as a
   /// food found by search while combining.
   final bool addedForMeal;
+
+  /// Index in the edited meal's foods of the food this input continues, when
+  /// the caller knows it. Without it, the input continues the first food of
+  /// its item that no earlier input took.
+  final int? componentIndex;
+
+  /// Whether the input is a food that joins the meal, never the continuation
+  /// of one of its foods, even when the meal holds a food of the same item
+  /// that no input continues.
+  final bool isNewFood;
 }
 
 /// Carries built inventory and meal changes before persistence.

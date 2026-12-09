@@ -3,7 +3,6 @@ import 'dart:typed_data';
 import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/constants/app_food_label_constants.dart';
 import 'package:yamt/core/data/local_image_asset_ref.dart';
 import 'package:yamt/core/data/local_image_store_provider.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
@@ -15,17 +14,15 @@ import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_rows.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_rules.dart';
 import 'package:yamt/features/inventory/presentation/controllers/inventory_item_combine_controller.dart';
-import 'package:yamt/features/inventory/presentation/inventory_amount_unit_l10n.dart';
 import 'package:yamt/features/inventory/presentation/inventory_combine_pick_page.dart';
 import 'package:yamt/features/inventory/presentation/models/inventory_list_entry.dart';
 import 'package:yamt/features/inventory/presentation/models/prepared_meal_edit_draft.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_combine_food_row.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_framed_box.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_meal_portions_row.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_meal_table.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_scaffold.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_ruler.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_text_link.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/prepared_meal_edit_food_row.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/prepared_meal_edit_header.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/prepared_meal_edit_open_rows.dart';
 import 'package:yamt/features/inventory/presentation/widgets/prepared_meals/prepared_meal_image_picker_field.dart';
@@ -62,9 +59,15 @@ class PreparedMealEditPage extends ConsumerStatefulWidget {
   /// Key of the link that adds foods from the stock.
   static const addKey = Key('prepared_meal_edit_add');
 
-  /// Key of the x that takes the food of the Vorrat item [itemId] out.
-  static ValueKey<String> removeKey(String itemId) =>
-      ValueKey<String>('prepared_meal_edit_remove_$itemId');
+  /// Key of the x that takes a food of the Vorrat item [itemId] out. A meal
+  /// can hold one item as several foods: [occurrence] counts them in the
+  /// order of the rows, from 0.
+  static ValueKey<String> removeKey(String itemId, {int occurrence = 0}) =>
+      ValueKey<String>(
+        occurrence == 0
+            ? 'prepared_meal_edit_remove_$itemId'
+            : 'prepared_meal_edit_remove_$itemId#$occurrence',
+      );
 
   /// The meal.
   final PreparedMeal meal;
@@ -80,7 +83,10 @@ class _PreparedMealEditPageState extends ConsumerState<PreparedMealEditPage>
   late int _portions = widget.meal.totalPortions;
   late List<PreparedMealEditRow> _rows;
   List<String> _deletedRows = const <String>[];
-  String? _openId;
+  // What each removed row's Vorrat item could give a row that joins again.
+  Map<String, int> _reach = const {};
+  late int _nextRowId = _meal.components.length;
+  int? _openId;
   var _imageChanged = false;
   Uint8List? _imageBytes;
 
@@ -93,9 +99,10 @@ class _PreparedMealEditPageState extends ConsumerState<PreparedMealEditPage>
     super.initState();
     final items = ref.read(inventoryItemsProvider).value ?? [];
     _rows = [
-      for (final component in _meal.components)
+      for (final (index, component) in _meal.components.indexed)
         PreparedMealEditRow.ofComponent(
           component,
+          index: index,
           available: _available(items, component.inventoryItemId),
         ),
     ];
@@ -120,9 +127,13 @@ class _PreparedMealEditPageState extends ConsumerState<PreparedMealEditPage>
     final nutrition = EatMealNutrition.combine([
       for (final row in _rows) row.food,
     ]);
-    // The rows the meal keeps: removed foods open theirs again.
-    final rowsMeal = _meal.withEditedRows(
-      keptItemIds: {for (final row in _rows) row.itemId},
+    // The rows the meal keeps: removed foods open theirs again. The save
+    // pairs the same inputs with the foods the same way.
+    final inputs = [for (final row in _rows) row.input];
+    final rowsMeal = _meal.withEditedInputs(
+      inputItemIds: [for (final input in inputs) input.itemId],
+      pinned: [for (final input in inputs) input.componentIndex],
+      added: [for (final input in inputs) input.isNewFood],
       deletedRows: _deletedRows,
     );
     final keepsIngredients =
@@ -170,7 +181,8 @@ class _PreparedMealEditPageState extends ConsumerState<PreparedMealEditPage>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (final row in _rows) _rowOf(row, l10n),
+              for (final (position, row) in _rows.indexed)
+                _rowOf(row, _rows.occurrenceAt(position)),
               PreparedMealEditOpenRows(
                 openRows: rowsMeal.pendingRecipeIngredients,
                 ignoredRows: rowsMeal.ignoredPendingRecipeIngredients,
@@ -195,54 +207,37 @@ class _PreparedMealEditPageState extends ConsumerState<PreparedMealEditPage>
     );
   }
 
-  Widget _rowOf(PreparedMealEditRow row, AppLocalizations l10n) {
-    final canEdit = !_isLocked && row.hasRuler;
-    return EatCombineFoodRow(
-      key: ValueKey<String>(row.itemId),
-      name: row.name,
-      amount: l10n.inventoryEatSheetAmountWithUnit(
-        '${row.amount}',
-        row.unit.localizedName(l10n),
+  Widget _rowOf(PreparedMealEditRow row, int occurrence) {
+    return PreparedMealEditFoodRow(
+      key: ValueKey<int>(row.id),
+      row: row,
+      removeKey: PreparedMealEditPage.removeKey(
+        row.itemId,
+        occurrence: occurrence,
       ),
-      kcal: switch (row.eaten.kcal) {
-        final kcal? => l10n.eatPageKcal(kcal.round()),
-        null => null,
-      },
-      isOpen: _openId == row.itemId,
-      onTap: () =>
-          setState(() => _openId = _openId == row.itemId ? null : row.itemId),
-      removeKey: PreparedMealEditPage.removeKey(row.itemId),
-      onRemove: _isLocked
+      isOpen: _openId == row.id,
+      onTap: () => setState(() => _openId = _openId == row.id ? null : row.id),
+      onRemove: _isLocked ? null : () => _remove(row.id),
+      onAmountChanged: _isLocked
           ? null
-          : () => setState(
-              () => _rows = [
-                for (final other in _rows)
-                  if (other.itemId != row.itemId) other,
-              ],
-            ),
-      ruler: canEdit
-          ? EatRuler(
-              value: row.amount.toDouble(),
-              max: row.maxAmount.toDouble(),
-              step: AppFoodLabel.mealRulerStep,
-              marks: const <EatRulerMark>[],
-              onChanged: (value) => _setAmount(row.itemId, value.round()),
-            )
-          : null,
+          : (amount) => _setAmount(row.id, amount),
     );
+  }
+
+  void _remove(int rowId) {
+    final removed = _rows.firstWhere((row) => row.id == rowId);
+    setState(() {
+      _rows = _rows.withoutRow(rowId);
+      _reach = {..._reach, removed.itemId: removed.stockReach};
+    });
   }
 
   void _deleteRow(String row) {
     setState(() => _deletedRows = [..._deletedRows, row]);
   }
 
-  void _setAmount(String itemId, int amount) {
-    setState(() {
-      _rows = [
-        for (final row in _rows)
-          if (row.itemId == itemId) row.withAmount(amount) else row,
-      ];
-    });
+  void _setAmount(int rowId, int amount) {
+    setState(() => _rows = _rows.withAmountAt(rowId, amount));
   }
 
   /// Picks more foods from the stock; each joins with its default amount.
@@ -263,7 +258,12 @@ class _PreparedMealEditPageState extends ConsumerState<PreparedMealEditPage>
         ..._rows,
         for (final item in picked)
           if (defaultMealFoodAmount(item) case final amount?)
-            ?PreparedMealEditRow.ofItem(item, amount),
+            ?PreparedMealEditRow.ofItem(
+              item,
+              amount,
+              _nextRowId++,
+              reach: _reach[item.id],
+            ),
       ];
     });
   }

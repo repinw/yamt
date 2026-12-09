@@ -4,13 +4,7 @@ import 'package:yamt/features/inventory/application/'
     'prepared_meal_mutation_models.dart';
 import 'package:yamt/features/inventory/application/'
     'prepared_meal_mutation_service.dart';
-import 'package:yamt/features/inventory/data/'
-    'inventory_activity_event_repository.dart';
-import 'package:yamt/features/inventory/data/'
-    'inventory_discard_event_repository.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
-import 'package:yamt/features/inventory/domain/inventory_activity_event.dart';
-import 'package:yamt/features/inventory/domain/inventory_discard_event.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_component.dart';
@@ -18,7 +12,7 @@ import 'package:yamt/features/inventory/domain/prepared_meal_rules.dart';
 import 'package:yamt/features/recipes/application/template_ingredient_parser.dart';
 
 import '../../../helpers/fake_prepared_meal_repository.dart';
-import '../../../helpers/inventory_item_whole_list_writes.dart';
+import '../../../helpers/prepared_meal_service_fakes.dart';
 
 final _cookedAt = DateTime.utc(2026, 10, 10, 18);
 final _now = DateTime.utc(2026, 10, 10, 19);
@@ -349,14 +343,14 @@ class _World {
          meals: [meal],
          writeResults: mealWrites,
        ),
-       _items = _Items([
+       _items = StoredInventoryItems([
          // The rice of the meal is already taken from the Vorrat.
          _item('rice', 'Reis', grams: 850, kcal: 130.3),
          _item('chicken', chickenName, grams: chickenGrams, kcal: 165.7),
        ]);
 
   final FakePreparedMealRepository _meals;
-  final _Items _items;
+  final StoredInventoryItems _items;
 
   PreparedMeal get meal => _meals.meals.single;
 
@@ -369,8 +363,8 @@ class _World {
     queue: SerializedMutationQueue(),
     meals: _meals,
     inventory: _items,
-    discardEvents: _NoDiscardEvents(),
-    activity: _NoActivity(),
+    discardEvents: NoDiscardEvents(),
+    activity: NoActivityEvents(),
     actor: null,
     ingredientParser: const TemplateIngredientParser(),
     clock: () => _now,
@@ -384,48 +378,4 @@ extension on PreparedMealMutationService {
         ingredient: row,
         inventoryItemIds: [itemId],
       );
-}
-
-class _Items with InventoryItemWholeListWrites {
-  new(this.items);
-
-  List<InventoryItem> items;
-
-  @override
-  Stream<List<InventoryItem>> watchAll() => Stream.value(items);
-
-  @override
-  Future<List<InventoryItem>> readAll() async => List.of(items);
-
-  @override
-  Future<bool> replaceItems(List<InventoryItem> items) async {
-    this.items = List.of(items);
-    return true;
-  }
-
-  @override
-  Future<bool> appendAll(List<InventoryItem> items) async {
-    this.items = [...this.items, ...items];
-    return true;
-  }
-}
-
-class _NoActivity implements InventoryActivityEventRepository {
-  @override
-  Stream<List<InventoryActivityEvent>> watchRecent({int limit = 0}) =>
-      const Stream.empty();
-
-  @override
-  Future<bool> appendAll(List<InventoryActivityEvent> events) async => true;
-}
-
-class _NoDiscardEvents implements InventoryDiscardEventRepository {
-  @override
-  Future<List<InventoryDiscardEvent>> readAll() async => const [];
-
-  @override
-  Future<bool> saveEvent(InventoryDiscardEvent event) async => true;
-
-  @override
-  Future<bool> deleteEvent(String eventId) async => true;
 }
