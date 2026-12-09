@@ -114,4 +114,56 @@ void main() {
       throwsFormatException,
     );
   });
+
+  group('stock link', () {
+    const base = ShoppingListItem(
+      id: 'item-1',
+      name: 'Vollmilch',
+      normalizedName: 'vollmilch',
+      normalizedBrand: '',
+      quantity: 1,
+      estimatedUnitPrice: 0,
+    );
+
+    test('item id and image survive the round trip', () {
+      final item = base.copyWith(
+        stock: (itemId: 'v1', imageUrl: 'https://x.test/m.jpg'),
+      );
+
+      final json = item.toJson();
+      final decoded = ShoppingListItem.fromJson(json);
+
+      expect(json['inventory_item_id'], 'v1');
+      expect(json['image_url'], 'https://x.test/m.jpg');
+      expect(decoded.stock, (itemId: 'v1', imageUrl: 'https://x.test/m.jpg'));
+    });
+
+    test('an item id without an image is a link without an image', () {
+      final decoded = ShoppingListItem.fromJson(
+        base.copyWith(stock: (itemId: 'v1', imageUrl: null)).toJson(),
+      );
+
+      expect(decoded.stock, (itemId: 'v1', imageUrl: null));
+    });
+
+    test('an entry typed by hand has no link', () {
+      final json = base.toJson();
+
+      expect(json['inventory_item_id'], isNull);
+      expect(json['image_url'], isNull);
+      expect(ShoppingListItem.fromJson(json).stock, isNull);
+    });
+
+    test('fromJson throws on an image without an item id', () {
+      final json = {...base.toJson(), 'image_url': 'https://x.test/m.jpg'};
+
+      expect(() => ShoppingListItem.fromJson(json), throwsFormatException);
+    });
+
+    test('copyWith keeps the link when none is given', () {
+      final item = base.copyWith(stock: (itemId: 'v1', imageUrl: null));
+
+      expect(item.copyWith(quantity: 3).stock, (itemId: 'v1', imageUrl: null));
+    });
+  });
 }

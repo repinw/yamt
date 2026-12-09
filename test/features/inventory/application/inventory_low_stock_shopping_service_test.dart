@@ -207,6 +207,29 @@ void main() {
       expect(saved.isOpen, isTrue);
     });
 
+    test('ties the entry to the item with its image (K89)', () async {
+      final item = _pack('a', 125).copyWith(imageUrl: 'https://x.test/q.jpg');
+      final h = _Harness(vorratAfter: [item]);
+
+      await h.service.addToList(item);
+
+      expect(h.list.savedItems.single.stock, (
+        itemId: 'a',
+        imageUrl: 'https://x.test/q.jpg',
+      ));
+    });
+
+    test(
+      'an item without an image gives a link without an image (K89)',
+      () async {
+        final h = _Harness(vorratAfter: [_pack('a', 125)]);
+
+        await h.service.addToList(_pack('a', 125));
+
+        expect(h.list.savedItems.single.stock, (itemId: 'a', imageUrl: null));
+      },
+    );
+
     test('a failed save throws', () async {
       final h = _Harness(vorratAfter: [_pack('a', 125)]);
       h.list.saveAllShouldFail = true;

@@ -3,6 +3,7 @@ import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_addition.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_planned_meal.dart';
+import 'package:yamt/features/shoppinglist/domain/shopping_stock_images.dart';
 
 const _addition = ShoppingListAddition();
 
@@ -61,6 +62,36 @@ Map<String, int> _addMilch(List<ShoppingListItem> items, {String? brand}) => {
 };
 
 void main() {
+  group('mergeAddedItems', () {
+    ShoppingListAddInput input(String name, int quantity) => _addition
+        .parseAddItemInput(
+          name: name,
+          quantity: quantity,
+          estimatedUnitPrice: 0,
+        )!;
+
+    test('merges several additions into existing entries', () {
+      final result = _addition.mergeAddedItems(
+        [_milk(quantity: 1)],
+        [input('milk', 2), input('Milk', 3)],
+      );
+
+      expect(result, hasLength(1));
+      expect(result.single.quantity, 6);
+    });
+
+    test('gives every new entry its own id', () {
+      final result = _addition.mergeAddedItems(
+        const [],
+        [input('Bread', 1), input('Eggs', 2)],
+      );
+
+      expect(result.map((i) => i.name), ['Bread', 'Eggs']);
+      expect(result.map((i) => i.id).toSet(), hasLength(2));
+    });
+  });
+
+  _stockMergeTests();
   test('among entries of the name, one still to buy is raised, not a '
       'ticked-off one', () {
     final result = _addMilch([
@@ -206,6 +237,91 @@ void main() {
       day: DateTime(2026, 11, 20),
       mealType: MealType.lunch,
     ));
+  });
+}
+
+ShoppingListItem _mergeStock(
+  ShoppingListItem current,
+  ShoppingStockLink? added,
+) => _addition
+    .mergeAddedItem(
+      previousItems: [current],
+      input: _addition.parseAddItemInput(
+        name: 'Milk',
+        quantity: 1,
+        estimatedUnitPrice: 0,
+        stock: added,
+      )!,
+      generatedId: 'new',
+    )
+    .single;
+
+const ShoppingStockLink _linkWithImage = (
+  itemId: 'v1',
+  imageUrl: 'https://x.test/a.jpg',
+);
+const ShoppingStockLink _otherLinkWithImage = (
+  itemId: 'v2',
+  imageUrl: 'https://x.test/b.jpg',
+);
+const ShoppingStockLink _linkWithoutImage = (itemId: 'v3', imageUrl: null);
+
+void _stockMergeTests() {
+  group('the Vorrat link of a merged entry', () {
+    test('an entry typed by hand takes the link and image of the addition', () {
+      final merged = _mergeStock(_milk(quantity: 1), _linkWithImage);
+
+      expect(merged.stock, _linkWithImage);
+      expect(merged.quantity, 2);
+    });
+
+    test('an entry with a link but no image takes the addition link', () {
+      final current = _milk(quantity: 1).copyWith(stock: _linkWithoutImage);
+
+      expect(_mergeStock(current, _linkWithImage).stock, _linkWithImage);
+    });
+
+    test('K93: an entry with an image keeps link A when item B is put on '
+        'again, and then follows the new image of A', () {
+      final current = _milk(quantity: 1).copyWith(stock: _linkWithImage);
+
+      final merged = _mergeStock(current, _otherLinkWithImage);
+
+      expect(merged.stock, _linkWithImage);
+      expect(
+        shoppingItemImage(merged, {
+          _linkWithImage.itemId: 'https://x.test/a-new.jpg',
+        }),
+        'https://x.test/a-new.jpg',
+      );
+    });
+
+    test('an addition without a link leaves the entry as it is', () {
+      expect(_mergeStock(_milk(quantity: 1), null).stock, isNull);
+      final tied = _milk(quantity: 1).copyWith(stock: _linkWithImage);
+      expect(_mergeStock(tied, null).stock, _linkWithImage);
+    });
+
+    test('an entry that comes back without an image takes the link', () {
+      final done = _milk(quantity: 1, isDone: true);
+
+      expect(_mergeStock(done, _linkWithImage).stock, _linkWithImage);
+    });
+
+    test('a new entry carries the link of the addition', () {
+      final items = _addition.mergeAddedItem(
+        previousItems: const [],
+        input: _addition.parseAddItemInput(
+          name: 'Milk',
+          quantity: 1,
+          estimatedUnitPrice: 0,
+          stock: _linkWithImage,
+        )!,
+        generatedId: 'new',
+      );
+
+      expect(items.single.stock, _linkWithImage);
+    });
   });
 }
 

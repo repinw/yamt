@@ -176,4 +176,85 @@ void main() {
     expect(needs.first.inMilliliters, isTrue);
     expect(needs.any((need) => need.isPartial), isFalse);
   });
+
+  group('the Vorrat link of a need (K89)', () {
+    InventoryItem stocked(String id, {String? imageUrl}) =>
+        InventoryItem.create(
+          id: id,
+          name: id,
+          brand: 'Brand',
+          imageUrl: imageUrl,
+          entryDate: DateTime(2026, 9),
+          storeName: 'Rewe',
+          quantity: 1,
+          initialAmount: 1000,
+          amountUnit: InventoryAmountUnit.gram,
+        );
+
+    test('a plan made from a Vorrat item carries its id and image', () {
+      final needs = inventoryShoppingPlanNeeds(
+        [_plan('half')],
+        _demand({'half': 0.5}),
+        [stocked('item', imageUrl: 'https://x.test/i.jpg')],
+      );
+
+      expect(needs.single.stock, (
+        itemId: 'item',
+        imageUrl: 'https://x.test/i.jpg',
+      ));
+    });
+
+    test('an item without an image gives a link without an image', () {
+      final needs = inventoryShoppingPlanNeeds(
+        [_plan('half')],
+        _demand({'half': 0.5}),
+        [stocked('item'), stocked('other', imageUrl: 'https://x.test/o.jpg')],
+      );
+
+      expect(needs.single.stock, (itemId: 'item', imageUrl: null));
+    });
+
+    test('a plan whose Vorrat item is gone has no link', () {
+      final needs = inventoryShoppingPlanNeeds(
+        [_plan('half')],
+        _demand({'half': 0.5}),
+        [stocked('other', imageUrl: 'https://x.test/o.jpg')],
+      );
+
+      expect(needs.single.stock, isNull);
+    });
+
+    test('a missing recipe ingredient carries the link of its item', () {
+      final needs = inventoryShoppingPlanNeeds(
+        [_recipePlan()],
+        _demand(
+          {'recipe': 0.5},
+          missingIngredientsByPlanId: {
+            'recipe': {'flour': 150},
+          },
+        ),
+        [stocked('flour', imageUrl: 'https://x.test/f.jpg')],
+      );
+
+      expect(needs.single.stock, (
+        itemId: 'flour',
+        imageUrl: 'https://x.test/f.jpg',
+      ));
+    });
+
+    test('an ingredient without a Vorrat item has no link', () {
+      final needs = inventoryShoppingPlanNeeds(
+        [_recipePlan()],
+        _demand(
+          {'recipe': 1},
+          unstockedIngredientsByPlanId: {
+            'recipe': [(name: 'Milch', amount: 150, inMilliliters: true)],
+          },
+        ),
+        [stocked('item', imageUrl: 'https://x.test/i.jpg')],
+      );
+
+      expect(needs.single.stock, isNull);
+    });
+  });
 }

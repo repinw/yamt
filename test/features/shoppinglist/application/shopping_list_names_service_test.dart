@@ -324,4 +324,54 @@ void main() {
       expect(item.sources, ['run-1']);
     },
   );
+
+  group('the Vorrat link (K89)', () {
+    const link = (itemId: 'v1', imageUrl: 'https://x.test/m.jpg');
+
+    ShoppingListNamesService serviceOn(FakeShoppingListRepository repository) =>
+        ShoppingListNamesService(repository, ShoppingListWriter(repository));
+
+    test('add stores the link on a new entry', () async {
+      final repository = FakeShoppingListRepository();
+      addTearDown(repository.dispose);
+
+      await serviceOn(repository).add('Vollmilch', brand: 'Arla', stock: link);
+
+      expect(repository.savedItems.single.stock, link);
+    });
+
+    test('add without a link stores none', () async {
+      final repository = FakeShoppingListRepository();
+      addTearDown(repository.dispose);
+
+      await serviceOn(repository).add('Vollmilch');
+
+      expect(repository.savedItems.single.stock, isNull);
+    });
+
+    test('add on an open entry without an image takes the link and raises '
+        'the count', () async {
+      final repository = FakeShoppingListRepository(
+        initialItems: [_entry('Vollmilch')],
+      );
+      addTearDown(repository.dispose);
+
+      await serviceOn(repository).add('Vollmilch', stock: link);
+
+      final item = repository.savedItems.single;
+      expect((item.quantity, item.stock), (2, link));
+    });
+
+    test('add on an open entry with an image keeps that image', () async {
+      const kept = (itemId: 'v2', imageUrl: 'https://x.test/old.jpg');
+      final repository = FakeShoppingListRepository(
+        initialItems: [_entry('Vollmilch').copyWith(stock: kept)],
+      );
+      addTearDown(repository.dispose);
+
+      await serviceOn(repository).add('Vollmilch', stock: link);
+
+      expect(repository.savedItems.single.stock, kept);
+    });
+  });
 }
