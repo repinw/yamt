@@ -2626,7 +2626,7 @@
       }
     }
   },
-  "caloriesProteinShortLetter": "P",
+  "caloriesProteinShortLetter": "E",
   "caloriesCarbsShortLetter": "K",
   "caloriesFatShortLetter": "F",
   "shoppingListPlanNeedMissing": "{amount} fehlen",
