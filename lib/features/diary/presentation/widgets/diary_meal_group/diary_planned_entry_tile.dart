@@ -9,7 +9,9 @@ import 'package:yamt/features/diary/presentation/widgets/diary_meals_section_key
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// One plan: a faded food row in a dashed frame in the plan color, so it
-/// reads as not eaten yet, with a check button once its day has come.
+/// reads as not eaten yet, with a check button once its day has come. The
+/// frame reaches past the row on both sides, so the row's content and its
+/// macro columns stand where those of an eaten row stand.
 class DiaryPlannedEntryTile extends StatelessWidget {
   /// Creates the row for [plan].
   const new({
@@ -42,42 +44,39 @@ class DiaryPlannedEntryTile extends StatelessWidget {
     return CustomPaint(
       key: DiaryMealsSectionKeys.plannedEntryTile(plan.id),
       foregroundPainter: _DashedFramePainter(FoodLabelColors.of(context).plan),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-        child: Row(
-          children: [
-            Expanded(
-              // One node, so a screen reader names the row a plan.
-              child: MergeSemantics(
-                child: Semantics(
-                  label: l10n.diaryPlanSemanticsLabel,
-                  child: Opacity(
-                    opacity: AppGraphit.pendingRowOpacity,
-                    child: DiaryMealEntryTile(
-                      entry: plan,
-                      onTap: onTap,
-                      portionText: portionText,
-                      // Too few portions left matters more than the
-                      // meal prep mark.
-                      tag: isShort
-                          ? const _ShortTag()
-                          : plan.isPreparedMeal
-                          ? const _MealPrepTag()
-                          : null,
-                    ),
+      child: Row(
+        children: [
+          Expanded(
+            // One node, so a screen reader names the row a plan.
+            child: MergeSemantics(
+              child: Semantics(
+                label: l10n.diaryPlanSemanticsLabel,
+                child: Opacity(
+                  opacity: AppGraphit.pendingRowOpacity,
+                  child: DiaryMealEntryTile(
+                    entry: plan,
+                    onTap: onTap,
+                    portionText: portionText,
+                    // Too few portions left matters more than the
+                    // meal prep mark.
+                    tag: isShort
+                        ? const _ShortTag()
+                        : plan.isPreparedMeal
+                        ? const _MealPrepTag()
+                        : null,
                   ),
                 ),
               ),
             ),
-            if (onAccept case final accept?)
-              IconButton.filledTonal(
-                key: DiaryMealsSectionKeys.planAcceptButton(plan.id),
-                tooltip: l10n.diaryPlanAcceptAction,
-                onPressed: accept,
-                icon: const Icon(Icons.check_rounded),
-              ),
-          ],
-        ),
+          ),
+          if (onAccept case final accept?)
+            IconButton.filledTonal(
+              key: DiaryMealsSectionKeys.planAcceptButton(plan.id),
+              tooltip: l10n.diaryPlanAcceptAction,
+              onPressed: accept,
+              icon: const Icon(Icons.check_rounded),
+            ),
+        ],
       ),
     );
   }
@@ -125,9 +124,15 @@ class _DashedFramePainter extends CustomPainter {
       ..strokeWidth = AppGraphit.dashedFrameWidth;
     final frame = Path()
       ..addRRect(
-        // Inside the row, so the frames of two rows never touch.
+        // Wider than the row, so the content keeps the place of an eaten
+        // row; the frames of two rows never touch.
         RRect.fromRectAndRadius(
-          (Offset.zero & size).deflate(AppGraphit.dashedFrameWidth / 2),
+          Rect.fromLTRB(
+            -AppSpacing.xs,
+            0,
+            size.width + AppSpacing.xs,
+            size.height,
+          ).deflate(AppGraphit.dashedFrameWidth / 2),
           const Radius.circular(AppRadius.md),
         ),
       );
