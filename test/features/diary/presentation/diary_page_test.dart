@@ -1345,7 +1345,9 @@ void main() {
   testWidgets('moves calendar today at midnight while the diary is open', (
     tester,
   ) async {
-    var now = selectedDay.add(const Duration(hours: 23, minutes: 59));
+    // One minute before midnight on the clock: 23 h 59 min after the start
+    // of the day would miss it on a day with a clock change.
+    var now = DateTime(2026, 4, 27, 23, 59);
     final container = await _pumpDiaryPage(
       tester,
       selectedDay: selectedDay,
