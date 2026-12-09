@@ -319,8 +319,34 @@ jobs:
 
       # Building before the emulator starts keeps the build out of the drive
       # timeout below.
+      #
+      # Gradle sometimes cannot reach its plugin and Maven repositories and
+      # then reports a plugin as "not found" (Kotlin 2.4.21 in December 2026),
+      # although the same job with the same cache builds a day later. Only
+      # such a resolve failure is tried again; any other failure ends the
+      # step at once.
       - name: Build the test app
-        run: flutter build apk --debug --target=${{ matrix.target }}
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          set -o pipefail
+          log="$RUNNER_TEMP/build.log"
+          for attempt in 1 2 3; do
+            if flutter build apk --debug --target="$TARGET" 2>&1 | tee "$log"; then
+              exit 0
+            fi
+            if ! grep -qE 'was not found in any of the following sources|Could not resolve|Could not GET' "$log"; then
+              exit 1
+            fi
+            echo "Gradle could not resolve its dependencies on attempt $attempt." >&2
+            [ "$attempt" -lt 3 ] || exit 1
+            # Gradle may keep a "not found" answer; the next build checks
+            # the repositories again (like --refresh-dependencies).
+            mkdir -p "$HOME/.gradle/init.d"
+            echo 'gradle.startParameter.refreshDependencies = true' \
+              >"$HOME/.gradle/init.d/refresh-dependencies.gradle"
+            sleep 30
+          done
 
       # flutter drive sometimes cannot reach the app's VM Service through the
       # adb port forward and then retries forever, although the app runs. Each
