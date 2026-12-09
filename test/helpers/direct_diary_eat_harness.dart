@@ -188,6 +188,7 @@ InventoryReceiptManualProductResult toVorratResult(InventoryItem item) =>
 Future<DirectDiaryEatApp> pumpDirectDiaryEat(
   WidgetTester tester, {
   List<InventoryItem> items = const [],
+  MemoryAppPreferences? preferences,
 }) async {
   final vorrat = FakeInventoryItemRepository(items);
   final shopping = FakeShoppingListRepository();
@@ -213,7 +214,9 @@ Future<DirectDiaryEatApp> pumpDirectDiaryEat(
       preparedMealRepositoryProvider.overrideWithValue(meals),
       shoppingListRepositoryProvider.overrideWithValue(shopping),
       shoppingShelfChoiceRepositoryProvider.overrideWithValue(shelves),
-      appPreferencesProvider.overrideWithValue(MemoryAppPreferences()),
+      appPreferencesProvider.overrideWithValue(
+        preferences ?? MemoryAppPreferences(),
+      ),
       globalBarcodeCandidateRepositoryProvider.overrideWithValue(
         FakeGlobalBarcodeCandidateRepository(),
       ),
@@ -328,6 +331,24 @@ Future<void> eatStraightIntoDiary(
     await tester.tap(no);
     await settleDirectEat(tester);
   }
+}
+
+/// Eats [result] straight into the diary like [eatStraightIntoDiary], but
+/// answers no question: a dialog that comes up stays open for the test.
+Future<void> startEatingStraightIntoDiary(
+  WidgetTester tester,
+  InventoryReceiptManualProductResult result,
+) async {
+  _pending = (context, _) async {
+    await completeProductSearchHubResult(
+      context: context,
+      args: const ProductSearchHubRouteArgs.diary(),
+      sourceKey: 'direct-eat',
+      result: result,
+    );
+  };
+  await tester.tap(find.byKey(const Key('direct_eat_run')));
+  await settleDirectEat(tester);
 }
 
 /// Puts [result] into the Vorrat, the way "In den Vorrat" does.
