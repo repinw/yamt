@@ -44,6 +44,21 @@ void main() {
     expect(hits.first.source, ShoppingAddHitSource.saved);
   });
 
+  test('a suggestion keeps the Vorrat item it comes from', () {
+    const link = (itemId: 'v1', imageUrl: 'https://x.test/m.jpg');
+    final hits = shoppingAddHits(
+      'pete',
+      items: const [],
+      suggestions: const [
+        ShoppingSuggestion(name: 'Petersilie', stock: link),
+        ShoppingSuggestion(name: 'Petersilienwurzel'),
+      ],
+    );
+
+    expect(hits.first.stock, link);
+    expect(hits.last.stock, isNull);
+  });
+
   test('a suggestion keeps the planned meal it is for', () {
     final dinner = (day: DateTime(2026, 11, 17), mealType: MealType.dinner);
     final hits = shoppingAddHits(

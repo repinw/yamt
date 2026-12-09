@@ -122,6 +122,40 @@ void main() {
       expect(merged.last.plannedFor, isNull);
     });
 
+    test('a plan need takes its own Vorrat link, not the one of the stock '
+        'suggestion', () {
+      const link = (itemId: 'v1', imageUrl: 'https://x.test/m.jpg');
+      final merged = shoppingSuggestionsWithPlan(
+        [
+          (
+            day: wednesday,
+            mealType: MealType.breakfast,
+            needs: [
+              ShoppingPlanNeed(
+                name: 'Oats',
+                stock: link,
+                day: wednesday,
+                mealType: MealType.breakfast,
+                amount: 100,
+                inMilliliters: false,
+                isPartial: false,
+              ),
+              need('Rice', wednesday),
+            ],
+          ),
+        ],
+        const [
+          ShoppingSuggestion(
+            name: 'Oats',
+            stock: (itemId: 'v9', imageUrl: null),
+          ),
+        ],
+      );
+
+      expect(merged.first.stock, link);
+      expect(merged[1].stock, isNull);
+    });
+
     test('without plans keeps the suggestions as they are', () {
       const bread = ShoppingSuggestion(name: 'Bread');
       expect(shoppingSuggestionsWithPlan(const [], const [bread]), [bread]);

@@ -143,6 +143,23 @@ void main() {
       );
     });
 
+    test('a pick carries the Vorrat item of the hit, none for typed text', () {
+      const link = (itemId: 'v1', imageUrl: 'https://x.test/q.jpg');
+      final offer = _offer(
+        'Qwer',
+        suggestions: const [
+          ShoppingSuggestion(name: 'Qwertz', isOutOfStock: true, stock: link),
+        ],
+      );
+
+      expect(shoppingAddPick('Qwer', offer)!.stock, link);
+      expect(shoppingAddPick('Milch', _offer('Milch'))!.stock, isNull);
+      expect(
+        shoppingAddPick('Zaubertrank', _offer('Zaubertrank'))!.stock,
+        isNull,
+      );
+    });
+
     test('the first hit keeps its brand and its planned meal', () {
       final offer = _offer(
         'Qwer',

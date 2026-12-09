@@ -14,6 +14,7 @@ InventoryItem _item(
   int initial = 1000,
   int daysAgo = 1,
   bool deposit = false,
+  String? imageUrl,
 }) => InventoryItem.create(
   id: id,
   name: name,
@@ -27,9 +28,44 @@ InventoryItem _item(
   amountUnit: InventoryAmountUnit.milliliter,
   receiptId: receipt,
   isDeposit: deposit,
+  imageUrl: imageUrl,
 );
 
 void main() {
+  group('stockedLast (K89)', () {
+    test('is the pack with the latest entry date of the food', () {
+      final result = inventoryReplenishment([
+        _item('old', daysAgo: 10, remaining: 0, imageUrl: 'old.jpg'),
+        _item('new', daysAgo: 2, remaining: 0, imageUrl: 'new.jpg'),
+        _item('older', daysAgo: 20, remaining: 0),
+      ], _now).single;
+
+      expect(result.stockedLast.id, 'new');
+    });
+
+    test('counts a used-up pack and packs of another brand', () {
+      final result = inventoryReplenishment([
+        _item('full', daysAgo: 10),
+        _item('gone', remaining: 0, brand: 'Other'),
+      ], _now);
+
+      expect(result, isEmpty, reason: 'a full pack covers the used-up one');
+      final low = inventoryReplenishment([
+        _item('a', daysAgo: 10, remaining: 0),
+        _item('b', remaining: 0, brand: 'Other'),
+      ], _now).single;
+      expect(low.stockedLast.id, 'b');
+    });
+
+    test('of one pack is that pack', () {
+      final result = inventoryReplenishment([
+        _item('only', remaining: 0),
+      ], _now).single;
+
+      expect(result.stockedLast.id, 'only');
+    });
+  });
+
   test(
     'counts distinct receipts, not duplicate rows or package quantities',
     () {
