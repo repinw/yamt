@@ -321,7 +321,11 @@ void main() {
     addTearDown(sharedRepository.dispose);
     addTearDown(personalRepository.dispose);
 
+    // Without Firebase the auth provider fails, and Riverpod's default retry
+    // would rebuild the controller on a backoff, so the state read below
+    // could meet a rebuild in loading.
     final container = ProviderContainer(
+      retry: (_, _) => null,
       overrides: [
         preparedMealRepositoryProvider.overrideWith((ref) {
           if (usesSharedRepository) {
