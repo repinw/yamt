@@ -1,12 +1,12 @@
 import 'package:collection/collection.dart';
 import 'package:yamt/features/inventory/application/'
+    'prepared_meal_edit_components.dart';
+import 'package:yamt/features/inventory/application/'
     'prepared_meal_inventory_math.dart';
 import 'package:yamt/features/inventory/application/'
     'prepared_meal_mutation_models.dart';
-import 'package:yamt/features/inventory/application/'
-    'prepared_meal_pending_ingredients.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
-import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
+import 'package:yamt/features/inventory/domain/inventory_item_stock_changes.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_component.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_rows.dart';
@@ -16,7 +16,9 @@ import 'package:yamt/features/inventory/domain/prepared_meal_rules.dart';
 ///
 /// A food that [inputs] leaves out only loses its place in the meal: its
 /// row is open again, and its stock goes back to the Vorrat. The open or
-/// ignored [deletedRows] leave the meal.
+/// ignored [deletedRows] leave the meal. No edit fills an open row: a food
+/// keeps the row it fills, an added food fills none, and only the cook fills
+/// a row, through "Zeile füllen".
 PreparedMealBuildResult buildPreparedMealEditResult({
   required PreparedMeal currentMeal,
   required List<InventoryItem> currentItems,
@@ -30,8 +32,10 @@ PreparedMealBuildResult buildPreparedMealEditResult({
 }) {
   final trimmedName = name.trim();
   final consumedPortions = _consumedPortions(currentMeal);
-  final rowsMeal = currentMeal.withEditedRows(
-    keptItemIds: {for (final input in inputs) input.itemId},
+  final rowsMeal = currentMeal.withEditedInputs(
+    inputItemIds: [for (final input in inputs) input.itemId],
+    pinned: [for (final input in inputs) input.componentIndex],
+    added: [for (final input in inputs) input.isNewFood],
     deletedRows: deletedRows,
   );
   if (trimmedName.isEmpty ||
@@ -48,19 +52,14 @@ PreparedMealBuildResult buildPreparedMealEditResult({
     currentItems: currentItems,
     meal: currentMeal,
   );
-  final existingComponents = _componentLookup(currentMeal.components);
-  final components = _buildEditedComponents(
+  final components = buildEditedComponents(
     nextItems: nextItems,
-    existingComponents: existingComponents,
+    currentMeal: currentMeal,
     inputs: inputs,
     totalPortions: totalPortions,
     remainingPortions: nextRemainingPortions,
   );
   final nutritionTotals = components.nutritionTotals;
-  final reconciled = reconciledPendingRecipeIngredients(
-    currentMeal: rowsMeal,
-    components: components,
-  );
 
   return PreparedMealBuildResult(
     nextItems: nextItems,
@@ -79,10 +78,10 @@ PreparedMealBuildResult buildPreparedMealEditResult({
       totalProtein: nutritionTotals.totalProtein,
       totalCarbs: nutritionTotals.totalCarbs,
       totalFat: nutritionTotals.totalFat,
-      pendingRecipeIngredients: reconciled.rows,
+      pendingRecipeIngredients: rowsMeal.pendingRecipeIngredients,
       ignoredPendingRecipeIngredients: rowsMeal.ignoredPendingRecipeIngredients,
       updatedAt: now,
-      components: reconciled.components,
+      components: components,
     ),
   );
 }
@@ -133,9 +132,9 @@ PreparedMealBuildResult buildPreparedMealRestoreResult({
     meal: currentMeal,
   );
   for (final component in previous.components) {
-    _reserveInventoryAmount(
+    reserveInventoryAmount(
       nextItems: nextItems,
-      item: _findInventoryItem(nextItems, component.inventoryItemId),
+      item: findInventoryItem(nextItems, component.inventoryItemId),
       itemId: component.inventoryItemId,
       amount: remainingPreparedMealShareAmount(
         usedAmount: component.usedAmount,
@@ -145,147 +144,6 @@ PreparedMealBuildResult buildPreparedMealRestoreResult({
     );
   }
   return PreparedMealBuildResult(nextItems: nextItems, preparedMeal: restored);
-}
-
-List<PreparedMealComponent> _buildEditedComponents({
-  required List<InventoryItem> nextItems,
-  required Map<String, PreparedMealComponent> existingComponents,
-  required List<PreparedMealItemInput> inputs,
-  required int totalPortions,
-  required num remainingPortions,
-}) {
-  final seenItemIds = <String>{};
-  return [
-    for (final input in inputs)
-      _buildEditedComponent(
-        nextItems: nextItems,
-        existingComponent: existingComponents[input.itemId],
-        input: input,
-        seenItemIds: seenItemIds,
-        totalPortions: totalPortions,
-        remainingPortions: remainingPortions,
-      ),
-  ];
-}
-
-PreparedMealComponent _buildEditedComponent({
-  required List<InventoryItem> nextItems,
-  required PreparedMealComponent? existingComponent,
-  required PreparedMealItemInput input,
-  required Set<String> seenItemIds,
-  required int totalPortions,
-  required num remainingPortions,
-}) {
-  if (input.usedAmount < 1 || !seenItemIds.add(input.itemId)) {
-    throw const PreparedMealBuildException(
-      PreparedMealCreationFailureReason.invalidInput,
-    );
-  }
-
-  final inventoryItem = _findInventoryItem(nextItems, input.itemId);
-  final amountToReserve = remainingPreparedMealShareAmount(
-    usedAmount: input.usedAmount,
-    totalPortions: totalPortions,
-    remainingPortions: remainingPortions,
-  );
-  _reserveInventoryAmount(
-    nextItems: nextItems,
-    item: inventoryItem,
-    itemId: input.itemId,
-    amount: amountToReserve,
-  );
-
-  if (existingComponent != null && input.manualNutrition == null) {
-    return _scaleExistingComponent(existingComponent, input.usedAmount);
-  }
-  final sourceItem = inventoryItem;
-  if (sourceItem == null) {
-    throw const PreparedMealBuildException(
-      PreparedMealCreationFailureReason.itemUnavailable,
-    );
-  }
-  return _buildNewComponent(sourceItem: sourceItem, input: input);
-}
-
-PreparedMealComponent _buildNewComponent({
-  required InventoryItem sourceItem,
-  required PreparedMealItemInput input,
-}) {
-  final resolvedNutrition = input.manualNutrition ?? sourceItem.nutrition;
-  if (!hasCompleteNutrition(resolvedNutrition)) {
-    throw const PreparedMealBuildException(
-      PreparedMealCreationFailureReason.missingNutrition,
-    );
-  }
-
-  final sourceItemSnapshot = input.manualNutrition == null
-      ? sourceItem
-      : sourceItem.copyWith(nutrition: input.manualNutrition);
-  return buildPreparedMealComponent(
-    item: sourceItemSnapshot,
-    usedAmount: input.usedAmount,
-    usedUnit: resolveUsedUnit(sourceItemSnapshot),
-    nutrition: resolvedNutrition!,
-  );
-}
-
-void _reserveInventoryAmount({
-  required List<InventoryItem> nextItems,
-  required InventoryItem? item,
-  required String itemId,
-  required int amount,
-}) {
-  if (amount < 1) {
-    return;
-  }
-  if (item == null || amount > item.availableAmount) {
-    throw const PreparedMealBuildException(
-      PreparedMealCreationFailureReason.insufficientAmount,
-    );
-  }
-
-  final itemIndex = nextItems.indexWhere((entry) => entry.id == itemId);
-  final nextItem = item.reducedBy(amount);
-  if (itemIndex < 0 || nextItem == null) {
-    throw const PreparedMealBuildException(
-      PreparedMealCreationFailureReason.insufficientAmount,
-    );
-  }
-  nextItems[itemIndex] = nextItem;
-}
-
-PreparedMealComponent _scaleExistingComponent(
-  PreparedMealComponent component,
-  int usedAmount,
-) {
-  if (component.usedAmount < 1) {
-    return component.copyWith(usedAmount: usedAmount);
-  }
-  final multiplier = usedAmount / component.usedAmount;
-  return component.copyWith(
-    usedAmount: usedAmount,
-    totalKcal: component.totalKcal * multiplier,
-    totalProtein: component.totalProtein * multiplier,
-    totalCarbs: component.totalCarbs * multiplier,
-    totalFat: component.totalFat * multiplier,
-  );
-}
-
-Map<String, PreparedMealComponent> _componentLookup(
-  List<PreparedMealComponent> components,
-) {
-  return {
-    for (final component in components) component.inventoryItemId: component,
-  };
-}
-
-InventoryItem? _findInventoryItem(List<InventoryItem> items, String itemId) {
-  for (final item in items) {
-    if (item.id == itemId) {
-      return item;
-    }
-  }
-  return null;
 }
 
 num _consumedPortions(PreparedMeal meal) {

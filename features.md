@@ -836,9 +836,13 @@ and feature description docs. This is product-facing; architecture rules stay in
   a ruler for its amount and a remove button, the open and ignored rows,
   "+ Lebensmittel hinzufügen" (stock foods only, 100 g or ml each), the
   portions and the nutrition label of the edited meal (minimums as on the
-  item hub). Removing an
+  item hub). Two ingredients from the same Vorrat item stay two separate
+  rows, each with its own amount and x. Removing an
   ingredient only takes its food out, like its x on the detail page: the
-  ingredient comes back as an open row. The x of an open or ignored row
+  ingredient comes back as an open row. Saving never fills an open row by
+  itself, neither with a food added through "+ Lebensmittel hinzufügen" nor
+  with a raised amount; open rows are filled only through "Zutat ergänzen"
+  → "Zeile füllen". The x of an open or ignored row
   deletes the row from the meal; a meal keeps at least one ingredient or
   open row. "Rückgängig" after saving puts the meal back with its
   ingredients, rows and stock. Once portions are eaten, only name and

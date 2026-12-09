@@ -182,7 +182,8 @@ class PreparedMealEditing {
         inputs: items,
         deletedRows: deletedRows,
       );
-    } on PreparedMealBuildException {
+    } on PreparedMealBuildException catch (error) {
+      _writer.logMessage('Could not edit a prepared meal: ${error.reason}.');
       return null;
     }
   }
@@ -214,9 +215,13 @@ class PreparedMealEditing {
     for (var index = 0; index < components.length; index += 1) {
       final component = components[index];
       final input = inputs[index];
+      // A food that left and came back, or a food that moved, is a change
+      // even when item and amount look the same.
       if (component.inventoryItemId != input.itemId ||
           component.usedAmount != input.usedAmount ||
-          input.manualNutrition != null) {
+          input.manualNutrition != null ||
+          input.isNewFood ||
+          (input.componentIndex ?? index) != index) {
         return false;
       }
     }
@@ -243,7 +248,8 @@ class PreparedMealEditing {
         currentItems: currentItems,
         now: _writer.buildNow(),
       );
-    } on PreparedMealBuildException {
+    } on PreparedMealBuildException catch (error) {
+      _writer.logMessage('Could not restore a prepared meal: ${error.reason}.');
       return false;
     }
     return await _writer.saveMealsWithStock(

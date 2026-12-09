@@ -1,11 +1,4 @@
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/l10n/app_localizations_delegates.dart';
-import 'package:yamt/core/provider/firebase_firestore_provider.dart';
-import 'package:yamt/features/auth/data/auth_service.dart';
-import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_component.dart';
@@ -14,9 +7,8 @@ import 'package:yamt/features/inventory/presentation/models/'
 import 'package:yamt/features/inventory/presentation/prepared_meal_edit_page.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'prepared_meal_edit_open_rows.dart';
-import 'package:yamt/l10n/app_localizations.dart';
 
-import '../../../helpers/inventory_item_whole_list_writes.dart';
+import 'prepared_meal_edit_page_harness.dart';
 
 final _now = DateTime.utc(2026, 10, 10, 19);
 
@@ -32,15 +24,15 @@ void main() {
       findsOne,
     );
 
-    await _tap(tester, find.byKey(PreparedMealEditPage.removeKey('rice')));
+    await tapEditor(tester, find.byKey(PreparedMealEditPage.removeKey('rice')));
 
-    expect(find.byKey(const ValueKey<String>('rice')), findsNothing);
+    expect(find.byKey(PreparedMealEditPage.removeKey('rice')), findsNothing);
     expect(
       find.byKey(PreparedMealEditOpenRows.openKey('150 g Reis')),
       findsOne,
     );
 
-    await _tap(tester, find.byKey(PreparedMealEditPage.saveKey));
+    await tapEditor(tester, find.byKey(PreparedMealEditPage.saveKey));
 
     final result = results.single!;
     expect(result.items, isEmpty);
@@ -53,8 +45,11 @@ void main() {
       _meal(open: const ['Salz'], ignored: const ['Pfeffer']),
     );
 
-    await _tap(tester, find.byKey(PreparedMealEditOpenRows.deleteKey('Salz')));
-    await _tap(
+    await tapEditor(
+      tester,
+      find.byKey(PreparedMealEditOpenRows.deleteKey('Salz')),
+    );
+    await tapEditor(
       tester,
       find.byKey(PreparedMealEditOpenRows.deleteKey('Pfeffer')),
     );
@@ -64,7 +59,7 @@ void main() {
       find.byKey(PreparedMealEditOpenRows.ignoredKey('Pfeffer')),
       findsNothing,
     );
-    await _tap(tester, find.byKey(PreparedMealEditPage.saveKey));
+    await tapEditor(tester, find.byKey(PreparedMealEditPage.saveKey));
 
     final result = results.single!;
     expect(result.items.single.itemId, 'rice');
@@ -74,14 +69,14 @@ void main() {
   testWidgets('a meal needs a food or an open row to be saved', (tester) async {
     await _openEditor(tester, _meal());
 
-    await _tap(tester, find.byKey(PreparedMealEditPage.removeKey('rice')));
-    expect(_saveButton(tester).onPressed, isNotNull);
+    await tapEditor(tester, find.byKey(PreparedMealEditPage.removeKey('rice')));
+    expect(editorSaveButton(tester).onPressed, isNotNull);
 
-    await _tap(
+    await tapEditor(
       tester,
       find.byKey(PreparedMealEditOpenRows.deleteKey('150 g Reis')),
     );
-    expect(_saveButton(tester).onPressed, isNull);
+    expect(editorSaveButton(tester).onPressed, isNull);
   });
 
   testWidgets('once a portion is gone, foods and rows stay', (tester) async {
@@ -99,53 +94,10 @@ void main() {
   });
 }
 
-FilledButton _saveButton(WidgetTester tester) =>
-    tester.widget<FilledButton>(find.byKey(PreparedMealEditPage.saveKey));
-
-Future<void> _tap(WidgetTester tester, Finder finder) async {
-  await tester.ensureVisible(finder);
-  await tester.tap(finder);
-  await tester.pumpAndSettle();
-}
-
-/// Opens the editor of [meal]; the list gets what it saves.
 Future<List<PreparedMealEditResult?>> _openEditor(
   WidgetTester tester,
   PreparedMeal meal,
-) async {
-  final results = <PreparedMealEditResult?>[];
-  await tester.pumpWidget(
-    ProviderScope(
-      overrides: [
-        // Signed out: the Vorrat controller reads only the fake.
-        authStateChangesProvider.overrideWithValue(
-          const AsyncData<User?>(null),
-        ),
-        userProfileProvider.overrideWithValue(const AsyncData(null)),
-        firebaseFirestoreProvider.overrideWith((ref) => null),
-        inventoryItemRepositoryProvider.overrideWithValue(_Items()),
-      ],
-      child: MaterialApp(
-        locale: const Locale('en'),
-        localizationsDelegates: appLocalizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
-          body: Builder(
-            builder: (context) => TextButton(
-              onPressed: () async => results.add(
-                await showPreparedMealEditPage(context, meal: meal),
-              ),
-              child: const Text('edit'),
-            ),
-          ),
-        ),
-      ),
-    ),
-  );
-  await tester.tap(find.text('edit'));
-  await tester.pumpAndSettle();
-  return results;
-}
+) => openMealEditor(tester, meal, [_riceItem()]);
 
 InventoryItem _riceItem() => InventoryItem.create(
   id: 'rice',
@@ -192,20 +144,4 @@ PreparedMeal _meal({
     pendingRecipeIngredients: open,
     ignoredPendingRecipeIngredients: ignored,
   );
-}
-
-class _Items with InventoryItemWholeListWrites {
-  @override
-  Stream<List<InventoryItem>> watchAll() async* {
-    yield [_riceItem()];
-  }
-
-  @override
-  Future<List<InventoryItem>> readAll() async => [_riceItem()];
-
-  @override
-  Future<bool> replaceItems(List<InventoryItem> items) async => true;
-
-  @override
-  Future<bool> appendAll(List<InventoryItem> items) async => true;
 }

@@ -101,38 +101,144 @@ void main() {
     });
   });
 
-  group('edited rows', () {
-    test('a food left out of an edit opens its row again', () {
-      final meal = _meal(
-        components: [
-          _component('rice', 'Basmati', row: '200 g Reis'),
-          _component('salt', 'Salz', usedAmount: 5),
-        ],
-        open: const ['1 Zwiebel'],
-      );
+  group('components of repeated Vorrat items (#903)', () {
+    final meal = _meal(
+      components: [
+        _component('flour', 'Mehl', row: '100 g Mehl'),
+        _component('flour', 'Mehl', usedAmount: 50),
+        _component('salt', 'Salz', usedAmount: 5),
+      ],
+      open: const ['1 Zwiebel'],
+      ignored: const ['Pfeffer'],
+    );
 
-      final edited = meal.withEditedRows(
-        keptItemIds: const {'salt'},
+    test('every id takes the first food of its item that is still free', () {
+      expect(meal.componentIndexesFor(['flour', 'flour', 'salt']), [0, 1, 2]);
+      expect(meal.componentIndexesFor(['flour', 'salt', 'flour']), [0, 2, 1]);
+      expect(meal.componentIndexesFor(['salt', 'flour']), [2, 0]);
+    });
+
+    test('an id beyond the foods of its item, or unknown, adds a food', () {
+      expect(meal.componentIndexesFor(['flour', 'flour', 'flour']), [
+        0,
+        1,
+        null,
+      ]);
+      expect(meal.componentIndexesFor(['sugar', 'salt']), [null, 2]);
+      expect(meal.componentIndexesFor(const []), isEmpty);
+    });
+
+    test('more inputs than foods of the item open no row', () {
+      final edited = meal.withEditedInputs(
+        inputItemIds: ['flour', 'flour', 'flour', 'salt'],
         deletedRows: const [],
       );
 
-      expect(edited.pendingRecipeIngredients, ['1 Zwiebel', '200 g Reis']);
+      expect(edited.pendingRecipeIngredients, ['1 Zwiebel']);
+    });
+
+    test(
+      'the food of a repeated item that no input continues opens its row',
+      () {
+        final edited = meal.withEditedInputs(
+          inputItemIds: ['flour', 'salt'],
+          deletedRows: const [],
+        );
+
+        // The second flour has no row, so its amount and name open.
+        expect(edited.pendingRecipeIngredients, ['1 Zwiebel', '50 g Mehl']);
+      },
+    );
+
+    test('an unmatched food that fills a row opens that row', () {
+      final edited = meal.withEditedInputs(
+        inputItemIds: ['flour', 'salt'].reversed.toList()..add('salt'),
+        deletedRows: const [],
+      );
+
+      // Inputs salt, flour, salt: salt, flour match, the second flour is left.
+      expect(edited.pendingRecipeIngredients, ['1 Zwiebel', '50 g Mehl']);
+
+      final noFlour = meal.withEditedInputs(
+        inputItemIds: ['salt'],
+        deletedRows: const [],
+      );
+      expect(noFlour.pendingRecipeIngredients, [
+        '1 Zwiebel',
+        '100 g Mehl',
+        '50 g Mehl',
+      ]);
     });
 
     test('deleted rows leave the meal, open or ignored', () {
-      final meal = _meal(
-        components: [_component('rice', 'Basmati', row: '200 g Reis')],
-        open: const ['1 Zwiebel'],
-        ignored: const ['Salz'],
+      final edited = meal.withEditedInputs(
+        inputItemIds: ['flour', 'flour', 'salt'],
+        deletedRows: const ['1 Zwiebel', 'Pfeffer'],
       );
 
-      final edited = meal.withEditedRows(
-        keptItemIds: const {},
-        deletedRows: const ['1 Zwiebel', 'Salz'],
-      );
-
-      expect(edited.pendingRecipeIngredients, ['200 g Reis']);
+      expect(edited.pendingRecipeIngredients, isEmpty);
       expect(edited.ignoredPendingRecipeIngredients, isEmpty);
+    });
+  });
+
+  group('pinned foods (#903)', () {
+    final meal = _meal(
+      components: [
+        _component('flour', 'Mehl', row: '100 g Mehl'),
+        _component('flour', 'Mehl', usedAmount: 50, row: '50 g Mehl'),
+        _component('salt', 'Salz', usedAmount: 5),
+      ],
+    );
+
+    test('a pin names the food of its item that the input continues', () {
+      expect(meal.componentIndexesFor(['flour'], pinned: const [1]), [1]);
+      expect(
+        meal.componentIndexesFor(
+          ['salt', 'flour', 'flour'],
+          pinned: const [null, 1, 0],
+        ),
+        [2, 1, 0],
+      );
+    });
+
+    test('a pin to a food of another item is ignored', () {
+      expect(meal.componentIndexesFor(['flour'], pinned: const [2]), [0]);
+    });
+
+    test('a pin that another pin took does not take the food twice', () {
+      expect(
+        meal.componentIndexesFor(['flour', 'flour'], pinned: const [1, 1]),
+        [1, 0],
+      );
+    });
+
+    test('a pin outside the foods or beyond the inputs is ignored', () {
+      expect(meal.componentIndexesFor(['flour'], pinned: const [7]), [0]);
+      expect(meal.componentIndexesFor(['flour'], pinned: const [-1]), [0]);
+      expect(meal.componentIndexesFor(['salt'], pinned: const [null, 1]), [2]);
+    });
+
+    test('an unpinned input falls back to the first free food of its item, '
+        'after the pins took theirs', () {
+      expect(
+        meal.componentIndexesFor(['flour', 'flour'], pinned: const [null, 0]),
+        [1, 0],
+      );
+      expect(meal.componentIndexesFor(['flour', 'salt'], pinned: const [1]), [
+        1,
+        2,
+      ]);
+    });
+
+    test('the food a pinned input leaves open is the one it did not take', () {
+      final edited = meal.withEditedInputs(
+        inputItemIds: ['flour', 'salt'],
+        pinned: const [1, null],
+        deletedRows: const [],
+      );
+
+      // The first flour, not the second, opens its row.
+      expect(edited.pendingRecipeIngredients, ['100 g Mehl']);
     });
   });
 
