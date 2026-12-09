@@ -5144,7 +5144,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get caloriesProteinShortLetter => 'P';
+  String get caloriesProteinShortLetter => 'E';
 
   @override
   String get caloriesCarbsShortLetter => 'K';
