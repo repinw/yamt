@@ -1,0 +1,74 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/l10n/app_localizations_delegates.dart';
+import 'package:yamt/core/preferences/app_preferences.dart';
+import 'package:yamt/features/inventory/presentation/controllers/rest_to_stock_question_controller.dart';
+import 'package:yamt/features/settings/presentation/pages/settings_page_keys.dart';
+import 'package:yamt/features/settings/presentation/widgets/settings_rest_to_stock_question_tile.dart';
+import 'package:yamt/l10n/app_localizations.dart';
+
+import '../../../../helpers/memory_app_preferences.dart';
+
+void main() {
+  late ProviderContainer container;
+
+  Future<void> pumpTile(WidgetTester tester) async {
+    container = ProviderContainer(
+      overrides: [
+        appPreferencesProvider.overrideWithValue(MemoryAppPreferences()),
+      ],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(
+          locale: Locale('de'),
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: SettingsRestToStockQuestionTile()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Finder rowSwitch() => find.descendant(
+    of: find.byKey(SettingsPageKeys.restToStockQuestionTile),
+    matching: find.byType(Switch),
+  );
+
+  bool askIsOn() => container.read(restToStockQuestionControllerProvider);
+
+  testWidgets('shows on at first', (tester) async {
+    await pumpTile(tester);
+
+    expect(tester.widget<Switch>(rowSwitch()).value, isTrue);
+  });
+
+  testWidgets('tapping the row flips the setting', (tester) async {
+    await pumpTile(tester);
+
+    await tester.tap(find.byKey(SettingsPageKeys.restToStockQuestionTile));
+    await tester.pumpAndSettle();
+    expect(askIsOn(), isFalse);
+    expect(tester.widget<Switch>(rowSwitch()).value, isFalse);
+
+    await tester.tap(find.byKey(SettingsPageKeys.restToStockQuestionTile));
+    await tester.pumpAndSettle();
+    expect(askIsOn(), isTrue);
+  });
+
+  testWidgets('tapping the switch flips the setting', (tester) async {
+    await pumpTile(tester);
+
+    await tester.tap(rowSwitch());
+    await tester.pumpAndSettle();
+    expect(askIsOn(), isFalse);
+
+    await tester.tap(rowSwitch());
+    await tester.pumpAndSettle();
+    expect(askIsOn(), isTrue);
+  });
+}
