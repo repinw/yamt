@@ -478,9 +478,14 @@ owned by `calories` and is not exposed through the activity timeline.
   (`InventoryItem.neverStocked`) is never suggested and never asks about the
   Vorrat running low.
 - `application/inventory_shopping_suggestions.dart` owns the live repository
-  input and adapts these facts to shoppinglist's public suggestion model.
+  input and adapts these facts to shoppinglist's public suggestion model. It
+  also provides `inventoryShoppingImagesProvider`, the image of each Vorrat
+  item by item id. `InventoryReplenishment.stockedLast` is the item stocked
+  last among equal ones. Suggestions and plan needs carry a `stock` link,
+  built with `shoppingStockLinkOf`.
 - `InventoryShoppingListPage` injects that source and retry action into the
-  finished shopping page. Shoppinglist does not import inventory.
+  finished shopping page, together with the item images. Shoppinglist
+  does not import inventory.
 
 ## Accepted Dependencies
 

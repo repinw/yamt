@@ -1861,10 +1861,16 @@ and feature description docs. This is product-facing; architecture rules stay in
 - The entries show as tiles grouped by shelf in the order of a way through
   the supermarket (Obst & Gemüse first, Haushalt last), under a heading per
   shelf, with a line "3 von 9 im Wagen" and a bar over them. A tile shows
-  the product's icon, the name, the brand, a note ("500 g", "Für Do ·
+  the image of its Vorrat item, else the product's icon, the name, the brand, a note ("500 g", "Für Do ·
   Frühstück"), and the quantity when it is more than one. A product the app
   does not know sits under "Sonstiges" with a dashed outline. The order
   button switches between "Nach Regal" and "A–Z".
+- An entry put on the list from a Vorrat item shows that item's image. That
+  covers the item action, the question "bald leer", suggestions, add-line
+  hits for used-up items, and plan needs. The tile follows the item's
+  current image and keeps the last one when the item is deleted. A typed
+  entry shows the icon of its shelf. With two equal items, the one stocked
+  last counts.
 - The app knows common products in German and English with their shelf and
   icon, also as part of a longer name ("Vollkornnudeln" counts as pasta).
 - A tap on a tile puts the entry into the cart; it keeps its quantity. The
