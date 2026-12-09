@@ -9,7 +9,7 @@ const _offValue = '1';
 /// Whether the app asks "Soll der Rest in den Vorrat?" after eating less than
 /// the package. One choice for all foods, saved on the device; on until the
 /// user turns it off.
-@Riverpod(keepAlive: true)
+@riverpod
 class RestToStockQuestionController extends _$RestToStockQuestionController {
   @override
   bool build() =>

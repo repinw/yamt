@@ -54,6 +54,11 @@ abstract final class SettingsPageKeys {
     'settings-plan-shortage-reminder-tile',
   );
 
+  /// Row turning the question about the rest after eating on or off.
+  static const restToStockQuestionTile = ValueKey<String>(
+    'settings-rest-to-stock-question-tile',
+  );
+
   /// Day-before reminder time row.
   static const planShortageReminderTimeTile = ValueKey<String>(
     'settings-plan-shortage-reminder-time-tile',

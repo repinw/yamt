@@ -25,6 +25,7 @@ import 'package:yamt/features/settings/presentation/widgets/settings_home_widget
 import 'package:yamt/features/settings/presentation/widgets/settings_macro_goals_sheet/settings_macro_goals_sheet.dart';
 import 'package:yamt/features/settings/presentation/widgets/settings_plan_shortage_reminder_tile/settings_plan_shortage_reminder_tile.dart';
 import 'package:yamt/features/settings/presentation/widgets/settings_profile_card/settings_profile_card.dart';
+import 'package:yamt/features/settings/presentation/widgets/settings_rest_to_stock_question_tile.dart';
 import 'package:yamt/features/settings/presentation/widgets/settings_steps_tile.dart';
 import 'package:yamt/features/settings/presentation/widgets/settings_tiles/settings_tiles.dart';
 import 'package:yamt/features/settings/presentation/widgets/settings_week_balance_tile.dart';
@@ -76,6 +77,7 @@ class SettingsPage extends ConsumerWidget {
                           children: [
                             const SettingsPlanShortageReminderTile(),
                             const SettingsPlanShortageReminderTimeTile(),
+                            const SettingsRestToStockQuestionTile(),
                             SettingsTile(
                               key: SettingsPageKeys.privacyTile,
                               icon: Icons.lock_outline_rounded,

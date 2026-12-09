@@ -90,9 +90,9 @@ Current providers:
 - `features/home_widget` for the home-screen widget's silent/verbose choice,
   rendered in the App section through its public
   `HomeWidgetVerboseModeBuilder`.
-- `features/inventory` for the day-before reminder's switch and time,
-  rendered in the App section through its public
-  `PlanShortageReminderSettingsBuilder`.
+- `features/inventory` for the day-before reminder's switch and time and the
+  rest question's switch, rendered in the App section through its public
+  `PlanShortageReminderSettingsBuilder` and `RestToStockQuestionSettingsBuilder`.
 - `core/widgets` for shared layout helpers.
 - `features/shared` for shared credential form widgets.
 

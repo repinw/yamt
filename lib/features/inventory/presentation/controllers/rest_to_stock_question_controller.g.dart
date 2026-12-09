@@ -30,7 +30,7 @@ final class RestToStockQuestionControllerProvider
         argument: null,
         retry: null,
         name: r'restToStockQuestionControllerProvider',
-        isAutoDispose: false,
+        isAutoDispose: true,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -52,7 +52,7 @@ final class RestToStockQuestionControllerProvider
 }
 
 String _$restToStockQuestionControllerHash() =>
-    r'9da4c0bd1a4be13157537873a318c13868eaac1a';
+    r'49a10c91fb7642aaf20b4dc09d34833d5df24eba';
 
 /// Whether the app asks "Soll der Rest in den Vorrat?" after eating less than
 /// the package. One choice for all foods, saved on the device; on until the

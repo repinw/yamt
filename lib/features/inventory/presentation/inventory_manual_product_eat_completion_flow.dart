@@ -15,6 +15,8 @@ import 'package:yamt/features/inventory/presentation/controllers/'
     'inventory_items_controller.dart';
 import 'package:yamt/features/inventory/presentation/controllers/'
     'manual_product_save_controller.dart';
+import 'package:yamt/features/inventory/presentation/controllers/'
+    'rest_to_stock_question_controller.dart';
 import 'package:yamt/features/inventory/presentation/'
     'inventory_amount_unit_l10n.dart';
 import 'package:yamt/features/inventory/presentation/'
@@ -116,7 +118,12 @@ Future<InventoryManualProductSaveOutcome> _saveManualProductResultForEatFlow({
 
   // A rest of a known package may stay in the Vorrat instead of being
   // dropped with the resize to the eaten amount.
-  final keepsRest = await _askKeepRest(context, result.item, eatResult);
+  final keepsRest = await _askKeepRest(
+    context,
+    container,
+    result.item,
+    eatResult,
+  );
   if (!context.mounted) {
     return const InventoryManualProductSaveOutcome.canceled();
   }
@@ -228,12 +235,18 @@ Future<InventoryManualProductSaveOutcome> _plan(
 }
 
 /// Asks whether the rest of [item]'s package goes into the Vorrat, when its
-/// package size is known and [eatResult] does not eat all of it.
+/// package size is known and [eatResult] does not eat all of it. With the
+/// question turned off in the settings nothing is asked and the rest is not
+/// kept.
 Future<bool> _askKeepRest(
   BuildContext context,
+  ProviderContainer container,
   InventoryItem item,
   InventoryItemEatSheetResult eatResult,
 ) async {
+  if (!container.read(restToStockQuestionControllerProvider)) {
+    return false;
+  }
   final rest = inventoryManualAddRestAmount(
     item: item,
     inventoryAmount: eatResult.request.inventoryAmount,
@@ -250,6 +263,7 @@ Future<bool> _askKeepRest(
   final l10n = AppLocalizations.of(context)!;
   return await showInventoryRestToStockDialog(
     context,
+    container: container,
     rest: l10n.inventoryEatSheetAmountWithUnit(
       amount,
       unit.localizedName(l10n),

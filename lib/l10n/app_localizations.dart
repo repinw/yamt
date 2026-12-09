@@ -14872,6 +14872,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} planned for {count} days'**
   String eatPlanDaysSaved(String name, int count);
+
+  /// Label of the switch in the question 'Put the rest into stock?' after eating less than a package; on means the question never shows again.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t show again'**
+  String get inventoryRestToStockDontShowAgain;
+
+  /// Text under the switch 'Don't show again' in the question 'Put the rest into stock?'; says the switch is not only for this food.
+  ///
+  /// In en, this message translates to:
+  /// **'Applies to all foods'**
+  String get inventoryRestToStockDontShowAgainAllFoods;
+
+  /// Settings switch row (section App); on means the app asks whether the rest of a package goes into stock after eating less than the package.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask about the rest after eating'**
+  String get settingsRestToStockQuestionTitle;
 }
 
 class _AppLocalizationsDelegate

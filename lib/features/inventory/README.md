@@ -268,6 +268,10 @@ already documented as a reusable presentation surface.
   day-before reminder's on/off and time with their setters, whether the
   system blocks its notifications, and a callback that opens the system
   notification settings. Settings uses it for its rows.
+- `presentation/widgets/rest_to_stock_question_settings_builder.dart`
+  (`RestToStockQuestionSettingsBuilder`) gives another feature's surface the
+  on/off choice of the "Soll der Rest in den Vorrat?" question with its
+  setter. Settings uses it for its row.
 - `presentation/widgets/plan_shortage_reminder_listener.dart`
   (`PlanShortageReminderListener`) wraps the app in `lib/app.dart`: it keeps
   the day-before reminders for missing plan ingredients scheduled through
