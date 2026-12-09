@@ -257,4 +257,10 @@ abstract final class AppSizes {
 
   /// Largest width of the pot chip of a line on "Portion".
   static const double kochmodusPotChipMaxWidth = 200;
+
+  /// Height of the thin line between two columns of a macro line.
+  static const double macroSeparatorHeight = 12;
+
+  /// Icon size of the small arrow after the name of a row that opens.
+  static const double rowOpenArrow = 18;
 }

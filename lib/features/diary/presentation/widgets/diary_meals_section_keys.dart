@@ -42,6 +42,16 @@ abstract final class DiaryMealsSectionKeys {
     return ValueKey<String>('diary-quick-eat-source-${source.name}');
   }
 
+  /// The thin line between the E and the K column of a macro line.
+  static const macroSeparatorFirst = ValueKey<String>(
+    'diary-entry-macro-separator-1',
+  );
+
+  /// The thin line between the K and the F column of a macro line.
+  static const macroSeparatorSecond = ValueKey<String>(
+    'diary-entry-macro-separator-2',
+  );
+
   /// Hint shown on a day without logged food.
   static const emptyState = ValueKey<String>('diary-meals-empty-state');
 
