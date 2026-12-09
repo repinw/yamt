@@ -27,6 +27,9 @@ Sources used in this file:
   over 4a over 1; 5 over 2) unless a user decision says otherwise.
 - User decisions with their dates, as recorded in the #968 roadmap memory or
   passed on by the orchestrator.
+- Issue #1029 (text as of 2026-12-09) and the user's wish of 2026-11-17 and
+  2026-12-05 (#997 comment: „was ist eig aus der idee die bilder der nahrung
+  zu nehmen die es bereits gibts?“).
 - The criteria note of 2026-11-16, corrected with the user
   (`blind-test-criteria-968.md`), cited as "criteria note 2026-11-16 (Kn)",
   only where it does not conflict with a user decision.
@@ -104,7 +107,7 @@ Source: user decision 2026-11-17 (a tile without a product image shows the icon 
 | Frische Bio-Alpenmilch 3,5 %, Kühlregal, Berchtesgadener Land, 2   | icon of "Kühlregal", the name, brand "Berchtesgadener Land", count 2 |
 Must not: the first letter of the name in place of the icon.
 Not decided: which icon each shelf has.
-Wish, not a criterion (user 2026-11-17): product images from the database will later take this place.
+Changed 2026-12-09: the icon of the shelf shows only when the tile has no product image (K89, issue #1029).
 
 ### K8 – Hint on how to use the tiles
 Source: mock 9b; user decision 2026-11-25 (canvas comment: „die leiste soll auch angezeigt werden. wenn nichts im wagen ist dann soll da der hilfetext stehen“); canvas H5; live mock 2026-11-25. Changed 2026-11-25: the hint now stands in the progress line while the cart is empty.
@@ -866,3 +869,78 @@ When: the list page starts loading and, before it has finished, starts loading a
 Then: afterwards "Milch" and "Eier" are still stored on that household list; when the second start opens the same household, the page shows them.
 The same when the first start never received the stored list: a start whose loading was stopped or replaced stores nothing, not even an unchanged list.
 Must not: the household list is stored as empty, or as any list, by a start that was replaced or that never received the stored list.
+
+## Product image on the tile (issue #1029)
+
+### K89 – An entry put on the list from a Vorrat item shows that item's image in place of the shelf icon
+Source: issue #1029; user wish 2026-11-17 and 2026-12-05 (#997 comment); K7; user decision 2026-12-16 (image source variant A: when an entry is put on the list from a Vorrat item, the entry keeps that item's image; the tile shows the kept image in place of the shelf icon; the image stays when the Vorrat item is later used up or gone; an entry typed by hand gets no image; the tile does not look in the Vorrat by name when it shows); user decisions 2026-12-16 on the follow-up questions („Ja, Bild mitnehmen“: entries from "Vorschläge", from hits "Im Vorrat aufgebraucht" and from "Für deinen Plan" take the image of their Vorrat item; „Ja, Bild übernehmen“: an entry without an image takes it when the same Vorrat item is put on again and the count rises; „Ja, mitändern“: a later or new image of the Vorrat item shows on the list too).
+Changed 2026-12-16: was variant B (the tile looked in the Vorrat for an item of the same name and brand each time it showed), an assumption of the orchestrator 2026-12-09; the user picked variant A, then answered the three follow-up questions.
+The entry stays tied to the Vorrat item it came from: while that item is in the Vorrat (used up included), the tile shows the item's current image; once the item is deleted, the tile keeps the last image it showed.
+| How the open entry came onto the list                                                                 | Vorrat now                                              | Tile shows             |
+| ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------- | ---------------------- |
+| from the Vorrat item "Vollmilch", brand "Weihenstephan", with an image, by its action to put it on the shopping list | unchanged                                | that image             |
+| from that item by "Auf die Liste" in the question "Vorrat ist bald leer, auf Einkaufsliste setzen?" (inventory criteria) | unchanged                            | that image             |
+| from the tile "Vollmilch" in "Vorschläge" (K31), tap or long press and add; the suggestion comes from that item | unchanged                                     | that image             |
+| from the hit "Vollmilch" with "Im Vorrat aufgebraucht" in the add line (K26); the hit comes from that item | unchanged                                          | that image             |
+| from "Vollmilch" under "Für deinen Plan" (K65); the plan uses that item                               | unchanged                                               | that image             |
+| from that item by its action to put it on the shopping list                                           | the item is used up since                               | that image             |
+| from that item by its action to put it on the shopping list                                           | the item is deleted since                               | that image             |
+| from that item by its action to put it on the shopping list                                           | the item got a new image since                          | the new image          |
+| from the Vorrat item "Vollmilch", brand "Weihenstephan", without an image                             | unchanged                                               | icon of its shelf (K7) |
+| from the Vorrat item "Vollmilch", brand "Weihenstephan", without an image                             | the item got an image since                             | that image             |
+| from the Vorrat item "Vollmilch", brand "Weihenstephan", with an image that fails to load             | unchanged                                               | icon of its shelf      |
+| typed by hand: "Vollmilch", brand "Weihenstephan"                                                     | "Vollmilch", brand "Weihenstephan", with an image       | icon of its shelf      |
+| typed by hand: "Bananen" (K30)                                                                        | nothing named "Bananen"                                 | icon of its shelf      |
+Given: "Vollmilch" by Weihenstephan is open on the list with count 1 and no image, because I typed it by hand.
+When: I put the Vorrat item "Vollmilch" by Weihenstephan, which has an image, on the list again, and the count rises to 2.
+Then: the tile shows that item's image; when the item later gets a new image, the tile shows the new one.
+No screen reaches this case today: the add line (K29, K75), the item's action, the question, "Vorschläge" and the plan needs all leave out foods already open on the list. The rule holds where an entry is merged when it is added, and it is tested there at unit level, not by an acceptance test (coordinator 2026-12-16).
+Must not: the tile looks up an image in the Vorrat by name or brand for an entry that never came from a Vorrat item, e.g. a typed "Vollmilch" shows the image of the Vollmilch in the Vorrat.
+Source of the next line: proposal 2026-12-16, user may object. A hit "Fast leer" or "4× gekauft" in the add line comes from the same suggestions as "Vorschläge" and takes the image like a hit "Im Vorrat aufgebraucht". The same for what the plans need when it is offered after planning a recipe or in the reminder of a short plan: it takes the image of the Vorrat item the plan uses. A need for an ingredient with no Vorrat item gets no image.
+Phone only: how the image fills the tile and looks next to name, brand and count.
+Given: the Vorrat holds two "Vollmilch" by Weihenstephan (K76): one stocked on 2026-12-01 with an old photo, one stocked on 2026-12-10 with a new photo.
+When: I put "Vollmilch" on the list from its tile in "Vorschläge".
+Then: the entry is tied to the item stocked on 2026-12-10 and the tile shows the new photo.
+Source of this example: user decision 2026-12-16 („Zuletzt eingeräumt“). The same for a hit in the add line and for what the plans need: proposal 2026-12-16, user may object.
+Not decided: whether a line that the cooking mode puts on the list when cooking pauses, or a pending row of a prepared meal, takes an image, when that line was assigned to a Vorrat item.
+Not decided: a favorite (K66) or another stored entry that comes back on the list: does it bring the image it kept the last time?
+Not decided: whether other places show the image too: the chips under "Im Wagen" (K5), the tiles in "Vorschläge" (K31) and "Favoriten" (K66), the hit rows of the add line (K26).
+Not decided: whether a prepared meal in the Vorrat gives its photo, e.g. a cooked "Lasagne" with a photo put on the list from the Vorrat.
+Not decided: whether an item eaten straight into the diary (K77), which lies in the Vorrat as used up, gives its image when it is put on the list.
+
+### K90 – The check mark of K3 replaces the image
+Source: orchestrator decision 2026-12-16 (reversible look, shown in the phone test); K3; K89.
+Given: "Vollmilch" is open on the list and its tile shows the image of its Vorrat item (K89).
+When: I tick it off as in K3.
+Then: the check mark stands where the image was; the image is not shown under or around it.
+Phone only: how the check mark looks in place of the image.
+
+### K91 – My own photo of a Vorrat item counts like an image from the database
+Source: session decision 2026-12-16 ("Selbst entschieden", user may object); K89.
+| How the open entry came onto the list                                         | Image of the Vorrat item               | Tile shows          |
+| ----------------------------------------------------------------------------- | -------------------------------------- | ------------------- |
+| from the Vorrat item "Vollmilch" by its action to put it on the shopping list | a photo I took myself                  | that photo          |
+| from the Vorrat item "Vollmilch" by its action to put it on the shopping list | an image from the database             | that image          |
+| from the Vorrat item "Vollmilch" by its action to put it on the shopping list | none                                   | icon of its shelf   |
+
+### K92 – Typed text that the add line turns into a Vorrat hit takes the image
+Source: session decision 2026-12-16 ("Selbst entschieden", user may object); K26; K89.
+Given: the Vorrat holds "Zwiebeln" with an image, and the add line offers it as a hit.
+When: I type "Zwiebel" and press Enter, and the add line puts the hit "Zwiebeln" on the list.
+Then: the entry counts as a pick of that hit: it is tied to that Vorrat item and the tile shows its image, as it takes the brand and the plan of the hit.
+Must not: text that the add line does not turn into a Vorrat hit takes an image (K89, typed by hand).
+
+### K93 – An entry with an image keeps its link when another Vorrat item is put on again
+Source: session decision 2026-12-16 ("Selbst entschieden", user may object); K76; K89.
+Given: the Vorrat holds two "Vollmilch" by Weihenstephan (K76), item A with photo A and item B with photo B; "Vollmilch" is open on the list, tied to item A, and its tile shows photo A.
+When: item B is put on the list again and the count of the open entry rises.
+Then: the entry stays tied to item A and the tile still shows photo A; when item A later gets a new image, the tile shows that new one.
+An entry without an image still takes the image of the item put on again (K89).
+
+### K94 – The details sheet shows the tile's image in place of the shelf icon
+Source: user decision 2026-12-16 after the phone test of #1029 („ja, Produktbild auch im Detailfenster“); K9; K89.
+| Tile of the open entry                           | Details sheet after a long press (K9), next to the name |
+| ------------------------------------------------ | ------------------------------------------------------- |
+| shows the image of its Vorrat item (K89)         | the same image, no shelf icon                           |
+| shows the icon of its shelf (no image, or typed) | the icon of its shelf                                   |
+Phone only: how the image looks in the details sheet.
