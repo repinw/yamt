@@ -2,13 +2,18 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yamt/core/provider/clock_provider.dart';
+import 'package:yamt/features/inventory/data/prepared_meal_recipe_importer.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_template_repository.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_component.dart';
+import 'package:yamt/features/inventory/domain/prepared_meal_template_copy.dart';
 import 'package:yamt/features/inventory/presentation/controllers/'
     'prepared_meal_templates_controller.dart';
+
+import '../../../../helpers/fake_prepared_meal_template_repository.dart';
 
 class _FakePreparedMealTemplateRepository
     implements PreparedMealTemplateRepository {
@@ -309,5 +314,320 @@ void main() {
     expect(saved.isSuccess, isTrue);
     expect(repository.savedTemplates, hasLength(1));
     expect(repository.savedTemplates.single.name, 'Lunch Box');
+  });
+
+  group('how templates are saved and deleted', () {
+    final fixedNow = DateTime.utc(2026, 12, 9, 10);
+
+    ({ProviderContainer container, FakePreparedMealTemplateRepository repo})
+    start({List<PreparedMeal> templates = const <PreparedMeal>[]}) {
+      final repo = FakePreparedMealTemplateRepository(templates: templates);
+      final container = ProviderContainer(
+        overrides: [
+          preparedMealTemplateRepositoryProvider.overrideWithValue(repo),
+          clockProvider.overrideWithValue(() => fixedNow),
+        ],
+      );
+      addTearDown(container.dispose);
+      return (container: container, repo: repo);
+    }
+
+    // The only place that knows where the entry points live.
+    Future<PreparedMealTemplateSaveResult> saveFromMeal(
+      ProviderContainer container,
+      PreparedMeal meal,
+    ) => container
+        .read(preparedMealTemplatesControllerProvider.notifier)
+        .saveTemplateFromMeal(meal);
+
+    Future<PreparedMealTemplateSaveResult> saveImported(
+      ProviderContainer container,
+      PreparedMealRecipeImport recipe, {
+      String name = '',
+      int? portions,
+    }) => container
+        .read(preparedMealTemplatesControllerProvider.notifier)
+        .saveImportedRecipeTemplate(
+          importedRecipe: recipe,
+          name: name,
+          totalPortions: portions,
+        );
+
+    Future<bool> delete(ProviderContainer container, String id) => container
+        .read(preparedMealTemplatesControllerProvider.notifier)
+        .deleteTemplate(id);
+
+    PreparedMealRecipeImport recipe({
+      String url = 'https://example.com/rezepte/pasta',
+      String title = 'Pasta',
+      int servings = 2,
+      String? imageUrl,
+      List<String> ingredients = const ['200 g Nudeln'],
+      List<String> instructions = const ['Kochen.'],
+    }) => PreparedMealRecipeImport(
+      recipeUrl: url,
+      title: title,
+      servings: servings,
+      ingredients: ingredients,
+      imageUrl: imageUrl,
+      instructions: instructions,
+    );
+
+    final stored = _templateMeal(id: 'stored', name: 'Stored');
+
+    group('saveTemplateFromMeal', () {
+      final invalid = <String, PreparedMeal>{
+        'empty name': _templateMeal(id: 'm', name: ''),
+        'blank name': _templateMeal(id: 'm', name: '   '),
+        'no components': _templateMeal(
+          id: 'm',
+          name: 'Soup',
+        ).copyWith(components: const <PreparedMealComponent>[]),
+        'zero portions': _templateMeal(
+          id: 'm',
+          name: 'Soup',
+        ).copyWith(totalPortions: 0, remainingPortions: 0),
+      };
+      for (final entry in invalid.entries) {
+        test('${entry.key} is invalidInput and writes nothing', () async {
+          final (:container, :repo) = start(templates: [stored]);
+
+          final result = await saveFromMeal(container, entry.value);
+
+          expect(result.isSuccess, isFalse);
+          expect(
+            result.failureReason,
+            PreparedMealTemplateSaveFailureReason.invalidInput,
+          );
+          expect(repo.writeCount, 0);
+          expect(repo.templates, [stored]);
+        });
+      }
+
+      test('a failing write is saveFailed and keeps the stored list', () async {
+        final (:container, :repo) = start(templates: [stored]);
+        repo.failWrites = true;
+
+        final result = await saveFromMeal(
+          container,
+          _templateMeal(id: 'm', name: 'Soup'),
+        );
+
+        expect(result.isSuccess, isFalse);
+        expect(result.templateId, isNull);
+        expect(
+          result.failureReason,
+          PreparedMealTemplateSaveFailureReason.saveFailed,
+        );
+        expect(repo.templates, [stored]);
+      });
+
+      test('stores exactly the meal as a template, others untouched', () async {
+        final (:container, :repo) = start(templates: [stored]);
+        final meal = _templateMeal(id: 'm', name: ' Soup ');
+
+        final result = await saveFromMeal(container, meal);
+
+        expect(result.isSuccess, isTrue);
+        final id = result.templateId!;
+        expect(id, isNot('m'));
+        expect(repo.writeCount, 1);
+        expect(repo.templates, hasLength(2));
+        expect(repo.templates, contains(stored));
+        expect(
+          repo.templates.firstWhere((template) => template.id == id),
+          meal.asTemplate(id: id, now: fixedNow),
+        );
+      });
+    });
+
+    group('saveImportedRecipeTemplate', () {
+      Future<String> savedName(
+        PreparedMealRecipeImport imported, {
+        String name = '',
+      }) async {
+        final (:container, :repo) = start();
+        final result = await saveImported(container, imported, name: name);
+        expect(result.isSuccess, isTrue);
+        return repo.templates.single.name;
+      }
+
+      test('the given name wins, trimmed', () async {
+        expect(
+          await savedName(recipe(), name: '  Mein Gericht '),
+          'Mein Gericht',
+        );
+      });
+
+      test('the imported title is next, trimmed', () async {
+        expect(await savedName(recipe(title: ' Titel ')), 'Titel');
+      });
+
+      final fromUrl = <String, String>{
+        'https://example.com/rezepte/spaghetti-carbonara.html':
+            'Spaghetti Carbonara',
+        'https://example.com/rezepte/tomato_soup--deluxe': 'Tomato Soup Deluxe',
+        'https://example.com/pasta-al-pomodoro/': 'Pasta Al Pomodoro',
+        // A numeric-only last segment is skipped for the one before.
+        'https://example.com/rezepte/12345': 'Rezepte',
+        'https://example.com/rezepte/12345.html': 'Rezepte',
+        // A one-letter segment is not usable.
+        'https://example.com/rezepte/x': 'Rezepte',
+        // Nothing usable in the path: the host.
+        'https://example.com/12345': 'example.com',
+        'https://example.com': 'example.com',
+      };
+      for (final entry in fromUrl.entries) {
+        test('no name and no title: ${entry.key} is ${entry.value}', () async {
+          expect(
+            await savedName(recipe(url: entry.key, title: '  ')),
+            entry.value,
+          );
+        });
+      }
+
+      test('no name, no title and an empty url stores an empty name', () async {
+        // Today's behavior, not a wish: the resolver never returns null for a
+        // String url, so invalidInput can not happen and the template is
+        // stored with an empty name.
+        final (:container, :repo) = start();
+
+        final result = await saveImported(
+          container,
+          recipe(url: '', title: ''),
+        );
+
+        expect(result.isSuccess, isTrue);
+        expect(repo.templates.single.name, '');
+      });
+
+      final portions = <String, ({int? requested, int servings, int total})>{
+        'requested wins': (requested: 3, servings: 5, total: 3),
+        'zero requested falls back to servings': (
+          requested: 0,
+          servings: 5,
+          total: 5,
+        ),
+        'null requested falls back to servings': (
+          requested: null,
+          servings: 5,
+          total: 5,
+        ),
+        'negative requested falls back to servings': (
+          requested: -2,
+          servings: 4,
+          total: 4,
+        ),
+        'no usable number is one': (requested: null, servings: 0, total: 1),
+        'negative servings is one': (requested: 0, servings: -1, total: 1),
+      };
+      for (final entry in portions.entries) {
+        test('portions: ${entry.key}', () async {
+          final (:container, :repo) = start();
+
+          await saveImported(
+            container,
+            recipe(servings: entry.value.servings),
+            portions: entry.value.requested,
+          );
+
+          expect(repo.templates.single.totalPortions, entry.value.total);
+          expect(repo.templates.single.remainingPortions, entry.value.total);
+        });
+      }
+
+      test('stores the recipe fields and no nutrition', () async {
+        final (:container, :repo) = start(templates: [stored]);
+
+        final result = await saveImported(
+          container,
+          recipe(
+            imageUrl: 'https://example.com/p.jpg',
+            ingredients: const ['200 g Nudeln', 'Salz'],
+            instructions: const ['Kochen.', 'Abgießen.'],
+          ),
+          name: 'Nudeln',
+          portions: 3,
+        );
+
+        expect(result.isSuccess, isTrue);
+        expect(repo.writeCount, 1);
+        expect(repo.templates, hasLength(2));
+        expect(repo.templates, contains(stored));
+        final template = repo.templates.firstWhere(
+          (template) => template.id == result.templateId,
+        );
+        expect(template.id, isNotEmpty);
+        expect(template.name, 'Nudeln');
+        expect(template.recipeUrl, 'https://example.com/rezepte/pasta');
+        expect(template.imageUrl, 'https://example.com/p.jpg');
+        expect(template.recipeIngredients, ['200 g Nudeln', 'Salz']);
+        expect(template.recipeInstructions, ['Kochen.', 'Abgießen.']);
+        expect(template.components, isEmpty);
+        expect(template.totalKcal, 0);
+        expect(template.totalProtein, 0);
+        expect(template.totalCarbs, 0);
+        expect(template.totalFat, 0);
+        expect(template.totalPortions, 3);
+        expect(template.remainingPortions, 3);
+        // createdAt comes from DateTime.now() here, not from clockProvider.
+        expect(template.createdAt, template.updatedAt);
+      });
+
+      test('a failing write is saveFailed and keeps the stored list', () async {
+        final (:container, :repo) = start(templates: [stored]);
+        repo.failWrites = true;
+
+        final result = await saveImported(container, recipe());
+
+        expect(result.isSuccess, isFalse);
+        expect(
+          result.failureReason,
+          PreparedMealTemplateSaveFailureReason.saveFailed,
+        );
+        expect(repo.templates, [stored]);
+      });
+    });
+
+    group('deleteTemplate', () {
+      final other = _templateMeal(id: 'other', name: 'Other');
+
+      test('a blank id is false and writes nothing', () async {
+        final (:container, :repo) = start(templates: [stored]);
+
+        expect(await delete(container, '  '), isFalse);
+        expect(await delete(container, ''), isFalse);
+
+        expect(repo.writeCount, 0);
+        expect(repo.templates, [stored]);
+      });
+
+      test('an unknown id is false and writes nothing', () async {
+        final (:container, :repo) = start(templates: [stored]);
+
+        expect(await delete(container, 'unknown'), isFalse);
+
+        expect(repo.writeCount, 0);
+        expect(repo.templates, [stored]);
+      });
+
+      test('a known id is true and removes only that template', () async {
+        final (:container, :repo) = start(templates: [stored, other]);
+
+        expect(await delete(container, 'stored'), isTrue);
+
+        expect(repo.writeCount, 1);
+        expect(repo.templates, [other]);
+      });
+
+      test('a failing write is false and keeps the stored list', () async {
+        final (:container, :repo) = start(templates: [stored, other]);
+        repo.failWrites = true;
+
+        expect(await delete(container, 'stored'), isFalse);
+
+        expect(repo.templates, [stored, other]);
+      });
+    });
   });
 }
