@@ -72,10 +72,44 @@ void main() {
       photos: FakeProgressPhotoRepository(photos: progressPhotoExamples()),
     );
 
-    expect(find.byKey(ProgressPhotoSection.addKey), findsNothing);
+    expect(find.byKey(ProgressPhotoSection.addKey), findsOneWidget);
     expect(find.textContaining('86,0 kg'), findsOneWidget);
     expect(find.textContaining('82,0 kg'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  // ASSUMPTION (night shift 2026-12-09, user confirms): a past goal gets no
+  // add button even with photos, as in the empty state.
+  testWidgets('a past goal with photos offers no button to add a photo', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      scope: const ProgressPastGoalScope(1),
+      photos: FakeProgressPhotoRepository(photos: progressPhotoExamples()),
+    );
+
+    expect(find.byKey(ProgressPhotoSection.addKey), findsNothing);
+  });
+
+  // ASSUMPTION (night shift 2026-12-09, user confirms): the add button is
+  // icon-only; its tooltip carries the label "Foto hinzufügen".
+  testWidgets('the add button with photos has the tooltip Foto hinzufügen', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      photos: FakeProgressPhotoRepository(photos: progressPhotoExamples()),
+    );
+
+    expect(
+      find.descendant(
+        of: find.byKey(ProgressPhotoSection.addKey),
+        matching: find.byTooltip(AppLocalizationsDe().progressPhotosAdd),
+      ),
+      findsOneWidget,
+    );
+    expect(AppLocalizationsDe().progressPhotosAdd, 'Foto hinzufügen');
   });
 
   testWidgets('the goal scope starts at the goal start', (tester) async {
