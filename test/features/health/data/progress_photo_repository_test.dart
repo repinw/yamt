@@ -65,8 +65,9 @@ void main() {
 
     final path = 'users/u1/progress_photos/${photo.id}';
     expect(storage.files, {path});
-    // The file is cipher text: no image reader opens it.
-    expect(img.decodeImage(storage.contents[path]!), isNull);
+    // The file is cipher text, not a JPEG. Not decodeImage: random bytes
+    // sometimes pass as a TGA header, and then it throws.
+    expect(img.JpegDecoder().isValidFile(storage.contents[path]!), isFalse);
     expect(storage.contentTypes[path], 'application/octet-stream');
     final stored = (await firestore.doc(path).get()).data()!;
     expect(stored.keys, ['payload']);
