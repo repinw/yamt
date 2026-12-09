@@ -4,8 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/device/local_notifications.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
-import 'package:yamt/core/provider/app_version_provider.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
+import 'package:yamt/core/provider/app_version_provider.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/calories/data/calorie_settings_repository.dart';
 import 'package:yamt/features/health/data/health_connection_service.dart';
@@ -96,11 +96,11 @@ Future<void> pumpSettings(
           (ref) => _NoHealthConnection(),
         ),
       ],
-      child: MaterialApp(
-        locale: const Locale('de'),
+      child: const MaterialApp(
+        locale: Locale('de'),
         localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const Scaffold(body: SettingsPage()),
+        home: Scaffold(body: SettingsPage()),
       ),
     ),
   );
