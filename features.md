@@ -567,7 +567,9 @@ and feature description docs. This is product-facing; architecture rules stay in
     opens every photo grouped by goal, newest first; a long press deletes a
     photo after a question. "Vergleichen" lays both photos on top of each
     other with a slider between them; both days can be picked. Without
-    photos the section offers "Foto hinzufügen";
+    photos the section offers "Foto hinzufügen"; with photos an add-photo
+    button next to "Alle Fotos" and "Vergleichen" opens the capture sheet
+    with the chosen pose (not in a past goal);
   - the weight trend: weigh-ins as squares, the trend as a line through gaps,
     the average change of the trend per week over the selected scope with
     the days it covers ("Ø seit 7. Sept.": the current goal from its start,

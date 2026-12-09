@@ -13,6 +13,7 @@ import 'package:yamt/features/health/domain/progress_photo.dart';
 import 'package:yamt/features/progress/application/progress_photo_overview_provider.dart';
 import 'package:yamt/features/progress/domain/progress_period.dart';
 import 'package:yamt/features/progress/domain/progress_photo_overview.dart';
+import 'package:yamt/features/progress/presentation/widgets/progress_photo_actions.dart';
 import 'package:yamt/features/progress/presentation/widgets/progress_photo_pose_chips.dart';
 import 'package:yamt/features/progress/presentation/widgets/progress_section_header.dart';
 import 'package:yamt/features/progress/presentation/widgets/progress_section_state.dart';
@@ -31,12 +32,12 @@ class ProgressPhotoSection extends ConsumerStatefulWidget {
   static const sectionKey = ValueKey<String>('progress-photo-section');
 
   /// Key of the button that opens all photos.
-  static const allKey = ValueKey<String>('progress-photos-all');
+  static const ValueKey<String> allKey = ProgressPhotoActions.allKey;
 
   /// Key of the button that opens the comparison.
-  static const compareKey = ValueKey<String>('progress-photos-compare');
+  static const ValueKey<String> compareKey = ProgressPhotoActions.compareKey;
 
-  /// Key of the button that adds the first photo.
+  /// Key of the button that adds a photo.
   static const addKey = ValueKey<String>('progress-photos-add');
 
   @override
@@ -130,32 +131,29 @@ class _ProgressPhotoSectionState extends ConsumerState<ProgressPhotoSection> {
             ],
           ),
           const SizedBox(height: AppSpacing.md),
-          Row(
-            spacing: AppSpacing.xs,
-            children: [
-              Expanded(
-                child: OutlinedButton(
-                  key: ProgressPhotoSection.allKey,
-                  onPressed: () =>
-                      unawaited(context.push(AppRoutes.homeProgressPhotos)),
-                  child: Text(l10n.progressPhotosAll),
+          ProgressPhotoActions(
+            onCompare: () => unawaited(
+              context.push(
+                AppRoutes.homeProgressPhotoComparePath(
+                  pose: _pose.name,
+                  scope: widget.scope.name,
                 ),
               ),
-              Expanded(
-                child: FilledButton(
-                  key: ProgressPhotoSection.compareKey,
-                  onPressed: () => unawaited(
-                    context.push(
-                      AppRoutes.homeProgressPhotoComparePath(
-                        pose: _pose.name,
-                        scope: widget.scope.name,
-                      ),
+            ),
+            // A photo taken today does not belong to a past goal.
+            add: widget.scope is ProgressPastGoalScope
+                ? null
+                : IconButton.filledTonal(
+                    key: ProgressPhotoSection.addKey,
+                    style: IconButton.styleFrom(
+                      minimumSize: const Size.square(AppSizes.minTapTarget),
                     ),
+                    tooltip: l10n.progressPhotosAdd,
+                    onPressed: () => unawaited(
+                      showProgressPhotoCapture(context, pose: _pose),
+                    ),
+                    icon: const Icon(Icons.add_a_photo_rounded),
                   ),
-                  child: Text(l10n.progressPhotosCompare),
-                ),
-              ),
-            ],
           ),
         ],
       ],
