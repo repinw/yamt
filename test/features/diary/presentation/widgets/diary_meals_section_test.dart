@@ -220,7 +220,7 @@ void main() {
       userId: 'user-1',
       name: 'Pasta',
       mealType: MealType.dinner,
-      loggedAt: selectedDay.add(const Duration(hours: 19)),
+      loggedAt: DateTime(2026, 4, 27, 19),
       now: selectedDay,
       kcal: 700,
     );
