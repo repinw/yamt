@@ -335,14 +335,44 @@ Future<void> _pumpUntilFound(
   Finder finder, {
   required String description,
   Duration timeout = const Duration(seconds: 8),
+}) => _pumpUntil(
+  tester,
+  () => finder.evaluate().isNotEmpty,
+  description: description,
+  timeout: timeout,
+);
+
+Future<void> _pumpUntil(
+  WidgetTester tester,
+  bool Function() done, {
+  required String description,
+  Duration timeout = const Duration(seconds: 8),
 }) async {
   final end = tester.binding.clock.fromNowBy(timeout);
-  while (finder.evaluate().isEmpty) {
+  while (!done()) {
     if (tester.binding.clock.now().isAfter(end)) {
       throw TestFailure('Timed out waiting for $description.');
     }
     await tester.pump(const Duration(milliseconds: 50));
   }
+}
+
+/// Scrolls [finder] into view until a tap at its center reaches it, then
+/// taps it: on a device the keyboard may still move the list.
+Future<void> _tapOnceHittable(
+  WidgetTester tester,
+  Finder finder, {
+  Duration timeout = const Duration(seconds: 8),
+}) async {
+  final end = tester.binding.clock.fromNowBy(timeout);
+  while (finder.hitTestable().evaluate().isEmpty) {
+    if (tester.binding.clock.now().isAfter(end)) {
+      throw TestFailure('Timed out waiting for a tap to reach $finder.');
+    }
+    await tester.ensureVisible(finder);
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+  await tester.tap(finder);
 }
 
 Future<void> _tapBottomSheetButton(WidgetTester tester, String label) async {
@@ -641,14 +671,21 @@ void main() {
       await tester.pump();
       expect(card, findsOneWidget);
 
-      // The photo stands at the top of the page.
-      await tester.drag(find.byType(Scrollable).first, const Offset(0, 5000));
+      // The photo stands at the top of the page. On a device the keyboard of
+      // the focused field moves the list while it opens, so the button is
+      // tapped once nothing covers it.
+      await _tapOnceHittable(tester, find.byKey(RecipePhotoButton.photoKey));
+      final addImage = find.text('Add image');
+      await _pumpUntilFound(tester, addImage, description: 'the photo sheet');
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(RecipePhotoButton.photoKey));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Add image'));
-      await tester.pumpAndSettle();
-      expect(card, findsNothing);
+      await tester.tap(addImage);
+      await _pumpUntil(
+        tester,
+        () => card.evaluate().isEmpty,
+        description: 'the retry card to go',
+      );
+      // The card went for the photo, not because the editor closed.
+      expect(find.byType(RecipeEditorPage), findsOneWidget);
     });
   });
 

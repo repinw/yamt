@@ -425,15 +425,23 @@ void main() {
     await tester.tap(find.byKey(RecipeHero.removeKey));
     await tester.pumpAndSettle();
 
-    // The page closes; the snack bar shows where the recipe was opened.
+    // The page closes; the snack bar shows where the recipe was opened. It
+    // comes once the removal is saved, which on a device may be after the
+    // page settled.
+    final snackBar = find.byKey(CookbookRemoveFlow.snackBarKey);
+    await _pumpUntilFound(tester, snackBar);
+    // Lets the snack bar slide in, so the tap below reaches its button.
+    await tester.pumpAndSettle();
     expect(find.byType(RecipePage), findsNothing);
     expect(find.byType(CookbookPage), findsOneWidget);
     expect(templates.templates, isEmpty);
-    final snackBar = find.byKey(CookbookRemoveFlow.snackBarKey);
-    expect(snackBar, findsOneWidget);
 
     await tester.tap(
       find.descendant(of: snackBar, matching: find.byType(TextButton)),
+    );
+    await _pumpUntilFound(
+      tester,
+      find.byKey(CookbookRecipeCard.cardKey('stew')),
     );
     await tester.pumpAndSettle();
 
@@ -885,6 +893,18 @@ void main() {
     expect(find.byKey(RecipePage.cookKey), findsNothing);
     expect(find.byKey(RecipePage.notFoundKey), findsOneWidget);
   });
+}
+
+/// Pumps until [finder] finds a widget; fails after eight seconds.
+/// On a device async work may end after pumpAndSettle returned.
+Future<void> _pumpUntilFound(WidgetTester tester, Finder finder) async {
+  final end = tester.binding.clock.fromNowBy(const Duration(seconds: 8));
+  while (finder.evaluate().isEmpty) {
+    if (tester.binding.clock.now().isAfter(end)) {
+      throw TestFailure('Timed out waiting for $finder.');
+    }
+    await tester.pump(const Duration(milliseconds: 50));
+  }
 }
 
 /// Pumps for a second, while the AI has not answered: pumpAndSettle would
