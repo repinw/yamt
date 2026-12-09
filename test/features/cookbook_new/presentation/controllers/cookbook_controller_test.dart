@@ -273,4 +273,82 @@ void main() {
     expect(await controller.restore(_fullRecipe()), isFalse);
     expect(templates.templates, [_fullRecipe()]);
   });
+
+  test('restore still writes after the Kochbuch closed', () async {
+    final templates = FakePreparedMealTemplateRepository();
+    final container = _repositoryContainer(
+      templates: templates,
+      meals: FakePreparedMealRepository(),
+    );
+    await _overview(container);
+    final controller = container.read(
+      cookbookControllerProvider('en').notifier,
+    );
+    // The page is gone: the overview listener of _overview closes, the
+    // provider disposes.
+    container.invalidate(cookbookControllerProvider('en'));
+    await Future<void>.delayed(Duration.zero);
+
+    expect(await controller.restore(_fullRecipe()), isTrue);
+
+    expect(templates.templates, [_fullRecipe()]);
+    expect(templates.writeCount, 1);
+  });
+
+  test(
+    'cookbookTemplates emits the stored templates and follows a change',
+    () async {
+      final templates = FakePreparedMealTemplateRepository(
+        templates: [_fullRecipe()],
+      );
+      final container = _repositoryContainer(
+        templates: templates,
+        meals: FakePreparedMealRepository(),
+      );
+      final subscription = container.listen(
+        cookbookTemplatesProvider,
+        (_, _) {},
+      );
+      addTearDown(subscription.close);
+
+      expect(await container.read(cookbookTemplatesProvider.future), [
+        _fullRecipe(),
+      ]);
+
+      final other = preparedMealTestData(id: 'other');
+      await templates.save(other);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(container.read(cookbookTemplatesProvider).requireValue, [
+        _fullRecipe(),
+        other,
+      ]);
+    },
+  );
+
+  test('retry loads the templates again after the stream ended', () async {
+    final templates = FakePreparedMealTemplateRepository();
+    final container = _repositoryContainer(
+      templates: templates,
+      meals: FakePreparedMealRepository(),
+    );
+    expect((await _overview(container)).recipes, isEmpty);
+    // The connection gives up for good; a template arrives that the ended
+    // stream never reports.
+    await templates.endWatchers();
+    templates.templates = [_fullRecipe()];
+    await Future<void>.delayed(Duration.zero);
+    expect(
+      container.read(cookbookControllerProvider('en')).requireValue.recipes,
+      isEmpty,
+    );
+
+    container.read(cookbookControllerProvider('en').notifier).retry();
+    final reloaded = await _overview(
+      container,
+      until: (overview) => overview.recipes.isNotEmpty,
+    );
+
+    expect(reloaded.recipes.single.meal, _fullRecipe());
+  });
 }

@@ -106,4 +106,30 @@ void main() {
 
     await expectLater(writer.addFromMeal(_meal('pan')), throwsStateError);
   });
+
+  test(
+    'does not validate: a nameless meal without portions is stored',
+    () async {
+      // Unlike the controller's saveTemplateFromMeal, which answers
+      // invalidInput for these, the writer stores whatever it is given.
+      final repository = _FakeTemplateRepository([]);
+      final writer = PreparedMealTemplateWriter(
+        repository: repository,
+        clock: () => _now,
+      );
+      final meal = _meal('pan').copyWith(
+        name: '  ',
+        totalPortions: 0,
+        remainingPortions: 0,
+        components: const <PreparedMealComponent>[],
+      );
+
+      final template = await writer.addFromMeal(meal);
+
+      expect(repository.saved, [template]);
+      expect(template.name, '');
+      expect(template.totalPortions, 0);
+      expect(template.components, isEmpty);
+    },
+  );
 }
