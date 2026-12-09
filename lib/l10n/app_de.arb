@@ -4828,5 +4828,8 @@
         "example": "3"
       }
     }
-  }
+  },
+  "inventoryRestToStockDontShowAgain": "Nicht mehr anzeigen",
+  "inventoryRestToStockDontShowAgainAllFoods": "Gilt für alle Lebensmittel",
+  "settingsRestToStockQuestionTitle": "Rest-Frage nach dem Essen"
 }

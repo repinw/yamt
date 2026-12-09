@@ -7948,5 +7948,17 @@
         "example": "3"
       }
     }
+  },
+  "inventoryRestToStockDontShowAgain": "Don't show again",
+  "@inventoryRestToStockDontShowAgain": {
+    "description": "Label of the switch in the question 'Put the rest into stock?' after eating less than a package; on means the question never shows again."
+  },
+  "inventoryRestToStockDontShowAgainAllFoods": "Applies to all foods",
+  "@inventoryRestToStockDontShowAgainAllFoods": {
+    "description": "Text under the switch 'Don't show again' in the question 'Put the rest into stock?'; says the switch is not only for this food."
+  },
+  "settingsRestToStockQuestionTitle": "Ask about the rest after eating",
+  "@settingsRestToStockQuestionTitle": {
+    "description": "Settings switch row (section App); on means the app asks whether the rest of a package goes into stock after eating less than the package."
   }
 }

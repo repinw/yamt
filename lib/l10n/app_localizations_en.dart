@@ -9286,4 +9286,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String eatPlanDaysSaved(String name, int count) {
     return '$name planned for $count days';
   }
+
+  @override
+  String get inventoryRestToStockDontShowAgain => 'Don\'t show again';
+
+  @override
+  String get inventoryRestToStockDontShowAgainAllFoods =>
+      'Applies to all foods';
+
+  @override
+  String get settingsRestToStockQuestionTitle =>
+      'Ask about the rest after eating';
 }

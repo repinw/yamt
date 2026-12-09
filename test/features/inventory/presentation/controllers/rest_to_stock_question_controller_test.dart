@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
-import 'package:yamt/features/inventory/application/rest_to_stock_question_controller.dart';
+import 'package:yamt/features/inventory/presentation/controllers/rest_to_stock_question_controller.dart';
 
-import '../../../helpers/memory_app_preferences.dart';
+import '../../../../helpers/memory_app_preferences.dart';
 
 const _key = 'rest_to_stock_question_off_v1';
 
