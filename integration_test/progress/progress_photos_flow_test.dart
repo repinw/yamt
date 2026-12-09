@@ -5,6 +5,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
+import 'package:yamt/features/diary/presentation/widgets/progress_photo_capture_sheet.dart';
 import 'package:yamt/features/health/domain/progress_photo.dart';
 import 'package:yamt/features/progress/presentation/progress_page.dart';
 import 'package:yamt/features/progress/presentation/progress_photo_compare_page.dart';
@@ -85,6 +86,33 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+
+      await tester.ensureVisible(
+        find.byKey(ProgressPhotoPoseChips.poseKey(ProgressPhotoPose.side)),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(ProgressPhotoPoseChips.poseKey(ProgressPhotoPose.side)),
+      );
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(ProgressPhotoSection.addKey));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(ProgressPhotoSection.addKey));
+      await tester.pumpAndSettle();
+      expect(find.byType(ProgressPhotoCaptureSheet), findsOneWidget);
+      expect(
+        tester
+            .widget<ChoiceChip>(
+              find.byKey(
+                ProgressPhotoCaptureSheet.poseKey(ProgressPhotoPose.side),
+              ),
+            )
+            .selected,
+        isTrue,
+      );
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+      expect(find.byType(ProgressPhotoCaptureSheet), findsNothing);
 
       await tester.ensureVisible(find.byKey(ProgressPhotoSection.allKey));
       await tester.pumpAndSettle();
