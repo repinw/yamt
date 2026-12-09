@@ -11,6 +11,7 @@ class InventoryReplenishment {
     required this.isLowStock,
     required this.isOutOfStock,
     required this.latest,
+    required this.stockedLast,
   });
 
   /// Product name.
@@ -30,6 +31,11 @@ class InventoryReplenishment {
 
   /// Most recent purchase or consumption.
   final DateTime latest;
+
+  /// The pack of the food that was stocked last, used up or not. A food with
+  /// several packs of different images shows this pack's image (a placeholder
+  /// rule, K89).
+  final InventoryItem stockedLast;
 }
 
 /// Evaluates stock across all batches and purchases from the last 180 days.
@@ -134,6 +140,7 @@ InventoryReplenishment _summarize(List<InventoryItem> items, DateTime now) {
         !latest.isBefore(now.subtract(const Duration(days: 60))),
     isOutOfStock: packs == 0,
     latest: latest,
+    stockedLast: items.first,
   );
 }
 

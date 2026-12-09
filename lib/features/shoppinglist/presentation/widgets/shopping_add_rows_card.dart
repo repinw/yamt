@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_add_offer.dart';
-import 'package:yamt/features/shoppinglist/domain/shopping_planned_meal.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_add_card.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_add_hit_rows.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_added_row.dart';
@@ -37,12 +36,7 @@ class ShoppingAddRowsCard extends StatelessWidget {
   final List<ShoppingAddedEntry> added;
 
   /// Puts the product on the list.
-  final void Function(
-    String name,
-    String? brand, {
-    ShoppingPlannedMeal? plannedFor,
-  })
-  onAdd;
+  final ValueChanged<ShoppingAddPick> onAdd;
 
   /// Takes an added entry back.
   final ValueChanged<ShoppingAddedEntry> onTakeBack;

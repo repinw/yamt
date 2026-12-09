@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
@@ -7,6 +8,7 @@ import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_shelf.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_shelf_placement.dart';
+import 'package:yamt/features/shoppinglist/domain/shopping_stock_images.dart';
 import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_list_controller.dart';
 import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_shelf_choices_controller.dart';
 import 'package:yamt/features/shoppinglist/presentation/shopping_list_entry_flow.dart';
@@ -21,11 +23,15 @@ import 'package:yamt/l10n/app_localizations.dart';
 /// Opens the details of the entry with [itemId]: quantity, schedule, shelf,
 /// favorite, and the way off the list. Plus and minus count at once; the
 /// cross at the top, and a tap beside the sheet, close it. Completes when the
-/// sheet is closed, with whether the entry was saved as a favorite in it.
+/// sheet is closed, with whether the entry was saved as a favorite in it. An
+/// entry tied to a Vorrat item shows its image from [stockImages] (by item
+/// id) in place of its shelf icon, as its tile does, also when the images
+/// change while the sheet is open.
 Future<bool> showShoppingListEntrySheet(
   BuildContext context,
-  String itemId,
-) async {
+  String itemId, {
+  required ValueListenable<Map<String, String>> stockImages,
+}) async {
   final container = ProviderScope.containerOf(context, listen: false);
   bool isFavorite() =>
       container
@@ -41,15 +47,17 @@ Future<bool> showShoppingListEntrySheet(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    builder: (_) => _EntrySheet(itemId: itemId),
+    builder: (_) => _EntrySheet(itemId: itemId, stockImages: stockImages),
   );
   return !wasFavorite && isFavorite();
 }
 
 class _EntrySheet extends ConsumerWidget {
-  const new({required this.itemId});
+  const new({required this.itemId, required this.stockImages});
 
   final String itemId;
+
+  final ValueListenable<Map<String, String>> stockImages;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -87,27 +95,31 @@ class _EntrySheet extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ShoppingSheetHeader(
-            name: item.name,
-            brand: item.brand,
-            note: shoppingEntryNoteText(
-              context,
-              item,
-              now: ref.watch(clockProvider)(),
-            ),
-            placement: placement,
-            quantity: item.quantity,
-            onDecrease: item.quantity > 1
-                ? () => ShoppingListEntryFlow.run(
-                    context,
-                    ref,
-                    (controller) => controller.decrementQuantity(item.id),
-                  )
-                : null,
-            onIncrease: () => ShoppingListEntryFlow.run(
-              context,
-              ref,
-              (controller) => controller.incrementQuantity(item.id),
+          ValueListenableBuilder(
+            valueListenable: stockImages,
+            builder: (_, images, _) => ShoppingSheetHeader(
+              name: item.name,
+              brand: item.brand,
+              note: shoppingEntryNoteText(
+                context,
+                item,
+                now: ref.watch(clockProvider)(),
+              ),
+              placement: placement,
+              imageUrl: shoppingItemImage(item, images),
+              quantity: item.quantity,
+              onDecrease: item.quantity > 1
+                  ? () => ShoppingListEntryFlow.run(
+                      context,
+                      ref,
+                      (controller) => controller.decrementQuantity(item.id),
+                    )
+                  : null,
+              onIncrease: () => ShoppingListEntryFlow.run(
+                context,
+                ref,
+                (controller) => controller.incrementQuantity(item.id),
+              ),
             ),
           ),
           ListTile(

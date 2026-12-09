@@ -7,7 +7,7 @@ import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_shelf_placement.dart';
-import 'package:yamt/features/shoppinglist/presentation/widgets/shelf/shopping_item_disc.dart';
+import 'package:yamt/features/shoppinglist/presentation/widgets/shelf/shopping_item_picture.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shelf/shopping_unassigned_outline.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_page_keys.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_planned_meal_text.dart';
@@ -26,6 +26,7 @@ class ShoppingListEntryTile extends ConsumerWidget {
     required this.onTap,
     required this.onLongPress,
     this.markPrivate = false,
+    this.imageUrl,
     this.reason,
     this.onPushBack,
     this.flyTo,
@@ -49,6 +50,10 @@ class ShoppingListEntryTile extends ConsumerWidget {
   /// Whether a private entry shows a lock, as it does among household
   /// entries.
   final bool markPrivate;
+
+  /// Address of the product image that stands in place of the shelf icon, or
+  /// null.
+  final String? imageUrl;
 
   /// Why the entry is suggested; stands in place of its note.
   final String? reason;
@@ -131,9 +136,10 @@ class ShoppingListEntryTile extends ConsumerWidget {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          ShoppingItemDisc(
+                          ShoppingItemPicture(
                             icon: placement.icon,
                             size: AppShopping.itemDisc,
+                            imageUrl: imageUrl,
                             ticked: item.isDone,
                           ),
                           const SizedBox(height: AppSpacing.xs),

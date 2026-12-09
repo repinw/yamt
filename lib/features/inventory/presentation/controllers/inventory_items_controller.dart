@@ -15,6 +15,7 @@ import 'package:yamt/features/inventory/domain/global_food_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_discard_event.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_stock_changes.dart';
+import 'package:yamt/features/inventory/domain/inventory_plan_shopping.dart';
 import 'package:yamt/features/shoppinglist/application/'
     'shopping_list_operations.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_revert.dart';
@@ -189,6 +190,7 @@ class InventoryItemsController extends _$InventoryItemsController {
       addItem: ref
           .read(shoppingListControllerProvider.notifier)
           .addItemWithRevert,
+      stock: shoppingStockLinkOf(item),
     );
   }
 

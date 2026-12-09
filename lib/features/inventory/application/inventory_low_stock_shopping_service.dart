@@ -3,6 +3,7 @@ import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
+import 'package:yamt/features/inventory/domain/inventory_plan_shopping.dart';
 import 'package:yamt/features/inventory/domain/inventory_replenishment.dart';
 import 'package:yamt/features/shoppinglist/application/shopping_list_names_service.dart';
 
@@ -70,7 +71,10 @@ class InventoryLowStockShoppingService {
   }
 
   /// Puts one of the food of [item] on the shopping list, by the name of the
-  /// Vorrat item.
-  Future<void> addToList(InventoryItem item) =>
-      _shopping.add(item.name, brand: item.brand);
+  /// Vorrat item and tied to it.
+  Future<void> addToList(InventoryItem item) => _shopping.add(
+    item.name,
+    brand: item.brand,
+    stock: shoppingStockLinkOf(item),
+  );
 }

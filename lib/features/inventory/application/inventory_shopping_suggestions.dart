@@ -27,10 +27,20 @@ AsyncValue<List<ShoppingSuggestion>> inventoryShoppingSuggestions(Ref ref) =>
                   purchaseCount: item.purchaseCount,
                   isLowStock: item.isLowStock,
                   isOutOfStock: item.isOutOfStock,
+                  stock: shoppingStockLinkOf(item.stockedLast),
                 ),
               )
               .toList(growable: false),
         );
+
+/// The current image of each Vorrat item by its id, for the tiles of the
+/// shopping list. Used-up items count. The last images stay while the stock
+/// reloads or fails; the suggestions show that failure.
+@riverpod
+Map<String, String> inventoryShoppingImages(Ref ref) => {
+  for (final item in [...?ref.watch(inventoryItemsProvider).value])
+    item.id: ?shoppingStockLinkOf(item).imageUrl,
+};
 
 /// The stock suggestions with what the plans need in front
 /// ([shoppingSuggestionsWithPlan]). A failure of the plans fails the whole

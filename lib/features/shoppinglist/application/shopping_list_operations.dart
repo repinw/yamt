@@ -11,6 +11,7 @@ typedef ShoppingListAddItem<T> = Future<T> Function({
   String? brand,
   int quantity,
   double estimatedUnitPrice,
+  ShoppingStockLink? stock,
 });
 
 /// Defines item data needed by shopping-list operations.
@@ -37,10 +38,12 @@ bool sourceItemInActiveShoppingList(Ref ref, ShoppingListSourceItem item) =>
       activeItemKeys: ref.watch(activeShoppingListItemKeysProvider),
     );
 
-/// Add source item to shopping list.
+/// Add source item to shopping list, tied to the Vorrat item [stock] if it
+/// comes from one.
 Future<T> addSourceItemToShoppingList<T>({
   required ShoppingListSourceItem item,
   required ShoppingListAddItem<T> addItem,
+  ShoppingStockLink? stock,
 }) {
   final quantity = _normalizeInventoryQuantityForShopping(item.initialQuantity);
   return addItem(
@@ -48,6 +51,7 @@ Future<T> addSourceItemToShoppingList<T>({
     brand: item.brand,
     quantity: quantity,
     estimatedUnitPrice: item.unitPrice,
+    stock: stock,
   );
 }
 

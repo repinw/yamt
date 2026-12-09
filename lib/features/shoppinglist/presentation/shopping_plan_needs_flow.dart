@@ -46,6 +46,7 @@ abstract final class ShoppingPlanNeedsFlow {
               name: need.name,
               brand: need.brand,
               plannedFor: (day: need.day, mealType: need.mealType),
+              stock: need.stock,
             );
       }
     } finally {

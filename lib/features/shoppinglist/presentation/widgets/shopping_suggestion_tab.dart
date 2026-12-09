@@ -82,6 +82,7 @@ class ShoppingSuggestionTab extends ConsumerWidget {
             name: item.name,
             brand: item.brand,
             plannedFor: item.plannedFor,
+            stock: item.stock,
             isPrivate: ref
                 .read(shoppingListScopeControllerProvider)
                 .addsPrivate,

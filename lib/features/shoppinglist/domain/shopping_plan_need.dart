@@ -1,4 +1,5 @@
 import 'package:yamt/core/domain/meal_type.dart';
+import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 
 /// A food that a plan needs and the stock cannot cover, proposed by a
 /// data-owning feature.
@@ -12,6 +13,7 @@ class ShoppingPlanNeed {
     required this.inMilliliters,
     required this.isPartial,
     this.brand,
+    this.stock,
   });
 
   /// Product name.
@@ -19,6 +21,9 @@ class ShoppingPlanNeed {
 
   /// Optional brand.
   final String? brand;
+
+  /// The Vorrat item the plan uses; null for a need with no Vorrat item.
+  final ShoppingStockLink? stock;
 
   /// The planned day.
   final DateTime day;

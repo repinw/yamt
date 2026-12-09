@@ -37,13 +37,19 @@ class ShoppingListNamesService {
       if (!item.isPrivate) item,
   ], ShoppingSuggestion(name: name));
 
-  /// Puts one of the product called [name] on the list, as it is written.
-  /// Joins an entry of the same name, whatever its brand. Throws
-  /// when the list cannot be read or written.
-  Future<void> add(String name, {String? brand}) async {
+  /// Puts one of the product called [name] on the list, as it is written,
+  /// tied to the Vorrat item [stock] if it comes from one. Joins an entry of
+  /// the same name, whatever its brand. Throws when the list cannot be read
+  /// or written.
+  Future<void> add(
+    String name, {
+    String? brand,
+    ShoppingStockLink? stock,
+  }) async {
     final input = _addition.parseAddItemInput(
       name: name,
       brand: brand,
+      stock: stock,
       quantity: 1,
       estimatedUnitPrice: 0,
     );

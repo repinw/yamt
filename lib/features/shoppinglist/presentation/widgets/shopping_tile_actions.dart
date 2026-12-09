@@ -8,6 +8,7 @@ class ShoppingTileActions {
     required this.onTap,
     required this.onLongPress,
     this.markPrivate = false,
+    this.imageOf,
     this.reasonOf,
     this.onPushBack,
     this.flyTo,
@@ -23,6 +24,10 @@ class ShoppingTileActions {
 
   /// Whether private entries show a lock.
   final bool markPrivate;
+
+  /// The address of the image that stands in place of the shelf icon of an
+  /// entry, or null for none; null where the tiles show no images.
+  final String? Function(ShoppingListItem item)? imageOf;
 
   /// Why a suggested entry is on offer; null for entries on the list.
   final String Function(BuildContext context, ShoppingListItem item)? reasonOf;

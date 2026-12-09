@@ -67,6 +67,7 @@ class ShoppingListEntryGrid extends StatelessWidget {
       key: ShoppingListPageKeys.tile(tile.item.name),
       item: tile.item,
       placement: tile.placement,
+      imageUrl: actions.imageOf?.call(tile.item),
       onTap: () => actions.onTap(tile.item),
       onLongPress: () => actions.onLongPress(tile.item),
       markPrivate: actions.markPrivate,

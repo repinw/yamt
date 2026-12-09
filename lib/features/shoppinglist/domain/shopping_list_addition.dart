@@ -18,6 +18,7 @@ class ShoppingListAddition {
     String? brand,
     String? note,
     ShoppingPlannedMeal? plannedFor,
+    ShoppingStockLink? stock,
     String? source,
     bool isPrivate = false,
   }) {
@@ -30,6 +31,7 @@ class ShoppingListAddition {
       brand: trimmedBrand?.isEmpty ?? true ? null : trimmedBrand,
       note: trimmedNote?.isEmpty ?? true ? null : trimmedNote,
       plannedFor: plannedFor,
+      stock: stock,
       source: source,
       quantity: quantity < 1 ? 1 : quantity,
       estimatedUnitPrice: estimatedUnitPrice.isFinite && estimatedUnitPrice > 0
@@ -46,10 +48,11 @@ class ShoppingListAddition {
   /// of the addition counts only when the brands are equal. With none still
   /// to buy, a ticked-off or archived entry of the same name and brand comes
   /// back with the new quantity alone, and any other addition is a new entry.
-  /// A planned meal of the addition replaces the old one. A note of the
-  /// addition joins the note of an entry still to buy with a comma, unless
-  /// that note names it already; an entry that comes back takes the new note
-  /// alone.
+  /// A planned meal of the addition replaces the old one. An entry without an
+  /// image takes the Vorrat item of the addition and its image. A note of
+  /// the addition joins the note of an entry still to buy with a comma,
+  /// unless that note names it already; an entry that comes back takes the
+  /// new note alone.
   List<ShoppingListItem> mergeAddedItem({
     required List<ShoppingListItem> previousItems,
     required ShoppingListAddInput input,
@@ -108,6 +111,7 @@ class ShoppingListAddition {
     clearNote: !current.isOpen && input.note == null,
     plannedFor: input.plannedFor,
     clearPlannedFor: !current.isOpen && input.plannedFor == null,
+    stock: current.stock?.imageUrl == null ? input.stock : null,
     sources: [if (current.isOpen) ...current.sources, ?input.source],
     // A raised entry of another brand keeps its own price.
     estimatedUnitPrice:
@@ -143,6 +147,7 @@ class ShoppingListAddInput {
     required this.estimatedUnitPrice,
     this.note,
     this.plannedFor,
+    this.stock,
     this.source,
     this.isPrivate = false,
   });
@@ -161,6 +166,9 @@ class ShoppingListAddInput {
 
   /// The planned meal the entry is for.
   final ShoppingPlannedMeal? plannedFor;
+
+  /// The Vorrat item the product is put on the list from, if it is.
+  final ShoppingStockLink? stock;
 
   /// The cook run or meal whose recipe line this is, if it is one.
   final String? source;
@@ -184,6 +192,7 @@ class ShoppingListAddInput {
     brand: brand,
     note: note,
     plannedFor: plannedFor,
+    stock: stock,
     sources: [?source],
     normalizedName: normalizedName,
     normalizedBrand: normalizedBrand,

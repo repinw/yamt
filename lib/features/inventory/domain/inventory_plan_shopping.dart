@@ -2,7 +2,18 @@ import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_plan_demand.dart';
 import 'package:yamt/features/inventory/domain/inventory_plan_pack.dart';
+import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_plan_need.dart';
+
+/// The link of [item] for the shopping list: its id and its image, null when
+/// the image is blank.
+ShoppingStockLink shoppingStockLinkOf(InventoryItem item) {
+  final image = item.imageUrl?.trim();
+  return (
+    itemId: item.id,
+    imageUrl: image == null || image.isEmpty ? null : image,
+  );
+}
 
 /// What to buy for [plans]: one need for each plan the [demand] finds short,
 /// with the part of its amount that no stock covers, in plan order. A recipe
@@ -41,6 +52,7 @@ List<ShoppingPlanNeed> inventoryShoppingPlanNeeds(
           ShoppingPlanNeed(
             name: plan.name,
             brand: plan.brand,
+            stock: _stockOf(plan, itemsById),
             day: plan.loggedAt,
             mealType: plan.mealType,
             amount: plan.consumedAmount * share,
@@ -66,6 +78,7 @@ Iterable<ShoppingPlanNeed> _ingredientNeeds(
       yield ShoppingPlanNeed(
         name: item!.name,
         brand: item.brand,
+        stock: shoppingStockLinkOf(item),
         day: plan.loggedAt,
         mealType: plan.mealType,
         amount: stock.amount,
@@ -74,4 +87,14 @@ Iterable<ShoppingPlanNeed> _ingredientNeeds(
       );
     }
   }
+}
+
+/// The link of the Vorrat item that the plan [plan] was made from, if that
+/// item is still in the Vorrat.
+ShoppingStockLink? _stockOf(
+  CalorieEntry plan,
+  Map<String, InventoryItem> itemsById,
+) {
+  final item = itemsById[plan.sourceInventoryItemId];
+  return item == null ? null : shoppingStockLinkOf(item);
 }

@@ -1,5 +1,6 @@
 import 'package:collection/collection.dart';
 import 'package:meta/meta.dart';
+import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_planned_meal.dart';
 
 /// A product proposed by a data-owning feature. Equal by value.
@@ -13,6 +14,7 @@ class ShoppingSuggestion {
     this.isLowStock = false,
     this.isOutOfStock = false,
     this.plannedFor,
+    this.stock,
   });
 
   /// Product name.
@@ -34,6 +36,10 @@ class ShoppingSuggestion {
   /// cover; null for a suggestion from the stock alone.
   final ShoppingPlannedMeal? plannedFor;
 
+  /// The Vorrat item the suggestion comes from; null when none does. Of
+  /// several items of one product it is the one stocked last.
+  final ShoppingStockLink? stock;
+
   @override
   bool operator ==(Object other) =>
       other is ShoppingSuggestion &&
@@ -42,7 +48,8 @@ class ShoppingSuggestion {
       other.purchaseCount == purchaseCount &&
       other.isLowStock == isLowStock &&
       other.isOutOfStock == isOutOfStock &&
-      other.plannedFor == plannedFor;
+      other.plannedFor == plannedFor &&
+      other.stock == stock;
 
   @override
   int get hashCode => Object.hash(
@@ -52,6 +59,7 @@ class ShoppingSuggestion {
     isLowStock,
     isOutOfStock,
     plannedFor,
+    stock,
   );
 }
 

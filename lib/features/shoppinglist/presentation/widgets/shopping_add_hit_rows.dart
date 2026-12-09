@@ -3,7 +3,6 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_shopping_constants.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_add_hits.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_add_offer.dart';
-import 'package:yamt/features/shoppinglist/domain/shopping_planned_meal.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_shelf.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_shelf_placement.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shelf/shopping_item_disc.dart';
@@ -33,14 +32,9 @@ class ShoppingAddHitRows extends StatelessWidget {
   /// How many a tap adds.
   final int quantity;
 
-  /// Puts the product with the name and brand on the list, for the planned
-  /// meal a suggestion names.
-  final void Function(
-    String name,
-    String? brand, {
-    ShoppingPlannedMeal? plannedFor,
-  })
-  onAdd;
+  /// Puts the product on the list, for the planned meal and from the Vorrat
+  /// item a suggestion names.
+  final ValueChanged<ShoppingAddPick> onAdd;
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +50,12 @@ class ShoppingAddHitRows extends StatelessWidget {
             icon: placement.icon,
             title: hit.name,
             details: _details(l10n, hit, placement),
-            onTap: () => onAdd(hit.name, hit.brand, plannedFor: hit.plannedFor),
+            onTap: () => onAdd((
+              name: hit.name,
+              brand: hit.brand,
+              plannedFor: hit.plannedFor,
+              stock: hit.stock,
+            )),
           ),
         if (typedText.isNotEmpty)
           _row(
@@ -67,7 +66,12 @@ class ShoppingAddHitRows extends StatelessWidget {
             details: typed.isAssigned
                 ? shoppingShelfLabel(l10n, typed.shelf)
                 : l10n.shoppingAddNewEntryUnknown,
-            onTap: () => onAdd(typedText, null),
+            onTap: () => onAdd((
+              name: typedText,
+              brand: null,
+              plannedFor: null,
+              stock: null,
+            )),
           ),
       ],
     );

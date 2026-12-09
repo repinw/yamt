@@ -59,11 +59,12 @@ ShoppingAddOffer shoppingAddOffer(
   );
 }
 
-/// The product Enter or a comma puts on the list.
+/// The product Enter or a comma puts on the list, or a tap on a row.
 typedef ShoppingAddPick = ({
   String name,
   String? brand,
   ShoppingPlannedMeal? plannedFor,
+  ShoppingStockLink? stock,
 });
 
 /// What Enter or a comma adds for the typed [text] with its [offer]: the text
@@ -75,7 +76,9 @@ typedef ShoppingAddPick = ({
 ShoppingAddPick? shoppingAddPick(String text, ShoppingAddOffer offer) {
   final name = text.trim();
   if (name.isEmpty) return null;
-  if (offer.isTypedKnown) return (name: name, brand: null, plannedFor: null);
+  if (offer.isTypedKnown) {
+    return (name: name, brand: null, plannedFor: null, stock: null);
+  }
   final catalogName = shoppingCatalogNameOf(name);
   if (catalogName != name) {
     final key = shoppingCatalogKey(catalogName);
@@ -83,9 +86,21 @@ ShoppingAddPick? shoppingAddPick(String text, ShoppingAddOffer offer) {
         .map((placed) => placed.hit)
         .where((hit) => shoppingCatalogKey(hit.name) == key)
         .firstOrNull;
-    return (name: catalogName, brand: hit?.brand, plannedFor: hit?.plannedFor);
+    return (
+      name: catalogName,
+      brand: hit?.brand,
+      plannedFor: hit?.plannedFor,
+      stock: hit?.stock,
+    );
   }
   final first = offer.hits.firstOrNull?.hit;
-  if (first == null) return (name: name, brand: null, plannedFor: null);
-  return (name: first.name, brand: first.brand, plannedFor: first.plannedFor);
+  if (first == null) {
+    return (name: name, brand: null, plannedFor: null, stock: null);
+  }
+  return (
+    name: first.name,
+    brand: first.brand,
+    plannedFor: first.plannedFor,
+    stock: first.stock,
+  );
 }

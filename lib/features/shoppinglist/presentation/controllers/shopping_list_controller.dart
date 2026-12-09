@@ -10,6 +10,7 @@ import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_revert.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_schedule.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_planned_meal.dart';
+import 'package:yamt/features/shoppinglist/domain/shopping_stock_images.dart';
 import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_list_renewal.dart';
 import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_list_rewrite_gate.dart';
 import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_list_saved_lists.dart';
@@ -65,11 +66,12 @@ class ShoppingListController extends _$ShoppingListController {
   }
 
   /// Adds or merges a product, on the household list unless [isPrivate].
-  /// [plannedFor] names the planned meal it is for.
+  /// [plannedFor] is the planned meal, [stock] the Vorrat item it is from.
   Future<bool> addItem({
     required String name,
     String? brand,
     ShoppingPlannedMeal? plannedFor,
+    ShoppingStockLink? stock,
     int quantity = 1,
     double estimatedUnitPrice = 0,
     bool isPrivate = false,
@@ -78,6 +80,7 @@ class ShoppingListController extends _$ShoppingListController {
       name: name,
       brand: brand,
       plannedFor: plannedFor,
+      stock: stock,
       quantity: quantity,
       estimatedUnitPrice: estimatedUnitPrice,
       isPrivate: isPrivate,
@@ -93,6 +96,7 @@ class ShoppingListController extends _$ShoppingListController {
     String? brand,
     String? note,
     ShoppingPlannedMeal? plannedFor,
+    ShoppingStockLink? stock,
     int quantity = 1,
     double estimatedUnitPrice = 0,
     bool isPrivate = false,
@@ -102,6 +106,7 @@ class ShoppingListController extends _$ShoppingListController {
       brand: brand,
       note: note,
       plannedFor: plannedFor,
+      stock: stock,
       quantity: quantity,
       estimatedUnitPrice: estimatedUnitPrice,
       isPrivate: isPrivate,
@@ -135,6 +140,11 @@ class ShoppingListController extends _$ShoppingListController {
       (items) => _addition.mergeAddedItems(items, inputs),
     );
   }
+
+  /// Sets the kept image of each entry tied to a Vorrat item to that item's
+  /// current one in [stockImages] (by item id).
+  Future<bool> keepStockImages(Map<String, String> stockImages) =>
+      _mutate((items) => shoppingItemsWithStockImages(items, stockImages));
 
   /// Undoes a change recorded by [addItemWithRevert].
   Future<bool> revert(ShoppingListRevert revert) => revertAll([revert]);
