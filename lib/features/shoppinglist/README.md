@@ -44,7 +44,11 @@ favorites, and products that come back on a schedule.
   `ShoppingSuggestion` values, and a `suggestionsError` slot for the time
   they failed to load. Inventory passes its suggestions, fills the slot with
   `ShoppingSuggestionsRetryButton` and its own retry, and composes the
-  finished page. The page has three
+  finished page. It also takes `stockImages` by item id from inventory.
+  `ShoppingListItem.stock` links an entry to its Vorrat item and keeps its
+  image, and `ShoppingListController.keepStockImages` keeps that stored
+  image current. An entry without an image takes the link when it is raised.
+  List tiles and their details sheet (K94) show images; Vorschläge and Favoriten do not. The page has three
   tabs in the footer: Liste, Vorschläge, and Favoriten. Suggestions and
   favorites are tiles in their tabs. "Artikel hinzufügen" grows into an add
   line: a comma or Enter adds the first hit, and a typed name that is on the
