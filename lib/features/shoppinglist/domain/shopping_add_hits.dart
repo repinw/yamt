@@ -39,6 +39,7 @@ class ShoppingAddHit {
     required this.source,
     this.purchaseCount = 0,
     this.plannedFor,
+    this.stock,
   });
 
   /// Product name.
@@ -55,6 +56,9 @@ class ShoppingAddHit {
 
   /// The planned meal a suggestion is for, kept on the entry it adds.
   final ShoppingPlannedMeal? plannedFor;
+
+  /// The Vorrat item a suggestion comes from, kept on the entry it adds.
+  final ShoppingStockLink? stock;
 
   /// Identifies the product, whatever its spelling.
   String get key => shoppingProductKey(name, brand);
@@ -108,6 +112,7 @@ List<ShoppingAddHit> shoppingAddHits(
           : ShoppingAddHitSource.purchased,
       purchaseCount: suggestion.purchaseCount,
       plannedFor: suggestion.plannedFor,
+      stock: suggestion.stock,
     );
     hits.putIfAbsent(hit.key, () => hit);
   }

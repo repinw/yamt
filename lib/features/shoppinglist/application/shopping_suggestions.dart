@@ -61,6 +61,7 @@ List<ShoppingSuggestion> shoppingSuggestionsWithPlan(
         isLowStock: known?.isLowStock ?? false,
         isOutOfStock: known?.isOutOfStock ?? false,
         plannedFor: (day: group.day, mealType: group.mealType),
+        stock: need.stock,
       );
     }
   }

@@ -1,5 +1,10 @@
 import 'package:yamt/features/shoppinglist/domain/shopping_planned_meal.dart';
 
+/// The Vorrat item that an entry, a suggestion or a plan need comes from, and
+/// the image that item showed last, as the feature that owns the Vorrat
+/// knows them. The image is null when the item has none.
+typedef ShoppingStockLink = ({String itemId, String? imageUrl});
+
 /// Defines shopping list item.
 class ShoppingListItem {
   /// The shopping list item.
@@ -13,6 +18,7 @@ class ShoppingListItem {
     this.brand,
     this.note,
     this.plannedFor,
+    this.stock,
     this.sources = const [],
     this.isFavorite = false,
     this.isArchived = false,
@@ -32,6 +38,7 @@ class ShoppingListItem {
       brand: _nullableStringValue(json['brand']),
       note: _nullableStringValue(json['note']),
       plannedFor: shoppingPlannedMealFromJson(json['planned_for']),
+      stock: _stockFromJson(json['inventory_item_id'], json['image_url']),
       sources: _stringList(json['sources']),
       normalizedName: _stringValue(json['normalized_name']),
       normalizedBrand: _stringValue(json['normalized_brand']),
@@ -61,6 +68,10 @@ class ShoppingListItem {
 
   /// The planned meal the entry is for, shown in the language of the reader.
   final ShoppingPlannedMeal? plannedFor;
+
+  /// The Vorrat item the entry was put on the list from, with the last image
+  /// the tile showed for it; null for an entry typed by hand.
+  final ShoppingStockLink? stock;
 
   /// The cook runs and meals whose recipe lines went on this entry, so that
   /// the same one asking twice adds nothing.
@@ -117,6 +128,8 @@ class ShoppingListItem {
       'brand': brand,
       'note': note,
       'planned_for': shoppingPlannedMealToJson(plannedFor),
+      'inventory_item_id': stock?.itemId,
+      'image_url': stock?.imageUrl,
       'sources': sources,
       'normalized_name': normalizedName,
       'normalized_brand': normalizedBrand,
@@ -140,6 +153,7 @@ class ShoppingListItem {
     bool clearNote = false,
     ShoppingPlannedMeal? plannedFor,
     bool clearPlannedFor = false,
+    ShoppingStockLink? stock,
     List<String>? sources,
     String? normalizedName,
     String? normalizedBrand,
@@ -159,6 +173,7 @@ class ShoppingListItem {
       brand: brand ?? this.brand,
       note: clearNote ? null : note ?? this.note,
       plannedFor: clearPlannedFor ? null : plannedFor ?? this.plannedFor,
+      stock: stock ?? this.stock,
       sources: sources ?? this.sources,
       normalizedName: normalizedName ?? this.normalizedName,
       normalizedBrand: normalizedBrand ?? this.normalizedBrand,
@@ -189,6 +204,17 @@ class ShoppingListItem {
       return value;
     }
     throw FormatException('Expected a nullable string but got: $value');
+  }
+
+  static ShoppingStockLink? _stockFromJson(Object? itemId, Object? imageUrl) {
+    final id = _nullableStringValue(itemId);
+    final image = _nullableStringValue(imageUrl);
+    if (id == null && image != null) {
+      throw FormatException(
+        'Expected an item id with the image but got: $image',
+      );
+    }
+    return id == null ? null : (itemId: id, imageUrl: image);
   }
 
   /// Temporary compatibility, added in 3.11.1: removed in 3.14.0. A missing

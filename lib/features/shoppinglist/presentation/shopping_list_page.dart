@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -31,6 +32,7 @@ class ShoppingListPage extends ConsumerStatefulWidget {
   const new({
     this.suggestions = const AsyncData([]),
     this.suggestionsError,
+    this.stockImages = const {},
     super.key,
   });
 
@@ -42,6 +44,11 @@ class ShoppingListPage extends ConsumerStatefulWidget {
   /// composed by the feature that owns them.
   final Widget? suggestionsError;
 
+  /// The current image of each Vorrat item by its id, which a later feature
+  /// knows. An entry tied to one of them shows its image in place of its
+  /// shelf icon; the entry keeps that image for when the item is gone.
+  final Map<String, String> stockImages;
+
   @override
   ConsumerState<ShoppingListPage> createState() => _ShoppingListPageState();
 }
@@ -52,10 +59,46 @@ class _ShoppingListPageState extends ConsumerState<ShoppingListPage> {
   ShoppingTab _tab = ShoppingTab.list;
   var _isAdding = false;
 
+  /// The images of [ShoppingListPage.stockImages] for the details sheet,
+  /// which stays open while a new map arrives.
+  late final ValueNotifier<Map<String, String>> _stockImages = ValueNotifier(
+    widget.stockImages,
+  );
+
   @override
   void initState() {
     super.initState();
     unawaited(ref.read(shoppingListControllerProvider.notifier).processDue());
+    _keepStockImages();
+  }
+
+  @override
+  void dispose() {
+    _stockImages.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(ShoppingListPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!mapEquals(oldWidget.stockImages, widget.stockImages)) {
+      // Not now: a sheet that listens must not rebuild during this build.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _stockImages.value = widget.stockImages;
+      });
+      _keepStockImages();
+    }
+  }
+
+  /// Stores the images the tiles show on their entries, so that they keep
+  /// the last one when its Vorrat item is gone.
+  void _keepStockImages() {
+    if (widget.stockImages.isEmpty) return;
+    unawaited(
+      ref
+          .read(shoppingListControllerProvider.notifier)
+          .keepStockImages(widget.stockImages),
+    );
   }
 
   void _setAdding({required bool adding}) => setState(() {
@@ -122,6 +165,7 @@ class _ShoppingListPageState extends ConsumerState<ShoppingListPage> {
                           tab: _tab,
                           suggestions: widget.suggestions,
                           suggestionsError: widget.suggestionsError,
+                          stockImages: _stockImages,
                           listTabKey: _listTabKey,
                           favoritesTabKey: _favoritesTabKey,
                           scopeBar: isShared

@@ -15,6 +15,7 @@ class InventoryShoppingListPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return ShoppingListPage(
       suggestions: ref.watch(inventoryShoppingSuggestionsWithPlanProvider),
+      stockImages: ref.watch(inventoryShoppingImagesProvider),
       suggestionsError: ShoppingSuggestionsRetryButton(
         onRetry: () => ref
           ..invalidate(openPlansProvider)

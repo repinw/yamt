@@ -7,7 +7,6 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_add_offer.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_catalog.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_revert.dart';
-import 'package:yamt/features/shoppinglist/domain/shopping_planned_meal.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_quick_entry.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_suggestion.dart';
 import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_list_controller.dart';
@@ -116,7 +115,7 @@ class _ShoppingAddLineState extends ConsumerState<ShoppingAddLine> {
     final entry = parseShoppingQuickEntry(text);
     final pick = shoppingAddPick(entry.text, _offerFor(entry.text));
     if (pick == null) return;
-    _enqueueAdd(pick.name, pick.brand, entry.quantity, pick.plannedFor);
+    _enqueueAdd(pick, entry.quantity);
   }
 
   void _submit() {
@@ -136,12 +135,8 @@ class _ShoppingAddLineState extends ConsumerState<ShoppingAddLine> {
 
   /// Puts the product on the list after the adds before it. What it needs
   /// is taken now, so that it also finishes when the line is closed first.
-  void _enqueueAdd(
-    String name,
-    String? brand,
-    int quantity,
-    ShoppingPlannedMeal? plannedFor,
-  ) {
+  void _enqueueAdd(ShoppingAddPick pick, int quantity) {
+    final name = pick.name;
     final l10n = AppLocalizations.of(context)!;
     final label = quantity > 1
         ? l10n.shoppingListCartEntry(quantity, name)
@@ -151,8 +146,9 @@ class _ShoppingAddLineState extends ConsumerState<ShoppingAddLine> {
     _enqueue(() async {
       final revert = await controller.addItemWithRevert(
         name: name,
-        brand: brand,
-        plannedFor: plannedFor,
+        brand: pick.brand,
+        plannedFor: pick.plannedFor,
+        stock: pick.stock,
         quantity: quantity,
         isPrivate: isPrivate,
       );
@@ -221,9 +217,9 @@ class _ShoppingAddLineState extends ConsumerState<ShoppingAddLine> {
               quantity: entry.quantity,
               maxHeight: widget.hitsMaxHeight,
               added: _added,
-              onAdd: (name, brand, {plannedFor}) {
+              onAdd: (pick) {
                 _field.clear();
-                _enqueueAdd(name, brand, entry.quantity, plannedFor);
+                _enqueueAdd(pick, entry.quantity);
                 _focus.requestFocus();
                 setState(() {});
               },

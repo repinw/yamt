@@ -3,7 +3,7 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_shopping_constants.dart';
 import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_shelf_placement.dart';
-import 'package:yamt/features/shoppinglist/presentation/widgets/shelf/shopping_item_disc.dart';
+import 'package:yamt/features/shoppinglist/presentation/widgets/shelf/shopping_item_picture.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_page_keys.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -20,6 +20,7 @@ class ShoppingSheetHeader extends StatelessWidget {
     required this.onIncrease,
     this.brand,
     this.note = '',
+    this.imageUrl,
     super.key,
   });
 
@@ -34,6 +35,10 @@ class ShoppingSheetHeader extends StatelessWidget {
 
   /// Shelf and picture of the product.
   final ShoppingShelfPlacement placement;
+
+  /// Address of the product image that stands in place of the shelf icon, or
+  /// null.
+  final String? imageUrl;
 
   /// The quantity shown.
   final int quantity;
@@ -57,9 +62,10 @@ class ShoppingSheetHeader extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ShoppingItemDisc(
+            ShoppingItemPicture(
               icon: placement.icon,
               size: AppShopping.sheetItemDisc,
+              imageUrl: imageUrl,
             ),
             const SizedBox(width: AppSpacing.md),
             Expanded(

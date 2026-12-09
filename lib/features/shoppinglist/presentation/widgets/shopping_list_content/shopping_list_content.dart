@@ -1,11 +1,13 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/widgets/app_state_views.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_scope.dart';
+import 'package:yamt/features/shoppinglist/domain/shopping_stock_images.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_suggestion.dart';
 import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_list_controller.dart';
 import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_list_ticks_controller.dart';
@@ -34,6 +36,7 @@ class ShoppingListContent extends ConsumerWidget {
     required this.tab,
     required this.suggestions,
     required this.listTabKey,
+    required this.stockImages,
     this.favoritesTabKey,
     this.suggestionsError,
     this.scopeBar,
@@ -48,6 +51,10 @@ class ShoppingListContent extends ConsumerWidget {
 
   /// The products a later feature suggests.
   final AsyncValue<List<ShoppingSuggestion>> suggestions;
+
+  /// The current image of each Vorrat item by its id, shown on the tiles of
+  /// the entries tied to one and in their details sheet.
+  final ValueListenable<Map<String, String>> stockImages;
 
   /// What shows in the tab "Vorschläge" when [suggestions] failed to load.
   final Widget? suggestionsError;
@@ -153,16 +160,28 @@ class ShoppingListContent extends ConsumerWidget {
               child: ShoppingEmptyMessage(message: l10n.shoppingListAllInCart),
             )
           else
-            ShoppingListShelfGrid(
-              groups: sections.tileGroups,
-              actions: ShoppingTileActions(
-                markPrivate: markPrivate,
-                onTap: (item) => _toggle(context, ref, item),
-                onLongPress: (item) =>
-                    unawaited(showShoppingListEntrySheet(context, item.id)),
-                favoritesTab: favoritesTabKey,
-                onDetails: (item) =>
-                    showShoppingListEntrySheet(context, item.id),
+            ValueListenableBuilder(
+              valueListenable: stockImages,
+              builder: (_, images, _) => ShoppingListShelfGrid(
+                groups: sections.tileGroups,
+                actions: ShoppingTileActions(
+                  markPrivate: markPrivate,
+                  imageOf: (item) => shoppingItemImage(item, images),
+                  onTap: (item) => _toggle(context, ref, item),
+                  onLongPress: (item) => unawaited(
+                    showShoppingListEntrySheet(
+                      context,
+                      item.id,
+                      stockImages: stockImages,
+                    ),
+                  ),
+                  favoritesTab: favoritesTabKey,
+                  onDetails: (item) => showShoppingListEntrySheet(
+                    context,
+                    item.id,
+                    stockImages: stockImages,
+                  ),
+                ),
               ),
             ),
           if (sections.cart.isNotEmpty) ...[

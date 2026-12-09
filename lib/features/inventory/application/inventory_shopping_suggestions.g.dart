@@ -61,7 +61,66 @@ final class InventoryShoppingSuggestionsProvider
 }
 
 String _$inventoryShoppingSuggestionsHash() =>
-    r'9b9a5e273d5b4ab59f2fbc4ded02d2f7850badd7';
+    r'19d78c45b00a257d7d4651c44252e4ebc65542c2';
+
+/// The current image of each Vorrat item by its id, for the tiles of the
+/// shopping list. Used-up items count. The last images stay while the stock
+/// reloads or fails; the suggestions show that failure.
+
+@ProviderFor(inventoryShoppingImages)
+final inventoryShoppingImagesProvider = InventoryShoppingImagesProvider._();
+
+/// The current image of each Vorrat item by its id, for the tiles of the
+/// shopping list. Used-up items count. The last images stay while the stock
+/// reloads or fails; the suggestions show that failure.
+
+final class InventoryShoppingImagesProvider
+    extends
+        $FunctionalProvider<
+          Map<String, String>,
+          Map<String, String>,
+          Map<String, String>
+        >
+    with $Provider<Map<String, String>> {
+  /// The current image of each Vorrat item by its id, for the tiles of the
+  /// shopping list. Used-up items count. The last images stay while the stock
+  /// reloads or fails; the suggestions show that failure.
+  InventoryShoppingImagesProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'inventoryShoppingImagesProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$inventoryShoppingImagesHash();
+
+  @$internal
+  @override
+  $ProviderElement<Map<String, String>> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  Map<String, String> create(Ref ref) {
+    return inventoryShoppingImages(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(Map<String, String> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<Map<String, String>>(value),
+    );
+  }
+}
+
+String _$inventoryShoppingImagesHash() =>
+    r'2dd737d41876350c2bde73cde3856a0049f045e1';
 
 /// The stock suggestions with what the plans need in front
 /// ([shoppingSuggestionsWithPlan]). A failure of the plans fails the whole

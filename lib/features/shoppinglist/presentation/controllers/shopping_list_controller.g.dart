@@ -38,7 +38,7 @@ final class ShoppingListControllerProvider
 }
 
 String _$shoppingListControllerHash() =>
-    r'ecc9dfc88acad96bfbc2442588db699269b128b6';
+    r'936e40eaba971a4008f4f27b33737e43b5c49fd9';
 
 /// Owns realtime list state and serialized, optimistic mutations.
 

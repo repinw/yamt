@@ -64,6 +64,7 @@ class _OfferSheetState extends ConsumerState<_OfferSheet> {
                 name: item.name,
                 brand: item.brand,
                 plannedFor: item.plannedFor,
+                stock: item.stock,
                 quantity: _quantity,
                 isPrivate: isPrivate,
               ),

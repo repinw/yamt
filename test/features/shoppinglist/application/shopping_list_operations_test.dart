@@ -173,6 +173,7 @@ void main() {
               brand,
               quantity = 1,
               estimatedUnitPrice = 0.0,
+              stock,
             }) async {
               captured = (
                 name: name,

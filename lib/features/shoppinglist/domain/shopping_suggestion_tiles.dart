@@ -12,6 +12,7 @@ ShoppingListItem shoppingSuggestionAsItem(ShoppingSuggestion suggestion) =>
       name: suggestion.name,
       brand: suggestion.brand,
       plannedFor: suggestion.plannedFor,
+      stock: suggestion.stock,
       normalizedName: suggestion.name.toLowerCase(),
       normalizedBrand: suggestion.brand?.toLowerCase() ?? '',
       quantity: 1,
