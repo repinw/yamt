@@ -506,3 +506,75 @@ Then:
 | the name and one line                   | yes           |
 And: when the AI is asked anew, the recipe shows the new symbols and step
 assignment afterwards; when not, it keeps the ones it had.
+
+## Laufende Rezepte oben (#980)
+
+Written 2026-12-09 from issue #980 (phone test 2026-11-15). "Running" means
+a cook run that is not finished yet (issue #980). Favourites are out of
+scope (#966, #754).
+
+The user has not yet decided whether "beim Scrollen sofort sichtbar" means
+a pinned section (variant A) or a section that only stands at the top
+(variant B). Both variants are ANNAHME, open until the user decides
+(question 2026-12-09). Only one of them will hold; the other gets retired.
+
+### L1 – "Läuft" stands above everything else
+Source: issue #980.
+Given: at least one running cook run exists.
+When: I open the tab Kochbuch.
+Then: the section "Läuft" is the first section of the page, above
+"Ohne Rezept" and above the saved recipes.
+And: this holds for every way a run comes to exist:
+| Run                                          | "Läuft" first  |
+| -------------------------------------------- | -------------- |
+| recipe run I started on this phone           | yes            |
+| recipe run another household member started | yes            |
+| free cooking run ("Frei kochen")             | see question 1 |
+| only an old open meal, no run                | see question 2 |
+
+### L2 – A finished run leaves "Läuft"
+Source: issue #980 ("laufend" = not finished).
+Given: "Läuft" lists one run.
+When: the run is finished.
+Then: it no longer stands under "Läuft".
+Open: a discarded run is not named in the issue; see question 3.
+
+### L3 – Without running runs there is no "Läuft"
+Source: issue #980.
+Given: no running cook run exists and no old open meal.
+When: I open the tab Kochbuch.
+Then: no section "Läuft" shows; the page starts with "Ohne Rezept".
+
+### LA1 – Variant A "angeheftet": "Läuft" stays visible while scrolling
+ANNAHME, offen bis User entscheidet (Frage 2026-12-09).
+Source: issue #980 ("auch beim Scrollen sofort sichtbar"), read as pinned.
+Given: one running run and enough recipes that the page scrolls.
+When: I scroll down to the last recipe.
+Then: "Läuft" with its run stays visible at the top of the page, directly
+under the page's top bar, while the recipes scroll beneath it.
+Open: with several runs, whether all of them stay pinned or only a
+compact line is not decided (question 4).
+Phone only: whether a pinned section takes too much room on a small phone.
+
+### LB1 – Variant B "nur oben": coming back to the Kochbuch shows "Läuft"
+ANNAHME, offen bis User entscheidet (Frage 2026-12-09).
+Source: issue #980 ("sofort sichtbar"), read as "the page shows it when I
+come to it". Guess: the issue does not say that the page scrolls back up.
+Given: one running run; I had scrolled the Kochbuch down.
+When: I leave the tab and come back to the tab Kochbuch.
+Then: the page stands at its top and "Läuft" is visible.
+
+### LB2 – Variant B: a new run is visible at once
+ANNAHME, offen bis User entscheidet (Frage 2026-12-09).
+Source: issue #980 ("sofort sichtbar"). Guess as in LB1.
+Given: I start cooking a recipe from far down in the Kochbuch.
+When: I come back from the cooking to the Kochbuch.
+Then: the page stands at its top and the new run is visible under "Läuft".
+And: while I scroll myself, "Läuft" scrolls away with the page.
+
+### Open questions (2026-12-09)
+0. "Beim Scrollen sofort sichtbar": soll "Läuft" oben angeheftet bleiben (A) oder nur beim Öffnen oben stehen (B)? A/B
+1. "Frei kochen" läuft gerade (kein Rezept). Gehört es oben unter "Läuft"? Ja/Nein
+2. Nur ein altes offenes Essen, kein Kochlauf: steht "Läuft" trotzdem oben? Ja/Nein
+3. Ein abgebrochener Kochlauf: verschwindet er aus "Läuft" wie ein fertiger? Ja/Nein
+4. Variante A mit drei laufenden Rezepten: alle drei angeheftet oder nur eine schmale Zeile "3 laufen"? Alle/Zeile
