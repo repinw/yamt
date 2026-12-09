@@ -17,8 +17,9 @@ Sources used in this file:
 Not sources: the code and the tests. Behaviors that no source decides are not
 written here; they are open questions, marked "Not decided:".
 
-Out of scope here: "Nicht mehr fragen" for the rest question after a barcode
-scan (a separate issue).
+The section "Turning off the rest question" at the end holds issue #1027: the
+question "Soll der Rest in den Vorrat?" after a barcode scan gets a switch
+"Nicht mehr anzeigen" (K29–K31). It has its own sources, listed there.
 
 How texts are checked: a test compares the words of a text, not its case.
 
@@ -910,3 +911,65 @@ of the phone test.
 Must not: square or slightly rounded corners in either state; an arrow
 (K44).
 Phone only: whether both states look like the eat page's "Planen".
+
+## Turning off the rest question (issue #1027)
+
+Sources used below:
+
+- **Issue #1027** = repinw/yamt#1027, "Vorrat: Frage „Rest in den Vorrat?“
+  dauerhaft ausschalten" (text as of 2026-12-09).
+- **User 2026-12-05** = the user's words in #357
+  (https://github.com/repinw/yamt/issues/357#issuecomment-7435653845): the
+  question needs a toggle "nicht mehr anzeigen" that stops it for ever, until
+  it is switched on again in the settings; it must say that it works not only
+  for this item.
+- **User 2026-12-16** = the user's answers in chat of 2026-12-16 to the
+  session's questions F1–F6, relayed by the session; quoted where the user
+  used own words.
+
+Where the question shows today (named only so the Given lines are clear, not a
+source): after a barcode scan or a pick in the search, I eat less than the
+known package of the food into the diary, and the app asks
+"Soll der Rest (<amount>) in den Vorrat?" with "Nein" and "In den Vorrat".
+Below, "the rest question" means this question.
+
+Vorschlag lines are proposals of the coordinator; they are not sources and
+are not tested until the user confirms them.
+
+### K29 – The rest question has a switch "Nicht mehr anzeigen" for all foods
+Source: issue #1027; user 2026-12-05; user 2026-12-16 (F4, the words: „ja“).
+Given: I scan "Magerquark" (package 500 g) and eat 200 g into the diary.
+When: the rest question shows.
+Then: next to "Nein" and "In den Vorrat" it has a switch "Nicht mehr anzeigen", and below the switch the text "Gilt für alle Lebensmittel".
+English (source: proposal 2026-12-16, user may object): "Don't show again" and "Applies to all foods".
+Not decided: whether the switch is off each time the question shows. Vorschlag: yes, off.
+
+### K30 – With the switch on, the question never shows again, and the rest is handled as with "Nein"
+Source: issue #1027 („bekommt die Frage nie wieder gestellt, bei keinem Lebensmittel“); user 2026-12-05 („für immer stoppt, bis man es in den Einstellungen wieder einschaltet“); user 2026-12-16 (F1 „ja“: while the question is off, the rest is handled as with „Nein“; F2 „ja“: the button tapped with the switch still counts this time; F3: „wegklicken ist bestätigen. also wer aktiv den haken setzt, gilt es“; F6: „fürs konto“).
+Given: I scan "Magerquark" (package 500 g) and eat 200 g into the diary; the rest question shows "Soll der Rest (300 g) in den Vorrat?"; I turn on "Nicht mehr anzeigen".
+| How I close the question                       | This rest of 300 g "Magerquark"     | The question from then on |
+| ---------------------------------------------- | ----------------------------------- | ------------------------- |
+| "In den Vorrat"                                | goes into the Vorrat                | off                       |
+| "Nein"                                         | does not go into the Vorrat         | off                       |
+| without a button: a tap outside it, or "back"  | does not go into the Vorrat (1)     | off                       |
+(1) Source of this cell: the session's derivation from F1 (a question closed without a button keeps no rest, as with „Nein“); the user did not say it in words; user may object.
+In every row the diary entry of 200 g is saved.
+Then, while the question is off:
+| Later, I eat less than the known package into the diary  | Rest question | Saved                                                |
+| -------------------------------------------------------- | ------------- | ---------------------------------------------------- |
+| "Magerquark" again, 100 g                                | no            | the diary entry of 100 g; nothing goes into the Vorrat |
+| another food, "Skyr" (package 450 g), 150 g              | no            | the diary entry of 150 g; nothing goes into the Vorrat |
+| any food, after the app was closed and opened again      | no            | the eaten amount only                                |
+| any food, on a second phone signed in to the same account | no           | the eaten amount only                                |
+Must not: the rest going into the Vorrat by itself while the question is off.
+Phone only: closing and opening the app for real (a test can rebuild the app on the same stored setting); the second phone of the same account (a test cannot show two devices).
+Not decided: whether the setting also holds for other members of the same household. "Fürs Konto" means only my own account.
+
+### K31 – The settings row "Rest-Frage nach dem Essen" turns the question on and off
+Source: issue #1027 („In den Einstellungen lässt sich die Frage wieder einschalten“); user 2026-12-05; user 2026-12-16 (F4 the words, F5 the place and that the row is always there: „ja“).
+The row "Rest-Frage nach dem Essen" is a switch in Einstellungen, section "App", right after the plan reminder rows. It is always there. On means the rest question shows.
+| Start                                              | Row shows | I set the row to | Then I scan "Magerquark" and eat 200 g of its 500 g |
+| -------------------------------------------------- | --------- | ---------------- | --------------------------------------------------- |
+| I turned the question off with "Nicht mehr anzeigen" (K30) | off | on            | the rest question shows, with the switch "Nicht mehr anzeigen" (K29) |
+| the question was never turned off                  | on        | (unchanged) on   | the rest question shows                             |
+| the question was never turned off                  | on        | off              | no rest question; only the 200 g are saved (K30)    |
