@@ -267,10 +267,19 @@ each.
   chips); a counter on an entry or group shows as plain text, not in a pill
   (user rule c; report `diary_meal_entry_tile.dart:184-195`,
   `receipt_group_tile.dart:113-123`).
+  Exception, changed 2026-12-09: a diary meal row that stands for several
+  entries (the same food eaten more than once in one meal, or a several-food
+  entry) shows its count as a badge on its image and no count text such as
+  "2 Einträge" (user, 2026-12-06, #1015: "lass und doch g2 nehmen für
+  gleiche artikel"; `lib/features/diary/CRITERIA.md` L5, L10). The plain-text
+  rule still holds for every other counter, e.g. the receipt group.
 - S12 Light plan colour `#0E9F7B`: the user gave only the dark value; the
   light one keeps its hue with enough contrast on the light paper.
 - S7 Macro line format: "F 0" stays so the line keeps its shape; decimals
   as the numbers show today.
+  Exception, changed 2026-12-09: the macro line of a diary entry row shows
+  whole grams without "g" (user, 2026-12-06, #1015: "ohne koma zahlen";
+  `lib/features/diary/CRITERIA.md` L1).
 
 ## Offene Fragen
 
