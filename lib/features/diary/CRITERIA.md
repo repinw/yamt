@@ -1250,3 +1250,234 @@ Given: the budget card shows "Balance konnte nicht geladen werden" because
 the daily TDEE failed to load.
 When: the data can be loaded again and I tap "Erneut versuchen".
 Then: the card shows the budget again.
+
+## Einträge: Makrozeile in Spalten und Anzahl am Bild (#1015, Schritt 1)
+
+Step 1 of issue #1015 is only the diary's list of entries as it is on master,
+in its new form: the macro line under each entry in fixed columns with whole
+numbers, and a food eaten several times in one meal shown with the count on
+its image and without the arrow. The other parts of #1015 (calm meal rows with
+images, kcal bars, distribution bars, a "Geplant" section, the choice of
+views, choosing meal sections, moving entries by drag) are later steps and
+have no criteria here (scope 2026-12-06 below).
+These criteria are numbered **L1 ff.**, because K, R, W, T, P and B are taken.
+R5–R9 still hold.
+
+Sources used below:
+
+- **Issue** = issue #1015, point 1 "Makrozeile der Einträge überarbeiten".
+- **Ganze Zahlen 2026-12-06** = the issue comment of 2026-12-06 14:01: variant
+  "Ganze Zahlen"; fixed columns under each other, rounded to whole grams,
+  without "g" and without dots; the letter stays grey, the number carries the
+  macro colour.
+- **Abzeichen 2026-12-06** = the issue comment of 2026-12-06 14:27 ("nach dem
+  Prototyp auf dem Handy"). It replaces the comments of 14:06 and 14:07
+  (stack, "112 g · 2 Einträge"): the count badge on the image, no arrow right
+  of kcal, kcal in its column, the amount line shows only the sum, a tap opens
+  the entries. "2×" stays reserved for counted portions of one entry
+  (comment of 14:06; the later comments do not change this point).
+- **EKF 2026-12-06** = the issue comment of 2026-12-06 14:41: the letters
+  stay; in German they are E K F; a fine table line between the columns.
+- **Scope 2026-12-06** = the issue comments of 2026-12-06 15:14, 15:15 and
+  15:16: the list as today is the standard view and the first step, with
+  column separators, whole numbers without "g", the count of the same food as
+  a badge on the image, no arrow on the right.
+- **Mock O1** = artboard "O1 · Liste wie heute" (`O1-Original.dc.html`) on the
+  canvas Ku9Cq1QmNdU7KB7v23D4pA. Not a source here: its letter tiles in place
+  of food images, its colours and sizes, its rounding of halfway values, and
+  its planned rows (the user decisions below settle both).
+- **User decisions** on the criteria questions, issue #1015, logged with the
+  user's words in the session notes "tagebuch-1015-decisions.md":
+  - **Rundung 2026-12-06**: commercial rounding to whole grams ("0,4 -> 0;
+    4,5 -> 5").
+  - **Geplant 2026-12-06**: planned rows get the new macro line too.
+  - **Kombiniert 2026-12-06** ("okay"): an entry made of several foods
+    behaves like a merged row: no arrow right of kcal, the badge stays; every
+    row that opens under a merged row or a several-food entry gets the new
+    macro line.
+  - **Pfeil 2026-12-06** ("mach noch den pfeil hinter dem namen für
+    aufklappbare"): besides the badge, a row that opens (merged row,
+    several-food entry) has a small arrow directly after its name; no arrow
+    right of kcal.
+  - **Englisch 2026-12-09** ("Ja, bleiben"): in English the letters stay
+    "P C F"; only German changes to "E K F".
+  - **Überall E 2026-12-09** ("Ja, überall"): in German "E" replaces "P"
+    everywhere the short letter shows (cookbook recipe cards and ingredient
+    lines, Kochmodus, goal card under "Fortschritt", receipt suggestions).
+  - **Detail 2026-12-09** ("Ja, dort genau"): whole numbers only in the
+    list; the detail view of an entry keeps the decimal.
+
+Words used below:
+
+- **Macro line**: the line under an entry's name with protein, carbs and fat.
+- **Merged row**: one row for the same food logged several times in one
+  meal; a tap opens its single entries.
+- **Eaten row**: a row of an entry that is eaten, not planned.
+- **Several-food entry**: one entry made of several foods (for example a
+  meal logged as one entry); a tap opens its foods.
+- **Sub row**: a row that shows under a merged row or a several-food entry
+  after a tap (a single entry or one food).
+
+#### L1 – The macro line shows letter and whole number, without "g" and without dots
+Source: Ganze Zahlen 2026-12-06; EKF 2026-12-06; Rundung 2026-12-06; mock O1; issue.
+App language German. Values in grams as stored on the entry. Each value is
+rounded commercially to a whole number: from ,5 up, under ,5 down.
+| Protein | Carbs | Fat  | Macro line shows       |
+| ------- | ----- | ---- | ---------------------- |
+| 33,6    | 42,6  | 31,7 | E 34 / K 43 / F 32     |
+| 13,3    | 0,6   | 1,2  | E 13 / K 1 / F 1       |
+| 36      | 15    | 0,9  | E 36 / K 15 / F 1      |
+| 16,8    | 48,2  | 3,2  | E 17 / K 48 / F 3      |
+| 9,8     | 100,4 | 0    | E 10 / K 100 / F 0     |
+| 4,5     | 0,4   | 0,5  | E 5 / K 0 / F 1        |
+| 2,49    | 12,5  | 99,5 | E 2 / K 13 / F 100     |
+The "/" in the right column only separates the cells in this table; the
+cells are separated as in L4.
+Not in the line: "g", "·", a decimal comma, "P".
+
+#### L2 – The letter is grey, only the number is coloured
+Source: Ganze Zahlen 2026-12-06; EKF 2026-12-06; issue; mock O1.
+Given: an entry with 34 g protein, 43 g carbs and 32 g fat.
+When: I look at its macro line.
+Then: the letters E, K and F are in the muted grey text colour; 34 is in the
+protein colour, 43 in the carbs colour, 32 in the fat colour (as in R8, also
+with "Makros immer bunt" off).
+Not: a coloured letter, a pill or a background.
+
+#### L3 – E, K and F stand in fixed columns under each other
+Source: issue ("gleich breit und ausgerichtet"); Ganze Zahlen 2026-12-06; mock O1.
+Given: a meal with the eaten entries "Putenbrust" (protein / carbs / fat
+13,3 / 0,6 / 1,2 g, shown 13 / 1 / 1), "Reis, gekocht" (9,8 / 100,4 / 0 g,
+shown 10 / 100 / 0) and "Lachs-Fenchel-Kartoffel-Eintopf" (33,6 / 42,6 /
+31,7 g, shown 34 / 43 / 32), and a second meal with "Eiweiss Sandwich"
+(16,8 / 48,2 / 3,2 g, shown 17 / 48 / 3).
+When: I look at the macro lines.
+Then: the E of every row stands at the same horizontal position, the K of
+every row at the same position, and the F of every row at the same position,
+whatever the width of the numbers before them (1 or 100).
+And: within its column each number is right-aligned, so the last digits of
+1, 43 and 100 stand under each other.
+
+#### L4 – Fine vertical lines separate the columns
+Source: EKF 2026-12-06 ("feine Tabellenlinie zwischen den Spalten"); scope 2026-12-06; mock O1.
+Given: any entry with a macro line.
+When: I look at it.
+Then: one thin vertical line stands between the E column and the K column,
+and one between the K column and the F column; none before E and none after
+F.
+Phone only: how thin and how light the line looks.
+
+#### L5 – A food eaten several times in one meal shows the count on its image
+Source: Abzeichen 2026-12-06; scope 2026-12-06; mock O1 (row "Eiweiss Sandwich").
+Given: "Eiweiss Sandwich" logged twice at "Mittagessen", 56 g and 149 kcal
+each.
+When: I look at "Mittagessen".
+Then: one row "Eiweiss Sandwich" shows, with a badge "2" on its image, the
+amount line "112 g" and "298 kcal".
+Given: the same food logged three times in one meal.
+Then: the badge reads "3".
+Not: the text "2 Einträge" in the amount line, "2×" in front of the amount,
+a stack of cards behind the image.
+
+#### L6 – No arrow right of kcal; kcal of merged and single eaten rows stand in one column
+Source: Abzeichen 2026-12-06; scope 2026-12-06; mock O1.
+Given: "Mittagessen" with the merged row "Eiweiss Sandwich" (2 entries) and
+the single eaten entries "Putenbrust" and "Reis, gekocht".
+When: I look at the rows.
+Then: no arrow or chevron shows to the right of kcal in the merged row.
+And: the kcal of the merged row and of both single rows end at the same
+horizontal position.
+Several-food entries: see L10. Planned rows: see L9. The arrow after the
+name: see L11.
+
+#### L7 – A tap on a merged row still opens its single entries
+Source: Abzeichen 2026-12-06 ("ein Tipp klappt die Einträge auf"); scope 2026-12-06.
+Given: the merged row "Eiweiss Sandwich" with 2 entries, closed.
+When: I tap the row.
+Then: the two single entries show under it, each with its own amount (56 g)
+and kcal (149 kcal).
+When: I tap the row again.
+Then: the single entries are hidden again and the merged row stays.
+
+#### L8 – A single entry with counted portions keeps "2×"
+Source: comment of 2026-12-06 14:06 ("„2×“ bleibt den gezählten Portionen eines einzelnen Eintrags vorbehalten (2× 60 g)"); Abzeichen 2026-12-06.
+Given: one entry "Apfel" of 2 portions of 60 g.
+When: I look at its row.
+Then: the amount line reads "2× 60 g" and its image has no count badge.
+
+#### L9 – Planned rows get the same macro line
+Source: Geplant 2026-12-06.
+Given: a planned entry "Skyr" at "Abendessen" with protein / carbs / fat
+16,5 / 5,6 / 0,2 g.
+When: I look at its row.
+Then: its macro line reads E 17 / K 6 / F 0 as in L1, in the same columns
+as the eaten rows of that meal (L3), with the lines of L4 and the colours
+of L2.
+
+#### L10 – A several-food entry shows like a merged row
+Source: Kombiniert 2026-12-06; Pfeil 2026-12-06.
+Given: "Mittagessen" with one several-food entry and the single eaten entry
+"Putenbrust".
+When: I look at the rows.
+Then: the several-food entry keeps its count badge on the image, shows no
+arrow or chevron to the right of kcal, and its kcal end at the same
+horizontal position as the kcal of "Putenbrust".
+When: I tap the several-food entry.
+Then: its foods show under it; a second tap hides them again.
+Which number the badge of a several-food entry shows is open (question to
+the user).
+
+#### L11 – A row that opens has a small arrow directly after its name
+Source: Pfeil 2026-12-06.
+Given: "Mittagessen" with the merged row "Eiweiss Sandwich" (2 entries), a
+several-food entry, the single eaten entry "Putenbrust" and a planned single
+entry.
+When: I look at the rows.
+Then: the merged row and the several-food entry each show a small arrow
+directly after the name, in addition to the count badge (L5, L10).
+And: "Putenbrust" and the planned single entry show no arrow.
+Not: an arrow to the right of kcal (L6).
+Phone only: the size and shape of the arrow.
+
+#### L12 – Sub rows show the new macro line
+Source: Kombiniert 2026-12-06.
+Given: the merged row "Eiweiss Sandwich" (2 entries of 56 g, each with
+protein / carbs / fat 8,4 / 24,1 / 1,6 g) and a several-food entry, both
+opened by a tap.
+When: I look at the sub rows.
+Then: each single entry of "Eiweiss Sandwich" shows the macro line
+E 8 / K 24 / F 2, and each food of the several-food entry shows its macro
+line, both as in L1 to L4 (letters grey, whole numbers, fixed columns, lines
+between the columns).
+
+#### L13 – In English the letters stay P, C, F
+Source: Englisch 2026-12-09.
+App language English. Values as in L1.
+| Protein | Carbs | Fat  | Macro line shows   |
+| ------- | ----- | ---- | ------------------ |
+| 33,6    | 42,6  | 31,7 | P 34 / C 43 / F 32 |
+| 4,5     | 0,4   | 0,5  | P 5 / C 0 / F 1    |
+Rounding, columns, lines and colours as in L1 to L4.
+Not: "E" or "K" in English.
+
+#### L14 – In German "E" replaces "P" wherever the short protein letter shows
+Source: Überall E 2026-12-09; EKF 2026-12-06; Englisch 2026-12-09.
+| Place                                         | German | English |
+| --------------------------------------------- | ------ | ------- |
+| Diary entry rows (L1)                         | E      | P       |
+| Cookbook: recipe cards                        | E      | P       |
+| Cookbook: ingredient lines of a recipe        | E      | P       |
+| Kochmodus                                     | E      | P       |
+| Goal card under "Fortschritt"                 | E      | P       |
+| Receipt suggestions                           | E      | P       |
+Only the letter changes in these places; their numbers stay as they are
+today (whole numbers without "g" are only for the diary list, L15).
+Not: "P" as the short protein letter anywhere in the German app.
+
+#### L15 – The detail view of an entry keeps the decimal
+Source: Detail 2026-12-09; Ganze Zahlen 2026-12-06.
+Given: the eaten entry "Lachs-Fenchel-Kartoffel-Eintopf" with protein /
+carbs / fat 33,6 / 42,6 / 31,7 g; its row shows E 34 / K 43 / F 32 (L1).
+When: I open the entry.
+Then: the detail view shows the values with their decimal: 33,6, 42,6 and
+31,7.
