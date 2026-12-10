@@ -50,6 +50,7 @@ class ReceiptAnalysisBar extends ConsumerWidget {
                 ? mediaQuery
                 : mediaQuery
                       .removePadding(removeBottom: true)
+                      .removeViewPadding(removeBottom: true)
                       .removeViewInsets(removeBottom: true),
             child: child,
           ),
@@ -94,33 +95,38 @@ class _Bar extends ConsumerWidget {
               horizontal: AppSpacing.xl,
               vertical: AppSpacing.xs,
             ),
-            child: Row(
+            // Text left, actions right; with big text the actions go below it.
+            child: OverflowBar(
+              alignment: MainAxisAlignment.spaceBetween,
               children: [
-                Expanded(
-                  child: Text(
-                    failed
-                        ? l10n.receiptAnalysisFailed
-                        : l10n.receiptAnalysisDone,
-                    style: Theme.of(context).textTheme.bodyMedium
-                        ?.copyWith(color: foreground),
-                  ),
+                Text(
+                  failed
+                      ? l10n.receiptAnalysisFailed
+                      : l10n.receiptAnalysisDone,
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(color: foreground),
                 ),
-                TextButton(
-                  key: ReceiptAnalysisBar.primaryActionKey,
-                  onPressed: () =>
-                      failed ? _reanalyze(context, ref) : _open(ref),
-                  child: Text(
-                    failed
-                        ? l10n.receiptDraftReanalyze
-                        : l10n.receiptAnalysisOpen,
-                  ),
-                ),
-                TextButton(
-                  key: ReceiptAnalysisBar.laterKey,
-                  onPressed: () => ref
-                      .read(receiptAnalysisControllerProvider.notifier)
-                      .forget(end.draftId),
-                  child: Text(l10n.receiptAnalysisLater),
+                OverflowBar(
+                  alignment: MainAxisAlignment.end,
+                  children: [
+                    TextButton(
+                      key: ReceiptAnalysisBar.primaryActionKey,
+                      onPressed: () =>
+                          failed ? _reanalyze(context, ref) : _open(ref),
+                      child: Text(
+                        failed
+                            ? l10n.receiptDraftReanalyze
+                            : l10n.receiptAnalysisOpen,
+                      ),
+                    ),
+                    TextButton(
+                      key: ReceiptAnalysisBar.laterKey,
+                      onPressed: () => ref
+                          .read(receiptAnalysisControllerProvider.notifier)
+                          .forget(end.draftId),
+                      child: Text(l10n.receiptAnalysisLater),
+                    ),
+                  ],
                 ),
               ],
             ),

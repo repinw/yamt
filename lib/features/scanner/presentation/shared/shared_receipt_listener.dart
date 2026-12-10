@@ -19,7 +19,8 @@ class SharedReceiptListener extends ConsumerStatefulWidget {
   /// The child widget (typically the app router/navigator).
   final Widget child;
 
-  /// Optional callback executed when a shared receipt is successfully saved.
+  /// Not called any more: a shared receipt is saved in the review step, which
+  /// the analysis bar opens, not in this listener.
   final VoidCallback? onReceiptSaved;
 
   @override
