@@ -40,6 +40,12 @@ class FakeCalorieLogRepository implements CalorieLogRepositoryContract {
   onReadEntriesInRange;
   Future<DateTime?> Function()? onReadFirstEntryDate;
 
+  /// The start day of every [watchEntriesFrom] subscription, in order.
+  final List<DateTime> watchEntriesFromStarts = <DateTime>[];
+
+  /// The start day of every [readEntriesInRange] call, in order.
+  final List<DateTime> readEntriesInRangeStarts = <DateTime>[];
+
   List<CalorieEntry> get entries => List<CalorieEntry>.unmodifiable(_entries);
 
   @override
@@ -82,6 +88,7 @@ class FakeCalorieLogRepository implements CalorieLogRepositoryContract {
   @override
   Stream<List<CalorieEntry>> watchEntriesFrom(DateTime startInclusive) {
     final start = _normalize(startInclusive);
+    watchEntriesFromStarts.add(start);
     List<CalorieEntry> current() => [
       for (final entry in _entries)
         if (!entry.loggedAt.isBefore(start)) entry,
@@ -112,6 +119,7 @@ class FakeCalorieLogRepository implements CalorieLogRepositoryContract {
   }) async {
     final start = _normalize(startInclusive);
     final end = _normalize(endExclusive);
+    readEntriesInRangeStarts.add(start);
     final customReader = onReadEntriesInRange;
     if (customReader != null) {
       return await customReader(start, end);

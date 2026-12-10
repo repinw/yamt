@@ -10,6 +10,7 @@ import 'package:yamt/features/calories/application/calorie_goal_controller.dart'
 import 'package:yamt/features/calories/application/calorie_weekly_checkin_controller.dart';
 import 'package:yamt/features/calories/application/calorie_weekly_checkin_models.dart';
 import 'package:yamt/features/calories/application/calorie_weekly_checkin_provider.dart';
+import 'package:yamt/features/calories/application/daily_tdee_provider.dart';
 import 'package:yamt/features/calories/domain/pending_calorie_goal_weekly_check_in.dart';
 import 'package:yamt/features/calories/presentation/widgets/calorie_new_goal_flow.dart';
 import 'package:yamt/features/diary/application/diary_weekly_checkin_provider.dart';
@@ -87,7 +88,9 @@ class _DiaryWeeklyCheckInSectionState
     if (state != AppLifecycleState.resumed || !mounted) {
       return;
     }
-    ref.invalidate(calorieWeeklyCheckInDataProvider);
+    ref
+      ..invalidate(confirmedDailyTdeeProvider)
+      ..invalidate(calorieWeeklyCheckInDataProvider);
   }
 
   @override

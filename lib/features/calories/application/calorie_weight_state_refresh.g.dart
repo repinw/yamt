@@ -59,4 +59,4 @@ final class CalorieWeightStateRefreshProvider
 }
 
 String _$calorieWeightStateRefreshHash() =>
-    r'2f5e5122ecd6735f900c170c4dbe67697f4dd293';
+    r'436343840e937aa02e663281ab292c5f8845471a';

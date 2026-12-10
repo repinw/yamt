@@ -5,22 +5,16 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/domain/local_day_window.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/features/calories/application/calorie_goal_controller.dart';
-import 'package:yamt/features/calories/application/calorie_overview_revision_provider.dart';
 import 'package:yamt/features/calories/application/'
     'calorie_weekly_checkin_build_models.dart';
-import 'package:yamt/features/calories/application/'
-    'calorie_weekly_checkin_intake_resolver.dart';
 import 'package:yamt/features/calories/application/calorie_weekly_checkin_models.dart';
 import 'package:yamt/features/calories/application/'
     'calorie_weekly_checkin_window_evaluator.dart';
 import 'package:yamt/features/calories/application/'
     'calorie_weekly_checkin_window_resolver.dart';
-import 'package:yamt/features/calories/data/calorie_log_repository.dart';
-import 'package:yamt/features/calories/data/calorie_log_repository_contract.dart';
+import 'package:yamt/features/calories/application/daily_tdee_provider.dart';
 import 'package:yamt/features/calories/domain/calorie_goal_settings.dart';
 import 'package:yamt/features/calories/domain/pending_calorie_goal_weekly_check_in.dart';
-import 'package:yamt/features/health/application/weight_series_provider.dart';
-import 'package:yamt/features/health/domain/weight_trend_calculator.dart';
 
 const _weeklyCheckInProviderLogName = 'CalorieWeeklyCheckInProvider';
 
@@ -32,13 +26,8 @@ Future<CalorieWeeklyCheckInData> buildCalorieWeeklyCheckInData(
   Ref ref, {
   bool previewLatestWindow = false,
 }) async {
-  // Trigger recompute when calorie logs mutate through overview revision.
-  ref.watch(calorieOverviewRevisionProvider);
-
   final settingsFuture = ref.watch(calorieGoalControllerProvider.future);
   final clock = ref.watch(clockProvider);
-  final weightSeriesFuture = ref.watch(weightSeriesProvider.future);
-  final calorieLogRepository = ref.watch(calorieLogRepositoryProvider);
 
   final settings = await settingsFuture;
   if (!ref.mounted) {
@@ -80,8 +69,6 @@ Future<CalorieWeeklyCheckInData> buildCalorieWeeklyCheckInData(
 
   final dayData = await _loadWindowDayData(
     ref: ref,
-    calorieLogRepository: calorieLogRepository,
-    weightSeriesFuture: weightSeriesFuture,
     settings: settings,
     pendingWeeklyCheckIn: cacheWeeklyCheckIn,
     today: today,
@@ -125,8 +112,6 @@ CalorieWeeklyCheckInData _emptyWeeklyCheckInData({
 
 Future<CalorieWeeklyCheckInDayData> _loadWindowDayData({
   required Ref ref,
-  required CalorieLogRepositoryContract calorieLogRepository,
-  required Future<DailyWeightSeries> weightSeriesFuture,
   required CalorieGoalSettings settings,
   required PendingCalorieGoalWeeklyCheckIn pendingWeeklyCheckIn,
   required DateTime today,
@@ -135,23 +120,15 @@ Future<CalorieWeeklyCheckInDayData> _loadWindowDayData({
     settings: settings,
     pendingWeeklyCheckIn: pendingWeeklyCheckIn,
   );
-  final calorieEntriesByDay = await readCheckInCalorieEntriesByDay(
-    calorieLogRepository: calorieLogRepository,
-    startInclusive: dates.learningStartDate,
-    endExclusive: nextLocalDay(pendingWeeklyCheckIn.windowEndDate),
-  );
-  if (!ref.mounted) {
-    throw StateError('Calorie weekly check-in disposed.');
-  }
-  final weightSeries = await weightSeriesFuture;
+  final tdee = await ref.watch(confirmedDailyTdeeProvider.future);
   if (!ref.mounted) {
     throw StateError('Calorie weekly check-in disposed.');
   }
   final evaluation = evaluateWeeklyCheckInWindow(
     settings: settings,
     dates: dates,
-    entriesByDay: calorieEntriesByDay,
-    weights: weightSeries,
+    entriesByDay: tdee.entriesByDay,
+    weights: tdee.weights,
   );
   final dayData = evaluation.dayData;
   if (dayData.calculation == null) {
