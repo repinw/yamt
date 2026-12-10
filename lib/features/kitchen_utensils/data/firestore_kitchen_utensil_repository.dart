@@ -9,6 +9,8 @@ import 'package:yamt/features/kitchen_utensils/data/'
 import 'package:yamt/features/kitchen_utensils/data/'
     'kitchen_utensil_repository_contract.dart';
 import 'package:yamt/features/kitchen_utensils/data/kitchen_utensil_store.dart';
+import 'package:yamt/features/kitchen_utensils/data/'
+    'kitchen_utensil_thumbnail.dart';
 import 'package:yamt/features/kitchen_utensils/domain/kitchen_utensil.dart';
 
 const String _repositoryLogName = 'FirestoreKitchenUtensilRepository';
@@ -20,11 +22,13 @@ class FirestoreKitchenUtensilRepository implements KitchenUtensilRepository {
     required this._household,
     required this._sessionShutdownSignal,
     required this._imageStore,
+    this._makeThumbnail = makeKitchenUtensilThumbnail,
   });
 
   final HouseholdStore<KitchenUtensilStore>? _household;
   final SessionShutdownSignal _sessionShutdownSignal;
   final KitchenUtensilImageStore _imageStore;
+  final KitchenUtensilThumbnailMaker _makeThumbnail;
   Future<void> _writeBarrier = Future<void>.value();
 
   /// Only called after [_currentHouseholdId] returned a household.
@@ -89,17 +93,51 @@ class FirestoreKitchenUtensilRepository implements KitchenUtensilRepository {
       utensilId: utensilId,
       imageId: imageId,
     );
-    return await _imageStore.uploadBytes(path: path, bytes: bytes);
+    final Uint8List thumbnail;
+    try {
+      thumbnail = await _makeThumbnail(bytes);
+    } on Object catch (error, stackTrace) {
+      log(
+        'Failed to make the thumbnail of a kitchen utensil image.',
+        name: _repositoryLogName,
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return null;
+    }
+    final uploadedPath = await _imageStore.uploadBytes(
+      path: path,
+      bytes: bytes,
+    );
+    if (uploadedPath == null) {
+      return null;
+    }
+    final uploadedThumbnailPath = await _imageStore.uploadBytes(
+      path: kitchenUtensilThumbnailStoragePath(path),
+      bytes: thumbnail,
+    );
+    if (uploadedThumbnailPath == null) {
+      await _imageStore.deleteImage(path);
+      return null;
+    }
+    return uploadedPath;
   }
 
   @override
-  Future<bool> deleteImage(String imageStoragePath) {
-    return _imageStore.deleteImage(imageStoragePath);
+  Future<bool> deleteImage(String imageStoragePath) async {
+    final photoDeleted = await _imageStore.deleteImage(imageStoragePath);
+    final thumbnailDeleted = await _imageStore.deleteImage(
+      kitchenUtensilThumbnailStoragePath(imageStoragePath),
+    );
+    return photoDeleted && thumbnailDeleted;
   }
 
   @override
-  Future<String?> imageUrl(String imageStoragePath) {
-    return _imageStore.downloadUrl(imageStoragePath);
+  Future<String?> imageUrl(String imageStoragePath) async {
+    return await _imageStore.downloadUrl(
+          kitchenUtensilThumbnailStoragePath(imageStoragePath),
+        ) ??
+        await _imageStore.downloadUrl(imageStoragePath);
   }
 
   String? _currentHouseholdId() {

@@ -8,7 +8,11 @@ empty weight and photo) and the page that manages them.
 ## Owns
 
 - Kitchen utensil models and their sort and validation rules.
-- Utensil persistence and utensil photos in Storage.
+- Utensil persistence and utensil photos in Storage. Each photo
+  `<imageId>.jpg` has a 256 px square thumbnail `<imageId>_thumb.jpg` beside
+  it, made at upload; the document stores only the photo path. Covers load the
+  thumbnail and fall back to the full photo for utensils saved before
+  thumbnails.
 - The read-only utensil list and image URLs that other features watch.
 - The utensil management page, its edit flow, and its controller.
 

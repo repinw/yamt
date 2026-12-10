@@ -15,6 +15,13 @@ String kitchenUtensilImageStoragePath({
       '$imageId.jpg';
 }
 
+/// Builds the Firebase Storage path of the thumbnail of a utensil photo.
+///
+/// The thumbnail lies beside the photo, so the same storage rule covers both.
+String kitchenUtensilThumbnailStoragePath(String imageStoragePath) {
+  return imageStoragePath.replaceFirst(RegExp(r'\.jpg$'), '_thumb.jpg');
+}
+
 /// Store for utensil images.
 abstract interface class KitchenUtensilImageStore {
   /// Uploads image bytes and returns the storage path.
