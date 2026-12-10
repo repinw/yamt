@@ -13,6 +13,7 @@ import 'package:yamt/features/scanner/presentation/widgets/receipt_review_bottom
 import 'package:yamt/features/scanner/presentation/widgets/receipt_review_header.dart';
 import 'package:yamt/features/scanner/presentation/widgets/receipt_review_item_card.dart';
 import 'package:yamt/features/scanner/presentation/widgets/receipt_save_error_banner.dart';
+import 'package:yamt/features/scanner/presentation/widgets/receipt_store_name_dialog.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// Screen for reviewing and editing scanned receipt items before
@@ -202,41 +203,9 @@ class _ReceiptReviewPageState extends ConsumerState<ReceiptReviewPage> {
   }
 
   Future<void> _editStoreName(String? currentName) async {
-    final l10n = AppLocalizations.of(context);
-    final controller = TextEditingController(text: currentName ?? '');
-    try {
-      final newName = await showDialog<String>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: Text(l10n?.receiptReviewStoreEdit ?? 'Händler anpassen'),
-          content: TextField(
-            controller: controller,
-            autofocus: true,
-            decoration: InputDecoration(
-              labelText: l10n?.receiptReviewStoreLabel ?? 'Händlername',
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(),
-              child: Text(
-                l10n?.inventoryReceiptReviewCancelAction ?? 'Abbrechen',
-              ),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.of(ctx).pop(controller.text.trim()),
-              child: Text(
-                l10n?.inventoryReceiptReviewSaveAction ?? 'Speichern',
-              ),
-            ),
-          ],
-        ),
-      );
-      if (mounted && newName != null && newName.isNotEmpty) {
-        _notifier.updateStoreName(newName);
-      }
-    } finally {
-      controller.dispose();
+    final newName = await ReceiptStoreNameDialog.show(context, currentName);
+    if (mounted && newName != null && newName.isNotEmpty) {
+      _notifier.updateStoreName(newName);
     }
   }
 
