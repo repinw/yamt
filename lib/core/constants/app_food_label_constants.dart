@@ -20,6 +20,13 @@ abstract final class AppFoodLabel {
   /// Most images shown in a meal header.
   static const int mealHeaderImages = 4;
 
+  /// Most lines of the meal name in a meal header.
+  static const int mealTitleLines = 3;
+
+  /// Line height of the meal name in a meal header, as a factor of the
+  /// font size.
+  static const double mealTitleLineHeight = 1.05;
+
   /// Step of the amount ruler of a food in a meal.
   static const double mealRulerStep = 5;
 

@@ -50,11 +50,11 @@ class EatMealHeader extends StatelessWidget {
         Expanded(
           child: Text(
             title,
-            maxLines: 3,
+            maxLines: AppFoodLabel.mealTitleLines,
             overflow: TextOverflow.ellipsis,
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
               color: FoodLabelColors.of(context).ink,
-              height: 1.05,
+              height: AppFoodLabel.mealTitleLineHeight,
             ),
           ),
         ),
