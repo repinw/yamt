@@ -6,6 +6,7 @@ import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/data/encrypted_payload.dart';
 import 'package:yamt/core/data/payload_cipher.dart';
+import 'package:yamt/core/preferences/app_preferences.dart';
 import 'package:yamt/core/provider/session_shutdown_controller.dart';
 import 'package:yamt/features/kitchen_utensils/data/'
     'firestore_kitchen_utensil_repository.dart';
@@ -15,6 +16,8 @@ import 'package:yamt/features/kitchen_utensils/data/kitchen_utensil_store.dart';
 import 'package:yamt/features/kitchen_utensils/data/'
     'kitchen_utensil_thumbnail.dart';
 import 'package:yamt/features/kitchen_utensils/domain/kitchen_utensil.dart';
+
+import '../../../helpers/memory_app_preferences.dart';
 
 class _FakeKitchenUtensilStore implements KitchenUtensilStore {
   List<KitchenUtensilDocument> documents = const <KitchenUtensilDocument>[];
@@ -151,6 +154,7 @@ FirestoreKitchenUtensilRepository _repository({
   String? householdId,
   SessionShutdownSignal? sessionShutdownSignal,
   KitchenUtensilThumbnailMaker? makeThumbnail,
+  AppPreferences? preferences,
 }) {
   return FirestoreKitchenUtensilRepository(
     household: householdId == null
@@ -159,6 +163,7 @@ FirestoreKitchenUtensilRepository _repository({
     sessionShutdownSignal: sessionShutdownSignal ?? SessionShutdownSignal(),
     imageStore: imageStore,
     makeThumbnail: makeThumbnail ?? (bytes) async => bytes,
+    preferences: preferences ?? MemoryAppPreferences(),
   );
 }
 
@@ -313,12 +318,14 @@ void main() {
       'households/household-1/kitchen_utensils/pot-1/images/image-1.jpg',
     );
     final thumbnailPath = kitchenUtensilThumbnailStoragePath(path!);
+    await pumpEventQueue();
     expect(imageStore.uploadedPaths, [path, thumbnailPath]);
     expect(
       await repository.imageUrl(path),
       'https://example.test/$thumbnailPath',
     );
     expect(await repository.deleteImage(path), isTrue);
+    await pumpEventQueue();
     expect(imageStore.deletedPaths, unorderedEquals([path, thumbnailPath]));
   });
 
@@ -561,9 +568,9 @@ void main() {
     expect(fixture.imageStore.uploadedPaths, [fixture.thumbnailPath]);
   });
 
-  testWidgets('uploadImage returns the photo path when the thumbnail upload '
-      'hangs for 15 seconds', (tester) async {
-    {
+  test(
+    'uploadImage returns at once while the thumbnail upload hangs',
+    () async {
       final imageStore = _FakeKitchenUtensilImageStore()
         ..uploadGate = Completer<void>()
         ..gatedSuffix = '_thumb.jpg';
@@ -587,18 +594,85 @@ void main() {
               done = true;
             }),
       );
+      await pumpEventQueue();
+      expect(done, isTrue, reason: 'it must not wait for the thumbnail');
 
-      await tester.pump(const Duration(seconds: 14));
-      expect(done, isFalse, reason: 'it must wait for the thumbnail first');
-      await tester.pump(const Duration(seconds: 2));
-
-      expect(done, isTrue);
       expect(
         path,
         'households/household-1/kitchen_utensils/pot-1/images/image-1.jpg',
       );
       expect(imageStore.uploadedPaths, [path]);
-    }
+    },
+  );
+
+  test('deleteImage during the thumbnail upload leaves no thumbnail', () async {
+    final imageStore = _FakeKitchenUtensilImageStore()
+      ..uploadGate = Completer<void>()
+      ..gatedSuffix = '_thumb.jpg';
+    final repository = _repository(
+      householdId: 'household-1',
+      store: _FakeKitchenUtensilStore(),
+      imageStore: imageStore,
+    );
+    final path = await repository.uploadImage(
+      utensilId: 'pot-1',
+      imageId: 'image-1',
+      bytes: Uint8List.fromList(<int>[1]),
+    );
+    await pumpEventQueue();
+
+    final deleted = await repository
+        .deleteImage(path!)
+        .timeout(const Duration(seconds: 5));
+    await pumpEventQueue();
+    expect(deleted, isTrue, reason: 'it returns while the upload hangs');
+    imageStore.uploadGate!.complete();
+    await pumpEventQueue();
+
+    expect(imageStore.files, isEmpty);
+  });
+
+  test('deleteImage during the backfill leaves no thumbnail', () async {
+    final fixture = await photoOnly();
+    fixture.imageStore
+      ..uploadGate = Completer<void>()
+      ..gatedSuffix = '_thumb.jpg';
+    await fixture.repository.imageUrl(fixture.photoPath);
+    await pumpEventQueue();
+    expect(fixture.imageStore.downloadBytesCalls, 1);
+
+    final deleted = await fixture.repository
+        .deleteImage(fixture.photoPath)
+        .timeout(const Duration(seconds: 5));
+    fixture.imageStore.uploadGate!.complete();
+    await pumpEventQueue();
+
+    expect(deleted, isTrue);
+    expect(fixture.imageStore.files, isEmpty);
+  });
+
+  test('the backfill does not load the photo while its thumbnail is being '
+      'uploaded', () async {
+    final imageStore = _FakeKitchenUtensilImageStore()
+      ..uploadGate = Completer<void>()
+      ..gatedSuffix = '_thumb.jpg';
+    final repository = _repository(
+      householdId: 'household-1',
+      store: _FakeKitchenUtensilStore(),
+      imageStore: imageStore,
+    );
+    final path = await repository.uploadImage(
+      utensilId: 'pot-1',
+      imageId: 'image-1',
+      bytes: Uint8List.fromList(<int>[1]),
+    );
+
+    expect(await repository.imageUrl(path!), 'https://example.test/$path');
+    await pumpEventQueue();
+
+    expect(imageStore.downloadBytesCalls, 0);
+    imageStore.uploadGate!.complete();
+    await pumpEventQueue();
   });
 
   test('watchAll rethrows permission denied outside shutdown', () async {

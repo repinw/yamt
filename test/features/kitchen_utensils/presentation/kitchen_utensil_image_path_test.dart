@@ -4,9 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/data/payload_cipher.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
+import 'package:yamt/core/preferences/app_preferences.dart';
 import 'package:yamt/core/provider/session_shutdown_controller.dart';
 import 'package:yamt/features/household/application/household_scope_provider.dart';
 import 'package:yamt/features/kitchen_utensils/data/'
@@ -58,6 +60,7 @@ class _CountingReference extends Fake implements Reference {
 void main() {
   testWidgets('a photo missing in storage is asked for once, the thumbnail '
       'and then the full photo, and not again', (tester) async {
+    SharedPreferences.setMockInitialValues({});
     final firestore = FakeFirebaseFirestore();
     final cipher = PayloadCipher(await PayloadCipher.newDataKey());
     final store = FirestoreKitchenUtensilStore(
@@ -85,6 +88,7 @@ void main() {
       household: (householdId: _householdId, store: store),
       sessionShutdownSignal: SessionShutdownSignal(),
       imageStore: FirebaseKitchenUtensilImageStore(storage: storage),
+      preferences: SharedPreferencesStore(),
     );
     final router = GoRouter(
       routes: [

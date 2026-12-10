@@ -11,14 +11,16 @@ void main() {
     await openPage(tester, setup);
     await addUtensil(tester, setup, photo: photo);
     final full = setup.pathOfBytes(photo)!;
+
+    // U9: right after saving, the cover shows the full photo.
+    expect(coverUrls(tester).single, urlOf(full));
+
+    // Once the small picture exists, a page that opens again shows it.
+    await settleUntilSmallPicture(tester, setup, photo);
     final small = setup.besides(full).single;
-
-    expect(coverUrls(tester).single, urlOf(small));
-    expect(coverUrls(tester).single, isNot(urlOf(full)));
-
-    // Also when the page opens again on the saved utensil.
     await openPage(tester, setup);
     expect(coverUrls(tester).single, urlOf(small));
+    expect(coverUrls(tester).single, isNot(urlOf(full)));
   });
 
   testWidgets('U6: the cover in "Utensil bearbeiten" loads the small picture', (
@@ -29,7 +31,9 @@ void main() {
     await openPage(tester, setup);
     await addUtensil(tester, setup, photo: photo);
     final full = setup.pathOfBytes(photo)!;
+    await settleUntilSmallPicture(tester, setup, photo);
     final small = setup.besides(full).single;
+    await openPage(tester, setup);
 
     await openEditSheet(tester);
 
