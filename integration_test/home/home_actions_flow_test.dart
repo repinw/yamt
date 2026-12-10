@@ -27,6 +27,7 @@ import 'package:yamt/features/progress/presentation/widgets/'
 import 'package:yamt/features/progress/presentation/widgets/'
     'progress_weight_section.dart';
 import 'package:yamt/features/scanner/data/receipt_ai_repository.dart';
+import 'package:yamt/features/scanner/data/receipt_draft_repository.dart';
 import 'package:yamt/features/scanner/data/receipt_gateway_providers.dart';
 import 'package:yamt/features/scanner/presentation/flow/receipt_camera_supported.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -34,6 +35,8 @@ import 'package:yamt/l10n/app_localizations.dart';
 import '../../test/features/calories/support/fake_calories_repositories.dart';
 import '../../test/features/scanner/fakes/fake_receipt_ai_repository.dart';
 import '../../test/features/scanner/fakes/fake_receipt_product_resolver.dart';
+import '../../test/features/scanner/fakes/fake_user_changes_auth.dart';
+import '../../test/features/scanner/fakes/in_memory_draft_repository.dart';
 import '../../test/helpers/fake_progress_photo_repository.dart';
 import '../../test/helpers/progress_source_overrides.dart';
 
@@ -99,6 +102,8 @@ Widget _buildHarness({
   final container = ProviderContainer(
     overrides: [
       receiptCameraSupportedProvider.overrideWithValue(true),
+      firebaseAuthProvider.overrideWithValue(FakeUserChangesAuth('home-user')),
+      receiptDraftRepositoryProvider.overrideWithValue(InMemoryDraftStore()),
       receiptAiRepositoryProvider.overrideWithValue(FakeReceiptAiRepository()),
       receiptProductResolverProvider.overrideWithValue(
         FakeReceiptProductResolver(),

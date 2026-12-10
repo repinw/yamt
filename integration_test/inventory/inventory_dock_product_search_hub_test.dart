@@ -5,6 +5,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
+import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/home/presentation/widgets/inventory_add_actions.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
@@ -16,12 +17,15 @@ import 'package:yamt/features/product_search_hub/presentation/widgets/'
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'manual_product_search_page_route.dart';
 import 'package:yamt/features/scanner/data/receipt_ai_repository.dart';
+import 'package:yamt/features/scanner/data/receipt_draft_repository.dart';
 import 'package:yamt/features/scanner/data/receipt_gateway_providers.dart';
 import 'package:yamt/features/scanner/presentation/flow/receipt_camera_supported.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../test/features/scanner/fakes/fake_receipt_ai_repository.dart';
 import '../../test/features/scanner/fakes/fake_receipt_product_resolver.dart';
+import '../../test/features/scanner/fakes/fake_user_changes_auth.dart';
+import '../../test/features/scanner/fakes/in_memory_draft_repository.dart';
 import '../../test/helpers/sheet_launcher.dart';
 
 Widget _buildHarness() {
@@ -55,6 +59,8 @@ Widget _buildHarness() {
   final container = ProviderContainer(
     overrides: [
       receiptCameraSupportedProvider.overrideWithValue(true),
+      firebaseAuthProvider.overrideWithValue(FakeUserChangesAuth('dock-user')),
+      receiptDraftRepositoryProvider.overrideWithValue(InMemoryDraftStore()),
       receiptAiRepositoryProvider.overrideWithValue(FakeReceiptAiRepository()),
       receiptProductResolverProvider.overrideWithValue(
         FakeReceiptProductResolver(),
