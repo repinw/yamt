@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer' show log;
 import 'dart:typed_data';
 
@@ -15,6 +16,10 @@ import 'package:yamt/features/kitchen_utensils/domain/kitchen_utensil.dart';
 
 const String _repositoryLogName = 'FirestoreKitchenUtensilRepository';
 
+/// How long a save waits for the optional thumbnail after the photo upload;
+/// a missing thumbnail is made later by the backfill.
+const Duration _thumbnailUploadTimeout = Duration(seconds: 15);
+
 /// Firestore/Firebase Storage kitchen utensil repository.
 class FirestoreKitchenUtensilRepository implements KitchenUtensilRepository {
   /// Creates repository.
@@ -29,6 +34,9 @@ class FirestoreKitchenUtensilRepository implements KitchenUtensilRepository {
   final SessionShutdownSignal _sessionShutdownSignal;
   final KitchenUtensilImageStore _imageStore;
   final KitchenUtensilThumbnailMaker _makeThumbnail;
+  final Set<String> _backfilling = <String>{};
+  final Set<String> _undecodablePaths = <String>{};
+  Future<void> _backfillBarrier = Future<void>.value();
   Future<void> _writeBarrier = Future<void>.value();
 
   /// Only called after [_currentHouseholdId] returned a household.
@@ -93,18 +101,6 @@ class FirestoreKitchenUtensilRepository implements KitchenUtensilRepository {
       utensilId: utensilId,
       imageId: imageId,
     );
-    final Uint8List thumbnail;
-    try {
-      thumbnail = await _makeThumbnail(bytes);
-    } on Object catch (error, stackTrace) {
-      log(
-        'Failed to make the thumbnail of a kitchen utensil image.',
-        name: _repositoryLogName,
-        error: error,
-        stackTrace: stackTrace,
-      );
-      return null;
-    }
     final uploadedPath = await _imageStore.uploadBytes(
       path: path,
       bytes: bytes,
@@ -112,14 +108,16 @@ class FirestoreKitchenUtensilRepository implements KitchenUtensilRepository {
     if (uploadedPath == null) {
       return null;
     }
-    final uploadedThumbnailPath = await _imageStore.uploadBytes(
-      path: kitchenUtensilThumbnailStoragePath(path),
-      bytes: thumbnail,
+    await _storeThumbnail(imageStoragePath: path, photoBytes: bytes).timeout(
+      _thumbnailUploadTimeout,
+      onTimeout: () {
+        log(
+          'Timed out storing the thumbnail of a kitchen utensil image.',
+          name: _repositoryLogName,
+        );
+        return true;
+      },
     );
-    if (uploadedThumbnailPath == null) {
-      await _imageStore.deleteImage(path);
-      return null;
-    }
     return uploadedPath;
   }
 
@@ -134,10 +132,89 @@ class FirestoreKitchenUtensilRepository implements KitchenUtensilRepository {
 
   @override
   Future<String?> imageUrl(String imageStoragePath) async {
-    return await _imageStore.downloadUrl(
-          kitchenUtensilThumbnailStoragePath(imageStoragePath),
-        ) ??
-        await _imageStore.downloadUrl(imageStoragePath);
+    final thumbnailUrl = await _imageStore.downloadUrl(
+      kitchenUtensilThumbnailStoragePath(imageStoragePath),
+    );
+    if (thumbnailUrl != null) {
+      return thumbnailUrl;
+    }
+    final photoUrl = await _imageStore.downloadUrl(imageStoragePath);
+    if (photoUrl != null) {
+      unawaited(_backfillThumbnail(imageStoragePath));
+    }
+    return photoUrl;
+  }
+
+  /// Makes and stores the thumbnail of a photo; failures are only logged,
+  /// because the photo is stored and shows without it.
+  ///
+  /// Returns false when [photoBytes] are no image, so that no later try can
+  /// make the thumbnail either.
+  Future<bool> _storeThumbnail({
+    required String imageStoragePath,
+    required Uint8List photoBytes,
+  }) async {
+    try {
+      final thumbnail = await _makeThumbnail(photoBytes);
+      await _imageStore.uploadBytes(
+        path: kitchenUtensilThumbnailStoragePath(imageStoragePath),
+        bytes: thumbnail,
+      );
+      return true;
+    } on FormatException catch (error, stackTrace) {
+      log(
+        'A kitchen utensil image is no image, so it gets no thumbnail.',
+        name: _repositoryLogName,
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return false;
+    } on Object catch (error, stackTrace) {
+      log(
+        'Failed to make the thumbnail of a kitchen utensil image.',
+        name: _repositoryLogName,
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return true;
+    }
+  }
+
+  /// Queues the thumbnail backfill of [imageStoragePath]: one at a time, once
+  /// per path, and never again for a photo that is no image.
+  Future<void> _backfillThumbnail(String imageStoragePath) {
+    if (_undecodablePaths.contains(imageStoragePath) ||
+        !_backfilling.add(imageStoragePath)) {
+      return Future<void>.value();
+    }
+    final queued = _backfillBarrier.then((_) => _runBackfill(imageStoragePath));
+    _backfillBarrier = queued;
+    return queued;
+  }
+
+  /// Never throws, so the backfill queue keeps running.
+  Future<void> _runBackfill(String imageStoragePath) async {
+    try {
+      final photoBytes = await _imageStore.downloadBytes(imageStoragePath);
+      if (photoBytes != null) {
+        final decodable = await _storeThumbnail(
+          imageStoragePath: imageStoragePath,
+          photoBytes: photoBytes,
+        );
+        if (!decodable) {
+          _undecodablePaths.add(imageStoragePath);
+        }
+      }
+    } on Object catch (error, stackTrace) {
+      log(
+        'Failed to load a kitchen utensil image for its thumbnail.',
+        name: _repositoryLogName,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    } finally {
+      _backfilling.remove(imageStoragePath);
+    }
   }
 
   String? _currentHouseholdId() {
