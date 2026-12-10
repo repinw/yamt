@@ -37,7 +37,7 @@ final class ReceiptDraftControllerProvider
 }
 
 String _$receiptDraftControllerHash() =>
-    r'b5747919566be80061c02a7583819fcfb812d823';
+    r'e94554a0becb051304481bcfc449651dfa9857d6';
 
 /// Actions on the unfinished receipts.
 

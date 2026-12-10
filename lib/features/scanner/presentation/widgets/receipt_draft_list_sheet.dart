@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/features/scanner/data/receipt_draft_repository.dart';
 import 'package:yamt/features/scanner/domain/models/receipt_draft.dart';
+import 'package:yamt/features/scanner/presentation/controllers/receipt_analysis_controller.dart';
 import 'package:yamt/features/scanner/presentation/receipt_draft_flow.dart';
 import 'package:yamt/features/scanner/presentation/widgets/receipt_draft_row.dart';
 import 'package:yamt/features/scanner/presentation/widgets/receipt_drafts_load_failed.dart';
@@ -17,6 +18,9 @@ class ReceiptDraftListSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final running = ref.watch(
+      receiptAnalysisControllerProvider.select((state) => state.running),
+    );
     return SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(
@@ -35,6 +39,7 @@ class ReceiptDraftListSheet extends ConsumerWidget {
                     for (final draft in drafts)
                       ReceiptDraftRow(
                         draft: draft,
+                        analyzing: running.contains(draft.id),
                         onAction: (action) => Navigator.of(context)
                             .pop<ReceiptDraftChoice>((
                               action: action,

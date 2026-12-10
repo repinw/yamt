@@ -4,6 +4,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/features/scanner/data/receipt_draft_repository.dart';
 import 'package:yamt/features/scanner/data/receipt_gateway_providers.dart';
 import 'package:yamt/features/scanner/domain/models/receipt_draft.dart';
+import 'package:yamt/features/scanner/presentation/controllers/receipt_analysis_controller.dart';
 
 part 'receipt_draft_controller.g.dart';
 
@@ -23,6 +24,7 @@ class ReceiptDraftController extends _$ReceiptDraftController {
   }) async {
     final drafts = ref.read(receiptDraftRepositoryProvider);
     final gateway = ref.read(receiptStorageGatewayProvider);
+    final analyses = ref.read(receiptAnalysisControllerProvider.notifier);
     final link = ref.keepAlive();
     try {
       state = const AsyncLoading();
@@ -34,6 +36,8 @@ class ReceiptDraftController extends _$ReceiptDraftController {
           );
         }
         await drafts.discard(draft.id);
+        // The analysis of a discarded draft is dropped, and so is its bar.
+        analyses.forget(draft.id);
       });
       if (result.hasError) {
         developer.log(

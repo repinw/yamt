@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/scanner/domain/models/receipt_draft.dart';
+import 'package:yamt/features/scanner/presentation/controllers/receipt_analysis_controller.dart';
 import 'package:yamt/features/scanner/presentation/controllers/receipt_draft_controller.dart';
 import 'package:yamt/features/scanner/presentation/flow/receipt_scan_flow_coordinator.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -32,7 +33,7 @@ abstract final class ReceiptDraftFlow {
     ReceiptDraftAction action,
     ReceiptDraft draft,
   ) => switch (action) {
-    ReceiptDraftAction.resume => _resume(context, draft),
+    ReceiptDraftAction.resume => _resume(context, ref, draft),
     ReceiptDraftAction.reanalyze =>
       ref
           .read(receiptScanFlowCoordinatorProvider)
@@ -40,7 +41,12 @@ abstract final class ReceiptDraftFlow {
     ReceiptDraftAction.discard => _discard(context, ref, draft),
   };
 
-  static Future<void> _resume(BuildContext context, ReceiptDraft draft) async {
+  static Future<void> _resume(
+    BuildContext context,
+    WidgetRef ref,
+    ReceiptDraft draft,
+  ) async {
+    ref.read(receiptAnalysisControllerProvider.notifier).forget(draft.id);
     await context.push<bool>(
       AppRoutes.homeInventoryReceiptReview,
       extra: draft.receipt,

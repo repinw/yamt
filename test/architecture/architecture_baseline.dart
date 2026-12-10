@@ -22,7 +22,7 @@ const architectureBaseline = <String, Map<String, int>>{
         1,
     'lib/features/auth/presentation/widgets/welcome_page_editorial_aside/welcome_page_editorial_aside.dart':
         1,
-    'lib/features/home/widgets/inventory_action_sheet_flow.dart': 2,
+    'lib/features/home/widgets/inventory_action_sheet_flow.dart': 1,
     'lib/features/home_widget/presentation/controllers/home_widget_sync_controller.dart':
         1,
     'lib/features/inventory/presentation/controllers/inventory_items_controller.dart':
