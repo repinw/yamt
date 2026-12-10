@@ -1306,6 +1306,10 @@ Sources used below:
     lines, Kochmodus, goal card under "Fortschritt", receipt suggestions).
   - **Detail 2026-12-09** ("Ja, dort genau"): whole numbers only in the
     list; the detail view of an entry keeps the decimal.
+- **Build 2026-12-10** = not a user decision: the building session set three
+  limits of the columns on 2026-12-10 (four-digit numbers, text scale, a line
+  that does not fit; see the limits under L3 and L9). They are shown to the
+  user in the phone test and may change after it.
 
 Words used below:
 
@@ -1357,6 +1361,19 @@ every row at the same position, and the F of every row at the same position,
 whatever the width of the numbers before them (1 or 100).
 And: within its column each number is right-aligned, so the last digits of
 1, 43 and 100 stand under each other.
+Limits (build 2026-12-10, not a user decision; shown to the user in the
+phone test):
+- A number of four digits (1000 g or more) widens its own column. In that
+  row the following columns stand further right than in the other rows. The
+  number is never cut off.
+- The macro line's text does not grow above system text scale 1.0; at a
+  smaller scale it shrinks with the system. So the columns keep their place.
+  The rest of the row (name, amount, kcal) follows the system text size.
+- The columns line up only while the macro line fits the width of the row's
+  name column. If it does not fit (large system text, or a planned row with
+  its check button and a long amount text on a narrow phone, L9), that row's
+  macro line shrinks on its own and its columns stand elsewhere than in the
+  other rows. The line never overflows.
 
 #### L4 – Fine vertical lines separate the columns
 Source: EKF 2026-12-06 ("feine Tabellenlinie zwischen den Spalten"); scope 2026-12-06; mock O1.
@@ -1413,6 +1430,12 @@ When: I look at its row.
 Then: its macro line reads E 17 / K 6 / F 0 as in L1, in the same columns
 as the eaten rows of that meal (L3), with the lines of L4 and the colours
 of L2.
+Limit (build 2026-12-10, not a user decision; shown to the user in the
+phone test): the limits under L3 hold here too. A planned row has less room
+for its name column because of its check button; when its macro line does
+not fit (for example a long amount text on a narrow phone), that row's line
+shrinks on its own and its columns do not line up with the eaten rows. It
+never overflows.
 
 #### L10 – A several-food entry shows like a merged row
 Source: Kombiniert 2026-12-06; Pfeil 2026-12-06.
@@ -1424,8 +1447,8 @@ arrow or chevron to the right of kcal, and its kcal end at the same
 horizontal position as the kcal of "Putenbrust".
 When: I tap the several-food entry.
 Then: its foods show under it; a second tap hides them again.
-Which number the badge of a several-food entry shows is open (question to
-the user).
+Which number the badge of a several-food entry shows is open (L-Q1), and
+whether its amount text (for example „3 Lebensmittel“) stays is open (L-Q2).
 
 #### L11 – A row that opens has a small arrow directly after its name
 Source: Pfeil 2026-12-06.
@@ -1481,3 +1504,12 @@ carbs / fat 33,6 / 42,6 / 31,7 g; its row shows E 34 / K 43 / F 32 (L1).
 When: I open the entry.
 Then: the detail view shows the values with their decimal: 33,6, 42,6 and
 31,7.
+
+Open questions for the user (#1015, step 1):
+
+- **L-Q1** (L10): Ein Eintrag aus mehreren Lebensmitteln zeigt am Bild eine
+  Zahl. Welche: die Anzahl der Lebensmittel (z. B. „3“, so wie heute) oder
+  etwas anderes? The build shows the number of foods, as before.
+- **L-Q2** (L10): Ein Eintrag aus drei Lebensmitteln zeigt am Bild die „3“
+  und darunter den Mengentext „3 Lebensmittel“. Soll der Text „3
+  Lebensmittel“ bleiben? (Ja / Nein)
