@@ -2,11 +2,12 @@ import 'dart:async';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
+import 'package:yamt/core/preferences/preference_key.dart';
 import 'package:yamt/features/calories/domain/macro_goal_settings.dart';
 
 part 'macro_goal_settings_controller.g.dart';
 
-const _macroGoalSettingsKey = 'macro_goal_settings_v1';
+const _macroGoalSettings = StringPreference('macro_goal_settings_v1');
 
 /// Manages persisted macro goal settings.
 @Riverpod(keepAlive: true)
@@ -14,7 +15,7 @@ class MacroGoalSettingsController extends _$MacroGoalSettingsController {
   @override
   MacroGoalSettings build() {
     final preferences = ref.watch(appPreferencesProvider);
-    final storedJson = preferences.getStringSync(_macroGoalSettingsKey);
+    final storedJson = _macroGoalSettings.readSync(preferences);
     if (storedJson != null) {
       final parsed = MacroGoalSettings.fromJsonString(storedJson);
       if (parsed != null) {
@@ -27,9 +28,9 @@ class MacroGoalSettingsController extends _$MacroGoalSettingsController {
   }
 
   Future<void> _loadSavedSettings() async {
-    final storedJson = await ref
-        .read(appPreferencesProvider)
-        .getString(_macroGoalSettingsKey);
+    final storedJson = await _macroGoalSettings.read(
+      ref.read(appPreferencesProvider),
+    );
     if (!ref.mounted || storedJson == null) {
       return;
     }
@@ -42,8 +43,9 @@ class MacroGoalSettingsController extends _$MacroGoalSettingsController {
   /// Updates macro settings and persists them.
   Future<void> updateSettings(MacroGoalSettings nextSettings) async {
     state = nextSettings;
-    await ref
-        .read(appPreferencesProvider)
-        .setString(_macroGoalSettingsKey, nextSettings.toJsonString());
+    await _macroGoalSettings.write(
+      ref.read(appPreferencesProvider),
+      nextSettings.toJsonString(),
+    );
   }
 }

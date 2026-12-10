@@ -59,7 +59,7 @@ final class PlanShortageReminderControllerProvider
 }
 
 String _$planShortageReminderControllerHash() =>
-    r'20907dd91adc1551be0a092b28a85d353e86436b';
+    r'2c3f84033db49ea6b3c42dd0befbc21edfb6b674';
 
 /// The day-before reminder for missing plan ingredients. Its state is the
 /// settings: on or off (on until the user turns it off), the time of day in

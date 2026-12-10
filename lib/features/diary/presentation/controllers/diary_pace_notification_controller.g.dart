@@ -52,7 +52,7 @@ final class DiaryPaceNotificationControllerProvider
 }
 
 String _$diaryPaceNotificationControllerHash() =>
-    r'd745b595b2ac453995fed3e4e212502df4f88c5a';
+    r'8679f246a450923337b22d7040421b7ee39b55fe';
 
 /// Whether a notice comes at the start of each part of the day when kcal are
 /// free, saved on the device. Off until the user turns it on in the budget

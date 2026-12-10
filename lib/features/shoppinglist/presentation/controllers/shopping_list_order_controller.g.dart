@@ -49,7 +49,7 @@ final class ShoppingListOrderControllerProvider
 }
 
 String _$shoppingListOrderControllerHash() =>
-    r'f116a8110d6e5b80ea89100db7487402e33de6d0';
+    r'5914e5f2b117ea8c78b23502e475bb4d2a5c877a';
 
 /// The order of the list, saved on the device. By shelf until the user
 /// switches.

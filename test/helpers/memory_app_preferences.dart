@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:yamt/core/preferences/app_preferences.dart';
 import 'package:yamt/features/onboarding/data/'
     'calorie_goal_onboarding_preferences.dart';
@@ -17,11 +15,8 @@ class MemoryAppPreferences implements AppPreferences {
       _ints.addAll(initialInts);
     }
     for (final userId in completedCalorieGoalOnboardingUserIds) {
-      // This store saves at once, so the marker is there when the
-      // constructor returns.
-      unawaited(
-        calorieGoalOnboardingCompletion.forUser(userId).set(this, on: true),
-      );
+      // Written raw, not through the flag: a subclass may refuse setString.
+      _strings[calorieGoalOnboardingCompletion.forUser(userId).name] = '1';
     }
   }
 

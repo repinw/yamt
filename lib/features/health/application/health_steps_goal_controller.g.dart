@@ -48,7 +48,7 @@ final class HealthStepsGoalControllerProvider
 }
 
 String _$healthStepsGoalControllerHash() =>
-    r'b3f0bc4571c4d6201f21cd4a526c20a3fe2c71fd';
+    r'a2747334fa8ec12ba4b13c703d0b13f4a4bcf65a';
 
 /// The user's steps goal per day, saved on the device, or null without a
 /// goal. Only for display: it never enters a calorie calculation.
@@ -111,7 +111,7 @@ final class HealthStepsGoalSinceProvider
 }
 
 String _$healthStepsGoalSinceHash() =>
-    r'4fa563fbfe8eaa6a0e8f8ef38103df16665a94e1';
+    r'c38ddba5959965068a087777acebb64c7b29a92c';
 
 /// The day the steps goal was last set, as yyyymmdd, or null without one.
 /// The run week of that day does not ask to raise the goal.

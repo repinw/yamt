@@ -1,12 +1,13 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
+import 'package:yamt/core/preferences/preference_key.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/core/utils/date_utils.dart';
 
 part 'health_steps_goal_controller.g.dart';
 
-const _stepsGoalKey = 'health_steps_goal_v1';
-const _stepsGoalSinceKey = 'health_steps_goal_since_v1';
+const _stepsGoal = IntPreference('health_steps_goal_v1');
+const _stepsGoalSince = IntPreference('health_steps_goal_since_v1');
 
 /// [day] as the number yyyymmdd.
 int healthStepsDayKey(DateTime day) =>
@@ -21,7 +22,7 @@ const healthStepsGoalMax = 50000;
 class HealthStepsGoalController extends _$HealthStepsGoalController {
   @override
   int? build() {
-    final goal = ref.watch(appPreferencesProvider).getIntSync(_stepsGoalKey);
+    final goal = _stepsGoal.readSync(ref.watch(appPreferencesProvider));
     return goal != null && goal > 0 ? goal : null;
   }
 
@@ -50,9 +51,9 @@ class HealthStepsGoalController extends _$HealthStepsGoalController {
     try {
       await marked;
       if (next == null) {
-        await preferences.remove(_stepsGoalKey);
+        await _stepsGoal.remove(preferences);
       } else {
-        await preferences.setInt(_stepsGoalKey, next);
+        await _stepsGoal.write(preferences, next);
       }
     } on Object {
       if (ref.mounted && state == next) {
@@ -70,17 +71,16 @@ class HealthStepsGoalController extends _$HealthStepsGoalController {
 @riverpod
 class HealthStepsGoalSince extends _$HealthStepsGoalSince {
   @override
-  int? build() =>
-      ref.watch(appPreferencesProvider).getIntSync(_stepsGoalSinceKey);
+  int? build() => _stepsGoalSince.readSync(ref.watch(appPreferencesProvider));
 
   /// Remembers [day] as the day the goal was set; null forgets it.
   Future<void> mark(int? day) async {
     final preferences = ref.read(appPreferencesProvider);
     state = day;
     if (day == null) {
-      await preferences.remove(_stepsGoalSinceKey);
+      await _stepsGoalSince.remove(preferences);
     } else {
-      await preferences.setInt(_stepsGoalSinceKey, day);
+      await _stepsGoalSince.write(preferences, day);
     }
   }
 }

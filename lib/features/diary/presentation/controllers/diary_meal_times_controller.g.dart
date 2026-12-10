@@ -48,7 +48,7 @@ final class DiaryMealTimesControllerProvider
 }
 
 String _$diaryMealTimesControllerHash() =>
-    r'4267b7b5a323e6adeecc4fd0f3ecb1082df27fc3';
+    r'34acbbee86dcdbf07d1dffb281cea87282540f51';
 
 /// When the user's day starts and by when they eat each meal, saved on the
 /// device.

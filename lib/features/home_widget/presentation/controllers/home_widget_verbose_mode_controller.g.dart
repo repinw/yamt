@@ -52,7 +52,7 @@ final class HomeWidgetVerboseModeControllerProvider
 }
 
 String _$homeWidgetVerboseModeControllerHash() =>
-    r'9445e8d2f31eb84662fd99b2e7f164e0207df7f9';
+    r'e1dcc5767536b0c87b8c11e4ca9d18dbb1676802';
 
 /// Whether the home-screen widget shows its verbose layout (eaten / target
 /// grams next to each macro bar, like the expanded Diary card) instead of

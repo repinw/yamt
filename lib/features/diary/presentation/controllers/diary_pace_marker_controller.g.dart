@@ -48,7 +48,7 @@ final class DiaryPaceMarkerControllerProvider
 }
 
 String _$diaryPaceMarkerControllerHash() =>
-    r'd3dc98812ce2f36291469b81ca2c31c691096830';
+    r'e4fbe9d0ebeef2eaf52083ad9d63f23899fce12a';
 
 /// Whether today's kcal line marks where the day should be by now, saved on
 /// the device. Off until the user turns it on in the budget card's menu.

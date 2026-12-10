@@ -173,7 +173,7 @@ final class DiaryOverduePlansControllerProvider
 }
 
 String _$diaryOverduePlansControllerHash() =>
-    r'aff182b6374464fb03d8267d8c7b1378035a6d9c';
+    r'89d7a5bf7329dc8b8258ba5eecb8a2bcf62debed';
 
 /// The [diaryOverduePlanDays] of [today] for the hint, or null when there
 /// are none or the user closed the hint for them. Closing hides the hint

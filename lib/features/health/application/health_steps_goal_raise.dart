@@ -1,12 +1,13 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
+import 'package:yamt/core/preferences/preference_key.dart';
 import 'package:yamt/core/utils/date_utils.dart';
 import 'package:yamt/features/health/application/daily_steps_provider.dart';
 import 'package:yamt/features/health/application/health_steps_goal_controller.dart';
 
 part 'health_steps_goal_raise.g.dart';
 
-const _answeredKey = 'health_steps_goal_raise_answered_v1';
+const _answered = IntPreference('health_steps_goal_raise_answered_v1');
 
 /// Steps a day that a met week offers to add to the goal.
 const healthStepsGoalRaise = 100;
@@ -54,7 +55,7 @@ Future<int?> healthStepsGoalRaiseOffer(Ref ref, DateTime weekStart) async {
 @riverpod
 class HealthStepsGoalRaiseAnswer extends _$HealthStepsGoalRaiseAnswer {
   @override
-  int? build() => ref.watch(appPreferencesProvider).getIntSync(_answeredKey);
+  int? build() => _answered.readSync(ref.watch(appPreferencesProvider));
 
   /// Answers the offer of the week starting at [weekStart]: with [raise] the
   /// goal goes up by [healthStepsGoalRaise], either way the offer is gone
@@ -71,7 +72,7 @@ class HealthStepsGoalRaiseAnswer extends _$HealthStepsGoalRaiseAnswer {
     final before = state;
     state = week;
     try {
-      await preferences.setInt(_answeredKey, week);
+      await _answered.write(preferences, week);
     } on Object {
       if (ref.mounted && state == week) {
         state = before;
@@ -86,9 +87,9 @@ class HealthStepsGoalRaiseAnswer extends _$HealthStepsGoalRaiseAnswer {
     } on Object {
       // The goal did not rise, so the question comes back.
       if (before == null) {
-        await preferences.remove(_answeredKey);
+        await _answered.remove(preferences);
       } else {
-        await preferences.setInt(_answeredKey, before);
+        await _answered.write(preferences, before);
       }
       if (ref.mounted && state == week) {
         state = before;

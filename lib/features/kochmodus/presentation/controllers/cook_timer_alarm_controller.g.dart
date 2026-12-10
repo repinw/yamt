@@ -66,7 +66,7 @@ final class CookTimerAlarmControllerProvider
 }
 
 String _$cookTimerAlarmControllerHash() =>
-    r'e56fbf7d9c6fab8f8d64e9dd8eb1a0f6ec5f7bd9';
+    r'01badf3bac7eda0ab225da36e1e401fe864f93d1';
 
 /// Keeps the notifications of the cook timers this device started in line
 /// with the household's cook runs. At the start of cooking
@@ -195,4 +195,4 @@ final class CookTimerNotificationsBlockedProvider
 }
 
 String _$cookTimerNotificationsBlockedHash() =>
-    r'3da8b9e65dd9c5d9cc0fb917069314177479a877';
+    r'5420d487e1940cdaaf2971ad7a71dbacc34b8aee';

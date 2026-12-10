@@ -3,12 +3,13 @@ import 'dart:developer' show log;
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
+import 'package:yamt/core/preferences/preference_key.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_suggestion.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_suggestion_queue.dart';
 
 part 'shopping_suggestion_queue_controller.g.dart';
 
-const _pushedBackKey = 'shopping_suggestions_pushed_back_v1';
+const _pushedBack = StringPreference('shopping_suggestions_pushed_back_v1');
 
 /// The suggestions the user pushed back, as keys in the order of pushing,
 /// saved on the device.
@@ -17,9 +18,7 @@ class ShoppingSuggestionQueueController
     extends _$ShoppingSuggestionQueueController {
   @override
   List<String> build() {
-    final stored = ref
-        .watch(appPreferencesProvider)
-        .getStringSync(_pushedBackKey);
+    final stored = _pushedBack.readSync(ref.watch(appPreferencesProvider));
     if (stored == null || stored.isEmpty) {
       return const [];
     }
@@ -53,9 +52,10 @@ class ShoppingSuggestionQueueController
         current: current,
       );
       state = pushedBack;
-      await ref
-          .read(appPreferencesProvider)
-          .setString(_pushedBackKey, jsonEncode(pushedBack));
+      await _pushedBack.write(
+        ref.read(appPreferencesProvider),
+        jsonEncode(pushedBack),
+      );
     } finally {
       link.close();
     }

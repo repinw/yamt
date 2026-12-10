@@ -159,7 +159,7 @@ final class HealthStepsGoalRaiseAnswerProvider
 }
 
 String _$healthStepsGoalRaiseAnswerHash() =>
-    r'e6042050592de0b986614cef13c5d6c80bc40ca4';
+    r'b9c98983ebb26e7d2e41b46b5274d5ad64775f4f';
 
 /// The last met week the user answered the offer for, as yyyymmdd of its
 /// first day, saved on the device.

@@ -15,7 +15,7 @@ import 'package:yamt/features/health/domain/health_connection_models.dart';
 import '../../../helpers/fake_health_steps_service.dart';
 import '../../../helpers/memory_app_preferences.dart';
 
-const String _key = healthStepsPreferenceKey;
+const String _key = 'health_steps_v1';
 final DateTime _now = DateTime(2026, 6, 15, 12);
 
 const _ready = HealthConnectionStatus(

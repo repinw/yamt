@@ -9,7 +9,6 @@ import 'package:yamt/features/diary/presentation/widgets/diary_steps_card/diary_
 import 'package:yamt/features/diary/presentation/widgets/diary_steps_card/diary_steps_card_fire.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_steps_card/diary_steps_card_menu.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_steps_card/diary_steps_goal_raise_prompt.dart';
-import 'package:yamt/features/health/application/health_steps_controller.dart';
 import 'package:yamt/features/health/data/health_connection_service_provider.dart';
 import 'package:yamt/features/health/data/health_steps_service_provider.dart';
 import 'package:yamt/features/health/domain/health_connection_models.dart';
@@ -46,7 +45,7 @@ void main() {
           appPreferencesProvider.overrideWithValue(
             MemoryAppPreferences(
               initialInts: {
-                if (stepsOn) healthStepsPreferenceKey: 1,
+                if (stepsOn) 'health_steps_v1': 1,
                 'health_steps_goal_v1': ?goal,
                 // The goal stood before the run week began, so a met week
                 // before it asks to raise the goal.

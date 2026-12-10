@@ -1,11 +1,12 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
+import 'package:yamt/core/preferences/preference_key.dart';
 import 'package:yamt/features/household/application/household_members_provider.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_scope.dart';
 
 part 'shopping_list_scope_controller.g.dart';
 
-const _scopeKey = 'shopping_list_scope_v1';
+const _scope = StringPreference('shopping_list_scope_v1');
 
 /// Whether someone else shares the household list. True until the members
 /// are known, so the choice does not flicker away for a shared household.
@@ -24,7 +25,7 @@ class ShoppingListScopeController extends _$ShoppingListScopeController {
   @override
   ShoppingListScope build() {
     if (!ref.watch(shoppingListIsSharedProvider)) return ShoppingListScope.both;
-    final stored = ref.watch(appPreferencesProvider).getStringSync(_scopeKey);
+    final stored = _scope.readSync(ref.watch(appPreferencesProvider));
     return ShoppingListScope.values.asNameMap()[stored] ??
         ShoppingListScope.household;
   }
@@ -32,6 +33,6 @@ class ShoppingListScopeController extends _$ShoppingListScopeController {
   /// Shows [scope] and saves the choice.
   Future<void> select(ShoppingListScope scope) async {
     state = scope;
-    await ref.read(appPreferencesProvider).setString(_scopeKey, scope.name);
+    await _scope.write(ref.read(appPreferencesProvider), scope.name);
   }
 }

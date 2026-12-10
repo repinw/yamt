@@ -41,7 +41,6 @@ import 'package:yamt/features/calories/domain/calorie_goal_transition_helpers.da
 import 'package:yamt/features/diary/presentation/diary_page.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_card_keys.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_day_navigator.dart';
-import 'package:yamt/features/health/application/health_steps_controller.dart';
 import 'package:yamt/features/health/data/health_connection_service_provider.dart';
 import 'package:yamt/features/health/data/health_steps_service_provider.dart';
 import 'package:yamt/features/health/data/health_weight_service_provider.dart';
@@ -320,7 +319,7 @@ class DiaryAcceptanceHarness {
 
   static MemoryAppPreferences _phonePreferences() => MemoryAppPreferences(
     completedCalorieGoalOnboardingUserIds: const {'user-1'},
-    initialInts: const {healthStepsPreferenceKey: 1},
+    initialInts: const {'health_steps_v1': 1},
   );
 
   CalorieEntry _entryOf(DateTime day, double kcal) {

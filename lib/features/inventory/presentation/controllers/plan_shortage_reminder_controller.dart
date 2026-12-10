@@ -5,6 +5,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/device/local_notifications.dart';
 import 'package:yamt/core/domain/local_day_window.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
+import 'package:yamt/core/preferences/preference_key.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/features/inventory/application/inventory_plan_demand_provider.dart';
 import 'package:yamt/features/inventory/application/inventory_shopping_suggestions.dart';
@@ -14,11 +15,16 @@ import 'package:yamt/features/shoppinglist/domain/shopping_plan_need.dart';
 part 'plan_shortage_reminder_controller.g.dart';
 
 const _logName = 'PlanShortageReminderController';
-const _offKey = 'plan_shortage_reminder_off_v1';
-const _minuteKey = 'plan_shortage_reminder_minute_v1';
-const _quietDaysKey = 'plan_shortage_reminder_quiet_days_v1';
-const _permissionAskedKey = 'plan_shortage_reminder_permission_asked_v1';
-const _setValue = 'set';
+const _turnedOff = FlagPreference.stringMarker(
+  'plan_shortage_reminder_off_v1',
+  'set',
+);
+const _minuteOfDay = IntPreference('plan_shortage_reminder_minute_v1');
+const _quietDays = StringPreference('plan_shortage_reminder_quiet_days_v1');
+const _permissionAsked = FlagPreference.stringMarker(
+  'plan_shortage_reminder_permission_asked_v1',
+  'set',
+);
 
 /// The Android notification channel of the day-before reminder.
 const planShortageChannelId = 'plan_shortage';
@@ -51,15 +57,13 @@ class PlanShortageReminderController extends _$PlanShortageReminderController {
   PlanShortageReminderSettings build() {
     final preferences = ref.watch(appPreferencesProvider);
     return (
-      enabled: preferences.getStringSync(_offKey) != _setValue,
-      minuteOfDay: preferences.getIntSync(_minuteKey) ?? _defaultMinute,
+      enabled: !_turnedOff.isOnSync(preferences),
+      minuteOfDay: _minuteOfDay.readSync(preferences) ?? _defaultMinute,
       quietDays: {
-        for (final key
-            in (preferences.getStringSync(_quietDaysKey) ?? '').split(','))
+        for (final key in (_quietDays.readSync(preferences) ?? '').split(','))
           ?parseLocalDayKey(key),
       },
-      permissionAsked:
-          preferences.getStringSync(_permissionAskedKey) == _setValue,
+      permissionAsked: _permissionAsked.isOnSync(preferences),
     );
   }
 
@@ -71,7 +75,7 @@ class PlanShortageReminderController extends _$PlanShortageReminderController {
     final preferences = ref.read(appPreferencesProvider);
     if (!enabled) {
       _update(enabled: false);
-      await preferences.setString(_offKey, _setValue);
+      await _turnedOff.set(preferences, on: true);
       return;
     }
     // A second request while the system asks fails and would turn the
@@ -85,7 +89,7 @@ class PlanShortageReminderController extends _$PlanShortageReminderController {
     }
     if (ref.mounted) _update(enabled: true);
     // Saved also when nothing watches the reminder any more.
-    await preferences.remove(_offKey);
+    await _turnedOff.set(preferences, on: false);
   }
 
   bool _requesting = false;
@@ -93,7 +97,7 @@ class PlanShortageReminderController extends _$PlanShortageReminderController {
   /// Sets the time of day the reminder fires.
   Future<void> setMinuteOfDay(int minuteOfDay) async {
     _update(minuteOfDay: minuteOfDay);
-    await ref.read(appPreferencesProvider).setInt(_minuteKey, minuteOfDay);
+    await _minuteOfDay.write(ref.read(appPreferencesProvider), minuteOfDay);
   }
 
   /// Keeps the plan [day] quiet: the user answered its reminder.
@@ -106,9 +110,10 @@ class PlanShortageReminderController extends _$PlanShortageReminderController {
       normalizeLocalDay(day),
     };
     _update(quietDays: quietDays);
-    await ref
-        .read(appPreferencesProvider)
-        .setString(_quietDaysKey, quietDays.map(localDayKey).join(','));
+    await _quietDays.write(
+      ref.read(appPreferencesProvider),
+      quietDays.map(localDayKey).join(','),
+    );
   }
 
   /// Schedules [reminders] and cancels the day-before notifications that
@@ -193,9 +198,7 @@ class PlanShortageReminderController extends _$PlanShortageReminderController {
 
   Future<void> _markPermissionAsked() async {
     _update(permissionAsked: true);
-    await ref
-        .read(appPreferencesProvider)
-        .setString(_permissionAskedKey, _setValue);
+    await _permissionAsked.set(ref.read(appPreferencesProvider), on: true);
   }
 
   // Asked counts only once the system answered: before, iOS has no

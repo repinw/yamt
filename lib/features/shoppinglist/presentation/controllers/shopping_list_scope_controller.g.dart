@@ -105,7 +105,7 @@ final class ShoppingListScopeControllerProvider
 }
 
 String _$shoppingListScopeControllerHash() =>
-    r'8f08d067ed440387902aad242f0c2d76d48cceb1';
+    r'892657d97b57f050d7962e845a48fc7b12746d2f';
 
 /// The list the page shows, saved on the device. The household list until
 /// the user switches. Alone in the household, both lists are one: then it

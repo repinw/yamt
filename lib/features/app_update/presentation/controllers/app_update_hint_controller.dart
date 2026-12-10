@@ -5,10 +5,11 @@ import 'package:yamt/core/data/app_version_config_repository.dart';
 import 'package:yamt/core/domain/app_update_status.dart';
 import 'package:yamt/core/domain/app_version.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
+import 'package:yamt/core/preferences/preference_key.dart';
 
 part 'app_update_hint_controller.g.dart';
 
-const _shownVersionKey = 'app_update_hint_shown_version_v1';
+const _shownVersion = StringPreference('app_update_hint_shown_version_v1');
 
 /// The newer version that the "update available" hint still has to name,
 /// or null. The hint shows once per newer version on this device.
@@ -20,9 +21,7 @@ class AppUpdateHintController extends _$AppUpdateHintController {
     if (status is! AppUpdateAvailable) {
       return null;
     }
-    final shown = await ref
-        .watch(appPreferencesProvider)
-        .getString(_shownVersionKey);
+    final shown = await _shownVersion.read(ref.watch(appPreferencesProvider));
     return shown == status.latestVersion.toString()
         ? null
         : status.latestVersion;
@@ -34,9 +33,10 @@ class AppUpdateHintController extends _$AppUpdateHintController {
   Future<void> markShown(AppVersion version) async {
     state = const AsyncData(null);
     final result = await AsyncValue.guard(() async {
-      final saved = await ref
-          .read(appPreferencesProvider)
-          .setString(_shownVersionKey, version.toString());
+      final saved = await _shownVersion.write(
+        ref.read(appPreferencesProvider),
+        version.toString(),
+      );
       if (!saved) {
         throw StateError('The device did not save the shown version.');
       }

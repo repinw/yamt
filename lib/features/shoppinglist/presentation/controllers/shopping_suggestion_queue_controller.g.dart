@@ -51,7 +51,7 @@ final class ShoppingSuggestionQueueControllerProvider
 }
 
 String _$shoppingSuggestionQueueControllerHash() =>
-    r'8d09d4e6fc5a674bfa7b95fb5c15b6cbcd38b80b';
+    r'a78d950276c5c519178fab306c304431de2c622e';
 
 /// The suggestions the user pushed back, as keys in the order of pushing,
 /// saved on the device.

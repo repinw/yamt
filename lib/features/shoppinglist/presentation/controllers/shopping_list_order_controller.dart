@@ -1,9 +1,10 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
+import 'package:yamt/core/preferences/preference_key.dart';
 
 part 'shopping_list_order_controller.g.dart';
 
-const _orderKey = 'shopping_list_order_v1';
+const _order = StringPreference('shopping_list_order_v1');
 
 /// How the list lays its entries out.
 enum ShoppingListOrder {
@@ -20,7 +21,7 @@ enum ShoppingListOrder {
 class ShoppingListOrderController extends _$ShoppingListOrderController {
   @override
   ShoppingListOrder build() {
-    final stored = ref.watch(appPreferencesProvider).getStringSync(_orderKey);
+    final stored = _order.readSync(ref.watch(appPreferencesProvider));
     return ShoppingListOrder.values.asNameMap()[stored] ??
         ShoppingListOrder.byShelf;
   }
@@ -33,7 +34,7 @@ class ShoppingListOrderController extends _$ShoppingListOrderController {
           ? ShoppingListOrder.byName
           : ShoppingListOrder.byShelf;
       state = next;
-      await ref.read(appPreferencesProvider).setString(_orderKey, next.name);
+      await _order.write(ref.read(appPreferencesProvider), next.name);
     } finally {
       link.close();
     }

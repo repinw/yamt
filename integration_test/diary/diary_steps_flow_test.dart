@@ -21,7 +21,6 @@ import 'package:yamt/features/calories/domain/calorie_goal_settings.dart';
 import 'package:yamt/features/diary/presentation/diary_page.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_steps_card/diary_steps_card.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_steps_card/diary_steps_card_menu.dart';
-import 'package:yamt/features/health/application/health_steps_controller.dart';
 import 'package:yamt/features/health/data/health_connection_service_provider.dart';
 import 'package:yamt/features/health/data/health_steps_service_provider.dart';
 import 'package:yamt/features/health/data/health_weight_service_provider.dart';
@@ -91,7 +90,7 @@ Widget _buildApp(
   final container = ProviderContainer(
     overrides: [
       appPreferencesProvider.overrideWithValue(
-        MemoryAppPreferences(initialInts: {healthStepsPreferenceKey: 1}),
+        MemoryAppPreferences(initialInts: {'health_steps_v1': 1}),
       ),
       clockProvider.overrideWithValue(() => _now),
       authStateChangesProvider.overrideWith((ref) => Stream<User?>.value(user)),

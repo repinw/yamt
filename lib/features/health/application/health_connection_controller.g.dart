@@ -42,7 +42,7 @@ final class HealthConnectionControllerProvider
 }
 
 String _$healthConnectionControllerHash() =>
-    r'690a9f51968a5779d77968cf29572facdf2f7a15';
+    r'fbff47ff280337b371a80ba9aee983e2e74910b1';
 
 /// Defines health connection controller.
 
