@@ -2,6 +2,7 @@ import 'package:collection/collection.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_catalog.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_import_reading.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
+import 'package:yamt/features/shoppinglist/domain/shopping_list_match.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_shelf.dart';
 
 /// One product of an import as the user checks it before it goes on the
@@ -12,9 +13,15 @@ class ShoppingImportRow {
   /// on the list starts unselected.
   factory of(ShoppingImportLine line, List<ShoppingListItem> items) {
     final known = lookUpShoppingCatalog(line.name);
-    final normalizedName = line.name.toLowerCase();
+    final product = shoppingProductOf(line.name, null);
     final listed = items.where(
-      (item) => item.isOpen && item.normalizedName == normalizedName,
+      (item) =>
+          item.isOpen &&
+          shoppingEntryMatches(
+            shoppingProductOf(item.normalizedName, null),
+            product,
+            ShoppingBrandMatch.anyBrand,
+          ),
     );
     final listedQuantity = listed.isEmpty
         ? null

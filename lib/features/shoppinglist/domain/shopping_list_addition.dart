@@ -1,4 +1,5 @@
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
+import 'package:yamt/features/shoppinglist/domain/shopping_list_match.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_planned_meal.dart';
 
 /// Pure normalization and merging for shopping-list additions.
@@ -47,11 +48,18 @@ class ShoppingListAddition {
     required ShoppingListAddInput input,
     required String generatedId,
   }) {
+    final product = shoppingProductOf(
+      input.normalizedName,
+      input.normalizedBrand,
+    );
     final index = previousItems.indexWhere(
       (item) =>
           item.isPrivate == input.isPrivate &&
-          item.normalizedName == input.normalizedName &&
-          item.normalizedBrand == input.normalizedBrand,
+          shoppingEntryMatches(
+            shoppingProductOf(item.normalizedName, item.normalizedBrand),
+            product,
+            ShoppingBrandMatch.exact,
+          ),
     );
     if (index < 0) return [...previousItems, input.toItem(generatedId)];
     final next = List<ShoppingListItem>.from(previousItems);

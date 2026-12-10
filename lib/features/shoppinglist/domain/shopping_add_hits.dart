@@ -4,6 +4,7 @@ import 'package:collection/collection.dart';
 import 'package:fuzzywuzzy/fuzzywuzzy.dart' as fuzzywuzzy;
 import 'package:yamt/features/shoppinglist/domain/shopping_catalog.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
+import 'package:yamt/features/shoppinglist/domain/shopping_list_match.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_planned_meal.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_suggestion.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_suggestion_queue.dart';
@@ -78,8 +79,7 @@ List<ShoppingAddHit> shoppingAddHits(
 }) {
   final needle = query.trim().toLowerCase();
   final hits = <String, ShoppingAddHit>{};
-  final listed = <String>{};
-  final listedAnyBrand = <String>{};
+  final listed = <ShoppingProduct>[];
   for (final item in items) {
     final hit = ShoppingAddHit(
       name: item.name,
@@ -87,17 +87,22 @@ List<ShoppingAddHit> shoppingAddHits(
       source: ShoppingAddHitSource.saved,
     );
     if (item.isOpen) {
-      listed.add(hit.key);
-      if (item.brand?.trim().isEmpty ?? true) {
-        listedAnyBrand.add(item.name.trim().toLowerCase());
-      }
+      listed.add(shoppingProductOf(item.name, item.brand));
     } else if (item.isSaved) {
       hits[hit.key] = hit;
     }
   }
-  bool isListed(ShoppingAddHit hit) =>
-      listed.contains(hit.key) ||
-      listedAnyBrand.contains(hit.name.trim().toLowerCase());
+  bool isListed(ShoppingAddHit hit) {
+    final product = shoppingProductOf(hit.name, hit.brand);
+    return listed.any(
+      (entry) => shoppingEntryMatches(
+        entry,
+        product,
+        ShoppingBrandMatch.blankEntryCoversAll,
+      ),
+    );
+  }
+
   for (final suggestion in suggestions) {
     final hit = ShoppingAddHit(
       name: suggestion.name,

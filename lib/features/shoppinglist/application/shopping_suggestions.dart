@@ -1,4 +1,5 @@
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
+import 'package:yamt/features/shoppinglist/domain/shopping_list_match.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_scope.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_plan_need.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_suggestion.dart';
@@ -10,15 +11,18 @@ import 'package:yamt/features/shoppinglist/domain/shopping_suggestion_queue.dart
 bool isSuggestionAlreadyListed(
   List<ShoppingListItem> items,
   ShoppingSuggestion suggestion,
-) => items.any(
-  (item) =>
-      item.isOpen &&
-      item.name.trim().toLowerCase() == suggestion.name.trim().toLowerCase() &&
-      ((item.brand?.trim().isEmpty ?? true) ||
-          (suggestion.brand?.trim().isEmpty ?? true) ||
-          item.brand?.trim().toLowerCase() ==
-              suggestion.brand?.trim().toLowerCase()),
-);
+) {
+  final product = shoppingProductOf(suggestion.name, suggestion.brand);
+  return items.any(
+    (item) =>
+        item.isOpen &&
+        shoppingEntryMatches(
+          shoppingProductOf(item.name, item.brand),
+          product,
+          ShoppingBrandMatch.eitherBlank,
+        ),
+  );
+}
 
 /// The suggestions to show: without the products that are still to buy on
 /// the list [scope] shows, the ones in [pushedBack] behind all others.
