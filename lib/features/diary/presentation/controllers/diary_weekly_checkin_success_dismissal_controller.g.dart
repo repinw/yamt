@@ -55,7 +55,7 @@ final class DiaryWeeklyCheckInSuccessDismissalControllerProvider
 }
 
 String _$diaryWeeklyCheckInSuccessDismissalControllerHash() =>
-    r'142c92eb02dc29fb070d4db8c3c1d98084a16375';
+    r'ceee55761c1e71eddfa7972f3a2b66c71e4130cd';
 
 /// Day key of the weekly check-in whose success message the user closed, so
 /// the message stays closed for that check-in. Saved on the device.

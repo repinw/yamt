@@ -1,5 +1,6 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
+import 'package:yamt/core/preferences/preference_key.dart';
 import 'package:yamt/features/health/application/health_connection_controller.dart';
 import 'package:yamt/features/health/data/health_connection_service_provider.dart';
 import 'package:yamt/features/health/data/health_steps_service_provider.dart';
@@ -7,8 +8,8 @@ import 'package:yamt/features/health/domain/health_connection_models.dart';
 
 part 'health_steps_controller.g.dart';
 
-/// Device preference key of the steps choice.
-const healthStepsPreferenceKey = 'health_steps_v1';
+/// Device preference of the steps choice.
+const healthStepsPreference = FlagPreference.intMarker('health_steps_v1');
 
 /// How turning the steps on ended.
 enum HealthStepsEnableResult {
@@ -29,8 +30,7 @@ enum HealthStepsEnableResult {
 class HealthStepsController extends _$HealthStepsController {
   @override
   bool build() =>
-      ref.watch(appPreferencesProvider).getIntSync(healthStepsPreferenceKey) ==
-      1;
+      healthStepsPreference.isOnSync(ref.watch(appPreferencesProvider));
 
   /// Connects Health when it is not ready, asks for the steps, and turns
   /// steps on once both are granted. Returns how that ended.
@@ -61,9 +61,10 @@ class HealthStepsController extends _$HealthStepsController {
           !await ref.read(healthStepsServiceProvider).requestAccess()) {
         return HealthStepsEnableResult.denied;
       }
-      await ref
-          .read(appPreferencesProvider)
-          .setInt(healthStepsPreferenceKey, 1);
+      await healthStepsPreference.set(
+        ref.read(appPreferencesProvider),
+        on: true,
+      );
       state = true;
       return HealthStepsEnableResult.enabled;
     } finally {
@@ -75,7 +76,10 @@ class HealthStepsController extends _$HealthStepsController {
   /// Turns steps off. The platform permission stays; the user revokes it in
   /// Health.
   Future<void> disable() async {
-    await ref.read(appPreferencesProvider).remove(healthStepsPreferenceKey);
+    await healthStepsPreference.set(
+      ref.read(appPreferencesProvider),
+      on: false,
+    );
     if (ref.mounted) {
       state = false;
     }

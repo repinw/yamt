@@ -40,7 +40,7 @@ final class AppUpdateHintControllerProvider
 }
 
 String _$appUpdateHintControllerHash() =>
-    r'f21e6b52c0eed1371e089ab698d1ea984822a342';
+    r'b3dd23b1374d954d8d7e8f11f730c18dcb1f414f';
 
 /// The newer version that the "update available" hint still has to name,
 /// or null. The hint shows once per newer version on this device.

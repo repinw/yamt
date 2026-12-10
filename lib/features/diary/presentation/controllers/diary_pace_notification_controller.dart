@@ -6,6 +6,7 @@ import 'package:yamt/core/device/local_notifications.dart';
 import 'package:yamt/core/domain/local_day_window.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
+import 'package:yamt/core/preferences/preference_key.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/features/diary/domain/diary_pace_notices.dart';
 import 'package:yamt/features/diary/domain/diary_pace_spent.dart';
@@ -16,10 +17,14 @@ import 'package:yamt/features/diary/presentation/controllers/diary_pace_marker_c
 part 'diary_pace_notification_controller.g.dart';
 
 const _logName = 'DiaryPaceNotificationController';
-const _onKey = 'diary_pace_notification_on_v1';
-const _spentKey = 'diary_pace_notification_spent_v1';
-const _tomorrowKey = 'diary_pace_notification_tomorrow_v1';
-const _setValue = 'set';
+const _onPreference = FlagPreference.stringMarker(
+  'diary_pace_notification_on_v1',
+  'set',
+);
+const _spentPreference = StringPreference('diary_pace_notification_spent_v1');
+const _tomorrowPreference = StringPreference(
+  'diary_pace_notification_tomorrow_v1',
+);
 
 /// Notification ids of the pace notices: this base plus the meal's index
 /// in [MealType.sectionOrder] for today's, and [_tomorrowId], apart from
@@ -51,8 +56,7 @@ typedef _Planned = ({DateTime at, int freeKcal, DiaryPaceMacro? macro});
 class DiaryPaceNotificationController
     extends _$DiaryPaceNotificationController {
   @override
-  bool build() =>
-      ref.watch(appPreferencesProvider).getStringSync(_onKey) == _setValue;
+  bool build() => _onPreference.isOnSync(ref.watch(appPreferencesProvider));
 
   /// Turns the notices on or off. Turning them on asks for the
   /// notification permission first.
@@ -60,7 +64,7 @@ class DiaryPaceNotificationController
     final preferences = ref.read(appPreferencesProvider);
     if (!enabled) {
       state = false;
-      await preferences.remove(_onKey);
+      await _onPreference.set(preferences, on: false);
       return;
     }
     // A second request while the system asks fails and would turn the
@@ -73,7 +77,7 @@ class DiaryPaceNotificationController
       _requesting = false;
     }
     if (ref.mounted) state = true;
-    await preferences.setString(_onKey, _setValue);
+    await _onPreference.set(preferences, on: true);
   }
 
   bool _requesting = false;
@@ -135,7 +139,7 @@ class DiaryPaceNotificationController
     final now = ref.read(clockProvider)();
     final today = normalizeLocalDay(now);
     final spent = decodeDiaryPaceSpent(
-      preferences.getStringSync(_spentKey),
+      _spentPreference.readSync(preferences),
       today,
     );
     // What was planned before this sync decides what may be cancelled.
@@ -170,9 +174,10 @@ class DiaryPaceNotificationController
       );
     }
     final nextDay = nextLocalDay(today);
-    // The notice planned earlier (_tomorrowKey: its day) stays while it is
-    // for tomorrow, or for today while today loads, and tomorrow is unknown.
-    final plannedFor = preferences.getStringSync(_tomorrowKey);
+    // The notice planned earlier (_tomorrowPreference: its day) stays while
+    // it is for tomorrow, or for today while today loads, and tomorrow is
+    // unknown.
+    final plannedFor = _tomorrowPreference.readSync(preferences);
     final holdsToday = hold && plannedFor == localDayKey(today);
     final unknown =
         !off &&
@@ -183,7 +188,7 @@ class DiaryPaceNotificationController
         ? null
         : _tomorrow(nextDay, tomorrowTargetKcal);
     final keep = unknown && (holdsToday || plannedFor == localDayKey(nextDay));
-    await preferences.setString(_spentKey, encodeDiaryPaceSpent(now, spent));
+    await _spentPreference.write(preferences, encodeDiaryPaceSpent(now, spent));
     // Each call on its own, so one failure leaves the others in place. Only
     // pending notices go; a passed one is shown or held back by Android to
     // save battery, and stays as it is.
@@ -215,9 +220,9 @@ class DiaryPaceNotificationController
       );
     }
     if (tomorrow != null) {
-      await preferences.setString(_tomorrowKey, localDayKey(nextDay));
+      await _tomorrowPreference.write(preferences, localDayKey(nextDay));
     } else if (!keep) {
-      await preferences.remove(_tomorrowKey);
+      await _tomorrowPreference.remove(preferences);
     }
   }
 

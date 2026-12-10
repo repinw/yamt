@@ -102,7 +102,7 @@ class HealthConnectionController extends _$HealthConnectionController {
       final preferences = ref.read(appPreferencesProvider);
       final result = await service.disconnect();
       // Android revokes every permission, the steps too.
-      await preferences.remove(healthStepsPreferenceKey);
+      await healthStepsPreference.set(preferences, on: false);
       if (!ref.mounted) {
         return result;
       }

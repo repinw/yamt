@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/device/local_notifications.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
+import 'package:yamt/core/preferences/preference_key.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/core/utils/log_failure.dart';
 import 'package:yamt/features/kochmodus/application/cook_run_start_service.dart';
@@ -11,9 +12,14 @@ import 'package:yamt/features/recipes/domain/cook_run.dart';
 part 'cook_timer_alarm_controller.g.dart';
 
 const _logName = 'CookTimerAlarmController';
-const _permissionsAskedKey = 'cook_timer_permissions_asked_v2';
-const _exactDeclinedKey = 'cook_timer_exact_alarms_declined';
-const _setValue = 'set';
+const _permissionsAsked = FlagPreference.stringMarker(
+  'cook_timer_permissions_asked_v2',
+  'set',
+);
+const _exactDeclined = FlagPreference.stringMarker(
+  'cook_timer_exact_alarms_declined',
+  'set',
+);
 
 /// The Android notification channel of the cook timers, which ring like an
 /// alarm clock.
@@ -184,9 +190,9 @@ class CookTimerAlarmController extends _$CookTimerAlarmController {
   // again with the next start.
   Future<void> _askNotifications(LocalNotifications notifications) async {
     final preferences = ref.read(appPreferencesProvider);
-    if (preferences.getStringSync(_permissionsAskedKey) == _setValue) return;
+    if (_permissionsAsked.isOnSync(preferences)) return;
     if (await _logged(notifications.requestPermission) == null) return;
-    await preferences.setString(_permissionsAskedKey, _setValue);
+    await _permissionsAsked.set(preferences, on: true);
     if (ref.mounted) ref.invalidate(cookTimerNotificationsBlockedProvider);
   }
 
@@ -195,13 +201,13 @@ class CookTimerAlarmController extends _$CookTimerAlarmController {
   // failed request asks again with the next start.
   Future<void> _askExactAlarms(LocalNotifications notifications) async {
     final preferences = ref.read(appPreferencesProvider);
-    if (preferences.getStringSync(_exactDeclinedKey) == _setValue) return;
+    if (_exactDeclined.isOnSync(preferences)) return;
     if (await _logged(notifications.canScheduleExact) ?? true) return;
     if (!ref.mounted) return;
     final answered =
         await _succeeded(notifications.requestExactAlarms) &&
         !(await _logged(notifications.canScheduleExact) ?? true);
-    if (answered) await preferences.setString(_exactDeclinedKey, _setValue);
+    if (answered) await _exactDeclined.set(preferences, on: true);
     if (ref.mounted) ref.invalidate(cookTimerExactAllowedProvider);
   }
 
@@ -239,7 +245,7 @@ Future<bool> cookTimerExactAllowed(Ref ref) {
 @riverpod
 bool cookTimerNotificationsBlocked(Ref ref) {
   final preferences = ref.watch(appPreferencesProvider);
-  if (preferences.getStringSync(_permissionsAskedKey) != _setValue) {
+  if (!_permissionsAsked.isOnSync(preferences)) {
     return false;
   }
   final allowed = ref.watch(

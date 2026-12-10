@@ -1,9 +1,10 @@
 import 'package:yamt/core/preferences/app_preferences.dart';
+import 'package:yamt/core/preferences/preference_key.dart';
 
-const _iosHealthConnectionEnabledPreferenceKey =
-    'ios_health_connection_enabled_v1';
-const _iosConnectionEnabledValue = '1';
-const _iosConnectionDisabledValue = '0';
+const _connectionEnabled = FlagPreference.stringSwitch(
+  'ios_health_connection_enabled_v1',
+  whenMissing: true,
+);
 
 /// Whether Apple Health is connected inside yamt. HealthKit access cannot be
 /// revoked by the app, so a disconnect is remembered in [_preferences].
@@ -22,25 +23,19 @@ class IosHealthConnectionFlag {
     if (!_isIOS || _preferences == null) {
       return true;
     }
-    final value = await _preferences.getString(
-      _iosHealthConnectionEnabledPreferenceKey,
-    );
-    return value != _iosConnectionDisabledValue;
+    return await _connectionEnabled.isOn(_preferences);
   }
 
   /// Remembers that Apple Health is connected.
-  Future<void> markEnabled() => _write(_iosConnectionEnabledValue);
+  Future<void> markEnabled() => _write(on: true);
 
   /// Remembers that the user disconnected Apple Health.
-  Future<void> markDisabled() => _write(_iosConnectionDisabledValue);
+  Future<void> markDisabled() => _write(on: false);
 
-  Future<void> _write(String value) async {
+  Future<void> _write({required bool on}) async {
     if (!_isIOS || _preferences == null) {
       return;
     }
-    await _preferences.setString(
-      _iosHealthConnectionEnabledPreferenceKey,
-      value,
-    );
+    await _connectionEnabled.set(_preferences, on: on);
   }
 }

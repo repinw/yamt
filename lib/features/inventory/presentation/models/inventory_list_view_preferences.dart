@@ -1,5 +1,6 @@
 import 'package:meta/meta.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
+import 'package:yamt/core/preferences/preference_key.dart';
 import 'package:yamt/features/inventory/presentation/models/'
     'inventory_item_sort_mode.dart';
 
@@ -68,33 +69,33 @@ class InventoryListViewPreferencesStore {
   /// Creates the store.
   const new();
 
-  static const _viewModeKey = 'inventory_list_view_mode';
-  static const _sortModeKey = 'inventory_list_sort_mode';
-  static const _hideConsumedKey = 'inventory_list_hide_consumed';
-  static const _groupByReceiptKey = 'inventory_list_group_by_receipt';
+  static const _defaults = InventoryListViewPreferences();
+  static const _viewMode = StringPreference('inventory_list_view_mode');
+  static const _sortMode = StringPreference('inventory_list_sort_mode');
+  static final _hideConsumed = FlagPreference.intSwitch(
+    'inventory_list_hide_consumed',
+    whenMissing: _defaults.hideConsumed,
+  );
+  static final _groupByReceipt = FlagPreference.intSwitch(
+    'inventory_list_group_by_receipt',
+    whenMissing: _defaults.groupByReceipt,
+  );
 
   /// Reads the stored settings; a missing value keeps its default.
   InventoryListViewPreferences read(AppPreferences preferences) {
-    const defaults = InventoryListViewPreferences();
     return InventoryListViewPreferences(
       viewMode: _readEnum(
         InventoryListViewMode.values,
-        preferences.getStringSync(_viewModeKey),
-        defaults.viewMode,
+        _viewMode.readSync(preferences),
+        _defaults.viewMode,
       ),
       sortMode: _readEnum(
         InventoryItemSortMode.values,
-        preferences.getStringSync(_sortModeKey),
-        defaults.sortMode,
+        _sortMode.readSync(preferences),
+        _defaults.sortMode,
       ),
-      hideConsumed: _readBool(
-        preferences.getIntSync(_hideConsumedKey),
-        defaults.hideConsumed,
-      ),
-      groupByReceipt: _readBool(
-        preferences.getIntSync(_groupByReceiptKey),
-        defaults.groupByReceipt,
-      ),
+      hideConsumed: _hideConsumed.isOnSync(preferences),
+      groupByReceipt: _groupByReceipt.isOnSync(preferences),
     );
   }
 
@@ -103,14 +104,11 @@ class InventoryListViewPreferencesStore {
     AppPreferences preferences,
     InventoryListViewPreferences value,
   ) async {
-    await preferences.setString(_viewModeKey, value.viewMode.name);
-    await preferences.setString(_sortModeKey, value.sortMode.name);
-    await preferences.setInt(_hideConsumedKey, value.hideConsumed ? 1 : 0);
-    await preferences.setInt(_groupByReceiptKey, value.groupByReceipt ? 1 : 0);
+    await _viewMode.write(preferences, value.viewMode.name);
+    await _sortMode.write(preferences, value.sortMode.name);
+    await _hideConsumed.set(preferences, on: value.hideConsumed);
+    await _groupByReceipt.set(preferences, on: value.groupByReceipt);
   }
-
-  bool _readBool(int? stored, bool fallback) =>
-      stored == null ? fallback : stored != 0;
 
   T _readEnum<T extends Enum>(List<T> values, String? stored, T fallback) =>
       stored == null ? fallback : values.byName(stored);

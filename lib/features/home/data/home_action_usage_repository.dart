@@ -2,10 +2,11 @@ import 'dart:convert';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
+import 'package:yamt/core/preferences/preference_key.dart';
 
 part 'home_action_usage_repository.g.dart';
 
-const _preferenceKey = 'home_action_usage_counts';
+const _counts = StringPreference('home_action_usage_counts');
 
 /// Stores how often each action of the home action panel was tapped, in the
 /// app preferences of this device.
@@ -17,7 +18,7 @@ class HomeActionUsageRepository {
 
   /// The stored tap counts by action id, from the loaded preferences.
   Map<String, int> cachedCounts() {
-    final stored = _preferences.getStringSync(_preferenceKey);
+    final stored = _counts.readSync(_preferences);
     if (stored == null) {
       return const <String, int>{};
     }
@@ -29,10 +30,7 @@ class HomeActionUsageRepository {
   /// Saves [counts]. Throws a [StateError] when the preferences refuse the
   /// write.
   Future<void> saveCounts(Map<String, int> counts) async {
-    final saved = await _preferences.setString(
-      _preferenceKey,
-      jsonEncode(counts),
-    );
+    final saved = await _counts.write(_preferences, jsonEncode(counts));
     if (!saved) {
       throw StateError('Could not save the home action usage counts.');
     }

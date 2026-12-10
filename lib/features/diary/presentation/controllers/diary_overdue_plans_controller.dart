@@ -2,6 +2,7 @@ import 'package:collection/collection.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/domain/local_day_window.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
+import 'package:yamt/core/preferences/preference_key.dart';
 import 'package:yamt/features/calories/domain/diary_day_window.dart';
 import 'package:yamt/features/diary/application/diary_plan_days_provider.dart';
 import 'package:yamt/features/diary/application/diary_plan_start_day_provider.dart';
@@ -9,7 +10,7 @@ import 'package:yamt/features/diary/domain/diary_calendar_bounds.dart';
 
 part 'diary_overdue_plans_controller.g.dart';
 
-const _dismissedKey = 'diary_overdue_plans_dismissed_v1';
+const _dismissed = StringPreference('diary_overdue_plans_dismissed_v1');
 
 /// The days of the last week before [today] that the calendar can open
 /// and whose plans were never eaten or removed, oldest first; empty when
@@ -48,7 +49,7 @@ class DiaryOverduePlansController extends _$DiaryOverduePlansController {
     // load or when they fail to load.
     final days = ref.watch(diaryOverduePlanDaysProvider(today)).value ?? [];
     final dismissed = DateTime.tryParse(
-      ref.watch(appPreferencesProvider).getStringSync(_dismissedKey) ?? '',
+      _dismissed.readSync(ref.watch(appPreferencesProvider)) ?? '',
     );
     if (days.isEmpty || (dismissed != null && !days.last.isAfter(dismissed))) {
       return null;
@@ -63,8 +64,9 @@ class DiaryOverduePlansController extends _$DiaryOverduePlansController {
       return;
     }
     state = null;
-    await ref
-        .read(appPreferencesProvider)
-        .setString(_dismissedKey, last.toIso8601String());
+    await _dismissed.write(
+      ref.read(appPreferencesProvider),
+      last.toIso8601String(),
+    );
   }
 }

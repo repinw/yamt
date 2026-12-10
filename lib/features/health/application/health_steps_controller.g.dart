@@ -51,7 +51,7 @@ final class HealthStepsControllerProvider
 }
 
 String _$healthStepsControllerHash() =>
-    r'5a74d067f9a1bef7c0f1949bd6d0c3bc5eb529d0';
+    r'c5a2c1d7ecd7b80cbd31ee9dded20c641efe6ab7';
 
 /// Whether the app shows the user's steps, saved on the device. Off until the
 /// user turns it on; turning it on connects Health when needed and asks for

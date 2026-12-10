@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
-import 'package:yamt/features/health/application/health_steps_controller.dart';
 import 'package:yamt/features/health/data/health_connection_service_provider.dart';
 import 'package:yamt/features/health/data/health_steps_service_provider.dart';
 import 'package:yamt/features/health/domain/health_connection_models.dart';
@@ -97,13 +96,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
-    expect(preferences.getIntSync(healthStepsPreferenceKey), 1);
+    expect(preferences.getIntSync('health_steps_v1'), 1);
 
     await tester.tap(find.byType(Switch));
     await tester.pumpAndSettle();
 
     expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
-    expect(preferences.getIntSync(healthStepsPreferenceKey), isNull);
+    expect(preferences.getIntSync('health_steps_v1'), isNull);
   });
 
   testWidgets('declined steps keep the switch off and say why', (tester) async {
