@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/inventory/data/global_food_item_repository.dart';
 import 'package:yamt/features/inventory/domain/global_food_item.dart';
@@ -9,19 +7,12 @@ class _FakeGlobalFoodItemStore implements GlobalFoodItemStore {
     : _documents = initialDocuments ?? <GlobalFoodItemDocument>[];
 
   List<GlobalFoodItemDocument> _documents;
-  final StreamController<List<GlobalFoodItemDocument>> _controller =
-      StreamController<List<GlobalFoodItemDocument>>.broadcast();
 
   bool upsertAllShouldFail = false;
   bool searchShouldThrow = false;
   Duration upsertDelay = Duration.zero;
   int _activeUpserts = 0;
   int maxConcurrentUpserts = 0;
-
-  @override
-  Future<List<GlobalFoodItemDocument>> readAll() async {
-    return _copyDocuments();
-  }
 
   @override
   Future<List<GlobalFoodItemDocument>> searchCandidates({
@@ -60,21 +51,6 @@ class _FakeGlobalFoodItemStore implements GlobalFoodItemStore {
   }
 
   @override
-  Stream<List<GlobalFoodItemDocument>> watchAll() async* {
-    yield _copyDocuments();
-    yield* _controller.stream;
-  }
-
-  @override
-  Future<bool> replaceAll({
-    required Map<String, Map<String, dynamic>> documentsById,
-  }) async {
-    _documents = _documentsFromMap(documentsById);
-    _emit();
-    return true;
-  }
-
-  @override
   Future<bool> upsertAll({
     required Map<String, Map<String, dynamic>> documentsById,
   }) async {
@@ -105,15 +81,10 @@ class _FakeGlobalFoodItemStore implements GlobalFoodItemStore {
         );
       }
       _documents = mergedById.values.toList(growable: false);
-      _emit();
       return true;
     } finally {
       _activeUpserts--;
     }
-  }
-
-  Future<void> dispose() async {
-    await _controller.close();
   }
 
   List<GlobalFoodItemDocument> _copyDocuments() {
@@ -125,26 +96,6 @@ class _FakeGlobalFoodItemStore implements GlobalFoodItemStore {
           ),
         )
         .toList(growable: false);
-  }
-
-  List<GlobalFoodItemDocument> _documentsFromMap(
-    Map<String, Map<String, dynamic>> documentsById,
-  ) {
-    return documentsById.entries
-        .map(
-          (entry) => GlobalFoodItemDocument(
-            id: entry.key,
-            data: Map<String, dynamic>.from(entry.value),
-          ),
-        )
-        .toList(growable: false);
-  }
-
-  void _emit() {
-    if (_controller.isClosed) {
-      return;
-    }
-    _controller.add(_copyDocuments());
   }
 
   bool _matchesAnyToken({
@@ -180,19 +131,21 @@ GlobalFoodItem _item(String id) {
 
 void main() {
   test(
-    'readAll falls back to document id when payload id is missing',
+    'searchCandidates falls back to document id when payload id is missing',
     () async {
-      final itemJson = Map<String, dynamic>.from(_item('doc-a').toJson())
-        ..remove('id');
+      final itemJson = Map<String, dynamic>.from(
+        _item('doc-a').copyWith(normalizedName: 'whole milk').toJson(),
+      )..remove('id');
       final store = _FakeGlobalFoodItemStore(
         initialDocuments: <GlobalFoodItemDocument>[
           GlobalFoodItemDocument(id: 'doc-a', data: itemJson),
         ],
       );
-      addTearDown(store.dispose);
       final repository = FirestoreGlobalFoodItemRepository(store: store);
 
-      final items = await repository.readAll();
+      final items = await repository.searchCandidates(
+        normalizedName: 'whole milk',
+      );
 
       expect(items.single.id, 'doc-a');
     },
@@ -200,13 +153,14 @@ void main() {
 
   test('appendAll normalizes and upserts global food items', () async {
     final store = _FakeGlobalFoodItemStore();
-    addTearDown(store.dispose);
     final repository = FirestoreGlobalFoodItemRepository(store: store);
 
     final saved = await repository.appendAll(<GlobalFoodItem>[
       _item('milk').copyWith(storeName: ' ALDI Süd '),
     ]);
-    final items = await repository.readAll();
+    final items = await repository.searchCandidates(
+      normalizedName: 'whole milk',
+    );
 
     expect(saved, isTrue);
     expect(items, hasLength(1));
@@ -232,11 +186,12 @@ void main() {
         GlobalFoodItemDocument(id: 'milk', data: existing.toJson()),
       ],
     );
-    addTearDown(store.dispose);
     final repository = FirestoreGlobalFoodItemRepository(store: store);
 
     final saved = await repository.appendAll(<GlobalFoodItem>[_item('milk')]);
-    final items = await repository.readAll();
+    final items = await repository.searchCandidates(
+      normalizedName: 'existing milk',
+    );
 
     expect(saved, isTrue);
     expect(items, hasLength(1));
@@ -247,7 +202,6 @@ void main() {
   test('appendAll serializes concurrent writes', () async {
     final store = _FakeGlobalFoodItemStore()
       ..upsertDelay = const Duration(milliseconds: 25);
-    addTearDown(store.dispose);
     final repository = FirestoreGlobalFoodItemRepository(store: store);
 
     final first = repository.appendAll(<GlobalFoodItem>[_item('a')]);
@@ -267,7 +221,6 @@ void main() {
         ),
       ],
     );
-    addTearDown(store.dispose);
     final repository = FirestoreGlobalFoodItemRepository(store: store);
 
     final items = await repository.searchCandidates(
@@ -292,7 +245,6 @@ void main() {
         ),
       ],
     );
-    addTearDown(store.dispose);
     final repository = FirestoreGlobalFoodItemRepository(store: store);
 
     final items = await repository.searchCandidates(
@@ -313,7 +265,6 @@ void main() {
         ),
       ],
     );
-    addTearDown(store.dispose);
     final repository = FirestoreGlobalFoodItemRepository(store: store);
 
     final items = await repository.searchCandidates(
@@ -327,7 +278,6 @@ void main() {
 
   test('searchCandidates returns empty list when store search fails', () async {
     final store = _FakeGlobalFoodItemStore()..searchShouldThrow = true;
-    addTearDown(store.dispose);
     final repository = FirestoreGlobalFoodItemRepository(store: store);
 
     final items = await repository.searchCandidates(
@@ -336,16 +286,5 @@ void main() {
     );
 
     expect(items, isEmpty);
-  });
-
-  test('saveAll rejects client-side replace-all writes', () async {
-    final store = _FakeGlobalFoodItemStore();
-    addTearDown(store.dispose);
-    final repository = FirestoreGlobalFoodItemRepository(store: store);
-
-    await expectLater(
-      repository.saveAll(<GlobalFoodItem>[_item('milk')]),
-      throwsA(isA<UnsupportedError>()),
-    );
   });
 }

@@ -114,17 +114,6 @@ class FlakyCatalog implements GlobalFoodItemRepository {
   }
 
   @override
-  Future<bool> saveAll(List<GlobalFoodItem> items) => appendAll(items);
-
-  @override
-  Stream<List<GlobalFoodItem>> watchAll() async* {
-    yield stored.values.toList();
-  }
-
-  @override
-  Future<List<GlobalFoodItem>> readAll() async => stored.values.toList();
-
-  @override
   Future<List<GlobalFoodItem>> searchCandidates({
     String? normalizedName,
     String? normalizedStoreName,

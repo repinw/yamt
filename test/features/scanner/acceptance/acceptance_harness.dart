@@ -118,14 +118,6 @@ class InMemoryCatalogRepository implements GlobalFoodItemRepository {
   List<GlobalFoodItem> catalog = <GlobalFoodItem>[];
 
   @override
-  Stream<List<GlobalFoodItem>> watchAll() async* {
-    yield catalog;
-  }
-
-  @override
-  Future<List<GlobalFoodItem>> readAll() async => catalog;
-
-  @override
   Future<List<GlobalFoodItem>> searchCandidates({
     String? normalizedName,
     String? normalizedStoreName,
@@ -134,9 +126,6 @@ class InMemoryCatalogRepository implements GlobalFoodItemRepository {
     List<String> searchTokens = const <String>[],
     int limit = 20,
   }) async => catalog;
-
-  @override
-  Future<bool> saveAll(List<GlobalFoodItem> items) async => true;
 
   @override
   Future<bool> appendAll(List<GlobalFoodItem> items) async => true;
