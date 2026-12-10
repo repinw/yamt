@@ -261,6 +261,13 @@ abstract final class AppSizes {
   /// Height of the thin line between two columns of a macro line.
   static const double macroSeparatorHeight = 12;
 
+  /// Largest text scale of a macro line of a diary row. Above it the line
+  /// stops growing, so the columns of the rows stay at the same place. Up to
+  /// this scale the line (about 142 dp at scale 1) fits the name column of an
+  /// eaten row on a 360 dp wide phone; a plan with its check button shrinks
+  /// its line above scale 1.
+  static const double macroLineMaxTextScale = 1.3;
+
   /// Icon size of the small arrow after the name of a row that opens.
   static const double rowOpenArrow = 18;
 }

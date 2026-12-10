@@ -25,7 +25,8 @@ class MacroGrams extends StatelessWidget {
     super.key,
   }) : _isLine = false;
 
-  /// One line "P 14 · KH 51 · F 14" for tight places such as a grid card.
+  /// One line such as "P 14 · C 51 · F 14" (in German "E 14 · KH 51 · F 14")
+  /// for tight places such as a grid card.
   const new line({
     required this.protein,
     required this.carbs,
@@ -159,7 +160,7 @@ class MacroGrams extends StatelessWidget {
   }
 }
 
-// "P 14 · KH 51 · F 14": [letters] and dots in the muted [style], each
+// "P 14 · C 51 · F 14": [letters] and dots in the muted [style], each
 // number in its color; one line that keeps its height.
 class _Line extends StatelessWidget {
   const new({
