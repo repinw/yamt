@@ -51,7 +51,7 @@ final class InventoryItemsControllerProvider
 }
 
 String _$inventoryItemsControllerHash() =>
-    r'2ca8893ed6f1d3cd386613a739cc43c884bb23f5';
+    r'912d9b1e336bf533e7ce6250f8fd469a2ad55fb0';
 
 /// Writes the Vorrat items and keeps the undo state of a delete. The list
 /// itself is [InventoryItems]; this controller keeps it alive and lays what

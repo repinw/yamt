@@ -10,7 +10,6 @@ import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
 import 'package:yamt/features/inventory/domain/'
     'inventory_item_eat_request.dart';
 import 'package:yamt/features/inventory/presentation/controllers/inventory_item_eat_controller.dart';
-import 'package:yamt/features/inventory/presentation/controllers/inventory_items_controller.dart';
 import 'package:yamt/features/inventory/presentation/'
     'inventory_item_eat_flow.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -44,49 +43,37 @@ Future<bool> completeInventoryManualAddEatFlow({
     (previous, next) {},
     fireImmediately: true,
   );
-  // The writer stays until the eat is saved.
-  final writerSubscription = container.listen(
-    inventoryItemsControllerProvider,
-    (_, _) {},
-  );
   try {
-    final inventoryReady = inventorySubscription.read();
-    final inventoryController = container.read(
-      inventoryItemsControllerProvider.notifier,
-    );
-    final eating = container.read(inventoryItemEatControllerProvider.notifier);
-    await inventoryReady;
+    await inventorySubscription.read();
     if (!context.mounted) {
       return false;
     }
 
-    final pendingConsumption = await inventoryController
-        .stagePendingConsumption(item.id, request.inventoryAmount);
-    if (pendingConsumption == null) {
+    // The list shows the item that was just added; its stock caps the eat.
+    final stock = await container
+        .read(inventoryItemEatControllerProvider.notifier)
+        .shownStock(item.id);
+    if (!context.mounted) {
+      return false;
+    }
+    if (stock == null) {
       log(
         'Could not stage consumption of ${request.inventoryAmount} for item '
         '${item.id}.',
         name: 'InventoryManualAddEatFlow',
       );
-      if (context.mounted) {
-        showInventoryManualAddSnackBar(
-          context: context,
-          message: l10n.inventoryItemActionFailed,
-        );
-      }
+      showInventoryManualAddSnackBar(
+        context: context,
+        message: l10n.inventoryItemActionFailed,
+      );
       return false;
     }
-    if (!context.mounted) {
-      await eating.discard(pendingConsumption.id);
-      return false;
-    }
-
     final entry = await InventoryItemEatFlow.complete(
       context: context,
       container: container,
       item: item,
       request: request,
-      pending: pendingConsumption,
+      stock: stock,
     );
     return entry != null;
   } on Object catch (error, stackTrace) {
@@ -104,7 +91,6 @@ Future<bool> completeInventoryManualAddEatFlow({
     }
     return false;
   } finally {
-    writerSubscription.close();
     inventorySubscription.close();
   }
 }

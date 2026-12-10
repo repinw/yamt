@@ -5,6 +5,9 @@ import 'package:yamt/features/calories/domain/calorie_product_lookup_models.dart
 
 /// Why an eat from the Vorrat was not logged.
 enum InventoryEatFailure {
+  /// The item holds no stock to take, or is gone.
+  noStock,
+
   /// The item has no nutrition values to log.
   noNutrition,
 
@@ -23,10 +26,14 @@ sealed class InventoryEatOutcome {
 /// The diary entry and the stock change were saved together.
 final class InventoryEatLogged extends InventoryEatOutcome {
   /// Creates the outcome.
-  const new(this.entry);
+  const new(this.entry, {required this.takenAmount});
 
   /// The saved diary entry.
   final CalorieEntry entry;
+
+  /// The stock the eat took, which is less than asked when the stock ran
+  /// low.
+  final int takenAmount;
 }
 
 /// The day lies after today, so [entry] was saved as a plan. A plan takes
@@ -40,24 +47,31 @@ final class InventoryEatPlanned extends InventoryEatOutcome {
 }
 
 /// The amount cannot be logged without the calorie editor. The stock stays
-/// reserved: the eat flow opens the editor and logs the entry it returns,
-/// or releases the stock when the editor closes without one.
+/// reserved: the eat flow opens the editor and calls [confirm] with the
+/// entry it returns, or [cancel] when the editor closes without one. Exactly
+/// one of them ends the eat.
 final class InventoryEatNeedsEditor extends InventoryEatOutcome {
   /// Creates the outcome.
   const new({
     required this.profile,
-    required this.scannedSourceRef,
     required this.inventoryContext,
+    required this.confirm,
+    required this.cancel,
   });
 
   /// The item's nutrition as a calorie product.
   final CalorieProductProfile profile;
 
-  /// The barcode source of the item, if it has one.
-  final CalorieScannedSourceRef? scannedSourceRef;
-
   /// The amounts and the reserved stock for the editor.
   final CalorieInventoryCreateContext inventoryContext;
+
+  /// Logs the entry that the calorie editor returned with the reserved stock.
+  /// Fails when the reservation is gone, and releases it when the save
+  /// fails or throws.
+  final Future<InventoryEatOutcome> Function(CalorieEntry edited) confirm;
+
+  /// Releases the reserved stock when the editor closes without an entry.
+  final Future<void> Function() cancel;
 }
 
 /// Nothing was saved and the reserved stock was released.

@@ -71,13 +71,16 @@ Other features may consume these public Inventory entry points:
   `livePreparedMealProvider`, the one live source of a Vorrat meal by id: the
   stored meal, which every meal page reads.
 - `application/inventory_eat_service.dart`: eats a Vorrat item into the
-  diary. `InventoryPendingConsumptionStore.stage` reserves the stock (capped
-  at what the item holds), `InventoryEatService.log` saves the entry with it
-  or hands it to the calorie editor, `logEdited` saves the entry the editor
-  returns, and `commit` writes a diary entry together with the item stock it
-  takes, for single, combined, and calorie editor eats. A failed eat
-  releases its reservation. After a save the service learns the eaten
-  serving for the food.
+  diary. `InventoryEatService.eat({item, request, stock})` reserves the stock
+  itself (capped at `stock ?? item`) and saves the entry with it, or returns
+  `InventoryEatNeedsEditor` when the calorie editor must finish the eat. The
+  outcome carries `confirm(edited)` and `cancel()`; the caller runs exactly
+  one of them. The eat writes a diary entry together with the item stock it
+  takes, for single, combined, and calorie editor eats. A failed or thrown
+  eat, a plan, and `cancel()` release the reservation. After a save the
+  service learns the eaten serving for the food.
+- `application/inventory_combined_eat_service.dart`: `save` reserves the stock
+  of all foods of a combined eat or of none.
 - `application/inventory_entry_delete_service.dart`: deletes any diary entry.
   For an entry that took stock it can give the stock or the portions back,
   and the delete and the stock change are one write through the commit
@@ -274,10 +277,14 @@ already documented as a reusable presentation surface.
   `InventoryPackChoice`. The diary uses it for "Nochmal" with the packs of
   `InventorySameFoodService.loadPacksToRepeat`.
 - `presentation/inventory_item_eat_flow.dart`: `InventoryItemEatFlow.eat` opens
-  the eat sheet for an inventory item, stages the stock from the item the
-  caller shows, and logs the calorie entry. `logRequest` logs an amount picked
-  before for an item, a plan from its stock on a later day; the product search
-  hub plans a product from the Vorrat page with it after storing it (#946).
+  the eat sheet for an inventory item and logs the calorie entry; the hub,
+  manual-add, and combined flows pass the item as the Vorrat list shows it
+  (`InventoryItemEatController.shownStock`) as the stock. The controller stays
+  alive until `confirm` or `cancel` of a calorie editor eat ran. No
+  presentation flow holds a `PendingInventoryConsumption`. `logRequest` logs
+  an amount picked before for an item, a plan from its stock on a later day;
+  the product search hub plans a product from the Vorrat page with it after
+  storing it (#946).
   `undoPlan` deletes a plan for an undo, and `failureMessage` names what failed
   for an eat failure.
 - `presentation/inventory_combined_eat_flow.dart`: `InventoryCombinedEatFlow.eat`

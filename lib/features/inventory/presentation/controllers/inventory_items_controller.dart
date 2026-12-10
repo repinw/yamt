@@ -8,15 +8,12 @@ import 'package:yamt/features/inventory/application/inventory_item_edit_service.
 import 'package:yamt/features/inventory/application/inventory_item_mutation_service.dart';
 import 'package:yamt/features/inventory/application/inventory_item_writer.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
-import 'package:yamt/features/inventory/application/'
-    'inventory_pending_consumption_store.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/domain/food_estimate.dart';
 import 'package:yamt/features/inventory/domain/food_sharing.dart';
 import 'package:yamt/features/inventory/domain/global_food_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_discard_event.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
-import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_stock_changes.dart';
 import 'package:yamt/features/shoppinglist/application/'
     'shopping_list_operations.dart';
@@ -244,25 +241,4 @@ class InventoryItemsController extends _$InventoryItemsController {
   /// flows can reference it before the item stream catches up.
   Future<bool> addItem(InventoryItem item) =>
       _mutate(false, (items) => _mutations.add(items, item));
-
-  /// Reserves [amount] of the item [itemId] as the list shows it now, so
-  /// the reservation is capped at the newest stock. Returns null when the
-  /// item is missing or empty.
-  Future<PendingInventoryConsumption?> stagePendingConsumption(
-    String itemId,
-    int amount,
-  ) {
-    if (amount < 1) return Future<PendingInventoryConsumption?>.value();
-    return _mutate(null, (items) async {
-      final pendings = ref.read(inventoryPendingConsumptionStoreProvider);
-      final list = _list;
-      final visible = ref.read(inventoryItemsProvider).asData?.value ?? items;
-      final item = findInventoryItem(visible, itemId);
-      final draft = item == null ? null : pendings.stage(item, amount);
-      if (list.latest() case final current?) {
-        list.publish(current);
-      }
-      return (result: draft, written: null);
-    });
-  }
 }

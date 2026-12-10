@@ -91,7 +91,7 @@ abstract final class InventoryItemHubFlow {
               ],
             );
       case InventoryItemHubEat(:final request):
-        final started = await InventoryItemEatFlow.stageAndComplete(
+        final started = await InventoryItemEatFlow.startEat(
           context: context,
           container: ref.container,
           item: current,

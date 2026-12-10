@@ -1,76 +1,121 @@
+import 'dart:developer' as developer;
+
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/provider/ref_while_alive.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
-import 'package:yamt/features/calories/domain/'
-    'calorie_inventory_create_context.dart';
-import 'package:yamt/features/calories/domain/calorie_product_lookup_models.dart';
 import 'package:yamt/features/inventory/application/inventory_combined_eat_service.dart';
 import 'package:yamt/features/inventory/application/inventory_eat_service.dart';
 import 'package:yamt/features/inventory/application/inventory_entry_delete_service.dart';
+import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/application/inventory_low_stock_shopping_service.dart';
-import 'package:yamt/features/inventory/application/inventory_pending_consumption_store.dart';
 import 'package:yamt/features/inventory/application/inventory_plan_service.dart';
 import 'package:yamt/features/inventory/application/inventory_same_food_service.dart';
+import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_eat_outcome.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
-import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_eat_request.dart';
+import 'package:yamt/features/inventory/domain/inventory_item_stock_changes.dart';
 
 part 'inventory_item_eat_controller.g.dart';
 
-/// Eats Vorrat items for the eat flows: reserves stock, logs the diary entry
-/// or the plan, releases a reservation, and undoes an eat or a plan.
+/// Eats Vorrat items for the eat flows: eats, logs a combined entry, asks
+/// about a low stock, and undoes an eat or a plan.
 @riverpod
 class InventoryItemEatController extends _$InventoryItemEatController {
-  late InventoryPendingConsumptionStore _pendings;
-
   @override
-  FutureOr<void> build() {
-    // Kept so that a flow can still release its stock after this controller
-    // was disposed.
-    _pendings = ref.watch(inventoryPendingConsumptionStoreProvider);
+  FutureOr<void> build() {}
+
+  /// The item [itemId] as the Vorrat list shows it now, whose stock caps an
+  /// eat from the list. Reads the Vorrat while the list has not loaded.
+  /// Null when the list lacks it, or when the read fails.
+  Future<InventoryItem?> shownStock(String itemId) async {
+    final shown = ref.read(inventoryItemsProvider).asData?.value;
+    try {
+      final List<InventoryItem> items;
+      if (shown == null) {
+        items = await ref.whileAlive(
+          inventoryItemRepositoryProvider,
+          (repository) => repository.readAllForChange(),
+        );
+      } else {
+        items = shown;
+      }
+      return findInventoryItem(items, itemId);
+    } on Object catch (error, stackTrace) {
+      developer.log(
+        'Could not read the stock of item $itemId.',
+        name: 'InventoryItemEatController',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return null;
+    }
   }
 
-  /// Reserves [amount] of [item]'s stock, capped at what is left. Returns
-  /// null when nothing is left.
-  PendingInventoryConsumption? stage(InventoryItem item, int amount) =>
-      _pendings.stage(item, amount);
-
-  /// Releases the reservation [pendingId]. Returns whether it was staged.
-  Future<bool> discard(String pendingId) => _pendings.discard(pendingId);
-
-  /// Logs [request] for [item] with its reserved [pending] stock.
-  Future<InventoryEatOutcome> log({
+  /// Eats [request] of [item], its stock capped at [stock]
+  /// ([InventoryEatService.eat]).
+  ///
+  /// When the calorie editor has to finish the eat, this controller and the
+  /// service stay alive until `confirm` or `cancel` of the returned outcome
+  /// has run, so the eat finishes after the eat page closed.
+  Future<InventoryEatOutcome> eat({
     required InventoryItem item,
     required InventoryItemEatRequest request,
-    required PendingInventoryConsumption pending,
-  }) => ref.whileAlive(
-    inventoryEatServiceProvider,
-    (service) => service.log(item: item, request: request, pending: pending),
-  );
+    InventoryItem? stock,
+  }) async {
+    final link = ref.keepAlive();
+    final service = ref.listen(inventoryEatServiceProvider, (_, _) {});
+    var released = false;
+    void release() {
+      if (released) {
+        return;
+      }
+      released = true;
+      service.close();
+      link.close();
+    }
 
-  /// Logs [entry] as the calorie editor returned it, with its reserved
-  /// [pending] stock.
-  Future<InventoryEatOutcome> logEdited({
-    required CalorieEntry entry,
-    required PendingInventoryConsumption pending,
-    required CalorieInventoryCreateContext inventoryContext,
-    CalorieScannedSourceRef? scannedSourceRef,
-  }) => ref.whileAlive(
-    inventoryEatServiceProvider,
-    (service) => service.logEdited(
-      entry: entry,
-      pending: pending,
-      inventoryContext: inventoryContext,
-      scannedSourceRef: scannedSourceRef,
-    ),
-  );
+    try {
+      final outcome = await service.read().eat(
+        item: item,
+        request: request,
+        stock: stock,
+      );
+      if (outcome is! InventoryEatNeedsEditor) {
+        release();
+        return outcome;
+      }
+      return InventoryEatNeedsEditor(
+        profile: outcome.profile,
+        inventoryContext: outcome.inventoryContext,
+        confirm: (edited) async {
+          try {
+            return await outcome.confirm(edited);
+          } finally {
+            release();
+          }
+        },
+        cancel: () async {
+          try {
+            await outcome.cancel();
+          } finally {
+            release();
+          }
+        },
+      );
+    } on Object {
+      release();
+      rethrow;
+    }
+  }
 
-  /// Logs [foods] as one combined diary entry. Returns null when nothing was
+  /// Logs [foods] as one combined diary entry
+  /// ([InventoryCombinedEatService.save]). Returns null when nothing was
   /// saved.
-  Future<CalorieEntry?> logCombined({
-    required List<InventoryCombinedFood> foods,
+  Future<InventoryCombinedEaten?> logCombined({
+    required List<(InventoryItem, InventoryItemEatRequest, InventoryItem)>
+    foods,
     required DateTime loggedAt,
     required MealType mealType,
   }) => ref.whileAlive(

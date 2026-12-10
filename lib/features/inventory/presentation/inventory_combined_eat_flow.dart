@@ -8,12 +8,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/calories/domain/combined_calorie_entry.dart';
-import 'package:yamt/features/inventory/application/inventory_combined_eat_service.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_eat_request.dart';
 import 'package:yamt/features/inventory/domain/inventory_manual_add_amount_service.dart';
 import 'package:yamt/features/inventory/presentation/controllers/inventory_item_eat_controller.dart';
-import 'package:yamt/features/inventory/presentation/controllers/inventory_items_controller.dart';
 import 'package:yamt/features/inventory/presentation/controllers/manual_product_save_controller.dart';
 import 'package:yamt/features/inventory/presentation/controllers/prepared_meals_controller.dart';
 import 'package:yamt/features/inventory/presentation/inventory_item_eat_flow.dart';
@@ -46,11 +44,6 @@ abstract final class InventoryCombinedEatFlow {
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
     final container = ref.container;
-    final inventory = container.read(inventoryItemsControllerProvider.notifier);
-    // Read before the awaits: releasing the stock still works when the page
-    // is gone after them.
-    final eating = container.read(inventoryItemEatControllerProvider.notifier);
-    final foods = <InventoryCombinedFood>[];
     final added = <InventoryItem>[];
     try {
       final prepared = await _prepare(
@@ -64,28 +57,28 @@ abstract final class InventoryCombinedEatFlow {
       if (prepared == null) {
         return;
       }
+      // Read each time: the controller may be gone between two awaits.
+      final foods = <(InventoryItem, InventoryItemEatRequest, InventoryItem)>[];
       for (final (item, request) in prepared) {
-        final pending = await inventory.stagePendingConsumption(
-          item.id,
-          request.inventoryAmount,
-        );
-        if (pending == null) {
+        final stock = await container
+            .read(inventoryItemEatControllerProvider.notifier)
+            .shownStock(item.id);
+        if (stock == null) {
           throw StateError('No stock to stage for ${item.id}.');
         }
-        foods.add((item: item, request: request, pending: pending));
+        foods.add((item, request, stock));
       }
-      // Read again: the controller may have been disposed while the user
-      // added found foods.
-      final entry = await container
+      final eaten = await container
           .read(inventoryItemEatControllerProvider.notifier)
           .logCombined(
             foods: foods,
             loggedAt: request.loggedAt,
             mealType: request.mealType,
           );
-      if (entry == null) {
+      if (eaten == null) {
         throw StateError('The combined entry was not saved.');
       }
+      final entry = eaten.entry;
       messenger.showAppSnackBar(
         l10n.eatPageCombineSaved,
         onUndo: () async {
@@ -102,9 +95,7 @@ abstract final class InventoryCombinedEatFlow {
       if (context.mounted) {
         // One question for the whole meal; a found food never was stock.
         unawaited(
-          InventoryLowStockFlow.askAll(context, container, [
-            for (final food in foods) (food.item, food.pending.amount),
-          ]),
+          InventoryLowStockFlow.askAll(context, container, eaten.taken),
         );
       }
     } on Object catch (error, stackTrace) {
@@ -114,9 +105,6 @@ abstract final class InventoryCombinedEatFlow {
         error: error,
         stackTrace: stackTrace,
       );
-      for (final food in foods) {
-        await eating.discard(food.pending.id);
-      }
       await _deleteAll(container, added);
       messenger.showAppSnackBar(
         l10n.eatPageCombineFailed,

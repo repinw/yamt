@@ -60,4 +60,4 @@ final class InventoryCombinedEatServiceProvider
 }
 
 String _$inventoryCombinedEatServiceHash() =>
-    r'493c629b4fdcab1b15e121bd2bd683b4d2c59624';
+    r'17423aaedaf4ee784ffdde6201c5bb575442b49a';
