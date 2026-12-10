@@ -5,10 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/features/meal_templates/presentation/widgets/'
-    'meal_template_recipe_template_sheet.dart';
+    'meal_template_recipe_template_sheet/meal_template_recipe_template_sheet.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-import '../../../../helpers/root_navigator_test_utils.dart';
+import '../../../../../helpers/root_navigator_test_utils.dart';
 
 void main() {
   tearDown(() {
