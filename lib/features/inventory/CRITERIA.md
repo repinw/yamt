@@ -139,3 +139,107 @@ there.
 Phone only: a regression check on a current (new) Stück item, because an old
 item without a piece scale cannot be made on the phone: eat 1 from the diary,
 delete the entry, and the Vorrat shows the same counts as above.
+
+## Unified look: selection header, selection on the picture, Aussortieren tiles (#1021)
+
+Sources used below:
+
+- **Atlas 2026-12-09** = the atlas run comment on issue #1021 (master
+  467a239b7, 2026-12-09), findings 1 and 3: the title of the selection bar is
+  cut ("1 au…") because "Lebensmittel kombinieren" takes the width; on
+  "Aussortieren" and "Weggeworfen" (also for meals) "Anderweitig verbraucht"
+  and "Zu viel gekocht" stand in lime text on a light lime tile and are hardly
+  readable.
+- **User 2026-12-10** = the user's decisions in chat of 2026-12-10, relayed by
+  the orchestrator: (a) the title "N ausgewählt" shows in full; actions are
+  icons only ("keine Beschriftung aber aussagekräftige Icons"); cutlery and a
+  merge arrow were rejected; a check mark to combine ("ja okay besser") and an
+  X to cancel; (b) the food's picture stays in the row ("bei dieser
+  Kombi-Auswahl soll das Bild erhalten bleiben"), and the selection shows on
+  the picture ("Checkbox soll über dem Bild gemalt werden oder ins Bild hinein
+  unten irgendwo als Indikator").
+- **Brief 2026-12-10** = the orchestrator's brief (not the user): the tile
+  colour is chosen from the existing theme; the only requirement is that the
+  text is readable on its tile.
+- **Session 2026-12-10** = "Session decision 2026-12-10 (user rule: small
+  things decided by the session)", relayed by the orchestrator: the form of
+  the selection indicator and the contrast bar of K14.
+
+The selection header is reached two ways; K11–K13 hold for both:
+
+| Way in                                                        |
+| ------------------------------------------------------------- |
+| long press on a row in the Vorrat                             |
+| "Mit anderem Lebensmittel kombinieren" on a food's eat page   |
+
+### K11 – The selection header shows "N ausgewählt" in full
+Source: Atlas 2026-12-09, finding 1; User 2026-12-10 (a).
+Given: I am in the selection for combining, reached either way above.
+| Foods selected | Title in the header |
+| -------------- | ------------------- |
+| 1              | "1 ausgewählt"      |
+| 2              | "2 ausgewählt"      |
+| 12             | "12 ausgewählt"     |
+Then: the title shows whole, never cut with "…".
+
+### K12 – The header actions are icons without words: check mark combines, X cancels
+Source: User 2026-12-10 (a).
+Given: I am in the selection for combining with "Skyr" and "Haferflocken"
+selected, reached either way above.
+Then: the header shows a check mark and an X as icons. No action in the
+header carries a text label.
+When: I tap the check mark.
+Then: I go on to combining "Skyr" and "Haferflocken".
+When: instead I tap the X.
+Then: the selection ends; nothing is combined and nothing is eaten.
+Must not: the text "Lebensmittel kombinieren" in the header; a cutlery icon or
+a merge arrow for combining (both rejected by the user).
+Phone only: whether the two icons read clearly at a glance.
+
+### K13 – While selecting, the picture stays and the selection shows on it
+Source: User 2026-12-10 (b); Session 2026-12-10 (form, corner, unselected
+state, food without a picture, list rows only); Review 2026-12-10 (screen
+reader).
+Given: "Skyr" has a picture and "Haferflocken" has none (it shows the
+placeholder with its initial "H"); both are in the Vorrat; I am in the
+selection for combining, reached either way above.
+| Row            | State        | Lower right corner of the picture or placeholder |
+| -------------- | ------------ | ------------------------------------------------ |
+| "Skyr"         | not selected | a small empty circle                             |
+| "Skyr"         | selected     | a small check mark                               |
+| "Haferflocken" | not selected | a small empty circle, on the placeholder         |
+| "Haferflocken" | selected     | a small check mark, on the placeholder           |
+Then: the picture (or the placeholder with "H") stays visible in the row;
+the indicator covers only its lower right corner.
+When: I tap a selected row again.
+Then: its check mark turns back into the empty circle.
+Screen reader (source: Review 2026-12-10, regression: the old checkbox
+announced it): in the selection mode each selectable food row tells the
+screen reader whether it is selected or not; when I tap the row, the state it
+tells changes with it.
+Applies to (Session decision 2026-12-10, user rule: small things decided by
+the session): the list rows only. In the Kacheln view a selected tile keeps
+showing its selection as tile fill and border, because the tile never hid the
+picture.
+Must not: a checkbox takes the place of the picture in the row; a box over
+the whole picture.
+Phone only: whether the indicator is easy to see on light and dark pictures.
+
+### K14 – The tiles on "Aussortieren" and "Weggeworfen" are readable
+Source: Atlas 2026-12-09, finding 3; Brief 2026-12-10; Session 2026-12-10
+(contrast bar 3:1, the bar the theme uses for accent text).
+Given: I take a Vorrat item or a meal out through "Aussortieren" or
+"Weggeworfen".
+Then: wherever the tile "Anderweitig verbraucht" or "Zu viel gekocht" shows
+there, its title text has a contrast of at least 3:1 against the tile, the
+tile's colour taken as composited on the sheet behind it. The colours come
+from the existing theme.
+| Theme | Accent colour           | Contrast of the title text |
+| ----- | ----------------------- | -------------------------- |
+| light | each the app offers     | at least 3:1               |
+| dark  | each the app offers     | at least 3:1               |
+Must not: lime text on a light lime tile (the reported defect).
+
+Not covered (orchestrator 2026-12-10): the filter chips half under the search
+row (Atlas finding 1, second half) are a scroll artifact of the atlas run, not
+an app bug.
