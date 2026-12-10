@@ -5359,6 +5359,96 @@ class AppLocalizationsEn extends AppLocalizations {
   String get receiptReviewNutritionProtein => 'Protein';
 
   @override
+  String receiptDraftUnfinished(String store, DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat(
+      'dd.MM.',
+      localeName,
+    );
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Receipt from $store, $dateString not finished yet';
+  }
+
+  @override
+  String receiptDraftNotAnalyzed(DateTime date, DateTime time) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat(
+      'dd.MM.',
+      localeName,
+    );
+    final String dateString = dateDateFormat.format(date);
+    final intl.DateFormat timeDateFormat = intl.DateFormat('HH:mm', localeName);
+    final String timeString = timeDateFormat.format(time);
+
+    return 'Receipt from $dateString, $timeString not analyzed yet';
+  }
+
+  @override
+  String receiptDraftUnreadable(DateTime date, DateTime time) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat(
+      'dd.MM.',
+      localeName,
+    );
+    final String dateString = dateDateFormat.format(date);
+    final intl.DateFormat timeDateFormat = intl.DateFormat('HH:mm', localeName);
+    final String timeString = timeDateFormat.format(time);
+
+    return 'We can no longer read the receipt from $dateString, $timeString';
+  }
+
+  @override
+  String receiptDraftCount(int count) {
+    return '$count receipts not finished yet';
+  }
+
+  @override
+  String get receiptDraftResume => 'Continue';
+
+  @override
+  String get receiptDraftReanalyze => 'Analyze again';
+
+  @override
+  String get receiptDraftDiscard => 'Discard';
+
+  @override
+  String get receiptDraftDiscardTitle => 'Discard receipt?';
+
+  @override
+  String get receiptDraftDiscardMessage =>
+      'We delete the receipt and its photos from this phone.';
+
+  @override
+  String receiptDraftDiscardSavedMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return 'We already put $_temp0 into your stock. Should they stay there?';
+  }
+
+  @override
+  String get receiptDraftKeepSaved => 'Keep';
+
+  @override
+  String get receiptDraftRemoveSaved => 'Remove';
+
+  @override
+  String get receiptDraftDiscardFailed => 'We could not discard the receipt.';
+
+  @override
+  String get receiptSaveFailed =>
+      'We could not save the receipt. Your changes are kept.';
+
+  @override
+  String get receiptDraftsLoadFailed =>
+      'We could not load your unfinished receipts.';
+
+  @override
+  String get receiptReviewResolveOpenItems =>
+      'Please confirm or ignore all open items.';
+
+  @override
   String get recoveryKeyTitle => 'Recovery key';
 
   @override
