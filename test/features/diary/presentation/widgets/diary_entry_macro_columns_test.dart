@@ -6,6 +6,7 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/theme/app_theme.dart';
@@ -14,6 +15,7 @@ import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_
 import 'package:yamt/features/diary/presentation/widgets/diary_meals_section_keys.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
+import '../../../../helpers/app_font_test_utils.dart';
 import '../../acceptance/entry_macro_line_harness.dart';
 
 Future<void> _pump(
@@ -53,12 +55,14 @@ DiaryMealGroup _group(
   List<DiaryMealEntry> rows, {
   MealType type = MealType.lunch,
   List<DiaryMealEntry> planned = const [],
+  bool withAccept = false,
 }) {
   return DiaryMealGroup(
     section: meal(type, entries: rows, planned: planned),
     targetKcal: 900,
     onTapEntry: (_) {},
     onTapPlan: (_) {},
+    onAcceptPlan: withAccept ? (_) {} : null,
   );
 }
 
@@ -245,26 +249,21 @@ void main() {
       );
     }
 
-    for (final scale in [1.5, 2.0]) {
-      testWidgets('x$scale on a wide row: line fits, is clamped, columns '
-          'line up', (tester) async {
-        final (a13, _) = await lines(tester, 1.3, 1200);
+    for (final scale in [1.3, 1.5, 2.0]) {
+      testWidgets('x$scale on a wide row: the line keeps its x1.0 size, '
+          'columns line up', (tester) async {
         final (a1, _) = await lines(tester, 1, 1200);
         final (a, b) = await lines(tester, scale, 1200);
 
         expect(a.values, [8, 24, 2]);
         expect(b.values, [17, 6, 0]);
-        // Not shrunk at 1.3: the letter is 1.3 times as wide as at 1.0.
-        expect(
-          a13.firstLetter.rect.width,
-          closeTo(a1.firstLetter.rect.width * 1.3, 0.5),
-          reason: 'the line at x1.3 is not scaled down',
-        );
-        // The clamp: x1.5 / x2.0 draw the same size as x1.3.
-        expect(a.firstLetter.rect.size, a13.firstLetter.rect.size);
+        // The clamp (AppSizes.macroLineMaxTextScale = 1): the line is drawn
+        // as large as at x1.0, whatever the text scale.
+        expect(AppSizes.macroLineMaxTextScale, 1);
+        expect(a.firstLetter.rect.size, a1.firstLetter.rect.size);
         expect(
           a.thirdNumber.rect.right - a.firstLetter.rect.left,
-          closeTo(a13.thirdNumber.rect.right - a13.firstLetter.rect.left, 0.5),
+          closeTo(a1.thirdNumber.rect.right - a1.firstLetter.rect.left, 0.5),
         );
         expect(
           a.secondLetter.rect.left,
@@ -282,6 +281,16 @@ void main() {
         );
       });
     }
+
+    testWidgets('a scale below 1 still shrinks the line', (tester) async {
+      final (a1, _) = await lines(tester, 1, 1200);
+      final (small, _) = await lines(tester, 0.85, 1200);
+
+      expect(
+        small.firstLetter.rect.width,
+        lessThan(a1.firstLetter.rect.width - 0.1),
+      );
+    });
 
     testWidgets('x2.0 on 400 px: the guard shrinks without overflow or '
         'overlap', (tester) async {
@@ -314,6 +323,111 @@ void main() {
           reason:
               'row $id: K number ${line.secondNumber.rect} reaches into '
               'F ${line.thirdLetter.rect}',
+        );
+      }
+    });
+  });
+
+  group('the real font on a 360 px phone', () {
+    setUpAll(loadAppFonts);
+
+    testWidgets('eaten and planned rows (with check button) keep the E/K/F '
+        'columns at the same x, unscaled', (tester) async {
+      await _pump(tester, [
+        _group(
+          [
+            eaten(
+              'a500',
+              'Skyr',
+              protein: 16.5,
+              carbs: 5.6,
+              fat: 0.2,
+              amount: 250,
+            ),
+            eaten(
+              'a1234',
+              'Mehl',
+              protein: 16.5,
+              carbs: 5.6,
+              fat: 0.2,
+              kcal: 1234,
+              amount: 250,
+            ),
+          ],
+          planned: [
+            eaten(
+              'p500',
+              'Nudeln',
+              protein: 16.5,
+              carbs: 5.6,
+              fat: 0.2,
+              amount: 250,
+            ),
+            eaten(
+              'p1234',
+              'Reis',
+              protein: 16.5,
+              carbs: 5.6,
+              fat: 0.2,
+              kcal: 1234,
+              amount: 250,
+            ),
+          ],
+          withAccept: true,
+        ),
+      ], width: 360);
+
+      final lines = {
+        'a500': _globalLine(tester, entryRow('a500')),
+        'a1234': _globalLine(tester, entryRow('a1234')),
+        'p500': _globalLine(tester, plannedRow('p500')),
+        'p1234': _globalLine(tester, plannedRow('p1234')),
+      };
+      final ref = lines['a500']!;
+      for (final MapEntry(:key, :value) in lines.entries) {
+        expect(value.values, [17, 6, 0], reason: key);
+        expect(
+          value.firstLetter.rect.left,
+          closeTo(ref.firstLetter.rect.left, 0.5),
+          reason: 'E column of $key',
+        );
+        expect(
+          value.secondLetter.rect.left,
+          closeTo(ref.secondLetter.rect.left, 0.5),
+          reason: 'K column of $key',
+        );
+        expect(
+          value.thirdLetter.rect.left,
+          closeTo(ref.thirdLetter.rect.left, 0.5),
+          reason: 'F column of $key',
+        );
+        // Not scaled down: the letter has the width of the unscaled one.
+        expect(
+          value.firstLetter.rect.width,
+          closeTo(ref.firstLetter.rect.width, 0.1),
+          reason: 'scale of $key',
+        );
+      }
+      // Not scaled down at all: the same size as on a wide surface.
+      await _pump(tester, [
+        _group([
+          eaten('w', 'Skyr', protein: 16.5, carbs: 5.6, fat: 0.2, amount: 250),
+        ]),
+      ], width: 1200);
+      final wide = _globalLine(tester, entryRow('w'));
+      for (final MapEntry(:key, :value) in lines.entries) {
+        expect(
+          value.firstLetter.rect.size,
+          wide.firstLetter.rect.size,
+          reason: 'the line of $key is scaled down',
+        );
+        expect(
+          value.thirdNumber.rect.right - value.firstLetter.rect.left,
+          closeTo(
+            wide.thirdNumber.rect.right - wide.firstLetter.rect.left,
+            0.5,
+          ),
+          reason: 'line width of $key',
         );
       }
     });
