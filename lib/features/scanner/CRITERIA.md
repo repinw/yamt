@@ -216,6 +216,32 @@ Sources used below:
   of the Vorrat shows a loading indicator while the analysis runs („einfach
   einen ladeindikator in die anzeige“, corrected to the Vorrat: „vorrat
   sorry“).
+- **Decision 2026-12-10 (n)** = user decision n on 2026-12-10, passed on by
+  the coordinator session:
+  1. the review step never opens by itself when the analysis is finished;
+     everywhere in the app a bar appears at the bottom: „Analyse ist fertig“
+     with "Beleg öffnen" and "Später" („okay dann mit hinweis, analyse ist
+     fertig, beleg öffnen, später“; „überall“);
+  2. the bar lies at the bottom, stays until one of its two buttons is
+     tapped, and does not block the app; it is not a dialog („leiste
+     unten“);
+  3. a failed analysis shows the same bar with „Analyse fehlgeschlagen“,
+     "Erneut analysieren" and "Später"; the draft stays as „noch nicht
+     analysiert“ in the Vorrat hint;
+  4. while the analysis runs, the Vorrat hint shows a small loading circle,
+     the text „Beleg vom <TT.MM.>, <HH:MM> wird analysiert …“ and
+     "Verwerfen" as its only action (asks first as in E7, and stops the
+     analysis);
+  5. with 2 or more drafts, the line „N Belege noch nicht fertig“ shows the
+     loading circle as soon as one of them is analysed; in the list that
+     draft's entry reads „wird analysiert …“;
+  6. a second scan may start while an analysis runs; each receipt is its
+     own draft and is analysed on its own; when two finish, their bars come
+     one after the other.
+- **Session decision 2026-12-10** = picked by the coordinator session and
+  told to the user on 2026-12-10, who did not object: after scanning I stay
+  where I started the scan; "Erneut analysieren" also runs without a dialog
+  (loading circle in the hint, then the bar).
 
 Standing rules that also hold here: the app never picks a Vorrat product for
 a line by itself (B2, B3); user-facing texts say "wir". The review step's
@@ -264,20 +290,22 @@ analysis; no new receipt analysis is requested.
 
 ### E4 – A failed or unfinished analysis can run again with the same photos
 Changed 2026-12-10: the analysis no longer runs in a blocking dialog (E18),
-so the cancel row no longer assumes the dialog's cancel button.
+so the cancel row no longer assumes the dialog's cancel button; "Erneut
+analysieren" runs without a dialog too (session decision 2026-12-10), and
+"Verwerfen" during the analysis stops it (decision 2026-12-10 (4)).
 Source: issue ("Fehler bei der KI-Analyse: Die Fotos bleiben erhalten,
 „Erneut analysieren“ ohne neues Fotografieren"; acceptance "erneut
-analysieren mit denselben Fotos"); decision 2026-12-09 (2).
+analysieren mit denselben Fotos"); decision 2026-12-09 (2); decision
+2026-12-10 (3), (4); session decision 2026-12-10.
 | Situation                                                  | Expected                                                    |
 | ---------------------------------------------------------- | ----------------------------------------------------------- |
 | The analysis fails (no network, AI error)                  | The draft stays with its photos; "Erneut analysieren" is offered |
 | The app is closed while the analysis runs                  | The draft stays with its photos; on its resume hint "Erneut analysieren" is offered |
-| I tap "Erneut analysieren"                                 | The analysis runs again with the draft's photos or PDF; no camera or file picker opens |
+| I tap "Erneut analysieren" (in the Vorrat hint or in the bar of E20) | The analysis runs again with the draft's photos or PDF; no camera or file picker opens; no blocking dialog shows; the hint shows the draft as being analysed (E19) |
 | The running analysis is stopped before it ends, in any way other than "Verwerfen" | The draft stays with its photos (only "Verwerfen" deletes it) |
-| "Erneut analysieren" fails again                           | The draft still stays; I can try again                      |
-Open: whether "Erneut analysieren" also runs without a blocking dialog, with
-the loading indicator of E19 only; and whether a running analysis can be
-cancelled at all now that there is no dialog (see E19).
+| I tap "Verwerfen" while the analysis runs and confirm (E7) | The analysis stops; the draft and its photos are gone; no bar of E20 shows for it |
+| I tap "Verwerfen" while the analysis runs and cancel the question | The draft stays and its analysis goes on |
+| "Erneut analysieren" fails again                           | The draft still stays; the bar „Analyse fehlgeschlagen“ shows again (E20); I can try again |
 
 ### E5 – Every change in the review step is kept at once
 Source: issue ("Während der Prüfung wird jede Änderung gespeichert";
@@ -325,7 +353,8 @@ Must not: the hint shows at app start or anywhere outside the Vorrat
 The date in the store hint has no year („08.12.“), like the hint without
 analysis (session decision 2026-12-09).
 Changed 2026-12-10: a draft whose analysis is still running shows in the
-hint with a loading indicator (E19); the rows above describe drafts whose
+hint, in the line „N Belege noch nicht fertig“ and in the list as in E19
+(decision 2026-12-10 (4), (5)); the rows above describe drafts whose
 analysis is not running.
 
 ### E7 – "Verwerfen" deletes the draft and its files
@@ -484,41 +513,81 @@ When: I tap the store name; the dialog "Händler anpassen" opens.
 Must not: any of these shows an error screen or ends the review step.
 
 ### E18 – No blocking dialog while a receipt is analysed
+Changed 2026-12-10: where I am after the scan settled (session decision
+2026-12-10).
 Source: phone test 2026-12-10 (analysis) („keinen blockenden popup zeigen“);
-decision 2026-12-09 (3).
+decision 2026-12-09 (3); session decision 2026-12-10.
 Given: I confirm a receipt in one of the ways below.
 When: its draft exists (E1) and the analysis starts.
-Then: no dialog covers the app while the analysis runs; I can keep using
-the app (switch tabs, scroll the Vorrat) during the analysis.
-| How the receipt comes in                  | Expected while the analysis runs          |
-| ----------------------------------------- | ----------------------------------------- |
-| Camera, 1 page, confirmed                 | No blocking dialog; the app can be used   |
-| Camera, 3 pages, confirmed                | Same                                      |
-| File picker, one PDF                      | Same                                      |
-| Shared from another app                   | Same                                      |
+Then: no dialog covers the app while the analysis runs; I stay on the page
+where I started the scan and can keep using the app (switch tabs, scroll
+the Vorrat) during the analysis.
+| How the receipt comes in                  | Expected while the analysis runs                              |
+| ----------------------------------------- | ------------------------------------------------------------- |
+| Camera, 1 page, confirmed                 | No blocking dialog; I am back where I started the scan        |
+| Camera, 3 pages, confirmed                | Same                                                          |
+| File picker, one PDF                      | Same                                                          |
+| Shared from another app                   | No blocking dialog; the app can be used                       |
 Must not: a dialog that blocks the app shows from the start of the analysis
-until it ends.
-Open: where I am after confirming the scan (where I started it, or taken to
-the Vorrat); what happens when the analysis succeeds (the review step opens
-by itself, or only the hint changes to „Beleg von <Laden>, <Datum> noch
-nicht fertig.“ with "Fortsetzen"); whether a second receipt can be scanned
-while one analysis still runs; how I learn that the analysis failed while I
-am on another tab than the Vorrat.
+until it ends; the review step opens by itself (decision 2026-12-10 (1)).
+Open: where the app opens when a receipt is shared from another app (no
+place where a scan was started).
 
-### E19 – The hint shows a loading indicator while the draft is analysed
+### E19 – The Vorrat hint shows a draft that is being analysed
+Changed 2026-12-10: text, action and several drafts settled (decision
+2026-12-10 (4), (5)).
 Source: phone test 2026-12-10 (analysis) („einfach einen ladeindikator in
-die anzeige“, „vorrat sorry“); E4, E6 for the state after the analysis.
+die anzeige“, „vorrat sorry“); decision 2026-12-10 (3), (4), (5); E4, E6
+for the state after the analysis.
 Given: 1 draft, taken 10.12. at 14:30, whose analysis has just started.
 | Situation                                     | At the top of the Vorrat                                                    |
 | --------------------------------------------- | --------------------------------------------------------------------------- |
-| The analysis runs                             | The hint for this draft shows a loading indicator                           |
-| The analysis fails (no network, AI error)     | No loading indicator; „Beleg vom 10.12., 14:30 noch nicht analysiert“ with "Erneut analysieren" and "Verwerfen" (E4, E6) |
-| The analysis succeeds and the draft is not yet saved | No loading indicator; the hint shows the draft as in E6 (store and date, "Fortsetzen", "Verwerfen") |
-| The app is closed while the analysis runs, then opened again | No loading indicator; the hint is as after a failed analysis (E4) |
-Must not: the loading indicator shows anywhere outside the Vorrat hint
+| The analysis runs                             | A small loading circle, „Beleg vom 10.12., 14:30 wird analysiert …“, and "Verwerfen" as the only action |
+| I tap "Verwerfen" while it runs               | The app asks first as in E7; on confirm the analysis stops and the draft is gone (E4) |
+| The analysis fails (no network, AI error)     | No loading circle; „Beleg vom 10.12., 14:30 noch nicht analysiert“ with "Erneut analysieren" and "Verwerfen" (E4, E6) |
+| The analysis succeeds and the draft is not yet saved | No loading circle; the hint shows the draft as in E6 (store and date, "Fortsetzen", "Verwerfen") |
+| The app is closed while the analysis runs, then opened again | No loading circle; the hint is as after a failed analysis (E4) |
+With 2 or more drafts:
+| Drafts                                                    | At the top of the Vorrat, and in the list (E6, E16)                    |
+| --------------------------------------------------------- | ---------------------------------------------------------------------- |
+| 2 drafts, one being analysed                              | The line „2 Belege noch nicht fertig“ shows the loading circle; in the list the analysed draft's entry reads „wird analysiert …“ with "Verwerfen" only; the other entry is as in E6 |
+| 3 drafts, two being analysed                              | The line „3 Belege noch nicht fertig“ shows the loading circle; both analysed entries read „wird analysiert …“ |
+| 2 drafts, none being analysed (any more)                  | The line shows no loading circle (E6)                                  |
+Must not: the hint offers "Fortsetzen" or "Erneut analysieren" while the
+analysis runs; the loading circle shows anywhere outside the Vorrat hint
 (not in the diary), or stays after the analysis ended.
-Open: the hint's text while the analysis runs; which actions the hint offers
-while the analysis runs ("Verwerfen", or none); how a running analysis shows
-when there are 2 or more drafts (in the line „N Belege noch nicht fertig“,
-in the list entry of E6 and E16, or both).
-Phone only: how the indicator looks and moves.
+Phone only: how the loading circle looks and moves.
+
+### E20 – A bar at the bottom tells me when the analysis has ended
+Source: decision 2026-12-10 (1), (2), (3), (6).
+Given: a draft whose analysis runs; I am anywhere in the app (diary, Vorrat,
+another tab, another page).
+| What happens                                   | Expected                                                              |
+| ---------------------------------------------- | --------------------------------------------------------------------- |
+| The analysis succeeds                          | A bar at the bottom: „Analyse ist fertig“ with "Beleg öffnen" and "Später"; the review step does not open by itself |
+| I tap "Beleg öffnen"                           | The review step of that draft opens, as with "Fortsetzen" (E3); the bar is gone |
+| I tap "Später"                                 | The bar is gone; the draft stays in the Vorrat hint with "Fortsetzen" (E6) |
+| The analysis fails (no network, AI error)      | A bar at the bottom: „Analyse fehlgeschlagen“ with "Erneut analysieren" and "Später" |
+| I tap "Erneut analysieren" in that bar         | The bar is gone; the analysis runs again as in E4, without a dialog   |
+| I tap "Später" in that bar                     | The bar is gone; the draft stays as „noch nicht analysiert“ in the Vorrat hint (E6) |
+| I do nothing, switch tabs, scroll              | The bar stays until I tap one of its two buttons; the app around it can be used |
+| Two analyses end close together                | Their bars come one after the other: the second shows once the first is closed |
+| The draft was discarded during the analysis (E19) | No bar for it                                                       |
+Must not: the bar is a dialog or blocks the app; it goes away by itself
+after a time; the review step opens without "Beleg öffnen".
+Phone only: that the bar lies above the bottom navigation bar and the system
+navigation, and is not covered by them.
+
+### E21 – A second receipt can be scanned while one is being analysed
+Source: decision 2026-12-10 (6); E12.
+Given: the analysis of a REWE receipt runs.
+When: I scan an Edeka receipt.
+Then: the scan works; the Edeka receipt becomes its own draft (E1) and is
+analysed on its own; both show in the Vorrat as in E19 („2 Belege noch nicht
+fertig“ with the loading circle); each analysis ends with its own bar (E20).
+| What happens next                                      | Expected                                                         |
+| ------------------------------------------------------ | ---------------------------------------------------------------- |
+| The REWE analysis fails, the Edeka analysis succeeds   | REWE: „Analyse fehlgeschlagen“ bar; Edeka: „Analyse ist fertig“ bar; one after the other |
+| I discard the REWE draft while both run                | Only the REWE analysis stops; the Edeka analysis goes on         |
+Must not: the second scan waits for the first analysis, or replaces or
+mixes with the first draft.
