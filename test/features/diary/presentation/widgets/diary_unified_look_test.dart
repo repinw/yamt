@@ -1,6 +1,6 @@
 // The unified look (#1021, lib/core/theme/CRITERIA.md) in the diary: the calm
-// placeholder, the calendar marker for today, the entry count as text, and
-// the macro line in the plan days sheet.
+// placeholder, the calendar marker for today, the entry count as a badge on
+// the image (#1015), and the macro line in the plan days sheet.
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -148,8 +148,8 @@ void main() {
     });
   });
 
-  group('entry count as plain text', () {
-    testWidgets('a merged row names its count in words, with no pill', (
+  group('entry count as a badge on the image', () {
+    testWidgets('a merged row shows its count on the image, no count text', (
       tester,
     ) async {
       await pumpGerman(
@@ -157,19 +157,17 @@ void main() {
         DiaryMealEntryTile(entry: _entry, count: 3, onTap: () {}),
       );
 
-      expect(find.text('3 Einträge'), findsOneWidget);
-      expect(find.text('3'), findsNothing);
-      final pills = find.descendant(
+      expect(find.text('3 Einträge'), findsNothing);
+      final badge = find.descendant(
         of: find.byType(DiaryMealEntryTile),
-        matching: find.byWidgetPredicate(
-          (widget) =>
-              widget is DecoratedBox &&
-              widget.decoration is BoxDecoration &&
-              (widget.decoration as BoxDecoration).borderRadius ==
-                  BorderRadius.circular(AppRadius.pill),
-        ),
+        matching: find.text('3'),
       );
-      expect(pills, findsNothing);
+      expect(badge, findsOneWidget);
+      // The badge sits at the corner of the image.
+      final image = tester.getRect(find.byType(MealThumb));
+      final center = tester.getCenter(badge);
+      expect(center.dx, greaterThan(image.center.dx));
+      expect(center.dy, greaterThan(image.center.dy));
     });
 
     testWidgets('a single entry shows no count', (tester) async {
@@ -177,9 +175,19 @@ void main() {
 
       expect(find.textContaining('Einträge'), findsNothing);
       expect(find.text('1 Eintrag'), findsNothing);
+      expect(find.text('1'), findsNothing);
     });
 
-    testWidgets('countLabel replaces the default words', (tester) async {
+    testWidgets('the badge reads the words aloud, countLabel replaces them', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await pumpGerman(
+        tester,
+        DiaryMealEntryTile(entry: _entry, count: 3, onTap: () {}),
+      );
+      expect(find.bySemanticsLabel(RegExp('3 Einträge')), findsOneWidget);
+
       await pumpGerman(
         tester,
         DiaryMealEntryTile(
@@ -189,8 +197,9 @@ void main() {
           onTap: () {},
         ),
       );
-
-      expect(find.text('zweimal'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('zweimal')), findsOneWidget);
+      expect(find.text('zweimal'), findsNothing);
+      semantics.dispose();
     });
   });
 

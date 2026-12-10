@@ -35,6 +35,7 @@ import 'package:yamt/features/diary/presentation/widgets/'
     'diary_dashboard/diary_dashboard_keys.dart';
 import 'package:yamt/features/diary/presentation/widgets/'
     'diary_dashboard/tiles/diary_tile_number.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_meals_section_keys.dart';
 import 'package:yamt/features/health/data/health_connection_service_provider.dart';
 import 'package:yamt/features/health/data/health_weight_service_provider.dart';
 import 'package:yamt/features/health/data/manual_health_weight_repository_provider.dart';
@@ -157,6 +158,23 @@ CalorieEntry _snack(double kcal) => CalorieEntry.create(
   per100Protein: 0,
   per100Carbs: 0,
   per100Fat: 0,
+  loggedAt: _today.add(const Duration(hours: 10)),
+  createdAt: _today,
+  updatedAt: _today,
+);
+
+/// Nuts of 100 g with macros, so that two of them merge into one row.
+CalorieEntry _nuts(String id) => CalorieEntry.create(
+  id: id,
+  userId: 'user-1',
+  name: 'Nüsse',
+  mealType: MealType.snack,
+  consumedAmount: 100,
+  consumedUnit: ConsumedUnit.grams,
+  per100Kcal: 600,
+  per100Protein: 20,
+  per100Carbs: 10,
+  per100Fat: 50,
   loggedAt: _today.add(const Duration(hours: 10)),
   createdAt: _today,
   updatedAt: _today,
@@ -394,6 +412,41 @@ void main() {
       ),
       0,
       reason: 'meals menu over the snack kcal',
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the meal rows draw the macro columns and open a merged row', (
+    tester,
+  ) async {
+    await _pumpDiary(
+      tester,
+      _withWeightAndMeals(),
+      entries: [_nuts('nuts-1'), _nuts('nuts-2')],
+    );
+
+    // #1015: two identical foods are one row with the count on the image.
+    final row = find.byKey(DiaryMealsSectionKeys.entryTile('nuts-1'));
+    await tester.ensureVisible(row);
+    await tester.pumpAndSettle();
+    expect(row, findsOneWidget);
+    expect(find.text('2 Einträge'), findsNothing);
+    expect(find.text('2'), findsWidgets);
+    for (final key in [
+      DiaryMealsSectionKeys.macroSeparatorFirst,
+      DiaryMealsSectionKeys.macroSeparatorSecond,
+    ]) {
+      expect(
+        find.descendant(of: row, matching: find.byKey(key)),
+        findsOneWidget,
+      );
+    }
+
+    // A tap opens the group: the foods show, the macro line stays.
+    await _tapVisible(tester, row);
+    expect(
+      find.byKey(DiaryMealsSectionKeys.entryTile('nuts-2')),
+      findsOneWidget,
     );
     expect(tester.takeException(), isNull);
   });

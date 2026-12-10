@@ -1126,9 +1126,17 @@ void main() {
       find.descendant(of: oats, matching: find.text('100 kcal')),
       findsOneWidget,
     );
+    // Protein, carbs and fat stand in columns with whole grams.
+    for (final text in ['P', '8', 'C', '40', 'F', '6']) {
+      expect(
+        find.descendant(of: oats, matching: find.text(text)),
+        findsOneWidget,
+        reason: text,
+      );
+    }
     expect(
-      find.descendant(of: oats, matching: find.text('P 8g · C 40g · F 6g')),
-      findsOneWidget,
+      find.descendant(of: oats, matching: find.textContaining('·')),
+      findsNothing,
     );
     expect(
       find.descendant(of: oats, matching: find.text('80 g')),
@@ -1171,7 +1179,8 @@ void main() {
     expect(find.text('Oats'), findsOneWidget);
     expect(find.text('225 kcal'), findsOneWidget);
     expect(find.text('60 g'), findsOneWidget);
-    expect(find.text('3 entries'), findsOneWidget);
+    // The count sits on the image as a badge, not as a line of text.
+    expect(find.text('3 entries'), findsNothing);
     final semantics = tester.ensureSemantics();
     expect(find.bySemanticsLabel(RegExp('3 entries')), findsOneWidget);
     semantics.dispose();
