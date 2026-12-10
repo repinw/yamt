@@ -12,6 +12,7 @@ and the interactive receipt review flow.
 - Receipt drafts: every receipt becomes a draft on the phone before the analysis (`ReceiptDraftRepository`, provided by `receiptDraftRepositoryProvider`; `receiptDraftsProvider` follows the signed-in account). The draft keeps its own copy of the photos or PDF, the analysis result, and every review change. Drafts never leave the phone and show only for the account that made them.
 - The draft flow: resume, analyze again, and discard (`ReceiptDraftFlow`). Discard asks first, and after a partial save it also asks whether the saved Vorrat items stay.
 - The resume hint for unfinished receipts (`ReceiptDraftResumeHint`), which the Vorrat page shows at its top.
+- The analysis without a dialog: it runs detached, and `ReceiptAnalysisController` and `ReceiptAnalysisBar` tell the cook how it ended.
 - The repeatable save: a retry after a failed or partial save writes no line twice.
 
 ## Draft Storage
@@ -41,7 +42,8 @@ on first use.
 ## Draft Flow
 
 1. A camera, file, or shared receipt is copied into a new draft before the
-   analysis starts.
+   analysis starts. The analysis runs detached with no dialog: the cook stays
+   where the scan started, and a shared receipt opens the Vorrat.
 2. Each analysis run is tagged (`beginAnalysis`, then
    `saveAnalysis(draftId, run, ...)`); the result of a run that a newer run
    replaced is dropped. A failed or cancelled analysis leaves the draft;
@@ -55,17 +57,38 @@ on first use.
    in `saved_lines.json` and, after its alias, in `alias_lines.json`; a retry
    skips marked work and never overwrites the item of a line that is already in
    the Vorrat. `removeSavedLines` throws when the Vorrat refuses.
-5. The review state has `saveFailed` and `openItemsBlockSave`; the page shows
+5. The receipt JSON is read strictly: an explicit null on a required key
+   throws, and the draft reads as unreadable. A failed load in "Erneut
+   analysieren" shows an error snackbar.
+6. The review state has `saveFailed` and `openItemsBlockSave`; the page shows
    the texts, the state holds no error text.
-6. A successful save calls `finish`: no hint any more, the files stay.
+7. A successful save calls `finish`: no hint any more, the files stay.
+
+## Analysis State
+
+`ReceiptAnalysisController` is `keepAlive` and holds its state in memory only:
+which drafts are being analysed, and which analyses ended and wait for the
+cook's answer. Nothing is stored, so after an app restart nothing runs and no
+bar waits; the hint then shows the draft as not analysed. Each `start` gives a
+run token per draft; `end` with an older token changes nothing, so an older run
+never speaks for a newer one. The state resets when the signed-in account
+changes. `forget` removes a draft when the cook acts on it or discards it.
+
+`ReceiptAnalysisBar` is hosted in `lib/app.dart` outside the Navigator, so it
+stays tappable over dialogs and sheets. It shows one bar at a time, in the
+order the analyses ended: "Analyse ist fertig" (Beleg öffnen / Später) or
+"Analyse fehlgeschlagen" (Erneut analysieren / Später). It never times out.
 
 ## Resume Hint
 
 `ReceiptDraftResumeHint` is the `header` of the Vorrat page (wired in
 `home_shell_routes.dart`). One draft shows store and date with "Fortsetzen" and
 "Verwerfen". A draft without an analysis result or one that cannot be read
-shows "Erneut analysieren" and "Verwerfen". Several drafts show as one line
-that opens a list. When the list cannot be loaded, the hint shows an error line.
+shows "Erneut analysieren" and "Verwerfen". While an analysis runs, the hint
+and the list entry show a loading circle and only "Verwerfen". An unreadable
+draft keeps the markers of the lines a save already wrote; after a partial
+save it offers only "Verwerfen", because analysing again would write those
+lines twice. Several drafts show as one line that opens a list. When the list cannot be loaded, the hint shows an error line.
 
 ## Does Not Own
 
@@ -74,6 +97,14 @@ that opens a list. When the list cannot be loaded, the hint shows an error line.
 - Product catalog search and fuzzy matching internals. Scanner resolves candidates
   via `ReceiptProductResolver` and delegates manual product creation / catalog editing via `ReceiptManualProductPicker`.
 - Calorie diary editing or nutrition cache persistence.
+
+## Public UI
+
+- `ReceiptAnalysisBar`: the bar at the bottom of the app for an ended analysis;
+  `lib/app.dart` wraps the app in it.
+- `ReceiptDraftResumeHint`: the hint for unfinished receipts; the router
+  (`lib/core/router/home_shell_routes.dart`) puts it above the Vorrat as the
+  `header` of `InventoryPage`.
 
 ## Public Edge
 
@@ -110,7 +141,8 @@ Other features may consume these scanner entry points:
   - `YamtReceiptStorageGateway` connects to `InventoryItemRepository` and `GlobalFoodItemRepository`.
   - `YamtReceiptProductResolver` connects to `GlobalFoodItemMatcher` and `OffProductSearchRepository`.
   - `YamtReceiptManualProductPicker` opens the host product search / manual item creation sheets.
-- `SharedReceiptListener` wraps the root router, listens for share intents, runs the scan coordinator, and invalidates `inventoryItemsControllerProvider` upon successful save.
+- `SharedReceiptListener` wraps the root router, listens for share intents, and runs the scan coordinator. The Vorrat list is snapshot-driven, so a save needs no invalidation.
+- `ReceiptStoreNameDialog` owns its text controller.
 - `ReceiptBarcodeScanner` wraps `InventoryBarcodeScannerPage` for barcode matching during receipt review.
 
 - Shared text or a shared url is not a receipt: `SharedReceiptService` puts it into `PendingSharedText` (`core/device/pending_shared_text.dart`), which the Kochbuch (`cookbook_new`) takes. A receipt file stays a receipt also when the sender adds a text to it, and any other file is no text then either. A link into the app, such as a household invite, goes to the router and never counts as text, even with words around it, and a share nothing can be read from raises a signal for the Kochbuch's message. On Android, a share that arrives before the service listens waits in `MainActivity.kt` until the service says so over `de.yamt.app/share_ready`.
