@@ -31,6 +31,7 @@ void main() {
     expect(first, urlOf(full), reason: 'the old cover shows no full photo');
 
     await settle(tester);
+    await settleUntil(tester, () => setup.besides(full).isNotEmpty);
 
     final small = setup.besides(full);
     expect(small, hasLength(1), reason: 'no small picture was made');
@@ -52,6 +53,7 @@ void main() {
     await tester.runAsync(() => setup.seedUtensil(imagePath: full));
     await tester.pumpWidget(buildApp(setup).widget);
     await settle(tester);
+    await settleUntil(tester, () => setup.besides(full).isNotEmpty);
     final small = setup.besides(full);
     expect(small, hasLength(1), reason: 'no small picture was made');
 

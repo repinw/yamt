@@ -39,6 +39,7 @@ void main() {
     // The small picture is made later, when the cover shows (U8).
     setup.storage.onlyUploadBytes = null;
     await openPage(tester, setup);
+    await settleUntil(tester, () => setup.besides(full).isNotEmpty);
     expect(setup.besides(full), hasLength(1), reason: 'no later small picture');
   });
 
@@ -60,6 +61,7 @@ void main() {
     expect(setup.besides(full), isEmpty);
 
     await openPage(tester, setup);
+    await settleUntil(tester, () => setup.besides(full).isNotEmpty);
     expect(setup.besides(full), hasLength(1), reason: 'no later small picture');
   });
 }

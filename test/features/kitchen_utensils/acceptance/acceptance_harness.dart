@@ -296,6 +296,36 @@ Future<void> settle(WidgetTester tester, {int seconds = 3}) async {
   }
 }
 
+/// Keeps settling until [done] holds, for at most [maxSeconds] of real time.
+///
+/// Image work runs in isolates and its speed depends on the machine, so the
+/// tests wait for the result instead of for a fixed time.
+Future<void> settleUntil(
+  WidgetTester tester,
+  bool Function() done, {
+  int maxSeconds = 10,
+}) async {
+  final watch = Stopwatch()..start();
+  while (!done() && watch.elapsed < Duration(seconds: maxSeconds)) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+/// Waits until a small picture is stored next to the photo with [photo].
+Future<void> settleUntilSmallPicture(
+  WidgetTester tester,
+  Setup setup,
+  Uint8List photo,
+) {
+  return settleUntil(tester, () {
+    final full = setup.pathOfBytes(photo);
+    return full != null && setup.besides(full).isNotEmpty;
+  });
+}
+
 /// Opens the page on a fresh app.
 Future<App> openPage(
   WidgetTester tester,
