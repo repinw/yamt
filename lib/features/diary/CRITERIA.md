@@ -1170,3 +1170,83 @@ search (product_search_hub K1) and "KI-Vorschlag" in the Hinzufügen menu
 Must not: a note-with-pen icon (today's look); a cutlery icon; a sparkle
 icon.
 Phone only: whether the badge reads as a camera at its size.
+
+## Ladefehler sichtbar (Kalorien-Altlasten)
+
+Bug criteria: a failed load shows a load error instead of a plausible but
+wrong result.
+
+Sources used below:
+
+- **errors.md** = `architecture/errors.md`: "Repositories and services
+  throw. NEVER return false, null, or an empty value to hide a failure." and
+  "A view shows an ARB message that names the failed action".
+- **Backlog A** = memory `calorie-log-repository-swallows-errors-backlog.md`:
+  reading one entry returns "nothing" on a load error, so the details page
+  says the entry was not found.
+- **Backlog B** = memory `budget-offsets-swallow-load-error-backlog.md`: a
+  failed daily TDEE load silently shows the budget from the stored goals.
+- **Session decision 2026-12-10** = decided by the fix session, which the
+  orchestrator allowed to decide the error display from existing app
+  patterns (not the user's own words, user may object): "Entschieden: Fehler
+  zeigen die bestehenden Ladefehler-Texte der Seite oder Karte, weil die App
+  dieses Muster schon hat und kein neuer Text nötig ist." and "Entschieden:
+  Ein fehlgeschlagener TDEE-Ladevorgang macht das Budget zum Fehler, statt
+  still die gespeicherten Ziele zu zeigen, weil ein plausibles, aber
+  falsches Budget schlimmer ist als eine Fehlermeldung (Backlog B,
+  errors.md). Solange die Tages-TDEE noch lädt, gelten weiter die
+  gespeicherten Ziele (heutiges Verhalten, Kommentar in
+  calorie_budget_settings_provider.dart)."
+- **Session decision 2026-12-10, after review** = decided by the fix session
+  after a review found two gaps (not the user's own words, user may object):
+  "Entschieden: Fällt das Laden der Tages-TDEE erst aus, nachdem die Karte
+  schon ein Budget aus den gespeicherten Zielen zeigt (die App versucht das
+  Laden zuerst mehrmals), dann ersetzt der Ladefehler dieses Budget, weil E2
+  kein Budget aus gespeicherten Zielen anstelle des Fehlers erlaubt." and
+  "Entschieden: 'Erneut versuchen' lädt auch die Daten der Tages-TDEE neu,
+  weil der Knopf sonst nie aus dem Fehler führt."
+
+#### E1 – The entry details page tells a load error apart from a missing entry
+Source: errors.md; Backlog A; Session decision 2026-12-10 (existing texts).
+Given: I open the details page of a diary entry that is not on the phone yet,
+so the page has to read it.
+When: reading the entry fails.
+Then: the page shows "Kalorien-Einträge konnten nicht geladen werden."
+Must not: "Eintrag wurde nicht gefunden." for a failed read.
+And: when the read works but the entry really does not exist, the page still
+shows "Eintrag wurde nicht gefunden."
+
+#### E2 – A failed daily TDEE load shows the budget card's load error
+Source: errors.md; Backlog B; Session decision 2026-12-10 (both entries).
+Given: the budget card has no day from the phone's saved copy of an earlier
+app run to show.
+When: the data for the daily TDEE fails to load: the diary entries since the
+run's start, or the weights.
+Then: the budget card shows its load error "Balance konnte nicht geladen
+werden" with the button "Erneut versuchen".
+Must not: a budget computed from the stored goals in place of the error.
+And: while the daily TDEE is still loading, the card shows the budget from
+the stored goals, as today.
+Known limit, not a criterion: when the dashboard shows a day from the
+phone's saved copy of an earlier app run (the cache read at app start), it
+keeps those numbers without a message; this is the dashboard's existing
+behaviour and out of scope here. It does not cover a budget computed in this
+run from the stored goals while the daily TDEE was loading; E3 holds for
+that.
+
+#### E3 – A late TDEE failure replaces the interim budget with the error
+Source: errors.md; Backlog B; Session decision 2026-12-10, after review
+(first entry).
+Given: the budget card already shows a budget from the stored goals, because
+the daily TDEE was still loading.
+When: that load then fails.
+Then: the card shows "Balance konnte nicht geladen werden" with the button
+"Erneut versuchen".
+Must not: the budget from the stored goals still on the card.
+
+#### E4 – "Erneut versuchen" also reloads the daily TDEE
+Source: Session decision 2026-12-10, after review (second entry).
+Given: the budget card shows "Balance konnte nicht geladen werden" because
+the daily TDEE failed to load.
+When: the data can be loaded again and I tap "Erneut versuchen".
+Then: the card shows the budget again.
