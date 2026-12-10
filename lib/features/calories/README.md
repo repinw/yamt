@@ -20,10 +20,11 @@ changes.
 - The daily TDEE: one loader of its inputs from the first goal through today
   (the diary entries and every weight) and the daily series. `dailyTdeeProvider`
   is live and reads the diary entries from the cache first; the budget
-  offsets read it.
+  offsets and the TDEE analytics read it.
   `confirmedDailyTdeeProvider` reads the entries from the server; the weekly
-  check-in reads it, and `syncLearnedTdeeCache` through it. Both share the
-  loader and differ only while the cache is incomplete.
+  check-in and the data export read it, and `syncLearnedTdeeCache` through
+  the check-in. Both share the loader and differ only while the cache is
+  incomplete.
 - The goal list: every goal with its dates, pace, start and end weight, and
   reached date. Progress reads it for its goal menu and past goal card.
 - The week balance (#911): `WeekBalanceMode` ("Aus", "Anzeigen", "Mit
