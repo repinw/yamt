@@ -53,9 +53,11 @@ import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'manual_product_search_page_route.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'manual_product_search_route_args.dart';
+import 'package:yamt/features/scanner/data/receipt_draft_repository.dart';
 import 'package:yamt/features/settings/presentation/pages/settings_page.dart';
 
 import '../../features/calories/support/fake_calories_repositories.dart';
+import '../../features/scanner/fakes/in_memory_draft_repository.dart';
 import '../../helpers/auth_user_data_key_session.dart';
 import '../../helpers/inventory_item_whole_list_writes.dart';
 import '../../helpers/memory_app_preferences.dart';
@@ -204,6 +206,7 @@ ProviderContainer _createContainerWithAuth(
       appPreferencesProvider.overrideWithValue(appPreferences),
       authStateChangesProvider.overrideWith((ref) => broadcastAuthStream),
       firebaseAuthProvider.overrideWithValue(firebaseAuth),
+      receiptDraftRepositoryProvider.overrideWithValue(InMemoryDraftStore()),
       calorieLogRepositoryProvider.overrideWithValue(calorieLogRepository),
       calorieSettingsRepositoryProvider.overrideWithValue(
         calorieSettingsRepository,
