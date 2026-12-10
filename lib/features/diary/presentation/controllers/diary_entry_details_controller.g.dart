@@ -13,6 +13,9 @@ part of 'diary_entry_details_controller.dart';
 /// Holds the entry and the amount typed on the ruler. The page saves
 /// changes through the Calories details flow and hands the result back
 /// here. The state is null when the entry does not exist.
+///
+/// A failed read is not retried: the page shows the load error at once and
+/// the next visit reads again.
 
 @ProviderFor(DiaryEntryDetailsController)
 final diaryEntryDetailsControllerProvider =
@@ -23,6 +26,9 @@ final diaryEntryDetailsControllerProvider =
 /// Holds the entry and the amount typed on the ruler. The page saves
 /// changes through the Calories details flow and hands the result back
 /// here. The state is null when the entry does not exist.
+///
+/// A failed read is not retried: the page shows the load error at once and
+/// the next visit reads again.
 final class DiaryEntryDetailsControllerProvider
     extends
         $AsyncNotifierProvider<
@@ -34,11 +40,14 @@ final class DiaryEntryDetailsControllerProvider
   /// Holds the entry and the amount typed on the ruler. The page saves
   /// changes through the Calories details flow and hands the result back
   /// here. The state is null when the entry does not exist.
+  ///
+  /// A failed read is not retried: the page shows the load error at once and
+  /// the next visit reads again.
   DiaryEntryDetailsControllerProvider._({
     required DiaryEntryDetailsControllerFamily super.from,
     required String super.argument,
   }) : super(
-         retry: null,
+         retry: _noRetry,
          name: r'diaryEntryDetailsControllerProvider',
          isAutoDispose: true,
          dependencies: null,
@@ -72,13 +81,16 @@ final class DiaryEntryDetailsControllerProvider
 }
 
 String _$diaryEntryDetailsControllerHash() =>
-    r'fe5bddca9ca5b8644cb99b371467bbe26a469e41';
+    r'6e107f666555d68b87e1a574be210d36d8926fe4';
 
 /// Controller of the details page of one logged diary entry.
 ///
 /// Holds the entry and the amount typed on the ruler. The page saves
 /// changes through the Calories details flow and hands the result back
 /// here. The state is null when the entry does not exist.
+///
+/// A failed read is not retried: the page shows the load error at once and
+/// the next visit reads again.
 
 final class DiaryEntryDetailsControllerFamily extends $Family
     with
@@ -91,7 +103,7 @@ final class DiaryEntryDetailsControllerFamily extends $Family
         > {
   DiaryEntryDetailsControllerFamily._()
     : super(
-        retry: null,
+        retry: _noRetry,
         name: r'diaryEntryDetailsControllerProvider',
         dependencies: null,
         $allTransitiveDependencies: null,
@@ -103,6 +115,9 @@ final class DiaryEntryDetailsControllerFamily extends $Family
   /// Holds the entry and the amount typed on the ruler. The page saves
   /// changes through the Calories details flow and hands the result back
   /// here. The state is null when the entry does not exist.
+  ///
+  /// A failed read is not retried: the page shows the load error at once and
+  /// the next visit reads again.
 
   DiaryEntryDetailsControllerProvider call(String entryId) =>
       DiaryEntryDetailsControllerProvider._(argument: entryId, from: this);
@@ -116,6 +131,9 @@ final class DiaryEntryDetailsControllerFamily extends $Family
 /// Holds the entry and the amount typed on the ruler. The page saves
 /// changes through the Calories details flow and hands the result back
 /// here. The state is null when the entry does not exist.
+///
+/// A failed read is not retried: the page shows the load error at once and
+/// the next visit reads again.
 
 abstract class _$DiaryEntryDetailsController
     extends $AsyncNotifier<DiaryEntryDetailsState?> {

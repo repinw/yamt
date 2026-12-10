@@ -65,7 +65,7 @@ final class DiaryDayDashboardControllerProvider
 }
 
 String _$diaryDayDashboardControllerHash() =>
-    r'c4f791f251f1ed0fdaee0c57728425aa4e3340b2';
+    r'e678f475ff4ee94f466c5d8e02de574f7486cd71';
 
 /// Loads and caches the render-ready diary dashboard for one day.
 

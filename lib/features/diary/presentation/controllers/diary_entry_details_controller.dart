@@ -13,7 +13,10 @@ part 'diary_entry_details_controller.g.dart';
 /// Holds the entry and the amount typed on the ruler. The page saves
 /// changes through the Calories details flow and hands the result back
 /// here. The state is null when the entry does not exist.
-@riverpod
+///
+/// A failed read is not retried: the page shows the load error at once and
+/// the next visit reads again.
+@Riverpod(retry: _noRetry)
 class DiaryEntryDetailsController extends _$DiaryEntryDetailsController {
   @override
   FutureOr<DiaryEntryDetailsState?> build(String entryId) {
@@ -108,3 +111,5 @@ class DiaryEntryDetailsController extends _$DiaryEntryDetailsController {
     );
   }
 }
+
+Duration? _noRetry(int retryCount, Object error) => null;

@@ -145,7 +145,13 @@ class InventoryEntryWorld {
     CalorieEntry entry, {
     CalorieScannedSourceRef? scannedSourceRef,
     Future<bool> Function(CalorieEntry entry)? persistEntry,
-  }) => persistEntry?.call(entry) ?? diary.saveEntry(entry);
+  }) async {
+    if (persistEntry != null) {
+      return await persistEntry(entry);
+    }
+    await diary.saveEntry(entry);
+    return true;
+  }
 
   SealedCollection get _itemCollection => SealedCollection(
     firestore

@@ -11,7 +11,8 @@ part of 'calorie_budget_settings_provider.dart';
 /// The goal settings that budgets read.
 ///
 /// The stored settings, whose goals follow the daily TDEE once it is
-/// computed; until then the stored goals stand, so a budget never waits.
+/// computed; until then the stored goals stand, so a budget never waits. It
+/// fails when the daily TDEE fails to load.
 
 @ProviderFor(calorieBudgetSettings)
 final calorieBudgetSettingsProvider = CalorieBudgetSettingsProvider._();
@@ -19,7 +20,8 @@ final calorieBudgetSettingsProvider = CalorieBudgetSettingsProvider._();
 /// The goal settings that budgets read.
 ///
 /// The stored settings, whose goals follow the daily TDEE once it is
-/// computed; until then the stored goals stand, so a budget never waits.
+/// computed; until then the stored goals stand, so a budget never waits. It
+/// fails when the daily TDEE fails to load.
 
 final class CalorieBudgetSettingsProvider
     extends
@@ -34,7 +36,8 @@ final class CalorieBudgetSettingsProvider
   /// The goal settings that budgets read.
   ///
   /// The stored settings, whose goals follow the daily TDEE once it is
-  /// computed; until then the stored goals stand, so a budget never waits.
+  /// computed; until then the stored goals stand, so a budget never waits. It
+  /// fails when the daily TDEE fails to load.
   CalorieBudgetSettingsProvider._()
     : super(
         from: null,
@@ -62,7 +65,7 @@ final class CalorieBudgetSettingsProvider
 }
 
 String _$calorieBudgetSettingsHash() =>
-    r'ae5300f23c1d6b6aaee0f1317863b2cfda59bd6c';
+    r'898059e0a70ecd97218a2bd23011fd6d81cee26e';
 
 /// How far each goal moves with the daily TDEE, through the running week.
 

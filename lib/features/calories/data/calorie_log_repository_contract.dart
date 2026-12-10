@@ -22,16 +22,19 @@ abstract interface class CalorieLogRepositoryContract {
   /// Read first entry date, or `null` without entries. A failed read throws.
   Future<DateTime?> readFirstEntryDate();
 
-  /// Save entry.
-  Future<bool> saveEntry(CalorieEntry entry);
+  /// Saves the entry. Throws when it cannot be staged or while no user is
+  /// signed in.
+  Future<void> saveEntry(CalorieEntry entry);
 
-  /// Save entry for current user, ignoring any user id on the draft entry.
-  Future<bool> saveEntryForCurrentUser(CalorieEntry entry);
+  /// Saves the entry for the current user, ignoring any user id on the draft
+  /// entry. Throws like [saveEntry].
+  Future<void> saveEntryForCurrentUser(CalorieEntry entry);
 
   /// Delete entry. Does not wait for the server, so it also works offline.
   Future<bool> deleteEntry(String entryId);
 
-  /// Get by id.
+  /// Gets the entry, or `null` when it does not exist or no user is signed
+  /// in. A failed read throws.
   Future<CalorieEntry?> getById(String entryId);
 
   /// Last known copy of an entry that this repository read or wrote, or

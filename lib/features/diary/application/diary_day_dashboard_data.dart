@@ -1,8 +1,10 @@
 import 'package:json_annotation/json_annotation.dart';
 import 'package:yamt/features/calories/application/calorie_week_overview_models.dart';
+import 'package:yamt/features/calories/application/day_budget.dart';
 import 'package:yamt/features/calories/domain/burn_week_run_state.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/domain/diary_day_status.dart';
+import 'package:yamt/features/diary/application/diary_day_dashboard_live_data_provider.dart';
 import 'package:yamt/features/diary/application/diary_day_dashboard_mappers.dart';
 import 'package:yamt/features/diary/application/diary_nutrition_bars_data.dart';
 import 'package:yamt/features/diary/domain/diary_macro_targets.dart';
@@ -42,6 +44,32 @@ class DiaryDayDashboardSnapshot {
   /// Creates a snapshot from persisted cache json.
   factory fromJson(Map<String, dynamic> json) =>
       _$DiaryDayDashboardSnapshotFromJson(json);
+
+  /// Creates the snapshot of [selectedDay] from [liveData] and its [budget].
+  factory fromLiveData(
+    DiaryDayDashboardLiveData liveData, {
+    required DateTime selectedDay,
+    required DateTime refreshedAt,
+    required DayBudget budget,
+  }) => DiaryDayDashboardSnapshot(
+    selectedDay: selectedDay,
+    refreshedAt: refreshedAt,
+    weekOverview: liveData.weekOverview,
+    selectedDayEntries: liveData.selectedDayEntries,
+    plannedEntries: liveData.plannedEntries,
+    runState: liveData.runState,
+    goalKcal: budget.goalKcal,
+    macroTargets: DiaryMacroTargets(
+      carbs: budget.target.carbsGrams,
+      protein: budget.target.proteinGrams,
+      fat: budget.target.fatGrams,
+    ),
+    carryoverMacroDelta: DiaryMacroTargets(
+      carbs: budget.carryoverMacroDelta.carbs,
+      protein: budget.carryoverMacroDelta.protein,
+      fat: budget.carryoverMacroDelta.fat,
+    ),
+  );
 
   /// Selected diary day.
   final DateTime selectedDay;

@@ -156,15 +156,13 @@ class FakeCalorieLogRepository implements CalorieLogRepositoryContract {
   }
 
   @override
-  Future<bool> saveEntry(CalorieEntry entry) async {
-    return await saveEntryForCurrentUser(entry);
-  }
+  Future<void> saveEntry(CalorieEntry entry) => saveEntryForCurrentUser(entry);
 
   @override
-  Future<bool> saveEntryForCurrentUser(CalorieEntry entry) async {
+  Future<void> saveEntryForCurrentUser(CalorieEntry entry) async {
     await saveGate;
     if (saveShouldFail) {
-      return false;
+      throw StateError('saveShouldFail');
     }
 
     final index = _entries.indexWhere((item) => item.id == entry.id);
@@ -174,7 +172,6 @@ class FakeCalorieLogRepository implements CalorieLogRepositoryContract {
       _entries.add(entry);
     }
     _emitDay(_normalize(entry.loggedAt));
-    return true;
   }
 
   @override

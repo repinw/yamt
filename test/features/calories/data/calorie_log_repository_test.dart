@@ -135,12 +135,11 @@ void main() {
     );
 
     final entry = _entry('entry-1', loggedAt: DateTime(2026, 2, 25, 9));
-    final saved = await repository.saveEntry(entry);
+    await repository.saveEntry(entry);
     final loaded = await repository.getById(entry.id);
     final deleted = await repository.deleteEntry(entry.id);
     final afterDelete = await repository.getById(entry.id);
 
-    expect(saved, isTrue);
     expect(loaded?.id, entry.id);
     expect(deleted, isTrue);
     expect(afterDelete, isNull);
@@ -180,13 +179,15 @@ void main() {
         .watchEntriesForDay(DateTime(2026, 2, 25))
         .first;
     final read = await repository.readEntriesForDay(DateTime(2026, 2, 25));
-    final saved = await repository.saveEntry(
-      _entry('entry-1', loggedAt: DateTime(2026, 2, 25, 9)),
-    );
 
     expect(watched, isEmpty);
     expect(read, isEmpty);
-    expect(saved, isFalse);
+    await expectLater(
+      repository.saveEntry(
+        _entry('entry-1', loggedAt: DateTime(2026, 2, 25, 9)),
+      ),
+      throwsStateError,
+    );
   });
 
   test('readEntriesForDay keeps ordering by logged_at', () async {

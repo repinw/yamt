@@ -155,15 +155,11 @@ class FirestoreCalorieLogRepository implements CalorieLogRepositoryContract {
   }
 
   @override
-  Future<bool> saveEntry(CalorieEntry entry) => saveEntryForCurrentUser(entry);
+  Future<void> saveEntry(CalorieEntry entry) => saveEntryForCurrentUser(entry);
 
   @override
-  Future<bool> saveEntryForCurrentUser(CalorieEntry entry) async {
-    final userId = _currentUserId();
-    if (userId == null) {
-      return false;
-    }
-
+  Future<void> saveEntryForCurrentUser(CalorieEntry entry) async {
+    final userId = _requireUserId();
     try {
       final batch = firestore.batch();
       await stage(batch, entry);
@@ -173,7 +169,6 @@ class FirestoreCalorieLogRepository implements CalorieLogRepositoryContract {
             'Server rejected calorie entry ${entry.id} for user $userId',
         logName: _repositoryLogName,
       );
-      return true;
     } on Object catch (error, stackTrace) {
       log(
         'Failed to save calorie entry ${entry.id} for user $userId',
@@ -181,7 +176,7 @@ class FirestoreCalorieLogRepository implements CalorieLogRepositoryContract {
         error: error,
         stackTrace: stackTrace,
       );
-      return false;
+      rethrow;
     }
   }
 
@@ -226,7 +221,7 @@ class FirestoreCalorieLogRepository implements CalorieLogRepositoryContract {
         error: error,
         stackTrace: stackTrace,
       );
-      return null;
+      rethrow;
     }
   }
 

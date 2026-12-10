@@ -32,14 +32,22 @@ CalorieEntrySaver calorieEntrySaver(Ref ref) {
   final goalController = ref.watch(calorieGoalControllerProvider.notifier);
 
   return (entry, {scannedSourceRef, persistEntry}) async {
-    final bool saved;
     if (persistEntry != null) {
-      saved = await persistEntry(entry);
+      if (!await persistEntry(entry)) {
+        return false;
+      }
     } else {
-      saved = await repository.saveEntry(entry);
-    }
-    if (!saved) {
-      return false;
+      try {
+        await repository.saveEntry(entry);
+      } on Object catch (error, stackTrace) {
+        log(
+          'Failed to save calorie entry ${entry.id}.',
+          name: _entrySaverLogName,
+          error: error,
+          stackTrace: stackTrace,
+        );
+        return false;
+      }
     }
 
     overviewRevision.markChanged();
