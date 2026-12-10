@@ -64,7 +64,7 @@ final class RecipeControllerProvider
   }
 }
 
-String _$recipeControllerHash() => r'ee9616eaccebaf2c9f7e9c4c8fba5453d660f708';
+String _$recipeControllerHash() => r'bc43057be99bf8cda9d1c224107143b2b0fccc30';
 
 /// Holds the portions of the recipe [recipeId], cooks a Vorlage, and plans
 /// it.
@@ -195,7 +195,7 @@ final class RecipeViewProvider
   }
 }
 
-String _$recipeViewHash() => r'6f28fe289aef7d0a744f7fc29e24ee91e299da07';
+String _$recipeViewHash() => r'2f427159edfebd42574158ccb096f1f5f0fefc9d';
 
 /// The recipe [recipeId] with its ingredients for the chosen portions and
 /// their Vorrat items, or `null` when the recipe is gone; see

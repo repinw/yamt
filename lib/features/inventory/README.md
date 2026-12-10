@@ -56,8 +56,18 @@ Other features may consume these public Inventory entry points:
 
 - `InventoryPage`
 - `InventoryShoppingListPage` (finished shopping surface with stock suggestions)
-- `application/inventory_quick_eat_data_providers.dart` for repository-backed
-  quick-eat inventory data used by integrating features, and
+- `application/inventory_items.dart`: `inventoryItemsProvider`, the one live
+  list of the Vorrat items. Every reader of the list, here and in other
+  features, reads it; a retry is one `ref.invalidate` of it. It owns the
+  household access recovery, the old rows migration, and the stock of a
+  finalized eat that shows before the stream catches up.
+  `InventoryItemsController` only writes: it keeps the list alive and lays
+  what it wrote over it, so a reader never sees a stale list.
+- `application/prepared_meals.dart`: `preparedMealsProvider`, the one live
+  list of the Vorrat meals, the same way: every reader reads it, a retry is
+  one `ref.invalidate` of it, and `PreparedMealsController` only writes.
+- `application/inventory_quick_eat_data_providers.dart` for quick-eat
+  inventory data (items and meals together) used by integrating features, and
   `livePreparedMealProvider`, the one live source of a Vorrat meal by id: the
   stored meal, which every meal page reads.
 - `application/inventory_eat_service.dart`: eats a Vorrat item into the

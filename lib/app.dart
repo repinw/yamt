@@ -24,7 +24,9 @@ import 'package:yamt/features/home_widget/application/'
     'home_widget_click_action_provider.dart';
 import 'package:yamt/features/home_widget/presentation/controllers/'
     'home_widget_sync_controller.dart';
+import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_snapshots_migration.dart';
+import 'package:yamt/features/inventory/application/prepared_meals.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/presentation/controllers/inventory_items_controller.dart';
@@ -54,8 +56,10 @@ class YAMT extends ConsumerStatefulWidget {
 class _YAMTState extends ConsumerState<YAMT> {
   ProviderSubscription<AsyncValue<List<InventoryItem>>>?
   _inventoryWarmupSubscription;
+  ProviderSubscription<void>? _inventoryWriterWarmupSubscription;
   ProviderSubscription<AsyncValue<List<PreparedMeal>>>?
   _preparedMealsWarmupSubscription;
+  ProviderSubscription<void>? _preparedMealsWriterWarmupSubscription;
   ProviderSubscription<AsyncValue<void>>? _templateMigrationSubscription;
   ProviderSubscription<AsyncValue<ProductSearchHubInitialIntent>>?
   _homeWidgetClickSubscription;
@@ -91,7 +95,9 @@ class _YAMTState extends ConsumerState<YAMT> {
   @override
   void dispose() {
     _inventoryWarmupSubscription?.close();
+    _inventoryWriterWarmupSubscription?.close();
     _preparedMealsWarmupSubscription?.close();
+    _preparedMealsWriterWarmupSubscription?.close();
     _templateMigrationSubscription?.close();
     _homeWidgetClickSubscription?.close();
     _homeWidgetSyncSubscription?.close();
@@ -150,16 +156,25 @@ class _YAMTState extends ConsumerState<YAMT> {
   void _startInventoryWarmup() {
     _inventoryWarmupSubscription ??= ref
         .listenManual<AsyncValue<List<InventoryItem>>>(
-          inventoryItemsControllerProvider,
+          inventoryItemsProvider,
           _keepProviderWarm,
           fireImmediately: true,
         );
+    // The writer keeps its undo state between calls.
+    _inventoryWriterWarmupSubscription ??= ref.listenManual<void>(
+      inventoryItemsControllerProvider,
+      _keepProviderWarm,
+    );
     _preparedMealsWarmupSubscription ??= ref
         .listenManual<AsyncValue<List<PreparedMeal>>>(
-          preparedMealsControllerProvider,
+          preparedMealsProvider,
           _keepProviderWarm,
           fireImmediately: true,
         );
+    _preparedMealsWriterWarmupSubscription ??= ref.listenManual<void>(
+      preparedMealsControllerProvider,
+      _keepProviderWarm,
+    );
     _startTemplateMigration();
   }
 

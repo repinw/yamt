@@ -5,9 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/inventory/application/inventory_combined_eat_service.dart';
+import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
-import 'package:yamt/features/inventory/presentation/controllers/'
-    'inventory_items_controller.dart';
 import 'package:yamt/features/inventory/presentation/controllers/'
     'prepared_meal_selection_controller.dart';
 import 'package:yamt/features/inventory/presentation/'
@@ -35,7 +34,7 @@ Future<void> _openSelectionAsMeal({
   required BuildContext context,
   required WidgetRef ref,
 }) async {
-  final items = ref.read(inventoryItemsControllerProvider).value;
+  final items = ref.read(inventoryItemsProvider).value;
   final selection = ref.read(preparedMealSelectionControllerProvider);
   final selected = [
     for (final item in items ?? const <InventoryItem>[])

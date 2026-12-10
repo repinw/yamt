@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/application/inventory_plan_demand_provider.dart';
-import 'package:yamt/features/inventory/application/inventory_quick_eat_data_providers.dart';
 import 'package:yamt/features/inventory/application/inventory_shopping_suggestions.dart';
 import 'package:yamt/features/shoppinglist/presentation/shopping_list_page.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_suggestions_retry_button.dart';
@@ -17,9 +17,8 @@ class InventoryShoppingListPage extends ConsumerWidget {
       suggestions: ref.watch(inventoryShoppingSuggestionsWithPlanProvider),
       suggestionsError: ShoppingSuggestionsRetryButton(
         onRetry: () => ref
-          ..invalidate(inventoryShoppingStockProvider)
           ..invalidate(openPlansProvider)
-          ..invalidate(inventoryQuickEatItemsProvider),
+          ..invalidate(inventoryItemsProvider),
       ),
     );
   }

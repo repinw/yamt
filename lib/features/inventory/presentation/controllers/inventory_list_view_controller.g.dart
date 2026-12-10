@@ -116,4 +116,4 @@ final class InventoryListContentProvider
 }
 
 String _$inventoryListContentHash() =>
-    r'689b67c083e078b052b77f27b3fdf4e96a7af889';
+    r'd3c51efb7912472781fa563637efd24242ddffae';

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
+import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/data/'
     'global_barcode_candidate_repository.dart';
 import 'package:yamt/features/inventory/data/global_food_item_repository.dart';
@@ -12,6 +13,8 @@ import 'package:yamt/features/inventory/domain/global_food_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/'
     'inventory_receipt_manual_product_models.dart';
+import 'package:yamt/features/inventory/presentation/controllers/'
+    'inventory_items_controller.dart';
 import 'package:yamt/features/inventory/presentation/controllers/'
     'manual_product_save_controller.dart';
 import 'package:yamt/features/inventory/presentation/models/'
@@ -150,6 +153,27 @@ void main() {
     expect(outcome.item, isNotNull);
     expect(inventory.items.map((stored) => stored.id), [outcome.item!.id]);
     expect(inventory.items.single.name, 'Muesli');
+  });
+
+  test('keeps the Vorrat list and its writer alive until the item '
+      'is written', () async {
+    final inventory = _MemoryInventory([])..holdAppend = Completer<void>();
+    final container = containerOf(inventory);
+
+    // Nothing listens, as on the page that leaves right after the save.
+    final saving = saveWith(container);
+    await pumpEventQueue();
+
+    expect(inventory.appendCalls, 1);
+    expect(container.read(inventoryItemsProvider.exists), isTrue);
+    expect(container.read(inventoryItemsControllerProvider.exists), isTrue);
+
+    inventory.holdAppend!.complete();
+    final outcome = await saving;
+    await pumpEventQueue();
+
+    expect(outcome.status, InventoryManualProductSaveStatus.saved);
+    expect(inventory.items.map((stored) => stored.id), [outcome.item!.id]);
   });
 
   test('applies adjustItem before the only write', () async {
@@ -319,6 +343,9 @@ class _MemoryInventory with InventoryItemWholeListWrites {
   bool appendSucceeds = true;
   bool watchFails = false;
 
+  /// Holds each append open until completed, when set.
+  Completer<void>? holdAppend;
+
   /// How often a Vorrat controller started watching.
   int watches = 0;
 
@@ -342,6 +369,7 @@ class _MemoryInventory with InventoryItemWholeListWrites {
   @override
   Future<bool> appendAll(List<InventoryItem> next) async {
     appendCalls++;
+    await holdAppend?.future;
     if (!appendSucceeds) return false;
     items = [...items, ...next];
     return true;

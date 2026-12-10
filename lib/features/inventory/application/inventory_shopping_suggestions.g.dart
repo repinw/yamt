@@ -8,53 +8,6 @@ part of 'inventory_shopping_suggestions.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Live stock input owned by inventory.
-
-@ProviderFor(inventoryShoppingStock)
-final inventoryShoppingStockProvider = InventoryShoppingStockProvider._();
-
-/// Live stock input owned by inventory.
-
-final class InventoryShoppingStockProvider
-    extends
-        $FunctionalProvider<
-          AsyncValue<List<InventoryItem>>,
-          List<InventoryItem>,
-          Stream<List<InventoryItem>>
-        >
-    with
-        $FutureModifier<List<InventoryItem>>,
-        $StreamProvider<List<InventoryItem>> {
-  /// Live stock input owned by inventory.
-  InventoryShoppingStockProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'inventoryShoppingStockProvider',
-        isAutoDispose: true,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$inventoryShoppingStockHash();
-
-  @$internal
-  @override
-  $StreamProviderElement<List<InventoryItem>> $createElement(
-    $ProviderPointer pointer,
-  ) => $StreamProviderElement(pointer);
-
-  @override
-  Stream<List<InventoryItem>> create(Ref ref) {
-    return inventoryShoppingStock(ref);
-  }
-}
-
-String _$inventoryShoppingStockHash() =>
-    r'1993b1c6398648a54e67959730f5c6c9e54bf2c3';
-
 /// Adapts inventory facts to the shopping feature's public suggestion model.
 
 @ProviderFor(inventoryShoppingSuggestions)
@@ -108,7 +61,7 @@ final class InventoryShoppingSuggestionsProvider
 }
 
 String _$inventoryShoppingSuggestionsHash() =>
-    r'c38cb70171abf04a1df05460f4a8c158d7c594ae';
+    r'9b9a5e273d5b4ab59f2fbc4ded02d2f7850badd7';
 
 /// The stock suggestions with what the plans need in front
 /// ([shoppingSuggestionsWithPlan]). A failure of the plans fails the whole
@@ -233,4 +186,4 @@ final class InventoryShoppingPlanNeedGroupsProvider
 }
 
 String _$inventoryShoppingPlanNeedGroupsHash() =>
-    r'a83f14405acc26c754d779cdc071a90b7a161b5e';
+    r'01c0de8aa51684e338f6a424ef3d1785f0a71111';

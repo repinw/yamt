@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
+import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_stock_changes.dart';
 import 'package:yamt/features/inventory/domain/inventory_receipt_manual_product_models.dart';
@@ -131,7 +132,7 @@ abstract final class InventoryItemHubFlow {
   // items stay as the hub showed them.
   static InventoryItem _current(WidgetRef ref, InventoryItem item) {
     if (item.productSnapshot.aiEstimate == null) return item;
-    final items = ref.read(inventoryItemsControllerProvider).value;
+    final items = ref.read(inventoryItemsProvider).value;
     return findInventoryItem(items ?? const [], item.id) ?? item;
   }
 

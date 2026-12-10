@@ -3,13 +3,11 @@ import 'dart:developer' show log;
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/utils/serialized_mutation_queue.dart';
-import 'package:yamt/features/household/application/household_scope_provider.dart';
-import 'package:yamt/features/household/application/household_scoped_list_feed.dart';
 import 'package:yamt/features/inventory/application/inventory_item_discard_service.dart';
 import 'package:yamt/features/inventory/application/inventory_item_edit_service.dart';
 import 'package:yamt/features/inventory/application/inventory_item_mutation_service.dart';
 import 'package:yamt/features/inventory/application/inventory_item_writer.dart';
-import 'package:yamt/features/inventory/application/inventory_old_rows_migration.dart';
+import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/application/'
     'inventory_pending_consumption_store.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
@@ -29,53 +27,22 @@ part 'inventory_items_controller.g.dart';
 
 const _controllerLogName = 'InventoryItemsController';
 
-/// Defines inventory items controller.
+/// Writes the Vorrat items and keeps the undo state of a delete. The list
+/// itself is [InventoryItems]; this controller keeps it alive and lays what
+/// it wrote over it.
 @riverpod
 class InventoryItemsController extends _$InventoryItemsController {
-  StreamSubscription<InventoryPendingConsumptionFinalized>?
-  _pendingFinalizationSubscription;
   final _mutationQueue = SerializedMutationQueue();
   ({DeletedInventoryItem deleted, int generation})? _pendingDeletedItem;
-  late final _feed = HouseholdScopedListFeed<InventoryItem>(
-    ref: () => ref,
-    watch: () => ref.read(inventoryItemRepositoryProvider).watchAll(),
-    setState: (next) => state = next,
-    logName: _controllerLogName,
-    recoveryMessage:
-        'Rebuilding inventory stream after household access changed.',
-  );
 
   @override
-  FutureOr<List<InventoryItem>> build() async {
-    ref
-      ..watch(householdDataOwnerUserIdProvider)
-      ..watch(inventoryItemRepositoryProvider)
-      ..onDispose(() {
-        unawaited(_feed.close());
-        unawaited(
-          _pendingFinalizationSubscription?.cancel() ?? Future<void>.value(),
-        );
-      });
-    _pendingFinalizationSubscription ??= ref
-        .watch(inventoryPendingConsumptionStoreProvider)
-        .finalizations
-        .listen((event) {
-          final items = _feed.items;
-          final next = items == null ? null : event.applyTo(items);
-          if (next != null) {
-            _feed.publish(next);
-          }
-        });
-    await waitForHouseholdDataOwnerProfile(ref);
-    if (!ref.mounted) return const <InventoryItem>[];
-    ref.watch(activeHouseholdIdProvider);
-    final loaded = _feed.start();
-    unawaited(migrateOldInventoryRows(ref, loaded));
-    return await loaded;
+  void build() {
+    // Kept so the list outlives a single write and the undo state below
+    // stays in step with it; the list's changes need no rebuild here.
+    ref.listen(inventoryItemsProvider, (_, _) {});
   }
 
-  /// Refresh.
-  Future<void> refresh() => _feed.refresh();
+  InventoryItems get _list => ref.read(inventoryItemsProvider.notifier);
 
   InventoryItemMutationService get _mutations =>
       ref.read(inventoryItemMutationServiceProvider);
@@ -100,18 +67,19 @@ class InventoryItemsController extends _$InventoryItemsController {
         stackTrace: stackTrace,
       ),
       operation: () async {
-        final generation = _feed.generation;
+        final list = _list;
+        final generation = list.generation();
         final repository = ref.read(inventoryItemRepositoryProvider);
         final items = await repository.readAllForChange();
         if (!ref.mounted) {
           return fallback;
         }
         final (:result, :written) = await change(items);
-        final current = _feed.items;
+        final current = list.latest();
         if (written != null &&
             current != null &&
-            generation == _feed.generation) {
-          _feed.publish(
+            generation == list.generation()) {
+          list.publish(
             applyInventoryItemChanges(
               current: current,
               previous: items,
@@ -132,7 +100,7 @@ class InventoryItemsController extends _$InventoryItemsController {
       (items) => _mutations.delete(items, itemId),
     );
     if (deleted != null) {
-      _pendingDeletedItem = (deleted: deleted, generation: _feed.generation);
+      _pendingDeletedItem = (deleted: deleted, generation: _list.generation());
     }
     return deleted != null;
   }
@@ -141,7 +109,7 @@ class InventoryItemsController extends _$InventoryItemsController {
   Future<bool> undoLastDeletedItem() async {
     final pending = _pendingDeletedItem;
     // A household switch or refresh since the delete starts a new list.
-    if (pending == null || pending.generation != _feed.generation) {
+    if (pending == null || pending.generation != _list.generation()) {
       return false;
     }
     final restored = await _mutate(
@@ -287,11 +255,12 @@ class InventoryItemsController extends _$InventoryItemsController {
     if (amount < 1) return Future<PendingInventoryConsumption?>.value();
     return _mutate(null, (items) async {
       final pendings = ref.read(inventoryPendingConsumptionStoreProvider);
-      final visible = state.asData?.value ?? items;
+      final list = _list;
+      final visible = ref.read(inventoryItemsProvider).asData?.value ?? items;
       final item = findInventoryItem(visible, itemId);
       final draft = item == null ? null : pendings.stage(item, amount);
-      if (_feed.items case final current?) {
-        _feed.publish(current);
+      if (list.latest() case final current?) {
+        list.publish(current);
       }
       return (result: draft, written: null);
     });

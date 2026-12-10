@@ -7,11 +7,12 @@ import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/features/cookbook_new/presentation/cooked_meal_page.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'cooked_meal_header.dart';
-import 'package:yamt/features/inventory/application/'
-    'inventory_quick_eat_data_providers.dart';
+import 'package:yamt/features/inventory/application/prepared_meals.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_component.dart';
 import 'package:yamt/l10n/app_localizations.dart';
+
+import '../../../helpers/fake_vorrat_lists.dart';
 
 void main() {
   testWidgets('a meal cooked on another device closes the page and says so', (
@@ -22,7 +23,9 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          inventoryQuickEatMealsProvider.overrideWith((ref) => meals.stream),
+          preparedMealsProvider.overrideWith(
+            () => FakePreparedMeals(meals.stream),
+          ),
         ],
         child: MaterialApp(
           locale: const Locale('en'),
@@ -61,8 +64,8 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          inventoryQuickEatMealsProvider.overrideWith(
-            (ref) => Stream.value(const <PreparedMeal>[]),
+          preparedMealsProvider.overrideWith(
+            () => FakePreparedMeals(Stream.value(const <PreparedMeal>[])),
           ),
         ],
         child: const MaterialApp(

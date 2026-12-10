@@ -2,7 +2,7 @@ import 'package:collection/collection.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/features/cookbook_new/domain/recipe_ingredient_lines.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/cookbook_controller.dart';
-import 'package:yamt/features/inventory/application/inventory_quick_eat_data_providers.dart';
+import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_inventory_math.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/recipe_estimate.dart';
@@ -49,7 +49,7 @@ RecipePortion? recipePortion(Ref ref, String recipeId) {
       ? const <String, InventoryItem>{}
       : {
           for (final item
-              in ref.watch(inventoryQuickEatItemsProvider).value ??
+              in ref.watch(inventoryItemsProvider).value ??
                   const <InventoryItem>[])
             item.id: item,
         };

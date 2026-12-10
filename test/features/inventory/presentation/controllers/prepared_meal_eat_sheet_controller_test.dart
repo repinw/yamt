@@ -4,8 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
-import 'package:yamt/features/inventory/application/'
-    'inventory_quick_eat_data_providers.dart';
+import 'package:yamt/features/inventory/application/prepared_meals.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_eat_calculator.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_rules.dart';
@@ -15,6 +14,7 @@ import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'prepared_meal_eat_sheet_texts.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
+import '../../../../helpers/fake_vorrat_lists.dart';
 import '../../../../support/prepared_meal_test_data.dart';
 
 final _now = DateTime(2026, 5, 13, 19, 5);
@@ -24,8 +24,8 @@ _setUp(PreparedMeal meal) {
   final container = ProviderContainer(
     overrides: [
       clockProvider.overrideWithValue(() => _now),
-      inventoryQuickEatMealsProvider.overrideWith(
-        (ref) => Stream.value(const <PreparedMeal>[]),
+      preparedMealsProvider.overrideWith(
+        () => FakePreparedMeals(Stream.value(const <PreparedMeal>[])),
       ),
     ],
   );
@@ -50,7 +50,7 @@ _setUpFollowing(PreparedMeal opened, List<PreparedMeal> stored) async {
   final container = ProviderContainer(
     overrides: [
       clockProvider.overrideWithValue(() => _now),
-      inventoryQuickEatMealsProvider.overrideWith((ref) => meals.stream),
+      preparedMealsProvider.overrideWith(() => FakePreparedMeals(meals.stream)),
     ],
   );
   addTearDown(container.dispose);

@@ -5,7 +5,8 @@ import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/cookbook_new/domain/cookbook_overview.dart';
 import 'package:yamt/features/inventory/application/ingredient_inventory_matcher.dart';
-import 'package:yamt/features/inventory/application/inventory_quick_eat_data_providers.dart';
+import 'package:yamt/features/inventory/application/inventory_items.dart';
+import 'package:yamt/features/inventory/application/prepared_meals.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_template_repository.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/recipes/application/cook_run_providers.dart';
@@ -28,10 +29,8 @@ class CookbookController extends _$CookbookController {
     final runsFuture = ref.watch(cookRunsProvider.future)..ignore();
     final templatesFuture = ref.watch(cookbookTemplatesProvider.future)
       ..ignore();
-    final mealsFuture = ref.watch(inventoryQuickEatMealsProvider.future)
-      ..ignore();
-    final itemsFuture = ref.watch(inventoryQuickEatItemsProvider.future)
-      ..ignore();
+    final mealsFuture = ref.watch(preparedMealsProvider.future)..ignore();
+    final itemsFuture = ref.watch(inventoryItemsProvider.future)..ignore();
     final userId = ref.watch(authStateChangesProvider).asData?.value?.uid;
     final now = ref.watch(clockProvider)();
     final runs = await runsFuture;
@@ -63,8 +62,8 @@ class CookbookController extends _$CookbookController {
     ref
       ..invalidate(cookRunsProvider)
       ..invalidate(cookbookTemplatesProvider)
-      ..invalidate(inventoryQuickEatMealsProvider)
-      ..invalidate(inventoryQuickEatItemsProvider);
+      ..invalidate(preparedMealsProvider)
+      ..invalidate(inventoryItemsProvider);
   }
 
   /// Removes the saved Vorlage or recipe [template] from the Kochbuch. Its

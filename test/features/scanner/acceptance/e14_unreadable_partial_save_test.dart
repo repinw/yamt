@@ -100,29 +100,27 @@ void main() {
     },
   );
 
-  testWidgets(
-    'E14: the saved items stay: 3 items stay, draft gone',
-    (tester) async {
-      final (:h, :rig, :draft) = await partial(tester);
+  testWidgets('E14: the saved items stay: 3 items stay, draft gone', (
+    tester,
+  ) async {
+    final (:h, :rig, :draft) = await partial(tester);
 
-      await h.discardAndConfirm(tester, draft.id);
+    await h.discardAndConfirm(tester, draft.id);
 
-      expect(h.drafts.current('u1'), isEmpty);
-      expect(h.drafts.discarded, [draft.id]);
-      expect(rig.inventory.items, hasLength(4));
-    },
-  );
+    expect(h.drafts.current('u1'), isEmpty);
+    expect(h.drafts.discarded, [draft.id]);
+    expect(rig.inventory.items, hasLength(4));
+  });
 
-  testWidgets(
-    'E14: the saved items go: only the 3 are removed, draft gone',
-    (tester) async {
-      final (:h, :rig, :draft) = await partial(tester);
+  testWidgets('E14: the saved items go: only the 3 are removed, draft gone', (
+    tester,
+  ) async {
+    final (:h, :rig, :draft) = await partial(tester);
 
-      await h.discardAndConfirm(tester, draft.id, keepSaved: false);
+    await h.discardAndConfirm(tester, draft.id, keepSaved: false);
 
-      expect(h.drafts.current('u1'), isEmpty);
-      expect(h.drafts.discarded, [draft.id]);
-      expect(rig.inventory.items.map((i) => i.name), ['Reis']);
-    },
-  );
+    expect(h.drafts.current('u1'), isEmpty);
+    expect(h.drafts.discarded, [draft.id]);
+    expect(rig.inventory.items.map((i) => i.name), ['Reis']);
+  });
 }

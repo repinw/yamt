@@ -7,10 +7,11 @@ import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_day_dashboard_controller.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_plan_details_controller.dart';
-import 'package:yamt/features/inventory/application/inventory_quick_eat_data_providers.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_diary_entry.dart';
+import 'package:yamt/features/inventory/application/prepared_meals.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 
+import '../../../../helpers/fake_vorrat_lists.dart';
 import '../../support/diary_dashboard_test_support.dart';
 
 PreparedMeal _meal({int total = 3, num remaining = 3}) => PreparedMeal(
@@ -43,7 +44,7 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         clockProvider.overrideWithValue(() => DateTime(2026, 10, 5, 13)),
-        inventoryQuickEatMealsProvider.overrideWith((ref) => meals),
+        preparedMealsProvider.overrideWith(() => FakePreparedMeals(meals)),
         diaryDayDashboardControllerProvider(planDay).overrideWithValue(
           diaryDashboardLoadedStateForTest(
             selectedDay: planDay,
@@ -180,8 +181,8 @@ void main() {
       container = ProviderContainer(
         overrides: [
           clockProvider.overrideWithValue(() => DateTime(2026, 10, 5, 13)),
-          inventoryQuickEatMealsProvider.overrideWith(
-            (ref) => Stream.value([meal]),
+          preparedMealsProvider.overrideWith(
+            () => FakePreparedMeals(Stream.value([meal])),
           ),
           diaryDayDashboardControllerProvider(planDay).overrideWith(() => day),
         ],

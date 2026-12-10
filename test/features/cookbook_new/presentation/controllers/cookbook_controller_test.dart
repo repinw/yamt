@@ -7,8 +7,8 @@ import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/cookbook_new/domain/cookbook_overview.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/'
     'cookbook_controller.dart';
-import 'package:yamt/features/inventory/application/'
-    'inventory_quick_eat_data_providers.dart';
+import 'package:yamt/features/inventory/application/inventory_items.dart';
+import 'package:yamt/features/inventory/application/prepared_meals.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_repository.dart';
 import 'package:yamt/features/inventory/data/'
     'prepared_meal_template_repository.dart';
@@ -22,6 +22,7 @@ import '../../../../helpers/fake_cook_run_repository.dart';
 import '../../../../helpers/fake_prepared_meal_repository.dart';
 import '../../../../helpers/fake_prepared_meal_template_repository.dart';
 import '../../../../helpers/fake_signed_in_user.dart';
+import '../../../../helpers/fake_vorrat_lists.dart';
 import '../../../../support/prepared_meal_test_data.dart';
 import '../../../recipes/cook_run_fixtures.dart';
 
@@ -53,8 +54,12 @@ ProviderContainer _container({
         FakeCookRunRepository(runs: runs),
       ),
       cookbookTemplatesProvider.overrideWith((ref) => Stream.value(templates)),
-      inventoryQuickEatMealsProvider.overrideWith((ref) => Stream.value(meals)),
-      inventoryQuickEatItemsProvider.overrideWith((ref) => Stream.value(items)),
+      preparedMealsProvider.overrideWith(
+        () => FakePreparedMeals(Stream.value(meals)),
+      ),
+      inventoryItemsProvider.overrideWith(
+        () => FakeInventoryItems(Stream.value(items)),
+      ),
     ],
   );
   addTearDown(container.dispose);
@@ -75,8 +80,8 @@ ProviderContainer _repositoryContainer({
       cookRunRepositoryProvider.overrideWithValue(FakeCookRunRepository()),
       preparedMealTemplateRepositoryProvider.overrideWithValue(templates),
       preparedMealRepositoryProvider.overrideWithValue(meals),
-      inventoryQuickEatItemsProvider.overrideWith(
-        (ref) => Stream.value(const <InventoryItem>[]),
+      inventoryItemsProvider.overrideWith(
+        () => FakeInventoryItems(Stream.value(const <InventoryItem>[])),
       ),
     ],
   );

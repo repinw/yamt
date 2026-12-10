@@ -51,10 +51,7 @@ void main() {
     final l10n = AppLocalizations.of(
       tester.element(find.byType(RecipeEditorPage)),
     )!;
-    expect(
-      find.text(l10n.recipeEditorSharedKicker),
-      findsOneWidget,
-    );
+    expect(find.text(l10n.recipeEditorSharedKicker), findsOneWidget);
     expect(harness.importer.imported, isEmpty);
   });
 

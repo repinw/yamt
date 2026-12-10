@@ -7,16 +7,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/widgets/app_snack_bar_view.dart';
 import 'package:yamt/core/widgets/graphit_stock_bar.dart';
+import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/application/inventory_plan_demand_provider.dart';
+import 'package:yamt/features/inventory/application/prepared_meals.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_plan_demand.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_component.dart';
-import 'package:yamt/features/inventory/presentation/controllers/'
-    'inventory_items_controller.dart';
-import 'package:yamt/features/inventory/presentation/controllers/'
-    'prepared_meals_controller.dart';
 import 'package:yamt/features/inventory/presentation/inventory_page.dart';
 import 'package:yamt/features/inventory/presentation/models/'
     'inventory_item_sort_mode.dart';
@@ -39,7 +37,7 @@ import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_list_controller.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-class _StaticInventoryItemsController extends InventoryItemsController {
+class _StaticInventoryItems extends InventoryItems {
   @override
   Future<List<InventoryItem>> build() async => [
     _food('skyr', 'Skyr', left: 1000, full: 1000),
@@ -62,7 +60,7 @@ final _chili = PreparedMeal(
   pendingRecipeIngredients: const ['Reis'],
 );
 
-class _StaticPreparedMealsController extends PreparedMealsController {
+class _StaticPreparedMeals extends PreparedMeals {
   @override
   FutureOr<List<PreparedMeal>> build() => [_chili];
 }
@@ -127,12 +125,8 @@ InventoryItem _food(
 Widget _buildHarness() {
   final container = ProviderContainer(
     overrides: [
-      inventoryItemsControllerProvider.overrideWith(
-        _StaticInventoryItemsController.new,
-      ),
-      preparedMealsControllerProvider.overrideWith(
-        _StaticPreparedMealsController.new,
-      ),
+      inventoryItemsProvider.overrideWith(_StaticInventoryItems.new),
+      preparedMealsProvider.overrideWith(_StaticPreparedMeals.new),
       preparedMealRepositoryProvider.overrideWithValue(
         _StaticPreparedMealRepository(),
       ),

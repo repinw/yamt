@@ -2,14 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/'
     'recipe_line_states.dart';
-import 'package:yamt/features/inventory/application/'
-    'inventory_quick_eat_data_providers.dart';
+import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/recipes/application/cook_run_providers.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_line.dart';
 
+import '../../../../helpers/fake_vorrat_lists.dart';
 import '../../../kochmodus/kochmodus_fixtures.dart';
 import '../../../recipes/cook_run_fixtures.dart';
 
@@ -33,16 +33,18 @@ Future<Map<int, RecipeLineState>?> _states({
   final container = ProviderContainer(
     overrides: [
       cookRunsProvider.overrideWith((ref) => Stream.value(runs)),
-      inventoryQuickEatItemsProvider.overrideWith((ref) => Stream.value(items)),
+      inventoryItemsProvider.overrideWith(
+        () => FakeInventoryItems(Stream.value(items)),
+      ),
     ],
   );
   addTearDown(container.dispose);
   // Keep the provider alive while its inputs load.
   container
     ..listen(recipeLineStatesProvider('t1'), (_, _) {})
-    ..listen(inventoryQuickEatItemsProvider, (_, _) {});
+    ..listen(inventoryItemsProvider, (_, _) {});
   await container.read(recipeCookRunProvider('t1').future);
-  await container.read(inventoryQuickEatItemsProvider.future);
+  await container.read(inventoryItemsProvider.future);
   final states = container.read(recipeLineStatesProvider('t1'));
   return states;
 }

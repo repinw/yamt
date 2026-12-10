@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/domain/eat_selection.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
+import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
 import 'package:yamt/features/inventory/domain/'
@@ -39,9 +40,14 @@ Future<bool> completeInventoryManualAddEatFlow({
 
   final container = ProviderScope.containerOf(context, listen: false);
   final inventorySubscription = container.listen(
-    inventoryItemsControllerProvider.future,
+    inventoryItemsProvider.future,
     (previous, next) {},
     fireImmediately: true,
+  );
+  // The writer stays until the eat is saved.
+  final writerSubscription = container.listen(
+    inventoryItemsControllerProvider,
+    (_, _) {},
   );
   try {
     final inventoryReady = inventorySubscription.read();
@@ -98,6 +104,7 @@ Future<bool> completeInventoryManualAddEatFlow({
     }
     return false;
   } finally {
+    writerSubscription.close();
     inventorySubscription.close();
   }
 }

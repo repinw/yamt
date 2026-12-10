@@ -8,7 +8,8 @@ import 'package:yamt/features/calories/application/calorie_overview_revision_pro
 import 'package:yamt/features/calories/data/planned_entry_repository.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/domain/diary_day_window.dart';
-import 'package:yamt/features/inventory/application/inventory_quick_eat_data_providers.dart';
+import 'package:yamt/features/inventory/application/inventory_items.dart';
+import 'package:yamt/features/inventory/application/prepared_meals.dart';
 import 'package:yamt/features/inventory/application/template_plan_entry.dart';
 import 'package:yamt/features/inventory/application/template_plan_unstocked_ingredients.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_template_repository.dart';
@@ -42,8 +43,8 @@ Stream<List<PreparedMeal>> planTemplates(Ref ref) =>
 @riverpod
 Future<InventoryPlanDemand> openPlanDemand(Ref ref) async {
   // Start the loads before awaiting one, so they run side by side.
-  final items = ref.watch(inventoryQuickEatItemsProvider.future)..ignore();
-  final meals = ref.watch(inventoryQuickEatMealsProvider.future)..ignore();
+  final items = ref.watch(inventoryItemsProvider.future)..ignore();
+  final meals = ref.watch(preparedMealsProvider.future)..ignore();
   final plans = ref.watch(openPlansProvider.future)..ignore();
   final templates = ref.watch(planTemplatesProvider.future)..ignore();
   final reservations = ref.watch(cookRunReservationsProvider.future)..ignore();

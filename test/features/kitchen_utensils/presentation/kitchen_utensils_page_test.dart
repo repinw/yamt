@@ -11,7 +11,8 @@ import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/cookbook_new/presentation/cookbook_page.dart';
 import 'package:yamt/features/household/application/household_scope_provider.dart';
-import 'package:yamt/features/inventory/application/inventory_quick_eat_data_providers.dart';
+import 'package:yamt/features/inventory/application/inventory_items.dart';
+import 'package:yamt/features/inventory/application/prepared_meals.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_image_picker.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_recipe_importer.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_template_repository.dart';
@@ -30,6 +31,7 @@ import 'package:yamt/features/recipes/data/cook_run_repository.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../../helpers/fake_cook_run_repository.dart';
+import '../../../helpers/fake_vorrat_lists.dart';
 import '../../../helpers/root_navigator_test_utils.dart';
 import '../../../support/fake_prepared_meal_image_picker.dart';
 
@@ -220,11 +222,11 @@ Widget _buildCookbookHarness({
       preparedMealImagePickerProvider.overrideWithValue(
         FakePreparedMealImagePicker(),
       ),
-      inventoryQuickEatItemsProvider.overrideWith(
-        (ref) => Stream.value(const <InventoryItem>[]),
+      inventoryItemsProvider.overrideWith(
+        () => FakeInventoryItems(Stream.value(const <InventoryItem>[])),
       ),
-      inventoryQuickEatMealsProvider.overrideWith(
-        (ref) => Stream.value(const <PreparedMeal>[]),
+      preparedMealsProvider.overrideWith(
+        () => FakePreparedMeals(Stream.value(const <PreparedMeal>[])),
       ),
     ],
   );

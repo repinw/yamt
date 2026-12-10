@@ -31,12 +31,14 @@ import 'package:yamt/features/diary/presentation/widgets/diary_plan_days_sheet.d
 import 'package:yamt/features/inventory/application/inventory_plan_demand_provider.dart';
 import 'package:yamt/features/inventory/application/inventory_quick_eat_data_providers.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_diary_entry.dart';
+import 'package:yamt/features/inventory/application/prepared_meals.dart';
 import 'package:yamt/features/inventory/domain/inventory_plan_demand.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_meal_portions_row.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_when_menu.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
+import '../../../../helpers/fake_vorrat_lists.dart';
 import '../../../../helpers/memory_app_preferences.dart';
 import '../../../calories/support/fake_planned_entry_repository.dart';
 import '../../support/diary_dashboard_test_support.dart';
@@ -475,8 +477,8 @@ void main() {
       plannedEntries: [plan],
       overrides: [
         plannedEntryRepositoryProvider.overrideWithValue(repository),
-        inventoryQuickEatMealsProvider.overrideWith(
-          (ref) => Stream.value([meal]),
+        preparedMealsProvider.overrideWith(
+          () => FakePreparedMeals(Stream.value([meal])),
         ),
       ],
     );
@@ -550,8 +552,8 @@ void main() {
       ],
       plannedEntries: [plan],
       overrides: [
-        inventoryQuickEatMealsProvider.overrideWith(
-          (ref) => Stream.value([meal]),
+        preparedMealsProvider.overrideWith(
+          () => FakePreparedMeals(Stream.value([meal])),
         ),
       ],
     );

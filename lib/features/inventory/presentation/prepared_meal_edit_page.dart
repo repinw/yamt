@@ -7,6 +7,7 @@ import 'package:yamt/core/constants/app_food_label_constants.dart';
 import 'package:yamt/core/data/local_image_asset_ref.dart';
 import 'package:yamt/core/data/local_image_store_provider.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/domain/eat_meal_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
@@ -14,7 +15,6 @@ import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_rows.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_rules.dart';
 import 'package:yamt/features/inventory/presentation/controllers/inventory_item_combine_controller.dart';
-import 'package:yamt/features/inventory/presentation/controllers/inventory_items_controller.dart';
 import 'package:yamt/features/inventory/presentation/inventory_amount_unit_l10n.dart';
 import 'package:yamt/features/inventory/presentation/inventory_combine_pick_page.dart';
 import 'package:yamt/features/inventory/presentation/models/inventory_list_entry.dart';
@@ -91,7 +91,7 @@ class _PreparedMealEditPageState extends ConsumerState<PreparedMealEditPage>
   @override
   void initState() {
     super.initState();
-    final items = ref.read(inventoryItemsControllerProvider).value ?? [];
+    final items = ref.read(inventoryItemsProvider).value ?? [];
     _rows = [
       for (final component in _meal.components)
         PreparedMealEditRow.ofComponent(
@@ -247,7 +247,7 @@ class _PreparedMealEditPageState extends ConsumerState<PreparedMealEditPage>
 
   /// Picks more foods from the stock; each joins with its default amount.
   Future<void> _add() async {
-    final items = ref.read(inventoryItemsControllerProvider).value ?? [];
+    final items = ref.read(inventoryItemsProvider).value ?? [];
     final picked = await showInventoryCombinePickPage(
       context,
       candidates: inventoryMealCandidates(

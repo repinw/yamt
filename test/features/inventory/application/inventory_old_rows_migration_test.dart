@@ -7,9 +7,9 @@ import 'package:yamt/core/data/app_version_config_repository.dart';
 import 'package:yamt/core/data/payload_cipher.dart';
 import 'package:yamt/core/domain/app_update_status.dart';
 import 'package:yamt/core/provider/session_shutdown_controller.dart';
+import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
-import 'package:yamt/features/inventory/presentation/controllers/inventory_items_controller.dart';
 
 const _household = 'household-1';
 
@@ -169,8 +169,8 @@ Future<ProviderContainer> _open(
     ],
   );
   addTearDown(container.dispose);
-  container.listen(inventoryItemsControllerProvider, (_, _) {});
-  await container.read(inventoryItemsControllerProvider.future);
+  container.listen(inventoryItemsProvider, (_, _) {});
+  await container.read(inventoryItemsProvider.future);
   for (var i = 0; i < 20; i++) {
     await Future<void>.delayed(const Duration(milliseconds: 10));
     await pumpEventQueue();
@@ -213,7 +213,7 @@ void main() {
     expect(setup.recording.updated.toSet(), stored.keys.toSet());
     expect(setup.recording.saved, isEmpty, reason: 'no whole-item write');
     expect(setup.recording.deletes, 0);
-    final inApp = container.read(inventoryItemsControllerProvider).value!;
+    final inApp = container.read(inventoryItemsProvider).value!;
     expect(inApp.firstWhere((i) => i.id == 'direct').neverStocked, isTrue);
     expect(inApp.firstWhere((i) => i.id == 'stocked').neverStocked, isFalse);
   });
@@ -279,7 +279,7 @@ void main() {
 
     final container = await _open(setup);
 
-    final inApp = container.read(inventoryItemsControllerProvider).value!;
+    final inApp = container.read(inventoryItemsProvider).value!;
     expect(inApp.map((i) => i.id).toSet(), {'direct', 'stocked'});
     final stored = await _stored(setup);
     expect(stored['direct']!.containsKey('never_stocked'), isFalse);
@@ -300,7 +300,7 @@ void main() {
 
     final container = await _open(setup);
 
-    final inApp = container.read(inventoryItemsControllerProvider).value!;
+    final inApp = container.read(inventoryItemsProvider).value!;
     expect(inApp.map((i) => i.id).toSet(), {'direct', 'stocked', 'left'});
     final stored = await _stored(setup);
     expect(setup.recording.updateCalls.toSet(), {'direct', 'stocked', 'left'});
@@ -377,8 +377,8 @@ void main() {
       setup.recording.beforeUpdate = (_) => release.future;
 
       final container = await _open(setup);
-      container.invalidate(inventoryItemsControllerProvider);
-      await container.read(inventoryItemsControllerProvider.future);
+      container.invalidate(inventoryItemsProvider);
+      await container.read(inventoryItemsProvider.future);
       for (var i = 0; i < 10; i++) {
         await Future<void>.delayed(const Duration(milliseconds: 10));
         await pumpEventQueue();

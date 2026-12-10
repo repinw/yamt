@@ -3,6 +3,7 @@ import 'dart:collection';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/application/inventory_pending_consumption_store.dart';
 import 'package:yamt/features/inventory/data/'
     'inventory_discard_event_repository.dart';
@@ -218,17 +219,14 @@ Future<void> _waitForItems(
   ProviderContainer container,
   bool Function(List<InventoryItem> items) predicate,
 ) async {
-  final currentItems = container
-      .read(inventoryItemsControllerProvider)
-      .asData
-      ?.value;
+  final currentItems = container.read(inventoryItemsProvider).asData?.value;
   if (currentItems != null && predicate(currentItems)) {
     return;
   }
 
   final ready = Completer<void>();
   late final ProviderSubscription<AsyncValue<List<InventoryItem>>> subscription;
-  subscription = container.listen(inventoryItemsControllerProvider, (_, next) {
+  subscription = container.listen(inventoryItemsProvider, (_, next) {
     final items = next.asData?.value;
     if (items == null || !predicate(items) || ready.isCompleted) {
       return;
@@ -242,10 +240,9 @@ Future<void> _waitForItems(
 ProviderSubscription<AsyncValue<List<InventoryItem>>> _keepControllerAlive(
   ProviderContainer container,
 ) {
-  return container.listen(
-    inventoryItemsControllerProvider,
-    (previous, next) {},
-  );
+  // The writer keeps the undo state; the list is what the tests read.
+  container.listen(inventoryItemsControllerProvider, (previous, next) {});
+  return container.listen(inventoryItemsProvider, (previous, next) {});
 }
 
 void main() {
@@ -263,7 +260,7 @@ void main() {
     final controllerSubscription = _keepControllerAlive(container);
     addTearDown(controllerSubscription.close);
 
-    final items = await container.read(inventoryItemsControllerProvider.future);
+    final items = await container.read(inventoryItemsProvider.future);
 
     expect(items, hasLength(1));
     expect(items.single.id, 'a');
@@ -289,11 +286,11 @@ void main() {
     final controllerSubscription = _keepControllerAlive(container);
     addTearDown(controllerSubscription.close);
 
-    await container.read(inventoryItemsControllerProvider.future);
+    await container.read(inventoryItemsProvider.future);
     phase = 1;
-    await container.read(inventoryItemsControllerProvider.notifier).refresh();
+    await container.read(inventoryItemsProvider.notifier).refresh();
 
-    final refreshed = container.read(inventoryItemsControllerProvider).value;
+    final refreshed = container.read(inventoryItemsProvider).value;
     expect(refreshed, isNotNull);
     expect(refreshed, hasLength(2));
   });
@@ -313,24 +310,18 @@ void main() {
     addTearDown(controllerSubscription.close);
 
     final realtimeUpdate = Completer<void>();
-    final subscription = container.listen(inventoryItemsControllerProvider, (
-      _,
-      next,
-    ) {
+    final subscription = container.listen(inventoryItemsProvider, (_, next) {
       if (next.asData?.value.length == 2 && !realtimeUpdate.isCompleted) {
         realtimeUpdate.complete();
       }
     }, fireImmediately: true);
     addTearDown(subscription.close);
 
-    await container.read(inventoryItemsControllerProvider.future);
+    await container.read(inventoryItemsProvider.future);
     repository.emitWatchItems(<InventoryItem>[_item('a'), _item('b')]);
     await realtimeUpdate.future.timeout(const Duration(seconds: 1));
 
-    final updated = container
-        .read(inventoryItemsControllerProvider)
-        .asData
-        ?.value;
+    final updated = container.read(inventoryItemsProvider).asData?.value;
     expect(updated, isNotNull);
     expect(updated, hasLength(2));
   });
@@ -350,22 +341,19 @@ void main() {
     addTearDown(controllerSubscription.close);
 
     final errorSeen = Completer<void>();
-    final subscription = container.listen(inventoryItemsControllerProvider, (
-      _,
-      next,
-    ) {
+    final subscription = container.listen(inventoryItemsProvider, (_, next) {
       if (next.hasError && !errorSeen.isCompleted) {
         errorSeen.complete();
       }
     });
     addTearDown(subscription.close);
 
-    await container.read(inventoryItemsControllerProvider.future);
+    await container.read(inventoryItemsProvider.future);
     final error = StateError('permission denied');
     repository.emitWatchError(error);
     await errorSeen.future.timeout(const Duration(seconds: 1));
 
-    final state = container.read(inventoryItemsControllerProvider);
+    final state = container.read(inventoryItemsProvider);
     expect(state.hasError, isTrue);
     expect(state.error, same(error));
   });
@@ -388,11 +376,11 @@ void main() {
       addTearDown(controllerSubscription.close);
 
       await expectLater(
-        container.read(inventoryItemsControllerProvider.future),
+        container.read(inventoryItemsProvider.future),
         throwsA(same(error)),
       );
 
-      final state = container.read(inventoryItemsControllerProvider);
+      final state = container.read(inventoryItemsProvider);
       expect(state.hasError, isTrue);
       expect(state.error, same(error));
     },
@@ -423,38 +411,29 @@ void main() {
     final controllerSubscription = _keepControllerAlive(container);
     addTearDown(controllerSubscription.close);
 
-    await container.read(inventoryItemsControllerProvider.future);
-    expect(
-      container.read(inventoryItemsControllerProvider).asData?.value,
-      hasLength(1),
-    );
+    await container.read(inventoryItemsProvider.future);
+    expect(container.read(inventoryItemsProvider).asData?.value, hasLength(1));
 
     signedIn = false;
     container.invalidate(inventoryItemRepositoryProvider);
     final itemsAfterLogout = await container.read(
-      inventoryItemsControllerProvider.future,
+      inventoryItemsProvider.future,
     );
 
     expect(itemsAfterLogout, isEmpty);
 
     signedInRepository.emitWatchItems(<InventoryItem>[_item('old')]);
     await _waitForItems(container, (items) => items.isEmpty);
-    expect(
-      container.read(inventoryItemsControllerProvider).asData?.value,
-      isEmpty,
-    );
+    expect(container.read(inventoryItemsProvider).asData?.value, isEmpty);
 
     signedOutRepository.emitWatchItems(<InventoryItem>[_item('new')]);
     await _waitForItems(
       container,
       (items) => items.length == 1 && items.single.id == 'new',
     );
+    expect(container.read(inventoryItemsProvider).asData?.value, hasLength(1));
     expect(
-      container.read(inventoryItemsControllerProvider).asData?.value,
-      hasLength(1),
-    );
-    expect(
-      container.read(inventoryItemsControllerProvider).asData?.value.single.id,
+      container.read(inventoryItemsProvider).asData?.value.single.id,
       'new',
     );
   });
@@ -484,21 +463,17 @@ void main() {
     final controllerSubscription = _keepControllerAlive(container);
     addTearDown(controllerSubscription.close);
 
-    await container.read(inventoryItemsControllerProvider.future);
+    await container.read(inventoryItemsProvider.future);
     usesSharedRepository = false;
     container.invalidate(inventoryItemRepositoryProvider);
 
-    final reloadedItems = await container.read(
-      inventoryItemsControllerProvider.future,
-    );
+    final reloadedItems = await container.read(inventoryItemsProvider.future);
     expect(reloadedItems, isEmpty);
 
     sharedRepository.emitWatchError(StateError('stale permission denied'));
     await Future<void>.delayed(const Duration(milliseconds: 1));
 
-    final stateAfterStaleError = container.read(
-      inventoryItemsControllerProvider,
-    );
+    final stateAfterStaleError = container.read(inventoryItemsProvider);
     expect(stateAfterStaleError.hasError, isFalse);
     expect(stateAfterStaleError.asData?.value, isEmpty);
   });
@@ -517,7 +492,7 @@ void main() {
     final controllerSubscription = _keepControllerAlive(container);
     addTearDown(controllerSubscription.close);
 
-    await container.read(inventoryItemsControllerProvider.future);
+    await container.read(inventoryItemsProvider.future);
     final deleted = await container
         .read(inventoryItemsControllerProvider.notifier)
         .deleteItem('a');
@@ -525,10 +500,7 @@ void main() {
     expect(deleted, isTrue);
     expect(repository.savedItems, hasLength(1));
     expect(repository.savedItems.single.id, 'b');
-    expect(
-      container.read(inventoryItemsControllerProvider).value,
-      hasLength(1),
-    );
+    expect(container.read(inventoryItemsProvider).value, hasLength(1));
   });
 
   test(
@@ -592,7 +564,7 @@ void main() {
     final controllerSubscription = _keepControllerAlive(container);
     addTearDown(controllerSubscription.close);
 
-    await container.read(inventoryItemsControllerProvider.future);
+    await container.read(inventoryItemsProvider.future);
     final deleted = await container
         .read(inventoryItemsControllerProvider.notifier)
         .deleteItem('b');
@@ -641,7 +613,7 @@ void main() {
     final controllerSubscription = _keepControllerAlive(container);
     addTearDown(controllerSubscription.close);
 
-    await container.read(inventoryItemsControllerProvider.future);
+    await container.read(inventoryItemsProvider.future);
     final deleteFuture = container
         .read(inventoryItemsControllerProvider.notifier)
         .deleteItem('a');
@@ -649,7 +621,7 @@ void main() {
     final deleted = await deleteFuture;
     expect(deleted, isFalse);
 
-    final itemsAfter = container.read(inventoryItemsControllerProvider).value;
+    final itemsAfter = container.read(inventoryItemsProvider).value;
     expect(itemsAfter, isNotNull);
     expect(itemsAfter, hasLength(2));
     expect(itemsAfter?.map((item) => item.id), containsAll(<String>['a', 'b']));
@@ -676,10 +648,10 @@ void main() {
       final controllerSubscription = _keepControllerAlive(container);
       addTearDown(controllerSubscription.close);
 
-      await container.read(inventoryItemsControllerProvider.future);
+      await container.read(inventoryItemsProvider.future);
       final shownLengths = <int>[];
       container.listen(
-        inventoryItemsControllerProvider,
+        inventoryItemsProvider,
         (_, next) => shownLengths.add(next.value?.length ?? -1),
       );
       final deleteFuture = container
@@ -691,7 +663,7 @@ void main() {
       // The list never showed the delete that failed.
       expect(shownLengths, isNot(contains(1)));
 
-      final itemsAfter = container.read(inventoryItemsControllerProvider).value;
+      final itemsAfter = container.read(inventoryItemsProvider).value;
       expect(itemsAfter, isNotNull);
       expect(itemsAfter, hasLength(2));
       expect(
@@ -723,7 +695,7 @@ void main() {
       final controllerSubscription = _keepControllerAlive(container);
       addTearDown(controllerSubscription.close);
 
-      await container.read(inventoryItemsControllerProvider.future);
+      await container.read(inventoryItemsProvider.future);
       final deleteA = container
           .read(inventoryItemsControllerProvider.notifier)
           .deleteItem('a');
@@ -734,7 +706,7 @@ void main() {
       expect(await deleteA, isFalse);
       expect(await deleteB, isTrue);
 
-      final finalItems = container.read(inventoryItemsControllerProvider).value;
+      final finalItems = container.read(inventoryItemsProvider).value;
       expect(finalItems, isNotNull);
       expect(finalItems, hasLength(1));
       expect(finalItems?.single.id, 'a');
@@ -755,7 +727,7 @@ void main() {
     final controllerSubscription = _keepControllerAlive(container);
     addTearDown(controllerSubscription.close);
 
-    await container.read(inventoryItemsControllerProvider.future);
+    await container.read(inventoryItemsProvider.future);
     final consumedAt = DateTime.parse('2026-02-20T12:00:00Z');
     final updated = await container
         .read(inventoryItemsControllerProvider.notifier)
@@ -769,10 +741,7 @@ void main() {
     expect(repository.savedItems, hasLength(1));
     expect(repository.savedItems.single.quantity, 1);
     expect(repository.savedItems.single.lastConsumedAt, consumedAt);
-    expect(
-      container.read(inventoryItemsControllerProvider).value,
-      hasLength(1),
-    );
+    expect(container.read(inventoryItemsProvider).value, hasLength(1));
   });
 
   test(
@@ -793,17 +762,14 @@ void main() {
       final controllerSubscription = _keepControllerAlive(container);
       addTearDown(controllerSubscription.close);
 
-      await container.read(inventoryItemsControllerProvider.future);
+      await container.read(inventoryItemsProvider.future);
       final pendingConsumption = await container
           .read(inventoryItemsControllerProvider.notifier)
           .stagePendingConsumption('a', 2);
 
       expect(pendingConsumption, isNotNull);
       expect(pendingConsumption?.amount, 2);
-      expect(
-        container.read(inventoryItemsControllerProvider).value?.single.quantity,
-        3,
-      );
+      expect(container.read(inventoryItemsProvider).value?.single.quantity, 3);
       expect(repository.savedItems, isEmpty);
     },
   );
@@ -821,7 +787,7 @@ void main() {
     addTearDown(container.dispose);
     final controllerSubscription = _keepControllerAlive(container);
     addTearDown(controllerSubscription.close);
-    await container.read(inventoryItemsControllerProvider.future);
+    await container.read(inventoryItemsProvider.future);
     final pending = await container
         .read(inventoryItemsControllerProvider.notifier)
         .stagePendingConsumption('a', 2);
@@ -837,7 +803,7 @@ void main() {
           consumedAt: consumedAt,
         );
 
-    final item = container.read(inventoryItemsControllerProvider).value?.single;
+    final item = container.read(inventoryItemsProvider).value?.single;
     expect(item?.quantity, 1);
     expect(item?.lastConsumedAt, consumedAt);
     expect(repository.savedItems, isEmpty);
@@ -864,7 +830,7 @@ void main() {
     final controllerSubscription = _keepControllerAlive(container);
     addTearDown(controllerSubscription.close);
 
-    await container.read(inventoryItemsControllerProvider.future);
+    await container.read(inventoryItemsProvider.future);
     final eatFuture = container
         .read(inventoryItemsControllerProvider.notifier)
         .eatItemDetailed('a', 1);
@@ -872,7 +838,7 @@ void main() {
     final updated = await eatFuture;
     expect(updated, isNull);
 
-    final itemsAfter = container.read(inventoryItemsControllerProvider).value;
+    final itemsAfter = container.read(inventoryItemsProvider).value;
     expect(itemsAfter, isNotNull);
     expect(itemsAfter, hasLength(1));
     expect(itemsAfter?.single.quantity, 3);
@@ -899,7 +865,7 @@ void main() {
     final controllerSubscription = _keepControllerAlive(container);
     addTearDown(controllerSubscription.close);
 
-    await container.read(inventoryItemsControllerProvider.future);
+    await container.read(inventoryItemsProvider.future);
     final eatFuture = container
         .read(inventoryItemsControllerProvider.notifier)
         .eatItemDetailed('a', 1);
@@ -907,7 +873,7 @@ void main() {
     final updated = await eatFuture;
     expect(updated, isNull);
 
-    final itemsAfter = container.read(inventoryItemsControllerProvider).value;
+    final itemsAfter = container.read(inventoryItemsProvider).value;
     expect(itemsAfter, isNotNull);
     expect(itemsAfter, hasLength(1));
     expect(itemsAfter?.single.id, 'a');
@@ -932,7 +898,7 @@ void main() {
       final controllerSubscription = _keepControllerAlive(container);
       addTearDown(controllerSubscription.close);
 
-      await container.read(inventoryItemsControllerProvider.future);
+      await container.read(inventoryItemsProvider.future);
       final updated = await container
           .read(inventoryItemsControllerProvider.notifier)
           .eatItemDetailed('a', 99);
@@ -940,14 +906,8 @@ void main() {
       expect(updated, isNotNull);
       expect(repository.savedItems, hasLength(1));
       expect(repository.savedItems.single.quantity, 0);
-      expect(
-        container.read(inventoryItemsControllerProvider).value,
-        hasLength(1),
-      );
-      expect(
-        container.read(inventoryItemsControllerProvider).value?.single.quantity,
-        0,
-      );
+      expect(container.read(inventoryItemsProvider).value, hasLength(1));
+      expect(container.read(inventoryItemsProvider).value?.single.quantity, 0);
     },
   );
 
@@ -969,7 +929,7 @@ void main() {
     final controllerSubscription = _keepControllerAlive(container);
     addTearDown(controllerSubscription.close);
 
-    await container.read(inventoryItemsControllerProvider.future);
+    await container.read(inventoryItemsProvider.future);
     final result = await container
         .read(inventoryItemsControllerProvider.notifier)
         .throwAwayItemDetailed('a', 9999, InventoryDiscardReason.other);
@@ -1001,7 +961,7 @@ void main() {
     final controllerSubscription = _keepControllerAlive(container);
     addTearDown(controllerSubscription.close);
 
-    await container.read(inventoryItemsControllerProvider.future);
+    await container.read(inventoryItemsProvider.future);
     final discardResult = await container
         .read(inventoryItemsControllerProvider.notifier)
         .throwAwayItemDetailed('a', 1, InventoryDiscardReason.other);
@@ -1041,7 +1001,7 @@ void main() {
       final controllerSubscription = _keepControllerAlive(container);
       addTearDown(controllerSubscription.close);
 
-      await container.read(inventoryItemsControllerProvider.future);
+      await container.read(inventoryItemsProvider.future);
       final discardResult = await container
           .read(inventoryItemsControllerProvider.notifier)
           .throwAwayItemDetailed('a', 1, InventoryDiscardReason.other);
@@ -1057,10 +1017,7 @@ void main() {
 
       expect(restored, isFalse);
       expect(repository.savedItems.single.quantity, 0);
-      expect(
-        container.read(inventoryItemsControllerProvider).value?.single.quantity,
-        0,
-      );
+      expect(container.read(inventoryItemsProvider).value?.single.quantity, 0);
       expect(discardEventRepository.savedEvents, hasLength(1));
     },
   );
@@ -1083,7 +1040,7 @@ void main() {
     final controllerSubscription = _keepControllerAlive(container);
     addTearDown(controllerSubscription.close);
 
-    await container.read(inventoryItemsControllerProvider.future);
+    await container.read(inventoryItemsProvider.future);
     final restored = await container
         .read(inventoryItemsControllerProvider.notifier)
         .undoThrowAwayItem(itemId: 'a', amount: 0, discardEventId: '   ');
@@ -1111,7 +1068,7 @@ void main() {
     final controllerSubscription = _keepControllerAlive(container);
     addTearDown(controllerSubscription.close);
 
-    await container.read(inventoryItemsControllerProvider.future);
+    await container.read(inventoryItemsProvider.future);
     final restored = await container
         .read(inventoryItemsControllerProvider.notifier)
         .restoreConsumedItems({'a': 1});
@@ -1119,10 +1076,7 @@ void main() {
     expect(restored, isTrue);
     expect(repository.savedItems.single.quantity, 1);
     expect(repository.savedItems.single.lastConsumedAt, isNull);
-    expect(
-      container.read(inventoryItemsControllerProvider).value?.single.quantity,
-      1,
-    );
+    expect(container.read(inventoryItemsProvider).value?.single.quantity, 1);
   });
 
   test('restoreConsumedItems increases amount-based stock again', () async {
@@ -1139,7 +1093,7 @@ void main() {
     final controllerSubscription = _keepControllerAlive(container);
     addTearDown(controllerSubscription.close);
 
-    await container.read(inventoryItemsControllerProvider.future);
+    await container.read(inventoryItemsProvider.future);
     final restored = await container
         .read(inventoryItemsControllerProvider.notifier)
         .restoreConsumedItems({'a': 200});
@@ -1162,7 +1116,7 @@ void main() {
     addTearDown(container.dispose);
     final controllerSubscription = _keepControllerAlive(container);
     addTearDown(controllerSubscription.close);
-    await container.read(inventoryItemsControllerProvider.future);
+    await container.read(inventoryItemsProvider.future);
     repository.duringAppend = () =>
         repository.emitWatchItems(<InventoryItem>[_item('a'), _item('c')]);
 
@@ -1171,10 +1125,11 @@ void main() {
         .addItem(_item('b'));
 
     expect(added, isTrue);
-    expect(
-      container.read(inventoryItemsControllerProvider).value?.map((i) => i.id),
-      ['a', 'c', 'b'],
-    );
+    expect(container.read(inventoryItemsProvider).value?.map((i) => i.id), [
+      'a',
+      'c',
+      'b',
+    ]);
   });
 
   test('a disposed controller turns a change down', () async {
@@ -1210,7 +1165,7 @@ void main() {
     addTearDown(container.dispose);
     final controllerSubscription = _keepControllerAlive(container);
     addTearDown(controllerSubscription.close);
-    await container.read(inventoryItemsControllerProvider.future);
+    await container.read(inventoryItemsProvider.future);
     var stale = true;
     repository.duringReplace = () {
       if (stale) {
@@ -1231,10 +1186,10 @@ void main() {
     ]);
 
     expect(repository.savedItems.firstWhere((i) => i.id == 'a').quantity, 1);
-    expect(
-      container.read(inventoryItemsControllerProvider).value?.map((i) => i.id),
-      ['a', 'b'],
-    );
+    expect(container.read(inventoryItemsProvider).value?.map((i) => i.id), [
+      'a',
+      'b',
+    ]);
   });
 
   test('a quick eat after an older list arrived late keeps the first eat '
@@ -1251,7 +1206,7 @@ void main() {
     addTearDown(container.dispose);
     final controllerSubscription = _keepControllerAlive(container);
     addTearDown(controllerSubscription.close);
-    await container.read(inventoryItemsControllerProvider.future);
+    await container.read(inventoryItemsProvider.future);
     final controller = container.read(
       inventoryItemsControllerProvider.notifier,
     );

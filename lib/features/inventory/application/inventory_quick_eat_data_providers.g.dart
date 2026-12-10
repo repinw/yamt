@@ -8,100 +8,6 @@ part of 'inventory_quick_eat_data_providers.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Watches all inventory items for quick-eat consumers.
-
-@ProviderFor(inventoryQuickEatItems)
-final inventoryQuickEatItemsProvider = InventoryQuickEatItemsProvider._();
-
-/// Watches all inventory items for quick-eat consumers.
-
-final class InventoryQuickEatItemsProvider
-    extends
-        $FunctionalProvider<
-          AsyncValue<List<InventoryItem>>,
-          List<InventoryItem>,
-          Stream<List<InventoryItem>>
-        >
-    with
-        $FutureModifier<List<InventoryItem>>,
-        $StreamProvider<List<InventoryItem>> {
-  /// Watches all inventory items for quick-eat consumers.
-  InventoryQuickEatItemsProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'inventoryQuickEatItemsProvider',
-        isAutoDispose: true,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$inventoryQuickEatItemsHash();
-
-  @$internal
-  @override
-  $StreamProviderElement<List<InventoryItem>> $createElement(
-    $ProviderPointer pointer,
-  ) => $StreamProviderElement(pointer);
-
-  @override
-  Stream<List<InventoryItem>> create(Ref ref) {
-    return inventoryQuickEatItems(ref);
-  }
-}
-
-String _$inventoryQuickEatItemsHash() =>
-    r'4bc5ccd1331ec05ae829db7ad848aa757474a542';
-
-/// Watches all prepared meals for quick-eat consumers.
-
-@ProviderFor(inventoryQuickEatMeals)
-final inventoryQuickEatMealsProvider = InventoryQuickEatMealsProvider._();
-
-/// Watches all prepared meals for quick-eat consumers.
-
-final class InventoryQuickEatMealsProvider
-    extends
-        $FunctionalProvider<
-          AsyncValue<List<PreparedMeal>>,
-          List<PreparedMeal>,
-          Stream<List<PreparedMeal>>
-        >
-    with
-        $FutureModifier<List<PreparedMeal>>,
-        $StreamProvider<List<PreparedMeal>> {
-  /// Watches all prepared meals for quick-eat consumers.
-  InventoryQuickEatMealsProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'inventoryQuickEatMealsProvider',
-        isAutoDispose: true,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$inventoryQuickEatMealsHash();
-
-  @$internal
-  @override
-  $StreamProviderElement<List<PreparedMeal>> $createElement(
-    $ProviderPointer pointer,
-  ) => $StreamProviderElement(pointer);
-
-  @override
-  Stream<List<PreparedMeal>> create(Ref ref) {
-    return inventoryQuickEatMeals(ref);
-  }
-}
-
-String _$inventoryQuickEatMealsHash() =>
-    r'e7a6be07765ffae1a0ef1e29c5d36bd8bc607349';
-
 /// Loads live inventory data for quick-eat pickers.
 
 @ProviderFor(inventoryQuickEatInventory)
@@ -148,7 +54,7 @@ final class InventoryQuickEatInventoryProvider
 }
 
 String _$inventoryQuickEatInventoryHash() =>
-    r'fc1c4352ffc2655f7ec22243a703003215aab586';
+    r'75b7156188f836d772754bbfc4dcdae0b9e11482';
 
 /// The Vorrat meal [mealId] as it is stored now, or `null` while the Vorrat
 /// has no meal with that id. Every meal page reads its meal here.
@@ -221,7 +127,7 @@ final class LivePreparedMealProvider
   }
 }
 
-String _$livePreparedMealHash() => r'962c7c686a43a46d8426d1ceccfe708a8ea7592c';
+String _$livePreparedMealHash() => r'd9948404e673c931aeb610bfaa483bd94c441d7d';
 
 /// The Vorrat meal [mealId] as it is stored now, or `null` while the Vorrat
 /// has no meal with that id. Every meal page reads its meal here.

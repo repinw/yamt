@@ -41,15 +41,15 @@ import 'package:yamt/features/home/home_page.dart';
 import 'package:yamt/features/home/presentation/widgets/home_menu_panel.dart';
 import 'package:yamt/features/home/presentation/widgets/inventory_add_actions.dart';
 import 'package:yamt/features/household/application/household_scope_provider.dart';
+import 'package:yamt/features/inventory/application/inventory_items.dart';
+import 'package:yamt/features/inventory/application/prepared_meals.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_component.dart';
-import 'package:yamt/features/inventory/presentation/controllers/inventory_items_controller.dart';
 import 'package:yamt/features/inventory/presentation/controllers/'
     'prepared_meal_selection_controller.dart';
-import 'package:yamt/features/inventory/presentation/controllers/prepared_meals_controller.dart';
 import 'package:yamt/features/inventory/presentation/widgets/'
     'inventory_home_shell_top_chrome.dart';
 import 'package:yamt/features/product_search_hub/domain/'
@@ -121,14 +121,14 @@ class _FakePreparedMealRepository implements PreparedMealRepository {
   Future<List<PreparedMeal>> readAllForChange() => readAll();
 }
 
-class _LoadingInventoryItemsController extends InventoryItemsController {
+class _LoadingInventoryItems extends InventoryItems {
   @override
   FutureOr<List<InventoryItem>> build() {
     return Completer<List<InventoryItem>>().future;
   }
 }
 
-class _LoadingPreparedMealsController extends PreparedMealsController {
+class _LoadingPreparedMeals extends PreparedMeals {
   @override
   FutureOr<List<PreparedMeal>> build() {
     return Completer<List<PreparedMeal>>().future;
@@ -311,8 +311,8 @@ Widget _buildHarness({
   Widget? branchBody,
   InventoryItemRepository? inventoryRepository,
   PreparedMealRepository? preparedMealRepository,
-  InventoryItemsController? inventoryItemsController,
-  PreparedMealsController? preparedMealsController,
+  InventoryItems? inventoryItemsList,
+  PreparedMeals? preparedMealsList,
   ReceiptScanFlowCoordinator? receiptScanFlowCoordinator,
   BurnWeekRunStateRepository? burnWeekRunStateRepository,
   DateTime? selectedDiaryDay,
@@ -424,18 +424,14 @@ Widget _buildHarness({
         inventoryRepository ??
             _FakeInventoryItemRepository(const <InventoryItem>[]),
       ),
-      if (inventoryItemsController != null)
-        inventoryItemsControllerProvider.overrideWith(
-          () => inventoryItemsController,
-        ),
+      if (inventoryItemsList != null)
+        inventoryItemsProvider.overrideWith(() => inventoryItemsList),
       preparedMealRepositoryProvider.overrideWithValue(
         preparedMealRepository ??
             _FakePreparedMealRepository(const <PreparedMeal>[]),
       ),
-      if (preparedMealsController != null)
-        preparedMealsControllerProvider.overrideWith(
-          () => preparedMealsController,
-        ),
+      if (preparedMealsList != null)
+        preparedMealsProvider.overrideWith(() => preparedMealsList),
       // The Vorrat actions watch the scan coordinator while building, so its
       // AI and product lookups are fakes.
       receiptAiRepositoryProvider.overrideWithValue(FakeReceiptAiRepository()),
@@ -1042,8 +1038,8 @@ void main() {
       _buildHarness(
         settingsRepository: repository,
         initialLocation: AppRoutes.homeInventory,
-        inventoryItemsController: _LoadingInventoryItemsController(),
-        preparedMealsController: _LoadingPreparedMealsController(),
+        inventoryItemsList: _LoadingInventoryItems(),
+        preparedMealsList: _LoadingPreparedMeals(),
       ),
     );
     await tester.pump();

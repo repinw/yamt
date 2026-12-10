@@ -20,8 +20,7 @@ import 'package:yamt/features/cookbook_new/presentation/widgets/'
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'cookbook_template_strip.dart';
 import 'package:yamt/features/home/home_page.dart';
-import 'package:yamt/features/inventory/application/'
-    'inventory_quick_eat_data_providers.dart';
+import 'package:yamt/features/inventory/application/prepared_meals.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_eat_request.dart';
 import 'package:yamt/features/inventory/domain/inventory_receipt_manual_product_models.dart';
@@ -59,6 +58,7 @@ import '../../test/features/kochmodus/presentation/kochmodus_page_harness.dart';
 import '../../test/features/recipes/cook_run_fixtures.dart';
 import '../../test/features/shoppinglist/support/fake_shopping_list_repository.dart';
 import '../../test/helpers/fake_signed_in_user.dart';
+import '../../test/helpers/fake_vorrat_lists.dart';
 import '../../test/helpers/memory_app_preferences.dart';
 
 GoRoute _placeholder(String path) => GoRoute(
@@ -168,7 +168,9 @@ Future<void> _openCookbook(
       closedDayRepositoryProvider.overrideWithValue(
         ClosedDayRepository(MemoryAppPreferences(), kochmodusTestUserId),
       ),
-      inventoryQuickEatMealsProvider.overrideWith((ref) => Stream.value([])),
+      preparedMealsProvider.overrideWith(
+        () => FakePreparedMeals(Stream.value([])),
+      ),
     ],
   );
   addTearDown(container.dispose);

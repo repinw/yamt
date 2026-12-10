@@ -17,9 +17,12 @@ class FlakyInventoryItemRepository extends FakeInventoryItemRepository {
   /// Whether the next live lists fail.
   bool failing = false;
 
+  /// What a failing live list throws.
+  Object failure = StateError('offline');
+
   @override
   Stream<List<InventoryItem>> watchAll() =>
-      failing ? Stream.error(StateError('offline')) : super.watchAll();
+      failing ? Stream.error(failure) : super.watchAll();
 }
 
 /// Prepared meals that stream every change and fail while [failing] is set.
@@ -30,12 +33,15 @@ class LivePreparedMealRepository extends FakePreparedMealRepository {
   /// Whether the next live lists fail.
   bool failing = false;
 
+  /// What a failing live list throws.
+  Object failure = StateError('offline');
+
   final _changes = StreamController<List<PreparedMeal>>.broadcast();
 
   @override
   Stream<List<PreparedMeal>> watchAll() async* {
     if (failing) {
-      throw StateError('offline');
+      Error.throwWithStackTrace(failure, StackTrace.current);
     }
     yield List.of(meals);
     yield* _changes.stream;

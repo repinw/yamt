@@ -63,7 +63,9 @@ void addRecipe(KochmodusCookingHarness harness, PreparedMeal recipe) {
 /// [harness]; "back" and "Zum
 /// Kochbuch" lead to that home. The screen lock calls land in [wake];
 /// [overrides] come last, and [routes] are what the page may push. The app
-/// speaks [locale].
+/// speaks [locale]. When [overrides] bring their own Vorrat repository,
+/// [ownVorrat] leaves out the harness's; without [retries] a failed load
+/// stays failed instead of being tried again.
 Future<void> openPage(
   WidgetTester tester,
   KochmodusCookingHarness harness,
@@ -72,6 +74,8 @@ Future<void> openPage(
   List<Override> overrides = const [],
   List<RouteBase> routes = const [],
   Locale locale = const Locale('en'),
+  bool ownVorrat = false,
+  bool retries = true,
 }) async {
   // A tall screen, so every row of a long step is built.
   tester.view
@@ -91,6 +95,7 @@ Future<void> openPage(
   addTearDown(router.dispose);
   harness.router = router;
   final container = ProviderContainer(
+    retry: retries ? null : (_, _) => null,
     overrides: [
       firebaseAuthProvider.overrideWithValue(
         FakeSignedInAuth(
@@ -103,7 +108,10 @@ Future<void> openPage(
         harness.runsOverride ?? harness.cook.runs,
       ),
       cookedMealRepositoryProvider.overrideWithValue(harness.cook.meals),
-      inventoryItemRepositoryProvider.overrideWithValue(harness.cook.inventory),
+      if (!ownVorrat)
+        inventoryItemRepositoryProvider.overrideWithValue(
+          harness.cook.inventory,
+        ),
       preparedMealTemplateRepositoryProvider.overrideWithValue(
         harness.cook.templates,
       ),

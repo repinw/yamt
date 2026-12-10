@@ -8,6 +8,8 @@ import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/core/provider/firebase_firestore_provider.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
+import 'package:yamt/features/inventory/application/inventory_items.dart';
+import 'package:yamt/features/inventory/application/prepared_meals.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
@@ -43,7 +45,7 @@ import '../../test/support/prepared_meal_test_data.dart';
 
 const _row = '200 g Reis';
 
-class _StaticInventoryItemsController extends InventoryItemsController {
+class _StaticInventoryItems extends InventoryItems {
   @override
   Future<List<InventoryItem>> build() async => [
     InventoryItem.create(
@@ -70,11 +72,10 @@ class _StaticInventoryItemsController extends InventoryItemsController {
   ];
 }
 
-/// Records the fill and ignore calls instead of saving them.
-class _RecordingPreparedMealsController extends PreparedMealsController {
-  new(this.calls, {required this.inPot});
-
-  final List<String> calls;
+/// The Vorrat meals of the test: one meal, still in the pot without open
+/// rows, or cooked with one open row.
+class _StaticPreparedMeals extends PreparedMeals {
+  new({required this.inPot});
 
   /// Whether the meal is still in the pot, without open rows; otherwise it
   /// is cooked with one open row.
@@ -99,6 +100,13 @@ class _RecordingPreparedMealsController extends PreparedMealsController {
       inPot: inPot ? true : null,
     ),
   ];
+}
+
+/// Records the fill and ignore calls instead of saving them.
+class _RecordingPreparedMealsController extends PreparedMealsController {
+  new(this.calls);
+
+  final List<String> calls;
 
   @override
   Future<bool> fillPreparedMealPendingIngredient({
@@ -146,11 +154,12 @@ Widget _harness(List<String> calls, {bool inPot = false}) {
   addTearDown(shoppingList.dispose);
   final container = ProviderContainer(
     overrides: [
-      inventoryItemsControllerProvider.overrideWith(
-        _StaticInventoryItemsController.new,
+      inventoryItemsProvider.overrideWith(_StaticInventoryItems.new),
+      preparedMealsProvider.overrideWith(
+        () => _StaticPreparedMeals(inPot: inPot),
       ),
       preparedMealsControllerProvider.overrideWith(
-        () => _RecordingPreparedMealsController(calls, inPot: inPot),
+        () => _RecordingPreparedMealsController(calls),
       ),
       shoppingListControllerProvider.overrideWith(
         _StaticShoppingListController.new,

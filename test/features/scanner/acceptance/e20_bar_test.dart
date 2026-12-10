@@ -122,7 +122,10 @@ void main() {
     (tester) async {
       final h = await start(tester);
       h.drafts.seed(
-        draftOf(id: 'd-old', receipt: sampleReceipt(draftId: 'd-old')),
+        draftOf(
+          id: 'd-old',
+          receipt: sampleReceipt(draftId: 'd-old'),
+        ),
       );
       await h.pump(tester);
       await scan(tester, h);
@@ -154,41 +157,37 @@ void main() {
     expect(h.drafts.current(h.uid), hasLength(1));
   });
 
-  testWidgets(
-    'E20: the analysis fails: Analyse fehlgeschlagen with Erneut '
-    'analysieren and Später',
-    (tester) async {
-      final h = await start(tester);
-      await scanFailed(tester, h);
+  testWidgets('E20: the analysis fails: Analyse fehlgeschlagen with Erneut '
+      'analysieren and Später', (tester) async {
+    final h = await start(tester);
+    await scanFailed(tester, h);
 
-      h.expectFailedBar();
-      expect(find.byType(ReceiptReviewPage), findsNothing);
-      expect(find.byType(Dialog), findsNothing);
-    },
-  );
+    h.expectFailedBar();
+    expect(find.byType(ReceiptReviewPage), findsNothing);
+    expect(find.byType(Dialog), findsNothing);
+  });
 
-  testWidgets(
-    'E20: Erneut analysieren in the failed bar: the bar is gone, the '
-    'analysis runs again without a dialog, the hint shows it',
-    (tester) async {
-      final h = await start(tester);
-      final id = await scanFailed(tester, h);
+  testWidgets('E20: Erneut analysieren in the failed bar: the bar is gone, the '
+      'analysis runs again without a dialog, the hint shows it', (
+    tester,
+  ) async {
+    final h = await start(tester);
+    final id = await scanFailed(tester, h);
 
-      await h.tapBarPrimary(tester);
+    await h.tapBarPrimary(tester);
 
-      expect(h.bar, findsNothing);
-      expect(h.scripted.calls, hasLength(2));
-      expect(h.scripted.calls.last.paths, h.onlyCurrent.filePaths);
-      h.expectNoBlockingDialog();
-      expect(h.rowLoading(id), findsOneWidget);
-      expect(find.byKey(resumeKey(id)), findsNothing);
+    expect(h.bar, findsNothing);
+    expect(h.scripted.calls, hasLength(2));
+    expect(h.scripted.calls.last.paths, h.onlyCurrent.filePaths);
+    h.expectNoBlockingDialog();
+    expect(h.rowLoading(id), findsOneWidget);
+    expect(find.byKey(resumeKey(id)), findsNothing);
 
-      // And it ends with its own bar.
-      h.scripted.calls.last.succeed(sampleReceipt());
-      await h.settle(tester);
-      h.expectDoneBar();
-    },
-  );
+    // And it ends with its own bar.
+    h.scripted.calls.last.succeed(sampleReceipt());
+    await h.settle(tester);
+    h.expectDoneBar();
+  });
 
   testWidgets(
     'E20: Später in the failed bar: the bar is gone, the draft stays as '
@@ -384,9 +383,9 @@ void main() {
       await scan(tester, h, path: '/p/edeka.jpg');
 
       h.scripted.of('/p/rewe.jpg').succeed(sampleReceipt());
-      h.scripted.of('/p/edeka.jpg').succeed(
-        sampleReceipt(id: 'receipt-2', store: 'Edeka'),
-      );
+      h.scripted
+          .of('/p/edeka.jpg')
+          .succeed(sampleReceipt(id: 'receipt-2', store: 'Edeka'));
       await h.settle(tester);
 
       expect(h.bar, findsOneWidget);

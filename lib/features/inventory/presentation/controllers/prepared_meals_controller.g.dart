@@ -8,16 +8,15 @@ part of 'prepared_meals_controller.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Defines prepared meals controller.
+/// Writes the Vorrat meals. The list itself is [PreparedMeals].
 
 @ProviderFor(PreparedMealsController)
 final preparedMealsControllerProvider = PreparedMealsControllerProvider._();
 
-/// Defines prepared meals controller.
+/// Writes the Vorrat meals. The list itself is [PreparedMeals].
 final class PreparedMealsControllerProvider
-    extends
-        $AsyncNotifierProvider<PreparedMealsController, List<PreparedMeal>> {
-  /// Defines prepared meals controller.
+    extends $NotifierProvider<PreparedMealsController, void> {
+  /// Writes the Vorrat meals. The list itself is [PreparedMeals].
   PreparedMealsControllerProvider._()
     : super(
         from: null,
@@ -35,26 +34,32 @@ final class PreparedMealsControllerProvider
   @$internal
   @override
   PreparedMealsController create() => PreparedMealsController();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(void value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<void>(value),
+    );
+  }
 }
 
 String _$preparedMealsControllerHash() =>
-    r'110e5d8c98e325aa7c7906677cc9bd3e16d3cb18';
+    r'36ee3517aeecf3f274506bb78881337aab11b2f8';
 
-/// Defines prepared meals controller.
+/// Writes the Vorrat meals. The list itself is [PreparedMeals].
 
-abstract class _$PreparedMealsController
-    extends $AsyncNotifier<List<PreparedMeal>> {
-  FutureOr<List<PreparedMeal>> build();
+abstract class _$PreparedMealsController extends $Notifier<void> {
+  void build();
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref =
-        this.ref as $Ref<AsyncValue<List<PreparedMeal>>, List<PreparedMeal>>;
+    final ref = this.ref as $Ref<void, void>;
     final element =
         ref.element
             as $ClassProviderElement<
-              AnyNotifier<AsyncValue<List<PreparedMeal>>, List<PreparedMeal>>,
-              AsyncValue<List<PreparedMeal>>,
+              AnyNotifier<void, void>,
+              void,
               Object?,
               Object?
             >;
