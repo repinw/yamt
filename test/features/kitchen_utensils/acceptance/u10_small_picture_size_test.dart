@@ -23,6 +23,7 @@ void main() {
         await openPage(tester, setup);
 
         await addUtensil(tester, setup, photo: photo);
+        await settleUntilSmallPicture(tester, setup, photo);
 
         final full = setup.pathOfBytes(photo);
         expect(full, isNotNull, reason: 'the full photo is not stored');

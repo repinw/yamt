@@ -12,6 +12,7 @@ void main() {
     await openPage(tester, setup);
 
     await addUtensil(tester, setup, photo: photo);
+    await settleUntilSmallPicture(tester, setup, photo);
 
     final full = setup.pathOfBytes(photo);
     expect(full, isNotNull, reason: 'the full photo is not stored');
@@ -40,6 +41,7 @@ void main() {
     await settle(tester, seconds: 1);
     await tester.tap(find.widgetWithText(FilledButton, 'Bearbeiten'));
     await settle(tester);
+    await settleUntilSmallPicture(tester, setup, blue);
 
     final full = setup.pathOfBytes(blue);
     expect(full, isNotNull, reason: 'the new photo is not stored');
@@ -74,6 +76,7 @@ void main() {
     await openPage(tester, setup);
 
     await addUtensil(tester, setup, photo: photo);
+    await settleUntilSmallPicture(tester, setup, photo);
 
     final full = setup.pathOfBytes(photo)!;
     final stored = (await tester.runAsync(setup.storedUtensils))!.single;
