@@ -24,6 +24,9 @@ abstract interface class KitchenUtensilImageStore {
   Future<bool> deleteImage(String path);
 
   /// Resolves a download URL for path.
+  ///
+  /// Returns null when the photo does not exist. Throws on other failures so
+  /// that callers can retry.
   Future<String?> downloadUrl(String path);
 }
 
@@ -86,6 +89,17 @@ class FirebaseKitchenUtensilImageStore implements KitchenUtensilImageStore {
   Future<String?> downloadUrl(String path) async {
     try {
       return await _storage.ref(path).getDownloadURL();
+    } on FirebaseException catch (error, stackTrace) {
+      log(
+        'Failed to load kitchen utensil image URL.',
+        name: _imageStoreLogName,
+        error: error,
+        stackTrace: stackTrace,
+      );
+      if (error.code == 'object-not-found') {
+        return null;
+      }
+      rethrow;
     } on Object catch (error, stackTrace) {
       log(
         'Failed to load kitchen utensil image URL.',
@@ -93,7 +107,7 @@ class FirebaseKitchenUtensilImageStore implements KitchenUtensilImageStore {
         error: error,
         stackTrace: stackTrace,
       );
-      return null;
+      rethrow;
     }
   }
 }
