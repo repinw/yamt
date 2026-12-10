@@ -15,6 +15,7 @@ favorites, and products that come back on a schedule.
   English) and the shelf chosen per product in the household.
 - The list import: reading a pasted or photographed list with the
   `shopping-list-import-template` AI template and the review before adding.
+- List saves: the one writer and queue for every save of the list.
 - List mutations: adding and merging products, quantities, moving an entry
   into the cart and back, reverting an addition, and the calendar recurrence
   rules.
@@ -98,7 +99,20 @@ favorites, and products that come back on a schedule.
   save. A failed save rolls both back for a later retry. Widgets only submit
   the settings; activation does not depend on the widget staying mounted.
 - Every save replaces the whole list in one serialized write, the household
-  part and the private part each. While the user is signed out or the
-  household key is not ready, reads return no items and writes fail.
-  Without the user's data key there are no private items, and a save that
-  holds one fails.
+  part and the private part each. `ShoppingListWriter` is the only caller of
+  `ShoppingListRepository.saveAll`: the page controller and the name
+  service (low stock, prepared meals, Kochmodus) save through its one queue,
+  and the live controller gets each saved list at once. The writer provider
+  is auto-dispose, so the one queue holds only while the controller or a
+  service keeps it alive; the header tool watches the controller on the
+  main tabs. While the user is signed out or the household key is not
+  ready, reads return no items and writes fail. Without the user's data key
+  there are no private items, and a save that holds one fails. A renewal
+  save at build time keeps the private entries when the private list is
+  unreadable.
+- `shoppingEntryMatches` is the one place that compares a list entry with a
+  product. Each caller passes its `ShoppingBrandMatch`: exact (Vorrat item
+  and stock add page, plan needs, merge on add), `eitherBlank` (suggestions,
+  low-stock question), `blankEntryCoversAll` (add line), `anyBrand` (import
+  review). The modes still differ per page; unifying them is an open
+  product decision.
