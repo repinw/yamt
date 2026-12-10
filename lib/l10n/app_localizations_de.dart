@@ -5432,6 +5432,97 @@ class AppLocalizationsDe extends AppLocalizations {
   String get receiptReviewNutritionProtein => 'Eiweiß';
 
   @override
+  String receiptDraftUnfinished(String store, DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat(
+      'dd.MM.',
+      localeName,
+    );
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Beleg von $store, $dateString noch nicht fertig';
+  }
+
+  @override
+  String receiptDraftNotAnalyzed(DateTime date, DateTime time) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat(
+      'dd.MM.',
+      localeName,
+    );
+    final String dateString = dateDateFormat.format(date);
+    final intl.DateFormat timeDateFormat = intl.DateFormat('HH:mm', localeName);
+    final String timeString = timeDateFormat.format(time);
+
+    return 'Beleg vom $dateString, $timeString noch nicht analysiert';
+  }
+
+  @override
+  String receiptDraftUnreadable(DateTime date, DateTime time) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat(
+      'dd.MM.',
+      localeName,
+    );
+    final String dateString = dateDateFormat.format(date);
+    final intl.DateFormat timeDateFormat = intl.DateFormat('HH:mm', localeName);
+    final String timeString = timeDateFormat.format(time);
+
+    return 'Den Beleg vom $dateString, $timeString können wir nicht mehr lesen';
+  }
+
+  @override
+  String receiptDraftCount(int count) {
+    return '$count Belege noch nicht fertig';
+  }
+
+  @override
+  String get receiptDraftResume => 'Fortsetzen';
+
+  @override
+  String get receiptDraftReanalyze => 'Erneut analysieren';
+
+  @override
+  String get receiptDraftDiscard => 'Verwerfen';
+
+  @override
+  String get receiptDraftDiscardTitle => 'Beleg verwerfen?';
+
+  @override
+  String get receiptDraftDiscardMessage =>
+      'Wir löschen den Beleg und seine Fotos von diesem Handy.';
+
+  @override
+  String receiptDraftDiscardSavedMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Artikel',
+      one: '1 Artikel',
+    );
+    return 'Wir haben schon $_temp0 in deinen Vorrat gelegt. Sollen sie dort bleiben?';
+  }
+
+  @override
+  String get receiptDraftKeepSaved => 'Behalten';
+
+  @override
+  String get receiptDraftRemoveSaved => 'Entfernen';
+
+  @override
+  String get receiptDraftDiscardFailed =>
+      'Wir konnten den Beleg nicht verwerfen.';
+
+  @override
+  String get receiptSaveFailed =>
+      'Wir konnten den Beleg nicht speichern. Deine Änderungen sind gesichert.';
+
+  @override
+  String get receiptDraftsLoadFailed =>
+      'Wir konnten deine angefangenen Belege nicht laden.';
+
+  @override
+  String get receiptReviewResolveOpenItems =>
+      'Bitte alle offenen Positionen bestätigen oder ignorieren.';
+
+  @override
   String get recoveryKeyTitle => 'Wiederherstellungsschlüssel';
 
   @override

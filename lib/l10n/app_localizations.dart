@@ -8929,6 +8929,102 @@ abstract class AppLocalizations {
   /// **'Protein'**
   String get receiptReviewNutritionProtein;
 
+  /// Resume list row for a saved receipt draft that is not finished. Shown on the Vorrat page and in the draft list sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt from {store}, {date} not finished yet'**
+  String receiptDraftUnfinished(String store, DateTime date);
+
+  /// Resume list row for a receipt draft whose photos were not analyzed yet. Store name is unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt from {date}, {time} not analyzed yet'**
+  String receiptDraftNotAnalyzed(DateTime date, DateTime time);
+
+  /// Resume list row for a receipt draft whose photos can no longer be read. Not yet used in code.
+  ///
+  /// In en, this message translates to:
+  /// **'We can no longer read the receipt from {date}, {time}'**
+  String receiptDraftUnreadable(DateTime date, DateTime time);
+
+  /// Hint on the Vorrat page when two or more receipt drafts are unfinished. Only shown for 2 or more.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} receipts not finished yet'**
+  String receiptDraftCount(int count);
+
+  /// Action in a receipt draft row that reopens the draft.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get receiptDraftResume;
+
+  /// Action in a receipt draft row that runs the analysis of the photos again.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyze again'**
+  String get receiptDraftReanalyze;
+
+  /// Action that discards a receipt draft. Used in the row menu and as the confirm button of the discard dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get receiptDraftDiscard;
+
+  /// Title of the confirm dialog before a receipt draft is discarded.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard receipt?'**
+  String get receiptDraftDiscardTitle;
+
+  /// Body of the discard dialog when no item of the receipt was saved to the stock yet.
+  ///
+  /// In en, this message translates to:
+  /// **'We delete the receipt and its photos from this phone.'**
+  String get receiptDraftDiscardMessage;
+
+  /// Body of the discard dialog when some items of the receipt were already saved to the stock. Asks whether those items stay.
+  ///
+  /// In en, this message translates to:
+  /// **'We already put {count, plural, =1{1 item} other{{count} items}} into your stock. Should they stay there?'**
+  String receiptDraftDiscardSavedMessage(int count);
+
+  /// Discard dialog action that keeps the already saved stock items.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep'**
+  String get receiptDraftKeepSaved;
+
+  /// Discard dialog action that also removes the already saved stock items.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get receiptDraftRemoveSaved;
+
+  /// Snackbar when discarding a receipt draft failed.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not discard the receipt.'**
+  String get receiptDraftDiscardFailed;
+
+  /// Inline banner when saving a receipt review failed. The local changes stay.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not save the receipt. Your changes are kept.'**
+  String get receiptSaveFailed;
+
+  /// Message when the list of unfinished receipt drafts cannot be loaded.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not load your unfinished receipts.'**
+  String get receiptDraftsLoadFailed;
+
+  /// Message shown when a receipt review is finished while items are still open. Asks the user to confirm or ignore each one.
+  ///
+  /// In en, this message translates to:
+  /// **'Please confirm or ignore all open items.'**
+  String get receiptReviewResolveOpenItems;
+
   /// No description provided for @recoveryKeyTitle.
   ///
   /// In en, this message translates to:
