@@ -14,14 +14,10 @@ const _startupDelay = Duration(seconds: 1);
 /// Widget wrapping the app to listen for incoming shared receipt files.
 class SharedReceiptListener extends ConsumerStatefulWidget {
   /// Creates a [SharedReceiptListener].
-  const new({required this.child, this.onReceiptSaved, super.key});
+  const new({required this.child, super.key});
 
   /// The child widget (typically the app router/navigator).
   final Widget child;
-
-  /// Not called any more: a shared receipt is saved in the review step, which
-  /// the analysis bar opens, not in this listener.
-  final VoidCallback? onReceiptSaved;
 
   @override
   ConsumerState<SharedReceiptListener> createState() =>

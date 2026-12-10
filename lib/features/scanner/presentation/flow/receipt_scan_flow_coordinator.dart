@@ -3,7 +3,6 @@ import 'dart:developer' as developer;
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/constants/app_routes.dart';
@@ -182,17 +181,11 @@ class ReceiptScanFlowCoordinator {
     }
     final analyses = container.read(receiptAnalysisControllerProvider.notifier)
       ..start(draft.id);
-    if (showVorrat) _goToVorrat(container.read(appRouterProvider));
+    if (showVorrat) {
+      container.read(appRouterProvider).go(AppRoutes.homeInventory);
+    }
     _run(analyses, draft);
     return true;
-  }
-
-  /// Goes to the Vorrat, unless the router has no such place.
-  void _goToVorrat(GoRouter router) {
-    final vorrat = Uri.parse(AppRoutes.homeInventory);
-    if (!router.configuration.findMatch(vorrat).isError) {
-      router.go(AppRoutes.homeInventory);
-    }
   }
 
   /// Analyses [draft] without waiting for it. The cook hears of the end in
