@@ -319,7 +319,7 @@ void main() {
       // Each letter keeps its number with a no-break space.
       expect(
         rich.textSpan!.toPlainText(),
-        'P\u00A014 · KH\u00A051 · F\u00A014',
+        'E\u00A014 · KH\u00A051 · F\u00A014',
       );
       expect(rich.maxLines, 1);
     });
