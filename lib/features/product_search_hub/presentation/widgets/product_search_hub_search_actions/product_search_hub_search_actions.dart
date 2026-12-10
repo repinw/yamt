@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/widgets/barcode_icon.dart';
+import 'package:yamt/core/widgets/ki_icon.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 const _productSearchHubSearchActionHeight = 58.0;
@@ -51,7 +52,7 @@ class ProductSearchHubSearchActions extends StatelessWidget {
             children: [
               _ProductSearchHubSearchActionButton(
                 key: const Key('product_search_hub_search_ai_action'),
-                icon: const Icon(Icons.restaurant_menu_rounded),
+                icon: const KiIcon(),
                 label: l10n.productSearchHubAiAction,
                 width: actionWidth,
                 onPressed: onAiPressed,

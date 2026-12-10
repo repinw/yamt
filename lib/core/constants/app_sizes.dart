@@ -87,6 +87,15 @@ abstract final class AppSizes {
   /// Height of the drawn barcode icon relative to its width.
   static const double barcodeIconAspect = 0.75;
 
+  /// Size of the speech bubble in the KI icon relative to the icon.
+  static const double kiIconBubbleScale = 0.8;
+
+  /// Size of the camera badge in the KI icon relative to the icon.
+  static const double kiIconBadgeScale = 0.55;
+
+  /// Gap cut out of the bubble around the camera badge, relative to the icon.
+  static const double kiIconBadgeGapScale = 0.05;
+
   /// Height for compact search fields and adjacent square controls.
   static const double compactSearchControlHeight = 52;
 

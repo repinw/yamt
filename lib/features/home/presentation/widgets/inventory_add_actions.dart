@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/widgets/barcode_icon.dart';
 import 'package:yamt/core/widgets/home_action_entry.dart';
+import 'package:yamt/core/widgets/ki_icon.dart';
 import 'package:yamt/features/home/widgets/inventory_action_sheet_flow.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -66,7 +67,7 @@ List<HomeActionSection> inventoryAddActions(
         ),
         HomeActionEntry(
           key: InventoryAddActionKeys.ai,
-          icon: Icons.restaurant_menu_rounded,
+          symbol: const KiIcon(),
           title: l10n.inventoryActionAiSuggestion,
           description: l10n.inventoryAddAiDescription,
           onSelected: () => unawaited(

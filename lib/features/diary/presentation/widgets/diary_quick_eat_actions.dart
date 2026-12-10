@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/domain/local_day_window.dart';
 import 'package:yamt/core/widgets/barcode_icon.dart';
 import 'package:yamt/core/widgets/home_action_entry.dart';
+import 'package:yamt/core/widgets/ki_icon.dart';
 import 'package:yamt/features/diary/presentation/diary_calendar_controller.dart';
 import 'package:yamt/features/diary/presentation/diary_quick_eat_flow.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meals_section_keys.dart';
@@ -70,7 +71,7 @@ List<HomeActionSection> diaryQuickEatActions(
         ),
         entry(
           DiaryQuickEatSource.ai,
-          const Icon(Icons.edit_note_rounded),
+          const KiIcon(),
           l10n.diaryQuickEatSourceAi,
           l10n.diaryQuickEatAiDescription,
         ),
