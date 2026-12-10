@@ -23,8 +23,6 @@ import 'package:yamt/features/calories/domain/burn_week_run_state.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/domain/calorie_goal_calculator.dart';
 import 'package:yamt/features/calories/domain/calorie_goal_settings.dart';
-import 'package:yamt/features/onboarding/domain/'
-    'calorie_goal_onboarding_preferences.dart';
 import 'package:yamt/features/onboarding/presentation/'
     'calorie_goal_onboarding_keys.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -558,8 +556,10 @@ void _expectOnboardingCompleted(
   String userId,
 ) {
   expect(
-    harness.preferences.getStringSync(calorieGoalOnboardingKeyForUser(userId)),
-    calorieGoalOnboardingCompletedValue,
+    harness.preferences.getStringSync(
+      'calorie_goal_onboarding_completed:$userId',
+    ),
+    '1',
   );
 }
 

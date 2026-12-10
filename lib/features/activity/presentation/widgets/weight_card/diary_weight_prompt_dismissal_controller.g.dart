@@ -48,7 +48,7 @@ final class DiaryWeightPromptDismissalControllerProvider
 }
 
 String _$diaryWeightPromptDismissalControllerHash() =>
-    r'bdc8384357e8c69517cd8763de1acad40a5ffa97';
+    r'5a41f569dcad74fd22ac794f866ca2cc348f127e';
 
 /// Stores the last diary day where the user dismissed the weight prompt.
 

@@ -76,8 +76,9 @@ widgets live in `lib/features/calories`.
   `lib/core/router` at `AppRoutes.calorieGoalLoadFailed`.
 - `provider/calorie_goal_onboarding_completed_provider.dart` with
   `calorieGoalOnboardingCompletedProvider`, used by the router gate.
-- `domain/calorie_goal_onboarding_preferences.dart` for the completion marker
-  key, used by test helpers and the router tests.
+- `data/calorie_goal_onboarding_preferences.dart` with
+  `calorieGoalOnboardingCompletion`, the per-user device preference for the
+  completion marker, used by test helpers and the router tests.
 
 Everything under `presentation/widgets/` and `presentation/controllers/` is
 internal. No other feature assembles the intro pages.
@@ -101,12 +102,18 @@ Coordinates the cross-feature finish action:
 - `calorie_goal_onboarding_finish_flow.dart`: Saves the calculated goal from the
   chosen start day and bootstraps Burn Week for a start today.
 
+`data/`
+
+Holds the device preference of this feature:
+
+- `calorie_goal_onboarding_preferences.dart`: Declares
+  `calorieGoalOnboardingCompletion`, a per-user typed preference key (flag
+  marker `1`) from `lib/core/preferences/preference_key.dart`.
+
 `domain/`
 
 Contains pure onboarding-specific logic:
 
-- `calorie_goal_onboarding_preferences.dart`: Defines the per-user completion
-  preference key and marker value.
 - `intro_activity_option.dart`: The four weekly activity levels onboarding
   offers and the calculator level each maps to. The calculator's extreme level
   is not offered here; it stays reachable from the calorie settings, and an

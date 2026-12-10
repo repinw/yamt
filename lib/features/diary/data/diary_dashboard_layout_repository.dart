@@ -3,12 +3,16 @@ import 'dart:convert';
 import 'package:riverpod/riverpod.dart' show ProviderListenableSelect;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
+import 'package:yamt/core/preferences/preference_key.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_layout.dart';
 
 part 'diary_dashboard_layout_repository.g.dart';
 
-const _keyPrefix = 'diary_dashboard_layout_v1';
+const _layout = PerUserPreference<StringPreference>(
+  'diary_dashboard_layout_v1',
+  StringPreference.new,
+);
 
 /// Stores the diary dashboard layout of one user in the app preferences of
 /// this device.
@@ -19,12 +23,12 @@ class DiaryDashboardLayoutRepository {
   final AppPreferences _preferences;
   final String? _uid;
 
-  String get _key {
+  StringPreference get _preference {
     final uid = _uid;
     if (uid == null) {
       throw StateError('No signed-in user for the diary dashboard layout.');
     }
-    return '$_keyPrefix:$uid';
+    return _layout.forUser(uid);
   }
 
   /// The saved layout from the loaded preferences, or null when the user
@@ -33,7 +37,7 @@ class DiaryDashboardLayoutRepository {
   /// `CheckedFromJsonException` when a field has the wrong shape.
   DiaryDashboardLayout? cachedLayout() {
     if (_uid == null) return null;
-    final stored = _preferences.getStringSync(_key);
+    final stored = _preference.readSync(_preferences);
     if (stored == null) return null;
     final json = jsonDecode(stored);
     if (json is! Map<String, dynamic>) {
@@ -45,8 +49,8 @@ class DiaryDashboardLayoutRepository {
   /// Saves [layout]. Throws a [StateError] when nobody is signed in or the
   /// preferences refuse the write.
   Future<void> saveLayout(DiaryDashboardLayout layout) async {
-    final saved = await _preferences.setString(
-      _key,
+    final saved = await _preference.write(
+      _preferences,
       jsonEncode(layout.toJson()),
     );
     if (!saved) {
@@ -57,7 +61,7 @@ class DiaryDashboardLayoutRepository {
   /// Deletes the saved layout, so the default layout shows again. Throws a
   /// [StateError] when nobody is signed in or the preferences refuse it.
   Future<void> deleteLayout() async {
-    if (!await _preferences.remove(_key)) {
+    if (!await _preference.remove(_preferences)) {
       throw StateError('Could not delete the diary dashboard layout.');
     }
   }

@@ -35,8 +35,6 @@ import 'package:yamt/features/inventory/presentation/inventory_page.dart';
 import 'package:yamt/features/inventory/presentation/models/food_pick_route_args.dart';
 import 'package:yamt/features/inventory/presentation/models/prepared_meal_food_source.dart';
 import 'package:yamt/features/kochmodus/presentation/kochmodus_assign_page.dart';
-import 'package:yamt/features/onboarding/domain/'
-    'calorie_goal_onboarding_preferences.dart';
 import 'package:yamt/features/onboarding/presentation/calorie_goal_onboarding_keys.dart';
 import 'package:yamt/features/onboarding/provider/'
     'calorie_goal_onboarding_completed_provider.dart';
@@ -722,8 +720,8 @@ void main() {
     expect(
       container
           .read(appPreferencesProvider)
-          .getStringSync(calorieGoalOnboardingKeyForUser('uid-123')),
-      calorieGoalOnboardingCompletedValue,
+          .getStringSync('calorie_goal_onboarding_completed:uid-123'),
+      '1',
     );
   });
 
@@ -813,10 +811,7 @@ void main() {
 
       await container
           .read(appPreferencesProvider)
-          .setString(
-            calorieGoalOnboardingKeyForUser('setup-user'),
-            calorieGoalOnboardingCompletedValue,
-          );
+          .setString('calorie_goal_onboarding_completed:setup-user', '1');
       container.invalidate(calorieGoalOnboardingCompletedProvider);
 
       await tester.pump();

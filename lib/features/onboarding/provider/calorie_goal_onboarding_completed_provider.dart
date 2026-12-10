@@ -5,7 +5,7 @@ import 'package:yamt/core/preferences/app_preferences.dart';
 import 'package:yamt/features/auth/data/user_data_key_session.dart';
 import 'package:yamt/features/auth/domain/user_data_key_state.dart';
 import 'package:yamt/features/calories/data/calorie_settings_repository.dart';
-import 'package:yamt/features/onboarding/domain/'
+import 'package:yamt/features/onboarding/data/'
     'calorie_goal_onboarding_preferences.dart';
 
 part 'calorie_goal_onboarding_completed_provider.g.dart';
@@ -62,13 +62,11 @@ Future<void> markCalorieGoalOnboardingCompleted(
 }
 
 bool _hasCompletionMarker(AppPreferences preferences, String userId) {
-  return preferences.getStringSync(calorieGoalOnboardingKeyForUser(userId)) ==
-      calorieGoalOnboardingCompletedValue;
+  return calorieGoalOnboardingCompletion.forUser(userId).isOnSync(preferences);
 }
 
 Future<void> _writeCompletionMarker(AppPreferences preferences, String userId) {
-  return preferences.setString(
-    calorieGoalOnboardingKeyForUser(userId),
-    calorieGoalOnboardingCompletedValue,
-  );
+  return calorieGoalOnboardingCompletion
+      .forUser(userId)
+      .set(preferences, on: true);
 }

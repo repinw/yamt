@@ -4,11 +4,15 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
 import 'package:yamt/core/preferences/install_id.dart';
+import 'package:yamt/core/preferences/preference_key.dart';
 import 'package:yamt/core/provider/firebase_firestore_provider.dart';
 
 part 'app_client_repository.g.dart';
 
-const _recordedKeyPrefix = 'app_client_recorded_v1';
+const _recorded = PerUserPreference<StringPreference>(
+  'app_client_recorded_v1',
+  StringPreference.new,
+);
 const _recordAgainAfter = Duration(days: 1);
 
 /// Records which app version runs on each device of a user, in
@@ -34,8 +38,8 @@ class AppClientRepository {
   }) async {
     final firestore =
         _firestore ?? (throw StateError('Firestore is shutting down.'));
-    final recordedKey = '$_recordedKeyPrefix:$uid';
-    final recorded = await _preferences.getString(recordedKey);
+    final recordedPreference = _recorded.forUser(uid);
+    final recorded = await recordedPreference.read(_preferences);
     if (recorded != null && !_isDue(recorded, appVersion, now)) {
       return;
     }
@@ -45,8 +49,8 @@ class AppClientRepository {
       'platform': Platform.operatingSystem,
       'last_seen_at': Timestamp.fromDate(now),
     });
-    await _preferences.setString(
-      recordedKey,
+    await recordedPreference.write(
+      _preferences,
       '$appVersion|${now.toUtc().toIso8601String()}',
     );
   }

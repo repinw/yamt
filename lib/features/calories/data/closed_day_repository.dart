@@ -4,11 +4,15 @@ import 'dart:developer' show log;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/domain/local_day_window.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
+import 'package:yamt/core/preferences/preference_key.dart';
 import 'package:yamt/features/auth/data/user_data_key_session.dart';
 
 part 'closed_day_repository.g.dart';
 
-const _closedDayKeyPrefix = 'calorie_closed_day_v1';
+const _closedDay = PerUserPreference<StringPreference>(
+  'calorie_closed_day_v1',
+  StringPreference.new,
+);
 const _logName = 'ClosedDayRepository';
 
 /// Stores the day the signed-in user closed early, so the next day plans
@@ -36,8 +40,8 @@ class ClosedDayRepository {
     if (userId == null) {
       return null;
     }
-    final key = _key(userId);
-    final stored = _preferences.getStringSync(key);
+    final preference = _closedDay.forUser(userId);
+    final stored = preference.readSync(_preferences);
     if (stored == null) {
       return null;
     }
@@ -52,7 +56,10 @@ class ClosedDayRepository {
       name: _logName,
     );
     unawaited(
-      _preferences.remove(key).catchError((Object error, StackTrace stack) {
+      preference.remove(_preferences).catchError((
+        Object error,
+        StackTrace stack,
+      ) {
         log(
           'The corrupt closed day was not removed.',
           name: _logName,
@@ -68,10 +75,9 @@ class ClosedDayRepository {
   /// Saves [day] as closed. Throws without a user or when the device does
   /// not save it.
   Future<void> saveClosedDay(DateTime day) async {
-    final saved = await _preferences.setString(
-      _key(_requireUserId()),
-      normalizeLocalDay(day).toIso8601String(),
-    );
+    final saved = await _closedDay
+        .forUser(_requireUserId())
+        .write(_preferences, normalizeLocalDay(day).toIso8601String());
     if (!saved) {
       throw StateError('The closed day was not saved.');
     }
@@ -80,7 +86,7 @@ class ClosedDayRepository {
   /// Deletes the closed day. Throws without a user or when the device does
   /// not save it.
   Future<void> deleteClosedDay() async {
-    if (!await _preferences.remove(_key(_requireUserId()))) {
+    if (!await _closedDay.forUser(_requireUserId()).remove(_preferences)) {
       throw StateError('The closed day was not deleted.');
     }
   }
@@ -88,8 +94,6 @@ class ClosedDayRepository {
   String _requireUserId() =>
       userId ??
       (throw StateError('No user with a ready data key for the closed day.'));
-
-  static String _key(String userId) => '$_closedDayKeyPrefix:$userId';
 }
 
 /// Closed day repository of the signed-in user, once their data key is
