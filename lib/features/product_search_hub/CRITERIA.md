@@ -137,20 +137,33 @@ Sources of this section:
   2026-12-10: "Das Ergebnis darf nicht still verschwinden; der User sieht eine
   Meldung, wenn kein Bild ankommt." A cancel by the cook stays silent; a
   cancel is not a lost photo.
+- "session decision 2026-12-10" means: small points the user told the #764
+  session to decide itself on 2026-12-10.
 - "decision 2026-10-13" means: user decision 2026-10-13 that the AI check of
   the front photo shows no messages (product-photo-ai-silent).
 
+Out of scope (session decision 2026-12-10): reporting lost photos to an error
+service. A log line that the phone's logcat shows in a release build is
+enough; it is not a user-visible criterion.
+
 The cook opens the product editor (own product, or editing an item) and taps
-the photo tile "Vorderseite". The document scanner opens. It hands back an
-image, or a cancel, or nothing.
+one of the two photo tiles. The document scanner opens. It hands back an
+image, or a cancel, a failure, or nothing.
+
+Both tiles (session decision 2026-12-10): every criterion below names the
+tile "Vorderseite" and holds the same way for the tile "Nährwerte" (the
+nutrition-table photo). F1's "no AI message" part comes from the front-photo
+decision 2026-10-13; for "Nährwerte" it holds through the session decision.
 
 Words used below:
-- *cancel*: the cook leaves the scanner on purpose without a photo.
-- *lost photo*: the scanner ends without a cancel by the cook and no image
-  reaches the editor: it reports a failure, it reports success with no page,
-  or it gives no answer at all after the cook is back in the app.
-- *message*: a text the cook sees in the editor. No source fixes its wording yet;
-  a test checks only that one shows.
+- *cancel*: the cook leaves the scanner, or the normal camera opened as a
+  fallback, on purpose without a photo.
+- *lost photo*: no image reaches the editor and the cook did not cancel: the
+  scanner reports a failure, reports success with no page, gives no answer at
+  all after the cook is back in the app, or the photo comes back after the
+  cook left the editor.
+- *message*: a text the cook sees. No source fixes its wording yet; a test
+  checks only that one shows.
 
 ### F1 – A scanned front photo shows on its tile
 Source: issue #764; decision 2026-10-13.
@@ -161,9 +174,10 @@ Must not: any message about the photo or about what the AI read from it
 (decision 2026-10-13).
 
 ### F2 – A cancel stays silent
-Source: decision 2026-12-10.
+Source: decision 2026-12-10; session decision 2026-12-10 (fallback camera).
 Given: I am in the product editor and tap "Vorderseite".
-When: I leave the scanner without a photo.
+When: I leave the scanner without a photo, or I close the normal camera that
+opened as a fallback (F3, F4) without a photo.
 Then: no message shows, and the "Vorderseite" tile is as it was before the
 tap (empty, or with the earlier photo).
 
@@ -171,16 +185,21 @@ tap (empty, or with the earlier photo).
 Source: issue #764 (comment on the first step, PR #768).
 Given: I am in the product editor and tap "Vorderseite".
 When: the scanner reports success but hands back no page.
-Then: the normal camera opens, so I can take the photo there.
-Must not: the editor goes back to how it was with nothing said.
+Then: the normal camera opens, so I can take the photo there; a photo taken
+there shows on the "Vorderseite" tile.
+Must not: the editor goes back to how it was with nothing happening.
 
-### F4 – A scanner failure shows a message
-Source: decision 2026-12-10; issue #764 (comment: a failure must not look
-like a cancel).
+### F4 – A scanner failure opens the normal camera
+Source: decision 2026-12-10; session decision 2026-12-10; issue #764
+(comment: a failure must not look like a cancel).
+Changed 2026-12-10: was "a failure shows a message"; the camera opening is
+now the visible reaction.
 Given: I am in the product editor and tap "Vorderseite".
 When: the scanner reports a failure instead of an image or a cancel.
-Then: a message shows; the "Vorderseite" tile is as it was before the tap.
-Must not: the failure is treated as a cancel (no message).
+Then: the normal camera opens, as in F3; a photo taken there shows on the
+"Vorderseite" tile.
+Must not: the editor goes back to how it was with nothing happening, as
+after a cancel.
 
 ### F5 – A scanner that gives no answer shows a message
 Source: decision 2026-12-10; issue #764 (logcat: the scanner closes, the app
@@ -193,11 +212,12 @@ Open: whether the normal camera also opens by itself (asked 2026-12-10). The
 exact wait is not fixed by a source.
 
 ### F6 – After a lost photo the next tap is not silent either
-Source: decision 2026-12-10; issue #764.
-Given: a front photo was lost (F4 or F5) and I am still in the app.
+Source: decision 2026-12-10; session decision 2026-12-10; issue #764.
+Given: a front photo was lost (F3, F4 or F5) and I am still in the app.
 When: I tap "Vorderseite" again.
-Then: either a photo arrives on the tile (by the scanner or the normal
-camera), or a message shows; the tap never does nothing.
+Then: a photo arrives on the tile (by the scanner or the normal camera), or a
+message shows, or the scanner or the normal camera opens and I cancel it
+(silent, as in F2). The tap never does nothing.
 
 ### F7 – On the phone no front photo goes missing without a word
 Source: issue #764; decision 2026-12-10.
@@ -207,3 +227,11 @@ When: I take front photos in the product editor again and again, until one
 does not arrive.
 Then: every try ends with the photo on the tile, the normal camera, a
 message, or my own cancel; none ends with nothing.
+
+### F8 – A photo that comes back after I left the editor shows a message
+Source: decision 2026-12-10.
+Given: I tapped "Vorderseite" in the product editor.
+When: I close the editor while the scanner, the normal camera, or the AI
+reading of the photo is still busy, and the photo comes back after that.
+Then: a message shows that the photo did not arrive.
+Must not: the photo vanishes with nothing said.
