@@ -41,7 +41,9 @@ Future<DataExportReport> dataExportReport(
   final cyclesFuture = ref.watch(calorieGoalArchiveProvider.future);
   final weightsFuture = ref.watch(weightSeriesProvider.future);
   final tdeeFuture = ref.watch(
-    tdeeAnalyticsProvider(const TdeeAnalyticsQuery(cycleIds: {'all'})).future,
+    tdeeAnalyticsProvider(
+      const TdeeAnalyticsQuery(cycleIds: {'all'}, confirmed: true),
+    ).future,
   );
   final settings = await settingsFuture;
   final cycles = await cyclesFuture;

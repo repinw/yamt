@@ -70,7 +70,7 @@ final class TdeeAnalyticsProvider
   }
 }
 
-String _$tdeeAnalyticsHash() => r'c49e37e77358572e42e21c21080b96ad6af7e66a';
+String _$tdeeAnalyticsHash() => r'97b50f58f604ab3315e9ada6d619e7ee440cb7f0';
 
 /// Provides fully resolved TDEE analytics state for charts and insights.
 

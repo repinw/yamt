@@ -1,17 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:yamt/core/domain/local_day_window.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
-import 'package:yamt/features/calories/application/calorie_goal_controller.dart';
-import 'package:yamt/features/calories/application/calorie_overview_revision_provider.dart';
-import 'package:yamt/features/calories/application/daily_tdee_series.dart';
+import 'package:yamt/features/calories/application/daily_tdee_provider.dart';
 import 'package:yamt/features/calories/application/tdee_analytics_service.dart';
-import 'package:yamt/features/calories/data/calorie_log_repository.dart';
-import 'package:yamt/features/calories/domain/calorie_entry_extensions.dart';
 import 'package:yamt/features/calories/domain/tdee_analytics_goal_cycle.dart';
 import 'package:yamt/features/calories/domain/tdee_analytics_models.dart';
 import 'package:yamt/features/calories/domain/tdee_cycle_resolver.dart';
-import 'package:yamt/features/health/application/weight_series_provider.dart';
 
 part 'tdee_analytics_provider.g.dart';
 
@@ -19,19 +13,25 @@ part 'tdee_analytics_provider.g.dart';
 @immutable
 class TdeeAnalyticsQuery {
   /// Creates an analytics query.
-  const new({required this.cycleIds});
+  const new({required this.cycleIds, this.confirmed = false});
 
   /// Selected cycle IDs. `all` expands to every individual cycle.
   final Set<String> cycleIds;
 
+  /// Whether the diary entries come from the server
+  /// ([confirmedDailyTdeeProvider]) instead of the live cache.
+  final bool confirmed;
+
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
-    return other is TdeeAnalyticsQuery && setEquals(other.cycleIds, cycleIds);
+    return other is TdeeAnalyticsQuery &&
+        other.confirmed == confirmed &&
+        setEquals(other.cycleIds, cycleIds);
   }
 
   @override
-  int get hashCode => Object.hashAllUnordered(cycleIds);
+  int get hashCode => Object.hash(confirmed, Object.hashAllUnordered(cycleIds));
 }
 
 /// Provides fully resolved TDEE analytics state for charts and insights.
@@ -42,17 +42,15 @@ Future<TdeeAnalyticsState> tdeeAnalytics(
 ) async {
   final keepAliveLink = ref.keepAlive();
   try {
-    // Recompute when diary entries change.
-    ref.watch(calorieOverviewRevisionProvider);
-    final settingsFuture = ref.watch(calorieGoalControllerProvider.future);
-    final logRepo = ref.watch(calorieLogRepositoryProvider);
-    final weightsFuture = ref.watch(weightSeriesProvider.future);
-
-    final settings = await settingsFuture;
-    final weights = await weightsFuture;
+    final tdee = await ref.watch(
+      query.confirmed
+          ? confirmedDailyTdeeProvider.future
+          : dailyTdeeProvider.future,
+    );
     if (!ref.mounted) {
       throw StateError('TdeeAnalytics provider was disposed.');
     }
+    final settings = tdee.settings;
 
     final availableCycles = TdeeCycleResolver.resolveGoalCycles(settings);
     final individualCycles = availableCycles
@@ -73,36 +71,12 @@ Future<TdeeAnalyticsState> tdeeAnalytics(
       today: now,
     );
 
-    // The daily TDEE runs from the first goal on, so every range shows the
-    // same values for a day.
-    final estimateStart =
-        DailyTdeeSeries.startDay(settings, window.end) ?? window.start;
-    final loadStart = estimateStart.isBefore(window.start)
-        ? estimateStart
-        : window.start;
-
-    final entries = await logRepo.readEntriesInRange(
-      startInclusive: loadStart,
-      endExclusive: nextLocalDay(window.end),
-    );
-    if (!ref.mounted) {
-      throw StateError('TdeeAnalytics provider was disposed.');
-    }
-
-    final entriesByDay = entries.groupByDiaryDayKey();
     final points = TdeeAnalyticsService.buildPoints(
       startDate: window.start,
       endDate: window.end,
       settings: settings,
-      tdeeByDay: DailyTdeeSeries.estimate(
-        startDate: estimateStart,
-        endDate: window.end,
-        today: normalizeLocalDay(now),
-        settings: settings,
-        entriesByDay: entriesByDay,
-        weights: weights,
-      ),
-      weights: weights,
+      tdeeByDay: tdee.through(window.end),
+      weights: tdee.weights,
     );
 
     return TdeeAnalyticsState(points: points);

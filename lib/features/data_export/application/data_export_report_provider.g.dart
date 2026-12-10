@@ -71,7 +71,7 @@ final class DataExportReportProvider
   }
 }
 
-String _$dataExportReportHash() => r'20749fefccf89e881f25eec757946fe9d7bceff5';
+String _$dataExportReportHash() => r'775bb12af09fc98e93ca7151007f910025ddceae';
 
 /// The report of the days of [range], read on the device because the diary
 /// and the weights are end-to-end encrypted.

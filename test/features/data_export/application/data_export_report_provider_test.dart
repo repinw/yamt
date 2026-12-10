@@ -14,18 +14,33 @@ import 'package:yamt/features/progress/domain/progress_period.dart';
 import '../../../helpers/progress_source_overrides.dart';
 import '../../calories/support/fake_calories_repositories.dart';
 
+/// A log whose live cache has no entries yet; the server has all of them.
+class _EmptyCacheLogRepository extends FakeCalorieLogRepository {
+  new({super.initialEntries});
+
+  @override
+  Stream<List<CalorieEntry>> watchEntriesFrom(DateTime startInclusive) {
+    watchEntriesFromStarts.add(startInclusive);
+    return Stream<List<CalorieEntry>>.fromFuture(
+      Future<List<CalorieEntry>>.delayed(Duration.zero, () => const []),
+    );
+  }
+}
+
 Future<DataExportReport> _report(
   DataExportRange range, {
   List<CalorieEntry>? entries,
   String? mealShares,
+  bool emptyCache = false,
 }) async {
   final settings = FakeCalorieSettingsRepository(
     initialSettings: progressTwoGoalSettings(),
   );
   addTearDown(settings.dispose);
-  final calorieLog = FakeCalorieLogRepository(
-    initialEntries: entries ?? progressEntries(),
-  );
+  final initialEntries = entries ?? progressEntries();
+  final calorieLog = emptyCache
+      ? _EmptyCacheLogRepository(initialEntries: initialEntries)
+      : FakeCalorieLogRepository(initialEntries: initialEntries);
   addTearDown(calorieLog.dispose);
   final container = ProviderContainer(
     overrides: [
@@ -272,4 +287,21 @@ void main() {
 
     expect(report.mealSharePercents, DiaryMealShares.standard.percents);
   });
+
+  test(
+    'the TDEE comes from the server, not from an incomplete cache',
+    () async {
+      final fromServer = await _report(const DataExportLastDaysRange(7));
+      final withEmptyCache = await _report(
+        const DataExportLastDaysRange(7),
+        emptyCache: true,
+      );
+
+      expect(fromServer.days.every((day) => day.tdeeKcal != null), isTrue);
+      expect(
+        withEmptyCache.days.map((day) => day.tdeeKcal),
+        fromServer.days.map((day) => day.tdeeKcal),
+      );
+    },
+  );
 }
