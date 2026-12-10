@@ -256,7 +256,12 @@ Sources used below:
   7. "Beleg öffnen" opens the review step on top of whatever is open (a
      page, a sheet, a dialog, the Kochmodus); going back from the review
      step returns to exactly that place, unchanged (the coordinator's
-     default; told to the user with the phone test steps).
+     default; told to the user with the phone test steps);
+  8. when the signed-in account changes or I sign out, every pending bar
+     goes away and no bar shows for analyses started under the previous
+     account; their drafts stay with their owner as in E15 (a small gap
+     the coordinator decided under the user's rule „Kleinkram entscheidest
+     du selbst“, reported to the user as „Entschieden“).
 
 Standing rules that also hold here: the app never picks a Vorrat product for
 a line by itself (B2, B3); user-facing texts say "wir". The review step's
@@ -485,13 +490,17 @@ analysis again with the kept photos or PDF, as in E4) and "Verwerfen" (as in
 E7).
 
 ### E15 – A draft shows only for the account that made it
-Source: decision 2026-12-09 (8), (1), (2).
+Changed 2026-12-10: bars and running analyses on an account switch (session
+decision 2026-12-10 (8)).
+Source: decision 2026-12-09 (8), (1), (2); session decision 2026-12-10 (8).
 | Situation                                                         | Expected                                              |
 | ----------------------------------------------------------------- | ----------------------------------------------------- |
 | I have a draft and sign out                                       | The draft and its photos stay on the phone            |
 | Another account signs in on the same phone                        | No hint and no list entry for my draft                |
 | I sign in again with my account                                   | My draft is back with its hint, in the state I left it |
 | Both accounts have drafts on the same phone                       | Each account sees only its own drafts                 |
+| My analysis runs or its bar (E20) is shown; I sign out or another account signs in | No bar for my draft shows to the other account, not even when my analysis ends later; my draft stays on the phone |
+| … then I sign in again with my account                            | No bar; my draft's hint shows „noch nicht analysiert“ if no analysis result was stored, or store and date with "Fortsetzen" if it was (E6) |
 
 ### E16 – The list of unfinished receipts lies above the bottom bar
 Source: user's phone test 2026-12-10 (the list opened behind the bottom
@@ -576,7 +585,7 @@ Changed 2026-12-10: the bar after acting in the Vorrat, in the background,
 after an app close, and where "Beleg öffnen" leads settled (session decision
 2026-12-10 (4)–(7)).
 Source: decision 2026-12-10 (1), (2), (3), (6); session decision 2026-12-10
-(2), (4), (5), (6), (7).
+(2), (4), (5), (6), (7), (8).
 Given: a draft whose analysis runs; I am anywhere in the app (diary, Vorrat,
 another tab, another page, a sheet, a dialog, the Kochmodus).
 | What happens                                   | Expected                                                              |
@@ -599,6 +608,8 @@ another tab, another page, a sheet, a dialog, the Kochmodus).
 | Two analyses end close together                | Their bars come one after the other: the second shows once the first is closed |
 | The draft was discarded during the analysis (E19) | No bar for it                                                       |
 | The bar of another draft is shown and I act on this draft in the Vorrat | The other draft's bar stays                                 |
+| A bar is shown and I sign out or another account signs in | The bar is gone at once; "Beleg öffnen" can no longer be reached for it (E15) |
+| An analysis started under my account ends after I signed out or another account signed in | No bar shows; the draft stays with me as in E15 |
 Must not: the bar is a dialog or blocks the app; it goes away by itself
 after a time or because I change pages; the review step opens without
 "Beleg öffnen" or "Fortsetzen"; going back from the review step lands
