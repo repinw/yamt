@@ -210,10 +210,10 @@ class AcceptanceHarness {
     final navigatorKey = GlobalKey<NavigatorState>();
     final router = GoRouter(
       navigatorKey: navigatorKey,
-      initialLocation: AppRoutes.root,
+      initialLocation: AppRoutes.homeInventory,
       routes: [
         GoRoute(
-          path: AppRoutes.root,
+          path: AppRoutes.homeInventory,
           builder: (context, state) => Scaffold(
             body: Consumer(
               builder: (context, ref, _) => TextButton(
