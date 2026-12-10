@@ -103,6 +103,7 @@ CalorieWeeklyCheckInData calorieWeeklyCheckInDemoData({
     freshness: CalorieLearnedTdeeFreshness.fresh,
     latestLearnedTdeeAt: null,
     lowConfidence: false,
+    goalBeforeKcal: _demoPreviousGoalKcal,
     macroWeightKg: blocked ? null : _demoTrendWeightKg,
   );
 }

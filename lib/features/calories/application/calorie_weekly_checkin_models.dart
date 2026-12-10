@@ -89,6 +89,7 @@ class CalorieWeeklyCheckInData {
     required this.freshness,
     required this.latestLearnedTdeeAt,
     required this.lowConfidence,
+    required this.goalBeforeKcal,
     this.cacheWeeklyCheckIn,
     this.inputHash,
     this.macroWeightKg,
@@ -126,6 +127,10 @@ class CalorieWeeklyCheckInData {
 
   /// The low confidence.
   final bool lowConfidence;
+
+  /// The base goal on the window end with its daily TDEE correction, set
+  /// whenever the window was loaded, also when the check-in is blocked.
+  final double? goalBeforeKcal;
 
   /// Stable hash for inputs used by [calculation].
   final String? inputHash;

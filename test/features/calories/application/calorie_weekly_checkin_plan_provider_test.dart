@@ -93,6 +93,34 @@ void main() {
     },
   );
 
+  test('falls back to the stored goal without a goal before', () async {
+    final demo = calorieWeeklyCheckInDemoData(today: DateTime(2026, 9, 15));
+    final container = _container(
+      CalorieWeeklyCheckInData(
+        pendingWeeklyCheckIn: demo.pendingWeeklyCheckIn,
+        shouldAutoOpen: false,
+        days: demo.days,
+        calculation: null,
+        blockedReason: CalorieWeeklyCheckInBlockedReason.missingWindowEndWeight,
+        missingIntakeDays: const [],
+        missingWeightDays: const [],
+        freshness: CalorieLearnedTdeeFreshness.fresh,
+        latestLearnedTdeeAt: null,
+        lowConfidence: false,
+        goalBeforeKcal: null,
+      ),
+    );
+    final subscription = container.listen(
+      calorieWeeklyCheckInPlanProvider,
+      (_, _) {},
+    );
+    addTearDown(subscription.close);
+
+    final plan = await container.read(calorieWeeklyCheckInPlanProvider.future);
+
+    expect(plan!.previousGoalKcal, 2000);
+  });
+
   test('has no plan without a pending check-in', () async {
     final data = calorieWeeklyCheckInDemoData(today: DateTime(2026, 9, 15));
     final container = _container(
@@ -107,6 +135,7 @@ void main() {
         freshness: CalorieLearnedTdeeFreshness.fresh,
         latestLearnedTdeeAt: null,
         lowConfidence: false,
+        goalBeforeKcal: null,
       ),
     );
     final subscription = container.listen(

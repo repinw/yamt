@@ -7,6 +7,8 @@ import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/features/calories/application/calorie_goal_controller.dart';
 import 'package:yamt/features/calories/application/'
     'calorie_weekly_checkin_build_models.dart';
+import 'package:yamt/features/calories/application/'
+    'calorie_weekly_checkin_daily_tdee.dart';
 import 'package:yamt/features/calories/application/calorie_weekly_checkin_models.dart';
 import 'package:yamt/features/calories/application/'
     'calorie_weekly_checkin_window_evaluator.dart';
@@ -14,6 +16,7 @@ import 'package:yamt/features/calories/application/'
     'calorie_weekly_checkin_window_resolver.dart';
 import 'package:yamt/features/calories/application/daily_tdee_provider.dart';
 import 'package:yamt/features/calories/domain/calorie_goal_settings.dart';
+import 'package:yamt/features/calories/domain/calorie_weekly_checkin_snapshot_rules.dart';
 import 'package:yamt/features/calories/domain/pending_calorie_goal_weekly_check_in.dart';
 
 const _weeklyCheckInProviderLogName = 'CalorieWeeklyCheckInProvider';
@@ -67,12 +70,13 @@ Future<CalorieWeeklyCheckInData> buildCalorieWeeklyCheckInData(
     );
   }
 
-  final dayData = await _loadWindowDayData(
+  final loaded = await _loadWindowDayData(
     ref: ref,
     settings: settings,
     pendingWeeklyCheckIn: cacheWeeklyCheckIn,
     today: today,
   );
+  final dayData = loaded.dayData;
 
   return CalorieWeeklyCheckInData(
     pendingWeeklyCheckIn: pendingWeeklyCheckIn,
@@ -86,6 +90,7 @@ Future<CalorieWeeklyCheckInData> buildCalorieWeeklyCheckInData(
     freshness: freshness,
     latestLearnedTdeeAt: settings.latestLearnedTdeeChangedAt,
     lowConfidence: dayData.lowConfidence,
+    goalBeforeKcal: loaded.goalBeforeKcal,
     inputHash: dayData.inputHash,
     macroWeightKg: dayData.macroWeightKg,
   );
@@ -107,10 +112,18 @@ CalorieWeeklyCheckInData _emptyWeeklyCheckInData({
     freshness: freshness,
     latestLearnedTdeeAt: latestLearnedTdeeAt,
     lowConfidence: false,
+    goalBeforeKcal: null,
   );
 }
 
-Future<CalorieWeeklyCheckInDayData> _loadWindowDayData({
+/// The day data of the window and the goal before the check-in.
+///
+/// A ready check-in takes the goal of its calculation. A blocked one reads
+/// the same corrected goal from the confirmed daily TDEE, so both show the goal
+/// of the window end; without a daily TDEE for that day, the stored goal
+/// stands.
+Future<({CalorieWeeklyCheckInDayData dayData, double goalBeforeKcal})>
+_loadWindowDayData({
   required Ref ref,
   required CalorieGoalSettings settings,
   required PendingCalorieGoalWeeklyCheckIn pendingWeeklyCheckIn,
@@ -131,8 +144,22 @@ Future<CalorieWeeklyCheckInDayData> _loadWindowDayData({
     weights: tdee.weights,
   );
   final dayData = evaluation.dayData;
-  if (dayData.calculation == null) {
-    return dayData;
+  final calculation = dayData.calculation;
+  final windowEnd = pendingWeeklyCheckIn.windowEndDate;
+  final goalBeforeKcal =
+      calculation?.previousGoalKcal ??
+      (tdee.byDay.containsKey(localDayKey(windowEnd))
+          ? correctedBaseGoalAtWindowEnd(
+              settings: settings,
+              windowEnd: windowEnd,
+              tdeeByDay: tdee.byDay,
+            )
+          : goalKcalBeforeWeeklyCheckIn(
+              settings: settings,
+              checkInWindowStartDate: pendingWeeklyCheckIn.windowStartDate,
+            ));
+  if (calculation == null) {
+    return (dayData: dayData, goalBeforeKcal: goalBeforeKcal);
   }
   if (!kReleaseMode) {
     final daysLabel = dayData.days
@@ -156,5 +183,5 @@ Future<CalorieWeeklyCheckInDayData> _loadWindowDayData({
     log(message, name: _weeklyCheckInProviderLogName);
   }
 
-  return dayData;
+  return (dayData: dayData, goalBeforeKcal: goalBeforeKcal);
 }
