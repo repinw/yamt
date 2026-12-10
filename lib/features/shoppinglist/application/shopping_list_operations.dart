@@ -1,5 +1,6 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
+import 'package:yamt/features/shoppinglist/domain/shopping_list_match.dart';
 import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_list_controller.dart';
 
 part 'shopping_list_operations.g.dart';
@@ -81,24 +82,21 @@ Set<ShoppingListItemMatchKey> computeActiveShoppingListItemKeys(
       .toSet();
 }
 
-ShoppingListItemMatchKey? _sourceItemMatchKey(ShoppingListSourceItem item) {
-  final normalizedName = normalizeShoppingListValue(item.name);
-  if (normalizedName.isEmpty) {
-    return null;
-  }
-  final normalizedBrand = normalizeShoppingListValue(item.brand ?? '');
-  return (normalizedName: normalizedName, normalizedBrand: normalizedBrand);
-}
-
-/// Is source item in active shopping list.
+/// Is source item in active shopping list. An entry without a brand covers
+/// only a source item without a brand.
 bool isSourceItemInActiveShoppingList({
   required ShoppingListSourceItem item,
   required Set<ShoppingListItemMatchKey> activeItemKeys,
 }) {
-  final key = _sourceItemMatchKey(item);
-  if (key == null) {
+  if (normalizeShoppingListValue(item.name).isEmpty) {
     return false;
   }
-
-  return activeItemKeys.contains(key);
+  final product = shoppingProductOf(item.name, item.brand);
+  return activeItemKeys.any(
+    (key) => shoppingEntryMatches(
+      shoppingProductOf(key.normalizedName, key.normalizedBrand),
+      product,
+      ShoppingBrandMatch.exact,
+    ),
+  );
 }
