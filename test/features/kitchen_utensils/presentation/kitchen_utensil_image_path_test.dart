@@ -111,6 +111,7 @@ Widget _harness(
     imageStore: FirebaseKitchenUtensilImageStore(
       storage: storage ?? setup.storage,
     ),
+    makeThumbnail: (bytes) async => Uint8List.fromList([...bytes, 0]),
   );
   final router = GoRouter(
     routes: [
@@ -178,9 +179,11 @@ Future<void> _seedPotWithImage(_Setup setup, {String? imagePath}) async {
 }
 
 void main() {
-  testWidgets('a photo added with a new utensil is uploaded to the household '
-      'path, that path is stored in the document, and the list card and '
-      'the edit sheet load it', (tester) async {
+  testWidgets('a photo added with a new utensil is uploaded with its '
+      'thumbnail to the household path, the photo path is stored in the '
+      'document, and the list card and the edit sheet load the thumbnail', (
+    tester,
+  ) async {
     final setup = await _setup();
     final bytes = Uint8List.fromList([1, 2, 3]);
 
@@ -190,7 +193,8 @@ void main() {
     await tester.pumpAndSettle();
     await _addPotWithPhoto(tester);
 
-    final uploadedPath = setup.storage.uploads.single;
+    expect(setup.storage.uploads, hasLength(2));
+    final uploadedPath = setup.storage.uploads.first;
     expect(
       uploadedPath,
       matches(
@@ -203,11 +207,20 @@ void main() {
     expect(setup.storage.contents[uploadedPath], bytes);
     expect(setup.storage.contentTypes[uploadedPath], 'image/jpeg');
 
+    final thumbnailPath = kitchenUtensilThumbnailStoragePath(uploadedPath);
+    expect(
+      thumbnailPath,
+      uploadedPath.replaceFirst(RegExp(r'\.jpg$'), '_thumb.jpg'),
+    );
+    expect(setup.storage.uploads.last, thumbnailPath);
+    expect(setup.storage.contents[thumbnailPath], [1, 2, 3, 0]);
+    expect(setup.storage.contentTypes[thumbnailPath], 'image/jpeg');
+
     final stored = await tester.runAsync(setup.storedUtensil);
     expect(stored!['image_storage_path'], uploadedPath);
     expect(uploadedPath, contains('/kitchen_utensils/${stored['id']}/'));
 
-    expect(_coverUrl(tester), 'https://example.test/$uploadedPath');
+    expect(_coverUrl(tester), 'https://example.test/$thumbnailPath');
 
     await tester.tap(find.byTooltip('Show menu'));
     await tester.pumpAndSettle();
@@ -217,7 +230,70 @@ void main() {
     final sheetCover = tester
         .widgetList<KitchenUtensilCover>(find.byType(KitchenUtensilCover))
         .last;
-    expect(sheetCover.imageUrl, 'https://example.test/$uploadedPath');
+    expect(sheetCover.imageUrl, 'https://example.test/$thumbnailPath');
+  });
+
+  testWidgets('a utensil saved before thumbnails shows its full photo', (
+    tester,
+  ) async {
+    final setup = await _setup();
+    const imagePath =
+        'households/$_householdId/kitchen_utensils/pot-1/images/old.jpg';
+    setup.storage.files.add(imagePath);
+    await tester.runAsync(() => _seedPotWithImage(setup, imagePath: imagePath));
+
+    await tester.pumpWidget(_harness(setup));
+    await tester.pumpAndSettle();
+
+    expect(_coverUrl(tester), 'https://example.test/$imagePath');
+  });
+
+  test('deleting a photo also deletes its thumbnail', () async {
+    final setup = await _setup();
+    const imagePath =
+        'households/$_householdId/kitchen_utensils/pot-1/images/a.jpg';
+    final thumbnailPath = kitchenUtensilThumbnailStoragePath(imagePath);
+    setup.storage.files.addAll([imagePath, thumbnailPath]);
+    final repository = FirestoreKitchenUtensilRepository(
+      household: (
+        householdId: _householdId,
+        store: FirestoreKitchenUtensilStore(
+          firestore: setup.firestore,
+          cipher: setup.cipher,
+        ),
+      ),
+      sessionShutdownSignal: SessionShutdownSignal(),
+      imageStore: FirebaseKitchenUtensilImageStore(storage: setup.storage),
+    );
+
+    expect(await repository.deleteImage(imagePath), isTrue);
+
+    expect(setup.storage.files, isEmpty);
+  });
+
+  test('a photo whose thumbnail cannot be made is not saved', () async {
+    final setup = await _setup();
+    final repository = FirestoreKitchenUtensilRepository(
+      household: (
+        householdId: _householdId,
+        store: FirestoreKitchenUtensilStore(
+          firestore: setup.firestore,
+          cipher: setup.cipher,
+        ),
+      ),
+      sessionShutdownSignal: SessionShutdownSignal(),
+      imageStore: FirebaseKitchenUtensilImageStore(storage: setup.storage),
+      makeThumbnail: (_) async => throw const FormatException('broken'),
+    );
+
+    final path = await repository.uploadImage(
+      utensilId: 'pot-1',
+      imageId: 'a',
+      bytes: Uint8List.fromList([1, 2, 3]),
+    );
+
+    expect(path, isNull);
+    expect(setup.storage.files, isEmpty);
   });
 
   testWidgets('a utensil without a photo shows its initial', (tester) async {
@@ -255,7 +331,8 @@ void main() {
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
 
-    expect(storage.downloadUrlCalls, 1);
+    // The thumbnail and then the full photo, each once.
+    expect(storage.downloadUrlCalls, 2);
     expect(_coverUrl(tester), isNull);
     expect(
       find.descendant(
