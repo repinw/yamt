@@ -121,3 +121,19 @@ Source: user decision 2026-11-20 (icon plus word, correcting "nur Icon" the same
 Given: Einkauf shows in the header of Tagebuch, Vorrat or Kochbuch.
 When: I look at it.
 Then: the shopping icon shows with the word "Einkauf" under it.
+
+## Einheitlicher Look (#1021)
+
+### K15 – "KI-Vorschlag" shows the KI icon
+Source: User 2026-12-10 (phone test, variant F: a speech bubble with a small
+camera at the lower right as a badge, one combined icon; the cutlery icon
+rejected as "nichtssagend"); Session decision 2026-12-10 (user rule: small
+things decided by the session: one KI icon everywhere, so the user recognizes
+it).
+Given: I am in the Vorrat tab.
+When: I tap "Hinzufügen".
+Then: the entry "KI-Vorschlag" shows the KI icon: the speech bubble with the
+small camera badge at its lower right, the same icon as "KI" in the product
+search (product_search_hub K1) and in the diary quick actions (diary L1).
+Must not: a cutlery icon; a sparkle icon.
+Phone only: whether the badge reads as a camera at its size.

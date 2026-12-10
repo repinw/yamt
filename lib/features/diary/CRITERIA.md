@@ -1146,3 +1146,27 @@ When: I open or close the details, add an entry, or tap "Training".
 Then: the new state shows at once in the next frame: the card at its full new height with all extra lines, the bars at their new values, the word on the button, the arrow turned.
 And: no button shrinks while pressed.
 This covers the motions of B9. The blinking of R10 is not part of it.
+
+## Einheitlicher Look (#1021)
+
+Sources used below:
+
+- **User 2026-12-10 (phone test, variant F)** = the user's pick of variant F
+  from the KI icon mock: a speech bubble with a small camera at the lower
+  right as a badge, one combined icon; the cutlery icon rejected as
+  "nichtssagend".
+- **Session decision 2026-12-10** = "Session decision 2026-12-10 (user rule:
+  small things decided by the session)": one KI icon everywhere, so the user
+  recognizes it.
+
+#### L1 – The "KI" quick action shows the KI icon
+Source: User 2026-12-10 (phone test, variant F); Session decision 2026-12-10.
+Given: I am in the Tagebuch tab.
+When: I tap "Essen".
+Then: the quick action "KI" shows the KI icon: the speech bubble with the
+small camera badge at its lower right, the same icon as "KI" in the product
+search (product_search_hub K1) and "KI-Vorschlag" in the Hinzufügen menu
+(home K15).
+Must not: a note-with-pen icon (today's look); a cutlery icon; a sparkle
+icon.
+Phone only: whether the badge reads as a camera at its size.
