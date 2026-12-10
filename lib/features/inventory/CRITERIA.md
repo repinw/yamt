@@ -275,3 +275,60 @@ picker; the picker staying closed.
 Not covered: a retry button for the suggestions; a failure of only the
 learned assignments (legacy, separate).
 Phone only: whether the hint is readable in the picker and quiet enough.
+
+## Losing access to a shared household's Vorrat
+
+### K16 – Losing access to the shown household shows a hint and then my own Vorrat
+Changed 2026-12-11: the switch is no longer silent, and it happens only after
+the server confirms the loss (before: silent switch, also on a refused Vorrat
+load).
+Source, user decision 2026-12-11 (via the orchestrator): when I am removed
+from a shared household, the app shows a hint and does not switch silently to
+my own Vorrat; the hint comes only when the server confirms that my access is
+gone, never because the household is not visible for lack of a connection.
+Source, proposal 2026-12-11, user may object: the switch happens together
+with the hint; the dialog text and its one button; the hint shows once per
+loss; no hint when I leave on this device; the screen table below; what
+counts as "not confirmed"; my own household's membership is out of scope.
+Given: my own household has "Skyr" and the meal "Linsensuppe" in the Vorrat;
+the shared household whose Vorrat is shown has "Hafermilch"; I am on any
+screen of the app.
+When: the server confirms that I am no longer a member of the shown shared
+household (for example the admin removed me, I left it on another device, or
+it was deleted).
+Then: a dialog shows once, on the screen I am on:
+| Part   | German                                                                                       | English                                                                                              |
+| ------ | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| title  | "Nicht mehr im Haushalt"                                                                     | "No longer in the household"                                                                         |
+| body   | "Du hast keinen Zugang mehr zum geteilten Haushalt. Wir zeigen dir wieder deinen eigenen Haushalt." | "You no longer have access to the shared household. We are showing your own household again." |
+| button | "OK"                                                                                         | "OK"                                                                                                 |
+"OK" only closes the dialog; I stay on the screen I was on.
+And: my own household is the shown one; each screen below shows my own
+Vorrat:
+| Screen                                   | Shows                                   |
+| ---------------------------------------- | --------------------------------------- |
+| Vorrat page                              | "Skyr" and "Linsensuppe"                |
+| Kochmodus                                | Vorrat items from my own Vorrat only    |
+| Kochbuch overview                        | Vorrat meals from my own Vorrat only    |
+| diary quick-eat, Vorrat picker           | "Skyr" and "Linsensuppe"                |
+| shopping suggestions from the Vorrat     | suggestions from my own Vorrat only     |
+When: I tap "OK" and then open or reopen any of these screens.
+Then: the dialog does not show again for this loss.
+Must not: "Hafermilch" showing anywhere after the confirmed loss; an error
+with "Erneut versuchen" or "Vorschläge erneut laden" on these screens for
+this case; the dialog showing a second time for the same loss.
+
+Not confirmed by the server: no dialog and no switch.
+| Case                                                                                         | Then                                                                                                                         |
+| -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| no connection; a Vorrat load fails for another reason than lost access (e.g. no network)      | the screens show their error with retry as before: "Vorschläge erneut laden" on the shopping suggestions, "Erneut versuchen" on the others; the shared household stays the shown one |
+| a Vorrat load is refused for lack of access, but the server has not confirmed that my membership ended | same as the row above: error with retry, no dialog, no switch                                                                 |
+| my membership entry is missing only in the device's offline copy, with no server answer yet  | no dialog, no switch; the shared household stays the shown one                                                               |
+
+I leave the household myself on this device: no dialog from this criterion;
+the existing feedback "Haushalt verlassen." stays as it is.
+Out of scope, stays as it is: my membership in my own household ends (the
+admin case that moves me to a new empty household); this criterion adds no
+change and no dialog there.
+Phone only: that the dialog comes on a real removal by a second account (only
+the other account can remove me).
