@@ -12,6 +12,7 @@ part of 'product_candidate.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
+
 /// @nodoc
 mixin _$ProductCandidate {
 
@@ -23,11 +24,11 @@ mixin _$ProductCandidate {
  String? get barcode;/// Bild-URL des Produkts.
  String? get imageUrl;/// Packungsgröße als Text (z. B. "1 l", "500 g", "4x125g").
  String? get packageSize;/// Konfidenzwert zwischen 0.0 und 1.0.
- double get confidence;/// Woher stammt dieser Vorschlag?
- CandidateSource get source;/// Whether this candidate must be added to the global food catalog before
+@JsonKey(required: true) double get confidence;/// Woher stammt dieser Vorschlag?
+@JsonKey(required: true) CandidateSource get source;/// Whether this candidate must be added to the global food catalog before
 /// inventory items and receipt aliases may reference it.
- bool get requiresPersistence;/// Nährwerte pro 100g/ml.
- GlobalFoodNutrition? get nutrition;/// Printed serving, for example "1 Ei (60 g)".
+@JsonKey(required: true) bool get requiresPersistence;/// Nährwerte pro 100g/ml.
+@JsonKey(fromJson: _nutritionFromJson, toJson: _nutritionToJson) GlobalFoodNutrition? get nutrition;/// Printed serving, for example "1 Ei (60 g)".
  String? get servingSize;/// Amount of one serving in [servingQuantityUnit]. For a product counted
 /// in pieces it is the weight of one piece.
  double? get servingQuantity;/// Unit code of [servingQuantity], for example "g".
@@ -38,6 +39,8 @@ mixin _$ProductCandidate {
 @pragma('vm:prefer-inline')
 $ProductCandidateCopyWith<ProductCandidate> get copyWith => _$ProductCandidateCopyWithImpl<ProductCandidate>(this as ProductCandidate, _$identity);
 
+  /// Serializes this ProductCandidate to a JSON map.
+  Map<String, dynamic> toJson();
 
 
 @override
@@ -46,7 +49,7 @@ bool operator ==(Object other) {
   return identical(this, other) || (other.runtimeType == runtimeType&&other is ProductCandidate&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.brand, _this.brand) || other.brand == _this.brand)&&(identical(other.category, _this.category) || other.category == _this.category)&&(identical(other.barcode, _this.barcode) || other.barcode == _this.barcode)&&(identical(other.imageUrl, _this.imageUrl) || other.imageUrl == _this.imageUrl)&&(identical(other.packageSize, _this.packageSize) || other.packageSize == _this.packageSize)&&(identical(other.confidence, _this.confidence) || other.confidence == _this.confidence)&&(identical(other.source, _this.source) || other.source == _this.source)&&(identical(other.requiresPersistence, _this.requiresPersistence) || other.requiresPersistence == _this.requiresPersistence)&&(identical(other.nutrition, _this.nutrition) || other.nutrition == _this.nutrition)&&(identical(other.servingSize, _this.servingSize) || other.servingSize == _this.servingSize)&&(identical(other.servingQuantity, _this.servingQuantity) || other.servingQuantity == _this.servingQuantity)&&(identical(other.servingQuantityUnit, _this.servingQuantityUnit) || other.servingQuantityUnit == _this.servingQuantityUnit));
 }
 
-
+@JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ProductCandidate;
@@ -67,7 +70,7 @@ abstract mixin class $ProductCandidateCopyWith<$Res>  {
   factory $ProductCandidateCopyWith(ProductCandidate value, $Res Function(ProductCandidate) _then) = _$ProductCandidateCopyWithImpl;
 @useResult
 $Res call({
- String id, String name, String? brand, String? category, String? barcode, String? imageUrl, String? packageSize, double confidence, CandidateSource source, bool requiresPersistence, GlobalFoodNutrition? nutrition, String? servingSize, double? servingQuantity, String? servingQuantityUnit
+ String id, String name, String? brand, String? category, String? barcode, String? imageUrl, String? packageSize,@JsonKey(required: true) double confidence,@JsonKey(required: true) CandidateSource source,@JsonKey(required: true) bool requiresPersistence,@JsonKey(fromJson: _nutritionFromJson, toJson: _nutritionToJson) GlobalFoodNutrition? nutrition, String? servingSize, double? servingQuantity, String? servingQuantityUnit
 });
 
 
@@ -197,7 +200,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String? brand,  String? category,  String? barcode,  String? imageUrl,  String? packageSize,  double confidence,  CandidateSource source,  bool requiresPersistence,  GlobalFoodNutrition? nutrition,  String? servingSize,  double? servingQuantity,  String? servingQuantityUnit)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String? brand,  String? category,  String? barcode,  String? imageUrl,  String? packageSize, @JsonKey(required: true)  double confidence, @JsonKey(required: true)  CandidateSource source, @JsonKey(required: true)  bool requiresPersistence, @JsonKey(fromJson: _nutritionFromJson, toJson: _nutritionToJson)  GlobalFoodNutrition? nutrition,  String? servingSize,  double? servingQuantity,  String? servingQuantityUnit)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ProductCandidate() when $default != null:
 return $default(_that.id,_that.name,_that.brand,_that.category,_that.barcode,_that.imageUrl,_that.packageSize,_that.confidence,_that.source,_that.requiresPersistence,_that.nutrition,_that.servingSize,_that.servingQuantity,_that.servingQuantityUnit);case _:
@@ -218,7 +221,7 @@ return $default(_that.id,_that.name,_that.brand,_that.category,_that.barcode,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String? brand,  String? category,  String? barcode,  String? imageUrl,  String? packageSize,  double confidence,  CandidateSource source,  bool requiresPersistence,  GlobalFoodNutrition? nutrition,  String? servingSize,  double? servingQuantity,  String? servingQuantityUnit)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String? brand,  String? category,  String? barcode,  String? imageUrl,  String? packageSize, @JsonKey(required: true)  double confidence, @JsonKey(required: true)  CandidateSource source, @JsonKey(required: true)  bool requiresPersistence, @JsonKey(fromJson: _nutritionFromJson, toJson: _nutritionToJson)  GlobalFoodNutrition? nutrition,  String? servingSize,  double? servingQuantity,  String? servingQuantityUnit)  $default,) {final _that = this;
 switch (_that) {
 case _ProductCandidate():
 return $default(_that.id,_that.name,_that.brand,_that.category,_that.barcode,_that.imageUrl,_that.packageSize,_that.confidence,_that.source,_that.requiresPersistence,_that.nutrition,_that.servingSize,_that.servingQuantity,_that.servingQuantityUnit);case _:
@@ -238,7 +241,7 @@ return $default(_that.id,_that.name,_that.brand,_that.category,_that.barcode,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String? brand,  String? category,  String? barcode,  String? imageUrl,  String? packageSize,  double confidence,  CandidateSource source,  bool requiresPersistence,  GlobalFoodNutrition? nutrition,  String? servingSize,  double? servingQuantity,  String? servingQuantityUnit)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String? brand,  String? category,  String? barcode,  String? imageUrl,  String? packageSize, @JsonKey(required: true)  double confidence, @JsonKey(required: true)  CandidateSource source, @JsonKey(required: true)  bool requiresPersistence, @JsonKey(fromJson: _nutritionFromJson, toJson: _nutritionToJson)  GlobalFoodNutrition? nutrition,  String? servingSize,  double? servingQuantity,  String? servingQuantityUnit)?  $default,) {final _that = this;
 switch (_that) {
 case _ProductCandidate() when $default != null:
 return $default(_that.id,_that.name,_that.brand,_that.category,_that.barcode,_that.imageUrl,_that.packageSize,_that.confidence,_that.source,_that.requiresPersistence,_that.nutrition,_that.servingSize,_that.servingQuantity,_that.servingQuantityUnit);case _:
@@ -250,11 +253,11 @@ return $default(_that.id,_that.name,_that.brand,_that.category,_that.barcode,_th
 }
 
 /// @nodoc
-
+@JsonSerializable()
 
 class _ProductCandidate extends ProductCandidate {
-  const _ProductCandidate({required this.id, required this.name, this.brand, this.category, this.barcode, this.imageUrl, this.packageSize, this.confidence = 1.0, this.source = CandidateSource.catalogFuzzy, this.requiresPersistence = false, this.nutrition, this.servingSize, this.servingQuantity, this.servingQuantityUnit}): super._();
-  
+  const _ProductCandidate({required this.id, required this.name, this.brand, this.category, this.barcode, this.imageUrl, this.packageSize, @JsonKey(required: true) this.confidence = 1.0, @JsonKey(required: true) this.source = CandidateSource.catalogFuzzy, @JsonKey(required: true) this.requiresPersistence = false, @JsonKey(fromJson: _nutritionFromJson, toJson: _nutritionToJson) this.nutrition, this.servingSize, this.servingQuantity, this.servingQuantityUnit}): super._();
+  factory _ProductCandidate.fromJson(Map<String, dynamic> json) => _$ProductCandidateFromJson(json);
 
 /// Eindeutige ID im Katalog (z. B. GlobalFoodItem-ID oder Barcode).
 @override final  String id;
@@ -271,14 +274,14 @@ class _ProductCandidate extends ProductCandidate {
 /// Packungsgröße als Text (z. B. "1 l", "500 g", "4x125g").
 @override final  String? packageSize;
 /// Konfidenzwert zwischen 0.0 und 1.0.
-@override@JsonKey() final  double confidence;
+@override@JsonKey(required: true) final  double confidence;
 /// Woher stammt dieser Vorschlag?
-@override@JsonKey() final  CandidateSource source;
+@override@JsonKey(required: true) final  CandidateSource source;
 /// Whether this candidate must be added to the global food catalog before
 /// inventory items and receipt aliases may reference it.
-@override@JsonKey() final  bool requiresPersistence;
+@override@JsonKey(required: true) final  bool requiresPersistence;
 /// Nährwerte pro 100g/ml.
-@override final  GlobalFoodNutrition? nutrition;
+@override@JsonKey(fromJson: _nutritionFromJson, toJson: _nutritionToJson) final  GlobalFoodNutrition? nutrition;
 /// Printed serving, for example "1 Ei (60 g)".
 @override final  String? servingSize;
 /// Amount of one serving in [servingQuantityUnit]. For a product counted
@@ -293,14 +296,17 @@ class _ProductCandidate extends ProductCandidate {
 @pragma('vm:prefer-inline')
 _$ProductCandidateCopyWith<_ProductCandidate> get copyWith => __$ProductCandidateCopyWithImpl<_ProductCandidate>(this, _$identity);
 
-
+@override
+Map<String, dynamic> toJson() {
+  return _$ProductCandidateToJson(this, );
+}
 
 @override
 bool operator ==(Object other) {
     return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProductCandidate&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.brand, brand) || other.brand == brand)&&(identical(other.category, category) || other.category == category)&&(identical(other.barcode, barcode) || other.barcode == barcode)&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl)&&(identical(other.packageSize, packageSize) || other.packageSize == packageSize)&&(identical(other.confidence, confidence) || other.confidence == confidence)&&(identical(other.source, source) || other.source == source)&&(identical(other.requiresPersistence, requiresPersistence) || other.requiresPersistence == requiresPersistence)&&(identical(other.nutrition, nutrition) || other.nutrition == nutrition)&&(identical(other.servingSize, servingSize) || other.servingSize == servingSize)&&(identical(other.servingQuantity, servingQuantity) || other.servingQuantity == servingQuantity)&&(identical(other.servingQuantityUnit, servingQuantityUnit) || other.servingQuantityUnit == servingQuantityUnit));
 }
 
-
+@JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
     return Object.hash(runtimeType,id,name,brand,category,barcode,imageUrl,packageSize,confidence,source,requiresPersistence,nutrition,servingSize,servingQuantity,servingQuantityUnit);
@@ -319,7 +325,7 @@ abstract mixin class _$ProductCandidateCopyWith<$Res> implements $ProductCandida
   factory _$ProductCandidateCopyWith(_ProductCandidate value, $Res Function(_ProductCandidate) _then) = __$ProductCandidateCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String name, String? brand, String? category, String? barcode, String? imageUrl, String? packageSize, double confidence, CandidateSource source, bool requiresPersistence, GlobalFoodNutrition? nutrition, String? servingSize, double? servingQuantity, String? servingQuantityUnit
+ String id, String name, String? brand, String? category, String? barcode, String? imageUrl, String? packageSize,@JsonKey(required: true) double confidence,@JsonKey(required: true) CandidateSource source,@JsonKey(required: true) bool requiresPersistence,@JsonKey(fromJson: _nutritionFromJson, toJson: _nutritionToJson) GlobalFoodNutrition? nutrition, String? servingSize, double? servingQuantity, String? servingQuantityUnit
 });
 
 

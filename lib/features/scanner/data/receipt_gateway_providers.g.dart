@@ -124,7 +124,7 @@ final class ReceiptStorageGatewayProvider
 }
 
 String _$receiptStorageGatewayHash() =>
-    r'633f43be1e565d9714b336cc859b25bb55a79dba';
+    r'48f9eb733e7e0fbc1f6a4a17cc4200b862658926';
 
 /// Provider for [ReceiptManualProductPicker].
 ///

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
+import 'package:yamt/features/scanner/data/receipt_draft_repository.dart';
 import 'package:yamt/features/scanner/data/receipt_gateway_providers.dart';
 import 'package:yamt/features/scanner/domain/models/product_candidate.dart';
 import 'package:yamt/features/scanner/domain/models/receipt_line_item.dart';
@@ -13,6 +14,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 import '../fakes/fake_receipt_manual_product_picker.dart';
 import '../fakes/fake_receipt_product_resolver.dart';
 import '../fakes/fake_receipt_storage_gateway.dart';
+import '../fakes/in_memory_draft_repository.dart';
 
 void main() {
   group('ReceiptReviewPage', () {
@@ -50,6 +52,9 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            receiptDraftRepositoryProvider.overrideWithValue(
+              InMemoryDraftStore(),
+            ),
             receiptProductResolverProvider.overrideWithValue(fakeResolver),
             receiptStorageGatewayProvider.overrideWithValue(fakeGateway),
             receiptManualProductPickerProvider.overrideWithValue(fakePicker),

@@ -2,6 +2,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:yamt/features/scanner/domain/models/receipt_line_item.dart';
 
 part 'scanned_receipt.freezed.dart';
+part 'scanned_receipt.g.dart';
 
 /// Represents a fully parsed receipt in the review state.
 @freezed
@@ -10,6 +11,10 @@ abstract class ScannedReceipt with _$ScannedReceipt {
   const factory({
     /// Unique ID for this scan session.
     required String id,
+
+    /// The draft that keeps this receipt on the phone until it is saved. The
+    /// draft store sets it; the stored JSON does not hold it.
+    @JsonKey(includeFromJson: false, includeToJson: false) String? draftId,
 
     /// Recognized store name (e.g. "Lidl", "Rewe", "Aldi Süd").
     String? storeName,
@@ -21,23 +26,31 @@ abstract class ScannedReceipt with _$ScannedReceipt {
     double? printedTotal,
 
     /// File paths of original receipt files
-    /// (e.g. multiple photos for long receipts).
-    @Default(<String>[]) List<String> sourceFilePaths,
+    /// (e.g. multiple photos for long receipts). The draft store sets them
+    /// to its own copies; the stored JSON does not hold them.
+    @JsonKey(includeFromJson: false, includeToJson: false)
+    @Default(<String>[])
+    List<String> sourceFilePaths,
 
     /// MIME type of the original receipts (e.g. 'image/jpeg' or 'application/pdf').
     String? sourceMimeType,
 
     /// Overall OCR / parsing confidence score (0.0 to 1.0).
-    @Default(1.0) double confidenceScore,
+    @JsonKey(required: true) @Default(1.0) double confidenceScore,
 
     /// Currency (default: 'EUR').
-    @Default('EUR') String currency,
+    @JsonKey(required: true) @Default('EUR') String currency,
 
     /// All line items extracted from the receipt.
-    @Default(<ReceiptLineItem>[]) List<ReceiptLineItem> items,
+    @JsonKey(required: true)
+    @Default(<ReceiptLineItem>[])
+    List<ReceiptLineItem> items,
   }) = _ScannedReceipt;
 
   const new _();
+
+  /// Reads a receipt from the JSON that [toJson] wrote.
+  factory fromJson(Map<String, dynamic> json) => _$ScannedReceiptFromJson(json);
 
   /// Primary source file path of the receipt (if available).
   String? get primarySourceFilePath => sourceFilePaths.firstOrNull;

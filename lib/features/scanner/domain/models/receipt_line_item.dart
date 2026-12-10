@@ -2,6 +2,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:yamt/features/scanner/domain/models/product_candidate.dart';
 
 part 'receipt_line_item.freezed.dart';
+part 'receipt_line_item.g.dart';
 
 /// The review status of a receipt line item.
 enum ReceiptItemStatus {
@@ -39,10 +40,10 @@ abstract class ReceiptLineItem with _$ReceiptLineItem {
     String? productName,
 
     /// Line discount (e.g. 0.50 coupon or promotion).
-    @Default(0.0) double discount,
+    @JsonKey(required: true) @Default(0.0) double discount,
 
     /// Purchased quantity (e.g. 1.0 pieces or 0.450 kg).
-    @Default(1.0) double quantity,
+    @JsonKey(required: true) @Default(1.0) double quantity,
 
     /// Unit price if printed on receipt.
     double? unitPrice,
@@ -60,26 +61,34 @@ abstract class ReceiptLineItem with _$ReceiptLineItem {
     String? packageWeight,
 
     /// Whether this is a deposit line item.
-    @Default(false) bool isDeposit,
+    @JsonKey(required: true) @Default(false) bool isDeposit,
 
     /// Whether this is a discount / voucher line item.
-    @Default(false) bool isDiscount,
+    @JsonKey(required: true) @Default(false) bool isDiscount,
 
     /// Current review status.
-    @Default(ReceiptItemStatus.unmatched) ReceiptItemStatus status,
+    @JsonKey(required: true)
+    @Default(ReceiptItemStatus.unmatched)
+    ReceiptItemStatus status,
 
     /// Currently matched product candidate.
     ProductCandidate? matchedProduct,
 
     /// Whether [matchedProduct] was pre-filled from the cook's own exact
     /// alias and the cook has not picked a product on this receipt since.
-    @Default(false) bool isPrefilled,
+    @JsonKey(required: true) @Default(false) bool isPrefilled,
 
     /// All product candidates for this line item, in listed order.
-    @Default(<ProductCandidate>[]) List<ProductCandidate> candidates,
+    @JsonKey(required: true)
+    @Default(<ProductCandidate>[])
+    List<ProductCandidate> candidates,
   }) = _ReceiptLineItem;
 
   const new _();
+
+  /// Reads a line from the JSON that [toJson] wrote.
+  factory fromJson(Map<String, dynamic> json) =>
+      _$ReceiptLineItemFromJson(json);
 
   /// Actually paid price for this item.
   ///
@@ -119,6 +128,22 @@ abstract class ReceiptLineItem with _$ReceiptLineItem {
       matchedProduct: product,
       status: ReceiptItemStatus.confirmed,
       isPrefilled: false,
+    );
+  }
+
+  /// Gives this line the [found] candidates. Only the cook's own earlier
+  /// choice fills the line; any other first candidate is only a suggestion.
+  ReceiptLineItem withCandidates(List<ProductCandidate> found) {
+    if (found.isEmpty) return this;
+    final best = found.first;
+    final isOwnChoice = best.source == CandidateSource.aliasExact;
+    return copyWith(
+      matchedProduct: isOwnChoice ? best : null,
+      isPrefilled: isOwnChoice,
+      candidates: found,
+      status: isOwnChoice
+          ? ReceiptItemStatus.confirmed
+          : ReceiptItemStatus.suggested,
     );
   }
 

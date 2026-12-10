@@ -7,14 +7,19 @@ import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/device/document_scanner.dart';
+import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
+import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/scanner/data/receipt_ai_repository.dart';
+import 'package:yamt/features/scanner/data/receipt_draft_repository.dart';
 import 'package:yamt/features/scanner/data/receipt_gateway_providers.dart';
 import 'package:yamt/features/scanner/domain/contracts/receipt_product_resolver.dart';
 import 'package:yamt/features/scanner/domain/models/product_candidate.dart';
+import 'package:yamt/features/scanner/domain/models/receipt_draft.dart';
 import 'package:yamt/features/scanner/domain/models/receipt_line_item.dart';
 import 'package:yamt/features/scanner/domain/models/scanned_receipt.dart';
 import 'package:yamt/features/scanner/presentation/flow/receipt_camera_supported.dart';
+import 'package:yamt/features/scanner/presentation/widgets/receipt_analysis_progress_dialog.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 part 'receipt_scan_flow_coordinator.g.dart';
@@ -37,9 +42,13 @@ typedef ReceiptReviewLauncher = Future<bool?> Function(
 /// Provider for [ReceiptScanFlowCoordinator].
 @riverpod
 ReceiptScanFlowCoordinator receiptScanFlowCoordinator(Ref ref) {
+  final auth = ref.watch(firebaseAuthProvider);
   return ReceiptScanFlowCoordinator(
     receiptAi: ref.watch(receiptAiRepositoryProvider),
     resolver: ref.watch(receiptProductResolverProvider),
+    draftStore: ref.watch(receiptDraftRepositoryProvider),
+    currentUid: () => auth.currentUser?.uid,
+    now: ref.watch(clockProvider),
     isCameraSupported: ref.watch(receiptCameraSupportedProvider),
   );
 }
@@ -51,6 +60,9 @@ class ReceiptScanFlowCoordinator {
   new({
     required this._receiptAi,
     required this._resolver,
+    required this._draftStore,
+    required this._currentUid,
+    this._now = DateTime.now,
     this.isCameraSupported = true,
     ReceiptCameraPicker? cameraPicker,
     ReceiptFilesPicker? filesPicker,
@@ -61,6 +73,9 @@ class ReceiptScanFlowCoordinator {
 
   final ReceiptAiRepository _receiptAi;
   final ReceiptProductResolver _resolver;
+  final ReceiptDraftRepository _draftStore;
+  final String? Function() _currentUid;
+  final DateTime Function() _now;
   final ReceiptCameraPicker _cameraPicker;
   final ReceiptFilesPicker _filesPicker;
   final ReceiptReviewLauncher _reviewLauncher;
@@ -107,7 +122,8 @@ class ReceiptScanFlowCoordinator {
 
   /// Processes pre-selected file paths (e.g. from shared intent or picker).
   ///
-  /// Returns `true` if a receipt was successfully reviewed and saved.
+  /// The files become a draft before the analysis starts. Returns `true` if
+  /// a receipt was successfully reviewed and saved.
   Future<bool> processFilePaths(
     BuildContext context,
     List<String> filePaths,
@@ -118,6 +134,31 @@ class ReceiptScanFlowCoordinator {
         .toList(growable: false);
     if (validPaths.isEmpty) return false;
 
+    return await _runAnalysis(context, () async {
+      final uid = _currentUid();
+      if (uid == null) throw StateError('A receipt draft needs a user.');
+      final draft = await _draftStore.create(
+        uid: uid,
+        sourcePaths: validPaths,
+        takenAt: _now(),
+      );
+      return await _analyze(draft);
+    });
+  }
+
+  /// Runs the analysis of the draft [draftId] again with its own files.
+  /// Returns `true` if a receipt was successfully reviewed and saved.
+  Future<bool> reanalyzeDraft(BuildContext context, String draftId) async {
+    final draft = await _draftStore.load(draftId);
+    if (draft == null || !context.mounted) return false;
+
+    return await _runAnalysis(context, () => _analyze(draft));
+  }
+
+  Future<bool> _runAnalysis(
+    BuildContext context,
+    Future<ScannedReceipt> Function() analyze,
+  ) async {
     final l10n = AppLocalizations.of(context)!;
     final navigator = Navigator.of(context, rootNavigator: true);
     // Set to false before the flow closes the dialog itself; a close while
@@ -129,28 +170,8 @@ class ReceiptScanFlowCoordinator {
       showDialog<void>(
         context: context,
         barrierDismissible: false,
-        builder: (dialogContext) => Center(
-          child: Card(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const CircularProgressIndicator(),
-                  const SizedBox(height: 16),
-                  Text(l10n.receiptReviewAnalyzing),
-                  const SizedBox(height: 8),
-                  TextButton(
-                    key: const Key('receipt_analysis_cancel_button'),
-                    onPressed: () => Navigator.of(dialogContext).pop(),
-                    child: Text(
-                      MaterialLocalizations.of(dialogContext).cancelButtonLabel,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+        builder: (dialogContext) => ReceiptAnalysisProgressDialog(
+          onCancel: () => Navigator.of(dialogContext).pop(),
         ),
       ).whenComplete(() {
         if (dialogOpen) canceled.complete(null);
@@ -159,8 +180,8 @@ class ReceiptScanFlowCoordinator {
     );
 
     // The AI request cannot be stopped; after a cancel its result or error
-    // is dropped.
-    final analysis = _analyze(validPaths);
+    // is dropped. The draft keeps the result.
+    final analysis = analyze();
     unawaited(
       analysis.then<void>(
         (_) {},
@@ -210,8 +231,24 @@ class ReceiptScanFlowCoordinator {
     }
   }
 
-  Future<ScannedReceipt> _analyze(List<String> paths) async {
-    return await _preResolveProducts(await _receiptAi.parseReceipt(paths));
+  Future<ScannedReceipt> _analyze(ReceiptDraft draft) async {
+    final run = _draftStore.beginAnalysis(draft.id);
+    final parsed = await _receiptAi.parseReceipt(draft.filePaths);
+    final resolved = await _preResolveProducts(parsed);
+    final receipt = resolved.copyWith(draftId: draft.id);
+    try {
+      await _draftStore.saveAnalysis(draft.id, run, receipt);
+    } on Object catch (error, stackTrace) {
+      // The paid result still goes to the review, whose next change writes
+      // the draft again.
+      developer.log(
+        'Receipt draft could not keep the analysis',
+        name: 'ReceiptScanFlowCoordinator',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+    return receipt;
   }
 
   Future<ScannedReceipt> _preResolveProducts(ScannedReceipt receipt) async {
@@ -231,24 +268,7 @@ class ReceiptScanFlowCoordinator {
     }
 
     final updatedItems = receipt.items
-        .map((item) {
-          final candidates =
-              candidateMap[item.id] ?? const <ProductCandidate>[];
-          if (candidates.isEmpty) return item;
-
-          // Only the cook's own earlier choice fills a line; any other
-          // first candidate is only a suggestion.
-          final best = candidates.first;
-          final isOwnChoice = best.source == CandidateSource.aliasExact;
-          return item.copyWith(
-            matchedProduct: isOwnChoice ? best : null,
-            isPrefilled: isOwnChoice,
-            candidates: candidates,
-            status: isOwnChoice
-                ? ReceiptItemStatus.confirmed
-                : ReceiptItemStatus.suggested,
-          );
-        })
+        .map((item) => item.withCandidates(candidateMap[item.id] ?? const []))
         .toList(growable: false);
 
     return receipt.copyWith(items: updatedItems);

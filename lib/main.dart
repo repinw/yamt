@@ -1,14 +1,18 @@
 // coverage:ignore-file
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:yamt/app.dart';
 import 'package:yamt/core/config/firebase_config.dart';
 import 'package:yamt/core/config/font_licenses.dart';
 import 'package:yamt/core/debug/app_provider_observer.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
+import 'package:yamt/features/scanner/data/receipt_draft_repository.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -16,15 +20,28 @@ Future<void> main() async {
 
   await setupFirebase();
   final appPreferences = await _createAppPreferences();
+  final receiptDraftRepository = await _createReceiptDraftRepository();
 
   runApp(
     ProviderScope(
       observers: kDebugMode
           ? const <ProviderObserver>[AppProviderObserver()]
           : const <ProviderObserver>[],
-      overrides: [appPreferencesProvider.overrideWithValue(appPreferences)],
+      overrides: [
+        appPreferencesProvider.overrideWithValue(appPreferences),
+        receiptDraftRepositoryProvider.overrideWithValue(
+          receiptDraftRepository,
+        ),
+      ],
       child: const YAMT(),
     ),
+  );
+}
+
+Future<ReceiptDraftRepository> _createReceiptDraftRepository() async {
+  final documents = await getApplicationDocumentsDirectory();
+  return ReceiptDraftRepository(
+    root: Directory('${documents.path}/receipt_drafts'),
   );
 }
 

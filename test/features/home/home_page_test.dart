@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -57,6 +58,7 @@ import 'package:yamt/features/product_search_hub/domain/'
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
 import 'package:yamt/features/scanner/data/receipt_ai_repository.dart';
+import 'package:yamt/features/scanner/data/receipt_draft_repository.dart';
 import 'package:yamt/features/scanner/data/receipt_gateway_providers.dart';
 import 'package:yamt/features/scanner/domain/contracts/receipt_product_resolver.dart';
 import 'package:yamt/features/scanner/domain/models/product_candidate.dart';
@@ -69,6 +71,7 @@ import '../../helpers/inventory_item_whole_list_writes.dart';
 import '../calories/support/fake_calories_repositories.dart';
 import '../scanner/fakes/fake_receipt_ai_repository.dart';
 import '../scanner/fakes/fake_receipt_product_resolver.dart';
+import '../scanner/fakes/in_memory_draft_repository.dart';
 
 class _MockFirebaseAuth extends Mock implements FirebaseAuth;
 
@@ -199,6 +202,8 @@ class _RecordingReceiptScanFlowCoordinator extends ReceiptScanFlowCoordinator {
           templateClient: (_) => throw UnimplementedError(),
         ),
         resolver: const _DummyReceiptResolver(),
+        draftStore: ReceiptDraftRepository(root: Directory.systemTemp),
+        currentUid: () => null,
       );
 
   int cameraFlowCallCount = 0;
@@ -409,6 +414,7 @@ Widget _buildHarness({
         (ref) => const Stream<User?>.empty(),
       ),
       firebaseAuthProvider.overrideWithValue(firebaseAuth),
+      receiptDraftRepositoryProvider.overrideWithValue(InMemoryDraftStore()),
       calorieSettingsRepositoryProvider.overrideWithValue(settingsRepository),
       burnWeekRunStateRepositoryProvider.overrideWithValue(
         burnWeekRunStateRepository ??

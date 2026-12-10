@@ -2,6 +2,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 
 part 'product_candidate.freezed.dart';
+part 'product_candidate.g.dart';
 
 /// Die Herkunft bzw. Sicherheit eines Produktvorschlags.
 enum CandidateSource {
@@ -50,16 +51,19 @@ abstract class ProductCandidate with _$ProductCandidate {
     String? packageSize,
 
     /// Konfidenzwert zwischen 0.0 und 1.0.
-    @Default(1.0) double confidence,
+    @JsonKey(required: true) @Default(1.0) double confidence,
 
     /// Woher stammt dieser Vorschlag?
-    @Default(CandidateSource.catalogFuzzy) CandidateSource source,
+    @JsonKey(required: true)
+    @Default(CandidateSource.catalogFuzzy)
+    CandidateSource source,
 
     /// Whether this candidate must be added to the global food catalog before
     /// inventory items and receipt aliases may reference it.
-    @Default(false) bool requiresPersistence,
+    @JsonKey(required: true) @Default(false) bool requiresPersistence,
 
     /// Nährwerte pro 100g/ml.
+    @JsonKey(fromJson: _nutritionFromJson, toJson: _nutritionToJson)
     GlobalFoodNutrition? nutrition,
 
     /// Printed serving, for example "1 Ei (60 g)".
@@ -74,6 +78,10 @@ abstract class ProductCandidate with _$ProductCandidate {
   }) = _ProductCandidate;
 
   const new _();
+
+  /// Reads a candidate from the JSON that [toJson] wrote.
+  factory fromJson(Map<String, dynamic> json) =>
+      _$ProductCandidateFromJson(json);
 
   /// Energy in kcal per 100g/ml if available.
   double? get kcal => nutrition?.per100Kcal;
@@ -103,3 +111,9 @@ abstract class ProductCandidate with _$ProductCandidate {
     return parts.join(' · ');
   }
 }
+
+GlobalFoodNutrition? _nutritionFromJson(Map<String, dynamic>? json) =>
+    json == null ? null : GlobalFoodNutrition.fromJson(json);
+
+Map<String, dynamic>? _nutritionToJson(GlobalFoodNutrition? nutrition) =>
+    nutrition?.toJson();

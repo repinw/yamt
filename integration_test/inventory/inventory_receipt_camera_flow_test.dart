@@ -22,6 +22,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 import '../../test/features/scanner/fakes/fake_receipt_ai_repository.dart';
 import '../../test/features/scanner/fakes/fake_receipt_product_resolver.dart';
 import '../../test/features/scanner/fakes/fake_receipt_storage_gateway.dart';
+import '../../test/features/scanner/fakes/in_memory_draft_repository.dart';
 import '../../test/helpers/sheet_launcher.dart';
 
 Widget _buildHarness({
@@ -65,6 +66,8 @@ Widget _buildHarness({
           receiptAi: fakeReceiptAi,
           resolver: fakeResolver,
           cameraPicker: () async => ['/tmp/camera_photo.jpg'],
+          draftStore: InMemoryDraftStore(),
+          currentUid: () => 'integration-user',
         ),
       ),
     ],

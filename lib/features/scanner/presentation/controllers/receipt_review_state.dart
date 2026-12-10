@@ -20,8 +20,13 @@ abstract class ReceiptReviewState with _$ReceiptReviewState {
     /// Whether the receipt was saved successfully.
     @Default(false) bool saveSuccess,
 
-    /// Optional error message for snackbars or banners.
-    String? errorMessage,
+    /// Whether the last save to the Vorrat failed. The draft keeps every
+    /// change, so the cook can save again.
+    @Default(false) bool saveFailed,
+
+    /// Whether a save was refused because lines are still open. The page
+    /// shows a notice and clears it.
+    @Default(false) bool openItemsBlockSave,
   }) = _ReceiptReviewState;
 
   const new _();

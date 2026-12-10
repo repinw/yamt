@@ -11,6 +11,13 @@ abstract interface class ReceiptStorageGateway {
     required List<ReceiptLineItem> items,
   });
 
+  /// Removes the Vorrat items that a save of the draft [draftId] wrote for
+  /// the lines [lineIds].
+  Future<void> removeSavedLines({
+    required String draftId,
+    required Set<String> lineIds,
+  });
+
   /// Persists a learned mapping between receipt text and product.
   Future<void> learnAlias({
     required String rawLineText,

@@ -12,6 +12,7 @@ import 'package:yamt/features/scanner/presentation/widgets/receipt_item_edit_she
 import 'package:yamt/features/scanner/presentation/widgets/receipt_review_bottom_bar.dart';
 import 'package:yamt/features/scanner/presentation/widgets/receipt_review_header.dart';
 import 'package:yamt/features/scanner/presentation/widgets/receipt_review_item_card.dart';
+import 'package:yamt/features/scanner/presentation/widgets/receipt_save_error_banner.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// Screen for reviewing and editing scanned receipt items before
@@ -44,10 +45,11 @@ class _ReceiptReviewPageState extends ConsumerState<ReceiptReviewPage> {
       if (next.saveSuccess) {
         Navigator.of(context).pop(true);
       }
-      if (next.errorMessage != null &&
-          next.errorMessage != prev?.errorMessage) {
-        ScaffoldMessenger.of(context)
-            .showAppSnackBar(next.errorMessage!, tone: AppSnackBarTone.error);
+      if (next.openItemsBlockSave && !(prev?.openItemsBlockSave ?? false)) {
+        ScaffoldMessenger.of(context).showAppSnackBar(
+          AppLocalizations.of(context)!.receiptReviewResolveOpenItems,
+          tone: AppSnackBarTone.error,
+        );
         _notifier.clearError();
       }
     });
@@ -98,6 +100,8 @@ class _ReceiptReviewPageState extends ConsumerState<ReceiptReviewPage> {
               ],
             ),
           ),
+          if (state.saveFailed)
+            ReceiptSaveErrorBanner(onRetry: _notifier.saveReceipt),
           ReceiptReviewBottomBar(
             receipt: receipt,
             isSaving: state.isSaving,
