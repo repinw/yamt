@@ -10,7 +10,7 @@ import 'package:yamt/features/meal_templates/presentation/controllers/'
 import 'package:yamt/features/meal_templates/presentation/models/'
     'meal_template_import_review_args.dart';
 import 'package:yamt/features/meal_templates/presentation/widgets/'
-    'meal_template_recipe_template_sheet.dart';
+    'meal_template_recipe_template_sheet/meal_template_recipe_template_sheet.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// Key of the dialog that shows while a recipe page is being read.
