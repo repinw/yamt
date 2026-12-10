@@ -3,13 +3,14 @@ import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
+import 'package:yamt/core/preferences/preference_key.dart';
 import 'package:yamt/core/theme/app_accent_controller.dart';
 import 'package:yamt/core/theme/app_custom_colors.dart';
 import 'package:yamt/core/theme/app_theme.dart';
 
 part 'app_custom_colors_controller.g.dart';
 
-const _customColorsKey = 'app_custom_colors_v1';
+const _customColors = StringPreference('app_custom_colors_v1');
 
 /// The colors of the design "Individuell", saved on the device. Null until
 /// the user first picks the design.
@@ -20,9 +21,7 @@ class AppCustomColorsController extends _$AppCustomColorsController {
 
   @override
   AppCustomColors? build() {
-    final stored = ref
-        .watch(appPreferencesProvider)
-        .getStringSync(_customColorsKey);
+    final stored = _customColors.readSync(ref.watch(appPreferencesProvider));
     return _saved = stored == null
         ? null
         : AppCustomColors.fromJson(jsonDecode(stored) as Map<String, Object?>);
@@ -62,8 +61,9 @@ class AppCustomColorsController extends _$AppCustomColorsController {
 
   Future<void> _save(AppCustomColors colors) async {
     state = _saved = colors;
-    await ref
-        .read(appPreferencesProvider)
-        .setString(_customColorsKey, jsonEncode(colors.toJson()));
+    await _customColors.write(
+      ref.read(appPreferencesProvider),
+      jsonEncode(colors.toJson()),
+    );
   }
 }

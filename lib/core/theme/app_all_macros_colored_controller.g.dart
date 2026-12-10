@@ -52,7 +52,7 @@ final class AppAllMacrosColoredControllerProvider
 }
 
 String _$appAllMacrosColoredControllerHash() =>
-    r'be33b4d4f5d43e733655b02f660cde4e3e281cb1';
+    r'53e1d57e56d202d01bf10d980c99a57d011b9516';
 
 /// Whether every macro shows its color, instead of only the one with the
 /// lowest share of its target. One choice for every design, saved on the

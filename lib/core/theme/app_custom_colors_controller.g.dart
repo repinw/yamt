@@ -48,7 +48,7 @@ final class AppCustomColorsControllerProvider
 }
 
 String _$appCustomColorsControllerHash() =>
-    r'3c8aa5172ed29652a26a8a0eead782343af04457';
+    r'21d9a615b05745fcd9f34008de729a2fc6abf18d';
 
 /// The colors of the design "Individuell", saved on the device. Null until
 /// the user first picks the design.

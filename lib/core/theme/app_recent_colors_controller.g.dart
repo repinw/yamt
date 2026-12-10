@@ -48,7 +48,7 @@ final class AppRecentColorsControllerProvider
 }
 
 String _$appRecentColorsControllerHash() =>
-    r'cf8cdd38c8640563afbbe51ffa56338977c9e160';
+    r'9d67e21638460715a16b76610bc572a7f03adacd';
 
 /// The colors the user last took in the color picker, newest first, saved
 /// on the device.
