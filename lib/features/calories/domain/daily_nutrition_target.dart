@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:meta/meta.dart';
 
 /// Fully resolved nutrition target for a specific day, combining calories
 /// and macros.

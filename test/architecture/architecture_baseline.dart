@@ -222,8 +222,6 @@ const architectureBaseline = <String, Map<String, int>>{
     'lib/core/widgets/app_ink_well.dart': 1,
     'lib/core/widgets/app_selection_list_tiles.dart': 1,
     'lib/core/widgets/app_switch_list_tile.dart': 1,
-    'lib/features/calories/application/calorie_weekly_checkin_build_models.dart':
-        1,
     'lib/features/shared/widgets/auth_form_components.dart': 1,
   },
   'bare-keep-alive': {},
@@ -245,8 +243,6 @@ const architectureBaseline = <String, Map<String, int>>{
         1,
   },
   'domain-imports': {
-    'lib/features/calories/domain/calorie_goal_calculator.dart': 1,
-    'lib/features/calories/domain/daily_nutrition_target.dart': 1,
     'lib/features/diary/domain/diary_macro_targets.dart': 1,
     'lib/features/inventory/domain/inventory_parsing_utils.dart': 1,
     'lib/features/inventory/domain/prepared_meal.dart': 1,
