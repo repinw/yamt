@@ -5,6 +5,7 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/device/pending_shared_text.dart';
 import 'package:yamt/core/device/pending_unreadable_share.dart';
+import 'package:yamt/core/widgets/app_progress_box.dart';
 import 'package:yamt/features/cookbook_new/presentation/recipe_editor_page.dart';
 import 'package:yamt/features/cookbook_new/presentation/recipe_page.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
@@ -15,8 +16,6 @@ import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'shared_recipe_listener.dart';
 import 'package:yamt/features/meal_templates/presentation/'
     'meal_template_import_review_page.dart';
-import 'package:yamt/features/meal_templates/presentation/'
-    'meal_template_recipe_import_flow.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../test/helpers/shared_recipe_harness.dart';
@@ -73,7 +72,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
-    expect(find.byKey(recipeLinkReadingKey), findsOneWidget);
+    expect(find.byKey(AppProgressBox.cancelKey), findsOneWidget);
     harness.importer.finish();
     await tester.pumpAndSettle();
 
@@ -98,7 +97,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
 
     // The busy dialog shows while the page is read.
-    expect(find.byKey(recipeLinkReadingKey), findsOneWidget);
+    expect(find.byKey(AppProgressBox.cancelKey), findsOneWidget);
     harness.importer.finish();
     await tester.pumpAndSettle();
 
@@ -124,7 +123,7 @@ void main() {
     harness.container.read(pendingSharedTextProvider.notifier).put(_unreadable);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
-    expect(find.byKey(recipeLinkReadingKey), findsOneWidget);
+    expect(find.byKey(AppProgressBox.cancelKey), findsOneWidget);
     harness.importer.finish();
     await tester.pumpAndSettle();
 
@@ -139,7 +138,7 @@ void main() {
     final harness = buildSharedRecipeHarness(
       location: AppRoutes.homeInventoryTemplates,
     );
-    final dialog = find.byKey(recipeLinkReadingKey, skipOffstage: false);
+    final dialog = find.byKey(AppProgressBox.cancelKey, skipOffstage: false);
     await tester.pumpWidget(harness.app);
     await tester.pumpAndSettle();
 
@@ -192,7 +191,7 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
 
     // The dialog sits on the home page, not on the page that went away.
-    expect(find.byKey(recipeLinkReadingKey), findsOneWidget);
+    expect(find.byKey(AppProgressBox.cancelKey), findsOneWidget);
     harness.importer.finish();
     await tester.pumpAndSettle();
 

@@ -10,6 +10,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
+import 'package:yamt/core/widgets/app_progress_box.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/cookbook_new/data/recipe_assignment_repository.dart';
 import 'package:yamt/features/cookbook_new/data/recipe_estimate_repository.dart';
@@ -39,8 +40,6 @@ import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/meal_templates/presentation/'
     'meal_template_import_review_page.dart';
-import 'package:yamt/features/meal_templates/presentation/'
-    'meal_template_recipe_import_flow.dart';
 import 'package:yamt/features/meal_templates/presentation/models/'
     'meal_template_import_review_args.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -760,7 +759,7 @@ void main() {
         find.text(l10n.preparedMealTemplateRecipeImportFailedMessage),
         findsOneWidget,
       );
-      expect(find.byKey(recipeLinkReadingKey), findsNothing);
+      expect(find.byKey(AppProgressBox.cancelKey), findsNothing);
       expect(find.byType(RecipeEditorPage), findsOneWidget);
       expect(find.byKey(RecipeLinkFailedCard.cardKey), findsOneWidget);
       expect(_retryAction(tester), isNotNull);

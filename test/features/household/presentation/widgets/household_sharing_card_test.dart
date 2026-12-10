@@ -6,10 +6,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:yamt/core/data/recovery_key.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
+import 'package:yamt/core/widgets/app_choice_sheet.dart';
 import 'package:yamt/features/household/data/household_key_repository.dart';
 import 'package:yamt/features/household/domain/household_invite.dart';
-import 'package:yamt/features/household/presentation/widgets/'
-    'household_confirm_dialog.dart';
 import 'package:yamt/features/household/presentation/widgets/'
     'household_invite_section.dart';
 import 'package:yamt/features/household/presentation/widgets/'
@@ -229,7 +228,7 @@ void main() {
     await tester.tap(find.byKey(HouseholdMembersSection.makeAdminKey));
     await tester.pumpAndSettle();
     expect(find.text('Make Eli admin?'), findsOneWidget);
-    await tester.tap(find.byKey(HouseholdConfirmDialog.confirmKey));
+    await tester.tap(find.byKey(AppChoiceSheet.choiceKey(0)));
     await settle(tester);
 
     expect(find.text('Eli is now the admin.'), findsOneWidget);
@@ -255,7 +254,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(HouseholdMembersSection.removeKey));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(HouseholdConfirmDialog.confirmKey));
+    await tester.tap(find.byKey(AppChoiceSheet.choiceKey(0)));
     await settle(tester);
 
     expect(find.text('Member removed.'), findsOneWidget);
