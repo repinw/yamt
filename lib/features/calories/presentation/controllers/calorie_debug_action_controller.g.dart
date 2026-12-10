@@ -38,7 +38,7 @@ final class CalorieDebugActionControllerProvider
 }
 
 String _$calorieDebugActionControllerHash() =>
-    r'ea7f27489e3219b84b65586bfad3b1a36cad8e3a';
+    r'62aa04cb9b34ccf5eae7795db977793e67b63cd0';
 
 /// Handles calorie debug actions that need providers.
 

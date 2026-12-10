@@ -53,12 +53,16 @@ class CalorieDebugActionController extends _$CalorieDebugActionController {
     final manualWeightRepository = ref.read(
       manualHealthWeightRepositoryProvider,
     );
-    final healthStatusFuture = ref.watch(
-      healthConnectionControllerProvider.future,
-    );
-    final settingsFuture = ref.watch(calorieGoalControllerProvider.future);
-    // Listened, not watched: a new sample must not rebuild the controller
+    // Listened, not watched: a new value must not rebuild the controller
     // during the export.
+    final healthStatus = ref.listen(
+      healthConnectionControllerProvider.future,
+      (_, _) {},
+    );
+    final settings = ref.listen(
+      calorieGoalControllerProvider.future,
+      (_, _) {},
+    );
     final samples = ref.listen(healthWeightSamplesProvider.future, (_, _) {});
 
     try {
@@ -66,8 +70,8 @@ class CalorieDebugActionController extends _$CalorieDebugActionController {
         calorieLogRepository: calorieLogRepository,
         healthWeightSamplesFuture: samples.read(),
         manualWeightRepository: manualWeightRepository,
-        healthStatusFuture: healthStatusFuture,
-        settingsFuture: settingsFuture,
+        healthStatusFuture: healthStatus.read(),
+        settingsFuture: settings.read(),
         now: now,
       );
       final exportResult = await fileExporter.saveText(
@@ -94,6 +98,8 @@ class CalorieDebugActionController extends _$CalorieDebugActionController {
       return const CalorieDebugDumpPrintFailure();
     } finally {
       samples.close();
+      healthStatus.close();
+      settings.close();
     }
   }
 
@@ -102,8 +108,9 @@ class CalorieDebugActionController extends _$CalorieDebugActionController {
       _whileAlive(_printSettingsDebugDump);
 
   Future<CalorieSettingsDebugDumpPrintResult> _printSettingsDebugDump() async {
+    final sub = ref.listen(calorieGoalControllerProvider.future, (_, _) {});
     try {
-      final settings = await ref.watch(calorieGoalControllerProvider.future);
+      final settings = await sub.read();
       final encoded = const JsonEncoder.withIndent('  ')
           .convert(jsonDebugValue(settings.toJson()));
       logCalorieSettingsDebugDump(
@@ -120,6 +127,8 @@ class CalorieDebugActionController extends _$CalorieDebugActionController {
         stackTrace: stackTrace,
       );
       return const CalorieSettingsDebugDumpPrintFailure();
+    } finally {
+      sub.close();
     }
   }
 
@@ -129,11 +138,9 @@ class CalorieDebugActionController extends _$CalorieDebugActionController {
 
   Future<CalorieWeeklyCheckInDebugDumpPrintResult>
   _printWeeklyCheckInDebugDump() async {
-    final checkInDataFuture = ref.watch(
-      calorieWeeklyCheckInDataProvider.future,
-    );
+    final sub = ref.listen(calorieWeeklyCheckInDataProvider.future, (_, _) {});
     try {
-      final checkInData = await checkInDataFuture;
+      final checkInData = await sub.read();
       final encoded = const JsonEncoder.withIndent('  ').convert(
         weeklyCheckInDataDebugJson(checkInData, now: ref.read(clockProvider)()),
       );
@@ -150,6 +157,8 @@ class CalorieDebugActionController extends _$CalorieDebugActionController {
         stackTrace: stackTrace,
       );
       return const CalorieWeeklyCheckInDebugDumpPrintFailure();
+    } finally {
+      sub.close();
     }
   }
 }
