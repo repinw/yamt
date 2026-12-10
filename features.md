@@ -142,7 +142,15 @@ and feature description docs. This is product-facing; architecture rules stay in
   day of the diary the Heute button takes its place. Header tool words are
   in normal case. The eaten number of a meal header turns orange when over
   the target. The macro numbers under each entry always show in the macro
-  colors; "Makros immer bunt" does not change them.
+  colors; "Makros immer bunt" does not change them. They stand in fixed
+  columns under each entry, planned rows and opened sub rows too: a grey
+  letter (E, K, F) and the whole number in its color, with no "g", a thin line
+  between E and K and between K and F. The details page keeps the
+  decimals. At large text sizes the line stops growing above 130 % so the
+  columns stay aligned. A row that stands for several entries (the same food
+  eaten more than once in a meal, or a several-food entry) shows the count as
+  a badge on its image, not as text; a small arrow right after the name shows
+  that it opens.
 - The diary opens with today again (#753): after the user comes back from
   another tab, and when the app returns after at least 5 minutes in the
   background or on a new date. A shorter absence, such as a camera photo or a
@@ -1236,7 +1244,7 @@ and feature description docs. This is product-facing; architecture rules stay in
   and each once per app run. The same lines and portions cost one AI call at a
   time, and an answer the AI cannot give is not asked again for them during
   the app run. A card shows a small spinner while its estimate runs or waits
-  for its turn, then "≈ N kcal" and "P · KH · F". A failure is silent. The
+  for its turn, then "≈ N kcal" and "E · K · F". A failure is silent. The
   recipe page estimates each version of the lines and portions once while it
   is open.
 - Only the food that matches the name best counts as the Vorrat food of an

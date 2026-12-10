@@ -89,6 +89,10 @@ Building blocks for the look (spec: `lib/core/theme/CRITERIA.md`):
 - Tinted surfaces use `AppOpacities.weakTint` or `strongTint`, never their own
   alpha. Spacing and radius sit on the 4 grid (`AppSpacing`, `AppRadius`).
 - Pills only for toggles and filter chips; a counter is plain text.
+  Exception (user, 2026-12-06, #1015): the count of a diary meal row that
+  stands for several entries is a badge on its image (`lib/core/theme/CRITERIA.md`
+  S11). The same row shows whole grams in its macro line, without "g" (S7
+  exception).
 
 *Enforced by: architecture test (`look-*` rules).*
 
