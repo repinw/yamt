@@ -27,5 +27,7 @@ abstract interface class KitchenUtensilRepository {
   Future<bool> deleteImage(String imageStoragePath);
 
   /// Resolves a public download URL for stored image path.
+  ///
+  /// Returns null when the photo does not exist. Throws on other failures.
   Future<String?> imageUrl(String imageStoragePath);
 }
