@@ -8635,12 +8635,6 @@ abstract class AppLocalizations {
   /// **'Store name'**
   String get receiptReviewStoreLabel;
 
-  /// No description provided for @receiptReviewAnalyzing.
-  ///
-  /// In en, this message translates to:
-  /// **'Analyzing receipt…'**
-  String get receiptReviewAnalyzing;
-
   /// No description provided for @receiptReviewProcessingFailed.
   ///
   /// In en, this message translates to:

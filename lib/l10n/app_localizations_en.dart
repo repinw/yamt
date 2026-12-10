@@ -5195,9 +5195,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get receiptReviewStoreLabel => 'Store name';
 
   @override
-  String get receiptReviewAnalyzing => 'Analyzing receipt…';
-
-  @override
   String get receiptReviewProcessingFailed => 'Could not process the receipt.';
 
   @override

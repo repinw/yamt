@@ -5266,9 +5266,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get receiptReviewStoreLabel => 'Händlername';
 
   @override
-  String get receiptReviewAnalyzing => 'Beleg wird analysiert…';
-
-  @override
   String get receiptReviewProcessingFailed =>
       'Beleg konnte nicht verarbeitet werden.';
 

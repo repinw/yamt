@@ -2761,7 +2761,6 @@
   "receiptReviewSaveAction": "Ins Inventar übernehmen",
   "receiptReviewStoreEdit": "Händler anpassen",
   "receiptReviewStoreLabel": "Händlername",
-  "receiptReviewAnalyzing": "Beleg wird analysiert…",
   "receiptReviewProcessingFailed": "Beleg konnte nicht verarbeitet werden.",
   "receiptCameraFailed": "Kamera für den Beleg konnte nicht geöffnet werden.",
   "receiptReviewNoDate": "Kein Datum erkannt",
