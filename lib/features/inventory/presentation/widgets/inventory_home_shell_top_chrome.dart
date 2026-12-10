@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/widgets/home_shell_chrome.dart';
 import 'package:yamt/core/widgets/home_shell_tab_top_chrome.dart';
 import 'package:yamt/core/widgets/home_shell_top_sliver_chrome.dart';
 import 'package:yamt/features/inventory/presentation/controllers/'
@@ -37,75 +36,43 @@ class InventoryHomeShellTopChrome extends ConsumerWidget {
       title: selectionState.isSelectionMode
           ? l10n.preparedMealSelectionCount(selectionState.selectedCount)
           : l10n.inventoryPageTitle,
-      tools: _buildTools(context, ref, l10n, selectionState),
+      tools: _buildTools(ref, l10n, selectionState),
     );
   }
 
   List<Widget> _buildTools(
-    BuildContext context,
     WidgetRef ref,
     AppLocalizations l10n,
     PreparedMealSelectionState selectionState,
   ) {
     if (selectionState.isSelectionMode) {
-      return _buildSelectionActions(
-        ref,
-        l10n,
-        selectionState,
-        shouldUseCompactHomeChrome(context),
-      );
+      return _buildSelectionActions(ref, l10n, selectionState);
     }
 
     return [...tools, const ShoppingHeaderTool()];
   }
 
+  /// Icon buttons with their words as tooltips: labelled buttons leave the
+  /// title "2 ausgewählt" no room on a phone.
   List<Widget> _buildSelectionActions(
     WidgetRef ref,
     AppLocalizations l10n,
     PreparedMealSelectionState selectionState,
-    bool useCompactSelectionActions,
   ) {
-    final selectionActionLabel = l10n.preparedMealBindAction;
-    const selectionActionIcon = Icons.restaurant_menu_rounded;
     final canConfirmSelection = selectionState.canConfirm;
-
-    if (useCompactSelectionActions) {
-      return [
-        IconButton(
-          tooltip: l10n.inventoryReceiptReviewCancelAction,
-          onPressed: () {
-            ref
-                .read(preparedMealSelectionControllerProvider.notifier)
-                .clearSelection();
-          },
-          icon: const Icon(Icons.close_rounded),
-        ),
-        IconButton.filledTonal(
-          key: confirmSelectionKey,
-          tooltip: selectionActionLabel,
-          onPressed: canConfirmSelection
-              ? () {
-                  ref
-                      .read(preparedMealSelectionControllerProvider.notifier)
-                      .confirmSelection();
-                }
-              : null,
-          icon: const Icon(selectionActionIcon),
-        ),
-      ];
-    }
-
     return [
-      TextButton(
+      IconButton(
+        tooltip: l10n.inventoryReceiptReviewCancelAction,
         onPressed: () {
           ref
               .read(preparedMealSelectionControllerProvider.notifier)
               .clearSelection();
         },
-        child: Text(l10n.inventoryReceiptReviewCancelAction),
+        icon: const Icon(Icons.close_rounded),
       ),
-      FilledButton.tonalIcon(
+      IconButton.filledTonal(
         key: confirmSelectionKey,
+        tooltip: l10n.preparedMealBindAction,
         onPressed: canConfirmSelection
             ? () {
                 ref
@@ -113,8 +80,7 @@ class InventoryHomeShellTopChrome extends ConsumerWidget {
                     .confirmSelection();
               }
             : null,
-        icon: const Icon(selectionActionIcon),
-        label: Text(selectionActionLabel),
+        icon: const Icon(Icons.check_rounded),
       ),
     ];
   }

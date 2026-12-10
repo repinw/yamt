@@ -990,7 +990,7 @@ void main() {
     expect(find.text('Shopping route'), findsOneWidget);
   });
 
-  testWidgets('inventory selection chrome confirms and clears full actions', (
+  testWidgets('inventory selection chrome confirms and clears by icons', (
     tester,
   ) async {
     final repository = FakeCalorieSettingsRepository();
@@ -1014,10 +1014,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('2 selected'), findsOneWidget);
-    expect(find.text('Cancel'), findsOneWidget);
-    expect(find.text('Combine foods'), findsOneWidget);
+    expect(find.byTooltip('Cancel'), findsOneWidget);
+    expect(find.byTooltip('Combine foods'), findsOneWidget);
 
-    await tester.tap(find.text('Combine foods'));
+    await tester.tap(find.byTooltip('Combine foods'));
     await tester.pumpAndSettle();
 
     expect(
@@ -1025,7 +1025,7 @@ void main() {
       1,
     );
 
-    await tester.tap(find.text('Cancel'));
+    await tester.tap(find.byTooltip('Cancel'));
     await tester.pumpAndSettle();
 
     expect(
@@ -1491,9 +1491,9 @@ void main() {
     expect(find.text('Cancel'), findsNothing);
     expect(find.text('Combine foods'), findsNothing);
     expect(find.byIcon(Icons.close_rounded), findsOneWidget);
-    expect(find.byIcon(Icons.restaurant_menu_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.check_rounded), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.restaurant_menu_rounded));
+    await tester.tap(find.byIcon(Icons.check_rounded));
     await tester.pumpAndSettle();
 
     expect(
