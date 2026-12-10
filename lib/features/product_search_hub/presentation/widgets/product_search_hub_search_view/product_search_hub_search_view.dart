@@ -9,7 +9,7 @@ import 'package:yamt/core/widgets/text_voice_search_bar/text_voice_search_bar.da
 import 'package:yamt/features/inventory/data/off_product_search_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/presentation/models/recipe_food_pick.dart';
-import 'package:yamt/features/product_search_hub/data/composite_product_search_adapter.dart';
+import 'package:yamt/features/product_search_hub/application/product_search_service.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/product_search_hub_route_args.dart';
 import 'package:yamt/features/product_search_hub/presentation/product_search_hub_barcode_scanner.dart';
 import 'package:yamt/features/product_search_hub/presentation/product_search_hub_entry_flow.dart';
@@ -103,7 +103,7 @@ class _ProductSearchHubSearchViewState
       },
       searchLookup: ({required query, required limit, store, brand, weight}) {
         return lookupProductSearchHubRouteProducts(
-          gateway: ref.read(productSearchGatewayProvider),
+          service: ref.read(productSearchServiceProvider),
           lookupProducts: widget.lookupProducts,
           args: widget.args,
           query: query,

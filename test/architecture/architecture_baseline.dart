@@ -151,8 +151,6 @@ const architectureBaseline = <String, Map<String, int>>{
     'lib/features/kitchen_utensils/data/kitchen_utensil_repository_contract.dart':
         1,
     'lib/features/kitchen_utensils/data/kitchen_utensil_store.dart': 1,
-    'lib/features/product_search_hub/data/composite_product_search_adapter.dart':
-        1,
     'lib/features/product_search_hub/domain/manual_product_search_value_utils.dart':
         1,
     'lib/features/product_search_hub/presentation/product_search_hub_search_coordinator.dart':

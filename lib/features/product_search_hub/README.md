@@ -12,7 +12,7 @@ Einheitliche Produktsuche, Produkteditor, KI-Drafterstellung und Barcode-Assiste
 - Aussteuerungsregeln für Barcode-Scan, zuletzt ausgewählte Artikel und eigene Artikeleingabe.
 - Barcode-Kandidaten-Scanner, Kandidaten-Karten und Aktionen für Suchergebnisse. Ein leeres Barcode-Ergebnis heißt nur dann „nicht gefunden“, wenn gelernte Kandidaten und Open Food Facts geantwortet haben; ist eine Quelle nicht erreichbar, meldet der Scanner die fehlende Verbindung (#487).
 - Kind-Routen (`AppRoutes.productSearchChildFlow`) für modale Editor- und KI-Suchen.
-- Abstraktion des Datenzugriffs via `ProductSearchGateway`.
+- Produktsuche über OFF, Katalog, gelernte Barcode-Kandidaten und zuletzt gewählte Produkte (`ProductSearchService`).
 - Abschluss eines gewählten Lebensmittels je Modus (`product_search_hub_completion_flow.dart`): Vorrat speichern, im Tagebuch essen oder planen, über die Abläufe aus `inventory`.
 
 ## Does Not Own
@@ -28,7 +28,7 @@ Einheitliche Produktsuche, Produkteditor, KI-Drafterstellung und Barcode-Assiste
 - `ProductSearchHubPage` für alle Such- und Auswahlrouten.
 - `ManualProductSearchRouteArgs`, `buildManualProductSearchRoutePage` für Kind-Flows.
 - `ProductSearchHubCompletionResult` für Entkopplung und typsichere Resultate.
-- `productSearchGatewayProvider` zur Bereitstellung des Gateways.
+- `productSearchServiceProvider` für die Produktsuche.
 - `InventoryReceiptManualProductResult` für Rückgabewerte bearbeiteter Artikel.
 
 ## Modus- & Entkopplungsregeln

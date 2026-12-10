@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart' show User;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,9 +8,10 @@ import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/widgets/barcode_scanner/barcode_scanner_overlay.dart';
 import 'package:yamt/core/widgets/barcode_scanner/barcode_scanner_overlay_painter.dart';
 import 'package:yamt/core/widgets/barcode_scanner/windowed_mobile_scanner.dart';
+import 'package:yamt/features/auth/data/auth_service.dart';
+import 'package:yamt/features/inventory/data/global_barcode_candidate_repository.dart';
+import 'package:yamt/features/inventory/data/global_food_item_repository.dart';
 import 'package:yamt/features/inventory/data/off_product_search_repository.dart';
-import 'package:yamt/features/product_search_hub/data/'
-    'composite_product_search_adapter.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'product_search_barcode_candidate_picker_sheet.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
@@ -23,6 +25,7 @@ import 'package:yamt/l10n/app_localizations_en.dart';
 
 import '../../../../../helpers/fake_barcode_sources.dart';
 import '../../../../../helpers/fake_mobile_scanner_platform.dart';
+import '../../../support/fake_product_search_sources.dart';
 
 const _barcode = '4006381333931';
 
@@ -43,11 +46,11 @@ Future<_Calls> _pumpScanner(
   final calls = _Calls();
   final container = ProviderContainer(
     overrides: [
-      productSearchGatewayProvider.overrideWithValue(
-        CompositeProductSearchAdapter(
-          offRepository: off,
-          barcodeCandidateRepository: learned,
-        ),
+      authStateChangesProvider.overrideWith((ref) => Stream<User?>.value(null)),
+      offProductSearchRepositoryProvider.overrideWithValue(off),
+      globalBarcodeCandidateRepositoryProvider.overrideWithValue(learned),
+      globalFoodItemRepositoryProvider.overrideWithValue(
+        FakeGlobalFoodItemRepository(),
       ),
     ],
   );

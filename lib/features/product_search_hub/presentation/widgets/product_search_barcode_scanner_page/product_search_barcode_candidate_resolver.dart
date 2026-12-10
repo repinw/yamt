@@ -2,8 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/utils/barcode_utils.dart';
-import 'package:yamt/features/product_search_hub/data/'
-    'composite_product_search_adapter.dart';
+import 'package:yamt/features/product_search_hub/application/'
+    'product_search_service.dart';
 import 'package:yamt/features/product_search_hub/domain/'
     'product_search_barcode_lookup_candidate.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
@@ -49,7 +49,7 @@ resolveInventoryBarcodeCandidates({
   required String barcode,
 }) {
   return ref
-      .read(productSearchGatewayProvider)
+      .read(productSearchServiceProvider)
       .resolveBarcodeCandidates(barcode: barcode);
 }
 

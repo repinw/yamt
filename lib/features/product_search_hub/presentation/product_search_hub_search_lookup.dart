@@ -2,10 +2,10 @@ import 'package:yamt/features/inventory/data/'
     'global_food_item_repository_contract.dart';
 import 'package:yamt/features/inventory/data/'
     'off_product_search_repository.dart';
-import 'package:yamt/features/product_search_hub/data/'
-    'composite_product_search_adapter.dart';
+import 'package:yamt/features/product_search_hub/application/'
+    'product_search_service.dart';
 import 'package:yamt/features/product_search_hub/domain/'
-    'product_search_gateway.dart';
+    'product_search_hub_search_lookup_result.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
@@ -26,7 +26,7 @@ Future<ProductSearchHubSearchLookupResult> lookupProductSearchHubRouteProducts({
   required ProductSearchHubRouteArgs args,
   required String query,
   required int limit,
-  ProductSearchGateway? gateway,
+  ProductSearchService? service,
   OffProductSearchRepository? repository,
   ProductSearchHubSearchLookup? lookupProducts,
   GlobalFoodItemRepository? globalFoodItemRepository,
@@ -43,8 +43,8 @@ Future<ProductSearchHubSearchLookupResult> lookupProductSearchHubRouteProducts({
       weight: weight,
     );
   }
-  if (gateway != null) {
-    return gateway.search(
+  if (service != null) {
+    return service.search(
       query: query,
       limit: limit,
       store: store,
