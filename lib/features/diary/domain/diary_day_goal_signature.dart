@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:yamt/core/domain/local_day_window.dart';
 import 'package:yamt/features/calories/domain/calorie_balance_cycle.dart';
 import 'package:yamt/features/calories/domain/calorie_goal_settings.dart';
@@ -47,4 +48,17 @@ List<Object?>? diaryDashboardGoalSignatures(
     for (var offset = 1; offset < calorieGoalRunLengthDays; offset += 1)
       diaryDayGoalSignature(settings, addLocalDays(day, offset)),
   ];
+}
+
+/// Whether the dashboard of [day] changes between [previous] and [next].
+bool diaryDashboardGoalsChanged(
+  CalorieGoalSettings? previous,
+  CalorieGoalSettings? next,
+  DateTime day,
+) {
+  final previousSignatures = diaryDashboardGoalSignatures(previous, day);
+  final nextSignatures = diaryDashboardGoalSignatures(next, day);
+  return previousSignatures != null &&
+      nextSignatures != null &&
+      !const ListEquality<Object?>().equals(previousSignatures, nextSignatures);
 }

@@ -5,21 +5,35 @@ import 'package:yamt/features/calories/application/calorie_goal_controller.dart'
 import 'package:yamt/features/calories/application/daily_tdee_provider.dart';
 import 'package:yamt/features/calories/domain/calorie_goal_settings.dart';
 import 'package:yamt/features/calories/domain/calorie_goal_tdee_offsets.dart';
+import 'package:yamt/features/health/application/weight_series_provider.dart';
 
 part 'calorie_budget_settings_provider.g.dart';
 
 /// The goal settings that budgets read.
 ///
 /// The stored settings, whose goals follow the daily TDEE once it is
-/// computed; until then the stored goals stand, so a budget never waits.
+/// computed; until then the stored goals stand, so a budget never waits. It
+/// fails when the daily TDEE fails to load.
 @riverpod
 Future<CalorieGoalSettings> calorieBudgetSettings(Ref ref) async {
-  // Only a changed offset rebuilds the budget, and offsets of older settings
-  // never reach newer ones.
-  final offsets = ref.watch(
-    goalTdeeOffsetsByDayProvider.select((state) => state.value),
+  // Only a changed offset, or a change into or out of error, rebuilds the
+  // budget. A failed offsets load fails the budget instead of showing the
+  // stored goals; while it loads, even again after a failure, the stored goals
+  // stand.
+  final offsetsState = ref.watch(
+    goalTdeeOffsetsByDayProvider.select(
+      (state) => (
+        offsets: state.value,
+        error: state.isLoading ? null : state.error,
+        stackTrace: state.isLoading ? null : state.stackTrace,
+      ),
+    ),
   );
   final settings = await ref.watch(calorieGoalControllerProvider.future);
+  if (offsetsState.error case final error?) {
+    Error.throwWithStackTrace(error, offsetsState.stackTrace!);
+  }
+  final offsets = offsetsState.offsets;
   return offsets == null ||
           offsets.byDay.isEmpty ||
           !identical(offsets.settings, settings)
@@ -71,3 +85,17 @@ Future<GoalTdeeOffsets> goalTdeeOffsetsByDay(Ref ref) async {
           ),
   );
 }
+
+/// Loads the daily TDEE and its inputs again, after one of them failed.
+void retryDailyTdeeLoad(Ref ref) {
+  ref
+    ..invalidate(calorieEntriesFromProvider)
+    ..invalidate(healthWeightSamplesProvider)
+    ..invalidate(dailyTdeeProvider)
+    ..invalidate(goalTdeeOffsetsByDayProvider);
+}
+
+/// Whether the daily TDEE goal offsets are still loading, so the budget stands
+/// on the stored goals.
+bool isDailyTdeeLoading(Ref ref) =>
+    ref.read(goalTdeeOffsetsByDayProvider).isLoading;

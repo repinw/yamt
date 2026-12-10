@@ -1,7 +1,5 @@
 import 'dart:async';
 
-import 'package:collection/collection.dart';
-import 'package:riverpod/misc.dart' show ProviderDisposedException;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/domain/local_day_window.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
@@ -20,7 +18,8 @@ import 'package:yamt/features/diary/application/'
     'diary_day_dashboard_live_data_provider.dart';
 import 'package:yamt/features/diary/data/diary_day_dashboard_cache_repository.dart';
 import 'package:yamt/features/diary/domain/diary_day_goal_signature.dart';
-import 'package:yamt/features/diary/domain/diary_macro_targets.dart';
+import 'package:yamt/features/diary/presentation/controllers/'
+    'diary_day_dashboard_refresh_errors.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_day_dashboard_state.dart';
 
 export 'diary_day_dashboard_state.dart';
@@ -37,6 +36,8 @@ class DiaryDayDashboardController extends _$DiaryDayDashboardController {
   Timer? _settledMutationRefreshTimer;
   int _refreshGeneration = 0;
   var _refreshQueued = false;
+  // The last refresh showed the interim budget and saved no snapshot.
+  var _saveSkipped = false;
 
   @override
   DiaryDayDashboardState build(DateTime selectedDay) {
@@ -81,35 +82,41 @@ class DiaryDayDashboardController extends _$DiaryDayDashboardController {
       previous,
       next,
     ) {
-      final nextSignatures = diaryDashboardGoalSignatures(
-        next.value,
-        normalizedDay,
-      );
-      final previousSignatures = diaryDashboardGoalSignatures(
-        previous?.value,
-        normalizedDay,
-      );
-      if (previousSignatures == null ||
-          nextSignatures == null ||
-          const ListEquality<Object?>().equals(
-            previousSignatures,
-            nextSignatures,
+      // Another day's retry loaded the budget again; this day still shows the
+      // error, though its goals equal the stored ones.
+      final budgetRecovered =
+          (previous?.hasError ?? false) &&
+          !next.hasError &&
+          next.hasValue &&
+          state.error != null;
+      // The budget failed after the first refresh used the stored goals.
+      if (next.hasError && !(previous?.hasError ?? false)) {
+        _saveSkipped = false;
+        state = DiaryDayDashboardState(
+          data: null,
+          isFromCache: false,
+          isRefreshing: false,
+          error: next.error,
+        );
+      } else if (budgetRecovered ||
+          diaryDashboardGoalsChanged(
+            previous?.value,
+            next.value,
+            normalizedDay,
           )) {
-        return;
+        unawaited(_refreshSelectedDay(forceRefresh: true));
       }
-      unawaited(_refreshSelectedDay(forceRefresh: true));
     });
 
-    unawaited(
-      Future<void>.microtask(
-        () => _refresh(
-          normalizedDay: normalizedDay,
-          userId: userId,
-          preferences: preferences,
-          cacheRepository: cacheRepository,
-        ),
-      ),
-    );
+    // Offsets that leave the goals as they are do not notify the budget, so
+    // they confirm the interim budget here.
+    ref.listen(goalTdeeOffsetsByDayProvider, (_, next) {
+      if (_saveSkipped && next.hasValue && !next.isLoading && !next.hasError) {
+        unawaited(_refreshSelectedDay(forceRefresh: true));
+      }
+    });
+
+    unawaited(Future<void>.microtask(_refreshSelectedDay));
 
     return DiaryDayDashboardState(
       data: cachedData,
@@ -121,6 +128,9 @@ class DiaryDayDashboardController extends _$DiaryDayDashboardController {
 
   /// Refreshes this dashboard from live providers.
   Future<void> retry() {
+    if (ref.read(calorieBudgetSettingsProvider).hasError) {
+      retryDailyTdeeLoad(ref);
+    }
     return _refreshSelectedDay(queueIfInFlight: true);
   }
 
@@ -152,8 +162,10 @@ class DiaryDayDashboardController extends _$DiaryDayDashboardController {
   Future<void> _refreshSelectedDay({
     bool queueIfInFlight = false,
     bool forceRefresh = false,
-  }) {
-    return _refresh(
+  }) async {
+    // The last listener may drop this day before the refresh from build runs.
+    if (!ref.mounted) return;
+    return await _refresh(
       normalizedDay: normalizeLocalDay(selectedDay),
       userId: ref.read(userDataCipherProvider)?.uid,
       preferences: ref.read(appPreferencesProvider),
@@ -171,7 +183,6 @@ class DiaryDayDashboardController extends _$DiaryDayDashboardController {
     bool queueIfInFlight = false,
     bool forceRefresh = false,
   }) async {
-    // The last listener may drop this day before the refresh from build runs.
     if (!ref.mounted || userId == null) return;
     final inFlight = _refreshInFlight;
     if (inFlight != null && !forceRefresh) {
@@ -209,18 +220,21 @@ class DiaryDayDashboardController extends _$DiaryDayDashboardController {
     required DiaryDayDashboardCacheRepository cacheRepository,
     required int generation,
   }) async {
+    _saveSkipped = false;
     state = state.copyWith(isRefreshing: true, error: null);
     _invalidateDashboardInputs(normalizedDay);
 
-    // Hold a subscription while awaiting. Without a listener the freshly
-    // invalidated live data provider is disposed mid-load and its future
-    // never completes.
+    // Hold a subscription while awaiting: without a listener the invalidated
+    // live data provider is disposed mid-load and its future never completes.
     final liveDataSubscription = ref.listen(
       diaryDayDashboardLiveDataProvider(normalizedDay).future,
       (_, _) {},
     );
+    final goals = ref.listen(calorieBudgetSettingsProvider.future, (_, _) {});
     try {
       final liveData = await liveDataSubscription.read();
+      // The live data may use stored goals of a budget that failed since.
+      await goals.read();
       if (!_isCurrentRefresh(generation)) {
         return;
       }
@@ -229,24 +243,11 @@ class DiaryDayDashboardController extends _$DiaryDayDashboardController {
         week: liveData.weekOverview,
         nutrition: ref.read(dailyNutritionTargetResolverProvider),
       );
-      final snapshot = DiaryDayDashboardSnapshot(
+      final snapshot = DiaryDayDashboardSnapshot.fromLiveData(
+        liveData,
         selectedDay: normalizedDay,
         refreshedAt: ref.read(clockProvider)(),
-        weekOverview: liveData.weekOverview,
-        selectedDayEntries: liveData.selectedDayEntries,
-        plannedEntries: liveData.plannedEntries,
-        runState: liveData.runState,
-        goalKcal: budget.goalKcal,
-        macroTargets: DiaryMacroTargets(
-          carbs: budget.target.carbsGrams,
-          protein: budget.target.proteinGrams,
-          fat: budget.target.fatGrams,
-        ),
-        carryoverMacroDelta: DiaryMacroTargets(
-          carbs: budget.carryoverMacroDelta.carbs,
-          protein: budget.carryoverMacroDelta.protein,
-          fat: budget.carryoverMacroDelta.fat,
-        ),
+        budget: budget,
       );
       final data = DiaryDayDashboardData.fromSnapshot(snapshot, today: today);
       state = DiaryDayDashboardState(
@@ -256,11 +257,16 @@ class DiaryDayDashboardController extends _$DiaryDayDashboardController {
         error: null,
       );
 
-      await cacheRepository.save(
-        preferences: preferences,
-        userId: userId,
-        data: snapshot,
-      );
+      // The budget is interim while the daily TDEE loads, and a day opened
+      // again would show it after the load failed.
+      _saveSkipped = isDailyTdeeLoading(ref);
+      if (!_saveSkipped) {
+        await cacheRepository.save(
+          preferences: preferences,
+          userId: userId,
+          data: snapshot,
+        );
+      }
       if (_isCurrentRefresh(generation)) {
         ref.read(burnWeekLiveSyncProvider);
       }
@@ -268,13 +274,14 @@ class DiaryDayDashboardController extends _$DiaryDayDashboardController {
       if (!_isCurrentRefresh(generation)) {
         return;
       }
-      if (_isDisposedDuringProviderLoad(error)) {
+      if (isDisposedDuringProviderLoad(error)) {
         state = state.copyWith(isRefreshing: false, error: null);
         return;
       }
       state = state.copyWith(isRefreshing: false, error: error);
     } finally {
       liveDataSubscription.close();
+      goals.close();
     }
   }
 
@@ -286,11 +293,4 @@ class DiaryDayDashboardController extends _$DiaryDayDashboardController {
     ref.read(diaryBalanceActionsProvider).refreshBalance(normalizedDay);
     ref.invalidate(diaryDayDashboardLiveDataProvider(normalizedDay));
   }
-}
-
-bool _isDisposedDuringProviderLoad(Object error) {
-  // Riverpod reports it with ProviderDisposedException; the calorie providers
-  // throw their own StateError.
-  return error is ProviderDisposedException ||
-      (error is StateError && error.message.contains('disposed'));
 }

@@ -35,13 +35,11 @@ class UnavailableCalorieLogRepository implements CalorieLogRepositoryContract {
   }
 
   @override
-  Future<bool> saveEntry(CalorieEntry entry) async {
-    return false;
-  }
+  Future<void> saveEntry(CalorieEntry entry) => saveEntryForCurrentUser(entry);
 
   @override
-  Future<bool> saveEntryForCurrentUser(CalorieEntry entry) async {
-    return false;
+  Future<void> saveEntryForCurrentUser(CalorieEntry entry) async {
+    throw StateError('The calorie log is unavailable and stores nothing.');
   }
 
   @override

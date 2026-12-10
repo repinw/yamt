@@ -58,4 +58,4 @@ final class CalorieEntrySaverProvider
   }
 }
 
-String _$calorieEntrySaverHash() => r'41eee99c286d98e69b620251cdd44ac9e8620122';
+String _$calorieEntrySaverHash() => r'cab4c4a09e4bd56b810a128ff6b53ca278890481';
