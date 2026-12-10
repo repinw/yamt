@@ -71,6 +71,12 @@ class ReceiptScanFlowTestHarness {
           ),
         ),
         GoRoute(
+          path: AppRoutes.homeInventory,
+          builder: (context, state) => Scaffold(
+            body: Consumer(builder: (context, ref, _) => builder(context, ref)),
+          ),
+        ),
+        GoRoute(
           path: AppRoutes.homeInventoryReceiptReview,
           builder: (context, state) {
             final receipt = state.extra! as ScannedReceipt;

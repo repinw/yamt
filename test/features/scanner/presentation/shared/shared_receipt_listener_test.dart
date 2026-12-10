@@ -48,6 +48,11 @@ void main() {
               const Scaffold(body: Center(child: Text('App Content'))),
         ),
         GoRoute(
+          path: AppRoutes.homeInventory,
+          builder: (context, state) =>
+              const Scaffold(body: Center(child: Text('Vorrat'))),
+        ),
+        GoRoute(
           path: AppRoutes.homeInventoryReceiptReview,
           builder: (context, state) {
             final receipt = state.extra! as ScannedReceipt;
@@ -59,10 +64,7 @@ void main() {
   }
 
   group('SharedReceiptListener', () {
-    Future<ProviderContainer> pumpHarness(
-      WidgetTester tester, {
-      VoidCallback? onReceiptSaved,
-    }) async {
+    Future<ProviderContainer> pumpHarness(WidgetTester tester) async {
       final key = GlobalKey<NavigatorState>();
       final router = createRouter(key);
       addTearDown(router.dispose);
@@ -86,7 +88,6 @@ void main() {
             routerConfig: router,
             builder: (context, child) => ReceiptAnalysisBar(
               child: SharedReceiptListener(
-                onReceiptSaved: onReceiptSaved,
                 child: child ?? const SizedBox.shrink(),
               ),
             ),
@@ -135,11 +136,7 @@ void main() {
         items: [ReceiptLineItem(id: '1', rawName: 'TEE', totalPrice: 0.99)],
       );
 
-      var onReceiptSavedCalled = false;
-      final container = await pumpHarness(
-        tester,
-        onReceiptSaved: () => onReceiptSavedCalled = true,
-      );
+      final container = await pumpHarness(tester);
 
       container.read(pendingSharedReceiptPathsProvider.notifier).setPaths([
         '/tmp/shared.pdf',
@@ -158,7 +155,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Beleg prüfen'), findsOneWidget);
       expect(find.text('KAUFLAND'), findsOneWidget);
-      expect(onReceiptSavedCalled, isFalse);
     });
   });
 }
