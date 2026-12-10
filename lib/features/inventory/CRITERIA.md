@@ -520,3 +520,304 @@ Rows are filled only through "Zutat ergänzen" → "Zeile füllen". After saving
 | a meal with "Reis" 300 g filling the row "300 g Reis" and the open row "200 g Reis"; Vorrat "Reis" 300 g | raise "Reis" to 500 g                                                 | "Reis" 500 g        | "200 g Reis"           | "Reis" 100 g        |
 No portion is eaten yet in either case.
 Must not: an open row disappears or is filled because an amount went up.
+
+## Planning several days from the eat page (#942)
+
+Sources used below:
+
+- **Issue #942** = repinw/yamt#942, the comment of 01.11. with variants A–D
+  ("Heute (Referenz): Planen plant sofort für den Tag der Auswahl oben, ohne
+  Rückfrage. Nur ein Tag möglich."; "Das Raster ist `DiaryPlanDaysGrid` aus
+  dem Tagebuch-Kopieren").
+- **Mock B** = variant B "Geteilter Knopf" in `eat-942-mocks.html` (copy of
+  the canvas of 01.11. in the session notes): top bar "Heute · Mittagessen",
+  a split button "Planen" + arrow, a sheet with kicker "Planen ·
+  Haferflocken", title "Für welche Tage?", a weekday row, a grid of three
+  weeks from the Monday of this week (past days grey, today marked, dots on
+  days with plans, three later days picked), and the button "3 Tage planen"
+  with "651 kcal" (3 × 217 kcal of the 60 g set on the page). No meal chips.
+  The mocks predate #941 and #1021, so the place of the button and the look
+  are not fixed by them.
+- **User 2026-12-09 (a)** = decision in #942: variant B, split button; the
+  "Planen" part plans with one tap at once for the day at the top, as today;
+  the arrow opens the sheet "Für welche Tage?" with the day grid and the
+  button "N Tage planen".
+- **User 2026-12-09 (b)** = decision in #942: every picked day gets the same
+  amount set on the eat page; no amounts per day in the sheet; a different
+  amount for one day is changed afterwards on that day's plan in the diary.
+- **User, 12.12.2026** = the user's answers in the session chat to the open
+  points of 2026-12-09, quoted at each criterion: no calendar at "Planen"
+  ("ja, Kalender kann weg"); a past day plans for today ("passt, plant für
+  heute"); the list of pages with the split button ("passt so"); no arrow on
+  a later day ("passt so, kein Pfeil"); no day picked when the sheet opens
+  ("passt so, nichts vorgewählt"); one message, one undo, no jump ("passt
+  so, kein Sprung").
+- **Built 2026-12-09** = the order the session recommended in the chat of
+  09.12.2026 and built that way; the user did not object. It is built
+  behavior, not a user decision.
+- **Handytest 2026-12-12** = the phone test of 1cab09e8d (findings list
+  `eat-942-handytest-funde.md` in the session notes, screenshots beside it).
+- **User 2026-12-12/13** = the user's decisions after that phone test: the
+  quick entry page ("Schnelleintrag") keeps only the single "Planen", no
+  arrow; the confirm button reads "N Tage planen" with no kcal total; the
+  dot "schon geplant" and its legend leave the sheet; the sheet uses the
+  standard sheet of #1040 with its X; the grid stays at the next two weeks,
+  no paging, and its header must fit what it shows. These override mock B
+  where they differ (kcal in the button, dots).
+- **Handytest 2026-12-12, session decision** = small points the session
+  settled after the phone test; the user may object.
+
+Out of scope: planning a recipe from the cookbook (not an eat page); the path
+"Auch planen für…" on the detail page of a planned entry.
+
+### K16 – The plan button is split into "Planen" and an arrow
+Source: user 2026-12-09 (a); mock B.
+Given: I open the eat page of "Haferflocken" from the Vorrat; the top shows
+"Heute · Mittagessen".
+Then: next to the day and meal control there is one button in two parts: a
+part "Planen" and, beside it, an arrow.
+Phone only: whether the arrow is easy to see and to hit beside "Planen", and
+whether the button matches today's look (#1021); mock B notes "Pfeil ist neu,
+leicht zu übersehen".
+
+### K17 – "Planen" plans at once for the day and meal at the top
+Source: user 2026-12-09 (a) ("plant mit einem Tipp sofort für den Tag oben,
+wie heute"); issue #942 (Heute (Referenz): "ohne Rückfrage"); User,
+12.12.2026 ("ja, Kalender kann weg": the date picker at the plan button is
+gone; another day is picked through the arrow).
+Given: the eat page of "Haferflocken" shows "Heute · Mittagessen" and 60 g.
+When: I tap the part "Planen".
+Then: without any further question, a plan for today, Mittagessen, 60 g
+"Haferflocken" is saved, and the eat page closes.
+Must not: a calendar or a day picker opens, or the sheet "Für welche Tage?"
+opens.
+
+A past day at the top plans for today. Source: User, 12.12.2026 ("passt,
+plant für heute"). Today is 2026-12-09.
+
+| Top of the eat page          | Tap on "Planen" saves a plan for |
+| ---------------------------- | -------------------------------- |
+| "Heute · Mittagessen"        | 2026-12-09, Mittagessen          |
+| "8. Dez. · Mittagessen"      | 2026-12-09, Mittagessen          |
+| "3. Dez. · Abendessen"       | 2026-12-09, Abendessen           |
+
+A later day at the top has no "Planen" part: K26.
+
+### K18 – The arrow opens "Für welche Tage?"
+Source: user 2026-12-09 (a); user 2026-12-09 (b); mock B.
+Given: the eat page of "Haferflocken" with 60 g (217 kcal), top "Heute ·
+Mittagessen".
+When: I tap the arrow next to "Planen".
+Then: a sheet opens with the title "Für welche Tage?", the food's name
+(mock B: kicker "Planen · Haferflocken"), the day grid (K19), and the
+confirm button (K21).
+The sheet is the app's standard sheet (#1040): a handle, the title row with
+an X, the content, and the confirm button fixed at the bottom (Source: User
+2026-12-12/13; Handytest 2026-12-12 "wieso fehlt hier das X"). Where the
+food's name stands inside that frame is not fixed.
+Must not: meal chips in the sheet (variant A had them, B has none); an
+amount field or amounts per day (user 2026-12-09 (b)).
+When: I close the sheet without confirming, by the X, by a tap beside it,
+by system back, or by dragging it down.
+Then: nothing is planned, and the eat page stays open with 60 g
+(Source: proposal 2026-12-12, user may object; nothing was confirmed, so
+nothing changes).
+Order: the amount is set first on the eat page, then the arrow is tapped,
+then the days are picked and confirmed in the sheet (Source: built
+2026-12-09).
+Phone only: whether the sheet matches today's look (#1021).
+
+### K19 – The grid offers today up to the last day that can be planned
+Source: issue #942 ("Das Raster ist `DiaryPlanDaysGrid`"); user 2026-12-09
+(a) ("mit dem Tagesraster"); mock B (three weeks from the Monday of this
+week, past days grey, today marked).
+Given: today is Wednesday 2026-12-09.
+
+| Day in the grid               | Shown | Can be picked | Note                              |
+| ----------------------------- | ----- | ------------- | --------------------------------- |
+| Mon 2026-12-07 (past)         | yes   | no            | grey, same week as today          |
+| Wed 2026-12-09 (today)        | yes   | yes           | marked as today                   |
+| Thu 2026-12-10                | yes   | yes           |                                   |
+| Wed 2026-12-23 (today + 14)   | yes   | yes           | last day that can be planned      |
+| Thu 2026-12-24 (today + 15)   | no    | no            |                                   |
+
+Tapping a picked day again drops it.
+When the sheet opens, no day is picked, not even the day at the top.
+Source: User, 12.12.2026 ("passt so, nichts vorgewählt").
+The grid shows only these days; there is no way to page to later weeks
+(Source: User 2026-12-12/13). Its header: K29. How today looks: K30.
+
+### K20 – A day with a plan shows a dot, for every kind of plan
+Retired 2026-12-13: the dot "schon geplant" and its legend are removed from
+the sheet (User 2026-12-12/13; Handytest 2026-12-12: "der sagt nichts
+aus"). Replaced by K30's last rule.
+
+### K21 – The button counts the days, without kcal
+Source: user 2026-12-09 (a) ("N Tage planen"); User 2026-12-12/13 (no kcal
+total in the button; Handytest 2026-12-12 "ergibt keinen Sinn"); row 0:
+Handytest 2026-12-12, session decision.
+Given: the eat page holds 60 g "Haferflocken" = 217 kcal.
+
+| Days picked | Button           | Can be tapped |
+| ----------- | ---------------- | ------------- |
+| 0           | "Tage wählen"    | no            |
+| 1           | "1 Tag planen"   | yes           |
+| 3           | "3 Tage planen"  | yes           |
+| 15          | "15 Tage planen" | yes           |
+
+Must not: a kcal number in the button, neither per day nor in total (mock B
+showed "651 kcal"; overridden); "Planen" as the text of the button with no
+day picked.
+
+### K22 – Every picked day gets one plan with the amount and meal from the page
+Source: user 2026-12-09 (b) (same amount on every day, no amounts per day);
+user 2026-12-09 (a) and mock B (no meal chips in the sheet, so the meal comes
+from the control at the top).
+Given: the top shows "Heute · Mittagessen"; I set the amount below; in the
+sheet I pick Thu 2026-12-10, Sat 2026-12-12 and Mon 2026-12-14.
+When: I tap "3 Tage planen".
+Then: each of the three days has exactly one new plan, in Mittagessen, with
+the same amount; no other day gets one.
+
+| Eat page                                         | Amount set | Plan on each of the 3 days    |
+| ------------------------------------------------ | ---------- | ----------------------------- |
+| Vorrat item "Haferflocken"                       | 60 g       | 60 g Haferflocken, 217 kcal   |
+| Vorrat item counted in Stück, "Eier"             | 2 Stück    | 2 Stück Eier                  |
+| cooked meal "Linsencurry" from the Vorrat        | 1 Portion  | 1 Portion Linsencurry         |
+| food from the search (eat page, not in Vorrat)   | 150 g      | 150 g of that food            |
+
+When: I change the top to "Abendessen" before I open the sheet.
+Then: the three plans are in Abendessen.
+Which pages have the arrow at all: K25.
+
+### K23 – A different amount for one day is changed in the diary afterwards
+Source: user 2026-12-09 (b).
+Given: K22 planned 60 g "Haferflocken" on 2026-12-10, 2026-12-12 and
+2026-12-14.
+When: in the diary I open the plan of 2026-12-12 and change it to 90 g.
+Then: 2026-12-12 holds 90 g; 2026-12-10 and 2026-12-14 still hold 60 g.
+
+### K24 – Planning several days takes no stock and no portions
+Source: existing behavior kept: a plan takes no stock until it is eaten
+(`lib/features/inventory/application/inventory_plan_service.dart`), and a
+planned cooked meal keeps its portions until the plan is eaten
+(`lib/features/inventory/application/inventory_quick_eat_application.dart`);
+planning one day after another can already plan more than is left. The sheet
+does not change this.
+Given: the cooked meal "Linsencurry" has 4 portions left.
+When: I set 2 portions and plan them on 3 days through the arrow.
+Then: the three plans are saved (6 portions planned in all), and the meal
+still shows 4 portions left.
+Must not: a block or an error because 6 > 4.
+
+### K25 – Which pages get the split button
+Source: User, 12.12.2026 ("passt so"); quick entry row: User 2026-12-12/13.
+
+| Page                                                              | Split button "Planen" + arrow                     |
+| ----------------------------------------------------------------- | ------------------------------------------------- |
+| eat page of a Vorrat item                                         | yes                                               |
+| eat page of a cooked meal (Gericht) from the Vorrat               | yes                                               |
+| quick entry page ("Schnelleintrag")                               | no: only the single "Planen", no arrow (K31)      |
+| eat page of a food from the search (not in the Vorrat)            | yes                                               |
+| AI estimate page                                                  | yes                                               |
+| "Vorrat aufgefüllt" (stock add page; no day and meal at the top)  | no: keeps the single plan button with date picker |
+| diary entry, "Nochmal planen" (the top shows the entry's own day) | no: keeps the single plan button with date picker |
+
+### K26 – A later day at the top keeps today's behavior
+Source: User, 12.12.2026 ("passt so, kein Pfeil").
+Given: the top shows a later day, e.g. "11. Dez. · Mittagessen"; the main
+button says "Einplanen".
+Then: there is no "Planen" part and no arrow, as today; "Einplanen" plans
+that one day.
+
+### K27 – After planning several days: one message with one undo
+Source: User, 12.12.2026 ("passt so, kein Sprung"); the food's name in the
+message: Handytest 2026-12-12, session decision.
+Given: I plan 60 g "Haferflocken" on 3 days through the sheet.
+When: I tap "3 Tage planen".
+Then: the sheet and the eat page close; one message "Haferflocken für 3 Tage
+geplant" shows, with one "Rückgängig".
+
+Today is 2026-12-12.
+
+| Days picked in the sheet         | Message                                       |
+| -------------------------------- | --------------------------------------------- |
+| only today                       | "Haferflocken für heute geplant"              |
+| only 2026-12-14                  | "Haferflocken für <date> geplant", e.g. "Mo., 14. Dez." |
+| 2026-12-14 and 2026-12-15        | "Haferflocken für 2 Tage geplant"             |
+| 3 days                           | "Haferflocken für 3 Tage geplant"             |
+
+The date format of the one-day row is not fixed.
+Must not: the diary jumps to one of the planned days.
+When: I tap "Rückgängig".
+Then: all three plans of this action are gone; plans that were on those days
+before stay.
+Not changed: the single "Planen" (K17) keeps opening the planned day as
+before (existing behavior).
+
+### K28 – The split button reads as one button
+Source: Handytest 2026-12-12 (S1: the arrow part stood about 4 dp higher
+and lower than "Planen", with a square left edge), session decision.
+Given: the eat page of "Haferflocken" from the Vorrat, top "Heute ·
+Mittagessen".
+Then: the arrow part is exactly as high as the "Planen" part, and their top
+and bottom edges are flush.
+Must not: a square inner edge of the arrow part that sticks out of the
+rounded shape.
+Phone only: whether the two parts read as one shape.
+
+### K29 – The grid header says "Nächste 14 Tage"
+Source: User 2026-12-12/13 (the header must fit what the grid shows);
+Handytest 2026-12-12 (S2: "Dezember · 2 Wochen" did not fit), session
+decision.
+Given: today is Saturday 2026-12-12.
+When: I open "Für welche Tage?" from the arrow.
+Then: the header above the grid reads "Nächste 14 Tage", whatever the
+month.
+Must not: a month name ("Dezember · 2 Wochen") in this header.
+
+### K30 – Today is marked, but does not look picked
+Source: Handytest 2026-12-12 (S2: today had a filled circle and looked
+picked while the button stayed grey), session decision; no dot: User
+2026-12-12/13.
+Given: today is 2026-12-12; I open the sheet and pick nothing.
+Then: today is marked as today without a filled circle; no day shows a
+filled circle.
+When: I pick today and 2026-12-14.
+Then: exactly those two days show the filled circle.
+Must not: a dot under a day, or the legend "schon geplant", in this sheet,
+also not on days that hold plans.
+Phone only: whether today is easy to tell apart from a picked day.
+
+### K31 – The quick entry page has only "Planen"
+Source: User 2026-12-12/13 (only the single "Planen", no arrow); the
+disabled state: Handytest 2026-12-12 (S8: "Planen" looked ready while "Ins
+Tagebuch" was grey), session decision.
+Given: I open the quick entry page ("Schnelleintrag") with "Heute ·
+Abendessen" at the top.
+Then: there is one button "Planen" and no arrow beside it.
+
+| Calories field | "Ins Tagebuch"   | "Planen"         |
+| -------------- | ---------------- | ---------------- |
+| empty          | cannot be tapped | cannot be tapped |
+| 350            | can be tapped    | can be tapped    |
+
+When: I type 350 kcal and tap "Planen".
+Then: without any further question, a plan of 350 kcal for today,
+Abendessen, is saved, as with "Planen" on the eat page (K17).
+Must not: the sheet "Für welche Tage?" opens from this page.
+
+### K32 – "Planen" names the food in its message
+Source: Handytest 2026-12-12 (S15), session decision.
+Given: today is 2026-12-12; the top shows "Heute · Mittagessen" or a past
+day such as "8. Dez. · Mittagessen" (both plan for today, K17).
+When: I tap the part "Planen".
+
+| Eat page                                  | Message after "Planen"           |
+| ----------------------------------------- | -------------------------------- |
+| Vorrat item "Haferflocken"                | "Haferflocken für heute geplant" |
+| cooked meal "Linsencurry" from the Vorrat | "Linsencurry für heute geplant"  |
+
+Not covered: the message "Für den Tag geplant" of the quick entry page, the
+food from the search and the AI estimate page (older than #942 and shared
+with other flows), and the message of "Einplanen" on a later day (K26).
