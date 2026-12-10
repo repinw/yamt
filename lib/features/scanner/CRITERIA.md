@@ -209,7 +209,13 @@ Sources used below:
       analysieren" and "Verwerfen";
   11. a draft without an analysis result reads „Beleg vom 09.12., 14:30
       noch nicht analysiert“ (time the receipt was taken) with "Erneut
-      analysieren" and "Verwerfen".
+      analysieren“ and "Verwerfen".
+- **Phone test 2026-12-10 (analysis)** = the user's words in the phone test
+  of 2026-12-10, also recorded in issue #357 (comment 7580749113): no
+  blocking dialog while the receipt is analysed; instead the hint at the top
+  of the Vorrat shows a loading indicator while the analysis runs („einfach
+  einen ladeindikator in die anzeige“, corrected to the Vorrat: „vorrat
+  sorry“).
 
 Standing rules that also hold here: the app never picks a Vorrat product for
 a line by itself (B2, B3); user-facing texts say "wir". The review step's
@@ -257,6 +263,8 @@ Then: the review step opens with the same lines, store and date as after the
 analysis; no new receipt analysis is requested.
 
 ### E4 – A failed or unfinished analysis can run again with the same photos
+Changed 2026-12-10: the analysis no longer runs in a blocking dialog (E18),
+so the cancel row no longer assumes the dialog's cancel button.
 Source: issue ("Fehler bei der KI-Analyse: Die Fotos bleiben erhalten,
 „Erneut analysieren“ ohne neues Fotografieren"; acceptance "erneut
 analysieren mit denselben Fotos"); decision 2026-12-09 (2).
@@ -265,8 +273,11 @@ analysieren mit denselben Fotos"); decision 2026-12-09 (2).
 | The analysis fails (no network, AI error)                  | The draft stays with its photos; "Erneut analysieren" is offered |
 | The app is closed while the analysis runs                  | The draft stays with its photos; on its resume hint "Erneut analysieren" is offered |
 | I tap "Erneut analysieren"                                 | The analysis runs again with the draft's photos or PDF; no camera or file picker opens |
-| I cancel the running analysis                              | The draft stays with its photos (only "Verwerfen" deletes it) |
+| The running analysis is stopped before it ends, in any way other than "Verwerfen" | The draft stays with its photos (only "Verwerfen" deletes it) |
 | "Erneut analysieren" fails again                           | The draft still stays; I can try again                      |
+Open: whether "Erneut analysieren" also runs without a blocking dialog, with
+the loading indicator of E19 only; and whether a running analysis can be
+cancelled at all now that there is no dialog (see E19).
 
 ### E5 – Every change in the review step is kept at once
 Source: issue ("Während der Prüfung wird jede Änderung gespeichert";
@@ -313,6 +324,9 @@ Must not: the hint shows at app start or anywhere outside the Vorrat
 (decision 2026-12-09 (4)).
 The date in the store hint has no year („08.12.“), like the hint without
 analysis (session decision 2026-12-09).
+Changed 2026-12-10: a draft whose analysis is still running shows in the
+hint with a loading indicator (E19); the rows above describe drafts whose
+analysis is not running.
 
 ### E7 – "Verwerfen" deletes the draft and its files
 Changed 2026-12-09: confirmation and partial save settled (decisions
@@ -468,3 +482,43 @@ When: I tap the store name; the dialog "Händler anpassen" opens.
 | Type "Edeka" and save                                     | Store is "Edeka" (and kept in the draft, E5)          |
 | Open the dialog again after closing it, then close it     | Same as above; no error                               |
 Must not: any of these shows an error screen or ends the review step.
+
+### E18 – No blocking dialog while a receipt is analysed
+Source: phone test 2026-12-10 (analysis) („keinen blockenden popup zeigen“);
+decision 2026-12-09 (3).
+Given: I confirm a receipt in one of the ways below.
+When: its draft exists (E1) and the analysis starts.
+Then: no dialog covers the app while the analysis runs; I can keep using
+the app (switch tabs, scroll the Vorrat) during the analysis.
+| How the receipt comes in                  | Expected while the analysis runs          |
+| ----------------------------------------- | ----------------------------------------- |
+| Camera, 1 page, confirmed                 | No blocking dialog; the app can be used   |
+| Camera, 3 pages, confirmed                | Same                                      |
+| File picker, one PDF                      | Same                                      |
+| Shared from another app                   | Same                                      |
+Must not: a dialog that blocks the app shows from the start of the analysis
+until it ends.
+Open: where I am after confirming the scan (where I started it, or taken to
+the Vorrat); what happens when the analysis succeeds (the review step opens
+by itself, or only the hint changes to „Beleg von <Laden>, <Datum> noch
+nicht fertig.“ with "Fortsetzen"); whether a second receipt can be scanned
+while one analysis still runs; how I learn that the analysis failed while I
+am on another tab than the Vorrat.
+
+### E19 – The hint shows a loading indicator while the draft is analysed
+Source: phone test 2026-12-10 (analysis) („einfach einen ladeindikator in
+die anzeige“, „vorrat sorry“); E4, E6 for the state after the analysis.
+Given: 1 draft, taken 10.12. at 14:30, whose analysis has just started.
+| Situation                                     | At the top of the Vorrat                                                    |
+| --------------------------------------------- | --------------------------------------------------------------------------- |
+| The analysis runs                             | The hint for this draft shows a loading indicator                           |
+| The analysis fails (no network, AI error)     | No loading indicator; „Beleg vom 10.12., 14:30 noch nicht analysiert“ with "Erneut analysieren" and "Verwerfen" (E4, E6) |
+| The analysis succeeds and the draft is not yet saved | No loading indicator; the hint shows the draft as in E6 (store and date, "Fortsetzen", "Verwerfen") |
+| The app is closed while the analysis runs, then opened again | No loading indicator; the hint is as after a failed analysis (E4) |
+Must not: the loading indicator shows anywhere outside the Vorrat hint
+(not in the diary), or stays after the analysis ended.
+Open: the hint's text while the analysis runs; which actions the hint offers
+while the analysis runs ("Verwerfen", or none); how a running analysis shows
+when there are 2 or more drafts (in the line „N Belege noch nicht fertig“,
+in the list entry of E6 and E16, or both).
+Phone only: how the indicator looks and moves.
