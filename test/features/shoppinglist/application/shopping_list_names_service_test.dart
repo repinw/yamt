@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/shoppinglist/application/shopping_list_names_service.dart';
+import 'package:yamt/features/shoppinglist/application/shopping_list_writer.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 
 import '../support/fake_shopping_list_repository.dart';
@@ -42,6 +43,7 @@ void main() {
 
     await ShoppingListNamesService(
       repository,
+      ShoppingListWriter(repository),
     ).addMissing(['1 mittlere Zwiebel', '200 g Karotten', '2 Zwiebeln', ' ']);
 
     expect(saved(repository), [
@@ -56,7 +58,10 @@ void main() {
     final repository = FakeShoppingListRepository(initialItems: [_flour]);
     addTearDown(repository.dispose);
 
-    await ShoppingListNamesService(repository).addMissing(['200 g Mehl']);
+    await ShoppingListNamesService(
+      repository,
+      ShoppingListWriter(repository),
+    ).addMissing(['200 g Mehl']);
 
     expect(saved(repository), [('Mehl', '200 g', 2)]);
   });
@@ -67,8 +72,10 @@ void main() {
     );
     addTearDown(repository.dispose);
 
-    await ShoppingListNamesService(repository)
-        .addMissing(['1 mittlere Zwiebel']);
+    await ShoppingListNamesService(
+      repository,
+      ShoppingListWriter(repository),
+    ).addMissing(['1 mittlere Zwiebel']);
 
     expect(saved(repository), [('Zwiebeln', '1 mittlere', 3)]);
   });
@@ -79,8 +86,10 @@ void main() {
       final repository = FakeShoppingListRepository();
       addTearDown(repository.dispose);
 
-      await ShoppingListNamesService(repository)
-          .addMissing(['1 mittlere Zwiebel', '1 kleine Zwiebel']);
+      await ShoppingListNamesService(
+        repository,
+        ShoppingListWriter(repository),
+      ).addMissing(['1 mittlere Zwiebel', '1 kleine Zwiebel']);
 
       expect(saved(repository), [('Zwiebeln', '1 mittlere, 1 kleine', 2)]);
     },
@@ -89,7 +98,10 @@ void main() {
   test('asking twice for the same lines does not double them', () async {
     final repository = FakeShoppingListRepository();
     addTearDown(repository.dispose);
-    final service = ShoppingListNamesService(repository);
+    final service = ShoppingListNamesService(
+      repository,
+      ShoppingListWriter(repository),
+    );
 
     await service.addMissing([
       '1 mittlere Zwiebel',
@@ -106,7 +118,10 @@ void main() {
   test('the same recipe added twice stays one line of the entry', () async {
     final repository = FakeShoppingListRepository();
     addTearDown(repository.dispose);
-    final service = ShoppingListNamesService(repository);
+    final service = ShoppingListNamesService(
+      repository,
+      ShoppingListWriter(repository),
+    );
 
     await service.addMissing(['200 g Karotten'], source: 'run-1');
     await service.addMissing(['200 g Karotten'], source: 'run-1');
@@ -120,7 +135,10 @@ void main() {
     );
     addTearDown(repository.dispose);
 
-    await ShoppingListNamesService(repository).addMissing(['2 Zwiebeln']);
+    await ShoppingListNamesService(
+      repository,
+      ShoppingListWriter(repository),
+    ).addMissing(['2 Zwiebeln']);
 
     final item = repository.savedItems.single;
     expect((item.quantity, item.isDone), (2, false));
@@ -134,7 +152,10 @@ void main() {
       );
       addTearDown(repository.dispose);
 
-      await ShoppingListNamesService(repository).addMissing(['Zwiebeln']);
+      await ShoppingListNamesService(
+        repository,
+        ShoppingListWriter(repository),
+      ).addMissing(['Zwiebeln']);
 
       expect(repository.savedItems.map((item) => (item.name, item.isPrivate)), [
         ('Zwiebeln', true),
@@ -153,8 +174,10 @@ void main() {
     )..saveAllShouldFail = true;
     addTearDown(repository.dispose);
 
-    await ShoppingListNamesService(repository)
-        .addMissing(['mehl'], source: 'run-1');
+    await ShoppingListNamesService(
+      repository,
+      ShoppingListWriter(repository),
+    ).addMissing(['mehl'], source: 'run-1');
   });
 
   // Source: K58, same decision: a line without an addition and with a new
@@ -165,8 +188,10 @@ void main() {
       final repository = FakeShoppingListRepository(initialItems: [_flour]);
       addTearDown(repository.dispose);
 
-      await ShoppingListNamesService(repository)
-          .addMissing(['2 Mehl'], source: 'run-1');
+      await ShoppingListNamesService(
+        repository,
+        ShoppingListWriter(repository),
+      ).addMissing(['2 Mehl'], source: 'run-1');
 
       final item = repository.savedItems.single;
       expect((item.quantity, item.note), (3, null));
@@ -179,7 +204,10 @@ void main() {
     () async {
       final repository = FakeShoppingListRepository(initialItems: [_flour]);
       addTearDown(repository.dispose);
-      final service = ShoppingListNamesService(repository);
+      final service = ShoppingListNamesService(
+        repository,
+        ShoppingListWriter(repository),
+      );
 
       await service.addMissing(['Mehl']);
       await service.addMissing(['Mehl']);
@@ -196,7 +224,10 @@ void main() {
     addTearDown(repository.dispose);
 
     await expectLater(
-      ShoppingListNamesService(repository).addMissing(['Milch']),
+      ShoppingListNamesService(
+        repository,
+        ShoppingListWriter(repository),
+      ).addMissing(['Milch']),
       throwsStateError,
     );
     expect(repository.savedItems, isEmpty);
@@ -207,7 +238,10 @@ void main() {
     addTearDown(repository.dispose);
 
     await expectLater(
-      ShoppingListNamesService(repository).addMissing(['Mehl']),
+      ShoppingListNamesService(
+        repository,
+        ShoppingListWriter(repository),
+      ).addMissing(['Mehl']),
       throwsStateError,
     );
   });
@@ -215,7 +249,10 @@ void main() {
   test('two sources with the same amount add up (600 g Karotten)', () async {
     final repository = FakeShoppingListRepository();
     addTearDown(repository.dispose);
-    final service = ShoppingListNamesService(repository);
+    final service = ShoppingListNamesService(
+      repository,
+      ShoppingListWriter(repository),
+    );
 
     await service.addMissing(['600 g Karotten'], source: 'run-1');
     await service.addMissing(['600 g Karotten'], source: 'run-2');
@@ -227,7 +264,10 @@ void main() {
   test('without a source nothing counts as asked before', () async {
     final repository = FakeShoppingListRepository();
     addTearDown(repository.dispose);
-    final service = ShoppingListNamesService(repository);
+    final service = ShoppingListNamesService(
+      repository,
+      ShoppingListWriter(repository),
+    );
 
     await service.addMissing(['600 g Karotten']);
     await service.addMissing(['600 g Karotten']);
@@ -240,7 +280,10 @@ void main() {
     () async {
       final repository = FakeShoppingListRepository();
       addTearDown(repository.dispose);
-      final service = ShoppingListNamesService(repository);
+      final service = ShoppingListNamesService(
+        repository,
+        ShoppingListWriter(repository),
+      );
       await service.addMissing(['600 g Karotten'], source: 'run-1');
       await repository.saveAll([
         repository.savedItems.single.copyWith(isArchived: true),

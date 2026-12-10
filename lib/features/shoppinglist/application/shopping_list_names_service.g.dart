@@ -59,4 +59,4 @@ final class ShoppingListNamesServiceProvider
 }
 
 String _$shoppingListNamesServiceHash() =>
-    r'f20efd31aeaf23c8027ad65c59eae6d96a5c02bb';
+    r'626fb3091fb98b13462e9c24e84f0e44e57f9114';

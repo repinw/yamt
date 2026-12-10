@@ -19,6 +19,7 @@ import 'package:yamt/features/recipes/application/template_ingredient_parser.dar
 import 'package:yamt/features/recipes/data/cook_run_repository.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/shoppinglist/application/shopping_list_names_service.dart';
+import 'package:yamt/features/shoppinglist/application/shopping_list_writer.dart';
 
 import '../../../../helpers/fake_signed_in_user.dart';
 import '../../../../helpers/memory_app_preferences.dart';
@@ -122,7 +123,10 @@ class KochmodusHarness {
         cookRunShoppingServiceProvider.overrideWithValue(
           CookRunShoppingService(
             runs: cook.runs,
-            shopping: ShoppingListNamesService(shoppingList),
+            shopping: ShoppingListNamesService(
+              shoppingList,
+              ShoppingListWriter(shoppingList),
+            ),
             parser: const TemplateIngredientParser(),
           ),
         ),

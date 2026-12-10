@@ -1,6 +1,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:uuid/uuid.dart';
 import 'package:yamt/features/shoppinglist/application/shopping_list_operations.dart';
+import 'package:yamt/features/shoppinglist/application/shopping_list_writer.dart';
 import 'package:yamt/features/shoppinglist/application/shopping_suggestions.dart';
 import 'package:yamt/features/shoppinglist/data/shopping_list_repository.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_catalog.dart';
@@ -14,10 +15,12 @@ part 'shopping_list_names_service.g.dart';
 
 /// Puts products on the shopping list by name for later features.
 class ShoppingListNamesService {
-  /// Creates the service that writes through the shopping list repository.
-  const new(this._repository);
+  /// Creates the service that reads from [_repository] and writes through
+  /// [_writer].
+  const new(this._repository, this._writer);
 
   final ShoppingListRepository _repository;
+  final ShoppingListWriter _writer;
 
   static const _addition = ShoppingListAddition();
   static const _uuid = Uuid();
@@ -46,16 +49,13 @@ class ShoppingListNamesService {
       estimatedUnitPrice: 0,
     );
     if (input == null) return;
-    final saved = await _repository.saveAll(
-      _addition.mergeAddedItem(
-        previousItems: await _repository.readAll(),
+    await _writer.edit(
+      (stored) => _addition.mergeAddedItem(
+        previousItems: stored,
         input: input,
         generatedId: _uuid.v4(),
       ),
     );
-    if (!saved) {
-      throw StateError('The shopping list could not be saved.');
-    }
   }
 
   /// Adds the [names], lines of plain text, as [addMissingLines] does.
@@ -81,28 +81,22 @@ class ShoppingListNamesService {
     Iterable<ShoppingRecipeLine> lines, {
     String? source,
   }) async {
-    final items = await _repository.readAll();
-    final open = {
-      for (final item in items)
-        if (item.isOpen && !item.isPrivate) item.normalizedName: item,
-    };
-    final inputs = [for (final line in lines) ?_input(line, open, source)];
-    if (inputs.isEmpty) {
-      return;
-    }
-    final saved = await _repository.saveAll(
-      inputs.fold<List<ShoppingListItem>>(
+    await _writer.edit((items) {
+      final open = {
+        for (final item in items)
+          if (item.isOpen && !item.isPrivate) item.normalizedName: item,
+      };
+      final inputs = [for (final line in lines) ?_input(line, open, source)];
+      if (inputs.isEmpty) return null;
+      return inputs.fold<List<ShoppingListItem>>(
         items,
         (list, input) => _addition.mergeAddedItem(
           previousItems: list,
           input: input,
           generatedId: _uuid.v4(),
         ),
-      ),
-    );
-    if (!saved) {
-      throw StateError('The shopping list could not be saved.');
-    }
+      );
+    });
   }
 
   ShoppingListAddInput? _input(
@@ -110,6 +104,8 @@ class ShoppingListNamesService {
     Map<String, ShoppingListItem> open,
     String? source,
   ) {
+    // Looks up by name only: this is a skip for lines the same source added,
+    // not an "is listed" rule, so it stays outside `shoppingEntryMatches`.
     final line = splitShoppingLine(recipeLine.text);
     final name = shoppingCatalogNameOf(line.name);
     final listed = open[name.toLowerCase()];
@@ -128,4 +124,7 @@ class ShoppingListNamesService {
 /// The service on the household's shopping list.
 @riverpod
 ShoppingListNamesService shoppingListNamesService(Ref ref) =>
-    ShoppingListNamesService(ref.watch(shoppingListRepositoryProvider));
+    ShoppingListNamesService(
+      ref.watch(shoppingListRepositoryProvider),
+      ref.watch(shoppingListWriterProvider),
+    );
