@@ -434,3 +434,37 @@ Source: decision 2026-12-09 (8), (1), (2).
 | Another account signs in on the same phone                        | No hint and no list entry for my draft                |
 | I sign in again with my account                                   | My draft is back with its hint, in the state I left it |
 | Both accounts have drafts on the same phone                       | Each account sees only its own drafts                 |
+
+### E16 – The list of unfinished receipts lies above the bottom bar
+Source: user's phone test 2026-12-10 (the list opened behind the bottom
+navigation bar and hid the second receipt; "diese leiste unten hat keinen
+indikator für runterziehen oder kein x").
+Given: 2 or more drafts, so the top of the Vorrat shows „N Belege noch nicht
+fertig“ (E6).
+When: I tap that line and the list opens.
+Then: the list lies above the bottom navigation bar; every draft in it is
+visible or can be reached by scrolling when the list is long; the list shows
+the drag handle at its top, like the app's other bottom sheets (e.g. the
+Vorrat sort sheet).
+| Drafts | Expected                                                          |
+| ------ | ----------------------------------------------------------------- |
+| 2      | Both entries visible with their actions, none under the bottom bar |
+| 3      | All 3 entries visible or reachable by scrolling                   |
+| 10     | The list scrolls; the last entry and its actions can be reached   |
+Must not: an entry or its actions are covered by the bottom navigation bar.
+Phone only: how it looks with the real bottom bar and system navigation.
+
+### E17 – Closing "Händler anpassen" without saving changes nothing
+Source: user's phone test 2026-12-10 (opening the dialog and closing it again
+crashed the app with a red error screen).
+Given: the review step of a receipt with the store "REWE".
+When: I tap the store name; the dialog "Händler anpassen" opens.
+| What I do in the dialog                                   | Expected                                              |
+| --------------------------------------------------------- | ----------------------------------------------------- |
+| Tap "Abbrechen"                                           | Dialog closes; review step intact; store stays "REWE" |
+| Type "Edeka", then tap "Abbrechen"                        | Dialog closes; store stays "REWE"                     |
+| Tap outside the dialog                                    | Dialog closes; review step intact; store stays "REWE" |
+| Close it with the system back gesture or button           | Dialog closes; review step intact; store stays "REWE" |
+| Type "Edeka" and save                                     | Store is "Edeka" (and kept in the draft, E5)          |
+| Open the dialog again after closing it, then close it     | Same as above; no error                               |
+Must not: any of these shows an error screen or ends the review step.
