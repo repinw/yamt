@@ -86,29 +86,4 @@ class CalorieEntryBundleComponent {
       totalFat: totalFat,
     );
   }
-
-  /// Copy with.
-  CalorieEntryBundleComponent copyWith({
-    String? name,
-    String? amountLabel,
-    String? brand,
-    String? imageUrl,
-    double? totalKcal,
-    double? totalProtein,
-    double? totalCarbs,
-    double? totalFat,
-  }) {
-    return CalorieEntryBundleComponent(
-      name: name ?? this.name,
-      amountLabel: amountLabel ?? this.amountLabel,
-      brand: brand ?? this.brand,
-      imageUrl: imageUrl ?? this.imageUrl,
-      totalKcal: totalKcal ?? this.totalKcal,
-      totalProtein: totalProtein ?? this.totalProtein,
-      totalCarbs: totalCarbs ?? this.totalCarbs,
-      totalFat: totalFat ?? this.totalFat,
-      sourceInventoryItemId: sourceInventoryItemId,
-      sourceInventoryAmountToRestore: sourceInventoryAmountToRestore,
-    );
-  }
 }
