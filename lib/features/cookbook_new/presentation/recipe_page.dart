@@ -7,7 +7,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
-import 'package:yamt/features/cookbook_new/presentation/controllers/cookbook_controller.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/recipe_controller.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/recipe_line_states.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/recipe_planned_nutrition.dart';
@@ -23,6 +22,7 @@ import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_nutrition
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_portions_row.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_section_header.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_step_list.dart';
+import 'package:yamt/features/inventory/application/prepared_meal_templates.dart';
 import 'package:yamt/features/recipes/application/cook_run_providers.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -73,7 +73,7 @@ class _RecipePageState extends ConsumerState<RecipePage> {
     super.initState();
     // Each version of the lines and portions the page shows is estimated
     // once; the header waits for it from the first frame.
-    ref.listenManual(cookbookTemplatesProvider, (_, next) {
+    ref.listenManual(preparedMealTemplatesProvider, (_, next) {
       final recipe = next.value?.firstWhereOrNull(
         (t) => t.id == widget.recipeId,
       );

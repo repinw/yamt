@@ -7,7 +7,6 @@ import 'package:yamt/core/data/encrypted_payload.dart';
 import 'package:yamt/core/data/payload_cipher.dart';
 import 'package:yamt/core/provider/session_shutdown_controller.dart';
 import 'package:yamt/features/inventory/data/firestore_prepared_meal_template_repository.dart';
-import 'package:yamt/features/inventory/data/prepared_meal_template_repository_contract.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_template_store.dart';
 
 import '../../../support/prepared_meal_test_data.dart';
@@ -88,55 +87,33 @@ void main() {
     },
   );
 
-  test('saveChanges writes only the changed templates', () async {
-    final store = _FakePreparedMealTemplateStore();
-    final repository = FirestorePreparedMealTemplateRepository(
-      household: (householdId: 'household-1', store: store),
-      sessionShutdownSignal: SessionShutdownSignal(),
-    );
-    final kept = preparedMealTestData(id: 'kept');
-    final gone = preparedMealTestData(id: 'gone');
+  group('save', () {
+    test('two saves of different templates both stay', () async {
+      final firestore = FakeFirebaseFirestore();
+      final repository = FirestorePreparedMealTemplateRepository(
+        household: (
+          householdId: 'household-1',
+          store: FirestorePreparedMealTemplateStore(
+            firestore: firestore,
+            cipher: PayloadCipher(await PayloadCipher.newDataKey()),
+          ),
+        ),
+        sessionShutdownSignal: SessionShutdownSignal(),
+      );
 
-    final saved = await repository.saveChanges(
-      previous: [kept, gone],
-      next: [
-        kept,
-        preparedMealTestData(id: 'new'),
-      ],
-    );
+      // Both start from the same empty list, like two writers with stale lists.
+      final writes = await Future.wait([
+        repository.save(preparedMealTestData(id: 'first')),
+        repository.save(preparedMealTestData(id: 'second')),
+      ]);
 
-    expect(saved, isTrue);
-    expect(store.writes, ['save household-1/new', 'delete household-1/gone']);
-  });
-
-  test('two writers with stale lists keep both new templates', () async {
-    final store = FirestorePreparedMealTemplateStore(
-      firestore: FakeFirebaseFirestore(),
-      cipher: PayloadCipher(await PayloadCipher.newDataKey()),
-    );
-    FirestorePreparedMealTemplateRepository device() =>
-        FirestorePreparedMealTemplateRepository(
-          household: (householdId: 'household-1', store: store),
-          sessionShutdownSignal: SessionShutdownSignal(),
-        );
-    final first = device();
-    final second = device();
-    final stale = await second.readAll();
-
-    await first.save(preparedMealTestData(id: 'from-first'));
-    await second.saveChanges(
-      previous: stale,
-      next: [
-        ...stale,
-        preparedMealTestData(id: 'from-second'),
-      ],
-    );
-
-    final templates = await first.readAll();
-    expect(
-      templates.map((template) => template.id),
-      unorderedEquals(['from-first', 'from-second']),
-    );
+      expect(writes, [true, true]);
+      final stored = await repository.readAll();
+      expect(stored.map((template) => template.id).toSet(), {
+        'first',
+        'second',
+      });
+    });
   });
 
   group('update', () {

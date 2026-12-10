@@ -24,9 +24,9 @@ final class CookRecipeTemplateProvider
         $FunctionalProvider<
           AsyncValue<PreparedMeal?>,
           PreparedMeal?,
-          Stream<PreparedMeal?>
+          FutureOr<PreparedMeal?>
         >
-    with $FutureModifier<PreparedMeal?>, $StreamProvider<PreparedMeal?> {
+    with $FutureModifier<PreparedMeal?>, $FutureProvider<PreparedMeal?> {
   /// The Kochbuch recipe `recipeId` as stored today, read only, or `null`
   /// when it is gone or a Vorlage. Until the recipes move to their own
   /// collection, the Kochmodus reads them from the cookbook templates.
@@ -53,12 +53,12 @@ final class CookRecipeTemplateProvider
 
   @$internal
   @override
-  $StreamProviderElement<PreparedMeal?> $createElement(
+  $FutureProviderElement<PreparedMeal?> $createElement(
     $ProviderPointer pointer,
-  ) => $StreamProviderElement(pointer);
+  ) => $FutureProviderElement(pointer);
 
   @override
-  Stream<PreparedMeal?> create(Ref ref) {
+  FutureOr<PreparedMeal?> create(Ref ref) {
     final argument = this.argument as String;
     return cookRecipeTemplate(ref, argument);
   }
@@ -75,14 +75,14 @@ final class CookRecipeTemplateProvider
 }
 
 String _$cookRecipeTemplateHash() =>
-    r'3136a9128cdf0cd9b2b4dcaf4b4623de1f04efd0';
+    r'5d68ff33559287177e444fbe8b380a1fbeea01ec';
 
 /// The Kochbuch recipe `recipeId` as stored today, read only, or `null`
 /// when it is gone or a Vorlage. Until the recipes move to their own
 /// collection, the Kochmodus reads them from the cookbook templates.
 
 final class CookRecipeTemplateFamily extends $Family
-    with $FunctionalFamilyOverride<Stream<PreparedMeal?>, String> {
+    with $FunctionalFamilyOverride<FutureOr<PreparedMeal?>, String> {
   CookRecipeTemplateFamily._()
     : super(
         retry: null,

@@ -8,6 +8,7 @@ import 'package:yamt/features/cookbook_new/domain/cookbook_overview.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/'
     'cookbook_controller.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
+import 'package:yamt/features/inventory/application/prepared_meal_templates.dart';
 import 'package:yamt/features/inventory/application/prepared_meals.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_repository.dart';
 import 'package:yamt/features/inventory/data/'
@@ -53,7 +54,9 @@ ProviderContainer _container({
       cookRunRepositoryProvider.overrideWithValue(
         FakeCookRunRepository(runs: runs),
       ),
-      cookbookTemplatesProvider.overrideWith((ref) => Stream.value(templates)),
+      preparedMealTemplatesProvider.overrideWith(
+        (ref) => Stream.value(templates),
+      ),
       preparedMealsProvider.overrideWith(
         () => FakePreparedMeals(Stream.value(meals)),
       ),
@@ -80,8 +83,12 @@ ProviderContainer _repositoryContainer({
       cookRunRepositoryProvider.overrideWithValue(FakeCookRunRepository()),
       preparedMealTemplateRepositoryProvider.overrideWithValue(templates),
       preparedMealRepositoryProvider.overrideWithValue(meals),
+      // A retry listens again, so the list comes from a stream that takes
+      // more than one listener.
       inventoryItemsProvider.overrideWith(
-        () => FakeInventoryItems(Stream.value(const <InventoryItem>[])),
+        () => FakeInventoryItems(
+          Stream.multi((listener) => listener.add(const <InventoryItem>[])),
+        ),
       ),
     ],
   );
@@ -294,37 +301,6 @@ void main() {
     expect(templates.templates, [_fullRecipe()]);
     expect(templates.writeCount, 1);
   });
-
-  test(
-    'cookbookTemplates emits the stored templates and follows a change',
-    () async {
-      final templates = FakePreparedMealTemplateRepository(
-        templates: [_fullRecipe()],
-      );
-      final container = _repositoryContainer(
-        templates: templates,
-        meals: FakePreparedMealRepository(),
-      );
-      final subscription = container.listen(
-        cookbookTemplatesProvider,
-        (_, _) {},
-      );
-      addTearDown(subscription.close);
-
-      expect(await container.read(cookbookTemplatesProvider.future), [
-        _fullRecipe(),
-      ]);
-
-      final other = preparedMealTestData(id: 'other');
-      await templates.save(other);
-      await Future<void>.delayed(Duration.zero);
-
-      expect(container.read(cookbookTemplatesProvider).requireValue, [
-        _fullRecipe(),
-        other,
-      ]);
-    },
-  );
 
   test('retry loads the templates again after the stream ended', () async {
     final templates = FakePreparedMealTemplateRepository();

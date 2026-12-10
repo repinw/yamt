@@ -195,7 +195,7 @@ final class RecipeViewProvider
   }
 }
 
-String _$recipeViewHash() => r'2f427159edfebd42574158ccb096f1f5f0fefc9d';
+String _$recipeViewHash() => r'e7e8e46201fb7510eb5d3634ced5bd87e41a92ce';
 
 /// The recipe [recipeId] with its ingredients for the chosen portions and
 /// their Vorrat items, or `null` when the recipe is gone; see

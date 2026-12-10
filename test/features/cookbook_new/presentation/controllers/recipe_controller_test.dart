@@ -11,8 +11,6 @@ import 'package:yamt/features/cookbook_new/data/recipe_assignment_repository.dar
 import 'package:yamt/features/cookbook_new/data/recipe_estimate_repository.dart';
 import 'package:yamt/features/cookbook_new/domain/recipe_ingredient_lines.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/'
-    'cookbook_controller.dart';
-import 'package:yamt/features/cookbook_new/presentation/controllers/'
     'recipe_controller.dart';
 import 'package:yamt/features/cookbook_new/presentation/models/'
     'recipe_view.dart';
@@ -22,6 +20,7 @@ import 'package:yamt/features/inventory/application/'
 import 'package:yamt/features/inventory/application/prepared_meal_from_vorlage.dart';
 import 'package:yamt/features/inventory/application/'
     'prepared_meal_mutation_models.dart';
+import 'package:yamt/features/inventory/application/prepared_meal_templates.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_template_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
@@ -162,7 +161,9 @@ ProviderContainer _container({
       cookRunRepositoryProvider.overrideWithValue(
         FakeCookRunRepository(runs: runs),
       ),
-      cookbookTemplatesProvider.overrideWith((ref) => Stream.value([?recipe])),
+      preparedMealTemplatesProvider.overrideWith(
+        (ref) => Stream.value([?recipe]),
+      ),
       inventoryItemsProvider.overrideWith(
         () => FakeInventoryItems(
           Stream.value(

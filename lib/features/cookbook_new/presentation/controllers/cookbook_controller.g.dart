@@ -8,52 +8,6 @@ part of 'cookbook_controller.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Watches the saved Vorlagen and recipes of the household.
-
-@ProviderFor(cookbookTemplates)
-final cookbookTemplatesProvider = CookbookTemplatesProvider._();
-
-/// Watches the saved Vorlagen and recipes of the household.
-
-final class CookbookTemplatesProvider
-    extends
-        $FunctionalProvider<
-          AsyncValue<List<PreparedMeal>>,
-          List<PreparedMeal>,
-          Stream<List<PreparedMeal>>
-        >
-    with
-        $FutureModifier<List<PreparedMeal>>,
-        $StreamProvider<List<PreparedMeal>> {
-  /// Watches the saved Vorlagen and recipes of the household.
-  CookbookTemplatesProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'cookbookTemplatesProvider',
-        isAutoDispose: true,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$cookbookTemplatesHash();
-
-  @$internal
-  @override
-  $StreamProviderElement<List<PreparedMeal>> $createElement(
-    $ProviderPointer pointer,
-  ) => $StreamProviderElement(pointer);
-
-  @override
-  Stream<List<PreparedMeal>> create(Ref ref) {
-    return cookbookTemplates(ref);
-  }
-}
-
-String _$cookbookTemplatesHash() => r'9131567c0eb8f95744d4c5ff50bc7a814f636e24';
-
 /// Holds the Kochbuch overview and rebuilds it when cook runs, templates,
 /// meals, or the Vorrat change.
 
@@ -103,7 +57,7 @@ final class CookbookControllerProvider
 }
 
 String _$cookbookControllerHash() =>
-    r'94cfc996488d72099fe8a9c547236568eeac2aaa';
+    r'192cf1c34fc5830f8cc9a35d3b999f51be75a43a';
 
 /// Holds the Kochbuch overview and rebuilds it when cook runs, templates,
 /// meals, or the Vorrat change.

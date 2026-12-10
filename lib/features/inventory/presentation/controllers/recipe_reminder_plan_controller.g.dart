@@ -52,7 +52,7 @@ final class RecipeReminderPlanControllerProvider
 }
 
 String _$recipeReminderPlanControllerHash() =>
-    r'fce5bee835cc5b5af8e1d71cd8ba74b802e7c942';
+    r'75239ab1d015292f0033eff43678ca7adafda905';
 
 /// Gives the reminders of Kochbuch recipes their values whenever a change of
 /// the household's recipes lets them count. It lives as long as

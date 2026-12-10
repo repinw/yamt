@@ -19,7 +19,9 @@ recipe before it is saved as a prepared-meal template.
 
 ## Public UI
 
-- `MealTemplateImportReviewPage`: review of an imported recipe.
+- `MealTemplateImportReviewPage`: review of an imported recipe; it saves
+  through `MealTemplateImportSaveController`, which calls
+  `PreparedMealTemplateWriter.addImportedRecipe`.
 - `presentation/meal_template_recipe_import_flow.dart`:
   - `startRecipeTemplateImport` asks for a recipe link, imports it, and opens
     the review. It returns a `RecipeLinkImport`, or `null` when the cook

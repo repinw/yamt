@@ -199,12 +199,28 @@ Other features may consume these public Inventory entry points:
   deletion of the run through `CookRunRepository.stageDelete`. More than 500
   writes throw before anything is written. Events are create-only, so the server refuses a second finish
   of the same cooking.
-- `application/prepared_meal_template_writer.dart`: adds a cooked meal as a
-  cookbook template (`PreparedMealTemplateCopy.asTemplate`) for the "Ins
-  Kochbuch" switch of the "Gekocht" step; it throws when the save fails.
+- `application/prepared_meal_template_writer.dart`: the one write door for
+  cookbook templates. `addFromMeal` adds a cooked meal
+  (`PreparedMealTemplateCopy.asTemplate`) for the "Ins Kochbuch" switch and
+  the "save as Vorlage" action; `addImportedRecipe` adds an imported recipe
+  without nutrition (the writer applies the name and portion rules). Both
+  throw when the save fails. `delete` and `restore` serve the Kochbuch remove
+  and its undo and throw when the repository refuses.
+  `PreparedMealTemplateSaveController` (`presentation/controllers/`) calls
+  `addFromMeal` for the "save as Vorlage" action of the meal page and undoes
+  that save; views never call the writer.
+  Callers check `PreparedMeal.canBeTemplate`
+  (`domain/prepared_meal_template_copy.dart`) first where the cook picks the
+  meal.
+- `application/prepared_meal_templates.dart`:
+  `preparedMealTemplatesProvider` is the one live list of the cookbook
+  templates. Services that patch one existing template in a transaction
+  (`update`) or inside a cook-run workflow still write through the
+  repository: the recipe draft, estimate, and assignment services
+  (`cookbook_new`), `cook_run_finish_service` (`kochmodus`), and the recipe
+  idea picture.
 - `InventoryItemsController`
 - `PreparedMealsController`
-- `PreparedMealTemplatesController`
 - `PreparedMealSelectionController`
 - `InventoryActivityEvent` and `InventoryActivityEventRepository`
 - Inventory domain types such as `InventoryItem`, `PreparedMeal`, and

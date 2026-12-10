@@ -155,8 +155,10 @@ run. It replaces the meal templates list.
 ## Does Not Own
 
 - Template, meal, and Vorrat storage and their mutations (`inventory`);
-  the recipe editor saves through inventory's template writer and reads
-  ingredient lines with its parser.
+  the Kochbuch removes and restores through inventory's template writer,
+  its controllers read `preparedMealTemplatesProvider`, and the recipe
+  editor saves through the writer and reads ingredient lines with its
+  parser.
 - The document scanner (`core/device`).
 - The recipe link import and its review (`meal_templates`); the flow after
   it is `RecipeLinkFlow`.

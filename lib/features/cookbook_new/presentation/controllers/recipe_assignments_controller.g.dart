@@ -91,7 +91,7 @@ final class RecipeAssignmentsControllerProvider
 }
 
 String _$recipeAssignmentsControllerHash() =>
-    r'a48fb3ff1c91b2a6ee01801c7b95c9ea543e4925';
+    r'a3c8535d521992e8f88d341bebaea83f7cbdda8b';
 
 /// Asks the AI for the symbols and the step assignment of every saved recipe
 /// and Vorlage that lacks them: those saved by any flow, those from before

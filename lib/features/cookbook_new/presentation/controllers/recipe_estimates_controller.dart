@@ -5,7 +5,7 @@ import 'dart:developer' show log;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/features/cookbook_new/application/recipe_estimate_service.dart';
 import 'package:yamt/features/cookbook_new/domain/recipe_ingredient_lines.dart';
-import 'package:yamt/features/cookbook_new/presentation/controllers/cookbook_controller.dart';
+import 'package:yamt/features/inventory/application/prepared_meal_templates.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 
 part 'recipe_estimates_controller.g.dart';
@@ -29,7 +29,7 @@ class RecipeEstimatesController extends _$RecipeEstimatesController {
 
   @override
   Set<String> build() {
-    ref.listen(cookbookTemplatesProvider, (_, next) {
+    ref.listen(preparedMealTemplatesProvider, (_, next) {
       if (next.value case final templates?) {
         // State may not change while the listened provider builds.
         scheduleMicrotask(() => _enqueue(templates));

@@ -3,6 +3,8 @@ import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_component.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_template_copy.dart';
 
+import '../../../support/prepared_meal_test_data.dart';
+
 void main() {
   test('a template has every portion left and was never eaten', () {
     final meal = PreparedMeal(
@@ -28,5 +30,30 @@ void main() {
     expect(template.remainingPortions, 4);
     expect(template.lastEatenAt, isNull);
     expect(template.createdAt, now);
+  });
+
+  group('canBeTemplate', () {
+    test('a meal with a name, an ingredient and a portion can', () {
+      final meal = preparedMealTestData(name: ' Reispfanne ', totalPortions: 1);
+
+      expect(meal.components, isNotEmpty);
+      expect(meal.canBeTemplate, isTrue);
+    });
+
+    test('a meal with a blank name cannot', () {
+      expect(preparedMealTestData(name: '  ').canBeTemplate, isFalse);
+    });
+
+    test('a meal without ingredients cannot', () {
+      final meal = preparedMealTestData().copyWith(components: const []);
+
+      expect(meal.canBeTemplate, isFalse);
+    });
+
+    test('a meal without portions cannot', () {
+      final meal = preparedMealTestData(totalPortions: 0, remainingPortions: 0);
+
+      expect(meal.canBeTemplate, isFalse);
+    });
   });
 }

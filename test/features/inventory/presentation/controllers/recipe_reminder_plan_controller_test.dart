@@ -4,8 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/calories/data/planned_entry_repository.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
-import 'package:yamt/features/inventory/application/inventory_plan_demand_provider.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_reminder_plan_service.dart';
+import 'package:yamt/features/inventory/application/prepared_meal_templates.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/presentation/controllers/recipe_reminder_plan_controller.dart';
@@ -48,7 +48,7 @@ void main() {
     container = ProviderContainer(
       overrides: [
         preparedMealReminderPlanServiceProvider.overrideWithValue(service),
-        planTemplatesProvider.overrideWith((ref) => recipes.stream),
+        preparedMealTemplatesProvider.overrideWith((ref) => recipes.stream),
         plannedEntryRepositoryProvider.overrideWith(
           (ref) => FakePlannedEntryRepository(),
         ),

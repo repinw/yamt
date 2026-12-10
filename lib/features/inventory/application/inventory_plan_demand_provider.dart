@@ -9,10 +9,10 @@ import 'package:yamt/features/calories/data/planned_entry_repository.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/domain/diary_day_window.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
+import 'package:yamt/features/inventory/application/prepared_meal_templates.dart';
 import 'package:yamt/features/inventory/application/prepared_meals.dart';
 import 'package:yamt/features/inventory/application/template_plan_entry.dart';
 import 'package:yamt/features/inventory/application/template_plan_unstocked_ingredients.dart';
-import 'package:yamt/features/inventory/data/prepared_meal_template_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_plan_demand.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/recipes/application/cook_run_providers.dart';
@@ -32,11 +32,6 @@ Future<List<CalorieEntry>> openPlans(Ref ref) {
       .loadPlannedEntries(today, addLocalDays(today, diaryPlanAheadDayCount));
 }
 
-/// The Kochbuch recipes and Vorlagen that recipe plans come from.
-@riverpod
-Stream<List<PreparedMeal>> planTemplates(Ref ref) =>
-    ref.watch(preparedMealTemplateRepositoryProvider).watchAll();
-
 /// What the open plans take from the Vorrat, foods and cooked meals:
 /// "verplant" on Vorrat rows and "fehlt" on plan rows. Running cook runs
 /// add to "verplant" only.
@@ -46,7 +41,7 @@ Future<InventoryPlanDemand> openPlanDemand(Ref ref) async {
   final items = ref.watch(inventoryItemsProvider.future)..ignore();
   final meals = ref.watch(preparedMealsProvider.future)..ignore();
   final plans = ref.watch(openPlansProvider.future)..ignore();
-  final templates = ref.watch(planTemplatesProvider.future)..ignore();
+  final templates = ref.watch(preparedMealTemplatesProvider.future)..ignore();
   final reservations = ref.watch(cookRunReservationsProvider.future)..ignore();
   final parser = ref.watch(templateIngredientParserProvider);
   final now = ref.watch(clockProvider)();
