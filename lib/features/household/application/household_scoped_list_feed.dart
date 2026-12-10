@@ -41,6 +41,7 @@ class HouseholdScopedListFeed<T> {
   String? _householdId;
   bool _isRecovering = false;
   List<T>? _items;
+  Completer<List<T>>? _pendingFirst;
 
   int _generation = 0;
 
@@ -60,12 +61,22 @@ class HouseholdScopedListFeed<T> {
   }
 
   /// Watches the active household again and completes with its first list.
+  ///
+  /// A start that a newer one replaces before its first list ends with the
+  /// result of the newer one, so no caller waits for a list that is ignored.
   Future<List<T>> start() async {
     final first = Completer<List<T>>();
+    final replaced = _pendingFirst;
+    if (replaced != null && !replaced.isCompleted) {
+      replaced.complete(first.future);
+    }
+    _pendingFirst = first;
     _householdId = _ref().read(activeHouseholdIdProvider);
     final started = ++_generation;
     final stream = _watch();
-    await close();
+    // The generation drops what the old watch still delivers, so its
+    // cancellation, which a stream may take long to finish, is not awaited.
+    unawaited(close());
     _items = null;
     if (!_ref().mounted) {
       return <T>[];

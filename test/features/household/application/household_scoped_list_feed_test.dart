@@ -1,7 +1,9 @@
 import 'dart:async';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yamt/features/household/application/household_scope_provider.dart';
 import 'package:yamt/features/household/application/household_scoped_list_feed.dart';
 
 final _source = StreamController<List<int>>.broadcast();
@@ -83,4 +85,121 @@ void main() {
 
     expect(container.read(_provider).value, <int>[1, 4]);
   });
+
+  group('restarts while a first list is pending', () {
+    late ProviderContainer scoped;
+    late List<StreamController<List<int>>> watches;
+
+    // The feed of a household "shared" that the user may not read, whose own
+    // household is "own". Each watch is a stream of its own, and cancelling
+    // one never finishes, as a slow stream may do.
+    HouseholdScopedListFeed<int> feedOf() =>
+        scoped.read(_switchingProvider.notifier).feed;
+
+    setUp(() {
+      watches = [];
+      scoped = ProviderContainer(
+        retry: (_, _) => null,
+        overrides: [
+          householdDataOwnerUserIdProvider.overrideWithValue('shared'),
+          ownHouseholdIdProvider.overrideWithValue('own'),
+          _watchesProvider.overrideWithValue(() {
+            final watch = StreamController<List<int>>(
+              onCancel: () => Completer<void>().future,
+            );
+            watches.add(watch);
+            return watch.stream;
+          }),
+        ],
+      )..listen(_switchingProvider, (_, _) {});
+      addTearDown(scoped.dispose);
+    });
+
+    FirebaseException denied() =>
+        FirebaseException(plugin: 'cloud_firestore', code: 'permission-denied');
+
+    test('a start replaced before its first list completes with the newer '
+        'list', () async {
+      final first = scoped.read(_switchingProvider.future);
+      final second = feedOf().start();
+      await pumpEventQueue();
+
+      watches[1].add(<int>[7]);
+
+      expect(await first, <int>[7]);
+      expect(await second, <int>[7]);
+    });
+
+    test('a recovery whose start is replaced ends, so a later denied read '
+        'recovers again', () async {
+      final first = scoped.read(_switchingProvider.future);
+      watches[0].addError(denied());
+      expect(await first, isEmpty);
+      await pumpEventQueue();
+      // The recovery started the watch of the own household; a newer start
+      // replaces it before its first list.
+      expect(watches, hasLength(2));
+      final replaced = feedOf().start();
+      await pumpEventQueue();
+      watches[2].add(<int>[5]);
+      expect(await replaced, <int>[5]);
+      await pumpEventQueue();
+      expect(scoped.read(_switchingProvider).value, <int>[5]);
+
+      // The user is in the left household again, and it refuses again.
+      scoped.read(householdDataOwnerRecoveryProvider.notifier).clear();
+      final again = feedOf().start();
+      await pumpEventQueue();
+      watches[3].addError(denied());
+      expect(await again, isEmpty);
+      await pumpEventQueue();
+
+      expect(watches, hasLength(5));
+      watches[4].add(<int>[8]);
+      await pumpEventQueue();
+      expect(scoped.read(_switchingProvider).value, <int>[8]);
+    });
+
+    test('lists and errors of the old watch are ignored', () async {
+      final first = scoped.read(_switchingProvider.future);
+      watches[0].add(<int>[1]);
+      expect(await first, <int>[1]);
+
+      final restarted = feedOf().start();
+      await pumpEventQueue();
+      watches[0]
+        ..add(<int>[9])
+        ..addError(StateError('old watch failed'));
+      watches[1].add(<int>[2]);
+
+      expect(await restarted, <int>[2]);
+      await pumpEventQueue();
+      expect(feedOf().items, <int>[2]);
+      expect(scoped.read(_switchingProvider).hasError, isFalse);
+    });
+  });
 }
+
+final _watchesProvider = Provider<Stream<List<int>> Function()>(
+  (ref) => throw UnimplementedError(),
+);
+
+class _Switching extends AsyncNotifier<List<int>> {
+  late final feed = HouseholdScopedListFeed<int>(
+    ref: () => ref,
+    watch: () => ref.read(_watchesProvider)(),
+    setState: (next) => state = next,
+    logName: 'test',
+    recoveryMessage: 'test',
+  );
+
+  @override
+  Future<List<int>> build() {
+    ref.onDispose(() => unawaited(feed.close()));
+    return feed.start();
+  }
+}
+
+final _switchingProvider = AsyncNotifierProvider<_Switching, List<int>>(
+  _Switching.new,
+);
