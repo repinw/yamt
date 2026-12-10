@@ -9,6 +9,7 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
+import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/inventory/data/global_food_item_repository.dart';
 import 'package:yamt/features/inventory/data/global_food_receipt_alias_repository.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
@@ -17,6 +18,7 @@ import 'package:yamt/features/inventory/data/off_selection_feedback_repository.d
 import 'package:yamt/features/inventory/domain/global_food_item.dart';
 import 'package:yamt/features/inventory/domain/global_food_receipt_alias.dart';
 import 'package:yamt/features/scanner/data/receipt_ai_repository.dart';
+import 'package:yamt/features/scanner/data/receipt_draft_repository.dart';
 import 'package:yamt/features/scanner/domain/models/receipt_line_item.dart';
 import 'package:yamt/features/scanner/domain/models/scanned_receipt.dart';
 import 'package:yamt/features/scanner/presentation/controllers/receipt_review_controller.dart';
@@ -26,6 +28,8 @@ import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../../helpers/fake_inventory_item_repository.dart';
 import '../fakes/fake_receipt_ai_repository.dart';
+import '../fakes/fake_user_changes_auth.dart';
+import '../fakes/in_memory_draft_repository.dart';
 
 /// Widget key of the scan button the harness puts on its start page.
 const startScanKey = Key('acceptance_start_scan');
@@ -231,6 +235,10 @@ class AcceptanceHarness {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          firebaseAuthProvider.overrideWithValue(FakeUserChangesAuth('u1')),
+          receiptDraftRepositoryProvider.overrideWithValue(
+            InMemoryDraftStore(),
+          ),
           receiptAiRepositoryProvider.overrideWithValue(ai),
           offProductSearchRepositoryProvider.overrideWithValue(
             HttpOffProductSearchRepository(
