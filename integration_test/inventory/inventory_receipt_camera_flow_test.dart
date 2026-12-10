@@ -8,8 +8,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/router/app_route_observer.dart';
+import 'package:yamt/core/router/app_router.dart';
+import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/home/presentation/widgets/inventory_add_actions.dart';
 import 'package:yamt/features/scanner/data/receipt_ai_repository.dart';
+import 'package:yamt/features/scanner/data/receipt_draft_repository.dart';
 import 'package:yamt/features/scanner/data/receipt_gateway_providers.dart';
 import 'package:yamt/features/scanner/domain/models/product_candidate.dart';
 import 'package:yamt/features/scanner/domain/models/receipt_line_item.dart';
@@ -17,11 +20,13 @@ import 'package:yamt/features/scanner/domain/models/scanned_receipt.dart';
 import 'package:yamt/features/scanner/presentation/flow/receipt_camera_supported.dart';
 import 'package:yamt/features/scanner/presentation/flow/receipt_scan_flow_coordinator.dart';
 import 'package:yamt/features/scanner/presentation/receipt_review_page.dart';
+import 'package:yamt/features/scanner/presentation/widgets/receipt_analysis_bar.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../test/features/scanner/fakes/fake_receipt_ai_repository.dart';
 import '../../test/features/scanner/fakes/fake_receipt_product_resolver.dart';
 import '../../test/features/scanner/fakes/fake_receipt_storage_gateway.dart';
+import '../../test/features/scanner/fakes/fake_user_changes_auth.dart';
 import '../../test/features/scanner/fakes/in_memory_draft_repository.dart';
 import '../../test/helpers/sheet_launcher.dart';
 
@@ -30,7 +35,9 @@ Widget _buildHarness({
   void Function(FakeReceiptProductResolver resolver)? setUpResolver,
 }) {
   final routeObserver = RouteObserver<ModalRoute<void>>();
+  final navigatorKey = GlobalKey<NavigatorState>();
   final router = GoRouter(
+    navigatorKey: navigatorKey,
     observers: [routeObserver],
     routes: [
       GoRoute(
@@ -53,9 +60,16 @@ Widget _buildHarness({
   final fakeResolver = FakeReceiptProductResolver();
   setUpResolver?.call(fakeResolver);
   final fakeGateway = FakeReceiptStorageGateway();
+  final drafts = InMemoryDraftStore();
 
   final container = ProviderContainer(
     overrides: [
+      appRouterProvider.overrideWithValue(router),
+      navigatorKeyProvider.overrideWithValue(navigatorKey),
+      firebaseAuthProvider.overrideWithValue(
+        FakeUserChangesAuth('integration-user'),
+      ),
+      receiptDraftRepositoryProvider.overrideWithValue(drafts),
       appRouteObserverProvider.overrideWithValue(routeObserver),
       receiptCameraSupportedProvider.overrideWithValue(true),
       receiptAiRepositoryProvider.overrideWithValue(fakeReceiptAi),
@@ -66,7 +80,7 @@ Widget _buildHarness({
           receiptAi: fakeReceiptAi,
           resolver: fakeResolver,
           cameraPicker: () async => ['/tmp/camera_photo.jpg'],
-          draftStore: InMemoryDraftStore(),
+          draftStore: drafts,
           currentUid: () => 'integration-user',
         ),
       ),
@@ -81,8 +95,19 @@ Widget _buildHarness({
       routerConfig: router,
       localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
+      builder: (context, child) =>
+          ReceiptAnalysisBar(child: child ?? const SizedBox.shrink()),
     ),
   );
+}
+
+/// The analysis ended: the bar offers the review, and "Beleg öffnen" opens
+/// it (the review step never opens by itself).
+Future<void> _openReviewFromBar(WidgetTester tester) async {
+  expect(find.byType(ReceiptReviewPage), findsNothing);
+  expect(find.byKey(ReceiptAnalysisBar.barKey), findsOneWidget);
+  await tester.tap(find.byKey(ReceiptAnalysisBar.primaryActionKey));
+  await _pumpVisibleStep(tester, observeFor: const Duration(seconds: 1));
 }
 
 Future<void> _pumpVisibleStep(
@@ -118,6 +143,8 @@ void main() {
     await tester.tap(find.byKey(InventoryAddActionKeys.receiptPhoto));
     await _pumpVisibleStep(tester, observeFor: const Duration(seconds: 1));
 
+    await _openReviewFromBar(tester);
+
     expect(find.byType(ReceiptReviewPage), findsOneWidget);
     expect(find.text('Milk'), findsOneWidget);
   });
@@ -149,6 +176,8 @@ void main() {
     await tester.tap(find.byKey(InventoryAddActionKeys.receiptPhoto));
     await _pumpVisibleStep(tester, observeFor: const Duration(seconds: 1));
 
+    await _openReviewFromBar(tester);
+
     final suggestion = find.byKey(const Key('receipt_suggestion_item-banana'));
     expect(suggestion, findsOneWidget);
     expect(
@@ -170,7 +199,7 @@ void main() {
     expect(save().onPressed, isNotNull);
   });
 
-  testWidgets('a canceled analysis stays in the Vorrat and drops the result', (
+  testWidgets('the analysis blocks nothing; the bar reports its end', (
     tester,
   ) async {
     final analysis = Completer<void>();
@@ -183,17 +212,19 @@ void main() {
     await _pumpVisibleStep(tester, observeFor: const Duration(seconds: 1));
     await tester.tap(find.byKey(InventoryAddActionKeys.receiptPhoto));
     await _pumpVisibleStep(tester);
-    await tester.tap(find.byKey(const Key('receipt_analysis_cancel_button')));
-    await _pumpVisibleStep(tester);
+
+    expect(find.byType(Dialog), findsNothing);
+    expect(
+      find.byKey(const Key('receipt_analysis_cancel_button')),
+      findsNothing,
+    );
+    expect(find.byKey(SheetLauncher.buttonKey), findsOneWidget);
 
     analysis.complete();
     await _pumpVisibleStep(tester, observeFor: const Duration(seconds: 1));
 
     expect(find.byType(ReceiptReviewPage), findsNothing);
-    expect(
-      find.byKey(const Key('receipt_analysis_cancel_button')),
-      findsNothing,
-    );
+    expect(find.byKey(ReceiptAnalysisBar.barKey), findsOneWidget);
     expect(find.byType(SnackBar), findsNothing);
     expect(find.byKey(SheetLauncher.buttonKey), findsOneWidget);
   });

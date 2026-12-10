@@ -7,6 +7,7 @@ import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
+import 'package:yamt/core/router/app_router.dart';
 import 'package:yamt/core/router/home_shell_routes.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/calories/data/closed_day_repository.dart';
@@ -18,14 +19,19 @@ import 'package:yamt/features/inventory/data/prepared_meal_template_repository.d
 import 'package:yamt/features/inventory/domain/inventory_discard_event.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/recipes/data/cook_run_repository.dart';
+import 'package:yamt/features/scanner/data/receipt_ai_repository.dart';
 import 'package:yamt/features/scanner/data/receipt_draft_repository.dart';
 import 'package:yamt/features/scanner/domain/models/scanned_receipt.dart';
 import 'package:yamt/features/scanner/presentation/receipt_review_page.dart';
+import 'package:yamt/features/scanner/presentation/widgets/receipt_analysis_bar.dart';
+import 'package:yamt/features/scanner/presentation/widgets/receipt_draft_row.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../test/features/calories/support/fake_planned_entry_repository.dart';
 import '../../test/features/scanner/acceptance/draft_harness.dart';
+import '../../test/features/scanner/fakes/fake_user_changes_auth.dart';
 import '../../test/features/scanner/fakes/in_memory_draft_repository.dart';
+import '../../test/features/scanner/fakes/scripted_receipt_ai.dart';
 import '../../test/helpers/fake_cook_run_repository.dart';
 import '../../test/helpers/fake_prepared_meal_repository.dart';
 import '../../test/helpers/fake_prepared_meal_template_repository.dart';
@@ -60,8 +66,10 @@ class _NoDiscardEvents implements InventoryDiscardEventRepository {
 }
 
 /// The real Vorrat tab of the home shell route, with a draft on the phone.
-Widget _app(InMemoryDraftStore drafts) {
+Widget _app(InMemoryDraftStore drafts, {ScriptedReceiptAi? ai}) {
+  final navigatorKey = GlobalKey<NavigatorState>();
   final router = GoRouter(
+    navigatorKey: navigatorKey,
     initialLocation: AppRoutes.homeInventory,
     routes: [
       buildHomeShellRoute(),
@@ -74,6 +82,12 @@ Widget _app(InMemoryDraftStore drafts) {
   );
   final container = ProviderContainer(
     overrides: [
+      appRouterProvider.overrideWithValue(router),
+      navigatorKeyProvider.overrideWithValue(navigatorKey),
+      firebaseAuthProvider.overrideWithValue(FakeUserChangesAuth('u1')),
+      receiptAiRepositoryProvider.overrideWithValue(
+        ai ?? ScriptedReceiptAi(),
+      ),
       clockProvider.overrideWithValue(() => DateTime(2026, 12, 9, 20)),
       authStateChangesProvider.overrideWith(
         (ref) => Stream.value(FakeSignedInUser('u1')),
@@ -108,6 +122,8 @@ Widget _app(InMemoryDraftStore drafts) {
       routerConfig: router,
       localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
+      builder: (context, child) =>
+          ReceiptAnalysisBar(child: child ?? const SizedBox.shrink()),
     ),
   );
 }
@@ -144,4 +160,34 @@ void main() {
     expect(find.byKey(hintKey), findsNothing);
     expect(find.byKey(countLineKey), findsNothing);
   });
+
+  testWidgets(
+    'Erneut analysieren in the Vorrat: a loading circle in the hint, no '
+    'dialog, then the bar; Beleg öffnen opens the review',
+    (tester) async {
+      final ai = ScriptedReceiptAi();
+      final drafts = InMemoryDraftStore()..seed(draftOf());
+
+      await tester.pumpWidget(_app(drafts, ai: ai));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(reanalyzeKey('d1')));
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(find.byKey(ReceiptDraftRow.loadingKey), findsOneWidget);
+      expect(find.byType(Dialog), findsNothing);
+      expect(find.byKey(resumeKey('d1')), findsNothing);
+
+      ai.calls.single.succeed(sampleReceipt(draftId: 'd1'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ReceiptReviewPage), findsNothing);
+      expect(find.byKey(ReceiptAnalysisBar.barKey), findsOneWidget);
+      await tester.tap(find.byKey(ReceiptAnalysisBar.primaryActionKey));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ReceiptReviewPage), findsOneWidget);
+      expect(find.byKey(ReceiptAnalysisBar.barKey), findsNothing);
+    },
+  );
 }

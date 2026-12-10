@@ -1,4 +1,4 @@
-// Harness of the receipt draft criteria E1-E15 (#962).
+// Harness of the receipt draft criteria E1-E21 (#962).
 //
 // Widget tests run on the in-memory draft repository (real file access never
 // completes in their fake-async zone); the plain tests run on the real
@@ -18,6 +18,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
+import 'package:yamt/core/router/app_router.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/inventory/data/global_food_item_repository.dart';
 import 'package:yamt/features/inventory/data/global_food_receipt_alias_repository.dart';
@@ -33,11 +34,14 @@ import 'package:yamt/features/scanner/domain/models/receipt_line_item.dart';
 import 'package:yamt/features/scanner/domain/models/scanned_receipt.dart';
 import 'package:yamt/features/scanner/presentation/flow/receipt_scan_flow_coordinator.dart';
 import 'package:yamt/features/scanner/presentation/receipt_review_page.dart';
+import 'package:yamt/features/scanner/presentation/widgets/receipt_analysis_bar.dart';
 import 'package:yamt/features/scanner/presentation/widgets/receipt_draft_resume_hint.dart';
+import 'package:yamt/features/scanner/presentation/widgets/receipt_draft_row.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../fakes/fake_user_changes_auth.dart';
 import '../fakes/in_memory_draft_repository.dart';
+import '../fakes/scripted_receipt_ai.dart';
 import 'acceptance_harness.dart';
 
 // ---------------------------------------------------------------- Keys
@@ -77,7 +81,8 @@ const removeSavedKey = Key('receipt_draft_remove_saved_items');
 /// Shown on the review page after a failed save; tapping it saves again.
 const saveRetryKey = Key('receipt_save_retry_button');
 
-const cancelAnalysisKey = Key('receipt_analysis_cancel_button');
+/// The old cancel button of the blocking analysis dialog (#962 removes it).
+const oldCancelAnalysisKey = Key('receipt_analysis_cancel_button');
 
 /// The floating bottom navigation bar of the home shell stand-in (see
 /// [DraftHarness.bottomBar]).
@@ -245,6 +250,14 @@ class DraftHarness {
   /// Paths shared from another app.
   List<String> sharedPaths = <String>['shared.jpg'];
 
+  /// The AI that every analysis of this harness waits on until the test ends
+  /// it ([scripted]); without it the plain [AcceptanceHarness.ai] answers.
+  bool useScriptedAi = false;
+  final ScriptedReceiptAi scripted = ScriptedReceiptAi();
+
+  /// The time the coordinator stamps on a new draft.
+  DateTime now = DateTime(2026, 12, 9, 14, 30);
+
   /// Puts the start page into a shell like the home shell: its own nested
   /// navigator under a bottom bar that floats over the content.
   bool bottomBar = false;
@@ -256,6 +269,34 @@ class DraftHarness {
   static const filesButtonKey = Key('draft_harness_files');
   static const sharedButtonKey = Key('draft_harness_shared');
 
+  /// Opens the second page (a page on top of the Vorrat).
+  static const openSecondKey = Key('draft_harness_open_second');
+
+  /// Opens a plain dialog on the Vorrat.
+  static const openDialogKey = Key('draft_harness_open_dialog');
+
+  /// Closes that dialog.
+  static const closeDialogKey = Key('draft_harness_close_dialog');
+
+  /// The scan buttons of the second page.
+  static const secondCameraKey = Key('draft_harness_second_camera');
+  static const secondFilesKey = Key('draft_harness_second_files');
+  static const secondSharedKey = Key('draft_harness_second_shared');
+
+  /// A text field of the second page, to see that the page stays unchanged.
+  static const secondFieldKey = Key('draft_harness_second_field');
+
+  /// Goes back from the second page.
+  static const secondBackKey = Key('draft_harness_second_back');
+
+  /// Text of the second page.
+  static const secondPageText = 'Zweite Seite';
+
+  /// Text of the harness dialog.
+  static const dialogText = 'Harness-Dialog';
+
+  static const _secondPath = '/second';
+
   /// The draft the camera, file picker or share has made; fails otherwise.
   ReceiptDraft get onlyCurrent {
     final list = drafts.current(uid);
@@ -264,46 +305,76 @@ class DraftHarness {
   }
 
   Future<void> pump(WidgetTester tester) async {
+    final navigatorKey = GlobalKey<NavigatorState>();
     final router = GoRouter(
-      initialLocation: AppRoutes.root,
+      navigatorKey: navigatorKey,
+      initialLocation: AppRoutes.homeInventory,
       routes: [
         _shellOrNot(
           GoRoute(
-            path: AppRoutes.root,
+            path: AppRoutes.homeInventory,
             builder: (context, state) => Scaffold(
               body: Consumer(
                 builder: (context, ref, _) => Column(
                   children: [
                     const ReceiptDraftResumeHint(),
-                    TextButton(
-                      key: cameraButtonKey,
-                      onPressed: () => unawaited(
-                        ref
-                            .read(receiptScanFlowCoordinatorProvider)
-                            .startCameraFlow(context),
-                      ),
-                      child: const Text('camera'),
+                    ..._scanButtons(
+                      ref,
+                      context,
+                      cameraButtonKey,
+                      filesButtonKey,
+                      sharedButtonKey,
                     ),
                     TextButton(
-                      key: filesButtonKey,
-                      onPressed: () => unawaited(
-                        ref
-                            .read(receiptScanFlowCoordinatorProvider)
-                            .startFilePickerFlow(context),
-                      ),
-                      child: const Text('files'),
+                      key: openSecondKey,
+                      onPressed: () => context.push(_secondPath),
+                      child: const Text('second'),
                     ),
                     TextButton(
-                      key: sharedButtonKey,
-                      onPressed: () => unawaited(
-                        ref
-                            .read(receiptScanFlowCoordinatorProvider)
-                            .processFilePaths(context, sharedPaths),
+                      key: openDialogKey,
+                      onPressed: () => showDialog<void>(
+                        context: context,
+                        builder: (dialogContext) => AlertDialog(
+                          content: const Text(dialogText),
+                          actions: [
+                            TextButton(
+                              key: closeDialogKey,
+                              onPressed: () =>
+                                  Navigator.of(dialogContext).pop(),
+                              child: const Text('close'),
+                            ),
+                          ],
+                        ),
                       ),
-                      child: const Text('shared'),
+                      child: const Text('dialog'),
                     ),
                   ],
                 ),
+              ),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: _secondPath,
+          builder: (context, state) => Scaffold(
+            body: Consumer(
+              builder: (context, ref, _) => Column(
+                children: [
+                  const Text(secondPageText),
+                  const TextField(key: secondFieldKey),
+                  ..._scanButtons(
+                    ref,
+                    context,
+                    secondCameraKey,
+                    secondFilesKey,
+                    secondSharedKey,
+                  ),
+                  TextButton(
+                    key: secondBackKey,
+                    onPressed: () => context.pop(),
+                    child: const Text('back'),
+                  ),
+                ],
               ),
             ),
           ),
@@ -315,9 +386,14 @@ class DraftHarness {
         ),
       ],
     );
+    addTearDown(router.dispose);
     await tester.pumpWidget(
       ProviderScope(
+        // A fresh app on every pump, like a start after the app was closed.
+        key: UniqueKey(),
         overrides: [
+          appRouterProvider.overrideWithValue(router),
+          navigatorKeyProvider.overrideWithValue(navigatorKey),
           firebaseAuthProvider.overrideWithValue(auth),
           receiptDraftRepositoryProvider.overrideWithValue(drafts),
           receiptScanFlowCoordinatorProvider.overrideWith((ref) {
@@ -335,10 +411,12 @@ class DraftHarness {
               },
               draftStore: ref.watch(receiptDraftRepositoryProvider),
               currentUid: () => user.currentUser?.uid,
-              now: () => DateTime(2026, 12, 9, 14, 30),
+              now: () => now,
             );
           }),
-          receiptAiRepositoryProvider.overrideWithValue(base.ai),
+          receiptAiRepositoryProvider.overrideWithValue(
+            useScriptedAi ? scripted : base.ai,
+          ),
           offProductSearchRepositoryProvider.overrideWithValue(
             HttpOffProductSearchRepository(
               client: base.searchClient,
@@ -367,11 +445,48 @@ class DraftHarness {
           localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           routerConfig: router,
+          // The same place and pattern as in lib/app.dart.
+          builder: (context, child) =>
+              ReceiptAnalysisBar(child: child ?? const SizedBox.shrink()),
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await settle(tester);
   }
+
+  List<Widget> _scanButtons(
+    WidgetRef ref,
+    BuildContext context,
+    Key cameraKey,
+    Key filesKey,
+    Key sharedKey,
+  ) => [
+    TextButton(
+      key: cameraKey,
+      onPressed: () => unawaited(
+        ref.read(receiptScanFlowCoordinatorProvider).startCameraFlow(context),
+      ),
+      child: const Text('camera'),
+    ),
+    TextButton(
+      key: filesKey,
+      onPressed: () => unawaited(
+        ref
+            .read(receiptScanFlowCoordinatorProvider)
+            .startFilePickerFlow(context),
+      ),
+      child: const Text('files'),
+    ),
+    TextButton(
+      key: sharedKey,
+      onPressed: () => unawaited(
+        ref
+            .read(receiptScanFlowCoordinatorProvider)
+            .processFilePaths(context, sharedPaths),
+      ),
+      child: const Text('shared'),
+    ),
+  ];
 
   RouteBase _shellOrNot(GoRoute start) {
     if (!bottomBar) return start;
@@ -405,14 +520,121 @@ class DraftHarness {
     for (var i = 0; i < 3; i++) {
       await tester.pump(const Duration(seconds: 5));
     }
-    await tester.pumpAndSettle();
+    await settle(tester);
+  }
+
+  /// Lets the frames run until the app is idle, or for two seconds when a
+  /// loading circle keeps it busy (E19: it spins as long as an analysis
+  /// runs, so `pumpAndSettle` never ends).
+  Future<void> settle(WidgetTester tester) async {
+    try {
+      await tester.pumpAndSettle(
+        const Duration(milliseconds: 100),
+        EnginePhase.sendSemanticsUpdate,
+        const Duration(seconds: 2),
+      );
+      // ignore: avoid_catching_errors, pumpAndSettle reports its timeout as a FlutterError.
+    } on FlutterError {
+      // The frames never stopped: a loading circle is spinning.
+    }
   }
 
   Future<void> tapKey(WidgetTester tester, Key key) async {
-    await tester.pumpAndSettle();
+    await settle(tester);
     await tester.tap(find.byKey(key));
-    await tester.pumpAndSettle();
+    await settle(tester);
   }
+
+  // ------------------------------------------------------ the bar (E20)
+
+  /// The bar of E20.
+  Finder get bar => find.byKey(ReceiptAnalysisBar.barKey);
+
+  /// [text] inside the bar.
+  Finder barText(String text) =>
+      find.descendant(of: bar, matching: find.text(text));
+
+  /// The bar says the analysis is done, with "Beleg öffnen" and "Später".
+  void expectDoneBar() {
+    expect(bar, findsOneWidget);
+    expect(barText('Analyse ist fertig'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(ReceiptAnalysisBar.primaryActionKey),
+        matching: find.text('Beleg öffnen'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(ReceiptAnalysisBar.laterKey),
+        matching: find.text('Später'),
+      ),
+      findsOneWidget,
+    );
+  }
+
+  /// The bar says the analysis failed, with "Erneut analysieren" and
+  /// "Später".
+  void expectFailedBar() {
+    expect(bar, findsOneWidget);
+    expect(barText('Analyse fehlgeschlagen'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(ReceiptAnalysisBar.primaryActionKey),
+        matching: find.text('Erneut analysieren'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(ReceiptAnalysisBar.laterKey),
+        matching: find.text('Später'),
+      ),
+      findsOneWidget,
+    );
+  }
+
+  /// "Beleg öffnen" (or "Erneut analysieren") of the bar.
+  Future<void> tapBarPrimary(WidgetTester tester) =>
+      tapKey(tester, ReceiptAnalysisBar.primaryActionKey);
+
+  /// "Später" of the bar.
+  Future<void> tapBarLater(WidgetTester tester) =>
+      tapKey(tester, ReceiptAnalysisBar.laterKey);
+
+  /// Taps "Beleg öffnen" and expects the review step.
+  Future<void> openFromBar(WidgetTester tester) async {
+    await tapBarPrimary(tester);
+    expect(find.byType(ReceiptReviewPage), findsOneWidget);
+  }
+
+  /// The loading circle inside the hint or the line "N Belege ...".
+  Finder get hintLoading => find.byKey(ReceiptDraftResumeHint.loadingKey);
+
+  /// Every loading circle of an entry (single hint or list).
+  Finder get anyRowLoading => find.byKey(ReceiptDraftRow.loadingKey);
+
+  /// The loading circle of the entry of draft [id].
+  Finder rowLoading(String id) => find.descendant(
+    of: find.byKey(rowKey(id)),
+    matching: find.byKey(ReceiptDraftRow.loadingKey),
+  );
+
+  /// No dialog of any kind covers the app (E18).
+  void expectNoBlockingDialog() {
+    expect(find.byType(Dialog), findsNothing);
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.byKey(oldCancelAnalysisKey), findsNothing);
+    expect(find.text('Beleg wird analysiert…'), findsNothing);
+  }
+
+  /// Ends the first running call of the scripted AI with [receipt].
+  void aiSucceeds(ScannedReceipt receipt, {int call = 0}) =>
+      scripted.calls[call].succeed(receipt);
+
+  /// Ends the call [call] of the scripted AI with an error.
+  void aiFails({int call = 0}) => scripted.calls[call].fail();
 
   /// Whether the text [text] shows inside the row of draft [id].
   Finder textInRow(String id, String text) => find.descendant(

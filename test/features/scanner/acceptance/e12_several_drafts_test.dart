@@ -79,8 +79,8 @@ void main() {
       h.cameraResult = ['/photos/edeka.jpg'];
       await tester.tap(find.byKey(DraftHarness.cameraButtonKey));
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(BackButton));
-      await tester.pumpAndSettle();
+      h.expectDoneBar();
+      await h.tapBarLater(tester);
 
       expect(h.drafts.current('u1'), hasLength(2));
       expect(find.text('2 Belege noch nicht fertig'), findsOneWidget);

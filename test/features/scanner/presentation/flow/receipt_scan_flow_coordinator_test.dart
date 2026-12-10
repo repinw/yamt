@@ -1,9 +1,12 @@
 import 'dart:async';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/scanner/domain/models/receipt_line_item.dart';
 import 'package:yamt/features/scanner/domain/models/scanned_receipt.dart';
+import 'package:yamt/features/scanner/presentation/flow/receipt_scan_flow_coordinator.dart';
+import 'package:yamt/features/scanner/presentation/widgets/receipt_analysis_bar.dart';
 
 import '../../fakes/receipt_scan_flow_test_harness.dart';
 
@@ -19,13 +22,12 @@ void main() {
       tester,
     ) async {
       bool? flowResult;
+      harness.cameraPicker = () async => null;
       await harness.pump(
         tester,
         builder: (context, ref) => ElevatedButton(
           onPressed: () async {
-            final coordinator = harness.createCoordinator(
-              cameraPicker: () async => null,
-            );
+            final coordinator = ref.read(receiptScanFlowCoordinatorProvider);
             flowResult = await coordinator.startCameraFlow(context);
           },
           child: const Text('Camera'),
@@ -42,13 +44,12 @@ void main() {
       tester,
     ) async {
       bool? flowResult;
+      harness.cameraPicker = () async => throw StateError('camera denied');
       await harness.pump(
         tester,
         builder: (context, ref) => ElevatedButton(
           onPressed: () async {
-            final coordinator = harness.createCoordinator(
-              cameraPicker: () async => throw StateError('camera denied'),
-            );
+            final coordinator = ref.read(receiptScanFlowCoordinatorProvider);
             flowResult = await coordinator.startCameraFlow(context);
           },
           child: const Text('Camera'),
@@ -65,7 +66,7 @@ void main() {
       );
     });
 
-    testWidgets('startCameraFlow processes image and navigates to review', (
+    testWidgets('startCameraFlow analyses; the bar opens the review', (
       tester,
     ) async {
       harness.fakeReceiptAi.nextReceipt = const ScannedReceipt(
@@ -74,12 +75,13 @@ void main() {
         items: [ReceiptLineItem(id: '1', rawName: 'MILCH', totalPrice: 1.19)],
       );
 
+      harness.cameraPicker = () async => ['/tmp/photo.jpg'];
       await harness.pump(
         tester,
         builder: (context, ref) => ElevatedButton(
           onPressed: () async {
-            await harness
-                .createCoordinator(cameraPicker: () async => ['/tmp/photo.jpg'])
+            await ref
+                .read(receiptScanFlowCoordinatorProvider)
                 .startCameraFlow(context);
           },
           child: const Text('Camera'),
@@ -91,6 +93,12 @@ void main() {
       expect(harness.fakeReceiptAi.parsedPathsHistory, [
         ['/tmp/photo.jpg'],
       ]);
+      // The review step does not open by itself; the bar offers it.
+      expect(find.text('Beleg prüfen'), findsNothing);
+      expect(find.text('Analyse ist fertig'), findsOneWidget);
+
+      final opened = await harness.openReview(tester);
+      expect(opened.storeName, 'ALDI');
       expect(find.text('Beleg prüfen'), findsOneWidget);
       expect(find.text('ALDI'), findsOneWidget);
     });
@@ -99,13 +107,12 @@ void main() {
       tester,
     ) async {
       bool? flowResult;
+      harness.filesPicker = () async => <String>[];
       await harness.pump(
         tester,
         builder: (context, ref) => ElevatedButton(
           onPressed: () async {
-            final coordinator = harness.createCoordinator(
-              filesPicker: () async => <String>[],
-            );
+            final coordinator = ref.read(receiptScanFlowCoordinatorProvider);
             flowResult = await coordinator.startFilePickerFlow(context);
           },
           child: const Text('Pick'),
@@ -127,14 +134,13 @@ void main() {
         items: [ReceiptLineItem(id: '1', rawName: 'SAFT', totalPrice: 1.49)],
       );
 
+      harness.filesPicker = () async => ['/documents/lidl.pdf'];
       await harness.pump(
         tester,
         builder: (context, ref) => ElevatedButton(
           onPressed: () async {
-            await harness
-                .createCoordinator(
-                  filesPicker: () async => ['/documents/lidl.pdf'],
-                )
+            await ref
+                .read(receiptScanFlowCoordinatorProvider)
                 .startFilePickerFlow(context);
           },
           child: const Text('Pick PDF'),
@@ -146,19 +152,23 @@ void main() {
       expect(harness.fakeReceiptAi.parsedPathsHistory, [
         ['/documents/lidl.pdf'],
       ]);
+      expect(find.text('Beleg prüfen'), findsNothing);
+      await harness.openReview(tester);
       expect(find.text('Beleg prüfen'), findsOneWidget);
     });
 
-    testWidgets('shows snackbar when parsing fails', (tester) async {
+    testWidgets('a failed analysis shows the failed bar, no snackbar', (
+      tester,
+    ) async {
       harness.fakeReceiptAi.shouldFail = true;
 
       await harness.pump(
         tester,
         builder: (context, ref) => ElevatedButton(
           onPressed: () async {
-            await harness.createCoordinator().processFilePaths(context, [
-              '/tmp/broken.png',
-            ]);
+            await ref
+                .read(receiptScanFlowCoordinatorProvider)
+                .processFilePaths(context, ['/tmp/broken.png']);
           },
           child: const Text('Broken'),
         ),
@@ -167,54 +177,55 @@ void main() {
       await tester.tap(find.text('Broken'));
       await tester.pumpAndSettle();
       expect(find.text('Beleg prüfen'), findsNothing);
+      expect(find.text('Analyse fehlgeschlagen'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(ReceiptAnalysisBar.primaryActionKey),
+          matching: find.text('Erneut analysieren'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byType(SnackBar), findsNothing);
       expect(
         find.text('Beleg konnte nicht verarbeitet werden.'),
-        findsOneWidget,
+        findsNothing,
       );
       expect(find.textContaining('Parsing failed'), findsNothing);
     });
-    for (final fails in [false, true]) {
-      testWidgets(
-        'a canceled analysis drops its later ${fails ? 'error' : 'result'}',
-        (tester) async {
-          final analysis = Completer<void>();
-          harness.fakeReceiptAi
-            ..gate = analysis.future
-            ..shouldFail = fails;
-          bool? flowResult;
-          await harness.pump(
-            tester,
-            builder: (context, ref) => ElevatedButton(
-              onPressed: () async {
-                flowResult = await harness.createCoordinator().processFilePaths(
-                  context,
-                  ['/tmp/receipt.jpg'],
-                );
-              },
-              child: const Text('Scan'),
-            ),
-          );
 
-          await tester.tap(find.text('Scan'));
-          await tester.pump();
-          await tester.tap(
-            find.byKey(const Key('receipt_analysis_cancel_button')),
-          );
-          await tester.pumpAndSettle();
-          expect(
-            find.byKey(const Key('receipt_analysis_cancel_button')),
-            findsNothing,
-          );
-          // The flow ends with the cancel, not with the AI request.
-          expect(flowResult, isFalse);
+    testWidgets('the analysis shows no dialog while it runs', (tester) async {
+      final gate = Completer<void>();
+      harness.fakeReceiptAi.gate = gate.future;
 
-          analysis.complete();
-          await tester.pumpAndSettle();
-          expect(flowResult, isFalse);
-          expect(find.text('Beleg prüfen'), findsNothing);
-          expect(find.byType(SnackBar), findsNothing);
-        },
+      await harness.pump(
+        tester,
+        builder: (context, ref) => ElevatedButton(
+          onPressed: () async {
+            await ref
+                .read(receiptScanFlowCoordinatorProvider)
+                .processFilePaths(context, ['/tmp/receipt.jpg']);
+          },
+          child: const Text('Scan'),
+        ),
       );
-    }
+
+      await tester.tap(find.text('Scan'));
+      await tester.pump();
+      await tester.pump();
+
+      expect(harness.fakeReceiptAi.parsedPathsHistory, hasLength(1));
+      expect(find.byType(Dialog), findsNothing);
+      expect(
+        find.byKey(const Key('receipt_analysis_cancel_button')),
+        findsNothing,
+      );
+      expect(find.text('Beleg wird analysiert…'), findsNothing);
+
+      gate.complete();
+      await tester.pumpAndSettle();
+      expect(find.byType(Dialog), findsNothing);
+      expect(find.text('Beleg prüfen'), findsNothing);
+      expect(find.text('Analyse ist fertig'), findsOneWidget);
+    });
   });
 }
