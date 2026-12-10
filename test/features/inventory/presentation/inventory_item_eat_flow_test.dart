@@ -6,10 +6,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:riverpod/src/framework.dart' show Override;
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
+import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/calories/data/calorie_log_repository.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
@@ -26,66 +26,42 @@ import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
 import 'package:yamt/features/inventory/domain/'
     'inventory_item_eat_request.dart';
-import 'package:yamt/features/inventory/presentation/controllers/inventory_items_controller.dart';
+import 'package:yamt/features/inventory/presentation/controllers/inventory_item_eat_controller.dart';
 import 'package:yamt/features/inventory/presentation/'
     'inventory_item_eat_flow.dart';
+import 'package:yamt/features/inventory/presentation/'
+    'inventory_manual_add_eat_flow.dart';
+import 'package:yamt/features/inventory/presentation/widgets/inventory_low_stock_dialog.dart';
+import 'package:yamt/features/shoppinglist/data/shopping_list_repository.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-import '../../../helpers/inventory_item_whole_list_writes.dart';
+import '../../../helpers/fake_inventory_item_repository.dart';
+import '../../../helpers/household_members_overrides.dart';
 import '../../calories/support/fake_calories_repositories.dart';
+import '../../shoppinglist/support/fake_shopping_list_repository.dart';
 
 class _MockFirebaseAuth extends Mock implements FirebaseAuth;
 
-class _MockUser extends Mock implements User;
-
-User _signedInUser() {
-  final user = _MockUser();
-  when(() => user.uid).thenReturn('user-1');
-  return user;
-}
-
-class _FakeInventoryItemRepository with InventoryItemWholeListWrites {
-  new({required List<InventoryItem> initialItems})
-    : _items = List<InventoryItem>.from(initialItems);
-
-  final StreamController<List<InventoryItem>> _controller =
-      StreamController<List<InventoryItem>>.broadcast();
-  List<InventoryItem> _items;
-
-  @override
-  Future<bool> appendAll(List<InventoryItem> items) async {
-    return true;
-  }
-
-  @override
-  Future<List<InventoryItem>> readAll() async {
-    return List<InventoryItem>.from(_items);
-  }
-
-  @override
-  Future<bool> replaceItems(List<InventoryItem> items) async {
-    _items = List<InventoryItem>.from(items);
-    _controller.add(List<InventoryItem>.from(_items));
-    return true;
-  }
-
-  @override
-  Stream<List<InventoryItem>> watchAll() {
-    return Stream<List<InventoryItem>>.multi((controller) {
-      controller.add(List<InventoryItem>.from(_items));
-      final subscription = _controller.stream.listen(controller.add);
-      controller.onCancel = () {
-        unawaited(subscription.cancel());
-      };
-    });
-  }
-
-  Future<void> dispose() {
-    return _controller.close();
-  }
-}
-
+/// The commit store of the app, as a fake. It takes the stock of each
+/// reservation out of [vorrat] when [takesStock] is set, and then fails when
+/// the Vorrat holds less than the reservation, like the real one.
 class _RecordingCommitStore implements InventoryCalorieEntryCommitStore {
+  new({
+    this.fails = false,
+    this.throws = false,
+    this.takesStock = false,
+    this.gate,
+  });
+
+  final bool fails;
+  final bool throws;
+  final bool takesStock;
+
+  /// Holds the write open until it completes.
+  final Future<void>? gate;
+
+  /// The Vorrat of the page, set when the page opens.
+  FakeInventoryItemRepository? vorrat;
   PendingInventoryConsumption? pendingConsumption;
   CalorieEntry? entry;
 
@@ -97,9 +73,37 @@ class _RecordingCommitStore implements InventoryCalorieEntryCommitStore {
   }) async {
     this.entry = entry;
     pendingConsumption = pendingConsumptions.single;
+    await gate;
+    if (throws) {
+      throw StateError('write failed');
+    }
+    if (fails) {
+      return null;
+    }
+    final pending = pendingConsumptions.single;
+    final store = vorrat;
+    if (takesStock && store != null) {
+      final reduced = store.items
+          .firstWhere((item) => item.id == pending.itemId)
+          .reducedBy(pending.amount);
+      if (reduced == null) {
+        return null;
+      }
+      await store.replaceItems([
+        for (final item in store.items)
+          if (item.id == reduced.id) reduced else item,
+      ]);
+      return [
+        InventoryCalorieEntryCommitResult(
+          itemId: reduced.id,
+          quantity: reduced.quantity,
+          currentAmount: reduced.currentAmount,
+        ),
+      ];
+    }
     return [
       InventoryCalorieEntryCommitResult(
-        itemId: pendingConsumptions.single.itemId,
+        itemId: pending.itemId,
         quantity: 1,
         currentAmount: 500,
       ),
@@ -119,60 +123,49 @@ class _RecordingCommitStore implements InventoryCalorieEntryCommitStore {
   }) => throw UnimplementedError();
 }
 
-/// Fakes the repositories the eat service writes to, signed in as [user].
-List<Override> _eatServiceOverrides({
-  User? user,
-  _RecordingCommitStore? commitStore,
-}) {
-  final auth = _MockFirebaseAuth();
-  when(() => auth.currentUser).thenReturn(user);
-  final calorieLogRepository = FakeCalorieLogRepository();
-  addTearDown(calorieLogRepository.dispose);
-  return [
-    firebaseAuthProvider.overrideWithValue(auth),
-    calorieLogRepositoryProvider.overrideWithValue(calorieLogRepository),
-    inventoryCalorieEntryCommitStoreProvider.overrideWithValue(
-      commitStore ?? _RecordingCommitStore(),
-    ),
-  ];
-}
+/// Which entry of the flow the button calls.
+enum _Start { logRequest, startEat, manualAdd }
 
-/// The real store and what was reserved in it before the eat.
-typedef _Staged = ({
-  InventoryPendingConsumptionStore store,
-  PendingInventoryConsumption pending,
-});
-
-class _CompleteEatFlowButton extends ConsumerWidget {
+class _EatButton extends ConsumerWidget {
   const new({
     required this.item,
     required this.request,
-    this.pending,
-    this.onStaged,
+    required this.start,
+    required this.onResult,
   });
 
   final InventoryItem item;
   final InventoryItemEatRequest request;
+  final _Start start;
 
-  /// Reserved by the caller; without it the button reserves the stock.
-  final PendingInventoryConsumption? pending;
-  final ValueChanged<_Staged>? onStaged;
+  /// Gets the saved entry or null from `logRequest`, or whether the eat
+  /// started or completed from the other entries.
+  final ValueChanged<Object?> onResult;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return ElevatedButton(
       onPressed: () async {
         final container = ProviderScope.containerOf(context, listen: false);
-        final store = container.read(inventoryPendingConsumptionStoreProvider);
-        final staged = pending ?? store.stage(item, request.inventoryAmount)!;
-        onStaged?.call((store: store, pending: staged));
-        await InventoryItemEatFlow.complete(
-          context: context,
-          container: container,
-          item: item,
-          request: request,
-          pending: staged,
-        );
+        final result = switch (start) {
+          _Start.logRequest => await InventoryItemEatFlow.logRequest(
+            context: context,
+            item: item,
+            request: request,
+          ),
+          _Start.startEat => await InventoryItemEatFlow.startEat(
+            context: context,
+            container: container,
+            item: item,
+            request: request,
+          ),
+          _Start.manualAdd => await completeInventoryManualAddEatFlow(
+            context: context,
+            item: item,
+            request: request,
+          ),
+        };
+        onResult(result);
       },
       child: const Text('eat'),
     );
@@ -235,125 +228,216 @@ InventoryItem _itemWithoutNutrition() {
   );
 }
 
-Widget routerApp({
-  required GoRouter router,
-  List<Override> overrides = const <Override>[],
-}) {
-  return ProviderScope(
-    overrides: overrides,
-    child: MaterialApp.router(
-      routerConfig: router,
-      locale: const Locale('de'),
-      localizationsDelegates: appLocalizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-    ),
-  );
+/// The Vorrat whose read of the newest stock waits for [readGate], when set.
+class _GatedVorrat extends FakeInventoryItemRepository {
+  new(super.items);
+
+  Completer<void>? readGate;
+
+  /// Whether the live list of the Vorrat page ever gets its first items.
+  /// When not, it stays loading and the eat reads the Vorrat itself.
+  bool listLoads = true;
+
+  /// Holds the first items of the live list back until it completes.
+  Future<void>? listGate;
+
+  @override
+  Stream<List<InventoryItem>> watchAll() async* {
+    if (!listLoads) {
+      await Completer<void>().future;
+    }
+    await listGate;
+    yield* super.watchAll();
+  }
+
+  @override
+  Future<List<InventoryItem>> readAllForChange() async {
+    await readGate?.future;
+    return await super.readAllForChange();
+  }
 }
 
-Widget routerAppWithContainer({
-  required ProviderContainer container,
-  required GoRouter router,
-}) {
-  return UncontrolledProviderScope(
-    container: container,
-    child: MaterialApp.router(
-      routerConfig: router,
-      locale: const Locale('de'),
-      localizationsDelegates: appLocalizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-    ),
-  );
-}
-
-ProviderSubscription<AsyncValue<List<InventoryItem>>> _keepInventoryAlive(
-  ProviderContainer container,
-) {
-  return container.listen(inventoryItemsProvider, (_, _) {});
-}
-
-class _DirectSaveFlowHarness {
+/// An eat on a page, and what the test looks at afterwards.
+class _EatPage {
   new _({
-    required this.item,
     required this.container,
+    required this.router,
+    required this.vorrat,
     required this.commitStore,
-    required this.pendingConsumption,
+    required this.results,
   });
 
-  final InventoryItem item;
   final ProviderContainer container;
+  final GoRouter router;
+  final _GatedVorrat vorrat;
   final _RecordingCommitStore commitStore;
-  final PendingInventoryConsumption pendingConsumption;
 
-  static Future<_DirectSaveFlowHarness> pump({
-    required WidgetTester tester,
+  /// What the button got from the flow, one per tap.
+  final List<Object?> results;
+
+  /// Opens a page with an eat button for [item].
+  ///
+  /// The Vorrat list shows [shown], by default [item] itself. Only the data
+  /// layer is faked, the Vorrat list is the real provider on top of it; the
+  /// store of reservations is the real one.
+  static Future<_EatPage> pump(
+    WidgetTester tester, {
     required InventoryItem item,
     required InventoryItemEatRequest request,
+    List<InventoryItem>? shown,
+    _Start start = _Start.logRequest,
+    _RecordingCommitStore? commitStore,
+    bool listLoaded = false,
+    Future<void>? listGate,
   }) async {
-    final repository = _FakeInventoryItemRepository(
-      initialItems: <InventoryItem>[item],
-    );
-    final calorieLogRepository = FakeCalorieLogRepository();
-    final commitStore = _RecordingCommitStore();
-    final auth = _MockFirebaseAuth();
+    final vorrat = _GatedVorrat(shown ?? [item])
+      ..listLoads = listLoaded
+      ..listGate = listGate;
+    final commits = (commitStore ?? _RecordingCommitStore())..vorrat = vorrat;
+    final shopping = FakeShoppingListRepository();
+    final calorieLog = FakeCalorieLogRepository();
+    addTearDown(shopping.dispose);
+    addTearDown(calorieLog.dispose);
     final user = _MockUser();
-    addTearDown(repository.dispose);
-    addTearDown(calorieLogRepository.dispose);
-
     when(() => user.uid).thenReturn('user-1');
+    final auth = _MockFirebaseAuth();
     when(() => auth.currentUser).thenReturn(user);
-
     final container = ProviderContainer(
       overrides: [
-        inventoryItemRepositoryProvider.overrideWithValue(repository),
-        inventoryCalorieEntryCommitStoreProvider.overrideWithValue(commitStore),
-        calorieLogRepositoryProvider.overrideWithValue(calorieLogRepository),
+        ...householdMembersOverrides(memberCount: 1),
         firebaseAuthProvider.overrideWithValue(auth),
+        calorieLogRepositoryProvider.overrideWithValue(calorieLog),
+        inventoryItemRepositoryProvider.overrideWithValue(vorrat),
+        inventoryCalorieEntryCommitStoreProvider.overrideWithValue(commits),
+        shoppingListRepositoryProvider.overrideWithValue(shopping),
+        clockProvider.overrideWithValue(() => _clockNow),
       ],
     );
     addTearDown(container.dispose);
-    final inventorySubscription = _keepInventoryAlive(container);
-    addTearDown(inventorySubscription.close);
-
-    await container.read(inventoryItemsProvider.future);
-    final pendingConsumption = await container
-        .read(inventoryItemsControllerProvider.notifier)
-        .stagePendingConsumption(item.id, request.inventoryAmount);
-    expect(pendingConsumption, isNotNull);
-
-    final harness = _DirectSaveFlowHarness._(
-      item: item,
-      container: container,
-      commitStore: commitStore,
-      pendingConsumption: pendingConsumption!,
-    );
+    // The app keeps the Vorrat list warm.
+    final list = container.listen(inventoryItemsProvider, (_, _) {});
+    addTearDown(list.close);
+    final results = <Object?>[];
     final router = GoRouter(
       routes: <RouteBase>[
         GoRoute(
           path: AppRoutes.root,
-          builder: (context, state) {
-            return Scaffold(
-              body: _CompleteEatFlowButton(
-                item: item,
-                request: request,
-                pending: harness.pendingConsumption,
-              ),
-            );
-          },
+          builder: (context, state) => Scaffold(
+            body: _EatButton(
+              item: item,
+              request: request,
+              start: start,
+              onResult: results.add,
+            ),
+          ),
+        ),
+        GoRoute(
+          path: '/elsewhere',
+          builder: (context, state) => const Scaffold(body: SizedBox()),
         ),
       ],
     );
-
     await tester.pumpWidget(
-      routerAppWithContainer(container: container, router: router),
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp.router(
+          routerConfig: router,
+          locale: const Locale('de'),
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+        ),
+      ),
     );
-    return harness;
+    await tester.pumpAndSettle();
+    return _EatPage._(
+      container: container,
+      router: router,
+      vorrat: vorrat,
+      commitStore: commits,
+      results: results,
+    );
   }
 
-  Future<void> complete(WidgetTester tester) async {
+  /// Taps the eat button and lets the flow finish.
+  Future<void> eat(WidgetTester tester) async {
     await tester.tap(find.text('eat'));
     await tester.pumpAndSettle();
   }
+
+  /// Taps the eat button, lets the flow reach its write, which waits for
+  /// the test's gate, and leaves the page of the button.
+  Future<void> eatAndLeave(WidgetTester tester) async {
+    await tester.tap(find.text('eat'));
+    await tester.pump();
+    router.go('/elsewhere');
+    await tester.pumpAndSettle();
+  }
+
+  /// The real store of reservations.
+  InventoryPendingConsumptionStore get store =>
+      container.read(inventoryPendingConsumptionStoreProvider);
+
+  /// Whether the write got a reservation that is released now.
+  bool get committedStockReleased {
+    final pending = commitStore.pendingConsumption;
+    return pending != null && store.pendingConsumptionById(pending.id) == null;
+  }
+
+  /// Whether the eat controller still lives, which it does while an eat
+  /// waits for the calorie editor.
+  bool get controllerAlive =>
+      container.read(inventoryItemEatControllerProvider.exists);
 }
+
+class _MockUser extends Mock implements User;
+
+final DateTime _clockNow = DateTime.parse('2026-04-06T12:00:00Z');
+final DateTime _editorLoggedAt = DateTime.parse('2026-04-06T12:30:00Z');
+
+const _failedMessage = 'Aktion fehlgeschlagen. Bitte erneut versuchen.';
+const _notSavedMessage = 'Eintrag konnte nicht gespeichert werden.';
+const _eatenMessage = 'Ins Tagebuch eingetragen';
+
+InventoryItemEatRequest _gramRequest(int amount) => InventoryItemEatRequest(
+  inventoryAmount: amount,
+  loggedAt: DateTime.parse('2026-04-06T12:30:00Z'),
+  mealType: MealType.lunch,
+);
+
+/// 120 ml of a food stocked in grams, which only the calorie editor logs.
+InventoryItemEatRequest _editorRequest() => InventoryItemEatRequest(
+  inventoryAmount: 1,
+  loggedAt: _editorLoggedAt,
+  mealType: MealType.lunch,
+  calorieAmount: 120,
+  calorieUnit: ConsumedUnit.milliliters,
+);
+
+/// A piece item eaten without a calorie portion: the eat throws.
+InventoryItemEatRequest _throwingRequest() => InventoryItemEatRequest(
+  inventoryAmount: 1,
+  loggedAt: _editorLoggedAt,
+  mealType: MealType.lunch,
+);
+
+/// A pack of Skyr of 500 g with [grams] left.
+InventoryItem _pack(int grams) => InventoryItem.create(
+  id: 'skyr',
+  name: 'Skyr',
+  nutrition: const GlobalFoodNutrition(
+    qualityStatus: GlobalFoodNutritionQualityStatus.verified,
+    per100Kcal: 60,
+    per100Protein: 11,
+    per100Carbs: 4,
+    per100Fat: 0.2,
+  ),
+  entryDate: DateTime.parse('2026-04-01T12:00:00Z'),
+  storeName: 'Aldi',
+  quantity: 1,
+  initialAmount: 500,
+  currentAmount: grams,
+  amountUnit: InventoryAmountUnit.gram,
+);
 
 void main() {
   test('shouldAwaitCompletion mirrors direct-save policy', () {
@@ -383,14 +467,14 @@ void main() {
     );
   });
 
-  testWidgets(
-    'complete direct-saves piece portions without opening calorie editor',
-    (tester) async {
-      final item = _portionItemWithNutrition();
+  group('logRequest', () {
+    testWidgets('direct-saves piece portions without opening calorie editor', (
+      tester,
+    ) async {
       final loggedAt = DateTime.parse('2026-04-06T18:45:00Z');
-      final harness = await _DirectSaveFlowHarness.pump(
-        tester: tester,
-        item: item,
+      final page = await _EatPage.pump(
+        tester,
+        item: _portionItemWithNutrition(),
         request: InventoryItemEatRequest(
           inventoryAmount: 1,
           loggedAt: loggedAt,
@@ -403,241 +487,571 @@ void main() {
         ),
       );
 
-      await harness.complete(tester);
+      await page.eat(tester);
 
       expect(find.byType(CalorieEntryEditorPage), findsNothing);
-      expect(
-        harness.commitStore.pendingConsumption?.id,
-        harness.pendingConsumption.id,
-      );
-      expect(harness.commitStore.pendingConsumption?.amount, 1);
-      expect(harness.commitStore.entry?.mealType, MealType.dinner);
-      expect(harness.commitStore.entry?.loggedAt, loggedAt);
-      expect(harness.commitStore.entry?.consumedAmount, 2.5);
-      expect(harness.commitStore.entry?.consumedUnit, ConsumedUnit.grams);
-    },
-  );
+      expect(page.commitStore.pendingConsumption?.amount, 1);
+      expect(page.commitStore.entry?.mealType, MealType.dinner);
+      expect(page.commitStore.entry?.loggedAt, loggedAt);
+      expect(page.commitStore.entry?.consumedAmount, 2.5);
+      expect(page.commitStore.entry?.consumedUnit, ConsumedUnit.grams);
+      expect(page.committedStockReleased, isTrue);
+    });
 
-  testWidgets(
-    'complete discards pending consumption and shows feedback without '
-    'nutrition',
-    (tester) async {
-      _Staged? staged;
-      final router = GoRouter(
-        routes: <RouteBase>[
-          GoRoute(
-            path: AppRoutes.root,
-            builder: (context, state) {
-              return Scaffold(
-                body: _CompleteEatFlowButton(
-                  onStaged: (value) => staged = value,
-                  item: _itemWithoutNutrition(),
-                  request: InventoryItemEatRequest(
-                    inventoryAmount: 250,
-                    loggedAt: DateTime.parse('2026-04-06T12:30:00Z'),
-                    mealType: MealType.lunch,
-                  ),
-                ),
-              );
-            },
-          ),
-        ],
+    testWidgets('shows feedback and saves nothing without nutrition', (
+      tester,
+    ) async {
+      final page = await _EatPage.pump(
+        tester,
+        item: _itemWithoutNutrition(),
+        request: _gramRequest(250),
       );
 
-      await tester.pumpWidget(
-        routerApp(
-          router: router,
-          overrides: _eatServiceOverrides(user: _signedInUser()),
-        ),
+      await page.eat(tester);
+
+      expect(find.text(_failedMessage), findsOneWidget);
+      expect(page.commitStore.entry, isNull);
+      expect(page.results, [null]);
+      expect(page.controllerAlive, isFalse);
+    });
+
+    testWidgets('releases the stock and shows the save error when the direct '
+        'save fails', (tester) async {
+      final page = await _EatPage.pump(
+        tester,
+        item: _amountItemWithNutrition(),
+        request: _gramRequest(250),
+        commitStore: _RecordingCommitStore(fails: true),
       );
 
-      await tester.tap(find.text('eat'));
-      await tester.pumpAndSettle();
+      await page.eat(tester);
 
-      expect(staged!.store.pendingConsumptionById(staged!.pending.id), isNull);
-      expect(
-        find.text('Aktion fehlgeschlagen. Bitte erneut versuchen.'),
-        findsOneWidget,
-      );
-    },
-  );
+      expect(page.commitStore.pendingConsumption?.amount, 250);
+      expect(page.committedStockReleased, isTrue);
+      expect(find.text(_notSavedMessage), findsOneWidget);
+      expect(page.results, [null]);
+    });
 
-  testWidgets(
-    'complete discards pending consumption and shows save error when direct '
-    'save fails',
-    (tester) async {
-      _Staged? staged;
-      final router = GoRouter(
-        routes: <RouteBase>[
-          GoRoute(
-            path: AppRoutes.root,
-            builder: (context, state) {
-              return Scaffold(
-                body: _CompleteEatFlowButton(
-                  onStaged: (value) => staged = value,
-                  item: _amountItemWithNutrition(),
-                  request: InventoryItemEatRequest(
-                    inventoryAmount: 250,
-                    loggedAt: DateTime.parse('2026-04-06T12:30:00Z'),
-                    mealType: MealType.lunch,
-                  ),
-                ),
-              );
-            },
-          ),
-        ],
-      );
-      await tester.pumpWidget(
-        routerApp(router: router, overrides: _eatServiceOverrides()),
+    testWidgets('releases the stock and shows one failure when the save '
+        'throws', (tester) async {
+      final page = await _EatPage.pump(
+        tester,
+        item: _amountItemWithNutrition(),
+        request: _gramRequest(250),
+        commitStore: _RecordingCommitStore(throws: true),
       );
 
-      await tester.tap(find.text('eat'));
-      await tester.pumpAndSettle();
+      await page.eat(tester);
 
-      expect(staged!.store.pendingConsumptionById(staged!.pending.id), isNull);
-      expect(
-        find.text('Eintrag konnte nicht gespeichert werden.'),
-        findsOneWidget,
-      );
-    },
-  );
+      expect(page.committedStockReleased, isTrue);
+      expect(find.text(_failedMessage), findsOneWidget);
+      expect(page.results, [null]);
+      expect(page.controllerAlive, isFalse);
+    });
 
-  testWidgets(
-    'complete direct-saves successfully without navigating to the editor',
-    (tester) async {
+    testWidgets('direct-saves successfully without navigating to the '
+        'editor', (tester) async {
       final item = _amountItemWithNutrition();
-      final harness = await _DirectSaveFlowHarness.pump(
-        tester: tester,
+      final page = await _EatPage.pump(
+        tester,
         item: item,
-        request: InventoryItemEatRequest(
-          inventoryAmount: 250,
-          loggedAt: DateTime.parse('2026-04-06T12:30:00Z'),
-          mealType: MealType.lunch,
-        ),
+        request: _gramRequest(250),
       );
+      final finalized = <InventoryPendingConsumptionFinalized>[];
+      page.store.finalizations.listen(finalized.add);
 
-      await harness.complete(tester);
+      await page.eat(tester);
 
       expect(find.byType(CalorieEntryEditorPage), findsNothing);
-      expect(
-        harness.commitStore.pendingConsumption?.id,
-        harness.pendingConsumption.id,
+      expect(page.commitStore.pendingConsumption?.amount, 250);
+      expect(page.commitStore.entry?.mealType, MealType.lunch);
+      expect(page.commitStore.entry?.consumedAmount, 250);
+      expect(page.commitStore.entry?.name, item.name);
+      expect(page.committedStockReleased, isTrue);
+      expect(finalized.single.itemId, item.id);
+      expect(finalized.single.currentAmount, 500);
+      expect(find.text(_eatenMessage), findsOneWidget);
+      expect(page.controllerAlive, isFalse);
+    });
+
+    testWidgets('an item with no stock shows exactly one failure and saves '
+        'nothing', (tester) async {
+      final page = await _EatPage.pump(
+        tester,
+        item: _amountItemWithNutrition().copyWith(currentAmount: 0),
+        request: _gramRequest(250),
       );
-      expect(harness.commitStore.pendingConsumption?.amount, 250);
-      expect(harness.commitStore.entry?.mealType, MealType.lunch);
-      expect(harness.commitStore.entry?.consumedAmount, 250);
-      expect(
-        harness.container
-            .read(inventoryPendingConsumptionStoreProvider)
-            .pendingConsumptionById(harness.pendingConsumption.id),
-        isNull,
+
+      await page.eat(tester);
+
+      expect(find.text(_failedMessage), findsOneWidget);
+      expect(page.commitStore.entry, isNull);
+      expect(page.results, [null]);
+    });
+
+    testWidgets('an eat that throws shows exactly one failure', (tester) async {
+      final page = await _EatPage.pump(
+        tester,
+        item: _portionItemWithNutrition(),
+        request: _throwingRequest(),
       );
-      expect(
-        harness.container
-            .read(inventoryItemsProvider)
-            .value
-            ?.single
-            .currentAmount,
-        500,
+
+      await page.eat(tester);
+
+      expect(find.text(_failedMessage), findsOneWidget);
+      expect(page.commitStore.entry, isNull);
+      expect(page.controllerAlive, isFalse);
+      expect(page.results, [null]);
+    });
+
+    testWidgets('caps at the item the caller passes, not at the Vorrat list '
+        '(as before the refactor)', (tester) async {
+      // The caller holds 325 g, the list shows 100 g: the reservation of
+      // 200 g is too much for the commit, which fails like the real one.
+      final page = await _EatPage.pump(
+        tester,
+        item: _pack(325),
+        shown: [_pack(100)],
+        request: _gramRequest(200),
+        commitStore: _RecordingCommitStore(takesStock: true),
       );
-      expect(harness.commitStore.entry?.name, item.name);
-      expect(find.text('Ins Tagebuch eingetragen'), findsOneWidget);
-    },
-  );
 
-  testWidgets('the calorie editor returns the entry and the flow saves it '
-      'with its stock', (tester) async {
-    final commitStore = _RecordingCommitStore();
-    final editor = await _openCalorieEditor(tester, commitStore: commitStore);
+      await page.eat(tester);
 
-    expect(editor.page.preselectedMealType, MealType.lunch);
-    expect(editor.page.preselectedLoggedAt, _editorLoggedAt);
-    expect(editor.page.prefilledAmount, 120);
-    expect(editor.page.prefilledUnit, ConsumedUnit.milliliters);
+      expect(page.commitStore.pendingConsumption?.amount, 200);
+      expect(page.committedStockReleased, isTrue);
+      expect(find.text(_notSavedMessage), findsOneWidget);
+      expect(page.results, [null]);
+    });
 
-    await tester.tap(find.byKey(CalorieEntryEditorKeys.saveButton));
-    await tester.pumpAndSettle();
+    testWidgets('a page that is gone while the write is open still saves the '
+        'eat and keeps nothing reserved', (tester) async {
+      final gate = Completer<void>();
+      final page = await _EatPage.pump(
+        tester,
+        item: _amountItemWithNutrition(),
+        request: _gramRequest(250),
+        commitStore: _RecordingCommitStore(gate: gate.future),
+      );
 
-    final staged = editor.staged!;
-    expect(commitStore.entry?.name, 'Waffelhörnchen Haselnuss-Vanille');
-    expect(commitStore.entry?.consumedAmount, 120);
-    expect(commitStore.entry?.sourceInventoryItemId, staged.pending.itemId);
-    expect(
-      commitStore.entry?.sourceInventoryAmountToRestore,
-      staged.pending.amount,
-    );
-    expect(commitStore.pendingConsumption?.id, staged.pending.id);
-    expect(staged.store.pendingConsumptionById(staged.pending.id), isNull);
-    expect(find.text('Ins Tagebuch eingetragen'), findsOneWidget);
-    expect(find.text('Rückgängig'), findsOneWidget);
+      await page.eatAndLeave(tester);
+      gate.complete();
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(page.commitStore.entry?.consumedAmount, 250);
+      expect(page.committedStockReleased, isTrue);
+      expect(find.text(_eatenMessage), findsNothing);
+      expect((page.results.single as CalorieEntry?)?.consumedAmount, 250);
+    });
   });
 
-  testWidgets('leaving the calorie editor releases the stock', (tester) async {
-    final commitStore = _RecordingCommitStore();
-    final editor = await _openCalorieEditor(tester, commitStore: commitStore);
+  group('the calorie editor', () {
+    testWidgets('returns the entry and the flow saves it with its stock', (
+      tester,
+    ) async {
+      final page = await _EatPage.pump(
+        tester,
+        item: _amountItemWithNutrition(),
+        request: _editorRequest(),
+      );
 
-    await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
+      await page.eat(tester);
 
-    final staged = editor.staged!;
-    expect(commitStore.entry, isNull);
-    expect(staged.store.pendingConsumptionById(staged.pending.id), isNull);
-    expect(find.text('Ins Tagebuch eingetragen'), findsNothing);
+      final editor = tester.widget<CalorieEntryEditorPage>(
+        find.byType(CalorieEntryEditorPage),
+      );
+      expect(editor.preselectedMealType, MealType.lunch);
+      expect(editor.preselectedLoggedAt, _editorLoggedAt);
+      expect(editor.prefilledAmount, 120);
+      expect(editor.prefilledUnit, ConsumedUnit.milliliters);
+      // Nothing is written while the editor is open.
+      expect(page.commitStore.entry, isNull);
+
+      await tester.tap(find.byKey(CalorieEntryEditorKeys.saveButton));
+      await tester.pumpAndSettle();
+
+      final commits = page.commitStore;
+      final staged = commits.pendingConsumption!;
+      expect(commits.entry?.name, 'Waffelhörnchen Haselnuss-Vanille');
+      expect(commits.entry?.consumedAmount, 120);
+      expect(commits.entry?.sourceInventoryItemId, staged.itemId);
+      expect(commits.entry?.sourceInventoryAmountToRestore, staged.amount);
+      expect(page.committedStockReleased, isTrue);
+      expect(find.text(_eatenMessage), findsOneWidget);
+      expect(find.text('Rückgängig'), findsOneWidget);
+    });
+
+    testWidgets('leaving it cancels the eat and saves nothing', (tester) async {
+      final page = await _EatPage.pump(
+        tester,
+        item: _amountItemWithNutrition(),
+        request: _editorRequest(),
+      );
+      await page.eat(tester);
+      expect(page.controllerAlive, isTrue);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(page.commitStore.entry, isNull);
+      expect(find.text(_eatenMessage), findsNothing);
+      expect(page.results, [null]);
+      // The controller lives until `cancel` ran.
+      expect(page.controllerAlive, isFalse);
+    });
+
+    testWidgets('keeps the eat controller alive until it saved', (
+      tester,
+    ) async {
+      final page = await _EatPage.pump(
+        tester,
+        item: _amountItemWithNutrition(),
+        request: _editorRequest(),
+      );
+      await page.eat(tester);
+      // Nothing listens to the controller while the editor is open.
+      expect(page.controllerAlive, isTrue);
+
+      await tester.tap(find.byKey(CalorieEntryEditorKeys.saveButton));
+      await tester.pumpAndSettle();
+
+      expect(page.commitStore.entry, isNotNull);
+      expect(page.controllerAlive, isFalse);
+    });
+
+    testWidgets('a save that fails shows the save error and releases the '
+        'stock', (tester) async {
+      final page = await _EatPage.pump(
+        tester,
+        item: _amountItemWithNutrition(),
+        request: _editorRequest(),
+        commitStore: _RecordingCommitStore(fails: true),
+      );
+      await page.eat(tester);
+
+      await tester.tap(find.byKey(CalorieEntryEditorKeys.saveButton));
+      await tester.pumpAndSettle();
+
+      expect(find.text(_notSavedMessage), findsOneWidget);
+      expect(find.text(_eatenMessage), findsNothing);
+      expect(page.committedStockReleased, isTrue);
+      expect(page.controllerAlive, isFalse);
+      expect(page.results, [null]);
+    });
+
+    testWidgets('a save that throws shows one failure, releases the stock and '
+        'lets go of the controller', (tester) async {
+      final page = await _EatPage.pump(
+        tester,
+        item: _amountItemWithNutrition(),
+        request: _editorRequest(),
+        commitStore: _RecordingCommitStore(throws: true),
+      );
+      await page.eat(tester);
+
+      await tester.tap(find.byKey(CalorieEntryEditorKeys.saveButton));
+      await tester.pumpAndSettle();
+
+      expect(find.text(_failedMessage), findsOneWidget);
+      expect(page.committedStockReleased, isTrue);
+      expect(page.controllerAlive, isFalse);
+      expect(page.results, [null]);
+    });
   });
-}
 
-final DateTime _editorLoggedAt = DateTime.parse('2026-04-06T12:30:00Z');
+  group('startEat', () {
+    testWidgets('returns false when the list lacks the item, and shows '
+        'nothing itself', (tester) async {
+      final page = await _EatPage.pump(
+        tester,
+        item: _amountItemWithNutrition(),
+        request: _gramRequest(250),
+        start: _Start.startEat,
+        shown: const [],
+        listLoaded: true,
+      );
 
-/// What the eat flow staged and the calorie editor it opened.
-class _OpenedEditor {
-  _Staged? staged;
-  late CalorieEntryEditorPage page;
-}
+      await page.eat(tester);
 
-/// Eats 120 ml of an item the eat page cannot log directly, so the flow
-/// opens the real calorie editor.
-Future<_OpenedEditor> _openCalorieEditor(
-  WidgetTester tester, {
-  required _RecordingCommitStore commitStore,
-}) async {
-  final opened = _OpenedEditor();
-  final user = _signedInUser();
-  final router = GoRouter(
-    routes: <RouteBase>[
-      GoRoute(
-        path: AppRoutes.root,
-        builder: (context, state) {
-          return Scaffold(
-            body: _CompleteEatFlowButton(
-              onStaged: (value) => opened.staged = value,
-              item: _amountItemWithNutrition(),
-              request: InventoryItemEatRequest(
-                inventoryAmount: 1,
-                loggedAt: _editorLoggedAt,
-                mealType: MealType.lunch,
-                calorieAmount: 120,
-                calorieUnit: ConsumedUnit.milliliters,
-              ),
-            ),
-          );
-        },
-      ),
-    ],
-  );
+      expect(page.results, [false]);
+      expect(find.text(_failedMessage), findsNothing);
+      expect(find.text(_notSavedMessage), findsNothing);
+      expect(page.commitStore.entry, isNull);
+      expect(page.controllerAlive, isFalse);
+    });
 
-  await tester.pumpWidget(
-    routerApp(
-      router: router,
-      overrides: [
-        ..._eatServiceOverrides(user: user, commitStore: commitStore),
-        authStateChangesProvider.overrideWith(
-          (ref) => Stream<User?>.value(user),
-        ),
-      ],
-    ),
-  );
-  await tester.tap(find.text('eat'));
-  await tester.pumpAndSettle();
-  opened.page = tester.widget(find.byType(CalorieEntryEditorPage));
-  return opened;
+    testWidgets('returns false when the list shows no stock of the item', (
+      tester,
+    ) async {
+      final item = _amountItemWithNutrition();
+      final page = await _EatPage.pump(
+        tester,
+        item: item,
+        request: _gramRequest(250),
+        start: _Start.startEat,
+        shown: [item.copyWith(currentAmount: 0)],
+        listLoaded: true,
+      );
+
+      await page.eat(tester);
+
+      expect(page.results, [false]);
+      expect(find.text(_failedMessage), findsNothing);
+      expect(page.commitStore.entry, isNull);
+    });
+
+    testWidgets('reads the stock from the Vorrat while the list has not '
+        'loaded', (tester) async {
+      final page = await _EatPage.pump(
+        tester,
+        item: _pack(325),
+        shown: [_pack(100)],
+        request: _gramRequest(200),
+        start: _Start.startEat,
+        commitStore: _RecordingCommitStore(takesStock: true),
+      );
+
+      await page.eat(tester);
+
+      expect(page.results, [true]);
+      expect(page.commitStore.pendingConsumption?.amount, 100);
+    });
+
+    testWidgets('returns false and eats nothing when the page is gone during '
+        'the stock read', (tester) async {
+      final page = await _EatPage.pump(
+        tester,
+        item: _amountItemWithNutrition(),
+        request: _gramRequest(250),
+        start: _Start.startEat,
+      );
+      page.vorrat.readGate = Completer<void>();
+
+      await page.eatAndLeave(tester);
+      page.vorrat.readGate!.complete();
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(page.results, [false]);
+      expect(page.commitStore.entry, isNull);
+      expect(page.controllerAlive, isFalse);
+    });
+
+    testWidgets('returns false and eats nothing when the read of the Vorrat '
+        'throws', (tester) async {
+      final page = await _EatPage.pump(
+        tester,
+        item: _amountItemWithNutrition(),
+        request: _gramRequest(250),
+        start: _Start.startEat,
+      );
+      page.vorrat.readGate = Completer<void>();
+
+      await tester.tap(find.text('eat'));
+      await tester.pump();
+      page.vorrat.readGate!.completeError(StateError('read failed'));
+      await tester.pumpAndSettle();
+
+      expect(page.results, [false]);
+      expect(page.commitStore.entry, isNull);
+    });
+
+    testWidgets('returns true and shows one failure when the eat throws', (
+      tester,
+    ) async {
+      final page = await _EatPage.pump(
+        tester,
+        item: _portionItemWithNutrition(),
+        request: _throwingRequest(),
+        start: _Start.startEat,
+      );
+
+      await page.eat(tester);
+
+      expect(page.results, [true]);
+      expect(find.text(_failedMessage), findsOneWidget);
+      expect(page.commitStore.entry, isNull);
+      expect(page.controllerAlive, isFalse);
+    });
+
+    testWidgets('waits for a direct save and returns true', (tester) async {
+      final page = await _EatPage.pump(
+        tester,
+        item: _amountItemWithNutrition(),
+        request: _gramRequest(250),
+        start: _Start.startEat,
+      );
+
+      await page.eat(tester);
+
+      expect(page.results, [true]);
+      expect(page.commitStore.entry?.consumedAmount, 250);
+      expect(find.text(_eatenMessage), findsOneWidget);
+      expect(page.committedStockReleased, isTrue);
+    });
+
+    testWidgets('returns true while the calorie editor runs alone', (
+      tester,
+    ) async {
+      final page = await _EatPage.pump(
+        tester,
+        item: _amountItemWithNutrition(),
+        request: _editorRequest(),
+        start: _Start.startEat,
+      );
+
+      await page.eat(tester);
+
+      expect(page.results, [true]);
+      expect(find.byType(CalorieEntryEditorPage), findsOneWidget);
+      expect(page.controllerAlive, isTrue);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(page.commitStore.entry, isNull);
+      expect(page.controllerAlive, isFalse);
+    });
+
+    testWidgets('caps the eat at the item the list shows', (tester) async {
+      // The caller holds 325 g, the list shows 100 g.
+      final page = await _EatPage.pump(
+        tester,
+        item: _pack(325),
+        shown: [_pack(100)],
+        request: _gramRequest(200),
+        start: _Start.startEat,
+        commitStore: _RecordingCommitStore(takesStock: true),
+        listLoaded: true,
+      );
+
+      await page.eat(tester);
+
+      expect(page.results, [true]);
+      expect(page.commitStore.pendingConsumption?.amount, 100);
+      expect(page.commitStore.entry?.sourceInventoryAmountToRestore, 100);
+      expect(find.text(_eatenMessage), findsOneWidget);
+    });
+
+    testWidgets('a page that is gone while the write is open still saves '
+        'the eat and keeps nothing reserved', (tester) async {
+      final gate = Completer<void>();
+      final page = await _EatPage.pump(
+        tester,
+        item: _amountItemWithNutrition(),
+        request: _gramRequest(250),
+        start: _Start.startEat,
+        commitStore: _RecordingCommitStore(gate: gate.future),
+      );
+
+      await page.eatAndLeave(tester);
+      gate.complete();
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(page.results, [true]);
+      expect(page.commitStore.entry?.consumedAmount, 250);
+      expect(page.committedStockReleased, isTrue);
+    });
+  });
+
+  group('the manual-add eat', () {
+    testWidgets('shows one failure and returns false when the list lacks the '
+        'item', (tester) async {
+      final page = await _EatPage.pump(
+        tester,
+        item: _amountItemWithNutrition(),
+        request: _gramRequest(250),
+        start: _Start.manualAdd,
+        listLoaded: true,
+        shown: const [],
+      );
+
+      await page.eat(tester);
+
+      expect(page.results, [false]);
+      expect(find.text(_failedMessage), findsOneWidget);
+      expect(page.commitStore.entry, isNull);
+      expect(page.controllerAlive, isFalse);
+    });
+
+    testWidgets('eats at most what the list shows', (tester) async {
+      final page = await _EatPage.pump(
+        tester,
+        item: _pack(325),
+        shown: [_pack(100)],
+        request: _gramRequest(200),
+        start: _Start.manualAdd,
+        listLoaded: true,
+        commitStore: _RecordingCommitStore(takesStock: true),
+      );
+
+      await page.eat(tester);
+
+      expect(page.results, [true]);
+      expect(page.commitStore.pendingConsumption?.amount, 100);
+      expect(find.text(_eatenMessage), findsOneWidget);
+    });
+
+    testWidgets('a page that is gone while the list loads eats nothing and '
+        'returns false', (tester) async {
+      final gate = Completer<void>();
+      final page = await _EatPage.pump(
+        tester,
+        item: _amountItemWithNutrition(),
+        request: _gramRequest(250),
+        start: _Start.manualAdd,
+        listLoaded: true,
+        listGate: gate.future,
+      );
+
+      await page.eatAndLeave(tester);
+      gate.complete();
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(page.results, [false]);
+      expect(page.commitStore.entry, isNull);
+      expect(page.controllerAlive, isFalse);
+    });
+  });
+
+  group('the low-stock question', () {
+    testWidgets('comes when the eat takes the food down to a quarter of a '
+        'pack', (tester) async {
+      final page = await _EatPage.pump(
+        tester,
+        item: _pack(325),
+        request: _gramRequest(200),
+        start: _Start.startEat,
+        commitStore: _RecordingCommitStore(takesStock: true),
+      );
+
+      await page.eat(tester);
+
+      expect(page.commitStore.pendingConsumption?.amount, 200);
+      expect(find.byKey(inventoryLowStockAddKey), findsOneWidget);
+    });
+
+    testWidgets('gets the amount the stock gave, not the amount asked for', (
+      tester,
+    ) async {
+      // The list shows 100 g, the caller holds 325 g and asks for 200 g.
+      final page = await _EatPage.pump(
+        tester,
+        item: _pack(325),
+        shown: [_pack(100)],
+        request: _gramRequest(200),
+        start: _Start.startEat,
+        commitStore: _RecordingCommitStore(takesStock: true),
+      );
+
+      await page.eat(tester);
+
+      expect(page.commitStore.pendingConsumption?.amount, 100);
+      // The pack was low before the eat, so the eat is no news.
+      expect(find.byKey(inventoryLowStockAddKey), findsNothing);
+    });
+  });
 }

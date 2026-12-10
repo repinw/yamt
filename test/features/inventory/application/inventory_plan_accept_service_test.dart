@@ -6,11 +6,10 @@ import 'package:yamt/features/calories/application/calorie_entry_saver.dart';
 import 'package:yamt/features/calories/data/planned_entry_repository.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/domain/calorie_entry_delete_result.dart';
+import 'package:yamt/features/inventory/application/inventory_calorie_bridge_flow.dart';
 import 'package:yamt/features/inventory/application/inventory_eat_service.dart';
 import 'package:yamt/features/inventory/application/'
     'inventory_entry_delete_service.dart';
-import 'package:yamt/features/inventory/application/'
-    'inventory_pending_consumption_store.dart';
 import 'package:yamt/features/inventory/application/'
     'inventory_plan_accept_service.dart';
 import 'package:yamt/features/inventory/application/'
@@ -20,7 +19,6 @@ import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_eat_outcome.dart';
 import 'package:yamt/features/inventory/domain/inventory_exceptions.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
-import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_eat_request.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_component.dart';
@@ -29,8 +27,6 @@ import 'package:yamt/features/inventory/domain/recipe_estimate.dart';
 import '../../calories/support/fake_planned_entry_repository.dart';
 
 class _MockEatService extends Mock implements InventoryEatService;
-
-class _MockPendings extends Mock implements InventoryPendingConsumptionStore;
 
 class _MockQuickEat extends Mock implements InventoryQuickEatApplication;
 
@@ -171,7 +167,6 @@ void main() {
   late FakePlannedEntryRepository plans;
   late _MockTemplates templates;
   late _MockEatService eatService;
-  late _MockPendings pendings;
   late _MockQuickEat quickEat;
   late _MockDeleteService deleter;
   late List<CalorieEntry> saved;
@@ -187,35 +182,22 @@ void main() {
         mealType: MealType.snack,
       ),
     );
-    registerFallbackValue(
-      const PendingInventoryConsumption(id: 'p', itemId: 'i', amount: 1),
-    );
     registerFallbackValue(_meal());
     registerFallbackValue(MealType.snack);
   });
 
   setUp(() {
     eatService = _MockEatService();
-    pendings = _MockPendings();
     quickEat = _MockQuickEat();
     deleter = _MockDeleteService();
     templates = _MockTemplates();
     saved = [];
-    when(() => pendings.discard(any())).thenAnswer((_) async => true);
-    when(() => pendings.stage(any(), any())).thenAnswer(
-      (invocation) => PendingInventoryConsumption(
-        id: 'pending-1',
-        itemId: (invocation.positionalArguments[0] as InventoryItem).id,
-        amount: invocation.positionalArguments[1] as int,
-      ),
-    );
     final container = ProviderContainer(
       overrides: [
         plannedEntryRepositoryProvider.overrideWithValue(
           plans = FakePlannedEntryRepository(plans: [_itemPlan(), _mealPlan()]),
         ),
         inventoryEatServiceProvider.overrideWithValue(eatService),
-        inventoryPendingConsumptionStoreProvider.overrideWithValue(pendings),
         inventoryQuickEatApplicationProvider.overrideWithValue(quickEat),
         inventoryEntryDeleteServiceProvider.overrideWithValue(deleter),
         preparedMealTemplateRepositoryProvider.overrideWithValue(templates),
@@ -233,17 +215,22 @@ void main() {
     service = container.read(inventoryPlanAcceptServiceProvider);
   });
 
-  void logsWithStock() {
+  /// The eat service logs what is asked, or only [taken] of it when the
+  /// stock runs low.
+  void logsWithStock({int? taken}) {
     when(
-      () => eatService.log(
+      () => eatService.eat(
         item: any(named: 'item'),
         request: any(named: 'request'),
-        pending: any(named: 'pending'),
       ),
-    ).thenAnswer(
-      (invocation) async =>
-          InventoryEatLogged(_itemPlan().copyWith(id: 'entry-1')),
-    );
+    ).thenAnswer((invocation) async {
+      final request =
+          invocation.namedArguments[#request] as InventoryItemEatRequest;
+      return InventoryEatLogged(
+        _itemPlan().copyWith(id: 'entry-1'),
+        takenAmount: taken ?? request.inventoryAmount,
+      );
+    });
   }
 
   test('eats an item plan from the opened pack and drops the plan', () async {
@@ -262,16 +249,15 @@ void main() {
     expect(result.entry.id, 'entry-1');
     expect(result.missedStock, isFalse);
     expect(plans.plans.map((plan) => plan.id), ['plan-2']);
-    verify(() => pendings.stage(opened, 60)).called(1);
     final request =
         verify(
-              () => eatService.log(
+              () => eatService.eat(
                 item: opened,
                 request: captureAny(named: 'request'),
-                pending: any(named: 'pending'),
               ),
             ).captured.single
             as InventoryItemEatRequest;
+    expect(request.inventoryAmount, 60);
     expect(request.loggedAt, _planDay);
     expect(request.mealType, MealType.breakfast);
     expect(request.isPlan, isFalse);
@@ -288,7 +274,12 @@ void main() {
     expect(saved.single.sourceInventoryItemId, isNull);
     expect(saved.single.sourceInventoryAmountToRestore, isNull);
     expect(plans.plans.map((plan) => plan.id), ['plan-2']);
-    verifyNever(() => pendings.stage(any(), any()));
+    verifyNever(
+      () => eatService.eat(
+        item: any(named: 'item'),
+        request: any(named: 'request'),
+      ),
+    );
   });
 
   test('an older plan without its amount takes the eaten grams', () async {
@@ -300,7 +291,15 @@ void main() {
       meals: const [],
     );
 
-    verify(() => pendings.stage(any(), 60)).called(1);
+    final request =
+        verify(
+              () => eatService.eat(
+                item: any(named: 'item'),
+                request: captureAny(named: 'request'),
+              ),
+            ).captured.single
+            as InventoryItemEatRequest;
+    expect(request.inventoryAmount, 60);
   });
 
   test('eats a meal plan from the meal portions', () async {
@@ -424,7 +423,12 @@ void main() {
     expect(entry.nutritionPending, isFalse);
     expect(entry.bundleSourceTemplateId, 'recipe-1');
     expect(entry.loggedAt, _planDay);
-    verifyNever(() => pendings.stage(any(), any()));
+    verifyNever(
+      () => eatService.eat(
+        item: any(named: 'item'),
+        request: any(named: 'request'),
+      ),
+    );
   });
 
   test('a recipe reminder takes the best match of an ingredient without a '
@@ -469,7 +473,12 @@ void main() {
     expect(entry.nutritionPending, isFalse);
     expect(entry.nutritionEstimated, isTrue);
     expect(entry.bundleSourceTemplateId, 'recipe-1');
-    verifyNever(() => pendings.stage(any(), any()));
+    verifyNever(
+      () => eatService.eat(
+        item: any(named: 'item'),
+        request: any(named: 'request'),
+      ),
+    );
   });
 
   test('an estimated plan takes the Vorrat values once its ingredients have '
@@ -596,12 +605,11 @@ void main() {
     expect(saved, isEmpty);
   });
 
-  test('a failed eat keeps the plan and releases the stock', () async {
+  test('a failed eat keeps the plan', () async {
     when(
-      () => eatService.log(
+      () => eatService.eat(
         item: any(named: 'item'),
         request: any(named: 'request'),
-        pending: any(named: 'pending'),
       ),
     ).thenAnswer(
       (_) async => const InventoryEatFailed(InventoryEatFailure.notSaved),
@@ -617,8 +625,73 @@ void main() {
     );
 
     expect(plans.plans.map((plan) => plan.id), contains('plan-1'));
-    verify(() => pendings.discard('pending-1')).called(1);
   });
+
+  test('a pack that has no stock left when it is eaten logs without stock '
+      'and says so', () async {
+    when(
+      () => eatService.eat(
+        item: any(named: 'item'),
+        request: any(named: 'request'),
+      ),
+    ).thenAnswer(
+      (_) async => const InventoryEatFailed(InventoryEatFailure.noStock),
+    );
+
+    final result = await service.accept(
+      _itemPlan(),
+      items: [_oats(id: 'oats-1')],
+      meals: const [],
+    );
+
+    expect(result.missedStock, isTrue);
+    expect(saved.single.sourceInventoryItemId, isNull);
+    expect(saved.single.sourceInventoryAmountToRestore, isNull);
+    expect(plans.plans.map((plan) => plan.id), ['plan-2']);
+  });
+
+  test(
+    'an eat that needs the editor is cancelled and keeps the plan',
+    () async {
+      var cancelled = 0;
+      final oats = _oats(id: 'oats-1');
+      final request = InventoryItemEatRequest(
+        inventoryAmount: 60,
+        loggedAt: _planDay,
+        mealType: MealType.breakfast,
+      );
+      when(
+        () => eatService.eat(
+          item: any(named: 'item'),
+          request: any(named: 'request'),
+        ),
+      ).thenAnswer(
+        (_) async => InventoryEatNeedsEditor(
+          profile: InventoryCalorieBridgeFlow.buildProfileFromInventoryItem(
+            oats,
+          )!,
+          inventoryContext: InventoryCalorieBridgeFlow.buildInventoryContext(
+            item: oats,
+            request: request,
+          ),
+          confirm: (_) => throw UnimplementedError(),
+          cancel: () async => cancelled++,
+        ),
+      );
+
+      await expectLater(
+        service.accept(
+          _itemPlan(),
+          items: [_oats(id: 'oats-1')],
+          meals: const [],
+        ),
+        throwsA(isA<PlanAcceptFailedException>()),
+      );
+
+      expect(cancelled, 1);
+      expect(plans.plans.map((plan) => plan.id), contains('plan-1'));
+    },
+  );
 
   test(
     'undo deletes the entry with its stock and brings the plan back',
@@ -660,7 +733,15 @@ void main() {
       meals: const [],
     );
 
-    verify(() => pendings.stage(any(), 60)).called(1);
+    final request =
+        verify(
+              () => eatService.eat(
+                item: any(named: 'item'),
+                request: captureAny(named: 'request'),
+              ),
+            ).captured.single
+            as InventoryItemEatRequest;
+    expect(request.inventoryAmount, 60);
   });
 
   test('a meal planned in the pot eats the same share once cooked', () async {
@@ -724,19 +805,20 @@ void main() {
     final result = await service.accept(plan, items: [eggs], meals: const []);
 
     expect(result.missedStock, isFalse);
-    verify(() => pendings.stage(eggs, 2)).called(1);
+    final request =
+        verify(
+              () => eatService.eat(
+                item: eggs,
+                request: captureAny(named: 'request'),
+              ),
+            ).captured.single
+            as InventoryItemEatRequest;
+    expect(request.inventoryAmount, 2);
   });
 
   test('a pack with less stock than planned eats it and says so', () async {
-    logsWithStock();
-    // The stage takes at most what the pack has left.
-    when(() => pendings.stage(any(), any())).thenReturn(
-      const PendingInventoryConsumption(
-        id: 'pending-1',
-        itemId: 'oats-1',
-        amount: 20,
-      ),
-    );
+    // The reservation takes at most what the pack has left.
+    logsWithStock(taken: 20);
 
     final result = await service.accept(
       _itemPlan(),

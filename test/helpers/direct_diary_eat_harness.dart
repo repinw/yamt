@@ -492,3 +492,44 @@ Future<void> eatCombinedWithStockItem(
   await tester.tap(find.byKey(const Key('direct_eat_run')));
   await settleDirectEat(tester);
 }
+
+/// The fixed moment [eatCombinedWithMissingItem] logs its meal at.
+final directEatLoggedAt = DateTime(2026, 3, 4, 12);
+
+/// Eats [item], which the Vorrat list does not show, together with the
+/// found food [found] ("Kombinieren").
+Future<void> eatCombinedWithMissingItem(
+  WidgetTester tester,
+  InventoryItem item,
+  InventoryItem found,
+) async {
+  InventoryItemEatRequest request(int amount) => InventoryItemEatRequest(
+    inventoryAmount: amount,
+    loggedAt: directEatLoggedAt,
+    mealType: MealType.lunch,
+  );
+  final pick = (
+    item: found,
+    request: request(50),
+    component: CalorieEntryBundleComponent(
+      name: found.name,
+      amountLabel: '50 g',
+      totalKcal: 150,
+      totalProtein: 8,
+      totalCarbs: 15,
+      totalFat: 6,
+    ),
+    searchResult: eatNowResult(found, 50),
+  );
+  _pending = (context, ref) async {
+    await InventoryCombinedEatFlow.eat(
+      context: context,
+      ref: ref,
+      item: item,
+      request: request(200),
+      picks: [pick],
+    );
+  };
+  await tester.tap(find.byKey(const Key('direct_eat_run')));
+  await settleDirectEat(tester);
+}

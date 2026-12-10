@@ -17,8 +17,6 @@ import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/presentation/calorie_entry_editor_page.dart';
 import 'package:yamt/features/inventory/application/'
     'global_food_item_matcher.dart';
-import 'package:yamt/features/inventory/application/inventory_items.dart';
-import 'package:yamt/features/inventory/application/inventory_pending_consumption_store.dart';
 import 'package:yamt/features/inventory/data/global_food_item_repository.dart';
 import 'package:yamt/features/inventory/data/'
     'inventory_calorie_entry_commit_store.dart';
@@ -58,7 +56,6 @@ import 'package:yamt/features/shoppinglist/data/shopping_list_repository.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-import '../../../helpers/fake_vorrat_lists.dart';
 import '../../../helpers/inventory_item_whole_list_writes.dart';
 import '../../calories/support/fake_calories_repositories.dart';
 import '../../shoppinglist/support/fake_shopping_list_repository.dart';
@@ -198,10 +195,13 @@ class _RecordingOffProductSearchRepository
 }
 
 class _RecordingCommitStore implements InventoryCalorieEntryCommitStore {
-  new({this.calorieLog});
+  new({this.calorieLog, this.gate});
 
   /// Where committed entries land, so a later delete finds them.
   final FakeCalorieLogRepository? calorieLog;
+
+  /// Holds the write open until it completes, when set.
+  final Future<void>? gate;
   PendingInventoryConsumption? pendingConsumption;
   List<PendingInventoryConsumption>? pendingConsumptions;
   CalorieEntry? entry;
@@ -214,6 +214,7 @@ class _RecordingCommitStore implements InventoryCalorieEntryCommitStore {
   }) async {
     this.entry = entry;
     this.pendingConsumptions = pendingConsumptions;
+    await gate;
     pendingConsumption = pendingConsumptions.length == 1
         ? pendingConsumptions.single
         : null;
@@ -290,7 +291,7 @@ class _RecordingPreparedMealRepository implements PreparedMealRepository {
 }
 
 /// Fakes the repositories the eat service writes to, signed in.
-List<Override> _eatServiceOverrides() {
+List<Override> _eatServiceOverrides({_RecordingCommitStore? commitStore}) {
   final auth = _MockFirebaseAuth();
   final user = _MockUser();
   when(() => user.uid).thenReturn('user-1');
@@ -301,66 +302,9 @@ List<Override> _eatServiceOverrides() {
     firebaseAuthProvider.overrideWithValue(auth),
     calorieLogRepositoryProvider.overrideWithValue(calorieLog),
     inventoryCalorieEntryCommitStoreProvider.overrideWithValue(
-      _RecordingCommitStore(),
+      commitStore ?? _RecordingCommitStore(),
     ),
   ];
-}
-
-/// The real store a fake controller staged into, and what it reserved.
-class _StageRecord {
-  InventoryPendingConsumptionStore? store;
-  PendingInventoryConsumption? pending;
-
-  /// Whether the reservation is gone from the store again.
-  bool get isReleased => store!.pendingConsumptionById(pending!.id) == null;
-}
-
-class _DelayedStageInventoryItemsController extends InventoryItemsController {
-  new({
-    required this._initialItems,
-    required this._waitForStage,
-    this.onStageStarted,
-  });
-
-  final List<InventoryItem> _initialItems;
-  final Future<void> Function() _waitForStage;
-  final VoidCallback? onStageStarted;
-
-  /// The real store and what this controller reserved in it.
-  final record = _StageRecord();
-
-  @override
-  Future<PendingInventoryConsumption?> stagePendingConsumption(
-    String itemId,
-    int amount,
-  ) async {
-    final store = ref.read(inventoryPendingConsumptionStoreProvider);
-    record.store = store;
-    onStageStarted?.call();
-    await _waitForStage();
-    final item = _initialItems.firstWhere((item) => item.id == itemId);
-    return record.pending = store.stage(item, amount);
-  }
-}
-
-class _RecordingInventoryItemsController extends InventoryItemsController {
-  new({required this._initialItems});
-
-  final List<InventoryItem> _initialItems;
-
-  /// The real store and what this controller reserved in it.
-  final record = _StageRecord();
-
-  @override
-  Future<PendingInventoryConsumption?> stagePendingConsumption(
-    String itemId,
-    int amount,
-  ) async {
-    final store = ref.read(inventoryPendingConsumptionStoreProvider);
-    record.store = store;
-    final item = _initialItems.firstWhere((item) => item.id == itemId);
-    return record.pending = store.stage(item, amount);
-  }
 }
 
 InventoryItem _item(
@@ -2047,28 +1991,21 @@ void main() {
   });
 
   testWidgets(
-    'eat action with missing local nutrition discards pending consumption '
-    'and shows feedback',
+    'eat action with missing local nutrition shows feedback and saves '
+    'nothing',
     (tester) async {
       final repository = _FakeFridgeItemRepository(
-        onReadAll: () async => const <InventoryItem>[],
+        onReadAll: () async => <InventoryItem>[
+          _amountItemWithoutNutrition('a'),
+        ],
       );
-      final items = <InventoryItem>[_amountItemWithoutNutrition('a')];
-      final controller = _RecordingInventoryItemsController(
-        initialItems: items,
-      );
+      final commitStore = _RecordingCommitStore();
       addTearDown(repository.dispose);
 
       await _pumpTestApp(
         tester,
         repository,
-        overrides: <Override>[
-          ..._eatServiceOverrides(),
-          inventoryItemsProvider.overrideWith(
-            () => FakeInventoryItems.value(items),
-          ),
-          inventoryItemsControllerProvider.overrideWith(() => controller),
-        ],
+        overrides: _eatServiceOverrides(commitStore: commitStore),
       );
       await tester.pumpAndSettle();
 
@@ -2080,45 +2017,27 @@ void main() {
 
       await _tapAmountDialogConfirm(tester);
 
-      expect(controller.record.isReleased, isTrue);
+      expect(commitStore.entry, isNull);
       expect(find.text('Action failed. Please try again.'), findsOneWidget);
     },
   );
 
-  testWidgets('unmount during staged eat discards pending consumption', (
-    tester,
-  ) async {
+  testWidgets('unmount during the eat still saves it', (tester) async {
     final repository = _FakeFridgeItemRepository(
-      onReadAll: () async => const <InventoryItem>[],
+      onReadAll: () async => <InventoryItem>[_itemWithNutrition('a')],
     );
-    final stageCompleter = Completer<void>();
-    final stageStartedCompleter = Completer<void>();
-    final items = <InventoryItem>[_item('a', quantity: 3, initialQuantity: 3)];
-    final controller = _DelayedStageInventoryItemsController(
-      initialItems: items,
-      waitForStage: () => stageCompleter.future,
-      onStageStarted: () {
-        if (!stageStartedCompleter.isCompleted) {
-          stageStartedCompleter.complete();
-        }
-      },
-    );
+    final gate = Completer<void>();
+    final commitStore = _RecordingCommitStore(gate: gate.future);
     addTearDown(repository.dispose);
 
     await _pumpTestApp(
       tester,
       repository,
-      overrides: <Override>[
-        inventoryItemsProvider.overrideWith(
-          () => FakeInventoryItems.value(items),
-        ),
-        inventoryItemsControllerProvider.overrideWith(() => controller),
-      ],
+      overrides: _eatServiceOverrides(commitStore: commitStore),
     );
     await tester.pumpAndSettle();
 
     await _openItemHub(tester);
-    // One piece of 100 g: the count wheel starts at one.
     await tester.enterText(
       find.byKey(const Key('eat_page_amount_field')),
       '100',
@@ -2130,17 +2049,18 @@ void main() {
     await tester.ensureVisible(confirmButton);
     await tester.tap(confirmButton);
     await tester.pumpAndSettle();
-    await tester.pump();
-    expect(stageStartedCompleter.isCompleted, isTrue);
+    // The write is open: the eat has reserved its stock and waits.
+    expect(commitStore.entry, isNotNull);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
-
-    stageCompleter.complete();
+    gate.complete();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
-    expect(controller.record.isReleased, isTrue);
+    expect(tester.takeException(), isNull);
+    expect(commitStore.entry?.consumedAmount, 100);
+    expect(commitStore.pendingConsumption?.amount, 100);
   });
 
   testWidgets('item hub puts an available item on the shopping list', (
