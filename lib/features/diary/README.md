@@ -26,7 +26,12 @@ check-in composition.
 - `presentation/widgets/diary_meals_section.dart` owns the meals logged on the
   selected day. Identical foods in one meal are
   merged into one row (`domain/diary_meal_entry_group.dart`) that expands to
-  its single entries. Rows that open one entry tag their image with
+  its single entries. A row that stands for several entries shows their count
+  as a badge on its image and a small arrow right after its name. The macro
+  line of every entry row (logged, planned, sub row) is E, K and F in fixed
+  columns with whole grams; its text size stops at scale 1.3. The tiles'
+  stable keys live in `diary_meals_section_keys.dart`
+  (`DiaryMealsSectionKeys`). Rows that open one entry tag their image with
   `HeroTags.loggedEntryImage`, so it flies into the entry details page.
   An entry with `nutritionEstimated` (a plan counted from a recipe's AI
   estimate) shows "≈ … kcal"; a group is estimated when any entry is.
