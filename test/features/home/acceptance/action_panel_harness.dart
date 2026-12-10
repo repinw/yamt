@@ -2,14 +2,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
+import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/diary/presentation/widgets/'
     'diary_quick_eat_actions.dart';
 import 'package:yamt/features/home/presentation/widgets/home_action_panel.dart';
 import 'package:yamt/features/home/presentation/widgets/inventory_add_actions.dart';
 import 'package:yamt/features/scanner/data/receipt_ai_repository.dart';
+import 'package:yamt/features/scanner/data/receipt_draft_repository.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../scanner/fakes/fake_receipt_ai_repository.dart';
+import '../../scanner/fakes/fake_user_changes_auth.dart';
+import '../../scanner/fakes/in_memory_draft_repository.dart';
 
 /// The action panel of the Vorrat tab ("Hinzufügen") and of the Tagebuch tab
 /// ("Essen") is the panel that HomePage builds from these two public action
@@ -27,6 +31,8 @@ Future<void> openActionPanel(WidgetTester tester, HomeTabPanel tab) async {
         receiptAiRepositoryProvider.overrideWithValue(
           FakeReceiptAiRepository(),
         ),
+        receiptDraftRepositoryProvider.overrideWithValue(InMemoryDraftStore()),
+        firebaseAuthProvider.overrideWithValue(FakeUserChangesAuth('u1')),
       ],
       child: MaterialApp(
         locale: const Locale('de'),
