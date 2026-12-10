@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
@@ -102,11 +104,13 @@ class _ReceiptReviewPageState extends ConsumerState<ReceiptReviewPage> {
             ),
           ),
           if (state.saveFailed)
-            ReceiptSaveErrorBanner(onRetry: _notifier.saveReceipt),
+            ReceiptSaveErrorBanner(
+              onRetry: () => unawaited(_notifier.saveReceipt()),
+            ),
           ReceiptReviewBottomBar(
             receipt: receipt,
             isSaving: state.isSaving,
-            onSave: _notifier.saveReceipt,
+            onSave: () => unawaited(_notifier.saveReceipt()),
           ),
         ],
       ),

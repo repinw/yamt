@@ -57,7 +57,7 @@ final class ReceiptAnalysisControllerProvider
 }
 
 String _$receiptAnalysisControllerHash() =>
-    r'1c889b71ba895556102b316512dd8c1db46e18a2';
+    r'b9d74f6dc3774674412d03f666298ad713e6a3d1';
 
 /// The receipt analyses of this app run, by draft id: which ones run, and
 /// which ones ended and wait for the cook's answer in the bar. Nothing is

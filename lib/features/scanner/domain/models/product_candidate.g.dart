@@ -10,6 +10,7 @@ _ProductCandidate _$ProductCandidateFromJson(Map<String, dynamic> json) {
   $checkKeys(
     json,
     requiredKeys: const ['confidence', 'source', 'requiresPersistence'],
+    disallowNullValues: const ['confidence', 'source', 'requiresPersistence'],
   );
   return _ProductCandidate(
     id: json['id'] as String,

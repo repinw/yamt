@@ -36,13 +36,17 @@ abstract class ScannedReceipt with _$ScannedReceipt {
     String? sourceMimeType,
 
     /// Overall OCR / parsing confidence score (0.0 to 1.0).
-    @JsonKey(required: true) @Default(1.0) double confidenceScore,
+    @JsonKey(required: true, disallowNullValue: true)
+    @Default(1.0)
+    double confidenceScore,
 
     /// Currency (default: 'EUR').
-    @JsonKey(required: true) @Default('EUR') String currency,
+    @JsonKey(required: true, disallowNullValue: true)
+    @Default('EUR')
+    String currency,
 
     /// All line items extracted from the receipt.
-    @JsonKey(required: true)
+    @JsonKey(required: true, disallowNullValue: true)
     @Default(<ReceiptLineItem>[])
     List<ReceiptLineItem> items,
   }) = _ScannedReceipt;

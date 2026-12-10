@@ -27,9 +27,9 @@ mixin _$ScannedReceipt {
 /// to its own copies; the stored JSON does not hold them.
 @JsonKey(includeFromJson: false, includeToJson: false) List<String> get sourceFilePaths;/// MIME type of the original receipts (e.g. 'image/jpeg' or 'application/pdf').
  String? get sourceMimeType;/// Overall OCR / parsing confidence score (0.0 to 1.0).
-@JsonKey(required: true) double get confidenceScore;/// Currency (default: 'EUR').
-@JsonKey(required: true) String get currency;/// All line items extracted from the receipt.
-@JsonKey(required: true) List<ReceiptLineItem> get items;
+@JsonKey(required: true, disallowNullValue: true) double get confidenceScore;/// Currency (default: 'EUR').
+@JsonKey(required: true, disallowNullValue: true) String get currency;/// All line items extracted from the receipt.
+@JsonKey(required: true, disallowNullValue: true) List<ReceiptLineItem> get items;
 /// Create a copy of ScannedReceipt
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -67,7 +67,7 @@ abstract mixin class $ScannedReceiptCopyWith<$Res>  {
   factory $ScannedReceiptCopyWith(ScannedReceipt value, $Res Function(ScannedReceipt) _then) = _$ScannedReceiptCopyWithImpl;
 @useResult
 $Res call({
- String id,@JsonKey(includeFromJson: false, includeToJson: false) String? draftId, String? storeName, DateTime? dateTime, double? printedTotal,@JsonKey(includeFromJson: false, includeToJson: false) List<String> sourceFilePaths, String? sourceMimeType,@JsonKey(required: true) double confidenceScore,@JsonKey(required: true) String currency,@JsonKey(required: true) List<ReceiptLineItem> items
+ String id,@JsonKey(includeFromJson: false, includeToJson: false) String? draftId, String? storeName, DateTime? dateTime, double? printedTotal,@JsonKey(includeFromJson: false, includeToJson: false) List<String> sourceFilePaths, String? sourceMimeType,@JsonKey(required: true, disallowNullValue: true) double confidenceScore,@JsonKey(required: true, disallowNullValue: true) String currency,@JsonKey(required: true, disallowNullValue: true) List<ReceiptLineItem> items
 });
 
 
@@ -181,7 +181,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id, @JsonKey(includeFromJson: false, includeToJson: false)  String? draftId,  String? storeName,  DateTime? dateTime,  double? printedTotal, @JsonKey(includeFromJson: false, includeToJson: false)  List<String> sourceFilePaths,  String? sourceMimeType, @JsonKey(required: true)  double confidenceScore, @JsonKey(required: true)  String currency, @JsonKey(required: true)  List<ReceiptLineItem> items)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id, @JsonKey(includeFromJson: false, includeToJson: false)  String? draftId,  String? storeName,  DateTime? dateTime,  double? printedTotal, @JsonKey(includeFromJson: false, includeToJson: false)  List<String> sourceFilePaths,  String? sourceMimeType, @JsonKey(required: true, disallowNullValue: true)  double confidenceScore, @JsonKey(required: true, disallowNullValue: true)  String currency, @JsonKey(required: true, disallowNullValue: true)  List<ReceiptLineItem> items)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ScannedReceipt() when $default != null:
 return $default(_that.id,_that.draftId,_that.storeName,_that.dateTime,_that.printedTotal,_that.sourceFilePaths,_that.sourceMimeType,_that.confidenceScore,_that.currency,_that.items);case _:
@@ -202,7 +202,7 @@ return $default(_that.id,_that.draftId,_that.storeName,_that.dateTime,_that.prin
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id, @JsonKey(includeFromJson: false, includeToJson: false)  String? draftId,  String? storeName,  DateTime? dateTime,  double? printedTotal, @JsonKey(includeFromJson: false, includeToJson: false)  List<String> sourceFilePaths,  String? sourceMimeType, @JsonKey(required: true)  double confidenceScore, @JsonKey(required: true)  String currency, @JsonKey(required: true)  List<ReceiptLineItem> items)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id, @JsonKey(includeFromJson: false, includeToJson: false)  String? draftId,  String? storeName,  DateTime? dateTime,  double? printedTotal, @JsonKey(includeFromJson: false, includeToJson: false)  List<String> sourceFilePaths,  String? sourceMimeType, @JsonKey(required: true, disallowNullValue: true)  double confidenceScore, @JsonKey(required: true, disallowNullValue: true)  String currency, @JsonKey(required: true, disallowNullValue: true)  List<ReceiptLineItem> items)  $default,) {final _that = this;
 switch (_that) {
 case _ScannedReceipt():
 return $default(_that.id,_that.draftId,_that.storeName,_that.dateTime,_that.printedTotal,_that.sourceFilePaths,_that.sourceMimeType,_that.confidenceScore,_that.currency,_that.items);case _:
@@ -222,7 +222,7 @@ return $default(_that.id,_that.draftId,_that.storeName,_that.dateTime,_that.prin
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id, @JsonKey(includeFromJson: false, includeToJson: false)  String? draftId,  String? storeName,  DateTime? dateTime,  double? printedTotal, @JsonKey(includeFromJson: false, includeToJson: false)  List<String> sourceFilePaths,  String? sourceMimeType, @JsonKey(required: true)  double confidenceScore, @JsonKey(required: true)  String currency, @JsonKey(required: true)  List<ReceiptLineItem> items)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id, @JsonKey(includeFromJson: false, includeToJson: false)  String? draftId,  String? storeName,  DateTime? dateTime,  double? printedTotal, @JsonKey(includeFromJson: false, includeToJson: false)  List<String> sourceFilePaths,  String? sourceMimeType, @JsonKey(required: true, disallowNullValue: true)  double confidenceScore, @JsonKey(required: true, disallowNullValue: true)  String currency, @JsonKey(required: true, disallowNullValue: true)  List<ReceiptLineItem> items)?  $default,) {final _that = this;
 switch (_that) {
 case _ScannedReceipt() when $default != null:
 return $default(_that.id,_that.draftId,_that.storeName,_that.dateTime,_that.printedTotal,_that.sourceFilePaths,_that.sourceMimeType,_that.confidenceScore,_that.currency,_that.items);case _:
@@ -237,7 +237,7 @@ return $default(_that.id,_that.draftId,_that.storeName,_that.dateTime,_that.prin
 @JsonSerializable()
 
 class _ScannedReceipt extends ScannedReceipt {
-  const _ScannedReceipt({required this.id, @JsonKey(includeFromJson: false, includeToJson: false) this.draftId, this.storeName, this.dateTime, this.printedTotal, @JsonKey(includeFromJson: false, includeToJson: false)  List<String> sourceFilePaths = const <String>[], this.sourceMimeType, @JsonKey(required: true) this.confidenceScore = 1.0, @JsonKey(required: true) this.currency = 'EUR', @JsonKey(required: true)  List<ReceiptLineItem> items = const <ReceiptLineItem>[]}): _sourceFilePaths = sourceFilePaths,_items = items,super._();
+  const _ScannedReceipt({required this.id, @JsonKey(includeFromJson: false, includeToJson: false) this.draftId, this.storeName, this.dateTime, this.printedTotal, @JsonKey(includeFromJson: false, includeToJson: false)  List<String> sourceFilePaths = const <String>[], this.sourceMimeType, @JsonKey(required: true, disallowNullValue: true) this.confidenceScore = 1.0, @JsonKey(required: true, disallowNullValue: true) this.currency = 'EUR', @JsonKey(required: true, disallowNullValue: true)  List<ReceiptLineItem> items = const <ReceiptLineItem>[]}): _sourceFilePaths = sourceFilePaths,_items = items,super._();
   factory _ScannedReceipt.fromJson(Map<String, dynamic> json) => _$ScannedReceiptFromJson(json);
 
 /// Unique ID for this scan session.
@@ -267,13 +267,13 @@ class _ScannedReceipt extends ScannedReceipt {
 /// MIME type of the original receipts (e.g. 'image/jpeg' or 'application/pdf').
 @override final  String? sourceMimeType;
 /// Overall OCR / parsing confidence score (0.0 to 1.0).
-@override@JsonKey(required: true) final  double confidenceScore;
+@override@JsonKey(required: true, disallowNullValue: true) final  double confidenceScore;
 /// Currency (default: 'EUR').
-@override@JsonKey(required: true) final  String currency;
+@override@JsonKey(required: true, disallowNullValue: true) final  String currency;
 /// All line items extracted from the receipt.
  final  List<ReceiptLineItem> _items;
 /// All line items extracted from the receipt.
-@override@JsonKey(required: true) List<ReceiptLineItem> get items {
+@override@JsonKey(required: true, disallowNullValue: true) List<ReceiptLineItem> get items {
   if (_items is EqualUnmodifiableListView) return _items;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableListView(_items);
@@ -315,7 +315,7 @@ abstract mixin class _$ScannedReceiptCopyWith<$Res> implements $ScannedReceiptCo
   factory _$ScannedReceiptCopyWith(_ScannedReceipt value, $Res Function(_ScannedReceipt) _then) = __$ScannedReceiptCopyWithImpl;
 @override @useResult
 $Res call({
- String id,@JsonKey(includeFromJson: false, includeToJson: false) String? draftId, String? storeName, DateTime? dateTime, double? printedTotal,@JsonKey(includeFromJson: false, includeToJson: false) List<String> sourceFilePaths, String? sourceMimeType,@JsonKey(required: true) double confidenceScore,@JsonKey(required: true) String currency,@JsonKey(required: true) List<ReceiptLineItem> items
+ String id,@JsonKey(includeFromJson: false, includeToJson: false) String? draftId, String? storeName, DateTime? dateTime, double? printedTotal,@JsonKey(includeFromJson: false, includeToJson: false) List<String> sourceFilePaths, String? sourceMimeType,@JsonKey(required: true, disallowNullValue: true) double confidenceScore,@JsonKey(required: true, disallowNullValue: true) String currency,@JsonKey(required: true, disallowNullValue: true) List<ReceiptLineItem> items
 });
 
 
