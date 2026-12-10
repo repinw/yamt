@@ -261,7 +261,18 @@ Sources used below:
      goes away and no bar shows for analyses started under the previous
      account; their drafts stay with their owner as in E15 (a small gap
      the coordinator decided under the user's rule „Kleinkram entscheidest
-     du selbst“, reported to the user as „Entschieden“).
+     du selbst“, reported to the user as „Entschieden“);
+  9. an older analysis of a draft never speaks for a newer one: when a
+     second analysis of the same draft was started, the end of the first
+     one changes nothing; only the newest analysis brings the bar and the
+     result;
+  10. an unreadable draft (E14) that already put items into the Vorrat by a
+      partial save keeps knowing those items: "Verwerfen" asks about them
+      as in E7, and "Erneut analysieren" is not offered for it, because a
+      new analysis followed by a save would write those items a second time
+      (E11).
+  Points 9 and 10 are small gaps the coordinator decided under the same
+  rule, reported to the user as „Entschieden“.
 
 Standing rules that also hold here: the app never picks a Vorrat product for
 a line by itself (B2, B3); user-facing texts say "wir". The review step's
@@ -316,7 +327,7 @@ and "Verwerfen" during the analysis stops it (decision 2026-12-10 (4)).
 Source: issue ("Fehler bei der KI-Analyse: Die Fotos bleiben erhalten,
 „Erneut analysieren“ ohne neues Fotografieren"; acceptance "erneut
 analysieren mit denselben Fotos"); decision 2026-12-09 (2); decision
-2026-12-10 (3), (4); session decision 2026-12-10 (2), (6).
+2026-12-10 (3), (4); session decision 2026-12-10 (2), (6), (9).
 | Situation                                                  | Expected                                                    |
 | ---------------------------------------------------------- | ----------------------------------------------------------- |
 | The analysis fails (no network, AI error)                  | The draft stays with its photos; "Erneut analysieren" is offered |
@@ -326,6 +337,12 @@ analysieren mit denselben Fotos"); decision 2026-12-09 (2); decision
 | I tap "Verwerfen" while the analysis runs and confirm (E7) | The analysis stops; the draft and its photos are gone; no bar of E20 shows for it |
 | I tap "Verwerfen" while the analysis runs and cancel the question | The draft stays and its analysis goes on |
 | "Erneut analysieren" fails again                           | The draft still stays; the bar „Analyse fehlgeschlagen“ shows again (E20); I can try again |
+| My analysis runs; I sign out and in again (hint „noch nicht analysiert“, E15); I tap "Erneut analysieren"; the first analysis ends before the second | Nothing happens for the first one: no bar, no result kept from it; the hint keeps the loading circle (E19) until the second analysis ends (session decision 2026-12-10 (9)) |
+| … then the second analysis ends                            | Its bar shows (E20); "Beleg öffnen" or "Fortsetzen" opens the second analysis' result |
+| The first analysis fails after the second was started      | Nothing happens for it; no „Analyse fehlgeschlagen“ bar; the second analysis goes on |
+Must not: a bar, the hint or the review step shows the result or the end of
+an older analysis of a draft once a newer one was started (session decision
+2026-12-10 (9)).
 
 ### E5 – Every change in the review step is kept at once
 Source: issue ("Während der Prüfung wird jede Änderung gespeichert";
@@ -394,6 +411,7 @@ Source: issue ("Bewusstes „Verwerfen“ löscht den Entwurf"; acceptance
 | No partial save happened                                         | No question about Vorrat items                               |
 Must not: "Verwerfen" adds anything to the Vorrat. Whether the two questions
 are one dialog or two is not fixed.
+The same holds for a draft that can no longer be read (E14).
 
 ### E8 – A draft never disappears by itself
 Source: decision 2026-12-09 (2); issue (examples under "Problem").
@@ -456,6 +474,8 @@ with existing products.
 | "Bananen" saved; a household member ate from it or changed it                   | Their change stays                                                  |
 | The alias "Bananen Lose MT" → "Bananen" (REWE) written                           | It is not written or counted a second time; the selection feedback for the line is sent once (B7) |
 Phone only: the household-member row as seen on the second account.
+A draft that can no longer be read after a partial save is never analysed
+again, so it cannot be saved a second time (E14).
 
 ### E12 – Several drafts can be open at the same time
 Changed 2026-12-09: how several drafts show settled (decision 2026-12-09
@@ -481,13 +501,26 @@ Phone only: that the same account on a second phone shows no resume hint.
 ### E14 – A stored draft that can no longer be read
 Changed 2026-12-09: the hint's actions settled (decision 2026-12-09 (10)).
 Source: decision 2026-12-09 (2), (10); standing rule "no backward
-compatibility, strict parsing".
+compatibility, strict parsing"; session decision 2026-12-10 (10).
 Given: a draft stored by an older app version that the new version cannot
 read, with its photos still on the phone.
 Then: the draft does not disappear by itself, and no partly read state is
 shown as if it were complete. Its hint offers "Erneut analysieren" (runs the
 analysis again with the kept photos or PDF, as in E4) and "Verwerfen" (as in
 E7).
+Changed 2026-12-10: an unreadable draft after a partial save (session
+decision 2026-12-10 (10)).
+| Unreadable draft                                              | Expected                                                        |
+| ------------------------------------------------------------- | --------------------------------------------------------------- |
+| No partial save happened                                      | The hint offers "Erneut analysieren" and "Verwerfen" (as above) |
+| A partial save had written 3 of its 5 Vorrat items            | The hint offers only "Verwerfen"; no "Erneut analysieren"       |
+| … I tap "Verwerfen"                                           | The app asks first, and asks whether the 3 saved items stay in the Vorrat, exactly as in E7 |
+| … and I choose that they stay                                 | The 3 items stay in the Vorrat; the draft and its files are gone |
+| … and I choose that they go                                   | The 3 items are removed from the Vorrat; the draft and its files are gone |
+Must not: the app loses track of the items a partial save already wrote
+because the rest of the draft cannot be read; "Erneut analysieren" is
+offered for such a draft (a new analysis and a save would write the 3 items
+a second time, against E11).
 
 ### E15 – A draft shows only for the account that made it
 Changed 2026-12-10: bars and running analyses on an account switch (session
@@ -608,6 +641,7 @@ another tab, another page, a sheet, a dialog, the Kochmodus).
 | Two analyses end close together                | Their bars come one after the other: the second shows once the first is closed |
 | The draft was discarded during the analysis (E19) | No bar for it                                                       |
 | The bar of another draft is shown and I act on this draft in the Vorrat | The other draft's bar stays                                 |
+| Two analyses of the same draft run (E4) and the older one ends first | No bar for the older one; the bar comes when the newer one ends, and "Beleg öffnen" opens the newer result (session decision 2026-12-10 (9)) |
 | A bar is shown and I sign out or another account signs in | The bar is gone at once; "Beleg öffnen" can no longer be reached for it (E15) |
 | An analysis started under my account ends after I signed out or another account signed in | No bar shows; the draft stays with me as in E15 |
 Must not: the bar is a dialog or blocks the app; it goes away by itself
