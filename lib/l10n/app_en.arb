@@ -3490,6 +3490,38 @@
   "@receiptReviewResolveOpenItems": {
     "description": "Message shown when a receipt review is finished while items are still open. Asks the user to confirm or ignore each one."
   },
+  "receiptDraftAnalyzing": "Receipt from {date}, {time} is being analyzed…",
+  "@receiptDraftAnalyzing": {
+    "description": "Hint in the bar while the photos of a receipt draft are analyzed in the background, without a blocking dialog. Store name is unknown.",
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "dd.MM.",
+        "isCustomDateFormat": "true"
+      },
+      "time": {
+        "type": "DateTime",
+        "format": "HH:mm",
+        "isCustomDateFormat": "true"
+      }
+    }
+  },
+  "receiptAnalysisDone": "Analysis finished",
+  "@receiptAnalysisDone": {
+    "description": "Title of the bar after a receipt analysis finished successfully."
+  },
+  "receiptAnalysisFailed": "Analysis failed",
+  "@receiptAnalysisFailed": {
+    "description": "Title of the bar after a receipt analysis failed."
+  },
+  "receiptAnalysisOpen": "Open receipt",
+  "@receiptAnalysisOpen": {
+    "description": "Button in the bar after a receipt analysis that opens the receipt review."
+  },
+  "receiptAnalysisLater": "Later",
+  "@receiptAnalysisLater": {
+    "description": "Button in the bar after a receipt analysis that hides the bar and keeps the receipt draft."
+  },
   "recoveryKeyTitle": "Recovery key",
   "recoveryKeyExplanation": "Your diary, weight, and body data are encrypted before they leave this phone. A new phone with the same Google or Apple account usually gets the key automatically. You need this recovery key only when you switch between Android and iPhone or lose your phone. Nobody can recover it for you, not even us.",
   "recoveryKeySaveToPasswordManagerAction": "Save in password manager",

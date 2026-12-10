@@ -5449,6 +5449,31 @@ class AppLocalizationsEn extends AppLocalizations {
       'Please confirm or ignore all open items.';
 
   @override
+  String receiptDraftAnalyzing(DateTime date, DateTime time) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat(
+      'dd.MM.',
+      localeName,
+    );
+    final String dateString = dateDateFormat.format(date);
+    final intl.DateFormat timeDateFormat = intl.DateFormat('HH:mm', localeName);
+    final String timeString = timeDateFormat.format(time);
+
+    return 'Receipt from $dateString, $timeString is being analyzed…';
+  }
+
+  @override
+  String get receiptAnalysisDone => 'Analysis finished';
+
+  @override
+  String get receiptAnalysisFailed => 'Analysis failed';
+
+  @override
+  String get receiptAnalysisOpen => 'Open receipt';
+
+  @override
+  String get receiptAnalysisLater => 'Later';
+
+  @override
   String get recoveryKeyTitle => 'Recovery key';
 
   @override
