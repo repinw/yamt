@@ -1,5 +1,6 @@
 import 'dart:developer' show log;
 
+import 'package:yamt/core/utils/barcode_utils.dart';
 import 'package:yamt/core/utils/store_name_normalizer.dart';
 import 'package:yamt/features/inventory/data/global_food_item_repository_contract.dart';
 import 'package:yamt/features/inventory/data/global_food_item_store.dart';
@@ -24,10 +25,11 @@ class FirestoreGlobalFoodItemRepository implements GlobalFoodItemRepository {
     List<String> searchTokens = const <String>[],
     int limit = 20,
   }) async {
+    final normalizedBarcode = normalizeBarcode(barcode ?? '');
     final hasQuery =
         (normalizedName?.trim().isNotEmpty ?? false) ||
         (normalizedStoreName?.trim().isNotEmpty ?? false) ||
-        (barcode?.trim().isNotEmpty ?? false) ||
+        normalizedBarcode.isNotEmpty ||
         (foodFingerprint?.trim().isNotEmpty ?? false) ||
         searchTokens.any((token) => token.trim().isNotEmpty);
     if (!hasQuery) {
@@ -38,7 +40,7 @@ class FirestoreGlobalFoodItemRepository implements GlobalFoodItemRepository {
       final documents = await _store.searchCandidates(
         normalizedName: normalizedName,
         normalizedStoreName: normalizedStoreName,
-        barcode: barcode,
+        barcode: normalizedBarcode.isEmpty ? null : normalizedBarcode,
         foodFingerprint: foodFingerprint,
         searchTokens: searchTokens,
         limit: limit,

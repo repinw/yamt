@@ -1,5 +1,6 @@
 import 'package:collection/collection.dart';
 import 'package:meta/meta.dart';
+import 'package:yamt/core/utils/barcode_utils.dart';
 import 'package:yamt/core/utils/store_name_normalizer.dart';
 import 'package:yamt/features/inventory/domain/food_fingerprint.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
@@ -315,8 +316,12 @@ class GlobalFoodItem {
     return computeFoodFingerprint(name: name, brand: brand);
   }
 
-  /// The normalized barcode.
-  String? get normalizedBarcode => _normalizeOptional(barcode);
+  /// The barcode without separators, as the search looks it up, or `null`
+  /// when there is no valid one ([normalizeBarcode]).
+  String? get normalizedBarcode {
+    final value = normalizeBarcode(barcode ?? '');
+    return value.isEmpty ? null : value;
+  }
 
   /// To product snapshot.
   InventoryItemProductSnapshot toProductSnapshot() {
