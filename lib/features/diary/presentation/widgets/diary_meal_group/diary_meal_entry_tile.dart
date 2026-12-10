@@ -1,9 +1,8 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/constants/app_layout_constants.dart';
-import 'package:yamt/core/constants/app_sizes.dart';
-import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/features/diary/domain/diary_meal_section.dart';
+import 'package:yamt/features/diary/presentation/models/diary_burn_week_balance/diary_balance_formatters.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_food_row.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_macro_summary.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_portion_formatter.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_thumb.dart';
@@ -47,8 +46,6 @@ class DiaryMealEntryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
     final l10n = AppLocalizations.of(context)!;
     final numberFormat = NumberFormat.decimalPattern(
       Localizations.localeOf(context).toLanguageTag(),
@@ -56,103 +53,40 @@ class DiaryMealEntryTile extends StatelessWidget {
     final portionText =
         this.portionText ?? formatDiaryMealPortionLabel(context, entry);
     final countText = countLabel ?? l10n.diaryMealEntryCount(count);
-    final expanded = this.expanded;
 
     return Material(
       key: DiaryMealsSectionKeys.entryTile(entry.id),
       color: Colors.transparent,
-      child: AppInkWell(
+      child: DiaryFoodRow(
+        thumb: MealThumb(entry: entry, heroEnabled: count == 1),
+        name: entry.name,
+        // A reminder has no macros to sum up.
+        macros: entry.nutritionPending
+            ? null
+            : DiaryMacroSummary(
+                protein: entry.totalProtein,
+                carbs: entry.totalCarbs,
+                fat: entry.totalFat,
+              ),
+        tag: tag,
+        kcalText: entry.nutritionPending
+            ? l10n.diaryPlanNutritionPending
+            : entry.nutritionEstimated
+            ? l10n.diaryEntryKcalEstimated(
+                numberFormat.format(entry.totalKcal.round()),
+              )
+            : formatDiaryKcal(
+                numberFormat,
+                entry.totalKcal,
+                l10n.caloriesUnitKcal,
+              ),
+        trailingLines: [
+          ?portionText,
+          // A combined entry already says its foods as the amount.
+          if (count > 1 && countText != portionText) countText,
+        ],
+        expanded: expanded,
         onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: AppSizes.minTapTarget),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
-            child: Row(
-              children: [
-                MealThumb(entry: entry, heroEnabled: count == 1),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        entry.name,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          color: colors.onSurface,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      // A reminder has no macros to sum up.
-                      if (!entry.nutritionPending)
-                        DiaryMacroSummary(
-                          protein: entry.totalProtein,
-                          carbs: entry.totalCarbs,
-                          fat: entry.totalFat,
-                        ),
-                      if (tag case final tag?) ...[
-                        const SizedBox(height: AppSpacing.xxs),
-                        tag,
-                      ],
-                    ],
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      entry.nutritionPending
-                          ? l10n.diaryPlanNutritionPending
-                          : entry.nutritionEstimated
-                          ? l10n.diaryEntryKcalEstimated(
-                              numberFormat.format(entry.totalKcal.round()),
-                            )
-                          : '${numberFormat.format(entry.totalKcal.round())} '
-                                '${l10n.caloriesUnitKcal}',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: colors.onSurface,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    if (portionText != null)
-                      Text(
-                        portionText,
-                        maxLines: 1,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
-                      ),
-                    // A combined entry already says its foods as the amount.
-                    if (count > 1 && countText != portionText)
-                      Text(
-                        countText,
-                        maxLines: 1,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
-                      ),
-                  ],
-                ),
-                if (expanded != null) ...[
-                  const SizedBox(width: AppSpacing.xxs),
-                  AnimatedRotation(
-                    turns: expanded ? 0.5 : 0,
-                    duration: AppDurations.compactMetricExpansion,
-                    child: Icon(
-                      Icons.expand_more_rounded,
-                      color: colors.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }
