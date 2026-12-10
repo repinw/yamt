@@ -37,9 +37,11 @@ class DiaryMacroSummary extends StatelessWidget {
     );
     final numberStyle = context.graphitRegularNumberOn(style);
     final accents = MetricAccentColors.of(context);
-    final scaler = MediaQuery.textScalerOf(context);
-    // Every row gives its numbers the width of three digits, so the columns
-    // stand at the same place in all rows with any font and text size.
+    // One scale for the whole line, capped, so that the row does not decide
+    // how large its numbers are and the columns stay lined up across rows.
+    final scaler = MediaQuery.textScalerOf(context)
+        .clamp(maxScaleFactor: AppSizes.macroLineMaxTextScale);
+    // Every row gives its numbers at least the width of three digits.
     final measure = TextPainter(
       text: TextSpan(text: '000', style: numberStyle),
       textDirection: Directionality.of(context),
@@ -57,39 +59,56 @@ class DiaryMacroSummary extends StatelessWidget {
       DiaryMealsSectionKeys.macroSeparatorSecond,
     ];
 
-    // Scales down only when the name column is too narrow for the columns.
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      alignment: Alignment.centerLeft,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (final (index, (letter, grams, color)) in macros.indexed) ...[
-            if (index > 0)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-                child: SizedBox(
-                  key: separatorKeys[index - 1],
-                  width: AppSizes.hairline,
-                  height: scaler.scale(AppSizes.macroSeparatorHeight),
-                  child: ColoredBox(color: theme.colorScheme.outlineVariant),
+    // The scale-down is a last resort for a name column that is narrower than
+    // the capped line; it shrinks the columns of that row together.
+    return Semantics(
+      label: l10n.macroGramsSemanticLabel(
+        protein.round(),
+        carbs.round(),
+        fat.round(),
+      ),
+      child: ExcludeSemantics(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final (index, (letter, grams, color)) in macros.indexed) ...[
+                if (index > 0)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.xs,
+                    ),
+                    child: SizedBox(
+                      key: separatorKeys[index - 1],
+                      width: AppSizes.hairline,
+                      height: scaler.scale(AppSizes.macroSeparatorHeight),
+                      child: ColoredBox(
+                        color: theme.colorScheme.outlineVariant,
+                      ),
+                    ),
+                  ),
+                Text(letter, style: style, textScaler: scaler),
+                const SizedBox(width: AppSpacing.tight),
+                // A rare four-digit number widens its column instead of
+                // being cut off.
+                ConstrainedBox(
+                  constraints: BoxConstraints(minWidth: numberWidth),
+                  child: Text(
+                    // Half-up: from ,5 on the number goes up.
+                    '${grams.round()}',
+                    textAlign: TextAlign.right,
+                    maxLines: 1,
+                    softWrap: false,
+                    textScaler: scaler,
+                    style: numberStyle?.copyWith(color: color),
+                  ),
                 ),
-              ),
-            Text(letter, style: style),
-            const SizedBox(width: AppSpacing.tight),
-            SizedBox(
-              width: numberWidth,
-              child: Text(
-                // Half-up: from ,5 on the number goes up.
-                '${grams.round()}',
-                textAlign: TextAlign.right,
-                maxLines: 1,
-                softWrap: false,
-                style: numberStyle?.copyWith(color: color),
-              ),
-            ),
-          ],
-        ],
+              ],
+            ],
+          ),
+        ),
       ),
     );
   }

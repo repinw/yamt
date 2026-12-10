@@ -52,6 +52,9 @@ abstract final class DiaryMealsSectionKeys {
     'diary-entry-macro-separator-2',
   );
 
+  /// The badge on the food image of a row that stands for several entries.
+  static const entryCountBadge = ValueKey<String>('diary-entry-count-badge');
+
   /// Hint shown on a day without logged food.
   static const emptyState = ValueKey<String>('diary-meals-empty-state');
 
