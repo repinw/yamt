@@ -3,10 +3,13 @@ import 'dart:developer' show log;
 import 'dart:typed_data';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:yamt/core/preferences/app_preferences.dart';
 import 'package:yamt/core/provider/session_shutdown_controller.dart';
 import 'package:yamt/features/household/application/household_data_scope.dart';
 import 'package:yamt/features/kitchen_utensils/data/'
     'kitchen_utensil_image_store.dart';
+import 'package:yamt/features/kitchen_utensils/data/'
+    'kitchen_utensil_image_url_memory.dart';
 import 'package:yamt/features/kitchen_utensils/data/'
     'kitchen_utensil_repository_contract.dart';
 import 'package:yamt/features/kitchen_utensils/data/kitchen_utensil_store.dart';
@@ -18,6 +21,10 @@ import 'package:yamt/features/kitchen_utensils/domain/kitchen_utensil.dart';
 
 const String _repositoryLogName = 'FirestoreKitchenUtensilRepository';
 
+/// How long the network may take to resolve an image URL that is already
+/// remembered, before the remembered URL answers.
+const Duration _rememberedUrlWait = Duration(seconds: 3);
+
 /// Firestore/Firebase Storage kitchen utensil repository.
 class FirestoreKitchenUtensilRepository implements KitchenUtensilRepository {
   /// Creates repository.
@@ -25,16 +32,19 @@ class FirestoreKitchenUtensilRepository implements KitchenUtensilRepository {
     required this._household,
     required this._sessionShutdownSignal,
     required this._imageStore,
+    required AppPreferences preferences,
     KitchenUtensilThumbnailMaker makeThumbnail = makeKitchenUtensilThumbnail,
   }) : _thumbnails = KitchenUtensilThumbnailSync(
          imageStore: _imageStore,
          makeThumbnail: makeThumbnail,
-       );
+       ),
+       _urls = KitchenUtensilImageUrlMemory(preferences);
 
   final HouseholdStore<KitchenUtensilStore>? _household;
   final SessionShutdownSignal _sessionShutdownSignal;
   final KitchenUtensilImageStore _imageStore;
   final KitchenUtensilThumbnailSync _thumbnails;
+  final KitchenUtensilImageUrlMemory _urls;
   Future<void> _writeBarrier = Future<void>.value();
 
   /// Only called after [_currentHouseholdId] returned a household.
@@ -106,9 +116,8 @@ class FirestoreKitchenUtensilRepository implements KitchenUtensilRepository {
     if (uploadedPath == null) {
       return null;
     }
-    await _thumbnails.storeAfterUpload(
-      imageStoragePath: path,
-      photoBytes: bytes,
+    unawaited(
+      _thumbnails.storeAfterUpload(imageStoragePath: path, photoBytes: bytes),
     );
     return uploadedPath;
   }
@@ -116,22 +125,57 @@ class FirestoreKitchenUtensilRepository implements KitchenUtensilRepository {
   @override
   Future<bool> deleteImage(String imageStoragePath) async {
     final photoDeleted = await _imageStore.deleteImage(imageStoragePath);
-    final thumbnailDeleted = await _imageStore.deleteImage(
-      kitchenUtensilThumbnailStoragePath(imageStoragePath),
+    unawaited(
+      _thumbnails
+          .deleteThumbnail(imageStoragePath)
+          .then((_) => _urls.forgetImage(imageStoragePath)),
     );
-    return photoDeleted && thumbnailDeleted;
+    return photoDeleted;
   }
 
   @override
   Future<String?> imageUrl(String imageStoragePath) async {
-    final thumbnailUrl = await _imageStore.downloadUrl(
-      kitchenUtensilThumbnailStoragePath(imageStoragePath),
-    );
+    final thumbnailPath = kitchenUtensilThumbnailStoragePath(imageStoragePath);
+    final rememberedThumbnailUrl = await _urls.recall(thumbnailPath);
+    if (rememberedThumbnailUrl != null) {
+      return rememberedThumbnailUrl;
+    }
+    final rememberedPhotoUrl = await _urls.recall(imageStoragePath);
+    try {
+      final lookup = _lookUpImageUrl(imageStoragePath, thumbnailPath);
+      return rememberedPhotoUrl == null
+          ? await lookup
+          : await lookup.timeout(
+              _rememberedUrlWait,
+              onTimeout: () {
+                log(
+                  'Timed out resolving a kitchen utensil image URL, using '
+                  'the remembered one.',
+                  name: _repositoryLogName,
+                );
+                return rememberedPhotoUrl;
+              },
+            );
+    } on Object {
+      if (rememberedPhotoUrl == null) {
+        rethrow;
+      }
+      return rememberedPhotoUrl;
+    }
+  }
+
+  Future<String?> _lookUpImageUrl(
+    String imageStoragePath,
+    String thumbnailPath,
+  ) async {
+    final thumbnailUrl = await _imageStore.downloadUrl(thumbnailPath);
     if (thumbnailUrl != null) {
+      unawaited(_urls.remember(thumbnailPath, thumbnailUrl));
       return thumbnailUrl;
     }
     final photoUrl = await _imageStore.downloadUrl(imageStoragePath);
     if (photoUrl != null) {
+      unawaited(_urls.remember(imageStoragePath, photoUrl));
       unawaited(_thumbnails.backfill(imageStoragePath));
     }
     return photoUrl;
