@@ -59,4 +59,4 @@ final class KitchenUtensilRepositoryProvider
 }
 
 String _$kitchenUtensilRepositoryHash() =>
-    r'6e8b4489792ebf5ccddad6461ce3d475c46db0aa';
+    r'75c901273a71aed167a8b63bd26d5e02aadf080e';
