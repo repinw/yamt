@@ -45,7 +45,7 @@ void main() {
       final root = await tempRoot();
       final photo = await writePhoto('a.jpg', 'A');
       final store = ReceiptDraftRepository(root: root);
-      final old = DateTime.now().subtract(const Duration(days: 45));
+      final old = DateTime(2026, 10, 25, 14, 30);
       final draft = await store.create(
         uid: 'u1',
         sourcePaths: [photo],

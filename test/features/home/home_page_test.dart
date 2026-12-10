@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -202,7 +201,7 @@ class _RecordingReceiptScanFlowCoordinator extends ReceiptScanFlowCoordinator {
           templateClient: (_) => throw UnimplementedError(),
         ),
         resolver: const _DummyReceiptResolver(),
-        draftStore: ReceiptDraftRepository(root: Directory.systemTemp),
+        draftStore: InMemoryDraftStore(),
         currentUid: () => null,
       );
 
