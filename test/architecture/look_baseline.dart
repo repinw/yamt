@@ -55,8 +55,6 @@ const lookBaseline = <String, Map<String, int>>{
   },
   'look-emoji': {'lib/l10n/app_de.arb': 2, 'lib/l10n/app_en.arb': 2},
   'look-magic-number': {
-    'lib/features/scanner/presentation/flow/receipt_scan_flow_coordinator.dart':
-        1,
     'lib/features/scanner/presentation/widgets/product_nutrition_summary.dart':
         3,
     'lib/features/scanner/presentation/widgets/receipt_item_candidates_list.dart':

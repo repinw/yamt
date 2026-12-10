@@ -60,4 +60,4 @@ final class ReceiptScanFlowCoordinatorProvider
 }
 
 String _$receiptScanFlowCoordinatorHash() =>
-    r'578014ca4215b734e2720b05c6e6c3cb7e06edcf';
+    r'b9076bf74f1075e58f934ecac9b3af477a5d2888';

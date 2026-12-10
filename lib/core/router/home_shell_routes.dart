@@ -5,6 +5,7 @@ import 'package:yamt/features/diary/presentation/diary_page.dart';
 import 'package:yamt/features/home/home_page.dart';
 import 'package:yamt/features/inventory/presentation/inventory_page.dart';
 import 'package:yamt/features/progress/presentation/progress_page.dart';
+import 'package:yamt/features/scanner/presentation/widgets/receipt_draft_resume_hint.dart';
 
 /// Builds the home navigation shell route with bottom-bar tab branches.
 StatefulShellRoute buildHomeShellRoute() {
@@ -18,6 +19,7 @@ StatefulShellRoute buildHomeShellRoute() {
             path: AppRoutes.homeInventory,
             builder: (context, state) => InventoryPage(
               includeHomeShellChrome: true,
+              header: const ReceiptDraftResumeHint(),
               openMealId:
                   state.uri.queryParameters[AppRoutes.homeInventoryMealParam],
             ),

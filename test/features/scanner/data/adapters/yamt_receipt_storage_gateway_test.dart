@@ -10,8 +10,10 @@ import 'package:yamt/features/scanner/data/adapters/yamt_receipt_storage_gateway
 import 'package:yamt/features/scanner/domain/models/product_candidate.dart';
 import 'package:yamt/features/scanner/domain/models/receipt_line_item.dart';
 import 'package:yamt/features/scanner/domain/models/scanned_receipt.dart';
+import 'package:yamt/features/scanner/domain/receipt_item_id.dart';
 
 import '../../../../helpers/inventory_item_whole_list_writes.dart';
+import '../../fakes/in_memory_draft_repository.dart';
 
 class _FakeInventoryItemRepository with InventoryItemWholeListWrites {
   final List<InventoryItem> appendedItems = <InventoryItem>[];
@@ -128,7 +130,7 @@ void main() {
         inventoryItemRepository: invRepo,
         globalFoodItemRepository: globalFoodRepo,
         globalFoodReceiptAliasRepository: aliasRepo,
-        idGenerator: () => 'inv_item_id_fixed',
+        draftRepository: InMemoryDraftStore(),
         now: () => DateTime(2026, 9, 20, 8),
       );
     });
@@ -136,6 +138,7 @@ void main() {
     test('saveReceipt converts and saves confirmed food items', () async {
       final receipt = ScannedReceipt(
         id: 'rec_100',
+        draftId: 'draft-1',
         storeName: 'REWE',
         dateTime: DateTime(2026, 9, 13, 14, 30),
       );
@@ -171,7 +174,7 @@ void main() {
       // The Vorrat sorts by when the item was added, not by the receipt.
       expect(savedItem.receiptDate, DateTime(2026, 9, 13, 14, 30));
       expect(savedItem.entryDate, DateTime(2026, 9, 20, 8));
-      expect(savedItem.id, 'inv_item_id_fixed');
+      expect(savedItem.id, receiptItemId('draft-1', 'line_1'));
       expect(savedItem.name, 'Ja! Frische Vollmilch 3.8% 1L');
       expect(savedItem.ocrName, 'JA! VOLLM. 1L');
       expect(savedItem.storeName, 'REWE');
@@ -224,6 +227,7 @@ void main() {
     group('learning from pre-filled lines', () {
       final receipt = ScannedReceipt(
         id: 'rec_101',
+        draftId: 'draft-1',
         storeName: 'REWE',
         dateTime: DateTime(2026, 9, 13, 14, 30),
       );
@@ -300,6 +304,7 @@ void main() {
         'and global item', () async {
       const receipt = ScannedReceipt(
         id: 'rec_full_nutrition',
+        draftId: 'draft-1',
         storeName: 'REWE',
       );
       const items = [
@@ -332,7 +337,11 @@ void main() {
     test(
       'saveReceipt keeps the weight of one piece of a piece product',
       () async {
-        const receipt = ScannedReceipt(id: 'rec_eggs', storeName: 'REWE');
+        const receipt = ScannedReceipt(
+          id: 'rec_eggs',
+          draftId: 'draft-1',
+          storeName: 'REWE',
+        );
 
         await gateway.saveReceipt(
           receipt: receipt,
@@ -373,7 +382,11 @@ void main() {
     );
 
     test('saveReceipt does not recreate an existing catalog product', () async {
-      const receipt = ScannedReceipt(id: 'rec_existing', storeName: 'REWE');
+      const receipt = ScannedReceipt(
+        id: 'rec_existing',
+        draftId: 'draft-1',
+        storeName: 'REWE',
+      );
       const existingCandidate = ProductCandidate(
         id: 'global_existing',
         name: 'Existing Product',
@@ -397,7 +410,11 @@ void main() {
 
     test('saveReceipt stops when catalog persistence fails', () async {
       globalFoodRepo.shouldSucceed = false;
-      const receipt = ScannedReceipt(id: 'rec_failed', storeName: 'REWE');
+      const receipt = ScannedReceipt(
+        id: 'rec_failed',
+        draftId: 'draft-1',
+        storeName: 'REWE',
+      );
       const items = [
         ReceiptLineItem(
           id: 'line_new',
@@ -417,7 +434,11 @@ void main() {
     });
 
     test('saveReceipt keeps weighed quantities as inventory grams', () async {
-      const receipt = ScannedReceipt(id: 'rec_weight', storeName: 'REWE');
+      const receipt = ScannedReceipt(
+        id: 'rec_weight',
+        draftId: 'draft-1',
+        storeName: 'REWE',
+      );
       const items = [
         ReceiptLineItem(
           id: 'line_bananas',
@@ -444,7 +465,11 @@ void main() {
     test(
       'saveReceipt prefers receipt package weight over catalog data',
       () async {
-        const receipt = ScannedReceipt(id: 'rec_package', storeName: 'REWE');
+        const receipt = ScannedReceipt(
+          id: 'rec_package',
+          draftId: 'draft-1',
+          storeName: 'REWE',
+        );
         const items = [
           ReceiptLineItem(
             id: 'line_milk',
@@ -469,7 +494,11 @@ void main() {
     test('saveReceipt throws when inventory save fails', () async {
       invRepo.shouldSucceed = false;
 
-      const receipt = ScannedReceipt(id: 'rec_101', storeName: 'REWE');
+      const receipt = ScannedReceipt(
+        id: 'rec_101',
+        draftId: 'draft-1',
+        storeName: 'REWE',
+      );
       final items = [
         const ReceiptLineItem(
           id: 'l1',

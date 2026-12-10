@@ -7,6 +7,7 @@ import 'package:yamt/features/inventory/data/off_product_search_repository.dart'
 import 'package:yamt/features/scanner/data/adapters/yamt_receipt_manual_product_picker.dart';
 import 'package:yamt/features/scanner/data/adapters/yamt_receipt_product_resolver.dart';
 import 'package:yamt/features/scanner/data/adapters/yamt_receipt_storage_gateway.dart';
+import 'package:yamt/features/scanner/data/receipt_draft_repository.dart';
 import 'package:yamt/features/scanner/domain/contracts/receipt_manual_product_picker.dart';
 import 'package:yamt/features/scanner/domain/contracts/receipt_product_resolver.dart';
 import 'package:yamt/features/scanner/domain/contracts/receipt_storage_gateway.dart';
@@ -35,6 +36,7 @@ ReceiptStorageGateway receiptStorageGateway(Ref ref) {
     globalFoodReceiptAliasRepository: ref.watch(
       globalFoodReceiptAliasRepositoryProvider,
     ),
+    draftRepository: ref.watch(receiptDraftRepositoryProvider),
   );
 }
 

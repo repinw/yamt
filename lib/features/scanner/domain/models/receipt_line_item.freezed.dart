@@ -12,6 +12,7 @@ part of 'receipt_line_item.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
+
 /// @nodoc
 mixin _$ReceiptLineItem {
 
@@ -20,26 +21,28 @@ mixin _$ReceiptLineItem {
  String get rawName;/// Printed total price on receipt before discounts.
  double get totalPrice;/// Readable product name derived from [rawName] (e.g. "Vollmilch 3,8%").
  String? get productName;/// Line discount (e.g. 0.50 coupon or promotion).
- double get discount;/// Purchased quantity (e.g. 1.0 pieces or 0.450 kg).
- double get quantity;/// Unit price if printed on receipt.
+@JsonKey(required: true) double get discount;/// Purchased quantity (e.g. 1.0 pieces or 0.450 kg).
+@JsonKey(required: true) double get quantity;/// Unit price if printed on receipt.
  double? get unitPrice;/// Unit (e.g. "kg", "g", "l", "pcs").
  String? get unit;/// Store product category if listed on receipt.
  String? get rawCategory;/// Brand name or abbreviated brand marker extracted from the receipt.
  String? get rawBrand;/// Package content printed or inferred for this product (e.g. 200g, 1L).
  String? get packageWeight;/// Whether this is a deposit line item.
- bool get isDeposit;/// Whether this is a discount / voucher line item.
- bool get isDiscount;/// Current review status.
- ReceiptItemStatus get status;/// Currently matched product candidate.
+@JsonKey(required: true) bool get isDeposit;/// Whether this is a discount / voucher line item.
+@JsonKey(required: true) bool get isDiscount;/// Current review status.
+@JsonKey(required: true) ReceiptItemStatus get status;/// Currently matched product candidate.
  ProductCandidate? get matchedProduct;/// Whether [matchedProduct] was pre-filled from the cook's own exact
 /// alias and the cook has not picked a product on this receipt since.
- bool get isPrefilled;/// All product candidates for this line item, in listed order.
- List<ProductCandidate> get candidates;
+@JsonKey(required: true) bool get isPrefilled;/// All product candidates for this line item, in listed order.
+@JsonKey(required: true) List<ProductCandidate> get candidates;
 /// Create a copy of ReceiptLineItem
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
 $ReceiptLineItemCopyWith<ReceiptLineItem> get copyWith => _$ReceiptLineItemCopyWithImpl<ReceiptLineItem>(this as ReceiptLineItem, _$identity);
 
+  /// Serializes this ReceiptLineItem to a JSON map.
+  Map<String, dynamic> toJson();
 
 
 @override
@@ -48,7 +51,7 @@ bool operator ==(Object other) {
   return identical(this, other) || (other.runtimeType == runtimeType&&other is ReceiptLineItem&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.rawName, _this.rawName) || other.rawName == _this.rawName)&&(identical(other.totalPrice, _this.totalPrice) || other.totalPrice == _this.totalPrice)&&(identical(other.productName, _this.productName) || other.productName == _this.productName)&&(identical(other.discount, _this.discount) || other.discount == _this.discount)&&(identical(other.quantity, _this.quantity) || other.quantity == _this.quantity)&&(identical(other.unitPrice, _this.unitPrice) || other.unitPrice == _this.unitPrice)&&(identical(other.unit, _this.unit) || other.unit == _this.unit)&&(identical(other.rawCategory, _this.rawCategory) || other.rawCategory == _this.rawCategory)&&(identical(other.rawBrand, _this.rawBrand) || other.rawBrand == _this.rawBrand)&&(identical(other.packageWeight, _this.packageWeight) || other.packageWeight == _this.packageWeight)&&(identical(other.isDeposit, _this.isDeposit) || other.isDeposit == _this.isDeposit)&&(identical(other.isDiscount, _this.isDiscount) || other.isDiscount == _this.isDiscount)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.matchedProduct, _this.matchedProduct) || other.matchedProduct == _this.matchedProduct)&&(identical(other.isPrefilled, _this.isPrefilled) || other.isPrefilled == _this.isPrefilled)&&const DeepCollectionEquality().equals(other.candidates, _this.candidates));
 }
 
-
+@JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ReceiptLineItem;
@@ -69,7 +72,7 @@ abstract mixin class $ReceiptLineItemCopyWith<$Res>  {
   factory $ReceiptLineItemCopyWith(ReceiptLineItem value, $Res Function(ReceiptLineItem) _then) = _$ReceiptLineItemCopyWithImpl;
 @useResult
 $Res call({
- String id, String rawName, double totalPrice, String? productName, double discount, double quantity, double? unitPrice, String? unit, String? rawCategory, String? rawBrand, String? packageWeight, bool isDeposit, bool isDiscount, ReceiptItemStatus status, ProductCandidate? matchedProduct, bool isPrefilled, List<ProductCandidate> candidates
+ String id, String rawName, double totalPrice, String? productName,@JsonKey(required: true) double discount,@JsonKey(required: true) double quantity, double? unitPrice, String? unit, String? rawCategory, String? rawBrand, String? packageWeight,@JsonKey(required: true) bool isDeposit,@JsonKey(required: true) bool isDiscount,@JsonKey(required: true) ReceiptItemStatus status, ProductCandidate? matchedProduct,@JsonKey(required: true) bool isPrefilled,@JsonKey(required: true) List<ProductCandidate> candidates
 });
 
 
@@ -202,7 +205,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String rawName,  double totalPrice,  String? productName,  double discount,  double quantity,  double? unitPrice,  String? unit,  String? rawCategory,  String? rawBrand,  String? packageWeight,  bool isDeposit,  bool isDiscount,  ReceiptItemStatus status,  ProductCandidate? matchedProduct,  bool isPrefilled,  List<ProductCandidate> candidates)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String rawName,  double totalPrice,  String? productName, @JsonKey(required: true)  double discount, @JsonKey(required: true)  double quantity,  double? unitPrice,  String? unit,  String? rawCategory,  String? rawBrand,  String? packageWeight, @JsonKey(required: true)  bool isDeposit, @JsonKey(required: true)  bool isDiscount, @JsonKey(required: true)  ReceiptItemStatus status,  ProductCandidate? matchedProduct, @JsonKey(required: true)  bool isPrefilled, @JsonKey(required: true)  List<ProductCandidate> candidates)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ReceiptLineItem() when $default != null:
 return $default(_that.id,_that.rawName,_that.totalPrice,_that.productName,_that.discount,_that.quantity,_that.unitPrice,_that.unit,_that.rawCategory,_that.rawBrand,_that.packageWeight,_that.isDeposit,_that.isDiscount,_that.status,_that.matchedProduct,_that.isPrefilled,_that.candidates);case _:
@@ -223,7 +226,7 @@ return $default(_that.id,_that.rawName,_that.totalPrice,_that.productName,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String rawName,  double totalPrice,  String? productName,  double discount,  double quantity,  double? unitPrice,  String? unit,  String? rawCategory,  String? rawBrand,  String? packageWeight,  bool isDeposit,  bool isDiscount,  ReceiptItemStatus status,  ProductCandidate? matchedProduct,  bool isPrefilled,  List<ProductCandidate> candidates)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String rawName,  double totalPrice,  String? productName, @JsonKey(required: true)  double discount, @JsonKey(required: true)  double quantity,  double? unitPrice,  String? unit,  String? rawCategory,  String? rawBrand,  String? packageWeight, @JsonKey(required: true)  bool isDeposit, @JsonKey(required: true)  bool isDiscount, @JsonKey(required: true)  ReceiptItemStatus status,  ProductCandidate? matchedProduct, @JsonKey(required: true)  bool isPrefilled, @JsonKey(required: true)  List<ProductCandidate> candidates)  $default,) {final _that = this;
 switch (_that) {
 case _ReceiptLineItem():
 return $default(_that.id,_that.rawName,_that.totalPrice,_that.productName,_that.discount,_that.quantity,_that.unitPrice,_that.unit,_that.rawCategory,_that.rawBrand,_that.packageWeight,_that.isDeposit,_that.isDiscount,_that.status,_that.matchedProduct,_that.isPrefilled,_that.candidates);case _:
@@ -243,7 +246,7 @@ return $default(_that.id,_that.rawName,_that.totalPrice,_that.productName,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String rawName,  double totalPrice,  String? productName,  double discount,  double quantity,  double? unitPrice,  String? unit,  String? rawCategory,  String? rawBrand,  String? packageWeight,  bool isDeposit,  bool isDiscount,  ReceiptItemStatus status,  ProductCandidate? matchedProduct,  bool isPrefilled,  List<ProductCandidate> candidates)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String rawName,  double totalPrice,  String? productName, @JsonKey(required: true)  double discount, @JsonKey(required: true)  double quantity,  double? unitPrice,  String? unit,  String? rawCategory,  String? rawBrand,  String? packageWeight, @JsonKey(required: true)  bool isDeposit, @JsonKey(required: true)  bool isDiscount, @JsonKey(required: true)  ReceiptItemStatus status,  ProductCandidate? matchedProduct, @JsonKey(required: true)  bool isPrefilled, @JsonKey(required: true)  List<ProductCandidate> candidates)?  $default,) {final _that = this;
 switch (_that) {
 case _ReceiptLineItem() when $default != null:
 return $default(_that.id,_that.rawName,_that.totalPrice,_that.productName,_that.discount,_that.quantity,_that.unitPrice,_that.unit,_that.rawCategory,_that.rawBrand,_that.packageWeight,_that.isDeposit,_that.isDiscount,_that.status,_that.matchedProduct,_that.isPrefilled,_that.candidates);case _:
@@ -255,11 +258,11 @@ return $default(_that.id,_that.rawName,_that.totalPrice,_that.productName,_that.
 }
 
 /// @nodoc
-
+@JsonSerializable()
 
 class _ReceiptLineItem extends ReceiptLineItem {
-  const _ReceiptLineItem({required this.id, required this.rawName, required this.totalPrice, this.productName, this.discount = 0.0, this.quantity = 1.0, this.unitPrice, this.unit, this.rawCategory, this.rawBrand, this.packageWeight, this.isDeposit = false, this.isDiscount = false, this.status = ReceiptItemStatus.unmatched, this.matchedProduct, this.isPrefilled = false,  List<ProductCandidate> candidates = const <ProductCandidate>[]}): _candidates = candidates,super._();
-  
+  const _ReceiptLineItem({required this.id, required this.rawName, required this.totalPrice, this.productName, @JsonKey(required: true) this.discount = 0.0, @JsonKey(required: true) this.quantity = 1.0, this.unitPrice, this.unit, this.rawCategory, this.rawBrand, this.packageWeight, @JsonKey(required: true) this.isDeposit = false, @JsonKey(required: true) this.isDiscount = false, @JsonKey(required: true) this.status = ReceiptItemStatus.unmatched, this.matchedProduct, @JsonKey(required: true) this.isPrefilled = false, @JsonKey(required: true)  List<ProductCandidate> candidates = const <ProductCandidate>[]}): _candidates = candidates,super._();
+  factory _ReceiptLineItem.fromJson(Map<String, dynamic> json) => _$ReceiptLineItemFromJson(json);
 
 /// Unique ID of this line within the receipt.
 @override final  String id;
@@ -270,9 +273,9 @@ class _ReceiptLineItem extends ReceiptLineItem {
 /// Readable product name derived from [rawName] (e.g. "Vollmilch 3,8%").
 @override final  String? productName;
 /// Line discount (e.g. 0.50 coupon or promotion).
-@override@JsonKey() final  double discount;
+@override@JsonKey(required: true) final  double discount;
 /// Purchased quantity (e.g. 1.0 pieces or 0.450 kg).
-@override@JsonKey() final  double quantity;
+@override@JsonKey(required: true) final  double quantity;
 /// Unit price if printed on receipt.
 @override final  double? unitPrice;
 /// Unit (e.g. "kg", "g", "l", "pcs").
@@ -284,20 +287,20 @@ class _ReceiptLineItem extends ReceiptLineItem {
 /// Package content printed or inferred for this product (e.g. 200g, 1L).
 @override final  String? packageWeight;
 /// Whether this is a deposit line item.
-@override@JsonKey() final  bool isDeposit;
+@override@JsonKey(required: true) final  bool isDeposit;
 /// Whether this is a discount / voucher line item.
-@override@JsonKey() final  bool isDiscount;
+@override@JsonKey(required: true) final  bool isDiscount;
 /// Current review status.
-@override@JsonKey() final  ReceiptItemStatus status;
+@override@JsonKey(required: true) final  ReceiptItemStatus status;
 /// Currently matched product candidate.
 @override final  ProductCandidate? matchedProduct;
 /// Whether [matchedProduct] was pre-filled from the cook's own exact
 /// alias and the cook has not picked a product on this receipt since.
-@override@JsonKey() final  bool isPrefilled;
+@override@JsonKey(required: true) final  bool isPrefilled;
 /// All product candidates for this line item, in listed order.
  final  List<ProductCandidate> _candidates;
 /// All product candidates for this line item, in listed order.
-@override@JsonKey() List<ProductCandidate> get candidates {
+@override@JsonKey(required: true) List<ProductCandidate> get candidates {
   if (_candidates is EqualUnmodifiableListView) return _candidates;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableListView(_candidates);
@@ -310,14 +313,17 @@ class _ReceiptLineItem extends ReceiptLineItem {
 @pragma('vm:prefer-inline')
 _$ReceiptLineItemCopyWith<_ReceiptLineItem> get copyWith => __$ReceiptLineItemCopyWithImpl<_ReceiptLineItem>(this, _$identity);
 
-
+@override
+Map<String, dynamic> toJson() {
+  return _$ReceiptLineItemToJson(this, );
+}
 
 @override
 bool operator ==(Object other) {
     return identical(this, other) || (other.runtimeType == runtimeType&&other is _ReceiptLineItem&&(identical(other.id, id) || other.id == id)&&(identical(other.rawName, rawName) || other.rawName == rawName)&&(identical(other.totalPrice, totalPrice) || other.totalPrice == totalPrice)&&(identical(other.productName, productName) || other.productName == productName)&&(identical(other.discount, discount) || other.discount == discount)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.unitPrice, unitPrice) || other.unitPrice == unitPrice)&&(identical(other.unit, unit) || other.unit == unit)&&(identical(other.rawCategory, rawCategory) || other.rawCategory == rawCategory)&&(identical(other.rawBrand, rawBrand) || other.rawBrand == rawBrand)&&(identical(other.packageWeight, packageWeight) || other.packageWeight == packageWeight)&&(identical(other.isDeposit, isDeposit) || other.isDeposit == isDeposit)&&(identical(other.isDiscount, isDiscount) || other.isDiscount == isDiscount)&&(identical(other.status, status) || other.status == status)&&(identical(other.matchedProduct, matchedProduct) || other.matchedProduct == matchedProduct)&&(identical(other.isPrefilled, isPrefilled) || other.isPrefilled == isPrefilled)&&const DeepCollectionEquality().equals(other.candidates, _candidates));
 }
 
-
+@JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
     return Object.hash(runtimeType,id,rawName,totalPrice,productName,discount,quantity,unitPrice,unit,rawCategory,rawBrand,packageWeight,isDeposit,isDiscount,status,matchedProduct,isPrefilled,const DeepCollectionEquality().hash(_candidates));
@@ -336,7 +342,7 @@ abstract mixin class _$ReceiptLineItemCopyWith<$Res> implements $ReceiptLineItem
   factory _$ReceiptLineItemCopyWith(_ReceiptLineItem value, $Res Function(_ReceiptLineItem) _then) = __$ReceiptLineItemCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String rawName, double totalPrice, String? productName, double discount, double quantity, double? unitPrice, String? unit, String? rawCategory, String? rawBrand, String? packageWeight, bool isDeposit, bool isDiscount, ReceiptItemStatus status, ProductCandidate? matchedProduct, bool isPrefilled, List<ProductCandidate> candidates
+ String id, String rawName, double totalPrice, String? productName,@JsonKey(required: true) double discount,@JsonKey(required: true) double quantity, double? unitPrice, String? unit, String? rawCategory, String? rawBrand, String? packageWeight,@JsonKey(required: true) bool isDeposit,@JsonKey(required: true) bool isDiscount,@JsonKey(required: true) ReceiptItemStatus status, ProductCandidate? matchedProduct,@JsonKey(required: true) bool isPrefilled,@JsonKey(required: true) List<ProductCandidate> candidates
 });
 
 

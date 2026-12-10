@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/inventory/data/off_selection_feedback_repository.dart';
+import 'package:yamt/features/scanner/data/receipt_draft_repository.dart';
 import 'package:yamt/features/scanner/data/receipt_gateway_providers.dart';
 import 'package:yamt/features/scanner/domain/models/product_candidate.dart';
 import 'package:yamt/features/scanner/domain/models/receipt_line_item.dart';
@@ -9,6 +10,7 @@ import 'package:yamt/features/scanner/presentation/controllers/receipt_review_co
 
 import '../../fakes/fake_receipt_product_resolver.dart';
 import '../../fakes/fake_receipt_storage_gateway.dart';
+import '../../fakes/in_memory_draft_repository.dart';
 
 class _FakeOffSelectionFeedbackRepository
     implements OffSelectionFeedbackRepository {
@@ -77,6 +79,9 @@ void main() {
 
       final container = ProviderContainer(
         overrides: [
+          receiptDraftRepositoryProvider.overrideWithValue(
+            InMemoryDraftStore(),
+          ),
           receiptProductResolverProvider.overrideWithValue(fakeResolver),
           receiptStorageGatewayProvider.overrideWithValue(fakeGateway),
           offSelectionFeedbackRepositoryProvider.overrideWithValue(
@@ -100,7 +105,7 @@ void main() {
       expect(controller.state.isSaving, isFalse);
       expect(controller.state.isResolving, isFalse);
       expect(controller.state.saveSuccess, isFalse);
-      expect(controller.state.errorMessage, isNull);
+      expect(controller.state.saveFailed, isFalse);
     });
 
     test('updateStoreName und updateDateTime aktualisieren Kopfdaten', () {
@@ -314,7 +319,7 @@ void main() {
 
         expect(success, isFalse);
         expect(fakeGateway.savedReceipts, isEmpty);
-        expect(controller.state.errorMessage, contains('Bitte alle offenen'));
+        expect(controller.state.openItemsBlockSave, isTrue);
       },
     );
 
@@ -426,7 +431,7 @@ void main() {
       expect(success, isFalse);
       expect(controller.state.saveSuccess, isFalse);
       expect(controller.state.isSaving, isFalse);
-      expect(controller.state.errorMessage, contains('Firestore offline'));
+      expect(controller.state.saveFailed, isTrue);
     });
   });
 }

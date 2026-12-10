@@ -5,7 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/router/app_router.dart';
+import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/scanner/data/receipt_ai_repository.dart';
+import 'package:yamt/features/scanner/data/receipt_draft_repository.dart';
 import 'package:yamt/features/scanner/data/receipt_gateway_providers.dart';
 import 'package:yamt/features/scanner/domain/models/receipt_line_item.dart';
 import 'package:yamt/features/scanner/domain/models/scanned_receipt.dart';
@@ -17,6 +19,8 @@ import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../fakes/fake_receipt_ai_repository.dart';
 import '../../fakes/fake_receipt_product_resolver.dart';
+import '../../fakes/fake_user_changes_auth.dart';
+import '../../fakes/in_memory_draft_repository.dart';
 
 class _FakeSharedReceiptService extends SharedReceiptService {
   @override
@@ -69,6 +73,10 @@ void main() {
             navigatorKeyProvider.overrideWithValue(key),
             sharedReceiptServiceProvider.overrideWith(
               _FakeSharedReceiptService.new,
+            ),
+            firebaseAuthProvider.overrideWithValue(FakeUserChangesAuth('u1')),
+            receiptDraftRepositoryProvider.overrideWithValue(
+              InMemoryDraftStore(),
             ),
             receiptAiRepositoryProvider.overrideWithValue(fakeReceiptAi),
             receiptProductResolverProvider.overrideWithValue(fakeResolver),

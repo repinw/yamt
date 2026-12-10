@@ -25,6 +25,7 @@ import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/scanner/data/receipt_ai_repository.dart';
+import 'package:yamt/features/scanner/data/receipt_draft_repository.dart';
 import 'package:yamt/features/scanner/data/receipt_gateway_providers.dart';
 import 'package:yamt/features/shoppinglist/data/shopping_list_repository.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
@@ -41,6 +42,7 @@ import '../../calories/support/fake_calories_repositories.dart';
 import '../../calories/support/fake_planned_entry_repository.dart';
 import '../../scanner/fakes/fake_receipt_ai_repository.dart';
 import '../../scanner/fakes/fake_receipt_product_resolver.dart';
+import '../../scanner/fakes/in_memory_draft_repository.dart';
 import '../../shoppinglist/support/fake_shopping_list_repository.dart';
 
 /// Thursday, 19 November 2026: "today" of the acceptance tests.
@@ -196,6 +198,7 @@ Future<HomeShellHarness> pumpHomeShell(
       ),
 
       firebaseAuthProvider.overrideWithValue(firebaseAuth),
+      receiptDraftRepositoryProvider.overrideWithValue(InMemoryDraftStore()),
       burnWeekRunStateRepositoryProvider.overrideWithValue(
         _FakeBurnWeekRunStateRepository(),
       ),
