@@ -12,6 +12,8 @@ import 'package:yamt/features/kitchen_utensils/data/'
 import 'package:yamt/features/kitchen_utensils/data/'
     'kitchen_utensil_image_store.dart';
 import 'package:yamt/features/kitchen_utensils/data/kitchen_utensil_store.dart';
+import 'package:yamt/features/kitchen_utensils/data/'
+    'kitchen_utensil_thumbnail.dart';
 import 'package:yamt/features/kitchen_utensils/domain/kitchen_utensil.dart';
 
 class _FakeKitchenUtensilStore implements KitchenUtensilStore {
@@ -68,34 +70,54 @@ class _FakeKitchenUtensilStore implements KitchenUtensilStore {
 class _FakeKitchenUtensilImageStore implements KitchenUtensilImageStore {
   final deletedPaths = <String>[];
   final uploadedPaths = <String>[];
-  String? lastUploadPath;
-  String? uploadResultPath;
+
+  /// The stored files by path.
+  final files = <String, Uint8List>{};
 
   /// Uploads to paths ending in this suffix fail.
   String? failingSuffix;
+
+  /// Downloading bytes throws this.
+  Exception? downloadBytesError;
+
+  /// When set, downloading bytes waits for it.
+  Completer<void>? downloadBytesGate;
+
+  int downloadBytesCalls = 0;
 
   @override
   Future<String?> uploadBytes({
     required String path,
     required Uint8List bytes,
   }) async {
-    lastUploadPath = path;
     if (failingSuffix case final suffix? when path.endsWith(suffix)) {
       return null;
     }
     uploadedPaths.add(path);
-    return uploadResultPath ?? path;
+    files[path] = bytes;
+    return path;
   }
 
   @override
   Future<bool> deleteImage(String path) async {
     deletedPaths.add(path);
+    files.remove(path);
     return true;
   }
 
   @override
   Future<String?> downloadUrl(String path) async {
-    return 'https://example.test/$path';
+    return files.containsKey(path) ? 'https://example.test/$path' : null;
+  }
+
+  @override
+  Future<Uint8List?> downloadBytes(String path) async {
+    downloadBytesCalls += 1;
+    await downloadBytesGate?.future;
+    if (downloadBytesError case final error?) {
+      throw error;
+    }
+    return files[path];
   }
 }
 
@@ -104,6 +126,7 @@ FirestoreKitchenUtensilRepository _repository({
   required KitchenUtensilImageStore imageStore,
   String? householdId,
   SessionShutdownSignal? sessionShutdownSignal,
+  KitchenUtensilThumbnailMaker? makeThumbnail,
 }) {
   return FirestoreKitchenUtensilRepository(
     household: householdId == null
@@ -111,7 +134,7 @@ FirestoreKitchenUtensilRepository _repository({
         : (householdId: householdId, store: store),
     sessionShutdownSignal: sessionShutdownSignal ?? SessionShutdownSignal(),
     imageStore: imageStore,
-    makeThumbnail: (bytes) async => bytes,
+    makeThumbnail: makeThumbnail ?? (bytes) async => bytes,
   );
 }
 
@@ -275,28 +298,169 @@ void main() {
     expect(imageStore.deletedPaths, unorderedEquals([path, thumbnailPath]));
   });
 
-  test(
-    'uploadImage deletes the photo when its thumbnail upload fails',
-    () async {
-      final imageStore = _FakeKitchenUtensilImageStore()
-        ..failingSuffix = '_thumb.jpg';
-      final repository = _repository(
+  Future<
+    ({
+      FirestoreKitchenUtensilRepository repository,
+      _FakeKitchenUtensilImageStore imageStore,
+      String photoPath,
+      String thumbnailPath,
+    })
+  >
+  photoOnly({KitchenUtensilThumbnailMaker? makeThumbnail}) async {
+    final imageStore = _FakeKitchenUtensilImageStore();
+    const photoPath =
+        'households/household-1/kitchen_utensils/pot-1/images/old.jpg';
+    imageStore.files[photoPath] = Uint8List.fromList(<int>[1, 2, 3]);
+    return (
+      repository: _repository(
         householdId: 'household-1',
         store: _FakeKitchenUtensilStore(),
         imageStore: imageStore,
-      );
+        makeThumbnail: makeThumbnail,
+      ),
+      imageStore: imageStore,
+      photoPath: photoPath,
+      thumbnailPath: kitchenUtensilThumbnailStoragePath(photoPath),
+    );
+  }
 
-      final path = await repository.uploadImage(
-        utensilId: 'pot-1',
-        imageId: 'image-1',
-        bytes: Uint8List.fromList(<int>[1]),
-      );
+  test('uploadImage keeps the photo when its thumbnail upload fails', () async {
+    final imageStore = _FakeKitchenUtensilImageStore()
+      ..failingSuffix = '_thumb.jpg';
+    final repository = _repository(
+      householdId: 'household-1',
+      store: _FakeKitchenUtensilStore(),
+      imageStore: imageStore,
+    );
 
-      expect(path, isNull);
-      expect(imageStore.deletedPaths, imageStore.uploadedPaths);
-      expect(imageStore.uploadedPaths, hasLength(1));
-    },
-  );
+    final path = await repository.uploadImage(
+      utensilId: 'pot-1',
+      imageId: 'image-1',
+      bytes: Uint8List.fromList(<int>[1]),
+    );
+
+    expect(
+      path,
+      'households/household-1/kitchen_utensils/pot-1/images/image-1.jpg',
+    );
+    expect(imageStore.uploadedPaths, [path]);
+    expect(imageStore.deletedPaths, isEmpty);
+  });
+
+  test('uploadImage keeps the photo when its thumbnail cannot be '
+      'made', () async {
+    final imageStore = _FakeKitchenUtensilImageStore();
+    final repository = _repository(
+      householdId: 'household-1',
+      store: _FakeKitchenUtensilStore(),
+      imageStore: imageStore,
+      makeThumbnail: (_) async => throw const FormatException('broken'),
+    );
+
+    final path = await repository.uploadImage(
+      utensilId: 'pot-1',
+      imageId: 'image-1',
+      bytes: Uint8List.fromList(<int>[1]),
+    );
+
+    expect(path, isNotNull);
+    expect(imageStore.uploadedPaths, [path]);
+    expect(imageStore.deletedPaths, isEmpty);
+  });
+
+  test('uploadImage returns null when the photo upload fails', () async {
+    final imageStore = _FakeKitchenUtensilImageStore()
+      ..failingSuffix = 'image-1.jpg';
+    final repository = _repository(
+      householdId: 'household-1',
+      store: _FakeKitchenUtensilStore(),
+      imageStore: imageStore,
+    );
+
+    final path = await repository.uploadImage(
+      utensilId: 'pot-1',
+      imageId: 'image-1',
+      bytes: Uint8List.fromList(<int>[1]),
+    );
+
+    expect(path, isNull);
+    expect(imageStore.uploadedPaths, isEmpty);
+  });
+
+  test('imageUrl falls back to the photo and makes the missing thumbnail '
+      'in the background', () async {
+    final fixture = await photoOnly(
+      makeThumbnail: (bytes) async => Uint8List.fromList([...bytes, 9]),
+    );
+
+    expect(
+      await fixture.repository.imageUrl(fixture.photoPath),
+      'https://example.test/${fixture.photoPath}',
+    );
+    await pumpEventQueue();
+
+    expect(fixture.imageStore.uploadedPaths, [fixture.thumbnailPath]);
+    expect(fixture.imageStore.files[fixture.thumbnailPath], [1, 2, 3, 9]);
+    expect(
+      await fixture.repository.imageUrl(fixture.photoPath),
+      'https://example.test/${fixture.thumbnailPath}',
+    );
+    expect(fixture.imageStore.downloadBytesCalls, 1);
+  });
+
+  test('imageUrl of a missing photo makes no thumbnail', () async {
+    final fixture = await photoOnly();
+    fixture.imageStore.files.clear();
+
+    expect(await fixture.repository.imageUrl(fixture.photoPath), isNull);
+    await pumpEventQueue();
+
+    expect(fixture.imageStore.downloadBytesCalls, 0);
+    expect(fixture.imageStore.uploadedPaths, isEmpty);
+  });
+
+  test('imageUrl still answers when loading the photo for the thumbnail '
+      'fails', () async {
+    final fixture = await photoOnly();
+    fixture.imageStore.downloadBytesError = Exception('offline');
+
+    expect(
+      await fixture.repository.imageUrl(fixture.photoPath),
+      'https://example.test/${fixture.photoPath}',
+    );
+    await pumpEventQueue();
+
+    expect(fixture.imageStore.uploadedPaths, isEmpty);
+  });
+
+  test('imageUrl still answers when the thumbnail cannot be made', () async {
+    final fixture = await photoOnly(
+      makeThumbnail: (_) async => throw const FormatException('broken'),
+    );
+
+    expect(
+      await fixture.repository.imageUrl(fixture.photoPath),
+      'https://example.test/${fixture.photoPath}',
+    );
+    await pumpEventQueue();
+
+    expect(fixture.imageStore.uploadedPaths, isEmpty);
+  });
+
+  test('imageUrl asked twice at once makes the thumbnail once', () async {
+    final fixture = await photoOnly();
+    final gate = Completer<void>();
+    fixture.imageStore.downloadBytesGate = gate;
+
+    await fixture.repository.imageUrl(fixture.photoPath);
+    await fixture.repository.imageUrl(fixture.photoPath);
+    await pumpEventQueue();
+    gate.complete();
+    await pumpEventQueue();
+
+    expect(fixture.imageStore.downloadBytesCalls, 1);
+    expect(fixture.imageStore.uploadedPaths, [fixture.thumbnailPath]);
+  });
 
   test('watchAll rethrows permission denied outside shutdown', () async {
     final store = _FakeKitchenUtensilStore()
