@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:yamt/core/domain/local_day_window.dart';
@@ -12,6 +13,7 @@ import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/auth/data/user_data_key_session.dart';
 import 'package:yamt/features/calories/application/burn_week_live_sync_provider.dart';
 import 'package:yamt/features/calories/application/burn_week_run_controller.dart';
+import 'package:yamt/features/calories/application/calorie_budget_settings_provider.dart';
 import 'package:yamt/features/calories/application/calorie_goal_controller.dart';
 import 'package:yamt/features/calories/application/calorie_week_overview_models.dart';
 import 'package:yamt/features/calories/application/calorie_week_overview_provider.dart';
@@ -613,6 +615,36 @@ void main() {
       );
     },
   );
+
+  test('a refresh fails when the budget failed after the live data', () async {
+    final logRepository = FakeCalorieLogRepository();
+    addTearDown(logRepository.dispose);
+    final budgetError = StateError('daily TDEE failed');
+    final container = _dashboardContainer(
+      preferences: MemoryAppPreferences(),
+      logRepository: logRepository,
+      selectedDay: selectedDay,
+      weekOverviewBuilder: () =>
+          diaryWeekOverviewForTest(selectedDay: selectedDay),
+      extraOverrides: [
+        calorieBudgetSettingsProvider.overrideWith((ref) async {
+          await Future<void>.delayed(const Duration(milliseconds: 30));
+          throw budgetError;
+        }),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    final provider = diaryDayDashboardControllerProvider(selectedDay);
+    final subscription = container.listen(provider, (_, _) {});
+    addTearDown(subscription.close);
+
+    final failed = await _waitForDashboardRefresh(container, selectedDay);
+
+    expect(failed.isRefreshing, isFalse);
+    expect(failed.error, same(budgetError));
+    expect(failed.data, isNull);
+  });
 }
 
 ProviderContainer _dashboardContainer({
@@ -624,6 +656,7 @@ ProviderContainer _dashboardContainer({
   List<ProviderObserver> observers = const <ProviderObserver>[],
   DateTime Function()? calendarNow,
   UserDataCipher? Function()? dataCipher,
+  List<Override> extraOverrides = const <Override>[],
 }) {
   final auth = _MockFirebaseAuth();
   final user = _MockUser();
@@ -656,6 +689,7 @@ ProviderContainer _dashboardContainer({
       if (weekOverviewBuilder != null)
         calorieWeekOverviewForWindowProvider(selectedDay)
             .overrideWith((ref) => weekOverviewBuilder()),
+      ...extraOverrides,
     ],
   );
 }

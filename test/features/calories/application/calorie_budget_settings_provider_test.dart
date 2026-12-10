@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/domain/local_day_window.dart';
@@ -87,6 +89,16 @@ void main() {
       ],
     );
     container = ProviderContainer(
+      // Like ProviderContainer.defaultRetry: an Exception is retried, an
+      // Error or ProviderException never; the delay is short so a failure
+      // shows at once.
+      retry: (count, error) => ProviderContainer.defaultRetry(
+        count,
+        error,
+        maxRetries: 3,
+        minDelay: const Duration(milliseconds: 30),
+        maxDelay: const Duration(milliseconds: 30),
+      ),
       overrides: [
         clockProvider.overrideWith(
           (ref) =>
@@ -156,5 +168,81 @@ void main() {
     final after = (await offsets())[localDayKey(today)]!;
 
     expect(after, greaterThan(before));
+  });
+
+  group('daily TDEE load', () {
+    final storedGoals = settingsWithCheckIns();
+
+    Future<ProviderSubscription<AsyncValue<CalorieGoalSettings>>> listenBudget(
+      List<AsyncValue<CalorieGoalSettings>> states,
+    ) async {
+      return container.listen(
+        calorieBudgetSettingsProvider,
+        (_, next) => states.add(next),
+        fireImmediately: true,
+      );
+    }
+
+    // The stored goals stand until the offsets fail, so the failure follows.
+    Future<void> untilError(
+      List<AsyncValue<CalorieGoalSettings>> states,
+    ) async {
+      for (var i = 0; i < 50 && !states.any((state) => state.hasError); i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        await pumpEventQueue();
+      }
+      expect(states.any((state) => state.hasError), isTrue);
+    }
+
+    test('fails when the daily TDEE fails to load', () async {
+      logRepository.onWatchEntriesFrom = (_) =>
+          Stream<List<CalorieEntry>>.error(Exception('entries failed'));
+      final states = <AsyncValue<CalorieGoalSettings>>[];
+      final subscription = await listenBudget(states);
+      addTearDown(subscription.close);
+
+      await untilError(states);
+      expect(states.last.hasError, isTrue);
+    });
+
+    test('keeps the stored goals while the daily TDEE loads', () async {
+      final never = StreamController<List<CalorieEntry>>();
+      addTearDown(never.close);
+      logRepository.onWatchEntriesFrom = (_) => never.stream;
+      final states = <AsyncValue<CalorieGoalSettings>>[];
+      final subscription = await listenBudget(states);
+      addTearDown(subscription.close);
+
+      final budget = await container.read(calorieBudgetSettingsProvider.future);
+      await pumpEventQueue();
+
+      expect(budget.goalKcalForDay(today), storedGoals.goalKcalForDay(today));
+      expect(states.where((state) => state.hasError), isEmpty);
+    });
+
+    test('stays failed while the daily TDEE retries after an error', () async {
+      var reads = 0;
+      logRepository.onWatchEntriesFrom = (_) {
+        reads++;
+        return Stream<List<CalorieEntry>>.error(Exception('entries failed'));
+      };
+      final states = <AsyncValue<CalorieGoalSettings>>[];
+      final subscription = await listenBudget(states);
+      addTearDown(subscription.close);
+
+      await untilError(states);
+      // Let the retries of the offsets run.
+      await Future<void>.delayed(const Duration(milliseconds: 600));
+      await pumpEventQueue();
+
+      expect(reads, greaterThan(1), reason: 'the entries load was retried');
+      // After the first error the budget never falls back to stored goals.
+      final firstError = states.indexWhere((state) => state.hasError);
+      expect(
+        states.skip(firstError).where((state) => !state.hasError),
+        isEmpty,
+      );
+      expect(container.read(calorieBudgetSettingsProvider).hasError, isTrue);
+    });
   });
 }
