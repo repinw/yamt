@@ -1,16 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
-import 'package:yamt/core/domain/nutrition_facts.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/calories/domain/combined_calorie_entry.dart';
 import 'package:yamt/features/inventory/application/inventory_combined_eat_service.dart';
-import 'package:yamt/features/inventory/domain/eat_meal_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_eat_policy.dart';
 import 'package:yamt/features/inventory/presentation/controllers/inventory_item_combine_controller.dart';
 import 'package:yamt/features/inventory/presentation/controllers/inventory_item_eat_sheet_controller.dart';
+import 'package:yamt/features/inventory/presentation/models/eat_hub_meal_nutrition.dart';
 import 'package:yamt/features/inventory/presentation/models/inventory_item_eat_sheet_result.dart';
 import 'package:yamt/features/inventory/presentation/models/inventory_item_hub_action.dart';
 import 'package:yamt/features/inventory/presentation/models/inventory_item_hub_result.dart';
@@ -151,7 +150,13 @@ class _InventoryItemHubPageState extends ConsumerState<InventoryItemHubPage> {
       }
     });
     final includesHub = !_hubRemoved || picks.isEmpty;
-    final meal = picks.isEmpty ? null : _meal(picks, includesHub: includesHub);
+    final meal = picks.isEmpty
+        ? null
+        : eatHubMealNutrition(
+            hub: ref.watch(_sheet),
+            picks: picks,
+            includesHub: includesHub,
+          );
     final hasMealRuler = inventoryItemUsesFixedCalorieUnit(_item);
     return InventoryItemEatSheetBody(
       // A new item starts a new eat page, see [_takeItem].
@@ -218,26 +223,6 @@ class _InventoryItemHubPageState extends ConsumerState<InventoryItemHubPage> {
       ),
       onSubmitted: (result) => _submit(result, picks, includesHub: includesHub),
     );
-  }
-
-  /// Nutrients of [picks], with the hub item's amount when [includesHub]. An
-  /// empty hub amount counts as unknown, so energy and the macros show "–"
-  /// and the other totals a minimum.
-  EatMealNutrition _meal(
-    List<InventoryCombinePick> picks, {
-    required bool includesHub,
-  }) {
-    final hub = ref.watch(_sheet);
-    final nutrition = hub.nutrition;
-    return EatMealNutrition.combine([
-      if (includesHub)
-        (
-          eaten: nutrition?.eaten ?? const NutritionFacts(),
-          amount: nutrition?.amount ?? 0,
-          unit: hub.nutritionConsumedUnit,
-        ),
-      for (final pick in picks) ?eatMealFoodOfRequest(pick.item, pick.request),
-    ]);
   }
 
   void _submit(

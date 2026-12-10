@@ -8,14 +8,16 @@ part of 'diary_plan_days_provider.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// The days within [bounds] that hold open plans, for the calendar dots.
+/// The days from [earliestDay] to [latestDay] that hold open plans, for the
+/// calendar dots.
 ///
 /// Accepting a plan deletes it, so every plan read here is still open.
 
 @ProviderFor(diaryPlanDays)
 final diaryPlanDaysProvider = DiaryPlanDaysFamily._();
 
-/// The days within [bounds] that hold open plans, for the calendar dots.
+/// The days from [earliestDay] to [latestDay] that hold open plans, for the
+/// calendar dots.
 ///
 /// Accepting a plan deletes it, so every plan read here is still open.
 
@@ -27,12 +29,13 @@ final class DiaryPlanDaysProvider
           FutureOr<Set<DateTime>>
         >
     with $FutureModifier<Set<DateTime>>, $FutureProvider<Set<DateTime>> {
-  /// The days within [bounds] that hold open plans, for the calendar dots.
+  /// The days from [earliestDay] to [latestDay] that hold open plans, for the
+  /// calendar dots.
   ///
   /// Accepting a plan deletes it, so every plan read here is still open.
   DiaryPlanDaysProvider._({
     required DiaryPlanDaysFamily super.from,
-    required DiaryCalendarBounds super.argument,
+    required (DateTime, DateTime) super.argument,
   }) : super(
          retry: null,
          name: r'diaryPlanDaysProvider',
@@ -48,7 +51,7 @@ final class DiaryPlanDaysProvider
   String toString() {
     return r'diaryPlanDaysProvider'
         ''
-        '($argument)';
+        '$argument';
   }
 
   @$internal
@@ -59,8 +62,8 @@ final class DiaryPlanDaysProvider
 
   @override
   FutureOr<Set<DateTime>> create(Ref ref) {
-    final argument = this.argument as DiaryCalendarBounds;
-    return diaryPlanDays(ref, argument);
+    final argument = this.argument as (DateTime, DateTime);
+    return diaryPlanDays(ref, argument.$1, argument.$2);
   }
 
   @override
@@ -74,9 +77,10 @@ final class DiaryPlanDaysProvider
   }
 }
 
-String _$diaryPlanDaysHash() => r'1c41a1dd461585a1704b039dc76346df819e741b';
+String _$diaryPlanDaysHash() => r'3b1ff13eaf2d3a32c222b70eb4ca3eb63b6b268e';
 
-/// The days within [bounds] that hold open plans, for the calendar dots.
+/// The days from [earliestDay] to [latestDay] that hold open plans, for the
+/// calendar dots.
 ///
 /// Accepting a plan deletes it, so every plan read here is still open.
 
@@ -84,7 +88,7 @@ final class DiaryPlanDaysFamily extends $Family
     with
         $FunctionalFamilyOverride<
           FutureOr<Set<DateTime>>,
-          DiaryCalendarBounds
+          (DateTime, DateTime)
         > {
   DiaryPlanDaysFamily._()
     : super(
@@ -95,12 +99,13 @@ final class DiaryPlanDaysFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// The days within [bounds] that hold open plans, for the calendar dots.
+  /// The days from [earliestDay] to [latestDay] that hold open plans, for the
+  /// calendar dots.
   ///
   /// Accepting a plan deletes it, so every plan read here is still open.
 
-  DiaryPlanDaysProvider call(DiaryCalendarBounds bounds) =>
-      DiaryPlanDaysProvider._(argument: bounds, from: this);
+  DiaryPlanDaysProvider call(DateTime earliestDay, DateTime latestDay) =>
+      DiaryPlanDaysProvider._(argument: (earliestDay, latestDay), from: this);
 
   @override
   String toString() => r'diaryPlanDaysProvider';

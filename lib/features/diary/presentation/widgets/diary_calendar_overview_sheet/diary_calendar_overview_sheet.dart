@@ -4,7 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
-import 'package:yamt/features/diary/application/diary_plan_days_provider.dart';
+import 'package:yamt/features/calories/application/diary_plan_days_provider.dart';
+import 'package:yamt/features/calories/presentation/widgets/diary_calendar_day_cell.dart';
 import 'package:yamt/features/diary/domain/diary_calendar_bounds.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_calendar_overview_sheet/diary_calendar_month_grid.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -49,7 +50,13 @@ Future<DateTime?> showDiaryCalendarOverviewSheet({
         today: today,
         bounds: bounds,
         // The dots only decorate the days; until the plans load, none show.
-        planDays: ref.watch(diaryPlanDaysProvider(bounds)).value ?? const {},
+        planDays:
+            ref
+                .watch(
+                  diaryPlanDaysProvider(bounds.earliestDay, bounds.latestDay),
+                )
+                .value ??
+            const {},
       ),
     ),
   );

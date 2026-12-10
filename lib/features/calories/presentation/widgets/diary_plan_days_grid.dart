@@ -5,10 +5,9 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/domain/local_day_window.dart';
 import 'package:yamt/core/utils/date_utils.dart';
 import 'package:yamt/core/widgets/app_section_header.dart';
+import 'package:yamt/features/calories/application/diary_plan_days_provider.dart';
 import 'package:yamt/features/calories/domain/diary_day_window.dart';
-import 'package:yamt/features/diary/application/diary_plan_days_provider.dart';
-import 'package:yamt/features/diary/domain/diary_calendar_bounds.dart';
-import 'package:yamt/features/diary/presentation/widgets/diary_calendar_overview_sheet/diary_calendar_month_grid.dart';
+import 'package:yamt/features/calories/presentation/widgets/diary_calendar_day_cell.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// The days that can be planned, from the Monday of [today]'s week to the
@@ -20,10 +19,11 @@ class DiaryPlanDaysGrid extends ConsumerWidget {
     required this.today,
     required this.selected,
     required this.onToggle,
+    this.cellKey = dayKey,
     super.key,
   });
 
-  /// Key of the cell of [day].
+  /// Key of the cell of [day] in the diary's sheets.
   static Key dayKey(DateTime day) =>
       Key('diary_plan_days_${day.year}-${day.month}-${day.day}');
 
@@ -36,6 +36,9 @@ class DiaryPlanDaysGrid extends ConsumerWidget {
   /// Picks or drops a day.
   final ValueChanged<DateTime> onToggle;
 
+  /// Gives the key of the cell of a day.
+  final Key Function(DateTime day) cellKey;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
@@ -43,13 +46,7 @@ class DiaryPlanDaysGrid extends ConsumerWidget {
     final first = dateOnly(today);
     final last = addLocalDays(first, diaryPlanAheadDayCount);
     final planDays =
-        ref
-            .watch(
-              diaryPlanDaysProvider(
-                DiaryCalendarBounds(earliestDay: first, latestDay: last),
-              ),
-            )
-            .value ??
+        ref.watch(diaryPlanDaysProvider(first, last)).value ??
         const <DateTime>{};
     final monday = startOfCalendarWeek(first);
     final dayCount = localDaysBetween(monday, last) + 1;
@@ -57,8 +54,10 @@ class DiaryPlanDaysGrid extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.md,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        // Wraps on a narrow screen or at large text instead of overflowing.
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          spacing: AppSpacing.md,
           children: [
             AppSectionHeader(
               title: l10n.diaryPlanCopyRange(
@@ -82,6 +81,7 @@ class DiaryPlanDaysGrid extends ConsumerWidget {
                     today: first,
                     isSelected: selected.contains(addLocalDays(monday, index)),
                     hasPlans: planDays.contains(addLocalDays(monday, index)),
+                    cellKey: cellKey,
                     onToggle: onToggle,
                   ),
               ],
@@ -99,6 +99,7 @@ class _DayCell extends StatelessWidget {
     required this.today,
     required this.isSelected,
     required this.hasPlans,
+    required this.cellKey,
     required this.onToggle,
   });
 
@@ -106,12 +107,13 @@ class _DayCell extends StatelessWidget {
   final DateTime today;
   final bool isSelected;
   final bool hasPlans;
+  final Key Function(DateTime day) cellKey;
   final ValueChanged<DateTime> onToggle;
 
   @override
   Widget build(BuildContext context) {
     return DiaryCalendarDayCell(
-      key: DiaryPlanDaysGrid.dayKey(day),
+      key: cellKey(day),
       day: day,
       isSelected: isSelected,
       isToday: isSameCalendarDay(day, today),

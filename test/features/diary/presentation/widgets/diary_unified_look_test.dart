@@ -13,9 +13,8 @@ import 'package:yamt/core/widgets/app_image_placeholder.dart';
 import 'package:yamt/core/widgets/app_macro_line.dart';
 import 'package:yamt/features/calories/domain/calorie_entry_bundle_component.dart';
 import 'package:yamt/features/calories/domain/quick_calorie_entry.dart';
+import 'package:yamt/features/calories/presentation/widgets/diary_calendar_day_cell.dart';
 import 'package:yamt/features/diary/domain/diary_meal_section.dart';
-import 'package:yamt/features/diary/presentation/widgets/'
-    'diary_calendar_overview_sheet/diary_calendar_month_grid.dart';
 import 'package:yamt/features/diary/presentation/widgets/'
     'diary_inventory_food_picker/diary_inventory_food_image.dart';
 import 'package:yamt/features/diary/presentation/widgets/'

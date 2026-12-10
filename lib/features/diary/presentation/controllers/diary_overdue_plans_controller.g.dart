@@ -83,7 +83,7 @@ final class DiaryOverduePlanDaysProvider
 }
 
 String _$diaryOverduePlanDaysHash() =>
-    r'677ad58d61f5cbd50fb2455762fcd74f69dc2fea';
+    r'e1227bc88bba90ac9ecb937f2e2f4fa2ff81bb6c';
 
 /// The days of the last week before [today] that the calendar can open
 /// and whose plans were never eaten or removed, oldest first; empty when
