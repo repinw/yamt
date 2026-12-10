@@ -35,6 +35,11 @@ abstract interface class KitchenUtensilImageStore {
   /// Returns null when the photo does not exist. Throws on other failures so
   /// that callers can retry.
   Future<String?> downloadUrl(String path);
+
+  /// Downloads the bytes stored at path.
+  ///
+  /// Returns null when the photo does not exist. Throws on other failures.
+  Future<Uint8List?> downloadBytes(String path);
 }
 
 /// Firebase Storage implementation.
@@ -97,24 +102,35 @@ class FirebaseKitchenUtensilImageStore implements KitchenUtensilImageStore {
     try {
       return await _storage.ref(path).getDownloadURL();
     } on FirebaseException catch (error, stackTrace) {
-      log(
-        'Failed to load kitchen utensil image URL.',
-        name: _imageStoreLogName,
-        error: error,
-        stackTrace: stackTrace,
-      );
+      if (error.code == 'object-not-found') {
+        return null;
+      }
+      _logDownloadFailure(error, stackTrace);
+      rethrow;
+    } on Object catch (error, stackTrace) {
+      _logDownloadFailure(error, stackTrace);
+      rethrow;
+    }
+  }
+
+  @override
+  Future<Uint8List?> downloadBytes(String path) async {
+    try {
+      return await _storage.ref(path).getData();
+    } on FirebaseException catch (error) {
       if (error.code == 'object-not-found') {
         return null;
       }
       rethrow;
-    } on Object catch (error, stackTrace) {
-      log(
-        'Failed to load kitchen utensil image URL.',
-        name: _imageStoreLogName,
-        error: error,
-        stackTrace: stackTrace,
-      );
-      rethrow;
     }
+  }
+
+  void _logDownloadFailure(Object error, StackTrace stackTrace) {
+    log(
+      'Failed to load kitchen utensil image URL.',
+      name: _imageStoreLogName,
+      error: error,
+      stackTrace: stackTrace,
+    );
   }
 }

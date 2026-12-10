@@ -43,4 +43,9 @@ class _UnavailableKitchenUtensilImageStore implements KitchenUtensilImageStore {
   Future<String?> downloadUrl(String path) async {
     return null;
   }
+
+  @override
+  Future<Uint8List?> downloadBytes(String path) async {
+    return null;
+  }
 }

@@ -8,17 +8,20 @@ part of 'kitchen_utensil_image_url_provider.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Loads the download URL of a stored kitchen utensil image.
+/// Loads the download URL of the thumbnail of a stored kitchen utensil image,
+/// or of the full photo when no thumbnail exists.
 
 @ProviderFor(kitchenUtensilImageUrl)
 final kitchenUtensilImageUrlProvider = KitchenUtensilImageUrlFamily._();
 
-/// Loads the download URL of a stored kitchen utensil image.
+/// Loads the download URL of the thumbnail of a stored kitchen utensil image,
+/// or of the full photo when no thumbnail exists.
 
 final class KitchenUtensilImageUrlProvider
     extends $FunctionalProvider<AsyncValue<String?>, String?, FutureOr<String?>>
     with $FutureModifier<String?>, $FutureProvider<String?> {
-  /// Loads the download URL of a stored kitchen utensil image.
+  /// Loads the download URL of the thumbnail of a stored kitchen utensil image,
+  /// or of the full photo when no thumbnail exists.
   KitchenUtensilImageUrlProvider._({
     required KitchenUtensilImageUrlFamily super.from,
     required String super.argument,
@@ -66,7 +69,8 @@ final class KitchenUtensilImageUrlProvider
 String _$kitchenUtensilImageUrlHash() =>
     r'3f712d05f54a87d813905730e71008a8c9defa93';
 
-/// Loads the download URL of a stored kitchen utensil image.
+/// Loads the download URL of the thumbnail of a stored kitchen utensil image,
+/// or of the full photo when no thumbnail exists.
 
 final class KitchenUtensilImageUrlFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<String?>, String> {
@@ -79,7 +83,8 @@ final class KitchenUtensilImageUrlFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// Loads the download URL of a stored kitchen utensil image.
+  /// Loads the download URL of the thumbnail of a stored kitchen utensil image,
+  /// or of the full photo when no thumbnail exists.
 
   KitchenUtensilImageUrlProvider call(String imageStoragePath) =>
       KitchenUtensilImageUrlProvider._(argument: imageStoragePath, from: this);
