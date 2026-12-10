@@ -13,8 +13,6 @@ import 'package:yamt/features/calories/data/calorie_log_repository.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/presentation/calorie_entry_editor_page.dart';
 import 'package:yamt/features/calories/presentation/widgets/calories_page_keys.dart';
-import 'package:yamt/features/inventory/application/'
-    'inventory_pending_consumption_store.dart';
 import 'package:yamt/features/inventory/data/'
     'inventory_calorie_entry_commit_store.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
@@ -181,9 +179,6 @@ class _EatPage extends StatelessWidget {
           key: _eatKey,
           onPressed: () {
             final container = ProviderScope.containerOf(context, listen: false);
-            final pending = container
-                .read(inventoryPendingConsumptionStoreProvider)
-                .stage(_milk, 120)!;
             unawaited(
               InventoryItemEatFlow.complete(
                 context: context,
@@ -196,7 +191,6 @@ class _EatPage extends StatelessWidget {
                   calorieAmount: 120,
                   calorieUnit: ConsumedUnit.milliliters,
                 ),
-                pending: pending,
               ),
             );
           },

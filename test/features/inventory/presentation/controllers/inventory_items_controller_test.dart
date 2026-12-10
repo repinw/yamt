@@ -864,32 +864,6 @@ void main() {
   });
 
   test(
-    'stagePendingConsumption returns null for amount smaller than one',
-    () async {
-      final repository = _FakeInventoryItemRepository(
-        initialItems: <InventoryItem>[_item(id: 'a', quantity: 3)],
-      );
-      addTearDown(repository.dispose);
-
-      final container = ProviderContainer(
-        overrides: [
-          inventoryItemRepositoryProvider.overrideWithValue(repository),
-        ],
-      );
-      addTearDown(container.dispose);
-      final subscription = _keepControllerAlive(container);
-      addTearDown(subscription.close);
-
-      await container.read(inventoryItemsProvider.future);
-      final pendingConsumption = await container
-          .read(inventoryItemsControllerProvider.notifier)
-          .stagePendingConsumption('a', 0);
-
-      expect(pendingConsumption, isNull);
-    },
-  );
-
-  test(
     'swapItemCandidate persists the resolved product and updates the item',
     () async {
       final repository = _FakeInventoryItemRepository(

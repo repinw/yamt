@@ -8,14 +8,16 @@ import 'package:riverpod/src/framework.dart' show Override;
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
+import 'package:yamt/features/calories/application/calorie_entry_saver.dart';
 import 'package:yamt/features/calories/application/calorie_overview_revision_provider.dart';
 import 'package:yamt/features/calories/data/calorie_log_repository.dart';
+import 'package:yamt/features/calories/data/calorie_product_cache_repository.dart';
 import 'package:yamt/features/calories/data/planned_entry_repository.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
-import 'package:yamt/features/calories/domain/'
-    'calorie_inventory_create_context.dart';
 import 'package:yamt/features/inventory/application/inventory_eat_service.dart';
 import 'package:yamt/features/inventory/application/inventory_pending_consumption_store.dart';
+import 'package:yamt/features/inventory/application/inventory_plan_service.dart';
+import 'package:yamt/features/inventory/application/inventory_serving_suggestion_service.dart';
 import 'package:yamt/features/inventory/data/'
     'global_food_serving_suggestion_repository.dart';
 import 'package:yamt/features/inventory/data/inventory_calorie_entry_commit_store.dart';
@@ -26,6 +28,7 @@ import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_eat_request.dart';
 
+import '../../../helpers/recording_pending_consumption_store.dart';
 import '../../calories/support/fake_calories_repositories.dart';
 import '../../calories/support/fake_planned_entry_repository.dart';
 
@@ -34,9 +37,12 @@ class _MockFirebaseAuth extends Mock implements FirebaseAuth;
 class _MockUser extends Mock implements User;
 
 class _RecordingCommitStore implements InventoryCalorieEntryCommitStore {
-  new({this.fails = false, this.gate});
+  new({this.fails = false, this.throws = false, this.gate});
 
   final bool fails;
+
+  /// Whether the write throws.
+  final bool throws;
 
   /// Holds the write open until it completes.
   final Future<void>? gate;
@@ -52,6 +58,9 @@ class _RecordingCommitStore implements InventoryCalorieEntryCommitStore {
     this.entry = entry;
     pendings = pendingConsumptions;
     await gate;
+    if (throws) {
+      throw StateError('write failed');
+    }
     if (fails) {
       return null;
     }
@@ -177,23 +186,21 @@ InventoryItemEatRequest _request(int amount) {
   );
 }
 
-/// What the calorie editor needs to finish an eat of 250 g of waffles,
-/// picked as [portionCount] slices of 50 g when given.
-CalorieInventoryCreateContext _editorContext(
-  PendingInventoryConsumption pending, {
+/// A request for the calorie editor: 200 ml of a food stocked in grams, or
+/// 5 portions of 40 ml named "Scheibe" when [portionCount] is given.
+InventoryItemEatRequest _editorRequest(
+  int amount, {
+  DateTime? loggedAt,
   double? portionCount,
 }) {
-  return CalorieInventoryCreateContext(
-    inventoryItemId: 'waffles',
-    foodFingerprint: 'waffles__aldi',
-    globalFoodItemId: 'off-waffles',
-    inventoryAmountToRestore: pending.amount,
-    itemName: 'Waffles',
-    itemBrand: null,
-    consumedAmount: 250,
-    consumedUnit: ConsumedUnit.grams,
-    portionBaseAmount: portionCount == null ? null : 50,
-    portionBaseUnit: portionCount == null ? null : ConsumedUnit.grams,
+  return InventoryItemEatRequest(
+    inventoryAmount: amount,
+    loggedAt: loggedAt ?? _now,
+    mealType: MealType.lunch,
+    calorieAmount: portionCount == null ? 200 : portionCount * 40,
+    calorieUnit: ConsumedUnit.milliliters,
+    portionBaseAmount: portionCount == null ? null : 40,
+    portionBaseUnit: portionCount == null ? null : ConsumedUnit.milliliters,
     portionCount: portionCount,
     portionLabel: portionCount == null ? null : 'Scheibe',
   );
@@ -202,26 +209,31 @@ CalorieInventoryCreateContext _editorContext(
 typedef _Harness = ({
   ProviderContainer container,
   InventoryEatService service,
-  InventoryPendingConsumptionStore pendings,
+  RecordingPendingConsumptionStore pendings,
+  FakeCalorieProductCacheRepository productCache,
   _RecordingServings servings,
 });
 
 _Harness _harness(
   _RecordingCommitStore commitStore, {
   _RecordingServings? servings,
+  bool signedIn = true,
   List<Override> overrides = const <Override>[],
 }) {
   final learned = servings ?? _RecordingServings();
   final auth = _MockFirebaseAuth();
   final user = _MockUser();
   when(() => user.uid).thenReturn('user-1');
-  when(() => auth.currentUser).thenReturn(user);
+  when(() => auth.currentUser).thenReturn(signedIn ? user : null);
   final calorieLog = FakeCalorieLogRepository();
   addTearDown(calorieLog.dispose);
+  final pendings = RecordingPendingConsumptionStore();
+  final productCache = FakeCalorieProductCacheRepository();
   final container = ProviderContainer(
     overrides: [
       inventoryCalorieEntryCommitStoreProvider.overrideWithValue(commitStore),
       calorieLogRepositoryProvider.overrideWithValue(calorieLog),
+      calorieProductCacheRepositoryProvider.overrideWithValue(productCache),
       firebaseAuthProvider.overrideWithValue(auth),
       clockProvider.overrideWithValue(() => _now),
       globalFoodServingSuggestionRepositoryProvider.overrideWithValue(learned),
@@ -229,32 +241,41 @@ _Harness _harness(
     ],
   );
   addTearDown(container.dispose);
-  final subscription = container.listen(inventoryEatServiceProvider, (_, _) {});
-  addTearDown(subscription.close);
+  // Built by hand so that the store of reservations is the recording one.
+  final service = InventoryEatService(
+    saver: container.read(calorieEntrySaverProvider),
+    commitStore: commitStore,
+    pendings: pendings,
+    planner: container.read(inventoryPlanServiceProvider),
+    servings: container.read(inventoryServingSuggestionServiceProvider),
+    userId: signedIn ? 'user-1' : null,
+    clock: () => _now,
+  );
   return (
     container: container,
-    service: subscription.read(),
-    pendings: container.read(inventoryPendingConsumptionStoreProvider),
+    service: service,
+    pendings: pendings,
+    productCache: productCache,
     servings: learned,
   );
 }
 
 void main() {
-  group('log', () {
+  group('eat', () {
     test('saves the entry and the stock change in one write', () async {
       final commitStore = _RecordingCommitStore();
       final harness = _harness(commitStore);
       final finalized = <InventoryPendingConsumptionFinalized>[];
       harness.pendings.finalizations.listen(finalized.add);
-      final pending = harness.pendings.stage(_gramItem(), 250)!;
 
-      final outcome = await harness.service.log(
+      final outcome = await harness.service.eat(
         item: _gramItem(),
         request: _request(250),
-        pending: pending,
       );
 
-      final entry = (outcome as InventoryEatLogged).entry;
+      final logged = outcome as InventoryEatLogged;
+      final entry = logged.entry;
+      expect(logged.takenAmount, 250);
       expect(entry.name, 'Waffles');
       expect(entry.userId, 'user-1');
       expect(entry.mealType, MealType.lunch);
@@ -264,8 +285,9 @@ void main() {
       expect(entry.sourceInventoryAmountToRestore, 250);
       expect(entry.createdAt, _now);
       expect(commitStore.entry?.id, entry.id);
+      final pending = harness.pendings.staged.single;
       expect(commitStore.pendings?.single.id, pending.id);
-      expect(harness.pendings.pendingConsumptionById(pending.id), isNull);
+      expect(harness.pendings.held, isEmpty);
       expect(finalized.single.itemId, 'waffles');
       expect(finalized.single.currentAmount, 500);
     });
@@ -273,17 +295,33 @@ void main() {
     test('restores what the stock gave, not what was asked', () async {
       final commitStore = _RecordingCommitStore();
       final harness = _harness(commitStore);
-      final pending = harness.pendings.stage(_gramItem(), 900)!;
 
-      final outcome = await harness.service.log(
+      final outcome = await harness.service.eat(
         item: _gramItem(),
         request: _request(900),
-        pending: pending,
       );
 
-      final entry = (outcome as InventoryEatLogged).entry;
-      expect(entry.consumedAmount, 900);
-      expect(entry.sourceInventoryAmountToRestore, 750);
+      final logged = outcome as InventoryEatLogged;
+      expect(logged.entry.consumedAmount, 900);
+      expect(logged.entry.sourceInventoryAmountToRestore, 750);
+      expect(logged.takenAmount, 750);
+    });
+
+    test('reserves at most what the given stock copy holds', () async {
+      final commitStore = _RecordingCommitStore();
+      final harness = _harness(commitStore);
+
+      // The item holds 750 g, the copy that the caller shows 100 g.
+      final outcome = await harness.service.eat(
+        item: _gramItem(),
+        request: _request(250),
+        stock: _gramItem().copyWith(currentAmount: 100),
+      );
+
+      final logged = outcome as InventoryEatLogged;
+      expect(logged.takenAmount, 100);
+      expect(logged.entry.sourceInventoryAmountToRestore, 100);
+      expect(commitStore.pendings?.single.amount, 100);
     });
 
     test(
@@ -292,67 +330,86 @@ void main() {
         final harness = _harness(_RecordingCommitStore(fails: true));
         final finalized = <InventoryPendingConsumptionFinalized>[];
         harness.pendings.finalizations.listen(finalized.add);
-        final pending = harness.pendings.stage(_gramItem(), 250)!;
 
-        final outcome = await harness.service.log(
+        final outcome = await harness.service.eat(
           item: _gramItem(),
           request: _request(250),
-          pending: pending,
         );
 
-        expect(outcome, isA<InventoryEatFailed>());
         expect(
           (outcome as InventoryEatFailed).failure,
           InventoryEatFailure.notSaved,
         );
-        expect(harness.pendings.pendingConsumptionById(pending.id), isNull);
+        expect(harness.pendings.staged, hasLength(1));
+        expect(harness.pendings.held, isEmpty);
         expect(finalized, isEmpty);
       },
     );
 
+    test('a write that throws releases the stock', () async {
+      final harness = _harness(_RecordingCommitStore(throws: true));
+
+      await expectLater(
+        harness.service.eat(item: _gramItem(), request: _request(250)),
+        throwsStateError,
+      );
+
+      expect(harness.pendings.staged, hasLength(1));
+      expect(harness.pendings.held, isEmpty);
+    });
+
     test('an item without nutrition fails and releases its stock', () async {
       final commitStore = _RecordingCommitStore();
-      final harness = _harness(commitStore);
       final item = _gramItem(nutrition: null);
-      final pending = harness.pendings.stage(item, 250)!;
+      final harness = _harness(commitStore);
 
-      final outcome = await harness.service.log(
+      final outcome = await harness.service.eat(
         item: item,
         request: _request(250),
-        pending: pending,
       );
 
       expect(
         (outcome as InventoryEatFailed).failure,
         InventoryEatFailure.noNutrition,
       );
-      expect(harness.pendings.pendingConsumptionById(pending.id), isNull);
+      expect(harness.pendings.staged, hasLength(1));
+      expect(harness.pendings.held, isEmpty);
       expect(commitStore.entry, isNull);
     });
 
-    test('a portion in another unit than the stock needs the editor', () async {
+    test('without a signed-in user nothing is saved and the stock is '
+        'released', () async {
+      final commitStore = _RecordingCommitStore();
+      final harness = _harness(commitStore, signedIn: false);
+
+      final outcome = await harness.service.eat(
+        item: _gramItem(),
+        request: _request(250),
+      );
+
+      expect(
+        (outcome as InventoryEatFailed).failure,
+        InventoryEatFailure.notSaved,
+      );
+      expect(commitStore.entry, isNull);
+      expect(harness.pendings.held, isEmpty);
+    });
+
+    test('a portion in another unit than the stock needs the editor and '
+        'keeps the stock reserved', () async {
       final commitStore = _RecordingCommitStore();
       final harness = _harness(commitStore);
-      final pending = harness.pendings.stage(_gramItem(), 250)!;
 
-      final outcome = await harness.service.log(
+      final outcome = await harness.service.eat(
         item: _gramItem(),
-        request: InventoryItemEatRequest(
-          inventoryAmount: 250,
-          loggedAt: _now,
-          mealType: MealType.lunch,
-          calorieAmount: 200,
-          calorieUnit: ConsumedUnit.milliliters,
-        ),
-        pending: pending,
+        request: _editorRequest(250),
       );
 
       final editor = outcome as InventoryEatNeedsEditor;
       expect(editor.profile.name, 'Waffles');
-      expect(editor.scannedSourceRef?.barcode, '4061458029995');
       expect(editor.inventoryContext.consumedUnit, ConsumedUnit.milliliters);
       expect(editor.inventoryContext.inventoryAmountToRestore, 250);
-      expect(harness.pendings.pendingConsumptionById(pending.id), isNotNull);
+      expect(harness.pendings.held, hasLength(1));
       expect(commitStore.entry, isNull);
     });
 
@@ -365,17 +422,15 @@ void main() {
       );
       final finalized = <InventoryPendingConsumptionFinalized>[];
       harness.pendings.finalizations.listen(finalized.add);
-      final pending = harness.pendings.stage(_gramItem(), 250)!;
       final tomorrow = _now.add(const Duration(days: 1));
 
-      final outcome = await harness.service.log(
+      final outcome = await harness.service.eat(
         item: _gramItem(),
         request: InventoryItemEatRequest(
           inventoryAmount: 250,
           loggedAt: tomorrow,
           mealType: MealType.dinner,
         ),
-        pending: pending,
       );
 
       final plan = (outcome as InventoryEatPlanned).entry;
@@ -386,7 +441,8 @@ void main() {
       // Kept for the accept, which takes the stock then.
       expect(plan.sourceInventoryAmountToRestore, 250);
       expect(commitStore.entry, isNull);
-      expect(harness.pendings.pendingConsumptionById(pending.id), isNull);
+      expect(harness.pendings.staged, hasLength(1));
+      expect(harness.pendings.held, isEmpty);
       expect(finalized, isEmpty);
       expect(harness.container.read(calorieOverviewRevisionProvider), 1);
     });
@@ -398,9 +454,8 @@ void main() {
         commitStore,
         overrides: [plannedEntryRepositoryProvider.overrideWithValue(plans)],
       );
-      final pending = harness.pendings.stage(_gramItem(), 250)!;
 
-      final outcome = await harness.service.log(
+      final outcome = await harness.service.eat(
         item: _gramItem(),
         request: InventoryItemEatRequest(
           inventoryAmount: 250,
@@ -408,12 +463,12 @@ void main() {
           mealType: MealType.dinner,
           isPlan: true,
         ),
-        pending: pending,
       );
 
       expect(outcome, isA<InventoryEatPlanned>());
       expect(plans.plans, hasLength(1));
       expect(commitStore.entry, isNull);
+      expect(harness.pendings.held, isEmpty);
     });
 
     test('a failed plan releases the stock and throws', () async {
@@ -422,23 +477,22 @@ void main() {
         _RecordingCommitStore(),
         overrides: [plannedEntryRepositoryProvider.overrideWithValue(plans)],
       );
-      final pending = harness.pendings.stage(_gramItem(), 250)!;
 
       await expectLater(
-        harness.service.log(
+        harness.service.eat(
           item: _gramItem(),
           request: InventoryItemEatRequest(
             inventoryAmount: 250,
             loggedAt: _now.add(const Duration(days: 1)),
             mealType: MealType.dinner,
           ),
-          pending: pending,
         ),
         throwsStateError,
       );
 
       expect(plans.plans, isEmpty);
-      expect(harness.pendings.pendingConsumptionById(pending.id), isNull);
+      expect(harness.pendings.staged, hasLength(1));
+      expect(harness.pendings.held, isEmpty);
       expect(harness.container.read(calorieOverviewRevisionProvider), 0);
     });
 
@@ -448,18 +502,13 @@ void main() {
         _RecordingCommitStore(),
         overrides: [plannedEntryRepositoryProvider.overrideWithValue(plans)],
       );
-      final pending = harness.pendings.stage(_gramItem(), 250)!;
 
-      final outcome = await harness.service.log(
+      final outcome = await harness.service.eat(
         item: _gramItem(),
-        request: InventoryItemEatRequest(
-          inventoryAmount: 250,
+        request: _editorRequest(
+          250,
           loggedAt: _now.add(const Duration(days: 1)),
-          mealType: MealType.lunch,
-          calorieAmount: 200,
-          calorieUnit: ConsumedUnit.milliliters,
         ),
-        pending: pending,
       );
 
       expect(
@@ -467,24 +516,98 @@ void main() {
         InventoryEatFailure.cannotPlan,
       );
       expect(plans.plans, isEmpty);
-      expect(harness.pendings.pendingConsumptionById(pending.id), isNull);
+      expect(harness.pendings.staged, hasLength(1));
+      expect(harness.pendings.held, isEmpty);
     });
 
     test('an eat that throws releases its stock', () async {
       final harness = _harness(_RecordingCommitStore());
-      // A piece item needs a calorie portion; without one the eat throws.
-      final pending = harness.pendings.stage(_pieceItem(), 2)!;
 
+      // A piece item needs a calorie portion; without one the eat throws.
       await expectLater(
-        harness.service.log(
-          item: _pieceItem(),
-          request: _request(2),
-          pending: pending,
-        ),
+        harness.service.eat(item: _pieceItem(), request: _request(2)),
         throwsStateError,
       );
 
-      expect(harness.pendings.pendingConsumptionById(pending.id), isNull);
+      expect(harness.pendings.staged, hasLength(1));
+      expect(harness.pendings.held, isEmpty);
+    });
+
+    test(
+      'an item with no stock fails with no stock and saves nothing',
+      () async {
+        final commitStore = _RecordingCommitStore();
+        final harness = _harness(commitStore);
+
+        final outcome = await harness.service.eat(
+          item: _gramItem().copyWith(currentAmount: 0),
+          request: _request(250),
+        );
+
+        expect(
+          (outcome as InventoryEatFailed).failure,
+          InventoryEatFailure.noStock,
+        );
+        expect(harness.pendings.staged, isEmpty);
+        expect(commitStore.entry, isNull);
+      },
+    );
+
+    test('a stock copy with nothing left fails with no stock though the item '
+        'holds some', () async {
+      final commitStore = _RecordingCommitStore();
+      final harness = _harness(commitStore);
+
+      final outcome = await harness.service.eat(
+        item: _gramItem(),
+        request: _request(250),
+        stock: _gramItem().copyWith(currentAmount: 0),
+      );
+
+      expect(
+        (outcome as InventoryEatFailed).failure,
+        InventoryEatFailure.noStock,
+      );
+      expect(harness.pendings.staged, isEmpty);
+      expect(commitStore.entry, isNull);
+    });
+
+    test('an amount below 1 fails with no stock', () async {
+      final harness = _harness(_RecordingCommitStore());
+
+      final outcome = await harness.service.eat(
+        item: _gramItem(),
+        request: _request(0),
+      );
+
+      expect(
+        (outcome as InventoryEatFailed).failure,
+        InventoryEatFailure.noStock,
+      );
+      expect(harness.pendings.staged, isEmpty);
+    });
+
+    test('the stock is reserved before the plan check', () async {
+      final plans = FakePlannedEntryRepository();
+      final harness = _harness(
+        _RecordingCommitStore(),
+        overrides: [plannedEntryRepositoryProvider.overrideWithValue(plans)],
+      );
+
+      final outcome = await harness.service.eat(
+        item: _gramItem().copyWith(currentAmount: 0),
+        request: InventoryItemEatRequest(
+          inventoryAmount: 250,
+          loggedAt: _now.add(const Duration(days: 1)),
+          mealType: MealType.dinner,
+        ),
+      );
+
+      expect(
+        (outcome as InventoryEatFailed).failure,
+        InventoryEatFailure.noStock,
+      );
+      expect(plans.plans, isEmpty);
     });
   });
 
@@ -494,14 +617,13 @@ void main() {
     final harness = _harness(_RecordingCommitStore(gate: gate.future));
     final finalized = <InventoryPendingConsumptionFinalized>[];
     harness.pendings.finalizations.listen(finalized.add);
-    final pending = harness.pendings.stage(_gramItem(), 250)!;
 
-    final logged = harness.service.log(
+    final logged = harness.service.eat(
       item: _gramItem(),
       request: _request(250),
-      pending: pending,
     );
-    await Future<void>.delayed(Duration.zero);
+    await pumpEventQueue();
+    final pending = harness.pendings.staged.single;
     await harness.pendings.discard(pending.id);
     gate.complete();
 
@@ -510,53 +632,121 @@ void main() {
     expect(finalized.single.currentAmount, 500);
   });
 
-  group('logEdited', () {
-    test('saves the edited entry with its Vorrat source and stock', () async {
+  group('the editor outcome', () {
+    Future<InventoryEatNeedsEditor> startEdit(
+      _Harness harness, {
+      double? portionCount,
+    }) async {
+      final outcome = await harness.service.eat(
+        item: _gramItem(),
+        request: _editorRequest(250, portionCount: portionCount),
+      );
+      return outcome as InventoryEatNeedsEditor;
+    }
+
+    CalorieEntry edited({double? amount}) => _entry().copyWith(
+      consumedUnit: ConsumedUnit.milliliters,
+      consumedAmount: amount ?? 200,
+    );
+
+    test('confirm saves the edited entry with its Vorrat source and stock '
+        'and ends the reservation', () async {
       final commitStore = _RecordingCommitStore();
       final harness = _harness(commitStore);
-      final pending = harness.pendings.stage(_gramItem(), 250)!;
+      final editor = await startEdit(harness);
 
-      final outcome = await harness.service.logEdited(
-        entry: _entry(),
-        pending: pending,
-        inventoryContext: _editorContext(pending),
-      );
+      final outcome = await editor.confirm(edited());
 
-      final entry = (outcome as InventoryEatLogged).entry;
-      expect(entry.sourceInventoryItemId, 'waffles');
-      expect(entry.sourceInventoryAmountToRestore, 250);
+      final logged = outcome as InventoryEatLogged;
+      expect(logged.takenAmount, 250);
+      expect(logged.entry.sourceInventoryItemId, 'waffles');
+      expect(logged.entry.sourceInventoryAmountToRestore, 250);
       expect(commitStore.entry?.sourceInventoryItemId, 'waffles');
-      expect(commitStore.pendings?.single.id, pending.id);
-      expect(harness.pendings.pendingConsumptionById(pending.id), isNull);
+      expect(
+        commitStore.pendings?.single.id,
+        harness.pendings.staged.single.id,
+      );
+      expect(harness.pendings.held, isEmpty);
     });
 
-    test('a failed save releases the stock', () async {
-      final harness = _harness(_RecordingCommitStore(fails: true));
-      final pending = harness.pendings.stage(_gramItem(), 250)!;
+    test(
+      'confirm keeps the barcode of the item for the scan override',
+      () async {
+        final harness = _harness(_RecordingCommitStore());
+        final editor = await startEdit(harness);
 
-      final outcome = await harness.service.logEdited(
-        entry: _entry(),
-        pending: pending,
-        inventoryContext: _editorContext(pending),
+        await editor.confirm(edited());
+        await pumpEventQueue();
+
+        // The saver keeps the edit of a scanned food only when it gets the
+        // barcode source, which `confirm` has to pass on.
+        expect(harness.productCache.overrides.keys, ['4061458029995']);
+        expect(harness.productCache.savedOverrideReasons, [
+          'user_edit_after_scan',
+        ]);
+      },
+    );
+
+    test('confirm for a food without barcode saves no scan override', () async {
+      final harness = _harness(_RecordingCommitStore());
+      final item = _gramItem().copyWith(barcode: null);
+      final outcome = await harness.service.eat(
+        item: item,
+        request: _editorRequest(250),
       );
 
-      expect(outcome, isA<InventoryEatFailed>());
-      expect(harness.pendings.pendingConsumptionById(pending.id), isNull);
+      await (outcome as InventoryEatNeedsEditor).confirm(edited());
+      await pumpEventQueue();
+
+      expect(harness.productCache.overrides, isEmpty);
     });
 
-    test('a released stock saves nothing', () async {
+    test('confirm with a failed save releases the stock', () async {
+      final harness = _harness(_RecordingCommitStore(fails: true));
+      final editor = await startEdit(harness);
+
+      final outcome = await editor.confirm(edited());
+
+      expect(
+        (outcome as InventoryEatFailed).failure,
+        InventoryEatFailure.notSaved,
+      );
+      expect(harness.pendings.held, isEmpty);
+    });
+
+    test('confirm with a save that throws releases the stock', () async {
+      final harness = _harness(_RecordingCommitStore(throws: true));
+      final editor = await startEdit(harness);
+
+      await expectLater(editor.confirm(edited()), throwsStateError);
+
+      expect(harness.pendings.held, isEmpty);
+    });
+
+    test('confirm after the stock was released saves nothing', () async {
       final commitStore = _RecordingCommitStore();
       final harness = _harness(commitStore);
-      final pending = harness.pendings.stage(_gramItem(), 250)!;
-      await harness.pendings.discard(pending.id);
+      final editor = await startEdit(harness);
+      await harness.pendings.discard(harness.pendings.staged.single.id);
 
-      final outcome = await harness.service.logEdited(
-        entry: _entry(),
-        pending: pending,
-        inventoryContext: _editorContext(pending),
+      final outcome = await editor.confirm(edited());
+
+      expect(
+        (outcome as InventoryEatFailed).failure,
+        InventoryEatFailure.notSaved,
       );
+      expect(commitStore.entry, isNull);
+    });
 
-      expect(outcome, isA<InventoryEatFailed>());
+    test('cancel releases the stock and saves nothing', () async {
+      final commitStore = _RecordingCommitStore();
+      final harness = _harness(commitStore);
+      final editor = await startEdit(harness);
+      expect(harness.pendings.held, hasLength(1));
+
+      await editor.cancel();
+
+      expect(harness.pendings.held, isEmpty);
       expect(commitStore.entry, isNull);
     });
   });
@@ -564,13 +754,8 @@ void main() {
   group('learned serving', () {
     test('an eat records its amount as the next serving', () async {
       final harness = _harness(_RecordingCommitStore());
-      final pending = harness.pendings.stage(_gramItem(), 250)!;
 
-      await harness.service.log(
-        item: _gramItem(),
-        request: _request(250),
-        pending: pending,
-      );
+      await harness.service.eat(item: _gramItem(), request: _request(250));
       await pumpEventQueue();
 
       expect(harness.servings.calls, [
@@ -579,15 +764,10 @@ void main() {
     });
 
     test('an AI meal keeps its serving to its user (#701)', () async {
-      final harness = _harness(_RecordingCommitStore());
       final meal = _gramItem().copyWith(aiEstimated: true);
-      final pending = harness.pendings.stage(meal, 250)!;
+      final harness = _harness(_RecordingCommitStore());
 
-      await harness.service.log(
-        item: meal,
-        request: _request(250),
-        pending: pending,
-      );
+      await harness.service.eat(item: meal, request: _request(250));
       await pumpEventQueue();
 
       expect(harness.servings.shares, [false]);
@@ -595,49 +775,52 @@ void main() {
 
     test('an untouched portion is learned with its label', () async {
       final harness = _harness(_RecordingCommitStore());
-      final pending = harness.pendings.stage(_gramItem(), 250)!;
+      final outcome = await harness.service.eat(
+        item: _gramItem(),
+        request: _editorRequest(250, portionCount: 5),
+      );
 
-      final outcome = await harness.service.logEdited(
-        entry: _entry(),
-        pending: pending,
-        inventoryContext: _editorContext(pending, portionCount: 5),
+      final saved = await (outcome as InventoryEatNeedsEditor).confirm(
+        _entry().copyWith(
+          consumedUnit: ConsumedUnit.milliliters,
+          consumedAmount: 200,
+        ),
       );
       await pumpEventQueue();
 
-      final entry = (outcome as InventoryEatLogged).entry;
-      expect(entry.portionAmount, 50);
+      final entry = (saved as InventoryEatLogged).entry;
+      expect(entry.portionAmount, 40);
       expect(entry.portionLabel, 'Scheibe');
       expect(harness.servings.calls, [
-        (amount: 50.0, unit: ConsumedUnit.grams, label: 'Scheibe'),
+        (amount: 40.0, unit: ConsumedUnit.milliliters, label: 'Scheibe'),
       ]);
     });
 
     test('an amount edited off the portion is learned without it', () async {
       final harness = _harness(_RecordingCommitStore());
-      final pending = harness.pendings.stage(_gramItem(), 250)!;
+      final outcome = await harness.service.eat(
+        item: _gramItem(),
+        request: _editorRequest(250, portionCount: 5),
+      );
 
-      final outcome = await harness.service.logEdited(
-        entry: _entry().copyWith(consumedAmount: 120),
-        pending: pending,
-        inventoryContext: _editorContext(pending, portionCount: 5),
+      final saved = await (outcome as InventoryEatNeedsEditor).confirm(
+        _entry().copyWith(
+          consumedUnit: ConsumedUnit.milliliters,
+          consumedAmount: 120,
+        ),
       );
       await pumpEventQueue();
 
-      expect((outcome as InventoryEatLogged).entry.portionAmount, isNull);
+      expect((saved as InventoryEatLogged).entry.portionAmount, isNull);
       expect(harness.servings.calls, [
-        (amount: 120.0, unit: ConsumedUnit.grams, label: null),
+        (amount: 120.0, unit: ConsumedUnit.milliliters, label: null),
       ]);
     });
 
     test('a failed save learns nothing', () async {
       final harness = _harness(_RecordingCommitStore(fails: true));
-      final pending = harness.pendings.stage(_gramItem(), 250)!;
 
-      await harness.service.log(
-        item: _gramItem(),
-        request: _request(250),
-        pending: pending,
-      );
+      await harness.service.eat(item: _gramItem(), request: _request(250));
       await pumpEventQueue();
 
       expect(harness.servings.calls, isEmpty);
@@ -649,12 +832,10 @@ void main() {
         _RecordingCommitStore(),
         servings: _RecordingServings(gate: recording.future),
       );
-      final pending = harness.pendings.stage(_gramItem(), 250)!;
 
-      final outcome = await harness.service.log(
+      final outcome = await harness.service.eat(
         item: _gramItem(),
         request: _request(250),
-        pending: pending,
       );
 
       expect(outcome, isA<InventoryEatLogged>());

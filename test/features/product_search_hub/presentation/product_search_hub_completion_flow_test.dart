@@ -274,7 +274,7 @@ void main() {
   testWidgets(
     'diary mode missing weight opens eat sheet without amount dialog',
     (tester) async {
-      final inventoryController = _SuccessfulInventoryItemsController();
+      final inventoryController = _RecordingInventoryItemsController();
       ProductSearchHubCompletionResult? completion;
 
       await tester.pumpWidget(
@@ -313,14 +313,15 @@ void main() {
   testWidgets('diary mode log-only eat closes hub with saved selection', (
     tester,
   ) async {
-    final inventoryController = _SuccessfulInventoryItemsController();
+    final inventoryController = _RecordingInventoryItemsController();
+    final commitStore = _RecordingCommitStore();
     ProductSearchHubCompletionResult? completion;
 
     await tester.pumpWidget(
       _buildCompletionHarness(
         inventoryController: inventoryController,
         firebaseAuth: firebaseAuth,
-        commitStore: const _SuccessfulInventoryCalorieEntryCommitStore(),
+        commitStore: commitStore,
         onRun: (context, container, l10n) async {
           completion = await completeProductSearchHubResult(
             context: context,
@@ -347,13 +348,14 @@ void main() {
     expect(completion?.shouldCloseHub, isTrue);
     expect(completion?.saved, isTrue);
     expect(inventoryController.addedItems, hasLength(1));
-    expect(inventoryController.stagedConsumptions, hasLength(1));
+    expect(commitStore.pendings, hasLength(1));
   });
 
   testWidgets('diary mode plans a later day and adds nothing to the Vorrat', (
     tester,
   ) async {
-    final inventoryController = _SuccessfulInventoryItemsController();
+    final inventoryController = _RecordingInventoryItemsController();
+    final commitStore = _RecordingCommitStore();
     final plans = FakePlannedEntryRepository();
     final barcodeRepository = _RecordingGlobalBarcodeCandidateRepository();
     ProductSearchHubCompletionResult? completion;
@@ -362,6 +364,7 @@ void main() {
       _buildCompletionHarness(
         inventoryController: inventoryController,
         firebaseAuth: firebaseAuth,
+        commitStore: commitStore,
         barcodeRepository: barcodeRepository,
         overrides: [
           plannedEntryRepositoryProvider.overrideWithValue(plans),
@@ -403,7 +406,7 @@ void main() {
     expect(plan.sourceInventoryItemId, isNull);
     expect(plan.sourceInventoryAmountToRestore, isNull);
     expect(inventoryController.addedItems, isEmpty);
-    expect(inventoryController.stagedConsumptions, isEmpty);
+    expect(commitStore.pendings, isEmpty);
     // The shared catalog still learns the product.
     expect(barcodeRepository.recordedBarcodes, ['4006381333931']);
     expect(find.text('Planned for the day'), findsOneWidget);
@@ -412,7 +415,7 @@ void main() {
   testWidgets('diary mode plans a later day from the picked Vorrat pack', (
     tester,
   ) async {
-    final inventoryController = _SuccessfulInventoryItemsController();
+    final inventoryController = _RecordingInventoryItemsController();
     final plans = FakePlannedEntryRepository();
 
     await tester.pumpWidget(
@@ -461,7 +464,7 @@ void main() {
   });
 
   testWidgets('a failed plan says the entry was not saved', (tester) async {
-    final inventoryController = _SuccessfulInventoryItemsController();
+    final inventoryController = _RecordingInventoryItemsController();
     final plans = FakePlannedEntryRepository()..writeShouldFail = true;
     ProductSearchHubCompletionResult? completion;
 
@@ -505,13 +508,14 @@ void main() {
   testWidgets('diary mode saves the item already sized to the eaten amount', (
     tester,
   ) async {
-    final inventoryController = _SuccessfulInventoryItemsController();
+    final inventoryController = _RecordingInventoryItemsController();
+    final commitStore = _RecordingCommitStore();
 
     await tester.pumpWidget(
       _buildCompletionHarness(
         inventoryController: inventoryController,
         firebaseAuth: firebaseAuth,
-        commitStore: const _SuccessfulInventoryCalorieEntryCommitStore(),
+        commitStore: commitStore,
         onRun: (context, container, l10n) async {
           await completeProductSearchHubResult(
             context: context,
@@ -541,7 +545,7 @@ void main() {
 
     expect(inventoryController.addedItems.single.currentAmount, 200);
     expect(inventoryController.updatedItems, isEmpty);
-    expect(inventoryController.stagedConsumptions.single.amount, 200);
+    expect(commitStore.pendings.single.amount, 200);
     // Source: K77/K6 (2026-12-02): no rest kept, so the item was never stock.
     expect(inventoryController.addedItems.single.neverStocked, isTrue);
   });
@@ -549,13 +553,14 @@ void main() {
   testWidgets('diary mode keeps the rest of the package in the Vorrat on yes', (
     tester,
   ) async {
-    final inventoryController = _SuccessfulInventoryItemsController();
+    final inventoryController = _RecordingInventoryItemsController();
+    final commitStore = _RecordingCommitStore();
 
     await tester.pumpWidget(
       _buildCompletionHarness(
         inventoryController: inventoryController,
         firebaseAuth: firebaseAuth,
-        commitStore: const _SuccessfulInventoryCalorieEntryCommitStore(),
+        commitStore: commitStore,
         onRun: (context, container, l10n) async {
           await completeProductSearchHubResult(
             context: context,
@@ -584,7 +589,7 @@ void main() {
     // The whole package goes into the Vorrat, and 200 g of it are eaten.
     expect(inventoryController.addedItems.single.currentAmount, 500);
     expect(inventoryController.updatedItems, isEmpty);
-    expect(inventoryController.stagedConsumptions.single.amount, 200);
+    expect(commitStore.pendings.single.amount, 200);
     // Source: K77/K6 (2026-12-02): a rest kept in the Vorrat is stock.
     expect(inventoryController.addedItems.single.neverStocked, isFalse);
   });
@@ -592,7 +597,7 @@ void main() {
   testWidgets('diary mode eats the picked amount from the picked Vorrat pack', (
     tester,
   ) async {
-    final inventoryController = _SuccessfulInventoryItemsController();
+    final inventoryController = _RecordingInventoryItemsController();
     final commitStore = _RecordingCommitStore();
 
     await tester.pumpWidget(
@@ -645,13 +650,14 @@ void main() {
   testWidgets('diary mode without taking stock eats the food as before', (
     tester,
   ) async {
-    final inventoryController = _SuccessfulInventoryItemsController();
+    final inventoryController = _RecordingInventoryItemsController();
+    final commitStore = _RecordingCommitStore();
 
     await tester.pumpWidget(
       _buildCompletionHarness(
         inventoryController: inventoryController,
         firebaseAuth: firebaseAuth,
-        commitStore: const _SuccessfulInventoryCalorieEntryCommitStore(),
+        commitStore: commitStore,
         overrides: [
           inventoryItemRepositoryProvider.overrideWithValue(
             _StockedInventoryRepository([_stockedPack()]),
@@ -685,7 +691,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(inventoryController.addedItems.single.currentAmount, 200);
-    expect(inventoryController.stagedConsumptions.single.amount, 200);
+    expect(commitStore.pendings.single.amount, 200);
   });
 
   testWidgets('selection mode returns no overlay selection and does not save', (
@@ -1180,6 +1186,9 @@ class _RecordingInventoryItemsController extends InventoryItemsController {
   @override
   Future<bool> addItem(InventoryItem item) async {
     addedItems.add(item);
+    // Like the real controller, the list shows the item that was added.
+    final list = ref.read(inventoryItemsProvider);
+    ref.read(inventoryItemsProvider.notifier).publish([...?list.value, item]);
     return true;
   }
 
@@ -1193,14 +1202,6 @@ class _RecordingInventoryItemsController extends InventoryItemsController {
   Future<bool> deleteItem(String itemId) async {
     deletedItemIds.add(itemId);
     return true;
-  }
-
-  @override
-  Future<PendingInventoryConsumption?> stagePendingConsumption(
-    String itemId,
-    int amount,
-  ) async {
-    return null;
   }
 }
 
@@ -1264,25 +1265,6 @@ class _DelayedBuildInventoryItemsController
       return false;
     }
     return await super.addItem(item);
-  }
-}
-
-class _SuccessfulInventoryItemsController
-    extends _RecordingInventoryItemsController {
-  final stagedConsumptions = <PendingInventoryConsumption>[];
-
-  @override
-  Future<PendingInventoryConsumption?> stagePendingConsumption(
-    String itemId,
-    int amount,
-  ) async {
-    final pendingConsumption = PendingInventoryConsumption(
-      id: 'pending-$itemId',
-      itemId: itemId,
-      amount: amount,
-    );
-    stagedConsumptions.add(pendingConsumption);
-    return pendingConsumption;
   }
 }
 

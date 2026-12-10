@@ -15,6 +15,7 @@ import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/calories/data/planned_entry_repository.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
+import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/data/'
     'inventory_calorie_entry_commit_store.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
@@ -1369,24 +1370,15 @@ class _RecordingInventoryItemsController extends InventoryItemsController {
   @override
   Future<bool> addItem(InventoryItem item) async {
     addedItems.add(item);
+    // Like the real controller, the list shows the item that was added.
+    final list = ref.read(inventoryItemsProvider);
+    ref.read(inventoryItemsProvider.notifier).publish([...?list.value, item]);
     return true;
   }
 }
 
 class _SuccessfulInventoryItemsController
-    extends _RecordingInventoryItemsController {
-  @override
-  Future<PendingInventoryConsumption?> stagePendingConsumption(
-    String itemId,
-    int amount,
-  ) async {
-    return PendingInventoryConsumption(
-      id: 'pending-$itemId',
-      itemId: itemId,
-      amount: amount,
-    );
-  }
-}
+    extends _RecordingInventoryItemsController;
 
 class _SuccessfulInventoryCalorieEntryCommitStore
     implements InventoryCalorieEntryCommitStore {

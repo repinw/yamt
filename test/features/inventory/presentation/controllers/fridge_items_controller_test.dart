@@ -744,36 +744,6 @@ void main() {
     expect(container.read(inventoryItemsProvider).value, hasLength(1));
   });
 
-  test(
-    'stagePendingConsumption keeps visible stock unchanged without saving',
-    () async {
-      final repository = _FakeFridgeItemRepository(
-        onReadAll: () async => <InventoryItem>[
-          _item('a').copyWith(quantity: 3),
-        ],
-      );
-      addTearDown(repository.dispose);
-      final container = ProviderContainer(
-        overrides: [
-          inventoryItemRepositoryProvider.overrideWithValue(repository),
-        ],
-      );
-      addTearDown(container.dispose);
-      final controllerSubscription = _keepControllerAlive(container);
-      addTearDown(controllerSubscription.close);
-
-      await container.read(inventoryItemsProvider.future);
-      final pendingConsumption = await container
-          .read(inventoryItemsControllerProvider.notifier)
-          .stagePendingConsumption('a', 2);
-
-      expect(pendingConsumption, isNotNull);
-      expect(pendingConsumption?.amount, 2);
-      expect(container.read(inventoryItemsProvider).value?.single.quantity, 3);
-      expect(repository.savedItems, isEmpty);
-    },
-  );
-
   test('a finalized eat shows its new stock without a save', () async {
     final repository = _FakeFridgeItemRepository(
       onReadAll: () async => <InventoryItem>[_item('a').copyWith(quantity: 3)],
@@ -788,9 +758,9 @@ void main() {
     final controllerSubscription = _keepControllerAlive(container);
     addTearDown(controllerSubscription.close);
     await container.read(inventoryItemsProvider.future);
-    final pending = await container
-        .read(inventoryItemsControllerProvider.notifier)
-        .stagePendingConsumption('a', 2);
+    final pending = container
+        .read(inventoryPendingConsumptionStoreProvider)
+        .stage(_item('a').copyWith(quantity: 3), 2);
     final consumedAt = DateTime.parse('2026-02-20T12:00:00Z');
 
     container
