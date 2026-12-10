@@ -9,8 +9,19 @@ void main() {
   test(
     'a wide photo becomes a small square JPEG cut from its middle',
     () async {
+      // Green middle square, red margins left and right: a squash would
+      // show red in the corners-to-edge columns, a corner crop would not
+      // be all green.
       final photo = img.Image(width: 1600, height: 1200);
       img.fill(photo, color: img.ColorRgb8(200, 40, 40));
+      img.fillRect(
+        photo,
+        x1: 200,
+        y1: 0,
+        x2: 1399,
+        y2: 1199,
+        color: img.ColorRgb8(40, 200, 40),
+      );
       final bytes = Uint8List.fromList(img.encodeJpg(photo, quality: 90));
 
       final thumbnail = await makeKitchenUtensilThumbnail(bytes);
@@ -19,6 +30,11 @@ void main() {
       expect(decoded.width, kitchenUtensilThumbnailSize);
       expect(decoded.height, kitchenUtensilThumbnailSize);
       expect(thumbnail.length, lessThan(bytes.length));
+      const last = kitchenUtensilThumbnailSize - 2;
+      for (final (x, y) in [(2, 2), (last, 2), (2, last), (last, last)]) {
+        final pixel = decoded.getPixel(x, y);
+        expect(pixel.g, greaterThan(pixel.r + 60), reason: 'pixel $x,$y');
+      }
     },
   );
 

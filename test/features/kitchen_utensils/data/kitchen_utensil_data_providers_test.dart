@@ -32,6 +32,11 @@ class _FakeKitchenUtensilImageStore implements KitchenUtensilImageStore {
   Future<String?> downloadUrl(String path) async {
     return 'https://example.test/$path';
   }
+
+  @override
+  Future<Uint8List?> downloadBytes(String path) async {
+    return null;
+  }
 }
 
 void main() {
@@ -53,6 +58,7 @@ void main() {
     );
     expect(await imageStore.deleteImage('path.jpg'), isFalse);
     expect(await imageStore.downloadUrl('path.jpg'), isNull);
+    expect(await imageStore.downloadBytes('path.jpg'), isNull);
   });
 
   test(
