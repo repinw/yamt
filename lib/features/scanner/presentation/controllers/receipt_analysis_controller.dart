@@ -1,4 +1,6 @@
+import 'package:riverpod/riverpod.dart' show ProviderListenableSelect;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/scanner/domain/models/scanned_receipt.dart';
 
 part 'receipt_analysis_controller.g.dart';
@@ -15,11 +17,17 @@ typedef ReceiptAnalysisState = ({
 
 /// The receipt analyses of this app run, by draft id: which ones run, and
 /// which ones ended and wait for the cook's answer in the bar. Nothing is
-/// stored; after an app restart nothing runs and no bar waits.
+/// stored; after an app restart nothing runs and no bar waits. The same
+/// holds after the signed-in account changes: the state starts empty, so an
+/// analysis of the previous account shows no bar when it ends.
 @Riverpod(keepAlive: true)
 class ReceiptAnalysisController extends _$ReceiptAnalysisController {
   @override
-  ReceiptAnalysisState build() => (running: const {}, ended: const []);
+  ReceiptAnalysisState build() {
+    // Only the account matters; a new build starts without any analysis.
+    ref.watch(authStateChangesProvider.select((auth) => auth.value?.uid));
+    return (running: const {}, ended: const []);
+  }
 
   /// The analysis of [draftId] runs. An unanswered end of an earlier
   /// analysis of it goes away.

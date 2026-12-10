@@ -10,19 +10,25 @@ part of 'receipt_analysis_controller.dart';
 // ignore_for_file: type=lint, type=warning
 /// The receipt analyses of this app run, by draft id: which ones run, and
 /// which ones ended and wait for the cook's answer in the bar. Nothing is
-/// stored; after an app restart nothing runs and no bar waits.
+/// stored; after an app restart nothing runs and no bar waits. The same
+/// holds after the signed-in account changes: the state starts empty, so an
+/// analysis of the previous account shows no bar when it ends.
 
 @ProviderFor(ReceiptAnalysisController)
 final receiptAnalysisControllerProvider = ReceiptAnalysisControllerProvider._();
 
 /// The receipt analyses of this app run, by draft id: which ones run, and
 /// which ones ended and wait for the cook's answer in the bar. Nothing is
-/// stored; after an app restart nothing runs and no bar waits.
+/// stored; after an app restart nothing runs and no bar waits. The same
+/// holds after the signed-in account changes: the state starts empty, so an
+/// analysis of the previous account shows no bar when it ends.
 final class ReceiptAnalysisControllerProvider
     extends $NotifierProvider<ReceiptAnalysisController, ReceiptAnalysisState> {
   /// The receipt analyses of this app run, by draft id: which ones run, and
   /// which ones ended and wait for the cook's answer in the bar. Nothing is
-  /// stored; after an app restart nothing runs and no bar waits.
+  /// stored; after an app restart nothing runs and no bar waits. The same
+  /// holds after the signed-in account changes: the state starts empty, so an
+  /// analysis of the previous account shows no bar when it ends.
   ReceiptAnalysisControllerProvider._()
     : super(
         from: null,
@@ -51,11 +57,13 @@ final class ReceiptAnalysisControllerProvider
 }
 
 String _$receiptAnalysisControllerHash() =>
-    r'9af783036b12dd139cc68cf1fe72c7e36e85ba87';
+    r'1c889b71ba895556102b316512dd8c1db46e18a2';
 
 /// The receipt analyses of this app run, by draft id: which ones run, and
 /// which ones ended and wait for the cook's answer in the bar. Nothing is
-/// stored; after an app restart nothing runs and no bar waits.
+/// stored; after an app restart nothing runs and no bar waits. The same
+/// holds after the signed-in account changes: the state starts empty, so an
+/// analysis of the previous account shows no bar when it ends.
 
 abstract class _$ReceiptAnalysisController
     extends $Notifier<ReceiptAnalysisState> {
