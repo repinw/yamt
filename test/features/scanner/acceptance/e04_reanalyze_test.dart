@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show SnackBar;
+import 'package:yamt/core/widgets/app_snack_bar_view.dart';
 import 'package:yamt/features/scanner/presentation/receipt_review_page.dart';
 
 import 'draft_harness.dart';
@@ -36,11 +36,8 @@ void main() {
       expect(find.byKey(reanalyzeKey(draft.id)), findsOneWidget);
       expect(find.text('Erneut analysieren'), findsWidgets);
       h.expectFailedBar();
-      expect(find.byType(SnackBar), findsNothing);
-      expect(
-        find.text('Beleg konnte nicht verarbeitet werden.'),
-        findsNothing,
-      );
+      expect(find.byType(AppSnackBarView), findsNothing);
+      expect(find.text('Beleg konnte nicht verarbeitet werden.'), findsNothing);
     },
   );
 
