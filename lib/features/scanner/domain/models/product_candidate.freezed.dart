@@ -24,10 +24,10 @@ mixin _$ProductCandidate {
  String? get barcode;/// Bild-URL des Produkts.
  String? get imageUrl;/// Packungsgröße als Text (z. B. "1 l", "500 g", "4x125g").
  String? get packageSize;/// Konfidenzwert zwischen 0.0 und 1.0.
-@JsonKey(required: true) double get confidence;/// Woher stammt dieser Vorschlag?
-@JsonKey(required: true) CandidateSource get source;/// Whether this candidate must be added to the global food catalog before
+@JsonKey(required: true, disallowNullValue: true) double get confidence;/// Woher stammt dieser Vorschlag?
+@JsonKey(required: true, disallowNullValue: true) CandidateSource get source;/// Whether this candidate must be added to the global food catalog before
 /// inventory items and receipt aliases may reference it.
-@JsonKey(required: true) bool get requiresPersistence;/// Nährwerte pro 100g/ml.
+@JsonKey(required: true, disallowNullValue: true) bool get requiresPersistence;/// Nährwerte pro 100g/ml.
 @JsonKey(fromJson: _nutritionFromJson, toJson: _nutritionToJson) GlobalFoodNutrition? get nutrition;/// Printed serving, for example "1 Ei (60 g)".
  String? get servingSize;/// Amount of one serving in [servingQuantityUnit]. For a product counted
 /// in pieces it is the weight of one piece.
@@ -70,7 +70,7 @@ abstract mixin class $ProductCandidateCopyWith<$Res>  {
   factory $ProductCandidateCopyWith(ProductCandidate value, $Res Function(ProductCandidate) _then) = _$ProductCandidateCopyWithImpl;
 @useResult
 $Res call({
- String id, String name, String? brand, String? category, String? barcode, String? imageUrl, String? packageSize,@JsonKey(required: true) double confidence,@JsonKey(required: true) CandidateSource source,@JsonKey(required: true) bool requiresPersistence,@JsonKey(fromJson: _nutritionFromJson, toJson: _nutritionToJson) GlobalFoodNutrition? nutrition, String? servingSize, double? servingQuantity, String? servingQuantityUnit
+ String id, String name, String? brand, String? category, String? barcode, String? imageUrl, String? packageSize,@JsonKey(required: true, disallowNullValue: true) double confidence,@JsonKey(required: true, disallowNullValue: true) CandidateSource source,@JsonKey(required: true, disallowNullValue: true) bool requiresPersistence,@JsonKey(fromJson: _nutritionFromJson, toJson: _nutritionToJson) GlobalFoodNutrition? nutrition, String? servingSize, double? servingQuantity, String? servingQuantityUnit
 });
 
 
@@ -200,7 +200,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String? brand,  String? category,  String? barcode,  String? imageUrl,  String? packageSize, @JsonKey(required: true)  double confidence, @JsonKey(required: true)  CandidateSource source, @JsonKey(required: true)  bool requiresPersistence, @JsonKey(fromJson: _nutritionFromJson, toJson: _nutritionToJson)  GlobalFoodNutrition? nutrition,  String? servingSize,  double? servingQuantity,  String? servingQuantityUnit)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String? brand,  String? category,  String? barcode,  String? imageUrl,  String? packageSize, @JsonKey(required: true, disallowNullValue: true)  double confidence, @JsonKey(required: true, disallowNullValue: true)  CandidateSource source, @JsonKey(required: true, disallowNullValue: true)  bool requiresPersistence, @JsonKey(fromJson: _nutritionFromJson, toJson: _nutritionToJson)  GlobalFoodNutrition? nutrition,  String? servingSize,  double? servingQuantity,  String? servingQuantityUnit)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ProductCandidate() when $default != null:
 return $default(_that.id,_that.name,_that.brand,_that.category,_that.barcode,_that.imageUrl,_that.packageSize,_that.confidence,_that.source,_that.requiresPersistence,_that.nutrition,_that.servingSize,_that.servingQuantity,_that.servingQuantityUnit);case _:
@@ -221,7 +221,7 @@ return $default(_that.id,_that.name,_that.brand,_that.category,_that.barcode,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String? brand,  String? category,  String? barcode,  String? imageUrl,  String? packageSize, @JsonKey(required: true)  double confidence, @JsonKey(required: true)  CandidateSource source, @JsonKey(required: true)  bool requiresPersistence, @JsonKey(fromJson: _nutritionFromJson, toJson: _nutritionToJson)  GlobalFoodNutrition? nutrition,  String? servingSize,  double? servingQuantity,  String? servingQuantityUnit)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String? brand,  String? category,  String? barcode,  String? imageUrl,  String? packageSize, @JsonKey(required: true, disallowNullValue: true)  double confidence, @JsonKey(required: true, disallowNullValue: true)  CandidateSource source, @JsonKey(required: true, disallowNullValue: true)  bool requiresPersistence, @JsonKey(fromJson: _nutritionFromJson, toJson: _nutritionToJson)  GlobalFoodNutrition? nutrition,  String? servingSize,  double? servingQuantity,  String? servingQuantityUnit)  $default,) {final _that = this;
 switch (_that) {
 case _ProductCandidate():
 return $default(_that.id,_that.name,_that.brand,_that.category,_that.barcode,_that.imageUrl,_that.packageSize,_that.confidence,_that.source,_that.requiresPersistence,_that.nutrition,_that.servingSize,_that.servingQuantity,_that.servingQuantityUnit);case _:
@@ -241,7 +241,7 @@ return $default(_that.id,_that.name,_that.brand,_that.category,_that.barcode,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String? brand,  String? category,  String? barcode,  String? imageUrl,  String? packageSize, @JsonKey(required: true)  double confidence, @JsonKey(required: true)  CandidateSource source, @JsonKey(required: true)  bool requiresPersistence, @JsonKey(fromJson: _nutritionFromJson, toJson: _nutritionToJson)  GlobalFoodNutrition? nutrition,  String? servingSize,  double? servingQuantity,  String? servingQuantityUnit)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String? brand,  String? category,  String? barcode,  String? imageUrl,  String? packageSize, @JsonKey(required: true, disallowNullValue: true)  double confidence, @JsonKey(required: true, disallowNullValue: true)  CandidateSource source, @JsonKey(required: true, disallowNullValue: true)  bool requiresPersistence, @JsonKey(fromJson: _nutritionFromJson, toJson: _nutritionToJson)  GlobalFoodNutrition? nutrition,  String? servingSize,  double? servingQuantity,  String? servingQuantityUnit)?  $default,) {final _that = this;
 switch (_that) {
 case _ProductCandidate() when $default != null:
 return $default(_that.id,_that.name,_that.brand,_that.category,_that.barcode,_that.imageUrl,_that.packageSize,_that.confidence,_that.source,_that.requiresPersistence,_that.nutrition,_that.servingSize,_that.servingQuantity,_that.servingQuantityUnit);case _:
@@ -256,7 +256,7 @@ return $default(_that.id,_that.name,_that.brand,_that.category,_that.barcode,_th
 @JsonSerializable()
 
 class _ProductCandidate extends ProductCandidate {
-  const _ProductCandidate({required this.id, required this.name, this.brand, this.category, this.barcode, this.imageUrl, this.packageSize, @JsonKey(required: true) this.confidence = 1.0, @JsonKey(required: true) this.source = CandidateSource.catalogFuzzy, @JsonKey(required: true) this.requiresPersistence = false, @JsonKey(fromJson: _nutritionFromJson, toJson: _nutritionToJson) this.nutrition, this.servingSize, this.servingQuantity, this.servingQuantityUnit}): super._();
+  const _ProductCandidate({required this.id, required this.name, this.brand, this.category, this.barcode, this.imageUrl, this.packageSize, @JsonKey(required: true, disallowNullValue: true) this.confidence = 1.0, @JsonKey(required: true, disallowNullValue: true) this.source = CandidateSource.catalogFuzzy, @JsonKey(required: true, disallowNullValue: true) this.requiresPersistence = false, @JsonKey(fromJson: _nutritionFromJson, toJson: _nutritionToJson) this.nutrition, this.servingSize, this.servingQuantity, this.servingQuantityUnit}): super._();
   factory _ProductCandidate.fromJson(Map<String, dynamic> json) => _$ProductCandidateFromJson(json);
 
 /// Eindeutige ID im Katalog (z. B. GlobalFoodItem-ID oder Barcode).
@@ -274,12 +274,12 @@ class _ProductCandidate extends ProductCandidate {
 /// Packungsgröße als Text (z. B. "1 l", "500 g", "4x125g").
 @override final  String? packageSize;
 /// Konfidenzwert zwischen 0.0 und 1.0.
-@override@JsonKey(required: true) final  double confidence;
+@override@JsonKey(required: true, disallowNullValue: true) final  double confidence;
 /// Woher stammt dieser Vorschlag?
-@override@JsonKey(required: true) final  CandidateSource source;
+@override@JsonKey(required: true, disallowNullValue: true) final  CandidateSource source;
 /// Whether this candidate must be added to the global food catalog before
 /// inventory items and receipt aliases may reference it.
-@override@JsonKey(required: true) final  bool requiresPersistence;
+@override@JsonKey(required: true, disallowNullValue: true) final  bool requiresPersistence;
 /// Nährwerte pro 100g/ml.
 @override@JsonKey(fromJson: _nutritionFromJson, toJson: _nutritionToJson) final  GlobalFoodNutrition? nutrition;
 /// Printed serving, for example "1 Ei (60 g)".
@@ -325,7 +325,7 @@ abstract mixin class _$ProductCandidateCopyWith<$Res> implements $ProductCandida
   factory _$ProductCandidateCopyWith(_ProductCandidate value, $Res Function(_ProductCandidate) _then) = __$ProductCandidateCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String name, String? brand, String? category, String? barcode, String? imageUrl, String? packageSize,@JsonKey(required: true) double confidence,@JsonKey(required: true) CandidateSource source,@JsonKey(required: true) bool requiresPersistence,@JsonKey(fromJson: _nutritionFromJson, toJson: _nutritionToJson) GlobalFoodNutrition? nutrition, String? servingSize, double? servingQuantity, String? servingQuantityUnit
+ String id, String name, String? brand, String? category, String? barcode, String? imageUrl, String? packageSize,@JsonKey(required: true, disallowNullValue: true) double confidence,@JsonKey(required: true, disallowNullValue: true) CandidateSource source,@JsonKey(required: true, disallowNullValue: true) bool requiresPersistence,@JsonKey(fromJson: _nutritionFromJson, toJson: _nutritionToJson) GlobalFoodNutrition? nutrition, String? servingSize, double? servingQuantity, String? servingQuantityUnit
 });
 
 

@@ -51,16 +51,20 @@ abstract class ProductCandidate with _$ProductCandidate {
     String? packageSize,
 
     /// Konfidenzwert zwischen 0.0 und 1.0.
-    @JsonKey(required: true) @Default(1.0) double confidence,
+    @JsonKey(required: true, disallowNullValue: true)
+    @Default(1.0)
+    double confidence,
 
     /// Woher stammt dieser Vorschlag?
-    @JsonKey(required: true)
+    @JsonKey(required: true, disallowNullValue: true)
     @Default(CandidateSource.catalogFuzzy)
     CandidateSource source,
 
     /// Whether this candidate must be added to the global food catalog before
     /// inventory items and receipt aliases may reference it.
-    @JsonKey(required: true) @Default(false) bool requiresPersistence,
+    @JsonKey(required: true, disallowNullValue: true)
+    @Default(false)
+    bool requiresPersistence,
 
     /// Nährwerte pro 100g/ml.
     @JsonKey(fromJson: _nutritionFromJson, toJson: _nutritionToJson)

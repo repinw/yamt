@@ -122,22 +122,33 @@ class ReceiptScanFlowCoordinator {
   /// Runs the analysis of the draft [draftId] again with its own files.
   /// Returns whether an analysis started.
   Future<bool> reanalyzeDraft(BuildContext context, String draftId) async {
+    // The bar that started this may be gone when the draft is loaded.
+    final messenger = ScaffoldMessenger.of(context);
+    final failed = AppLocalizations.of(context)!.receiptReviewProcessingFailed;
     final analyses = ProviderScope.containerOf(
       context,
       listen: false,
-    ).read(receiptAnalysisControllerProvider.notifier)..start(draftId);
-    final ReceiptDraft? draft;
+    ).read(receiptAnalysisControllerProvider.notifier);
+    final run = analyses.start(draftId);
+    ReceiptDraft? draft;
     try {
       draft = await _draftStore.load(draftId);
-    } on Object {
+    } on Object catch (error, stackTrace) {
+      developer.log(
+        'Receipt draft could not be loaded',
+        name: 'ReceiptScanFlowCoordinator',
+        error: error,
+        stackTrace: stackTrace,
+      );
       analyses.forget(draftId);
-      rethrow;
+      messenger.showAppSnackBar(failed, tone: AppSnackBarTone.error);
+      return false;
     }
     if (draft == null) {
       analyses.forget(draftId);
       return false;
     }
-    _run(analyses, draft);
+    _run(analyses, run, draft);
     return true;
   }
 
@@ -179,21 +190,21 @@ class ReceiptScanFlowCoordinator {
       }
       return false;
     }
-    final analyses = container.read(receiptAnalysisControllerProvider.notifier)
-      ..start(draft.id);
+    final analyses = container.read(receiptAnalysisControllerProvider.notifier);
+    final run = analyses.start(draft.id);
     if (showVorrat) {
       container.read(appRouterProvider).go(AppRoutes.homeInventory);
     }
-    _run(analyses, draft);
+    _run(analyses, run, draft);
     return true;
   }
 
   /// Analyses [draft] without waiting for it. The cook hears of the end in
   /// the bar, unless the cook discarded the draft meanwhile.
-  void _run(ReceiptAnalysisController analyses, ReceiptDraft draft) {
+  void _run(ReceiptAnalysisController analyses, int run, ReceiptDraft draft) {
     unawaited(
       _analyze(draft).then<void>(
-        (receipt) => analyses.end(draft.id, receipt),
+        (receipt) => analyses.end(draft.id, run, receipt),
         onError: (Object error, StackTrace stackTrace) {
           developer.log(
             'Receipt analysis failed',
@@ -201,7 +212,7 @@ class ReceiptScanFlowCoordinator {
             error: error,
             stackTrace: stackTrace,
           );
-          analyses.end(draft.id, null);
+          analyses.end(draft.id, run, null);
         },
       ),
     );

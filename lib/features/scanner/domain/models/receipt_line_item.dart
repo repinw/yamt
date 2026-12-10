@@ -40,10 +40,14 @@ abstract class ReceiptLineItem with _$ReceiptLineItem {
     String? productName,
 
     /// Line discount (e.g. 0.50 coupon or promotion).
-    @JsonKey(required: true) @Default(0.0) double discount,
+    @JsonKey(required: true, disallowNullValue: true)
+    @Default(0.0)
+    double discount,
 
     /// Purchased quantity (e.g. 1.0 pieces or 0.450 kg).
-    @JsonKey(required: true) @Default(1.0) double quantity,
+    @JsonKey(required: true, disallowNullValue: true)
+    @Default(1.0)
+    double quantity,
 
     /// Unit price if printed on receipt.
     double? unitPrice,
@@ -61,13 +65,17 @@ abstract class ReceiptLineItem with _$ReceiptLineItem {
     String? packageWeight,
 
     /// Whether this is a deposit line item.
-    @JsonKey(required: true) @Default(false) bool isDeposit,
+    @JsonKey(required: true, disallowNullValue: true)
+    @Default(false)
+    bool isDeposit,
 
     /// Whether this is a discount / voucher line item.
-    @JsonKey(required: true) @Default(false) bool isDiscount,
+    @JsonKey(required: true, disallowNullValue: true)
+    @Default(false)
+    bool isDiscount,
 
     /// Current review status.
-    @JsonKey(required: true)
+    @JsonKey(required: true, disallowNullValue: true)
     @Default(ReceiptItemStatus.unmatched)
     ReceiptItemStatus status,
 
@@ -76,10 +84,12 @@ abstract class ReceiptLineItem with _$ReceiptLineItem {
 
     /// Whether [matchedProduct] was pre-filled from the cook's own exact
     /// alias and the cook has not picked a product on this receipt since.
-    @JsonKey(required: true) @Default(false) bool isPrefilled,
+    @JsonKey(required: true, disallowNullValue: true)
+    @Default(false)
+    bool isPrefilled,
 
     /// All product candidates for this line item, in listed order.
-    @JsonKey(required: true)
+    @JsonKey(required: true, disallowNullValue: true)
     @Default(<ProductCandidate>[])
     List<ProductCandidate> candidates,
   }) = _ReceiptLineItem;

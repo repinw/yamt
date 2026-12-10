@@ -7,7 +7,8 @@ import 'package:yamt/l10n/app_localizations.dart';
 
 /// One unfinished receipt with what the cook can do with it: continue it, or
 /// analyze it again when there is no analysis to continue, and discard it.
-/// While its analysis runs, the cook can only discard it.
+/// While its analysis runs, or when it cannot be read after a partial save,
+/// the cook can only discard it.
 class ReceiptDraftRow extends StatelessWidget {
   /// Creates a [ReceiptDraftRow].
   const new({
@@ -43,6 +44,10 @@ class ReceiptDraftRow extends StatelessWidget {
             receipt.storeName ?? l10n.receiptReviewUnknownStore,
             receipt.dateTime ?? draft.takenAt,
           );
+    // Analysing again would write the saved lines twice, and an unreadable
+    // draft cannot continue: only discarding is left.
+    final onlyDiscard =
+        analyzing || (draft.unreadable && draft.savedLineIds.isNotEmpty);
     return Column(
       key: Key('receipt_draft_row_${draft.id}'),
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -73,7 +78,7 @@ class ReceiptDraftRow extends StatelessWidget {
         Wrap(
           spacing: AppSpacing.xs,
           children: [
-            if (analyzing)
+            if (onlyDiscard)
               const SizedBox.shrink()
             else if (receipt == null)
               TextButton(

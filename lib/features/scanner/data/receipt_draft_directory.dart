@@ -93,30 +93,31 @@ class ReceiptDraftDirectory {
     final filePaths = [
       for (final index in photos.keys.toList()..sort()) photos[index]!,
     ];
-    ScannedReceipt? receipt;
-    var saved = <String>{};
-    var aliased = <String>{};
+    // The files are read apart: a receipt.json that cannot be read must not
+    // hide which lines a partial save already wrote.
     var unreadable = false;
-    try {
-      final text = await _readText(receiptFile);
-      if (text != null) {
-        receipt = ScannedReceipt.fromJson(
-          jsonDecode(text) as Map<String, dynamic>,
-        ).copyWith(draftId: id, sourceFilePaths: filePaths);
+    Future<T?> readOrMark<T>(Future<T> Function() read) async {
+      try {
+        return await read();
+      } on Object catch (error) {
+        developer.log(
+          'Receipt draft $id cannot be read',
+          name: 'ReceiptDraftDirectory',
+          error: error,
+        );
+        unreadable = true;
+        return null;
       }
-      saved = await readLines(savedLinesFile);
-      aliased = await readLines(aliasLinesFile);
-    } on Object catch (error) {
-      developer.log(
-        'Receipt draft $id cannot be read',
-        name: 'ReceiptDraftDirectory',
-        error: error,
-      );
-      unreadable = true;
-      receipt = null;
-      saved = <String>{};
-      aliased = <String>{};
     }
+
+    final receipt = await readOrMark(() async {
+      final text = await _readText(receiptFile);
+      if (text == null) return null;
+      return ScannedReceipt.fromJson(jsonDecode(text) as Map<String, dynamic>)
+          .copyWith(draftId: id, sourceFilePaths: filePaths);
+    });
+    final saved = await readOrMark(() => readLines(savedLinesFile));
+    final aliased = await readOrMark(() => readLines(aliasLinesFile));
     return ReceiptDraft(
       id: id,
       takenAt: DateTime.fromMicrosecondsSinceEpoch(
@@ -124,8 +125,8 @@ class ReceiptDraftDirectory {
       ),
       filePaths: filePaths,
       receipt: receipt,
-      savedLineIds: saved,
-      aliasLineIds: aliased,
+      savedLineIds: saved ?? const <String>{},
+      aliasLineIds: aliased ?? const <String>{},
       unreadable: unreadable,
     );
   }

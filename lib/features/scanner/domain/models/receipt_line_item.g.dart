@@ -18,6 +18,15 @@ _ReceiptLineItem _$ReceiptLineItemFromJson(Map<String, dynamic> json) {
       'isPrefilled',
       'candidates',
     ],
+    disallowNullValues: const [
+      'discount',
+      'quantity',
+      'isDeposit',
+      'isDiscount',
+      'status',
+      'isPrefilled',
+      'candidates',
+    ],
   );
   return _ReceiptLineItem(
     id: json['id'] as String,

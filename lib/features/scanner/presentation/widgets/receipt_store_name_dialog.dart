@@ -40,24 +40,22 @@ class _ReceiptStoreNameDialogState extends State<ReceiptStoreNameDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+    final l10n = AppLocalizations.of(context)!;
     return AlertDialog(
-      title: Text(l10n?.receiptReviewStoreEdit ?? 'Händler anpassen'),
+      title: Text(l10n.receiptReviewStoreEdit),
       content: TextField(
         controller: _controller,
         autofocus: true,
-        decoration: InputDecoration(
-          labelText: l10n?.receiptReviewStoreLabel ?? 'Händlername',
-        ),
+        decoration: InputDecoration(labelText: l10n.receiptReviewStoreLabel),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n?.inventoryReceiptReviewCancelAction ?? 'Abbrechen'),
+          child: Text(l10n.inventoryReceiptReviewCancelAction),
         ),
         FilledButton(
           onPressed: () => Navigator.of(context).pop(_controller.text.trim()),
-          child: Text(l10n?.inventoryReceiptReviewSaveAction ?? 'Speichern'),
+          child: Text(l10n.inventoryReceiptReviewSaveAction),
         ),
       ],
     );

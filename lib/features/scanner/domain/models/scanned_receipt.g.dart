@@ -10,6 +10,7 @@ _ScannedReceipt _$ScannedReceiptFromJson(Map<String, dynamic> json) {
   $checkKeys(
     json,
     requiredKeys: const ['confidenceScore', 'currency', 'items'],
+    disallowNullValues: const ['confidenceScore', 'currency', 'items'],
   );
   return _ScannedReceipt(
     id: json['id'] as String,
