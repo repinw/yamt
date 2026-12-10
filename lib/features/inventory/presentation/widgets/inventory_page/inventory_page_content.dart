@@ -30,6 +30,7 @@ class InventoryPageContent extends ConsumerWidget {
     required this.isShowingHistory,
     required this.onToggleView,
     this.includeHomeShellChrome = false,
+    this.header,
     super.key,
   });
 
@@ -41,6 +42,9 @@ class InventoryPageContent extends ConsumerWidget {
 
   /// Whether to render home-shell chrome.
   final bool includeHomeShellChrome;
+
+  /// A notice at the top of the stock list.
+  final Widget? header;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -102,6 +106,7 @@ class InventoryPageContent extends ConsumerWidget {
     }
 
     return InventoryList(
+      header: header,
       includeHomeShellChrome: includeHomeShellChrome,
       topChromeActions: topChromeActions,
       onOpenMeal: (meal) => unawaited(
