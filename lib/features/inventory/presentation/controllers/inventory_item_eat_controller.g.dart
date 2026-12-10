@@ -8,19 +8,19 @@ part of 'inventory_item_eat_controller.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Eats Vorrat items for the eat flows: reserves stock, logs the diary entry
-/// or the plan, releases a reservation, and undoes an eat or a plan.
+/// Eats Vorrat items for the eat flows: eats, logs a combined entry, asks
+/// about a low stock, and undoes an eat or a plan.
 
 @ProviderFor(InventoryItemEatController)
 final inventoryItemEatControllerProvider =
     InventoryItemEatControllerProvider._();
 
-/// Eats Vorrat items for the eat flows: reserves stock, logs the diary entry
-/// or the plan, releases a reservation, and undoes an eat or a plan.
+/// Eats Vorrat items for the eat flows: eats, logs a combined entry, asks
+/// about a low stock, and undoes an eat or a plan.
 final class InventoryItemEatControllerProvider
     extends $AsyncNotifierProvider<InventoryItemEatController, void> {
-  /// Eats Vorrat items for the eat flows: reserves stock, logs the diary entry
-  /// or the plan, releases a reservation, and undoes an eat or a plan.
+  /// Eats Vorrat items for the eat flows: eats, logs a combined entry, asks
+  /// about a low stock, and undoes an eat or a plan.
   InventoryItemEatControllerProvider._()
     : super(
         from: null,
@@ -41,10 +41,10 @@ final class InventoryItemEatControllerProvider
 }
 
 String _$inventoryItemEatControllerHash() =>
-    r'2c50abff8a6835d985e67c6b76e77dbbe7eaa3bf';
+    r'332759fd401e600164fe8bdd8daed27676f86cb8';
 
-/// Eats Vorrat items for the eat flows: reserves stock, logs the diary entry
-/// or the plan, releases a reservation, and undoes an eat or a plan.
+/// Eats Vorrat items for the eat flows: eats, logs a combined entry, asks
+/// about a low stock, and undoes an eat or a plan.
 
 abstract class _$InventoryItemEatController extends $AsyncNotifier<void> {
   FutureOr<void> build();

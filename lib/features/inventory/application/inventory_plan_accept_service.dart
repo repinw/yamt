@@ -8,8 +8,6 @@ import 'package:yamt/features/inventory/application/inventory_eat_service.dart';
 import 'package:yamt/features/inventory/application/'
     'inventory_entry_delete_service.dart';
 import 'package:yamt/features/inventory/application/'
-    'inventory_pending_consumption_store.dart';
-import 'package:yamt/features/inventory/application/'
     'inventory_quick_eat_application.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_diary_entry.dart';
 import 'package:yamt/features/inventory/application/template_plan_entry.dart';
@@ -35,7 +33,6 @@ InventoryPlanAcceptService inventoryPlanAcceptService(Ref ref) {
   return InventoryPlanAcceptService(
     plans: ref.watch(plannedEntryRepositoryProvider),
     eatService: ref.watch(inventoryEatServiceProvider),
-    pendings: ref.watch(inventoryPendingConsumptionStoreProvider),
     quickEat: ref.watch(inventoryQuickEatApplicationProvider),
     saver: ref.watch(calorieEntrySaverProvider),
     deleter: ref.watch(inventoryEntryDeleteServiceProvider),
@@ -52,7 +49,6 @@ class InventoryPlanAcceptService {
   const new({
     required this._plans,
     required this._eatService,
-    required this._pendings,
     required this._quickEat,
     required this._saver,
     required this._deleter,
@@ -63,7 +59,6 @@ class InventoryPlanAcceptService {
 
   final PlannedEntryRepository _plans;
   final InventoryEatService _eatService;
-  final InventoryPendingConsumptionStore _pendings;
   final InventoryQuickEatApplication _quickEat;
   final CalorieEntrySaver _saver;
   final InventoryEntryDeleteService _deleter;
@@ -170,30 +165,31 @@ class InventoryPlanAcceptService {
       return await _saveWithoutStock(plan, missedStock: false);
     }
     final pack = pickInventoryItemForPlan(plan, items);
-    final pending = pack == null
-        ? null
-        : _pendings.stage(pack.item, pack.amount);
-    if (pack == null || pending == null) {
+    if (pack == null) {
       return await _saveWithoutStock(plan);
     }
-    final item = pack.item;
-    final outcome = await _eatService.log(
-      item: item,
+    final outcome = await _eatService.eat(
+      item: pack.item,
       request: InventoryItemEatRequest(
-        inventoryAmount: pending.amount,
+        inventoryAmount: pack.amount,
         loggedAt: plan.loggedAt,
         mealType: plan.mealType,
         calorieAmount: plan.consumedAmount,
         calorieUnit: plan.consumedUnit,
       ),
-      pending: pending,
     );
-    if (outcome case InventoryEatLogged(:final entry)) {
-      // The stage takes at most the stock the pack has left.
-      return (entry: entry, missedStock: pending.amount < pack.amount);
+    switch (outcome) {
+      case InventoryEatLogged(:final entry, :final takenAmount):
+        // The reservation takes at most the stock the pack has left.
+        return (entry: entry, missedStock: takenAmount < pack.amount);
+      case InventoryEatFailed(failure: InventoryEatFailure.noStock):
+        return await _saveWithoutStock(plan);
+      case InventoryEatNeedsEditor(:final cancel):
+        // Accepting has no editor.
+        await cancel();
+      case InventoryEatPlanned():
+      case InventoryEatFailed():
     }
-    // The calorie editor keeps the stock reserved; accepting has no editor.
-    await _pendings.discard(pending.id);
     throw PlanAcceptFailedException('The plan ${plan.id} was not eaten.');
   }
 

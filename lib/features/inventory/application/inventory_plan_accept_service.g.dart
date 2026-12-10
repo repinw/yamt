@@ -60,4 +60,4 @@ final class InventoryPlanAcceptServiceProvider
 }
 
 String _$inventoryPlanAcceptServiceHash() =>
-    r'6b5453c23263dbeb4972b0ad4597094ca9a8da9f';
+    r'c882b893183aff7109fff30405923c19a8cbbd97';

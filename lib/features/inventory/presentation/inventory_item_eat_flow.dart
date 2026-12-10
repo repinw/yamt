@@ -10,18 +10,16 @@ import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/presentation/calorie_entry_editor_flow.dart';
 import 'package:yamt/features/inventory/domain/inventory_eat_outcome.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
-import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_eat_policy.dart';
 import 'package:yamt/features/inventory/domain/'
     'inventory_item_eat_request.dart';
 import 'package:yamt/features/inventory/presentation/controllers/inventory_item_eat_controller.dart';
-import 'package:yamt/features/inventory/presentation/controllers/inventory_items_controller.dart';
 import 'package:yamt/features/inventory/presentation/inventory_low_stock_flow.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet_l10n.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// Eats an inventory item: reserves the stock and logs the calorie entry.
+/// Eats an inventory item: logs the calorie entry with the stock it takes.
 class InventoryItemEatFlow {
   const new _();
 
@@ -35,8 +33,7 @@ class InventoryItemEatFlow {
 
   /// Opens the eat sheet for [item] and logs the entered amount.
   ///
-  /// Reserves the stock from [item] itself. Returns the saved entry, or null
-  /// when the user cancels or saving fails.
+  /// Returns the saved entry, or null when the user cancels or saving fails.
   static Future<CalorieEntry?> eat({
     required BuildContext context,
     required InventoryItem item,
@@ -63,54 +60,55 @@ class InventoryItemEatFlow {
     required BuildContext context,
     required InventoryItem item,
     required InventoryItemEatRequest request,
-  }) async {
-    final container = ProviderScope.containerOf(context, listen: false);
-    final pending = container
-        .read(inventoryItemEatControllerProvider.notifier)
-        .stage(item, request.inventoryAmount);
-    if (pending == null) {
-      ScaffoldMessenger.of(context).showAppSnackBar(
-        AppLocalizations.of(context)!.inventoryItemActionFailed,
-        tone: AppSnackBarTone.error,
-      );
-      return null;
-    }
-    return await complete(
-      context: context,
-      container: container,
-      item: item,
-      request: request,
-      pending: pending,
-    );
-  }
+  }) => complete(
+    context: context,
+    container: ProviderScope.containerOf(context, listen: false),
+    item: item,
+    request: request,
+  );
 
-  /// Reserves the stock from the inventory list and completes the eat flow.
-  static Future<bool> stageAndComplete({
+  /// Starts the eat of [request] for [item] from the item hub, its stock
+  /// capped at the item as the Vorrat list shows it. Returns false when that
+  /// has no stock to take, so the hub shows its failure. Waits for the eat
+  /// when it saves directly, and lets the editor run alone.
+  static Future<bool> startEat({
     required BuildContext context,
     required ProviderContainer container,
     required InventoryItem item,
     required InventoryItemEatRequest request,
   }) async {
-    // Read before the await: the page's container may be gone after it.
+    final l10n = AppLocalizations.of(context)!;
+    final stock = await container
+        .read(inventoryItemEatControllerProvider.notifier)
+        .shownStock(item.id);
+    if (stock == null || !context.mounted) {
+      return false;
+    }
+    // Read again: the controller may be gone after the stock was read.
     final eating = container.read(inventoryItemEatControllerProvider.notifier);
-    final pending = await container
-        .read(inventoryItemsControllerProvider.notifier)
-        .stagePendingConsumption(item.id, request.inventoryAmount);
-    if (pending == null) {
+    final InventoryEatOutcome outcome;
+    try {
+      outcome = await eating.eat(item: item, request: request, stock: stock);
+    } on Object catch (error, stackTrace) {
+      _logUnexpected(error, stackTrace);
+      if (context.mounted) {
+        _showError(context, l10n.inventoryItemActionFailed);
+      }
+      return true;
+    }
+    if (outcome case InventoryEatFailed(failure: InventoryEatFailure.noStock)) {
       return false;
     }
-
     if (!context.mounted) {
-      await eating.discard(pending.id);
-      return false;
+      await _withoutPage(outcome);
+      return true;
     }
-
-    final completion = complete(
+    final completion = _finish(
       context: context,
       container: container,
       item: item,
       request: request,
-      pending: pending,
+      outcome: outcome,
     );
 
     if (shouldAwaitCompletion(item, request)) {
@@ -121,7 +119,8 @@ class InventoryItemEatFlow {
     return true;
   }
 
-  /// Logs the calorie entry for [request] with its reserved [pending] stock.
+  /// Eats [request] for [item] and reports on [context]'s page. The stock
+  /// that caps the eat is [stock], or [item] itself.
   ///
   /// Saves directly when the item has enough nutrition data, and opens the
   /// calorie editor otherwise. A day after today saves a plan without stock.
@@ -131,60 +130,64 @@ class InventoryItemEatFlow {
     required ProviderContainer container,
     required InventoryItem item,
     required InventoryItemEatRequest request,
-    required PendingInventoryConsumption pending,
+    InventoryItem? stock,
   }) async {
     final l10n = AppLocalizations.of(context)!;
     final eating = container.read(inventoryItemEatControllerProvider.notifier);
+    final InventoryEatOutcome outcome;
     try {
-      final outcome = await eating.log(
-        item: item,
-        request: request,
-        pending: pending,
-      );
+      outcome = await eating.eat(item: item, request: request, stock: stock);
+    } on Object catch (error, stackTrace) {
+      _logUnexpected(error, stackTrace);
+      if (context.mounted) {
+        _showError(context, l10n.inventoryItemActionFailed);
+      }
+      return null;
+    }
+    if (!context.mounted) {
+      return await _withoutPage(outcome);
+    }
+    return await _finish(
+      context: context,
+      container: container,
+      item: item,
+      request: request,
+      outcome: outcome,
+    );
+  }
+
+  static Future<CalorieEntry?> _finish({
+    required BuildContext context,
+    required ProviderContainer container,
+    required InventoryItem item,
+    required InventoryItemEatRequest request,
+    required InventoryEatOutcome outcome,
+  }) async {
+    final l10n = AppLocalizations.of(context)!;
+    try {
       switch (outcome) {
-        case InventoryEatLogged(:final entry):
-          if (context.mounted) {
-            _showEatenSnackBar(
-              context: context,
-              container: container,
-              entry: entry,
-            );
-            unawaited(
-              InventoryLowStockFlow.ask(
-                context,
-                container,
-                item,
-                pending.amount,
-              ),
-            );
-          }
+        case InventoryEatLogged(:final entry, :final takenAmount):
+          _showEaten(context, container, item, entry, takenAmount);
           return entry;
         case InventoryEatPlanned(:final entry):
-          if (context.mounted) {
-            ScaffoldMessenger.of(context).showAppSnackBar(
-              planSavedMessage(
-                l10n,
-                day: entry.loggedAt,
-                today: container.read(clockProvider)(),
-              ),
-              onUndo: () => undoPlan(container: container, plan: entry),
-            );
-          }
+          ScaffoldMessenger.of(context).showAppSnackBar(
+            planSavedMessage(
+              l10n,
+              day: entry.loggedAt,
+              today: container.read(clockProvider)(),
+            ),
+            onUndo: () => undoPlan(container: container, plan: entry),
+          );
           return entry;
         case InventoryEatFailed(:final failure):
-          if (context.mounted) {
-            _showError(context, failureMessage(l10n, failure));
-          }
+          _showError(context, failureMessage(l10n, failure));
           return null;
         case InventoryEatNeedsEditor(
           :final profile,
-          :final scannedSourceRef,
           :final inventoryContext,
+          :final confirm,
+          :final cancel,
         ):
-          if (!context.mounted) {
-            await eating.discard(pending.id);
-            return null;
-          }
           final messenger = ScaffoldMessenger.of(context);
           final edited = await showCalorieEntryEditor(
             context,
@@ -195,18 +198,10 @@ class InventoryItemEatFlow {
             preselectedLoggedAt: request.loggedAt,
           );
           if (edited == null) {
-            await eating.discard(pending.id);
+            await cancel();
             return null;
           }
-          // Read again: the controller may be gone while the editor was open.
-          final saved = await container
-              .read(inventoryItemEatControllerProvider.notifier)
-              .logEdited(
-                entry: edited,
-                pending: pending,
-                inventoryContext: inventoryContext,
-                scannedSourceRef: scannedSourceRef,
-              );
+          final saved = await confirm(edited);
           if (saved is! InventoryEatLogged) {
             messenger.showAppSnackBar(
               l10n.caloriesSaveFailed,
@@ -215,37 +210,48 @@ class InventoryItemEatFlow {
             return null;
           }
           if (context.mounted) {
-            _showEatenSnackBar(
-              context: context,
-              container: container,
-              entry: saved.entry,
-            );
-            unawaited(
-              InventoryLowStockFlow.ask(
-                context,
-                container,
-                item,
-                pending.amount,
-              ),
+            _showEaten(
+              context,
+              container,
+              item,
+              saved.entry,
+              saved.takenAmount,
             );
           }
           return saved.entry;
       }
     } on Object catch (error, stackTrace) {
-      developer.log(
-        'Eat flow failed unexpectedly.',
-        name: 'InventoryItemEatFlow',
-        error: error,
-        stackTrace: stackTrace,
-      );
-      // The service releases the stock itself; this covers a service that
-      // could not even start.
-      await eating.discard(pending.id);
+      _logUnexpected(error, stackTrace);
+      if (outcome case InventoryEatNeedsEditor(:final cancel)) {
+        // Covers an editor that threw; a failed save released it already.
+        await cancel();
+      }
       if (context.mounted) {
         _showError(context, l10n.inventoryItemActionFailed);
       }
       return null;
     }
+  }
+
+  /// The result of an eat whose page is gone: the saved entry or plan. An
+  /// editor that cannot open gives its stock back.
+  static Future<CalorieEntry?> _withoutPage(
+    InventoryEatOutcome outcome,
+  ) async => switch (outcome) {
+    InventoryEatLogged(:final entry) ||
+    InventoryEatPlanned(:final entry) => entry,
+    InventoryEatFailed() => null,
+    InventoryEatNeedsEditor(:final cancel) =>
+      await cancel().then<CalorieEntry?>((_) => null),
+  };
+
+  static void _logUnexpected(Object error, StackTrace stackTrace) {
+    developer.log(
+      'Eat flow failed unexpectedly.',
+      name: 'InventoryItemEatFlow',
+      error: error,
+      stackTrace: stackTrace,
+    );
   }
 
   /// Undoes an eat: deletes [entry] and returns its amount to the inventory.
@@ -266,7 +272,8 @@ class InventoryItemEatFlow {
     AppLocalizations l10n,
     InventoryEatFailure failure,
   ) => switch (failure) {
-    InventoryEatFailure.noNutrition => l10n.inventoryItemActionFailed,
+    InventoryEatFailure.noNutrition ||
+    InventoryEatFailure.noStock => l10n.inventoryItemActionFailed,
     InventoryEatFailure.notSaved => l10n.caloriesSaveFailed,
     InventoryEatFailure.cannotPlan => l10n.inventoryItemCannotPlan,
   };
@@ -276,14 +283,17 @@ class InventoryItemEatFlow {
         .showAppSnackBar(message, tone: AppSnackBarTone.error);
   }
 
-  static void _showEatenSnackBar({
-    required BuildContext context,
-    required ProviderContainer container,
-    required CalorieEntry entry,
-  }) {
+  static void _showEaten(
+    BuildContext context,
+    ProviderContainer container,
+    InventoryItem item,
+    CalorieEntry entry,
+    int takenAmount,
+  ) {
     ScaffoldMessenger.of(context).showAppSnackBar(
       AppLocalizations.of(context)!.inventoryManualAddEatSucceeded,
       onUndo: () => undoEat(container: container, entry: entry),
     );
+    unawaited(InventoryLowStockFlow.ask(context, container, item, takenAmount));
   }
 }

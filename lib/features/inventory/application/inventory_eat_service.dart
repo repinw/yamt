@@ -90,24 +90,34 @@ class InventoryEatService {
     return true;
   }
 
-  /// Logs [request] of [item] with its reserved [pending] stock, or plans
-  /// it through [InventoryPlanService] when its day lies after today.
+  /// Eats [request] of [item]: reserves its stock, then logs the diary
+  /// entry with it, or plans it through [InventoryPlanService] when its day
+  /// lies after today.
   ///
-  /// Releases [pending] when the eat fails or throws, and after a plan. Keeps
-  /// it reserved when the calorie editor has to finish the eat.
-  Future<InventoryEatOutcome> log({
+  /// The reservation is capped at the stock of [stock], the copy of [item]
+  /// that the caller shows, and defaults to [item]. Fails with
+  /// [InventoryEatFailure.noStock] when nothing can be reserved. Releases the
+  /// reservation when the eat fails, throws, or plans. Keeps it for
+  /// [InventoryEatNeedsEditor], which ends it.
+  Future<InventoryEatOutcome> eat({
     required InventoryItem item,
     required InventoryItemEatRequest request,
-    required PendingInventoryConsumption pending,
-  }) => _releasingOnFailure(pending, () => _log(item, request, pending));
+    InventoryItem? stock,
+  }) async {
+    final pending = _pendings.stage(stock ?? item, request.inventoryAmount);
+    if (pending == null) {
+      return const InventoryEatFailed(InventoryEatFailure.noStock);
+    }
+    return await _releasingOnFailure(
+      pending,
+      () => _log(item, request, pending),
+    );
+  }
 
-  /// Logs [entry] as the calorie editor returned it, after [log] handed the
-  /// eat to the editor, with the [pending] stock reserved for it.
-  ///
-  /// Adds the Vorrat source of [inventoryContext] to [entry]. Fails when
-  /// [pending] is no longer reserved. Releases [pending] when the save fails
-  /// or throws.
-  Future<InventoryEatOutcome> logEdited({
+  /// Logs [entry] as the calorie editor returned it, with the [pending]
+  /// stock, and adds the Vorrat source of [inventoryContext] to it. Fails
+  /// when [pending] is gone. Releases it when the save fails or throws.
+  Future<InventoryEatOutcome> _logEdited({
     required CalorieEntry entry,
     required PendingInventoryConsumption pending,
     required CalorieInventoryCreateContext inventoryContext,
@@ -176,8 +186,16 @@ class InventoryEatService {
     if (!canDirectlySaveInventoryItemEatRequest(item, request)) {
       return InventoryEatNeedsEditor(
         profile: profile,
-        scannedSourceRef: scannedSourceRef,
         inventoryContext: inventoryContext,
+        confirm: (edited) => _logEdited(
+          entry: edited,
+          pending: pending,
+          inventoryContext: inventoryContext,
+          scannedSourceRef: scannedSourceRef,
+        ),
+        cancel: () async {
+          await _pendings.discard(pending.id);
+        },
       );
     }
 
@@ -216,7 +234,7 @@ class InventoryEatService {
       return const InventoryEatFailed(InventoryEatFailure.notSaved);
     }
     _recordServing(entry, inventoryContext);
-    return InventoryEatLogged(entry);
+    return InventoryEatLogged(entry, takenAmount: pending.amount);
   }
 
   /// Remembers the eaten amount as the food's next suggested serving, in the

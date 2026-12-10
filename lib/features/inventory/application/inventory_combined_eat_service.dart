@@ -10,17 +10,19 @@ import 'package:yamt/features/calories/domain/calorie_nutrient_details.dart';
 import 'package:yamt/features/calories/domain/combined_calorie_entry.dart';
 import 'package:yamt/features/inventory/application/inventory_calorie_bridge_flow.dart';
 import 'package:yamt/features/inventory/application/inventory_eat_service.dart';
+import 'package:yamt/features/inventory/application/'
+    'inventory_pending_consumption_store.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_eat_request.dart';
 
 part 'inventory_combined_eat_service.g.dart';
 
-/// A stock item, the amount to eat of it, and its staged consumption.
-typedef InventoryCombinedFood = ({
-  InventoryItem item,
-  InventoryItemEatRequest request,
-  PendingInventoryConsumption pending,
+/// A combined entry that was saved, and the stock each of its foods took,
+/// in the order of the foods.
+typedef InventoryCombinedEaten = ({
+  CalorieEntry entry,
+  List<(InventoryItem, int)> taken,
 });
 
 /// The combined eat service.
@@ -29,6 +31,7 @@ InventoryCombinedEatService inventoryCombinedEatService(Ref ref) {
   return InventoryCombinedEatService(
     saver: ref.watch(calorieEntrySaverProvider),
     eatService: ref.watch(inventoryEatServiceProvider),
+    pendings: ref.watch(inventoryPendingConsumptionStoreProvider),
     userId: ref.watch(firebaseAuthProvider).currentUser?.uid,
     clock: ref.watch(clockProvider),
   );
@@ -43,6 +46,7 @@ class InventoryCombinedEatService {
   const new({
     required this._saver,
     required this._eatService,
+    required this._pendings,
     required this._userId,
     required this._clock,
   });
@@ -51,6 +55,7 @@ class InventoryCombinedEatService {
 
   final CalorieEntrySaver _saver;
   final InventoryEatService _eatService;
+  final InventoryPendingConsumptionStore _pendings;
   final String? _userId;
   final DateTime Function() _clock;
 
@@ -60,10 +65,14 @@ class InventoryCombinedEatService {
     return item.nutrition?.hasAnyNutritionValue ?? false;
   }
 
-  /// Saves [foods] as one entry and finalizes their staged consumptions.
-  /// Returns the entry, or null when nothing was saved.
-  Future<CalorieEntry?> save({
-    required List<InventoryCombinedFood> foods,
+  /// Reserves the stock of [foods] and saves them as one entry. A food is
+  /// its item, the amount to eat, and the copy of the item whose stock caps
+  /// the reservation. Returns the entry and what each food took, or null
+  /// when nothing was saved. Every reservation is released when one food has
+  /// no stock, the save fails, or anything throws.
+  Future<InventoryCombinedEaten?> save({
+    required List<(InventoryItem, InventoryItemEatRequest, InventoryItem)>
+    foods,
     required DateTime loggedAt,
     required MealType mealType,
   }) async {
@@ -71,26 +80,57 @@ class InventoryCombinedEatService {
     if (userId == null) {
       return null;
     }
-    final parts = [for (final food in foods) _component(food)];
-    final entry = buildCombinedCalorieEntry(
-      id: _uuid.v4(),
-      userId: userId,
-      mealType: mealType,
-      loggedAt: loggedAt,
-      now: _clock(),
-      components: [for (final part in parts) part.component],
-      imageUrl: foods.first.item.imageUrl,
-      nutrientDetails: combineCalorieNutrientDetails(
-        parts.map((part) => (details: part.details, amount: part.amount)),
-      ),
-    );
+    final reserved = <PendingInventoryConsumption>[];
+    try {
+      for (final (_, request, stock) in foods) {
+        final pending = _pendings.stage(stock, request.inventoryAmount);
+        if (pending == null) {
+          await _release(reserved);
+          return null;
+        }
+        reserved.add(pending);
+      }
+      final parts = [
+        for (final (index, (item, request, _)) in foods.indexed)
+          _component(item, request, reserved[index].amount),
+      ];
+      final entry = buildCombinedCalorieEntry(
+        id: _uuid.v4(),
+        userId: userId,
+        mealType: mealType,
+        loggedAt: loggedAt,
+        now: _clock(),
+        components: [for (final part in parts) part.component],
+        imageUrl: foods.first.$1.imageUrl,
+        nutrientDetails: combineCalorieNutrientDetails(
+          parts.map((part) => (details: part.details, amount: part.amount)),
+        ),
+      );
+      final saved = await _saver(
+        entry,
+        persistEntry: (entry) => _eatService.commit(entry, reserved),
+      );
+      if (!saved) {
+        await _release(reserved);
+        return null;
+      }
+      return (
+        entry: entry,
+        taken: [
+          for (final (index, (item, _, _)) in foods.indexed)
+            (item, reserved[index].amount),
+        ],
+      );
+    } on Object {
+      await _release(reserved);
+      rethrow;
+    }
+  }
 
-    final saved = await _saver(
-      entry,
-      persistEntry: (entry) =>
-          _eatService.commit(entry, [for (final food in foods) food.pending]),
-    );
-    return saved ? entry : null;
+  Future<void> _release(List<PendingInventoryConsumption> reserved) async {
+    for (final pending in reserved) {
+      await _pendings.discard(pending.id);
+    }
   }
 
   /// The diary component for eating [request] of [item], as the combine
@@ -99,15 +139,7 @@ class InventoryCombinedEatService {
     InventoryItem item,
     InventoryItemEatRequest request,
   ) {
-    return _component((
-      item: item,
-      request: request,
-      pending: PendingInventoryConsumption(
-        id: '',
-        itemId: item.id,
-        amount: request.inventoryAmount,
-      ),
-    )).component;
+    return _component(item, request, request.inventoryAmount).component;
   }
 
   static ({
@@ -115,37 +147,42 @@ class InventoryCombinedEatService {
     CalorieNutrientDetails? details,
     double amount,
   })
-  _component(InventoryCombinedFood food) {
+  _component(
+    InventoryItem item,
+    InventoryItemEatRequest request,
+    int takenAmount,
+  ) {
     final profile = InventoryCalorieBridgeFlow.buildProfileFromInventoryItem(
-      food.item,
+      item,
     );
     if (profile == null) {
       throw ArgumentError.value(
-        food.item.id,
+        item.id,
         'foods',
         'Only items with nutrition values can be combined.',
       );
     }
     final context = InventoryCalorieBridgeFlow.buildInventoryContext(
-      item: food.item,
-      request: food.request,
+      item: item,
+      request: request,
     );
     final amount = context.consumedAmount;
     final factor = amount / 100;
     return (
       component: CalorieEntryBundleComponent(
-        name: food.item.name,
-        brand: food.item.brand,
-        imageUrl: food.item.imageUrl,
+        name: item.name,
+        brand: item.brand,
+        imageUrl: item.imageUrl,
         amountLabel:
             '${_formatAmount(amount)} ${context.consumedUnit.jsonValue}',
         totalKcal: profile.per100Kcal * factor,
         totalProtein: profile.per100Protein * factor,
         totalCarbs: profile.per100Carbs * factor,
         totalFat: profile.per100Fat * factor,
-        sourceInventoryItemId: food.item.id,
-        // The commit takes the staged amount, which the stock may have capped.
-        sourceInventoryAmountToRestore: food.pending.amount,
+        sourceInventoryItemId: item.id,
+        // The commit takes the reserved amount, which the stock may have
+        // capped.
+        sourceInventoryAmountToRestore: takenAmount,
       ),
       details: profile.nutrientDetails,
       amount: amount,
