@@ -16,6 +16,8 @@ import 'package:yamt/features/product_search_hub/domain/'
     'product_search_barcode_lookup_candidate.dart';
 import 'package:yamt/features/product_search_hub/domain/'
     'product_search_hub_exceptions.dart';
+import 'package:yamt/features/product_search_hub/domain/'
+    'product_search_hub_search_lookup_result.dart';
 
 import '../../../helpers/fake_barcode_sources.dart';
 import '../support/fake_product_search_sources.dart';
@@ -23,6 +25,7 @@ import '../support/fake_product_search_sources.dart';
 void main() {
   group('barcode lookup', _barcodeLookupTests);
   group('search order', _searchOrderTests);
+  group('failed sources', _failedSourcesTests);
 }
 
 const _barcode = '4006381333931';
@@ -195,7 +198,7 @@ const _offEggs = OffProductSearchResult(
 final _catalog = FakeGlobalFoodItemRepository(
   results: [_otherUsersAiMeal, _ownAiMeal, _catalogEggs],
 );
-const _off = FakeOffProductSearchRepository(
+final _off = FakeOffProductSearchRepository(
   results: [_offFreeRangeEggs, _offEggs],
 );
 
@@ -280,3 +283,118 @@ void _searchOrderTests() {
 }
 
 class _MockUser extends Mock implements User;
+
+Future<ProductSearchHubSearchLookupResult> _lookupEggs({
+  required FakeGlobalFoodItemRepository catalog,
+  required FakeOffProductSearchRepository off,
+}) {
+  return lookupProductSearchHubProducts(
+    repository: off,
+    globalFoodItemRepository: catalog,
+    currentUserId: _me,
+    query: 'Eier',
+    limit: 10,
+  );
+}
+
+void _failedSourcesTests() {
+  test('a barcode whose search failed is still looked up at the barcode '
+      'endpoint', () async {
+    final result = await lookupProductSearchHubProducts(
+      repository: FakeOffProductSearchRepository(
+        fails: true,
+        barcodeResults: const [_offMilk],
+      ),
+      globalFoodItemRepository: FakeGlobalFoodItemRepository(),
+      query: _barcode,
+      limit: 10,
+    );
+
+    expect(result.hasFailed, isFalse);
+    expect(result.results.map((product) => product.name), ['Milk']);
+  });
+
+  test('fails for a barcode when the search and the barcode endpoint '
+      'failed', () async {
+    final result = await lookupProductSearchHubProducts(
+      repository: FakeOffProductSearchRepository(
+        fails: true,
+        barcodeFails: true,
+      ),
+      globalFoodItemRepository: FakeGlobalFoodItemRepository(),
+      query: _barcode,
+      limit: 10,
+    );
+
+    expect(result.hasFailed, isTrue);
+  });
+
+  test(
+    'fails when the catalog failed and Open Food Facts found nothing',
+    () async {
+      final result = await _lookupEggs(
+        catalog: FakeGlobalFoodItemRepository(fails: true),
+        off: FakeOffProductSearchRepository(),
+      );
+
+      expect(result.hasFailed, isTrue);
+    },
+  );
+
+  test(
+    'fails when Open Food Facts failed and the catalog found nothing',
+    () async {
+      final result = await _lookupEggs(
+        catalog: FakeGlobalFoodItemRepository(),
+        off: FakeOffProductSearchRepository(fails: true),
+      );
+
+      expect(result.hasFailed, isTrue);
+    },
+  );
+
+  test('fails when both sources failed', () async {
+    final result = await _lookupEggs(
+      catalog: FakeGlobalFoodItemRepository(fails: true),
+      off: FakeOffProductSearchRepository(fails: true),
+    );
+
+    expect(result.hasFailed, isTrue);
+  });
+
+  test(
+    'keeps the products of Open Food Facts when the catalog failed',
+    () async {
+      final result = await _lookupEggs(
+        catalog: FakeGlobalFoodItemRepository(fails: true),
+        off: FakeOffProductSearchRepository(results: [_offFreeRangeEggs]),
+      );
+
+      expect(result.hasFailed, isFalse);
+      expect(result.results, isNotEmpty);
+      expect(result.results.map((product) => product.code), [
+        _offFreeRangeEggs.code,
+      ]);
+    },
+  );
+
+  test('keeps the catalog products when Open Food Facts failed', () async {
+    final result = await _lookupEggs(
+      catalog: FakeGlobalFoodItemRepository(results: [_catalogEggs]),
+      off: FakeOffProductSearchRepository(fails: true),
+    );
+
+    expect(result.hasFailed, isFalse);
+    expect(result.results.map((product) => product.name), ['Eier Freiland']);
+  });
+
+  test('is an empty success when both sources answered empty', () async {
+    final result = await _lookupEggs(
+      catalog: FakeGlobalFoodItemRepository(),
+      off: FakeOffProductSearchRepository(),
+    );
+
+    expect(result.hasFailed, isFalse);
+    expect(result.results, isEmpty);
+  });
+}

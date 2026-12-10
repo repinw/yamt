@@ -6,10 +6,23 @@ import 'package:yamt/features/inventory/domain/global_food_item.dart';
 /// real async gap, or throws while [fails] is set.
 class FakeOffProductSearchRepository implements OffProductSearchRepository {
   /// Creates the fake.
-  new({this.results = const <OffProductSearchResult>[], this.fails = false});
+  new({
+    this.results = const <OffProductSearchResult>[],
+    this.barcodeResults = const <OffProductSearchResult>[],
+    this.fails = false,
+    this.barcodeFails = false,
+  });
+
+  /// Whether the barcode endpoint throws, like a server that answers with an
+  /// error.
+  final bool barcodeFails;
 
   /// The answer to every search.
   final List<OffProductSearchResult> results;
+
+  /// The answer of the barcode endpoint, which answers even while [fails]
+  /// is set.
+  final List<OffProductSearchResult> barcodeResults;
 
   /// Whether every search throws, like a server that cannot be reached.
   bool fails;
@@ -38,7 +51,8 @@ class FakeOffProductSearchRepository implements OffProductSearchRepository {
     required String barcode,
   }) async {
     await Future<void>.delayed(Duration.zero);
-    return const <OffProductSearchResult>[];
+    if (barcodeFails) throw StateError('off barcode lookup failed');
+    return barcodeResults;
   }
 }
 

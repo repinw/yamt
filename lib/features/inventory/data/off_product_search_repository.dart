@@ -21,6 +21,8 @@ abstract interface class OffProductSearchRepository {
   /// as `raw`, and the server strips brand, weight and packaging words. Then
   /// [readableName], the name the receipt AI gave the line, is sent as `name`
   /// when it is not empty and differs from [query].
+  ///
+  /// Throws when the search fails.
   Future<List<OffProductSearchResult>> search({
     required String query,
     String? store,
@@ -34,7 +36,8 @@ abstract interface class OffProductSearchRepository {
   /// Lookup candidates by barcode.
   ///
   /// Throws when the server cannot be reached, for example without a
-  /// connection, so callers can tell this apart from an unknown barcode.
+  /// connection, or when the barcode endpoint answers with an error, so
+  /// callers can tell this apart from an unknown barcode.
   Future<List<OffProductSearchResult>> lookupCandidatesByBarcode({
     required String barcode,
   });
@@ -98,7 +101,7 @@ class HttpOffProductSearchRepository implements OffProductSearchRepository {
       readableName: readableName?.trim(),
     );
     _debugLogRequest(action: 'search', uri: uri);
-    return await _fetchResults(uri: uri, action: 'search');
+    return await _requestResults(uri: uri, action: 'search');
   }
 
   @override
@@ -214,40 +217,36 @@ class HttpOffProductSearchRepository implements OffProductSearchRepository {
     }(), 'OFF request logging should run only in debug mode.');
   }
 
-  Future<List<OffProductSearchResult>> _fetchResults({
-    required Uri uri,
-    required String action,
-  }) async {
-    try {
-      return await _requestResults(uri: uri, action: action);
-    } on Object catch (error, stackTrace) {
-      log(
-        'OFF $action request failed for $uri.',
-        name: _offProductSearchLogName,
-        error: error,
-        stackTrace: stackTrace,
-      );
-      return const <OffProductSearchResult>[];
-    }
-  }
-
   /// Throws when the server cannot be reached, for example without a
-  /// connection.
+  /// connection, and an [OffProductSearchStatusException] when it answers
+  /// with an error.
   Future<List<OffProductSearchResult>> _requestResults({
     required Uri uri,
     required String action,
   }) async {
     final response = await _client.get(uri).timeout(offProductSearchTimeout());
     if (response.statusCode != 200) {
-      log(
-        'OFF $action failed with status ${response.statusCode} for $uri.',
-        name: _offProductSearchLogName,
-      );
-      return const <OffProductSearchResult>[];
+      throw OffProductSearchStatusException(action, response.statusCode);
     }
 
     return _responseParser.parse(response.body);
   }
+}
+
+/// The product search server answered a request with an error status. It is
+/// no connection failure: the server was reached.
+class OffProductSearchStatusException implements Exception {
+  /// Creates the exception for the request [action] and its [statusCode].
+  const new(this.action, this.statusCode);
+
+  /// What was asked, for example "search".
+  final String action;
+
+  /// The HTTP status of the answer.
+  final int statusCode;
+
+  @override
+  String toString() => 'OFF $action failed with status $statusCode.';
 }
 
 class _UnavailableOffProductSearchRepository

@@ -84,14 +84,14 @@ Widget _buildHarness() {
         ),
       ),
       offProductSearchRepositoryProvider.overrideWithValue(
-        const FakeOffProductSearchRepository(
+        FakeOffProductSearchRepository(
           results: [
-            OffProductSearchResult(
+            const OffProductSearchResult(
               code: '4000000000024',
               name: 'Freilandeier',
               score: 1,
             ),
-            OffProductSearchResult(
+            const OffProductSearchResult(
               code: '4000000000031',
               name: 'Eier',
               score: 1,
