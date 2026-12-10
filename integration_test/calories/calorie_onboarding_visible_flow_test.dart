@@ -146,19 +146,18 @@ class _FakeCalorieLogRepository implements CalorieLogRepositoryContract {
   }
 
   @override
-  Future<bool> saveEntry(CalorieEntry entry) {
+  Future<void> saveEntry(CalorieEntry entry) {
     return saveEntryForCurrentUser(entry);
   }
 
   @override
-  Future<bool> saveEntryForCurrentUser(CalorieEntry entry) async {
+  Future<void> saveEntryForCurrentUser(CalorieEntry entry) async {
     final index = _entries.indexWhere((item) => item.id == entry.id);
     if (index >= 0) {
       _entries[index] = entry;
     } else {
       _entries.add(entry);
     }
-    return true;
   }
 
   @override

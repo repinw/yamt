@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/data/payload_cipher.dart';
@@ -188,6 +189,29 @@ void main() {
       ),
       throwsStateError,
     );
+  });
+
+  test('getById returns null for a missing document', () async {
+    final repository = FirestoreCalorieLogRepository(
+      dataCipher: signedIn,
+      firestore: FakeFirebaseFirestore(),
+    );
+
+    expect(await repository.getById('missing'), isNull);
+  });
+
+  test('getById throws when the stored payload cannot be read', () async {
+    final firestore = FakeFirebaseFirestore();
+    await firestore.doc('users/user-1/calorie_entries/broken').set({
+      'payload': 'not a valid payload',
+      'logged_at': Timestamp.fromDate(DateTime(2026, 2, 25, 9)),
+    });
+    final repository = FirestoreCalorieLogRepository(
+      dataCipher: signedIn,
+      firestore: firestore,
+    );
+
+    await expectLater(repository.getById('broken'), throwsA(anything));
   });
 
   test('readEntriesForDay keeps ordering by logged_at', () async {
