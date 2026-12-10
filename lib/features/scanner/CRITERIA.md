@@ -179,3 +179,258 @@ with the package's own call, and a broken call shows an error, not the camera).
 Phone only: that the native scanner really shows edge detection, and the
 three places named in #984 (receipt, product photo, Einkaufszettel) open it
 on a real phone.
+
+## Belegentwurf: zwischenspeichern und fortsetzen (#962)
+
+Sources used below:
+
+- **Issue** = GitHub issue text of #962 ("Belegscan: Fortschritt immer
+  zwischenspeichern und nach einem Fehler fortsetzen"), including its
+  acceptance list.
+- **Decision 2026-12-09 (n)** = user decision n in session 962-receipt-draft
+  on 2026-12-09:
+  1. drafts, the receipt photos and PDF included, are stored only on the
+     phone, never in the account;
+  2. drafts never disappear by themselves; only the cook's "Verwerfen"
+     deletes a draft and its files;
+  3. a shared receipt is saved as a draft at once, before the analysis, like
+     camera and file picker;
+  4. the resume hint shows only at the top of the Vorrat, not at app start;
+  5. several drafts show as one line „N Belege noch nicht fertig“ that leads
+     to a list; with one draft the hint names store and date directly;
+  6. "Verwerfen" after a partial save: the app asks the cook whether the
+     items already saved stay in the Vorrat (user answer "fragen");
+  7. after a successful save the photos and the PDF stay on the phone (wish
+     from #357); a view for them comes only with the "Beleg prüfen" rebuild;
+  8. on sign-out or with another account the draft stays on the phone but
+     shows only for the account that made it;
+  9. "Verwerfen" asks before it deletes;
+  10. a draft that can no longer be read: its hint offers "Erneut
+      analysieren" and "Verwerfen";
+  11. a draft without an analysis result reads „Beleg vom 09.12., 14:30
+      noch nicht analysiert“ (time the receipt was taken) with "Erneut
+      analysieren" and "Verwerfen".
+
+Standing rules that also hold here: the app never picks a Vorrat product for
+a line by itself (B2, B3); user-facing texts say "wir". The review step's
+layout and its line buttons are reworked elsewhere (#544); these criteria fix
+behavior and state, and name only the resume hint and the save error.
+
+Words used below:
+- *draft* ("Entwurf"): one unfinished receipt: its photos or PDF, the
+  analysis result once there is one, and every change made in the review
+  step.
+- *resume hint*: the hint that offers "Fortsetzen" and "Verwerfen" for a
+  draft (E6).
+- *partial save*: a save to the Vorrat that stopped after it wrote some, but
+  not all, of the receipt's products, Vorrat items and learned aliases.
+
+### E1 – Every receipt becomes a draft before the analysis starts
+Source: issue ("Nach der KI-Analyse werden die Fotos/PDF … gespeichert");
+decision 2026-12-09 (3).
+| How the receipt comes in                         | Expected                                                     |
+| ------------------------------------------------ | ------------------------------------------------------------ |
+| Camera, 1 page, confirmed                        | A draft with that photo exists before the analysis starts    |
+| Camera, 3 pages of a long receipt, confirmed     | One draft with all 3 photos, in their order                  |
+| File picker, one PDF                             | A draft with that PDF exists before the analysis starts      |
+| File picker, 2 images                            | One draft with both images                                   |
+| Shared from another app (share), app was open    | A draft with the shared file exists before the analysis starts |
+| Shared from another app, app was closed          | Same; the draft exists even if the app is closed again during the analysis |
+| Camera or file picker cancelled, no photo        | No draft                                                     |
+
+### E2 – The draft keeps its own copy of the photos and the PDF
+Source: issue ("Die Fotos bleiben erhalten", "Verwerfen löscht den Entwurf
+und seine Fotos"); decision 2026-12-09 (1), (2).
+Given: a draft made from a photo or a shared file.
+When: the original file is gone later (the phone cleared its temporary
+files, or I deleted the file in the app I shared it from).
+Then: the draft still has its photo or PDF; "Erneut analysieren" (E4) and
+"Fortsetzen" (E6) still work.
+
+### E3 – The analysis result is kept; resuming never analyzes again
+Source: issue ("damit nie zweimal analysiert werden muss"; acceptance
+"Fortsetzen bringt den exakten Stand zurück, ohne neue KI-Analyse").
+Given: the analysis of a receipt finished, and the app is closed (killed by
+the system, crashed, or swiped away) before I saved it.
+When: I tap "Fortsetzen" on its resume hint.
+Then: the review step opens with the same lines, store and date as after the
+analysis; no new receipt analysis is requested.
+
+### E4 – A failed or unfinished analysis can run again with the same photos
+Source: issue ("Fehler bei der KI-Analyse: Die Fotos bleiben erhalten,
+„Erneut analysieren“ ohne neues Fotografieren"; acceptance "erneut
+analysieren mit denselben Fotos"); decision 2026-12-09 (2).
+| Situation                                                  | Expected                                                    |
+| ---------------------------------------------------------- | ----------------------------------------------------------- |
+| The analysis fails (no network, AI error)                  | The draft stays with its photos; "Erneut analysieren" is offered |
+| The app is closed while the analysis runs                  | The draft stays with its photos; on its resume hint "Erneut analysieren" is offered |
+| I tap "Erneut analysieren"                                 | The analysis runs again with the draft's photos or PDF; no camera or file picker opens |
+| I cancel the running analysis                              | The draft stays with its photos (only "Verwerfen" deletes it) |
+| "Erneut analysieren" fails again                           | The draft still stays; I can try again                      |
+
+### E5 – Every change in the review step is kept at once
+Source: issue ("Während der Prüfung wird jede Änderung gespeichert";
+acceptance "Fortsetzen bringt den exakten Stand zurück").
+Given: an open review step. I make one of the changes below, and right
+after it the app is closed (killed, crashed, battery empty).
+When: I open the app again and tap "Fortsetzen".
+Then: the review step shows exactly the state after that change.
+| Change I made just before the app closed                         | After "Fortsetzen"                                   |
+| ---------------------------------------------------------------- | ---------------------------------------------------- |
+| Picked "Bananen" for the line "Bananen Lose MT"                  | The line has "Bananen" as its product                |
+| Accepted the suggestion of a line (B4)                           | The line has that product                            |
+| Scanned a barcode for a line and took the product                | The line has that product                            |
+| Changed the amount of a line from 1 to 3                         | The line shows 3                                     |
+| Changed the price of a line from 1,99 € to 2,49 €                | The line shows 2,49 €                                |
+| Ignored (deselected) a line                                      | The line is ignored                                  |
+| Took an ignored line back in                                     | The line is not ignored                              |
+| Added a line by hand                                             | The added line is there                              |
+| Changed the store from "REWE" to "Edeka"                         | The store is "Edeka"                                 |
+| Changed the date from 08.12. to 07.12.                           | The date is 07.12.                                   |
+Must not: a line that only showed a suggestion before is selected after
+"Fortsetzen" (B3, B6); a line pre-filled from my own exact alias (B2) loses
+its product.
+Phone only: that the state survives a real system kill, e.g. while the
+camera for a barcode is open.
+
+### E6 – A resume hint offers "Fortsetzen" and "Verwerfen"
+Changed 2026-12-09: place, several drafts and the draft without analysis
+settled (decisions 2026-12-09 (4), (5), (11)).
+Source: issue ("Beleg von <Laden>, <Datum> noch nicht fertig. Fortsetzen /
+Verwerfen"); decision 2026-12-09 (4), (5), (11).
+| Drafts on the phone (my account)                              | At the top of the Vorrat                                       |
+| ------------------------------------------------------------- | -------------------------------------------------------------- |
+| None                                                          | No hint                                                        |
+| 1 draft, store "REWE", receipt date 08.12.                    | „Beleg von REWE, 08.12. noch nicht fertig.“ with "Fortsetzen" and "Verwerfen" |
+| 1 draft without analysis result, taken 09.12. at 14:30        | „Beleg vom 09.12., 14:30 noch nicht analysiert“ with "Erneut analysieren" and "Verwerfen" |
+| 2 drafts                                                      | One line „2 Belege noch nicht fertig“; tapping it opens a list of both drafts |
+| 3 drafts                                                      | One line „3 Belege noch nicht fertig“; tapping it opens a list of all 3 |
+In the list each draft shows as the single hint would show it (store and
+date, or taken time for a draft without analysis) and offers the same
+actions. "Fortsetzen" opens the review step of that draft as in E3 and E5;
+"Erneut analysieren" works as in E4.
+Must not: the hint shows at app start or anywhere outside the Vorrat
+(decision 2026-12-09 (4)).
+The date in the store hint has no year („08.12.“), like the hint without
+analysis (session decision 2026-12-09).
+
+### E7 – "Verwerfen" deletes the draft and its files
+Changed 2026-12-09: confirmation and partial save settled (decisions
+2026-12-09 (6), (9)).
+Source: issue ("Bewusstes „Verwerfen“ löscht den Entwurf"; acceptance
+"Verwerfen löscht den Entwurf und seine Fotos"); decision 2026-12-09 (2),
+(6), (9).
+| Situation                                                        | Expected                                                     |
+| ---------------------------------------------------------------- | ------------------------------------------------------------ |
+| I tap "Verwerfen" on a draft with 2 photos and a half-done review | The app asks first; nothing is deleted yet                   |
+| I confirm                                                        | The draft, its analysis result, its review changes and its 2 photos are gone from the phone; its hint does not show again |
+| I cancel the question                                            | The draft stays as it was, hint included                     |
+| A partial save wrote 3 of 5 Vorrat items, then I tap "Verwerfen" | The app also asks whether the 3 saved items stay in the Vorrat |
+| … and I choose that they stay                                    | The 3 items stay in the Vorrat; the draft and its files are gone |
+| … and I choose that they go                                      | The 3 items are removed from the Vorrat; the draft and its files are gone |
+| No partial save happened                                         | No question about Vorrat items                               |
+Must not: "Verwerfen" adds anything to the Vorrat. Whether the two questions
+are one dialog or two is not fixed.
+
+### E8 – A draft never disappears by itself
+Source: decision 2026-12-09 (2); issue (examples under "Problem").
+| What happens to an unsaved draft                                   | Expected                          |
+| ------------------------------------------------------------------ | --------------------------------- |
+| I leave the review step by back gesture or its close button        | Draft stays, resume hint shows    |
+| The app is closed, crashes or is killed by the system              | Draft stays, resume hint shows    |
+| The phone restarts                                                 | Draft stays, resume hint shows    |
+| The app is updated to a new version                                | Draft stays, resume hint shows    |
+| 30 days pass without me opening it                                 | Draft stays, resume hint shows    |
+| Saving to the Vorrat fails                                         | Draft stays (E10)                 |
+| The analysis fails or is cancelled                                 | Draft stays (E4)                  |
+
+### E9 – A successful save ends the draft
+Changed 2026-12-09: the photos stay (decision 2026-12-09 (7)).
+Source: issue ("noch nicht fertig" names only unfinished receipts); decision
+2026-12-09 (7).
+Given: a draft with 2 photos in the review step.
+When: I save it and the save to the Vorrat succeeds.
+Then: the receipt no longer shows as unfinished (no hint, not in the list of
+E6, no "Fortsetzen"); its 2 photos stay on the phone.
+Not in #962: a view of the kept photos; it comes with the "Beleg prüfen"
+rebuild.
+
+### E10 – A failed save keeps the draft and offers a retry
+Source: issue ("Fehler beim Speichern in den Vorrat: Der Entwurf bleibt
+erhalten, man kann es erneut versuchen"; acceptance "erneut versuchen ist
+möglich").
+Given: the review step of a receipt with 5 lines to save.
+When: the save to the Vorrat fails (e.g. no network).
+Then: the review step stays open with all my changes, an error shows with a
+way to try again, and the draft stays (E8). Trying again saves the receipt
+as in E11.
+Given: the same failure, and I close the app instead of trying again.
+Then: the resume hint shows, and "Fortsetzen" brings back the review step
+with all my changes; saving from there works as in E11.
+
+### E11 – Saving again after a partial save doubles nothing and undoes nothing
+Source: issue ("Schon gespeicherte Zeilen dürfen dabei nicht doppelt im
+Vorrat landen", "Das Speichern muss wiederholbar sein, ohne Doppelte zu
+erzeugen"; acceptance "keine doppelten Vorratsartikel"; "Beim Belegscan darf
+nie Arbeit verloren gehen").
+Rule: after a failed or partial save, saving the same draft again leaves
+each line of the receipt in the Vorrat exactly once, and leaves every change
+made to an already saved item in the meantime as it is.
+Example receipt: 5 lines; "Bananen Lose MT" (1 kg) picked as "Bananen",
+"Hafermilch" picked as a product I created new in this review, 3 more lines
+with existing products.
+| What the first try wrote, and what happened before the retry                    | After the successful retry                                          |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Nothing                                                                          | 5 Vorrat items, each once                                           |
+| The new product "Hafermilch", no Vorrat items                                    | "Hafermilch" exists once as a product; 5 Vorrat items, each once     |
+| 3 of the 5 Vorrat items                                                          | 5 Vorrat items, each once                                           |
+| All 5 Vorrat items, but not the learned aliases                                  | 5 Vorrat items, each once; each alias written once                  |
+| Everything, but the app did not learn that it worked (connection dropped at the end) | Nothing is written twice; the draft ends (E9)                    |
+| "Bananen" saved; I ate 100 g from it (1 kg → 900 g)                              | "Bananen" still has 900 g, once                                     |
+| "Bananen" saved; I used it in a cooked meal (Kochmodus or Mahlzeit kochen)       | "Bananen" keeps the amount after cooking, once                      |
+| "Bananen" saved; I changed its amount or best-before date by hand                | My change stays                                                     |
+| "Bananen" saved; I deleted it from the Vorrat                                    | "Bananen" does not come back                                        |
+| "Bananen" saved; a household member ate from it or changed it                   | Their change stays                                                  |
+| The alias "Bananen Lose MT" → "Bananen" (REWE) written                           | It is not written or counted a second time; the selection feedback for the line is sent once (B7) |
+Phone only: the household-member row as seen on the second account.
+
+### E12 – Several drafts can be open at the same time
+Changed 2026-12-09: how several drafts show settled (decision 2026-12-09
+(5)).
+Source: issue ("Mehrere unfertige Belege gleichzeitig sind möglich");
+decision 2026-12-09 (5).
+Given: an unsaved draft from REWE, 08.12.2026.
+When: I scan a second receipt from Edeka, 09.12.2026, and leave it unsaved
+too.
+Then: both drafts exist and show as in E6 („2 Belege noch nicht fertig“);
+each can be resumed and discarded on its own; resuming one shows only its
+own lines and changes; "Verwerfen" or saving on one leaves the other as it
+is.
+
+### E13 – Drafts stay on the phone only
+Source: decision 2026-12-09 (1).
+Given: a draft with photos and a half-done review.
+Then: no part of the draft (photos, PDF, analysis result, review changes) is
+written to the account or the server while it is a draft. The analysis
+itself still sends the photos to the AI, as before.
+Phone only: that the same account on a second phone shows no resume hint.
+
+### E14 – A stored draft that can no longer be read
+Changed 2026-12-09: the hint's actions settled (decision 2026-12-09 (10)).
+Source: decision 2026-12-09 (2), (10); standing rule "no backward
+compatibility, strict parsing".
+Given: a draft stored by an older app version that the new version cannot
+read, with its photos still on the phone.
+Then: the draft does not disappear by itself, and no partly read state is
+shown as if it were complete. Its hint offers "Erneut analysieren" (runs the
+analysis again with the kept photos or PDF, as in E4) and "Verwerfen" (as in
+E7).
+
+### E15 – A draft shows only for the account that made it
+Source: decision 2026-12-09 (8), (1), (2).
+| Situation                                                         | Expected                                              |
+| ----------------------------------------------------------------- | ----------------------------------------------------- |
+| I have a draft and sign out                                       | The draft and its photos stay on the phone            |
+| Another account signs in on the same phone                        | No hint and no list entry for my draft                |
+| I sign in again with my account                                   | My draft is back with its hint, in the state I left it |
+| Both accounts have drafts on the same phone                       | Each account sees only its own drafts                 |
