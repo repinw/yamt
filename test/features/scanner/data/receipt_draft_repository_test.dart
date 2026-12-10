@@ -128,6 +128,33 @@ void main() {
   );
 
   test(
+    'E14: a receipt.json that cannot be read keeps the saved lines of a '
+    'partial save: unreadable, but savedLineIds and aliasLineIds intact',
+    () async {
+      final id = await make('u1', DateTime(2026, 12, 9), 'PHOTO');
+      await keepAnalysis(repository, id, sampleReceipt(draftId: id));
+      await repository.markItemsSaved(id, {'l1', 'l2', 'l3'});
+      await repository.markAliasesSaved(id, {'l1', 'l2'});
+      for (final file in root.listSync(recursive: true).whereType<File>()) {
+        if (file.path.endsWith('receipt.json')) {
+          file.writeAsStringSync('{ broken');
+        }
+      }
+
+      final drafts = await draftsOf(ReceiptDraftRepository(root: root), 'u1');
+
+      expect(drafts, hasLength(1));
+      expect(drafts.single.unreadable, isTrue);
+      expect(drafts.single.receipt, isNull);
+      expect(drafts.single.savedLineIds, {'l1', 'l2', 'l3'});
+      expect(drafts.single.aliasLineIds, {'l1', 'l2'});
+      expect(drafts.single.filePaths.map(readText), ['PHOTO']);
+      final loaded = await ReceiptDraftRepository(root: root).load(id);
+      expect(loaded!.savedLineIds, {'l1', 'l2', 'l3'});
+    },
+  );
+
+  test(
     'every account sees only its own drafts, whatever its uid looks like',
     () async {
       final mine = await make('../evil/uid', DateTime(2026, 12, 9));

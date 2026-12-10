@@ -22,6 +22,9 @@ class InMemoryDraftStore implements ReceiptDraftRepository {
   /// While true, `watch` ends with an error instead of a list.
   bool failList = false;
 
+  /// While true, `load` throws.
+  bool failLoad = false;
+
   /// While true, `saveAnalysis` throws.
   bool failSaveAnalysis = false;
 
@@ -64,7 +67,10 @@ class InMemoryDraftStore implements ReceiptDraftRepository {
   }
 
   @override
-  Future<ReceiptDraft?> load(String draftId) async => _drafts[draftId];
+  Future<ReceiptDraft?> load(String draftId) async {
+    if (failLoad) throw Exception('draft cannot be loaded');
+    return _drafts[draftId];
+  }
 
   @override
   Stream<List<ReceiptDraft>> watch(String uid) async* {
