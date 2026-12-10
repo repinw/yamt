@@ -490,18 +490,23 @@ Future<void> _pumpTestApp(
   bool includeHomeShellChrome = false,
   Widget Function(Widget child)? shellBuilder,
   ValueListenable<String?>? openMealId,
+  Widget? header,
 }) async {
   final routes = <RouteBase>[
     GoRoute(
       path: AppRoutes.root,
       builder: (context, state) {
         final page = openMealId == null
-            ? InventoryPage(includeHomeShellChrome: includeHomeShellChrome)
+            ? InventoryPage(
+                includeHomeShellChrome: includeHomeShellChrome,
+                header: header,
+              )
             : ValueListenableBuilder<String?>(
                 valueListenable: openMealId,
                 builder: (context, id, _) => InventoryPage(
                   includeHomeShellChrome: includeHomeShellChrome,
                   openMealId: id,
+                  header: header,
                 ),
               );
         if (shellBuilder == null) {
@@ -751,6 +756,46 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('the header sits on the stock list, not on the history', (
+    tester,
+  ) async {
+    final repository = _FakeFridgeItemRepository(
+      onReadAll: () async => <InventoryItem>[_itemWithNutrition('a')],
+    );
+    addTearDown(repository.dispose);
+
+    await _pumpTestApp(
+      tester,
+      repository,
+      includeHomeShellChrome: true,
+      header: const Text('header notice'),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('header notice'), findsOneWidget);
+    expect(find.text('Milk'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.history_rounded));
+    await tester.pumpAndSettle();
+
+    expect(find.text('header notice'), findsNothing);
+  });
+
+  testWidgets('without a header the stock list shows no notice', (
+    tester,
+  ) async {
+    final repository = _FakeFridgeItemRepository(
+      onReadAll: () async => <InventoryItem>[_itemWithNutrition('a')],
+    );
+    addTearDown(repository.dispose);
+
+    await _pumpTestApp(tester, repository, includeHomeShellChrome: true);
+    await tester.pumpAndSettle();
+
+    expect(find.text('header notice'), findsNothing);
+    expect(find.text('Milk'), findsOneWidget);
   });
 
   testWidgets('top bar history action opens the inventory timeline', (

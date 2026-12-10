@@ -45,6 +45,7 @@ class InventoryList extends ConsumerStatefulWidget {
     super.key,
     this.includeHomeShellChrome = false,
     this.topChromeActions = const <Widget>[],
+    this.header,
   });
 
   /// Opens the detail page of a prepared meal.
@@ -67,6 +68,9 @@ class InventoryList extends ConsumerStatefulWidget {
 
   /// Tools of the home shell header.
   final List<Widget> topChromeActions;
+
+  /// A notice above the search, below the home shell chrome.
+  final Widget? header;
 
   @override
   ConsumerState<InventoryList> createState() => _InventoryListState();
@@ -121,6 +125,11 @@ class _InventoryListState extends ConsumerState<InventoryList> {
           const InventoryHomeShellStatusBarSliver(),
         if (widget.includeHomeShellChrome)
           InventoryHomeShellTopChrome(tools: widget.topChromeActions),
+        if (widget.header case final header?)
+          SliverPadding(
+            padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+            sliver: SliverToBoxAdapter(child: header),
+          ),
         InventoryListTopControlsSliver(
           showSearch: content?.hasSource ?? false,
           searchController: _searchController,

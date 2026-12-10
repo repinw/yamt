@@ -14,7 +14,12 @@ enum _InventoryPageView { stock, history }
 /// Defines inventory page.
 class InventoryPage extends ConsumerStatefulWidget {
   /// The inventory page.
-  const new({super.key, this.includeHomeShellChrome = false, this.openMealId});
+  const new({
+    super.key,
+    this.includeHomeShellChrome = false,
+    this.openMealId,
+    this.header,
+  });
 
   /// Whether to render the shared home shell app bar as a sliver.
   final bool includeHomeShellChrome;
@@ -22,6 +27,9 @@ class InventoryPage extends ConsumerStatefulWidget {
   /// The Vorrat meal whose page opens once it is loaded, such as the meal
   /// just cooked ("Jetzt essen"); each id opens once.
   final String? openMealId;
+
+  /// A notice at the top of the stock list, below the home shell chrome.
+  final Widget? header;
 
   @override
   ConsumerState<InventoryPage> createState() => _InventoryPageState();
@@ -83,6 +91,7 @@ class _InventoryPageState extends ConsumerState<InventoryPage> {
       isShowingHistory: _selectedView == _InventoryPageView.history,
       onToggleView: _toggleView,
       includeHomeShellChrome: widget.includeHomeShellChrome,
+      header: widget.header,
     );
   }
 
