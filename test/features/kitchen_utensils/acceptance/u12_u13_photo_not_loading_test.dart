@@ -7,8 +7,9 @@ void main() {
     'U12: a photo that does not load shows the first letter, then itself',
     (tester) async {
       final setup = await createSetup(tester);
-      await openPage(tester, setup);
-      await addUtensil(tester, setup, photo: redJpeg());
+      // Never shown on this device: seeded, not added through the page.
+      final path = setup.seedPhoto(redJpeg());
+      await tester.runAsync(() => setup.seedUtensil(imagePath: path));
 
       setup.storage.offline = true;
       await openPage(tester, setup);
@@ -32,14 +33,11 @@ void main() {
     tester,
   ) async {
     final setup = await createSetup(tester);
-    await openPage(tester, setup);
-    await addUtensil(tester, setup, photo: redJpeg());
-    final stored = (await tester.runAsync(setup.storedUtensils))!.single;
-    final full = stored['image_storage_path'] as String;
-    setup.fake.files.removeWhere(
-      (file) => file == full || setup.besides(full).contains(file),
-    );
-    expect(setup.fake.files, isEmpty);
+    // Never shown on this device: seeded, then removed from storage.
+    final full = setup.seedPhoto(redJpeg());
+    await tester.runAsync(() => setup.seedUtensil(imagePath: full));
+    setup.fake.files.remove(full);
+    setup.fake.contents.remove(full);
 
     await openPage(tester, setup);
     await settle(tester, seconds: 10);
