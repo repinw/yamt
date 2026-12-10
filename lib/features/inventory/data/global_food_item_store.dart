@@ -1,7 +1,6 @@
 import 'dart:developer' show log;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:yamt/core/data/firestore_atomic_replace_service.dart';
 import 'package:yamt/features/inventory/data/global_catalog_created_by_field.dart';
 import 'package:yamt/features/inventory/domain/global_food_item.dart';
 import 'package:yamt/features/inventory/domain/global_food_item_patch.dart';
@@ -49,9 +48,6 @@ class GlobalFoodItemDocument {
 
 /// Defines global food item store.
 abstract interface class GlobalFoodItemStore {
-  /// Read all.
-  Future<List<GlobalFoodItemDocument>> readAll();
-
   /// Search candidates.
   Future<List<GlobalFoodItemDocument>> searchCandidates({
     String? normalizedName,
@@ -60,14 +56,6 @@ abstract interface class GlobalFoodItemStore {
     String? foodFingerprint,
     List<String> searchTokens = const <String>[],
     int limit = 20,
-  });
-
-  /// Watch all.
-  Stream<List<GlobalFoodItemDocument>> watchAll();
-
-  /// Replace all.
-  Future<bool> replaceAll({
-    required Map<String, Map<String, dynamic>> documentsById,
   });
 
   /// Upsert all.
@@ -85,16 +73,6 @@ class FirestoreGlobalFoodItemStore implements GlobalFoodItemStore {
 
   /// The author of new items.
   final String? _currentUserId;
-
-  FirestoreAtomicReplaceService get _atomicReplaceService {
-    return FirestoreAtomicReplaceService(firestore: _firestore);
-  }
-
-  @override
-  Future<List<GlobalFoodItemDocument>> readAll() async {
-    final snapshot = await _collection().get();
-    return _mapSnapshot(snapshot);
-  }
 
   @override
   Future<List<GlobalFoodItemDocument>> searchCandidates({
@@ -175,32 +153,6 @@ class FirestoreGlobalFoodItemStore implements GlobalFoodItemStore {
       }
     }
     return documentsById.values.toList(growable: false);
-  }
-
-  @override
-  Stream<List<GlobalFoodItemDocument>> watchAll() {
-    return _collection().snapshots().map(_mapSnapshot);
-  }
-
-  @override
-  Future<bool> replaceAll({
-    required Map<String, Map<String, dynamic>> documentsById,
-  }) async {
-    try {
-      await _atomicReplaceService.replaceAll(
-        collection: _collection(),
-        documentsById: documentsById,
-      );
-      return true;
-    } on Object catch (error, stackTrace) {
-      log(
-        'Failed to replace global food items.',
-        name: _storeLogName,
-        error: error,
-        stackTrace: stackTrace,
-      );
-      return false;
-    }
   }
 
   @override

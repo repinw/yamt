@@ -140,21 +140,6 @@ class _FakeGlobalFoodItemRepository implements GlobalFoodItemRepository {
   Future<bool> appendAll(List<GlobalFoodItem> items) async {
     return true;
   }
-
-  @override
-  Future<List<GlobalFoodItem>> readAll() async {
-    return const <GlobalFoodItem>[];
-  }
-
-  @override
-  Future<bool> saveAll(List<GlobalFoodItem> items) async {
-    return true;
-  }
-
-  @override
-  Stream<List<GlobalFoodItem>> watchAll() async* {
-    yield const <GlobalFoodItem>[];
-  }
 }
 
 class _FakeGlobalFoodReceiptAliasRepository

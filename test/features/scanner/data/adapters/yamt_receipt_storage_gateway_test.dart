@@ -73,12 +73,6 @@ class _FakeGlobalFoodItemRepository implements GlobalFoodItemRepository {
   }
 
   @override
-  Future<List<GlobalFoodItem>> readAll() async => appendedItems;
-
-  @override
-  Future<bool> saveAll(List<GlobalFoodItem> items) async => false;
-
-  @override
   Future<List<GlobalFoodItem>> searchCandidates({
     String? normalizedName,
     String? normalizedStoreName,
@@ -87,9 +81,6 @@ class _FakeGlobalFoodItemRepository implements GlobalFoodItemRepository {
     List<String> searchTokens = const <String>[],
     int limit = 20,
   }) async => appendedItems;
-
-  @override
-  Stream<List<GlobalFoodItem>> watchAll() => Stream.value(appendedItems);
 }
 
 void main() {

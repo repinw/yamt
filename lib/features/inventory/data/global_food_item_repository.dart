@@ -43,11 +43,6 @@ class _UnavailableGlobalFoodItemStore implements GlobalFoodItemStore {
   const new();
 
   @override
-  Future<List<GlobalFoodItemDocument>> readAll() async {
-    return const <GlobalFoodItemDocument>[];
-  }
-
-  @override
   Future<List<GlobalFoodItemDocument>> searchCandidates({
     String? normalizedName,
     String? normalizedStoreName,
@@ -57,18 +52,6 @@ class _UnavailableGlobalFoodItemStore implements GlobalFoodItemStore {
     int limit = 20,
   }) async {
     return const <GlobalFoodItemDocument>[];
-  }
-
-  @override
-  Stream<List<GlobalFoodItemDocument>> watchAll() {
-    return const Stream<List<GlobalFoodItemDocument>>.empty();
-  }
-
-  @override
-  Future<bool> replaceAll({
-    required Map<String, Map<String, dynamic>> documentsById,
-  }) async {
-    return false;
   }
 
   @override

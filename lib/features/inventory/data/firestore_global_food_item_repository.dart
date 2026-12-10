@@ -16,39 +16,6 @@ class FirestoreGlobalFoodItemRepository implements GlobalFoodItemRepository {
   Future<void> _writeBarrier = Future<void>.value();
 
   @override
-  Stream<List<GlobalFoodItem>> watchAll() async* {
-    try {
-      await for (final documents in _store.watchAll()) {
-        yield _decodeDocuments(documents);
-      }
-    } on Object catch (error, stackTrace) {
-      log(
-        'Failed to watch global food items.',
-        name: _repositoryLogName,
-        error: error,
-        stackTrace: stackTrace,
-      );
-      rethrow;
-    }
-  }
-
-  @override
-  Future<List<GlobalFoodItem>> readAll() async {
-    try {
-      final documents = await _store.readAll();
-      return _decodeDocuments(documents);
-    } on Object catch (error, stackTrace) {
-      log(
-        'Failed to read global food items.',
-        name: _repositoryLogName,
-        error: error,
-        stackTrace: stackTrace,
-      );
-      return const <GlobalFoodItem>[];
-    }
-  }
-
-  @override
   Future<List<GlobalFoodItem>> searchCandidates({
     String? normalizedName,
     String? normalizedStoreName,
@@ -86,15 +53,6 @@ class FirestoreGlobalFoodItemRepository implements GlobalFoodItemRepository {
       );
       return const <GlobalFoodItem>[];
     }
-  }
-
-  @override
-  Future<bool> saveAll(List<GlobalFoodItem> items) {
-    return Future<bool>.error(
-      UnsupportedError(
-        'Global food items do not support client-side replace-all writes.',
-      ),
-    );
   }
 
   @override

@@ -61,23 +61,6 @@ class FakeGlobalFoodItemRepository implements GlobalFoodItemRepository {
   }
 
   @override
-  Future<List<GlobalFoodItem>> readAll() async {
-    await Future<void>.delayed(Duration.zero);
-    return results;
-  }
-
-  @override
-  Stream<List<GlobalFoodItem>> watchAll() async* {
-    await Future<void>.delayed(Duration.zero);
-    yield results;
-  }
-
-  @override
-  Future<bool> saveAll(List<GlobalFoodItem> items) {
-    throw UnsupportedError('The catalog has no replace-all write.');
-  }
-
-  @override
   Future<bool> appendAll(List<GlobalFoodItem> items) async {
     await Future<void>.delayed(Duration.zero);
     appendedItems.addAll(items);
