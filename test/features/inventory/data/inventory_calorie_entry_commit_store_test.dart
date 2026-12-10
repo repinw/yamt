@@ -162,7 +162,7 @@ void main() {
     _householdKey = await PayloadCipher.newDataKey();
   });
   test(
-    'commitEntryAndInventory saves entry and reduces inventory together',
+    'commitEntryAndInventoryItems saves entry and reduces inventory together',
     () async {
       final firestore = FakeFirebaseFirestore();
       await _putItem(firestore, _inventoryItem().toJson());
@@ -242,7 +242,7 @@ void main() {
   );
 
   test(
-    'commitEntryAndInventory fails when pending amount exceeds stock',
+    'commitEntryAndInventoryItems fails when pending amount exceeds stock',
     () async {
       final firestore = FakeFirebaseFirestore();
       await _putItem(firestore, _inventoryItem(currentAmount: 100).toJson());
@@ -278,7 +278,7 @@ void main() {
   );
 
   test(
-    'commitEntryAndInventory preserves unknown inventory document fields',
+    'commitEntryAndInventoryItems preserves unknown inventory document fields',
     () async {
       final firestore = FakeFirebaseFirestore();
       final itemJson = _inventoryItem().toJson()
@@ -312,7 +312,7 @@ void main() {
     },
   );
 
-  test('commitEntryAndInventory writes stock to the household '
+  test('commitEntryAndInventoryItems writes stock to the household '
       'and the entry to the user', () async {
     final firestore = FakeFirebaseFirestore();
     await _putItem(
