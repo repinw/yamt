@@ -431,7 +431,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(row, findsOneWidget);
     expect(find.text('2 Einträge'), findsNothing);
-    expect(find.text('2'), findsWidgets);
+    expect(
+      find.descendant(
+        of: row,
+        matching: find.byKey(DiaryMealsSectionKeys.entryCountBadge),
+      ),
+      findsOneWidget,
+    );
     for (final key in [
       DiaryMealsSectionKeys.macroSeparatorFirst,
       DiaryMealsSectionKeys.macroSeparatorSecond,

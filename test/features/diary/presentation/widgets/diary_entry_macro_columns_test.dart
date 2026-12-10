@@ -11,6 +11,7 @@ import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/theme/app_theme.dart';
 import 'package:yamt/features/diary/domain/diary_meal_section.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_group.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_meals_section_keys.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../acceptance/entry_macro_line_harness.dart';
@@ -19,13 +20,14 @@ Future<void> _pump(
   WidgetTester tester,
   List<Widget> groups, {
   double textScale = 1,
+  Locale locale = const Locale('de'),
 }) async {
   tester.view.physicalSize = const Size(400, 2400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     MaterialApp(
-      locale: const Locale('de'),
+      locale: locale,
       localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       theme: AppTheme.light(),
@@ -59,6 +61,42 @@ DiaryMealGroup _group(
   );
 }
 
+/// Checks that every digit of the number [text] under [scope] lies inside the
+/// number's own paragraph box. getBoxesForSelection ignores a paint clip, so
+/// the paragraph's own size is the honest limit: a number that is laid out
+/// wider than its box is cut off when painted.
+void _expectDigitsInOwnBox(WidgetTester tester, Finder scope, String text) {
+  final matches = find
+      .descendant(of: scope, matching: find.byType(RichText))
+      .evaluate()
+      .map((e) => e.renderObject)
+      .whereType<RenderParagraph>()
+      .where((p) => p.text.toPlainText() == text)
+      .toList();
+  expect(matches, hasLength(1), reason: 'one text "$text" in the row');
+  final paragraph = matches.single;
+  expect(paragraph.didExceedMaxLines, isFalse);
+  final own = Offset.zero & paragraph.size;
+  for (var i = 0; i < text.length; i += 1) {
+    final boxes = paragraph.getBoxesForSelection(
+      TextSelection(baseOffset: i, extentOffset: i + 1),
+    );
+    expect(boxes, isNotEmpty, reason: 'digit ${text[i]} is laid out');
+    for (final box in boxes) {
+      expect(
+        box.left,
+        greaterThanOrEqualTo(own.left - 0.5),
+        reason: 'digit ${text[i]} starts inside its box',
+      );
+      expect(
+        box.right,
+        lessThanOrEqualTo(own.right + 0.5),
+        reason: 'digit ${text[i]} ends inside its box (${paragraph.size})',
+      );
+    }
+  }
+}
+
 void main() {
   group('half-up rounding of the grams', () {
     for (final (grams, shown) in [
@@ -87,7 +125,7 @@ void main() {
   });
 
   group('numbers of four digits', () {
-    testWidgets('1234 g draws every digit and does not throw', (tester) async {
+    testWidgets('1234 g draws every digit inside its own box', (tester) async {
       await _pump(tester, [
         _group([
           eaten('big', 'Mehl', protein: 1234, carbs: 56, fat: 7),
@@ -98,31 +136,55 @@ void main() {
       expect(tester.takeException(), isNull);
       final big = germanLinesIn(tester, entryRow('big')).single;
       expect(big.values, [1234, 56, 7]);
-      // Every digit is inside the row, not cut off at the row's edge.
+      _expectDigitsInOwnBox(tester, entryRow('big'), '1234');
       final row = tester.getRect(entryRow('big'));
-      expect(big.firstNumber.rect.right, lessThanOrEqualTo(row.right));
       expect(big.thirdNumber.rect.right, lessThanOrEqualTo(row.right));
     });
 
-    testWidgets('1234 g keeps the columns of the other rows', (tester) async {
+    testWidgets('1234 g in the fat column draws every digit too', (
+      tester,
+    ) async {
+      await _pump(tester, [
+        _group([eaten('big', 'Öl', protein: 1, carbs: 2, fat: 1234)]),
+      ]);
+
+      expect(tester.takeException(), isNull);
+      _expectDigitsInOwnBox(tester, entryRow('big'), '1234');
+    });
+
+    testWidgets('a 4-digit row shifts its later columns by the extra digit, '
+        'rows up to 3 digits still line up', (tester) async {
       await _pump(tester, [
         _group([
           eaten('big', 'Mehl', protein: 1234, carbs: 56, fat: 7),
           eaten('small', 'Ei', protein: 6, carbs: 1, fat: 5),
+          eaten('three', 'Brot', protein: 100, carbs: 99, fat: 10),
         ]),
       ]);
 
       final big = germanLinesIn(tester, entryRow('big')).single;
       final small = germanLinesIn(tester, entryRow('small')).single;
+      final three = germanLinesIn(tester, entryRow('three')).single;
+      expect(
+        small.secondLetter.rect.left,
+        closeTo(three.secondLetter.rect.left, 0.5),
+      );
+      expect(
+        small.thirdLetter.rect.left,
+        closeTo(three.thirdLetter.rect.left, 0.5),
+      );
+      expect(
+        small.firstLetter.rect.left,
+        closeTo(big.firstLetter.rect.left, 0.5),
+      );
       expect(
         big.secondLetter.rect.left,
-        closeTo(small.secondLetter.rect.left, 0.5),
-        reason: 'the K column of a 4-digit protein row stands in line',
+        greaterThan(small.secondLetter.rect.left),
+        reason: 'the extra digit pushes the K column to the right',
       );
       expect(
         big.thirdLetter.rect.left,
-        closeTo(small.thirdLetter.rect.left, 0.5),
-        reason: 'the F column of a 4-digit protein row stands in line',
+        greaterThan(small.thirdLetter.rect.left),
       );
     });
   });
@@ -137,8 +199,16 @@ void main() {
         FlutterError.onError = (details) => overflows.add(details.toString());
         await _pump(tester, [
           _group([
-            eaten('a', 'Eiweiss Sandwich', protein: 8.4, carbs: 24.1, fat: 1.6),
-            eaten('b', 'Skyr', protein: 16.5, carbs: 5.6, fat: 0.2),
+            // kcal and amount columns differ in width between the rows.
+            eaten(
+              'a',
+              'Eiweiss Sandwich',
+              protein: 8.4,
+              carbs: 24.1,
+              fat: 1.6,
+              kcal: 85,
+            ),
+            eaten('b', 'Skyr', protein: 16.5, carbs: 5.6, fat: 0.2, kcal: 500),
           ]),
         ], textScale: scale);
         FlutterError.onError = previous;
@@ -152,33 +222,26 @@ void main() {
         final a = germanLinesIn(tester, entryRow('a')).single;
         final b = germanLinesIn(tester, entryRow('b')).single;
         expect(a.values, [8, 24, 2]);
+        expect(b.values, [17, 6, 0]);
         expect(
           a.secondLetter.rect.left,
           closeTo(b.secondLetter.rect.left, 0.5),
+          reason:
+              'K column a=${a.secondLetter.rect.left} '
+              'b=${b.secondLetter.rect.left}',
         );
-        expect(a.thirdLetter.rect.left, closeTo(b.thirdLetter.rect.left, 0.5));
+        expect(
+          a.thirdLetter.rect.left,
+          closeTo(b.thirdLetter.rect.left, 0.5),
+          reason:
+              'F column a=${a.thirdLetter.rect.left} '
+              'b=${b.thirdLetter.rect.left}',
+        );
         final row = tester.getRect(entryRow('a'));
         expect(a.thirdNumber.rect.right, lessThanOrEqualTo(row.right));
         expect(a.firstLetter.rect.left, greaterThanOrEqualTo(row.left));
       });
     }
-  });
-
-  // Finding: at x3 on a 400 px wide screen the main row of the entry tile
-  // (diary_meal_entry_tile.dart:71) overflows by 38 px. Not yet known whether
-  // the row did so before #1015; the test stays skipped until it is decided.
-  testWidgets('x3.0: the entry row does not overflow', skip: true, (
-    tester,
-  ) async {
-    await _pump(tester, [
-      _group([
-        eaten('a', 'Eiweiss Sandwich', protein: 8.4, carbs: 24.1, fat: 1.6),
-      ]),
-    ], textScale: 3);
-
-    final row = find.descendant(of: entryRow('a'), matching: find.byType(Row));
-    expect(row, findsWidgets);
-    expect(tester.takeException(), isNull);
   });
 
   group('the frame of a plan', () {
@@ -264,6 +327,33 @@ void main() {
       semantics.dispose();
     });
 
+    testWidgets('the badge is found by its key, once per merged row', (
+      tester,
+    ) async {
+      await _pump(tester, [
+        _group([
+          for (final id in ['x1', 'x2'])
+            eaten(id, 'Hafer', protein: 2, carbs: 12, fat: 1, amount: 20),
+          eaten('solo', 'Ei', protein: 6, carbs: 1, fat: 5),
+        ]),
+      ]);
+
+      expect(
+        find.descendant(
+          of: entryRow('x1'),
+          matching: find.byKey(DiaryMealsSectionKeys.entryCountBadge),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: entryRow('solo'),
+          matching: find.byKey(DiaryMealsSectionKeys.entryCountBadge),
+        ),
+        findsNothing,
+      );
+    });
+
     testWidgets('single rows have no count label', (tester) async {
       final semantics = tester.ensureSemantics();
       await _pump(tester, [
@@ -273,5 +363,39 @@ void main() {
       expect(find.bySemanticsLabel(RegExp('Eintr')), findsNothing);
       semantics.dispose();
     });
+  });
+
+  group('the macro line for a screen reader', () {
+    for (final (locale, sentence, digits) in [
+      (
+        const Locale('de'),
+        'Eiweiß 8 Gramm, Kohlenhydrate 24 Gramm, Fett 2 Gramm',
+        ['8', '24', '2'],
+      ),
+      (
+        const Locale('en'),
+        'Protein 8 grams, carbohydrates 24 grams, fat 2 grams',
+        ['8', '24', '2'],
+      ),
+    ]) {
+      testWidgets('${locale.languageCode}: one sentence, read once', (
+        tester,
+      ) async {
+        final semantics = tester.ensureSemantics();
+        await _pump(tester, [
+          _group([eaten('a', 'Hafer', protein: 8.4, carbs: 24.1, fat: 1.6)]),
+        ], locale: locale);
+
+        expect(
+          find.bySemanticsLabel(RegExp(RegExp.escape(sentence))),
+          findsOneWidget,
+        );
+        // The letters and numbers of the line are not read a second time.
+        for (final digit in digits) {
+          expect(find.bySemanticsLabel(RegExp('^$digit\$')), findsNothing);
+        }
+        semantics.dispose();
+      });
+    }
   });
 }

@@ -22,6 +22,7 @@ import 'package:yamt/features/diary/presentation/widgets/'
     'diary_meal_group/diary_meal_entry_tile.dart';
 import 'package:yamt/features/diary/presentation/widgets/'
     'diary_meal_group/diary_meal_thumb.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_meals_section_keys.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_plan_days_sheet.dart';
 
 import '../../../../core/theme/acceptance/acceptance_harness.dart';
@@ -160,9 +161,13 @@ void main() {
       expect(find.text('3 Einträge'), findsNothing);
       final badge = find.descendant(
         of: find.byType(DiaryMealEntryTile),
-        matching: find.text('3'),
+        matching: find.byKey(DiaryMealsSectionKeys.entryCountBadge),
       );
       expect(badge, findsOneWidget);
+      expect(
+        find.descendant(of: badge, matching: find.text('3')),
+        findsOneWidget,
+      );
       // The badge sits at the corner of the image.
       final image = tester.getRect(find.byType(MealThumb));
       final center = tester.getCenter(badge);
@@ -175,7 +180,7 @@ void main() {
 
       expect(find.textContaining('Einträge'), findsNothing);
       expect(find.text('1 Eintrag'), findsNothing);
-      expect(find.text('1'), findsNothing);
+      expect(find.byKey(DiaryMealsSectionKeys.entryCountBadge), findsNothing);
     });
 
     testWidgets('the badge reads the words aloud, countLabel replaces them', (
