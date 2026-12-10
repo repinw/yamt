@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -13,6 +14,10 @@ import 'package:yamt/core/data/storage_image_cache.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/widgets/app_snack_bar_view.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/product_nutrition/data/'
+    'nutrition_label_ocr_repository.dart';
+import 'package:yamt/features/product_nutrition/domain/'
+    'nutrition_label_ocr_models.dart';
 import 'package:yamt/features/product_search_hub/data/'
     'photo_upload_repository.dart';
 import 'package:yamt/features/product_search_hub/data/'
@@ -27,20 +32,52 @@ import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'manual_product_search_route_args.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-// Acceptance tests for F1-F4 and F6 of lib/features/product_search_hub/
-// CRITERIA.md. Only the device is faked: the document scanner's platform
-// channel and the image picker (the normal camera).
+// Acceptance tests for F1-F4, F6 and F8 of lib/features/product_search_hub/
+// CRITERIA.md, for the tiles "Vorderseite" and "Nährwerte". Only the device
+// is faked: the document scanner's platform channel, the image picker (the
+// normal camera), the AI calls and the upload queue.
 
 const _scannerChannel = MethodChannel('cunning_document_scanner');
 
 class _FakeUploads extends Fake implements PhotoUploadRepository;
 
-/// The normal camera: answers every call with [answers] in order, or with
-/// nothing (the user leaves the camera) when they run out.
+/// The AI reading of a nutrition table: always succeeds, after [gate].
+class _FakeOcr extends Fake implements NutritionLabelOcrRepository {
+  new(this.gate);
+
+  final Completer<void>? gate;
+
+  @override
+  Future<NutritionLabelOcrResult> readNutritionLabel({
+    required Uint8List imageBytes,
+    required String mimeType,
+    required String barcode,
+  }) async {
+    await gate?.future;
+    return const NutritionLabelOcrResult.succeeded(
+      draft: NutritionLabelOcrDraft(
+        barcode: '',
+        per100Kj: 1556,
+        per100Kcal: 372,
+        per100Fat: 7,
+        per100SaturatedFat: 1.3,
+        per100Carbs: 58.7,
+        per100Sugar: 0.7,
+        per100Protein: 13.5,
+        per100Salt: 0.01,
+      ),
+    );
+  }
+}
+
+/// The normal camera: answers its calls with [answers] in order, or with
+/// nothing (the user closes the camera) when they run out. With a [gate] it
+/// answers only after the gate opens.
 class _FakeCamera extends Fake implements ImagePicker {
-  new(this.answers);
+  new(this.answers, {this.gate});
 
   final List<String?> answers;
+  final Completer<void>? gate;
   int calls = 0;
 
   @override
@@ -53,6 +90,7 @@ class _FakeCamera extends Fake implements ImagePicker {
     bool requestFullMetadata = true,
   }) async {
     final index = calls++;
+    await gate?.future;
     final path = index < answers.length ? answers[index] : null;
     return path == null ? null : XFile(path);
   }
@@ -63,33 +101,44 @@ typedef _Scan = Future<Object?> Function();
 
 late String _jpegPath;
 
-Future<ProductPhotoRepository> _repository(ImagePicker camera) async =>
-    ProductPhotoRepository(
-      imagePicker: camera,
-      storage: null,
-      ownerId: 'user-1',
-      templateClient: (_) async => '{"status":"ok","name":"Haferflocken zart"}',
-      barcodeReader: (_) async => null,
-      imageCache: storageImageCacheManager,
-      uploads: _FakeUploads(),
-    );
+/// The scanner taps seen so far.
+int _scannerTaps = 0;
 
-/// Answers the scanner with the next entry of the scans on each tap.
+ProductPhotoRepository _repository(
+  ImagePicker camera, {
+  Completer<void>? frontGate,
+}) => ProductPhotoRepository(
+  imagePicker: camera,
+  storage: null,
+  ownerId: 'user-1',
+  templateClient: (_) async {
+    await frontGate?.future;
+    return '{"status":"ok","name":"Haferflocken zart"}';
+  },
+  barcodeReader: (_) async => null,
+  imageCache: storageImageCacheManager,
+  uploads: _FakeUploads(),
+);
+
+/// Answers the scanner with the next entry of [scans] on each tap; the last
+/// entry repeats.
 void _scannerDoes(List<_Scan> scans) {
-  var taps = 0;
+  _scannerTaps = 0;
   TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
       .setMockMethodCallHandler(_scannerChannel, (call) async {
         if (call.method == 'cleanCache') return null;
         if (call.method == 'scanDocuments') {
-          final index = taps++;
+          final index = _scannerTaps++;
           return await scans[index < scans.length ? index : scans.length - 1]();
         }
         throw MissingPluginException(call.method);
       });
 }
 
-_Scan _scanned(List<String> images) =>
-    () async => {'images': images, 'pdf': null, 'discardedPages': 0};
+_Scan _scanned(List<String> images, {Completer<void>? gate}) => () async {
+  await gate?.future;
+  return {'images': images, 'pdf': null, 'discardedPages': 0};
+};
 
 /// The user leaves the scanner: the plugin answers with nothing.
 Future<Object?> _cancel() async => null;
@@ -100,8 +149,9 @@ Future<Object?> _fail() =>
 
 Future<void> _openEditor(
   WidgetTester tester,
-  ProductPhotoRepository photos,
-) async {
+  ProductPhotoRepository photos, {
+  Completer<void>? ocrGate,
+}) async {
   final config = InventoryReceiptManualProductConfig(
     item: InventoryItem.create(
       id: 'item-1',
@@ -141,7 +191,10 @@ Future<void> _openEditor(
   );
   addTearDown(router.dispose);
   final container = ProviderContainer(
-    overrides: [productPhotoRepositoryProvider.overrideWithValue(photos)],
+    overrides: [
+      productPhotoRepositoryProvider.overrideWithValue(photos),
+      nutritionLabelOcrRepositoryProvider.overrideWithValue(_FakeOcr(ocrGate)),
+    ],
   );
   addTearDown(container.dispose);
   await tester.pumpWidget(
@@ -159,12 +212,10 @@ Future<void> _openEditor(
   await tester.pumpAndSettle();
 }
 
-/// Taps the "Vorderseite" tile and lets the work behind it finish, with real
-/// time for the scanner, the photo clean-up and the grace of a lost answer.
-Future<void> _tapFront(WidgetTester tester) async {
-  await tester.ensureVisible(find.byKey(ManualProductPhotoSection.frontKey));
-  await tester.tap(find.byKey(ManualProductPhotoSection.frontKey));
-  for (var i = 0; i < 12; i++) {
+/// Lets the work behind a tap run, with real time for the scanner, the photo
+/// clean-up and the grace of a lost answer.
+Future<void> _settle(WidgetTester tester, {int rounds = 12}) async {
+  for (var i = 0; i < rounds; i++) {
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 250)),
     );
@@ -172,10 +223,21 @@ Future<void> _tapFront(WidgetTester tester) async {
   }
 }
 
-final Finder _frontImage = find.descendant(
-  of: find.byKey(ManualProductPhotoSection.frontKey),
-  matching: find.byType(Image),
-);
+Future<void> _tap(WidgetTester tester, Key tile, {int rounds = 12}) async {
+  await tester.ensureVisible(find.byKey(tile));
+  await tester.tap(find.byKey(tile));
+  await _settle(tester, rounds: rounds);
+}
+
+/// Closes the editor page.
+Future<void> _leaveEditor(WidgetTester tester, Key tile) async {
+  Navigator.of(tester.element(find.byKey(tile))).pop();
+  await tester.pump();
+  await tester.pump(const Duration(seconds: 1));
+}
+
+Finder _image(Key tile) =>
+    find.descendant(of: find.byKey(tile), matching: find.byType(Image));
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -204,132 +266,157 @@ void main() {
     WidgetTester tester,
     List<_Scan> scans, {
     List<String?> camera = const [],
+    Completer<void>? cameraGate,
   }) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
     addTearDown(() => debugDefaultTargetPlatformOverride = null);
-    final cam = _FakeCamera(camera);
+    final cam = _FakeCamera(camera, gate: cameraGate);
     _scannerDoes(scans);
-    await _openEditor(tester, await _repository(cam));
+    await _openEditor(tester, _repository(cam));
     return cam;
   }
 
-  testWidgets('F1 – a scanned front photo shows on its tile, with no message', (
-    tester,
-  ) async {
-    await pump(tester, [
-      _scanned([_jpegPath]),
-    ]);
-    expect(_frontImage, findsNothing);
+  final tiles = <String, Key>{
+    'Vorderseite': ManualProductPhotoSection.frontKey,
+    'Nährwerte': ManualProductPhotoSection.nutritionTableKey,
+  };
 
-    await _tapFront(tester);
-
-    expect(_frontImage, findsOneWidget);
-    expect(find.byType(AppSnackBarView), findsNothing);
-  });
-
-  testWidgets('F2 – a cancel stays silent, the tile is as before (empty)', (
-    tester,
-  ) async {
-    final camera = await pump(tester, [_cancel]);
-
-    await _tapFront(tester);
-
-    expect(find.byType(AppSnackBarView), findsNothing);
-    expect(_frontImage, findsNothing);
-    expect(camera.calls, 0, reason: 'a cancel is not a lost scan');
-  });
-
-  testWidgets('F2 – a cancel keeps the earlier photo on the tile', (
-    tester,
-  ) async {
-    await pump(tester, [
-      _scanned([_jpegPath]),
-      _cancel,
-    ]);
-    await _tapFront(tester);
-    expect(_frontImage, findsOneWidget);
-
-    await _tapFront(tester);
-
-    expect(find.byType(AppSnackBarView), findsNothing);
-    expect(_frontImage, findsOneWidget);
-  });
-
-  testWidgets('F3 – a scan that ends with no page opens the normal camera', (
-    tester,
-  ) async {
-    final camera = await pump(
+  for (final MapEntry(key: name, value: tile) in tiles.entries) {
+    testWidgets('F1 – a scanned photo shows on the $name tile, no message', (
       tester,
-      [_scanned(const [])],
-      camera: [_jpegPath],
-    );
+    ) async {
+      await pump(tester, [
+        _scanned([_jpegPath]),
+      ]);
+      expect(_image(tile), findsNothing);
 
-    await _tapFront(tester);
+      await _tap(tester, tile);
 
-    expect(camera.calls, 1);
-    expect(_frontImage, findsOneWidget);
-  });
+      expect(_image(tile), findsOneWidget);
+      expect(find.byType(AppSnackBarView), findsNothing);
+    });
 
-  testWidgets('F4 – a scanner failure shows a message, tile as before', (
-    tester,
-  ) async {
-    // The normal camera, should it open, hands back nothing here, so the
-    // tile can only be as before.
-    await pump(tester, [_fail]);
+    testWidgets('F2 – a cancel stays silent, $name tile empty as before', (
+      tester,
+    ) async {
+      final camera = await pump(tester, [_cancel]);
 
-    await _tapFront(tester);
+      await _tap(tester, tile);
 
-    expect(find.byType(AppSnackBarView), findsOneWidget);
-    expect(_frontImage, findsNothing);
-  });
+      expect(find.byType(AppSnackBarView), findsNothing);
+      expect(_image(tile), findsNothing);
+      expect(camera.calls, 0, reason: 'a cancel is not a lost scan');
+    });
 
-  testWidgets('F4 – a scanner failure keeps the earlier photo on the tile', (
-    tester,
-  ) async {
-    await pump(tester, [
-      _scanned([_jpegPath]),
-      _fail,
-    ]);
-    await _tapFront(tester);
-    expect(_frontImage, findsOneWidget);
+    testWidgets('F2 – a cancel keeps the earlier photo on the $name tile', (
+      tester,
+    ) async {
+      await pump(tester, [
+        _scanned([_jpegPath]),
+        _cancel,
+      ]);
+      await _tap(tester, tile);
+      expect(_image(tile), findsOneWidget);
 
-    await _tapFront(tester);
+      await _tap(tester, tile);
 
-    expect(find.byType(AppSnackBarView), findsOneWidget);
-    expect(_frontImage, findsOneWidget);
-  });
+      expect(find.byType(AppSnackBarView), findsNothing);
+      expect(_image(tile), findsOneWidget);
+    });
 
-  testWidgets('F6 – after a lost photo the next tap brings the photo', (
-    tester,
-  ) async {
-    await pump(tester, [
-      _fail,
-      _scanned([_jpegPath]),
-    ]);
-    await _tapFront(tester);
-    expect(_frontImage, findsNothing);
+    testWidgets('F2 – closing the fallback camera without a photo is silent '
+        '($name)', (tester) async {
+      final camera = await pump(tester, [_scanned(const [])]);
 
-    await _tapFront(tester);
+      await _tap(tester, tile);
 
-    expect(_frontImage, findsOneWidget);
-  });
+      expect(camera.calls, 1, reason: 'the normal camera opened');
+      expect(find.byType(AppSnackBarView), findsNothing);
+      expect(_image(tile), findsNothing);
+    });
 
-  testWidgets('F6 – after a lost photo the next tap is never silent', (
-    tester,
-  ) async {
-    // The scanner keeps failing and the camera gives nothing: the second tap
-    // must still say something.
-    await pump(tester, [_fail, _fail]);
-    await _tapFront(tester);
-    final first = find.byType(AppSnackBarView);
-    expect(first, findsOneWidget);
-    // Let the first message go.
-    await tester.pump(const Duration(seconds: 30));
-    await tester.pumpAndSettle();
-    expect(find.byType(AppSnackBarView), findsNothing);
+    testWidgets('F3 – a scan with no page opens the camera, its photo shows '
+        'on the $name tile', (tester) async {
+      final camera = await pump(
+        tester,
+        [_scanned(const [])],
+        camera: [_jpegPath],
+      );
 
-    await _tapFront(tester);
+      await _tap(tester, tile);
 
-    expect(find.byType(AppSnackBarView), findsOneWidget);
-  });
+      expect(camera.calls, 1);
+      expect(_image(tile), findsOneWidget);
+    });
+
+    testWidgets('F4 – a scanner failure opens the camera, its photo shows on '
+        'the $name tile', (tester) async {
+      final camera = await pump(tester, [_fail], camera: [_jpegPath]);
+
+      await _tap(tester, tile);
+
+      expect(camera.calls, 1);
+      expect(_image(tile), findsOneWidget);
+    });
+
+    testWidgets('F6 – after a failure and a closed camera the next tap is not '
+        'silent ($name)', (tester) async {
+      await pump(tester, [
+        _fail,
+        _scanned([_jpegPath]),
+      ]);
+      await _tap(tester, tile);
+      expect(_image(tile), findsNothing);
+
+      await _tap(tester, tile);
+
+      expect(_scannerTaps, 2, reason: 'the second tap opened the scanner');
+      expect(_image(tile), findsOneWidget);
+    });
+
+    testWidgets('F8 – a scan that answers after I left the editor shows a '
+        'message ($name)', (tester) async {
+      final gate = Completer<void>();
+      await pump(tester, [
+        _scanned([_jpegPath], gate: gate),
+      ]);
+      await tester.ensureVisible(find.byKey(tile));
+      await tester.tap(find.byKey(tile));
+      await tester.pump();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 200)),
+      );
+      expect(_scannerTaps, 1, reason: 'the scanner is busy');
+
+      await _leaveEditor(tester, tile);
+      gate.complete();
+      await _settle(tester);
+
+      expect(find.byType(AppSnackBarView), findsOneWidget);
+    });
+
+    testWidgets('F8 – a camera photo that comes after I left the editor shows '
+        'a message ($name)', (tester) async {
+      final gate = Completer<void>();
+      final camera = await pump(
+        tester,
+        [_scanned(const [])],
+        camera: [_jpegPath],
+        cameraGate: gate,
+      );
+      await tester.ensureVisible(find.byKey(tile));
+      await tester.tap(find.byKey(tile));
+      await tester.pump();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 400)),
+      );
+      expect(camera.calls, 1, reason: 'the camera is busy');
+
+      await _leaveEditor(tester, tile);
+      gate.complete();
+      await _settle(tester);
+
+      expect(find.byType(AppSnackBarView), findsOneWidget);
+    });
+  }
 }
