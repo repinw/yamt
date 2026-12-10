@@ -9,8 +9,6 @@ import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/auth/data/user_data_key_session.dart';
 import 'package:yamt/features/calories/data/calorie_settings_repository.dart';
 import 'package:yamt/features/calories/domain/calorie_goal_settings.dart';
-import 'package:yamt/features/onboarding/domain/'
-    'calorie_goal_onboarding_preferences.dart';
 import 'package:yamt/features/onboarding/provider/'
     'calorie_goal_onboarding_completed_provider.dart';
 
@@ -74,8 +72,8 @@ void main() {
 
         await expectLater(_completion(container), completion(isTrue));
         expect(
-          preferences.getStringSync(calorieGoalOnboardingKeyForUser('user-2')),
-          calorieGoalOnboardingCompletedValue,
+          preferences.getStringSync('calorie_goal_onboarding_completed:user-2'),
+          '1',
         );
       },
     );
@@ -94,7 +92,7 @@ void main() {
 
       await expectLater(_completion(container), completion(isFalse));
       expect(
-        preferences.getStringSync(calorieGoalOnboardingKeyForUser('user-3')),
+        preferences.getStringSync('calorie_goal_onboarding_completed:user-3'),
         isNull,
       );
     });
@@ -111,7 +109,7 @@ void main() {
 
       await expectLater(_completion(container), throwsStateError);
       expect(
-        preferences.getStringSync(calorieGoalOnboardingKeyForUser('user-4')),
+        preferences.getStringSync('calorie_goal_onboarding_completed:user-4'),
         isNull,
       );
     });
@@ -132,9 +130,9 @@ void main() {
 
       expect(
         preferences.getStringSync(
-          calorieGoalOnboardingKeyForUser('explicit-user'),
+          'calorie_goal_onboarding_completed:explicit-user',
         ),
-        calorieGoalOnboardingCompletedValue,
+        '1',
       );
     });
 

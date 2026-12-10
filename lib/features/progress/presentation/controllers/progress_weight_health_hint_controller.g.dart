@@ -54,7 +54,7 @@ final class ProgressWeightHealthHintControllerProvider
 }
 
 String _$progressWeightHealthHintControllerHash() =>
-    r'94536b0f92d525cdfc74ca056a19767ff7496a6f';
+    r'0ecc3aa04ac5e23521b58987aca4eac87c4b5f6e';
 
 /// Whether the weight list still shows the large card that connects Health.
 /// Once a user dismissed it on this device, the page shows them a small icon

@@ -4,13 +4,18 @@ import 'dart:developer' show log;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/domain/local_day_window.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
+import 'package:yamt/core/preferences/preference_key.dart';
 import 'package:yamt/features/diary/application/diary_day_dashboard_data.dart';
 
 part 'diary_day_dashboard_cache_repository.g.dart';
 
 const _cacheLogName = 'DiaryDayDashboardCacheRepository';
 const _cacheVersion = 7;
-const _keyPrefix = 'diary_day_dashboard_v';
+const _versionedKeyPrefix = 'diary_day_dashboard_v';
+const _snapshot = PerUserPreference<StringPreference>(
+  '$_versionedKeyPrefix$_cacheVersion',
+  StringPreference.new,
+);
 
 /// Stores the last good diary dashboard snapshot of each day for instant
 /// startup.
@@ -25,7 +30,9 @@ class DiaryDayDashboardCacheRepository {
     required DateTime day,
   }) {
     final dayKey = localDayKey(day);
-    final raw = preferences.getStringSync(_key(userId: userId, dayKey: dayKey));
+    final raw = _snapshot
+        .forUser(userId, segment: dayKey)
+        .readSync(preferences);
     if (raw == null || raw.isEmpty) {
       return null;
     }
@@ -73,22 +80,16 @@ class DiaryDayDashboardCacheRepository {
       'day_key': dayKey,
       'data': data.toJson(),
     });
-    final saved = await preferences.setString(
-      _key(userId: userId, dayKey: dayKey),
-      encoded,
-    );
+    final saved = await _snapshot
+        .forUser(userId, segment: dayKey)
+        .write(preferences, encoded);
     // Earlier versions used their own keys, which nothing reads anymore.
     for (final key in await preferences.keys()) {
-      if (key.startsWith(_keyPrefix) &&
-          !key.startsWith('$_keyPrefix$_cacheVersion:')) {
-        await preferences.remove(key);
+      if (key.startsWith(_versionedKeyPrefix) && !_snapshot.owns(key)) {
+        await StringPreference(key).remove(preferences);
       }
     }
     return saved;
-  }
-
-  String _key({required String userId, required String dayKey}) {
-    return '$_keyPrefix$_cacheVersion:$userId:$dayKey';
   }
 }
 

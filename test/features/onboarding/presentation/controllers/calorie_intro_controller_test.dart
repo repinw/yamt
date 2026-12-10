@@ -9,8 +9,6 @@ import 'package:yamt/features/calories/data/calorie_settings_repository.dart';
 import 'package:yamt/features/calories/domain/calorie_activity_level_option.dart';
 import 'package:yamt/features/calories/domain/calorie_calculator_profile.dart';
 import 'package:yamt/features/calories/presentation/models/calorie_goal_calculator_form_state.dart';
-import 'package:yamt/features/onboarding/domain/'
-    'calorie_goal_onboarding_preferences.dart';
 import 'package:yamt/features/onboarding/presentation/controllers/'
     'calorie_intro_controller.dart';
 import 'package:yamt/features/onboarding/presentation/models/'
@@ -194,9 +192,9 @@ void main() {
       expect(await savedGoalStarts(), [DateTime(2026, 9, 24)]);
       expect(
         preferences.getStringSync(
-          calorieGoalOnboardingKeyForUser(FakeGuestAccount.guestUserId),
+          'calorie_goal_onboarding_completed:${FakeGuestAccount.guestUserId}',
         ),
-        calorieGoalOnboardingCompletedValue,
+        '1',
       );
       final state = container.read(calorieIntroControllerProvider);
       expect(state.allowRouteExit, isTrue);
@@ -212,9 +210,9 @@ void main() {
       expect(account.repository.guestCalls, 0);
       expect(
         preferences.getStringSync(
-          calorieGoalOnboardingKeyForUser('signed-in-user'),
+          'calorie_goal_onboarding_completed:signed-in-user',
         ),
-        calorieGoalOnboardingCompletedValue,
+        '1',
       );
     });
 
@@ -267,7 +265,7 @@ void main() {
       expect(result, CalorieIntroFinishResult.failed);
       expect(
         preferences.getStringSync(
-          calorieGoalOnboardingKeyForUser(FakeGuestAccount.guestUserId),
+          'calorie_goal_onboarding_completed:${FakeGuestAccount.guestUserId}',
         ),
         isNull,
       );
