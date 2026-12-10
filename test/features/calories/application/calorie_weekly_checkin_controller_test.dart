@@ -859,6 +859,9 @@ CalorieWeeklyCheckInData _weeklyCheckInData({
     freshness: CalorieLearnedTdeeFreshness.none,
     latestLearnedTdeeAt: null,
     lowConfidence: false,
+    goalBeforeKcal: withoutCalculation
+        ? 2000
+        : (calculation ?? _defaultWeeklyCheckInCalculation).previousGoalKcal,
     macroWeightKg: macroWeightKg,
   );
 }

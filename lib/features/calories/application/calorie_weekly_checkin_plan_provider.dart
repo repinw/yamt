@@ -117,7 +117,7 @@ Future<CalorieWeeklyCheckInPlan?> _buildPlan(
         goalProfile?.trainingWeekdays.isNotEmpty ?? false,
     sessionKcal: settings.trainingSessionKcalForDay(today),
     previousGoalKcal:
-        calculation?.previousGoalKcal ??
+        checkInData.goalBeforeKcal ??
         goalKcalBeforeWeeklyCheckIn(
           settings: settings,
           checkInWindowStartDate: pending.windowStartDate,

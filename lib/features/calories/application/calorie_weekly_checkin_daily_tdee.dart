@@ -43,6 +43,28 @@ WeeklyCheckInDailyTdee weeklyCheckInDailyTdee({
   );
 }
 
+/// The base goal on [windowEnd] with the daily TDEE correction of that day:
+/// the stored goal plus its offset from [tdeeByDay].
+///
+/// The check-in shows it as the goal before the check-in, whether the
+/// check-in is ready or blocked.
+double correctedBaseGoalAtWindowEnd({
+  required CalorieGoalSettings settings,
+  required DateTime windowEnd,
+  required Map<String, DailyTdeeEstimate> tdeeByDay,
+}) {
+  return settings
+      .withGoalOffsets(
+        goalTdeeOffsets(
+          settings: settings,
+          startDate: windowEnd,
+          today: windowEnd,
+          tdeeByDay: tdeeByDay,
+        ),
+      )
+      .baseGoalKcalForDay(windowEnd);
+}
+
 /// The check-in of [window] from [dailyTdee].
 ///
 /// The goal before the check-in is the corrected base goal of the window
@@ -74,16 +96,11 @@ CalorieWeeklyCheckInCalculation calculateWeeklyCheckInFromDailyTdee({
     ]),
     // The ±200 kcal clamp counts from the goal the user had on the last
     // day, with its daily TDEE correction.
-    previousGoalKcal: settings
-        .withGoalOffsets(
-          goalTdeeOffsets(
-            settings: settings,
-            startDate: window.windowEndDate,
-            today: window.windowEndDate,
-            tdeeByDay: dailyTdee.estimates,
-          ),
-        )
-        .baseGoalKcalForDay(window.windowEndDate),
+    previousGoalKcal: correctedBaseGoalAtWindowEnd(
+      settings: settings,
+      windowEnd: window.windowEndDate,
+      tdeeByDay: dailyTdee.estimates,
+    ),
     goalMode: profile?.goalMode ?? CalorieGoalMode.maintain,
     goalSpeedKgPerWeek: profile?.goalSpeedKgPerWeek ?? 0,
   );

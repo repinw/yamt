@@ -288,6 +288,7 @@ CalorieWeeklyCheckInData _emptyWeeklyCheckInData() {
     freshness: CalorieLearnedTdeeFreshness.none,
     latestLearnedTdeeAt: null,
     lowConfidence: false,
+    goalBeforeKcal: null,
   );
 }
 

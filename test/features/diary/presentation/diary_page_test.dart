@@ -1655,6 +1655,7 @@ CalorieWeeklyCheckInData _emptyWeeklyCheckInCheckInData() {
     freshness: CalorieLearnedTdeeFreshness.none,
     latestLearnedTdeeAt: null,
     lowConfidence: false,
+    goalBeforeKcal: null,
   );
 }
 
@@ -1723,6 +1724,7 @@ CalorieWeeklyCheckInData _weeklyCheckInCheckInData({
     freshness: CalorieLearnedTdeeFreshness.none,
     latestLearnedTdeeAt: null,
     lowConfidence: false,
+    goalBeforeKcal: 2000,
   );
 }
 

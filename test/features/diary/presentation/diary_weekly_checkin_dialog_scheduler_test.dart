@@ -150,5 +150,6 @@ CalorieWeeklyCheckInData _checkInData(DateTime windowStartDate) {
     freshness: CalorieLearnedTdeeFreshness.none,
     latestLearnedTdeeAt: null,
     lowConfidence: false,
+    goalBeforeKcal: 2000,
   );
 }

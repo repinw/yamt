@@ -290,6 +290,7 @@ CalorieWeeklyCheckInData _weeklyCheckInData() {
     freshness: CalorieLearnedTdeeFreshness.urgent,
     latestLearnedTdeeAt: DateTime(2026, 2, 1, 9),
     lowConfidence: true,
+    goalBeforeKcal: 2000,
     inputHash: 'weekly-input-hash',
   );
 }

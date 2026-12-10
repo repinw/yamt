@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/domain/local_day_window.dart';
 import 'package:yamt/core/domain/meal_type.dart';
@@ -9,9 +10,11 @@ import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/features/calories/application/calorie_budget_settings_provider.dart';
 import 'package:yamt/features/calories/application/calorie_goal_controller.dart';
 import 'package:yamt/features/calories/application/calorie_goal_progress_provider.dart';
+import 'package:yamt/features/calories/application/calorie_weekly_checkin_daily_tdee.dart';
 import 'package:yamt/features/calories/application/calorie_weekly_checkin_models.dart';
 import 'package:yamt/features/calories/application/calorie_weekly_checkin_plan_provider.dart';
 import 'package:yamt/features/calories/application/calorie_weekly_checkin_provider.dart';
+import 'package:yamt/features/calories/application/daily_tdee_provider.dart';
 import 'package:yamt/features/calories/application/daily_tdee_series.dart';
 import 'package:yamt/features/calories/application/tdee_analytics_provider.dart';
 import 'package:yamt/features/calories/data/calorie_log_repository.dart';
@@ -189,15 +192,18 @@ List<CalorieEntry> _entriesWithoutDays(Set<DateTime> days) => [
 ];
 
 class _Fixture {
-  new({CalorieGoalSettings? settings, List<CalorieEntry>? entries})
-    : settings = settings ?? _settings(),
-      logRepository = FakeCalorieLogRepository(
-        initialEntries: entries ?? _entries(),
-      ) {
+  new({
+    CalorieGoalSettings? settings,
+    List<CalorieEntry>? entries,
+    DateTime? now,
+  }) : settings = settings ?? _settings(),
+       logRepository = FakeCalorieLogRepository(
+         initialEntries: entries ?? _entries(),
+       ) {
     container = ProviderContainer(
       overrides: [
         appPreferencesProvider.overrideWithValue(MemoryAppPreferences()),
-        clockProvider.overrideWithValue(() => _clockNow),
+        clockProvider.overrideWithValue(() => now ?? _clockNow),
         calorieLogRepositoryProvider.overrideWithValue(logRepository),
         calorieGoalControllerProvider.overrideWith(
           () => _FakeCalorieGoalController(this.settings),
@@ -213,6 +219,13 @@ class _Fixture {
   final CalorieGoalSettings settings;
   final FakeCalorieLogRepository logRepository;
   late final ProviderContainer container;
+
+  /// Holds a listener on [provider], so that a following read of its future
+  /// does not dispose it in between.
+  ProviderContainer hold(ProviderListenable<Object?> provider) {
+    container.listen(provider, (_, _) {});
+    return container;
+  }
 }
 
 typedef _Row = ({DateTime day, double base, double? measured, bool holding});
@@ -729,7 +742,7 @@ Future<List<TdeeAnalyticsPoint>> _points(
     TdeeAnalyticsQuery(cycleIds: cycleIds),
   );
   fixture.container.listen(provider, (_, _) {});
-  return (await fixture.container.read(provider.future)).points;
+  return (await fixture.hold(provider).read(provider.future)).points;
 }
 
 void main() {
@@ -809,9 +822,9 @@ void main() {
   group('weekly check-in', () {
     test('a ready check-in calculates from the daily TDEE', () async {
       final fixture = _Fixture();
-      final data = await fixture.container.read(
-        calorieWeeklyCheckInDataProvider.future,
-      );
+      final data = await fixture
+          .hold(calorieWeeklyCheckInDataProvider)
+          .read(calorieWeeklyCheckInDataProvider.future);
 
       expect(data.pendingWeeklyCheckIn?.windowStartDate, DateTime(2026, 4, 27));
       expect(data.pendingWeeklyCheckIn?.windowEndDate, DateTime(2026, 5, 3));
@@ -855,9 +868,9 @@ void main() {
 
     test('the daily TDEE at the window end is the one of the chart', () async {
       final fixture = _Fixture();
-      final data = await fixture.container.read(
-        calorieWeeklyCheckInDataProvider.future,
-      );
+      final data = await fixture
+          .hold(calorieWeeklyCheckInDataProvider)
+          .read(calorieWeeklyCheckInDataProvider.future);
       final windowEnd = _dailyTdee.singleWhere(
         (row) => row.day == DateTime(2026, 5, 3),
       );
@@ -870,9 +883,9 @@ void main() {
 
     test('a window with too many days without intake is blocked', () async {
       final fixture = _Fixture(entries: _entriesWithoutDays(_blockedDays));
-      final data = await fixture.container.read(
-        calorieWeeklyCheckInDataProvider.future,
-      );
+      final data = await fixture
+          .hold(calorieWeeklyCheckInDataProvider)
+          .read(calorieWeeklyCheckInDataProvider.future);
 
       expect(data.isBlocked, isTrue);
       expect(
@@ -891,12 +904,57 @@ void main() {
     });
   });
 
+  group('goal before the check-in', () {
+    test(
+      'a blocked window shows the corrected goal of the window end',
+      () async {
+        final fixture = _Fixture(entries: _entriesWithoutDays(_blockedDays));
+        final data = await fixture
+            .hold(calorieWeeklyCheckInDataProvider)
+            .read(calorieWeeklyCheckInDataProvider.future);
+        final tdee = await fixture
+            .hold(dailyTdeeProvider)
+            .read(dailyTdeeProvider.future);
+        final expected = correctedBaseGoalAtWindowEnd(
+          settings: fixture.settings,
+          windowEnd: DateTime(2026, 5, 3),
+          tdeeByDay: tdee.byDay,
+        );
+
+        expect(data.isBlocked, isTrue);
+        expect(data.goalBeforeKcal, closeTo(expected, _tolerance));
+        expect(data.goalBeforeKcal, isNot(closeTo(2300, _tolerance)));
+      },
+    );
+
+    test('a ready window shows the goal of its calculation', () async {
+      final fixture = _Fixture();
+      final data = await fixture
+          .hold(calorieWeeklyCheckInDataProvider)
+          .read(calorieWeeklyCheckInDataProvider.future);
+
+      expect(data.isReady, isTrue);
+      expect(data.goalBeforeKcal, data.calculation!.previousGoalKcal);
+    });
+
+    test('data without a loaded window has no goal before', () async {
+      // Today is inside the first run: no check-in is due yet.
+      final fixture = _Fixture(now: DateTime(2026, 3, 5, 9, 30));
+      final data = await fixture
+          .hold(calorieWeeklyCheckInDataProvider)
+          .read(calorieWeeklyCheckInDataProvider.future);
+
+      expect(data.pendingWeeklyCheckIn, isNull);
+      expect(data.goalBeforeKcal, isNull);
+    });
+  });
+
   group('weekly check-in plan', () {
     test('a ready check-in plans from the goal of its calculation', () async {
       final fixture = _Fixture();
-      final plan = await fixture.container.read(
-        calorieWeeklyCheckInPlanProvider.future,
-      );
+      final plan = await fixture
+          .hold(calorieWeeklyCheckInPlanProvider)
+          .read(calorieWeeklyCheckInPlanProvider.future);
 
       expect(plan!.previousGoalKcal, closeTo(2338.3833442791465, _tolerance));
       expect(
@@ -909,17 +967,19 @@ void main() {
       );
     });
 
-    test('blocked check-in shows the stored goal as goal before', () async {
+    test('blocked check-in shows the corrected goal of the window end as goal '
+        'before', () async {
       final fixture = _Fixture(entries: _entriesWithoutDays(_blockedDays));
-      final plan = await fixture.container.read(
-        calorieWeeklyCheckInPlanProvider.future,
-      );
+      final plan = await fixture
+          .hold(calorieWeeklyCheckInPlanProvider)
+          .read(calorieWeeklyCheckInPlanProvider.future);
 
-      // Today this is the stored goal of the last decided check-in, not the
-      // goal that moves with the daily TDEE (a ready check-in shows
-      // 2338.3833442791465 for the same window).
+      // Like a ready check-in, it shows the stored goal (2300) moved by the
+      // daily TDEE of the window end. The blocked fixture has fewer entries
+      // than the ready one, so its series differs: the ready fixture gives
+      // 2338.3833442791465 for the same day.
       expect(plan!.measurement, isNull);
-      expect(plan.previousGoalKcal, 2300.0);
+      expect(plan.previousGoalKcal, closeTo(2399.2281463236905, _tolerance));
     });
   });
 
@@ -928,9 +988,9 @@ void main() {
       'the offsets follow the daily TDEE through the running week',
       () async {
         final fixture = _Fixture();
-        final offsets = await fixture.container.read(
-          goalTdeeOffsetsByDayProvider.future,
-        );
+        final offsets = await fixture
+            .hold(goalTdeeOffsetsByDayProvider)
+            .read(goalTdeeOffsetsByDayProvider.future);
 
         expect(offsets.byDay.keys, _expectedOffsets.keys);
         for (final entry in _expectedOffsets.entries) {
@@ -947,11 +1007,13 @@ void main() {
       final fixture = _Fixture();
       fixture.container.listen(calorieBudgetSettingsProvider, (_, _) {});
       // The budget rests on the stored goals until the offsets are there.
-      await fixture.container.read(goalTdeeOffsetsByDayProvider.future);
+      await fixture
+          .hold(goalTdeeOffsetsByDayProvider)
+          .read(goalTdeeOffsetsByDayProvider.future);
       await pumpEventQueue();
-      final budget = await fixture.container.read(
-        calorieBudgetSettingsProvider.future,
-      );
+      final budget = await fixture
+          .hold(calorieBudgetSettingsProvider)
+          .read(calorieBudgetSettingsProvider.future);
 
       expect(fixture.settings.goalKcalForDay(_today), 2300);
       expect(
