@@ -1,6 +1,15 @@
 /// Layout and motion tokens for bottom sheets, such as those that open with a
 /// hero image.
 abstract final class AppSheetTokens {
+  /// Share of the screen height that the standard sheet takes at most; the
+  /// scrim above it stays visible and tappable.
+  static const double maxHeightFactor = 0.85;
+
+  /// Height that the frame of the standard sheet needs alone (handle, title
+  /// row, one button and the bottom gap). Below it, in a very short window with
+  /// the keyboard open, the whole sheet scrolls.
+  static const double frameHeight = 160;
+
   /// Share of the screen height that a tall sheet takes, such as a recipe
   /// idea.
   static const double tallSheetHeightFactor = 0.94;

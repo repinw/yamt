@@ -21,6 +21,9 @@ abstract final class AppSizes {
   /// Size of inline progress indicators.
   static const double inlineProgressIndicator = 20;
 
+  /// Size of the spinner in the blocking progress box.
+  static const double progressBoxSpinner = 32;
+
   /// Stroke width for progress indicators.
   static const double progressStrokeWidth = 2;
 
