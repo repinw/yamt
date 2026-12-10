@@ -11,9 +11,13 @@ picture shows in the list and in the edit sheet); user decisions 2026-12-10
 covers load the full photo of up to 1600 px; then the answers on old photos,
 a failed small picture, size, and storage place); "Entscheidung der Session,
 vom User delegiert 2026-12-10" for a photo that does not load (the user said
-"überleg dir was").
+"überleg dir was"); "Entschieden 2026-12-10 nach Handytest-Befund des Users"
+that saving does not wait for the small picture (U5, U9); orchestrator order
+2026-12-10 "F5 (offline sind geladene Fotos weg) bauen", decided by the
+session as a delegated small decision, for photos offline (U14).
 
-Not covered (no source): the Kochmodus "Töpfe" cover.
+Not covered (no source): the Kochmodus "Töpfe" cover, except that a photo
+shown once stays visible offline (U14).
 
 ## Foto laden und zeigen
 
@@ -55,6 +59,9 @@ Given: I add a utensil with a photo, or give a saved utensil a new photo with
 When: I save it.
 Then: a small picture of the same photo is stored with it, besides the full
 photo. A utensil with no photo gets no small picture.
+Changed 2026-12-10 (Entschieden 2026-12-10 nach Handytest-Befund des Users,
+see U9): the small picture is made and stored after saving, in the
+background; saving does not wait for it.
 
 ### U6 – The small covers show the small picture, not the full photo
 Source: user decision 2026-12-10 (the covers must not load the full photo).
@@ -82,15 +89,22 @@ Then: the cover shows the full photo, and a small picture of it is made and
 stored right away. When the cover shows again later, it loads the small
 picture (U6).
 
-### U9 – Saving works when the small picture fails
+### U9 – Saving does not wait for the small picture, and works when it fails
 Source: user decision 2026-12-10 ("nein" to "Soll das ganze Speichern
-scheitern?").
-Given: I save a utensil with a photo, and the small picture cannot be made or
-cannot be uploaded.
-When: I save it.
-Then: the utensil is saved with its full photo; saving does not fail. Its
-cover shows the full photo, and the small picture is made later when the
-cover shows (U8).
+scheitern?"); Entschieden 2026-12-10 nach Handytest-Befund des Users
+("drücken auf hinzufügen und das erscheinen in der liste hat eine massive
+verzögerung").
+Changed 2026-12-10: saving no longer waits for the small picture to be made
+and uploaded; before, the utensil appeared only after it.
+Given: I save a utensil with a photo.
+When: the full photo is stored and the utensil is saved.
+Then: the utensil appears in the list at once; it does not wait for the small
+picture. The small picture is made afterwards in the background (U5). Until
+it exists, the cover shows the full photo.
+And: when the small picture cannot be made or cannot be uploaded, the utensil
+stays saved with its full photo; saving does not fail.
+The small picture is made later when the cover shows (U8).
+Not changed: saving still waits for the full photo to be stored.
 
 ### U10 – The small picture is a 256 × 256 square from the middle
 Source: user decision 2026-12-10 ("ok" to 256 × 256 px, square, cut from the
@@ -117,8 +131,11 @@ full photo, and the full photo stays stored.
 
 ### U12 – A photo that does not load yet shows the first letter, then itself
 Source: Entscheidung der Session, vom User delegiert 2026-12-10.
-Given: a saved utensil with a photo, and the photo cannot be loaded when I
-open "Küchenutensilien" (for example briefly no network).
+Given: a saved utensil with a photo that was never shown on this device, and
+the photo cannot be loaded when I open "Küchenutensilien" (for example
+briefly no network).
+Changed 2026-12-10: a photo already shown once on this device stays visible
+offline instead (U14).
 When: the card shows.
 Then: the cover shows the first letter of the utensil's name. Once the photo
 can be loaded, it appears on the card by itself, without my leaving the page.
@@ -130,3 +147,19 @@ Source: Entscheidung der Session, vom User delegiert 2026-12-10.
 Given: a saved utensil whose photo no longer exists in storage.
 When: its cover shows in "Küchenutensilien".
 Then: the cover shows the first letter of the utensil's name.
+A photo already shown once on this device follows U14 while offline.
+
+### U14 – A photo shown once stays visible offline
+Source: orchestrator order 2026-12-10 "F5 (offline sind geladene Fotos weg)
+bauen", decided by the session as a delegated small decision; phone-test
+finding F5 2026-12-10 (photos loaded minutes earlier turned into first
+letters in airplane mode).
+Given: a saved utensil whose photo was shown once on this device, then the
+phone has no network (airplane mode), also after the app was closed and
+opened again.
+When: its cover shows on the card in "Küchenutensilien", in "Utensil
+bearbeiten", or in the cooking mode's pot picker.
+Then: the cover shows that photo, not the first letter of the name.
+And: a utensil whose photo was never shown on this device shows the first
+letter offline and its photo once the network is back (U12).
+Phone only (in part): real airplane mode and a real app restart on the phone.
