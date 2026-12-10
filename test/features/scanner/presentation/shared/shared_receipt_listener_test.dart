@@ -15,6 +15,7 @@ import 'package:yamt/features/scanner/presentation/receipt_review_page.dart';
 import 'package:yamt/features/scanner/presentation/shared/pending_shared_receipt_paths.dart';
 import 'package:yamt/features/scanner/presentation/shared/shared_receipt_listener.dart';
 import 'package:yamt/features/scanner/presentation/shared/shared_receipt_service.dart';
+import 'package:yamt/features/scanner/presentation/widgets/receipt_analysis_bar.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../fakes/fake_receipt_ai_repository.dart';
@@ -83,9 +84,11 @@ void main() {
           ],
           child: MaterialApp.router(
             routerConfig: router,
-            builder: (context, child) => SharedReceiptListener(
-              onReceiptSaved: onReceiptSaved,
-              child: child ?? const SizedBox.shrink(),
+            builder: (context, child) => ReceiptAnalysisBar(
+              child: SharedReceiptListener(
+                onReceiptSaved: onReceiptSaved,
+                child: child ?? const SizedBox.shrink(),
+              ),
             ),
             locale: const Locale('de'),
             localizationsDelegates: appLocalizationsDelegates,
@@ -148,6 +151,11 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(container.read(pendingSharedReceiptPathsProvider), isNull);
+      // The review step does not open by itself; the bar offers it.
+      expect(find.text('Beleg prüfen'), findsNothing);
+      expect(find.text('Analyse ist fertig'), findsOneWidget);
+      await tester.tap(find.byKey(ReceiptAnalysisBar.primaryActionKey));
+      await tester.pumpAndSettle();
       expect(find.text('Beleg prüfen'), findsOneWidget);
       expect(find.text('KAUFLAND'), findsOneWidget);
       expect(onReceiptSavedCalled, isFalse);

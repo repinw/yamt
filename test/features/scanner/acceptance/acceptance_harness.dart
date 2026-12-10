@@ -9,6 +9,7 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
+import 'package:yamt/core/router/app_router.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/inventory/data/global_food_item_repository.dart';
 import 'package:yamt/features/inventory/data/global_food_receipt_alias_repository.dart';
@@ -24,6 +25,7 @@ import 'package:yamt/features/scanner/domain/models/scanned_receipt.dart';
 import 'package:yamt/features/scanner/presentation/controllers/receipt_review_controller.dart';
 import 'package:yamt/features/scanner/presentation/flow/receipt_scan_flow_coordinator.dart';
 import 'package:yamt/features/scanner/presentation/receipt_review_page.dart';
+import 'package:yamt/features/scanner/presentation/widgets/receipt_analysis_bar.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../../helpers/fake_inventory_item_repository.dart';
@@ -205,7 +207,9 @@ class AcceptanceHarness {
   }
 
   Future<void> pump(WidgetTester tester) async {
+    final navigatorKey = GlobalKey<NavigatorState>();
     final router = GoRouter(
+      navigatorKey: navigatorKey,
       initialLocation: AppRoutes.root,
       routes: [
         GoRoute(
@@ -232,9 +236,12 @@ class AcceptanceHarness {
         ),
       ],
     );
+    addTearDown(router.dispose);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          appRouterProvider.overrideWithValue(router),
+          navigatorKeyProvider.overrideWithValue(navigatorKey),
           firebaseAuthProvider.overrideWithValue(FakeUserChangesAuth('u1')),
           receiptDraftRepositoryProvider.overrideWithValue(
             InMemoryDraftStore(),
@@ -262,14 +269,21 @@ class AcceptanceHarness {
           localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           routerConfig: router,
+          // The same place and pattern as in lib/app.dart.
+          builder: (context, child) =>
+              ReceiptAnalysisBar(child: child ?? const SizedBox.shrink()),
         ),
       ),
     );
   }
 
-  /// Scans the receipt the AI reads next and waits for the review step.
+  /// Scans the receipt the AI reads next. The review step does not open by
+  /// itself (E18); the bar of E20 offers it, and "Beleg öffnen" opens it.
   Future<void> scan(WidgetTester tester) async {
     await tester.tap(find.byKey(startScanKey));
+    await tester.pumpAndSettle();
+    expect(find.byType(ReceiptReviewPage), findsNothing);
+    await tester.tap(find.byKey(ReceiptAnalysisBar.primaryActionKey));
     await tester.pumpAndSettle();
     expect(find.byType(ReceiptReviewPage), findsOneWidget);
   }

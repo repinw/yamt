@@ -64,7 +64,9 @@ void main() {
     await h.tapKey(tester, reanalyzeKey('d-old'));
 
     expect(h.base.ai.parsedPathsHistory.single, ['/draft/old.jpg']);
-    expect(find.byType(ReceiptReviewPage), findsOneWidget);
+    expect(find.byType(ReceiptReviewPage), findsNothing);
+    h.expectDoneBar();
+    await h.openFromBar(tester);
   });
 
   testWidgets('E14: Verwerfen deletes it after the question', (tester) async {

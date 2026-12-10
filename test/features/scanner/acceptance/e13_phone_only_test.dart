@@ -15,6 +15,7 @@ void main() {
       h.cameraResult = ['/photos/a.jpg'];
       await tester.tap(find.byKey(DraftHarness.cameraButtonKey));
       await tester.pumpAndSettle();
+      await h.openFromBar(tester);
       h.base.controller(tester)
         ..updateQuantity('l1', 3)
         ..updateStoreName('Edeka')

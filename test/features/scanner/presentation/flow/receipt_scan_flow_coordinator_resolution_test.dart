@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/scanner/domain/models/product_candidate.dart';
 import 'package:yamt/features/scanner/domain/models/receipt_line_item.dart';
 import 'package:yamt/features/scanner/domain/models/scanned_receipt.dart';
+import 'package:yamt/features/scanner/presentation/flow/receipt_scan_flow_coordinator.dart';
 
 import '../../fakes/receipt_scan_flow_test_harness.dart';
 
@@ -41,9 +42,9 @@ void main() {
         tester,
         builder: (context, ref) => ElevatedButton(
           onPressed: () async {
-            await harness.createCoordinator().processFilePaths(context, [
-              '/tmp/rewe.png',
-            ]);
+            await ref
+                .read(receiptScanFlowCoordinatorProvider)
+                .processFilePaths(context, ['/tmp/rewe.png']);
           },
           child: const Text('Scan'),
         ),
@@ -51,6 +52,7 @@ void main() {
 
       await tester.tap(find.text('Scan'));
       await tester.pumpAndSettle();
+      await harness.openReview(tester);
 
       expect(find.text('Beleg prüfen'), findsOneWidget);
       // The own exact alias fills the line.
@@ -81,19 +83,13 @@ void main() {
         storeName: 'REWE',
         items: [ReceiptLineItem(id: '2', rawName: 'BANANEN', totalPrice: 2.19)],
       );
-      ScannedReceipt? reviewed;
 
       await harness.pump(
         tester,
         builder: (context, ref) => ElevatedButton(
           onPressed: () async {
-            await harness
-                .createCoordinator(
-                  reviewLauncher: (context, receipt) async {
-                    reviewed = receipt;
-                    return false;
-                  },
-                )
+            await ref
+                .read(receiptScanFlowCoordinatorProvider)
                 .processFilePaths(context, ['/tmp/rewe.png']);
           },
           child: const Text('Scan'),
@@ -101,8 +97,9 @@ void main() {
       );
       await tester.tap(find.text('Scan'));
       await tester.pumpAndSettle();
+      final reviewed = await harness.openReview(tester);
 
-      final line = reviewed!.items.single;
+      final line = reviewed.items.single;
       expect(line.status, ReceiptItemStatus.suggested);
       expect(line.matchedProduct, isNull);
       expect(line.candidates, [first, second]);
@@ -132,19 +129,13 @@ void main() {
           ReceiptLineItem(id: '3', rawName: 'XYZ', totalPrice: 1),
         ],
       );
-      ScannedReceipt? reviewed;
 
       await harness.pump(
         tester,
         builder: (context, ref) => ElevatedButton(
           onPressed: () async {
-            await harness
-                .createCoordinator(
-                  reviewLauncher: (context, receipt) async {
-                    reviewed = receipt;
-                    return false;
-                  },
-                )
+            await ref
+                .read(receiptScanFlowCoordinatorProvider)
                 .processFilePaths(context, ['/tmp/rewe.png']);
           },
           child: const Text('Scan'),
@@ -152,10 +143,11 @@ void main() {
       );
       await tester.tap(find.text('Scan'));
       await tester.pumpAndSettle();
+      final reviewed = await harness.openReview(tester);
 
-      final flags = reviewed!.items.map((i) => i.isPrefilled);
+      final flags = reviewed.items.map((i) => i.isPrefilled);
       expect(flags, [true, false, false]);
-      expect(reviewed!.items.first.status, ReceiptItemStatus.confirmed);
+      expect(reviewed.items.first.status, ReceiptItemStatus.confirmed);
     });
 
     testWidgets('a line without candidates stays unmatched', (tester) async {
@@ -164,19 +156,13 @@ void main() {
         storeName: 'REWE',
         items: [ReceiptLineItem(id: '2', rawName: 'XYZ', totalPrice: 1)],
       );
-      ScannedReceipt? reviewed;
 
       await harness.pump(
         tester,
         builder: (context, ref) => ElevatedButton(
           onPressed: () async {
-            await harness
-                .createCoordinator(
-                  reviewLauncher: (context, receipt) async {
-                    reviewed = receipt;
-                    return false;
-                  },
-                )
+            await ref
+                .read(receiptScanFlowCoordinatorProvider)
                 .processFilePaths(context, ['/tmp/rewe.png']);
           },
           child: const Text('Scan'),
@@ -184,9 +170,10 @@ void main() {
       );
       await tester.tap(find.text('Scan'));
       await tester.pumpAndSettle();
+      final reviewed = await harness.openReview(tester);
 
-      expect(reviewed!.items.single.status, ReceiptItemStatus.unmatched);
-      expect(reviewed!.items.single.suggestion, isNull);
+      expect(reviewed.items.single.status, ReceiptItemStatus.unmatched);
+      expect(reviewed.items.single.suggestion, isNull);
     });
 
     testWidgets('keeps ignored non-food lines out of product resolution', (
@@ -212,9 +199,9 @@ void main() {
         tester,
         builder: (context, ref) => ElevatedButton(
           onPressed: () async {
-            await harness.createCoordinator().processFilePaths(context, [
-              '/tmp/rewe.png',
-            ]);
+            await ref
+                .read(receiptScanFlowCoordinatorProvider)
+                .processFilePaths(context, ['/tmp/rewe.png']);
           },
           child: const Text('Scan'),
         ),
@@ -222,6 +209,7 @@ void main() {
 
       await tester.tap(find.text('Scan'));
       await tester.pumpAndSettle();
+      await harness.openReview(tester);
 
       expect(find.text('Beleg prüfen'), findsOneWidget);
       expect(find.text('TRAGETASCHE'), findsOneWidget);
@@ -240,9 +228,9 @@ void main() {
         tester,
         builder: (context, ref) => ElevatedButton(
           onPressed: () async {
-            await harness.createCoordinator().processFilePaths(context, [
-              '/tmp/edeka.png',
-            ]);
+            await ref
+                .read(receiptScanFlowCoordinatorProvider)
+                .processFilePaths(context, ['/tmp/edeka.png']);
           },
           child: const Text('Scan'),
         ),
@@ -250,6 +238,7 @@ void main() {
 
       await tester.tap(find.text('Scan'));
       await tester.pumpAndSettle();
+      await harness.openReview(tester);
 
       expect(find.text('Beleg prüfen'), findsOneWidget);
       expect(find.text('BUTTER'), findsOneWidget);
