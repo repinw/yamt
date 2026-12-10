@@ -21,8 +21,9 @@ Future<void> _pump(
   List<Widget> groups, {
   double textScale = 1,
   Locale locale = const Locale('de'),
+  double width = 400,
 }) async {
-  tester.view.physicalSize = const Size(400, 2400);
+  tester.view.physicalSize = Size(width, 2400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
@@ -95,6 +96,35 @@ void _expectDigitsInOwnBox(WidgetTester tester, Finder scope, String text) {
       );
     }
   }
+}
+
+/// The macro line of [row] with every rectangle mapped through the render
+/// tree to screen space, so that a FittedBox scale is included.
+MacroLine _globalLine(WidgetTester tester, Finder row) {
+  final tokens = <Tok>[];
+  for (final element
+      in find.descendant(of: row, matching: find.byType(RichText)).evaluate()) {
+    final paragraph = element.renderObject;
+    if (paragraph is! RenderParagraph) continue;
+    final plain = paragraph.text.toPlainText();
+    final toGlobal = paragraph.getTransformTo(null);
+    for (final match in RegExp(
+      r'\d+|\p{L}+',
+      unicode: true,
+    ).allMatches(plain)) {
+      final boxes = paragraph.getBoxesForSelection(
+        TextSelection(baseOffset: match.start, extentOffset: match.end),
+      );
+      if (boxes.isEmpty) continue;
+      Rect? rect;
+      for (final box in boxes) {
+        final one = MatrixUtils.transformRect(toGlobal, box.toRect());
+        rect = rect == null ? one : rect.expandToInclude(one);
+      }
+      tokens.add(Tok(match.group(0)!, rect!, null, plain));
+    }
+  }
+  return macroLinesIn(tokens, const ['E', 'K', 'F']).single;
 }
 
 void main() {
@@ -190,39 +220,52 @@ void main() {
   });
 
   group('a large text scale', () {
-    for (final scale in [1.5, 2.0]) {
-      testWidgets('x$scale: no overflow, columns line up, text stays in row', (
-        tester,
-      ) async {
-        final overflows = <String>[];
-        final previous = FlutterError.onError;
-        FlutterError.onError = (details) => overflows.add(details.toString());
-        await _pump(tester, [
-          _group([
-            // kcal and amount columns differ in width between the rows.
-            eaten(
-              'a',
-              'Eiweiss Sandwich',
-              protein: 8.4,
-              carbs: 24.1,
-              fat: 1.6,
-              kcal: 85,
-            ),
-            eaten('b', 'Skyr', protein: 16.5, carbs: 5.6, fat: 0.2, kcal: 500),
-          ]),
-        ], textScale: scale);
-        FlutterError.onError = previous;
+    final rows = [
+      // kcal and amount columns differ in width between the rows.
+      eaten(
+        'a',
+        'Eiweiss Sandwich',
+        protein: 8.4,
+        carbs: 24.1,
+        fat: 1.6,
+        kcal: 85,
+      ),
+      eaten('b', 'Skyr', protein: 16.5, carbs: 5.6, fat: 0.2, kcal: 500),
+    ];
 
-        // Only the meal heading may overflow (diary_meal_group.dart:79, not
-        // part of #1015); the entry rows must not.
-        expect(
-          overflows.where((o) => !o.contains('diary_meal_group.dart:79')),
-          isEmpty,
-        );
-        final a = germanLinesIn(tester, entryRow('a')).single;
-        final b = germanLinesIn(tester, entryRow('b')).single;
+    Future<(MacroLine, MacroLine)> lines(
+      WidgetTester tester,
+      double scale,
+      double width,
+    ) async {
+      await _pump(tester, [_group(rows)], textScale: scale, width: width);
+      return (
+        _globalLine(tester, entryRow('a')),
+        _globalLine(tester, entryRow('b')),
+      );
+    }
+
+    for (final scale in [1.5, 2.0]) {
+      testWidgets('x$scale on a wide row: line fits, is clamped, columns '
+          'line up', (tester) async {
+        final (a13, _) = await lines(tester, 1.3, 1200);
+        final (a1, _) = await lines(tester, 1, 1200);
+        final (a, b) = await lines(tester, scale, 1200);
+
         expect(a.values, [8, 24, 2]);
         expect(b.values, [17, 6, 0]);
+        // Not shrunk at 1.3: the letter is 1.3 times as wide as at 1.0.
+        expect(
+          a13.firstLetter.rect.width,
+          closeTo(a1.firstLetter.rect.width * 1.3, 0.5),
+          reason: 'the line at x1.3 is not scaled down',
+        );
+        // The clamp: x1.5 / x2.0 draw the same size as x1.3.
+        expect(a.firstLetter.rect.size, a13.firstLetter.rect.size);
+        expect(
+          a.thirdNumber.rect.right - a.firstLetter.rect.left,
+          closeTo(a13.thirdNumber.rect.right - a13.firstLetter.rect.left, 0.5),
+        );
         expect(
           a.secondLetter.rect.left,
           closeTo(b.secondLetter.rect.left, 0.5),
@@ -237,11 +280,43 @@ void main() {
               'F column a=${a.thirdLetter.rect.left} '
               'b=${b.thirdLetter.rect.left}',
         );
-        final row = tester.getRect(entryRow('a'));
-        expect(a.thirdNumber.rect.right, lessThanOrEqualTo(row.right));
-        expect(a.firstLetter.rect.left, greaterThanOrEqualTo(row.left));
       });
     }
+
+    testWidgets('x2.0 on 400 px: the guard shrinks without overflow or '
+        'overlap', (tester) async {
+      final overflows = <String>[];
+      final previous = FlutterError.onError;
+      FlutterError.onError = (details) => overflows.add(details.toString());
+      final (a, b) = await lines(tester, 2, 400);
+      FlutterError.onError = previous;
+
+      // Only the meal heading may overflow (diary_meal_group.dart:79, not
+      // part of #1015); the entry rows must not.
+      expect(
+        overflows.where((o) => !o.contains('diary_meal_group.dart:79')),
+        isEmpty,
+      );
+      for (final (line, id) in [(a, 'a'), (b, 'b')]) {
+        final row = tester.getRect(entryRow(id));
+        expect(line.firstLetter.rect.left, greaterThanOrEqualTo(row.left));
+        expect(line.thirdNumber.rect.right, lessThanOrEqualTo(row.right));
+        expect(
+          line.firstNumber.rect.right,
+          lessThanOrEqualTo(line.secondLetter.rect.left + 0.5),
+          reason:
+              'row $id: E number ${line.firstNumber.rect} reaches into '
+              'K ${line.secondLetter.rect}',
+        );
+        expect(
+          line.secondNumber.rect.right,
+          lessThanOrEqualTo(line.thirdLetter.rect.left + 0.5),
+          reason:
+              'row $id: K number ${line.secondNumber.rect} reaches into '
+              'F ${line.thirdLetter.rect}',
+        );
+      }
+    });
   });
 
   group('the frame of a plan', () {
