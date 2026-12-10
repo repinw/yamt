@@ -229,9 +229,13 @@ Then: every try ends with the photo on the tile, the normal camera, a
 message, or my own cancel; none ends with nothing.
 
 ### F8 – A photo that comes back after I left the editor shows a message
-Source: decision 2026-12-10.
+Source: decision 2026-12-10; session decision 2026-12-10; decision
+2026-10-13.
 Given: I tapped "Vorderseite" in the product editor.
-When: I close the editor while the scanner, the normal camera, or the AI
-reading of the photo is still busy, and the photo comes back after that.
+When: I close the editor while the scanner or the normal camera is still
+busy, and the photo comes back after that.
 Then: a message shows that the photo did not arrive.
 Must not: the photo vanishes with nothing said.
+Must not: a message shows when the photo already showed on the tile and
+only the AI reading of it ends after I left the editor; the AI reading is
+silent (session decision 2026-12-10; decision 2026-10-13).
