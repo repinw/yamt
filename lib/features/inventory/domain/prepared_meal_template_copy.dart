@@ -2,6 +2,11 @@ import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 
 /// Turns a Vorrat meal into a cookbook template.
 extension PreparedMealTemplateCopy on PreparedMeal {
+  /// Whether this meal can become a template: it has a name, at least one
+  /// ingredient, and at least one portion.
+  bool get canBeTemplate =>
+      name.trim().isNotEmpty && components.isNotEmpty && totalPortions >= 1;
+
   /// A template with [id] that keeps this meal's ingredients and amounts,
   /// with every portion left, never eaten, and without the last pot
   /// weighing.

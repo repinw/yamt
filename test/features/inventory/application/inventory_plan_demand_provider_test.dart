@@ -6,15 +6,11 @@ import 'package:yamt/features/calories/data/planned_entry_repository.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/application/inventory_plan_demand_provider.dart';
-import 'package:yamt/features/inventory/application/inventory_quick_eat_data_providers.dart';
 import 'package:yamt/features/inventory/application/prepared_meals.dart';
-import 'package:yamt/features/inventory/data/prepared_meal_template_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/recipes/application/cook_run_providers.dart';
 
-import '../../../helpers/fake_prepared_meal_template_repository.dart';
 import '../../../helpers/fake_vorrat_lists.dart';
-import '../../../support/prepared_meal_test_data.dart';
 import '../../calories/support/fake_planned_entry_repository.dart';
 
 CalorieEntry _plan(String id, DateTime loggedAt) => CalorieEntry.create(
@@ -138,34 +134,4 @@ void main() {
     expect(demand.plannedByItemId, {'oats': 150});
     expect(demand.missingShareByPlanId, {'tomorrow': 0.5});
   });
-
-  test(
-    'planTemplates emits the stored templates and follows a change',
-    () async {
-      final templates = FakePreparedMealTemplateRepository(
-        templates: [preparedMealTestData(id: 'a')],
-      );
-      final container = ProviderContainer(
-        overrides: [
-          preparedMealTemplateRepositoryProvider.overrideWithValue(templates),
-        ],
-      );
-      addTearDown(container.dispose);
-      final subscription = container.listen(planTemplatesProvider, (_, _) {});
-      addTearDown(subscription.close);
-
-      expect(
-        (await container.read(planTemplatesProvider.future)).map((m) => m.id),
-        ['a'],
-      );
-
-      await templates.save(preparedMealTestData(id: 'b'));
-      await Future<void>.delayed(Duration.zero);
-
-      expect(
-        container.read(planTemplatesProvider).requireValue.map((m) => m.id),
-        ['a', 'b'],
-      );
-    },
-  );
 }

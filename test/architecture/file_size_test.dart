@@ -78,7 +78,6 @@ const _legacyLargeFilesAllowlist = <String>{
   'lib/features/inventory/domain/global_food_receipt_alias.dart',
   'lib/features/inventory/domain/inventory_item.dart',
   'lib/features/inventory/domain/prepared_meal.dart',
-  'lib/features/inventory/presentation/controllers/prepared_meal_templates_controller.dart',
   'lib/features/inventory/presentation/widgets/inventory_receipt_candidate_picker_sheet.dart',
   'lib/features/product_search_hub/presentation/controllers/manual_product_search_controller.dart',
   'lib/features/settings/presentation/pages/account_page.dart',

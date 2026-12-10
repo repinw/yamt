@@ -6,7 +6,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/data/app_version_config_repository.dart';
 import 'package:yamt/core/domain/app_update_status.dart';
 import 'package:yamt/features/cookbook_new/application/recipe_assignment_service.dart';
-import 'package:yamt/features/cookbook_new/presentation/controllers/cookbook_controller.dart';
+import 'package:yamt/features/inventory/application/prepared_meal_templates.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 
 part 'recipe_assignments_controller.g.dart';
@@ -52,7 +52,7 @@ class RecipeAssignmentsController extends _$RecipeAssignmentsController {
       _mayWrite = status != null && status is! AppUpdateRequired;
       scheduleMicrotask(_sweep);
     }, fireImmediately: true);
-    ref.listen(cookbookTemplatesProvider, (_, next) {
+    ref.listen(preparedMealTemplatesProvider, (_, next) {
       if (next.value case final templates?) {
         _templates = templates;
         for (final recipe in templates) {

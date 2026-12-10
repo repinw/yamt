@@ -11,7 +11,6 @@ import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/cookbook_new/application/recipe_estimate_service.dart';
 import 'package:yamt/features/cookbook_new/application/vorlage_as_recipe.dart';
 import 'package:yamt/features/cookbook_new/domain/recipe_ingredient_lines.dart';
-import 'package:yamt/features/cookbook_new/presentation/controllers/cookbook_controller.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/recipe_view_builder.dart';
 import 'package:yamt/features/cookbook_new/presentation/models/recipe_draft.dart';
 import 'package:yamt/features/cookbook_new/presentation/models/recipe_view.dart';
@@ -19,6 +18,7 @@ import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/application/inventory_shopping_suggestions.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_cooking_service.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_from_vorlage.dart';
+import 'package:yamt/features/inventory/application/prepared_meal_templates.dart';
 import 'package:yamt/features/inventory/application/template_plan_entry.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/recipes/application/cook_run_providers.dart';
@@ -228,7 +228,7 @@ AsyncValue<RecipeView?> recipeView(
   );
   return buildRecipeView(
     recipeId: recipeId,
-    templates: ref.watch(cookbookTemplatesProvider),
+    templates: ref.watch(preparedMealTemplatesProvider),
     items: ref.watch(inventoryItemsProvider),
     parser: ref.watch(templateIngredientParserProvider),
     localeCode: localeCode,

@@ -1,9 +1,9 @@
 import 'package:collection/collection.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/features/cookbook_new/domain/recipe_ingredient_lines.dart';
-import 'package:yamt/features/cookbook_new/presentation/controllers/cookbook_controller.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_inventory_math.dart';
+import 'package:yamt/features/inventory/application/prepared_meal_templates.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/recipe_estimate.dart';
 import 'package:yamt/features/recipes/application/cook_run_providers.dart';
@@ -38,7 +38,7 @@ typedef RecipePortion = ({RecipePortionValues values, bool estimated});
 @riverpod
 RecipePortion? recipePortion(Ref ref, String recipeId) {
   final meal = ref
-      .watch(cookbookTemplatesProvider)
+      .watch(preparedMealTemplatesProvider)
       .value
       ?.firstWhereOrNull((template) => template.id == recipeId);
   final estimate = meal?.fittingRecipeEstimate;

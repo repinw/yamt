@@ -8,13 +8,13 @@ part of 'prepared_meal_template_writer.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// The writer that adds cookbook templates.
+/// The writer that adds, deletes, and restores cookbook templates.
 
 @ProviderFor(preparedMealTemplateWriter)
 final preparedMealTemplateWriterProvider =
     PreparedMealTemplateWriterProvider._();
 
-/// The writer that adds cookbook templates.
+/// The writer that adds, deletes, and restores cookbook templates.
 
 final class PreparedMealTemplateWriterProvider
     extends
@@ -24,7 +24,7 @@ final class PreparedMealTemplateWriterProvider
           PreparedMealTemplateWriter
         >
     with $Provider<PreparedMealTemplateWriter> {
-  /// The writer that adds cookbook templates.
+  /// The writer that adds, deletes, and restores cookbook templates.
   PreparedMealTemplateWriterProvider._()
     : super(
         from: null,

@@ -69,7 +69,7 @@ final class RecipeEstimatesControllerProvider
 }
 
 String _$recipeEstimatesControllerHash() =>
-    r'cfe0e8d70d7a492aa8fd18a60d1fe8dacbc2bb85';
+    r'1c10e3c96bf199df12333031328e5e6c28735ea9';
 
 /// Estimates every saved recipe of the Kochbuch whose estimate does not fit
 /// its lines, at most [_maxRunning] at once, and holds the ids of the recipes

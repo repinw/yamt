@@ -28,8 +28,6 @@ const architectureBaseline = <String, Map<String, int>>{
     'lib/features/inventory/presentation/controllers/inventory_items_controller.dart':
         1,
     'lib/features/inventory/presentation/inventory_shopping_list_page.dart': 1,
-    'lib/features/meal_templates/presentation/meal_template_import_review_page.dart':
-        1,
     'lib/features/onboarding/presentation/models/intro_input_page_args.dart': 1,
     'lib/features/onboarding/presentation/widgets/intro/calorie_intro_flow.dart':
         1,
@@ -184,8 +182,6 @@ const architectureBaseline = <String, Map<String, int>>{
     'lib/features/inventory/domain/inventory_discard_event.dart': 2,
     'lib/features/inventory/domain/inventory_item.dart': 1,
     'lib/features/inventory/domain/prepared_meal.dart': 1,
-    'lib/features/inventory/presentation/controllers/prepared_meal_templates_controller.dart':
-        1,
     'lib/features/kitchen_utensils/application/kitchen_utensil_mutation_service.dart':
         2,
     'lib/features/kitchen_utensils/domain/kitchen_utensil.dart': 1,

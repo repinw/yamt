@@ -68,5 +68,81 @@ void main() {
 
       expect(await read(container, 'a'), isNull);
     });
+
+    group('while the page listens', () {
+      late FakePreparedMealTemplateRepository repository;
+      late ProviderContainer container;
+      late List<PreparedMeal?> seen;
+      late int notified;
+
+      Future<void> start(List<PreparedMeal> templates) async {
+        repository = FakePreparedMealTemplateRepository(templates: templates);
+        container = ProviderContainer(
+          overrides: [
+            preparedMealTemplateRepositoryProvider.overrideWithValue(
+              repository,
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
+        seen = [];
+        notified = 0;
+        final sub = container.listen(cookRecipeTemplateProvider('a'), (
+          _,
+          next,
+        ) {
+          notified += 1;
+          // A new recipe shows as loading with the old one first.
+          if (next is AsyncData<PreparedMeal?>) {
+            seen.add(next.value);
+          }
+        });
+        addTearDown(sub.close);
+        await container.read(cookRecipeTemplateProvider('a').future);
+        seen.clear();
+        notified = 0;
+      }
+
+      // The stream event reaches the future provider over a few event turns.
+      Future<void> settle() async {
+        for (var turn = 0; turn < 10; turn++) {
+          await Future<void>.delayed(Duration.zero);
+        }
+      }
+
+      test('an unrelated template change does not notify', () async {
+        await start([_template('a'), _template('b')]);
+
+        await repository.save(_template('b').copyWith(name: 'Anders'));
+        await repository.save(_template('c'));
+        await repository.delete('c');
+        await settle();
+
+        expect(notified, 0);
+      });
+
+      test('a change of this recipe notifies with the new one', () async {
+        await start([_template('a'), _template('b')]);
+        final changed = _template('a').copyWith(name: 'Neuer Name');
+
+        await repository.save(changed);
+        await settle();
+
+        expect(seen, [changed]);
+      });
+
+      test('turns null when the recipe is deleted', () async {
+        await start([_template('a')]);
+
+        await repository.delete('a');
+        await settle();
+
+        expect(seen, [null]);
+        expect(
+          await container.read(cookRecipeTemplateProvider('a').future),
+          isNull,
+        );
+      });
+    });
   });
 }

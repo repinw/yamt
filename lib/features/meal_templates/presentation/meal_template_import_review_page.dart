@@ -4,8 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/widgets/app_cached_network_image.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
-import 'package:yamt/features/inventory/presentation/controllers/'
-    'prepared_meal_templates_controller.dart';
+import 'package:yamt/features/meal_templates/presentation/controllers/'
+    'meal_template_import_save_controller.dart';
 import 'package:yamt/features/meal_templates/presentation/models/'
     'meal_template_import_review_args.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -143,9 +143,9 @@ class _MealTemplateImportReviewPageState
       _isSaving = true;
     });
 
-    final result = await ref
-        .read(preparedMealTemplatesControllerProvider.notifier)
-        .saveImportedRecipeTemplate(
+    final templateId = await ref
+        .read(mealTemplateImportSaveControllerProvider.notifier)
+        .save(
           importedRecipe: widget.args.importedRecipe,
           name: widget.args.preferredName,
           totalPortions: widget.args.preferredPortions,
@@ -158,29 +158,15 @@ class _MealTemplateImportReviewPageState
       _isSaving = false;
     });
 
-    final templateId = result.templateId;
-    if (result.isSuccess && templateId != null) {
+    if (templateId != null) {
       // The import flow goes on to the saved recipe.
       context.pop(templateId);
       return;
     }
 
     ScaffoldMessenger.of(context).showAppSnackBar(
-      _saveFailureMessage(AppLocalizations.of(context)!, result),
+      AppLocalizations.of(context)!.preparedMealTemplateCreateFailedMessage,
       tone: AppSnackBarTone.error,
     );
-  }
-
-  String _saveFailureMessage(
-    AppLocalizations l10n,
-    PreparedMealTemplateSaveResult result,
-  ) {
-    return switch (result.failureReason) {
-      PreparedMealTemplateSaveFailureReason.recipeLoadFailed =>
-        l10n.preparedMealTemplateRecipeImportFailedMessage,
-      PreparedMealTemplateSaveFailureReason.invalidInput ||
-      PreparedMealTemplateSaveFailureReason.saveFailed ||
-      null => l10n.preparedMealTemplateCreateFailedMessage,
-    };
   }
 }

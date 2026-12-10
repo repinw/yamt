@@ -7,7 +7,7 @@ import 'package:yamt/core/data/local_image_store_provider.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/inventory/application/prepared_meals.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
-import 'package:yamt/features/inventory/presentation/controllers/prepared_meal_templates_controller.dart';
+import 'package:yamt/features/inventory/presentation/controllers/prepared_meal_template_save_controller.dart';
 import 'package:yamt/features/inventory/presentation/controllers/prepared_meals_controller.dart';
 import 'package:yamt/features/inventory/presentation/models/prepared_meal_edit_draft.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -87,13 +87,14 @@ class InventoryPreparedMealEditCoordinator {
     required PreparedMeal meal,
     required ScaffoldMessengerState messenger,
   }) async {
-    final templatesController = ref.read(
-      preparedMealTemplatesControllerProvider.notifier,
-    );
-    final result = await templatesController.saveTemplateFromMeal(meal);
-    final templateId = result.templateId;
-    if (!result.isSuccess || templateId == null || !context.mounted) {
-      return result.isSuccess;
+    final templateId = await ref
+        .read(preparedMealTemplateSaveControllerProvider.notifier)
+        .saveFromMeal(meal);
+    if (templateId == null) {
+      return false;
+    }
+    if (!context.mounted) {
+      return true;
     }
 
     final container = ProviderScope.containerOf(context, listen: false);
@@ -102,8 +103,8 @@ class InventoryPreparedMealEditCoordinator {
         .showAppSnackBar(
           AppLocalizations.of(context)!.preparedMealTemplateSavedMessage,
           onUndo: () => container
-              .read(preparedMealTemplatesControllerProvider.notifier)
-              .deleteTemplate(templateId),
+              .read(preparedMealTemplateSaveControllerProvider.notifier)
+              .undoSave(templateId),
         );
     return true;
   }

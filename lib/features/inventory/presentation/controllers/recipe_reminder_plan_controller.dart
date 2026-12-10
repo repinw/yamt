@@ -4,8 +4,8 @@ import 'dart:developer' show log;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/features/calories/data/planned_entry_repository.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
-import 'package:yamt/features/inventory/application/inventory_plan_demand_provider.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_reminder_plan_service.dart';
+import 'package:yamt/features/inventory/application/prepared_meal_templates.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 
 part 'recipe_reminder_plan_controller.g.dart';
@@ -17,7 +17,7 @@ part 'recipe_reminder_plan_controller.g.dart';
 class RecipeReminderPlanController extends _$RecipeReminderPlanController {
   @override
   void build() {
-    ref.listen(planTemplatesProvider, (_, next) {
+    ref.listen(preparedMealTemplatesProvider, (_, next) {
       // A failed read changes nothing; the next change counts.
       if (next case AsyncData(value: final templates)) {
         unawaited(_count(templates));
@@ -25,7 +25,7 @@ class RecipeReminderPlanController extends _$RecipeReminderPlanController {
     });
     // At app start the recipes may come before the plans can be read.
     ref.listen(plannedEntryRepositoryProvider, (_, _) {
-      if (ref.read(planTemplatesProvider) case AsyncData(
+      if (ref.read(preparedMealTemplatesProvider) case AsyncData(
         value: final templates,
       )) {
         unawaited(_count(templates));
