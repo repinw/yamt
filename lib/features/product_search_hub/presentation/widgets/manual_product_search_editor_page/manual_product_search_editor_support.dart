@@ -180,16 +180,22 @@ Future<void> executeEditorSave({
 /// Takes a photo of the package front. The photo is first of all the
 /// product's picture, so what the AI reads from it fills the form silently:
 /// a field it cannot read stays empty for the user. Only the camera's own
-/// problems are reported.
+/// problems are reported, and a photo that did not arrive, even after the
+/// page is gone (#764).
 Future<void> takeEditorFrontPhoto({
   required ManualProductPhotoController photos,
   required BuildContext context,
   required void Function(String message, {AppSnackBarAction? action})
   onShowSnackBar,
 }) async {
-  final outcome = await photos.takeFrontPhoto();
-  if (!context.mounted) return;
+  final messenger = ScaffoldMessenger.of(context);
   final l10n = AppLocalizations.of(context)!;
+  final outcome = await photos.takeFrontPhoto();
+  if (outcome == ManualProductPhotoOutcome.photoLost) {
+    _showPhotoLost(messenger, l10n);
+    return;
+  }
+  if (!context.mounted) return;
   switch (outcome) {
     case ManualProductPhotoOutcome.cameraUnsupported:
       onShowSnackBar(l10n.productEditorCameraUnsupported);
@@ -200,16 +206,24 @@ Future<void> takeEditorFrontPhoto({
   }
 }
 
-/// Takes a photo of the nutrition table and reports problems.
+/// Takes a photo of the nutrition table and reports problems, a photo that
+/// did not arrive included, even after the page is gone (#764).
 Future<void> takeEditorNutritionTablePhoto({
   required ManualProductPhotoController photos,
   required BuildContext context,
   required void Function(String message, {AppSnackBarAction? action})
   onShowSnackBar,
 }) async {
-  final outcome = await photos.takeNutritionTablePhoto();
+  // The retake action of an older snack bar can outlive the page.
   if (!context.mounted) return;
+  final messenger = ScaffoldMessenger.of(context);
   final l10n = AppLocalizations.of(context)!;
+  final outcome = await photos.takeNutritionTablePhoto();
+  if (outcome == ManualProductPhotoOutcome.photoLost) {
+    _showPhotoLost(messenger, l10n);
+    return;
+  }
+  if (!context.mounted) return;
   void retake() => unawaited(
     takeEditorNutritionTablePhoto(
       photos: photos,
@@ -224,6 +238,14 @@ Future<void> takeEditorNutritionTablePhoto({
     retake: retake,
     retakeMessage: l10n.caloriesOcrRetakePhoto,
     failedMessage: l10n.caloriesOcrFailed,
+  );
+}
+
+/// The page may be gone, so the app's messenger shows it.
+void _showPhotoLost(ScaffoldMessengerState messenger, AppLocalizations l10n) {
+  messenger.showAppSnackBar(
+    l10n.productEditorPhotoLost,
+    tone: AppSnackBarTone.error,
   );
 }
 
@@ -245,6 +267,8 @@ void _showPhotoOutcome(
     case ManualProductPhotoOutcome.canceled:
     // Only a front photo is checked for a package.
     case ManualProductPhotoOutcome.notProduct:
+    // Shown by the caller before this, because the page may be gone.
+    case ManualProductPhotoOutcome.photoLost:
       return;
     case ManualProductPhotoOutcome.cameraUnsupported:
       onShowSnackBar(l10n.productEditorCameraUnsupported);

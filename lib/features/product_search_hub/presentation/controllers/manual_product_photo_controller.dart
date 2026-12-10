@@ -54,6 +54,7 @@ class ManualProductPhotoController extends _$ManualProductPhotoController {
       debugPrint(
         '[$_logName] The front photo came after the controller was gone.',
       );
+      return ManualProductPhotoOutcome.photoLost;
     }
     if (photo == null || !ref.mounted) {
       return taken.outcome ?? ManualProductPhotoOutcome.canceled;
@@ -77,6 +78,7 @@ class ManualProductPhotoController extends _$ManualProductPhotoController {
     } on ProductFrontUnreadableException {
       return ManualProductPhotoOutcome.retakePhoto;
     } on Object catch (error, stackTrace) {
+      debugPrint('[$_logName] Reading the package front failed: $error');
       log(
         'Reading the package front failed.',
         name: _logName,
@@ -97,6 +99,13 @@ class ManualProductPhotoController extends _$ManualProductPhotoController {
     final repository = ref.read(productPhotoRepositoryProvider);
     final taken = await _takePhoto(repository);
     final photo = taken.photo;
+    if (photo != null && !ref.mounted) {
+      debugPrint(
+        '[$_logName] The nutrition table photo came after the controller '
+        'was gone.',
+      );
+      return ManualProductPhotoOutcome.photoLost;
+    }
     if (photo == null || !ref.mounted) {
       return taken.outcome ?? ManualProductPhotoOutcome.canceled;
     }
@@ -202,6 +211,7 @@ class ManualProductPhotoController extends _$ManualProductPhotoController {
         outcome: ManualProductPhotoOutcome.cameraUnsupported,
       );
     } on Object catch (error, stackTrace) {
+      debugPrint('[$_logName] Taking a package photo failed: $error');
       log(
         'Taking a package photo failed.',
         name: _logName,

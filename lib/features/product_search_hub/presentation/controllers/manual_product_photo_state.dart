@@ -26,6 +26,9 @@ enum ManualProductPhotoOutcome {
 
   /// The AI request failed.
   failed,
+
+  /// A photo was taken but did not reach the editor.
+  photoLost,
 }
 
 /// The two package photos of the product editor.
