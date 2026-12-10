@@ -38,12 +38,12 @@ void main() {
     await openPage(tester, setup);
     await addUtensil(tester, setup, photo: redJpeg());
     expect(coverUrls(tester).single, isNotNull, reason: 'shown online');
-    await settle(tester, seconds: 3);
+    await settle(tester);
 
     // The app is closed; the phone goes into airplane mode; the app opens.
     setup.storage.offline = true;
     await openPage(tester, setup);
-    await settle(tester, seconds: 3);
+    await settle(tester);
 
     expect(coverUrls(tester).single, isNotNull, reason: 'list cover offline');
     expect(initialOnCover(), findsNothing);
@@ -64,7 +64,7 @@ void main() {
     final setup = await createSetup(tester);
     await openPage(tester, setup);
     await addUtensil(tester, setup, photo: redJpeg());
-    await settle(tester, seconds: 3);
+    await settle(tester);
     final other = setup.seedPhoto(blueJpeg(), id: 'pot-2');
     await tester.runAsync(
       () => setup.seedUtensil(imagePath: other, id: 'pot-2'),
@@ -72,7 +72,7 @@ void main() {
 
     setup.storage.offline = true;
     await openPage(tester, setup);
-    await settle(tester, seconds: 3);
+    await settle(tester);
 
     final urls = coverUrls(tester);
     expect(urls, hasLength(2));

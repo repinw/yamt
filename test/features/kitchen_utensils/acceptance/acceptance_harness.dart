@@ -10,9 +10,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image/image.dart' as img;
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/data/payload_cipher.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
+import 'package:yamt/core/preferences/app_preferences.dart';
 import 'package:yamt/core/provider/session_shutdown_controller.dart';
 import 'package:yamt/features/household/application/household_scope_provider.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_image_picker.dart';
@@ -198,6 +200,9 @@ class Setup {
 
 /// Creates the setup with empty Firestore and Storage.
 Future<Setup> createSetup(WidgetTester tester) async {
+  // The device memory of image URLs; it lives on across a simulated restart
+  // inside one test and starts empty in the next.
+  SharedPreferences.setMockInitialValues({});
   // The image cache of the covers asks the platform for a folder.
   tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
     const MethodChannel('plugins.flutter.io/path_provider'),
@@ -244,11 +249,13 @@ App buildApp(
           household: household,
           sessionShutdownSignal: SessionShutdownSignal(),
           imageStore: imageStore,
+          preferences: SharedPreferencesStore(),
         )
       : FirestoreKitchenUtensilRepository(
           household: household,
           sessionShutdownSignal: SessionShutdownSignal(),
           imageStore: imageStore,
+          preferences: SharedPreferencesStore(),
           makeThumbnail: makeThumbnail,
         );
   final router = GoRouter(
