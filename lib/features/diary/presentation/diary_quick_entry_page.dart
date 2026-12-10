@@ -4,6 +4,7 @@ import 'package:yamt/core/constants/app_food_label_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/utils/date_utils.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/diary/presentation/controllers/'
     'diary_quick_entry_controller.dart';
@@ -13,6 +14,8 @@ import 'package:yamt/features/diary/presentation/widgets/'
     'diary_quick_entry_label.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_page_scaffold.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
+    'eat_plan_days_sheet.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_text_link.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
@@ -108,6 +111,7 @@ class _DiaryQuickEntryPageState extends ConsumerState<DiaryQuickEntryPage> {
       onConfirm: state.canSave ? _save : null,
       // A later day plans with the main button already.
       onPlan: state.isPlan || state.isSaving ? null : _plan,
+      onPlanDays: _planDays,
       confirmHint: state.kcal == null ? l10n.diaryQuickEntryKcalMissing : null,
       cancelButtonKey: DiaryQuickEntryPage.closeKey,
       children: [
@@ -139,41 +143,52 @@ class _DiaryQuickEntryPageState extends ConsumerState<DiaryQuickEntryPage> {
     _focusNodes[values[value.index + 1]]!.requestFocus();
   }
 
+  /// Plans at once for the day at the top. A day before today plans today.
   Future<void> _plan() async {
     final state = ref.read(_provider);
-    if (state.kcal == null) {
-      // Like the disabled main button, the plan needs the calories first.
-      _focusNodes[DiaryQuickEntryValue.kcal]!.requestFocus();
-      return;
-    }
-    if (!state.canSave) return;
-    final day = await showEatPlanDayPicker(
-      context,
-      today: state.today,
-      loggedAt: state.loggedAt,
-    );
-    if (day == null || !mounted) return;
-    await _save(planDay: day);
+    if (_canPlan(state)) await _save(planDay: dateOnly(state.loggedAt));
   }
 
-  Future<void> _save({DateTime? planDay}) async {
+  Future<void> _planDays() async {
+    final state = ref.read(_provider);
+    if (!_canPlan(state)) return;
+    final l10n = AppLocalizations.of(context)!;
+    final name = state.name.trim();
+    final days = await showEatPlanDaysSheet(
+      context,
+      name: name.isEmpty ? l10n.diaryQuickEntryDefaultName : name,
+      today: state.today,
+      kcal: state.kcal,
+    );
+    if (days == null || !mounted) return;
+    await _save(planDays: days);
+  }
+
+  /// Whether the typed values can be planned; they need the calories first.
+  bool _canPlan(DiaryQuickEntryState state) {
+    if (state.kcal != null) return state.canSave;
+    _focusNodes[DiaryQuickEntryValue.kcal]!.requestFocus();
+    return false;
+  }
+
+  Future<void> _save({DateTime? planDay, List<DateTime>? planDays}) async {
     FocusManager.instance.primaryFocus?.unfocus();
     final l10n = AppLocalizations.of(context)!;
-    final isPlan = planDay != null || ref.read(_provider).isPlan;
-    final entry = await _controller.save(
+    final result = await _controller.submit(
       defaultName: l10n.diaryQuickEntryDefaultName,
       planDay: planDay,
+      planDays: planDays,
     );
     if (!mounted) {
       return;
     }
-    if (entry == null) {
+    if (result == null) {
       ScaffoldMessenger.of(
         context,
       ).showAppSnackBar(l10n.caloriesSaveFailed, tone: AppSnackBarTone.error);
       return;
     }
-    Navigator.of(context).pop(DiaryQuickEntrySaved(entry, isPlan: isPlan));
+    Navigator.of(context).pop(result);
   }
 
   void _openAi() {

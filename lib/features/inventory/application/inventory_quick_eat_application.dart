@@ -4,6 +4,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:uuid/uuid.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
+import 'package:yamt/core/utils/date_utils.dart';
 import 'package:yamt/core/utils/serialized_mutation_queue.dart';
 import 'package:yamt/features/calories/application/calorie_day_log_service.dart';
 import 'package:yamt/features/calories/application/calorie_entry_saver.dart';
@@ -82,6 +83,49 @@ class InventoryQuickEatApplication {
       fallbackValue: null,
       onError: _logMutationError,
     );
+  }
+
+  /// Plans [consumedPortions] of [meal] on each of [days], in [mealType]:
+  /// one plan per day, saved together; a day before today plans today. Returns
+  /// the plans in the order of [days], or null when the portions are not
+  /// allowed. A failed write throws, and no plan stays. The meal keeps its
+  /// portions, even when the plans together hold more than it has left.
+  /// [potNetWeight] is stored on the meal first as in [consumePreparedMeal].
+  Future<List<CalorieEntry>?> planPreparedMealOnDays({
+    required PreparedMeal meal,
+    required num consumedPortions,
+    required MealType mealType,
+    required List<DateTime> days,
+    int? potNetWeight,
+  }) {
+    return _mutationQueue.enqueue<List<CalorieEntry>?>(() async {
+      final weighed = potNetWeight == null
+          ? meal
+          : await _mealMutations.weighPot(
+              mealId: meal.id,
+              netWeight: potNetWeight,
+            );
+      if (!weighed.allowsPortions(PreparedMealAction.plan, consumedPortions)) {
+        return null;
+      }
+      final plans = [
+        for (final day in planDaysFrom(days, _now()))
+          buildConsumedPreparedMealCalorieEntry(
+            meal: weighed,
+            consumedPortions: consumedPortions,
+            mealType: mealType,
+            now: _now,
+            nextEntryId: const Uuid().v4,
+            loggedDay: day,
+          ),
+      ];
+      if (plans.contains(null)) {
+        return null;
+      }
+      final saved = plans.nonNulls.toList();
+      await _dayLog.savePlans(saved);
+      return saved;
+    });
   }
 
   Future<PreparedMealEatResult?> _consumePreparedMeal({

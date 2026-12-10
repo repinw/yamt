@@ -126,6 +126,8 @@ class DiaryQuickEatFlow {
     switch (result) {
       case DiaryQuickEntrySaved(:final entry, :final isPlan):
         _showQuickEntrySaved(context, entry, isPlan: isPlan);
+      case DiaryQuickEntryPlanned(:final entries):
+        _showQuickEntryPlanned(context, entries);
       case DiaryQuickEntryAiRequested(:final loggedAt, :final mealType):
         await _openProductSearchHub(
           context: context,
@@ -134,6 +136,22 @@ class DiaryQuickEatFlow {
           loggedAt: loggedAt,
         );
     }
+  }
+
+  static void _showQuickEntryPlanned(
+    BuildContext context,
+    List<CalorieEntry> entries,
+  ) {
+    final container = ProviderScope.containerOf(context, listen: false);
+    final l10n = AppLocalizations.of(context)!;
+    ScaffoldMessenger.of(context).showAppSnackBar(
+      entries.length == 1
+          ? l10n.diaryPlanSaved
+          : l10n.eatPlanDaysPlanned(entries.length),
+      onUndo: () => container
+          .read(diaryPlanControllerProvider.notifier)
+          .deleteAll(entries),
+    );
   }
 
   static void _showQuickEntrySaved(

@@ -17,6 +17,7 @@ Future<InventoryItemEatRequest?> showInventoryItemEatSheet({
   int? initialInventoryAmount,
   DateTime? initialLoggedAt,
   MealType? initialMealType,
+  bool plansOnly = false,
 }) async {
   final result = await showInventoryItemEatSheetResult(
     context: context,
@@ -24,6 +25,7 @@ Future<InventoryItemEatRequest?> showInventoryItemEatSheet({
     initialInventoryAmount: initialInventoryAmount,
     initialLoggedAt: initialLoggedAt,
     initialMealType: initialMealType,
+    plansOnly: plansOnly,
   );
   return result?.request;
 }
@@ -36,16 +38,19 @@ Future<InventoryItemEatSheetResult?> showInventoryItemEatSheetResult({
   DateTime? initialLoggedAt,
   MealType? initialMealType,
   bool hasOpenStock = false,
+  bool plansOnly = false,
 }) {
   return _showEatSheet(
     context,
     InventoryItemEatSheetBody(
       item: item,
       confirmIntent: InventoryItemEatSheetIntent.logOnly,
+      plansOnly: plansOnly,
       initialInventoryAmount: initialInventoryAmount,
       initialLoggedAt: initialLoggedAt,
       initialMealType: initialMealType,
       hasOpenStock: hasOpenStock,
+      offersPlanDays: true,
     ),
   );
 }

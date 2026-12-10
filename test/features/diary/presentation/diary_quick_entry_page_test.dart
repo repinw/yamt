@@ -255,7 +255,7 @@ void main() {
     );
   });
 
-  testWidgets('the plan button plans the entry for a picked day', (
+  testWidgets('the plan button plans the entry at once for the day on top', (
     tester,
   ) async {
     await openPage(tester);
@@ -274,8 +274,7 @@ void main() {
     await type(tester, DiaryQuickEntryValue.kcal, '650');
     await tester.tap(find.byKey(EatPageScaffold.planButtonKey));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('OK'));
-    await tester.pumpAndSettle();
+    expect(find.byType(DatePickerDialog), findsNothing);
 
     final result = results.single! as DiaryQuickEntrySaved;
     expect(result.isPlan, isTrue);

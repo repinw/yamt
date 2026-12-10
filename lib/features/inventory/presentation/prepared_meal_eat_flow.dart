@@ -5,6 +5,7 @@ import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
+import 'package:yamt/features/inventory/domain/inventory_prepared_meal_eat_request.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/presentation/inventory_item_eat_flow.dart';
 import 'package:yamt/features/inventory/presentation/inventory_quick_eat_flow.dart';
@@ -42,6 +43,9 @@ abstract final class PreparedMealEatFlow {
     }
     return await runInventoryQuickEatFlow(context, (scope) async {
       try {
+        if (request.planDays.isNotEmpty) {
+          return await _planOnDays(scope, request);
+        }
         final eaten = await scope.actions.consumePreparedMeal(
           meal: request.meal,
           consumedPortions: request.portions,
@@ -67,9 +71,9 @@ abstract final class PreparedMealEatFlow {
                 )
               : scope.l10n.inventoryManualAddEatSucceeded,
           onUndo: () => isPlan
-              ? InventoryItemEatFlow.undoPlan(
+              ? InventoryItemEatFlow.undoPlans(
                   container: scope.container,
-                  plan: entry,
+                  plans: [entry],
                 )
               : InventoryItemEatFlow.undoEat(
                   container: scope.container,
@@ -91,5 +95,40 @@ abstract final class PreparedMealEatFlow {
         return null;
       }
     });
+  }
+
+  /// Plans the portions of [request] on each of its days and offers one undo
+  /// for all plans. Returns the first plan, or null when the portions are not
+  /// allowed; a failed write throws.
+  static Future<CalorieEntry?> _planOnDays(
+    InventoryQuickEatFlowScope scope,
+    InventoryPreparedMealEatRequest request,
+  ) async {
+    final plans = await scope.actions.planPreparedMealOnDays(
+      meal: request.meal,
+      consumedPortions: request.portions,
+      mealType: request.mealType,
+      days: request.planDays,
+      potNetWeight: request.potNetWeight,
+    );
+    if (plans == null) {
+      scope.messenger.showAppSnackBar(
+        scope.l10n.preparedMealActionFailed,
+        tone: AppSnackBarTone.error,
+      );
+      return null;
+    }
+    scope.messenger.showAppSnackBar(
+      plansSavedMessage(
+        scope.l10n,
+        days: [for (final plan in plans) plan.loggedAt],
+        today: scope.container.read(clockProvider)(),
+      ),
+      onUndo: () => InventoryItemEatFlow.undoPlans(
+        container: scope.container,
+        plans: plans,
+      ),
+    );
+    return plans.first;
   }
 }

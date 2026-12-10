@@ -200,4 +200,94 @@ void main() {
     expect(await first, isNotNull);
     expect(calorieLog.entries, hasLength(1));
   });
+
+  group('planOnDays', () {
+    final days = [
+      DateTime(2026, 9, 29),
+      DateTime(2026, 10),
+      DateTime(2026, 10, 4),
+    ];
+
+    test('plans one quick entry per day with the typed values', () async {
+      controller()
+        ..setName(' Kantine ')
+        ..setMealType(MealType.dinner)
+        ..setValueText(DiaryQuickEntryValue.kcal, '650')
+        ..setValueText(DiaryQuickEntryValue.fat, '22');
+      states.clear();
+
+      final saved = await controller().planOnDays(
+        defaultName: 'Quick entry',
+        days: days,
+      );
+
+      expect([for (final plan in saved!) plan.loggedAt.day], [29, 1, 4]);
+      expect(plans.plans, hasLength(3));
+      expect({for (final plan in saved) plan.id}, hasLength(3));
+      for (final plan in saved) {
+        expect(plan.name, 'Kantine');
+        expect(plan.totalKcal, 650);
+        expect(plan.totalFat, 22);
+        expect(plan.mealType, MealType.dinner);
+        expect(plan.isQuickEntry, isTrue);
+      }
+      expect(calorieLog.entries, isEmpty);
+      expect(states.map((state) => state.isSaving), [true, false]);
+    });
+
+    test('a past day plans today, each day once', () async {
+      controller().setValueText(DiaryQuickEntryValue.kcal, '120');
+
+      final saved = await controller().planOnDays(
+        defaultName: 'Quick entry',
+        days: [
+          addLocalDays(quickEntryNow, -3),
+          dateOnly(quickEntryNow),
+          addLocalDays(quickEntryNow, 2),
+        ],
+      );
+
+      expect(
+        [for (final plan in saved!) dateOnly(plan.loggedAt)],
+        [dateOnly(quickEntryNow), addLocalDays(quickEntryNow, 2)],
+      );
+      expect(plans.plans, hasLength(2));
+    });
+
+    test('names an entry without a name by the default name', () async {
+      controller().setValueText(DiaryQuickEntryValue.kcal, '120');
+
+      final saved = await controller().planOnDays(
+        defaultName: 'Quick entry',
+        days: days,
+      );
+
+      expect({for (final plan in saved!) plan.name}, {'Quick entry'});
+    });
+
+    test('plans nothing without the calories', () async {
+      final saved = await controller().planOnDays(
+        defaultName: 'Quick entry',
+        days: days,
+      );
+
+      expect(saved, isNull);
+      expect(plans.plans, isEmpty);
+    });
+
+    test('a failed write leaves no plan and allows another try', () async {
+      plans.writeShouldFail = true;
+      controller().setValueText(DiaryQuickEntryValue.kcal, '120');
+
+      final saved = await controller().planOnDays(
+        defaultName: 'Quick entry',
+        days: days,
+      );
+
+      expect(saved, isNull);
+      expect(plans.plans, isEmpty);
+      expect(state().isSaving, isFalse);
+      expect(state().canSave, isTrue);
+    });
+  });
 }

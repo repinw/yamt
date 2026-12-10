@@ -433,7 +433,7 @@ void main() {
         ),
       );
 
-      final plan = (outcome as InventoryEatPlanned).entry;
+      final plan = (outcome as InventoryEatPlanned).entries.single;
       expect(plans.plans, [plan]);
       expect(plan.loggedAt, tomorrow);
       expect(plan.consumedAmount, 250);

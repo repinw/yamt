@@ -14836,6 +14836,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'We couldn\'t load your stock.'**
   String get recipeFoodStockLoadFailed;
+
+  /// Title of the sheet where the user picks the days to plan a food on, from the eat page.
+  ///
+  /// In en, this message translates to:
+  /// **'Which days?'**
+  String get eatPlanDaysTitle;
+
+  /// Kicker above the eatPlanDaysTitle in the plan-days sheet. Shows the food name.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan · {name}'**
+  String eatPlanDaysKicker(String name);
+
+  /// Confirm button of the plan-days sheet. Plans the food on the selected number of days.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Plan} =1{Plan 1 day} other{Plan {count} days}}'**
+  String eatPlanDaysConfirm(int count);
+
+  /// Tooltip of the arrow next to the plan button on the eat page. Opens the plan-days sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan several days'**
+  String get eatPlanDaysTooltip;
+
+  /// Snack bar shown after the food was planned on the selected days.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Planned for 1 day} other{Planned for {count} days}}'**
+  String eatPlanDaysPlanned(int count);
 }
 
 class _AppLocalizationsDelegate

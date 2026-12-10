@@ -19,6 +19,7 @@ import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_label
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_meal_detail_sections.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_header.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_scaffold.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_plan_days_sheet.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_pot_weighing_section.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_ruler.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet_text_field.dart';
@@ -150,6 +151,7 @@ class _PreparedMealEatSheetBodyState
           : null,
       // On a later day the confirm button plans already.
       onPlan: canPlan && !state.isPotTooLight && !state.isPlan ? _plan : null,
+      onPlanDays: _planDays,
       cancelButtonKey: const Key('prepared_meal_eat_cancel_button'),
       children: [
         EatPageHeader(
@@ -253,21 +255,26 @@ class _PreparedMealEatSheetBodyState
     _amount.sync(state.amountText);
   }
 
-  Future<void> _plan() async {
+  /// Plans the meal at once for the day at the top. The page closes as it
+  /// is; showing the day first would rename the main button to "Einplanen".
+  void _plan() => _submit(asPlan: true);
+
+  Future<void> _planDays() async {
     final state = ref.read(_provider);
-    final day = await showEatPlanDayPicker(
+    final meal = state.calculator.meal;
+    final days = await showEatPlanDaysSheet(
       context,
+      name: meal.name,
       today: state.today,
-      loggedAt: state.loggedAt,
+      kcal: meal.hasPendingRecipeIngredients
+          ? null
+          : state.nutrition?.total.kcal,
     );
-    if (day == null || !mounted) return;
-    // The page closes as it is; showing the day first would rename the
-    // main button to "Einplanen" for a frame.
-    _submit(asPlan: true, planDay: day);
+    if (days != null && mounted) _submit(asPlan: true, planDays: days);
   }
 
-  void _submit({bool asPlan = false, DateTime? planDay}) {
-    final request = _controller.submit(asPlan: asPlan, planDay: planDay);
+  void _submit({bool asPlan = false, List<DateTime> planDays = const []}) {
+    final request = _controller.submit(asPlan: asPlan, planDays: planDays);
     if (request == null) {
       return;
     }

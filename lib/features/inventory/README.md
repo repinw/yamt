@@ -301,7 +301,7 @@ already documented as a reusable presentation surface.
   an amount picked before for an item, a plan from its stock on a later day;
   the product search hub plans a product from the Vorrat page with it after
   storing it (#946).
-  `undoPlan` deletes a plan for an undo, and `failureMessage` names what failed
+  `undoPlans` deletes the plans of one save for an undo, and `failureMessage` names what failed
   for an eat failure.
 - `presentation/inventory_combined_eat_flow.dart`: `InventoryCombinedEatFlow.eat`
   logs a stock item together with other stock items as one combined calorie
@@ -358,9 +358,14 @@ already documented as a reusable presentation surface.
 - `presentation/widgets/eat_sheet/`: `InventoryItemEatSheetBody` (the eat
   page for one item, with header overrides, a custom second action, an
   optional trash button ("Aussortieren"), and a selection callback),
-  `EatPageScaffold` (the day and meal control is optional), `EatPageHeader`, `EatLabelTable`,
+  `EatPageScaffold` (the day and meal control is optional; `onPlan` plans at once for that day and meal, `onPlanDays` adds an arrow that opens the days sheet), `EatPageHeader`, `EatLabelTable`,
   `EatAmountRuler` with `EatRulerMark`, `EatSheetTextField`, `EatWhenMenu`
-  with `showEatPlanDayPicker` (the plan day picker of the Planen icons),
+  with `showEatPlanDayPicker` (a date picker from today on; the diary's plan
+  page, the stock add page, "Nochmal planen" on the diary entry page, and
+  the Kochbuch's recipe plan use it),
+  `EatPlanDaysSheet` with `showEatPlanDaysSheet`
+  (`eat_plan_days_sheet.dart`, the sheet "Für welche Tage?": it returns the
+  picked days and saves nothing; the diary's quick entry page uses it too),
   `EatActionCard`, `EatChip`, `EatComponentsList`, `EatCountRow`,
   `EatMealPortionsRow` (the portion counter, with an optional maximum), `EatImageTile`,
   `EatInlineAmountField`, `EatFramedBox`, `EatLabelTitle`, `EatLabelInputRow`

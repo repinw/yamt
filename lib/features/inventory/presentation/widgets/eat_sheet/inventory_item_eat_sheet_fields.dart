@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:yamt/features/inventory/domain/inventory_amount_parser.dart';
 import 'package:yamt/features/inventory/presentation/controllers/inventory_item_eat_sheet_portion_count.dart';
 import 'package:yamt/features/inventory/presentation/controllers/inventory_item_eat_sheet_state.dart';
@@ -26,6 +27,29 @@ class InventoryItemEatSheetFields {
     }
     pieceWeight.sync(state.portionAmountText);
     inedibleAmount.sync(state.inedibleAmountText);
+  }
+
+  /// Follows a change of [next] from [previous]: syncs the texts, and focuses
+  /// the inedible field when it opens, from its link or a menu, or lets go of
+  /// it when it closes. [isMounted] tells whether the page is still there
+  /// once its next frame is built.
+  void follow(
+    InventoryItemEatSheetState? previous,
+    InventoryItemEatSheetState next, {
+    required bool Function() isMounted,
+  }) {
+    sync(next);
+    if (previous?.isInedibleExpanded == next.isInedibleExpanded) {
+      return;
+    }
+    final focusNode = inedibleAmount.focusNode;
+    if (!next.isInedibleExpanded) {
+      focusNode.unfocus();
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (isMounted()) focusNode.requestFocus();
+    });
   }
 
   /// Releases all fields.

@@ -32,7 +32,11 @@ import 'package:yamt/features/inventory/presentation/inventory_stock_add_page.da
 import 'package:yamt/features/inventory/presentation/models/inventory_meal_food_pick.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_missing_values_hint.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
+    'eat_page_plan_button.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_page_scaffold.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
+    'eat_plan_days_sheet.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_when_menu.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
@@ -230,6 +234,22 @@ Future<void> _pumpRouteHarness(
   );
   await tester.pumpAndSettle();
   await _pumpKeyboardDelay(tester);
+}
+
+/// Taps the arrow of the plan button, picks April [days] of 2026 in its sheet
+/// and plans them.
+Future<void> _planOnDays(WidgetTester tester, List<int> days) async {
+  expect(find.byKey(EatPagePlanButton.planDaysKey), findsOneWidget);
+  await tester.tap(find.byKey(EatPagePlanButton.planDaysKey));
+  await tester.pumpAndSettle();
+  for (final day in days) {
+    final cell = find.byKey(EatPlanDaysSheet.dayKey(DateTime(2026, 4, day)));
+    await tester.ensureVisible(cell);
+    await tester.tap(cell);
+    await tester.pump();
+  }
+  await tester.tap(find.byKey(EatPlanDaysSheet.confirmKey));
+  await tester.pumpAndSettle();
 }
 
 Future<void> _pumpKeyboardDelay(WidgetTester tester) async {
@@ -1145,15 +1165,79 @@ void main() {
     await tester.pump();
     await tester.tap(find.byKey(ManualProductAiSearchPage.analyzeKey));
     await tester.pumpAndSettle();
+    // "Planen" plans at once for the day at the top, with no day picker.
     await tester.tap(find.byKey(EatPageScaffold.planButtonKey));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('OK'));
-    await tester.pumpAndSettle();
+    expect(find.byType(DatePickerDialog), findsNothing);
 
     // Like the Vorrat page (#946): the food goes into the Vorrat, and the
     // plan eats from it on its day.
     final stored = controller.addedItems.single;
     expect(plans.plans.single.sourceInventoryItemId, stored.id);
+    expect(find.text('caller'), findsOneWidget);
+  });
+
+  testWidgets('the AI page in the Vorrat plans several days from its arrow', (
+    tester,
+  ) async {
+    final controller = _RecordingInventoryItemsController();
+    final plans = FakePlannedEntryRepository();
+    await _pumpRouteHarness(
+      tester,
+      args: const ProductSearchHubRouteArgs.inventory(
+        initialIntent: ProductSearchHubInitialIntent.ai,
+        offersEatInstead: true,
+      ),
+      inventoryController: controller,
+      firebaseAuth: _signedInAuth(),
+      plannedEntryRepository: plans,
+      foodEstimateRepository: _FakeFoodEstimateRepository(),
+      now: DateTime(2026, 4, 13, 12),
+    );
+
+    await tester.enterText(
+      find.byKey(ManualProductAiSearchPage.descriptionKey),
+      'Apfel',
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(ManualProductAiSearchPage.analyzeKey));
+    await tester.pumpAndSettle();
+    await _planOnDays(tester, [14, 16]);
+
+    final stored = controller.addedItems.single;
+    expect([for (final plan in plans.plans) plan.loggedAt.day], [14, 16]);
+    expect(
+      plans.plans.map((plan) => plan.sourceInventoryItemId),
+      everyElement(stored.id),
+    );
+    expect(find.text('caller'), findsOneWidget);
+  });
+
+  testWidgets('the diary eat page of a searched food plans several days from '
+      'its arrow', (tester) async {
+    final plans = FakePlannedEntryRepository();
+    await _pumpRouteHarness(
+      tester,
+      args: _diaryArgs(),
+      searchResults: [_searchProduct()],
+      inventoryController: _RecordingInventoryItemsController(),
+      firebaseAuth: _signedInAuth(),
+      plannedEntryRepository: plans,
+      now: DateTime(2026, 4, 13, 12),
+    );
+
+    await _searchFor(tester, 'Milk');
+    await tester.tap(
+      find.byKey(const Key('product_search_hub_search_result_4006381333931')),
+    );
+    await tester.pumpAndSettle();
+    await _planOnDays(tester, [14, 15]);
+
+    expect([for (final plan in plans.plans) plan.loggedAt.day], [14, 15]);
+    expect(
+      plans.plans.map((plan) => plan.mealType),
+      everyElement(MealType.lunch),
+    );
     expect(find.text('caller'), findsOneWidget);
   });
 

@@ -217,8 +217,8 @@ Future<InventoryManualProductSaveOutcome> _plan(
     );
   }
   return switch (outcome) {
-    InventoryEatPlanned(:final entry) =>
-      InventoryManualProductSaveOutcome.planned(entry),
+    InventoryEatPlanned(:final entries) =>
+      InventoryManualProductSaveOutcome.planned(entries),
     InventoryEatFailed(:final failure) =>
       InventoryManualProductSaveOutcome.planFailed(failure),
     InventoryEatLogged() || InventoryEatNeedsEditor() => throw StateError(

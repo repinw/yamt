@@ -386,7 +386,7 @@ void main() {
 
     final undone = await container
         .read(inventoryItemEatControllerProvider.notifier)
-        .unplan(plan);
+        .unplan([plan]);
 
     expect(undone, isTrue);
     expect(plans.plans, isEmpty);
@@ -406,7 +406,7 @@ void main() {
 
     final undone = await container
         .read(inventoryItemEatControllerProvider.notifier)
-        .unplan(plan);
+        .unplan([plan]);
 
     expect(undone, isFalse);
     expect(plans.plans, [plan]);

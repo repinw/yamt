@@ -36,14 +36,15 @@ final class InventoryEatLogged extends InventoryEatOutcome {
   final int takenAmount;
 }
 
-/// The day lies after today, so [entry] was saved as a plan. A plan takes
-/// no stock; the reserved stock was released.
+/// The day lies after today, or the user planned it, so [entries] were saved
+/// as plans, one per day. A plan takes no stock; the reserved stock was
+/// released.
 final class InventoryEatPlanned extends InventoryEatOutcome {
   /// Creates the outcome.
-  const new(this.entry);
+  const new(this.entries);
 
-  /// The saved plan.
-  final CalorieEntry entry;
+  /// The saved plans, in the order of their days; never empty.
+  final List<CalorieEntry> entries;
 }
 
 /// The amount cannot be logged without the calorie editor. The stock stays

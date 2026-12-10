@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
+import 'package:yamt/core/utils/date_utils.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/inventory/data/'
     'global_food_serving_suggestion_repository.dart';
@@ -229,7 +230,7 @@ void main() {
     final outcome = controller.submit(
       InventoryItemEatSheetIntent.logOnly,
       asPlan: true,
-      planDay: tomorrow,
+      planDays: [tomorrow],
     );
 
     final request = (outcome as InventoryItemEatSubmitted).result.request;
@@ -240,7 +241,45 @@ void main() {
     expect(container.read(provider).isPlan, isFalse);
   });
 
-  test('a rejected plan keeps the picked day on the page', () {
+  test('several plan days go into the request, the first is its day', () {
+    final (:container, :provider) = _setUp(_gramItem());
+    final controller = container.read(provider.notifier)..setAmountText('120');
+    final days = [
+      _now.add(const Duration(days: 1)),
+      _now.add(const Duration(days: 3)),
+    ];
+
+    final outcome = controller.submit(
+      InventoryItemEatSheetIntent.logOnly,
+      asPlan: true,
+      planDays: days,
+    );
+
+    final request = (outcome as InventoryItemEatSubmitted).result.request;
+    expect(request.planDays, days);
+    expect(request.isPlan, isTrue);
+    expect(request.loggedAt.day, days.first.day);
+    expect(container.read(provider).loggedAt, _now);
+  });
+
+  test('"Planen" with a past day at the top plans today', () {
+    final (:container, :provider) = _setUp(_gramItem());
+    final controller = container.read(provider.notifier)
+      ..setAmountText('120')
+      ..setLoggedDay(_now.subtract(const Duration(days: 6)));
+
+    final outcome = controller.submit(
+      InventoryItemEatSheetIntent.logOnly,
+      asPlan: true,
+    );
+
+    final request = (outcome as InventoryItemEatSubmitted).result.request;
+    expect(request.isPlan, isTrue);
+    expect(request.planDays, isEmpty);
+    expect(dateOnly(request.loggedAt), dateOnly(_now));
+  });
+
+  test('a rejected plan keeps the day at the top of the page', () {
     final (:container, :provider) = _setUp(_gramItem());
     final controller = container.read(provider.notifier)..setAmountText('');
     final tomorrow = _now.add(const Duration(days: 1));
@@ -248,11 +287,12 @@ void main() {
     final outcome = controller.submit(
       InventoryItemEatSheetIntent.logOnly,
       asPlan: true,
-      planDay: tomorrow,
+      planDays: [tomorrow],
     );
 
     expect(outcome, isA<InventoryItemEatRejected>());
-    expect(container.read(provider).loggedAt.day, tomorrow.day);
+    // The page does not move to the picked day, so its plan button stays.
+    expect(container.read(provider).loggedAt.day, _now.day);
   });
 
   test('submits a valid amount', () {

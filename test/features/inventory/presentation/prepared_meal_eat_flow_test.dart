@@ -62,6 +62,15 @@ class _FakeQuickEatActions implements InventoryQuickEatApplication {
     );
     return entry == null ? null : (entry: entry, isPlan: plan);
   }
+
+  @override
+  Future<List<CalorieEntry>?> planPreparedMealOnDays({
+    required PreparedMeal meal,
+    required num consumedPortions,
+    required MealType mealType,
+    required List<DateTime> days,
+    int? potNetWeight,
+  }) => throw UnimplementedError('Not used by these tests.');
 }
 
 class _FakePreparedMealRepository implements PreparedMealRepository {

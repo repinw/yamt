@@ -53,6 +53,18 @@ String planSavedMessage(
   });
 }
 
+/// The snack bar after plans were saved for [days]: the one of
+/// [planSavedMessage] for one day, else how many days were planned.
+String plansSavedMessage(
+  AppLocalizations l10n, {
+  required List<DateTime> days,
+  required DateTime today,
+}) {
+  return days.length == 1
+      ? planSavedMessage(l10n, day: days.single, today: today)
+      : l10n.eatPlanDaysPlanned(days.length);
+}
+
 /// Texts of the inventory item eat page.
 extension InventoryItemEatSheetTexts on InventoryItemEatSheetState {
   /// Name of a portion without its own name.

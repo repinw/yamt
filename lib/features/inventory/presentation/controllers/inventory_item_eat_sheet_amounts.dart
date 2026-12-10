@@ -37,6 +37,31 @@ InventoryItemEatSheetState withAmountText(
   );
 }
 
+/// [state] with what was entered on [before], the page of the same food.
+InventoryItemEatSheetState withInputOf(
+  InventoryItemEatSheetState state,
+  InventoryItemEatSheetState before,
+) {
+  return withAmountText(
+    state.copyWith(
+      portionAmountText: before.portionAmountText,
+      portionUnit: before.portionUnit,
+      portionLabel: () => before.portionLabel,
+      inedibleAmountText: before.inedibleAmountText,
+      isInedibleExpanded: before.isInedibleExpanded,
+      loggedAt: before.loggedAt,
+      mealType: before.mealType,
+    ),
+    before.usesPortionMode
+        ? before.portionCountText
+        : before.inventoryAmountText,
+  ).copyWith(
+    countedPortion: () => before.countedPortion,
+    didEditInventoryAmount: before.didEditInventoryAmount,
+    didEditPortion: before.didEditPortion,
+  );
+}
+
 /// [state] with the amount of [marker]. A portion mark is counted, so the
 /// portion count can add more of it.
 InventoryItemEatSheetState withMarker(

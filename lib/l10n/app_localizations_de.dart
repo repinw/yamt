@@ -9359,4 +9359,38 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get recipeFoodStockLoadFailed => 'Den Vorrat konnten wir nicht laden.';
+
+  @override
+  String get eatPlanDaysTitle => 'Für welche Tage?';
+
+  @override
+  String eatPlanDaysKicker(String name) {
+    return 'Planen · $name';
+  }
+
+  @override
+  String eatPlanDaysConfirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tage planen',
+      one: '1 Tag planen',
+      zero: 'Planen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eatPlanDaysTooltip => 'Mehrere Tage planen';
+
+  @override
+  String eatPlanDaysPlanned(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Für $count Tage geplant',
+      one: 'Für 1 Tag geplant',
+    );
+    return '$_temp0';
+  }
 }
