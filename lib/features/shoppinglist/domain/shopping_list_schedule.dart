@@ -82,3 +82,23 @@ ShoppingListItem configureShoppingSchedule(
   );
   return renewDueShoppingItems([configured], now)?.single ?? configured;
 }
+
+/// Brings a saved product back onto the list with [quantity] when given,
+/// else with the one it comes back with; an entry still to buy stays as it
+/// is.
+ShoppingListItem reAddSavedShoppingItem(
+  ShoppingListItem item, {
+  int? quantity,
+}) => item.isOpen
+    ? item
+    : item.copyWith(
+        quantity:
+            quantity ??
+            (!item.isArchived
+                ? item.quantity
+                : item.repeatEveryDays > 0
+                ? item.repeatQuantity
+                : 1),
+        isArchived: false,
+        isDone: false,
+      );

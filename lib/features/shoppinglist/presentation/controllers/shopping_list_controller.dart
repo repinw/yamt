@@ -1,10 +1,9 @@
 import 'dart:async';
-import 'dart:developer' show log;
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:uuid/uuid.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
-import 'package:yamt/core/utils/serialized_mutation_queue.dart';
+import 'package:yamt/features/shoppinglist/application/shopping_list_writer.dart';
 import 'package:yamt/features/shoppinglist/data/shopping_list_repository.dart';
 import 'package:yamt/features/shoppinglist/data/shopping_list_subscription.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_addition.dart';
@@ -14,14 +13,18 @@ import 'package:yamt/features/shoppinglist/domain/shopping_list_schedule.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_planned_meal.dart';
 import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_list_renewal.dart';
 import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_list_rewrite_gate.dart';
+import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_list_saved_lists.dart';
 
 part 'shopping_list_controller.g.dart';
+
+typedef _Attempt = ({bool retry, ShoppingListRevert? revert});
+const ShoppingListRevert _unchanged = {};
 
 /// Owns realtime list state and serialized, optimistic mutations.
 @riverpod
 class ShoppingListController extends _$ShoppingListController {
   final _subscription = ShoppingListSubscription();
-  final _queue = SerializedMutationQueue();
+  late ShoppingListWriter _writer;
   final _addition = const ShoppingListAddition();
   final _rewriteGate = ShoppingListRewriteGate();
   final _renewal = ShoppingListRenewal();
@@ -29,24 +32,29 @@ class ShoppingListController extends _$ShoppingListController {
   @override
   Future<List<ShoppingListItem>> build() async {
     final repository = ref.watch(shoppingListRepositoryProvider);
+    final writer = _writer = ref.watch(shoppingListWriterProvider);
     _rewriteGate.listen(ref, () => unawaited(processDue()));
     final now = ref.watch(clockProvider);
     _renewal.start(ref, now: now, onMayBeDue: () => unawaited(processDue()));
     ref.onDispose(() => unawaited(_subscription.cancel()));
+    final savesAtStart = writer.saves;
     final items = await _subscription.start(
       repository,
       onData: _onData,
       onError: _onError,
     );
     if (!ref.mounted) return items;
-    final due = renewDueShoppingItems(items, now());
-    if (due == null && !_rewriteGate.allows(repository)) return items;
-    final next = due ?? items;
-    try {
-      return await repository.saveAll(next) ? next : items;
-    } on Object {
-      return items;
-    }
+    final stored = await renewStoredShoppingList(
+      writer: writer,
+      savesAtStart: savesAtStart,
+      snapshot: items,
+      now: now(),
+      mayRewrite: _rewriteGate.allows(repository),
+      privateUnreadable: repository.privateUnreadable,
+    );
+    // Listens only now: the save above is this build's own result.
+    if (ref.mounted) ref.onDispose(writer.addListener(_onSaved));
+    return stored;
   }
 
   /// Reloads the current list.
@@ -203,22 +211,8 @@ class ShoppingListController extends _$ShoppingListController {
 
   /// Re-adds a saved product without duplicating an existing active entry,
   /// with [quantity] when given, else with the one it comes back with.
-  Future<bool> addSavedItem(String id, {int? quantity}) => _update(
-    id,
-    (item) => item.isOpen
-        ? item
-        : item.copyWith(
-            quantity:
-                quantity ??
-                (!item.isArchived
-                    ? item.quantity
-                    : item.repeatEveryDays > 0
-                    ? item.repeatQuantity
-                    : 1),
-            isArchived: false,
-            isDone: false,
-          ),
-  );
+  Future<bool> addSavedItem(String id, {int? quantity}) =>
+      _update(id, (item) => reAddSavedShoppingItem(item, quantity: quantity));
 
   /// Applies overdue schedules; runs when the app resumes, when the day
   /// changes, and when the list page opens.
@@ -247,49 +241,57 @@ class ShoppingListController extends _$ShoppingListController {
 
   Future<ShoppingListRevert?> _mutateWithRevert(
     List<ShoppingListItem>? Function(List<ShoppingListItem>) change,
-  ) => _queue.run<ShoppingListRevert?>(
-    operation: () async {
-      final items = state.asData?.value ?? await future;
-      if (!ref.mounted) return null;
-      final next = change(items);
-      if (next == null) return const {};
-      if (!await _save(items, next)) return null;
-      return shoppingListRevertOf(items, next);
-    },
-    fallbackValue: null,
-    onError: _logError,
-  );
-
-  Future<bool> _save(
-    List<ShoppingListItem> previous,
-    List<ShoppingListItem> next,
   ) async {
-    final repository = ref.read(shoppingListRepositoryProvider);
-    state = AsyncData(next);
     try {
-      final saved = await repository.saveAll(next);
-      if (!saved && ref.mounted) state = AsyncData(previous);
-      return saved;
+      while (ref.mounted) {
+        // Waits for a build outside the queue: the build saves through it.
+        if (state.isLoading) await future;
+        final writer = _writer;
+        final attempt = await writer.run<_Attempt>((save) async {
+          // A reload or a new writer came in between: start again.
+          if (state.isLoading || !identical(writer, _writer)) {
+            return (retry: true, revert: null);
+          }
+          // An error after data keeps the last list; none: the build failed.
+          final items = state.value;
+          if (items == null) return (retry: false, revert: null);
+          final next = change(items);
+          if (next == null) return (retry: false, revert: _unchanged);
+          state = AsyncData(next);
+          var saved = false;
+          try {
+            saved = await save(next);
+          } finally {
+            if (!saved && ref.mounted) state = AsyncData(items);
+          }
+          return (
+            retry: false,
+            revert: saved ? shoppingListRevertOf(items, next) : null,
+          );
+        });
+        if (!attempt.retry) return attempt.revert;
+      }
     } on Object catch (error, stack) {
-      _logError(error, stack);
-      if (ref.mounted) state = AsyncData(previous);
-      return false;
+      logShoppingListFailure(error, stack);
     }
+    return null;
+  }
+
+  void _onSaved(List<ShoppingListItem> saved) {
+    if (!ref.mounted) return;
+    final current = state.asData?.value ?? const <ShoppingListItem>[];
+    state = AsyncData(
+      ref.read(shoppingListRepositoryProvider).privateUnreadable
+          ? keepPrivateEntries(saved, current)
+          : saved,
+    );
   }
 
   void _onData(List<ShoppingListItem> items) {
-    if (!ref.mounted) return;
-    state = AsyncData(items);
+    if (ref.mounted) state = AsyncData(items);
   }
 
   void _onError(Object error, StackTrace stack) {
     if (ref.mounted) state = AsyncError(error, stack);
   }
-
-  void _logError(Object error, StackTrace stack) => log(
-    'Shopping list mutation failed.',
-    name: 'ShoppingListController',
-    error: error,
-    stackTrace: stack,
-  );
 }

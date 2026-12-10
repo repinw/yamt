@@ -7,6 +7,7 @@ import 'package:yamt/features/recipes/domain/cook_run_line.dart';
 import 'package:yamt/features/recipes/domain/recipes_exceptions.dart';
 import 'package:yamt/features/recipes/domain/template_ingredient_requirement.dart';
 import 'package:yamt/features/shoppinglist/application/shopping_list_names_service.dart';
+import 'package:yamt/features/shoppinglist/application/shopping_list_writer.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 
 import '../../recipes/cook_run_fixtures.dart';
@@ -25,7 +26,7 @@ void main() {
     addTearDown(list.dispose);
     service = CookRunShoppingService(
       runs: harness.runs,
-      shopping: ShoppingListNamesService(list),
+      shopping: ShoppingListNamesService(list, ShoppingListWriter(list)),
       parser: const TemplateIngredientParser(),
     );
   });
