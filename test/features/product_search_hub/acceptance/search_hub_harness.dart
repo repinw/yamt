@@ -5,7 +5,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/device/voice_search_service.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/provider/network_connectivity.dart';
+import 'package:yamt/features/auth/data/auth_service.dart';
+import 'package:yamt/features/inventory/data/global_food_item_repository.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
+import 'package:yamt/features/inventory/data/off_product_search_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/product_search_hub/domain/'
     'product_search_hub_search_lookup_result.dart';
@@ -17,6 +20,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../../helpers/fake_inventory_item_repository.dart';
 import '../../../helpers/fake_voice_search_service.dart';
+import '../support/fake_product_search_sources.dart';
 
 /// The shared key of the KI icon, wherever the app shows it. The builder
 /// puts `ValueKey('ki_icon')` on the icon widget itself.
@@ -38,10 +42,18 @@ final List<IconData> sparkleIcons = <IconData>[
 
 /// Opens the real product search page with [args] in German on a 411 dp
 /// phone, with only the data layer faked.
+///
+/// Without [catalog] and [off] the page gets a lookup that finds nothing.
+/// With them the page runs the real search gateway, and only the two
+/// sources are faked. [offline] sets the device offline.
 Future<void> openSearchHub(
   WidgetTester tester,
-  ProductSearchHubRouteArgs args,
-) async {
+  ProductSearchHubRouteArgs args, {
+  FakeGlobalFoodItemRepository? catalog,
+  FakeOffProductSearchRepository? off,
+  bool offline = false,
+}) async {
+  final realSources = catalog != null || off != null;
   tester.view.physicalSize = const Size(411 * 3, 900 * 3);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
@@ -51,7 +63,16 @@ Future<void> openSearchHub(
     ProviderScope(
       overrides: [
         voiceSearchServiceProvider.overrideWithValue(FakeVoiceSearchService()),
-        deviceOfflineProvider.overrideWith((ref) => Stream.value(false)),
+        deviceOfflineProvider.overrideWith((ref) => Stream.value(offline)),
+        if (realSources) ...[
+          globalFoodItemRepositoryProvider.overrideWithValue(
+            catalog ?? FakeGlobalFoodItemRepository(),
+          ),
+          offProductSearchRepositoryProvider.overrideWithValue(
+            off ?? FakeOffProductSearchRepository(),
+          ),
+          authStateChangesProvider.overrideWith((ref) => Stream.value(null)),
+        ],
         inventoryItemRepositoryProvider.overrideWithValue(
           FakeInventoryItemRepository(const <InventoryItem>[]),
         ),
@@ -62,13 +83,16 @@ Future<void> openSearchHub(
         supportedLocales: AppLocalizations.supportedLocales,
         home: ProductSearchHubPage(
           args: args,
-          lookupProducts: ({
-            required query,
-            required limit,
-            store,
-            brand,
-            weight,
-          }) async => ProductSearchHubSearchLookupResult.success(const []),
+          lookupProducts: realSources
+              ? null
+              : ({
+                  required query,
+                  required limit,
+                  store,
+                  brand,
+                  weight,
+                }) async =>
+                    ProductSearchHubSearchLookupResult.success(const []),
         ),
       ),
     ),

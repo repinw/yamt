@@ -3,13 +3,19 @@ import 'package:yamt/features/inventory/data/off_product_search_repository.dart'
 import 'package:yamt/features/inventory/domain/global_food_item.dart';
 
 /// Open Food Facts search that answers every query with [results] after a
-/// real async gap.
+/// real async gap, or throws while [fails] is set.
 class FakeOffProductSearchRepository implements OffProductSearchRepository {
   /// Creates the fake.
-  const new({this.results = const <OffProductSearchResult>[]});
+  new({this.results = const <OffProductSearchResult>[], this.fails = false});
 
   /// The answer to every search.
   final List<OffProductSearchResult> results;
+
+  /// Whether every search throws, like a server that cannot be reached.
+  bool fails;
+
+  /// The queries of the searches, in order.
+  final searchedQueries = <String>[];
 
   @override
   Future<List<OffProductSearchResult>> search({
@@ -21,7 +27,9 @@ class FakeOffProductSearchRepository implements OffProductSearchRepository {
     bool isReceiptLine = false,
     String? readableName,
   }) async {
+    searchedQueries.add(query);
     await Future<void>.delayed(Duration.zero);
+    if (fails) throw StateError('off search failed');
     return results;
   }
 
@@ -35,14 +43,20 @@ class FakeOffProductSearchRepository implements OffProductSearchRepository {
 }
 
 /// Shared catalog that answers every search with [results], in the order
-/// Firestore would return them, after a real async gap. It records the
-/// items written to it.
+/// Firestore would return them, after a real async gap, or throws while
+/// [fails] is set. It records the items written to it.
 class FakeGlobalFoodItemRepository implements GlobalFoodItemRepository {
   /// Creates the fake.
-  new({this.results = const <GlobalFoodItem>[]});
+  new({this.results = const <GlobalFoodItem>[], this.fails = false});
 
   /// The answer to every search.
   final List<GlobalFoodItem> results;
+
+  /// Whether every search throws, like a Firestore that cannot be reached.
+  bool fails;
+
+  /// How many searches ran.
+  int searchCount = 0;
 
   /// The items written with [appendAll].
   final appendedItems = <GlobalFoodItem>[];
@@ -56,7 +70,9 @@ class FakeGlobalFoodItemRepository implements GlobalFoodItemRepository {
     List<String> searchTokens = const <String>[],
     int limit = 20,
   }) async {
+    searchCount++;
     await Future<void>.delayed(Duration.zero);
+    if (fails) throw StateError('catalog search failed');
     return results;
   }
 
