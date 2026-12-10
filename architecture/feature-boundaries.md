@@ -45,7 +45,12 @@ onboarding, whats_new, home_widget, settings, home
   its data. Use `lib/core` only if the concept has no feature dependency.
 - `lib/core` MUST NOT depend on features. **Exception:** the composition roots
   `lib/core/router/`, `lib/app.dart`, and `lib/main.dart` may import feature
-  pages, route arguments, and the providers that route redirects read.
+  pages, route arguments, and the providers that route redirects read. They
+  may also import a feature's public widgets (`presentation/widgets/`,
+  `presentation/shared/`) for two jobs: an app-wide wrapper around the app in
+  `lib/app.dart` (a listener or a bar that every page shows), and a header
+  that the router hands to a shell page of another feature. Such a widget is
+  listed under Public UI in its feature README (user decision 2026-12-10).
   *Enforced by: architecture test.*
 
 ## Core
