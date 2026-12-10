@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/widgets/app_hint_card.dart';
 import 'package:yamt/features/household/application/household_key_session.dart';
 import 'package:yamt/features/household/application/'
     'household_members_provider.dart';
@@ -115,7 +116,10 @@ class _HouseholdContent extends ConsumerWidget {
           isBusy: isBusy,
         ),
       if (isAdmin && user.isAnonymous)
-        _HouseholdInfoBanner(message: l10n.householdHostVerificationHint)
+        AppHintCard(
+          icon: Icons.info_outline_rounded,
+          text: l10n.householdHostVerificationHint,
+        )
       else if (isAdmin)
         HouseholdInviteSection(isBusy: isBusy),
       if (canJoin)
@@ -149,33 +153,6 @@ class _HouseholdContent extends ConsumerWidget {
           section,
         ],
       ],
-    );
-  }
-}
-
-class _HouseholdInfoBanner extends StatelessWidget {
-  const new({required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.secondaryContainer,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-      ),
-      child: Padding(
-        padding: AppInsets.card,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Icon(Icons.info_outline_rounded),
-            const SizedBox(width: AppSpacing.xs),
-            Expanded(child: Text(message)),
-          ],
-        ),
-      ),
     );
   }
 }

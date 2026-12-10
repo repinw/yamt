@@ -23,12 +23,13 @@ recipe before it is saved as a prepared-meal template.
 - `presentation/meal_template_recipe_import_flow.dart`:
   - `startRecipeTemplateImport` asks for a recipe link, imports it, and opens
     the review. It returns a `RecipeLinkImport`, or `null` when the cook
-    closes the sheet or the review.
+    closes the sheet, cancels the reading, or closes the review.
   - `importRecipeTemplate` imports a given link without asking.
   - `RecipeLinkImport`: `RecipeLinkSaved` (the template id) or
     `RecipeLinkUnreadable` (the link).
-  - `recipeLinkReadingKey`: the key of the dialog that shows while the page
-    is read.
+  - While the page is read, `showAppProgressBox` shows the line "Rezept
+    wird gelesen …" with "Abbrechen"; cancelling returns `null`, and a late
+    result is dropped.
 
 ## Rules
 
