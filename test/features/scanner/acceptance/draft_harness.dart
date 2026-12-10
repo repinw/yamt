@@ -79,6 +79,10 @@ const saveRetryKey = Key('receipt_save_retry_button');
 
 const cancelAnalysisKey = Key('receipt_analysis_cancel_button');
 
+/// The floating bottom navigation bar of the home shell stand-in (see
+/// [DraftHarness.bottomBar]).
+const bottomBarKey = Key('draft_harness_bottom_bar');
+
 // ---------------------------------------------------------------- data
 
 /// A receipt as the AI read it and the cook reviewed it: line l1 has a
@@ -241,6 +245,10 @@ class DraftHarness {
   /// Paths shared from another app.
   List<String> sharedPaths = <String>['shared.jpg'];
 
+  /// Puts the start page into a shell like the home shell: its own nested
+  /// navigator under a bottom bar that floats over the content.
+  bool bottomBar = false;
+
   int cameraCalls = 0;
   int filesCalls = 0;
 
@@ -259,41 +267,43 @@ class DraftHarness {
     final router = GoRouter(
       initialLocation: AppRoutes.root,
       routes: [
-        GoRoute(
-          path: AppRoutes.root,
-          builder: (context, state) => Scaffold(
-            body: Consumer(
-              builder: (context, ref, _) => Column(
-                children: [
-                  const ReceiptDraftResumeHint(),
-                  TextButton(
-                    key: cameraButtonKey,
-                    onPressed: () => unawaited(
-                      ref
-                          .read(receiptScanFlowCoordinatorProvider)
-                          .startCameraFlow(context),
+        _shellOrNot(
+          GoRoute(
+            path: AppRoutes.root,
+            builder: (context, state) => Scaffold(
+              body: Consumer(
+                builder: (context, ref, _) => Column(
+                  children: [
+                    const ReceiptDraftResumeHint(),
+                    TextButton(
+                      key: cameraButtonKey,
+                      onPressed: () => unawaited(
+                        ref
+                            .read(receiptScanFlowCoordinatorProvider)
+                            .startCameraFlow(context),
+                      ),
+                      child: const Text('camera'),
                     ),
-                    child: const Text('camera'),
-                  ),
-                  TextButton(
-                    key: filesButtonKey,
-                    onPressed: () => unawaited(
-                      ref
-                          .read(receiptScanFlowCoordinatorProvider)
-                          .startFilePickerFlow(context),
+                    TextButton(
+                      key: filesButtonKey,
+                      onPressed: () => unawaited(
+                        ref
+                            .read(receiptScanFlowCoordinatorProvider)
+                            .startFilePickerFlow(context),
+                      ),
+                      child: const Text('files'),
                     ),
-                    child: const Text('files'),
-                  ),
-                  TextButton(
-                    key: sharedButtonKey,
-                    onPressed: () => unawaited(
-                      ref
-                          .read(receiptScanFlowCoordinatorProvider)
-                          .processFilePaths(context, sharedPaths),
+                    TextButton(
+                      key: sharedButtonKey,
+                      onPressed: () => unawaited(
+                        ref
+                            .read(receiptScanFlowCoordinatorProvider)
+                            .processFilePaths(context, sharedPaths),
+                      ),
+                      child: const Text('shared'),
                     ),
-                    child: const Text('shared'),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -361,6 +371,32 @@ class DraftHarness {
       ),
     );
     await tester.pumpAndSettle();
+  }
+
+  RouteBase _shellOrNot(GoRoute start) {
+    if (!bottomBar) return start;
+    return ShellRoute(
+      builder: (context, state, child) => Scaffold(
+        extendBody: true,
+        body: Stack(
+          children: [
+            child,
+            const Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: SizedBox(
+                height: 80,
+                child: AbsorbPointer(
+                  child: Material(key: bottomBarKey, color: Colors.black12),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+      routes: [start],
+    );
   }
 
   /// Lets a snack bar run out, so it no longer covers the hint.
