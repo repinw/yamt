@@ -2,15 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:riverpod/riverpod.dart' show ProviderListenableSelect;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/features/calories/application/calorie_goal_controller.dart';
-import 'package:yamt/features/calories/application/daily_tdee_series.dart';
-import 'package:yamt/features/calories/application/diary_today_provider.dart';
-import 'package:yamt/features/calories/data/calorie_log_repository.dart';
-import 'package:yamt/features/calories/domain/calorie_entry.dart';
-import 'package:yamt/features/calories/domain/calorie_entry_extensions.dart';
+import 'package:yamt/features/calories/application/daily_tdee_provider.dart';
 import 'package:yamt/features/calories/domain/calorie_goal_settings.dart';
 import 'package:yamt/features/calories/domain/calorie_goal_tdee_offsets.dart';
-import 'package:yamt/features/health/application/weight_series_provider.dart';
-import 'package:yamt/features/health/domain/weight_trend_calculator.dart';
 
 part 'calorie_budget_settings_provider.g.dart';
 
@@ -63,43 +57,17 @@ class GoalTdeeOffsets {
 /// How far each goal moves with the daily TDEE, through the running week.
 @riverpod
 Future<GoalTdeeOffsets> goalTdeeOffsetsByDay(Ref ref) async {
-  final today = ref.watch(diaryTodayProvider);
-  final settings = await ref.watch(calorieGoalControllerProvider.future);
-  if (!ref.mounted) {
-    throw StateError('Goal TDEE offsets provider was disposed.');
-  }
-  final startDay = DailyTdeeSeries.startDay(settings, today);
-  if (startDay == null) {
-    return GoalTdeeOffsets(settings: settings, byDay: const {});
-  }
-  // `Future.wait` throws the first original error, which Riverpod retries;
-  // the record `.wait` wraps it in an `Error`, which Riverpod never retries.
-  final reads = await Future.wait<Object>([
-    ref.watch(calorieEntriesFromProvider(startDay).future),
-    ref.watch(weightSeriesProvider.future),
-  ]);
-  final entries = reads[0] as List<CalorieEntry>;
-  final weights = reads[1] as DailyWeightSeries;
+  final tdee = await ref.watch(dailyTdeeProvider.future);
+  final startDay = tdee.startDay;
   return GoalTdeeOffsets(
-    settings: settings,
-    byDay: goalTdeeOffsets(
-      settings: settings,
-      startDate: startDay,
-      today: today,
-      tdeeByDay: DailyTdeeSeries.estimate(
-        startDate: startDay,
-        endDate: today,
-        today: today,
-        settings: settings,
-        entriesByDay: entries.groupByDiaryDayKey(),
-        weights: weights,
-      ),
-    ),
+    settings: tdee.settings,
+    byDay: startDay == null
+        ? const {}
+        : goalTdeeOffsets(
+            settings: tdee.settings,
+            startDate: startDay,
+            today: tdee.today,
+            tdeeByDay: tdee.byDay,
+          ),
   );
-}
-
-/// The diary entries from [startDay] on, from the local cache first.
-@riverpod
-Stream<List<CalorieEntry>> calorieEntriesFrom(Ref ref, DateTime startDay) {
-  return ref.watch(calorieLogRepositoryProvider).watchEntriesFrom(startDay);
 }

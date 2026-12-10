@@ -3,10 +3,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/domain/local_day_window.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
+import 'package:yamt/features/calories/application/calorie_budget_settings_provider.dart';
+import 'package:yamt/features/calories/application/calorie_goal_controller.dart';
 import 'package:yamt/features/calories/application/calorie_overview_revision_provider.dart';
+import 'package:yamt/features/calories/application/calorie_weekly_checkin_controller.dart';
 import 'package:yamt/features/calories/application/'
     'calorie_weekly_checkin_models.dart';
 import 'package:yamt/features/calories/application/calorie_weekly_checkin_provider.dart';
+import 'package:yamt/features/calories/application/daily_tdee_provider.dart';
 import 'package:yamt/features/calories/data/'
     'burn_week_run_state_repository.dart';
 import 'package:yamt/features/calories/data/calorie_log_repository.dart';
@@ -75,6 +79,46 @@ CalorieEntry _entry(String id, DateTime loggedAt, double kcal) {
     createdAt: loggedAt,
     updatedAt: loggedAt,
   );
+}
+
+/// A repository whose local cache holds only [cachedEntries] while the server
+/// read returns everything.
+class _IncompleteCacheLogRepository extends FakeCalorieLogRepository {
+  new({required super.initialEntries, required this.cachedEntries});
+
+  final List<CalorieEntry> cachedEntries;
+
+  @override
+  Stream<List<CalorieEntry>> watchEntriesFrom(DateTime startInclusive) {
+    watchEntriesFromStarts.add(startInclusive);
+    return Stream<List<CalorieEntry>>.value(cachedEntries);
+  }
+}
+
+/// A repository whose server read also returns [serverOnlyEntries], as if they
+/// were logged on another device and never reached the local cache.
+class _ServerOnlyEntriesLogRepository extends FakeCalorieLogRepository {
+  new({required super.initialEntries});
+
+  final List<CalorieEntry> serverOnlyEntries = <CalorieEntry>[];
+
+  @override
+  Future<List<CalorieEntry>> readEntriesInRange({
+    required DateTime startInclusive,
+    required DateTime endExclusive,
+  }) async {
+    final stored = await super.readEntriesInRange(
+      startInclusive: startInclusive,
+      endExclusive: endExclusive,
+    );
+    return <CalorieEntry>[
+      ...stored,
+      for (final entry in serverOnlyEntries)
+        if (!entry.loggedAt.isBefore(startInclusive) &&
+            entry.loggedAt.isBefore(endExclusive))
+          entry,
+    ];
+  }
 }
 
 ProviderContainer _createContainer({
@@ -400,6 +444,77 @@ void main() {
     );
     expect(checkInData.calculation, isNull);
   });
+
+  test(
+    'reopening a blocked check-in reads the days logged elsewhere',
+    () async {
+      final today = DateTime(2026, 4, 15);
+      final goalStart = DateTime(2026, 4, 8);
+      final settingsRepository = FakeCalorieSettingsRepository(
+        initialSettings: CalorieGoalSettings.single(
+          dailyKcalGoal: 2400,
+          calculatorProfile: null,
+          effectiveDate: goalStart,
+        ),
+      );
+      CalorieEntry dayEntry(int index) => _entry(
+        'entry-$index',
+        addLocalDays(goalStart, index).add(const Duration(hours: 8)),
+        2100 + (index * 10),
+      );
+      final logRepository = _ServerOnlyEntriesLogRepository(
+        initialEntries: <CalorieEntry>[
+          for (var index = 0; index < 4; index += 1) dayEntry(index),
+        ],
+      );
+      final manualRepository = FakeManualHealthWeightRepository(
+        <ManualHealthWeightEntry>[
+          ManualHealthWeightEntry(day: goalStart, weightKg: 82),
+          ManualHealthWeightEntry(
+            day: addLocalDays(goalStart, 6),
+            weightKg: 81.4,
+          ),
+        ],
+      );
+      addTearDown(logRepository.dispose);
+      addTearDown(settingsRepository.dispose);
+
+      final container = _createContainer(
+        today: today,
+        logRepository: logRepository,
+        settingsRepository: settingsRepository,
+        manualRepository: manualRepository,
+      );
+      addTearDown(container.dispose);
+      container.listen(calorieWeeklyCheckInDataProvider, (_, _) {});
+
+      final blocked = await container.read(
+        calorieWeeklyCheckInDataProvider.future,
+      );
+      expect(blocked.isBlocked, isTrue);
+      expect(
+        blocked.blockedReason,
+        CalorieWeeklyCheckInBlockedReason.tooManyMissingIntakeDays,
+      );
+
+      // The missing days were logged on another device: only the server knows.
+      logRepository.serverOnlyEntries.addAll(<CalorieEntry>[
+        for (var index = 4; index < 7; index += 1) dayEntry(index),
+      ]);
+
+      final reopened = await container
+          .read(calorieWeeklyCheckInControllerProvider.notifier)
+          .showPendingWeeklyCheckInAgain(blocked.pendingWeeklyCheckIn!);
+      final reread = await container.read(
+        calorieWeeklyCheckInDataProvider.future,
+      );
+
+      expect(reopened, isTrue);
+      expect(reread.isReady, isTrue);
+      expect(reread.blockedReason, isNull);
+      expect(reread.calculation, isNotNull);
+    },
+  );
 
   test('complete intake without weights blocks on start weight', () async {
     final today = DateTime(2026, 4, 15);
@@ -935,22 +1050,16 @@ void main() {
             ),
           ),
     );
-    var rangeReadCount = 0;
-    final logRepository =
-        FakeCalorieLogRepository(
-            initialEntries: <CalorieEntry>[
-              for (var index = 0; index < 14; index += 1)
-                _entry(
-                  'entry-$index',
-                  addLocalDays(goalStart, index).add(const Duration(hours: 8)),
-                  3000,
-                ),
-            ],
-          )
-          ..onReadEntriesInRange = (startInclusive, endExclusive) async {
-            rangeReadCount += 1;
-            return const <CalorieEntry>[];
-          };
+    final logRepository = FakeCalorieLogRepository(
+      initialEntries: <CalorieEntry>[
+        for (var index = 0; index < 14; index += 1)
+          _entry(
+            'entry-$index',
+            addLocalDays(goalStart, index).add(const Duration(hours: 8)),
+            3000,
+          ),
+      ],
+    );
     final manualRepository = FakeManualHealthWeightRepository(
       <ManualHealthWeightEntry>[
         ManualHealthWeightEntry(day: goalStart, weightKg: 80),
@@ -985,7 +1094,7 @@ void main() {
     expect(checkInData.calculation, isNull);
     expect(checkInData.shouldAutoOpen, isFalse);
     expect(checkInData.showDiaryHint, isFalse);
-    expect(rangeReadCount, 0);
+    expect(logRepository.readEntriesInRangeStarts, isEmpty);
   });
 
   test('takes the daily TDEE at the window end', () async {
@@ -1081,8 +1190,6 @@ void main() {
             ),
           ),
     );
-    DateTime? rangeStart;
-    DateTime? rangeEnd;
     final entries = <CalorieEntry>[
       for (var index = 0; index < 14; index += 1)
         _entry(
@@ -1091,17 +1198,7 @@ void main() {
           3000,
         ),
     ];
-    final logRepository = FakeCalorieLogRepository(initialEntries: entries)
-      ..onReadEntriesInRange = (startInclusive, endExclusive) async {
-        rangeStart = startInclusive;
-        rangeEnd = endExclusive;
-        return entries
-            .where((entry) {
-              return !entry.loggedAt.isBefore(startInclusive) &&
-                  entry.loggedAt.isBefore(endExclusive);
-            })
-            .toList(growable: false);
-      };
+    final logRepository = FakeCalorieLogRepository(initialEntries: entries);
     final manualRepository = FakeManualHealthWeightRepository(
       <ManualHealthWeightEntry>[
         ManualHealthWeightEntry(day: DateTime(2026, 4, 14), weightKg: 80),
@@ -1124,11 +1221,129 @@ void main() {
         .read();
 
     expect(checkInData.isReady, isTrue);
-    expect(rangeStart, DateTime(2026, 4, 8));
-    expect(rangeEnd, DateTime(2026, 4, 22));
+    // The source data starts at the first goal day, not after the snapshot.
+    expect(logRepository.readEntriesInRangeStarts, contains(goalStart));
+    expect(logRepository.watchEntriesFromStarts, isEmpty);
     expect(checkInData.inputHash, startsWith('v3:'));
     expect(checkInData.calculation?.averageIntakeKcal, closeTo(3000, 0.01));
   });
+
+  test(
+    'an incomplete cache neither fills the check-in nor its saved snapshot',
+    () async {
+      final today = DateTime(2026, 4, 29);
+      final goalStart = DateTime(2026, 4, 8);
+      final pending = PendingCalorieGoalWeeklyCheckIn(
+        windowStartDate: goalStart,
+        windowEndDate: DateTime(2026, 4, 14),
+        dueDate: DateTime(2026, 4, 15),
+      );
+      final entries = <CalorieEntry>[
+        for (var index = 0; index < 7; index += 1)
+          _entry(
+            'entry-$index',
+            addLocalDays(goalStart, index).add(const Duration(hours: 8)),
+            index < 3 ? 3000 : 2000,
+          ),
+      ];
+      final weights = <ManualHealthWeightEntry>[
+        ManualHealthWeightEntry(day: goalStart, weightKg: 80),
+        ManualHealthWeightEntry(day: DateTime(2026, 4, 14), weightKg: 80),
+      ];
+      FakeCalorieSettingsRepository newSettings() =>
+          FakeCalorieSettingsRepository(
+            initialSettings: CalorieGoalSettings.single(
+              dailyKcalGoal: 2400,
+              calculatorProfile: null,
+              effectiveDate: goalStart,
+            ).copyWithPendingWeeklyCheckIn(pending),
+          );
+      final partialSettings = newSettings();
+      final partialLog = _IncompleteCacheLogRepository(
+        initialEntries: entries,
+        cachedEntries: entries.take(3).toList(),
+      );
+      final fullSettings = newSettings();
+      final fullLog = FakeCalorieLogRepository(initialEntries: entries);
+      final cacheOnlyLog = FakeCalorieLogRepository(
+        initialEntries: entries.take(3).toList(),
+      );
+      addTearDown(partialLog.dispose);
+      addTearDown(partialSettings.dispose);
+      addTearDown(fullLog.dispose);
+      addTearDown(fullSettings.dispose);
+      addTearDown(cacheOnlyLog.dispose);
+      ProviderContainer open(
+        FakeCalorieLogRepository log,
+        FakeCalorieSettingsRepository settings,
+      ) {
+        final container = _createContainer(
+          today: today,
+          logRepository: log,
+          settingsRepository: settings,
+          manualRepository: FakeManualHealthWeightRepository(weights),
+        );
+        addTearDown(container.dispose);
+        return container;
+      }
+
+      final partial = open(partialLog, partialSettings);
+      final full = open(fullLog, fullSettings);
+      final cacheOnly = open(cacheOnlyLog, newSettings());
+
+      final partialData = await partial
+          .listen(calorieWeeklyCheckInDataProvider.future, (_, _) {})
+          .read();
+      final fullData = await full
+          .listen(calorieWeeklyCheckInDataProvider.future, (_, _) {})
+          .read();
+
+      // The check-in takes the whole window from the server.
+      expect(partialData.isReady, isTrue);
+      expect(
+        partialData.calculation?.averageIntakeKcal,
+        closeTo(17000 / 7, 0.01),
+      );
+      expect(
+        partialData.calculation?.calculatedTdeeKcal,
+        fullData.calculation?.calculatedTdeeKcal,
+      );
+      expect(partialData.inputHash, fullData.inputHash);
+
+      // The budget still follows the live cache stream.
+      partial
+        ..listen(dailyTdeeProvider, (_, _) {})
+        ..listen(goalTdeeOffsetsByDayProvider, (_, _) {});
+      cacheOnly.listen(goalTdeeOffsetsByDayProvider, (_, _) {});
+      final liveTdee = await partial.read(dailyTdeeProvider.future);
+      expect(liveTdee.entriesByDay.values.expand((day) => day), hasLength(3));
+      final budget = await partial.read(goalTdeeOffsetsByDayProvider.future);
+      final cacheOnlyBudget = await cacheOnly.read(
+        goalTdeeOffsetsByDayProvider.future,
+      );
+      expect(budget.byDay, cacheOnlyBudget.byDay);
+
+      // The hidden cache sync saves the snapshot of the full data.
+      partial.listen(calorieGoalControllerProvider, (_, _) {});
+      full.listen(calorieGoalControllerProvider, (_, _) {});
+      await partial.read(calorieGoalControllerProvider.future);
+      final saved = await partial
+          .read(calorieWeeklyCheckInControllerProvider.notifier)
+          .syncLearnedTdeeCache(partialData);
+      await full.read(calorieGoalControllerProvider.future);
+      await full
+          .read(calorieWeeklyCheckInControllerProvider.notifier)
+          .syncLearnedTdeeCache(fullData);
+      expect(saved, isTrue);
+      final partialSaved = await partialSettings.readSettings();
+      final fullSaved = await fullSettings.readSettings();
+      expect(partialSaved.hasLearnedTdee, isTrue);
+      expect(
+        partialSaved.latestLearnedTdeeKcal,
+        fullSaved.latestLearnedTdeeKcal,
+      );
+    },
+  );
 
   test('dirty snapshot becomes the next unresolved weekly check-in', () async {
     final today = DateTime(2026, 4, 22);
@@ -1218,22 +1433,16 @@ void main() {
             ),
           ),
     );
-    var rangeReadCount = 0;
-    final logRepository =
-        FakeCalorieLogRepository(
-            initialEntries: <CalorieEntry>[
-              for (var index = 0; index < 7; index += 1)
-                _entry(
-                  'entry-$index',
-                  addLocalDays(goalStart, index).add(const Duration(hours: 8)),
-                  3000,
-                ),
-            ],
-          )
-          ..onReadEntriesInRange = (startInclusive, endExclusive) async {
-            rangeReadCount += 1;
-            return const <CalorieEntry>[];
-          };
+    final logRepository = FakeCalorieLogRepository(
+      initialEntries: <CalorieEntry>[
+        for (var index = 0; index < 7; index += 1)
+          _entry(
+            'entry-$index',
+            addLocalDays(goalStart, index).add(const Duration(hours: 8)),
+            3000,
+          ),
+      ],
+    );
     final manualRepository = FakeManualHealthWeightRepository(
       <ManualHealthWeightEntry>[
         ManualHealthWeightEntry(day: goalStart, weightKg: 80),
@@ -1260,7 +1469,7 @@ void main() {
     expect(checkInData.cacheWeeklyCheckIn, isNull);
     expect(checkInData.calculation, isNull);
     expect(checkInData.showDiaryHint, isFalse);
-    expect(rangeReadCount, 0);
+    expect(logRepository.readEntriesInRangeStarts, isEmpty);
   });
 
   test(

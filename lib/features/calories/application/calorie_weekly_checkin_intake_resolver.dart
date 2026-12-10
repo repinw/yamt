@@ -2,30 +2,11 @@ import 'package:yamt/core/domain/local_day_window.dart';
 import 'package:yamt/features/calories/application/'
     'calorie_weekly_checkin_build_models.dart';
 import 'package:yamt/features/calories/application/calorie_weekly_checkin_models.dart';
-import 'package:yamt/features/calories/data/calorie_log_repository_contract.dart';
 import 'package:yamt/features/calories/domain/calorie_domain_math.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/domain/calorie_goal_settings.dart';
 import 'package:yamt/features/calories/domain/calorie_goal_settings_cycling.dart';
 import 'package:yamt/features/calories/domain/calorie_weekly_checkin.dart';
-
-/// Reads calorie entries grouped by diary day for a check-in range.
-Future<Map<String, List<CalorieEntry>>> readCheckInCalorieEntriesByDay({
-  required CalorieLogRepositoryContract calorieLogRepository,
-  required DateTime startInclusive,
-  required DateTime endExclusive,
-}) async {
-  final calorieEntries = await calorieLogRepository.readEntriesInRange(
-    startInclusive: startInclusive,
-    endExclusive: endExclusive,
-  );
-  final calorieEntriesByDay = <String, List<CalorieEntry>>{};
-  for (final entry in calorieEntries) {
-    final key = localDayKey(entry.loggedAt);
-    calorieEntriesByDay.putIfAbsent(key, () => <CalorieEntry>[]).add(entry);
-  }
-  return calorieEntriesByDay;
-}
 
 /// Resolves logged and skipped intake for visible weekly window days.
 CalorieWeeklyWindowIntakeData resolveWeeklyWindowIntakeData({

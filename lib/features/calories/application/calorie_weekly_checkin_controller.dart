@@ -5,6 +5,7 @@ import 'package:yamt/features/calories/application/calorie_goal_controller.dart'
 import 'package:yamt/features/calories/application/calorie_weekly_checkin_models.dart';
 import 'package:yamt/features/calories/application/calorie_weekly_checkin_provider.dart';
 import 'package:yamt/features/calories/application/calorie_weekly_checkin_window_resolver.dart';
+import 'package:yamt/features/calories/application/daily_tdee_provider.dart';
 import 'package:yamt/features/calories/domain/calorie_goal_weekly_check_in_snapshot.dart';
 import 'package:yamt/features/calories/domain/calorie_run_training_plan.dart';
 import 'package:yamt/features/calories/domain/calorie_weekly_checkin_snapshot_rules.dart';
@@ -78,7 +79,9 @@ class CalorieWeeklyCheckInController extends _$CalorieWeeklyCheckInController {
         return saved;
       }
       if (saved) {
-        ref.invalidate(calorieWeeklyCheckInDataProvider);
+        ref
+          ..invalidate(confirmedDailyTdeeProvider)
+          ..invalidate(calorieWeeklyCheckInDataProvider);
       }
       state = saved
           ? const AsyncData(null)

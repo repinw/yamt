@@ -56,7 +56,7 @@ final class CalorieWeeklyCheckInControllerProvider
 }
 
 String _$calorieWeeklyCheckInControllerHash() =>
-    r'bcf6fe3b1693daf4b4d0220be9d4f0ea0cdb1f12';
+    r'0e9dfca3f6c848e2419dba115acd58754284e527';
 
 /// Defines calorie weekly check in controller.
 ///
