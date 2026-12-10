@@ -48,7 +48,7 @@ final class AppDesignControllerProvider
 }
 
 String _$appDesignControllerHash() =>
-    r'ad7d3ca8c49e5fa28f63d6b1cf8667a622ded35e';
+    r'672b15ed3a3cf903c2cbf0561f65d4c8f20ba95f';
 
 /// The design the user picked. The choice is saved on the device; without
 /// one the app follows the system.

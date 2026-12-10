@@ -48,7 +48,7 @@ final class AppAccentControllerProvider
 }
 
 String _$appAccentControllerHash() =>
-    r'0391555aae46f1f2eb8784de9153bfc819667068';
+    r'f13f0c537e1476423a8d3adc47b63ac3c1652bca';
 
 /// The accent color the user picked. The choice is saved on the device;
 /// without one, or with one this version does not know, the app uses lime.
