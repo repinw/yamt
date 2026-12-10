@@ -29,7 +29,7 @@ check-in composition.
   its single entries. A row that stands for several entries shows their count
   as a badge on its image and a small arrow right after its name. The macro
   line of every entry row (logged, planned, sub row) is E, K and F in fixed
-  columns with whole grams; its text size stops at scale 1.3. The tiles'
+  columns with whole grams; its text size does not grow above scale 1. The tiles'
   stable keys live in `diary_meals_section_keys.dart`
   (`DiaryMealsSectionKeys`). Rows that open one entry tag their image with
   `HeroTags.loggedEntryImage`, so it flies into the entry details page.
