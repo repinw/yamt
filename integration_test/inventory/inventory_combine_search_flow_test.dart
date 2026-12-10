@@ -21,8 +21,8 @@ import 'package:yamt/features/inventory/presentation/inventory_stock_add_page.da
 import 'package:yamt/features/inventory/presentation/models/food_pick_route_args.dart';
 import 'package:yamt/features/inventory/presentation/models/inventory_meal_food_pick.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_scaffold.dart';
-import 'package:yamt/features/product_search_hub/domain/product_search_gateway.dart';
 import 'package:yamt/features/product_search_hub/domain/product_search_hub_mode.dart';
+import 'package:yamt/features/product_search_hub/domain/product_search_hub_search_lookup_result.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
 import 'package:yamt/features/product_search_hub/presentation/product_search_hub_meal_food_flow.dart';

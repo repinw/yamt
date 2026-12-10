@@ -18,18 +18,19 @@ import 'package:yamt/features/inventory/domain/global_food_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/product_search_hub/domain/'
     'product_search_barcode_lookup_candidate.dart';
-import 'package:yamt/features/product_search_hub/domain/product_search_gateway.dart';
 import 'package:yamt/features/product_search_hub/domain/'
     'product_search_hub_exceptions.dart';
+import 'package:yamt/features/product_search_hub/domain/'
+    'product_search_hub_search_lookup_result.dart';
 
-part 'composite_product_search_adapter.g.dart';
+part 'product_search_service.g.dart';
 
 const _productSearchHubSearchLogName = 'ProductSearchHubSearchPage';
 
-/// Provides the composite search adapter as a [ProductSearchGateway].
+/// Provides the product search service.
 @riverpod
-ProductSearchGateway productSearchGateway(Ref ref) {
-  return CompositeProductSearchAdapter(
+ProductSearchService productSearchService(Ref ref) {
+  return ProductSearchService(
     offRepository: ref.watch(offProductSearchRepositoryProvider),
     globalFoodItemRepository: ref.watch(globalFoodItemRepositoryProvider),
     barcodeCandidateRepository: ref.watch(
@@ -40,9 +41,10 @@ ProductSearchGateway productSearchGateway(Ref ref) {
   );
 }
 
-/// Adapter combining Firebase global food items and Open Food Facts.
-class CompositeProductSearchAdapter implements ProductSearchGateway {
-  /// Creates a composite product search adapter.
+/// Searches products across Firebase global food items and Open Food Facts,
+/// resolves barcode candidates, and reads recently selected products.
+class ProductSearchService {
+  /// Creates a product search service.
   const new({
     required this._offRepository,
     this._globalFoodItemRepository,
@@ -59,7 +61,7 @@ class CompositeProductSearchAdapter implements ProductSearchGateway {
   /// The signed-in user, whose own catalog foods keep their rank.
   final String? _currentUserId;
 
-  @override
+  /// Searches candidate products matching [query].
   Future<ProductSearchHubSearchLookupResult> search({
     required String query,
     required int limit,
@@ -79,7 +81,11 @@ class CompositeProductSearchAdapter implements ProductSearchGateway {
     );
   }
 
-  @override
+  /// Resolves barcode candidates from learned history and Open Food Facts.
+  ///
+  /// Throws [BarcodeLookupOfflineException] when no source found a candidate
+  /// and at least one could not be reached, so a missing connection does not
+  /// read as an unknown barcode.
   Future<List<InventoryBarcodeLookupCandidate>> resolveBarcodeCandidates({
     required String barcode,
   }) async {
@@ -108,7 +114,7 @@ class CompositeProductSearchAdapter implements ProductSearchGateway {
     return candidates;
   }
 
-  @override
+  /// Reads recently selected manual products.
   Future<List<InventoryItem>> readRecentItems() async {
     final service = _recentItemsService;
     if (service == null) {

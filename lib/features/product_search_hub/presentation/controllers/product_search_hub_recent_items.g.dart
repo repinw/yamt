@@ -63,4 +63,4 @@ final class ProductSearchHubRecentItemsProvider
 }
 
 String _$productSearchHubRecentItemsHash() =>
-    r'5f02f351d2f4d96d566ea8363cce97786ee99815';
+    r'd7e605ba63a70f2d5165cd5e2d80096531104b71';

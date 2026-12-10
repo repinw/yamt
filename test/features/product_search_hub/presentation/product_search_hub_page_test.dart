@@ -40,9 +40,9 @@ import 'package:yamt/features/product_search_hub/data/'
     'food_estimate_repository.dart';
 import 'package:yamt/features/product_search_hub/domain/food_estimate.dart';
 import 'package:yamt/features/product_search_hub/domain/'
-    'product_search_gateway.dart';
-import 'package:yamt/features/product_search_hub/domain/'
     'product_search_hub_mode.dart';
+import 'package:yamt/features/product_search_hub/domain/'
+    'product_search_hub_search_lookup_result.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
