@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show SnackBar;
+import 'package:yamt/core/widgets/app_snack_bar_view.dart';
 import 'package:yamt/l10n/app_localizations_de.dart';
 
 import 'draft_harness.dart';
@@ -8,7 +8,7 @@ void main() {
   final message = AppLocalizationsDe().receiptReviewProcessingFailed;
 
   void expectErrorShown(WidgetTester tester, DraftHarness h) {
-    expect(find.byType(SnackBar), findsOneWidget);
+    expect(find.byType(AppSnackBarView), findsOneWidget);
     expect(find.text(message), findsOneWidget);
     expect(h.anyRowLoading, findsNothing);
     expect(h.hintLoading, findsNothing);

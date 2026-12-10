@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/widgets/app_snack_bar_view.dart';
 import 'package:yamt/features/scanner/domain/models/receipt_line_item.dart';
 import 'package:yamt/features/scanner/domain/models/scanned_receipt.dart';
 import 'package:yamt/features/scanner/presentation/flow/receipt_scan_flow_coordinator.dart';
@@ -165,9 +166,10 @@ void main() {
         tester,
         builder: (context, ref) => ElevatedButton(
           onPressed: () async {
-            await ref
-                .read(receiptScanFlowCoordinatorProvider)
-                .processFilePaths(context, ['/tmp/broken.png']);
+            await ref.read(receiptScanFlowCoordinatorProvider).processFilePaths(
+              context,
+              ['/tmp/broken.png'],
+            );
           },
           child: const Text('Broken'),
         ),
@@ -184,11 +186,8 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.byType(SnackBar), findsNothing);
-      expect(
-        find.text('Beleg konnte nicht verarbeitet werden.'),
-        findsNothing,
-      );
+      expect(find.byType(AppSnackBarView), findsNothing);
+      expect(find.text('Beleg konnte nicht verarbeitet werden.'), findsNothing);
       expect(find.textContaining('Parsing failed'), findsNothing);
     });
 
@@ -200,9 +199,10 @@ void main() {
         tester,
         builder: (context, ref) => ElevatedButton(
           onPressed: () async {
-            await ref
-                .read(receiptScanFlowCoordinatorProvider)
-                .processFilePaths(context, ['/tmp/receipt.jpg']);
+            await ref.read(receiptScanFlowCoordinatorProvider).processFilePaths(
+              context,
+              ['/tmp/receipt.jpg'],
+            );
           },
           child: const Text('Scan'),
         ),
