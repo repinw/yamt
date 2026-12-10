@@ -102,4 +102,57 @@ void main() {
       );
     },
   );
+
+  group('reAddSavedShoppingItem', () {
+    ShoppingListItem saved({
+      bool archived = false,
+      bool done = false,
+      int days = 0,
+      int quantity = 3,
+    }) => ShoppingListItem(
+      id: 'milk',
+      name: 'Milk',
+      normalizedName: 'milk',
+      normalizedBrand: '',
+      quantity: quantity,
+      estimatedUnitPrice: 2,
+      isArchived: archived,
+      isDone: done,
+      repeatEveryDays: days,
+      repeatQuantity: 2,
+    );
+
+    test('an open item stays unchanged', () {
+      final open = saved();
+      expect(reAddSavedShoppingItem(open, quantity: 9), same(open));
+    });
+
+    test('an archived item with a repeat returns with the repeat quantity', () {
+      final back = reAddSavedShoppingItem(saved(archived: true, days: 7));
+      expect(back.quantity, 2);
+      expect(back.isArchived, isFalse);
+      expect(back.isDone, isFalse);
+    });
+
+    test('an archived item without a repeat returns with quantity 1', () {
+      final back = reAddSavedShoppingItem(saved(archived: true));
+      expect(back.quantity, 1);
+      expect(back.isArchived, isFalse);
+    });
+
+    test('an explicit quantity wins', () {
+      final back = reAddSavedShoppingItem(
+        saved(archived: true, days: 7),
+        quantity: 5,
+      );
+      expect(back.quantity, 5);
+    });
+
+    test('a bought item that is not archived keeps its quantity', () {
+      final back = reAddSavedShoppingItem(saved(done: true));
+      expect(back.quantity, 3);
+      expect(back.isDone, isFalse);
+      expect(back.isArchived, isFalse);
+    });
+  });
 }
