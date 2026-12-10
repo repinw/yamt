@@ -1195,7 +1195,7 @@ void main() {
       totalCarbs: 36,
       totalFat: 2,
     );
-    final combined = DiaryMealEntry(
+    const combined = DiaryMealEntry(
       id: 'combined-1',
       mealType: MealType.lunch,
       name: 'Bread + Gouda',
@@ -1207,7 +1207,14 @@ void main() {
       consumedUnit: ConsumedUnit.grams,
       combinedFoods: [
         food,
-        food.copyWith(name: 'Gouda', amountLabel: '60 g', totalKcal: 217),
+        CalorieEntryBundleComponent(
+          name: 'Gouda',
+          amountLabel: '60 g',
+          totalKcal: 217,
+          totalProtein: 6,
+          totalCarbs: 36,
+          totalFat: 2,
+        ),
       ],
     );
 
