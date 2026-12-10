@@ -4,10 +4,9 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
-import 'package:yamt/features/diary/application/diary_plan_days_provider.dart';
+import 'package:yamt/features/calories/application/diary_plan_days_provider.dart';
+import 'package:yamt/features/calories/presentation/widgets/diary_calendar_day_cell.dart';
 import 'package:yamt/features/diary/domain/diary_calendar_bounds.dart';
-import 'package:yamt/features/diary/presentation/widgets/'
-    'diary_calendar_overview_sheet/diary_calendar_month_grid.dart';
 import 'package:yamt/features/diary/presentation/widgets/'
     'diary_calendar_overview_sheet/diary_calendar_overview_sheet.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -32,7 +31,10 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          diaryPlanDaysProvider(bounds).overrideWith((ref) async => planDays),
+          diaryPlanDaysProvider(
+            bounds.earliestDay,
+            bounds.latestDay,
+          ).overrideWith((ref) async => planDays),
         ],
         child: MaterialApp(
           locale: const Locale('de'),
@@ -129,7 +131,7 @@ void main() {
 
     Color? dotColor(DateTime day) {
       final dot = find.descendant(
-        of: find.byKey(DiaryCalendarMonthGrid.dotKey(day)),
+        of: find.byKey(DiaryCalendarDayCell.dotKey(day)),
         matching: find.byType(DecoratedBox),
       );
       if (dot.evaluate().isEmpty) {

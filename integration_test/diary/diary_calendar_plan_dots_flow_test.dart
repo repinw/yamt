@@ -7,9 +7,8 @@ import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/features/calories/application/calorie_overview_revision_provider.dart';
 import 'package:yamt/features/calories/data/planned_entry_repository.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
+import 'package:yamt/features/calories/presentation/widgets/diary_calendar_day_cell.dart';
 import 'package:yamt/features/diary/domain/diary_calendar_bounds.dart';
-import 'package:yamt/features/diary/presentation/widgets/'
-    'diary_calendar_overview_sheet/diary_calendar_month_grid.dart';
 import 'package:yamt/features/diary/presentation/widgets/'
     'diary_calendar_overview_sheet/diary_calendar_overview_sheet.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -89,8 +88,8 @@ void main() {
     await tester.tap(find.byKey(_openButtonKey));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(DiaryCalendarMonthGrid.dotKey(overdue)), findsOneWidget);
-    expect(find.byKey(DiaryCalendarMonthGrid.dotKey(upcoming)), findsOneWidget);
+    expect(find.byKey(DiaryCalendarDayCell.dotKey(overdue)), findsOneWidget);
+    expect(find.byKey(DiaryCalendarDayCell.dotKey(upcoming)), findsOneWidget);
 
     await plans.savePlannedEntry(_plan('later', later));
     container.read(calorieOverviewRevisionProvider.notifier).markChanged();
@@ -98,7 +97,7 @@ void main() {
     await tester.tap(find.byKey(DiaryCalendarOverviewKeys.nextMonth));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(DiaryCalendarMonthGrid.dotKey(later)), findsOneWidget);
+    expect(find.byKey(DiaryCalendarDayCell.dotKey(later)), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

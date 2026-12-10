@@ -47,6 +47,9 @@ changes.
 - Plans: food the signed-in user plans to eat on a later day, stored
   encrypted apart from the calorie entries so no sum counts them, and the
   actions that save and delete them.
+- The plan days grid: `diaryPlanDaysProvider`
+  (`application/diary_plan_days_provider.dart`) gives the days that hold open
+  plans, for the calendar dots and the plan days grid.
 - `calorieEntryDayChange`: a write outside Calories, such as a delete with
   its stock, reports the entry's day. Calories then refreshes the diary
   overview and marks the weekly check-ins from that day as stale.
@@ -83,6 +86,14 @@ changes.
   mode with its limit line. Holding the diary's week card and the settings
   row open it; `WeekBalanceModeKeys` (`WeekBalanceModeKeys.menu` for the
   sheet) in `presentation/widgets/calories_page_keys.dart` names its keys.
+- `DiaryPlanDaysGrid` (`presentation/widgets/diary_plan_days_grid.dart`) is
+  the grid of the days that can be planned, from the Monday of this week to
+  the last plannable day, with a dot on days that hold plans. The caller owns
+  the picked days; `cellKey` gives the key of each day cell. Inventory's
+  "Für welche Tage?" sheet and the diary's copy sheet use it.
+  `DiaryCalendarDayCell`, `DiaryCalendarWeekdayRow` and `DiaryCalendarDayPlan`
+  (`presentation/widgets/diary_calendar_day_cell.dart`) are its day cell,
+  weekday row and plan dot, which the diary's calendar overview uses too.
 - Calorie entry editors, goal dialogs, calculator sheets, the consumed-unit
   labels, and the debug menu section of the Home side menu.
 - `showCalorieEntryEditor` opens the new-entry editor on the root navigator.

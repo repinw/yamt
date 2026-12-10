@@ -3,8 +3,8 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/domain/local_day_window.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
 import 'package:yamt/core/preferences/preference_key.dart';
+import 'package:yamt/features/calories/application/diary_plan_days_provider.dart';
 import 'package:yamt/features/calories/domain/diary_day_window.dart';
-import 'package:yamt/features/diary/application/diary_plan_days_provider.dart';
 import 'package:yamt/features/diary/application/diary_plan_start_day_provider.dart';
 import 'package:yamt/features/diary/domain/diary_calendar_bounds.dart';
 
@@ -30,11 +30,7 @@ AsyncValue<List<DateTime>> diaryOverduePlanDays(Ref ref, DateTime today) {
     return const AsyncData([]);
   }
   return ref
-      .watch(
-        diaryPlanDaysProvider(
-          DiaryCalendarBounds(earliestDay: earliest, latestDay: latest),
-        ),
-      )
+      .watch(diaryPlanDaysProvider(earliest, latest))
       .whenData((planned) => planned.sorted((a, b) => a.compareTo(b)));
 }
 

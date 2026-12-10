@@ -7,7 +7,7 @@ import 'package:yamt/core/utils/date_utils.dart';
 import 'package:yamt/core/widgets/app_section_header.dart';
 import 'package:yamt/core/widgets/app_selection_list_tiles.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
-import 'package:yamt/features/diary/presentation/widgets/diary_plan_days_grid.dart';
+import 'package:yamt/features/calories/presentation/widgets/diary_plan_days_grid.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// The days picked in the [showDiaryMealCopySheet] and the foods to plan
