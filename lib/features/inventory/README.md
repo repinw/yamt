@@ -313,6 +313,9 @@ already documented as a reusable presentation surface.
 - `InventoryPage.openMealId`: the Vorrat meal whose page opens once the meals
   are loaded, once per id. The route `AppRoutes.homeInventoryMealPath` sets it
   through the query parameter `?meal=<id>`; "Jetzt essen" of the cooking uses it.
+- `InventoryPage.header`: a notice at the top of the stock list, below the home
+  shell chrome. The home shell route passes the scanner's
+  `ReceiptDraftResumeHint` for unfinished receipts; Inventory does not know it.
 - `presentation/prepared_meal_eat_flow.dart`: `PreparedMealEatFlow.eat` opens
   the eat sheet for a prepared meal and logs the eaten portions as one bundle
   entry.

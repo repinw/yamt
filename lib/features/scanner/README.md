@@ -9,6 +9,63 @@ and the interactive receipt review flow.
 - Parsing receipt photos and PDFs into structured receipt models (`ScannedReceipt`, `ReceiptLineItem`) with the Firebase AI server prompt template `receipt-parse-template` (`ReceiptAiRepository`).
 - Interactive receipt review flow, item editing, status management, price adjustments, and review state (`ReceiptReviewController`).
 - Flow coordination and UI transitions (`ReceiptScanFlowCoordinator`).
+- Receipt drafts: every receipt becomes a draft on the phone before the analysis (`ReceiptDraftRepository`, provided by `receiptDraftRepositoryProvider`; `receiptDraftsProvider` follows the signed-in account). The draft keeps its own copy of the photos or PDF, the analysis result, and every review change. Drafts never leave the phone and show only for the account that made them.
+- The draft flow: resume, analyze again, and discard (`ReceiptDraftFlow`). Discard asks first, and after a partial save it also asks whether the saved Vorrat items stay.
+- The resume hint for unfinished receipts (`ReceiptDraftResumeHint`), which the Vorrat page shows at its top.
+- The repeatable save: a retry after a failed or partial save writes no line twice.
+
+## Draft Storage
+
+`ReceiptDraftRepository` (`data/receipt_draft_repository.dart`) is one concrete
+class. `receiptDraftRepositoryProvider` throws unless it is overridden;
+`main.dart` overrides it with a directory under the app documents. It keeps
+one directory per draft under a root directory:
+`<uid>/<takenAt in microseconds>_<draft id>/`. `ReceiptDraftDirectory`
+(`data/receipt_draft_directory.dart`) holds the layout and the parsing. A new
+draft is written under a `.tmp` name and renamed when complete.
+
+- `page_<index><extension>`: the draft's own copies of the photos or the PDF.
+  Account, time and page order come from these names alone, so a draft whose
+  other files cannot be read still lists with its photos (`unreadable`).
+- `receipt.json`: the analysis result with the review changes.
+- `saved_lines.json`: the lines whose Vorrat item a save wrote.
+- `alias_lines.json`: the lines whose alias a save wrote. The two markers are
+  set separately, so a retry after an alias failure writes only aliases.
+- `finished`: an empty file that ends the draft after a successful save. The
+  photos stay.
+
+Only `discard` deletes a draft and its files: it renames the directory to
+`.trash`, then deletes it. Leftover `.tmp` and `.trash` directories are swept
+on first use.
+
+## Draft Flow
+
+1. A camera, file, or shared receipt is copied into a new draft before the
+   analysis starts.
+2. Each analysis run is tagged (`beginAnalysis`, then
+   `saveAnalysis(draftId, run, ...)`); the result of a run that a newer run
+   replaced is dropped. A failed or cancelled analysis leaves the draft;
+   "Erneut analysieren" uses the kept photos.
+3. Every change in the review (`ReceiptReviewController`) is saved into the
+   draft at once. "Fortsetzen" opens the review with that state and requests
+   no new analysis.
+4. A save needs a draft and writes line by line. The Vorrat item of a line has
+   the id `receiptItemId(draftId, lineId)` (`domain/receipt_item_id.dart`, UUID
+   v5), so a retry finds the item it wrote before. The gateway marks each line
+   in `saved_lines.json` and, after its alias, in `alias_lines.json`; a retry
+   skips marked work and never overwrites the item of a line that is already in
+   the Vorrat. `removeSavedLines` throws when the Vorrat refuses.
+5. The review state has `saveFailed` and `openItemsBlockSave`; the page shows
+   the texts, the state holds no error text.
+6. A successful save calls `finish`: no hint any more, the files stay.
+
+## Resume Hint
+
+`ReceiptDraftResumeHint` is the `header` of the Vorrat page (wired in
+`home_shell_routes.dart`). One draft shows store and date with "Fortsetzen" and
+"Verwerfen". A draft without an analysis result or one that cannot be read
+shows "Erneut analysieren" and "Verwerfen". Several drafts show as one line
+that opens a list. When the list cannot be loaded, the hint shows an error line.
 
 ## Does Not Own
 

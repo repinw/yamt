@@ -872,6 +872,30 @@ and feature description docs. This is product-facing; architecture rules stay in
 - Candidate selection and manual product search from receipt items.
 - Receipt price summary for total, savable items, and excluded lines.
 - Save reviewed receipt items into inventory.
+- Every receipt is saved as a draft on the phone before the analysis starts,
+  whether it comes from the camera, a file, or a share. The draft keeps the
+  photos or PDF, the analysis result, and every change in the review. Nothing
+  disappears by itself: a failed or cancelled analysis, a closed app, or a
+  restart leaves the draft.
+- An unfinished receipt shows as a hint at the top of the Vorrat, not at app
+  start. With one draft it names store and date and offers "Fortsetzen" and
+  "Verwerfen". "Fortsetzen" brings back the exact review state without a new
+  analysis. A receipt without an analysis result reads "Beleg vom 09.12.,
+  14:30 noch nicht analysiert" and offers "Erneut analysieren" with the kept
+  photos, and "Verwerfen". A draft that can no longer be read offers the same.
+- Several unfinished receipts show as one line "N Belege noch nicht fertig"
+  that opens a list; each can be resumed or discarded on its own.
+- "Verwerfen" asks before it deletes the draft and its photos. After a partial
+  save it also asks whether the items already saved stay in the Vorrat.
+- A failed save keeps the draft and the review open with an error and a retry.
+  Saving again writes no item twice and leaves changes to already saved items
+  alone.
+- When the unfinished receipts cannot be loaded, the Vorrat hint shows an
+  error line.
+- After a successful save the receipt is no longer unfinished, but its photos
+  stay on the phone.
+- Drafts and their photos stay on the phone, never in the account, and show
+  only for the account that made them.
 
 ## Product Search And Manual Add
 
