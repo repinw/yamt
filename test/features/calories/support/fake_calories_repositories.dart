@@ -46,6 +46,10 @@ class FakeCalorieLogRepository implements CalorieLogRepositoryContract {
   /// The start day of every [readEntriesInRange] call, in order.
   final List<DateTime> readEntriesInRangeStarts = <DateTime>[];
 
+  /// When set, replaces the stream of [watchEntriesFrom].
+  Stream<List<CalorieEntry>> Function(DateTime startInclusive)?
+  onWatchEntriesFrom;
+
   List<CalorieEntry> get entries => List<CalorieEntry>.unmodifiable(_entries);
 
   @override
@@ -87,6 +91,8 @@ class FakeCalorieLogRepository implements CalorieLogRepositoryContract {
 
   @override
   Stream<List<CalorieEntry>> watchEntriesFrom(DateTime startInclusive) {
+    final override = onWatchEntriesFrom;
+    if (override != null) return override(startInclusive);
     final start = _normalize(startInclusive);
     watchEntriesFromStarts.add(start);
     List<CalorieEntry> current() => [
