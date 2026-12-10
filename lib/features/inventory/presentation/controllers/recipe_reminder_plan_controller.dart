@@ -3,8 +3,8 @@ import 'dart:developer' show log;
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/features/calories/data/planned_entry_repository.dart';
+import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/application/inventory_plan_demand_provider.dart';
-import 'package:yamt/features/inventory/application/inventory_quick_eat_data_providers.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_reminder_plan_service.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 
@@ -65,10 +65,7 @@ class RecipeReminderPlanController extends _$RecipeReminderPlanController {
   Future<void> _refresh(List<PreparedMeal> templates) async {
     try {
       // Listened, so neither auto-dispose provider goes away while it runs.
-      final items = ref.listen(
-        inventoryQuickEatItemsProvider.future,
-        (_, _) {},
-      );
+      final items = ref.listen(inventoryItemsProvider.future, (_, _) {});
       final service = ref.listen(
         preparedMealReminderPlanServiceProvider,
         (_, _) {},

@@ -10,9 +10,9 @@ import 'package:yamt/core/data/payload_cipher.dart';
 import 'package:yamt/core/domain/app_update_status.dart';
 import 'package:yamt/core/provider/session_shutdown_controller.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_snapshots_migration.dart';
+import 'package:yamt/features/inventory/application/prepared_meals.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_repository.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_template_repository.dart';
-import 'package:yamt/features/inventory/presentation/controllers/prepared_meals_controller.dart';
 
 import '../../../support/prepared_meal_test_data.dart';
 
@@ -206,11 +206,11 @@ final List<_Kind> _kinds = [
     label: 'meal',
     collection: 'prepared_meals',
     start: (container) async {
-      container.listen(preparedMealsControllerProvider, (_, _) {});
-      await container.read(preparedMealsControllerProvider.future);
+      container.listen(preparedMealsProvider, (_, _) {});
+      await container.read(preparedMealsProvider.future);
     },
     count: (container) async =>
-        (await container.read(preparedMealsControllerProvider.future)).length,
+        (await container.read(preparedMealsProvider.future)).length,
     overrides: (store) => [
       preparedMealRepositoryProvider.overrideWithValue(
         FirestorePreparedMealRepository(
@@ -229,8 +229,8 @@ final List<_Kind> _kinds = [
       updateCalls: calls,
     ),
     rebuild: (container) async {
-      container.invalidate(preparedMealsControllerProvider);
-      await container.read(preparedMealsControllerProvider.future);
+      container.invalidate(preparedMealsProvider);
+      await container.read(preparedMealsProvider.future);
     },
     delete: (w, id) async {
       await FirestorePreparedMealStore(

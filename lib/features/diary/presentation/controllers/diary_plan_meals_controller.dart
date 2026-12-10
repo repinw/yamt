@@ -1,6 +1,6 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_day_dashboard_controller.dart';
-import 'package:yamt/features/inventory/application/inventory_quick_eat_data_providers.dart';
+import 'package:yamt/features/inventory/application/prepared_meals.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 
 part 'diary_plan_meals_controller.g.dart';
@@ -20,8 +20,7 @@ Map<String, PreparedMeal> diaryPlanMeals(Ref ref, DateTime day) {
   }
   final meals = {
     for (final meal
-        in ref.watch(inventoryQuickEatMealsProvider).value ??
-            const <PreparedMeal>[])
+        in ref.watch(preparedMealsProvider).value ?? const <PreparedMeal>[])
       meal.id: meal,
   };
   return {

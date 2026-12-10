@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
+import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/domain/food_estimate.dart';
 import 'package:yamt/features/inventory/domain/food_estimate_level_change.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
@@ -133,7 +134,7 @@ class _EatFoodEstimateHeaderState extends ConsumerState<EatFoodEstimateHeader> {
     }
     // The written item carries the newest stock.
     final written = findInventoryItem(
-      ref.read(inventoryItemsControllerProvider).value ?? const [],
+      ref.read(inventoryItemsProvider).value ?? const [],
       item.id,
     );
     widget.onSaved(written ?? item.withFoodEstimateLevel(level));

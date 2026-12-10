@@ -2,9 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/features/inventory/application/prepared_meals.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
-import 'package:yamt/features/inventory/presentation/controllers/'
-    'prepared_meals_controller.dart';
 import 'package:yamt/features/inventory/presentation/prepared_meal_detail_flow.dart';
 import 'package:yamt/features/inventory/presentation/widgets/inventory_page/'
     'inventory_page_content.dart';
@@ -68,7 +67,7 @@ class _InventoryPageState extends ConsumerState<InventoryPage> {
     _mealWait?.close();
     var found = false;
     late final ProviderSubscription<AsyncValue<List<PreparedMeal>>> wait;
-    wait = ref.listenManual(preparedMealsControllerProvider, (_, meals) {
+    wait = ref.listenManual(preparedMealsProvider, (_, meals) {
       final meal = meals.value?.where((meal) => meal.id == id).firstOrNull;
       if (found || meal == null) return;
       found = true;

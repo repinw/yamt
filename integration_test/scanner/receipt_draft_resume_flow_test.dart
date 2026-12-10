@@ -85,9 +85,7 @@ Widget _app(InMemoryDraftStore drafts, {ScriptedReceiptAi? ai}) {
       appRouterProvider.overrideWithValue(router),
       navigatorKeyProvider.overrideWithValue(navigatorKey),
       firebaseAuthProvider.overrideWithValue(FakeUserChangesAuth('u1')),
-      receiptAiRepositoryProvider.overrideWithValue(
-        ai ?? ScriptedReceiptAi(),
-      ),
+      receiptAiRepositoryProvider.overrideWithValue(ai ?? ScriptedReceiptAi()),
       clockProvider.overrideWithValue(() => DateTime(2026, 12, 9, 20)),
       authStateChangesProvider.overrideWith(
         (ref) => Stream.value(FakeSignedInUser('u1')),

@@ -2,7 +2,7 @@ import 'dart:math' show max;
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/features/cookbook_new/domain/recipe_ingredient_row.dart';
-import 'package:yamt/features/inventory/application/inventory_quick_eat_data_providers.dart';
+import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/application/template_ingredient_unit_mapper.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/recipes/application/cook_run_providers.dart';
@@ -87,8 +87,7 @@ Map<int, RecipeLineState>? recipeLineStates(Ref ref, String recipeId) {
   }
   final items = {
     for (final item
-        in ref.watch(inventoryQuickEatItemsProvider).value ??
-            const <InventoryItem>[])
+        in ref.watch(inventoryItemsProvider).value ?? const <InventoryItem>[])
       item.id: item,
   };
   final reserved =

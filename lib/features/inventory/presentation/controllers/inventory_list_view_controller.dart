@@ -4,11 +4,9 @@ import 'dart:developer';
 import 'package:meta/meta.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
+import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/application/inventory_plan_demand_provider.dart';
-import 'package:yamt/features/inventory/presentation/controllers/'
-    'inventory_items_controller.dart';
-import 'package:yamt/features/inventory/presentation/controllers/'
-    'prepared_meals_controller.dart';
+import 'package:yamt/features/inventory/application/prepared_meals.dart';
 import 'package:yamt/features/inventory/presentation/models/'
     'inventory_item_sort_mode.dart';
 import 'package:yamt/features/inventory/presentation/models/'
@@ -119,8 +117,8 @@ class InventoryListViewController extends _$InventoryListViewController {
 @riverpod
 Future<InventoryListContent> inventoryListContent(Ref ref) async {
   final view = ref.watch(inventoryListViewControllerProvider);
-  final items = ref.watch(inventoryItemsControllerProvider.future);
-  final meals = ref.watch(preparedMealsControllerProvider.future);
+  final items = ref.watch(inventoryItemsProvider.future);
+  final meals = ref.watch(preparedMealsProvider.future);
   // The list does not wait for the plans; the chip fills in once they load.
   final demand = ref.watch(openPlanDemandProvider).value;
   final planned = {

@@ -4,11 +4,13 @@ import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/features/calories/data/planned_entry_repository.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
+import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/application/inventory_plan_demand_provider.dart';
-import 'package:yamt/features/inventory/application/inventory_quick_eat_data_providers.dart';
+import 'package:yamt/features/inventory/application/prepared_meals.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/recipes/application/cook_run_providers.dart';
 
+import '../../../helpers/fake_vorrat_lists.dart';
 import '../../calories/support/fake_planned_entry_repository.dart';
 
 CalorieEntry _plan(String id, DateTime loggedAt) => CalorieEntry.create(
@@ -43,11 +45,11 @@ ProviderContainer _container(Stream<Map<String, int>> reservations) {
   final container = ProviderContainer(
     overrides: [
       clockProvider.overrideWithValue(() => DateTime(2026, 10, 7, 9)),
-      inventoryQuickEatItemsProvider.overrideWith(
-        (ref) => Stream.value([_oats()]),
+      inventoryItemsProvider.overrideWith(
+        () => FakeInventoryItems(Stream.value([_oats()])),
       ),
-      inventoryQuickEatMealsProvider.overrideWith(
-        (ref) => Stream.value(const []),
+      preparedMealsProvider.overrideWith(
+        () => FakePreparedMeals(Stream.value(const [])),
       ),
       plannedEntryRepositoryProvider.overrideWithValue(
         FakePlannedEntryRepository(
@@ -107,11 +109,11 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         clockProvider.overrideWithValue(() => DateTime(2026, 10, 7, 9)),
-        inventoryQuickEatItemsProvider.overrideWith(
-          (ref) => Stream.value([oats]),
+        inventoryItemsProvider.overrideWith(
+          () => FakeInventoryItems(Stream.value([oats])),
         ),
-        inventoryQuickEatMealsProvider.overrideWith(
-          (ref) => Stream.value(const []),
+        preparedMealsProvider.overrideWith(
+          () => FakePreparedMeals(Stream.value(const [])),
         ),
         plannedEntryRepositoryProvider.overrideWithValue(
           FakePlannedEntryRepository(

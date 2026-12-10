@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/data/global_barcode_candidate_repository.dart';
 import 'package:yamt/features/inventory/data/global_food_item_repository.dart';
 import 'package:yamt/features/inventory/data/'
@@ -181,10 +182,9 @@ const _testActor = InventoryActivityActor(
 ProviderSubscription<AsyncValue<List<InventoryItem>>> _keepControllerAlive(
   ProviderContainer container,
 ) {
-  return container.listen(
-    inventoryItemsControllerProvider,
-    (previous, next) {},
-  );
+  // The writer keeps the undo state; the list is what the tests read.
+  container.listen(inventoryItemsControllerProvider, (previous, next) {});
+  return container.listen(inventoryItemsProvider, (previous, next) {});
 }
 
 ProviderContainer _controllerContainer({
@@ -273,7 +273,7 @@ void main() {
       final subscription = _keepControllerAlive(container);
       addTearDown(subscription.close);
 
-      await container.read(inventoryItemsControllerProvider.future);
+      await container.read(inventoryItemsProvider.future);
       final addedItem = _item(id: 'a', name: 'Oat Milk');
 
       final saved = await container
@@ -282,10 +282,9 @@ void main() {
 
       expect(saved, isTrue);
       expect(repository.appendHistory.single, <InventoryItem>[addedItem]);
-      expect(
-        container.read(inventoryItemsControllerProvider).value,
-        <InventoryItem>[addedItem],
-      );
+      expect(container.read(inventoryItemsProvider).value, <InventoryItem>[
+        addedItem,
+      ]);
       expect(
         activityRepository.events.single.type,
         InventoryActivityEventType.itemAdded,
@@ -317,7 +316,7 @@ void main() {
       final subscription = _keepControllerAlive(container);
       addTearDown(subscription.close);
 
-      await container.read(inventoryItemsControllerProvider.future);
+      await container.read(inventoryItemsProvider.future);
       final deleted = await container
           .read(inventoryItemsControllerProvider.notifier)
           .deleteItem('empty');
@@ -356,7 +355,7 @@ void main() {
     final subscription = _keepControllerAlive(container);
     addTearDown(subscription.close);
 
-    await container.read(inventoryItemsControllerProvider.future);
+    await container.read(inventoryItemsProvider.future);
     final result = await container
         .read(inventoryItemsControllerProvider.notifier)
         .eatItemDetailed(
@@ -393,7 +392,7 @@ void main() {
     final subscription = _keepControllerAlive(container);
     addTearDown(subscription.close);
 
-    await container.read(inventoryItemsControllerProvider.future);
+    await container.read(inventoryItemsProvider.future);
     final result = await container
         .read(inventoryItemsControllerProvider.notifier)
         .throwAwayItemDetailed('a', 200, InventoryDiscardReason.spoiled);
@@ -426,7 +425,7 @@ void main() {
     final subscription = _keepControllerAlive(container);
     addTearDown(subscription.close);
 
-    await container.read(inventoryItemsControllerProvider.future);
+    await container.read(inventoryItemsProvider.future);
     final restored = await container
         .read(inventoryItemsControllerProvider.notifier)
         .restoreConsumedItems({'a': 100});
@@ -459,7 +458,7 @@ void main() {
     final subscription = _keepControllerAlive(container);
     addTearDown(subscription.close);
 
-    await container.read(inventoryItemsControllerProvider.future);
+    await container.read(inventoryItemsProvider.future);
     final savesBefore = repository.saveHistory.length;
     final restored = await container
         .read(inventoryItemsControllerProvider.notifier)
@@ -495,7 +494,7 @@ void main() {
       final subscription = _keepControllerAlive(container);
       addTearDown(subscription.close);
 
-      await container.read(inventoryItemsControllerProvider.future);
+      await container.read(inventoryItemsProvider.future);
       final savesBefore = repository.saveHistory.length;
       final restored = await container
           .read(inventoryItemsControllerProvider.notifier)
@@ -521,7 +520,7 @@ void main() {
     final subscription = _keepControllerAlive(container);
     addTearDown(subscription.close);
 
-    await container.read(inventoryItemsControllerProvider.future);
+    await container.read(inventoryItemsProvider.future);
     final replacement = _item(id: 'a', name: 'Oat Drink', quantity: 2);
 
     final saved = await container
@@ -529,7 +528,7 @@ void main() {
         .addItem(replacement);
 
     expect(saved, isTrue);
-    final items = container.read(inventoryItemsControllerProvider).value;
+    final items = container.read(inventoryItemsProvider).value;
     expect(items, hasLength(1));
     expect(items?.single, replacement);
   });
@@ -555,7 +554,7 @@ void main() {
       final subscription = _keepControllerAlive(container);
       addTearDown(subscription.close);
 
-      await container.read(inventoryItemsControllerProvider.future);
+      await container.read(inventoryItemsProvider.future);
       final addedItem = _item(id: 'b', name: 'Oat Milk');
 
       final saved = await container
@@ -564,10 +563,9 @@ void main() {
 
       expect(saved, isFalse);
       expect(repository.appendHistory.single, <InventoryItem>[addedItem]);
-      expect(
-        container.read(inventoryItemsControllerProvider).value,
-        <InventoryItem>[existingItem],
-      );
+      expect(container.read(inventoryItemsProvider).value, <InventoryItem>[
+        existingItem,
+      ]);
     },
   );
 
@@ -590,7 +588,7 @@ void main() {
     final subscription = _keepControllerAlive(container);
     addTearDown(subscription.close);
 
-    await container.read(inventoryItemsControllerProvider.future);
+    await container.read(inventoryItemsProvider.future);
     final addedItem = _item(id: 'b', name: 'Oat Milk');
 
     final saved = await container
@@ -599,10 +597,9 @@ void main() {
 
     expect(saved, isFalse);
     expect(repository.appendHistory.single, <InventoryItem>[addedItem]);
-    expect(
-      container.read(inventoryItemsControllerProvider).value,
-      <InventoryItem>[existingItem],
-    );
+    expect(container.read(inventoryItemsProvider).value, <InventoryItem>[
+      existingItem,
+    ]);
   });
 
   test(
@@ -683,7 +680,7 @@ void main() {
     final subscription = _keepControllerAlive(container);
     addTearDown(subscription.close);
 
-    await container.read(inventoryItemsControllerProvider.future);
+    await container.read(inventoryItemsProvider.future);
     final updated = original
         .copyWith(name: 'Edited Milk', storeName: 'Edited Store')
         .withDerivedAmount(weight: '500g', quantity: 2);
@@ -693,10 +690,10 @@ void main() {
         .updateItem(updated);
 
     expect(saved, isTrue);
-    expect(
-      container.read(inventoryItemsControllerProvider).value,
-      <InventoryItem>[updated, untouched],
-    );
+    expect(container.read(inventoryItemsProvider).value, <InventoryItem>[
+      updated,
+      untouched,
+    ]);
     expect(await repository.readAll(), <InventoryItem>[updated, untouched]);
   });
 
@@ -720,7 +717,7 @@ void main() {
     final subscription = _keepControllerAlive(container);
     addTearDown(subscription.close);
 
-    await container.read(inventoryItemsControllerProvider.future);
+    await container.read(inventoryItemsProvider.future);
     final editorResult = original
         .copyWith(name: 'Edited Milk', initialQuantity: original.quantity)
         .withDerivedAmount(
@@ -733,10 +730,9 @@ void main() {
         .updateItem(editorResult);
 
     expect(saved, isFalse);
-    expect(
-      container.read(inventoryItemsControllerProvider).value,
-      <InventoryItem>[original],
-    );
+    expect(container.read(inventoryItemsProvider).value, <InventoryItem>[
+      original,
+    ]);
     expect(await repository.readAll(), <InventoryItem>[original]);
   });
 
@@ -781,7 +777,7 @@ void main() {
     addTearDown(container.dispose);
     final subscription = _keepControllerAlive(container);
     addTearDown(subscription.close);
-    await container.read(inventoryItemsControllerProvider.future);
+    await container.read(inventoryItemsProvider.future);
 
     final saved = await container
         .read(inventoryItemsControllerProvider.notifier)
@@ -797,7 +793,7 @@ void main() {
     expect(stored.nutrition?.per100Kcal, closeTo(150, 0.001));
     expect(stored.productSnapshot.aiEstimate?.level, FoodEstimateLevel.rich);
     expect(stored.productSnapshot.aiEstimate?.photoUrls, [original.imageUrl]);
-    expect(container.read(inventoryItemsControllerProvider).value, [stored]);
+    expect(container.read(inventoryItemsProvider).value, [stored]);
   });
 
   test('updateItem rejects fully consumed items', () async {
@@ -820,7 +816,7 @@ void main() {
     final subscription = _keepControllerAlive(container);
     addTearDown(subscription.close);
 
-    await container.read(inventoryItemsControllerProvider.future);
+    await container.read(inventoryItemsProvider.future);
     final editorResult = original.copyWith(
       name: 'Edited Milk',
       quantity: 1,
@@ -832,10 +828,9 @@ void main() {
         .updateItem(editorResult);
 
     expect(saved, isFalse);
-    expect(
-      container.read(inventoryItemsControllerProvider).value,
-      <InventoryItem>[original],
-    );
+    expect(container.read(inventoryItemsProvider).value, <InventoryItem>[
+      original,
+    ]);
     expect(await repository.readAll(), <InventoryItem>[original]);
   });
 
@@ -855,17 +850,16 @@ void main() {
     final subscription = _keepControllerAlive(container);
     addTearDown(subscription.close);
 
-    await container.read(inventoryItemsControllerProvider.future);
+    await container.read(inventoryItemsProvider.future);
 
     final saved = await container
         .read(inventoryItemsControllerProvider.notifier)
         .updateItem(_item(id: 'missing', name: 'Missing'));
 
     expect(saved, isFalse);
-    expect(
-      container.read(inventoryItemsControllerProvider).value,
-      <InventoryItem>[existingItem],
-    );
+    expect(container.read(inventoryItemsProvider).value, <InventoryItem>[
+      existingItem,
+    ]);
     expect(await repository.readAll(), <InventoryItem>[existingItem]);
   });
 
@@ -886,7 +880,7 @@ void main() {
       final subscription = _keepControllerAlive(container);
       addTearDown(subscription.close);
 
-      await container.read(inventoryItemsControllerProvider.future);
+      await container.read(inventoryItemsProvider.future);
       final pendingConsumption = await container
           .read(inventoryItemsControllerProvider.notifier)
           .stagePendingConsumption('a', 0);
@@ -920,7 +914,7 @@ void main() {
       final subscription = _keepControllerAlive(container);
       addTearDown(subscription.close);
 
-      await container.read(inventoryItemsControllerProvider.future);
+      await container.read(inventoryItemsProvider.future);
 
       final saved = await container
           .read(inventoryItemsControllerProvider.notifier)
@@ -938,7 +932,7 @@ void main() {
       expect(saved, isTrue);
       expect(globalRepository.appendedItems, hasLength(1));
 
-      final items = container.read(inventoryItemsControllerProvider).value;
+      final items = container.read(inventoryItemsProvider).value;
       expect(items, hasLength(1));
       expect(items?.single.name, 'Oat Drink');
       expect(items?.single.globalFoodItemId, 'off-4061458029995');
@@ -976,7 +970,7 @@ void main() {
     addTearDown(container.dispose);
     final subscription = _keepControllerAlive(container);
     addTearDown(subscription.close);
-    await container.read(inventoryItemsControllerProvider.future);
+    await container.read(inventoryItemsProvider.future);
 
     final saved = await container
         .read(inventoryItemsControllerProvider.notifier)
@@ -1001,7 +995,7 @@ void main() {
     expect(saved, isTrue);
     expect(globalRepository.appendedItems, isEmpty);
     expect(barcodeRepository.recordedSelections, isEmpty);
-    final item = container.read(inventoryItemsControllerProvider).value!.single;
+    final item = container.read(inventoryItemsProvider).value!.single;
     expect(item.aiEstimated, isTrue);
     expect(isPendingGlobalFoodItemId(item.globalFoodItemId), isTrue);
   });
@@ -1028,7 +1022,7 @@ void main() {
     addTearDown(container.dispose);
     final subscription = _keepControllerAlive(container);
     addTearDown(subscription.close);
-    await container.read(inventoryItemsControllerProvider.future);
+    await container.read(inventoryItemsProvider.future);
 
     final saved = await container
         .read(inventoryItemsControllerProvider.notifier)
@@ -1052,7 +1046,7 @@ void main() {
     expect(saved, isTrue);
     expect(globalRepository.appendedItems, isEmpty);
     expect(barcodeRepository.recordedSelections, isEmpty);
-    final item = container.read(inventoryItemsControllerProvider).value!.single;
+    final item = container.read(inventoryItemsProvider).value!.single;
     expect(isPendingGlobalFoodItemId(item.globalFoodItemId), isTrue);
   });
 
@@ -1076,7 +1070,7 @@ void main() {
       addTearDown(container.dispose);
       final subscription = _keepControllerAlive(container);
       addTearDown(subscription.close);
-      await container.read(inventoryItemsControllerProvider.future);
+      await container.read(inventoryItemsProvider.future);
 
       final linked = await container
           .read(inventoryItemsControllerProvider.notifier)
@@ -1135,7 +1129,7 @@ void main() {
       final subscription = _keepControllerAlive(container);
       addTearDown(subscription.close);
 
-      await container.read(inventoryItemsControllerProvider.future);
+      await container.read(inventoryItemsProvider.future);
 
       final saved = await container
           .read(inventoryItemsControllerProvider.notifier)
@@ -1149,7 +1143,7 @@ void main() {
       expect(saved, isFalse);
       expect(globalRepository.appendedItems, isEmpty);
 
-      final items = container.read(inventoryItemsControllerProvider).value;
+      final items = container.read(inventoryItemsProvider).value;
       expect(items?.single.name, 'Milk');
       expect(items?.single.globalFoodItemId, isNot('off-123'));
     },

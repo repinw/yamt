@@ -9,11 +9,7 @@ void main() {
     return h;
   }
 
-  Future<String> scan(
-    WidgetTester tester,
-    DraftHarness h,
-    String path,
-  ) async {
+  Future<String> scan(WidgetTester tester, DraftHarness h, String path) async {
     final before = h.drafts.current(h.uid).map((d) => d.id).toSet();
     h.cameraResult = [path];
     await h.tapKey(tester, DraftHarness.cameraButtonKey);

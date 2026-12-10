@@ -15,7 +15,7 @@ import 'package:yamt/features/cookbook_new/presentation/controllers/cookbook_con
 import 'package:yamt/features/cookbook_new/presentation/controllers/recipe_view_builder.dart';
 import 'package:yamt/features/cookbook_new/presentation/models/recipe_draft.dart';
 import 'package:yamt/features/cookbook_new/presentation/models/recipe_view.dart';
-import 'package:yamt/features/inventory/application/inventory_quick_eat_data_providers.dart';
+import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/application/inventory_shopping_suggestions.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_cooking_service.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_from_vorlage.dart';
@@ -149,7 +149,7 @@ class RecipeController extends _$RecipeController {
             : view.recipe.copyWith(totalPortions: view.basePortions),
         cookedPortions: view.portions,
         assignments: view.assignments,
-        items: ref.read(inventoryQuickEatItemsProvider).value ?? const [],
+        items: ref.read(inventoryItemsProvider).value ?? const [],
         parser: ref.read(templateIngredientParserProvider),
         mealType: MealType.defaultForDateTime(now()),
         loggedDay: day,
@@ -229,7 +229,7 @@ AsyncValue<RecipeView?> recipeView(
   return buildRecipeView(
     recipeId: recipeId,
     templates: ref.watch(cookbookTemplatesProvider),
-    items: ref.watch(inventoryQuickEatItemsProvider),
+    items: ref.watch(inventoryItemsProvider),
     parser: ref.watch(templateIngredientParserProvider),
     localeCode: localeCode,
     portions: portions,

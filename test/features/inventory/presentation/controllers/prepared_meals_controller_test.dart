@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/calories/data/calorie_log_repository.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_reminder_plan_service.dart';
+import 'package:yamt/features/inventory/application/prepared_meals.dart';
 import 'package:yamt/features/inventory/data/'
     'inventory_activity_event_repository.dart';
 import 'package:yamt/features/inventory/data/'
@@ -213,24 +214,23 @@ const _testActor = InventoryActivityActor(
 ProviderSubscription<AsyncValue<List<PreparedMeal>>> _keepControllerAlive(
   ProviderContainer container,
 ) {
-  return container.listen(preparedMealsControllerProvider, (previous, next) {});
+  // The writer keeps the undo state; the list is what the tests read.
+  container.listen(preparedMealsControllerProvider, (previous, next) {});
+  return container.listen(preparedMealsProvider, (previous, next) {});
 }
 
 Future<void> _waitForMeals(
   ProviderContainer container,
   bool Function(List<PreparedMeal> meals) predicate,
 ) async {
-  final currentMeals = container
-      .read(preparedMealsControllerProvider)
-      .asData
-      ?.value;
+  final currentMeals = container.read(preparedMealsProvider).asData?.value;
   if (currentMeals != null && predicate(currentMeals)) {
     return;
   }
 
   final ready = Completer<void>();
   late final ProviderSubscription<AsyncValue<List<PreparedMeal>>> subscription;
-  subscription = container.listen(preparedMealsControllerProvider, (_, next) {
+  subscription = container.listen(preparedMealsProvider, (_, next) {
     final meals = next.asData?.value;
     if (meals == null || !predicate(meals) || ready.isCompleted) {
       return;
@@ -339,21 +339,17 @@ void main() {
     final subscription = _keepControllerAlive(container);
     addTearDown(subscription.close);
 
-    await container.read(preparedMealsControllerProvider.future);
+    await container.read(preparedMealsProvider.future);
     usesSharedRepository = false;
     container.invalidate(preparedMealRepositoryProvider);
 
-    final reloadedMeals = await container.read(
-      preparedMealsControllerProvider.future,
-    );
+    final reloadedMeals = await container.read(preparedMealsProvider.future);
     expect(reloadedMeals, isEmpty);
 
     sharedRepository.emitWatchError(StateError('stale permission denied'));
     await Future<void>.delayed(const Duration(milliseconds: 1));
 
-    final stateAfterStaleError = container.read(
-      preparedMealsControllerProvider,
-    );
+    final stateAfterStaleError = container.read(preparedMealsProvider);
     expect(stateAfterStaleError.hasError, isFalse);
     expect(stateAfterStaleError.asData?.value, isEmpty);
 
@@ -403,7 +399,7 @@ void main() {
       final subscription = _keepControllerAlive(container);
       addTearDown(subscription.close);
 
-      await container.read(preparedMealsControllerProvider.future);
+      await container.read(preparedMealsProvider.future);
       final result = await container
           .read(preparedMealsControllerProvider.notifier)
           .createPreparedMeal(
@@ -475,7 +471,7 @@ void main() {
       final subscription = _keepControllerAlive(container);
       addTearDown(subscription.close);
 
-      await container.read(preparedMealsControllerProvider.future);
+      await container.read(preparedMealsProvider.future);
       final result = await container
           .read(preparedMealsControllerProvider.notifier)
           .createPreparedMeal(
@@ -496,10 +492,7 @@ void main() {
       expect(inventoryRepository.saveHistory, hasLength(4));
       expect(inventoryRepository.savedItems[0].currentAmount, 300);
       expect(inventoryRepository.savedItems[1].currentAmount, 250);
-      expect(
-        container.read(preparedMealsControllerProvider).asData?.value,
-        isEmpty,
-      );
+      expect(container.read(preparedMealsProvider).asData?.value, isEmpty);
     },
   );
 
@@ -534,7 +527,7 @@ void main() {
     final subscription = _keepControllerAlive(container);
     addTearDown(subscription.close);
 
-    await container.read(preparedMealsControllerProvider.future);
+    await container.read(preparedMealsProvider.future);
     final result = await container
         .read(preparedMealsControllerProvider.notifier)
         .createPreparedMeal(
@@ -603,7 +596,7 @@ void main() {
       final subscription = _keepControllerAlive(container);
       addTearDown(subscription.close);
 
-      await container.read(preparedMealsControllerProvider.future);
+      await container.read(preparedMealsProvider.future);
       final filled = await container
           .read(preparedMealsControllerProvider.notifier)
           .fillPreparedMealPendingIngredient(
@@ -669,7 +662,7 @@ void main() {
       final subscription = _keepControllerAlive(container);
       addTearDown(subscription.close);
 
-      await container.read(preparedMealsControllerProvider.future);
+      await container.read(preparedMealsProvider.future);
       final saved = await container
           .read(preparedMealsControllerProvider.notifier)
           .throwAwayPreparedMeal(
@@ -682,10 +675,7 @@ void main() {
       expect(preparedMealRepository.savedMeals, isEmpty);
       expect(calorieLogRepository.entries, isEmpty);
       expect(discardEventRepository.savedEvents, hasLength(1));
-      expect(
-        container.read(preparedMealsControllerProvider).asData?.value,
-        isEmpty,
-      );
+      expect(container.read(preparedMealsProvider).asData?.value, isEmpty);
     },
   );
 
@@ -730,7 +720,7 @@ void main() {
       final subscription = _keepControllerAlive(container);
       addTearDown(subscription.close);
 
-      await container.read(preparedMealsControllerProvider.future);
+      await container.read(preparedMealsProvider.future);
       final saved = await container
           .read(preparedMealsControllerProvider.notifier)
           .throwAwayPreparedMeal(
@@ -746,7 +736,7 @@ void main() {
       await pumpEventQueue();
       expect(
         container
-            .read(preparedMealsControllerProvider)
+            .read(preparedMealsProvider)
             .asData
             ?.value
             .single
@@ -783,7 +773,7 @@ void main() {
     final subscription = _keepControllerAlive(container);
     addTearDown(subscription.close);
 
-    await container.read(preparedMealsControllerProvider.future);
+    await container.read(preparedMealsProvider.future);
     final saved = await container
         .read(preparedMealsControllerProvider.notifier)
         .updatePreparedMealDetails(
@@ -836,7 +826,7 @@ void main() {
       final subscription = _keepControllerAlive(container);
       addTearDown(subscription.close);
 
-      await container.read(preparedMealsControllerProvider.future);
+      await container.read(preparedMealsProvider.future);
       final saved = await container
           .read(preparedMealsControllerProvider.notifier)
           .updatePreparedMealDetails(
@@ -846,12 +836,7 @@ void main() {
 
       expect(saved, isFalse);
       expect(
-        container
-            .read(preparedMealsControllerProvider)
-            .asData
-            ?.value
-            .single
-            .name,
+        container.read(preparedMealsProvider).asData?.value.single.name,
         'Lunch box',
       );
     },
@@ -888,7 +873,7 @@ void main() {
       final subscription = _keepControllerAlive(container);
       addTearDown(subscription.close);
 
-      await container.read(preparedMealsControllerProvider.future);
+      await container.read(preparedMealsProvider.future);
       final saved = await container
           .read(preparedMealsControllerProvider.notifier)
           .updatePreparedMealDetails(
@@ -938,7 +923,7 @@ void main() {
     final subscription = _keepControllerAlive(container);
     addTearDown(subscription.close);
 
-    await container.read(preparedMealsControllerProvider.future);
+    await container.read(preparedMealsProvider.future);
     final saved = await container
         .read(preparedMealsControllerProvider.notifier)
         .unbundlePreparedMeal('meal-1');
@@ -997,7 +982,7 @@ void main() {
       final subscription = _keepControllerAlive(container);
       addTearDown(subscription.close);
 
-      await container.read(preparedMealsControllerProvider.future);
+      await container.read(preparedMealsProvider.future);
       final saved = await container
           .read(preparedMealsControllerProvider.notifier)
           .unbundlePreparedMeal('meal-1');
@@ -1044,15 +1029,15 @@ void main() {
     final subscription = _keepControllerAlive(container);
     addTearDown(subscription.close);
 
-    await container.read(preparedMealsControllerProvider.future);
+    await container.read(preparedMealsProvider.future);
     preparedMealRepository.emitWatchMeals([
       _meal(id: 'meal-1', name: 'Lunch box', item: item),
     ]);
     await _waitForMeals(container, (meals) => meals.length == 1);
 
-    await container.read(preparedMealsControllerProvider.notifier).refresh();
+    await container.read(preparedMealsProvider.notifier).refresh();
 
-    final meals = container.read(preparedMealsControllerProvider).asData?.value;
+    final meals = container.read(preparedMealsProvider).asData?.value;
     expect(meals?.single.id, 'meal-1');
   });
 
@@ -1093,7 +1078,7 @@ void main() {
       final subscription = _keepControllerAlive(container);
       addTearDown(subscription.close);
 
-      await container.read(preparedMealsControllerProvider.future);
+      await container.read(preparedMealsProvider.future);
       final ignored = await container
           .read(preparedMealsControllerProvider.notifier)
           .ignorePreparedMealPendingIngredient(
@@ -1139,7 +1124,7 @@ void main() {
       final subscription = _keepControllerAlive(container);
       addTearDown(subscription.close);
 
-      await container.read(preparedMealsControllerProvider.future);
+      await container.read(preparedMealsProvider.future);
       final gate = preparedMealRepository.saveGate = Completer<void>();
       final ignored = container
           .read(preparedMealsControllerProvider.notifier)
@@ -1149,7 +1134,7 @@ void main() {
           );
       await Future<void>.delayed(Duration.zero);
       container.invalidate(preparedMealRepositoryProvider);
-      await container.read(preparedMealsControllerProvider.future);
+      await container.read(preparedMealsProvider.future);
       gate.complete();
 
       expect(await ignored, isTrue);
@@ -1186,7 +1171,7 @@ void main() {
       addTearDown(container.dispose);
       final subscription = _keepControllerAlive(container);
       addTearDown(subscription.close);
-      await container.read(preparedMealsControllerProvider.future);
+      await container.read(preparedMealsProvider.future);
       return (
         controller: container.read(preparedMealsControllerProvider.notifier),
         list: list,

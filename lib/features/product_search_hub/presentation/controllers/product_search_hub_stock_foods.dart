@@ -1,6 +1,5 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:yamt/features/inventory/application/'
-    'inventory_quick_eat_data_providers.dart';
+import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/product_search_hub/domain/recipe_stock_foods.dart';
 
@@ -17,7 +16,7 @@ AsyncValue<List<InventoryItem>> productSearchHubStockFoods(
   String query,
   String held,
 ) => ref
-    .watch(inventoryQuickEatItemsProvider)
+    .watch(inventoryItemsProvider)
     .whenData(
       (items) =>
           recipeStockFoods(items, query.trim(), held: {...held.split(',')}),

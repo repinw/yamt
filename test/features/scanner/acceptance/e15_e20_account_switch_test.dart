@@ -108,10 +108,7 @@ void main() {
       h.auth.signIn('u1');
       await h.settle(tester);
       expect(h.bar, findsNothing);
-      expect(
-        h.textInRow(id, 'noch nicht analysiert'),
-        findsOneWidget,
-      );
+      expect(h.textInRow(id, 'noch nicht analysiert'), findsOneWidget);
       expect(find.byKey(reanalyzeKey(id)), findsOneWidget);
     },
   );

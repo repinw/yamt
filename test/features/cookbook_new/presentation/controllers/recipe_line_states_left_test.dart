@@ -2,8 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/'
     'recipe_line_states.dart';
-import 'package:yamt/features/inventory/application/'
-    'inventory_quick_eat_data_providers.dart';
+import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/recipes/application/cook_run_providers.dart';
@@ -13,6 +12,7 @@ import 'package:yamt/features/recipes/domain/cook_run.dart';
 
 import '../../../../helpers/fake_cook_run_repository.dart';
 import '../../../../helpers/fake_inventory_item_repository.dart';
+import '../../../../helpers/fake_vorrat_lists.dart';
 import '../../../kochmodus/kochmodus_fixtures.dart';
 import '../../../recipes/cook_run_fixtures.dart';
 
@@ -35,7 +35,9 @@ Future<Map<int, RecipeLineState>?> _states({
   final container = ProviderContainer(
     overrides: [
       cookRunsProvider.overrideWith((ref) => Stream.value([run])),
-      inventoryQuickEatItemsProvider.overrideWith((ref) => Stream.value(items)),
+      inventoryItemsProvider.overrideWith(
+        () => FakeInventoryItems(Stream.value(items)),
+      ),
       if (reserved != null)
         cookRunReservationsProvider.overrideWith(
           (ref) => Stream.value(reserved),
@@ -45,10 +47,10 @@ Future<Map<int, RecipeLineState>?> _states({
   addTearDown(container.dispose);
   container
     ..listen(recipeLineStatesProvider('t1'), (_, _) {})
-    ..listen(inventoryQuickEatItemsProvider, (_, _) {})
+    ..listen(inventoryItemsProvider, (_, _) {})
     ..listen(cookRunReservationsProvider, (_, _) {});
   await container.read(recipeCookRunProvider('t1').future);
-  await container.read(inventoryQuickEatItemsProvider.future);
+  await container.read(inventoryItemsProvider.future);
   if (reserved != null) {
     await container.read(cookRunReservationsProvider.future);
   }
@@ -78,7 +80,7 @@ Future<Map<int, RecipeLineState>?> _statesFromRepositories({
     ..listen(recipeLineStatesProvider('t1'), (_, _) {})
     ..listen(cookRunReservationsProvider, (_, _) {});
   await container.read(recipeCookRunProvider('t1').future);
-  await container.read(inventoryQuickEatItemsProvider.future);
+  await container.read(inventoryItemsProvider.future);
   await container.read(cookRunReservationsProvider.future);
   final states = container.read(recipeLineStatesProvider('t1'));
   return states;

@@ -5,7 +5,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/provider/ref_while_alive.dart';
 import 'package:yamt/core/utils/log_failure.dart';
 import 'package:yamt/core/utils/serialized_mutation_queue.dart';
-import 'package:yamt/features/inventory/application/inventory_quick_eat_data_providers.dart';
+import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/kitchen_utensils/application/kitchen_utensil_list_provider.dart';
@@ -57,7 +57,7 @@ class KochmodusController extends _$KochmodusController {
   @override
   FutureOr<KochmodusView?> build(KochmodusTarget target) {
     final runsValue = ref.watch(cookRunsProvider);
-    final itemsValue = ref.watch(inventoryQuickEatItemsProvider);
+    final itemsValue = ref.watch(inventoryItemsProvider);
     final utensilsValue = ref.watch(kitchenUtensilListProvider);
     _parser = ref.watch(templateIngredientParserProvider);
     final runRepository = ref.watch(cookRunRepositoryProvider);

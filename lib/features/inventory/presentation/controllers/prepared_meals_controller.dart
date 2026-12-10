@@ -2,14 +2,11 @@ import 'dart:async';
 import 'dart:developer' show log;
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:yamt/features/household/application/household_scope_provider.dart';
-import 'package:yamt/features/household/application/household_scoped_list_feed.dart';
 import 'package:yamt/features/inventory/application/pending_ingredient_stock.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_mutation_models.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_mutation_service.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_reminder_plan_service.dart';
-import 'package:yamt/features/inventory/application/prepared_meal_snapshots_migration.dart';
-import 'package:yamt/features/inventory/data/prepared_meal_repository.dart';
+import 'package:yamt/features/inventory/application/prepared_meals.dart';
 import 'package:yamt/features/inventory/domain/inventory_discard_event.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
@@ -27,36 +24,14 @@ part 'prepared_meals_controller.g.dart';
 
 const _preparedMealsControllerLogName = 'PreparedMealsController';
 
-/// Defines prepared meals controller.
+/// Writes the Vorrat meals. The list itself is [PreparedMeals].
 @riverpod
 class PreparedMealsController extends _$PreparedMealsController {
-  late final _feed = HouseholdScopedListFeed<PreparedMeal>(
-    ref: () => ref,
-    watch: () => ref.read(preparedMealRepositoryProvider).watchAll(),
-    setState: (next) => state = next,
-    logName: _preparedMealsControllerLogName,
-    recoveryMessage:
-        'Rebuilding prepared meal stream after household access changed.',
-  );
-
   @override
-  FutureOr<List<PreparedMeal>> build() async {
-    ref
-      ..watch(householdDataOwnerUserIdProvider)
-      ..watch(preparedMealRepositoryProvider)
-      ..onDispose(() {
-        unawaited(_feed.close());
-      });
-    await waitForHouseholdDataOwnerProfile(ref);
-    if (!ref.mounted) {
-      return const <PreparedMeal>[];
-    }
-    ref.watch(activeHouseholdIdProvider);
-    return await migrateOldMealSnapshots(ref, _feed.start());
+  void build() {
+    // Kept so the list outlives a single write.
+    ref.listen(preparedMealsProvider, (_, _) {});
   }
-
-  /// Refresh.
-  Future<void> refresh() => _feed.refresh();
 
   /// Creates a meal from explicit Vorrat selections.
   Future<PreparedMealCreationResult> createPreparedMeal({

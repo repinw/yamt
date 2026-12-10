@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/core/widgets/app_state_views.dart';
-import 'package:yamt/features/inventory/application/inventory_quick_eat_data_providers.dart';
+import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/kitchen_utensils/application/kitchen_utensil_list_provider.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_controller.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_target.dart';
@@ -57,7 +57,7 @@ class KochmodusAsyncView extends ConsumerWidget {
             retryLabel: l10n.inventoryRetryAction,
             onRetry: () => ref
               ..invalidate(cookRunsProvider)
-              ..invalidate(inventoryQuickEatItemsProvider)
+              ..invalidate(inventoryItemsProvider)
               ..invalidate(kitchenUtensilListProvider)
               ..invalidate(provider),
           ),

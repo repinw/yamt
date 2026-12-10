@@ -1,9 +1,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
+import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/application/inventory_plan_demand_provider.dart';
-import 'package:yamt/features/inventory/application/inventory_quick_eat_data_providers.dart';
-import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
-import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_plan_shopping.dart';
 import 'package:yamt/features/inventory/domain/inventory_replenishment.dart';
 import 'package:yamt/features/shoppinglist/application/shopping_list_names_service.dart';
@@ -15,16 +13,11 @@ import 'package:yamt/features/shoppinglist/domain/shopping_suggestion.dart';
 
 part 'inventory_shopping_suggestions.g.dart';
 
-/// Live stock input owned by inventory.
-@riverpod
-Stream<List<InventoryItem>> inventoryShoppingStock(Ref ref) =>
-    ref.watch(inventoryItemRepositoryProvider).watchAll();
-
 /// Adapts inventory facts to the shopping feature's public suggestion model.
 @riverpod
 AsyncValue<List<ShoppingSuggestion>> inventoryShoppingSuggestions(Ref ref) =>
     ref
-        .watch(inventoryShoppingStockProvider)
+        .watch(inventoryItemsProvider)
         .whenData(
           (items) => inventoryReplenishment(items, DateTime.now())
               .map(
@@ -71,7 +64,7 @@ Future<List<ShoppingPlanNeedGroup>> inventoryShoppingPlanNeedGroups(
   final listed = ref.watch(activeShoppingListItemKeysProvider);
   final plans = await ref.watch(openPlansProvider.future);
   final demand = await ref.watch(openPlanDemandProvider.future);
-  final items = await ref.watch(inventoryQuickEatItemsProvider.future);
+  final items = await ref.watch(inventoryItemsProvider.future);
   return groupShoppingPlanNeeds(
     inventoryShoppingPlanNeeds(plans, demand, items),
     listed,
@@ -85,7 +78,7 @@ Future<List<ShoppingPlanNeed>> missingPlanIngredients(
   CalorieEntry plan,
 ) async {
   final demand = ref.listen(openPlanDemandProvider.future, (_, _) {});
-  final items = ref.listen(inventoryQuickEatItemsProvider.future, (_, _) {});
+  final items = ref.listen(inventoryItemsProvider.future, (_, _) {});
   try {
     return groupShoppingPlanNeeds(
       inventoryShoppingPlanNeeds(

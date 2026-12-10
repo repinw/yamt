@@ -8,16 +8,21 @@ part of 'inventory_items_controller.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Defines inventory items controller.
+/// Writes the Vorrat items and keeps the undo state of a delete. The list
+/// itself is [InventoryItems]; this controller keeps it alive and lays what
+/// it wrote over it.
 
 @ProviderFor(InventoryItemsController)
 final inventoryItemsControllerProvider = InventoryItemsControllerProvider._();
 
-/// Defines inventory items controller.
+/// Writes the Vorrat items and keeps the undo state of a delete. The list
+/// itself is [InventoryItems]; this controller keeps it alive and lays what
+/// it wrote over it.
 final class InventoryItemsControllerProvider
-    extends
-        $AsyncNotifierProvider<InventoryItemsController, List<InventoryItem>> {
-  /// Defines inventory items controller.
+    extends $NotifierProvider<InventoryItemsController, void> {
+  /// Writes the Vorrat items and keeps the undo state of a delete. The list
+  /// itself is [InventoryItems]; this controller keeps it alive and lays what
+  /// it wrote over it.
   InventoryItemsControllerProvider._()
     : super(
         from: null,
@@ -35,26 +40,34 @@ final class InventoryItemsControllerProvider
   @$internal
   @override
   InventoryItemsController create() => InventoryItemsController();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(void value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<void>(value),
+    );
+  }
 }
 
 String _$inventoryItemsControllerHash() =>
-    r'cf8cc6a47ac831cc126f0715f9df21a7f390d47b';
+    r'2ca8893ed6f1d3cd386613a739cc43c884bb23f5';
 
-/// Defines inventory items controller.
+/// Writes the Vorrat items and keeps the undo state of a delete. The list
+/// itself is [InventoryItems]; this controller keeps it alive and lays what
+/// it wrote over it.
 
-abstract class _$InventoryItemsController
-    extends $AsyncNotifier<List<InventoryItem>> {
-  FutureOr<List<InventoryItem>> build();
+abstract class _$InventoryItemsController extends $Notifier<void> {
+  void build();
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref =
-        this.ref as $Ref<AsyncValue<List<InventoryItem>>, List<InventoryItem>>;
+    final ref = this.ref as $Ref<void, void>;
     final element =
         ref.element
             as $ClassProviderElement<
-              AnyNotifier<AsyncValue<List<InventoryItem>>, List<InventoryItem>>,
-              AsyncValue<List<InventoryItem>>,
+              AnyNotifier<void, void>,
+              void,
               Object?,
               Object?
             >;

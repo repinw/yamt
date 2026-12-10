@@ -6,15 +6,13 @@ import 'package:integration_test/integration_test.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
+import 'package:yamt/features/inventory/application/inventory_items.dart';
+import 'package:yamt/features/inventory/application/prepared_meals.dart';
 import 'package:yamt/features/inventory/data/'
     'inventory_activity_event_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_activity_event.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
-import 'package:yamt/features/inventory/presentation/controllers/'
-    'inventory_items_controller.dart';
-import 'package:yamt/features/inventory/presentation/controllers/'
-    'prepared_meals_controller.dart';
 import 'package:yamt/features/inventory/presentation/inventory_page.dart';
 import 'package:yamt/features/inventory/presentation/widgets/'
     'inventory_activity_timeline/inventory_activity_event_picture.dart';
@@ -64,7 +62,7 @@ class _StreamingInventoryActivityEventRepository
   }
 }
 
-class _StaticInventoryItemsController extends InventoryItemsController {
+class _StaticInventoryItems extends InventoryItems {
   new(this.items);
 
   final List<InventoryItem> items;
@@ -75,7 +73,7 @@ class _StaticInventoryItemsController extends InventoryItemsController {
   }
 }
 
-class _StaticPreparedMealsController extends PreparedMealsController {
+class _StaticPreparedMeals extends PreparedMeals {
   @override
   FutureOr<List<PreparedMeal>> build() {
     return const <PreparedMeal>[];
@@ -130,12 +128,10 @@ _InventoryActivityHistoryHarness _buildHarness() {
 
   final container = ProviderContainer(
     overrides: [
-      inventoryItemsControllerProvider.overrideWith(
-        () => _StaticInventoryItemsController(const <InventoryItem>[]),
+      inventoryItemsProvider.overrideWith(
+        () => _StaticInventoryItems(const <InventoryItem>[]),
       ),
-      preparedMealsControllerProvider.overrideWith(
-        _StaticPreparedMealsController.new,
-      ),
+      preparedMealsProvider.overrideWith(_StaticPreparedMeals.new),
       shoppingListControllerProvider.overrideWith(
         _StaticShoppingListController.new,
       ),

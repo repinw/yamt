@@ -13,6 +13,7 @@ import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/calories/data/planned_entry_repository.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
+import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/data/'
     'global_barcode_candidate_repository.dart';
 import 'package:yamt/features/inventory/data/global_food_item_repository.dart';
@@ -136,14 +137,17 @@ void main() {
     tester,
   ) async {
     final buildGate = Completer<void>();
-    final inventoryController = _DelayedBuildInventoryItemsController(
-      buildGate,
-    );
+    final inventoryController = _DelayedBuildInventoryItemsController();
     ProductSearchHubCompletionResult? completion;
 
     await tester.pumpWidget(
       _buildCompletionHarness(
         inventoryController: inventoryController,
+        overrides: [
+          inventoryItemsProvider.overrideWith(
+            () => _GatedInventoryItems(buildGate),
+          ),
+        ],
         onRun: (context, container, l10n) async {
           completion = await completeProductSearchHubResult(
             context: context,
@@ -217,14 +221,17 @@ void main() {
     tester,
   ) async {
     final buildGate = Completer<void>();
-    final inventoryController = _DelayedBuildInventoryItemsController(
-      buildGate,
-    );
+    final inventoryController = _DelayedBuildInventoryItemsController();
     ProductSearchHubCompletionResult? completion;
 
     await tester.pumpWidget(
       _buildCompletionHarness(
         inventoryController: inventoryController,
+        overrides: [
+          inventoryItemsProvider.overrideWith(
+            () => _GatedInventoryItems(buildGate),
+          ),
+        ],
         onRun: (context, container, l10n) async {
           completion = await completeProductSearchHubResult(
             context: context,
@@ -1232,24 +1239,27 @@ class _FailingGlobalFoodItemRepository extends FakeGlobalFoodItemRepository {
   Future<bool> appendAll(List<GlobalFoodItem> items) async => false;
 }
 
-class _DelayedBuildInventoryItemsController
-    extends _RecordingInventoryItemsController {
+/// The Vorrat list that does not load before [_buildGate] opens.
+class _GatedInventoryItems extends InventoryItems {
   new(this._buildGate);
 
   final Completer<void> _buildGate;
-  var _didBuild = false;
-  var _addCalledBeforeBuild = false;
 
   @override
   Future<List<InventoryItem>> build() async {
     await _buildGate.future;
-    _didBuild = true;
     return const <InventoryItem>[];
   }
+}
+
+/// A writer that refuses to write while the Vorrat list has not loaded.
+class _DelayedBuildInventoryItemsController
+    extends _RecordingInventoryItemsController {
+  var _addCalledBeforeBuild = false;
 
   @override
   Future<bool> addItem(InventoryItem item) async {
-    if (!_didBuild) {
+    if (!ref.read(inventoryItemsProvider).hasValue) {
       _addCalledBeforeBuild = true;
       return false;
     }

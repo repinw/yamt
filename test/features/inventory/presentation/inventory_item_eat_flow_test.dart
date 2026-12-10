@@ -15,6 +15,7 @@ import 'package:yamt/features/calories/data/calorie_log_repository.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/presentation/calorie_entry_editor_page.dart';
 import 'package:yamt/features/calories/presentation/widgets/calories_page_keys.dart';
+import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/application/'
     'inventory_pending_consumption_store.dart';
 import 'package:yamt/features/inventory/data/'
@@ -267,7 +268,7 @@ Widget routerAppWithContainer({
 ProviderSubscription<AsyncValue<List<InventoryItem>>> _keepInventoryAlive(
   ProviderContainer container,
 ) {
-  return container.listen(inventoryItemsControllerProvider, (_, _) {});
+  return container.listen(inventoryItemsProvider, (_, _) {});
 }
 
 class _DirectSaveFlowHarness {
@@ -313,7 +314,7 @@ class _DirectSaveFlowHarness {
     final inventorySubscription = _keepInventoryAlive(container);
     addTearDown(inventorySubscription.close);
 
-    await container.read(inventoryItemsControllerProvider.future);
+    await container.read(inventoryItemsProvider.future);
     final pendingConsumption = await container
         .read(inventoryItemsControllerProvider.notifier)
         .stagePendingConsumption(item.id, request.inventoryAmount);
@@ -533,7 +534,7 @@ void main() {
       );
       expect(
         harness.container
-            .read(inventoryItemsControllerProvider)
+            .read(inventoryItemsProvider)
             .value
             ?.single
             .currentAmount,

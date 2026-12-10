@@ -5,6 +5,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:uuid/uuid.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/core/utils/product_image_url.dart';
+import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/application/'
     'inventory_manual_add_product_factory.dart';
 import 'package:yamt/features/inventory/application/'
@@ -61,11 +62,15 @@ class ManualProductSaveController extends _$ManualProductSaveController {
     final now = ref.read(clockProvider)();
     final inventoryReady = Completer<void>();
     final inventory = addToInventory
-        ? ref.listen(inventoryItemsControllerProvider, (_, next) {
+        ? ref.listen(inventoryItemsProvider, (_, next) {
             if (next is! AsyncLoading && !inventoryReady.isCompleted) {
               inventoryReady.complete();
             }
           }, fireImmediately: true)
+        : null;
+    // Without a listener the writer is gone before the item is written.
+    final writer = addToInventory
+        ? ref.listen(inventoryItemsControllerProvider, (_, _) {})
         : null;
     try {
       if (inventory != null) {
@@ -140,6 +145,7 @@ class ManualProductSaveController extends _$ManualProductSaveController {
       }
       return InventoryManualProductSaveOutcome.saved(savedItem);
     } finally {
+      writer?.close();
       inventory?.close();
       link.close();
     }

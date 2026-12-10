@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:collection/collection.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/features/recipes/data/cook_run_repository.dart';
@@ -33,11 +35,21 @@ Future<CookRun?> recipeCookRun(Ref ref, String recipeId) async {
 /// itself with `reservationsOf` over [cookRuns] without its own id.
 @riverpod
 Stream<Map<String, int>> cookRunReservations(Ref ref) {
-  return ref
-      .watch(cookRunRepositoryProvider)
-      .watchAll()
-      .map(reservationsOf)
-      .distinct(const MapEquality<String, int>().equals);
+  // One map per list that changes what the runs take; a stream of its own
+  // so that an equal map is no new value for the readers.
+  final sums = StreamController<Map<String, int>>();
+  ref
+    ..onDispose(sums.close)
+    ..listen(cookRunsProvider, (_, next) {
+      switch (next) {
+        case AsyncData(:final value):
+          sums.add(reservationsOf(value));
+        case AsyncError(:final error, :final stackTrace):
+          sums.addError(error, stackTrace);
+        case AsyncLoading():
+      }
+    }, fireImmediately: true);
+  return sums.stream.distinct(const MapEquality<String, int>().equals);
 }
 
 int _newest(DateTime a, DateTime b) => b.compareTo(a);

@@ -17,6 +17,7 @@ import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/presentation/calorie_entry_editor_page.dart';
 import 'package:yamt/features/inventory/application/'
     'global_food_item_matcher.dart';
+import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/application/inventory_pending_consumption_store.dart';
 import 'package:yamt/features/inventory/data/global_food_item_repository.dart';
 import 'package:yamt/features/inventory/data/'
@@ -36,6 +37,7 @@ import 'package:yamt/features/inventory/domain/inventory_receipt_manual_product_
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_component.dart';
 import 'package:yamt/features/inventory/presentation/controllers/inventory_items_controller.dart';
+import 'package:yamt/features/inventory/presentation/controllers/prepared_meals_controller.dart';
 import 'package:yamt/features/inventory/presentation/inventory_combine_pick_page.dart';
 import 'package:yamt/features/inventory/presentation/inventory_page.dart';
 import 'package:yamt/features/inventory/presentation/models/food_pick_route_args.dart';
@@ -56,6 +58,7 @@ import 'package:yamt/features/shoppinglist/data/shopping_list_repository.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
+import '../../../helpers/fake_vorrat_lists.dart';
 import '../../../helpers/inventory_item_whole_list_writes.dart';
 import '../../calories/support/fake_calories_repositories.dart';
 import '../../shoppinglist/support/fake_shopping_list_repository.dart';
@@ -323,9 +326,6 @@ class _DelayedStageInventoryItemsController extends InventoryItemsController {
   final Future<void> Function() _waitForStage;
   final VoidCallback? onStageStarted;
 
-  @override
-  FutureOr<List<InventoryItem>> build() => _initialItems;
-
   /// The real store and what this controller reserved in it.
   final record = _StageRecord();
 
@@ -350,9 +350,6 @@ class _RecordingInventoryItemsController extends InventoryItemsController {
 
   /// The real store and what this controller reserved in it.
   final record = _StageRecord();
-
-  @override
-  FutureOr<List<InventoryItem>> build() => _initialItems;
 
   @override
   Future<PendingInventoryConsumption?> stagePendingConsumption(
@@ -506,15 +503,23 @@ Future<void> _pumpTestApp(
   }
   routes.addAll(extraRoutes);
   final router = GoRouter(routes: routes);
+  final container = ProviderContainer(
+    overrides: <Override>[
+      inventoryItemRepositoryProvider.overrideWithValue(repository),
+      inventoryDiscardEventRepositoryProvider.overrideWithValue(
+        discardEventRepository ?? _FakeInventoryDiscardEventRepository(),
+      ),
+      ...overrides,
+    ],
+  );
+  addTearDown(container.dispose);
+  // The app keeps the writers warm, so their undo state outlives a tap.
+  container
+    ..listen(inventoryItemsControllerProvider, (_, _) {})
+    ..listen(preparedMealsControllerProvider, (_, _) {});
   await tester.pumpWidget(
-    ProviderScope(
-      overrides: <Override>[
-        inventoryItemRepositoryProvider.overrideWithValue(repository),
-        inventoryDiscardEventRepositoryProvider.overrideWithValue(
-          discardEventRepository ?? _FakeInventoryDiscardEventRepository(),
-        ),
-        ...overrides,
-      ],
+    UncontrolledProviderScope(
+      container: container,
       child: MaterialApp.router(
         routerConfig: router,
         locale: const Locale('en'),
@@ -2048,8 +2053,9 @@ void main() {
       final repository = _FakeFridgeItemRepository(
         onReadAll: () async => const <InventoryItem>[],
       );
+      final items = <InventoryItem>[_amountItemWithoutNutrition('a')];
       final controller = _RecordingInventoryItemsController(
-        initialItems: <InventoryItem>[_amountItemWithoutNutrition('a')],
+        initialItems: items,
       );
       addTearDown(repository.dispose);
 
@@ -2058,6 +2064,9 @@ void main() {
         repository,
         overrides: <Override>[
           ..._eatServiceOverrides(),
+          inventoryItemsProvider.overrideWith(
+            () => FakeInventoryItems.value(items),
+          ),
           inventoryItemsControllerProvider.overrideWith(() => controller),
         ],
       );
@@ -2084,10 +2093,9 @@ void main() {
     );
     final stageCompleter = Completer<void>();
     final stageStartedCompleter = Completer<void>();
+    final items = <InventoryItem>[_item('a', quantity: 3, initialQuantity: 3)];
     final controller = _DelayedStageInventoryItemsController(
-      initialItems: <InventoryItem>[
-        _item('a', quantity: 3, initialQuantity: 3),
-      ],
+      initialItems: items,
       waitForStage: () => stageCompleter.future,
       onStageStarted: () {
         if (!stageStartedCompleter.isCompleted) {
@@ -2101,6 +2109,9 @@ void main() {
       tester,
       repository,
       overrides: <Override>[
+        inventoryItemsProvider.overrideWith(
+          () => FakeInventoryItems.value(items),
+        ),
         inventoryItemsControllerProvider.overrideWith(() => controller),
       ],
     );

@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 import 'package:yamt/core/data/local_image_asset_ref.dart';
 import 'package:yamt/core/data/local_image_store_provider.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
+import 'package:yamt/features/inventory/application/prepared_meals.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/presentation/controllers/prepared_meal_templates_controller.dart';
 import 'package:yamt/features/inventory/presentation/controllers/prepared_meals_controller.dart';
@@ -27,7 +28,7 @@ class InventoryPreparedMealEditCoordinator {
     required ScaffoldMessengerState messenger,
   }) async {
     final previous = ref
-        .read(preparedMealsControllerProvider)
+        .read(preparedMealsProvider)
         .asData
         ?.value
         .firstWhereOrNull((meal) => meal.id == mealId);

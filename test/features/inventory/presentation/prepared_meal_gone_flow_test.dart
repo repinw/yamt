@@ -4,13 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
-import 'package:yamt/features/inventory/application/'
-    'inventory_quick_eat_data_providers.dart';
+import 'package:yamt/features/inventory/application/prepared_meals.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/presentation/'
     'prepared_meal_gone_flow.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
+import '../../../helpers/fake_vorrat_lists.dart';
 import '../../../support/prepared_meal_test_data.dart';
 
 /// A meal page that closes when its meal is gone.
@@ -42,7 +42,9 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          inventoryQuickEatMealsProvider.overrideWith((ref) => meals.stream),
+          preparedMealsProvider.overrideWith(
+            () => FakePreparedMeals(meals.stream),
+          ),
         ],
         child: MaterialApp(
           locale: const Locale('en'),

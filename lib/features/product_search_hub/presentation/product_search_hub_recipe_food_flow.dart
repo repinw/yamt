@@ -2,8 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 import 'package:yamt/core/domain/meal_type.dart';
-import 'package:yamt/features/inventory/application/'
-    'inventory_quick_eat_data_providers.dart';
+import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/domain/food_estimate.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_eat_request.dart';
@@ -36,7 +35,7 @@ List<InventoryItem> productSearchHubStockPacks(
   final items = ProviderScope.containerOf(
     context,
     listen: false,
-  ).read(inventoryQuickEatItemsProvider).value;
+  ).read(inventoryItemsProvider).value;
   return [
     for (final pack in inventoryPacksWithBarcode(barcode, items ?? const []))
       if (!args.heldItemIds.contains(pack.id)) pack,

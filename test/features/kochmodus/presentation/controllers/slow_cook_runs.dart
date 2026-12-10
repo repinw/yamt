@@ -40,8 +40,8 @@ class SlowCookRuns implements CookRunRepository {
   Future<void> get pending => inner.pending;
 
   @override
-  Stream<CookRunRejection> get rejected => serverRejects.stream
-      .map((id) => (id: id, created: true));
+  Stream<CookRunRejection> get rejected =>
+      serverRejects.stream.map((id) => (id: id, created: true));
 
   @override
   Stream<List<CookRun>> watchAll() => inner.watchAll();

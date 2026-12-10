@@ -85,7 +85,7 @@ final class RecipePortionProvider
   }
 }
 
-String _$recipePortionHash() => r'59e11165e851a658d99cf8a7431f0c65e7053d00';
+String _$recipePortionHash() => r'f2e7c067be52ae24ab14d1e496dff2bf9f5609f7';
 
 /// One portion of the recipe [recipeId], the one place every screen reads
 /// it from. Before cooking, the AI's estimate. While cooking, each line

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/data/payload_cipher.dart';
 import 'package:yamt/core/provider/session_shutdown_controller.dart';
+import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/presentation/controllers/inventory_items_controller.dart';
@@ -40,12 +41,12 @@ void main() {
       addTearDown(container.dispose);
       final quantities = <int>[];
       container.listen(
-        inventoryItemsControllerProvider,
+        inventoryItemsProvider,
         (_, next) => quantities.addAll([
           if (next.value case [final item]) item.quantity,
         ]),
       );
-      await container.read(inventoryItemsControllerProvider.future);
+      await container.read(inventoryItemsProvider.future);
 
       final eaten = await container
           .read(inventoryItemsControllerProvider.notifier)
@@ -53,10 +54,7 @@ void main() {
       await pumpEventQueue();
 
       expect(eaten, isNotNull);
-      expect(
-        container.read(inventoryItemsControllerProvider).value?.single.quantity,
-        2,
-      );
+      expect(container.read(inventoryItemsProvider).value?.single.quantity, 2);
       expect((await repository.readAll()).single.quantity, 2);
     },
   );

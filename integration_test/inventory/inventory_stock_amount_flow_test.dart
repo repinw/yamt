@@ -3,8 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
-import 'package:yamt/features/inventory/application/'
-    'inventory_quick_eat_data_providers.dart';
+import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/'
@@ -73,7 +72,7 @@ _pump(WidgetTester tester) async {
         supportedLocales: AppLocalizations.supportedLocales,
         home: Consumer(
           builder: (context, ref, _) {
-            ref.watch(inventoryQuickEatItemsProvider);
+            ref.watch(inventoryItemsProvider);
             return Scaffold(
               body: Column(
                 children: [

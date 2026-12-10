@@ -3,13 +3,14 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/calories/data/planned_entry_repository.dart';
+import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/application/inventory_plan_demand_provider.dart';
-import 'package:yamt/features/inventory/application/inventory_quick_eat_data_providers.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_reminder_plan_service.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/presentation/controllers/recipe_reminder_plan_controller.dart';
 
+import '../../../../helpers/fake_vorrat_lists.dart';
 import '../../../../support/prepared_meal_test_data.dart';
 import '../../../calories/support/fake_planned_entry_repository.dart';
 
@@ -51,8 +52,8 @@ void main() {
         plannedEntryRepositoryProvider.overrideWith(
           (ref) => FakePlannedEntryRepository(),
         ),
-        inventoryQuickEatItemsProvider.overrideWith(
-          (ref) => Stream.value(const <InventoryItem>[]),
+        inventoryItemsProvider.overrideWith(
+          () => FakeInventoryItems(Stream.value(const <InventoryItem>[])),
         ),
       ],
     );

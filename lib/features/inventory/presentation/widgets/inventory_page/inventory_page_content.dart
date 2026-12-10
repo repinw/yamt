@@ -2,12 +2,10 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/features/inventory/presentation/controllers/'
-    'inventory_items_controller.dart';
+import 'package:yamt/features/inventory/application/inventory_items.dart';
+import 'package:yamt/features/inventory/application/prepared_meals.dart';
 import 'package:yamt/features/inventory/presentation/controllers/'
     'prepared_meal_selection_controller.dart';
-import 'package:yamt/features/inventory/presentation/controllers/'
-    'prepared_meals_controller.dart';
 import 'package:yamt/features/inventory/presentation/prepared_meal_detail_flow.dart';
 import 'package:yamt/features/inventory/presentation/widgets/'
     'inventory_activity_timeline/inventory_activity_timeline.dart';
@@ -49,7 +47,7 @@ class InventoryPageContent extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     ref
-      ..listen(inventoryItemsControllerProvider, logInventoryPageLoadError)
+      ..listen(inventoryItemsProvider, logInventoryPageLoadError)
       ..listen(
         preparedMealSelectionControllerProvider.select(
           (state) => state.bindRequestToken,
@@ -77,10 +75,8 @@ class InventoryPageContent extends ConsumerWidget {
       );
     }
 
-    final controller = ref.read(inventoryItemsControllerProvider.notifier);
-    final itemsAsync = ref.watch(inventoryItemsControllerProvider);
-    final mealsController = ref.read(preparedMealsControllerProvider.notifier);
-    final mealsAsync = ref.watch(preparedMealsControllerProvider);
+    final itemsAsync = ref.watch(inventoryItemsProvider);
+    final mealsAsync = ref.watch(preparedMealsProvider);
     final selectionState = ref.watch(preparedMealSelectionControllerProvider);
 
     if (itemsAsync.isLoading || mealsAsync.isLoading) {
@@ -95,8 +91,9 @@ class InventoryPageContent extends ConsumerWidget {
     if (itemsError != null || mealsError != null) {
       return InventoryErrorView(
         onRetry: () async {
-          await controller.refresh();
-          await mealsController.refresh();
+          await ref.read(inventoryItemsProvider.notifier).refresh();
+          if (!context.mounted) return;
+          await ref.read(preparedMealsProvider.notifier).refresh();
         },
         message: l10n.inventoryLoadFailed,
         retryLabel: l10n.inventoryRetryAction,

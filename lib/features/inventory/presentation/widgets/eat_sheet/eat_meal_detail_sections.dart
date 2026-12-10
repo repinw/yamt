@@ -5,13 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
+import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/application/inventory_quick_eat_data_providers.dart';
 import 'package:yamt/features/inventory/application/pending_ingredient_stock.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_rules.dart';
-import 'package:yamt/features/inventory/presentation/controllers/'
-    'inventory_items_controller.dart';
 import 'package:yamt/features/inventory/presentation/controllers/'
     'prepared_meals_controller.dart';
 import 'package:yamt/features/inventory/presentation/models/'
@@ -260,8 +259,7 @@ class _EatMealDetailSectionsState extends ConsumerState<EatMealDetailSections> {
       );
 
   List<InventoryItem> _inventoryItems() =>
-      ref.read(inventoryItemsControllerProvider).value ??
-      const <InventoryItem>[];
+      ref.read(inventoryItemsProvider).value ?? const <InventoryItem>[];
 
   /// Runs [action] and shows [failureMessage] when it fails or throws, or
   /// [successMessage] when it works. When the page has closed in the

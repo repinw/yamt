@@ -79,7 +79,7 @@ final class DiaryPlanMealsProvider
   }
 }
 
-String _$diaryPlanMealsHash() => r'cab03c18ae8c5362f824f1999b7b98503e75ce01';
+String _$diaryPlanMealsHash() => r'27df1927bf41d807425f821b916414189a63401a';
 
 /// The Vorrat meal of each meal plan on [day], by plan id, as the meal is
 /// now. Loads the meals only when the day has a meal plan.

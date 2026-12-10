@@ -16,8 +16,7 @@ import 'package:yamt/features/cookbook_new/presentation/controllers/'
     'recipe_controller.dart';
 import 'package:yamt/features/cookbook_new/presentation/models/'
     'recipe_view.dart';
-import 'package:yamt/features/inventory/application/'
-    'inventory_quick_eat_data_providers.dart';
+import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/application/'
     'prepared_meal_cooking_service.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_from_vorlage.dart';
@@ -28,6 +27,7 @@ import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_component.dart';
 import 'package:yamt/features/inventory/domain/recipe_estimate.dart';
+import 'package:yamt/features/recipes/application/cook_run_providers.dart';
 import 'package:yamt/features/recipes/data/cook_run_repository.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/template_ingredient_requirement.dart';
@@ -36,6 +36,7 @@ import '../../../../helpers/fake_cook_run_repository.dart';
 import '../../../../helpers/fake_prepared_meal_template_repository.dart';
 import '../../../../helpers/fake_recipe_assignment_client.dart';
 import '../../../../helpers/fake_recipe_estimate_client.dart';
+import '../../../../helpers/fake_vorrat_lists.dart';
 import '../../../recipes/cook_run_fixtures.dart';
 
 InventoryItem _item(String id, String name, {int amount = 2000}) =>
@@ -162,14 +163,16 @@ ProviderContainer _container({
         FakeCookRunRepository(runs: runs),
       ),
       cookbookTemplatesProvider.overrideWith((ref) => Stream.value([?recipe])),
-      inventoryQuickEatItemsProvider.overrideWith(
-        (ref) => Stream.value(
-          items ??
-              [
-                _item('mince', 'Hackfleisch'),
-                _item('carrots', 'Karotten'),
-                _item('organic-carrots', 'Bio Karotten'),
-              ],
+      inventoryItemsProvider.overrideWith(
+        () => FakeInventoryItems(
+          Stream.value(
+            items ??
+                [
+                  _item('mince', 'Hackfleisch'),
+                  _item('carrots', 'Karotten'),
+                  _item('organic-carrots', 'Bio Karotten'),
+                ],
+          ),
         ),
       ),
       preparedMealCookingServiceProvider.overrideWithValue(
@@ -188,6 +191,8 @@ Future<RecipeView?> _view(ProviderContainer container) async {
   final provider = recipeViewProvider('stew', 'de');
   final subscription = container.listen(provider, (_, _) {});
   addTearDown(subscription.close);
+  // The cook run sizes the view; it loads on its own.
+  await container.read(recipeCookRunProvider('stew').future);
   while (container.read(provider).isLoading) {
     await Future<void>.delayed(Duration.zero);
   }

@@ -92,7 +92,7 @@ final class ProductSearchHubStockFoodsProvider
 }
 
 String _$productSearchHubStockFoodsHash() =>
-    r'8fe03cc9fbe674296e2d318a40785e69e98fb532';
+    r'6c1db162ac9049af43ea5eead87989935c44f594';
 
 /// The Vorrat foods a recipe line can take whose name or brand holds every
 /// word of [query]; the whole Vorrat for an empty query
