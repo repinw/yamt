@@ -1244,7 +1244,7 @@ and feature description docs. This is product-facing; architecture rules stay in
   and each once per app run. The same lines and portions cost one AI call at a
   time, and an answer the AI cannot give is not asked again for them during
   the app run. A card shows a small spinner while its estimate runs or waits
-  for its turn, then "≈ N kcal" and "E · K · F". A failure is silent. The
+  for its turn, then "≈ N kcal" and "E · KH · F". A failure is silent. The
   recipe page estimates each version of the lines and portions once while it
   is open.
 - Only the food that matches the name best counts as the Vorrat food of an
