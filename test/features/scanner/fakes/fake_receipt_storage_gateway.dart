@@ -13,6 +13,9 @@ class FakeReceiptStorageGateway implements ReceiptStorageGateway {
   final List<({String rawText, String productId, String? storeName})>
   learnedAliases = [];
 
+  /// Alle entfernten Zeilen eines Entwurfs, je Aufruf.
+  final List<({String draftId, Set<String> lineIds})> removedLines = [];
+
   /// Simulierter Fehler beim Speichern (falls gesetzt).
   Exception? errorToThrowOnSave;
 
@@ -25,6 +28,14 @@ class FakeReceiptStorageGateway implements ReceiptStorageGateway {
       throw errorToThrowOnSave!;
     }
     savedReceipts.add((receipt: receipt, items: items));
+  }
+
+  @override
+  Future<void> removeSavedLines({
+    required String draftId,
+    required Set<String> lineIds,
+  }) async {
+    removedLines.add((draftId: draftId, lineIds: lineIds));
   }
 
   @override

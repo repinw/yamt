@@ -14,6 +14,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 import 'fake_receipt_ai_repository.dart';
 import 'fake_receipt_product_resolver.dart';
 import 'fake_receipt_storage_gateway.dart';
+import 'in_memory_draft_repository.dart';
 
 class ReceiptScanFlowTestHarness {
   final FakeReceiptAiRepository fakeReceiptAi = FakeReceiptAiRepository();
@@ -29,6 +30,8 @@ class ReceiptScanFlowTestHarness {
     return ReceiptScanFlowCoordinator(
       receiptAi: fakeReceiptAi,
       resolver: fakeResolver,
+      draftStore: InMemoryDraftStore(),
+      currentUid: () => 'u1',
       isCameraSupported: isCameraSupported,
       cameraPicker: cameraPicker,
       filesPicker: filesPicker,
