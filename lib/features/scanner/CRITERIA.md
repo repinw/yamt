@@ -238,10 +238,25 @@ Sources used below:
   6. a second scan may start while an analysis runs; each receipt is its
      own draft and is analysed on its own; when two finish, their bars come
      one after the other.
-- **Session decision 2026-12-10** = picked by the coordinator session and
-  told to the user on 2026-12-10, who did not object: after scanning I stay
-  where I started the scan; "Erneut analysieren" also runs without a dialog
-  (loading circle in the hint, then the bar).
+- **Session decision 2026-12-10 (n)** = picked by the coordinator session
+  and told to the user on 2026-12-10, who did not object (the user decided
+  that day that this is built in #962, „noch in 962 bauen“):
+  1. after scanning I stay where I started the scan;
+  2. "Erneut analysieren" also runs without a dialog (loading circle in the
+     hint, then the bar);
+  3. a receipt shared from another app opens yamt in the Vorrat while the
+     analysis runs;
+  4. the bar of a draft goes away when I act on that draft in the Vorrat
+     hint or list ("Fortsetzen", "Erneut analysieren", confirmed
+     "Verwerfen");
+  5. if the analysis ends while yamt is in the background, the bar is there
+     when I come back;
+  6. if the app was closed during the analysis, no bar shows at the next
+     start; only the Vorrat hint „noch nicht analysiert“ (E4);
+  7. "Beleg öffnen" opens the review step on top of whatever is open (a
+     page, a sheet, a dialog, the Kochmodus); going back from the review
+     step returns to exactly that place, unchanged (the coordinator's
+     default; told to the user with the phone test steps).
 
 Standing rules that also hold here: the app never picks a Vorrat product for
 a line by itself (B2, B3); user-facing texts say "wir". The review step's
@@ -291,16 +306,16 @@ analysis; no new receipt analysis is requested.
 ### E4 – A failed or unfinished analysis can run again with the same photos
 Changed 2026-12-10: the analysis no longer runs in a blocking dialog (E18),
 so the cancel row no longer assumes the dialog's cancel button; "Erneut
-analysieren" runs without a dialog too (session decision 2026-12-10), and
-"Verwerfen" during the analysis stops it (decision 2026-12-10 (4)).
+analysieren" runs without a dialog too (session decision 2026-12-10 (2)),
+and "Verwerfen" during the analysis stops it (decision 2026-12-10 (4)).
 Source: issue ("Fehler bei der KI-Analyse: Die Fotos bleiben erhalten,
 „Erneut analysieren“ ohne neues Fotografieren"; acceptance "erneut
 analysieren mit denselben Fotos"); decision 2026-12-09 (2); decision
-2026-12-10 (3), (4); session decision 2026-12-10.
+2026-12-10 (3), (4); session decision 2026-12-10 (2), (6).
 | Situation                                                  | Expected                                                    |
 | ---------------------------------------------------------- | ----------------------------------------------------------- |
 | The analysis fails (no network, AI error)                  | The draft stays with its photos; "Erneut analysieren" is offered |
-| The app is closed while the analysis runs                  | The draft stays with its photos; on its resume hint "Erneut analysieren" is offered |
+| The app is closed while the analysis runs                  | The draft stays with its photos; on its resume hint "Erneut analysieren" is offered; at the next start no bar of E20 shows |
 | I tap "Erneut analysieren" (in the Vorrat hint or in the bar of E20) | The analysis runs again with the draft's photos or PDF; no camera or file picker opens; no blocking dialog shows; the hint shows the draft as being analysed (E19) |
 | The running analysis is stopped before it ends, in any way other than "Verwerfen" | The draft stays with its photos (only "Verwerfen" deletes it) |
 | I tap "Verwerfen" while the analysis runs and confirm (E7) | The analysis stops; the draft and its photos are gone; no bar of E20 shows for it |
@@ -513,25 +528,23 @@ When: I tap the store name; the dialog "Händler anpassen" opens.
 Must not: any of these shows an error screen or ends the review step.
 
 ### E18 – No blocking dialog while a receipt is analysed
-Changed 2026-12-10: where I am after the scan settled (session decision
-2026-12-10).
+Changed 2026-12-10: where I am after the scan settled, for a shared receipt
+too (session decision 2026-12-10 (1), (3)).
 Source: phone test 2026-12-10 (analysis) („keinen blockenden popup zeigen“);
-decision 2026-12-09 (3); session decision 2026-12-10.
+decision 2026-12-09 (3); decision 2026-12-10 (1); session decision
+2026-12-10 (1), (3).
 Given: I confirm a receipt in one of the ways below.
 When: its draft exists (E1) and the analysis starts.
-Then: no dialog covers the app while the analysis runs; I stay on the page
-where I started the scan and can keep using the app (switch tabs, scroll
-the Vorrat) during the analysis.
-| How the receipt comes in                  | Expected while the analysis runs                              |
+Then: no dialog covers the app while the analysis runs, and I can keep using
+the app (switch tabs, scroll the Vorrat, leave pages) during the analysis.
+| How the receipt comes in                  | Where I am while the analysis runs                            |
 | ----------------------------------------- | ------------------------------------------------------------- |
-| Camera, 1 page, confirmed                 | No blocking dialog; I am back where I started the scan        |
+| Camera, 1 page, confirmed                 | Back on the page where I started the scan; no blocking dialog |
 | Camera, 3 pages, confirmed                | Same                                                          |
 | File picker, one PDF                      | Same                                                          |
-| Shared from another app                   | No blocking dialog; the app can be used                       |
+| Shared from another app (app open or closed before) | In the Vorrat, where the hint shows the draft as being analysed (E19); no blocking dialog |
 Must not: a dialog that blocks the app shows from the start of the analysis
 until it ends; the review step opens by itself (decision 2026-12-10 (1)).
-Open: where the app opens when a receipt is shared from another app (no
-place where a scan was started).
 
 ### E19 – The Vorrat hint shows a draft that is being analysed
 Changed 2026-12-10: text, action and several drafts settled (decision
@@ -546,7 +559,7 @@ Given: 1 draft, taken 10.12. at 14:30, whose analysis has just started.
 | I tap "Verwerfen" while it runs               | The app asks first as in E7; on confirm the analysis stops and the draft is gone (E4) |
 | The analysis fails (no network, AI error)     | No loading circle; „Beleg vom 10.12., 14:30 noch nicht analysiert“ with "Erneut analysieren" and "Verwerfen" (E4, E6) |
 | The analysis succeeds and the draft is not yet saved | No loading circle; the hint shows the draft as in E6 (store and date, "Fortsetzen", "Verwerfen") |
-| The app is closed while the analysis runs, then opened again | No loading circle; the hint is as after a failed analysis (E4) |
+| The app is closed while the analysis runs, then opened again | No loading circle; the hint is as after a failed analysis (E4); no bar of E20 |
 With 2 or more drafts:
 | Drafts                                                    | At the top of the Vorrat, and in the list (E6, E16)                    |
 | --------------------------------------------------------- | ---------------------------------------------------------------------- |
@@ -559,22 +572,37 @@ analysis runs; the loading circle shows anywhere outside the Vorrat hint
 Phone only: how the loading circle looks and moves.
 
 ### E20 – A bar at the bottom tells me when the analysis has ended
-Source: decision 2026-12-10 (1), (2), (3), (6).
+Changed 2026-12-10: the bar after acting in the Vorrat, in the background,
+after an app close, and where "Beleg öffnen" leads settled (session decision
+2026-12-10 (4)–(7)).
+Source: decision 2026-12-10 (1), (2), (3), (6); session decision 2026-12-10
+(2), (4), (5), (6), (7).
 Given: a draft whose analysis runs; I am anywhere in the app (diary, Vorrat,
-another tab, another page).
+another tab, another page, a sheet, a dialog, the Kochmodus).
 | What happens                                   | Expected                                                              |
 | ---------------------------------------------- | --------------------------------------------------------------------- |
 | The analysis succeeds                          | A bar at the bottom: „Analyse ist fertig“ with "Beleg öffnen" and "Später"; the review step does not open by itself |
-| I tap "Beleg öffnen"                           | The review step of that draft opens, as with "Fortsetzen" (E3); the bar is gone |
+| I tap "Beleg öffnen"                           | The review step of that draft opens on top of what is open, as with "Fortsetzen" (E3); the bar is gone |
+| I go back from that review step                | I am back at exactly the place where I tapped "Beleg öffnen" (page, sheet, dialog or Kochmodus), unchanged |
 | I tap "Später"                                 | The bar is gone; the draft stays in the Vorrat hint with "Fortsetzen" (E6) |
 | The analysis fails (no network, AI error)      | A bar at the bottom: „Analyse fehlgeschlagen“ with "Erneut analysieren" and "Später" |
-| I tap "Erneut analysieren" in that bar         | The bar is gone; the analysis runs again as in E4, without a dialog   |
+| I tap "Erneut analysieren" in that bar         | The bar is gone; the analysis runs again as in E4, without a dialog; the hint shows it as in E19 |
 | I tap "Später" in that bar                     | The bar is gone; the draft stays as „noch nicht analysiert“ in the Vorrat hint (E6) |
-| I do nothing, switch tabs, scroll              | The bar stays until I tap one of its two buttons; the app around it can be used |
+| The bar is shown and I tap "Fortsetzen" for that draft in the Vorrat hint or list | The bar is gone; the review step opens (E3) |
+| The bar is shown and I tap "Erneut analysieren" for that draft in the Vorrat hint or list | The bar is gone; the analysis runs again (E4, E19) |
+| The bar is shown and I tap "Verwerfen" for that draft in the Vorrat hint or list and confirm | The bar is gone; the draft is gone (E7) |
+| … and I cancel the "Verwerfen" question        | The bar stays                                                         |
+| I do nothing, switch tabs, scroll              | The bar stays until I tap one of its buttons or act on the draft in the Vorrat as above; the app around it can be used |
+| I left or closed the page where I started the scan before the analysis ended | The bar still shows when the analysis ends, wherever I am then |
+| The analysis ends while yamt is in the background | The bar is there when I come back to yamt                          |
+| The app was closed during the analysis         | No bar at the next start; only the Vorrat hint „noch nicht analysiert“ (E4) |
 | Two analyses end close together                | Their bars come one after the other: the second shows once the first is closed |
 | The draft was discarded during the analysis (E19) | No bar for it                                                       |
+| The bar of another draft is shown and I act on this draft in the Vorrat | The other draft's bar stays                                 |
 Must not: the bar is a dialog or blocks the app; it goes away by itself
-after a time; the review step opens without "Beleg öffnen".
+after a time or because I change pages; the review step opens without
+"Beleg öffnen" or "Fortsetzen"; going back from the review step lands
+somewhere else than where I was.
 Phone only: that the bar lies above the bottom navigation bar and the system
 navigation, and is not covered by them.
 
