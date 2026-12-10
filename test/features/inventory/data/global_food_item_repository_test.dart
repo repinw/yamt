@@ -280,16 +280,17 @@ void main() {
     expect(items.single.storeName, 'Aldi');
   });
 
-  test('searchCandidates returns empty list when store search fails', () async {
+  test('searchCandidates throws when store search fails', () async {
     final store = _FakeGlobalFoodItemStore()..searchShouldThrow = true;
     final repository = FirestoreGlobalFoodItemRepository(store: store);
 
-    final items = await repository.searchCandidates(
-      normalizedName: 'milk',
-      searchTokens: const <String>['milk'],
+    await expectLater(
+      repository.searchCandidates(
+        normalizedName: 'milk',
+        searchTokens: const <String>['milk'],
+      ),
+      throwsA(anything),
     );
-
-    expect(items, isEmpty);
   });
 
   test('appendAll stores the barcode without separators', () async {

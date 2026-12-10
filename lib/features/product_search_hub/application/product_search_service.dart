@@ -16,6 +16,8 @@ import 'package:yamt/features/inventory/data/off_product_search_result_quality.d
 import 'package:yamt/features/inventory/domain/global_barcode_candidate.dart';
 import 'package:yamt/features/inventory/domain/global_food_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/product_search_hub/application/'
+    'product_search_sources.dart';
 import 'package:yamt/features/product_search_hub/domain/'
     'product_search_barcode_lookup_candidate.dart';
 import 'package:yamt/features/product_search_hub/domain/'
@@ -24,8 +26,6 @@ import 'package:yamt/features/product_search_hub/domain/'
     'product_search_hub_search_lookup_result.dart';
 
 part 'product_search_service.g.dart';
-
-const _productSearchHubSearchLogName = 'ProductSearchHubSearchPage';
 
 /// Provides the product search service.
 @riverpod
@@ -136,7 +136,7 @@ class ProductSearchService {
     } on Object catch (error, stackTrace) {
       log(
         '$source lookup failed for $barcode.',
-        name: _productSearchHubSearchLogName,
+        name: productSearchHubSearchLogName,
         error: error,
         stackTrace: stackTrace,
       );
@@ -175,14 +175,14 @@ Future<ProductSearchHubSearchLookupResult> lookupProductSearchHubProducts({
     final normalized = normalizeBarcode(query);
     final isBarcode = normalized.isNotEmpty && isSupportedBarcode(normalized);
 
-    final catalogItemsFuture = _lookupGlobalFoodItems(
+    final catalogItemsFuture = lookupCatalogSearchSource(
       repository: globalFoodItemRepository,
       query: query,
       barcode: isBarcode ? normalized : null,
       store: store,
       limit: limit,
     );
-    final offResultsFuture = _lookupOffProducts(
+    final offResultsFuture = lookupOffSearchSource(
       repository: repository,
       query: query,
       barcode: isBarcode ? normalized : null,
@@ -191,26 +191,30 @@ Future<ProductSearchHubSearchLookupResult> lookupProductSearchHubProducts({
       weight: weight,
       limit: limit,
     );
-    final catalogItems = await catalogItemsFuture;
-    final offResults = await offResultsFuture;
+    final catalog = await catalogItemsFuture;
+    final off = await offResultsFuture;
 
     final combined = <OffProductSearchResult>[
-      for (final item in catalogItems)
+      for (final item in catalog.results)
         if (!_isOtherUsersFood(item, currentUserId))
           OffProductSearchResult.fromGlobalFoodItem(item),
-      ...offResults,
-      for (final item in catalogItems)
+      ...off.results,
+      for (final item in catalog.results)
         if (_isOtherUsersFood(item, currentUserId))
           OffProductSearchResult.fromGlobalFoodItem(item),
     ];
 
+    // Nothing found only means "no product" when every source answered.
+    if (combined.isEmpty && (catalog.failed || off.failed)) {
+      return const ProductSearchHubSearchLookupResult.failed();
+    }
     return ProductSearchHubSearchLookupResult.success(
       collapseDominatedOffProductSearchResults(combined),
     );
   } on Object catch (error, stackTrace) {
     log(
       'Product search hub search failed for query "$query".',
-      name: _productSearchHubSearchLogName,
+      name: productSearchHubSearchLogName,
       error: error,
       stackTrace: stackTrace,
     );
@@ -225,71 +229,4 @@ Future<ProductSearchHubSearchLookupResult> lookupProductSearchHubProducts({
 bool _isOtherUsersFood(GlobalFoodItem item, String? currentUserId) {
   return item.normalizedBarcode == null &&
       (currentUserId == null || item.createdByUid != currentUserId);
-}
-
-Future<List<GlobalFoodItem>> _lookupGlobalFoodItems({
-  required GlobalFoodItemRepository? repository,
-  required String query,
-  required String? barcode,
-  required String? store,
-  required int limit,
-}) async {
-  if (repository == null) {
-    return const <GlobalFoodItem>[];
-  }
-  try {
-    return barcode != null
-        ? await repository.searchCandidates(barcode: barcode, limit: limit)
-        : await repository.searchCandidates(
-            normalizedName: normalizeGlobalFoodText(query),
-            normalizedStoreName: store != null
-                ? normalizeGlobalFoodText(store)
-                : null,
-            searchTokens: buildGlobalFoodSearchTokens(name: query),
-            limit: limit,
-          );
-  } on Object catch (error, stackTrace) {
-    log(
-      'Global food item search failed for query "$query".',
-      name: _productSearchHubSearchLogName,
-      error: error,
-      stackTrace: stackTrace,
-    );
-    return const <GlobalFoodItem>[];
-  }
-}
-
-Future<List<OffProductSearchResult>> _lookupOffProducts({
-  required OffProductSearchRepository repository,
-  required String query,
-  required String? barcode,
-  required String? store,
-  required String? brand,
-  required String? weight,
-  required int limit,
-}) async {
-  try {
-    final results = await repository.search(
-      query: query,
-      limit: limit,
-      store: store,
-      brand: brand,
-      weight: weight,
-    );
-    if (results.isNotEmpty) {
-      return results;
-    }
-    if (barcode != null) {
-      return await repository.lookupCandidatesByBarcode(barcode: barcode);
-    }
-    return results;
-  } on Object catch (error, stackTrace) {
-    log(
-      'Open Food Facts search failed for query "$query".',
-      name: _productSearchHubSearchLogName,
-      error: error,
-      stackTrace: stackTrace,
-    );
-    return const <OffProductSearchResult>[];
-  }
 }

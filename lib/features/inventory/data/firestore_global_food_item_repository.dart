@@ -53,7 +53,7 @@ class FirestoreGlobalFoodItemRepository implements GlobalFoodItemRepository {
         error: error,
         stackTrace: stackTrace,
       );
-      return const <GlobalFoodItem>[];
+      rethrow;
     }
   }
 

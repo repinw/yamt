@@ -66,7 +66,10 @@ class _FakeOffProductSearchRepository implements OffProductSearchRepository {
   new({
     this.fallbackResults = const <OffProductSearchResult>[],
     this._resultsByQuery = const <String, List<OffProductSearchResult>>{},
+    this.fails = false,
   });
+
+  final bool fails;
 
   final List<OffProductSearchResult> fallbackResults;
   final Map<String, List<OffProductSearchResult>> _resultsByQuery;
@@ -93,6 +96,7 @@ class _FakeOffProductSearchRepository implements OffProductSearchRepository {
         readableName: readableName,
       ),
     );
+    if (fails) throw StateError('product search failed');
     final results = _resultsByQuery[query] ?? fallbackResults;
     return results.take(limit).toList(growable: false);
   }
@@ -106,7 +110,10 @@ class _FakeOffProductSearchRepository implements OffProductSearchRepository {
 }
 
 class _FakeGlobalFoodItemRepository implements GlobalFoodItemRepository {
-  new({this.fallbackResults = const <GlobalFoodItem>[]}) : _onSearch = null;
+  new({this.fallbackResults = const <GlobalFoodItem>[], this.fails = false})
+    : _onSearch = null;
+
+  final bool fails;
 
   final List<GlobalFoodItem> fallbackResults;
   final Future<List<GlobalFoodItem>> Function(_GlobalSearchCall call)?
@@ -131,6 +138,7 @@ class _FakeGlobalFoodItemRepository implements GlobalFoodItemRepository {
       limit: limit,
     );
     calls.add(call);
+    if (fails) throw StateError('catalog search failed');
     final onSearch = _onSearch;
     final results = onSearch == null ? fallbackResults : await onSearch(call);
     return results.take(limit).toList(growable: false);
@@ -377,6 +385,135 @@ void main() {
     expect(candidates.first.item.nutrition?.per100Kcal, 215);
     expect(matcher.defaultSelectionFor(candidates), 'off-4061458029995');
     expect(matcher.defaultSelectionNeedsReviewFor(candidates), isFalse);
+  });
+
+  test('findCandidates keeps OFF candidates when the catalog fails', () async {
+    final matcher = GlobalFoodItemMatcher(
+      globalFoodItemRepository: _FakeGlobalFoodItemRepository(fails: true),
+      offProductSearchRepository: _FakeOffProductSearchRepository(
+        fallbackResults: <OffProductSearchResult>[
+          _offResult(
+            code: '222',
+            name: 'Whole Milk',
+            brand: 'Milsani',
+            score: 20,
+          ),
+        ],
+      ),
+    );
+
+    final candidates = await matcher.findCandidates(
+      _inventoryItem(
+        id: 'item-1',
+        name: 'Whole Milk',
+        brand: 'Milsani',
+        storeName: 'Aldi Süd',
+      ),
+    );
+
+    expect(candidates.map((candidate) => candidate.item.id), ['off-222']);
+  });
+
+  test('findCandidates keeps learned aliases when the catalog fails', () async {
+    final learnedItem = _globalItem(
+      id: 'cheese',
+      name: 'Gouda Scheiben',
+      storeName: 'Aldi',
+      brand: 'Milsani',
+    );
+    final matcher = GlobalFoodItemMatcher(
+      globalFoodItemRepository: _FakeGlobalFoodItemRepository(fails: true),
+      globalFoodReceiptAliasRepository: _FakeGlobalFoodReceiptAliasRepository(
+        fallbackResults: <GlobalFoodReceiptAlias>[
+          _receiptAlias(
+            id: 'alias-cheese',
+            receiptName: 'KAESE SCHEIBEN 150G',
+            item: learnedItem,
+            selectionCount: 4,
+          ),
+        ],
+      ),
+      offProductSearchRepository: _FakeOffProductSearchRepository(),
+    );
+
+    final candidates = await matcher.findCandidates(
+      _inventoryItem(
+        id: 'item-1',
+        name: 'Kaese Scheiben',
+        ocrName: 'KAESE SCHEIBEN',
+        brand: 'Milsani',
+        storeName: 'Aldi',
+      ),
+    );
+
+    expect(candidates, isNotEmpty);
+    expect(candidates.first.item.id, 'cheese');
+  });
+
+  test('findCandidates keeps catalog candidates when the product search '
+      'fails', () async {
+    final matcher = GlobalFoodItemMatcher(
+      globalFoodItemRepository: _FakeGlobalFoodItemRepository(
+        fallbackResults: <GlobalFoodItem>[
+          _globalItem(
+            id: 'global-1',
+            name: 'Whole Milk',
+            storeName: 'Aldi',
+            brand: 'Milsani',
+            barcode: '111',
+          ),
+        ],
+      ),
+      offProductSearchRepository: _FakeOffProductSearchRepository(fails: true),
+    );
+
+    final candidates = await matcher.findCandidates(
+      _inventoryItem(
+        id: 'item-1',
+        name: 'Whole Milk',
+        brand: 'Milsani',
+        storeName: 'Aldi',
+      ),
+    );
+
+    expect(candidates.map((candidate) => candidate.item.id), ['global-1']);
+  });
+
+  test('findCandidates keeps learned aliases when the product search '
+      'fails', () async {
+    final learnedItem = _globalItem(
+      id: 'cheese',
+      name: 'Gouda Scheiben',
+      storeName: 'Aldi',
+      brand: 'Milsani',
+    );
+    final matcher = GlobalFoodItemMatcher(
+      globalFoodItemRepository: _FakeGlobalFoodItemRepository(),
+      globalFoodReceiptAliasRepository: _FakeGlobalFoodReceiptAliasRepository(
+        fallbackResults: <GlobalFoodReceiptAlias>[
+          _receiptAlias(
+            id: 'alias-cheese',
+            receiptName: 'KAESE SCHEIBEN 150G',
+            item: learnedItem,
+            selectionCount: 4,
+          ),
+        ],
+      ),
+      offProductSearchRepository: _FakeOffProductSearchRepository(fails: true),
+    );
+
+    final candidates = await matcher.findCandidates(
+      _inventoryItem(
+        id: 'item-1',
+        name: 'Kaese Scheiben',
+        ocrName: 'KAESE SCHEIBEN',
+        brand: 'Milsani',
+        storeName: 'Aldi',
+      ),
+    );
+
+    expect(candidates, isNotEmpty);
+    expect(candidates.first.item.id, 'cheese');
   });
 
   test(

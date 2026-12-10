@@ -1,3 +1,5 @@
+import 'dart:developer' show log;
+
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/features/inventory/application/'
     'global_food_local_candidate_matcher.dart';
@@ -71,10 +73,7 @@ class GlobalFoodItemMatcher {
             const <GlobalFoodMatchCandidate>[],
           )
         : _findLocalMatches(localInput: localInput, query: query);
-    final externalResultsFuture = _externalCandidateSource.search(
-      item,
-      readableName: readableName,
-    );
+    final externalResultsFuture = _searchExternal(item, readableName);
 
     final aliasMatches = await aliasMatchesFuture;
     final localMatches = await localMatchesFuture;
@@ -238,6 +237,28 @@ class GlobalFoodItemMatcher {
         .toList(growable: false);
   }
 
+  /// Asks the product search. A failed search counts as empty, like a failed
+  /// catalog in [_findLocalMatches].
+  Future<List<OffProductSearchResult>> _searchExternal(
+    InventoryItem item,
+    String? readableName,
+  ) async {
+    try {
+      return await _externalCandidateSource.search(
+        item,
+        readableName: readableName,
+      );
+    } on Object catch (error, stackTrace) {
+      log(
+        'Product search failed for receipt line suggestions.',
+        name: 'GlobalFoodItemMatcher',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return const <OffProductSearchResult>[];
+    }
+  }
+
   Future<List<GlobalFoodMatchCandidate>> _findLocalMatches({
     required LocalMatchInput localInput,
     required GlobalFoodMatcherQuery query,
@@ -247,13 +268,25 @@ class GlobalFoodItemMatcher {
       return const <GlobalFoodMatchCandidate>[];
     }
 
-    final products = await repository.searchCandidates(
-      normalizedName: query.normalizedName,
-      normalizedStoreName: query.normalizedStoreName,
-      barcode: query.barcode,
-      foodFingerprint: query.foodFingerprint,
-      searchTokens: query.searchTokens,
-    );
-    return _localCandidateMatcher.scoreCandidates(localInput, products);
+    try {
+      final products = await repository.searchCandidates(
+        normalizedName: query.normalizedName,
+        normalizedStoreName: query.normalizedStoreName,
+        barcode: query.barcode,
+        foodFingerprint: query.foodFingerprint,
+        searchTokens: query.searchTokens,
+      );
+      return _localCandidateMatcher.scoreCandidates(localInput, products);
+    } on Object catch (error, stackTrace) {
+      // A failed catalog must not hide the alias and Open Food Facts
+      // suggestions, so this source counts as empty.
+      log(
+        'Catalog search failed for receipt line suggestions.',
+        name: 'GlobalFoodItemMatcher',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return const <GlobalFoodMatchCandidate>[];
+    }
   }
 }

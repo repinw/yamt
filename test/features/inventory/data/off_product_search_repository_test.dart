@@ -510,7 +510,8 @@ Score: 22 | token=10 | gram=12 | store=0 | 2 | [bofrost] Vanille
   });
 
   test('lookupCandidatesByBarcode still asks the barcode endpoint when the '
-      'search answers with a server error', () async {
+      'search answers with a server error, and throws when that fails '
+      'too', () async {
     final requestedPaths = <String>[];
     final repository = HttpOffProductSearchRepository(
       client: MockClient((request) async {
@@ -520,27 +521,36 @@ Score: 22 | token=10 | gram=12 | store=0 | 2 | [bofrost] Vanille
       searchUri: Uri.parse('https://example.com/search'),
     );
 
-    final result = await repository.lookupCandidatesByBarcode(
-      barcode: '4006381333931',
+    await expectLater(
+      repository.lookupCandidatesByBarcode(barcode: '4006381333931'),
+      throwsA(isA<OffProductSearchStatusException>()),
     );
-
-    expect(result, isEmpty);
     expect(requestedPaths, <String>['/search', '/barcode']);
   });
 
-  test(
-    'search returns an empty list when the server cannot be reached',
-    () async {
-      final repository = HttpOffProductSearchRepository(
-        client: MockClient((request) async {
-          throw http.ClientException('Failed host lookup', request.url);
-        }),
-        searchUri: Uri.parse('https://example.com/search'),
-      );
+  test('search throws when the server cannot be reached', () async {
+    final repository = HttpOffProductSearchRepository(
+      client: MockClient((request) async {
+        throw http.ClientException('Failed host lookup', request.url);
+      }),
+      searchUri: Uri.parse('https://example.com/search'),
+    );
 
-      final results = await repository.search(query: 'Milch');
+    await expectLater(
+      repository.search(query: 'Milch'),
+      throwsA(isA<http.ClientException>()),
+    );
+  });
 
-      expect(results, isEmpty);
-    },
-  );
+  test('search throws on a server error (status 500)', () async {
+    final repository = HttpOffProductSearchRepository(
+      client: MockClient((request) async => http.Response('boom', 500)),
+      searchUri: Uri.parse('https://example.com/search'),
+    );
+
+    await expectLater(
+      repository.search(query: 'Milch'),
+      throwsA(isA<OffProductSearchStatusException>()),
+    );
+  });
 }
