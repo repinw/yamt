@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/widgets/app_input_sheet.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_import/shopping_import_keys.dart';
 
@@ -242,12 +243,9 @@ void main() {
     await _pasteAndRead(tester);
 
     await tapAndSettle(tester, find.byKey(ShoppingImportKeys.rowName(0)));
-    await tester.enterText(
-      find.byKey(ShoppingImportKeys.renameField),
-      'Paprika',
-    );
+    await tester.enterText(find.byKey(AppInputSheet.fieldKey), 'Paprika');
     await settle(tester);
-    await tapAndSettle(tester, find.byKey(ShoppingImportKeys.renameSave));
+    await tapAndSettle(tester, find.byKey(AppInputSheet.submitKey));
     await tapAndSettle(tester, find.byKey(ShoppingImportKeys.addButton));
 
     expect(await app.storedNamed('Paprika'), isNotNull);

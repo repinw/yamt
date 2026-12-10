@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
+import 'package:yamt/core/widgets/app_input_sheet.dart';
 import 'package:yamt/features/shoppinglist/data/shopping_list_import_repository.dart';
 import 'package:yamt/features/shoppinglist/data/shopping_list_repository.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_catalog.dart';
@@ -151,8 +152,8 @@ void main() {
 
     await tester.tap(find.byKey(ShoppingImportKeys.rowName(2)));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(ShoppingImportKeys.renameField), 'Tofu');
-    await tester.tap(find.byKey(ShoppingImportKeys.renameSave));
+    await tester.enterText(find.byKey(AppInputSheet.fieldKey), 'Tofu');
+    await tester.tap(find.byKey(AppInputSheet.submitKey));
     await tester.pumpAndSettle();
     expect(find.text('Tofu'), findsOneWidget);
 
