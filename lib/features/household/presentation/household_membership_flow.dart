@@ -6,7 +6,7 @@ import 'package:yamt/features/household/presentation/controllers/'
     'household_membership_controller.dart';
 import 'package:yamt/features/household/presentation/household_error_message.dart';
 import 'package:yamt/features/household/presentation/models/household_member_label.dart';
-import 'package:yamt/features/household/presentation/widgets/household_confirm_dialog.dart';
+import 'package:yamt/features/household/presentation/widgets/household_confirm_sheet.dart';
 import 'package:yamt/features/household/presentation/widgets/household_leave_dialog.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -22,7 +22,7 @@ abstract final class HouseholdMembershipFlow {
   ) async {
     final l10n = AppLocalizations.of(context)!;
     final name = householdMemberLabel(member, l10n);
-    final confirmed = await showHouseholdConfirmDialog(
+    final confirmed = await showHouseholdConfirmSheet(
       context,
       title: l10n.householdMakeAdminTitle(name),
       message: l10n.householdMakeAdminMessage(name),
@@ -48,11 +48,12 @@ abstract final class HouseholdMembershipFlow {
   ) async {
     final l10n = AppLocalizations.of(context)!;
     final name = householdMemberLabel(member, l10n);
-    final confirmed = await showHouseholdConfirmDialog(
+    final confirmed = await showHouseholdConfirmSheet(
       context,
       title: l10n.householdRemoveMemberTitle,
       message: l10n.householdRemoveMemberMessage(name),
       action: l10n.householdRemoveMemberAction,
+      destructive: true,
     );
     if (!confirmed || !context.mounted) {
       return;

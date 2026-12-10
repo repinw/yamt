@@ -1211,6 +1211,9 @@ and feature description docs. This is product-facing; architecture rules stay in
   portions typed in "Aus Link". Until the recipe has a line or a photo, a card
   there ("Von dieser Seite konnten wir nichts lesen") says to paste, scan, or
   type it, and "Nochmal versuchen" reads the page again.
+  While the page is read, a box says "Rezept wird gelesen …" with
+  "Abbrechen". "Abbrechen" or back stops the wait: nothing opens and no
+  message shows. "Nochmal versuchen" shows no spinner of its own.
 - On Android, "Teilen" of text into the app works too: a link is read like
   "Aus Link", other text opens the editor with the text pasted. A text shared
   before the app reaches its home pages (start, data key, required update)
@@ -1911,6 +1914,9 @@ and feature description docs. This is product-facing; architecture rules stay in
 - The admin removes members to stop sharing and keeps everything. A removed
   member's app notices it and goes back to the own household. A member
   removed from the household that was their own gets a new, empty one.
+- "Make admin" and removing a member ask for confirmation in a sheet from
+  below with one row (the action, red for removing) and no "Abbrechen"; a
+  tap outside or back closes it without the action.
 - End-to-end encryption of household data with a household key. Each member
   holds the key wrapped with their own data key.
 - Unlock after a fresh start: a member who started fresh lost their key

@@ -43,12 +43,6 @@ class ShoppingImportKeys {
   /// The lines the reader passed over.
   static const skipped = Key('shopping_import_skipped');
 
-  /// The name field of the rename dialog.
-  static const renameField = Key('shopping_import_rename_field');
-
-  /// The save button of the rename dialog.
-  static const renameSave = Key('shopping_import_rename_save');
-
   /// The row of the product at [index].
   static Key row(int index) => ValueKey('shopping_import_row_$index');
 

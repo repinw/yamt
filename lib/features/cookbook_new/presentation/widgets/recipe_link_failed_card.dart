@@ -43,12 +43,9 @@ class RecipeLinkFailedCard extends ConsumerStatefulWidget {
 }
 
 class _RecipeLinkFailedCardState extends ConsumerState<RecipeLinkFailedCard> {
-  var _isRetrying = false;
-
   Future<void> _retry() async {
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
-    setState(() => _isRetrying = true);
     final imported = await RecipeLinkFlow.retry(
       context,
       ref,
@@ -57,7 +54,6 @@ class _RecipeLinkFailedCardState extends ConsumerState<RecipeLinkFailedCard> {
       portions: widget.portions,
     );
     if (!mounted) return;
-    setState(() => _isRetrying = false);
     if (!imported) {
       messenger.showAppSnackBar(
         l10n.preparedMealTemplateRecipeImportFailedMessage,
@@ -101,21 +97,13 @@ class _RecipeLinkFailedCardState extends ConsumerState<RecipeLinkFailedCard> {
               ),
               FilledButton(
                 key: RecipeLinkFailedCard.retryKey,
-                onPressed: _isRetrying ? null : _retry,
+                onPressed: _retry,
                 style: FilledButton.styleFrom(
                   backgroundColor: colors.paper,
                   foregroundColor: colors.ink,
                   minimumSize: const Size(0, AppGraphit.buttonHeight),
                 ),
-                child: _isRetrying
-                    ? SizedBox.square(
-                        dimension: AppGraphit.toolIcon,
-                        child: CircularProgressIndicator(
-                          strokeWidth: AppGraphit.highlightUnderline,
-                          color: colors.ink,
-                        ),
-                      )
-                    : Text(l10n.recipeLinkRetry),
+                child: Text(l10n.recipeLinkRetry),
               ),
             ],
           ),

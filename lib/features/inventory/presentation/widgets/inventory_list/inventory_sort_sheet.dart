@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/widgets/app_sheet.dart';
 import 'package:yamt/core/widgets/app_switch_list_tile.dart';
 import 'package:yamt/features/inventory/presentation/controllers/'
     'inventory_list_view_controller.dart';
@@ -19,14 +20,12 @@ Future<void> showInventorySortSheet(
   BuildContext context, {
   bool showHideConsumed = true,
 }) {
-  return showModalBottomSheet<void>(
-    context: context,
-    useRootNavigator: true,
-    isScrollControlled: true,
-    useSafeArea: true,
-    showDragHandle: true,
-    builder: (context) =>
-        InventorySortSheet(showHideConsumed: showHideConsumed),
+  return showAppSheet<void>(
+    context,
+    builder: (context) => AppSheet(
+      title: AppLocalizations.of(context)!.inventorySortAction,
+      child: InventorySortSheet(showHideConsumed: showHideConsumed),
+    ),
   );
 }
 
@@ -80,57 +79,42 @@ class InventorySortSheet extends ConsumerWidget {
     final controller = ref.read(inventoryListViewControllerProvider.notifier);
     final current = preferences.sortMode;
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.xl,
-        0,
-        AppSpacing.xl,
-        AppSpacing.xxl,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-            child: Text(
-              l10n.inventorySortAction,
-              style: Theme.of(context).textTheme.titleLarge,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final criterion in InventorySortCriterion.values)
+          _CriterionRow(
+            key: criterionKey(criterion),
+            label: _criterionLabel(l10n, criterion),
+            direction: current.criterion == criterion
+                ? _directionLabel(l10n, current)
+                : null,
+            isAscending: current.isAscending,
+            onPressed: () => controller.setSortMode(
+              current.criterion == criterion
+                  ? current.flipped
+                  : criterion.defaultMode,
             ),
           ),
-          for (final criterion in InventorySortCriterion.values)
-            _CriterionRow(
-              key: criterionKey(criterion),
-              label: _criterionLabel(l10n, criterion),
-              direction: current.criterion == criterion
-                  ? _directionLabel(l10n, current)
-                  : null,
-              isAscending: current.isAscending,
-              onPressed: () => controller.setSortMode(
-                current.criterion == criterion
-                    ? current.flipped
-                    : criterion.defaultMode,
-              ),
-            ),
-          const Divider(height: AppSpacing.xxl),
-          if (showHideConsumed)
-            AppSwitchListTile(
-              key: hideConsumedKey,
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.inventoryHideConsumedFilterTitle),
-              value: preferences.hideConsumed,
-              onChanged: (value) =>
-                  controller.setHideConsumed(hideConsumed: value),
-            ),
+        const Divider(height: AppSpacing.xxl),
+        if (showHideConsumed)
           AppSwitchListTile(
-            key: groupByReceiptKey,
+            key: hideConsumedKey,
             contentPadding: EdgeInsets.zero,
-            title: Text(l10n.inventoryListModeByReceipt),
-            value: preferences.groupByReceipt,
+            title: Text(l10n.inventoryHideConsumedFilterTitle),
+            value: preferences.hideConsumed,
             onChanged: (value) =>
-                controller.setGroupByReceipt(groupByReceipt: value),
+                controller.setHideConsumed(hideConsumed: value),
           ),
-        ],
-      ),
+        AppSwitchListTile(
+          key: groupByReceiptKey,
+          contentPadding: EdgeInsets.zero,
+          title: Text(l10n.inventoryListModeByReceipt),
+          value: preferences.groupByReceipt,
+          onChanged: (value) =>
+              controller.setGroupByReceipt(groupByReceipt: value),
+        ),
+      ],
     );
   }
 

@@ -1,9 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_routes.dart';
-import 'package:yamt/core/widgets/app_state_views.dart';
+import 'package:yamt/core/widgets/app_progress_box.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_recipe_importer.dart';
 import 'package:yamt/features/meal_templates/presentation/controllers/'
     'recipe_link_read_controller.dart';
@@ -12,9 +11,6 @@ import 'package:yamt/features/meal_templates/presentation/models/'
 import 'package:yamt/features/meal_templates/presentation/widgets/'
     'meal_template_recipe_template_sheet/meal_template_recipe_template_sheet.dart';
 import 'package:yamt/l10n/app_localizations.dart';
-
-/// Key of the dialog that shows while a recipe page is being read.
-const recipeLinkReadingKey = ValueKey<String>('recipe-link-reading');
 
 /// How a recipe link import ended, when it did not end with the cook
 /// closing the sheet or the review.
@@ -65,10 +61,11 @@ Future<RecipeLinkImport?> startRecipeTemplateImport(
   );
 }
 
-/// Reads the recipe at [recipeUrl] while a busy dialog shows, then opens its
+/// Reads the recipe at [recipeUrl] while a progress box shows, then opens its
 /// review with the cook's [name] and [portions] when given. A page without
 /// ingredient lines counts as unreadable, since nothing could be cooked from
-/// it. Returns `null` when the cook leaves the review without saving.
+/// it. Returns `null` when the cook cancels the reading or leaves the review
+/// without saving.
 Future<RecipeLinkImport?> importRecipeTemplate(
   BuildContext context,
   WidgetRef ref, {
@@ -76,7 +73,11 @@ Future<RecipeLinkImport?> importRecipeTemplate(
   String name = '',
   int? portions,
 }) async {
-  final importedRecipe = await _read(context, ref, recipeUrl);
+  final reading = await _read(context, ref, recipeUrl);
+  if (reading == null) {
+    return null;
+  }
+  final importedRecipe = reading.recipe;
   if (importedRecipe == null || importedRecipe.ingredients.isEmpty) {
     return RecipeLinkUnreadable(recipeUrl, name: name, portions: portions);
   }
@@ -94,56 +95,25 @@ Future<RecipeLinkImport?> importRecipeTemplate(
   return templateId == null ? null : RecipeLinkSaved(templateId);
 }
 
-/// The recipe at [recipeUrl], or `null` when its page cannot be read. Other
-/// routes can land above the busy dialog while the page is read, such as a
-/// second share or a tapped notification, so the dialog's own route goes.
-Future<PreparedMealRecipeImport?> _read(
+/// What reading a recipe page found: the recipe, or `null` when the page
+/// cannot be read.
+typedef _Reading = ({PreparedMealRecipeImport? recipe});
+
+/// The reading of the recipe at [recipeUrl], or `null` when the cook cancels
+/// it. The reading itself cannot be stopped, so a cancelled one runs on and
+/// its result is dropped.
+Future<_Reading?> _read(
   BuildContext context,
   WidgetRef ref,
   String recipeUrl,
-) async {
+) {
   final l10n = AppLocalizations.of(context)!;
-  final navigator = Navigator.of(context, rootNavigator: true);
-  final route = DialogRoute<void>(
-    context: context,
-    barrierDismissible: false,
-    builder: (_) => _ReadingDialog(label: l10n.recipeLinkReading),
-  );
-  navigator.push(route);
-  try {
-    return await ref
+  return showAppProgressBox<_Reading>(
+    context,
+    label: l10n.recipeLinkReading,
+    work: ref
         .read(recipeLinkReadControllerProvider.notifier)
-        .read(recipeUrl, localeName: l10n.localeName);
-  } finally {
-    if (route.isActive) navigator.removeRoute(route);
-  }
-}
-
-/// Shows that a recipe page is being read. It stays until the reading
-/// ends, which the importer limits in time.
-class _ReadingDialog extends StatelessWidget {
-  const new({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) => PopScope(
-    canPop: false,
-    child: Center(
-      child: Card(
-        key: recipeLinkReadingKey,
-        child: Padding(
-          padding: AppInsets.card,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            spacing: AppSpacing.md,
-            children: [
-              const AppLoadingView(),
-              Text(label, textAlign: TextAlign.center),
-            ],
-          ),
-        ),
-      ),
-    ),
+        .read(recipeUrl, localeName: l10n.localeName)
+        .then((recipe) => (recipe: recipe)),
   );
 }

@@ -5,7 +5,7 @@ import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_import_review.dart';
 import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_import_controller.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_import/shopping_import_keys.dart';
-import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_import/shopping_import_rename_dialog.dart';
+import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_import/shopping_import_rename_sheet.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_import/shopping_import_row_tile.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -31,7 +31,7 @@ class _ShoppingImportReviewSectionState
       ref.read(shoppingImportControllerProvider.notifier);
 
   Future<void> _rename(int index) async {
-    final name = await showShoppingImportRenameDialog(
+    final name = await showShoppingImportRenameSheet(
       context,
       widget.review.rows[index].line.name,
     );

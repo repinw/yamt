@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/widgets/app_progress_button.dart';
 import 'package:yamt/core/widgets/app_responsive_viewport.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/data_export/application/data_export_labels.dart';
@@ -166,21 +167,17 @@ class _ShareBar extends ConsumerWidget {
                   ),
                 Expanded(
                   child: Builder(
-                    builder: (buttonContext) => FilledButton(
+                    builder: (buttonContext) => AppProgressButton(
                       key: DataExportPage.shareKey,
-                      onPressed: loaded == null || isSharing
+                      busy: isSharing,
+                      onPressed: loaded == null
                           ? null
                           : () => unawaited(_share(buttonContext, ref, loaded)),
-                      child: isSharing
-                          ? const SizedBox.square(
-                              dimension: AppSpacing.xl,
-                              child: CircularProgressIndicator(),
-                            )
-                          : Text(
-                              purpose.saves
-                                  ? l10n.dataExportSave
-                                  : l10n.dataExportShare,
-                            ),
+                      child: Text(
+                        purpose.saves
+                            ? l10n.dataExportSave
+                            : l10n.dataExportShare,
+                      ),
                     ),
                   ),
                 ),
