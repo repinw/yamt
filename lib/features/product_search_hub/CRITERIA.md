@@ -126,3 +126,84 @@ Must not: "Produktsuche fehlgeschlagen." when both sources answered.
 Not covered here: when the yamt catalog fails, the receipt line
 pre-suggestions in the scanner keep the suggestions of the other sources. That
 belongs to the scanner feature and is checked there by a technical test.
+
+## Foto aus dem Dokumentenscanner (#764)
+
+Whether a photo from the document scanner arrives in the product editor.
+
+Sources of this section:
+- "issue #764" means the issue text and its comments.
+- "decision 2026-12-10" means: user decision relayed by the orchestrator on
+  2026-12-10: "Das Ergebnis darf nicht still verschwinden; der User sieht eine
+  Meldung, wenn kein Bild ankommt." A cancel by the cook stays silent; a
+  cancel is not a lost photo.
+- "decision 2026-10-13" means: user decision 2026-10-13 that the AI check of
+  the front photo shows no messages (product-photo-ai-silent).
+
+The cook opens the product editor (own product, or editing an item) and taps
+the photo tile "Vorderseite". The document scanner opens. It hands back an
+image, or a cancel, or nothing.
+
+Words used below:
+- *cancel*: the cook leaves the scanner on purpose without a photo.
+- *lost photo*: the scanner ends without a cancel by the cook and no image
+  reaches the editor: it reports a failure, it reports success with no page,
+  or it gives no answer at all after the cook is back in the app.
+- *message*: a text the cook sees in the editor. No source fixes its wording yet;
+  a test checks only that one shows.
+
+### F1 – A scanned front photo shows on its tile
+Source: issue #764; decision 2026-10-13.
+Given: I am in the product editor and tap "Vorderseite".
+When: the scanner hands back an image.
+Then: the image shows on the "Vorderseite" tile.
+Must not: any message about the photo or about what the AI read from it
+(decision 2026-10-13).
+
+### F2 – A cancel stays silent
+Source: decision 2026-12-10.
+Given: I am in the product editor and tap "Vorderseite".
+When: I leave the scanner without a photo.
+Then: no message shows, and the "Vorderseite" tile is as it was before the
+tap (empty, or with the earlier photo).
+
+### F3 – A scan that ends with no page opens the normal camera
+Source: issue #764 (comment on the first step, PR #768).
+Given: I am in the product editor and tap "Vorderseite".
+When: the scanner reports success but hands back no page.
+Then: the normal camera opens, so I can take the photo there.
+Must not: the editor goes back to how it was with nothing said.
+
+### F4 – A scanner failure shows a message
+Source: decision 2026-12-10; issue #764 (comment: a failure must not look
+like a cancel).
+Given: I am in the product editor and tap "Vorderseite".
+When: the scanner reports a failure instead of an image or a cancel.
+Then: a message shows; the "Vorderseite" tile is as it was before the tap.
+Must not: the failure is treated as a cancel (no message).
+
+### F5 – A scanner that gives no answer shows a message
+Source: decision 2026-12-10; issue #764 (logcat: the scanner closes, the app
+is in front again, and no photo arrives).
+Given: I am in the product editor and tap "Vorderseite".
+When: I come back from the scanner, and within a few seconds neither an
+image nor a cancel arrives.
+Then: a message shows; the editor does not wait for ever.
+Open: whether the normal camera also opens by itself (asked 2026-12-10). The
+exact wait is not fixed by a source.
+
+### F6 – After a lost photo the next tap is not silent either
+Source: decision 2026-12-10; issue #764.
+Given: a front photo was lost (F4 or F5) and I am still in the app.
+When: I tap "Vorderseite" again.
+Then: either a photo arrives on the tile (by the scanner or the normal
+camera), or a message shows; the tap never does nothing.
+
+### F7 – On the phone no front photo goes missing without a word
+Source: issue #764; decision 2026-12-10.
+Phone only: the loss happens only with the real document scanner on a phone.
+Given: a release build on the phone.
+When: I take front photos in the product editor again and again, until one
+does not arrive.
+Then: every try ends with the photo on the tile, the normal camera, a
+message, or my own cancel; none ends with nothing.
