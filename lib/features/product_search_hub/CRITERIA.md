@@ -24,6 +24,22 @@ Sources used in this file:
 - **Session decision 2026-12-10** = "Session decision 2026-12-10 (user rule:
   small things decided by the session)": one KI icon everywhere, so the user
   recognizes it.
+- **Errors rule** = `architecture/errors.md`: "A failure is an exception.
+  Repositories and services throw. NEVER return false, null, or an empty
+  value to hide a failure." and "NEVER catch an exception without rethrowing,
+  logging, or showing it."
+- **Architecture review 2026-12-10** = candidate 5 of the architecture review
+  of 2026-12-10 (orchestrator brief, not the user): the yamt catalog and the
+  search return an empty list on any error, so a failed search looks like
+  "nothing found".
+- **Barcode lookup rule** = the existing rule of the barcode scan in the
+  search: nothing found only means "unknown barcode" when every source
+  answered; an unreachable source with no result shows the offline message,
+  not "unknown".
+- **Session decision 2026-12-10 (failed sources)** = "Source: proposal
+  2026-12-10, user may object": the session chose the display of a failed
+  search from the existing pattern (the existing error text and retry button
+  of the search page).
 
 Not sources: the code and the tests. Behaviors that no source decides are not
 written here; they are open questions, marked "Not decided:".
@@ -61,3 +77,52 @@ belongs to another session and is not covered here.
 The KI icon in the Hinzufügen menu and the diary quick actions is covered in
 `lib/features/home/CRITERIA.md` (K15) and `lib/features/diary/CRITERIA.md`
 (L1).
+
+## Failed sources (architecture review 2026-12-10, candidate 5)
+
+The text search of the search page ("Suche", "Bon-Zeile suchen",
+"Lebensmittel wählen") asks two sources: the yamt catalog of shared foods and
+the Open Food Facts search. K3 to K5 hold for each of the three ways into the
+search.
+
+### K3 – Nothing found and a source failed: error with retry
+Source: Errors rule; Architecture review 2026-12-10; Barcode lookup rule (same
+principle: nothing found means "no match" only when every source answered);
+Session decision 2026-12-10 (failed sources), proposal 2026-12-10, user may
+object.
+| Online | yamt catalog | Open Food Facts | Page shows                                                       |
+| ------ | ------------ | --------------- | ---------------------------------------------------------------- |
+| yes    | failed       | nothing found   | "Produktsuche fehlgeschlagen." with the button "Erneut versuchen" |
+| yes    | nothing found | failed         | "Produktsuche fehlgeschlagen." with the button "Erneut versuchen" |
+| yes    | failed       | failed          | "Produktsuche fehlgeschlagen." with the button "Erneut versuchen" |
+| no     | any          | any             | unchanged: "Ohne Verbindung keine Suche. Sobald du online bist, wird erneut gesucht." |
+Given: the page shows "Produktsuche fehlgeschlagen.".
+When: I tap "Erneut versuchen".
+Then: the same text is searched again in both sources, and the page shows
+the new result (products, the error, or "Keine passenden Produkte
+gefunden.").
+Must not: a failed search shown as "Keine passenden Produkte gefunden."; raw
+error text (an exception, a status code, a server message) on the page.
+
+### K4 – One source failed, the other found products
+Source: Architecture review 2026-12-10; Session decision 2026-12-10 (failed
+sources), proposal 2026-12-10, user may object.
+| yamt catalog     | Open Food Facts  | Page shows                               |
+| ---------------- | ---------------- | ---------------------------------------- |
+| failed           | found 1 product  | that product, no error                   |
+| found 2 products | failed           | those 2 products, no error               |
+Must not: "Produktsuche fehlgeschlagen." or any other error next to found
+products.
+
+### K5 – Both sources answered with nothing
+Source: Architecture review 2026-12-10 (a real "nothing found" stays as it
+is); Session decision 2026-12-10 (failed sources).
+Given: I am online and search a text, e.g. "xyzqq".
+When: the yamt catalog and Open Food Facts both answer and find nothing.
+Then: the page shows "Keine passenden Produkte gefunden." with the create
+action, unchanged.
+Must not: "Produktsuche fehlgeschlagen." when both sources answered.
+
+Not covered here: when the yamt catalog fails, the receipt line
+pre-suggestions in the scanner keep the suggestions of the other sources. That
+belongs to the scanner feature and is checked there by a technical test.
