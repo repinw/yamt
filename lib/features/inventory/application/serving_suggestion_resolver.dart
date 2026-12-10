@@ -1,8 +1,8 @@
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/inventory/domain/global_food_serving_suggestion.dart';
-import 'package:yamt/features/inventory/domain/inventory_amount_parser.dart';
-import 'package:yamt/features/inventory/domain/inventory_amount_unit_aliases.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/inventory/domain/inventory_serving_candidates.dart';
+import 'package:yamt/features/inventory/domain/serving_suggestion_labels.dart';
 
 /// Defines serving suggestion resolution.
 class ServingSuggestionResolution {
@@ -78,26 +78,10 @@ class PortionSuggestion {
   final String? portionLabel;
 }
 
-class _InventoryServingCandidate {
-  const new({
-    required this.label,
-    required this.amount,
-    required this.unit,
-    this.portionLabel,
-  });
-
-  final String label;
-  final double amount;
-  final InventoryAmountUnit unit;
-  final String? portionLabel;
-}
-
 /// Defines serving suggestion resolver.
 class ServingSuggestionResolver {
   /// The serving suggestion resolver.
   const new();
-
-  static const _servingAmountParser = InventoryAmountParser();
 
   /// Resolve.
   ServingSuggestionResolution resolve({
@@ -106,19 +90,25 @@ class ServingSuggestionResolver {
     required int maxAmount,
     required bool requiresManualPortion,
   }) {
-    final inventoryServingSuggestions = _inventoryServingSuggestions(
-      item: item,
-      learned: learned,
-      maxAmount: maxAmount,
-    );
+    final inventoryServingSuggestions = [
+      for (final candidate in inventoryServingCandidates(
+        item: item,
+        learned: learned,
+        maxAmount: maxAmount,
+      ))
+        InventoryServingOption(
+          label: candidate.label,
+          value: candidate.amount.round(),
+        ),
+    ];
     final personal = learned.personalSuggestion;
     final recent =
-        personal != null && _canUsePortionSuggestionForItem(item, personal.unit)
+        personal != null && canUsePortionSuggestionForItem(item, personal.unit)
         ? _learnedSuggestion(personal)
         : null;
     final serving = _productServing(item);
     final productServing =
-        serving != null && _canUsePortionSuggestionForItem(item, serving.unit)
+        serving != null && canUsePortionSuggestionForItem(item, serving.unit)
         ? serving
         : null;
     final portionSuggestions = <PortionSuggestion>[];
@@ -126,7 +116,7 @@ class ServingSuggestionResolver {
     for (final suggestion in [
       ?recent,
       for (final global in learned.globalSuggestions)
-        if (_canUsePortionSuggestionForItem(item, global.unit))
+        if (canUsePortionSuggestionForItem(item, global.unit))
           _learnedSuggestion(global),
       ?productServing,
     ]) {
@@ -174,9 +164,9 @@ class ServingSuggestionResolver {
       return null;
     }
 
-    final inventoryUnit = _inventoryUnitForConsumedUnit(suggestion.unit);
+    final inventoryUnit = inventoryUnitForConsumedUnit(suggestion.unit);
     if (inventoryUnit != item.amountUnit ||
-        !_isWholeNumber(suggestion.amount)) {
+        !isWholeServingAmount(suggestion.amount)) {
       return null;
     }
 
@@ -204,7 +194,7 @@ class ServingSuggestionResolver {
   }) {
     final learnedSuggestion = learned.defaultSuggestion;
     if (learnedSuggestion != null &&
-        _canUsePortionSuggestionForItem(item, learnedSuggestion.unit)) {
+        canUsePortionSuggestionForItem(item, learnedSuggestion.unit)) {
       return _learnedSuggestion(learnedSuggestion);
     }
     return _productServing(item);
@@ -212,7 +202,7 @@ class ServingSuggestionResolver {
 
   PortionSuggestion _learnedSuggestion(ServingSizeSuggestion suggestion) {
     return PortionSuggestion(
-      label: _formatLearnedServingLabel(
+      label: formatLearnedServingLabel(
         amount: suggestion.amount,
         unit: suggestion.unit,
         portionLabel: suggestion.label,
@@ -224,11 +214,11 @@ class ServingSuggestionResolver {
   }
 
   PortionSuggestion? _productServing(InventoryItem item) {
-    final structured = _resolvedServingSuggestion(item);
+    final structured = resolvedServingCandidate(item);
     if (structured == null) {
       return null;
     }
-    final unit = _consumedUnitForInventoryUnit(structured.unit);
+    final unit = consumedUnitForInventoryUnit(structured.unit);
     if (unit == null) {
       return null;
     }
@@ -240,290 +230,10 @@ class ServingSuggestionResolver {
     );
   }
 
-  List<InventoryServingOption> _inventoryServingSuggestions({
-    required InventoryItem item,
-    required GlobalFoodServingSuggestionSet learned,
-    required int maxAmount,
-  }) {
-    if (!item.usesAmountProgress || item.amountUnit == null) {
-      return const <InventoryServingOption>[];
-    }
-
-    final options = <InventoryServingOption>[];
-    final seenValues = <int>{};
-
-    for (final suggestion in _buildLearnedInventoryServingSuggestions(
-      learned: learned,
-    )) {
-      if (suggestion.unit != item.amountUnit ||
-          !_isWholeNumber(suggestion.amount)) {
-        continue;
-      }
-
-      final value = suggestion.amount.round();
-      if (value < 1 || value > maxAmount || !seenValues.add(value)) {
-        continue;
-      }
-      options.add(
-        InventoryServingOption(label: suggestion.label, value: value),
-      );
-    }
-
-    final structured = _resolvedServingSuggestion(item);
-    if (structured != null &&
-        structured.unit == item.amountUnit &&
-        _isWholeNumber(structured.amount)) {
-      final value = structured.amount.round();
-      if (value >= 1 && value <= maxAmount && seenValues.add(value)) {
-        options.add(
-          InventoryServingOption(label: structured.label, value: value),
-        );
-      }
-    }
-
-    return options;
-  }
-
-  List<_InventoryServingCandidate> _buildLearnedInventoryServingSuggestions({
-    required GlobalFoodServingSuggestionSet learned,
-  }) {
-    final suggestions = <_InventoryServingCandidate>[];
-    final personal = learned.personalSuggestion;
-    if (personal != null) {
-      final inventoryUnit = _inventoryUnitForConsumedUnit(personal.unit);
-      if (inventoryUnit != null) {
-        suggestions.add(
-          _InventoryServingCandidate(
-            label: _formatLearnedServingLabel(
-              amount: personal.amount,
-              unit: personal.unit,
-              portionLabel: personal.label,
-            ),
-            amount: personal.amount,
-            unit: inventoryUnit,
-            portionLabel: personal.label,
-          ),
-        );
-      }
-    }
-
-    for (final suggestion in learned.globalSuggestions) {
-      final inventoryUnit = _inventoryUnitForConsumedUnit(suggestion.unit);
-      if (inventoryUnit == null) {
-        continue;
-      }
-      suggestions.add(
-        _InventoryServingCandidate(
-          label: _formatLearnedServingLabel(
-            amount: suggestion.amount,
-            unit: suggestion.unit,
-            portionLabel: suggestion.label,
-          ),
-          amount: suggestion.amount,
-          unit: inventoryUnit,
-          portionLabel: suggestion.label,
-        ),
-      );
-    }
-    return suggestions;
-  }
-
-  _InventoryServingCandidate? _resolvedServingSuggestion(InventoryItem item) {
-    final structuredSuggestion = _suggestionFromStructuredServing(item);
-    if (structuredSuggestion != null &&
-        !_matchesPackageWeight(item, structuredSuggestion)) {
-      return structuredSuggestion;
-    }
-
-    final servingSize = item.servingSize;
-    if (servingSize == null) {
-      return null;
-    }
-
-    final parsed = _servingAmountParser.tryParse(
-      rawWeight: servingSize,
-      quantity: 1,
-    );
-    if (parsed == null || parsed.amount < 1) {
-      return null;
-    }
-
-    final suggestion = _InventoryServingCandidate(
-      label: servingSize,
-      amount: parsed.amount.toDouble(),
-      unit: parsed.unit,
-      portionLabel: _derivePortionLabel(servingSize),
-    );
-    if (_matchesPackageWeight(item, suggestion)) {
-      return null;
-    }
-    return suggestion;
-  }
-
-  _InventoryServingCandidate? _suggestionFromStructuredServing(
-    InventoryItem item,
-  ) {
-    final quantity = item.servingQuantity;
-    if (quantity == null || quantity <= 0) {
-      return null;
-    }
-
-    final unit = item.servingQuantityUnit;
-    final converted = servingInBaseUnit(quantity, unit);
-    if (converted == null || converted.amount <= 0) {
-      return null;
-    }
-    // Container words such as "Portion" or "Flasche" count as pieces in the
-    // stock, but as a serving they name no amount: the serving size text
-    // carries it, for example "1 Portion (30 g)".
-    if (converted.unit == InventoryAmountUnit.piece &&
-        !isInventoryPieceWord(unit)) {
-      return null;
-    }
-
-    return _InventoryServingCandidate(
-      label: item.servingSize ?? _formatServingLabel(converted),
-      amount: converted.amount,
-      unit: converted.unit,
-      portionLabel: _derivePortionLabel(item.servingSize),
-    );
-  }
-
-  bool _matchesPackageWeight(
-    InventoryItem item,
-    _InventoryServingCandidate suggestion,
-  ) {
-    final weight = item.weight;
-    if (weight == null) {
-      return false;
-    }
-
-    final parsedWeight = _servingAmountParser.tryParse(
-      rawWeight: weight,
-      quantity: 1,
-    );
-    if (parsedWeight != null &&
-        parsedWeight.unit == suggestion.unit &&
-        parsedWeight.amount.toDouble() == suggestion.amount) {
-      return true;
-    }
-
-    final normalizedWeight = _normalizeComparableAmountText(weight);
-    final normalizedServing = _normalizeComparableAmountText(suggestion.label);
-    return normalizedWeight.isNotEmpty && normalizedWeight == normalizedServing;
-  }
-
-  String _formatServingLabel(InventoryBaseAmount serving) {
-    final code = serving.unit.code;
-    final value = serving.unit == InventoryAmountUnit.piece
-        ? formatInventoryAmountValue(
-            amount: serving.amount.round(),
-            unit: serving.unit,
-            scale: inventoryPieceAmountScale,
-          )
-        : _formatInventoryNutritionValue(serving.amount);
-    return code.isEmpty ? value : '$value $code';
-  }
-
-  String _formatLearnedServingLabel({
-    required double amount,
-    required ConsumedUnit unit,
-    String? portionLabel,
-  }) {
-    final amountLabel =
-        '${_formatInventoryNutritionValue(amount)} ${unit.jsonValue}';
-    final normalizedLabel = portionLabel?.trim();
-    if (normalizedLabel == null || normalizedLabel.isEmpty) {
-      return amountLabel;
-    }
-    return '$normalizedLabel - $amountLabel';
-  }
-
-  String _normalizeComparableAmountText(String raw) {
-    return raw.trim().toLowerCase().replaceAll(RegExp(r'\s+'), '');
-  }
-
-  bool _isWholeNumber(double value) {
-    return value == value.roundToDouble();
-  }
-
-  InventoryAmountUnit? _inventoryUnitForConsumedUnit(ConsumedUnit unit) {
-    return switch (unit) {
-      ConsumedUnit.grams => InventoryAmountUnit.gram,
-      ConsumedUnit.milliliters => InventoryAmountUnit.milliliter,
-    };
-  }
-
-  bool _canUsePortionSuggestionForItem(InventoryItem item, ConsumedUnit unit) {
-    if (!item.usesAmountProgress) {
-      return true;
-    }
-    final inventoryUnit = _inventoryUnitForConsumedUnit(unit);
-    return inventoryUnit == item.amountUnit ||
-        item.amountUnit == InventoryAmountUnit.piece;
-  }
-
-  ConsumedUnit? _consumedUnitForInventoryUnit(InventoryAmountUnit unit) {
-    return switch (unit) {
-      InventoryAmountUnit.gram => ConsumedUnit.grams,
-      InventoryAmountUnit.milliliter => ConsumedUnit.milliliters,
-      InventoryAmountUnit.piece => null,
-    };
-  }
-
-  String? _derivePortionLabel(String? servingSize) {
-    final raw = servingSize?.trim();
-    if (raw == null || raw.isEmpty) {
-      return null;
-    }
-
-    final withoutParentheses = raw
-        .replaceAll(RegExp(r'\([^)]*\)'), ' ')
-        .replaceAll(RegExp(r'\s+'), ' ')
-        .trim();
-    final withoutLeadingCount = withoutParentheses
-        .replaceFirst(RegExp(r'^\d+(?:[.,]\d+)?\s*(?:x|X)?\s*'), '')
-        .trim();
-    if (withoutLeadingCount.isEmpty ||
-        withoutLeadingCount.contains(RegExp(r'\d'))) {
-      return null;
-    }
-    if (!withoutLeadingCount.contains(RegExp('[A-Za-zÀ-ÖØ-öø-ÿ]'))) {
-      return null;
-    }
-
-    final normalized = withoutLeadingCount.toLowerCase();
-    const amountUnits = <String>{
-      'g',
-      'gr',
-      'gram',
-      'grams',
-      'kg',
-      'mg',
-      'ml',
-      'cl',
-      'dl',
-      'l',
-      'liter',
-      'liters',
-      'litre',
-      'litres',
-    };
-    if (amountUnits.contains(normalized)) {
-      return null;
-    }
-    return withoutLeadingCount;
-  }
-
   String _manualSuggestionKey({
     required double amount,
     required ConsumedUnit unit,
   }) {
     return '${unit.jsonValue}:${buildServingSuggestionAmountKey(amount)}';
-  }
-
-  String _formatInventoryNutritionValue(double value) {
-    final hasFraction = value % 1 != 0;
-    return hasFraction ? value.toStringAsFixed(1) : value.toStringAsFixed(0);
   }
 }
