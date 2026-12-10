@@ -27,7 +27,7 @@ Finder _remove(int occurrence) =>
 
 void main() {
   testWidgets(
-    'K20: flour taken out of the meal and added again reaches what the '
+    'K26: flour taken out of the meal and added again reaches what the '
     'removed foods held plus the free stock, and the save works',
     (tester) async {
       final results = await openMealEditor(tester, _meal(), [_flour]);
@@ -72,7 +72,7 @@ void main() {
         deletedRows: results.single!.deletedRows,
       );
       expect(built.preparedMeal.components.single.usedAmount, 1000);
-      // K20: the added flour is a new ingredient and fills no row.
+      // K26: the added flour is a new ingredient and fills no row.
       expect(
         built.preparedMeal.components.single.pendingRecipeIngredient,
         isNull,

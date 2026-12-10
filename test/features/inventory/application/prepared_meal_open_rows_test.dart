@@ -211,8 +211,8 @@ void main() {
       expect(world.stock('rice'), 850);
     });
 
-    test('a food the editor adds for an open row opens that row again when '
-        'it is taken out', () async {
+    test('K27: a food the editor adds fills no open row, even a matching '
+        'one', () async {
       final world = _World(
         meal: _cookedMeal(open: const ['200 g Hähnchen']),
         chickenName: 'Hähnchen Brustfilet',
@@ -225,16 +225,16 @@ void main() {
         totalPortions: before.totalPortions,
         items: [
           _input(before.components.single),
-          const PreparedMealItemInput(itemId: 'chicken', usedAmount: 200),
+          const PreparedMealItemInput(
+            itemId: 'chicken',
+            usedAmount: 200,
+            isNewFood: true,
+          ),
         ],
       );
-      expect(world.meal.pendingRecipeIngredients, isEmpty);
 
-      await world.service.unassignPreparedMealComponent(
-        mealId: 'pan',
-        component: world.meal.components.last,
-      );
       expect(world.meal.pendingRecipeIngredients, ['200 g Hähnchen']);
+      expect(world.meal.components.last.pendingRecipeIngredient, isNull);
     });
 
     test('the undo keeps the foods once a portion is gone, and leaves the '

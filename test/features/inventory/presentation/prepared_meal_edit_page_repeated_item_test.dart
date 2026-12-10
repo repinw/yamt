@@ -137,7 +137,7 @@ void main() {
     ]);
   });
 
-  testWidgets('K20: the open rows after taking both foods out and adding '
+  testWidgets('K26: the open rows after taking both foods out and adding '
       'flour again are both rows, in the page and in the saved meal alike', (
     tester,
   ) async {

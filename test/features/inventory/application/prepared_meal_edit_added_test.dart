@@ -25,7 +25,7 @@ PreparedMealBuildResult _edit(
 void main() {
   final flour = gramItem('flour', 'Mehl', grams: 150);
 
-  group('an added food of a removed one (#903, K20)', () {
+  group('an added food of a removed one (#903, K26)', () {
     test('fills none of the rows its removed foods reopened', () {
       final meal = mealOf([
         componentOf(flour, 100, row: '100 g Mehl'),
@@ -55,7 +55,7 @@ void main() {
       expect(result.nextItems.single.currentAmount, 250);
     });
 
-    test('still closes a matching row that was open before the edit', () {
+    test('K27: leaves a matching row that was open before the edit open', () {
       final meal = mealOf(
         [componentOf(flour, 100, row: '100 g Mehl')],
         open: const ['50 g Mehl'],
@@ -73,14 +73,18 @@ void main() {
         ],
       );
 
-      expect(result.preparedMeal.pendingRecipeIngredients, ['100 g Mehl']);
+      expect(
+        result.preparedMeal.pendingRecipeIngredients,
+        unorderedEquals(['100 g Mehl', '50 g Mehl']),
+      );
       expect(
         result.preparedMeal.components.single.pendingRecipeIngredient,
-        '50 g Mehl',
+        isNull,
       );
     });
 
-    test('an input without isNewFood still closes the reopened row', () {
+    test('an unchanged input without isNewFood keeps its row link and '
+        'reopens nothing', () {
       final meal = mealOf([componentOf(flour, 100, row: '100 g Mehl')]);
 
       final result = _edit(

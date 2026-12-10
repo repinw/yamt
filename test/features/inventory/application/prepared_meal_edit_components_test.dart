@@ -51,7 +51,7 @@ void main() {
       ]);
     });
 
-    test('raising the food without a row links that food to the open row', () {
+    test('K28: raising the food without a row leaves the open row open', () {
       final meal = mealOf(
         [componentOf(flour, 100, row: '100 g Mehl'), componentOf(flour, 50)],
         open: const ['200 g Mehl'],
@@ -67,11 +67,11 @@ void main() {
       );
 
       final components = result.preparedMeal.components;
-      expect(result.preparedMeal.pendingRecipeIngredients, isEmpty);
+      expect(result.preparedMeal.pendingRecipeIngredients, ['200 g Mehl']);
       expect(components.map((c) => c.usedAmount), [100, 250]);
       expect(components.map((c) => c.pendingRecipeIngredient), [
         '100 g Mehl',
-        '200 g Mehl',
+        isNull,
       ]);
     });
   });
