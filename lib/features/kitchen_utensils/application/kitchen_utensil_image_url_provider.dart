@@ -4,7 +4,8 @@ import 'package:yamt/features/kitchen_utensils/data/'
 
 part 'kitchen_utensil_image_url_provider.g.dart';
 
-/// Loads the download URL of a stored kitchen utensil image.
+/// Loads the download URL of the thumbnail of a stored kitchen utensil image,
+/// or of the full photo when no thumbnail exists.
 @riverpod
 Future<String?> kitchenUtensilImageUrl(Ref ref, String imageStoragePath) {
   return ref.watch(kitchenUtensilRepositoryProvider).imageUrl(imageStoragePath);

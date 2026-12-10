@@ -16,18 +16,20 @@ abstract interface class KitchenUtensilRepository {
   /// Deletes one utensil.
   Future<bool> delete(String utensilId);
 
-  /// Uploads utensil image and returns storage path.
+  /// Uploads utensil image and its small thumbnail and returns the storage
+  /// path of the image. Returns null and keeps nothing when either fails.
   Future<String?> uploadImage({
     required String utensilId,
     required String imageId,
     required Uint8List bytes,
   });
 
-  /// Deletes utensil image. Missing images count as success.
+  /// Deletes utensil image and its thumbnail. Missing files count as success.
   Future<bool> deleteImage(String imageStoragePath);
 
-  /// Resolves a public download URL for stored image path.
+  /// Resolves the download URL of the thumbnail of a stored image path.
   ///
-  /// Returns null when the photo does not exist. Throws on other failures.
+  /// Falls back to the full photo for utensils saved before thumbnails.
+  /// Returns null when neither exists. Throws on other failures.
   Future<String?> imageUrl(String imageStoragePath);
 }

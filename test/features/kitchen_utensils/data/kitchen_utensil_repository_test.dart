@@ -67,8 +67,12 @@ class _FakeKitchenUtensilStore implements KitchenUtensilStore {
 
 class _FakeKitchenUtensilImageStore implements KitchenUtensilImageStore {
   final deletedPaths = <String>[];
+  final uploadedPaths = <String>[];
   String? lastUploadPath;
   String? uploadResultPath;
+
+  /// Uploads to paths ending in this suffix fail.
+  String? failingSuffix;
 
   @override
   Future<String?> uploadBytes({
@@ -76,6 +80,10 @@ class _FakeKitchenUtensilImageStore implements KitchenUtensilImageStore {
     required Uint8List bytes,
   }) async {
     lastUploadPath = path;
+    if (failingSuffix case final suffix? when path.endsWith(suffix)) {
+      return null;
+    }
+    uploadedPaths.add(path);
     return uploadResultPath ?? path;
   }
 
@@ -103,6 +111,7 @@ FirestoreKitchenUtensilRepository _repository({
         : (householdId: householdId, store: store),
     sessionShutdownSignal: sessionShutdownSignal ?? SessionShutdownSignal(),
     imageStore: imageStore,
+    makeThumbnail: (bytes) async => bytes,
   );
 }
 
@@ -256,11 +265,38 @@ void main() {
       path,
       'households/household-1/kitchen_utensils/pot-1/images/image-1.jpg',
     );
-    expect(imageStore.lastUploadPath, path);
-    expect(await repository.imageUrl(path!), 'https://example.test/$path');
+    final thumbnailPath = kitchenUtensilThumbnailStoragePath(path!);
+    expect(imageStore.uploadedPaths, [path, thumbnailPath]);
+    expect(
+      await repository.imageUrl(path),
+      'https://example.test/$thumbnailPath',
+    );
     expect(await repository.deleteImage(path), isTrue);
-    expect(imageStore.deletedPaths, [path]);
+    expect(imageStore.deletedPaths, unorderedEquals([path, thumbnailPath]));
   });
+
+  test(
+    'uploadImage deletes the photo when its thumbnail upload fails',
+    () async {
+      final imageStore = _FakeKitchenUtensilImageStore()
+        ..failingSuffix = '_thumb.jpg';
+      final repository = _repository(
+        householdId: 'household-1',
+        store: _FakeKitchenUtensilStore(),
+        imageStore: imageStore,
+      );
+
+      final path = await repository.uploadImage(
+        utensilId: 'pot-1',
+        imageId: 'image-1',
+        bytes: Uint8List.fromList(<int>[1]),
+      );
+
+      expect(path, isNull);
+      expect(imageStore.deletedPaths, imageStore.uploadedPaths);
+      expect(imageStore.uploadedPaths, hasLength(1));
+    },
+  );
 
   test('watchAll rethrows permission denied outside shutdown', () async {
     final store = _FakeKitchenUtensilStore()
