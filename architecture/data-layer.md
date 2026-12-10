@@ -21,6 +21,11 @@ talks to Firebase, HTTP, or local storage. Index:
 - **Signed out:** Firestore (`null` during sign-out) or the owner id can be
   missing. This is a normal state, not a failure: reads return empty results.
   Writes throw a `StateError`.
+- **Device preferences:** declare each one as a typed key from
+  `lib/core/preferences/preference_key.dart`, private in the file that owns
+  it. A key that several files share lives in the feature's `data/` folder.
+  The key states how it is stored; NEVER pass raw key strings or marker
+  values to `AppPreferences`.
 - **Interfaces:** only for two production implementations, for example
   `HealthWeightService` with `MobileHealthWeightService` and a stub for other
   platforms. Name the interface by role and the implementation by technology.
