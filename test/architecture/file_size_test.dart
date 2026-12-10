@@ -69,7 +69,6 @@ const _legacyLargeFilesAllowlist = <String>{
   'lib/features/calories/presentation/widgets/calorie_learned_tdee_goal_sheet.dart',
   'lib/features/diary/presentation/diary_inventory_food_picker.dart',
   'lib/features/diary/presentation/widgets/diary_weekly_checkin_section/diary_weekly_checkin_section.dart',
-  'lib/features/health/data/health_connection_service_mobile.dart',
   'lib/features/inventory/application/serving_suggestion_resolver.dart',
   'lib/features/inventory/data/firestore_global_food_serving_suggestion_repository.dart',
   'lib/features/inventory/data/global_food_item_store.dart',
