@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/widgets/barcode_icon.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 const _productSearchHubSearchActionHeight = 58.0;
@@ -50,21 +51,21 @@ class ProductSearchHubSearchActions extends StatelessWidget {
             children: [
               _ProductSearchHubSearchActionButton(
                 key: const Key('product_search_hub_search_ai_action'),
-                icon: Icons.edit_note_rounded,
+                icon: const Icon(Icons.restaurant_menu_rounded),
                 label: l10n.productSearchHubAiAction,
                 width: actionWidth,
                 onPressed: onAiPressed,
               ),
               _ProductSearchHubSearchActionButton(
                 key: const Key('product_search_hub_search_create_own_action'),
-                icon: Icons.edit_note_rounded,
+                icon: const Icon(Icons.edit_note_rounded),
                 label: l10n.productSearchHubCreateOwnAction,
                 width: actionWidth,
                 onPressed: onCreateOwnPressed,
               ),
               _ProductSearchHubSearchActionButton(
                 key: const Key('product_search_hub_search_barcode_action'),
-                icon: Icons.qr_code_scanner_rounded,
+                icon: const BarcodeIcon(),
                 label: l10n.productSearchHubBarcodeAction,
                 width: actionWidth,
                 onPressed: onBarcodePressed,
@@ -86,7 +87,7 @@ class _ProductSearchHubSearchActionButton extends StatelessWidget {
     super.key,
   });
 
-  final IconData icon;
+  final Widget icon;
   final String label;
   final double width;
   final VoidCallback onPressed;
@@ -110,7 +111,12 @@ class _ProductSearchHubSearchActionButton extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: _productSearchHubSearchActionIconSize),
+            IconTheme.merge(
+              data: const IconThemeData(
+                size: _productSearchHubSearchActionIconSize,
+              ),
+              child: icon,
+            ),
             const SizedBox(height: 1),
             Text(
               label,

@@ -6,6 +6,7 @@ import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/utils/initial_of.dart';
 import 'package:yamt/core/widgets/app_cached_network_image.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
+import 'package:yamt/core/widgets/barcode_icon.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// The large accent button that scans a pack, with its line under the label.
@@ -39,9 +40,9 @@ class RecipeScanButton extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(
-            Icons.qr_code_scanner_rounded,
-            size: AppGraphit.leadButtonIcon,
+          IconTheme.merge(
+            data: const IconThemeData(size: AppGraphit.leadButtonIcon),
+            child: const BarcodeIcon(),
           ),
           const SizedBox(width: AppSpacing.xl),
           Expanded(
