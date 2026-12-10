@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
@@ -73,107 +74,159 @@ class InventoryEntryRow extends StatelessWidget {
     final amountColor = entry.isLow ? colors.low : colors.ink;
     final small = textTheme.labelSmall?.copyWith(color: colors.muted);
 
-    return AppInkWell(
-      onTap: onTap,
-      onLongPress: onLongPress,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          border: Border(bottom: BorderSide(color: colors.rule)),
-        ),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            minHeight: AppGraphit.stockRowMinHeight,
+    final selecting = isSelectionMode && entry is InventoryFoodEntry;
+
+    return Semantics(
+      selected: selecting ? isSelected : null,
+      child: AppInkWell(
+        onTap: onTap,
+        onLongPress: onLongPress,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(color: colors.rule)),
           ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-            child: Row(
-              spacing: AppSpacing.md,
-              children: [
-                if (isSelectionMode && entry is InventoryFoodEntry)
-                  Checkbox(value: isSelected, onChanged: (_) => onTap?.call())
-                else
-                  InventoryEntryPicture(
-                    entry: entry,
-                    size: AppGraphit.stockRowPicture,
-                    tiltLeft: tiltLeft,
-                  ),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: AppSpacing.xxs,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: AppGraphit.stockRowMinHeight,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+              child: Row(
+                spacing: AppSpacing.md,
+                children: [
+                  Stack(
+                    clipBehavior: Clip.none,
                     children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.baseline,
-                        textBaseline: TextBaseline.alphabetic,
-                        spacing: AppSpacing.xs,
-                        children: [
-                          Expanded(
-                            child: Text(
-                              entry.name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: textTheme.titleMedium?.copyWith(
-                                color: colors.ink,
-                                fontWeight: FontWeight.w600,
+                      InventoryEntryPicture(
+                        entry: entry,
+                        size: AppGraphit.stockRowPicture,
+                        tiltLeft: tiltLeft,
+                      ),
+                      if (selecting)
+                        Positioned(
+                          right: -AppSpacing.xxs,
+                          bottom: -AppSpacing.xxs,
+                          child: _SelectMark(
+                            key: ValueKey(
+                              'inventory_entry_select_indicator_'
+                              '${entry.id}',
+                            ),
+                            isSelected: isSelected,
+                          ),
+                        ),
+                    ],
+                  ),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: AppSpacing.xxs,
+                      children: [
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.baseline,
+                          textBaseline: TextBaseline.alphabetic,
+                          spacing: AppSpacing.xs,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                entry.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: textTheme.titleMedium?.copyWith(
+                                  color: colors.ink,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                             ),
-                          ),
-                          Text.rich(
-                            TextSpan(
-                              children: [
-                                TextSpan(
-                                  text: texts.amount,
-                                  style: context
-                                      .graphitNumberOn(textTheme.titleMedium)
-                                      ?.copyWith(color: amountColor),
-                                ),
-                                const TextSpan(text: ' '),
-                                TextSpan(
-                                  text: texts.unit,
-                                  style: small?.copyWith(color: amountColor),
-                                ),
-                              ],
+                            Text.rich(
+                              TextSpan(
+                                children: [
+                                  TextSpan(
+                                    text: texts.amount,
+                                    style: context
+                                        .graphitNumberOn(textTheme.titleMedium)
+                                        ?.copyWith(color: amountColor),
+                                  ),
+                                  const TextSpan(text: ' '),
+                                  TextSpan(
+                                    text: texts.unit,
+                                    style: small?.copyWith(color: amountColor),
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
-                      Row(
-                        spacing: AppSpacing.xs,
-                        children: [
-                          Expanded(
-                            child: Text(
-                              texts.info,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: texts.infoIsWarning
+                          ],
+                        ),
+                        Row(
+                          spacing: AppSpacing.xs,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                texts.info,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: texts.infoIsWarning
+                                    ? small?.copyWith(color: colors.low)
+                                    : small,
+                              ),
+                            ),
+                            Text(
+                              status ?? texts.ofFull,
+                              style: status == null && texts.ofFullIsWarning
                                   ? small?.copyWith(color: colors.low)
                                   : small,
                             ),
-                          ),
-                          Text(
-                            status ?? texts.ofFull,
-                            style: status == null && texts.ofFullIsWarning
-                                ? small?.copyWith(color: colors.low)
-                                : small,
-                          ),
-                        ],
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.only(top: AppSpacing.xxs),
-                        child: GraphitStockBar(
-                          share: entry.remainingShare,
-                          segments: entry.segments,
-                          isLow: entry.isLow,
-                          plannedShare: entry.shareOf(planned),
+                          ],
                         ),
-                      ),
-                    ],
+                        Padding(
+                          padding: const EdgeInsets.only(top: AppSpacing.xxs),
+                          child: GraphitStockBar(
+                            share: entry.remainingShare,
+                            segments: entry.segments,
+                            isLow: entry.isLow,
+                            plannedShare: entry.shareOf(planned),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Small round mark at the lower right of the picture: an empty circle, or a
+/// check mark on the accent fill when the food is selected.
+class _SelectMark extends StatelessWidget {
+  const new({required this.isSelected, super.key});
+
+  final bool isSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: isSelected ? colors.primary : colors.surface,
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: isSelected ? colors.surface : colors.outline,
+          width: isSelected ? AppSizes.badgeBorderWidth : AppSizes.hairline,
+        ),
+      ),
+      child: SizedBox.square(
+        dimension: AppGraphit.pictureSelectMark,
+        child: isSelected
+            ? Icon(
+                Icons.check_rounded,
+                size: AppGraphit.pictureBadgeIcon,
+                color: colors.onPrimary,
+              )
+            : null,
       ),
     );
   }
