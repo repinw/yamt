@@ -117,13 +117,7 @@ class _SharedReceiptListenerState extends ConsumerState<SharedReceiptListener> {
       if (currentNavContext == null || !currentNavContext.mounted) return;
 
       final coordinator = ref.read(receiptScanFlowCoordinatorProvider);
-      final saved = await coordinator.processFilePaths(
-        currentNavContext,
-        paths,
-      );
-      if (saved) {
-        widget.onReceiptSaved?.call();
-      }
+      await coordinator.processFilePaths(currentNavContext, paths);
     } on Exception {
       // Ignored: errors surfaced via coordinator SnackBar
     }

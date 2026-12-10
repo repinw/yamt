@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/features/scanner/data/receipt_draft_repository.dart';
+import 'package:yamt/features/scanner/presentation/controllers/receipt_analysis_controller.dart';
 import 'package:yamt/features/scanner/presentation/receipt_draft_flow.dart';
 import 'package:yamt/features/scanner/presentation/widgets/receipt_draft_list_sheet.dart';
 import 'package:yamt/features/scanner/presentation/widgets/receipt_draft_row.dart';
@@ -17,8 +19,14 @@ class ReceiptDraftResumeHint extends ConsumerWidget {
   /// Creates a [ReceiptDraftResumeHint].
   const new({super.key});
 
+  /// Key of the loading circle in the line „N Belege noch nicht fertig“.
+  static const loadingKey = Key('receipt_draft_count_loading');
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final running = ref.watch(
+      receiptAnalysisControllerProvider.select((state) => state.running),
+    );
     return ref
         .watch(receiptDraftsProvider)
         .when(
@@ -29,6 +37,7 @@ class ReceiptDraftResumeHint extends ConsumerWidget {
               child: drafts.length == 1
                   ? ReceiptDraftRow(
                       draft: drafts.single,
+                      analyzing: running.contains(drafts.single.id),
                       onAction: (action) => unawaited(
                         ReceiptDraftFlow.run(
                           context,
@@ -40,6 +49,9 @@ class ReceiptDraftResumeHint extends ConsumerWidget {
                     )
                   : _CountLine(
                       count: drafts.length,
+                      loading: drafts.any(
+                        (draft) => running.contains(draft.id),
+                      ),
                       onTap: () => unawaited(_openList(context, ref)),
                     ),
             );
@@ -87,9 +99,10 @@ class _HintCard extends StatelessWidget {
 }
 
 class _CountLine extends StatelessWidget {
-  const new({required this.count, required this.onTap});
+  const new({required this.count, required this.loading, required this.onTap});
 
   final int count;
+  final bool loading;
   final VoidCallback onTap;
 
   @override
@@ -101,6 +114,16 @@ class _CountLine extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
         child: Row(
           children: [
+            if (loading) ...[
+              const SizedBox.square(
+                dimension: AppSizes.smallProgressIndicator,
+                child: CircularProgressIndicator(
+                  key: ReceiptDraftResumeHint.loadingKey,
+                  strokeWidth: AppSizes.progressStrokeWidth,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.md),
+            ],
             Expanded(
               child: Text(
                 AppLocalizations.of(context)!.receiptDraftCount(count),

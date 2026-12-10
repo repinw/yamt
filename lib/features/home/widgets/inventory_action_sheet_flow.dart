@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_routes.dart';
-import 'package:yamt/features/inventory/presentation/controllers/inventory_items_controller.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
 import 'package:yamt/features/scanner/presentation/flow/receipt_scan_flow_coordinator.dart';
@@ -70,10 +69,7 @@ class InventoryActionSheetFlow {
     required AppLocalizations l10n,
   }) async {
     final coordinator = ref.read(receiptScanFlowCoordinatorProvider);
-    final saved = await coordinator.startCameraFlow(context);
-    if (saved) {
-      ref.invalidate(inventoryItemsControllerProvider);
-    }
+    await coordinator.startCameraFlow(context);
   }
 
   /// Upload receipt file (PDF / images) using the rebuilt scanner flow.
@@ -83,10 +79,7 @@ class InventoryActionSheetFlow {
     required AppLocalizations l10n,
   }) async {
     final coordinator = ref.read(receiptScanFlowCoordinatorProvider);
-    final saved = await coordinator.startFilePickerFlow(context);
-    if (saved) {
-      ref.invalidate(inventoryItemsControllerProvider);
-    }
+    await coordinator.startFilePickerFlow(context);
   }
 
   static Future<void> _openProductSearchHub(

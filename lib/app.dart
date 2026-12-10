@@ -38,6 +38,7 @@ import 'package:yamt/features/product_search_hub/application/'
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
 import 'package:yamt/features/scanner/presentation/shared/shared_receipt_listener.dart';
+import 'package:yamt/features/scanner/presentation/widgets/receipt_analysis_bar.dart';
 import 'package:yamt/features/whats_new/presentation/widgets/whats_new_listener.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -117,18 +118,18 @@ class _YAMTState extends ConsumerState<YAMT> {
       builder: (context, child) => KeyboardBackScope(
         child: KeyboardDoneBar(
           child: OfflineBanner(
-            child: AppUpdateHintListener(
-              child: WhatsNewListener(
-                child: PlanShortageReminderListener(
-                  child: DiaryPaceNotificationListener(
-                    child: CookTimerAlarmListener(
-                      child: SharedReceiptListener(
-                        onReceiptSaved: () =>
-                            ref.invalidate(inventoryItemsControllerProvider),
-                        child: SharedRecipeListener(
-                          child: RecipeAssignmentListener(
-                            child: RecipeReminderPlanListener(
-                              child: child ?? const SizedBox.shrink(),
+            child: ReceiptAnalysisBar(
+              child: AppUpdateHintListener(
+                child: WhatsNewListener(
+                  child: PlanShortageReminderListener(
+                    child: DiaryPaceNotificationListener(
+                      child: CookTimerAlarmListener(
+                        child: SharedReceiptListener(
+                          child: SharedRecipeListener(
+                            child: RecipeAssignmentListener(
+                              child: RecipeReminderPlanListener(
+                                child: child ?? const SizedBox.shrink(),
+                              ),
                             ),
                           ),
                         ),
