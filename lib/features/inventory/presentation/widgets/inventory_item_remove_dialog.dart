@@ -80,7 +80,7 @@ class _InventoryItemRemoveDialog extends StatelessWidget {
             icon: Icons.restaurant_rounded,
             title: l10n.inventoryItemRemoveConsumeElsewhereAction,
             subtitle: l10n.inventoryItemRemoveConsumeElsewhereSubtitle,
-            foregroundColor: colors.primary,
+            foregroundColor: colors.secondary,
             backgroundColor: colors.primaryContainer.withValues(alpha: 0.45),
             onPressed: () =>
                 _close(context, InventoryItemRemovalChoice.consumedElsewhere),

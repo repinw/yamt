@@ -96,7 +96,7 @@ class _InventoryDiscardReasonDialog extends StatelessWidget {
     return switch (reason) {
       InventoryDiscardReason.expired => colors.error,
       InventoryDiscardReason.spoiled => colors.error,
-      InventoryDiscardReason.cookedTooMuch => colors.primary,
+      InventoryDiscardReason.cookedTooMuch => colors.secondary,
       InventoryDiscardReason.other => colors.onSurfaceVariant,
     };
   }
