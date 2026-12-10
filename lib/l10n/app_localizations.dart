@@ -9025,6 +9025,36 @@ abstract class AppLocalizations {
   /// **'Please confirm or ignore all open items.'**
   String get receiptReviewResolveOpenItems;
 
+  /// Hint in the bar while the photos of a receipt draft are analyzed in the background, without a blocking dialog. Store name is unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt from {date}, {time} is being analyzed…'**
+  String receiptDraftAnalyzing(DateTime date, DateTime time);
+
+  /// Title of the bar after a receipt analysis finished successfully.
+  ///
+  /// In en, this message translates to:
+  /// **'Analysis finished'**
+  String get receiptAnalysisDone;
+
+  /// Title of the bar after a receipt analysis failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Analysis failed'**
+  String get receiptAnalysisFailed;
+
+  /// Button in the bar after a receipt analysis that opens the receipt review.
+  ///
+  /// In en, this message translates to:
+  /// **'Open receipt'**
+  String get receiptAnalysisOpen;
+
+  /// Button in the bar after a receipt analysis that hides the bar and keeps the receipt draft.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get receiptAnalysisLater;
+
   /// No description provided for @recoveryKeyTitle.
   ///
   /// In en, this message translates to:

@@ -5523,6 +5523,31 @@ class AppLocalizationsDe extends AppLocalizations {
       'Bitte alle offenen Positionen bestätigen oder ignorieren.';
 
   @override
+  String receiptDraftAnalyzing(DateTime date, DateTime time) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat(
+      'dd.MM.',
+      localeName,
+    );
+    final String dateString = dateDateFormat.format(date);
+    final intl.DateFormat timeDateFormat = intl.DateFormat('HH:mm', localeName);
+    final String timeString = timeDateFormat.format(time);
+
+    return 'Beleg vom $dateString, $timeString wird analysiert …';
+  }
+
+  @override
+  String get receiptAnalysisDone => 'Analyse ist fertig';
+
+  @override
+  String get receiptAnalysisFailed => 'Analyse fehlgeschlagen';
+
+  @override
+  String get receiptAnalysisOpen => 'Beleg öffnen';
+
+  @override
+  String get receiptAnalysisLater => 'Später';
+
+  @override
   String get recoveryKeyTitle => 'Wiederherstellungsschlüssel';
 
   @override
