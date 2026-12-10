@@ -1,8 +1,11 @@
+import 'dart:async';
 import 'dart:developer' show log;
 
 import 'package:cunning_document_scanner/cunning_document_scanner.dart';
-import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, debugPrint, defaultTargetPlatform;
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:image_picker/image_picker.dart';
 
 // The scan goes through the plugin's channel here because its public
@@ -12,12 +15,28 @@ import 'package:image_picker/image_picker.dart';
 // fails a test instead of silently opening the camera.
 const _scannerChannel = MethodChannel('cunning_document_scanner');
 
+/// How long the plugin may still answer after the app came back from the
+/// scanner before the answer counts as lost.
+const _lostAnswerGrace = Duration(seconds: 3);
+
+/// Whether a scan of ours is in flight.
+var _scanRunning = false;
+
 /// Takes up to [maxPages] photos with the native document scanner, which
 /// finds the edges, crops, and straightens each page. Returns the paths of
 /// the pages, or null when the user cancels.
 ///
 /// A scan that ends without a cancel but also without a page takes the
 /// camera photo, so a lost scan never looks like a cancel.
+///
+/// On Android the plugin can lose the answer of a scan: the app comes back
+/// from the scanner and the call never completes (#764). Three seconds after
+/// the app returned from being hidden or paused (a bare inactive, such as
+/// the notification shade, does not count) without an answer, the scan
+/// counts as lost and a camera photo from [fallbackPicker] stands in. A
+/// late answer is ignored. The plugin then stays stuck on the lost scan and
+/// answers every later scan with ALREADY_ACTIVE, which takes the camera
+/// photo too. While a scan of ours runs, another call returns null at once.
 ///
 /// When the scanner reports a failure ([CunningDocumentScannerException]),
 /// for example on a device without it, a plain camera photo from
@@ -34,6 +53,24 @@ Future<List<String>?> scanDocumentPages({
   bool allowGallery = false,
   ImagePicker? fallbackPicker,
 }) async {
+  if (_scanRunning) {
+    // A second tap while a scan runs: the running scan answers.
+    debugPrint('[DocumentScanner] A scan already runs; ignoring the tap.');
+    return null;
+  }
+  _scanRunning = true;
+  try {
+    return await _scan(maxPages, allowGallery, fallbackPicker);
+  } finally {
+    _scanRunning = false;
+  }
+}
+
+Future<List<String>?> _scan(
+  int maxPages,
+  bool allowGallery,
+  ImagePicker? fallbackPicker,
+) async {
   // The scanner keeps its pages in app storage, not the cache. The pages of
   // the last scan are read by the time the next scan starts.
   try {
@@ -48,10 +85,24 @@ Future<List<String>?> scanDocumentPages({
   }
   final List<String>? pages;
   try {
-    pages = await _scanPages(maxPages, allowGallery: allowGallery);
+    final scan = await _scanUnlessLost(maxPages, allowGallery: allowGallery);
+    if (scan.lost) {
+      debugPrint(
+        '[DocumentScanner] The scan answer is lost; using the camera.',
+      );
+      return await _pickCameraPhoto(fallbackPicker);
+    }
+    pages = scan.pages;
   } on CunningDocumentScannerException catch (error, stackTrace) {
-    // A second tap while a scan runs: the running scan answers.
-    if (error.code == 'ALREADY_ACTIVE') return null;
+    // Only a scan of ours runs, so the plugin is stuck on an earlier scan
+    // whose answer never came; it takes the camera photo as well.
+    if (error.code == 'ALREADY_ACTIVE') {
+      debugPrint(
+        '[DocumentScanner] The scanner is stuck on an earlier scan; '
+        'using the camera.',
+      );
+      return await _pickCameraPhoto(fallbackPicker);
+    }
     // The plain camera needs the same permission.
     if (error.code == 'permission_denied') rethrow;
     // Release builds drop developer.log; debugPrint still reaches logcat.
@@ -83,6 +134,56 @@ Future<List<String>?> scanDocumentPages({
   if (pages.isNotEmpty) return pages;
   debugPrint('[DocumentScanner] The scan returned no page; using the camera.');
   return await _pickCameraPhoto(fallbackPicker);
+}
+
+/// The pages of the scan, or `lost` when the app came back from the scanner
+/// and the plugin did not answer within [_lostAnswerGrace].
+Future<({List<String>? pages, bool lost})> _scanUnlessLost(
+  int maxPages, {
+  required bool allowGallery,
+}) async {
+  // Only on Android does the app's return mean the scanner is gone: its
+  // scanner is a separate activity. On iOS the plugin's sheets keep the app
+  // on screen, so the app can come back while they are still open.
+  if (defaultTargetPlatform != TargetPlatform.android) {
+    return (
+      pages: await _scanPages(maxPages, allowGallery: allowGallery),
+      lost: false,
+    );
+  }
+  final lost = Completer<void>();
+  Timer? grace;
+  var wasAway = false;
+  final lifecycle = AppLifecycleListener(
+    onHide: () {
+      wasAway = true;
+      grace?.cancel();
+    },
+    onResume: () {
+      if (!wasAway) return;
+      wasAway = false;
+      grace = Timer(_lostAnswerGrace, lost.complete);
+    },
+  );
+  final answer = _scanPages(maxPages, allowGallery: allowGallery);
+  try {
+    return await Future.any([
+      answer.then((pages) => (pages: pages, lost: false)),
+      lost.future.then((_) => (pages: null, lost: true)),
+    ]);
+  } finally {
+    lifecycle.dispose();
+    grace?.cancel();
+    if (lost.isCompleted) {
+      unawaited(
+        answer.then(
+          (_) => debugPrint('[DocumentScanner] The lost scan answered late.'),
+          onError: (Object error) =>
+              debugPrint('[DocumentScanner] The lost scan failed late: $error'),
+        ),
+      );
+    }
+  }
 }
 
 /// The plugin's scanDocuments without its null for an empty result.

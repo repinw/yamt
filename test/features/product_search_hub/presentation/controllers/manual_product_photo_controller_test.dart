@@ -55,9 +55,11 @@ class _FakePhotoRepository implements ProductPhotoRepository {
   final savedPrivate = <ProductPhoto>[];
 
   Exception? cameraError;
+  Completer<void>? cameraGate;
 
   @override
   Future<ProductPhoto?> loadCameraPhoto() async {
+    await cameraGate?.future;
     final error = cameraError;
     if (error != null) throw error;
     return photos.removeAt(0);
@@ -274,6 +276,41 @@ void main() {
         );
       },
     );
+  }
+
+  for (final take in [
+    (ManualProductPhotoController photos) => photos.takeFrontPhoto(),
+    (ManualProductPhotoController photos) => photos.takeNutritionTablePhoto(),
+  ]) {
+    test('a photo that comes after the controller is gone reports photoLost, '
+        'not canceled (#764)', () async {
+      final repository = _FakePhotoRepository()
+        ..photos.add(_photo('photo'))
+        ..cameraGate = Completer<void>();
+      final container = ProviderContainer(
+        overrides: [
+          productPhotoRepositoryProvider.overrideWithValue(repository),
+          nutritionLabelOcrRepositoryProvider.overrideWithValue(
+            _FakeNutritionOcrRepository(),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      final subscription = container.listen(
+        manualProductPhotoControllerProvider(_config),
+        (_, _) {},
+      );
+      final photos = container.read(
+        manualProductPhotoControllerProvider(_config).notifier,
+      );
+
+      final outcome = take(photos);
+      subscription.close();
+      await container.pump();
+      repository.cameraGate!.complete();
+
+      expect(await outcome, ManualProductPhotoOutcome.photoLost);
+    });
   }
 
   test('a camera that fails reports cameraFailed, not an AI failure', () async {

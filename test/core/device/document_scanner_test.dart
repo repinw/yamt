@@ -1,5 +1,9 @@
+import 'dart:async';
+
 import 'package:cunning_document_scanner/cunning_document_scanner.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleState;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:yamt/core/device/document_scanner.dart';
@@ -153,15 +157,187 @@ void main() {
     expect(picker.calls, 1);
   });
 
-  test('a scan already running returns null without the camera', () async {
-    answerScanner((_) async => throw PlatformException(code: 'ALREADY_ACTIVE'));
-    final picker = _FakePicker();
+  test(
+    'a second scan while ours runs returns null without the camera',
+    () async {
+      // Like the plugin: one pending scan at a time.
+      final first = Completer<Object?>();
+      var running = false;
+      answerScanner((_) async {
+        if (running) throw PlatformException(code: 'ALREADY_ACTIVE');
+        running = true;
+        return await first.future;
+      });
+      final picker = _FakePicker();
 
-    expect(
-      await scanDocumentPages(maxPages: 1, fallbackPicker: picker),
-      isNull,
-    );
-    expect(picker.calls, 0);
+      final firstScan = scanDocumentPages(maxPages: 1, fallbackPicker: picker);
+      await pumpEventQueue();
+      final second = await scanDocumentPages(
+        maxPages: 1,
+        fallbackPicker: picker,
+      );
+      first.complete(result(['/tmp/a.jpg']));
+
+      expect(second, isNull);
+      expect(await firstScan, ['/tmp/a.jpg']);
+      expect(picker.calls, 0);
+    },
+  );
+
+  test(
+    'a scanner stuck on a lost scan of an earlier call takes a camera photo',
+    () async {
+      // The plugin keeps a scan pending whose answer never came (#764);
+      // every later scan gets ALREADY_ACTIVE although none of ours runs.
+      answerScanner(
+        (_) async => throw PlatformException(code: 'ALREADY_ACTIVE'),
+      );
+      final picker = _FakePicker();
+
+      final pages = await scanDocumentPages(
+        maxPages: 1,
+        fallbackPicker: picker,
+      );
+
+      expect(pages, ['/tmp/fallback.jpg']);
+      expect(picker.calls, 1);
+    },
+  );
+
+  group('a scan whose answer is lost (#764)', () {
+    final binding = TestWidgetsFlutterBinding.instance;
+
+    Future<void> leaveApp(WidgetTester tester) async {
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+      ]) {
+        binding.handleAppLifecycleStateChanged(state);
+        await tester.pump();
+      }
+    }
+
+    Future<void> returnToApp(WidgetTester tester) async {
+      for (final state in [
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        binding.handleAppLifecycleStateChanged(state);
+        await tester.pump();
+      }
+    }
+
+    testWidgets('takes a camera photo a few seconds after the app is back', (
+      tester,
+    ) async {
+      final never = Completer<Object?>();
+      answerScanner((_) => never.future);
+      final picker = _FakePicker();
+      List<String>? pages;
+
+      unawaited(
+        scanDocumentPages(
+          maxPages: 1,
+          fallbackPicker: picker,
+        ).then((value) => pages = value),
+      );
+      await tester.pump();
+      await leaveApp(tester);
+      await returnToApp(tester);
+      await tester.pump(const Duration(seconds: 1));
+      expect(picker.calls, 0);
+
+      await tester.pump(const Duration(seconds: 5));
+
+      expect(picker.calls, 1);
+      expect(pages, ['/tmp/fallback.jpg']);
+    });
+
+    testWidgets('an answer that comes shortly after the app is back counts', (
+      tester,
+    ) async {
+      final answer = Completer<Object?>();
+      answerScanner((_) => answer.future);
+      final picker = _FakePicker();
+      List<String>? pages;
+
+      unawaited(
+        scanDocumentPages(
+          maxPages: 1,
+          fallbackPicker: picker,
+        ).then((value) => pages = value),
+      );
+      await tester.pump();
+      await leaveApp(tester);
+      await returnToApp(tester);
+      await tester.pump(const Duration(seconds: 1));
+      answer.complete(result(['/tmp/a.jpg']));
+      await tester.pump(const Duration(seconds: 5));
+
+      expect(pages, ['/tmp/a.jpg']);
+      expect(picker.calls, 0);
+    });
+
+    testWidgets('on iOS the app coming back is no loss', (tester) async {
+      // The plugin's sheets on iOS keep the app on screen, so the app can
+      // come back while they are still open.
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      final answer = Completer<Object?>();
+      answerScanner((_) => answer.future);
+      final picker = _FakePicker();
+      List<String>? pages;
+
+      unawaited(
+        scanDocumentPages(
+          maxPages: 1,
+          fallbackPicker: picker,
+        ).then((value) => pages = value),
+      );
+      await tester.pump();
+      await leaveApp(tester);
+      await returnToApp(tester);
+      await tester.pump(const Duration(seconds: 10));
+      expect(picker.calls, 0);
+
+      answer.complete(result(['/tmp/a.jpg']));
+      await tester.pump();
+      debugDefaultTargetPlatformOverride = null;
+
+      expect(pages, ['/tmp/a.jpg']);
+    });
+
+    testWidgets('a short glance away before the scanner opens is no loss', (
+      tester,
+    ) async {
+      // The scanner can take a while to open, for example while Play
+      // services download it; a pulled-down notification shade only makes
+      // the app inactive.
+      final answer = Completer<Object?>();
+      answerScanner((_) => answer.future);
+      final picker = _FakePicker();
+      List<String>? pages;
+
+      unawaited(
+        scanDocumentPages(
+          maxPages: 1,
+          fallbackPicker: picker,
+        ).then((value) => pages = value),
+      );
+      await tester.pump();
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      await tester.pump();
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump(const Duration(seconds: 10));
+      expect(picker.calls, 0);
+
+      answer.complete(result(['/tmp/a.jpg']));
+      await tester.pump();
+
+      expect(pages, ['/tmp/a.jpg']);
+    });
   });
 
   test('a denied camera throws without the camera', () async {

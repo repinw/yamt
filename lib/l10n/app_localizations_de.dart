@@ -281,6 +281,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Fotos konnten nicht gespeichert werden. Das Produkt wird ohne sie gespeichert.';
 
   @override
+  String get productEditorPhotoLost =>
+      'Das Foto ist nicht bei uns angekommen. Mach es bitte noch einmal.';
+
+  @override
   String get photoUploadQueued => 'Fotos werden später hochgeladen.';
 
   @override
