@@ -8,6 +8,9 @@ class _FakeGlobalFoodItemStore implements GlobalFoodItemStore {
 
   List<GlobalFoodItemDocument> _documents;
 
+  /// The barcode of the last search.
+  String? lastSearchedBarcode;
+
   bool upsertAllShouldFail = false;
   bool searchShouldThrow = false;
   Duration upsertDelay = Duration.zero;
@@ -26,6 +29,7 @@ class _FakeGlobalFoodItemStore implements GlobalFoodItemStore {
     if (searchShouldThrow) {
       throw StateError('search failed');
     }
+    lastSearchedBarcode = barcode;
 
     final normalizedTokenSet = searchTokens
         .map((token) => token.trim())
@@ -286,5 +290,26 @@ void main() {
     );
 
     expect(items, isEmpty);
+  });
+
+  test('appendAll stores the barcode without separators', () async {
+    final store = _FakeGlobalFoodItemStore();
+    final repository = FirestoreGlobalFoodItemRepository(store: store);
+
+    await repository.appendAll(<GlobalFoodItem>[
+      _item('milk').copyWith(barcode: ' 4000 4171-23 '),
+    ]);
+    final items = await repository.searchCandidates(barcode: '4000417123');
+
+    expect(items.single.barcode, '4000417123');
+  });
+
+  test('searchCandidates looks up the barcode without separators', () async {
+    final store = _FakeGlobalFoodItemStore();
+    final repository = FirestoreGlobalFoodItemRepository(store: store);
+
+    await repository.searchCandidates(barcode: ' 4000 4171-23 ');
+
+    expect(store.lastSearchedBarcode, '4000417123');
   });
 }
