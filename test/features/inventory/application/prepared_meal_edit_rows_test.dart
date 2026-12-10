@@ -89,7 +89,7 @@ void main() {
     });
   });
 
-  test('raising an amount closes another open row of the same food', () {
+  test('K28: raising an amount closes no other open row of the same food', () {
     final reis = gramItem('rice', 'Reis', grams: 700);
     final meal = mealOf(
       [componentOf(reis, 300, row: '300 g Reis')],
@@ -102,7 +102,7 @@ void main() {
       const [PreparedMealItemInput(itemId: 'rice', usedAmount: 500)],
     );
 
-    expect(result.preparedMeal.pendingRecipeIngredients, isEmpty);
+    expect(result.preparedMeal.pendingRecipeIngredients, ['200 g Reis']);
   });
 
   group('manual nutrition on a food that fills a row (#903)', () {

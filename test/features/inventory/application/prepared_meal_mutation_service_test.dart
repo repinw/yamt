@@ -414,7 +414,7 @@ void main() {
     );
 
     test(
-      'updatePreparedMealDetails reconciles pending recipe data on edit',
+      'updatePreparedMealDetails K27: an added food closes no open recipe row',
       () async {
         final rice = _measuredItem(
           id: 'rice',
@@ -467,7 +467,7 @@ void main() {
         expect(saved, isTrue);
         expect(
           harness.meals.meals.single.pendingRecipeIngredients,
-          const <String>['50 g peas'],
+          const <String>['100 g rice', '50 g peas'],
         );
         expect(harness.meals.meals.single.recipeIngredients, const <String>[
           '100 g rice',

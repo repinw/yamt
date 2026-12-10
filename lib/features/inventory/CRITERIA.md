@@ -2,8 +2,8 @@
 
 Feature: the Vorrat and its eat page. This file holds the question
 "Vorrat ist bald leer, auf Einkaufsliste setzen?" from issue #943 (faster
-adding to the shopping list) and, at the end, old piece items in the diary
-(K10).
+adding to the shopping list), old piece items in the diary (K10), and
+editing a combined meal (K17–K28, issue #903).
 
 Sources used in this file:
 
@@ -332,3 +332,191 @@ admin case that moves me to a new empty household); this criterion adds no
 change and no dialog there.
 Phone only: that the dialog comes on a real removal by a second account (only
 the other account can remove me).
+
+## Editing a combined meal (issue #903)
+
+Sources used below:
+
+- **Issue #903** = repinw/yamt#903, "editing a combined meal mixes up the
+  ingredient assignment" (audit of 2026-10-27): a meal can hold one Vorrat
+  item as two ingredients, each filling its own recipe row. Bug 1: saving
+  such a meal after changing amounts or portions must work; the x and the
+  ruler of one ingredient act on that ingredient only; removing one of the
+  two opens its own row again and gives its stock back. Bug 5: an
+  ingredient keeps the recipe row it fills when its nutrition was entered
+  by hand.
+- **Decision 2026-12-10** = the orchestrator session on the user's behalf:
+  criteria and acceptance tests are required for this fix.
+- features.md, "Inventory" (the meal detail page, "Zeile füllen", the meal
+  editor) for the words.
+
+Common setup for K17–K20: a recipe with the rows "100 g Mehl" and "50 g
+Mehl" was cooked into a meal of 4 Portionen. Both rows are filled from the
+same Vorrat item "Mehl", which held 200 g before; 50 g are left in it. No
+portion is eaten yet. I open the meal's detail page and edit the meal (meal
+editor).
+
+Decisions 2026-12-10, decided by the session under the user's rule of
+2026-12-10 that small gaps are decided and reported (user may object):
+- An added Vorrat item never fills a row without an amount by itself (K22),
+  because the app never assigns a Vorrat item to a recipe row itself.
+- A Vorrat item kept in grams never closes a row in pieces (K23), because of
+  #860: no meal stores a conversion from grams to pieces today.
+- Changed ingredients keep the weighed final weight (K24), because it was
+  measured on the real pot; the cook can weigh again with "Gewicht ändern".
+- "Rückgängig" after an edit restores the meal as it was before the edit,
+  and the Vorrat stays whole (K25). It is offered only right after the save
+  and is gone once a row is filled (tester report 2026-12-10).
+- A food removed with its x and added again with "+ Lebensmittel
+  hinzufügen" is a new ingredient of its own and fills no recipe row; the
+  rows of the removed ingredients stay open until the cook fills them
+  (K26), because the app never assigns a Vorrat item to a recipe row itself
+  and a removed ingredient comes back as an open row (features.md).
+- User decision 2026-12-10, not a session decision ("ja passt, lass es
+  getrennt"): two ingredients from the same Vorrat item stay two separate
+  rows in the meal editor and are not merged into one (K17).
+- User rule „nie Vorrat-Item raten“, confirmed 2026-12-13 by the
+  orchestrator and directly by the user on 2026-12-13 with the words „nie
+  selbst füllen“, not a session decision: a food added with "+ Lebensmittel
+  hinzufügen" never fills an open recipe row by itself, whatever row, also
+  one that was open before the editor was opened and whose name and amount
+  fit the food; only the cook fills rows through "Zutat ergänzen" → "Zeile
+  füllen" (K27). The gap was found in the phone test of 2026-12-13 on commit
+  bdae24033.
+- User rule „nie Vorrat-Item raten“, confirmed 2026-12-13 by the
+  orchestrator on the user's behalf for raising an amount (the user's own
+  words „nie selbst füllen“ of 2026-12-13 were about added foods): raising
+  the amount of an ingredient in the meal editor never fills an open recipe
+  row by itself; after saving, the detail page shows the same open rows the
+  editor showed before the save (K28). The same holds when a removed food is
+  added again with the same amount (second case of K26). Both gaps were
+  found by the reviewer run of 2026-12-13.
+
+Not decided (open with the user, #903 bug 4): whether lowering an amount
+opens the rest as a row. No criterion is written for it.
+
+### K17 – The meal editor shows one ingredient per row, also from the same Vorrat item
+Source: issue #903 bug 1; user decision 2026-12-10 ("ja passt, lass es getrennt").
+The meal comes to hold "Mehl" twice in each of these ways:
+| How the two rows were filled from "Mehl"                                                | Meal editor shows                                                        |
+| --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| both while cooking the recipe                                                           | two ingredients "Mehl", 100 g and 50 g, each with its own ruler and x     |
+| "100 g Mehl" while cooking; "50 g Mehl" left open, later "Zutat ergänzen" → "Zeile füllen" with "Mehl" from the Vorrat | the same two ingredients                                    |
+Must not: one merged ingredient "Mehl" with 150 g, or only one of the two.
+
+### K18 – Ruler and x of one ingredient act on that ingredient only
+Source: issue #903 bug 1; decision 2026-12-10.
+Given: the common setup, in the meal editor.
+| Step                                          | Ingredient "Mehl" (row "100 g Mehl") | Ingredient "Mehl" (row "50 g Mehl") | Open rows            | Vorrat "Mehl" after saving |
+| --------------------------------------------- | ------------------------------------ | ----------------------------------- | -------------------- | -------------------------- |
+| I move the ruler of the 100 g one to 120 g    | 120 g                                | 50 g (unchanged)                    | none                 | 30 g                       |
+| I tap the x of the 50 g one                    | 100 g (unchanged)                    | gone                                | "50 g Mehl"          | 100 g                      |
+| I tap the x of the 100 g one                   | gone                                 | 50 g (unchanged)                    | "100 g Mehl"         | 150 g                      |
+Each step starts again from the common setup and ends with saving.
+The x of an ingredient on the meal's detail page ("Zuordnung entfernen") acts the same way: it opens that ingredient's own row and gives back only its amount.
+Must not: the ruler or the x changes both ingredients, or the open row reads the other ingredient's amount.
+
+### K19 – Saving the edited meal works and shows the change
+Source: issue #903 bug 1 (the save of such a meal fails silently today; it must work); decision 2026-12-10.
+Given: the common setup, in the meal editor.
+| What I change before saving                     | After saving, the meal's detail page shows                                  |
+| ----------------------------------------------- | --------------------------------------------------------------------------- |
+| the 100 g ingredient to 120 g                   | "Mehl" 120 g and "Mehl" 50 g, no open row                                    |
+| the portions from 4 to 2                        | 2 Portionen, both "Mehl" ingredients still there, each filling its own row   |
+| nothing but the name                            | the new name, both "Mehl" ingredients unchanged                              |
+Must not: the editor closes and the meal stays as before without a message.
+
+### K20 – Two ingredients from one Vorrat item never take more than the Vorrat holds
+Source: issue #903 bug 1 (the save must work, so it cannot fail for lack of stock); decision 2026-12-10.
+Given: the common setup: the two ingredients hold 150 g, 50 g are left in "Mehl", so 200 g are there for both together.
+| Change in the meal editor                                       | Expected                                                   |
+| --------------------------------------------------------------- | ---------------------------------------------------------- |
+| 100 g one to 150 g, 50 g one unchanged                          | allowed: 200 g together, the save works, 0 g left in "Mehl" |
+| 100 g one to 151 g or more, 50 g one unchanged                  | not reachable: the two together never go above 200 g        |
+| 50 g one removed (x), then 100 g one to 200 g                   | allowed: the save works, 0 g left in "Mehl", the row "50 g Mehl" stays open (K28) |
+| 100 g one to 50 g, then 50 g one to 150 g                       | allowed: 200 g together                                     |
+Must not: a save that fails because the two ingredients together take more than "Mehl" holds.
+
+### K21 – An ingredient with hand-entered nutrition keeps its recipe row
+Source: issue #903 bug 5; decision 2026-12-10; tester report 2026-12-10 (no screen lets the cook enter nutrition by hand for an ingredient of a meal being edited).
+Given: a meal cooked from a recipe with the row "150 g Nudeln", filled by the Vorrat food "Barilla Fusilli" (150 g) whose nutrition values were entered by hand. No portion is eaten yet.
+When: I edit the meal, change anything (for example the name or the amount of another ingredient), and save; later I remove "Barilla Fusilli" from the meal.
+Then: the open row reads "150 g Nudeln", the recipe row it filled.
+Must not: an open row "150 g Barilla Fusilli" under the product's name.
+Note: this criterion does not say where the nutrition was entered by hand; no screen does it for an ingredient of a meal that is being edited today (tester report 2026-12-10).
+
+### K22 – An added Vorrat item does not fill a row without an amount by itself
+Source: decided by the session under the user's rule of 2026-12-10 that small gaps are decided and reported (2026-12-10); user may object.
+Given: a meal with the open recipe row "Salz" (no amount) and "Salz" in the Vorrat. No portion is eaten yet.
+When: in the meal editor I add "Salz" with "+ Lebensmittel hinzufügen" and save.
+Then: the meal holds "Salz" as an ingredient of its own, and the row "Salz" is still open, with "Zutat ergänzen" on the detail page.
+When: I fill the row through "Zutat ergänzen" → "Zeile füllen".
+Then: the row is filled.
+Must not: the added "Salz" closes the row "Salz" without the cook choosing it there.
+
+### K23 – A Vorrat item in grams never closes a row in pieces
+Source: decided by the session under the user's rule of 2026-12-10 that small gaps are decided and reported (2026-12-10); #860; user may object.
+Given: a meal with the open recipe row "2 Zwiebeln" and a Vorrat item "Zwiebeln" kept in grams. No portion is eaten yet.
+When: in the meal editor I add "Zwiebeln" with "+ Lebensmittel hinzufügen" and save.
+Then: the meal holds "Zwiebeln" in grams as an ingredient of its own, and the row "2 Zwiebeln" is still open.
+Must not: the row "2 Zwiebeln" is closed by the gram item.
+
+### K24 – Changing the ingredients keeps the weighed final weight
+Source: decided by the session under the user's rule of 2026-12-10 that small gaps are decided and reported (2026-12-10); user may object.
+Given: the common setup, and the meal was weighed at 800 g.
+| What I change in the meal editor before saving | Meal weight after saving |
+| ---------------------------------------------- | ------------------------ |
+| the 100 g "Mehl" to 120 g                      | 800 g                    |
+| the 50 g "Mehl" removed (x)                    | 800 g                    |
+| a Vorrat food added with "+ Lebensmittel hinzufügen" | 800 g              |
+Then: "Gewicht ändern" is still offered, so I can weigh again.
+Must not: the weight is dropped or recomputed from the ingredients.
+
+### K25 – "Rückgängig" after an edit restores the meal as before the edit
+Source: decided by the session under the user's rule of 2026-12-10 that small gaps are decided and reported (2026-12-10); user may object.
+Source of the line on when "Rückgängig" is offered: tester report 2026-12-10.
+Given: the common setup. In the meal editor I tap the x of the 50 g "Mehl" and save: the row "50 g Mehl" is open, "Mehl" holds 100 g.
+| What I do after saving, before "Rückgängig" | After "Rückgängig": meal                  | Vorrat "Mehl" |
+| ------------------------------------------- | ----------------------------------------- | ------------- |
+| nothing                                     | "Mehl" 100 g and "Mehl" 50 g, no open row | 50 g          |
+"Rückgängig" is offered only right after the save; once a row of the meal is filled (for example "50 g Mehl" through "Zeile füllen"), it is no longer offered (tester report 2026-12-10).
+Must not: an amount lost from the Vorrat or taken twice.
+
+### K26 – A removed food added again is a new ingredient and fills no row
+Source: decided by the session under the user's rule of 2026-12-10 that small gaps are decided and reported (2026-12-10); reason: the app never assigns a Vorrat item to a recipe row itself (same reason as K22), and features.md says a removed ingredient comes back as an open row; user may object.
+Given: the common setup, in the meal editor.
+When: I tap the x of both "Mehl" ingredients (the rows "100 g Mehl" and "50 g Mehl" are open), add "Mehl" again with "+ Lebensmittel hinzufügen", and save.
+Then: the meal holds one ingredient "Mehl" with the amount the editor added it with (50 g in the common setup, the stock the Vorrat shows before the save; tester report 2026-12-10); both rows "100 g Mehl" and "50 g Mehl" are open; the Vorrat "Mehl" holds 200 g minus that amount (150 g: nothing lost, nothing taken twice).
+K26 decides only that the added "Mehl" fills no row, not the amount it is added with.
+When: I fill a row through "Zutat ergänzen" → "Zeile füllen".
+Then: that row is filled.
+Must not: the added "Mehl" closes "100 g Mehl" or "50 g Mehl" by itself.
+Second case, same amount (source: reviewer run 2026-12-13; same rule as above, and User-Regel „nie Vorrat-Item raten“, bestätigt 2026-12-13 durch Orchestrator):
+Given: a meal with one ingredient "Mehl" 100 g filling the row "100 g Mehl"; the Vorrat "Mehl" holds 100 g. No portion is eaten yet.
+When: in the meal editor I tap the x of "Mehl", add "Mehl" again with "+ Lebensmittel hinzufügen" (the editor adds it with 100 g, the same amount as before), and save.
+Then: the meal holds "Mehl" 100 g as an ingredient of its own; the row "100 g Mehl" is open, with "Zutat ergänzen" on the detail page; the Vorrat "Mehl" still holds 100 g (100 g given back, 100 g taken).
+Must not: the save treats this as "nothing changed" and the row "100 g Mehl" stays filled.
+
+### K27 – A food added in the meal editor never fills an open row by itself
+Source: User-Regel „nie Vorrat-Item raten“, bestätigt 2026-12-13 durch Orchestrator; user decision 2026-12-13, confirmed directly with the words „nie selbst füllen“. The gap was found in the phone test of 2026-12-13 on commit bdae24033.
+This holds for every open recipe row, also a row that was already open before the editor was opened, whose amount the added food covers and whose name matches or resembles the food's name. K22, K23 and K26 are special cases of it.
+Given: a meal with the two open rows "450 g Test Zwiebeln" and "50 g Test Mais" and no ingredient, saved that way. The Vorrat holds "Test Zwiebeln" 500 g. No portion is eaten yet.
+When: in the meal editor I add "Test Zwiebeln" with "+ Lebensmittel hinzufügen" (the editor adds it with 100 g) and save.
+Then: the meal holds "Test Zwiebeln" 100 g as an ingredient of its own; both rows "450 g Test Zwiebeln" and "50 g Test Mais" are still open, each with "Zutat ergänzen" on the detail page; the Vorrat "Test Zwiebeln" holds 400 g.
+Given: a meal with the open row "50 g Zwiebeln" and "Zwiebeln" in the Vorrat. No portion is eaten yet.
+When: in the meal editor I add "Zwiebeln" with "+ Lebensmittel hinzufügen" (the editor adds it with 100 g) and save.
+Then: the meal holds "Zwiebeln" 100 g as an ingredient of its own, and the row "50 g Zwiebeln" is still open, although the name matches exactly.
+When: I fill a row through "Zutat ergänzen" → "Zeile füllen".
+Then: that row is filled.
+K27 decides only that the added food fills no row, not the amount the editor adds it with.
+Must not: the row "50 g Test Mais", or any other open row, disappears or is filled without the cook choosing it through "Zutat ergänzen" → "Zeile füllen".
+
+### K28 – Raising an amount in the meal editor never fills an open row by itself
+Source: User-Regel „nie Vorrat-Item raten“, bestätigt 2026-12-13 durch Orchestrator (decided by the orchestrator on the user's behalf for raising an amount; the user said „nie selbst füllen“ on 2026-12-13 for added foods). Found by the reviewer run of 2026-12-13.
+Rows are filled only through "Zutat ergänzen" → "Zeile füllen". After saving, the meal's detail page shows the same open rows the meal editor showed before the save.
+| Given                                                                                                   | What I do in the meal editor, then save                              | Meal after saving   | Open rows after saving | Vorrat after saving |
+| ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ------------------- | ---------------------- | ------------------- |
+| the common setup ("Mehl" 100 g and "Mehl" 50 g from one Vorrat item "Mehl", 50 g left)                 | tap the x of the 50 g one, move the 100 g one to 200 g                | "Mehl" 200 g        | "50 g Mehl"            | "Mehl" 0 g          |
+| a meal with "Reis" 300 g filling the row "300 g Reis" and the open row "200 g Reis"; Vorrat "Reis" 300 g | raise "Reis" to 500 g                                                 | "Reis" 500 g        | "200 g Reis"           | "Reis" 100 g        |
+No portion is eaten yet in either case.
+Must not: an open row disappears or is filled because an amount went up.

@@ -7,7 +7,7 @@ void main() {
   final flour = gramItem('flour', 'Mehl', grams: 850);
   final salt = gramItem('salt', 'Salz', grams: 500);
 
-  group('added foods (#903, K20)', () {
+  group('added foods (#903, K26)', () {
     final meal = mealOf([
       componentOf(flour, 100, row: '100 g Mehl'),
       componentOf(flour, 50, row: '50 g Mehl'),
