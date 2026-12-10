@@ -851,9 +851,17 @@ and feature description docs. This is product-facing; architecture rules stay in
 - AI receipt analysis: photos and PDFs go straight to a Firebase AI server
   prompt template (`receipt-parse-template`), so the prompt can change
   without an app release. Overlapping photos of one long receipt are merged.
-  The running analysis can be canceled (button or back): the user stays in
-  the Vorrat without a message, and a result or error that arrives later is
-  dropped.
+  The analysis runs without a dialog: the cook stays where the scan started
+  and can keep using the app; a shared receipt opens the Vorrat. While it
+  runs, the Vorrat hint shows a loading circle and only "Verwerfen".
+- When an analysis ends, a bar at the bottom says "Analyse ist fertig" (Beleg
+  öffnen / Später) or "Analyse fehlgeschlagen" (Erneut analysieren / Später),
+  wherever the cook is. It does not time out, several bars come one after the
+  other, and the review never opens by itself. After an app restart no bar
+  shows; the Vorrat hint offers "Erneut analysieren". An analysis that ends
+  after a sign-out or an account change shows no bar.
+- A draft that cannot be read after a partial save offers only "Verwerfen".
+  When "Erneut analysieren" cannot load the draft, an error message shows.
 - Lines that are clearly not food (bags, drugstore and cleaning products, pet
   food) start deselected in the review; the user can select them again.
 - Unmatched lines show a readable product name; the printed receipt text
