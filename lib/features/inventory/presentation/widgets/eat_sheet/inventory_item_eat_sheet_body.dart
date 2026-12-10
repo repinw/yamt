@@ -10,6 +10,7 @@ import 'package:yamt/features/inventory/presentation/controllers/inventory_item_
 import 'package:yamt/features/inventory/presentation/models/inventory_item_eat_sheet_result.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_missing_values_hint.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_scaffold.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_plan_days_sheet.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_when_menu.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/inventory_item_eat_amount_section.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/inventory_item_eat_label_section.dart';
@@ -36,6 +37,7 @@ class InventoryItemEatSheetBody extends ConsumerStatefulWidget {
     this.confirmLabel,
     this.canPlan,
     this.plansOnly = false,
+    this.offersPlanDays = false,
     this.onStore,
     this.onEatInstead,
     this.mealKcal,
@@ -90,6 +92,10 @@ class InventoryItemEatSheetBody extends ConsumerStatefulWidget {
   /// Whether the main button plans the food, also for today ("Einplanen").
   /// A day before today is logged.
   final bool plansOnly;
+
+  /// Whether the plan button has an arrow that plans several days; set where
+  /// the flow that takes the result plans each day of its `planDays`.
+  final bool offersPlanDays;
 
   /// Shows the "In den Vorrat" button, which runs this instead of eating.
   final VoidCallback? onStore;
@@ -168,10 +174,7 @@ class _InventoryItemEatSheetBodyState
   @override
   Widget build(BuildContext context) {
     ref.listen(_provider, (previous, next) {
-      _fields.sync(next);
-      if (previous?.isInedibleExpanded != next.isInedibleExpanded) {
-        _focusInedible(isOpen: next.isInedibleExpanded);
-      }
+      _fields.follow(previous, next, isMounted: () => mounted);
       widget.onSelectionChanged?.call((
         inventoryAmount: next.enteredInventoryAmount,
         loggedAt: next.loggedAt,
@@ -179,7 +182,6 @@ class _InventoryItemEatSheetBodyState
       ));
     });
     final state = ref.watch(_provider);
-    final item = widget.item;
     final addMoreText = widget.addMoreActionText;
     final amountField = state.usesPortionMode
         ? _fields.pieceWeight
@@ -202,6 +204,7 @@ class _InventoryItemEatSheetBodyState
       onConfirm: () => _submit(widget.confirmIntent, asPlan: plansOnly),
       // On a later day the confirm button plans already.
       onPlan: _canPlan && !widget.plansOnly && !state.isPlan ? _plan : null,
+      onPlanDays: widget.offersPlanDays ? _planDays : null,
       onStore: widget.onStore,
       onDelete: widget.onRemove,
       deleteTooltip: AppLocalizations.of(context)!.inventoryItemRemoveAction,
@@ -218,15 +221,15 @@ class _InventoryItemEatSheetBodyState
       children: [
         widget.header ??
             InventoryItemEatLabelSection(
-              item: item,
+              item: widget.item,
               state: state,
               brand: widget.headerBrand,
               caption: widget.headerCaption,
               imageBytes: widget.headerImageBytes,
             ),
-        if (_missingValues case final missing? when missing.isNotEmpty)
+        if (_missingValues.isNotEmpty)
           EatMissingValuesHint(
-            missing: missing,
+            missing: _missingValues,
             onPressed: widget.onCompleteValues!,
           ),
         if (widget.showAmount)
@@ -243,56 +246,46 @@ class _InventoryItemEatSheetBodyState
   }
 
   bool get _canPlan => widget.canPlan ?? widget.confirmLabel == null;
-  List<ProductMissingValue>? get _missingValues {
-    if (widget.onCompleteValues == null) return null;
-    return missingItemValues(
-      widget.item,
-      checkPackageSize: !widget.hasOpenStock,
-    );
-  }
+  List<ProductMissingValue> get _missingValues =>
+      widget.onCompleteValues == null
+      ? const []
+      : missingItemValues(widget.item, checkPackageSize: !widget.hasOpenStock);
 
-  /// Focuses the inedible field when it opens, from its link or a menu.
-  void _focusInedible({required bool isOpen}) {
-    final focusNode = _fields.inedibleAmount.focusNode;
-    if (!isOpen) {
-      focusNode.unfocus();
-      return;
-    }
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) focusNode.requestFocus();
-    });
-  }
+  /// Plans the food at once for the day at the top. The page closes as it
+  /// is; showing the day first would rename the main button to "Einplanen".
+  void _plan() => _submit(widget.confirmIntent, asPlan: true);
 
-  Future<void> _plan() async {
+  Future<void> _planDays() async {
     final state = ref.read(_provider);
-    final day = await showEatPlanDayPicker(
+    final days = await showEatPlanDaysSheet(
       context,
+      name: widget.item.name,
       today: state.today,
-      loggedAt: state.loggedAt,
+      kcal: state.nutrition?.eaten.kcal,
     );
-    if (day == null || !mounted) return;
-    // The page closes as it is; showing the day first would rename the
-    // main button to "Einplanen" for a frame.
-    _submit(widget.confirmIntent, asPlan: true, planDay: day);
+    if (days != null && mounted) {
+      _submit(widget.confirmIntent, asPlan: true, planDays: days);
+    }
   }
 
   void _submit(
     InventoryItemEatSheetIntent intent, {
     bool asPlan = false,
-    DateTime? planDay,
+    List<DateTime> planDays = const [],
     ValueChanged<InventoryItemEatSheetResult>? to,
   }) {
-    switch (_controller.submit(intent, asPlan: asPlan, planDay: planDay)) {
-      case InventoryItemEatSubmitted(:final result):
-        FocusManager.instance.primaryFocus?.unfocus();
-        final onSubmitted = to ?? widget.onSubmitted;
-        if (onSubmitted != null) {
-          onSubmitted(result);
-          return;
-        }
-        Navigator.of(context).pop(result);
-      case InventoryItemEatRejected():
-        return;
+    final outcome = _controller.submit(
+      intent,
+      asPlan: asPlan,
+      planDays: planDays,
+    );
+    if (outcome is! InventoryItemEatSubmitted) return;
+    FocusManager.instance.primaryFocus?.unfocus();
+    final onSubmitted = to ?? widget.onSubmitted;
+    if (onSubmitted == null) {
+      Navigator.of(context).pop(outcome.result);
+    } else {
+      onSubmitted(outcome.result);
     }
   }
 }

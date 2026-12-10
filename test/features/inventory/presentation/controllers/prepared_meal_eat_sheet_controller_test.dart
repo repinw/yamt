@@ -229,11 +229,40 @@ void main() {
 
     final request = container
         .read(provider.notifier)
-        .submit(asPlan: true, planDay: tomorrow);
+        .submit(asPlan: true, planDays: [tomorrow]);
 
     expect(request?.loggedDay.day, tomorrow.day);
     expect(request?.isPlan, isTrue);
     expect(container.read(provider).loggedAt, _now);
+  });
+
+  test('several plan days go into the request, the first is its day', () {
+    final (:container, :provider) = _setUp(_meal());
+    final days = [
+      _now.add(const Duration(days: 1)),
+      _now.add(const Duration(days: 3)),
+    ];
+
+    final request = container
+        .read(provider.notifier)
+        .submit(asPlan: true, planDays: days);
+
+    expect(request?.planDays, days);
+    expect(request?.isPlan, isTrue);
+    expect(request?.loggedDay.day, days.first.day);
+  });
+
+  test('"Planen" with a past day at the top plans today', () {
+    final (:container, :provider) = _setUp(_meal());
+    final controller = container.read(provider.notifier)
+      ..setLoggedDay(_now.subtract(const Duration(days: 6)));
+
+    final request = controller.submit(asPlan: true);
+
+    expect(request?.isPlan, isTrue);
+    expect(request?.planDays, isEmpty);
+    expect(request?.loggedDay.day, _now.day);
+    expect(request?.loggedDay.month, _now.month);
   });
 
   test('following the Vorrat keeps the input and logs the new meal', () async {

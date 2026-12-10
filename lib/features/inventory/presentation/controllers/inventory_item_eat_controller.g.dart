@@ -41,7 +41,7 @@ final class InventoryItemEatControllerProvider
 }
 
 String _$inventoryItemEatControllerHash() =>
-    r'332759fd401e600164fe8bdd8daed27676f86cb8';
+    r'c40645abeb3af43a1e5e338f450c7389ccf5fa25';
 
 /// Eats Vorrat items for the eat flows: eats, logs a combined entry, asks
 /// about a low stock, and undoes an eat or a plan.

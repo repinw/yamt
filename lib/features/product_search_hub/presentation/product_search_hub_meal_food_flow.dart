@@ -183,6 +183,7 @@ class _EditableEatPage extends StatelessWidget {
       hasOpenStock: true,
       confirmLabel: confirmLabel,
       plansOnly: plansOnly,
+      offersPlanDays: true,
       onSubmitted: (result) => Navigator.of(context).pop(_EatSubmitted(result)),
       onCompleteValues: () => Navigator.of(context).pop(const _EatEdit()),
       onStore: canStore

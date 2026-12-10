@@ -1,0 +1,199 @@
+import 'package:flutter/widgets.dart' show Key;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:yamt/core/domain/meal_type.dart';
+import 'package:yamt/features/calories/domain/quick_calorie_entry.dart';
+
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
+    'eat_amount_ruler.dart';
+
+import '../../../support/prepared_meal_test_data.dart';
+import 'acceptance_harness.dart';
+import 'plan_days_support.dart';
+
+// Source: K22, K24 and K27 in lib/features/inventory/CRITERIA.md (#942).
+void main() {
+  const threeDays = [(2026, 12, 10), (2026, 12, 12), (2026, 12, 14)];
+
+  Future<VorratAcceptance> planHafer(
+    WidgetTester tester, {
+    List<(int, int, int)> days = threeDays,
+    bool confirm = true,
+    List<dynamic> existing = const [],
+  }) async {
+    final item = haferflocken();
+    final app = await pumpVorrat(
+      tester,
+      items: [item],
+      openItemId: item.id,
+      now: planToday,
+      existingPlans: [
+        for (final (index, (month, day)) in [
+          for (final e in existing) e as (int, int),
+        ].indexed)
+          buildQuickCalorieEntry(
+            id: 'seed-$index',
+            userId: 'user-1',
+            name: 'Seed',
+            mealType: MealType.dinner,
+            loggedAt: DateTime(2026, month, day, 19),
+            now: planToday,
+            kcal: 100,
+          ),
+      ],
+    );
+    await openEatPage(tester, grams: 60);
+    await openDaysSheet(tester);
+    await pickDays(tester, days);
+    if (confirm) {
+      await tester.tap(planConfirm);
+      await settle(tester);
+    }
+    return app;
+  }
+
+  testWidgets('K22: Vorrat item 60 g: one plan of 60 g on each picked day', (
+    tester,
+  ) async {
+    final app = await planHafer(tester);
+
+    final plans = app.plans.plans;
+    expect(plans, hasLength(3), reason: 'one plan per picked day, no more');
+    for (final (_, month, day) in threeDays) {
+      final onDay = plansOn(plans, month, day);
+      expect(onDay, hasLength(1), reason: 'exactly one plan on $month/$day');
+      expect(onDay.single.name, 'Haferflocken');
+      expect(onDay.single.mealType, MealType.lunch);
+      expect(onDay.single.consumedAmount, 60);
+      expect(onDay.single.totalKcal.round(), 217);
+    }
+    expect(plansOn(plans, 12, 11), isEmpty);
+    expect(plansOn(plans, 12, 9), isEmpty);
+  });
+
+  testWidgets('K22: the meal from the top (Abendessen) is used on all days', (
+    tester,
+  ) async {
+    final item = haferflocken();
+    final app = await pumpVorrat(
+      tester,
+      items: [item],
+      openItemId: item.id,
+      now: planToday,
+    );
+    await openEatPage(tester, grams: 60);
+    // The top control "Heute · Mittagessen": change the meal first.
+    await tester.tap(find.byKey(const Key('eat_page_when_button')));
+    await settle(tester);
+    await tester.tap(find.text('Abendessen').last);
+    await settle(tester);
+    await openDaysSheet(tester);
+    await pickDays(tester, threeDays);
+    await tester.tap(planConfirm);
+    await settle(tester);
+
+    expect(app.plans.plans, hasLength(3));
+    expect(
+      app.plans.plans.map((plan) => plan.mealType),
+      everyElement(MealType.dinner),
+    );
+  });
+
+  testWidgets('K22: cooked meal 1 Portion: one plan of 1 Portion per day', (
+    tester,
+  ) async {
+    final meal = preparedMealTestData(
+      name: 'Linsencurry',
+      totalPortions: 4,
+      remainingPortions: 4,
+    );
+    final app = await pumpVorrat(
+      tester,
+      items: [haferflocken()],
+      openItemId: 'hafer-1',
+      now: planToday,
+      preparedMeals: [meal],
+      openMealId: meal.id,
+    );
+    await openMealEatPage(tester);
+    await openDaysSheet(tester);
+    await pickDays(tester, threeDays);
+    await tester.tap(planConfirm);
+    await settle(tester);
+
+    final plans = app.plans.plans;
+    expect(plans, hasLength(3));
+    for (final plan in plans) {
+      expect(plan.name, 'Linsencurry');
+      expect(plan.bundleConsumedPortions, 1);
+      expect(plan.mealType, MealType.lunch);
+    }
+    expect({for (final plan in plans) plan.loggedAt.day}, {10, 12, 14});
+  });
+
+  testWidgets('K24: 2 portions on 3 days: 6 portions planned, 4 still left', (
+    tester,
+  ) async {
+    final meal = preparedMealTestData(
+      name: 'Linsencurry',
+      totalPortions: 4,
+      remainingPortions: 4,
+    );
+    final app = await pumpVorrat(
+      tester,
+      items: [haferflocken()],
+      openItemId: 'hafer-1',
+      now: planToday,
+      preparedMeals: [meal],
+      openMealId: meal.id,
+    );
+    await openMealEatPage(tester);
+    await tester.enterText(find.byKey(EatAmountRuler.fieldKey), '2');
+    await settle(tester);
+    await openDaysSheet(tester);
+    await pickDays(tester, threeDays);
+    await tester.tap(planConfirm);
+    await settle(tester);
+
+    final plans = app.plans.plans;
+    expect(plans, hasLength(3), reason: 'no block because 6 > 4');
+    expect(plans.map((plan) => plan.bundleConsumedPortions), everyElement(2));
+    expect(app.meals.meals.single.remainingPortions, 4);
+  });
+
+  testWidgets('K24: planning takes nothing from the Vorrat item', (
+    tester,
+  ) async {
+    final app = await planHafer(tester);
+
+    expect(app.plans.plans, hasLength(3));
+    expect((await app.vorrat.readAll()).single.currentAmount, 500);
+    expect(app.diary.entries, isEmpty);
+  });
+
+  testWidgets('K27: sheet and page close, one message, one undo', (
+    tester,
+  ) async {
+    final app = await planHafer(tester);
+
+    expect(planSheetTitle, findsNothing);
+    expect(
+      find.byKey(const Key('inventory_item_amount_dialog_confirm_button')),
+      findsNothing,
+    );
+    expect(find.text('Für 3 Tage geplant'), findsOneWidget);
+    expect(find.text('Rückgängig'), findsOneWidget);
+    expect(app.plans.plans, hasLength(3));
+  });
+
+  testWidgets('K27: the undo removes the three plans, older plans stay', (
+    tester,
+  ) async {
+    final app = await planHafer(tester, existing: const [(12, 12)]);
+    expect(app.plans.plans, hasLength(4));
+
+    await tester.tap(find.text('Rückgängig'));
+    await settle(tester);
+
+    expect(app.plans.plans.map((plan) => plan.id), ['seed-0']);
+  });
+}

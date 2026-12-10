@@ -34,22 +34,32 @@ class InventoryItemEatFlow {
   /// Opens the eat sheet for [item] and logs the entered amount.
   ///
   /// Returns the saved entry, or null when the user cancels or saving fails.
+  /// [asPlan] plans the amount, on [planDays] when given, else on the days
+  /// picked on the sheet.
   static Future<CalorieEntry?> eat({
     required BuildContext context,
     required InventoryItem item,
     DateTime? initialLoggedAt,
     MealType? initialMealType,
+    bool asPlan = false,
+    List<DateTime> planDays = const [],
   }) async {
     final request = await showInventoryItemEatSheet(
       context: context,
       item: item,
       initialLoggedAt: initialLoggedAt,
       initialMealType: initialMealType,
+      plansOnly: asPlan,
     );
     if (request == null || !context.mounted) {
       return null;
     }
-    return await logRequest(context: context, item: item, request: request);
+    final days = planDays.isEmpty ? request.planDays : planDays;
+    return await logRequest(
+      context: context,
+      item: item,
+      request: request.copyWith(planDays: days),
+    );
   }
 
   /// Logs [request], an amount picked before, for [item].
@@ -169,16 +179,16 @@ class InventoryItemEatFlow {
         case InventoryEatLogged(:final entry, :final takenAmount):
           _showEaten(context, container, item, entry, takenAmount);
           return entry;
-        case InventoryEatPlanned(:final entry):
+        case InventoryEatPlanned(:final entries):
           ScaffoldMessenger.of(context).showAppSnackBar(
-            planSavedMessage(
+            plansSavedMessage(
               l10n,
-              day: entry.loggedAt,
+              days: [for (final entry in entries) entry.loggedAt],
               today: container.read(clockProvider)(),
             ),
-            onUndo: () => undoPlan(container: container, plan: entry),
+            onUndo: () => undoPlans(container: container, plans: entries),
           );
-          return entry;
+          return entries.first;
         case InventoryEatFailed(:final failure):
           _showError(context, failureMessage(l10n, failure));
           return null;
@@ -238,8 +248,8 @@ class InventoryItemEatFlow {
   static Future<CalorieEntry?> _withoutPage(
     InventoryEatOutcome outcome,
   ) async => switch (outcome) {
-    InventoryEatLogged(:final entry) ||
-    InventoryEatPlanned(:final entry) => entry,
+    InventoryEatLogged(:final entry) => entry,
+    InventoryEatPlanned(:final entries) => entries.first,
     InventoryEatFailed() => null,
     InventoryEatNeedsEditor(:final cancel) =>
       await cancel().then<CalorieEntry?>((_) => null),
@@ -260,12 +270,12 @@ class InventoryItemEatFlow {
     required CalorieEntry entry,
   }) => container.read(inventoryItemEatControllerProvider.notifier).undo(entry);
 
-  /// Undoes a plan: deletes [plan].
-  static Future<bool> undoPlan({
+  /// Undoes a plan: deletes [plans].
+  static Future<bool> undoPlans({
     required ProviderContainer container,
-    required CalorieEntry plan,
+    required List<CalorieEntry> plans,
   }) =>
-      container.read(inventoryItemEatControllerProvider.notifier).unplan(plan);
+      container.read(inventoryItemEatControllerProvider.notifier).unplan(plans);
 
   /// The message that names what failed for [failure].
   static String failureMessage(

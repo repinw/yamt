@@ -189,6 +189,7 @@ class _InventoryItemHubPageState extends ConsumerState<InventoryItemHubPage> {
                   mounted ? setState(() => _isRunning = saving) : null,
               onSaved: _takeItem,
             ),
+      offersPlanDays: true,
       // In a meal the hub item's row carries its ruler.
       showAmount: meal == null || (includesHub && !hasMealRuler),
       showsInedibleLink: false,

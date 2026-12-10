@@ -45,6 +45,9 @@ class PreparedMealEatSheetState {
   /// Whether the food is saved as a plan: its day lies after [today].
   bool get isPlan => DiaryDayStatus.of(day: loggedAt, today: today).isFuture;
 
+  /// Whether the food is logged on a day before [today].
+  bool get isPastDay => DiaryDayStatus.of(day: loggedAt, today: today).isPast;
+
   /// Meal the food is logged to.
   final MealType mealType;
 

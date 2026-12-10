@@ -178,7 +178,8 @@ and feature description docs. This is product-facing; architecture rules stay in
   "Speichern" and stores the amount, with totals from the entry's per-100
   values, and closes the page. An icon beside it removes the entry (an entry
   from the Vorrat asks whether its stock goes back); "Planen" next to the
-  day and meal at the top plans the food again for a picked day. A prepared
+  day and meal at the top asks for a day in a date picker and plans the
+  food again for it. A prepared
   meal's portions offer only removing. The day
   and meal menu top right moves the entry at once. A changed amount moves the stock
   of a Vorrat entry too, and every change offers an undo. Prepared meals and
@@ -197,8 +198,9 @@ and feature description docs. This is product-facing; architecture rules stay in
   in the diary, moves between days and meals like any entry, and its amount
   cannot be edited. On a future day it saves a plan instead, with undo, and
   the AI hint is hidden. On today or a past day, the "Planen" button next to
-  the day and meal plans it for a picked day, today included; without the
-  calories, the button only asks for them. Accepting the plan makes it a normal
+  the day and meal plans it at once for that day and meal; its arrow asks
+  "Für welche Tage?" and plans every picked day. Without the calories, the
+  buttons only ask for them. Accepting the plan makes it a normal
   quick entry; no Vorrat is taken.
 - Tile dashboard (#930): the top of a diary day is a grid of four columns.
   Its tiles take sizes of 1×1, 2×1, 2×2, 4×1 or 4×2 cells, or the full
@@ -315,8 +317,11 @@ and feature description docs. This is product-facing; architecture rules stay in
   undo: it takes no stock and no portions until it is eaten. An item whose
   amount needs the calorie editor cannot be planned yet.
 - The eat page of a Vorrat item, a cooked meal, or a found food has a plan
-  button ("Planen") at the top, next to the day and meal: it asks for today
-  or one of the next 14 days and saves the food as a plan, also for today.
+  button ("Planen") at the top, next to the day and meal: it saves the food
+  at once as a plan for that day and meal, also for today. Its arrow opens
+  "Für welche Tage?", a grid of today and the next 14 days with a dot on days
+  that hold plans; "Planen" there saves the food with the same amount on
+  every picked day, with one message and one undo.
   The day menu at the top also offers the next 14 days; a later day turns
   the main button into "Einplanen" and hides the plan button.
   Adding a food to a meal has no plan button.
@@ -945,7 +950,8 @@ and feature description docs. This is product-facing; architecture rules stay in
   Vorrat page after it. In the Vorrat the "Ins Tagebuch" icon beside the
   button eats the food instead, and "Planen" at the top adds it to the Vorrat
   and plans it from there, so the plan eats it on its day (#946); in the diary
-  "Planen" plans it, also for today. "Analyze again" returns to the input.
+  "Planen" plans it, also for today; its arrow plans several days, as on the
+  eat page of a Vorrat item. "Analyze again" returns to the input.
 - Confirm closes the page right away. The first photo becomes the food's
   private picture (`users/{uid}/food_photos/`): the food keeps its Storage
   address, which shows from the local image cache while the photo uploads

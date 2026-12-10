@@ -529,7 +529,7 @@ void main() {
     );
   });
 
-  testWidgets('the plan button plans the food on the picked day', (
+  testWidgets('the plan button plans the food at once on the day on top', (
     tester,
   ) async {
     InventoryItemEatRequest? result;
@@ -541,11 +541,10 @@ void main() {
 
     await tester.tap(find.byKey(EatPageScaffold.planButtonKey));
     await tester.pumpAndSettle();
-    // The picker starts on today, which can be planned too.
-    await tester.tap(find.text('OK').last);
-    await tester.pumpAndSettle();
 
+    expect(find.byType(DatePickerDialog), findsNothing);
     expect(result?.isPlan, isTrue);
+    expect(result?.planDays, isEmpty);
     expect(DateUtils.dateOnly(result!.loggedAt), DateUtils.dateOnly(_now));
   });
 

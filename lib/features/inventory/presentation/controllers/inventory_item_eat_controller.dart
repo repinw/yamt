@@ -172,10 +172,10 @@ class InventoryItemEatController extends _$InventoryItemEatController {
     (planner) => planner.plan(item: item, request: request, inVorrat: false),
   );
 
-  /// Undoes a plan: deletes [plan]. Returns false when it failed.
-  Future<bool> unplan(CalorieEntry plan) => ref.whileAlive(
+  /// Undoes a plan: deletes [plans]. Returns false when it failed.
+  Future<bool> unplan(List<CalorieEntry> plans) => ref.whileAlive(
     inventoryPlanServiceProvider,
     (planner) async =>
-        !(await AsyncValue.guard(() => planner.unplan(plan))).hasError,
+        !(await AsyncValue.guard(() => planner.unplan(plans))).hasError,
   );
 }

@@ -15,6 +15,7 @@ class InventoryItemEatRequest {
     this.portionCount,
     this.portionLabel,
     this.isPlan = false,
+    this.planDays = const [],
   }) : assert(
          (calorieAmount == null) == (calorieUnit == null),
          'calorieAmount and calorieUnit must either both be null or set.',
@@ -59,6 +60,32 @@ class InventoryItemEatRequest {
   /// Whether the user plans the food instead of eating it, even on today.
   /// A day after today is always a plan.
   final bool isPlan;
+
+  /// The days to plan the food on, one plan each, when the user planned
+  /// several days. Then [isPlan] is set and [loggedAt] lies on the first of
+  /// them.
+  final List<DateTime> planDays;
+
+  /// This request with the given changes.
+  InventoryItemEatRequest copyWith({
+    int? inventoryAmount,
+    DateTime? loggedAt,
+    List<DateTime>? planDays,
+  }) {
+    return InventoryItemEatRequest(
+      inventoryAmount: inventoryAmount ?? this.inventoryAmount,
+      loggedAt: loggedAt ?? this.loggedAt,
+      mealType: mealType,
+      calorieAmount: calorieAmount,
+      calorieUnit: calorieUnit,
+      portionBaseAmount: portionBaseAmount,
+      portionBaseUnit: portionBaseUnit,
+      portionCount: portionCount,
+      portionLabel: portionLabel,
+      isPlan: isPlan,
+      planDays: planDays ?? this.planDays,
+    );
+  }
 
   /// Whether manual calorie portion.
   bool get hasManualCaloriePortion {

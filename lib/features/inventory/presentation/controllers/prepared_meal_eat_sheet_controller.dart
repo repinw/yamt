@@ -123,18 +123,18 @@ class PreparedMealEatSheetController extends _$PreparedMealEatSheetController {
   }
 
   /// Returns the eat request, or null and shows an error for a bad amount.
-  /// [asPlan] plans the meal, even on today; [planDay] plans it on that day
-  /// at the current time of day, without showing the day first.
+  /// [asPlan] plans the meal, even on today, and on today when the day is
+  /// over; [planDays] plans it on each of those days at the current time of
+  /// day, without showing the first day first.
   InventoryPreparedMealEatRequest? submit({
     bool asPlan = false,
-    DateTime? planDay,
+    List<DateTime> planDays = const [],
   }) {
+    final planDay =
+        planDays.firstOrNull ??
+        (asPlan && state.isPastDay ? state.today : null);
     final portions = state.calculator.validPortions(state.amount, state.mode);
     if (portions == null) {
-      // The page stays open, so it shows the picked day with the error.
-      if (planDay != null) {
-        setLoggedDay(planDay);
-      }
       state = state.copyWith(hasAmountError: true);
       return null;
     }
@@ -150,6 +150,7 @@ class PreparedMealEatSheetController extends _$PreparedMealEatSheetController {
           ? state.loggedAt
           : loggedAtOnDay(planDay, now: ref.read(clockProvider)()),
       isPlan: asPlan,
+      planDays: planDays,
     );
   }
 

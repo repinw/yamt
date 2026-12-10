@@ -11,6 +11,7 @@ class InventoryPreparedMealEatRequest {
     required this.loggedDay,
     this.potNetWeight,
     this.isPlan = false,
+    this.planDays = const [],
   });
 
   /// The meal as the page showed it on confirm.
@@ -32,4 +33,9 @@ class InventoryPreparedMealEatRequest {
   /// Whether the user plans the meal instead of eating it, even on today.
   /// A day after today is always a plan.
   final bool isPlan;
+
+  /// The days to plan the meal on, one plan each, when the user planned
+  /// several days. Then [isPlan] is set and [loggedDay] is the first of
+  /// them.
+  final List<DateTime> planDays;
 }

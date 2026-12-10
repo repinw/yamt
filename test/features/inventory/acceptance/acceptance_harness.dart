@@ -11,16 +11,20 @@ import 'package:yamt/core/preferences/app_preferences.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/calories/data/calorie_log_repository.dart';
+import 'package:yamt/features/calories/data/planned_entry_repository.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/inventory/data/'
     'inventory_calorie_entry_commit_store.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
+import 'package:yamt/features/inventory/data/prepared_meal_repository.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
+import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/presentation/controllers/'
     'inventory_items_controller.dart';
 import 'package:yamt/features/inventory/presentation/inventory_item_hub_flow.dart';
+import 'package:yamt/features/inventory/presentation/prepared_meal_eat_flow.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_amount_ruler.dart';
 import 'package:yamt/features/shoppinglist/data/shopping_list_repository.dart';
@@ -30,16 +34,19 @@ import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../../helpers/fake_inventory_item_repository.dart';
+import '../../../helpers/fake_prepared_meal_repository.dart';
 import '../../../helpers/fake_shopping_shelf_choice_repository.dart';
 import '../../../helpers/household_members_overrides.dart';
 import '../../../helpers/memory_app_preferences.dart';
 import '../../calories/support/fake_calories_repositories.dart';
+import '../../calories/support/fake_planned_entry_repository.dart';
 import '../../shoppinglist/support/fake_shopping_list_repository.dart';
 
 /// A fixed "now" for every acceptance test.
 final acceptanceNow = DateTime(2026, 11, 25, 12);
 
 const _openKey = Key('inventory_acceptance_open_item');
+const _openMealKey = Key('inventory_acceptance_open_meal');
 
 /// The main button of the eat page, "Ins Tagebuch".
 const _confirmKey = Key('inventory_item_amount_dialog_confirm_button');
@@ -127,6 +134,8 @@ class VorratAcceptance {
     required this.vorrat,
     required this.shopping,
     required this.diary,
+    required this.plans,
+    required this.meals,
   });
 
   /// The fake Vorrat.
@@ -137,6 +146,12 @@ class VorratAcceptance {
 
   /// The fake diary.
   final FakeCalorieLogRepository diary;
+
+  /// The fake store of plans (not yet eaten).
+  final FakePlannedEntryRepository plans;
+
+  /// The fake cooked meals.
+  final FakePreparedMealRepository meals;
 
   /// The entries on the shopping list that are open.
   Future<List<ShoppingListItem>> openShoppingEntries() async => [
@@ -155,11 +170,17 @@ Future<VorratAcceptance> pumpVorrat(
   List<ShoppingListItem> shoppingItems = const [],
   List<Override> extraOverrides = const [],
   bool withRouter = false,
+  DateTime? now,
+  List<PreparedMeal> preparedMeals = const [],
+  String? openMealId,
+  List<CalorieEntry> existingPlans = const [],
 }) async {
   final vorrat = FakeInventoryItemRepository(items);
   final shopping = FakeShoppingListRepository(initialItems: shoppingItems);
   final shelves = FakeShoppingShelfChoiceRepository();
   final diary = FakeCalorieLogRepository();
+  final plans = FakePlannedEntryRepository(plans: [...existingPlans]);
+  final meals = FakePreparedMealRepository(meals: preparedMeals);
   final auth = _MockFirebaseAuth();
   final user = _MockUser();
   when(() => user.uid).thenReturn('user-1');
@@ -173,10 +194,12 @@ Future<VorratAcceptance> pumpVorrat(
         _FakeCommitStore(vorrat, diary),
       ),
       calorieLogRepositoryProvider.overrideWithValue(diary),
+      plannedEntryRepositoryProvider.overrideWithValue(plans),
+      preparedMealRepositoryProvider.overrideWithValue(meals),
       shoppingListRepositoryProvider.overrideWithValue(shopping),
       shoppingShelfChoiceRepositoryProvider.overrideWithValue(shelves),
       appPreferencesProvider.overrideWithValue(MemoryAppPreferences()),
-      clockProvider.overrideWithValue(() => acceptanceNow),
+      clockProvider.overrideWithValue(() => now ?? acceptanceNow),
       ...extraOverrides,
     ],
   );
@@ -189,14 +212,27 @@ Future<VorratAcceptance> pumpVorrat(
   final home = Consumer(
     builder: (context, ref, _) => Scaffold(
       body: Center(
-        child: FilledButton(
-          key: _openKey,
-          onPressed: () => InventoryItemHubFlow.open(
-            context: context,
-            ref: ref,
-            item: items.firstWhere((item) => item.id == openItemId),
-          ),
-          child: const Text('open'),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            FilledButton(
+              key: _openKey,
+              onPressed: () => InventoryItemHubFlow.open(
+                context: context,
+                ref: ref,
+                item: items.firstWhere((item) => item.id == openItemId),
+              ),
+              child: const Text('open'),
+            ),
+            FilledButton(
+              key: _openMealKey,
+              onPressed: () => PreparedMealEatFlow.eat(
+                context: context,
+                meal: preparedMeals.firstWhere((meal) => meal.id == openMealId),
+              ),
+              child: const Text('open meal'),
+            ),
+          ],
         ),
       ),
     ),
@@ -233,7 +269,13 @@ Future<VorratAcceptance> pumpVorrat(
   addTearDown(() async {
     await tester.pumpWidget(const SizedBox.shrink());
   });
-  return VorratAcceptance._(vorrat: vorrat, shopping: shopping, diary: diary);
+  return VorratAcceptance._(
+    vorrat: vorrat,
+    shopping: shopping,
+    diary: diary,
+    plans: plans,
+    meals: meals,
+  );
 }
 
 /// Lets the asynchronous streams and the animations finish.
@@ -241,6 +283,22 @@ Future<void> settle(WidgetTester tester) async {
   for (var i = 0; i < 8; i++) {
     await tester.pump(const Duration(milliseconds: 400));
   }
+}
+
+/// Opens the eat page of the Vorrat item and sets [grams] (planning tests).
+Future<void> openEatPage(WidgetTester tester, {int? grams}) async {
+  await tester.tap(find.byKey(_openKey));
+  await settle(tester);
+  if (grams != null) {
+    await tester.enterText(find.byKey(EatAmountRuler.fieldKey), '$grams');
+    await settle(tester);
+  }
+}
+
+/// Opens the eat page of the cooked meal (planning tests).
+Future<void> openMealEatPage(WidgetTester tester) async {
+  await tester.tap(find.byKey(_openMealKey));
+  await settle(tester);
 }
 
 /// Opens the item and taps "Produkt ersetzen" on its eat page.

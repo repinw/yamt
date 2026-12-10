@@ -152,11 +152,13 @@ Future<ProductSearchHubCompletionResult> _eatInDiary({
     return const ProductSearchHubCompletionResult.none();
   }
   if (outcome.status == InventoryManualProductSaveStatus.planned) {
-    final plan = outcome.plan!;
+    final plans = outcome.plans!;
     ScaffoldMessenger.of(context).showAppSnackBar(
-      l10n.diaryPlanSaved,
+      plans.length == 1
+          ? l10n.diaryPlanSaved
+          : l10n.eatPlanDaysPlanned(plans.length),
       onUndo: () =>
-          InventoryItemEatFlow.undoPlan(container: container, plan: plan),
+          InventoryItemEatFlow.undoPlans(container: container, plans: plans),
     );
     return const ProductSearchHubCompletionResult.closeHub();
   }

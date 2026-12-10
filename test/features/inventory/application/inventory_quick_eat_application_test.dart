@@ -293,4 +293,151 @@ void main() {
     expect(plans.plans, isEmpty);
     expect(commitStore.committed, isEmpty);
   });
+
+  group('planPreparedMealOnDays', () {
+    final days = [
+      DateTime(2026, 9, 20),
+      DateTime(2026, 9, 22),
+      DateTime(2026, 9, 25),
+    ];
+
+    test('saves one plan per day in the order of the days', () async {
+      final plans = FakePlannedEntryRepository();
+      final commitStore = _FakeCommitStore();
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      final application = _application(
+        commitStore: commitStore,
+        plans: plans,
+        container: container,
+      );
+
+      final saved = await application.planPreparedMealOnDays(
+        meal: _meal(id: 'meal-1'),
+        consumedPortions: 1,
+        mealType: MealType.dinner,
+        days: days,
+      );
+
+      expect([for (final plan in saved!) plan.loggedAt.day], [20, 22, 25]);
+      expect(plans.plans, hasLength(3));
+      expect({for (final plan in plans.plans) plan.id}, hasLength(3));
+      for (final plan in saved) {
+        expect(plan.bundleSourcePreparedMealId, 'meal-1');
+        expect(plan.bundleConsumedPortions, 1);
+        expect(plan.mealType, MealType.dinner);
+      }
+      expect(commitStore.committed, isEmpty);
+      expect(container.read(calorieOverviewRevisionProvider), 1);
+    });
+
+    test('plans more portions than the meal has left', () async {
+      final plans = FakePlannedEntryRepository();
+      final application = _application(plans: plans);
+
+      final saved = await application.planPreparedMealOnDays(
+        meal: _meal(id: 'meal-1'),
+        consumedPortions: 2,
+        mealType: MealType.lunch,
+        days: days,
+      );
+
+      // 3 days of 2 portions are 6, the meal has 4: plans take no portions.
+      expect(saved, hasLength(3));
+      expect(
+        saved!.fold<num>(0, (sum, plan) => sum + plan.bundleConsumedPortions!),
+        6,
+      );
+    });
+
+    test('stores the weighed pot first', () async {
+      final mealMutations = _FakeMealMutations(meal: _meal(id: 'soup'));
+      final application = _application(mealMutations: mealMutations);
+
+      final saved = await application.planPreparedMealOnDays(
+        meal: _meal(id: 'soup'),
+        consumedPortions: 1,
+        mealType: MealType.lunch,
+        days: days,
+        potNetWeight: 990,
+      );
+
+      expect(mealMutations.weighed, [990]);
+      expect(saved, hasLength(3));
+    });
+
+    test('a failed pot weighing plans nothing', () async {
+      final plans = FakePlannedEntryRepository();
+      final application = _application(
+        plans: plans,
+        mealMutations: _FakeMealMutations(fails: true),
+      );
+
+      await expectLater(
+        application.planPreparedMealOnDays(
+          meal: _meal(id: 'soup'),
+          consumedPortions: 1,
+          mealType: MealType.lunch,
+          days: days,
+          potNetWeight: 990,
+        ),
+        throwsA(isA<StateError>()),
+      );
+
+      expect(plans.plans, isEmpty);
+    });
+
+    test('a failed write leaves no plan', () async {
+      final plans = _FailsOnNthSave(2);
+      final application = _application(plans: plans);
+
+      await expectLater(
+        application.planPreparedMealOnDays(
+          meal: _meal(id: 'meal-1'),
+          consumedPortions: 1,
+          mealType: MealType.dinner,
+          days: days,
+        ),
+        throwsA(isA<StateError>()),
+      );
+
+      expect(plans.plans, isEmpty);
+    });
+
+    test('a past day plans today, each day once', () async {
+      final plans = FakePlannedEntryRepository();
+      final application = _application(plans: plans);
+
+      final saved = await application.planPreparedMealOnDays(
+        meal: _meal(id: 'meal-1'),
+        consumedPortions: 1,
+        mealType: MealType.dinner,
+        days: [
+          DateTime(2026, 9, 10),
+          DateTime(2026, 9, 19),
+          DateTime(2026, 9, 21),
+        ],
+      );
+
+      expect([for (final plan in saved!) plan.loggedAt.day], [19, 21]);
+      expect(plans.plans, hasLength(2));
+    });
+  });
+}
+
+/// Fails the n-th save, to see that the plans saved before it are removed.
+class _FailsOnNthSave extends FakePlannedEntryRepository {
+  new(this.failingSave);
+
+  final int failingSave;
+  int _saves = 0;
+
+  @override
+  Future<void> savePlannedEntry(CalorieEntry entry) async {
+    _saves += 1;
+    if (_saves == failingSave) {
+      throw StateError('Plan write failed.');
+    }
+    await super.savePlannedEntry(entry);
+  }
 }

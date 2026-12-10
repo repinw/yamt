@@ -4772,5 +4772,43 @@
   "recipeFoodStockLoadFailed": "Den Vorrat konnten wir nicht laden.",
   "@recipeFoodStockLoadFailed": {
     "description": "Shown in the stock sheet for a recipe line in the cook flow when the stock failed to load."
+  },
+  "eatPlanDaysTitle": "Für welche Tage?",
+  "@eatPlanDaysTitle": {
+    "description": "Title of the sheet where the user picks the days to plan a food on, from the eat page."
+  },
+  "eatPlanDaysKicker": "Planen · {name}",
+  "@eatPlanDaysKicker": {
+    "description": "Kicker above the eatPlanDaysTitle in the plan-days sheet. Shows the food name.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Haferflocken"
+      }
+    }
+  },
+  "eatPlanDaysConfirm": "{count, plural, =0{Planen} =1{1 Tag planen} other{{count} Tage planen}}",
+  "@eatPlanDaysConfirm": {
+    "description": "Confirm button of the plan-days sheet. Plans the food on the selected number of days.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "eatPlanDaysTooltip": "Mehrere Tage planen",
+  "@eatPlanDaysTooltip": {
+    "description": "Tooltip of the arrow next to the plan button on the eat page. Opens the plan-days sheet."
+  },
+  "eatPlanDaysPlanned": "{count, plural, =1{Für 1 Tag geplant} other{Für {count} Tage geplant}}",
+  "@eatPlanDaysPlanned": {
+    "description": "Snack bar shown after the food was planned on the selected days.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
   }
 }

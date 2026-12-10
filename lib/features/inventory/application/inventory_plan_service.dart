@@ -1,6 +1,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:uuid/uuid.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
+import 'package:yamt/core/utils/date_utils.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/calories/application/calorie_day_log_service.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
@@ -43,7 +44,9 @@ class InventoryPlanService {
   bool isPlan(InventoryItemEatRequest request) =>
       request.isPlan || _dayLog.plansOn(request.loggedAt);
 
-  /// Saves [request] of [item] as a plan.
+  /// Saves [request] of [item] as a plan, or as one plan per day of
+  /// [InventoryItemEatRequest.planDays] when it has some. The plans are saved
+  /// together: when one fails, none stays.
   ///
   /// [item] is a Vorrat item, or a food that is not in the Vorrat when
   /// [inVorrat] is false, such as a search result; the plan then names no
@@ -66,22 +69,35 @@ class InventoryPlanService {
     if (userId == null) {
       return const InventoryEatFailed(InventoryEatFailure.notSaved);
     }
-    final entry = InventoryCalorieBridgeFlow.buildCalorieEntry(
-      id: _uuid.v4(),
-      userId: userId,
-      profile: profile,
-      inventoryContext: InventoryCalorieBridgeFlow.buildInventoryContext(
-        item: item,
-        request: request,
-      ),
-      request: request,
-      now: _clock(),
-      inVorrat: inVorrat,
-    );
-    await _dayLog.plan(entry);
-    return InventoryEatPlanned(entry);
+    final now = _clock();
+    final entries = [
+      for (final onDay in [
+        // A day before today plans today, as the single plan does.
+        for (final day in planDaysFrom(request.planDays, now))
+          request.copyWith(loggedAt: loggedAtOnDay(day, now: now)),
+        if (request.planDays.isEmpty) request,
+      ])
+        InventoryCalorieBridgeFlow.buildCalorieEntry(
+          id: _uuid.v4(),
+          userId: userId,
+          profile: profile,
+          inventoryContext: InventoryCalorieBridgeFlow.buildInventoryContext(
+            item: item,
+            request: onDay,
+          ),
+          request: onDay,
+          now: now,
+          inVorrat: inVorrat,
+        ),
+    ];
+    if (request.planDays.isEmpty) {
+      await _dayLog.plan(entries.single);
+    } else {
+      await _dayLog.savePlans(entries);
+    }
+    return InventoryEatPlanned(entries);
   }
 
-  /// Deletes [plan].
-  Future<void> unplan(CalorieEntry plan) => _dayLog.deletePlans([plan]);
+  /// Deletes [plans].
+  Future<void> unplan(List<CalorieEntry> plans) => _dayLog.deletePlans(plans);
 }

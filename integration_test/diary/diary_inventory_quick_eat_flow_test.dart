@@ -67,7 +67,9 @@ import 'package:yamt/features/inventory/domain/prepared_meal_component.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_rules.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_chip.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_meal_portions_row.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_plan_button.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_scaffold.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_plan_days_sheet.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_pot_weighing_section.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_ruler.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_when_menu.dart';
@@ -796,14 +798,8 @@ void main() {
     await _pumpUntilFound(tester, planButton, description: 'plan button');
     // The button sits at the right edge, so wait until the page has slid in.
     await _pumpUntilOnScreen(tester, planButton, description: 'plan button');
+    // "Planen" plans at once for the day at the top, with no day picker.
     await tester.tap(planButton);
-    // The day picker starts on the selected day; OK plans on it.
-    final ok = find.text('OK');
-    await _pumpUntilFound(tester, ok, description: 'plan day picker');
-    await _pumpUntilOnScreen(tester, ok.last, description: 'picker OK button');
-    // Let the picker finish opening, so the tap lands on the button.
-    await tester.pump(const Duration(milliseconds: 500));
-    await tester.tap(ok.last);
     await _pumpUntil(
       tester,
       () => harness.planRepository.plans.length == 1,
@@ -858,6 +854,69 @@ void main() {
     );
     expect(harness.logRepository.entries, isEmpty);
     expect(harness.householdInventoryItems.single.currentAmount, 100);
+  });
+
+  testWidgets('the arrow plans a Vorrat item on two days, and the undo '
+      'removes both', (tester) async {
+    final harness = await _pumpAndOpenInventoryQuickEat(tester);
+    harness.publishHouseholdProfile();
+    final item = find.byKey(DiaryInventoryFoodPicker.itemKey('broetchen'));
+    await _pumpUntilFound(tester, item, description: 'household item');
+    await _pumpUntilOnScreen(tester, item, description: 'visible item');
+    await tester.tap(item);
+    final arrow = find.byKey(EatPagePlanButton.planDaysKey);
+    await _pumpUntilFound(tester, arrow, description: 'plan days arrow');
+    // The button sits at the right edge, so wait until the page has slid in.
+    await _pumpUntilOnScreen(tester, arrow, description: 'plan days arrow');
+    await tester.tap(arrow);
+    final first = _selectedDay.add(const Duration(days: 1));
+    final second = _selectedDay.add(const Duration(days: 2));
+    final firstCell = find.byKey(EatPlanDaysSheet.dayKey(first));
+    await _pumpUntilFound(tester, firstCell, description: 'days sheet');
+    await tester.pumpAndSettle();
+    for (final cell in [
+      firstCell,
+      find.byKey(EatPlanDaysSheet.dayKey(second)),
+    ]) {
+      await tester.ensureVisible(cell);
+      await tester.tap(cell);
+      await tester.pump();
+    }
+    await tester.tap(find.byKey(EatPlanDaysSheet.confirmKey));
+    await _pumpUntil(
+      tester,
+      () => harness.planRepository.plans.length == 2,
+      description: 'two saved plans',
+    );
+
+    final days = {
+      for (final plan in harness.planRepository.plans)
+        DateUtils.dateOnly(plan.loggedAt),
+    };
+    expect(days, {DateUtils.dateOnly(first), DateUtils.dateOnly(second)});
+    expect(
+      harness.planRepository.plans.map((plan) => plan.sourceInventoryItemId),
+      everyElement('broetchen'),
+    );
+    expect(harness.logRepository.entries, isEmpty);
+    expect(harness.householdInventoryItems.single.currentAmount, 100);
+
+    // One undo removes both plans.
+    final undo = find.descendant(
+      of: find.byType(AppSnackBarView),
+      matching: find.byType(TextButton),
+    );
+    await _pumpUntilOnScreen(tester, undo, description: 'undo button');
+    // Let the snack bar finish sliding in, so the tap lands on the button.
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(undo);
+    await _pumpUntil(
+      tester,
+      () => harness.planRepository.plans.isEmpty,
+      description: 'plans removed by undo',
+    );
+    expect(harness.householdInventoryItems.single.currentAmount, 100);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('a cooked meal on tomorrow is planned and keeps its portions', (

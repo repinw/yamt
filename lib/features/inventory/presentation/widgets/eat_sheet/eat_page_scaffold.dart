@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/constants/app_food_label_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_confirm_button.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_plan_button.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// Full-screen frame of the eat page: a top bar with close, time, and plan,
@@ -22,6 +22,7 @@ class EatPageScaffold extends StatelessWidget {
     this.onSecondary,
     this.confirmHint,
     this.onPlan,
+    this.onPlanDays,
     this.onStore,
     this.onDiary,
     this.onDelete,
@@ -73,8 +74,12 @@ class EatPageScaffold extends StatelessWidget {
   /// the page has no plan button.
   final VoidCallback? onPlan;
 
+  /// Called by the arrow of the plan button, which plans several days. Without
+  /// it, or without [onPlan], the plan button has no arrow.
+  final VoidCallback? onPlanDays;
+
   /// Key of the plan button.
-  static const planButtonKey = Key('eat_page_plan_button');
+  static const Key planButtonKey = EatPagePlanButton.planKey;
 
   /// Called by the "In den Vorrat" button left of the confirm button, which
   /// puts the food into the Vorrat instead. Without it, the button is hidden.
@@ -140,24 +145,10 @@ class EatPageScaffold extends StatelessWidget {
                       children: [
                         // A long day and meal shrinks instead of overflowing.
                         Flexible(child: whenControl),
-                        // The main action of the bar: a pill in the accent
-                        // color, as high as the day and meal pill, in a 48
-                        // pixel tap target.
                         if (onPlan case final plan?)
-                          FilledButton.icon(
-                            key: planButtonKey,
-                            onPressed: plan,
-                            style: FilledButton.styleFrom(
-                              backgroundColor: colors.accent,
-                              foregroundColor: colors.onAccent,
-                              minimumSize: const Size(0, AppFoodLabel.chip),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppSpacing.md,
-                              ),
-                              tapTargetSize: MaterialTapTargetSize.padded,
-                            ),
-                            icon: const Icon(Icons.event_rounded),
-                            label: Text(l10n.eatPagePlanIconTooltip),
+                          EatPagePlanButton(
+                            onPlan: plan,
+                            onPlanDays: onPlanDays,
                           ),
                       ],
                     ),

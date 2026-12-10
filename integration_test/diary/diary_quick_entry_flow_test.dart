@@ -98,7 +98,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the calendar button plans a quick entry for today', (
+  testWidgets('the plan button plans a quick entry for today at once', (
     tester,
   ) async {
     final calorieLog = FakeCalorieLogRepository();
@@ -114,17 +114,8 @@ void main() {
       '480',
     );
     await tester.pump();
+    // "Planen" plans at once for the day at the top, with no day picker.
     await tester.tap(find.byKey(EatPageScaffold.planButtonKey));
-    await tester.pumpAndSettle();
-    // The day picker starts on today; its confirm button is the last one.
-    await tester.tap(
-      find
-          .descendant(
-            of: find.byType(DatePickerDialog),
-            matching: find.byType(TextButton),
-          )
-          .last,
-    );
     await tester.pumpAndSettle();
 
     expect(find.byType(DiaryQuickEntryPage), findsNothing);

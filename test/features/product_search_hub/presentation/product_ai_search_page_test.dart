@@ -14,6 +14,7 @@ import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/presentation/models/'
     'inventory_manual_add_quick_eat_config.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_plan_button.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_scaffold.dart';
 import 'package:yamt/features/product_search_hub/data/'
     'food_estimate_repository.dart';
@@ -521,6 +522,28 @@ void main() {
     expect(pageResult?.eatSelection, isNull);
   });
 
+  testWidgets('the plan button of the estimate has its arrow, from the diary '
+      'and from the Vorrat', (tester) async {
+    for (final fromDiary in [true, false]) {
+      await _pumpPage(
+        tester,
+        repository: _FakeFoodEstimateRepository((_) async => _doener),
+        onResult: (_) {},
+        fromDiary: fromDiary,
+        offersEatInstead: !fromDiary,
+        initialPrompt: 'Döner',
+      );
+      await _analyze(tester);
+
+      expect(find.byKey(EatPagePlanButton.planKey), findsOneWidget);
+      expect(
+        find.byKey(EatPagePlanButton.planDaysKey),
+        findsOneWidget,
+        reason: 'fromDiary: $fromDiary',
+      );
+    }
+  });
+
   testWidgets('a picked ingredient offers no eat or plan icon', (tester) async {
     await _pumpPage(
       tester,
@@ -553,11 +576,8 @@ void main() {
       await _analyze(tester);
       await tester.tap(find.byKey(icon));
       await tester.pumpAndSettle();
-      if (icon == EatPageScaffold.planButtonKey) {
-        // The day picker starts on today.
-        await tester.tap(find.text('OK'));
-        await tester.pumpAndSettle();
-      }
+      // "Planen" plans at once for today, with no day picker.
+      expect(find.byType(DatePickerDialog), findsNothing);
     }
 
     final [eaten, planned] = results;

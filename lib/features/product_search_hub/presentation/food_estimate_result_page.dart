@@ -96,6 +96,7 @@ class _FoodEstimateResultPageState extends State<FoodEstimateResultPage> {
       // Where the Vorrat offers it, the diary icon eats the food instead of
       // storing it, and "Planen" stores it and plans it from the Vorrat.
       canPlan: widget.eatsNow || widget.offersEatInstead,
+      offersPlanDays: widget.eatsNow || widget.offersEatInstead,
       onEatInstead: !widget.eatsNow && widget.offersEatInstead
           ? _eatInstead
           : null,

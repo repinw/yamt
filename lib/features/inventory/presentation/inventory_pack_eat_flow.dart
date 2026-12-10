@@ -49,7 +49,8 @@ abstract final class InventoryPackEatFlow {
   /// Eats or plans [request], picked for the found product [from], from
   /// the Vorrat [pack] of the same product, without asking again. A plan
   /// keeps the pack, so accepting it takes the stock there. The amount moves
-  /// into the pack's unit; when it cannot, the pack's eat page asks for it.
+  /// into the pack's unit; when it cannot, the pack's eat page asks for it
+  /// and still plans the days of the request.
   /// Returns the saved entry, or null.
   static Future<CalorieEntry?> eat(
     BuildContext context, {
@@ -68,23 +69,14 @@ abstract final class InventoryPackEatFlow {
         item: pack,
         initialLoggedAt: request.loggedAt,
         initialMealType: request.mealType,
+        asPlan: request.isPlan,
+        planDays: request.planDays,
       );
     }
     return InventoryItemEatFlow.logRequest(
       context: context,
       item: pack,
-      request: InventoryItemEatRequest(
-        inventoryAmount: amount,
-        loggedAt: request.loggedAt,
-        mealType: request.mealType,
-        calorieAmount: request.calorieAmount,
-        calorieUnit: request.calorieUnit,
-        portionBaseAmount: request.portionBaseAmount,
-        portionBaseUnit: request.portionBaseUnit,
-        portionCount: request.portionCount,
-        portionLabel: request.portionLabel,
-        isPlan: request.isPlan,
-      ),
+      request: request.copyWith(inventoryAmount: amount),
     );
   }
 }

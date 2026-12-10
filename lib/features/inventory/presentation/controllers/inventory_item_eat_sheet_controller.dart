@@ -206,44 +206,28 @@ class InventoryItemEatSheetController
   /// Takes what was entered on [before], the page of this food before its
   /// item changed, such as to a new AI level (#763).
   void takeInput(InventoryItemEatSheetState before) {
-    _update(
-      withAmountText(
-        state.copyWith(
-          portionAmountText: before.portionAmountText,
-          portionUnit: before.portionUnit,
-          portionLabel: () => before.portionLabel,
-          inedibleAmountText: before.inedibleAmountText,
-          isInedibleExpanded: before.isInedibleExpanded,
-          loggedAt: before.loggedAt,
-          mealType: before.mealType,
-        ),
-        before.usesPortionMode
-            ? before.portionCountText
-            : before.inventoryAmountText,
-      ).copyWith(
-        countedPortion: () => before.countedPortion,
-        didEditInventoryAmount: before.didEditInventoryAmount,
-        didEditPortion: before.didEditPortion,
-      ),
-    );
+    _update(withInputOf(state, before));
   }
 
   /// Validates the input for [intent]. [asPlan] plans the food, even on
-  /// today; [planDay] plans it on that day without showing it first, unless
-  /// the input is rejected and the page stays open.
+  /// today, and on today when the day is over; [planDays] plans it on each
+  /// of those days. The page keeps the day at its top, also when the input
+  /// is rejected and the page stays open.
   InventoryItemEatSubmitOutcome submit(
     InventoryItemEatSheetIntent intent, {
     bool asPlan = false,
-    DateTime? planDay,
+    List<DateTime> planDays = const [],
   }) {
-    final source = planDay == null
+    final day =
+        planDays.firstOrNull ??
+        (asPlan && state.isPastDay ? state.today : null);
+    final now = ref.read(clockProvider)();
+    final source = day == null
         ? state
-        : state.copyWith(
-            loggedAt: loggedAtOnDay(planDay, now: ref.read(clockProvider)()),
-          );
+        : state.copyWith(loggedAt: loggedAtOnDay(day, now: now));
     final draft = buildInventoryItemEatDraft(source);
     if (draft.hasValidationErrors) {
-      _update(applyInventoryItemEatDraftErrors(source, draft));
+      _update(applyInventoryItemEatDraftErrors(state, draft));
       return const InventoryItemEatRejected();
     }
     return InventoryItemEatSubmitted(
@@ -254,7 +238,7 @@ class InventoryItemEatSheetController
           draft,
           namedPortions: namedPortions(source, _resolution(source)),
           isPlan: asPlan,
-        ),
+        ).copyWith(planDays: planDays),
       ),
     );
   }

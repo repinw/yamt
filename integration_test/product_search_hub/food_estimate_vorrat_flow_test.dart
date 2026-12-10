@@ -190,9 +190,8 @@ void main() {
       'for today', (tester) async {
     final results = await _pump(tester);
 
+    // "Planen" plans at once for the day at the top, with no day picker.
     await tester.tap(find.byKey(EatPageScaffold.planButtonKey));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
 
     expect(find.byKey(_openKey), findsOneWidget);
