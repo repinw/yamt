@@ -21,17 +21,20 @@ List<ShoppingListItem> keepPrivateEntries(
 /// due, or all of them when [mayRewrite], through [writer]'s queue, and
 /// returns the list the build shows. A save that ran since [savesAtStart]
 /// is newer than [snapshot], so the work starts from it. A failed save
-/// leaves [snapshot].
+/// leaves [snapshot]. Nothing is stored when [mayStore] says no: the
+/// start of [snapshot] was replaced or stopped, or got no stored list.
 Future<List<ShoppingListItem>> renewStoredShoppingList({
   required ShoppingListWriter writer,
   required int savesAtStart,
   required List<ShoppingListItem> snapshot,
+  required bool Function() mayStore,
   required DateTime now,
   required bool mayRewrite,
   required bool privateUnreadable,
 }) async {
   try {
     return await writer.run((save) async {
+      if (!mayStore()) return snapshot;
       final saved = writer.saves == savesAtStart ? null : writer.lastSaved;
       final base = saved == null
           ? snapshot

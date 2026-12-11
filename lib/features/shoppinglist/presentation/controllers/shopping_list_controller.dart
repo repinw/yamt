@@ -38,16 +38,18 @@ class ShoppingListController extends _$ShoppingListController {
     _renewal.start(ref, now: now, onMayBeDue: () => unawaited(processDue()));
     ref.onDispose(() => unawaited(_subscription.cancel()));
     final savesAtStart = writer.saves;
-    final items = await _subscription.start(
+    final start = await _subscription.start(
       repository,
       onData: _onData,
       onError: _onError,
     );
-    if (!ref.mounted) return items;
+    if (start == null) throw StateError('The shopping list never arrived.');
+    if (!ref.mounted) return start.items;
     final stored = await renewStoredShoppingList(
       writer: writer,
       savesAtStart: savesAtStart,
-      snapshot: items,
+      snapshot: start.items,
+      mayStore: start.mayStore,
       now: now(),
       mayRewrite: _rewriteGate.allows(repository),
       privateUnreadable: repository.privateUnreadable,
