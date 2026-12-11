@@ -14,16 +14,6 @@ typedef ReceiptBatchResolution = ({
 /// Decouples scanner logic from catalog and search infrastructure
 /// (Firestore, OpenFoodFacts, fuzzy matching, etc.).
 abstract interface class ReceiptProductResolver {
-  /// Resolves matching product candidates for a single raw line text.
-  ///
-  /// Returns candidates ordered by relevance.
-  Future<List<ProductCandidate>> resolveCandidates({
-    required String rawLineText,
-    String? storeName,
-    String? brand,
-    String? weight,
-  });
-
   /// Resolves multiple line items in batch.
   ///
   /// Enables efficient batch queries and parallel resolution.

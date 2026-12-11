@@ -18,27 +18,6 @@ class YamtReceiptProductResolver implements ReceiptProductResolver {
   final OffProductSearchRepository _searchRepository;
 
   @override
-  Future<List<ProductCandidate>> resolveCandidates({
-    required String rawLineText,
-    String? storeName,
-    String? brand,
-    String? weight,
-  }) async {
-    final trimmed = rawLineText.trim();
-    if (trimmed.isEmpty) return const <ProductCandidate>[];
-
-    final item = _buildTempItem(
-      id: trimmed,
-      name: trimmed,
-      storeName: storeName,
-      brand: brand,
-      weight: weight,
-    );
-    final candidates = await _matcher.findCandidates(item);
-    return _inListedOrder(candidates);
-  }
-
-  @override
   Future<ReceiptBatchResolution> resolveBatch({
     required List<ReceiptLineItem> items,
     String? storeName,

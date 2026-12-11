@@ -168,13 +168,6 @@ class _TestDiaryCalendarController extends DiaryCalendarController {
 class _DummyReceiptResolver implements ReceiptProductResolver {
   const new();
   @override
-  Future<List<ProductCandidate>> resolveCandidates({
-    required String rawLineText,
-    String? storeName,
-    String? brand,
-    String? weight,
-  }) => throw UnimplementedError();
-  @override
   Future<ReceiptBatchResolution> resolveBatch({
     required List<ReceiptLineItem> items,
     String? storeName,

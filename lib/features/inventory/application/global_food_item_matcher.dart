@@ -64,23 +64,12 @@ class GlobalFoodItemMatcher {
   final GlobalFoodCandidateRanking _ranking =
       const GlobalFoodCandidateRanking();
 
-  /// Find candidates.
+  /// Finds candidates for [item] and says whether the catalog or the product
+  /// search failed. A failed source counts as empty, so the other sources
+  /// still give their candidates.
   ///
   /// [readableName] is the name the receipt AI gave the line, sent to the
   /// product search next to the printed line.
-  Future<List<GlobalFoodMatchCandidate>> findCandidates(
-    InventoryItem item, {
-    String? readableName,
-  }) async {
-    return (await lookUpCandidates(
-      item,
-      readableName: readableName,
-    )).candidates;
-  }
-
-  /// Finds candidates like [findCandidates] and says whether the catalog or
-  /// the product search failed. A failed source counts as empty, so the other
-  /// sources still give their candidates.
   Future<GlobalFoodCandidateLookup> lookUpCandidates(
     InventoryItem item, {
     String? readableName,

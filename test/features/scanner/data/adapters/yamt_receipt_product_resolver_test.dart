@@ -17,15 +17,6 @@ class _FakeMatcher extends GlobalFoodItemMatcher {
   Map<String, String> recordedReadableNames = const <String, String>{};
 
   @override
-  Future<List<GlobalFoodMatchCandidate>> findCandidates(
-    InventoryItem item, {
-    String? readableName,
-  }) async {
-    recordedItems.add(item);
-    return candidatesToReturn;
-  }
-
-  @override
   Future<Map<String, GlobalFoodCandidateLookup>> findCandidatesByItemId(
     Iterable<InventoryItem> items, {
     Map<String, String> readableNames = const <String, String>{},
@@ -113,13 +104,7 @@ void main() {
       );
     });
 
-    test('resolveCandidates returns empty list on blank input', () async {
-      final result = await resolver.resolveCandidates(rawLineText: '   ');
-      expect(result, isEmpty);
-      expect(matcher.recordedItems, isEmpty);
-    });
-
-    test('resolveCandidates maps candidates and nutrition cleanly', () async {
+    test('resolveBatch maps candidates and nutrition cleanly', () async {
       matcher.candidatesToReturn = [
         GlobalFoodMatchCandidate(
           item: testGlobalItem,
@@ -129,10 +114,17 @@ void main() {
         ),
       ];
 
-      final result = await resolver.resolveCandidates(
-        rawLineText: 'JA! VOLLMILCH 1L',
+      final batch = await resolver.resolveBatch(
+        items: const [
+          ReceiptLineItem(
+            id: 'milk',
+            rawName: 'JA! VOLLMILCH 1L',
+            totalPrice: 1,
+          ),
+        ],
         storeName: 'REWE',
       );
+      final result = batch.candidates['milk']!;
 
       expect(result.length, 1);
       final candidate = result.first;
@@ -289,13 +281,8 @@ void main() {
           items: items,
           storeName: 'REWE',
         );
-        final single = await resolver.resolveCandidates(
-          rawLineText: 'Bananen Lose MT',
-          storeName: 'REWE',
-        );
 
         expect(batch.candidates['l']!.map((c) => c.id), expected);
-        expect(single.map((c) => c.id), expected);
       },
     );
 
@@ -311,8 +298,12 @@ void main() {
 
         Future<CandidateSource> sourceOf(GlobalFoodMatchReason reason) async {
           matcher.candidatesToReturn = [candidate(reason)];
-          final result = await resolver.resolveCandidates(rawLineText: 'x y z');
-          return result.single.source;
+          final result = await resolver.resolveBatch(
+            items: const [
+              ReceiptLineItem(id: 'l', rawName: 'x y z', totalPrice: 1),
+            ],
+          );
+          return result.candidates['l']!.single.source;
         }
 
         expect(

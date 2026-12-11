@@ -55,7 +55,6 @@ class FakeReceiptProductResolver implements ReceiptProductResolver {
     }
   }
 
-  @override
   Future<List<ProductCandidate>> resolveCandidates({
     required String rawLineText,
     String? storeName,
