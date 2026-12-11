@@ -117,6 +117,10 @@ class InMemoryCatalogRepository implements GlobalFoodItemRepository {
   /// Items the catalog answers every search with.
   List<GlobalFoodItem> catalog = <GlobalFoodItem>[];
 
+  /// When true, every search throws, like the real catalog without a
+  /// connection.
+  bool fails = false;
+
   @override
   Future<List<GlobalFoodItem>> searchCandidates({
     String? normalizedName,
@@ -125,7 +129,10 @@ class InMemoryCatalogRepository implements GlobalFoodItemRepository {
     String? foodFingerprint,
     List<String> searchTokens = const <String>[],
     int limit = 20,
-  }) async => catalog;
+  }) async {
+    if (fails) throw Exception('catalog unreachable');
+    return catalog;
+  }
 
   @override
   Future<bool> appendAll(List<GlobalFoodItem> items) async => true;
@@ -138,6 +145,9 @@ class AcceptanceHarness {
   new() {
     searchClient = MockClient((request) async {
       searchRequests.add(request.url);
+      if (searchFails) {
+        throw http.ClientException('search server unreachable', request.url);
+      }
       return http.Response(
         jsonEncode(<Object>[
           for (final hit in serverHits)
@@ -164,6 +174,10 @@ class AcceptanceHarness {
 
   /// What the search server answers to every search, in server order.
   List<ServerHit> serverHits = <ServerHit>[];
+
+  /// When true, the search server gives no answer (the real repository
+  /// throws), like without a connection.
+  bool searchFails = false;
 
   /// Every search request the app sent to the server.
   final List<Uri> searchRequests = <Uri>[];
