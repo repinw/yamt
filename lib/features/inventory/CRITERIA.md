@@ -243,3 +243,35 @@ Must not: lime text on a light lime tile (the reported defect).
 Not covered (orchestrator 2026-12-10): the filter chips half under the search
 row (Atlas finding 1, second half) are a scroll artifact of the atlas run, not
 an app bug.
+
+## "Produkt wechseln": failed suggestion sources (PR #1059)
+
+### K15 – "Produkt wechseln" says so when the suggestions could not be loaded
+Source: CI review of PR #1059 + architecture/errors.md (a failure must not
+look like "nothing found"); sibling rules product_search_hub K3 and scanner
+B10 on this branch; session proposal 2026-12-11, user may object.
+The suggestions of the picker come from the learned assignments, the yamt
+catalog of shared foods and the product search on the server. Here "failed"
+means the source gave no answer (e.g. no connection, server error), not that
+it answered with no hits.
+Given: a Vorrat item "Bananen"; I tap "Produkt wechseln" on it.
+| Catalog  | Product search | Picker has a suggestion | Picker shows                                                |
+| -------- | -------------- | ----------------------- | ----------------------------------------------------------- |
+| failed   | failed         | no                      | hint "Vorschläge konnten nicht geladen werden."             |
+| failed   | answered       | no                      | hint "Vorschläge konnten nicht geladen werden."             |
+| answered | failed         | no                      | hint "Vorschläge konnten nicht geladen werden."             |
+| failed   | answered       | yes ("Bananen lose")    | the suggestion "Bananen lose", no hint                      |
+| answered | failed         | yes ("Bananen")         | the suggestion "Bananen", no hint                           |
+| answered | answered       | no                      | no hint; the picker as it shows today when nothing is found |
+A suggestion from a learned assignment counts as a suggestion: then no hint
+shows, whatever the catalog and the product search did.
+Then, in every row: the picker opens; "Produkt suchen oder Barcode scannen"
+stays there and works as today.
+The hint stands inline in the picker, as a short, quiet text line without a
+button, like the hint on the receipt card (scanner B10).
+Must not: a snackbar or an error dialog for these failures (the picker is a
+sheet on the root navigator, which hides snackbars); raw error text in the
+picker; the picker staying closed.
+Not covered: a retry button for the suggestions; a failure of only the
+learned assignments (legacy, separate).
+Phone only: whether the hint is readable in the picker and quiet enough.
