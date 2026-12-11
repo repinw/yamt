@@ -30,6 +30,19 @@ Sources used in this file:
 - The criteria note of 2026-11-16, corrected with the user
   (`blind-test-criteria-968.md`), cited as "criteria note 2026-11-16 (Kn)",
   only where it does not conflict with a user decision.
+- User decisions of 2026-12-11 on "steht schon auf der Liste", cited as
+  "user decision 2026-12-11 (brand)". First answer, to the example „Auf der
+  Liste steht 'Milch' ohne Marke, im Vorrat geht 'Milch, Weihenstephan' zur
+  Neige. Gilt das überall als 'steht schon auf der Liste'?“: „scheiß auf
+  marke also a“. Second answer, replacing option (a): „Milch ist Milch.
+  marke ist egal“ (passed on by the orchestrator): the brand never counts,
+  only the name, the same on every page.
+- Decision of the building session of 2026-12-11 on the orchestrator's
+  delegation ("Selbst entschieden"), cited as "building session 2026-12-11
+  (merge)": adding a name that is already open on the same list raises that
+  entry, whatever the brands (re-decided the same day; the first version,
+  "only the same brand", is replaced). Not a user answer; the user may
+  object.
 
 Not sources: the building session's own choices, the slice plan's verdict, the
 code, and the tests. Behaviors that only those decide are not written here;
@@ -365,6 +378,7 @@ When: the review page shows it.
 Then: the row "Milch" is not selected and says "Steht schon auf der Liste (2×)"; "+1 dazu" does not show.
 When: I select the row.
 Then: "+1 dazu" shows.
+Taking the row over raises the open entry, whatever its brand (K86, K87).
 
 ### K41 – Only selected rows go on the list
 Source: issue #968 (decision 5: "Prüfschritt, bevor etwas auf der Liste landet"); mock 8c ("Abgewähltes wird nicht übernommen", "7 Artikel auf die Liste").
@@ -673,6 +687,7 @@ Given: "Milch" with quantity 2 is open on the list, and the catalog also has "Mi
 When: I type "Milch" in the add line and press Enter.
 Then: "Milch" has quantity 3; there is one entry "Milch", and "Milchreis" is not on the list.
 Must not: a second entry "Milch".
+The same when the open entry has a brand, e.g. "Milch" by Weihenstephan (K87).
 Not decided: what happens when "Milch" is ticked off ("Im Wagen") and I type it again.
 
 ### K76 – "Vorschläge" shows each item once, whatever the brand
@@ -734,3 +749,107 @@ Not decided: a product with a brand whose whole name is a catalog name, e.g. "Ba
 Not decided: names without a brand that carry a taste word, e.g. "Dr Pepper Cherry" (whether it carries a brand is not checked).
 Not decided: whether a suggestion can get a shelf before it is tapped onto the list, other than by the household's choice.
 Out of scope: a later service that assigns shelves in bulk (its own issue, not #943).
+
+## "Steht schon auf der Liste"
+
+K79–K86 hold for every entry that is open on the list (still to buy, not
+under "Im Wagen"), on the household list. Not decided here: whether an entry
+under "Im Wagen" or an entry on the private list counts (open in inventory K5
+and K75).
+
+### K79 – Only the name decides "already on the list", never the brand
+Source: user decision 2026-12-11 (brand) („Milch ist Milch. marke ist egal“). Case and outer spaces: proposal 2026-12-11, user may object.
+| Open entry on the list        | Product asked about           | Already on the list? |
+| ----------------------------- | ----------------------------- | -------------------- |
+| Milch, no brand               | Milch, no brand               | yes                  |
+| Milch, no brand               | Milch, Weihenstephan          | yes                  |
+| Milch, Weihenstephan          | Milch, no brand               | yes                  |
+| Milch, Weihenstephan          | Milch, Weihenstephan          | yes                  |
+| Milch, Alpro                  | Milch, Weihenstephan          | yes                  |
+| Milch, Weihenstephan          | milch, WEIHENSTEPHAN          | yes                  |
+| MILCH, no brand               | Milch, Alpro                  | yes                  |
+| "  Milch ", no brand          | Milch, no brand               | yes                  |
+| Milch, no brand               | Milchreis, no brand           | no                   |
+| nothing                       | Milch, Weihenstephan          | no                   |
+The same holds on every page of K80–K86; no page may answer one of these rows differently.
+
+### K80 – The Vorrat item page knows the food is on the list whatever the brand
+Source: user decision 2026-12-11 (brand); K79.
+Given: "Milch" by Weihenstephan lies in the Vorrat, and "Milch" by Alpro is open on the shopping list.
+When: I open the Vorrat item page of "Milch" by Weihenstephan, both while some is left and when it is used up.
+Then: the page shows it as already on the shopping list, exactly as it does when "Milch" by Weihenstephan itself is on the list, and offers no action to put it on the list.
+The same for each row of K79: "yes" rows as above, "no" rows offer the action.
+
+### K81 – The stock add page knows the food is on the list whatever the brand
+Source: user decision 2026-12-11 (brand); K79.
+Given: "Milch" without a brand is open on the shopping list.
+When: I open the page to add stock for "Milch" by Weihenstephan.
+Then: the page shows it as already on the shopping list, exactly as it does when "Milch" by Weihenstephan itself is on the list, and offers no action to put it on the list.
+The same for each row of K79.
+
+### K82 – A plan need is not missing when its name is on the list
+Source: user decision 2026-12-11 (brand) (the question named „überall“); K65; K79.
+Given: tomorrow's plan needs "Milch", which the Vorrat knows as "Milch" by Weihenstephan and cannot cover, and "Milch" by Alpro is open on the list.
+Then: "Milch" is not among the missing ingredients in any of these places:
+| Place                                                                 | "Milch" shows |
+| --------------------------------------------------------------------- | ------------- |
+| the reminder about missing ingredients for tomorrow                   | no            |
+| the dialog of missing ingredients right after I plan a recipe         | no            |
+| "Für deinen Plan" in the tab "Vorschläge" (K65)                       | no            |
+When "Milch" is not on the list in any brand, it shows in all three places.
+Must not: "Milch" shows in the reminder but not in "Vorschläge", or the other way round.
+Phone only: the reminder is a notification; a test can check only the list of missing ingredients it is built from.
+
+### K83 – "Vorschläge" leaves out what is on the list in any brand
+Source: user decision 2026-12-11 (brand); K76; K79.
+Given: "Räucherlachs" by two brands is used up in the Vorrat, and "Räucherlachs" by a third brand is open on the list.
+When: I open the tab "Vorschläge".
+Then: no tile "Räucherlachs" stands there, and the count on the tab (K64) does not count it.
+Given: "Räucherlachs" without a brand is on the list instead.
+Then: the same.
+
+### K84 – The low-stock question does not come when the name is on the list
+Source: user decision 2026-12-11 (brand) (the question's own example); inventory K1, K5; K79.
+Given: "Milch" without a brand is open on the list.
+When: an eat leaves "Milch" by Weihenstephan running low in the Vorrat.
+Then: the question "Vorrat ist bald leer, auf Einkaufsliste setzen?" of inventory K1 does not come.
+Given: "Milch" by Alpro is open on the list instead.
+Then: the question does not come either.
+Given: only "Milchreis" is on the list.
+Then: the question comes.
+
+### K85 – The add line leaves out a product whose name is on the list
+Source: user decision 2026-12-11 (brand); K29; K79.
+Given: "Milch" by Weihenstephan is a favorite, "Skyr" by Ehrmann is a suggestion, and "Milch" by Alpro is open on the list.
+When: I open the add line and type nothing.
+Then: "Skyr" shows as a row; no row "Milch" shows, in any brand.
+Given: "Milch" without a brand is on the list instead of "Milch" by Alpro.
+Then: the same.
+Wherever the add line leaves out what is already on the list, it decides "already on the list" by K79. Whether hits for a typed text leave such items out stays open in K29.
+
+### K86 – The import review finds an entry whatever its brand
+Source: user decision 2026-12-11 (brand); K40; K79. Count over several entries: proposal 2026-12-11, user may object.
+| On the list (open)                      | The import reads | Row "Milch"                                       |
+| --------------------------------------- | ---------------- | ------------------------------------------------- |
+| Milch by Alpro, quantity 2              | Milch            | not selected, "Steht schon auf der Liste (2×)"     |
+| Milch without brand, quantity 2         | milch            | not selected, "Steht schon auf der Liste (2×)"     |
+| Milch, 1, and Milch by Alpro, 2         | Milch            | not selected, "Steht schon auf der Liste (3×)"     |
+| Milchreis, 1                            | Milch            | selected, no such line                            |
+The same after I rename a row to "Milch" on the review page.
+
+### K87 – Adding a name that is on the list raises that entry, whatever the brand
+Source: building session 2026-12-11 (merge) (re-decided the same day on the orchestrator's delegation, "Selbst entschieden", user may object; reason: K75 says an item on the list never gets a second entry, and user decision 2026-12-11 (brand) „Milch ist Milch. marke ist egal“); K40; K75; K79.
+| Open on the same list                       | I add                       | Afterwards on the list                              |
+| ------------------------------------------- | --------------------------- | --------------------------------------------------- |
+| Milch by Weihenstephan, 1                   | Milch by Weihenstephan, 1   | one entry Milch by Weihenstephan, 2                 |
+| Milch by Weihenstephan, 1                   | Milch without brand, 1 (typed "Milch" + Enter) | one entry Milch by Weihenstephan, 2 |
+| Milch by Weihenstephan, 1                   | Milch by Alpro, 1           | one entry Milch by Weihenstephan, 2                 |
+| Milch without brand, 1                      | Milch by Alpro, 1           | one entry Milch without brand, 2                    |
+| Milch without brand, 2                      | Milch without brand, 1      | one entry Milch, 3 (K75)                            |
+| Milch, 1, and Milch by Alpro, 1             | Milch by Alpro, 1           | Milch, 1, and Milch by Alpro, 2 (same brand wins)   |
+| Milch by Alpro, 1, then Milch, 1 (in this order) | Milch by Weihenstephan, 1 | Milch by Alpro, 2, and Milch, 1 (no same brand: the first in list order) |
+| Milch on the household list, 1              | Milch on my private list, 1 | two entries, one on each list                       |
+The entry that is raised keeps its own name, brand and other details; the brand of the added item is not stored. Quantities and units add up as they do when the brands are the same.
+The same for "+1 dazu" of K40: the import reads "Milch", "Milch" by Weihenstephan with quantity 1 is open, I select the row and take it over → one entry "Milch" by Weihenstephan with quantity 2.
+Must not: a second entry of a name that is already open on the same list.
+Not decided: adding a name whose entry is ticked off ("Im Wagen"), as in K75.
