@@ -103,16 +103,30 @@ favorites, and products that come back on a schedule.
   `ShoppingListRepository.saveAll`: the page controller and the name
   service (low stock, prepared meals, Kochmodus) save through its one queue,
   and the live controller gets each saved list at once. The writer provider
-  is auto-dispose, so the one queue holds only while the controller or a
-  service keeps it alive; the header tool watches the controller on the
-  main tabs. While the user is signed out or the household key is not
+  is auto-dispose and does not hold itself alive. Every caller that writes
+  holds the service for its whole operation (`ref.listen` or
+  `ref.whileAlive`), as `KochmodusController.pauseForShopping` does; the
+  header tool watches the controller on the main tabs. Known limit: when the
+  calling controller is rebuilt in the middle of a write, its hold ends.
+  While the user is signed out or the household key is not
   ready, reads return no items and writes fail. Without the user's data key
   there are no private items, and a save that holds one fails. A renewal
   save at build time keeps the private entries when the private list is
   unreadable.
-- `shoppingEntryMatches` is the one place that compares a list entry with a
-  product. Each caller passes its `ShoppingBrandMatch`: exact (Vorrat item
-  and stock add page, plan needs, merge on add), `eitherBlank` (suggestions,
-  low-stock question), `blankEntryCoversAll` (add line), `anyBrand` (import
-  review). The modes still differ per page; unifying them is an open
-  product decision.
+- `shoppingEntryMatches` is the one name-only rule that compares a list
+  entry with a product, for every caller: the name, trimmed and
+  case-insensitive; the brand never counts. The "already on the list" keys
+  (`activeShoppingListItemKeys`, `listedKeys`) are plain normalized names
+  (`Set<String>`), and `isListed(name)` asks by name only.
+- `ShoppingListAddition.mergeAddedItem` looks at the entries of the same name
+  on the same list (household or private). When one is still to buy, it is
+  raised: the same brand first, else the first. It keeps its own name, brand
+  and price; the added price counts only for an equal brand. When none is
+  to buy, only a ticked-off or archived entry of the same name and brand
+  comes back; anything else becomes a new entry.
+- The names service skips a line for a source (K58) when any open entry of
+  the name already carries that source.
+- A start of the list controller that was replaced or never received the
+  stored list stores nothing: `ShoppingListSubscription.start` returns null
+  when replaced or stopped, and `renewStoredShoppingList` asks `mayStore`
+  right before its save.
