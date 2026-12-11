@@ -8,12 +8,20 @@ abgleich-suche. Source "session decision 2026-11-25" means: a small point the
 user told that session to decide itself on 2026-11-25. There is no issue and
 no mock for these criteria yet.
 
+For B10: source "user 2026-12-11" means the user's answer of 2026-12-11,
+relayed by the orchestrator ("Wenn beim Belegscan alle Quellen für die
+Vorschläge einer Zeile ausfallen, steht dort ein kurzer Hinweis statt einer
+leeren Zeile"; text and look left to the session). "Proposal 2026-12-11, user
+may object" means a point the session settled itself on 2026-12-11. "Errors
+rule" means architecture/errors.md: a failure is never hidden behind an empty
+value.
+
 ## Abgleich der Belegzeilen
 
 What the review step offers for each receipt line after a scan, what is taken
 over, and what the app learns from it. The visual layout of the review step is
 redesigned elsewhere (session receipt-544); these criteria fix behavior and
-state only, not layout, colours or wording.
+state only, not layout, colours or wording (except the one hint text of B10).
 
 Standing rule (decision 2026-11-25, standing project rule): the app never
 picks a product for a receipt line by itself; only the cook does, now or on an
@@ -142,6 +150,40 @@ two other users assigned "Bio Bananen" to it.
 When: a REWE receipt with that line reaches the review step.
 Then: "Bio Bananen" is shown as the suggestion (B8), not selected; the line
 stays open until I accept, pick or ignore.
+
+### B10 – A line whose suggestion sources failed says so
+Source: user 2026-12-11; errors rule; text, look, the one-source case and the
+draft case per proposal 2026-12-11, user may object.
+The suggestions of a line come from the yamt catalog of shared foods and from
+the product search on the server, besides the learned assignments of B2 and
+B9. Here "failed" means the source gave no answer (e.g. no connection, server
+error), not that it answered with no hits.
+Given: a receipt reaches the review step with its lines (the analysis itself
+worked).
+Then, per line:
+| Catalog       | Product search | Line got a candidate (B8) | Line shows                                       |
+| ------------- | -------------- | ------------------------- | ------------------------------------------------ |
+| failed        | failed         | no                        | hint "Vorschläge konnten nicht geladen werden."  |
+| failed        | answered       | no                        | hint "Vorschläge konnten nicht geladen werden."  |
+| answered      | failed         | no                        | hint "Vorschläge konnten nicht geladen werden."  |
+| failed        | answered       | yes ("Bananen lose")      | the suggestion "Bananen lose", no hint           |
+| answered      | failed         | yes ("Bananen")           | the suggestion "Bananen", no hint                |
+| answered      | answered       | no                        | no hint; the line is simply open, as today       |
+| answered      | answered       | yes                       | the suggestion (B3), no hint                     |
+A line pre-filled by my own exact alias (B2) has a product and shows no hint.
+The hint is a short, quiet, small text line on the line's card, without a
+button. The line stays open (B3), and I can search, scan a barcode or ignore
+it as today.
+When: the line gets a product (I accept, pick or scan one) or I ignore it.
+Then: the hint is gone.
+When: I leave the receipt and open it again later via "Fortsetzen" (E3, E6).
+Then: the line still shows the hint, since resuming never asks the sources
+again. A draft saved before this change shows no hint on its lines.
+Must not: an error dialog or snackbar for these failures; raw error text on
+the card; the receipt counted as a failed analysis (the review step opens with
+all lines). No retry of the suggestions is offered here; no source decides one.
+Not covered: a failure of only the learned assignments (B2, B9).
+Phone only: whether the hint is readable on the card and quiet enough.
 
 ## Document scanner (#984, with #764)
 
