@@ -5,9 +5,8 @@ import 'package:yamt/features/shoppinglist/domain/shopping_plan_need.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_suggestion.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_suggestion_queue.dart';
 
-/// Checks if a suggestion is on the list and still to buy. An entry without
-/// a brand covers every brand of its name, and a suggestion without a brand
-/// is covered by an entry of any brand.
+/// Checks if a suggestion is on the list and still to buy: its name is, in
+/// any brand.
 bool isSuggestionAlreadyListed(
   List<ShoppingListItem> items,
   ShoppingSuggestion suggestion,
@@ -16,11 +15,7 @@ bool isSuggestionAlreadyListed(
   return items.any(
     (item) =>
         item.isOpen &&
-        shoppingEntryMatches(
-          shoppingProductOf(item.name, item.brand),
-          product,
-          ShoppingBrandMatch.eitherBlank,
-        ),
+        shoppingEntryMatches(shoppingProductOf(item.name, item.brand), product),
   );
 }
 

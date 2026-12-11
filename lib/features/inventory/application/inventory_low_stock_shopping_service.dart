@@ -66,7 +66,7 @@ class InventoryLowStockShoppingService {
         !isInventoryFoodLow(after, eaten, now)) {
       return false;
     }
-    return !await _shopping.isListed(eaten.name, eaten.brand);
+    return !await _shopping.isListed(eaten.name);
   }
 
   /// Puts one of the food of [item] on the shopping list, by the name of the

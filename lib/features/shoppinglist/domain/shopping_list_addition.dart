@@ -36,13 +36,17 @@ class ShoppingListAddition {
     );
   }
 
-  /// Merges by normalized name and brand within the same list, household or
-  /// private. An entry that is still to buy gets
-  /// the quantity on top; a ticked-off or archived one comes back with the
-  /// new quantity alone. A planned meal of the addition replaces the old one.
-  /// A note of the addition joins the note of an entry still to buy with a
-  /// comma, unless that note names it already; an entry that comes back
-  /// takes the new note alone.
+  /// Merges by normalized name within the same list, household or private.
+  /// An entry of the name that is still to buy is raised whatever its brand,
+  /// the one of the added brand if there is one, else the first: it keeps
+  /// its own name, brand and price and gets the quantity on top. The price
+  /// of the addition counts only when the brands are equal. With none still
+  /// to buy, a ticked-off or archived entry of the same name and brand comes
+  /// back with the new quantity alone, and any other addition is a new entry.
+  /// A planned meal of the addition replaces the old one. A note of the
+  /// addition joins the note of an entry still to buy with a comma, unless
+  /// that note names it already; an entry that comes back takes the new note
+  /// alone.
   List<ShoppingListItem> mergeAddedItem({
     required List<ShoppingListItem> previousItems,
     required ShoppingListAddInput input,
@@ -52,15 +56,23 @@ class ShoppingListAddition {
       input.normalizedName,
       input.normalizedBrand,
     );
-    final index = previousItems.indexWhere(
-      (item) =>
-          item.isPrivate == input.isPrivate &&
-          shoppingEntryMatches(
-            shoppingProductOf(item.normalizedName, item.normalizedBrand),
-            product,
-            ShoppingBrandMatch.exact,
-          ),
-    );
+    final sameName = [
+      for (var i = 0; i < previousItems.length; i++)
+        if (previousItems[i].isPrivate == input.isPrivate &&
+            shoppingEntryMatches(
+              shoppingProductOf(previousItems[i].normalizedName, null),
+              product,
+            ))
+          i,
+    ];
+    bool sameBrand(int i) => previousItems[i].normalizedBrand == product.brand;
+    final open = [
+      for (final i in sameName)
+        if (previousItems[i].isOpen) i,
+    ];
+    final index = open.isEmpty
+        ? sameName.firstWhere(sameBrand, orElse: () => -1)
+        : open.firstWhere(sameBrand, orElse: () => open.first);
     if (index < 0) return [...previousItems, input.toItem(generatedId)];
     final next = List<ShoppingListItem>.from(previousItems);
     next[index] = _merge(next[index], input);
@@ -80,7 +92,11 @@ class ShoppingListAddition {
     plannedFor: input.plannedFor,
     clearPlannedFor: !current.isOpen && input.plannedFor == null,
     sources: [if (current.isOpen) ...current.sources, ?input.source],
-    estimatedUnitPrice: input.estimatedUnitPrice > 0
+    // A raised entry of another brand keeps its own price.
+    estimatedUnitPrice:
+        input.estimatedUnitPrice > 0 &&
+            (!current.isOpen ||
+                current.normalizedBrand == input.normalizedBrand)
         ? input.estimatedUnitPrice
         : current.estimatedUnitPrice,
   );

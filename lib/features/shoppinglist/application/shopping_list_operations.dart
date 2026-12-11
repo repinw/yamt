@@ -5,12 +5,6 @@ import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_lis
 
 part 'shopping_list_operations.g.dart';
 
-/// Defines shopping list item match key typedef.
-typedef ShoppingListItemMatchKey = ({
-  String normalizedName,
-  String normalizedBrand,
-});
-
 /// Defines shopping list add item typedef.
 typedef ShoppingListAddItem<T> = Future<T> Function({
   required String name,
@@ -30,7 +24,7 @@ typedef ShoppingListSourceItem = ({
 /// Active product keys of the household list, for integrations that add
 /// shopping entries there.
 @riverpod
-Set<ShoppingListItemMatchKey> activeShoppingListItemKeys(Ref ref) {
+Set<String> activeShoppingListItemKeys(Ref ref) {
   final items = ref.watch(shoppingListControllerProvider).asData?.value;
   return computeActiveShoppingListItemKeys(items ?? []);
 }
@@ -66,37 +60,26 @@ String normalizeShoppingListValue(String value) {
   return value.trim().toLowerCase();
 }
 
-/// The products still to buy on the household list. Other features add to
-/// the household list, so an entry on the private list does not count.
-Set<ShoppingListItemMatchKey> computeActiveShoppingListItemKeys(
-  List<ShoppingListItem> items,
-) {
+/// The names of the products still to buy on the household list. Other
+/// features add to the household list, so an entry on the private list does
+/// not count.
+Set<String> computeActiveShoppingListItemKeys(List<ShoppingListItem> items) {
   return items
       .where((item) => item.isOpen && !item.isPrivate)
-      .map(
-        (item) => (
-          normalizedName: normalizeShoppingListValue(item.normalizedName),
-          normalizedBrand: normalizeShoppingListValue(item.normalizedBrand),
-        ),
-      )
+      .map((item) => normalizeShoppingListValue(item.normalizedName))
       .toSet();
 }
 
-/// Is source item in active shopping list. An entry without a brand covers
-/// only a source item without a brand.
+/// Is source item in active shopping list: its name is, in any brand.
 bool isSourceItemInActiveShoppingList({
   required ShoppingListSourceItem item,
-  required Set<ShoppingListItemMatchKey> activeItemKeys,
+  required Set<String> activeItemKeys,
 }) {
   if (normalizeShoppingListValue(item.name).isEmpty) {
     return false;
   }
   final product = shoppingProductOf(item.name, item.brand);
   return activeItemKeys.any(
-    (key) => shoppingEntryMatches(
-      shoppingProductOf(key.normalizedName, key.normalizedBrand),
-      product,
-      ShoppingBrandMatch.exact,
-    ),
+    (key) => shoppingEntryMatches(shoppingProductOf(key, null), product),
   );
 }

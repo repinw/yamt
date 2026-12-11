@@ -20,7 +20,6 @@ class ShoppingImportRow {
           shoppingEntryMatches(
             shoppingProductOf(item.normalizedName, null),
             product,
-            ShoppingBrandMatch.anyBrand,
           ),
     );
     final listedQuantity = listed.isEmpty

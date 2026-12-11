@@ -67,7 +67,7 @@ class ShoppingAddHit {
 /// "Vollmilch"); the better match comes first, saved products lead each
 /// part, and shorter names come before longer ones, so "mi" offers "Milch"
 /// before "Mini Mix". Products that are on the list and still to buy stay
-/// out; an entry without a brand counts for every brand of its name. A
+/// out, whatever their brand. A
 /// [query] of four letters or more is also read with typos ("Mlich" offers
 /// "Milch"); those hits come after the others. An empty [query] offers the
 /// saved products and the suggestions.
@@ -94,13 +94,7 @@ List<ShoppingAddHit> shoppingAddHits(
   }
   bool isListed(ShoppingAddHit hit) {
     final product = shoppingProductOf(hit.name, hit.brand);
-    return listed.any(
-      (entry) => shoppingEntryMatches(
-        entry,
-        product,
-        ShoppingBrandMatch.blankEntryCoversAll,
-      ),
-    );
+    return listed.any((entry) => shoppingEntryMatches(entry, product));
   }
 
   for (final suggestion in suggestions) {

@@ -9,7 +9,7 @@ import 'package:yamt/features/shoppinglist/domain/shopping_plan_need.dart';
 /// keep their order.
 List<ShoppingPlanNeedGroup> groupShoppingPlanNeeds(
   List<ShoppingPlanNeed> needs,
-  Set<ShoppingListItemMatchKey> listed,
+  Set<String> listed,
 ) {
   final open = needs.where(
     (need) => !isSourceItemInActiveShoppingList(
