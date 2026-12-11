@@ -328,15 +328,26 @@ void main() {
     );
   });
 
-  test('findCandidates skips OFF search for empty names', () async {
+  test('lookUpCandidates reports a failed source when catalog and search fail '
+      'and no alias exists', () async {
+    final lookup = await GlobalFoodItemMatcher(
+      globalFoodItemRepository: _FakeGlobalFoodItemRepository(fails: true),
+      offProductSearchRepository: _FakeOffProductSearchRepository(fails: true),
+    ).lookUpCandidates(_inventoryItem(id: 'item-1', name: 'Whole Milk'));
+
+    expect(lookup.candidates, isEmpty);
+    expect(lookup.sourceFailed, isTrue);
+  });
+
+  test('lookUpCandidates skips OFF search for empty names', () async {
     final repository = _FakeOffProductSearchRepository();
     final matcher = GlobalFoodItemMatcher(
       offProductSearchRepository: repository,
     );
 
-    final candidates = await matcher.findCandidates(
+    final candidates = (await matcher.lookUpCandidates(
       _inventoryItem(id: 'item-1', name: '   '),
-    );
+    )).candidates;
 
     expect(candidates, isEmpty);
     expect(repository.calls, isEmpty);
@@ -344,7 +355,7 @@ void main() {
     expect(matcher.defaultSelectionNeedsReviewFor(candidates), isFalse);
   });
 
-  test('findCandidates maps OFF results into review candidates', () async {
+  test('lookUpCandidates maps OFF results into review candidates', () async {
     final repository = _FakeOffProductSearchRepository(
       fallbackResults: <OffProductSearchResult>[
         _offResult(
@@ -367,13 +378,13 @@ void main() {
       offProductSearchRepository: repository,
     );
 
-    final candidates = await matcher.findCandidates(
+    final candidates = (await matcher.lookUpCandidates(
       _inventoryItem(
         id: 'item-1',
         name: 'Waffelh Edb/Nuss',
         storeName: 'Aldi Süd',
       ),
-    );
+    )).candidates;
 
     expect(candidates, hasLength(1));
     expect(candidates.first.item.id, 'off-4061458029995');
@@ -434,70 +445,76 @@ void main() {
     },
   );
 
-  test('findCandidates keeps OFF candidates when the catalog fails', () async {
-    final matcher = GlobalFoodItemMatcher(
-      globalFoodItemRepository: _FakeGlobalFoodItemRepository(fails: true),
-      offProductSearchRepository: _FakeOffProductSearchRepository(
-        fallbackResults: <OffProductSearchResult>[
-          _offResult(
-            code: '222',
-            name: 'Whole Milk',
-            brand: 'Milsani',
-            score: 20,
-          ),
-        ],
-      ),
-    );
+  test(
+    'lookUpCandidates keeps OFF candidates when the catalog fails',
+    () async {
+      final matcher = GlobalFoodItemMatcher(
+        globalFoodItemRepository: _FakeGlobalFoodItemRepository(fails: true),
+        offProductSearchRepository: _FakeOffProductSearchRepository(
+          fallbackResults: <OffProductSearchResult>[
+            _offResult(
+              code: '222',
+              name: 'Whole Milk',
+              brand: 'Milsani',
+              score: 20,
+            ),
+          ],
+        ),
+      );
 
-    final candidates = await matcher.findCandidates(
-      _inventoryItem(
-        id: 'item-1',
-        name: 'Whole Milk',
-        brand: 'Milsani',
-        storeName: 'Aldi Süd',
-      ),
-    );
+      final candidates = (await matcher.lookUpCandidates(
+        _inventoryItem(
+          id: 'item-1',
+          name: 'Whole Milk',
+          brand: 'Milsani',
+          storeName: 'Aldi Süd',
+        ),
+      )).candidates;
 
-    expect(candidates.map((candidate) => candidate.item.id), ['off-222']);
-  });
+      expect(candidates.map((candidate) => candidate.item.id), ['off-222']);
+    },
+  );
 
-  test('findCandidates keeps learned aliases when the catalog fails', () async {
-    final learnedItem = _globalItem(
-      id: 'cheese',
-      name: 'Gouda Scheiben',
-      storeName: 'Aldi',
-      brand: 'Milsani',
-    );
-    final matcher = GlobalFoodItemMatcher(
-      globalFoodItemRepository: _FakeGlobalFoodItemRepository(fails: true),
-      globalFoodReceiptAliasRepository: _FakeGlobalFoodReceiptAliasRepository(
-        fallbackResults: <GlobalFoodReceiptAlias>[
-          _receiptAlias(
-            id: 'alias-cheese',
-            receiptName: 'KAESE SCHEIBEN 150G',
-            item: learnedItem,
-            selectionCount: 4,
-          ),
-        ],
-      ),
-      offProductSearchRepository: _FakeOffProductSearchRepository(),
-    );
-
-    final candidates = await matcher.findCandidates(
-      _inventoryItem(
-        id: 'item-1',
-        name: 'Kaese Scheiben',
-        ocrName: 'KAESE SCHEIBEN',
-        brand: 'Milsani',
+  test(
+    'lookUpCandidates keeps learned aliases when the catalog fails',
+    () async {
+      final learnedItem = _globalItem(
+        id: 'cheese',
+        name: 'Gouda Scheiben',
         storeName: 'Aldi',
-      ),
-    );
+        brand: 'Milsani',
+      );
+      final matcher = GlobalFoodItemMatcher(
+        globalFoodItemRepository: _FakeGlobalFoodItemRepository(fails: true),
+        globalFoodReceiptAliasRepository: _FakeGlobalFoodReceiptAliasRepository(
+          fallbackResults: <GlobalFoodReceiptAlias>[
+            _receiptAlias(
+              id: 'alias-cheese',
+              receiptName: 'KAESE SCHEIBEN 150G',
+              item: learnedItem,
+              selectionCount: 4,
+            ),
+          ],
+        ),
+        offProductSearchRepository: _FakeOffProductSearchRepository(),
+      );
 
-    expect(candidates, isNotEmpty);
-    expect(candidates.first.item.id, 'cheese');
-  });
+      final candidates = (await matcher.lookUpCandidates(
+        _inventoryItem(
+          id: 'item-1',
+          name: 'Kaese Scheiben',
+          ocrName: 'KAESE SCHEIBEN',
+          brand: 'Milsani',
+          storeName: 'Aldi',
+        ),
+      )).candidates;
 
-  test('findCandidates keeps catalog candidates when the product search '
+      expect(candidates, isNotEmpty);
+      expect(candidates.first.item.id, 'cheese');
+    },
+  );
+
+  test('lookUpCandidates keeps catalog candidates when the product search '
       'fails', () async {
     final matcher = GlobalFoodItemMatcher(
       globalFoodItemRepository: _FakeGlobalFoodItemRepository(
@@ -514,19 +531,19 @@ void main() {
       offProductSearchRepository: _FakeOffProductSearchRepository(fails: true),
     );
 
-    final candidates = await matcher.findCandidates(
+    final candidates = (await matcher.lookUpCandidates(
       _inventoryItem(
         id: 'item-1',
         name: 'Whole Milk',
         brand: 'Milsani',
         storeName: 'Aldi',
       ),
-    );
+    )).candidates;
 
     expect(candidates.map((candidate) => candidate.item.id), ['global-1']);
   });
 
-  test('findCandidates keeps learned aliases when the product search '
+  test('lookUpCandidates keeps learned aliases when the product search '
       'fails', () async {
     final learnedItem = _globalItem(
       id: 'cheese',
@@ -549,7 +566,7 @@ void main() {
       offProductSearchRepository: _FakeOffProductSearchRepository(fails: true),
     );
 
-    final candidates = await matcher.findCandidates(
+    final candidates = (await matcher.lookUpCandidates(
       _inventoryItem(
         id: 'item-1',
         name: 'Kaese Scheiben',
@@ -557,14 +574,14 @@ void main() {
         brand: 'Milsani',
         storeName: 'Aldi',
       ),
-    );
+    )).candidates;
 
     expect(candidates, isNotEmpty);
     expect(candidates.first.item.id, 'cheese');
   });
 
   test(
-    'findCandidates queries global items and still keeps OFF candidates',
+    'lookUpCandidates queries global items and still keeps OFF candidates',
     () async {
       final globalRepository = _FakeGlobalFoodItemRepository(
         fallbackResults: <GlobalFoodItem>[
@@ -592,14 +609,14 @@ void main() {
         offProductSearchRepository: offRepository,
       );
 
-      final candidates = await matcher.findCandidates(
+      final candidates = (await matcher.lookUpCandidates(
         _inventoryItem(
           id: 'item-1',
           name: 'Whole Milk',
           brand: 'Milsani',
           storeName: 'Aldi Süd',
         ),
-      );
+      )).candidates;
 
       expect(globalRepository.calls, hasLength(1));
       expect(globalRepository.calls.single.normalizedName, 'whole milk');
@@ -613,118 +630,119 @@ void main() {
     },
   );
 
-  test(
-    'findCandidates puts receipt alias matches ahead of generic global matches',
-    () async {
-      final aliasMilk = _globalItem(
-        id: 'alias-milk',
-        name: 'Whole Milk',
-        storeName: 'Aldi',
-        brand: 'Milsani',
-      );
-      final aliasRepository = _FakeGlobalFoodReceiptAliasRepository(
-        fallbackResults: <GlobalFoodReceiptAlias>[
-          _receiptAlias(
-            id: 'alias-1',
-            receiptName: 'MLK 3.5%',
-            item: aliasMilk,
-            selectionCount: 5,
-            uniqueUserCount: 2,
-          ),
-        ],
-      );
-      final globalRepository = _FakeGlobalFoodItemRepository(
-        fallbackResults: <GlobalFoodItem>[
-          _globalItem(
-            id: 'global-milk',
-            name: 'Milch 3,5%',
-            storeName: 'Aldi',
-            brand: 'OwnBrand',
-          ),
-        ],
-      );
-      final matcher = GlobalFoodItemMatcher(
-        globalFoodItemRepository: globalRepository,
-        globalFoodReceiptAliasRepository: aliasRepository,
-        offProductSearchRepository: _FakeOffProductSearchRepository(),
-      );
-
-      final candidates = await matcher.findCandidates(
-        _inventoryItem(
-          id: 'item-1',
-          name: 'Milch 3,5%',
-          ocrName: 'MLK 3.5%',
-          brand: 'Milsani',
-          storeName: 'ALDI SUED',
-        ),
-      );
-
-      expect(aliasRepository.calls, hasLength(1));
-      expect(aliasRepository.calls.single.normalizedStoreName, 'aldi');
-      expect(aliasRepository.calls.single.normalizedReceiptName, 'mlk 3 5');
-      expect(candidates, hasLength(2));
-      expect(candidates.first.item.id, 'alias-milk');
-      expect(
-        candidates.first.reason,
-        GlobalFoodMatchReason.receiptAliasOthersExact,
-      );
-      expect(candidates[1].item.id, 'global-milk');
-    },
-  );
-
-  test('findCandidates ranks more frequently chosen aliases higher', () async {
-    final lessChosen = _globalItem(
-      id: 'milk-low',
+  test('lookUpCandidates puts receipt alias matches '
+      'ahead of generic global matches', () async {
+    final aliasMilk = _globalItem(
+      id: 'alias-milk',
       name: 'Whole Milk',
       storeName: 'Aldi',
       brand: 'Milsani',
-      barcode: '111',
-    );
-    final moreChosen = _globalItem(
-      id: 'milk-high',
-      name: 'Whole Milk',
-      storeName: 'Aldi',
-      brand: 'Milsani',
-      barcode: '222',
     );
     final aliasRepository = _FakeGlobalFoodReceiptAliasRepository(
       fallbackResults: <GlobalFoodReceiptAlias>[
         _receiptAlias(
-          id: 'alias-low',
+          id: 'alias-1',
           receiptName: 'MLK 3.5%',
-          item: lessChosen,
-          selectionCount: 2,
+          item: aliasMilk,
+          selectionCount: 5,
+          uniqueUserCount: 2,
         ),
-        _receiptAlias(
-          id: 'alias-high',
-          receiptName: 'MLK 3.5%',
-          item: moreChosen,
-          selectionCount: 8,
+      ],
+    );
+    final globalRepository = _FakeGlobalFoodItemRepository(
+      fallbackResults: <GlobalFoodItem>[
+        _globalItem(
+          id: 'global-milk',
+          name: 'Milch 3,5%',
+          storeName: 'Aldi',
+          brand: 'OwnBrand',
         ),
       ],
     );
     final matcher = GlobalFoodItemMatcher(
+      globalFoodItemRepository: globalRepository,
       globalFoodReceiptAliasRepository: aliasRepository,
       offProductSearchRepository: _FakeOffProductSearchRepository(),
     );
 
-    final candidates = await matcher.findCandidates(
+    final candidates = (await matcher.lookUpCandidates(
       _inventoryItem(
         id: 'item-1',
         name: 'Milch 3,5%',
         ocrName: 'MLK 3.5%',
-        storeName: 'Aldi',
+        brand: 'Milsani',
+        storeName: 'ALDI SUED',
       ),
-    );
+    )).candidates;
 
-    expect(candidates.take(2).map((item) => item.item.id), <String>[
-      'milk-high',
-      'milk-low',
-    ]);
+    expect(aliasRepository.calls, hasLength(1));
+    expect(aliasRepository.calls.single.normalizedStoreName, 'aldi');
+    expect(aliasRepository.calls.single.normalizedReceiptName, 'mlk 3 5');
+    expect(candidates, hasLength(2));
+    expect(candidates.first.item.id, 'alias-milk');
+    expect(
+      candidates.first.reason,
+      GlobalFoodMatchReason.receiptAliasOthersExact,
+    );
+    expect(candidates[1].item.id, 'global-milk');
   });
 
   test(
-    'findCandidates suggests learned aliases for similar OCR names',
+    'lookUpCandidates ranks more frequently chosen aliases higher',
+    () async {
+      final lessChosen = _globalItem(
+        id: 'milk-low',
+        name: 'Whole Milk',
+        storeName: 'Aldi',
+        brand: 'Milsani',
+        barcode: '111',
+      );
+      final moreChosen = _globalItem(
+        id: 'milk-high',
+        name: 'Whole Milk',
+        storeName: 'Aldi',
+        brand: 'Milsani',
+        barcode: '222',
+      );
+      final aliasRepository = _FakeGlobalFoodReceiptAliasRepository(
+        fallbackResults: <GlobalFoodReceiptAlias>[
+          _receiptAlias(
+            id: 'alias-low',
+            receiptName: 'MLK 3.5%',
+            item: lessChosen,
+            selectionCount: 2,
+          ),
+          _receiptAlias(
+            id: 'alias-high',
+            receiptName: 'MLK 3.5%',
+            item: moreChosen,
+            selectionCount: 8,
+          ),
+        ],
+      );
+      final matcher = GlobalFoodItemMatcher(
+        globalFoodReceiptAliasRepository: aliasRepository,
+        offProductSearchRepository: _FakeOffProductSearchRepository(),
+      );
+
+      final candidates = (await matcher.lookUpCandidates(
+        _inventoryItem(
+          id: 'item-1',
+          name: 'Milch 3,5%',
+          ocrName: 'MLK 3.5%',
+          storeName: 'Aldi',
+        ),
+      )).candidates;
+
+      expect(candidates.take(2).map((item) => item.item.id), <String>[
+        'milk-high',
+        'milk-low',
+      ]);
+    },
+  );
+
+  test(
+    'lookUpCandidates suggests learned aliases for similar OCR names',
     () async {
       final learnedItem = _globalItem(
         id: 'cheese',
@@ -747,7 +765,7 @@ void main() {
         offProductSearchRepository: _FakeOffProductSearchRepository(),
       );
 
-      final candidates = await matcher.findCandidates(
+      final candidates = (await matcher.lookUpCandidates(
         _inventoryItem(
           id: 'item-1',
           name: 'Kaese Scheiben',
@@ -755,7 +773,7 @@ void main() {
           brand: 'Milsani',
           storeName: 'Aldi',
         ),
-      );
+      )).candidates;
 
       expect(candidates, isNotEmpty);
       expect(candidates.first.item.id, 'cheese');
@@ -768,7 +786,7 @@ void main() {
   );
 
   test(
-    'findCandidates does not match unrelated items sharing only tax code B',
+    'lookUpCandidates does not match unrelated items sharing only tax code B',
     () async {
       final creamCheese = _globalItem(
         id: 'frischkaese',
@@ -790,14 +808,14 @@ void main() {
         offProductSearchRepository: _FakeOffProductSearchRepository(),
       );
 
-      final candidates = await matcher.findCandidates(
+      final candidates = (await matcher.lookUpCandidates(
         _inventoryItem(
           id: 'item-1',
           name: 'Milch 1,5%',
           ocrName: 'MILCH 1,5% B',
           storeName: 'Aldi',
         ),
-      );
+      )).candidates;
 
       expect(
         candidates.any((candidate) => candidate.item.id == 'frischkaese'),
@@ -806,7 +824,7 @@ void main() {
     },
   );
 
-  test('findCandidates rejects legacy alias matches based solely on short '
+  test('lookUpCandidates rejects legacy alias matches based solely on short '
       'single-letter token overlap', () async {
     final creamCheese = _globalItem(
       id: 'frischkaese',
@@ -836,14 +854,14 @@ void main() {
       offProductSearchRepository: _FakeOffProductSearchRepository(),
     );
 
-    final candidates = await matcher.findCandidates(
+    final candidates = (await matcher.lookUpCandidates(
       _inventoryItem(
         id: 'item-1',
         name: 'Butter',
         ocrName: 'BUTTER B',
         storeName: 'Aldi',
       ),
-    );
+    )).candidates;
 
     expect(
       candidates.any((candidate) => candidate.item.id == 'frischkaese'),
@@ -851,54 +869,52 @@ void main() {
     );
   });
 
-  test(
-    'findCandidates keeps local and OFF buckets separate even for same barcode',
-    () async {
-      final globalRepository = _FakeGlobalFoodItemRepository(
-        fallbackResults: <GlobalFoodItem>[
-          _globalItem(
-            id: 'global-111',
-            name: 'Whole Milk',
-            storeName: 'Aldi',
-            brand: 'Milsani',
-            barcode: '111',
-          ),
-        ],
-      );
-      final offRepository = _FakeOffProductSearchRepository(
-        fallbackResults: <OffProductSearchResult>[
-          _offResult(
-            code: '111',
-            name: 'Whole Milk',
-            brand: 'Milsani',
-            score: 80,
-          ),
-        ],
-      );
-      final matcher = GlobalFoodItemMatcher(
-        globalFoodItemRepository: globalRepository,
-        offProductSearchRepository: offRepository,
-      );
-
-      final candidates = await matcher.findCandidates(
-        _inventoryItem(
-          id: 'item-1',
+  test('lookUpCandidates keeps local and OFF buckets '
+      'separate even for same barcode', () async {
+    final globalRepository = _FakeGlobalFoodItemRepository(
+      fallbackResults: <GlobalFoodItem>[
+        _globalItem(
+          id: 'global-111',
+          name: 'Whole Milk',
+          storeName: 'Aldi',
+          brand: 'Milsani',
+          barcode: '111',
+        ),
+      ],
+    );
+    final offRepository = _FakeOffProductSearchRepository(
+      fallbackResults: <OffProductSearchResult>[
+        _offResult(
+          code: '111',
           name: 'Whole Milk',
           brand: 'Milsani',
-          storeName: 'Aldi',
+          score: 80,
         ),
-      );
+      ],
+    );
+    final matcher = GlobalFoodItemMatcher(
+      globalFoodItemRepository: globalRepository,
+      offProductSearchRepository: offRepository,
+    );
 
-      expect(candidates, hasLength(2));
-      expect(candidates.first.item.id, 'global-111');
-      expect(candidates.first.requiresPersistence, isFalse);
-      expect(candidates.last.item.id, 'off-111');
-      expect(candidates.last.requiresPersistence, isTrue);
-    },
-  );
+    final candidates = (await matcher.lookUpCandidates(
+      _inventoryItem(
+        id: 'item-1',
+        name: 'Whole Milk',
+        brand: 'Milsani',
+        storeName: 'Aldi',
+      ),
+    )).candidates;
+
+    expect(candidates, hasLength(2));
+    expect(candidates.first.item.id, 'global-111');
+    expect(candidates.first.requiresPersistence, isFalse);
+    expect(candidates.last.item.id, 'off-111');
+    expect(candidates.last.requiresPersistence, isTrue);
+  });
 
   test(
-    'findCandidates prefers same-store local matches over other stores',
+    'lookUpCandidates prefers same-store local matches over other stores',
     () async {
       final globalRepository = _FakeGlobalFoodItemRepository(
         fallbackResults: <GlobalFoodItem>[
@@ -921,14 +937,14 @@ void main() {
         offProductSearchRepository: _FakeOffProductSearchRepository(),
       );
 
-      final candidates = await matcher.findCandidates(
+      final candidates = (await matcher.lookUpCandidates(
         _inventoryItem(
           id: 'item-1',
           name: 'Whole Milk',
           brand: 'Milsani',
           storeName: 'ALDI SUED',
         ),
-      );
+      )).candidates;
 
       expect(candidates, hasLength(1));
       expect(candidates.first.item.id, 'aldi-milk');
@@ -937,7 +953,7 @@ void main() {
   );
 
   test(
-    'findCandidates returns at most five local and five OFF candidates',
+    'lookUpCandidates returns at most five local and five OFF candidates',
     () async {
       final globalRepository = _FakeGlobalFoodItemRepository(
         fallbackResults: List<GlobalFoodItem>.generate(
@@ -966,14 +982,14 @@ void main() {
         offProductSearchRepository: offRepository,
       );
 
-      final candidates = await matcher.findCandidates(
+      final candidates = (await matcher.lookUpCandidates(
         _inventoryItem(
           id: 'item-1',
           name: 'Whole Milk',
           brand: 'Milsani',
           storeName: 'Aldi',
         ),
-      );
+      )).candidates;
 
       expect(candidates, hasLength(10));
       expect(
@@ -988,7 +1004,7 @@ void main() {
   );
 
   test(
-    'findCandidates preserves duplicate OFF barcode results in server order',
+    'lookUpCandidates preserves duplicate OFF barcode results in server order',
     () async {
       final repository = _FakeOffProductSearchRepository(
         fallbackResults: <OffProductSearchResult>[
@@ -1010,9 +1026,9 @@ void main() {
         offProductSearchRepository: repository,
       );
 
-      final candidates = await matcher.findCandidates(
+      final candidates = (await matcher.lookUpCandidates(
         _inventoryItem(id: 'item-1', name: 'Sonnenblumenkerne'),
-      );
+      )).candidates;
 
       expect(candidates, hasLength(2));
       expect(candidates.first.item.id, 'off-4316268538503');
@@ -1021,44 +1037,47 @@ void main() {
     },
   );
 
-  test('findCandidates preserves duplicate barcode-less OFF results', () async {
-    final repository = _FakeOffProductSearchRepository(
-      fallbackResults: <OffProductSearchResult>[
-        _offResult(code: '', name: 'Bio Apfel', brand: 'NaturGut', score: 20),
-        _offResult(
-          code: '   ',
-          name: 'BIO APFEL',
-          brand: 'naturgut',
-          score: 60,
-        ),
-      ],
-    );
-    final matcher = GlobalFoodItemMatcher(
-      offProductSearchRepository: repository,
-    );
+  test(
+    'lookUpCandidates preserves duplicate barcode-less OFF results',
+    () async {
+      final repository = _FakeOffProductSearchRepository(
+        fallbackResults: <OffProductSearchResult>[
+          _offResult(code: '', name: 'Bio Apfel', brand: 'NaturGut', score: 20),
+          _offResult(
+            code: '   ',
+            name: 'BIO APFEL',
+            brand: 'naturgut',
+            score: 60,
+          ),
+        ],
+      );
+      final matcher = GlobalFoodItemMatcher(
+        offProductSearchRepository: repository,
+      );
 
-    final candidates = await matcher.findCandidates(
-      _inventoryItem(id: 'item-1', name: 'Bio Apfel'),
-    );
+      final candidates = (await matcher.lookUpCandidates(
+        _inventoryItem(id: 'item-1', name: 'Bio Apfel'),
+      )).candidates;
 
-    expect(candidates, hasLength(2));
-    expect(candidates.first.item.name, 'Bio Apfel');
-    expect(candidates.first.item.brand, 'NaturGut');
-    expect(candidates.first.score, 20);
-    expect(candidates.last.item.name, 'BIO APFEL');
-    expect(candidates.last.item.brand, 'naturgut');
-    expect(candidates.last.score, 60);
-  });
+      expect(candidates, hasLength(2));
+      expect(candidates.first.item.name, 'Bio Apfel');
+      expect(candidates.first.item.brand, 'NaturGut');
+      expect(candidates.first.score, 20);
+      expect(candidates.last.item.name, 'BIO APFEL');
+      expect(candidates.last.item.brand, 'naturgut');
+      expect(candidates.last.score, 60);
+    },
+  );
 
   test(
-    'findCandidates forwards Netto brand and weight to OFF search',
+    'lookUpCandidates forwards Netto brand and weight to OFF search',
     () async {
       final repository = _FakeOffProductSearchRepository();
       final matcher = GlobalFoodItemMatcher(
         offProductSearchRepository: repository,
       );
 
-      await matcher.findCandidates(
+      await matcher.lookUpCandidates(
         _inventoryItem(
           id: 'item-1',
           name: 'Lasagne Bolognese',
@@ -1079,14 +1098,14 @@ void main() {
   );
 
   test(
-    'findCandidates sends the receipt line with brand and weight unchanged',
+    'lookUpCandidates sends the receipt line with brand and weight unchanged',
     () async {
       final repository = _FakeOffProductSearchRepository();
       final matcher = GlobalFoodItemMatcher(
         offProductSearchRepository: repository,
       );
 
-      await matcher.findCandidates(
+      await matcher.lookUpCandidates(
         _inventoryItem(
           id: 'item-1',
           name: 'SG GGN Raeucherlachs 200g',
@@ -1103,60 +1122,61 @@ void main() {
     },
   );
 
-  test('findCandidates derives Aldi from the OCR brand when needed', () async {
+  test(
+    'lookUpCandidates derives Aldi from the OCR brand when needed',
+    () async {
+      final repository = _FakeOffProductSearchRepository();
+      final matcher = GlobalFoodItemMatcher(
+        offProductSearchRepository: repository,
+      );
+
+      await matcher.lookUpCandidates(
+        _inventoryItem(
+          id: 'item-1',
+          name: 'TK Snack-Sortiment',
+          brand: 'Aldi Süd',
+          storeName: 'Unknown',
+        ),
+      );
+
+      expect(repository.calls.single.store, 'Aldi');
+      // The server ignores a brand that only names the store.
+      expect(repository.calls.single.brand, 'Aldi Süd');
+      expect(repository.calls.single.weight, isNull);
+    },
+  );
+
+  test('lookUpCandidates leaves a Netto brand that '
+      'repeats the store to the server', () async {
     final repository = _FakeOffProductSearchRepository();
     final matcher = GlobalFoodItemMatcher(
       offProductSearchRepository: repository,
     );
 
-    await matcher.findCandidates(
+    await matcher.lookUpCandidates(
       _inventoryItem(
         id: 'item-1',
-        name: 'TK Snack-Sortiment',
-        brand: 'Aldi Süd',
-        storeName: 'Unknown',
+        name: 'R-Hackfleisc',
+        brand: 'Netto Marken-Discount',
+        storeName: 'Netto',
+        weight: '800g',
       ),
     );
 
-    expect(repository.calls.single.store, 'Aldi');
-    // The server ignores a brand that only names the store.
-    expect(repository.calls.single.brand, 'Aldi Süd');
-    expect(repository.calls.single.weight, isNull);
+    expect(repository.calls.single.store, 'Netto');
+    expect(repository.calls.single.brand, 'Netto Marken-Discount');
+    expect(repository.calls.single.weight, '800g');
   });
 
   test(
-    'findCandidates leaves a Netto brand that repeats the store to the server',
+    'lookUpCandidates forwards brand and optional weight for DE fallback',
     () async {
       final repository = _FakeOffProductSearchRepository();
       final matcher = GlobalFoodItemMatcher(
         offProductSearchRepository: repository,
       );
 
-      await matcher.findCandidates(
-        _inventoryItem(
-          id: 'item-1',
-          name: 'R-Hackfleisc',
-          brand: 'Netto Marken-Discount',
-          storeName: 'Netto',
-          weight: '800g',
-        ),
-      );
-
-      expect(repository.calls.single.store, 'Netto');
-      expect(repository.calls.single.brand, 'Netto Marken-Discount');
-      expect(repository.calls.single.weight, '800g');
-    },
-  );
-
-  test(
-    'findCandidates forwards brand and optional weight for DE fallback',
-    () async {
-      final repository = _FakeOffProductSearchRepository();
-      final matcher = GlobalFoodItemMatcher(
-        offProductSearchRepository: repository,
-      );
-
-      await matcher.findCandidates(
+      await matcher.lookUpCandidates(
         _inventoryItem(
           id: 'item-1',
           name: 'Pils Stubbi',
@@ -1173,14 +1193,14 @@ void main() {
   );
 
   test(
-    'findCandidates sends a canonical receipt store to OFF search',
+    'lookUpCandidates sends a canonical receipt store to OFF search',
     () async {
       final repository = _FakeOffProductSearchRepository();
       final matcher = GlobalFoodItemMatcher(
         offProductSearchRepository: repository,
       );
 
-      await matcher.findCandidates(
+      await matcher.lookUpCandidates(
         _inventoryItem(
           id: 'item-1',
           name: 'Weidemilch',
@@ -1193,14 +1213,14 @@ void main() {
   );
 
   test(
-    'findCandidates leaves a brand that repeats the store to the server',
+    'lookUpCandidates leaves a brand that repeats the store to the server',
     () async {
       final repository = _FakeOffProductSearchRepository();
       final matcher = GlobalFoodItemMatcher(
         offProductSearchRepository: repository,
       );
 
-      await matcher.findCandidates(
+      await matcher.lookUpCandidates(
         _inventoryItem(
           id: 'item-1',
           name: 'Cashews Sour Creme Onion',
@@ -1216,7 +1236,7 @@ void main() {
   );
 
   test(
-    'findCandidatesByItemId keeps each OFF response tied to its item',
+    'lookUpCandidatesByItemId keeps each OFF response tied to its item',
     () async {
       final repository = _FakeOffProductSearchRepository(
         resultsByQuery: <String, List<OffProductSearchResult>>{
@@ -1284,7 +1304,7 @@ void main() {
     test('a similar alias with many users does not displace the own exact '
         'alias of the same product', () async {
       final milk = alias('milk', 'Whole Milk');
-      final candidates = await matcherWith(
+      final candidates = (await matcherWith(
         aliases: [
           _receiptAlias(
             id: 'similar',
@@ -1301,7 +1321,7 @@ void main() {
             isOwnChoice: true,
           ),
         ],
-      ).findCandidates(line);
+      ).lookUpCandidates(line)).candidates;
 
       expect(candidates.first.item.id, 'milk');
       expect(
@@ -1314,7 +1334,7 @@ void main() {
     test(
       'the cut keeps the own exact alias although others score higher',
       () async {
-        final candidates = await matcherWith(
+        final candidates = (await matcherWith(
           aliases: [
             _receiptAlias(
               id: 'own',
@@ -1328,7 +1348,7 @@ void main() {
             for (var i = 0; i < 8; i++)
               alias('global-$i', 'Milch 3,5%', barcode: '400000000000$i'),
           ],
-        ).findCandidates(line);
+        ).lookUpCandidates(line)).candidates;
 
         expect(candidates.first.item.id, 'milk');
         expect(
@@ -1341,7 +1361,7 @@ void main() {
     test(
       "others' exact alias beats a higher score, own exact stays first",
       () async {
-        final candidates = await matcherWith(
+        final candidates = (await matcherWith(
           aliases: [
             _receiptAlias(
               id: 'others',
@@ -1362,7 +1382,7 @@ void main() {
             for (var i = 0; i < 8; i++)
               alias('global-$i', 'Milch 3,5%', barcode: '400000000000$i'),
           ],
-        ).findCandidates(line);
+        ).lookUpCandidates(line)).candidates;
 
         expect(candidates[0].item.id, 'milk');
         expect(candidates[1].item.id, 'bio');
@@ -1376,7 +1396,7 @@ void main() {
     test(
       'a server hit with the barcode of an exact alias is dropped',
       () async {
-        final candidates = await matcherWith(
+        final candidates = (await matcherWith(
           aliases: [
             _receiptAlias(
               id: 'own',
@@ -1390,7 +1410,7 @@ void main() {
             _offResult(code: '4000000000099', name: 'Whole Milk'),
             _offResult(code: '4000000000098', name: 'Other Milk'),
           ],
-        ).findCandidates(line);
+        ).lookUpCandidates(line)).candidates;
 
         final barcodes = candidates.map((c) => c.item.normalizedBarcode);
         expect(barcodes.where((b) => b == '4000000000099'), hasLength(1));
@@ -1400,7 +1420,7 @@ void main() {
     );
 
     test('a server hit with the barcode of a similar alias is kept', () async {
-      final candidates = await matcherWith(
+      final candidates = (await matcherWith(
         aliases: [
           _receiptAlias(
             id: 'similar',
@@ -1410,7 +1430,7 @@ void main() {
           ),
         ],
         server: [_offResult(code: '4000000000099', name: 'Whole Milk')],
-      ).findCandidates(line);
+      ).lookUpCandidates(line)).candidates;
 
       expect(candidates, isNotEmpty);
     });
