@@ -4553,6 +4553,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get householdDeleteAction => 'Verlassen und löschen';
 
   @override
+  String get householdAccessLostTitle => 'Nicht mehr im Haushalt';
+
+  @override
+  String get householdAccessLostBody =>
+      'Du hast keinen Zugang mehr zum geteilten Haushalt. Wir zeigen dir wieder deinen eigenen Haushalt.';
+
+  @override
   String get settingsAboutTitle => 'Über die App';
 
   @override

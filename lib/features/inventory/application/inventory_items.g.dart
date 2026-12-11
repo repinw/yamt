@@ -12,7 +12,7 @@ part of 'inventory_items.dart';
 /// the list, in the Vorrat and in other features, reads this provider; one
 /// retry is one `ref.invalidate(inventoryItemsProvider)`.
 ///
-/// It watches the active household with its access recovery, starts the old
+/// It watches the active household and starts the old
 /// rows migration with the first list, and shows the stock that a finalized
 /// eat left before the stream catches up. `InventoryItemsController` writes;
 /// it lays what it wrote over the list with [publish].
@@ -24,7 +24,7 @@ final inventoryItemsProvider = InventoryItemsProvider._();
 /// the list, in the Vorrat and in other features, reads this provider; one
 /// retry is one `ref.invalidate(inventoryItemsProvider)`.
 ///
-/// It watches the active household with its access recovery, starts the old
+/// It watches the active household and starts the old
 /// rows migration with the first list, and shows the stock that a finalized
 /// eat left before the stream catches up. `InventoryItemsController` writes;
 /// it lays what it wrote over the list with [publish].
@@ -34,7 +34,7 @@ final class InventoryItemsProvider
   /// the list, in the Vorrat and in other features, reads this provider; one
   /// retry is one `ref.invalidate(inventoryItemsProvider)`.
   ///
-  /// It watches the active household with its access recovery, starts the old
+  /// It watches the active household and starts the old
   /// rows migration with the first list, and shows the stock that a finalized
   /// eat left before the stream catches up. `InventoryItemsController` writes;
   /// it lays what it wrote over the list with [publish].
@@ -57,13 +57,13 @@ final class InventoryItemsProvider
   InventoryItems create() => InventoryItems();
 }
 
-String _$inventoryItemsHash() => r'bd342aba3ceb628248b8d154d32621d238c455b4';
+String _$inventoryItemsHash() => r'7cc240c557ecddc052f03b00e6de57edef885847';
 
 /// The one live list of the Vorrat items of the household. Every reader of
 /// the list, in the Vorrat and in other features, reads this provider; one
 /// retry is one `ref.invalidate(inventoryItemsProvider)`.
 ///
-/// It watches the active household with its access recovery, starts the old
+/// It watches the active household and starts the old
 /// rows migration with the first list, and shows the stock that a finalized
 /// eat left before the stream catches up. `InventoryItemsController` writes;
 /// it lays what it wrote over the list with [publish].

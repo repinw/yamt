@@ -59,8 +59,8 @@ Other features may consume these public Inventory entry points:
 - `application/inventory_items.dart`: `inventoryItemsProvider`, the one live
   list of the Vorrat items. Every reader of the list, here and in other
   features, reads it; a retry is one `ref.invalidate` of it. It owns the
-  household access recovery, the old rows migration, and the stock of a
-  finalized eat that shows before the stream catches up.
+  old rows migration and the stock of a finalized eat that shows before the
+  stream catches up.
   `InventoryItemsController` only writes: it keeps the list alive and lays
   what it wrote over it, so a reader never sees a stale list.
 - `application/prepared_meals.dart`: `preparedMealsProvider`, the one live

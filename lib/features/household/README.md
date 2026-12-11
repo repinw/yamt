@@ -16,6 +16,8 @@ shared data.
 - Wiping and deleting the data and images of a household.
 - The household page: members, invites, joining, leaving, and unlocking the
   key after a fresh start.
+- The one-time hint when the server confirms that the membership in the
+  shared household ended.
 
 ## Does Not Own
 
@@ -25,6 +27,12 @@ shared data.
 - The user data key and the fresh start. Auth sets the pending flag that the
   household key session cleans up after.
 - Account deletion.
+
+## Public UI
+
+- `HouseholdAccessLostListener`: wraps the app above its navigator
+  (`lib/app.dart`). Shows the one-time dialog "Nicht mehr im Haushalt" on any
+  screen.
 
 ## Rules
 

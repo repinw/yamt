@@ -138,12 +138,19 @@ class HouseholdMemberRepository {
     return members.any((member) => member.uid != _currentUserId);
   }
 
-  /// Emits when the server reports that the current user is no longer a
+  /// Emits once when the server reports that the current user is no longer a
   /// member of [householdId], for example after the admin removed them.
+  ///
+  /// A missing entry that comes from the device's offline copy says nothing:
+  /// only the server can say the membership ended. The server's word on an
+  /// entry that the copy already knows as missing changes only the metadata,
+  /// so metadata changes must come through.
   Stream<void> watchMembershipEnded(String householdId) {
     return memberDocument(householdId, _currentUserId)
-        .snapshots()
-        .where((snapshot) => !snapshot.exists && !snapshot.metadata.isFromCache)
+        .snapshots(includeMetadataChanges: true)
+        .map((snapshot) => !snapshot.exists && !snapshot.metadata.isFromCache)
+        .distinct()
+        .where((ended) => ended)
         .map((_) {});
   }
 

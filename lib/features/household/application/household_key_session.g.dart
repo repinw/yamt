@@ -52,7 +52,7 @@ final class HouseholdKeySessionProvider
 }
 
 String _$householdKeySessionHash() =>
-    r'031e7457538c8a4c5353f30d78146dddc7f77d4a';
+    r'771a4718f24640798f9f633941e9cf90492c6c88';
 
 /// Resolves the household key of the active household.
 ///

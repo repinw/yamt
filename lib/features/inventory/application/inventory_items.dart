@@ -15,7 +15,7 @@ part 'inventory_items.g.dart';
 /// the list, in the Vorrat and in other features, reads this provider; one
 /// retry is one `ref.invalidate(inventoryItemsProvider)`.
 ///
-/// It watches the active household with its access recovery, starts the old
+/// It watches the active household and starts the old
 /// rows migration with the first list, and shows the stock that a finalized
 /// eat left before the stream catches up. `InventoryItemsController` writes;
 /// it lays what it wrote over the list with [publish].
@@ -25,9 +25,6 @@ class InventoryItems extends _$InventoryItems {
     ref: () => ref,
     watch: () => ref.read(inventoryItemRepositoryProvider).watchAll(),
     setState: (next) => state = next,
-    logName: 'InventoryItems',
-    recoveryMessage:
-        'Rebuilding inventory stream after household access changed.',
   );
 
   @override
@@ -51,7 +48,6 @@ class InventoryItems extends _$InventoryItems {
       });
     await waitForHouseholdDataOwnerProfile(ref);
     if (!ref.mounted) return const <InventoryItem>[];
-    ref.watch(activeHouseholdIdProvider);
     final loaded = _feed.start();
     unawaited(migrateOldInventoryRows(ref, loaded));
     return await loaded;

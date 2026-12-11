@@ -1,45 +1,29 @@
 import 'dart:async';
-import 'dart:developer' show log;
 
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:yamt/features/household/application/'
-    'household_access_recovery_utils.dart';
-import 'package:yamt/features/household/application/household_scope_provider.dart';
 
 /// The list of a household scoped collection that a controller shows.
 ///
 /// It watches the collection of the active household, keeps the newest list,
-/// and hands it to the controller's state. When the watch is denied in a
-/// household the user left, it switches to the own household and starts
-/// again. Each start begins a new [generation]; lists and errors of an
+/// and hands it to the controller's state. An error of the watch, a refused
+/// read included, is a normal load error: the feed never switches the
+/// household. Each start begins a new [generation]; lists and errors of an
 /// earlier one are ignored.
 ///
-/// It is a part of its controller and gets that controller's ref, as the
-/// household access recovery helpers next to it do. It holds no state of
-/// its own beyond the watch and the newest list.
+/// It is a part of its controller and gets that controller's ref. It holds
+/// no state of its own beyond the watch and the newest list.
 class HouseholdScopedListFeed<T> {
   /// Creates the feed for the controller behind ref; watch reaches the
   /// collection of the active household.
-  new({
-    required this._ref,
-    required this._watch,
-    required this._setState,
-    required this._logName,
-    required this._recoveryMessage,
-  });
+  new({required this._ref, required this._watch, required this._setState});
 
   /// The controller's ref of its current build; Riverpod makes a new one
   /// for each build.
   final Ref Function() _ref;
   final Stream<List<T>> Function() _watch;
   final void Function(AsyncValue<List<T>> state) _setState;
-  final String _logName;
-  final String _recoveryMessage;
 
   StreamSubscription<List<T>>? _subscription;
-  String? _householdId;
-  bool _isRecovering = false;
   List<T>? _items;
   Completer<List<T>>? _pendingFirst;
 
@@ -71,7 +55,6 @@ class HouseholdScopedListFeed<T> {
       replaced.complete(first.future);
     }
     _pendingFirst = first;
-    _householdId = _ref().read(activeHouseholdIdProvider);
     final started = ++_generation;
     final stream = _watch();
     // The generation drops what the old watch still delivers, so its
@@ -98,16 +81,7 @@ class HouseholdScopedListFeed<T> {
           return;
         }
         if (!first.isCompleted) {
-          if (_shouldRecover(error)) {
-            first.complete(<T>[]);
-            unawaited(_recover(showLoading: false));
-            return;
-          }
           first.completeError(error, stackTrace);
-          return;
-        }
-        if (_shouldRecover(error)) {
-          unawaited(_recover());
           return;
         }
         if (_ref().mounted) {
@@ -132,47 +106,5 @@ class HouseholdScopedListFeed<T> {
     final cancelled = _subscription?.cancel();
     _subscription = null;
     await cancelled;
-  }
-
-  bool _shouldRecover(Object error) {
-    final shouldRecover = shouldRecoverControllerHouseholdAccess(
-      ref: _ref(),
-      error: error,
-      isRecoveringHouseholdAccess: _isRecovering,
-      currentHouseholdDataOwnerUserId: _householdId,
-    );
-    if (error is FirebaseException && error.code == 'permission-denied') {
-      _logScope(
-        'Permission denied while watching. '
-        'shouldRecover=$shouldRecover',
-      );
-    }
-    return shouldRecover;
-  }
-
-  Future<void> _recover({bool showLoading = true}) {
-    return recoverControllerHouseholdAccess<T>(
-      ref: _ref(),
-      isRecoveringHouseholdAccess: _isRecovering,
-      setIsRecoveringHouseholdAccess: ({required value}) {
-        _isRecovering = value;
-      },
-      setState: _setState,
-      restartHouseholdScopedSubscription: start,
-      currentHouseholdDataOwnerUserId: _householdId,
-      householdAccessRecoveryLogName: _logName,
-      householdAccessRecoveryMessage: _recoveryMessage,
-      showLoading: showLoading,
-      onSkippedHouseholdAccessRecovery: () =>
-          _logScope('Access recovery had no owner swap candidate.'),
-    );
-  }
-
-  void _logScope(String message) {
-    final scope = householdScopeDebugDetails(
-      _ref(),
-      controllerHouseholdId: _householdId,
-    );
-    log('$message $scope', name: _logName);
   }
 }

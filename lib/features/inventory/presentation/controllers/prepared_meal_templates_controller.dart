@@ -69,10 +69,6 @@ class PreparedMealTemplatesController
         .watchAll()
         .map(_sortTemplates),
     setState: (next) => state = next,
-    logName: _preparedMealTemplatesControllerLogName,
-    recoveryMessage:
-        'Rebuilding prepared meal template stream after household access '
-        'changed.',
   );
 
   @override
@@ -82,8 +78,7 @@ class PreparedMealTemplatesController
       ..watch(preparedMealTemplateRepositoryProvider)
       ..onDispose(() {
         unawaited(_feed.close());
-      })
-      ..watch(activeHouseholdIdProvider);
+      });
     return _feed.start();
   }
 

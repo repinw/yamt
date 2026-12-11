@@ -12,7 +12,7 @@ part of 'prepared_meals.dart';
 /// the list, in the Vorrat and in other features, reads this provider; one
 /// retry is one `ref.invalidate(preparedMealsProvider)`.
 ///
-/// It watches the active household with its access recovery and starts the
+/// It watches the active household and starts the
 /// old meal snapshots migration with the first list. `PreparedMealsController`
 /// writes; the stream brings what it wrote.
 
@@ -23,7 +23,7 @@ final preparedMealsProvider = PreparedMealsProvider._();
 /// the list, in the Vorrat and in other features, reads this provider; one
 /// retry is one `ref.invalidate(preparedMealsProvider)`.
 ///
-/// It watches the active household with its access recovery and starts the
+/// It watches the active household and starts the
 /// old meal snapshots migration with the first list. `PreparedMealsController`
 /// writes; the stream brings what it wrote.
 final class PreparedMealsProvider
@@ -32,7 +32,7 @@ final class PreparedMealsProvider
   /// the list, in the Vorrat and in other features, reads this provider; one
   /// retry is one `ref.invalidate(preparedMealsProvider)`.
   ///
-  /// It watches the active household with its access recovery and starts the
+  /// It watches the active household and starts the
   /// old meal snapshots migration with the first list. `PreparedMealsController`
   /// writes; the stream brings what it wrote.
   PreparedMealsProvider._()
@@ -54,13 +54,13 @@ final class PreparedMealsProvider
   PreparedMeals create() => PreparedMeals();
 }
 
-String _$preparedMealsHash() => r'a374b9d289bac3189d8a2e66a5102cddc76d5253';
+String _$preparedMealsHash() => r'b4b90f72e19b0f2db0d7812343b13c7ffb492c85';
 
 /// The one live list of the Vorrat meals of the household. Every reader of
 /// the list, in the Vorrat and in other features, reads this provider; one
 /// retry is one `ref.invalidate(preparedMealsProvider)`.
 ///
-/// It watches the active household with its access recovery and starts the
+/// It watches the active household and starts the
 /// old meal snapshots migration with the first list. `PreparedMealsController`
 /// writes; the stream brings what it wrote.
 

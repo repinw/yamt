@@ -107,96 +107,20 @@ final class OwnHouseholdIdProvider
 
 String _$ownHouseholdIdHash() => r'd939753bd2b9535b5c0abb0e68ce21d8f53d2ea7';
 
-/// Switches household scoped data to the own household when the active one
-/// denies access, until the profile names the own household again.
-
-@ProviderFor(HouseholdDataOwnerRecovery)
-final householdDataOwnerRecoveryProvider =
-    HouseholdDataOwnerRecoveryProvider._();
-
-/// Switches household scoped data to the own household when the active one
-/// denies access, until the profile names the own household again.
-final class HouseholdDataOwnerRecoveryProvider
-    extends
-        $NotifierProvider<
-          HouseholdDataOwnerRecovery,
-          HouseholdDataOwnerRecoveryState?
-        > {
-  /// Switches household scoped data to the own household when the active one
-  /// denies access, until the profile names the own household again.
-  HouseholdDataOwnerRecoveryProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'householdDataOwnerRecoveryProvider',
-        isAutoDispose: true,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$householdDataOwnerRecoveryHash();
-
-  @$internal
-  @override
-  HouseholdDataOwnerRecovery create() => HouseholdDataOwnerRecovery();
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(HouseholdDataOwnerRecoveryState? value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<HouseholdDataOwnerRecoveryState?>(
-        value,
-      ),
-    );
-  }
-}
-
-String _$householdDataOwnerRecoveryHash() =>
-    r'84692e5670e7dbe96bb829a0816efab6b479ec2c';
-
-/// Switches household scoped data to the own household when the active one
-/// denies access, until the profile names the own household again.
-
-abstract class _$HouseholdDataOwnerRecovery
-    extends $Notifier<HouseholdDataOwnerRecoveryState?> {
-  HouseholdDataOwnerRecoveryState? build();
-  @$mustCallSuper
-  @override
-  WhenComplete runBuild() {
-    final ref =
-        this.ref
-            as $Ref<
-              HouseholdDataOwnerRecoveryState?,
-              HouseholdDataOwnerRecoveryState?
-            >;
-    final element =
-        ref.element
-            as $ClassProviderElement<
-              AnyNotifier<
-                HouseholdDataOwnerRecoveryState?,
-                HouseholdDataOwnerRecoveryState?
-              >,
-              HouseholdDataOwnerRecoveryState?,
-              Object?,
-              Object?
-            >;
-    return element.handleCreate(ref, build);
-  }
-}
-
-/// The id of the household whose data the user sees now.
+/// The id of the household whose data the user sees now: the one that the
+/// profile names, or `null` while there is none.
 
 @ProviderFor(activeHouseholdId)
 final activeHouseholdIdProvider = ActiveHouseholdIdProvider._();
 
-/// The id of the household whose data the user sees now.
+/// The id of the household whose data the user sees now: the one that the
+/// profile names, or `null` while there is none.
 
 final class ActiveHouseholdIdProvider
     extends $FunctionalProvider<String?, String?, String?>
     with $Provider<String?> {
-  /// The id of the household whose data the user sees now.
+  /// The id of the household whose data the user sees now: the one that the
+  /// profile names, or `null` while there is none.
   ActiveHouseholdIdProvider._()
     : super(
         from: null,
@@ -230,4 +154,4 @@ final class ActiveHouseholdIdProvider
   }
 }
 
-String _$activeHouseholdIdHash() => r'71226b8a5d77b7d918d114c70c33c66e11117af5';
+String _$activeHouseholdIdHash() => r'ad94adb0ceae6ae983bf1fc355cb4a1fbe51c8d5';

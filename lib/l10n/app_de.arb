@@ -2362,6 +2362,8 @@
   "householdDeleteTitle": "Haushalt löschen?",
   "householdDeleteMessage": "Du bist das letzte Mitglied. Wenn du gehst, wird dieser Haushalt mit allen Sachen gelöscht.",
   "householdDeleteAction": "Verlassen und löschen",
+  "householdAccessLostTitle": "Nicht mehr im Haushalt",
+  "householdAccessLostBody": "Du hast keinen Zugang mehr zum geteilten Haushalt. Wir zeigen dir wieder deinen eigenen Haushalt.",
   "settingsAboutTitle": "Über die App",
   "settingsAboutSubtitle": "App-Version und Informationen",
   "settingsHomeWidgetVerboseModeTitle": "Ausführliches Homescreen-Widget",

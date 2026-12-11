@@ -37,9 +37,6 @@ class KitchenUtensilsController extends _$KitchenUtensilsController {
         .watchAll()
         .map(sortKitchenUtensils),
     setState: (next) => state = next,
-    logName: _kitchenUtensilsControllerLogName,
-    recoveryMessage:
-        'Rebuilding kitchen utensil stream after household access changed.',
   );
 
   @override
@@ -49,8 +46,7 @@ class KitchenUtensilsController extends _$KitchenUtensilsController {
       ..watch(kitchenUtensilRepositoryProvider)
       ..onDispose(() {
         unawaited(_feed.close());
-      })
-      ..watch(activeHouseholdIdProvider);
+      });
     return _feed.start();
   }
 
