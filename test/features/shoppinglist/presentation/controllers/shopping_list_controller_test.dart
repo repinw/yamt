@@ -268,18 +268,27 @@ void main() {
     );
   });
 
-  test('addItem keeps separate rows for different brands', () async {
-    final repository = FakeShoppingListRepository();
-    final container = await _createContainer(repository);
-    final controller = container.read(shoppingListControllerProvider.notifier);
+  test(
+    'K87: addItem with another brand raises the one row of the name',
+    () async {
+      final repository = FakeShoppingListRepository();
+      final container = await _createContainer(repository);
+      final controller = container.read(
+        shoppingListControllerProvider.notifier,
+      );
 
-    await controller.addItem(name: 'Milk', brand: 'Acme');
-    await controller.addItem(name: 'Milk', brand: 'BioFarm');
-    await _waitForItems(container, (items) => items.length == 2);
+      await controller.addItem(name: 'Milk', brand: 'Acme');
+      await controller.addItem(name: 'Milk', brand: 'BioFarm');
+      await _waitForItems(container, (items) => items.single.quantity == 2);
 
-    final items = container.read(shoppingListControllerProvider).asData?.value;
-    expect(items, hasLength(2));
-  });
+      final items = container
+          .read(shoppingListControllerProvider)
+          .asData
+          ?.value;
+      expect(items, hasLength(1));
+      expect(items?.single.brand, 'Acme');
+    },
+  );
 
   test('addItem treats whitespace brand as empty and merges rows', () async {
     final repository = FakeShoppingListRepository();

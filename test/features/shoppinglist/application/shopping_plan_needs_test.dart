@@ -43,7 +43,7 @@ void main() {
         _need('Milk', tuesday, MealType.breakfast),
         _need('Skyr', thursday, MealType.breakfast),
       ],
-      {(normalizedName: 'milk', normalizedBrand: '')},
+      {'milk'},
     );
 
     expect(groups.single.needs.single.name, 'Skyr');

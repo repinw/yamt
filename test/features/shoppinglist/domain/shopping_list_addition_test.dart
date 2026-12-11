@@ -34,7 +34,114 @@ ShoppingListItem _addTwoTo(ShoppingListItem current) => _addition
     )
     .single;
 
+ShoppingListItem _named(String id, {String? brand, bool isDone = false}) =>
+    ShoppingListItem(
+      id: id,
+      name: 'Milch',
+      brand: brand,
+      normalizedName: 'milch',
+      normalizedBrand: brand?.toLowerCase() ?? '',
+      quantity: 1,
+      estimatedUnitPrice: 0,
+      isDone: isDone,
+    );
+
+Map<String, int> _addMilch(List<ShoppingListItem> items, {String? brand}) => {
+  for (final item in _addition.mergeAddedItem(
+    previousItems: items,
+    input: _addition.parseAddItemInput(
+      name: 'Milch',
+      brand: brand,
+      quantity: 1,
+      estimatedUnitPrice: 0,
+    )!,
+    generatedId: 'new',
+  ))
+    item.id: item.quantity,
+};
+
 void main() {
+  test('among entries of the name, one still to buy is raised, not a '
+      'ticked-off one', () {
+    final result = _addMilch([
+      _named('done', isDone: true),
+      _named('open', brand: 'Alpro'),
+    ]);
+
+    expect(result, {'done': 1, 'open': 2});
+  });
+
+  test('when only ticked-off entries of the name exist, the first of the '
+      'same brand comes back (K87)', () {
+    final result = _addMilch([
+      _named('a', isDone: true),
+      _named('b', isDone: true),
+    ]);
+
+    expect(result, {'a': 1, 'b': 1});
+    expect(
+      _addMilch([
+        _named('a', brand: 'Alpro', isDone: true),
+        _named('b', isDone: true),
+      ]),
+      {'a': 1, 'b': 1},
+    );
+  });
+
+  test('only a ticked-off entry of another brand: a new entry with the added '
+      'brand, the old one untouched (K87)', () {
+    final items = [_named('old', brand: 'Alpro', isDone: true)];
+    final result = _addition.mergeAddedItem(
+      previousItems: items,
+      input: _addition.parseAddItemInput(
+        name: 'Milch',
+        brand: 'Weihenstephan',
+        quantity: 1,
+        estimatedUnitPrice: 0,
+      )!,
+      generatedId: 'new',
+    );
+
+    expect(result.length, 2);
+    expect(result.first, items.first);
+    expect(result.last.id, 'new');
+    expect(result.last.brand, 'Weihenstephan');
+    expect(result.last.isDone, isFalse);
+  });
+
+  test('another brand raises the open entry, which keeps its own price; '
+      'equal brands take the added price (K87)', () {
+    ShoppingListItem add(String? brand) => _addition
+        .mergeAddedItem(
+          previousItems: [
+            _named('open', brand: 'Alpro').copyWith(estimatedUnitPrice: 1.5),
+          ],
+          input: _addition.parseAddItemInput(
+            name: 'Milch',
+            brand: brand,
+            quantity: 1,
+            estimatedUnitPrice: 2.5,
+          )!,
+          generatedId: 'new',
+        )
+        .single;
+
+    final other = add('Weihenstephan');
+    expect(
+      (other.id, other.quantity, other.estimatedUnitPrice),
+      ('open', 2, 1.5),
+    );
+    final same = add('alpro');
+    expect((same.id, same.quantity, same.estimatedUnitPrice), ('open', 2, 2.5));
+  });
+
+  test('among open entries the same brand wins, else the first', () {
+    final items = [_named('first'), _named('second', brand: 'Alpro')];
+
+    expect(_addMilch(items, brand: 'alpro'), {'first': 1, 'second': 2});
+    expect(_addMilch(items, brand: 'Andere'), {'first': 2, 'second': 1});
+  });
+
   test('adding to an entry that is still to buy puts the quantity on top', () {
     final merged = _addTwoTo(_milk(quantity: 3));
 

@@ -66,6 +66,34 @@ void main() {
     expect(saved(repository), [('Mehl', '200 g', 2)]);
   });
 
+  test('asking twice for the same source does not double, also with two open '
+      'entries of the name in other brands (K58)', () async {
+    final repository = FakeShoppingListRepository(
+      initialItems: [
+        _entry('Milch')
+            .copyWith(id: 'alpro', brand: 'Alpro', normalizedBrand: 'alpro'),
+        _entry('Milch').copyWith(
+          id: 'wei',
+          brand: 'Weihenstephan',
+          normalizedBrand: 'weihenstephan',
+        ),
+      ],
+    );
+    addTearDown(repository.dispose);
+    final service = ShoppingListNamesService(
+      repository,
+      ShoppingListWriter(repository),
+    );
+
+    await service.addMissingLines([(text: 'Milch', pieces: null)], source: 'r');
+    await service.addMissingLines([(text: 'Milch', pieces: null)], source: 'r');
+
+    expect(
+      {for (final item in repository.savedItems) item.id: item.quantity},
+      {'alpro': 2, 'wei': 1},
+    );
+  });
+
   test('a hand-added entry takes the recipe line in (K58)', () async {
     final repository = FakeShoppingListRepository(
       initialItems: [_entry('Zwiebeln', quantity: 2)],
