@@ -1,8 +1,11 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
@@ -150,6 +153,8 @@ Future<VorratAcceptance> pumpVorrat(
   required List<InventoryItem> items,
   required String openItemId,
   List<ShoppingListItem> shoppingItems = const [],
+  List<Override> extraOverrides = const [],
+  bool withRouter = false,
 }) async {
   final vorrat = FakeInventoryItemRepository(items);
   final shopping = FakeShoppingListRepository(initialItems: shoppingItems);
@@ -172,6 +177,7 @@ Future<VorratAcceptance> pumpVorrat(
       shoppingShelfChoiceRepositoryProvider.overrideWithValue(shelves),
       appPreferencesProvider.overrideWithValue(MemoryAppPreferences()),
       clockProvider.overrideWithValue(() => acceptanceNow),
+      ...extraOverrides,
     ],
   );
   addTearDown(container.dispose);
@@ -180,29 +186,47 @@ Future<VorratAcceptance> pumpVorrat(
   addTearDown(shopping.dispose);
   // The app keeps the Vorrat warm, so its writes outlive a tap.
   container.listen(inventoryItemsControllerProvider, (_, _) {});
+  final home = Consumer(
+    builder: (context, ref, _) => Scaffold(
+      body: Center(
+        child: FilledButton(
+          key: _openKey,
+          onPressed: () => InventoryItemHubFlow.open(
+            context: context,
+            ref: ref,
+            item: items.firstWhere((item) => item.id == openItemId),
+          ),
+          child: const Text('open'),
+        ),
+      ),
+    ),
+  );
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
-      child: MaterialApp(
-        locale: const Locale('de'),
-        localizationsDelegates: appLocalizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Consumer(
-          builder: (context, ref, _) => Scaffold(
-            body: Center(
-              child: FilledButton(
-                key: _openKey,
-                onPressed: () => InventoryItemHubFlow.open(
-                  context: context,
-                  ref: ref,
-                  item: items.firstWhere((item) => item.id == openItemId),
-                ),
-                child: const Text('open'),
+      child: withRouter
+          ? MaterialApp.router(
+              locale: const Locale('de'),
+              localizationsDelegates: appLocalizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              routerConfig: GoRouter(
+                routes: [
+                  GoRoute(path: '/', builder: (_, _) => home),
+                  GoRoute(
+                    path: AppRoutes.homeProductSearchHub,
+                    builder: (_, _) => const Scaffold(
+                      body: Text('acceptance_product_search_hub'),
+                    ),
+                  ),
+                ],
               ),
+            )
+          : MaterialApp(
+              locale: const Locale('de'),
+              localizationsDelegates: appLocalizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: home,
             ),
-          ),
-        ),
-      ),
     ),
   );
   await settle(tester);
@@ -217,6 +241,17 @@ Future<void> settle(WidgetTester tester) async {
   for (var i = 0; i < 8; i++) {
     await tester.pump(const Duration(milliseconds: 400));
   }
+}
+
+/// Opens the item and taps "Produkt ersetzen" on its eat page.
+Future<void> openReplacePicker(WidgetTester tester) async {
+  await tester.tap(find.byKey(_openKey));
+  await settle(tester);
+  final replace = find.byKey(const Key('eat_item_action_replace'));
+  expect(replace, findsOneWidget, reason: 'the eat page offers the swap');
+  await tester.ensureVisible(replace);
+  await tester.tap(replace);
+  await settle(tester);
 }
 
 /// Opens the item, picks [grams] to eat and taps "Ins Tagebuch".
