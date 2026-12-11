@@ -56,6 +56,7 @@ void main() {
       writer: writer,
       savesAtStart: savesAtStart,
       snapshot: snapshot,
+      mayStore: () => true,
       now: now,
       mayRewrite: true,
       privateUnreadable: false,
@@ -76,6 +77,7 @@ void main() {
       writer: writer,
       savesAtStart: writer.saves,
       snapshot: snapshot,
+      mayStore: () => true,
       now: now,
       mayRewrite: false,
       privateUnreadable: false,
@@ -95,6 +97,7 @@ void main() {
       writer: writer,
       savesAtStart: savesAtStart,
       snapshot: snapshot,
+      mayStore: () => true,
       now: now,
       mayRewrite: true,
       privateUnreadable: true,
@@ -112,11 +115,58 @@ void main() {
       writer: writer,
       savesAtStart: writer.saves,
       snapshot: snapshot,
+      mayStore: () => true,
       now: now,
       mayRewrite: true,
       privateUnreadable: false,
     );
 
     expect(result, same(snapshot));
+  });
+
+  test('K88: renewal that may not store leaves the list and returns the '
+      'snapshot', () async {
+    final snapshot = [_item('Milch')];
+
+    final result = await renewStoredShoppingList(
+      writer: writer,
+      savesAtStart: writer.saves,
+      snapshot: snapshot,
+      mayStore: () => false,
+      now: now,
+      mayRewrite: true,
+      privateUnreadable: false,
+    );
+
+    expect(result, same(snapshot));
+    expect(writer.saves, 0);
+    expect(repository.savedItems, isEmpty);
+  });
+
+  test('K88: renewal whose start turns stale while it waits in the writer '
+      'queue stores nothing', () async {
+    final snapshot = [_item('Milch')];
+    var current = true;
+    final gate = Completer<void>();
+    final ahead = writer.run((save) => gate.future);
+
+    final renewed = renewStoredShoppingList(
+      writer: writer,
+      savesAtStart: writer.saves,
+      snapshot: snapshot,
+      mayStore: () => current,
+      now: now,
+      mayRewrite: true,
+      privateUnreadable: false,
+    );
+    await pumpEventQueue();
+    current = false;
+    gate.complete();
+    await ahead;
+    final result = await renewed;
+
+    expect(result, same(snapshot));
+    expect(writer.saves, 0);
+    expect(repository.savedItems, isEmpty);
   });
 }
