@@ -19,13 +19,8 @@ final activeShoppingListItemKeysProvider =
 /// shopping entries there.
 
 final class ActiveShoppingListItemKeysProvider
-    extends
-        $FunctionalProvider<
-          Set<ShoppingListItemMatchKey>,
-          Set<ShoppingListItemMatchKey>,
-          Set<ShoppingListItemMatchKey>
-        >
-    with $Provider<Set<ShoppingListItemMatchKey>> {
+    extends $FunctionalProvider<Set<String>, Set<String>, Set<String>>
+    with $Provider<Set<String>> {
   /// Active product keys of the household list, for integrations that add
   /// shopping entries there.
   ActiveShoppingListItemKeysProvider._()
@@ -44,28 +39,25 @@ final class ActiveShoppingListItemKeysProvider
 
   @$internal
   @override
-  $ProviderElement<Set<ShoppingListItemMatchKey>> $createElement(
-    $ProviderPointer pointer,
-  ) => $ProviderElement(pointer);
+  $ProviderElement<Set<String>> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
 
   @override
-  Set<ShoppingListItemMatchKey> create(Ref ref) {
+  Set<String> create(Ref ref) {
     return activeShoppingListItemKeys(ref);
   }
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(Set<ShoppingListItemMatchKey> value) {
+  Override overrideWithValue(Set<String> value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<Set<ShoppingListItemMatchKey>>(
-        value,
-      ),
+      providerOverride: $SyncValueProvider<Set<String>>(value),
     );
   }
 }
 
 String _$activeShoppingListItemKeysHash() =>
-    r'525eae5aba27cd8ad7b6a6e78432b7a02c5d7c15';
+    r'ce9e7a229827c8277773900ebfbc24f481338253';
 
 /// Whether an external product is already on the list.
 

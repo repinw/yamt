@@ -27,19 +27,18 @@ class ShoppingListNamesService {
 
   /// The products on the list now, read fresh, so it works also when no
   /// page shows the list.
-  Future<Set<ShoppingListItemMatchKey>> listedKeys() async =>
+  Future<Set<String>> listedKeys() async =>
       computeActiveShoppingListItemKeys(await _repository.readAll());
 
-  /// Whether the product [name] of [brand] is on the household list and
-  /// still to buy. An entry without a brand covers every brand of its name.
-  Future<bool> isListed(String name, String? brand) async =>
-      isSuggestionAlreadyListed([
-        for (final item in await _repository.readAll())
-          if (!item.isPrivate) item,
-      ], ShoppingSuggestion(name: name, brand: brand));
+  /// Whether the product [name] is on the household list and still to buy,
+  /// in any brand.
+  Future<bool> isListed(String name) async => isSuggestionAlreadyListed([
+    for (final item in await _repository.readAll())
+      if (!item.isPrivate) item,
+  ], ShoppingSuggestion(name: name));
 
   /// Puts one of the product called [name] on the list, as it is written.
-  /// Joins an entry of the same name and brand that is still to buy. Throws
+  /// Joins an entry of the same name, whatever its brand. Throws
   /// when the list cannot be read or written.
   Future<void> add(String name, {String? brand}) async {
     final input = _addition.parseAddItemInput(
@@ -82,10 +81,10 @@ class ShoppingListNamesService {
     String? source,
   }) async {
     await _writer.edit((items) {
-      final open = {
+      final open = [
         for (final item in items)
-          if (item.isOpen && !item.isPrivate) item.normalizedName: item,
-      };
+          if (item.isOpen && !item.isPrivate) item,
+      ];
       final inputs = [for (final line in lines) ?_input(line, open, source)];
       if (inputs.isEmpty) return null;
       return inputs.fold<List<ShoppingListItem>>(
@@ -101,19 +100,23 @@ class ShoppingListNamesService {
 
   ShoppingListAddInput? _input(
     ShoppingRecipeLine recipeLine,
-    Map<String, ShoppingListItem> open,
+    List<ShoppingListItem> open,
     String? source,
   ) {
-    // Looks up by name only: this is a skip for lines the same source added,
-    // not an "is listed" rule, so it stays outside `shoppingEntryMatches`.
     final line = splitShoppingLine(recipeLine.text);
     final name = shoppingCatalogNameOf(line.name);
-    final listed = open[name.toLowerCase()];
-    final note = line.note;
-    if (listed != null && listed.sources.contains(source)) return null;
+    // By name only: this is a skip for lines the same source added, not an
+    // "is listed" rule, so it stays outside `shoppingEntryMatches`. Any open
+    // entry of the name counts, as the add may have raised another one.
+    final asked = open.any(
+      (item) =>
+          item.normalizedName == name.toLowerCase() &&
+          item.sources.contains(source),
+    );
+    if (asked) return null;
     return _addition.parseAddItemInput(
       name: name,
-      note: note,
+      note: line.note,
       quantity: recipeLine.pieces ?? line.quantity,
       estimatedUnitPrice: 0,
       source: source,
