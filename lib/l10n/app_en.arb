@@ -3351,6 +3351,10 @@
   "receiptReviewSuggestedAlternatives": "Suggested alternatives:",
   "receiptReviewSelectCandidateAction": "Select",
   "receiptReviewNoProductAssigned": "No product assigned",
+  "receiptReviewSuggestionsUnavailable": "Suggestions could not be loaded.",
+  "@receiptReviewSuggestionsUnavailable": {
+    "description": "Hint on a receipt line whose suggestion sources failed to load."
+  },
   "receiptReviewClearProductMatchTooltip": "Clear assignment",
   "receiptReviewSwitchProductAction": "Switch product",
   "receiptReviewSearchProductAction": "Search product",

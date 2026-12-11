@@ -26,6 +26,7 @@ _ReceiptLineItem _$ReceiptLineItemFromJson(Map<String, dynamic> json) {
       'status',
       'isPrefilled',
       'candidates',
+      'suggestionsUnavailable',
     ],
   );
   return _ReceiptLineItem(
@@ -56,6 +57,7 @@ _ReceiptLineItem _$ReceiptLineItemFromJson(Map<String, dynamic> json) {
             ?.map((e) => ProductCandidate.fromJson(e as Map<String, dynamic>))
             .toList() ??
         const <ProductCandidate>[],
+    suggestionsUnavailable: json['suggestionsUnavailable'] as bool? ?? false,
   );
 }
 
@@ -78,6 +80,7 @@ Map<String, dynamic> _$ReceiptLineItemToJson(_ReceiptLineItem instance) =>
       'matchedProduct': instance.matchedProduct,
       'isPrefilled': instance.isPrefilled,
       'candidates': instance.candidates,
+      'suggestionsUnavailable': instance.suggestionsUnavailable,
     };
 
 const _$ReceiptItemStatusEnumMap = {

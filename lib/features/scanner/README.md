@@ -153,6 +153,7 @@ Other features may consume these scanner entry points:
 - Candidates come in four groups: own exact alias, others' exact alias, server hits in server order, own and catalog hits. There is no shared score across the groups.
 - A suggestion the cook did not touch writes no alias and sends no selection feedback. A pre-filled line the cook did not touch writes no alias again.
 - The receipt search sends the printed line as `raw` and the AI's readable name as `name`, when it differs.
+- A line that got no suggestion because the catalog or the product search failed shows the hint "Vorschläge konnten nicht geladen werden." (B10). The scan flow sets `ReceiptLineItem.suggestionsUnavailable` from `ReceiptProductResolver.resolveBatch` (`unavailableItemIds`), and the draft keeps it.
 
 ## Migration Notes
 

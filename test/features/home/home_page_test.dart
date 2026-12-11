@@ -175,7 +175,7 @@ class _DummyReceiptResolver implements ReceiptProductResolver {
     String? weight,
   }) => throw UnimplementedError();
   @override
-  Future<Map<String, List<ProductCandidate>>> resolveBatch({
+  Future<ReceiptBatchResolution> resolveBatch({
     required List<ReceiptLineItem> items,
     String? storeName,
   }) => throw UnimplementedError();

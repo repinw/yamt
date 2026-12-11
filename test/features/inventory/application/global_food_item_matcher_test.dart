@@ -387,6 +387,53 @@ void main() {
     expect(matcher.defaultSelectionNeedsReviewFor(candidates), isFalse);
   });
 
+  test('lookUpCandidates reports sourceFailed for a failing catalog', () async {
+    final matcher = GlobalFoodItemMatcher(
+      globalFoodItemRepository: _FakeGlobalFoodItemRepository(fails: true),
+      offProductSearchRepository: _FakeOffProductSearchRepository(),
+    );
+
+    final lookup = await matcher.lookUpCandidates(
+      _inventoryItem(id: 'item-1', name: 'Whole Milk'),
+    );
+
+    expect(lookup.sourceFailed, isTrue);
+  });
+
+  test(
+    'lookUpCandidates reports sourceFailed for a failing product search',
+    () async {
+      final matcher = GlobalFoodItemMatcher(
+        globalFoodItemRepository: _FakeGlobalFoodItemRepository(),
+        offProductSearchRepository: _FakeOffProductSearchRepository(
+          fails: true,
+        ),
+      );
+
+      final lookup = await matcher.lookUpCandidates(
+        _inventoryItem(id: 'item-1', name: 'Whole Milk'),
+      );
+
+      expect(lookup.sourceFailed, isTrue);
+    },
+  );
+
+  test(
+    'lookUpCandidates does not report sourceFailed when both answer',
+    () async {
+      final matcher = GlobalFoodItemMatcher(
+        globalFoodItemRepository: _FakeGlobalFoodItemRepository(),
+        offProductSearchRepository: _FakeOffProductSearchRepository(),
+      );
+
+      final lookup = await matcher.lookUpCandidates(
+        _inventoryItem(id: 'item-1', name: 'Whole Milk'),
+      );
+
+      expect(lookup.sourceFailed, isFalse);
+    },
+  );
+
   test('findCandidates keeps OFF candidates when the catalog fails', () async {
     final matcher = GlobalFoodItemMatcher(
       globalFoodItemRepository: _FakeGlobalFoodItemRepository(fails: true),
@@ -1190,11 +1237,11 @@ void main() {
         _inventoryItem(id: 'item-2', name: 'Bread'),
       ]);
 
-      expect(results['item-1']?.single.item.id, 'off-1');
-      expect(results['item-2']?.single.item.id, 'off-2');
+      expect(results['item-1']?.candidates.single.item.id, 'off-1');
+      expect(results['item-2']?.candidates.single.item.id, 'off-2');
       expect(
-        results['item-1']?.single.item.name,
-        isNot(results['item-2']?.single.item.name),
+        results['item-1']?.candidates.single.item.name,
+        isNot(results['item-2']?.candidates.single.item.name),
       );
       expect(repository.calls, hasLength(2));
     },

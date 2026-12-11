@@ -34,7 +34,12 @@ mixin _$ReceiptLineItem {
  ProductCandidate? get matchedProduct;/// Whether [matchedProduct] was pre-filled from the cook's own exact
 /// alias and the cook has not picked a product on this receipt since.
 @JsonKey(required: true, disallowNullValue: true) bool get isPrefilled;/// All product candidates for this line item, in listed order.
-@JsonKey(required: true, disallowNullValue: true) List<ProductCandidate> get candidates;
+@JsonKey(required: true, disallowNullValue: true) List<ProductCandidate> get candidates;/// Whether this line has no candidate because a source of suggestions
+/// failed.
+///
+/// Temporary compatibility, added in 3.12.0: drafts saved before 3.12.0
+/// lack the key. From 3.15.0 on the key is required like the others.
+@JsonKey(disallowNullValue: true) bool get suggestionsUnavailable;
 /// Create a copy of ReceiptLineItem
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -48,20 +53,20 @@ $ReceiptLineItemCopyWith<ReceiptLineItem> get copyWith => _$ReceiptLineItemCopyW
 @override
 bool operator ==(Object other) {
   final _this = this as ReceiptLineItem;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ReceiptLineItem&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.rawName, _this.rawName) || other.rawName == _this.rawName)&&(identical(other.totalPrice, _this.totalPrice) || other.totalPrice == _this.totalPrice)&&(identical(other.productName, _this.productName) || other.productName == _this.productName)&&(identical(other.discount, _this.discount) || other.discount == _this.discount)&&(identical(other.quantity, _this.quantity) || other.quantity == _this.quantity)&&(identical(other.unitPrice, _this.unitPrice) || other.unitPrice == _this.unitPrice)&&(identical(other.unit, _this.unit) || other.unit == _this.unit)&&(identical(other.rawCategory, _this.rawCategory) || other.rawCategory == _this.rawCategory)&&(identical(other.rawBrand, _this.rawBrand) || other.rawBrand == _this.rawBrand)&&(identical(other.packageWeight, _this.packageWeight) || other.packageWeight == _this.packageWeight)&&(identical(other.isDeposit, _this.isDeposit) || other.isDeposit == _this.isDeposit)&&(identical(other.isDiscount, _this.isDiscount) || other.isDiscount == _this.isDiscount)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.matchedProduct, _this.matchedProduct) || other.matchedProduct == _this.matchedProduct)&&(identical(other.isPrefilled, _this.isPrefilled) || other.isPrefilled == _this.isPrefilled)&&const DeepCollectionEquality().equals(other.candidates, _this.candidates));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ReceiptLineItem&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.rawName, _this.rawName) || other.rawName == _this.rawName)&&(identical(other.totalPrice, _this.totalPrice) || other.totalPrice == _this.totalPrice)&&(identical(other.productName, _this.productName) || other.productName == _this.productName)&&(identical(other.discount, _this.discount) || other.discount == _this.discount)&&(identical(other.quantity, _this.quantity) || other.quantity == _this.quantity)&&(identical(other.unitPrice, _this.unitPrice) || other.unitPrice == _this.unitPrice)&&(identical(other.unit, _this.unit) || other.unit == _this.unit)&&(identical(other.rawCategory, _this.rawCategory) || other.rawCategory == _this.rawCategory)&&(identical(other.rawBrand, _this.rawBrand) || other.rawBrand == _this.rawBrand)&&(identical(other.packageWeight, _this.packageWeight) || other.packageWeight == _this.packageWeight)&&(identical(other.isDeposit, _this.isDeposit) || other.isDeposit == _this.isDeposit)&&(identical(other.isDiscount, _this.isDiscount) || other.isDiscount == _this.isDiscount)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.matchedProduct, _this.matchedProduct) || other.matchedProduct == _this.matchedProduct)&&(identical(other.isPrefilled, _this.isPrefilled) || other.isPrefilled == _this.isPrefilled)&&const DeepCollectionEquality().equals(other.candidates, _this.candidates)&&(identical(other.suggestionsUnavailable, _this.suggestionsUnavailable) || other.suggestionsUnavailable == _this.suggestionsUnavailable));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ReceiptLineItem;
-  return Object.hash(runtimeType,_this.id,_this.rawName,_this.totalPrice,_this.productName,_this.discount,_this.quantity,_this.unitPrice,_this.unit,_this.rawCategory,_this.rawBrand,_this.packageWeight,_this.isDeposit,_this.isDiscount,_this.status,_this.matchedProduct,_this.isPrefilled,const DeepCollectionEquality().hash(_this.candidates));
+  return Object.hash(runtimeType,_this.id,_this.rawName,_this.totalPrice,_this.productName,_this.discount,_this.quantity,_this.unitPrice,_this.unit,_this.rawCategory,_this.rawBrand,_this.packageWeight,_this.isDeposit,_this.isDiscount,_this.status,_this.matchedProduct,_this.isPrefilled,const DeepCollectionEquality().hash(_this.candidates),_this.suggestionsUnavailable);
 }
 
 @override
 String toString() {
   final _this = this as ReceiptLineItem;
-  return 'ReceiptLineItem(id: ${_this.id}, rawName: ${_this.rawName}, totalPrice: ${_this.totalPrice}, productName: ${_this.productName}, discount: ${_this.discount}, quantity: ${_this.quantity}, unitPrice: ${_this.unitPrice}, unit: ${_this.unit}, rawCategory: ${_this.rawCategory}, rawBrand: ${_this.rawBrand}, packageWeight: ${_this.packageWeight}, isDeposit: ${_this.isDeposit}, isDiscount: ${_this.isDiscount}, status: ${_this.status}, matchedProduct: ${_this.matchedProduct}, isPrefilled: ${_this.isPrefilled}, candidates: ${_this.candidates})';
+  return 'ReceiptLineItem(id: ${_this.id}, rawName: ${_this.rawName}, totalPrice: ${_this.totalPrice}, productName: ${_this.productName}, discount: ${_this.discount}, quantity: ${_this.quantity}, unitPrice: ${_this.unitPrice}, unit: ${_this.unit}, rawCategory: ${_this.rawCategory}, rawBrand: ${_this.rawBrand}, packageWeight: ${_this.packageWeight}, isDeposit: ${_this.isDeposit}, isDiscount: ${_this.isDiscount}, status: ${_this.status}, matchedProduct: ${_this.matchedProduct}, isPrefilled: ${_this.isPrefilled}, candidates: ${_this.candidates}, suggestionsUnavailable: ${_this.suggestionsUnavailable})';
 }
 
 
@@ -72,7 +77,7 @@ abstract mixin class $ReceiptLineItemCopyWith<$Res>  {
   factory $ReceiptLineItemCopyWith(ReceiptLineItem value, $Res Function(ReceiptLineItem) _then) = _$ReceiptLineItemCopyWithImpl;
 @useResult
 $Res call({
- String id, String rawName, double totalPrice, String? productName,@JsonKey(required: true, disallowNullValue: true) double discount,@JsonKey(required: true, disallowNullValue: true) double quantity, double? unitPrice, String? unit, String? rawCategory, String? rawBrand, String? packageWeight,@JsonKey(required: true, disallowNullValue: true) bool isDeposit,@JsonKey(required: true, disallowNullValue: true) bool isDiscount,@JsonKey(required: true, disallowNullValue: true) ReceiptItemStatus status, ProductCandidate? matchedProduct,@JsonKey(required: true, disallowNullValue: true) bool isPrefilled,@JsonKey(required: true, disallowNullValue: true) List<ProductCandidate> candidates
+ String id, String rawName, double totalPrice, String? productName,@JsonKey(required: true, disallowNullValue: true) double discount,@JsonKey(required: true, disallowNullValue: true) double quantity, double? unitPrice, String? unit, String? rawCategory, String? rawBrand, String? packageWeight,@JsonKey(required: true, disallowNullValue: true) bool isDeposit,@JsonKey(required: true, disallowNullValue: true) bool isDiscount,@JsonKey(required: true, disallowNullValue: true) ReceiptItemStatus status, ProductCandidate? matchedProduct,@JsonKey(required: true, disallowNullValue: true) bool isPrefilled,@JsonKey(required: true, disallowNullValue: true) List<ProductCandidate> candidates,@JsonKey(disallowNullValue: true) bool suggestionsUnavailable
 });
 
 
@@ -89,7 +94,7 @@ class _$ReceiptLineItemCopyWithImpl<$Res>
 
 /// Create a copy of ReceiptLineItem
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? rawName = null,Object? totalPrice = null,Object? productName = freezed,Object? discount = null,Object? quantity = null,Object? unitPrice = freezed,Object? unit = freezed,Object? rawCategory = freezed,Object? rawBrand = freezed,Object? packageWeight = freezed,Object? isDeposit = null,Object? isDiscount = null,Object? status = null,Object? matchedProduct = freezed,Object? isPrefilled = null,Object? candidates = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? rawName = null,Object? totalPrice = null,Object? productName = freezed,Object? discount = null,Object? quantity = null,Object? unitPrice = freezed,Object? unit = freezed,Object? rawCategory = freezed,Object? rawBrand = freezed,Object? packageWeight = freezed,Object? isDeposit = null,Object? isDiscount = null,Object? status = null,Object? matchedProduct = freezed,Object? isPrefilled = null,Object? candidates = null,Object? suggestionsUnavailable = null,}) {
   return _then(ReceiptLineItem(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,rawName: null == rawName ? _self.rawName : rawName // ignore: cast_nullable_to_non_nullable
@@ -108,7 +113,8 @@ as bool,status: null == status ? _self.status : status // ignore: cast_nullable_
 as ReceiptItemStatus,matchedProduct: freezed == matchedProduct ? _self.matchedProduct : matchedProduct // ignore: cast_nullable_to_non_nullable
 as ProductCandidate?,isPrefilled: null == isPrefilled ? _self.isPrefilled : isPrefilled // ignore: cast_nullable_to_non_nullable
 as bool,candidates: null == candidates ? _self.candidates : candidates // ignore: cast_nullable_to_non_nullable
-as List<ProductCandidate>,
+as List<ProductCandidate>,suggestionsUnavailable: null == suggestionsUnavailable ? _self.suggestionsUnavailable : suggestionsUnavailable // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 /// Create a copy of ReceiptLineItem
@@ -205,10 +211,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String rawName,  double totalPrice,  String? productName, @JsonKey(required: true, disallowNullValue: true)  double discount, @JsonKey(required: true, disallowNullValue: true)  double quantity,  double? unitPrice,  String? unit,  String? rawCategory,  String? rawBrand,  String? packageWeight, @JsonKey(required: true, disallowNullValue: true)  bool isDeposit, @JsonKey(required: true, disallowNullValue: true)  bool isDiscount, @JsonKey(required: true, disallowNullValue: true)  ReceiptItemStatus status,  ProductCandidate? matchedProduct, @JsonKey(required: true, disallowNullValue: true)  bool isPrefilled, @JsonKey(required: true, disallowNullValue: true)  List<ProductCandidate> candidates)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String rawName,  double totalPrice,  String? productName, @JsonKey(required: true, disallowNullValue: true)  double discount, @JsonKey(required: true, disallowNullValue: true)  double quantity,  double? unitPrice,  String? unit,  String? rawCategory,  String? rawBrand,  String? packageWeight, @JsonKey(required: true, disallowNullValue: true)  bool isDeposit, @JsonKey(required: true, disallowNullValue: true)  bool isDiscount, @JsonKey(required: true, disallowNullValue: true)  ReceiptItemStatus status,  ProductCandidate? matchedProduct, @JsonKey(required: true, disallowNullValue: true)  bool isPrefilled, @JsonKey(required: true, disallowNullValue: true)  List<ProductCandidate> candidates, @JsonKey(disallowNullValue: true)  bool suggestionsUnavailable)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ReceiptLineItem() when $default != null:
-return $default(_that.id,_that.rawName,_that.totalPrice,_that.productName,_that.discount,_that.quantity,_that.unitPrice,_that.unit,_that.rawCategory,_that.rawBrand,_that.packageWeight,_that.isDeposit,_that.isDiscount,_that.status,_that.matchedProduct,_that.isPrefilled,_that.candidates);case _:
+return $default(_that.id,_that.rawName,_that.totalPrice,_that.productName,_that.discount,_that.quantity,_that.unitPrice,_that.unit,_that.rawCategory,_that.rawBrand,_that.packageWeight,_that.isDeposit,_that.isDiscount,_that.status,_that.matchedProduct,_that.isPrefilled,_that.candidates,_that.suggestionsUnavailable);case _:
   return orElse();
 
 }
@@ -226,10 +232,10 @@ return $default(_that.id,_that.rawName,_that.totalPrice,_that.productName,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String rawName,  double totalPrice,  String? productName, @JsonKey(required: true, disallowNullValue: true)  double discount, @JsonKey(required: true, disallowNullValue: true)  double quantity,  double? unitPrice,  String? unit,  String? rawCategory,  String? rawBrand,  String? packageWeight, @JsonKey(required: true, disallowNullValue: true)  bool isDeposit, @JsonKey(required: true, disallowNullValue: true)  bool isDiscount, @JsonKey(required: true, disallowNullValue: true)  ReceiptItemStatus status,  ProductCandidate? matchedProduct, @JsonKey(required: true, disallowNullValue: true)  bool isPrefilled, @JsonKey(required: true, disallowNullValue: true)  List<ProductCandidate> candidates)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String rawName,  double totalPrice,  String? productName, @JsonKey(required: true, disallowNullValue: true)  double discount, @JsonKey(required: true, disallowNullValue: true)  double quantity,  double? unitPrice,  String? unit,  String? rawCategory,  String? rawBrand,  String? packageWeight, @JsonKey(required: true, disallowNullValue: true)  bool isDeposit, @JsonKey(required: true, disallowNullValue: true)  bool isDiscount, @JsonKey(required: true, disallowNullValue: true)  ReceiptItemStatus status,  ProductCandidate? matchedProduct, @JsonKey(required: true, disallowNullValue: true)  bool isPrefilled, @JsonKey(required: true, disallowNullValue: true)  List<ProductCandidate> candidates, @JsonKey(disallowNullValue: true)  bool suggestionsUnavailable)  $default,) {final _that = this;
 switch (_that) {
 case _ReceiptLineItem():
-return $default(_that.id,_that.rawName,_that.totalPrice,_that.productName,_that.discount,_that.quantity,_that.unitPrice,_that.unit,_that.rawCategory,_that.rawBrand,_that.packageWeight,_that.isDeposit,_that.isDiscount,_that.status,_that.matchedProduct,_that.isPrefilled,_that.candidates);case _:
+return $default(_that.id,_that.rawName,_that.totalPrice,_that.productName,_that.discount,_that.quantity,_that.unitPrice,_that.unit,_that.rawCategory,_that.rawBrand,_that.packageWeight,_that.isDeposit,_that.isDiscount,_that.status,_that.matchedProduct,_that.isPrefilled,_that.candidates,_that.suggestionsUnavailable);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -246,10 +252,10 @@ return $default(_that.id,_that.rawName,_that.totalPrice,_that.productName,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String rawName,  double totalPrice,  String? productName, @JsonKey(required: true, disallowNullValue: true)  double discount, @JsonKey(required: true, disallowNullValue: true)  double quantity,  double? unitPrice,  String? unit,  String? rawCategory,  String? rawBrand,  String? packageWeight, @JsonKey(required: true, disallowNullValue: true)  bool isDeposit, @JsonKey(required: true, disallowNullValue: true)  bool isDiscount, @JsonKey(required: true, disallowNullValue: true)  ReceiptItemStatus status,  ProductCandidate? matchedProduct, @JsonKey(required: true, disallowNullValue: true)  bool isPrefilled, @JsonKey(required: true, disallowNullValue: true)  List<ProductCandidate> candidates)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String rawName,  double totalPrice,  String? productName, @JsonKey(required: true, disallowNullValue: true)  double discount, @JsonKey(required: true, disallowNullValue: true)  double quantity,  double? unitPrice,  String? unit,  String? rawCategory,  String? rawBrand,  String? packageWeight, @JsonKey(required: true, disallowNullValue: true)  bool isDeposit, @JsonKey(required: true, disallowNullValue: true)  bool isDiscount, @JsonKey(required: true, disallowNullValue: true)  ReceiptItemStatus status,  ProductCandidate? matchedProduct, @JsonKey(required: true, disallowNullValue: true)  bool isPrefilled, @JsonKey(required: true, disallowNullValue: true)  List<ProductCandidate> candidates, @JsonKey(disallowNullValue: true)  bool suggestionsUnavailable)?  $default,) {final _that = this;
 switch (_that) {
 case _ReceiptLineItem() when $default != null:
-return $default(_that.id,_that.rawName,_that.totalPrice,_that.productName,_that.discount,_that.quantity,_that.unitPrice,_that.unit,_that.rawCategory,_that.rawBrand,_that.packageWeight,_that.isDeposit,_that.isDiscount,_that.status,_that.matchedProduct,_that.isPrefilled,_that.candidates);case _:
+return $default(_that.id,_that.rawName,_that.totalPrice,_that.productName,_that.discount,_that.quantity,_that.unitPrice,_that.unit,_that.rawCategory,_that.rawBrand,_that.packageWeight,_that.isDeposit,_that.isDiscount,_that.status,_that.matchedProduct,_that.isPrefilled,_that.candidates,_that.suggestionsUnavailable);case _:
   return null;
 
 }
@@ -261,7 +267,7 @@ return $default(_that.id,_that.rawName,_that.totalPrice,_that.productName,_that.
 @JsonSerializable()
 
 class _ReceiptLineItem extends ReceiptLineItem {
-  const _ReceiptLineItem({required this.id, required this.rawName, required this.totalPrice, this.productName, @JsonKey(required: true, disallowNullValue: true) this.discount = 0.0, @JsonKey(required: true, disallowNullValue: true) this.quantity = 1.0, this.unitPrice, this.unit, this.rawCategory, this.rawBrand, this.packageWeight, @JsonKey(required: true, disallowNullValue: true) this.isDeposit = false, @JsonKey(required: true, disallowNullValue: true) this.isDiscount = false, @JsonKey(required: true, disallowNullValue: true) this.status = ReceiptItemStatus.unmatched, this.matchedProduct, @JsonKey(required: true, disallowNullValue: true) this.isPrefilled = false, @JsonKey(required: true, disallowNullValue: true)  List<ProductCandidate> candidates = const <ProductCandidate>[]}): _candidates = candidates,super._();
+  const _ReceiptLineItem({required this.id, required this.rawName, required this.totalPrice, this.productName, @JsonKey(required: true, disallowNullValue: true) this.discount = 0.0, @JsonKey(required: true, disallowNullValue: true) this.quantity = 1.0, this.unitPrice, this.unit, this.rawCategory, this.rawBrand, this.packageWeight, @JsonKey(required: true, disallowNullValue: true) this.isDeposit = false, @JsonKey(required: true, disallowNullValue: true) this.isDiscount = false, @JsonKey(required: true, disallowNullValue: true) this.status = ReceiptItemStatus.unmatched, this.matchedProduct, @JsonKey(required: true, disallowNullValue: true) this.isPrefilled = false, @JsonKey(required: true, disallowNullValue: true)  List<ProductCandidate> candidates = const <ProductCandidate>[], @JsonKey(disallowNullValue: true) this.suggestionsUnavailable = false}): _candidates = candidates,super._();
   factory _ReceiptLineItem.fromJson(Map<String, dynamic> json) => _$ReceiptLineItemFromJson(json);
 
 /// Unique ID of this line within the receipt.
@@ -306,6 +312,12 @@ class _ReceiptLineItem extends ReceiptLineItem {
   return EqualUnmodifiableListView(_candidates);
 }
 
+/// Whether this line has no candidate because a source of suggestions
+/// failed.
+///
+/// Temporary compatibility, added in 3.12.0: drafts saved before 3.12.0
+/// lack the key. From 3.15.0 on the key is required like the others.
+@override@JsonKey(disallowNullValue: true) final  bool suggestionsUnavailable;
 
 /// Create a copy of ReceiptLineItem
 /// with the given fields replaced by the non-null parameter values.
@@ -320,18 +332,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ReceiptLineItem&&(identical(other.id, id) || other.id == id)&&(identical(other.rawName, rawName) || other.rawName == rawName)&&(identical(other.totalPrice, totalPrice) || other.totalPrice == totalPrice)&&(identical(other.productName, productName) || other.productName == productName)&&(identical(other.discount, discount) || other.discount == discount)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.unitPrice, unitPrice) || other.unitPrice == unitPrice)&&(identical(other.unit, unit) || other.unit == unit)&&(identical(other.rawCategory, rawCategory) || other.rawCategory == rawCategory)&&(identical(other.rawBrand, rawBrand) || other.rawBrand == rawBrand)&&(identical(other.packageWeight, packageWeight) || other.packageWeight == packageWeight)&&(identical(other.isDeposit, isDeposit) || other.isDeposit == isDeposit)&&(identical(other.isDiscount, isDiscount) || other.isDiscount == isDiscount)&&(identical(other.status, status) || other.status == status)&&(identical(other.matchedProduct, matchedProduct) || other.matchedProduct == matchedProduct)&&(identical(other.isPrefilled, isPrefilled) || other.isPrefilled == isPrefilled)&&const DeepCollectionEquality().equals(other.candidates, _candidates));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ReceiptLineItem&&(identical(other.id, id) || other.id == id)&&(identical(other.rawName, rawName) || other.rawName == rawName)&&(identical(other.totalPrice, totalPrice) || other.totalPrice == totalPrice)&&(identical(other.productName, productName) || other.productName == productName)&&(identical(other.discount, discount) || other.discount == discount)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.unitPrice, unitPrice) || other.unitPrice == unitPrice)&&(identical(other.unit, unit) || other.unit == unit)&&(identical(other.rawCategory, rawCategory) || other.rawCategory == rawCategory)&&(identical(other.rawBrand, rawBrand) || other.rawBrand == rawBrand)&&(identical(other.packageWeight, packageWeight) || other.packageWeight == packageWeight)&&(identical(other.isDeposit, isDeposit) || other.isDeposit == isDeposit)&&(identical(other.isDiscount, isDiscount) || other.isDiscount == isDiscount)&&(identical(other.status, status) || other.status == status)&&(identical(other.matchedProduct, matchedProduct) || other.matchedProduct == matchedProduct)&&(identical(other.isPrefilled, isPrefilled) || other.isPrefilled == isPrefilled)&&const DeepCollectionEquality().equals(other.candidates, _candidates)&&(identical(other.suggestionsUnavailable, suggestionsUnavailable) || other.suggestionsUnavailable == suggestionsUnavailable));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,rawName,totalPrice,productName,discount,quantity,unitPrice,unit,rawCategory,rawBrand,packageWeight,isDeposit,isDiscount,status,matchedProduct,isPrefilled,const DeepCollectionEquality().hash(_candidates));
+    return Object.hash(runtimeType,id,rawName,totalPrice,productName,discount,quantity,unitPrice,unit,rawCategory,rawBrand,packageWeight,isDeposit,isDiscount,status,matchedProduct,isPrefilled,const DeepCollectionEquality().hash(_candidates),suggestionsUnavailable);
 }
 
 @override
 String toString() {
-    return 'ReceiptLineItem(id: $id, rawName: $rawName, totalPrice: $totalPrice, productName: $productName, discount: $discount, quantity: $quantity, unitPrice: $unitPrice, unit: $unit, rawCategory: $rawCategory, rawBrand: $rawBrand, packageWeight: $packageWeight, isDeposit: $isDeposit, isDiscount: $isDiscount, status: $status, matchedProduct: $matchedProduct, isPrefilled: $isPrefilled, candidates: $candidates)';
+    return 'ReceiptLineItem(id: $id, rawName: $rawName, totalPrice: $totalPrice, productName: $productName, discount: $discount, quantity: $quantity, unitPrice: $unitPrice, unit: $unit, rawCategory: $rawCategory, rawBrand: $rawBrand, packageWeight: $packageWeight, isDeposit: $isDeposit, isDiscount: $isDiscount, status: $status, matchedProduct: $matchedProduct, isPrefilled: $isPrefilled, candidates: $candidates, suggestionsUnavailable: $suggestionsUnavailable)';
 }
 
 
@@ -342,7 +354,7 @@ abstract mixin class _$ReceiptLineItemCopyWith<$Res> implements $ReceiptLineItem
   factory _$ReceiptLineItemCopyWith(_ReceiptLineItem value, $Res Function(_ReceiptLineItem) _then) = __$ReceiptLineItemCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String rawName, double totalPrice, String? productName,@JsonKey(required: true, disallowNullValue: true) double discount,@JsonKey(required: true, disallowNullValue: true) double quantity, double? unitPrice, String? unit, String? rawCategory, String? rawBrand, String? packageWeight,@JsonKey(required: true, disallowNullValue: true) bool isDeposit,@JsonKey(required: true, disallowNullValue: true) bool isDiscount,@JsonKey(required: true, disallowNullValue: true) ReceiptItemStatus status, ProductCandidate? matchedProduct,@JsonKey(required: true, disallowNullValue: true) bool isPrefilled,@JsonKey(required: true, disallowNullValue: true) List<ProductCandidate> candidates
+ String id, String rawName, double totalPrice, String? productName,@JsonKey(required: true, disallowNullValue: true) double discount,@JsonKey(required: true, disallowNullValue: true) double quantity, double? unitPrice, String? unit, String? rawCategory, String? rawBrand, String? packageWeight,@JsonKey(required: true, disallowNullValue: true) bool isDeposit,@JsonKey(required: true, disallowNullValue: true) bool isDiscount,@JsonKey(required: true, disallowNullValue: true) ReceiptItemStatus status, ProductCandidate? matchedProduct,@JsonKey(required: true, disallowNullValue: true) bool isPrefilled,@JsonKey(required: true, disallowNullValue: true) List<ProductCandidate> candidates,@JsonKey(disallowNullValue: true) bool suggestionsUnavailable
 });
 
 
@@ -359,7 +371,7 @@ class __$ReceiptLineItemCopyWithImpl<$Res>
 
 /// Create a copy of ReceiptLineItem
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? rawName = null,Object? totalPrice = null,Object? productName = freezed,Object? discount = null,Object? quantity = null,Object? unitPrice = freezed,Object? unit = freezed,Object? rawCategory = freezed,Object? rawBrand = freezed,Object? packageWeight = freezed,Object? isDeposit = null,Object? isDiscount = null,Object? status = null,Object? matchedProduct = freezed,Object? isPrefilled = null,Object? candidates = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? rawName = null,Object? totalPrice = null,Object? productName = freezed,Object? discount = null,Object? quantity = null,Object? unitPrice = freezed,Object? unit = freezed,Object? rawCategory = freezed,Object? rawBrand = freezed,Object? packageWeight = freezed,Object? isDeposit = null,Object? isDiscount = null,Object? status = null,Object? matchedProduct = freezed,Object? isPrefilled = null,Object? candidates = null,Object? suggestionsUnavailable = null,}) {
   return _then(_ReceiptLineItem(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,rawName: null == rawName ? _self.rawName : rawName // ignore: cast_nullable_to_non_nullable
@@ -378,7 +390,8 @@ as bool,status: null == status ? _self.status : status // ignore: cast_nullable_
 as ReceiptItemStatus,matchedProduct: freezed == matchedProduct ? _self.matchedProduct : matchedProduct // ignore: cast_nullable_to_non_nullable
 as ProductCandidate?,isPrefilled: null == isPrefilled ? _self.isPrefilled : isPrefilled // ignore: cast_nullable_to_non_nullable
 as bool,candidates: null == candidates ? _self._candidates : candidates // ignore: cast_nullable_to_non_nullable
-as List<ProductCandidate>,
+as List<ProductCandidate>,suggestionsUnavailable: null == suggestionsUnavailable ? _self.suggestionsUnavailable : suggestionsUnavailable // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 

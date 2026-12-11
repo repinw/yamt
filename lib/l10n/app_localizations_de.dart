@@ -5358,6 +5358,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get receiptReviewNoProductAssigned => 'Kein Produkt zugewiesen';
 
   @override
+  String get receiptReviewSuggestionsUnavailable =>
+      'Vorschläge konnten nicht geladen werden.';
+
+  @override
   String get receiptReviewClearProductMatchTooltip => 'Zuordnung aufheben';
 
   @override

@@ -5285,6 +5285,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get receiptReviewNoProductAssigned => 'No product assigned';
 
   @override
+  String get receiptReviewSuggestionsUnavailable =>
+      'Suggestions could not be loaded.';
+
+  @override
   String get receiptReviewClearProductMatchTooltip => 'Clear assignment';
 
   @override

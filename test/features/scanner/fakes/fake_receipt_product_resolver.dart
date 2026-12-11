@@ -68,7 +68,7 @@ class FakeReceiptProductResolver implements ReceiptProductResolver {
   }
 
   @override
-  Future<Map<String, List<ProductCandidate>>> resolveBatch({
+  Future<ReceiptBatchResolution> resolveBatch({
     required List<ReceiptLineItem> items,
     String? storeName,
   }) async {
@@ -82,7 +82,7 @@ class FakeReceiptProductResolver implements ReceiptProductResolver {
         weight: item.packageWeight,
       );
     }
-    return result;
+    return (candidates: result, unavailableItemIds: <String>{});
   }
 
   @override

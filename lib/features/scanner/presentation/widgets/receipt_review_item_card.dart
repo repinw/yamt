@@ -99,6 +99,9 @@ class ReceiptReviewItemCard extends StatelessWidget {
                 ),
               ],
               ReceiptItemMissingValuesLine(item: item),
+              if (item.suggestionsUnavailable &&
+                  item.status == ReceiptItemStatus.unmatched)
+                _SuggestionsUnavailableLine(itemId: item.id),
             ],
           ),
         ),
@@ -268,6 +271,29 @@ class ReceiptReviewItemCard extends StatelessWidget {
           ],
         ),
       ],
+    );
+  }
+}
+
+class _SuggestionsUnavailableLine extends StatelessWidget {
+  const new({required this.itemId});
+  final String itemId;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.xs),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: Text(
+          AppLocalizations.of(context)!.receiptReviewSuggestionsUnavailable,
+          key: Key('receipt_suggestions_unavailable_$itemId'),
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ),
     );
   }
 }
