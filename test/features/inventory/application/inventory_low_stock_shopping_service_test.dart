@@ -125,7 +125,8 @@ void main() {
       expect(await h.service.shouldAsk(_pack('a', 325), 200), isFalse);
     });
 
-    test('asks when the food is on the list under another brand', () async {
+    test('does not ask when the food is on the list under another brand '
+        '(shoppinglist K79, K84)', () async {
       final h = _Harness(
         vorratAfter: [_pack('a', 125, brand: 'Arla')],
         onList: [_listed('Magerquark', brand: 'Weihenstephan')],
@@ -133,7 +134,7 @@ void main() {
 
       expect(
         await h.service.shouldAsk(_pack('a', 325, brand: 'Arla'), 200),
-        isTrue,
+        isFalse,
       );
     });
 

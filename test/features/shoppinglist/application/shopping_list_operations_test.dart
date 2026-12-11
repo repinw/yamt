@@ -85,43 +85,36 @@ void main() {
     ]);
 
     expect(keys.length, 1);
-    expect(
-      keys.contains((normalizedName: 'milk', normalizedBrand: 'acme')),
-      isTrue,
-    );
-    expect(
-      keys.contains((normalizedName: 'bread', normalizedBrand: '')),
-      isFalse,
-    );
+    expect(keys.contains('milk'), isTrue);
+    expect(keys.contains('bread'), isFalse);
   });
 
-  test('isSourceItemInActiveList matches by normalized name and brand', () {
-    final activeKeys = <ShoppingListItemMatchKey>{
-      (normalizedName: 'milk', normalizedBrand: 'acme'),
-    };
+  test(
+    'isSourceItemInActiveList matches by normalized name, not brand (K79)',
+    () {
+      final activeKeys = <String>{'milk'};
 
-    final same = isSourceItemInActiveShoppingList(
-      item: _sourceItem(name: ' Milk ', brand: ' ACME '),
-      activeItemKeys: activeKeys,
-    );
-    final differentBrand = isSourceItemInActiveShoppingList(
-      item: _sourceItem(name: 'milk', brand: 'other'),
-      activeItemKeys: activeKeys,
-    );
-    final emptyName = isSourceItemInActiveShoppingList(
-      item: _sourceItem(name: '   ', brand: 'acme'),
-      activeItemKeys: activeKeys,
-    );
+      final same = isSourceItemInActiveShoppingList(
+        item: _sourceItem(name: ' Milk ', brand: ' ACME '),
+        activeItemKeys: activeKeys,
+      );
+      final differentBrand = isSourceItemInActiveShoppingList(
+        item: _sourceItem(name: 'milk', brand: 'other'),
+        activeItemKeys: activeKeys,
+      );
+      final emptyName = isSourceItemInActiveShoppingList(
+        item: _sourceItem(name: '   ', brand: 'acme'),
+        activeItemKeys: activeKeys,
+      );
 
-    expect(same, isTrue);
-    expect(differentBrand, isFalse);
-    expect(emptyName, isFalse);
-  });
+      expect(same, isTrue);
+      expect(differentBrand, isTrue);
+      expect(emptyName, isFalse);
+    },
+  );
 
   test('isSourceItemInActiveShoppingList returns true for matching items', () {
-    final activeKeys = <ShoppingListItemMatchKey>{
-      (normalizedName: 'milk', normalizedBrand: 'acme'),
-    };
+    final activeKeys = <String>{'milk'};
 
     final result = isSourceItemInActiveShoppingList(
       item: _sourceItem(name: 'Milk', brand: 'Acme'),
@@ -132,9 +125,7 @@ void main() {
   });
 
   test('isSourceItemInActiveShoppingList returns false for missing match', () {
-    final activeKeys = <ShoppingListItemMatchKey>{
-      (normalizedName: 'milk', normalizedBrand: 'acme'),
-    };
+    final activeKeys = <String>{'milk'};
 
     final result = isSourceItemInActiveShoppingList(
       item: _sourceItem(name: 'Bread', brand: 'Acme'),
@@ -145,9 +136,7 @@ void main() {
   });
 
   test('isSourceItemInActiveShoppingList returns true for partial items', () {
-    final activeKeys = <ShoppingListItemMatchKey>{
-      (normalizedName: 'milk', normalizedBrand: 'acme'),
-    };
+    final activeKeys = <String>{'milk'};
 
     final result = isSourceItemInActiveShoppingList(
       item: _sourceItem(name: 'Milk', brand: 'Acme', initialQuantity: 2),
@@ -160,9 +149,7 @@ void main() {
   test(
     'isSourceItemInActiveShoppingList returns false without a match key',
     () {
-      final activeKeys = <ShoppingListItemMatchKey>{
-        (normalizedName: 'milk', normalizedBrand: 'acme'),
-      };
+      final activeKeys = <String>{'milk'};
 
       final result = isSourceItemInActiveShoppingList(
         item: _sourceItem(name: '   ', brand: 'Acme'),
@@ -217,9 +204,7 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         activeShoppingListItemKeysProvider.overrideWith(
-          (ref) => <ShoppingListItemMatchKey>{
-            (normalizedName: 'milk', normalizedBrand: 'acme'),
-          },
+          (ref) => <String>{'milk'},
         ),
       ],
     );
