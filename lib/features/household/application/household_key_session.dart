@@ -8,6 +8,7 @@ import 'package:yamt/core/data/recovery_key.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/auth/data/user_data_key_repository.dart';
 import 'package:yamt/features/auth/data/user_data_key_session.dart';
+import 'package:yamt/features/household/application/household_access_lost_notice.dart';
 import 'package:yamt/features/household/application/household_scope_provider.dart';
 import 'package:yamt/features/household/data/household_data_repository.dart';
 import 'package:yamt/features/household/data/household_key_repository.dart';
@@ -222,9 +223,8 @@ class HouseholdKeySession extends _$HouseholdKeySession {
     return stored;
   }
 
-  /// Leaves the active household [householdId] when an admin removes the
-  /// user or deletes it: from a shared household the user goes back to the
-  /// own one, from the own household into a new, empty one.
+  /// Leaves [householdId] when the server ends the membership: a shared one
+  /// for the own one, with a notice; the own one for a new, empty one.
   void _leaveWhenMembershipEnds(
     HouseholdMemberRepository members,
     HouseholdRepository households, {
@@ -237,6 +237,7 @@ class HouseholdKeySession extends _$HouseholdKeySession {
           (_) => unawaited(
             _leaveEndedHousehold(
               households,
+              ref.read(householdAccessLostNoticeProvider.notifier),
               householdId: householdId,
               ownHouseholdId: ownHouseholdId,
             ),
@@ -252,7 +253,8 @@ class HouseholdKeySession extends _$HouseholdKeySession {
   }
 
   Future<void> _leaveEndedHousehold(
-    HouseholdRepository households, {
+    HouseholdRepository households,
+    HouseholdAccessLostNotice notice, {
     required String householdId,
     required String ownHouseholdId,
   }) async {
@@ -261,6 +263,7 @@ class HouseholdKeySession extends _$HouseholdKeySession {
         await households.replaceOwnHousehold(ownHouseholdId);
       } else {
         await households.returnToOwnHousehold(ownHouseholdId);
+        notice.raiseUnlessLeft(householdId);
       }
     } on Object catch (error, stackTrace) {
       log(

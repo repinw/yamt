@@ -41,7 +41,7 @@ final class KitchenUtensilsControllerProvider
 }
 
 String _$kitchenUtensilsControllerHash() =>
-    r'b2a4e338e3c548dfac381f634cf71b66dd49db66';
+    r'fda16a8fc3b48098af0dcb44ff086006b191c6ae';
 
 /// Kitchen utensils controller.
 

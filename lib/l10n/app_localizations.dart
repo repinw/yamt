@@ -7465,6 +7465,18 @@ abstract class AppLocalizations {
   /// **'Leave and delete'**
   String get householdDeleteAction;
 
+  /// Title of the dialog HouseholdAccessLostListener shows when the server confirms the user lost access to the shared household.
+  ///
+  /// In en, this message translates to:
+  /// **'No longer in the household'**
+  String get householdAccessLostTitle;
+
+  /// Body of the dialog HouseholdAccessLostListener shows when the server confirms the user lost access to the shared household; the app then shows the user's own household again.
+  ///
+  /// In en, this message translates to:
+  /// **'You no longer have access to the shared household. We are showing your own household again.'**
+  String get householdAccessLostBody;
+
   /// No description provided for @settingsAboutTitle.
   ///
   /// In en, this message translates to:

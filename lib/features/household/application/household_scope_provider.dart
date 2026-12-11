@@ -4,19 +4,6 @@ import 'package:yamt/features/auth/data/auth_service.dart';
 
 part 'household_scope_provider.g.dart';
 
-/// A household that lost its access, and the own household that replaces it
-/// until the profile catches up.
-class HouseholdDataOwnerRecoveryState {
-  /// Creates the state.
-  const new({required this.staleOwnerUserId, required this.personalUserId});
-
-  /// The household whose data the user can no longer read.
-  final String staleOwnerUserId;
-
-  /// The own household of the user.
-  final String personalUserId;
-}
-
 /// The household that the profile names as active, or `null` while signed
 /// out or before the own household exists.
 @riverpod
@@ -45,60 +32,12 @@ String? ownHouseholdId(Ref ref) {
   );
 }
 
-/// Switches household scoped data to the own household when the active one
-/// denies access, until the profile names the own household again.
-@riverpod
-class HouseholdDataOwnerRecovery extends _$HouseholdDataOwnerRecovery {
-  @override
-  HouseholdDataOwnerRecoveryState? build() {
-    return null;
-  }
-
-  /// Reads the own household [personalUserId] instead of
-  /// [staleOwnerUserId].
-  void recoverToPersonalScope({
-    required String staleOwnerUserId,
-    required String personalUserId,
-  }) {
-    final normalizedStaleOwnerUserId = staleOwnerUserId.trim();
-    final normalizedPersonalUserId = personalUserId.trim();
-    if (normalizedStaleOwnerUserId.isEmpty ||
-        normalizedPersonalUserId.isEmpty) {
-      return;
-    }
-
-    state = HouseholdDataOwnerRecoveryState(
-      staleOwnerUserId: normalizedStaleOwnerUserId,
-      personalUserId: normalizedPersonalUserId,
-    );
-  }
-
-  /// Forgets the switch.
-  void clear() {
-    state = null;
-  }
-}
-
-/// The id of the household whose data the user sees now.
+/// The id of the household whose data the user sees now: the one that the
+/// profile names, or `null` while there is none.
 @riverpod
 String? activeHouseholdId(Ref ref) {
-  final actualDataOwnerUserId = ref.watch(householdDataOwnerUserIdProvider);
-  final normalizedActualDataOwnerUserId = actualDataOwnerUserId?.trim();
-  if (normalizedActualDataOwnerUserId == null ||
-      normalizedActualDataOwnerUserId.isEmpty) {
-    return null;
-  }
-
-  final recoveryState = ref.watch(householdDataOwnerRecoveryProvider);
-  if (recoveryState == null) {
-    return normalizedActualDataOwnerUserId;
-  }
-
-  if (normalizedActualDataOwnerUserId == recoveryState.staleOwnerUserId) {
-    return recoveryState.personalUserId;
-  }
-
-  return normalizedActualDataOwnerUserId;
+  final householdId = ref.watch(householdDataOwnerUserIdProvider)?.trim();
+  return householdId == null || householdId.isEmpty ? null : householdId;
 }
 
 /// Waits until the signed-in user's profile has resolved before household

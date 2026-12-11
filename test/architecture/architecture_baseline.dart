@@ -117,8 +117,6 @@ const architectureBaseline = <String, Map<String, int>>{
         1,
     'lib/features/home_widget/application/home_widget_action_uri_codec.dart': 1,
     'lib/features/home_widget/data/home_widget_plugin_bridge.dart': 1,
-    'lib/features/household/application/household_access_recovery_utils.dart':
-        1,
     'lib/features/inventory/application/inventory_pending_consumption_store.dart':
         1,
     'lib/features/inventory/application/recipe_ingredient_assignment_support.dart':

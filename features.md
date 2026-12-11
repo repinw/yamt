@@ -1912,7 +1912,10 @@ and feature description docs. This is product-facing; architecture rules stay in
   the user leaves (another member leaves, joins, or hands over the lead at
   the same time), leaving stops with a message to check the household again.
 - The admin removes members to stop sharing and keeps everything. A removed
-  member's app notices it and goes back to the own household. A member
+  member's app goes back to the own household once the server confirms the
+  removal, and shows a one-time dialog ("Nicht mehr im Haushalt"). Leaving on
+  this device shows no dialog. Without a connection nothing switches and no
+  hint shows. A member
   removed from the household that was their own gets a new, empty one.
 - "Make admin" and removing a member ask for confirmation in a sheet from
   below with one row (the action, red for removing) and no "Abbrechen"; a

@@ -24,6 +24,7 @@ import 'package:yamt/features/home_widget/application/'
     'home_widget_click_action_provider.dart';
 import 'package:yamt/features/home_widget/presentation/controllers/'
     'home_widget_sync_controller.dart';
+import 'package:yamt/features/household/presentation/widgets/household_access_lost_listener.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_snapshots_migration.dart';
 import 'package:yamt/features/inventory/application/prepared_meals.dart';
@@ -134,7 +135,9 @@ class _YAMTState extends ConsumerState<YAMT> {
                           child: SharedRecipeListener(
                             child: RecipeAssignmentListener(
                               child: RecipeReminderPlanListener(
-                                child: child ?? const SizedBox.shrink(),
+                                child: HouseholdAccessLostListener(
+                                  child: child ?? const SizedBox.shrink(),
+                                ),
                               ),
                             ),
                           ),

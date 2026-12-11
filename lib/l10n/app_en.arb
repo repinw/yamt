@@ -2883,6 +2883,14 @@
   "householdDeleteTitle": "Delete household?",
   "householdDeleteMessage": "You are the last member. Leaving deletes this household with all its items.",
   "householdDeleteAction": "Leave and delete",
+  "householdAccessLostTitle": "No longer in the household",
+  "householdAccessLostBody": "You no longer have access to the shared household. We are showing your own household again.",
+  "@householdAccessLostTitle": {
+    "description": "Title of the dialog HouseholdAccessLostListener shows when the server confirms the user lost access to the shared household."
+  },
+  "@householdAccessLostBody": {
+    "description": "Body of the dialog HouseholdAccessLostListener shows when the server confirms the user lost access to the shared household; the app then shows the user's own household again."
+  },
   "settingsAboutTitle": "About",
   "settingsAboutSubtitle": "App version and information",
   "settingsHomeWidgetVerboseModeTitle": "Detailed home screen widget",

@@ -4,6 +4,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/data/recovery_key.dart';
 import 'package:yamt/features/auth/data/auth_repository.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
+import 'package:yamt/features/household/application/household_access_lost_notice.dart';
 import 'package:yamt/features/household/application/household_key_session.dart';
 import 'package:yamt/features/household/application/household_scope_provider.dart';
 import 'package:yamt/features/household/data/household_invite_repository.dart';
@@ -35,6 +36,8 @@ class HouseholdMembershipController extends _$HouseholdMembershipController {
       // Read before the name update: it reloads the account and its profile.
       final ids = _requireHouseholdIds();
       final invites = _require(ref.read(householdInviteRepositoryProvider));
+      // A household that the user left earlier may be joined again.
+      ref.read(householdAccessLostNoticeProvider.notifier).clearLeaving();
       final normalizedName = displayName?.trim();
       if (normalizedName != null && normalizedName.isNotEmpty) {
         await _updateDisplayName(normalizedName);
@@ -53,11 +56,21 @@ class HouseholdMembershipController extends _$HouseholdMembershipController {
   Future<void> leaveHousehold({String? successorUid}) async {
     await _runAction(() async {
       final ids = _requireHouseholdIds();
-      await _require(ref.read(householdRepositoryProvider)).leaveHousehold(
-        householdId: ids.active,
-        ownHouseholdId: ids.own,
-        successorUid: successorUid,
-      );
+      final repository = _require(ref.read(householdRepositoryProvider));
+      // The leave deletes the member entry, which the server then reports as
+      // ended; this device must not take that for a loss.
+      final notice = ref.read(householdAccessLostNoticeProvider.notifier)
+        ..markLeaving(ids.active);
+      try {
+        await repository.leaveHousehold(
+          householdId: ids.active,
+          ownHouseholdId: ids.own,
+          successorUid: successorUid,
+        );
+      } on Object {
+        notice.clearLeaving();
+        rethrow;
+      }
       _forgetPreviousHousehold();
     });
   }
@@ -150,7 +163,6 @@ class HouseholdMembershipController extends _$HouseholdMembershipController {
     if (!ref.mounted) {
       return;
     }
-    ref.read(householdDataOwnerRecoveryProvider.notifier).clear();
     ref.read(householdInviteCodeControllerProvider.notifier).clear();
   }
 }

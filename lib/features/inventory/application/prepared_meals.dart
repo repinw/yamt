@@ -13,7 +13,7 @@ part 'prepared_meals.g.dart';
 /// the list, in the Vorrat and in other features, reads this provider; one
 /// retry is one `ref.invalidate(preparedMealsProvider)`.
 ///
-/// It watches the active household with its access recovery and starts the
+/// It watches the active household and starts the
 /// old meal snapshots migration with the first list. `PreparedMealsController`
 /// writes; the stream brings what it wrote.
 @riverpod
@@ -22,9 +22,6 @@ class PreparedMeals extends _$PreparedMeals {
     ref: () => ref,
     watch: () => ref.read(preparedMealRepositoryProvider).watchAll(),
     setState: (next) => state = next,
-    logName: 'PreparedMeals',
-    recoveryMessage:
-        'Rebuilding prepared meal stream after household access changed.',
   );
 
   @override
@@ -39,7 +36,6 @@ class PreparedMeals extends _$PreparedMeals {
     if (!ref.mounted) {
       return const <PreparedMeal>[];
     }
-    ref.watch(activeHouseholdIdProvider);
     return await migrateOldMealSnapshots(ref, _feed.start());
   }
 

@@ -38,7 +38,7 @@ final class HouseholdMembershipControllerProvider
 }
 
 String _$householdMembershipControllerHash() =>
-    r'692197e79ac93317283052b814f69d852e161a04';
+    r'6bf776a67c10f56a0164451fb60cfddabd5fbf96';
 
 /// Runs the membership actions of the household page.
 
