@@ -6,6 +6,7 @@ import 'package:yamt/core/data/payload_cipher.dart';
 import 'package:yamt/core/data/recovery_key.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
 import 'package:yamt/features/auth/data/auth_repository.dart';
+import 'package:yamt/features/household/application/household_access_lost_notice.dart';
 import 'package:yamt/features/household/application/household_key_session.dart';
 import 'package:yamt/features/household/application/household_scope_provider.dart';
 import 'package:yamt/features/household/data/household_invite_repository.dart';
@@ -42,6 +43,11 @@ class _FakeInviteRepository extends Fake implements HouseholdInviteRepository {
 
 class _FakeHouseholdRepository extends Fake implements HouseholdRepository {
   final leaves = <(String, String, String?)>[];
+  Exception? error;
+
+  /// What the leaving marker named while the leave ran.
+  String? markerDuringLeave;
+  late ProviderContainer Function() container;
 
   @override
   Future<void> leaveHousehold({
@@ -49,6 +55,13 @@ class _FakeHouseholdRepository extends Fake implements HouseholdRepository {
     required String ownHouseholdId,
     String? successorUid,
   }) async {
+    markerDuringLeave = container()
+        .read(householdAccessLostNoticeProvider)
+        .leavingHouseholdId;
+    final failure = error;
+    if (failure != null) {
+      throw failure;
+    }
     leaves.add((householdId, ownHouseholdId, successorUid));
   }
 }
@@ -108,6 +121,7 @@ void main() {
       ],
     );
     addTearDown(container.dispose);
+    households.container = () => container;
     return container;
   }
 
@@ -125,15 +139,6 @@ void main() {
       'one', () async {
     final container = createContainer(activeHouseholdId: 'own');
     final states = recordStates(container);
-    container
-        .read(householdDataOwnerRecoveryProvider.notifier)
-        .recoverToPersonalScope(staleOwnerUserId: 'old', personalUserId: 'own');
-    final recovery = container.listen(
-      householdDataOwnerRecoveryProvider,
-      (_, _) {},
-    );
-    addTearDown(recovery.close);
-
     await container
         .read(householdMembershipControllerProvider.notifier)
         .joinHousehold(_invite('AbCdEfGhIjKlMnOpQrSt'));
@@ -143,7 +148,6 @@ void main() {
     ]);
     expect(states.map((state) => state.isLoading), <bool>[true, false]);
     expect(states.last.hasError, isFalse);
-    expect(container.read(householdDataOwnerRecoveryProvider), isNull);
     expect(container.read(householdInviteCodeControllerProvider).value, isNull);
   });
 
@@ -193,6 +197,55 @@ void main() {
     expect(households.leaves, <(String, String, String?)>[
       ('shared', 'own', 'member-2'),
     ]);
+  });
+
+  group('the leaving marker', () {
+    String? marker(ProviderContainer container) =>
+        container.read(householdAccessLostNoticeProvider).leavingHouseholdId;
+
+    test('leaveHousehold names the household before the leave and keeps it '
+        'after success', () async {
+      final container = createContainer();
+
+      await container
+          .read(householdMembershipControllerProvider.notifier)
+          .leaveHousehold();
+
+      expect(households.markerDuringLeave, 'shared');
+      expect(marker(container), 'shared');
+    });
+
+    test('a failed leave clears the marker', () async {
+      households.error = Exception('leave failed');
+      final container = createContainer();
+
+      await expectLater(
+        container
+            .read(householdMembershipControllerProvider.notifier)
+            .leaveHousehold(),
+        throwsException,
+      );
+
+      expect(households.markerDuringLeave, 'shared');
+      expect(marker(container), isNull);
+      expect(
+        container.read(householdMembershipControllerProvider).hasError,
+        isTrue,
+      );
+    });
+
+    test('joinHousehold clears the marker', () async {
+      final container = createContainer();
+      container
+          .read(householdAccessLostNoticeProvider.notifier)
+          .markLeaving('shared');
+
+      await container
+          .read(householdMembershipControllerProvider.notifier)
+          .joinHousehold(_invite('AbCdEfGhIjKlMnOpQrSt'));
+
+      expect(marker(container), isNull);
+    });
   });
 
   test('removeMember and makeAdmin act on the active household', () async {

@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yamt/features/household/application/household_scope_provider.dart';
 import 'package:yamt/features/household/application/household_scoped_list_feed.dart';
 
 final _source = StreamController<List<int>>.broadcast();
@@ -13,8 +12,6 @@ class _Controller extends AsyncNotifier<List<int>> {
     ref: () => ref,
     watch: () => _source.stream,
     setState: (next) => state = next,
-    logName: 'test',
-    recoveryMessage: 'test',
   );
 
   @override
@@ -90,9 +87,8 @@ void main() {
     late ProviderContainer scoped;
     late List<StreamController<List<int>>> watches;
 
-    // The feed of a household "shared" that the user may not read, whose own
-    // household is "own". Each watch is a stream of its own, and cancelling
-    // one never finishes, as a slow stream may do.
+    // Each watch is a stream of its own, and cancelling one never finishes,
+    // as a slow stream may do.
     HouseholdScopedListFeed<int> feedOf() =>
         scoped.read(_switchingProvider.notifier).feed;
 
@@ -101,8 +97,6 @@ void main() {
       scoped = ProviderContainer(
         retry: (_, _) => null,
         overrides: [
-          householdDataOwnerUserIdProvider.overrideWithValue('shared'),
-          ownHouseholdIdProvider.overrideWithValue('own'),
           _watchesProvider.overrideWithValue(() {
             final watch = StreamController<List<int>>(
               onCancel: () => Completer<void>().future,
@@ -130,34 +124,35 @@ void main() {
       expect(await second, <int>[7]);
     });
 
-    test('a recovery whose start is replaced ends, so a later denied read '
-        'recovers again', () async {
+    test('a denied read before the first list fails the start and starts '
+        'no new watch', () async {
       final first = scoped.read(_switchingProvider.future);
       watches[0].addError(denied());
-      expect(await first, isEmpty);
-      await pumpEventQueue();
-      // The recovery started the watch of the own household; a newer start
-      // replaces it before its first list.
-      expect(watches, hasLength(2));
-      final replaced = feedOf().start();
-      await pumpEventQueue();
-      watches[2].add(<int>[5]);
-      expect(await replaced, <int>[5]);
-      await pumpEventQueue();
-      expect(scoped.read(_switchingProvider).value, <int>[5]);
 
-      // The user is in the left household again, and it refuses again.
-      scoped.read(householdDataOwnerRecoveryProvider.notifier).clear();
-      final again = feedOf().start();
-      await pumpEventQueue();
-      watches[3].addError(denied());
-      expect(await again, isEmpty);
+      await expectLater(first, throwsA(isA<FirebaseException>()));
       await pumpEventQueue();
 
-      expect(watches, hasLength(5));
-      watches[4].add(<int>[8]);
+      expect(watches, hasLength(1));
+    });
+
+    test('a denied read after the first list is an error state and starts '
+        'no new watch', () async {
+      final first = scoped.read(_switchingProvider.future);
+      watches[0].add(<int>[1]);
+      expect(await first, <int>[1]);
+
+      watches[0].addError(denied());
       await pumpEventQueue();
-      expect(scoped.read(_switchingProvider).value, <int>[8]);
+
+      expect(
+        scoped.read(_switchingProvider).error,
+        isA<FirebaseException>().having(
+          (error) => error.code,
+          'code',
+          'permission-denied',
+        ),
+      );
+      expect(watches, hasLength(1));
     });
 
     test('lists and errors of the old watch are ignored', () async {
@@ -189,8 +184,6 @@ class _Switching extends AsyncNotifier<List<int>> {
     ref: () => ref,
     watch: () => ref.read(_watchesProvider)(),
     setState: (next) => state = next,
-    logName: 'test',
-    recoveryMessage: 'test',
   );
 
   @override
