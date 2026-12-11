@@ -90,6 +90,24 @@ void main() {
     await ended.future.timeout(const Duration(seconds: 1));
   });
 
+  test('watchMembershipEnded reports a removal exactly once', () async {
+    var ended = 0;
+    final subscription = repositoryFor('late')
+        .watchMembershipEnded('h1')
+        .listen((_) => ended++);
+    addTearDown(subscription.cancel);
+    await pumpEventQueue();
+    expect(ended, 0);
+
+    await firestore.doc('households/h1/members/late').delete();
+    await pumpEventQueue();
+    // Another change in the household must not report it again.
+    await addMember('newcomer', 'member', DateTime(2026, 5));
+    await pumpEventQueue();
+
+    expect(ended, 1);
+  });
+
   test('the admin removes a member with the key entry and the restore '
       'request', () async {
     await firestore.doc('households/h1/keys/late').set(<String, dynamic>{

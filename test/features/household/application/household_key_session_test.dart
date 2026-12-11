@@ -12,6 +12,7 @@ import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/auth/data/user_data_key_repository.dart';
 import 'package:yamt/features/auth/data/user_data_key_session.dart';
 import 'package:yamt/features/auth/data/user_profile_dto.dart';
+import 'package:yamt/features/household/application/household_access_lost_notice.dart';
 import 'package:yamt/features/household/application/household_key_session.dart';
 import 'package:yamt/features/household/application/household_scope_provider.dart';
 import 'package:yamt/features/household/data/household_data_repository.dart';
@@ -54,6 +55,7 @@ void main() {
   /// repository when given.
   ProviderContainer createContainer({
     HouseholdMemberRepository? sessionMembers,
+    HouseholdRepository? sessionHouseholds,
   }) {
     final members = HouseholdMemberRepository(
       firestore: firestore,
@@ -87,13 +89,14 @@ void main() {
         ),
         householdDataRepositoryProvider.overrideWithValue(data),
         householdRepositoryProvider.overrideWithValue(
-          HouseholdRepository(
-            firestore: firestore,
-            keys: keys,
-            members: members,
-            currentUserId: _uid,
-            dataCipher: dataCipher,
-          ),
+          sessionHouseholds ??
+              HouseholdRepository(
+                firestore: firestore,
+                keys: keys,
+                members: members,
+                currentUserId: _uid,
+                dataCipher: dataCipher,
+              ),
         ),
         userDataKeyRepositoryProvider.overrideWithValue(userKeys),
       ],
@@ -208,6 +211,70 @@ void main() {
       (await firestore.doc('users/$_uid').get()).data()!['householdId'],
       'own',
     );
+  });
+
+  test('a removed member of a shared household gets the access-lost '
+      'notice', () async {
+    await setProfile(active: 'shared', own: 'own');
+    await addMember('shared', 'admin', admin: true);
+    await addMember('own', _uid, admin: true);
+    await storeKey('own', dataCipher.cipher);
+    final container = createContainer()
+      ..listen(householdAccessLostNoticeProvider, (_, _) {});
+
+    await settle<HouseholdKeyReady>(container);
+    await pumpEventQueue();
+
+    expect(container.read(householdAccessLostNoticeProvider).raised, isTrue);
+  });
+
+  test('a member who leaves on this device gets no notice', () async {
+    await setProfile(active: 'shared', own: 'own');
+    await addMember('shared', 'admin', admin: true);
+    await addMember('own', _uid, admin: true);
+    await storeKey('own', dataCipher.cipher);
+    final container = createContainer()
+      ..listen(householdAccessLostNoticeProvider, (_, _) {});
+    container
+        .read(householdAccessLostNoticeProvider.notifier)
+        .markLeaving('shared');
+
+    await settle<HouseholdKeyReady>(container);
+    await pumpEventQueue();
+
+    expect(container.read(householdAccessLostNoticeProvider).raised, isFalse);
+  });
+
+  test('no notice when the own household is left for a new one', () async {
+    await setProfile(active: 'own', own: 'own');
+    await addMember('own', 'new-admin', admin: true);
+    await addMember('own', _uid);
+    await storeKey('own', dataCipher.cipher);
+    final container = createContainer()
+      ..listen(householdAccessLostNoticeProvider, (_, _) {});
+    await settle<HouseholdKeyReady>(container);
+
+    await firestore.doc('households/own/members/$_uid').delete();
+    await firestore.doc('households/own/keys/$_uid').delete();
+    await settle<HouseholdKeyReady>(
+      container,
+      where: (state) => state.householdId != 'own',
+    );
+    await pumpEventQueue();
+
+    expect(container.read(householdAccessLostNoticeProvider).raised, isFalse);
+  });
+
+  test('no notice when the return to the own household fails', () async {
+    await setProfile(active: 'shared', own: 'own');
+    await addMember('shared', 'admin', admin: true);
+    final container = createContainer(sessionHouseholds: _FailingReturn())
+      ..listen(householdAccessLostNoticeProvider, (_, _) {})
+      ..listen(householdKeySessionProvider, (_, _) {});
+
+    await pumpEventQueue(times: 50);
+
+    expect(container.read(householdAccessLostNoticeProvider).raised, isFalse);
   });
 
   test('a user removed from the own household gets a new one', () async {
@@ -456,5 +523,13 @@ class _ObservedMembers extends Fake implements HouseholdMemberRepository {
       await release.future;
     }
     return await _members.loadHasOtherMembers(householdId);
+  }
+}
+
+/// A household repository whose return to the own household fails.
+class _FailingReturn extends Fake implements HouseholdRepository {
+  @override
+  Future<void> returnToOwnHousehold(String ownHouseholdId) {
+    throw StateError('return failed');
   }
 }

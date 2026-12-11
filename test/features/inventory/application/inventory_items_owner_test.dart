@@ -130,7 +130,7 @@ ProviderContainer _leftHousehold({
 }
 
 void main() {
-  group('household access recovery', () {
+  group('a refused read', () {
     late FlakyInventoryItemRepository sharedItems;
     late FlakyInventoryItemRepository ownItems;
     late LivePreparedMealRepository sharedMeals;
@@ -151,46 +151,38 @@ void main() {
       shown: shown,
     );
 
-    test('a denied read of the items in a left household shows the own '
-        'Vorrat, without an error', () async {
+    test('a denied read of the items shows the error and the household '
+        'stays', () async {
       sharedItems
         ..failing = true
         ..failure = _denied;
-      final states = <AsyncValue<List<InventoryItem>>>[];
-      final owned = container()
-        ..listen(inventoryItemsProvider, (_, next) {
-          states.add(next);
-        }, fireImmediately: true);
+      final owned = container()..listen(inventoryItemsProvider, (_, _) {});
 
-      await owned.read(inventoryItemsProvider.future);
+      await expectLater(
+        owned.read(inventoryItemsProvider.future),
+        throwsA(isA<FirebaseException>()),
+      );
       await pumpEventQueue();
 
-      expect(owned.read(activeHouseholdIdProvider), 'own');
-      expect(owned.read(inventoryItemsProvider).value?.map((i) => i.name), [
-        'Skyr',
-      ]);
-      expect(states.where((state) => state.hasError), isEmpty);
+      expect(owned.read(activeHouseholdIdProvider), 'shared');
+      expect(owned.read(inventoryItemsProvider).hasError, isTrue);
     });
 
-    test('a denied read of the meals in a left household shows the own '
-        'meals, without an error', () async {
+    test('a denied read of the meals shows the error and the household '
+        'stays', () async {
       sharedMeals
         ..failing = true
         ..failure = _denied;
-      final states = <AsyncValue<List<PreparedMeal>>>[];
-      final owned = container()
-        ..listen(preparedMealsProvider, (_, next) {
-          states.add(next);
-        }, fireImmediately: true);
+      final owned = container()..listen(preparedMealsProvider, (_, _) {});
 
-      await owned.read(preparedMealsProvider.future);
+      await expectLater(
+        owned.read(preparedMealsProvider.future),
+        throwsA(isA<FirebaseException>()),
+      );
       await pumpEventQueue();
 
-      expect(owned.read(activeHouseholdIdProvider), 'own');
-      expect(owned.read(preparedMealsProvider).value?.map((m) => m.name), [
-        'Linsensuppe',
-      ]);
-      expect(states.where((state) => state.hasError), isEmpty);
+      expect(owned.read(activeHouseholdIdProvider), 'shared');
+      expect(owned.read(preparedMealsProvider).hasError, isTrue);
     });
 
     test('a denied read in the own household stays an error', () async {

@@ -39,9 +39,8 @@ void main() {
     expect(container.read(ownHouseholdIdProvider), 'own');
   });
 
-  test('activeHouseholdIdProvider falls back to the own household during '
-      'recovery', () {
-    var profileHouseholdId = 'shared';
+  test('activeHouseholdIdProvider is the trimmed profile household', () {
+    var profileHouseholdId = ' shared ';
     final container = ProviderContainer(
       overrides: [
         householdDataOwnerUserIdProvider.overrideWith(
@@ -55,18 +54,9 @@ void main() {
 
     expect(container.read(activeHouseholdIdProvider), 'shared');
 
-    container
-        .read(householdDataOwnerRecoveryProvider.notifier)
-        .recoverToPersonalScope(
-          staleOwnerUserId: 'shared',
-          personalUserId: 'own',
-        );
-
-    expect(container.read(activeHouseholdIdProvider), 'own');
-
-    profileHouseholdId = 'own';
+    profileHouseholdId = ' ';
     container.invalidate(householdDataOwnerUserIdProvider);
 
-    expect(container.read(activeHouseholdIdProvider), 'own');
+    expect(container.read(activeHouseholdIdProvider), isNull);
   });
 }
