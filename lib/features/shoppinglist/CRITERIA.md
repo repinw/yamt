@@ -43,6 +43,10 @@ Sources used in this file:
   entry, whatever the brands (re-decided the same day; the first version,
   "only the same brand", is replaced). Not a user answer; the user may
   object.
+- User decision of 2026-12-11, passed on by the orchestrator, cited as
+  "user decision 2026-12-11 (stale start)": „Ein veralteter oder leerer
+  Build speichert nie.“ (when the list page starts loading again before the
+  first load is done, the first load stores nothing).
 
 Not sources: the building session's own choices, the slice plan's verdict, the
 code, and the tests. Behaviors that only those decide are not written here;
@@ -853,3 +857,12 @@ The entry that is raised keeps its own name, brand and other details; the brand 
 The same for "+1 dazu" of K40: the import reads "Milch", "Milch" by Weihenstephan with quantity 1 is open, I select the row and take it over → one entry "Milch" by Weihenstephan with quantity 2.
 Must not: a second entry of a name that is already open on the same list.
 Not decided: adding a name whose entry is ticked off ("Im Wagen"), as in K75.
+
+### K88 – Opening the list never overwrites the stored list with a stale or empty one
+Source: user decision 2026-12-11 (stale start).
+When the list page opens, the app may store the household list again on its own (old entries brought into today's form, standing orders that are due again). Only a start that received the stored list and is still the current one may do so.
+Given: the household list holds "Milch" and "Eier", stored in the old form that the app brings into today's form when the list opens.
+When: the list page starts loading and, before it has finished, starts loading again (e.g. the household or the login changes while it loads).
+Then: afterwards "Milch" and "Eier" are still stored on that household list; when the second start opens the same household, the page shows them.
+The same when the first start never received the stored list: a start whose loading was stopped or replaced stores nothing, not even an unchanged list.
+Must not: the household list is stored as empty, or as any list, by a start that was replaced or that never received the stored list.
