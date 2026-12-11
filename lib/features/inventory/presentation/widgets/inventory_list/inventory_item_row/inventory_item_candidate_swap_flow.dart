@@ -56,7 +56,8 @@ Future<InventoryItemCandidateSwapRequest?> showInventoryItemCandidateSwapFlow({
   required InventoryItem item,
 }) async {
   final matcher = ref.read(globalFoodItemMatcherProvider);
-  final candidates = await matcher.findCandidates(item);
+  final lookup = await matcher.lookUpCandidates(item);
+  final candidates = lookup.candidates;
   if (!context.mounted) {
     return null;
   }
@@ -75,7 +76,10 @@ Future<InventoryItemCandidateSwapRequest?> showInventoryItemCandidateSwapFlow({
     useSafeArea: true,
     backgroundColor: Colors.transparent,
     builder: (sheetContext) {
-      return InventoryReceiptCandidatePickerSheet(draft: draft);
+      return InventoryReceiptCandidatePickerSheet(
+        draft: draft,
+        sourceFailed: lookup.sourceFailed,
+      );
     },
   );
   if (!context.mounted || selection == null) {
