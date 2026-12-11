@@ -10,6 +10,7 @@ import 'package:yamt/features/calories/domain/calorie_entry_extensions.dart';
 import 'package:yamt/features/calories/domain/calorie_goal_settings.dart';
 import 'package:yamt/features/calories/domain/calorie_goal_tdee_offsets.dart';
 import 'package:yamt/features/health/application/weight_series_provider.dart';
+import 'package:yamt/features/health/domain/weight_trend_calculator.dart';
 
 part 'calorie_budget_settings_provider.g.dart';
 
@@ -71,10 +72,14 @@ Future<GoalTdeeOffsets> goalTdeeOffsetsByDay(Ref ref) async {
   if (startDay == null) {
     return GoalTdeeOffsets(settings: settings, byDay: const {});
   }
-  final (entries, weights) = await (
+  // `Future.wait` throws the first original error, which Riverpod retries;
+  // the record `.wait` wraps it in an `Error`, which Riverpod never retries.
+  final reads = await Future.wait<Object>([
     ref.watch(calorieEntriesFromProvider(startDay).future),
     ref.watch(weightSeriesProvider.future),
-  ).wait;
+  ]);
+  final entries = reads[0] as List<CalorieEntry>;
+  final weights = reads[1] as DailyWeightSeries;
   return GoalTdeeOffsets(
     settings: settings,
     byDay: goalTdeeOffsets(
