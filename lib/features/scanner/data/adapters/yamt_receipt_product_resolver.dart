@@ -39,11 +39,16 @@ class YamtReceiptProductResolver implements ReceiptProductResolver {
   }
 
   @override
-  Future<Map<String, List<ProductCandidate>>> resolveBatch({
+  Future<ReceiptBatchResolution> resolveBatch({
     required List<ReceiptLineItem> items,
     String? storeName,
   }) async {
-    if (items.isEmpty) return const <String, List<ProductCandidate>>{};
+    if (items.isEmpty) {
+      return (
+        candidates: const <String, List<ProductCandidate>>{},
+        unavailableItemIds: const <String>{},
+      );
+    }
 
     final itemsById = <String, InventoryItem>{};
     for (final item in items) {
@@ -63,14 +68,19 @@ class YamtReceiptProductResolver implements ReceiptProductResolver {
           if (item.productName != null) item.id: item.productName!,
       },
     );
-    final result = <String, List<ProductCandidate>>{};
+    final candidates = <String, List<ProductCandidate>>{};
+    final unavailableItemIds = <String>{};
 
     for (final item in items) {
-      final matches = matchMap[item.id] ?? const <GlobalFoodMatchCandidate>[];
-      result[item.id] = _inListedOrder(matches);
+      final lookup = matchMap[item.id];
+      final matches = lookup?.candidates ?? const <GlobalFoodMatchCandidate>[];
+      candidates[item.id] = _inListedOrder(matches);
+      if (matches.isEmpty && (lookup?.sourceFailed ?? false)) {
+        unavailableItemIds.add(item.id);
+      }
     }
 
-    return result;
+    return (candidates: candidates, unavailableItemIds: unavailableItemIds);
   }
 
   @override

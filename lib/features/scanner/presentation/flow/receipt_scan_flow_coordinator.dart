@@ -244,18 +244,36 @@ class ReceiptScanFlowCoordinator {
         .toList(growable: false);
     if (openItems.isEmpty) return receipt;
 
-    Map<String, List<ProductCandidate>> candidateMap;
+    ReceiptBatchResolution resolution;
     try {
-      candidateMap = await _resolver.resolveBatch(
+      resolution = await _resolver.resolveBatch(
         items: openItems,
         storeName: receipt.storeName,
       );
-    } on Object {
-      candidateMap = const <String, List<ProductCandidate>>{};
+    } on Object catch (error, stackTrace) {
+      developer.log(
+        'Receipt line suggestions could not be loaded',
+        name: 'ReceiptScanFlowCoordinator',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      resolution = (
+        candidates: const <String, List<ProductCandidate>>{},
+        unavailableItemIds: {for (final item in openItems) item.id},
+      );
     }
 
     final updatedItems = receipt.items
-        .map((item) => item.withCandidates(candidateMap[item.id] ?? const []))
+        .map((item) {
+          final withCandidates = item.withCandidates(
+            resolution.candidates[item.id] ?? const [],
+          );
+          return withCandidates.copyWith(
+            suggestionsUnavailable: resolution.unavailableItemIds.contains(
+              item.id,
+            ),
+          );
+        })
         .toList(growable: false);
 
     return receipt.copyWith(items: updatedItems);

@@ -2814,6 +2814,7 @@
   "receiptReviewSuggestedAlternatives": "Vorgeschlagene Alternativen:",
   "receiptReviewSelectCandidateAction": "Wählen",
   "receiptReviewNoProductAssigned": "Kein Produkt zugewiesen",
+  "receiptReviewSuggestionsUnavailable": "Vorschläge konnten nicht geladen werden.",
   "receiptReviewClearProductMatchTooltip": "Zuordnung aufheben",
   "receiptReviewSwitchProductAction": "Produkt wechseln",
   "receiptReviewSearchProductAction": "Produkt suchen",

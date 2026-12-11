@@ -43,6 +43,19 @@ void main() {
       expect(ReceiptLineItem.fromJson(_json(line)).id, 'l1');
     });
 
+    test('a stored line without suggestionsUnavailable reads as false', () {
+      final json = _json(line)..remove('suggestionsUnavailable');
+      expect(ReceiptLineItem.fromJson(json).suggestionsUnavailable, isFalse);
+    });
+
+    test('suggestionsUnavailable true round-trips', () {
+      final unavailable = line.copyWith(suggestionsUnavailable: true);
+      expect(
+        ReceiptLineItem.fromJson(_json(unavailable)).suggestionsUnavailable,
+        isTrue,
+      );
+    });
+
     for (final key in [
       'discount',
       'quantity',

@@ -42,9 +42,10 @@ void main() {
         tester,
         builder: (context, ref) => ElevatedButton(
           onPressed: () async {
-            await ref
-                .read(receiptScanFlowCoordinatorProvider)
-                .processFilePaths(context, ['/tmp/rewe.png']);
+            await ref.read(receiptScanFlowCoordinatorProvider).processFilePaths(
+              context,
+              ['/tmp/rewe.png'],
+            );
           },
           child: const Text('Scan'),
         ),
@@ -88,9 +89,10 @@ void main() {
         tester,
         builder: (context, ref) => ElevatedButton(
           onPressed: () async {
-            await ref
-                .read(receiptScanFlowCoordinatorProvider)
-                .processFilePaths(context, ['/tmp/rewe.png']);
+            await ref.read(receiptScanFlowCoordinatorProvider).processFilePaths(
+              context,
+              ['/tmp/rewe.png'],
+            );
           },
           child: const Text('Scan'),
         ),
@@ -134,9 +136,10 @@ void main() {
         tester,
         builder: (context, ref) => ElevatedButton(
           onPressed: () async {
-            await ref
-                .read(receiptScanFlowCoordinatorProvider)
-                .processFilePaths(context, ['/tmp/rewe.png']);
+            await ref.read(receiptScanFlowCoordinatorProvider).processFilePaths(
+              context,
+              ['/tmp/rewe.png'],
+            );
           },
           child: const Text('Scan'),
         ),
@@ -161,9 +164,10 @@ void main() {
         tester,
         builder: (context, ref) => ElevatedButton(
           onPressed: () async {
-            await ref
-                .read(receiptScanFlowCoordinatorProvider)
-                .processFilePaths(context, ['/tmp/rewe.png']);
+            await ref.read(receiptScanFlowCoordinatorProvider).processFilePaths(
+              context,
+              ['/tmp/rewe.png'],
+            );
           },
           child: const Text('Scan'),
         ),
@@ -199,9 +203,10 @@ void main() {
         tester,
         builder: (context, ref) => ElevatedButton(
           onPressed: () async {
-            await ref
-                .read(receiptScanFlowCoordinatorProvider)
-                .processFilePaths(context, ['/tmp/rewe.png']);
+            await ref.read(receiptScanFlowCoordinatorProvider).processFilePaths(
+              context,
+              ['/tmp/rewe.png'],
+            );
           },
           child: const Text('Scan'),
         ),
@@ -228,9 +233,10 @@ void main() {
         tester,
         builder: (context, ref) => ElevatedButton(
           onPressed: () async {
-            await ref
-                .read(receiptScanFlowCoordinatorProvider)
-                .processFilePaths(context, ['/tmp/edeka.png']);
+            await ref.read(receiptScanFlowCoordinatorProvider).processFilePaths(
+              context,
+              ['/tmp/edeka.png'],
+            );
           },
           child: const Text('Scan'),
         ),
@@ -242,6 +248,46 @@ void main() {
 
       expect(find.text('Beleg prüfen'), findsOneWidget);
       expect(find.text('BUTTER'), findsOneWidget);
+    });
+
+    testWidgets('resolver failure marks every open line as unavailable', (
+      tester,
+    ) async {
+      harness.fakeResolver.shouldFail = true;
+      harness.fakeReceiptAi.nextReceipt = const ScannedReceipt(
+        id: 'fail-all-receipt',
+        storeName: 'EDEKA',
+        items: [
+          ReceiptLineItem(id: '1', rawName: 'BUTTER', totalPrice: 2.29),
+          ReceiptLineItem(id: '2', rawName: 'MILCH', totalPrice: 1.19),
+        ],
+      );
+
+      await harness.pump(
+        tester,
+        builder: (context, ref) => ElevatedButton(
+          onPressed: () async {
+            await ref.read(receiptScanFlowCoordinatorProvider).processFilePaths(
+              context,
+              ['/tmp/edeka.png'],
+            );
+          },
+          child: const Text('Scan'),
+        ),
+      );
+
+      await tester.tap(find.text('Scan'));
+      await tester.pumpAndSettle();
+      await harness.openReview(tester);
+
+      expect(
+        find.byKey(const Key('receipt_suggestions_unavailable_1')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('receipt_suggestions_unavailable_2')),
+        findsOneWidget,
+      );
     });
   });
 }

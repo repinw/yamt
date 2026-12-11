@@ -1,6 +1,14 @@
 import 'package:yamt/features/scanner/domain/models/product_candidate.dart';
 import 'package:yamt/features/scanner/domain/models/receipt_line_item.dart';
 
+/// The result of [ReceiptProductResolver.resolveBatch]: candidates by
+/// [ReceiptLineItem.id], and the ids of the lines that have no candidate
+/// because a source of suggestions failed.
+typedef ReceiptBatchResolution = ({
+  Map<String, List<ProductCandidate>> candidates,
+  Set<String> unavailableItemIds,
+});
+
 /// Contract for resolving receipt text into concrete products.
 ///
 /// Decouples scanner logic from catalog and search infrastructure
@@ -19,8 +27,8 @@ abstract interface class ReceiptProductResolver {
   /// Resolves multiple line items in batch.
   ///
   /// Enables efficient batch queries and parallel resolution.
-  /// Map keys correspond to [ReceiptLineItem.id] values in [items].
-  Future<Map<String, List<ProductCandidate>>> resolveBatch({
+  /// Candidate map keys correspond to [ReceiptLineItem.id] values in [items].
+  Future<ReceiptBatchResolution> resolveBatch({
     required List<ReceiptLineItem> items,
     String? storeName,
   });

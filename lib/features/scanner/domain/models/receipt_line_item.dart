@@ -92,6 +92,15 @@ abstract class ReceiptLineItem with _$ReceiptLineItem {
     @JsonKey(required: true, disallowNullValue: true)
     @Default(<ProductCandidate>[])
     List<ProductCandidate> candidates,
+
+    /// Whether this line has no candidate because a source of suggestions
+    /// failed.
+    ///
+    /// Temporary compatibility, added in 3.12.0: drafts saved before 3.12.0
+    /// lack the key. From 3.15.0 on the key is required like the others.
+    @JsonKey(disallowNullValue: true)
+    @Default(false)
+    bool suggestionsUnavailable,
   }) = _ReceiptLineItem;
 
   const new _();

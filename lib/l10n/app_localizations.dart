@@ -8785,6 +8785,12 @@ abstract class AppLocalizations {
   /// **'No product assigned'**
   String get receiptReviewNoProductAssigned;
 
+  /// Hint on a receipt line whose suggestion sources failed to load.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestions could not be loaded.'**
+  String get receiptReviewSuggestionsUnavailable;
+
   /// No description provided for @receiptReviewClearProductMatchTooltip.
   ///
   /// In en, this message translates to:

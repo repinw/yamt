@@ -29,6 +29,16 @@ GlobalFoodItemMatcher globalFoodItemMatcher(Ref ref) {
   );
 }
 
+/// Candidates for one item, and whether a source that could have added more
+/// (the catalog or the product search) failed.
+typedef GlobalFoodCandidateLookup = ({
+  List<GlobalFoodMatchCandidate> candidates,
+  bool sourceFailed,
+});
+
+/// What one source gave, and whether it failed.
+typedef _SourceHits<T> = ({List<T> hits, bool failed});
+
 /// Defines global food item matcher.
 class GlobalFoodItemMatcher {
   /// Creates an instance.
@@ -62,6 +72,19 @@ class GlobalFoodItemMatcher {
     InventoryItem item, {
     String? readableName,
   }) async {
+    return (await lookUpCandidates(
+      item,
+      readableName: readableName,
+    )).candidates;
+  }
+
+  /// Finds candidates like [findCandidates] and says whether the catalog or
+  /// the product search failed. A failed source counts as empty, so the other
+  /// sources still give their candidates.
+  Future<GlobalFoodCandidateLookup> lookUpCandidates(
+    InventoryItem item, {
+    String? readableName,
+  }) async {
     final localInput = _localCandidateMatcher.buildLocalMatchInput(item);
     final query = GlobalFoodLocalCandidateMatcher.buildQuery(localInput);
     final aliasMatchesFuture = _receiptAliasMatcher.findMatches(
@@ -69,42 +92,47 @@ class GlobalFoodItemMatcher {
       localInput: localInput,
     );
     final localMatchesFuture = query == null
-        ? Future<List<GlobalFoodMatchCandidate>>.value(
-            const <GlobalFoodMatchCandidate>[],
-          )
+        ? Future<_SourceHits<GlobalFoodMatchCandidate>>.value((
+            hits: const <GlobalFoodMatchCandidate>[],
+            failed: false,
+          ))
         : _findLocalMatches(localInput: localInput, query: query);
     final externalResultsFuture = _searchExternal(item, readableName);
 
     final aliasMatches = await aliasMatchesFuture;
     final localMatches = await localMatchesFuture;
     final externalResults = await externalResultsFuture;
-    return _ranking.finalize(
+    final candidates = _ranking.finalize(
       localCandidates: <GlobalFoodMatchCandidate>[
         ...aliasMatches,
-        ...localMatches,
+        ...localMatches.hits,
       ],
       externalCandidates: _buildExternalMatches(
-        externalResults: externalResults,
+        externalResults: externalResults.hits,
       ),
+    );
+    return (
+      candidates: candidates,
+      sourceFailed: localMatches.failed || externalResults.failed,
     );
   }
 
   /// Find candidates by item id.
   ///
   /// [readableNames] holds the AI's readable name of a line by item id.
-  Future<Map<String, List<GlobalFoodMatchCandidate>>> findCandidatesByItemId(
+  Future<Map<String, GlobalFoodCandidateLookup>> findCandidatesByItemId(
     Iterable<InventoryItem> items, {
     Map<String, String> readableNames = const <String, String>{},
   }) async {
     final entries = await Future.wait(
       items.map((item) async {
-        return MapEntry<String, List<GlobalFoodMatchCandidate>>(
+        return MapEntry<String, GlobalFoodCandidateLookup>(
           item.id,
-          await findCandidates(item, readableName: readableNames[item.id]),
+          await lookUpCandidates(item, readableName: readableNames[item.id]),
         );
       }),
     );
-    return Map<String, List<GlobalFoodMatchCandidate>>.fromEntries(entries);
+    return Map<String, GlobalFoodCandidateLookup>.fromEntries(entries);
   }
 
   /// Default selection for.
@@ -142,16 +170,17 @@ class GlobalFoodItemMatcher {
   }
 
   /// Asks the product search. A failed search counts as empty, like a failed
-  /// catalog in [_findLocalMatches].
-  Future<List<OffProductSearchResult>> _searchExternal(
+  /// catalog in [_findLocalMatches], and is reported as failed.
+  Future<_SourceHits<OffProductSearchResult>> _searchExternal(
     InventoryItem item,
     String? readableName,
   ) async {
     try {
-      return await _externalCandidateSource.search(
+      final results = await _externalCandidateSource.search(
         item,
         readableName: readableName,
       );
+      return (hits: results, failed: false);
     } on Object catch (error, stackTrace) {
       log(
         'Product search failed for receipt line suggestions.',
@@ -159,17 +188,17 @@ class GlobalFoodItemMatcher {
         error: error,
         stackTrace: stackTrace,
       );
-      return const <OffProductSearchResult>[];
+      return (hits: const <OffProductSearchResult>[], failed: true);
     }
   }
 
-  Future<List<GlobalFoodMatchCandidate>> _findLocalMatches({
+  Future<_SourceHits<GlobalFoodMatchCandidate>> _findLocalMatches({
     required LocalMatchInput localInput,
     required GlobalFoodMatcherQuery query,
   }) async {
     final repository = _globalFoodItemRepository;
     if (repository == null) {
-      return const <GlobalFoodMatchCandidate>[];
+      return (hits: const <GlobalFoodMatchCandidate>[], failed: false);
     }
 
     try {
@@ -180,7 +209,10 @@ class GlobalFoodItemMatcher {
         foodFingerprint: query.foodFingerprint,
         searchTokens: query.searchTokens,
       );
-      return _localCandidateMatcher.scoreCandidates(localInput, products);
+      return (
+        hits: _localCandidateMatcher.scoreCandidates(localInput, products),
+        failed: false,
+      );
     } on Object catch (error, stackTrace) {
       // A failed catalog must not hide the alias and Open Food Facts
       // suggestions, so this source counts as empty.
@@ -190,7 +222,7 @@ class GlobalFoodItemMatcher {
         error: error,
         stackTrace: stackTrace,
       );
-      return const <GlobalFoodMatchCandidate>[];
+      return (hits: const <GlobalFoodMatchCandidate>[], failed: true);
     }
   }
 }

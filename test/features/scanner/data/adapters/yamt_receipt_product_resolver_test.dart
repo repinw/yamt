@@ -13,6 +13,7 @@ class _FakeMatcher extends GlobalFoodItemMatcher {
   List<GlobalFoodMatchCandidate> candidatesToReturn =
       const <GlobalFoodMatchCandidate>[];
   final List<InventoryItem> recordedItems = <InventoryItem>[];
+  bool sourceFailed = false;
   Map<String, String> recordedReadableNames = const <String, String>{};
 
   @override
@@ -25,13 +26,16 @@ class _FakeMatcher extends GlobalFoodItemMatcher {
   }
 
   @override
-  Future<Map<String, List<GlobalFoodMatchCandidate>>> findCandidatesByItemId(
+  Future<Map<String, GlobalFoodCandidateLookup>> findCandidatesByItemId(
     Iterable<InventoryItem> items, {
     Map<String, String> readableNames = const <String, String>{},
   }) async {
     recordedReadableNames = readableNames;
     recordedItems.addAll(items);
-    return {for (final item in items) item.id: candidatesToReturn};
+    return {
+      for (final item in items)
+        item.id: (candidates: candidatesToReturn, sourceFailed: sourceFailed),
+    };
   }
 }
 
@@ -152,6 +156,41 @@ void main() {
       expect(matcher.recordedItems.first.storeName, 'REWE');
     });
 
+    test('resolveBatch lists a line with failed source and no candidate as '
+        'unavailable, a line with a candidate not', () async {
+      matcher.sourceFailed = true;
+      final empty = await resolver.resolveBatch(
+        items: const [
+          ReceiptLineItem(id: 'a', rawName: 'BANANEN', totalPrice: 1),
+        ],
+      );
+      expect(empty.unavailableItemIds, <String>{'a'});
+
+      matcher.candidatesToReturn = [
+        GlobalFoodMatchCandidate(
+          item: testGlobalItem,
+          score: 0.9,
+          reason: GlobalFoodMatchReason.receiptAliasOwnExact,
+        ),
+      ];
+      final withHit = await resolver.resolveBatch(
+        items: const [
+          ReceiptLineItem(id: 'a', rawName: 'BANANEN', totalPrice: 1),
+        ],
+      );
+      expect(withHit.unavailableItemIds, isEmpty);
+
+      matcher
+        ..sourceFailed = false
+        ..candidatesToReturn = const <GlobalFoodMatchCandidate>[];
+      final noFail = await resolver.resolveBatch(
+        items: const [
+          ReceiptLineItem(id: 'a', rawName: 'BANANEN', totalPrice: 1),
+        ],
+      );
+      expect(noFail.unavailableItemIds, isEmpty);
+    });
+
     test('resolveBatch resolves multiple line items', () async {
       matcher.candidatesToReturn = [
         GlobalFoodMatchCandidate(
@@ -179,9 +218,12 @@ void main() {
         storeName: 'ALDI',
       );
 
-      expect(batchResult.length, 2);
-      expect(batchResult['milk']?.first.source, CandidateSource.history);
-      expect(batchResult['bananas']?.first.id, 'g_123');
+      expect(batchResult.candidates.length, 2);
+      expect(
+        batchResult.candidates['milk']?.first.source,
+        CandidateSource.history,
+      );
+      expect(batchResult.candidates['bananas']?.first.id, 'g_123');
       final milkLookup = matcher.recordedItems.firstWhere(
         (item) => item.id == 'milk',
       );
@@ -252,7 +294,7 @@ void main() {
           storeName: 'REWE',
         );
 
-        expect(batch['l']!.map((c) => c.id), expected);
+        expect(batch.candidates['l']!.map((c) => c.id), expected);
         expect(single.map((c) => c.id), expected);
       },
     );
