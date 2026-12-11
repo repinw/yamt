@@ -107,7 +107,7 @@ final class GoalTdeeOffsetsByDayProvider
 }
 
 String _$goalTdeeOffsetsByDayHash() =>
-    r'cc178e513ca923344f15002e594b2a54236ab929';
+    r'79ee867a71d755e526c84ca0c0e703ba4d53b44b';
 
 /// The diary entries from [startDay] on, from the local cache first.
 
