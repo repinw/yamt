@@ -1850,7 +1850,7 @@ and feature description docs. This is product-facing; architecture rules stay in
   added, and a tap on it takes the add back. A comma or Enter adds the first
   hit. Typing "2 Milch" adds two; a number in front of a unit ("500 g Hack")
   stays part of the name. A typed name that is on the list already raises
-  its quantity. While typing, the line offers favorites, products the Vorrat
+  its quantity; only the name counts, never the brand. While typing, the line offers favorites, products the Vorrat
   suggests (used up, almost empty, bought often) and products the app knows,
   each with its shelf. A tap on × or on the list closes the line. Adding a
   product that is in the cart brings it back onto the list with the new
