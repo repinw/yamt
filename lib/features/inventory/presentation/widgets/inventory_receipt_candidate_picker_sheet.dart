@@ -43,10 +43,14 @@ class ReceiptCandidatePickerSelection {
 /// Defines inventory receipt candidate picker sheet.
 class InventoryReceiptCandidatePickerSheet extends StatelessWidget {
   /// The inventory receipt candidate picker sheet.
-  const new({required this.draft, super.key});
+  const new({required this.draft, this.sourceFailed = false, super.key});
 
   /// The draft.
   final ReceiptReviewItemDraft draft;
+
+  /// Whether a source of the suggestions failed, so that an empty list proves
+  /// nothing.
+  final bool sourceFailed;
 
   @override
   Widget build(BuildContext context) {
@@ -88,6 +92,8 @@ class InventoryReceiptCandidatePickerSheet extends StatelessWidget {
                     ),
                     const SizedBox(height: AppSpacing.xs),
                   ],
+                  if (sourceFailed && draft.candidates.isEmpty)
+                    const _SuggestionsUnavailableLine(),
                   const SizedBox(height: AppSpacing.md),
                   _FallbackSelectionTile(
                     icon: Icons.edit_note_rounded,
@@ -104,6 +110,25 @@ class InventoryReceiptCandidatePickerSheet extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SuggestionsUnavailableLine extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Align(
+      key: const Key('inventory_swap_suggestions_unavailable'),
+      alignment: Alignment.centerLeft,
+      child: Text(
+        AppLocalizations.of(context)!.receiptReviewSuggestionsUnavailable,
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
         ),
       ),
     );

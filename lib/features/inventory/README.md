@@ -200,6 +200,8 @@ Other features may consume these public Inventory entry points:
   overrides
 - `InventoryReceiptCandidatePickerSheet` for scanner/inventory receipt-review
   correction flows.
+  When it has no suggestion and the catalog or the product search failed, it
+  shows the inline hint "Vorschläge konnten nicht geladen werden." (K15).
 - `PreparedMealCover` for features that display prepared-meal thumbnails.
 
 Callers should not assemble Inventory internal row/card widgets unless they are
