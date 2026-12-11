@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:collection/collection.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:yamt/core/provider/ref_while_alive.dart';
 import 'package:yamt/core/utils/log_failure.dart';
 import 'package:yamt/core/utils/serialized_mutation_queue.dart';
 import 'package:yamt/features/inventory/application/inventory_quick_eat_data_providers.dart';
@@ -29,8 +30,6 @@ import 'package:yamt/features/recipes/domain/recipes_exceptions.dart';
 
 part 'kochmodus_controller.g.dart';
 
-const _logName = 'KochmodusController';
-
 /// Assigning or cooking a [KochmodusTarget]: the household's run, or a draft
 /// until its first change; `null` when the recipe or run never existed.
 /// Edits are `KochmodusActions`, timers `KochmodusTimerController`.
@@ -53,7 +52,6 @@ class KochmodusController extends _$KochmodusController {
   List<InventoryItem> _items = const [];
   List<KitchenUtensil> _utensils = const [];
   late TemplateIngredientParser _parser;
-  late CookRunStartService _start;
   PreparedMeal? _recipe;
 
   @override
@@ -64,7 +62,7 @@ class KochmodusController extends _$KochmodusController {
     _parser = ref.watch(templateIngredientParserProvider);
     final runRepository = ref.watch(cookRunRepositoryProvider);
     ref.onDispose(runRepository.rejected.listen(_onRejected).cancel);
-    _start = ref.watch(cookRunStartServiceProvider);
+    final start = ref.watch(cookRunStartServiceProvider);
     // What was said for "nein" lasts as long as this page's controller.
     ref.listen(kochmodusSaidControllerProvider(target), (_, _) {});
     // requireValue waits for every source, so a write never shows loading.
@@ -81,7 +79,7 @@ class KochmodusController extends _$KochmodusController {
     final stored = runs.firstWhereOrNull((run) => run.id == target.cookRunId);
     // The first build binds the page: to the stored run, else a draft.
     if (!state.hasValue && stored == null && _draft == null) {
-      _draft = kochmodusDraft(target, _recipe, _start);
+      _draft = kochmodusDraft(target, _recipe, start);
     }
     if (stored != null) {
       _stored = stored;
@@ -186,10 +184,12 @@ class KochmodusController extends _$KochmodusController {
 
   /// "Erst einkaufen": puts the shopping lines on the list and pauses the run.
   Future<bool> pauseForShopping() async {
-    final shopping = ref.read(cookRunShoppingServiceProvider);
     final id = _stored?.id;
     return id != null &&
-        await _write('pause', busy: true, () => shopping.pause(id));
+        await ref.whileAlive(
+          cookRunShoppingServiceProvider,
+          (s) => _write('pause', busy: true, () => s.pause(id)),
+        );
   }
 
   /// Puts the meals into the Vorrat ("In Vorrat") once, then the page shows
@@ -246,7 +246,7 @@ class KochmodusController extends _$KochmodusController {
     try {
       return await body();
     } on Object catch (error, stackTrace) {
-      logFailure('Failed to $action.', _logName, error, stackTrace);
+      logFailure('Failed to $action.', '$runtimeType', error, stackTrace);
       _ended = _ended || error is CookRunGoneException;
       return null;
     } finally {
