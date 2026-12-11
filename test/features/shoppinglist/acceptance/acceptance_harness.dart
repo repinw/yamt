@@ -362,3 +362,100 @@ List<String> tilesInReadingOrder(WidgetTester tester, List<String> ids) {
     return byRow != 0 ? byRow : corners[a]!.dx.compareTo(corners[b]!.dx);
   });
 }
+
+/// One row of the table of K79: the open entry on the list, the product
+/// asked about, and whether it is already on the list. A null name for the
+/// entry means nothing is on the list.
+typedef OnTheListRow = ({
+  String? entryName,
+  String? entryBrand,
+  String askName,
+  String? askBrand,
+  bool listed,
+});
+
+/// The table of K79 ("Only the name decides"), row by row.
+const onTheListTable = <OnTheListRow>[
+  (
+    entryName: 'Milch',
+    entryBrand: null,
+    askName: 'Milch',
+    askBrand: null,
+    listed: true,
+  ),
+  (
+    entryName: 'Milch',
+    entryBrand: null,
+    askName: 'Milch',
+    askBrand: 'Weihenstephan',
+    listed: true,
+  ),
+  (
+    entryName: 'Milch',
+    entryBrand: 'Weihenstephan',
+    askName: 'Milch',
+    askBrand: null,
+    listed: true,
+  ),
+  (
+    entryName: 'Milch',
+    entryBrand: 'Weihenstephan',
+    askName: 'Milch',
+    askBrand: 'Weihenstephan',
+    listed: true,
+  ),
+  (
+    entryName: 'Milch',
+    entryBrand: 'Alpro',
+    askName: 'Milch',
+    askBrand: 'Weihenstephan',
+    listed: true,
+  ),
+  (
+    entryName: 'Milch',
+    entryBrand: 'Weihenstephan',
+    askName: 'milch',
+    askBrand: 'WEIHENSTEPHAN',
+    listed: true,
+  ),
+  (
+    entryName: 'MILCH',
+    entryBrand: null,
+    askName: 'Milch',
+    askBrand: 'Alpro',
+    listed: true,
+  ),
+  (
+    entryName: '  Milch ',
+    entryBrand: null,
+    askName: 'Milch',
+    askBrand: null,
+    listed: true,
+  ),
+  (
+    entryName: 'Milch',
+    entryBrand: null,
+    askName: 'Milchreis',
+    askBrand: null,
+    listed: false,
+  ),
+  (
+    entryName: null,
+    entryBrand: null,
+    askName: 'Milch',
+    askBrand: 'Weihenstephan',
+    listed: false,
+  ),
+];
+
+/// The open entries of a row of [onTheListTable], as stored: none for a row
+/// with nothing on the list.
+List<ShoppingListItem> listOfRow(OnTheListRow row) => [
+  if (row.entryName != null)
+    entry(row.entryName!, id: 'on-list', brand: row.entryBrand),
+];
+
+/// A name for a failure message.
+String describeRow(OnTheListRow row) =>
+    'on the list ${row.entryName}/${row.entryBrand}, asked '
+    '${row.askName}/${row.askBrand}';
