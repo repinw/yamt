@@ -104,6 +104,12 @@ late String _jpegPath;
 /// The scanner taps seen so far.
 int _scannerTaps = 0;
 
+/// Whether a scan that never answers is pending.
+bool _scannerStuck = false;
+
+/// The scanner never answers (the app came back and no result arrived).
+Future<Object?> _never() => Completer<Object?>().future;
+
 ProductPhotoRepository _repository(
   ImagePicker camera, {
   Completer<void>? frontGate,
@@ -124,11 +130,23 @@ ProductPhotoRepository _repository(
 /// entry repeats.
 void _scannerDoes(List<_Scan> scans) {
   _scannerTaps = 0;
+  _scannerStuck = false;
   TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
       .setMockMethodCallHandler(_scannerChannel, (call) async {
         if (call.method == 'cleanCache') return null;
         if (call.method == 'scanDocuments') {
           final index = _scannerTaps++;
+          // Like the real plugin: while the first scan has not answered,
+          // every other call is refused.
+          if (_scannerStuck) {
+            throw PlatformException(
+              code: 'ALREADY_ACTIVE',
+              message: 'A scan is already active',
+            );
+          }
+          if (index < scans.length && identical(scans[index], _never)) {
+            _scannerStuck = true;
+          }
           return await scans[index < scans.length ? index : scans.length - 1]();
         }
         throw MissingPluginException(call.method);
@@ -234,6 +252,22 @@ Future<void> _leaveEditor(WidgetTester tester, Key tile) async {
   Navigator.of(tester.element(find.byKey(tile))).pop();
   await tester.pump();
   await tester.pump(const Duration(seconds: 1));
+}
+
+/// The cook leaves the app (the scanner opens over it) and comes back.
+Future<void> _leaveAndReturn(WidgetTester tester) async {
+  final binding = TestWidgetsFlutterBinding.instance;
+  for (final state in [
+    AppLifecycleState.inactive,
+    AppLifecycleState.hidden,
+    AppLifecycleState.paused,
+    AppLifecycleState.hidden,
+    AppLifecycleState.inactive,
+    AppLifecycleState.resumed,
+  ]) {
+    binding.handleAppLifecycleStateChanged(state);
+    await tester.pump();
+  }
 }
 
 Finder _image(Key tile) =>
@@ -417,6 +451,57 @@ void main() {
       await _settle(tester);
 
       expect(find.byType(AppSnackBarView), findsOneWidget);
+    });
+
+    testWidgets('F5 – a scanner that gives no answer shows a message, the '
+        'camera stays closed ($name)', (tester) async {
+      final camera = await pump(tester, [_never], camera: [_jpegPath]);
+      await tester.ensureVisible(find.byKey(tile));
+      await tester.tap(find.byKey(tile));
+      await tester.pump();
+      await _leaveAndReturn(tester);
+
+      await _settle(tester, rounds: 14);
+
+      expect(find.byType(AppSnackBarView), findsOneWidget);
+      expect(camera.calls, 0, reason: 'the camera must not open by itself');
+      expect(_image(tile), findsNothing);
+    });
+
+    testWidgets('F6 – after a lost answer the next tap opens the camera and '
+        'its photo shows ($name)', (tester) async {
+      final camera = await pump(tester, [_never], camera: [_jpegPath]);
+      await tester.ensureVisible(find.byKey(tile));
+      await tester.tap(find.byKey(tile));
+      await tester.pump();
+      await _leaveAndReturn(tester);
+      await _settle(tester, rounds: 14);
+      expect(camera.calls, 0);
+
+      await _tap(tester, tile);
+
+      expect(camera.calls, 1, reason: 'the normal camera opened');
+      expect(_image(tile), findsOneWidget);
+    });
+
+    testWidgets('F6 – after a lost answer the next tap opens the camera, '
+        'closing it is silent ($name)', (tester) async {
+      final camera = await pump(tester, [_never]);
+      await tester.ensureVisible(find.byKey(tile));
+      await tester.tap(find.byKey(tile));
+      await tester.pump();
+      await _leaveAndReturn(tester);
+      await _settle(tester, rounds: 14);
+      // Let the lost-answer message go before the next tap.
+      await tester.pump(const Duration(seconds: 30));
+      await tester.pumpAndSettle();
+      expect(find.byType(AppSnackBarView), findsNothing);
+
+      await _tap(tester, tile);
+
+      expect(camera.calls, 1, reason: 'the normal camera opened');
+      expect(find.byType(AppSnackBarView), findsNothing);
+      expect(_image(tile), findsNothing);
     });
   }
 }
