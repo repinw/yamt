@@ -1,11 +1,8 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:yamt/core/preferences/app_preferences.dart';
 import 'package:yamt/core/provider/session_shutdown_controller.dart';
 import 'package:yamt/features/household/application/household_data_scope.dart';
 import 'package:yamt/features/kitchen_utensils/data/'
     'firestore_kitchen_utensil_repository.dart';
-import 'package:yamt/features/kitchen_utensils/data/'
-    'kitchen_utensil_data_providers.dart';
 import 'package:yamt/features/kitchen_utensils/data/'
     'kitchen_utensil_repository_contract.dart';
 import 'package:yamt/features/kitchen_utensils/data/kitchen_utensil_store.dart';
@@ -27,7 +24,5 @@ KitchenUtensilRepository kitchenUtensilRepository(Ref ref) {
             ),
           ),
     sessionShutdownSignal: ref.watch(sessionShutdownSignalProvider),
-    imageStore: ref.watch(kitchenUtensilImageStoreProvider),
-    preferences: ref.watch(appPreferencesProvider),
   );
 }

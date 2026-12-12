@@ -80,7 +80,6 @@ const _legacyLargeFilesAllowlist = <String>{
   'lib/features/inventory/domain/prepared_meal.dart',
   'lib/features/inventory/presentation/controllers/prepared_meal_templates_controller.dart',
   'lib/features/inventory/presentation/widgets/inventory_receipt_candidate_picker_sheet.dart',
-  'lib/features/kitchen_utensils/application/kitchen_utensil_mutation_service.dart',
   'lib/features/product_search_hub/presentation/controllers/manual_product_search_controller.dart',
   'lib/features/settings/presentation/pages/account_page.dart',
   'lib/features/shared/widgets/auth_form_components.dart',

@@ -9,13 +9,13 @@ import 'package:yamt/features/kitchen_utensils/domain/kitchen_utensil.dart';
 import 'package:yamt/features/kitchen_utensils/domain/'
     'kitchen_utensil_save_result.dart';
 
+import '../../../helpers/fake_kitchen_utensil_photo_repository.dart';
+
 class _FakeKitchenUtensilRepository implements KitchenUtensilRepository {
   bool saveSucceeds = true;
   bool deleteSucceeds = true;
   final savedUtensils = <KitchenUtensil>[];
   final deletedUtensilIds = <String>[];
-  final uploadedPaths = <String>[];
-  final deletedImagePaths = <String>[];
 
   @override
   Stream<List<KitchenUtensil>> watchAll() {
@@ -38,29 +38,6 @@ class _FakeKitchenUtensilRepository implements KitchenUtensilRepository {
     deletedUtensilIds.add(utensilId);
     return deleteSucceeds;
   }
-
-  @override
-  Future<String?> uploadImage({
-    required String utensilId,
-    required String imageId,
-    required Uint8List bytes,
-  }) async {
-    final path =
-        'households/household-1/kitchen_utensils/$utensilId/images/$imageId.jpg';
-    uploadedPaths.add(path);
-    return path;
-  }
-
-  @override
-  Future<bool> deleteImage(String imageStoragePath) async {
-    deletedImagePaths.add(imageStoragePath);
-    return true;
-  }
-
-  @override
-  Future<String?> imageUrl(String imageStoragePath) async {
-    return 'https://example.test/$imageStoragePath';
-  }
 }
 
 KitchenUtensil _utensil({
@@ -82,9 +59,11 @@ KitchenUtensil _utensil({
 KitchenUtensilMutationService _service({
   required _FakeKitchenUtensilRepository repository,
   required List<String> ids,
+  FakeKitchenUtensilPhotoRepository? photos,
 }) {
   return KitchenUtensilMutationService(
     repository: repository,
+    photos: photos ?? FakeKitchenUtensilPhotoRepository(),
     createId: () => ids.removeAt(0),
   );
 }
@@ -111,7 +90,12 @@ void main() {
 
   test('addUtensil deletes uploaded image when metadata save fails', () async {
     final repository = _FakeKitchenUtensilRepository()..saveSucceeds = false;
-    final service = _service(repository: repository, ids: ['pot-1', 'image-1']);
+    final photos = FakeKitchenUtensilPhotoRepository();
+    final service = _service(
+      repository: repository,
+      photos: photos,
+      ids: ['pot-1', 'image-1'],
+    );
 
     final result = await service.addUtensil(
       previousUtensils: const <KitchenUtensil>[],
@@ -123,14 +107,20 @@ void main() {
 
     expect(result.isSuccess, isFalse);
     expect(result.failureReason, KitchenUtensilSaveFailureReason.saveFailed);
-    expect(repository.deletedImagePaths, repository.uploadedPaths);
+    expect(photos.uploadedPaths, hasLength(1));
+    expect(photos.deletedImagePaths, photos.uploadedPaths);
   });
 
   test(
     'updateUtensil replaces image and keeps the old image for an undo',
     () async {
       final repository = _FakeKitchenUtensilRepository();
-      final service = _service(repository: repository, ids: ['image-new']);
+      final photos = FakeKitchenUtensilPhotoRepository();
+      final service = _service(
+        repository: repository,
+        photos: photos,
+        ids: ['image-new'],
+      );
       final previous = [
         _utensil(
           imageStoragePath:
@@ -155,7 +145,7 @@ void main() {
         repository.savedUtensils.single.imageStoragePath,
         'households/household-1/kitchen_utensils/pot-1/images/image-new.jpg',
       );
-      expect(repository.deletedImagePaths, isEmpty);
+      expect(photos.deletedImagePaths, isEmpty);
     },
   );
 

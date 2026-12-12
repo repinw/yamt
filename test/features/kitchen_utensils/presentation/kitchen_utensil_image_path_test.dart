@@ -14,7 +14,7 @@ import 'package:yamt/features/household/application/household_scope_provider.dar
 import 'package:yamt/features/kitchen_utensils/data/'
     'firestore_kitchen_utensil_repository.dart';
 import 'package:yamt/features/kitchen_utensils/data/'
-    'kitchen_utensil_image_store.dart';
+    'kitchen_utensil_photo_repository.dart';
 import 'package:yamt/features/kitchen_utensils/data/'
     'kitchen_utensil_repository.dart';
 import 'package:yamt/features/kitchen_utensils/data/kitchen_utensil_store.dart';
@@ -87,7 +87,11 @@ void main() {
     final repository = FirestoreKitchenUtensilRepository(
       household: (householdId: _householdId, store: store),
       sessionShutdownSignal: SessionShutdownSignal(),
-      imageStore: FirebaseKitchenUtensilImageStore(storage: storage),
+    );
+    final photos = KitchenUtensilPhotoRepository(
+      storage: storage,
+      householdId: _householdId,
+      userId: 'user-1',
       preferences: SharedPreferencesStore(),
     );
     final router = GoRouter(
@@ -102,6 +106,7 @@ void main() {
       overrides: [
         householdDataOwnerUserIdProvider.overrideWith((ref) => 'owner-1'),
         kitchenUtensilRepositoryProvider.overrideWithValue(repository),
+        kitchenUtensilPhotoRepositoryProvider.overrideWithValue(photos),
       ],
     );
     addTearDown(container.dispose);

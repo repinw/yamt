@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/household/application/household_scope_provider.dart';
 import 'package:yamt/features/kitchen_utensils/data/'
+    'kitchen_utensil_photo_repository.dart';
+import 'package:yamt/features/kitchen_utensils/data/'
     'kitchen_utensil_repository.dart';
 import 'package:yamt/features/kitchen_utensils/data/'
     'kitchen_utensil_repository_contract.dart';
@@ -13,6 +15,8 @@ import 'package:yamt/features/kitchen_utensils/domain/'
     'kitchen_utensil_save_result.dart';
 import 'package:yamt/features/kitchen_utensils/presentation/controllers/'
     'kitchen_utensils_controller.dart';
+
+import '../../../../helpers/fake_kitchen_utensil_photo_repository.dart';
 
 class _FakeKitchenUtensilRepository implements KitchenUtensilRepository {
   new({List<KitchenUtensil>? initialUtensils})
@@ -23,11 +27,8 @@ class _FakeKitchenUtensilRepository implements KitchenUtensilRepository {
   final StreamController<List<KitchenUtensil>> _controller =
       StreamController<List<KitchenUtensil>>.broadcast();
   List<KitchenUtensil> _utensils;
-  bool uploadSucceeds = true;
   bool saveSucceeds = true;
   bool deleteSucceeds = true;
-  final uploadedPaths = <String>[];
-  final deletedImagePaths = <String>[];
 
   @override
   Stream<List<KitchenUtensil>> watchAll() {
@@ -74,40 +75,18 @@ class _FakeKitchenUtensilRepository implements KitchenUtensilRepository {
     return true;
   }
 
-  @override
-  Future<String?> uploadImage({
-    required String utensilId,
-    required String imageId,
-    required Uint8List bytes,
-  }) async {
-    if (!uploadSucceeds) {
-      return null;
-    }
-    final path =
-        'households/household-1/kitchen_utensils/$utensilId/images/$imageId.jpg';
-    uploadedPaths.add(path);
-    return path;
-  }
-
-  @override
-  Future<bool> deleteImage(String imageStoragePath) async {
-    deletedImagePaths.add(imageStoragePath);
-    return true;
-  }
-
-  @override
-  Future<String?> imageUrl(String imageStoragePath) async {
-    return 'https://example.test/$imageStoragePath';
-  }
-
   Future<void> dispose() => _controller.close();
 }
 
-ProviderContainer _buildContainer(_FakeKitchenUtensilRepository repository) {
+ProviderContainer _buildContainer(
+  _FakeKitchenUtensilRepository repository,
+  FakeKitchenUtensilPhotoRepository photos,
+) {
   final container = ProviderContainer(
     overrides: [
       householdDataOwnerUserIdProvider.overrideWith((ref) => 'owner-1'),
       kitchenUtensilRepositoryProvider.overrideWithValue(repository),
+      kitchenUtensilPhotoRepositoryProvider.overrideWithValue(photos),
     ],
   );
   addTearDown(container.dispose);
@@ -143,7 +122,8 @@ void main() {
   test('addUtensil saves name and weight', () async {
     final repository = _FakeKitchenUtensilRepository();
     addTearDown(repository.dispose);
-    final container = _buildContainer(repository);
+    final photos = FakeKitchenUtensilPhotoRepository();
+    final container = _buildContainer(repository, photos);
     final subscription = _keepAlive(container);
     addTearDown(subscription.close);
 
@@ -162,7 +142,8 @@ void main() {
   test('addUtensil rejects missing name and image', () async {
     final repository = _FakeKitchenUtensilRepository();
     addTearDown(repository.dispose);
-    final container = _buildContainer(repository);
+    final photos = FakeKitchenUtensilPhotoRepository();
+    final container = _buildContainer(repository, photos);
     final subscription = _keepAlive(container);
     addTearDown(subscription.close);
 
@@ -177,9 +158,10 @@ void main() {
   });
 
   test('addUtensil reports upload failure', () async {
-    final repository = _FakeKitchenUtensilRepository()..uploadSucceeds = false;
+    final repository = _FakeKitchenUtensilRepository();
     addTearDown(repository.dispose);
-    final container = _buildContainer(repository);
+    final photos = FakeKitchenUtensilPhotoRepository(uploadSucceeds: false);
+    final container = _buildContainer(repository, photos);
     final subscription = _keepAlive(container);
     addTearDown(subscription.close);
 
@@ -198,7 +180,8 @@ void main() {
   test('addUtensil deletes uploaded image when metadata save fails', () async {
     final repository = _FakeKitchenUtensilRepository()..saveSucceeds = false;
     addTearDown(repository.dispose);
-    final container = _buildContainer(repository);
+    final photos = FakeKitchenUtensilPhotoRepository();
+    final container = _buildContainer(repository, photos);
     final subscription = _keepAlive(container);
     addTearDown(subscription.close);
 
@@ -208,8 +191,8 @@ void main() {
         .addUtensil(imageBytes: Uint8List.fromList(<int>[1]), weightGrams: 420);
 
     expect(result.isSuccess, isFalse);
-    expect(repository.uploadedPaths, hasLength(1));
-    expect(repository.deletedImagePaths, repository.uploadedPaths);
+    expect(photos.uploadedPaths, hasLength(1));
+    expect(photos.deletedImagePaths, photos.uploadedPaths);
   });
 
   test('updateUtensil rejects removing only identity', () async {
@@ -222,7 +205,8 @@ void main() {
       ],
     );
     addTearDown(repository.dispose);
-    final container = _buildContainer(repository);
+    final photos = FakeKitchenUtensilPhotoRepository();
+    final container = _buildContainer(repository, photos);
     final subscription = _keepAlive(container);
     addTearDown(subscription.close);
 
@@ -246,7 +230,8 @@ void main() {
       ],
     );
     addTearDown(repository.dispose);
-    final container = _buildContainer(repository);
+    final photos = FakeKitchenUtensilPhotoRepository();
+    final container = _buildContainer(repository, photos);
     final subscription = _keepAlive(container);
     addTearDown(subscription.close);
 
@@ -257,7 +242,7 @@ void main() {
 
     expect(deleted?.id, 'pot-1');
     expect(container.read(kitchenUtensilsControllerProvider).value, isEmpty);
-    expect(repository.deletedImagePaths, isEmpty);
+    expect(photos.deletedImagePaths, isEmpty);
 
     final restored = await container
         .read(kitchenUtensilsControllerProvider.notifier)

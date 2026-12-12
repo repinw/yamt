@@ -1,9 +1,12 @@
 import 'dart:async';
-import 'dart:developer' show log;
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
+import 'package:yamt/features/kitchen_utensils/application/'
+    'kitchen_utensil_optimistic_save.dart';
+import 'package:yamt/features/kitchen_utensils/data/'
+    'kitchen_utensil_photo_repository.dart';
 import 'package:yamt/features/kitchen_utensils/data/'
     'kitchen_utensil_repository.dart';
 import 'package:yamt/features/kitchen_utensils/data/'
@@ -13,16 +16,18 @@ import 'package:yamt/features/kitchen_utensils/domain/kitchen_utensil_rules.dart
 import 'package:yamt/features/kitchen_utensils/domain/'
     'kitchen_utensil_save_result.dart';
 
-const _mutationServiceLogName = 'KitchenUtensilMutationService';
+const _invalidInput = KitchenUtensilSaveResult.failure(
+  KitchenUtensilSaveFailureReason.invalidInput,
+);
+const _imageUploadFailed = KitchenUtensilSaveResult.failure(
+  KitchenUtensilSaveFailureReason.imageUploadFailed,
+);
+const _saveFailed = KitchenUtensilSaveResult.failure(
+  KitchenUtensilSaveFailureReason.saveFailed,
+);
 
-/// Generates ids for kitchen utensil documents and images.
+/// Generates ids for utensil documents and images.
 typedef KitchenUtensilIdGenerator = String Function();
-
-/// Reports whether the owning controller can still write state.
-typedef KitchenUtensilMountedReader = bool Function();
-
-/// Writes a sorted kitchen utensil list into controller state.
-typedef KitchenUtensilListWriter = void Function(List<KitchenUtensil>);
 
 /// Performs kitchen utensil mutations and related image cleanup.
 final kitchenUtensilMutationServiceProvider =
@@ -30,6 +35,7 @@ final kitchenUtensilMutationServiceProvider =
       const uuid = Uuid();
       return KitchenUtensilMutationService(
         repository: ref.watch(kitchenUtensilRepositoryProvider),
+        photos: ref.watch(kitchenUtensilPhotoRepositoryProvider),
         createId: uuid.v4,
       );
     });
@@ -37,9 +43,14 @@ final kitchenUtensilMutationServiceProvider =
 /// Saves, updates, and deletes kitchen utensils.
 class KitchenUtensilMutationService {
   /// Creates mutation service.
-  const new({required this._repository, required this._createId});
+  const new({
+    required this._repository,
+    required this._photos,
+    required this._createId,
+  });
 
   final KitchenUtensilRepository _repository;
+  final KitchenUtensilPhotoRepository _photos;
   final KitchenUtensilIdGenerator _createId;
 
   /// Adds a kitchen utensil.
@@ -58,28 +69,20 @@ class KitchenUtensilMutationService {
       imageStoragePath: null,
       weightGrams: weightGrams,
     )) {
-      return const KitchenUtensilSaveResult.failure(
-        KitchenUtensilSaveFailureReason.invalidInput,
-      );
+      return _invalidInput;
     }
-
     final utensilId = _createId();
     final imageStoragePath = await _uploadNewImage(
       utensilId: utensilId,
       imageBytes: imageBytes,
     );
     if (imageBytes != null && imageStoragePath == null) {
-      return const KitchenUtensilSaveResult.failure(
-        KitchenUtensilSaveFailureReason.imageUploadFailed,
-      );
+      return _imageUploadFailed;
     }
     if (!canWrite()) {
       await _deleteUploadedImage(imageStoragePath);
-      return const KitchenUtensilSaveResult.failure(
-        KitchenUtensilSaveFailureReason.saveFailed,
-      );
+      return _saveFailed;
     }
-
     final now = DateTime.now();
     final utensil = KitchenUtensil(
       id: utensilId,
@@ -92,7 +95,8 @@ class KitchenUtensilMutationService {
     final nextUtensils = List<KitchenUtensil>.from(previousUtensils)
       ..add(utensil);
 
-    final saved = await _saveUtensilMutation(
+    final saved = await saveKitchenUtensilOptimistically(
+      repository: _repository,
       previousUtensils: previousUtensils,
       nextUtensils: nextUtensils,
       utensil: utensil,
@@ -101,9 +105,7 @@ class KitchenUtensilMutationService {
     );
     if (!saved) {
       await _deleteUploadedImage(imageStoragePath);
-      return const KitchenUtensilSaveResult.failure(
-        KitchenUtensilSaveFailureReason.saveFailed,
-      );
+      return _saveFailed;
     }
     return KitchenUtensilSaveResult.success(utensilId);
   }
@@ -125,20 +127,14 @@ class KitchenUtensilMutationService {
     final normalizedName = normalizeKitchenUtensilName(name);
     final trimmedUtensilId = utensilId.trim();
     if (trimmedUtensilId.isEmpty || weightGrams <= 0) {
-      return const KitchenUtensilSaveResult.failure(
-        KitchenUtensilSaveFailureReason.invalidInput,
-      );
+      return _invalidInput;
     }
-
     final utensilIndex = previousUtensils.indexWhere(
       (utensil) => utensil.id == trimmedUtensilId,
     );
     if (utensilIndex < 0) {
-      return const KitchenUtensilSaveResult.failure(
-        KitchenUtensilSaveFailureReason.invalidInput,
-      );
+      return _invalidInput;
     }
-
     final currentUtensil = previousUtensils[utensilIndex];
     var nextImageStoragePath = currentUtensil.imageStoragePath;
     String? uploadedImageStoragePath;
@@ -151,20 +147,15 @@ class KitchenUtensilMutationService {
           imageBytes: imageBytes,
         );
         if (uploadedImageStoragePath == null) {
-          return const KitchenUtensilSaveResult.failure(
-            KitchenUtensilSaveFailureReason.imageUploadFailed,
-          );
+          return _imageUploadFailed;
         }
         nextImageStoragePath = uploadedImageStoragePath;
       }
     }
     if (!canWrite()) {
       await _deleteUploadedImage(uploadedImageStoragePath);
-      return const KitchenUtensilSaveResult.failure(
-        KitchenUtensilSaveFailureReason.saveFailed,
-      );
+      return _saveFailed;
     }
-
     if (!isValidKitchenUtensilInput(
       name: normalizedName,
       imageBytes: null,
@@ -172,11 +163,8 @@ class KitchenUtensilMutationService {
       weightGrams: weightGrams,
     )) {
       await _deleteUploadedImage(uploadedImageStoragePath);
-      return const KitchenUtensilSaveResult.failure(
-        KitchenUtensilSaveFailureReason.invalidInput,
-      );
+      return _invalidInput;
     }
-
     final updatedUtensil = currentUtensil.copyWith(
       name: normalizedName,
       imageStoragePath: nextImageStoragePath,
@@ -185,7 +173,8 @@ class KitchenUtensilMutationService {
     );
     final nextUtensils = List<KitchenUtensil>.from(previousUtensils);
     nextUtensils[utensilIndex] = updatedUtensil;
-    final saved = await _saveUtensilMutation(
+    final saved = await saveKitchenUtensilOptimistically(
+      repository: _repository,
       previousUtensils: previousUtensils,
       nextUtensils: nextUtensils,
       utensil: updatedUtensil,
@@ -194,11 +183,8 @@ class KitchenUtensilMutationService {
     );
     if (!saved) {
       await _deleteUploadedImage(uploadedImageStoragePath);
-      return const KitchenUtensilSaveResult.failure(
-        KitchenUtensilSaveFailureReason.saveFailed,
-      );
+      return _saveFailed;
     }
-
     return KitchenUtensilSaveResult.success(trimmedUtensilId);
   }
 
@@ -226,7 +212,8 @@ class KitchenUtensilMutationService {
       }
       nextUtensils[currentIndex] = utensil;
     }
-    final restored = await _saveUtensilMutation(
+    final restored = await saveKitchenUtensilOptimistically(
+      repository: _repository,
       previousUtensils: previousUtensils,
       nextUtensils: nextUtensils,
       utensil: utensil,
@@ -241,7 +228,7 @@ class KitchenUtensilMutationService {
 
   /// Deletes a stored utensil image.
   Future<bool> deleteImage(String imageStoragePath) {
-    return _repository.deleteImage(imageStoragePath);
+    return _photos.deleteImage(imageStoragePath);
   }
 
   /// Deletes a kitchen utensil and returns it, or null on failure.
@@ -287,52 +274,19 @@ class KitchenUtensilMutationService {
   Future<String?> _uploadNewImage({
     required String utensilId,
     required Uint8List? imageBytes,
-  }) {
-    if (imageBytes == null) {
-      return Future<String?>.value();
-    }
-    return _repository.uploadImage(
-      utensilId: utensilId,
-      imageId: _createId(),
-      bytes: imageBytes,
-    );
-  }
-
-  Future<bool> _saveUtensilMutation({
-    required List<KitchenUtensil> previousUtensils,
-    required List<KitchenUtensil> nextUtensils,
-    required KitchenUtensil utensil,
-    required KitchenUtensilMountedReader canWrite,
-    required KitchenUtensilListWriter writeUtensils,
   }) async {
-    if (canWrite()) {
-      writeUtensils(sortKitchenUtensils(nextUtensils));
-    }
-
-    try {
-      final saved = await _repository.save(utensil);
-      if (!saved && canWrite()) {
-        writeUtensils(sortKitchenUtensils(previousUtensils));
-      }
-      return saved;
-    } on Object catch (error, stackTrace) {
-      log(
-        'Failed to persist kitchen utensil mutation.',
-        name: _mutationServiceLogName,
-        error: error,
-        stackTrace: stackTrace,
-      );
-      if (canWrite()) {
-        writeUtensils(sortKitchenUtensils(previousUtensils));
-      }
-      return false;
-    }
+    return imageBytes == null
+        ? null
+        : await _photos.uploadImage(
+            utensilId: utensilId,
+            imageId: _createId(),
+            bytes: imageBytes,
+          );
   }
 
   Future<void> _deleteUploadedImage(String? imageStoragePath) async {
-    if (imageStoragePath == null) {
-      return;
+    if (imageStoragePath != null) {
+      await _photos.deleteImage(imageStoragePath);
     }
-    await _repository.deleteImage(imageStoragePath);
   }
 }

@@ -4,11 +4,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/features/household/application/household_scope_provider.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_image_picker.dart';
+import 'package:yamt/features/kitchen_utensils/data/'
+    'kitchen_utensil_photo_repository.dart';
 import 'package:yamt/features/kitchen_utensils/data/kitchen_utensil_repository.dart';
 import 'package:yamt/features/kitchen_utensils/domain/kitchen_utensil.dart';
 import 'package:yamt/features/kitchen_utensils/presentation/kitchen_utensil_edit_flow.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
+import '../../../helpers/fake_kitchen_utensil_photo_repository.dart';
 import '../../../helpers/fake_kitchen_utensil_repository.dart';
 import '../../../support/fake_prepared_meal_image_picker.dart';
 
@@ -40,6 +43,9 @@ class _Harness {
       overrides: [
         householdDataOwnerUserIdProvider.overrideWith((ref) => 'owner-1'),
         kitchenUtensilRepositoryProvider.overrideWithValue(repository),
+        kitchenUtensilPhotoRepositoryProvider.overrideWithValue(
+          FakeKitchenUtensilPhotoRepository(),
+        ),
         preparedMealImagePickerProvider.overrideWithValue(
           FakePreparedMealImagePicker(),
         ),
