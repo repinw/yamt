@@ -105,7 +105,11 @@ class ProductPhotoRepository {
     }
     try {
       return await _photoOf(
-        await scanDocumentPages(maxPages: 1, fallbackPicker: _imagePicker),
+        await scanDocumentPages(
+          maxPages: 1,
+          throwOnLostAnswer: true,
+          fallbackPicker: _imagePicker,
+        ),
       );
     } on DocumentScanLostException catch (lost) {
       throw ProductPhotoLostException(

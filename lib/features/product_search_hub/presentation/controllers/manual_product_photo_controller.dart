@@ -69,6 +69,11 @@ class ManualProductPhotoController extends _$ManualProductPhotoController {
     ProductPhotoRepository repository,
     ProductPhoto photo,
   ) async {
+    // A photo can arrive after the tap that asked for it, while another
+    // read or the save runs: that one carries on, this one is not used.
+    if (state.isReadingFront || state.isSaving) {
+      return ManualProductPhotoOutcome.photoLost;
+    }
     state = state.copyWith(
       front: photo,
       isReadingFront: true,
@@ -116,6 +121,9 @@ class ManualProductPhotoController extends _$ManualProductPhotoController {
     ProductPhotoRepository repository,
     ProductPhoto photo,
   ) async {
+    if (state.isReadingNutritionTable || state.isSaving) {
+      return ManualProductPhotoOutcome.photoLost;
+    }
     state = state.copyWith(
       nutritionTable: photo,
       isReadingNutritionTable: true,
@@ -123,6 +131,7 @@ class ManualProductPhotoController extends _$ManualProductPhotoController {
     );
     try {
       await _applyScannedBarcode(repository, photo);
+      if (!ref.mounted) return ManualProductPhotoOutcome.canceled;
       final result = await ref
           .read(nutritionLabelOcrRepositoryProvider)
           .readNutritionLabel(
