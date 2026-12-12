@@ -146,7 +146,7 @@ and feature description docs. This is product-facing; architecture rules stay in
   columns under each entry, planned rows and opened sub rows too: a grey
   letter (E, K, F) and the whole number in its color, with no "g", a thin line
   between E and K and between K and F. The details page keeps the
-  decimals. At large text sizes the line stops growing above 130 % so the
+  decimals. The line does not grow above the normal text size, so the
   columns stay aligned. A row that stands for several entries (the same food
   eaten more than once in a meal, or a several-food entry) shows the count as
   a badge on its image, not as text; a small arrow right after the name shows
