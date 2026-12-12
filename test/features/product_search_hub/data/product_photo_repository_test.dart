@@ -1,12 +1,15 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io' as io;
-import 'dart:typed_data';
 
 import 'package:file/file.dart';
 import 'package:firebase_storage/firebase_storage.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleState;
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
 import 'package:yamt/features/product_search_hub/data/'
     'photo_upload_repository.dart';
@@ -120,9 +123,10 @@ ProductPhotoRepository _repository({
 late io.Directory _uploadFolder;
 
 void main() {
-  setUp(() async {
-    _uploadFolder = await io.Directory.systemTemp.createTemp('photo_uploads');
-    addTearDown(() => _uploadFolder.delete(recursive: true));
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUp(() {
+    _uploadFolder = io.Directory.systemTemp.createTempSync('photo_uploads');
+    addTearDown(() => _uploadFolder.deleteSync(recursive: true));
   });
 
   test('sends the photo and reads the package front', () async {
@@ -295,5 +299,107 @@ void main() {
             );
 
     await expectLater(upload.done, throwsA(isA<FirebaseException>()));
+  });
+
+  group('a scan that gives no answer (#764)', () {
+    const channel = MethodChannel('cunning_document_scanner');
+    final binding = TestWidgetsFlutterBinding.instance;
+    late String jpegPath;
+
+    setUp(() {
+      jpegPath = '${_uploadFolder.path}/late.jpg';
+      io.File(jpegPath)
+          .writeAsBytesSync(img.encodeJpg(img.Image(width: 16, height: 16)));
+    });
+    tearDown(() {
+      binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, null);
+    });
+
+    Future<ProductPhotoLostException> lose(
+      WidgetTester tester,
+      Completer<Object?> answer,
+    ) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+        call,
+      ) async {
+        if (call.method == 'scanDocuments') return await answer.future;
+        return null;
+      });
+      Object? error;
+      unawaited(
+        _repository().loadCameraPhoto().then<void>(
+          (_) {},
+          onError: (Object e) => error = e,
+        ),
+      );
+      await tester.pump();
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        binding.handleAppLifecycleStateChanged(state);
+        await tester.pump();
+      }
+      await tester.pump(const Duration(seconds: 6));
+      return error! as ProductPhotoLostException;
+    }
+
+    // The photo is cleaned in an isolate, so real time has to pass.
+    Future<ProductPhoto?> late(
+      WidgetTester tester,
+      ProductPhotoLostException lost,
+    ) async {
+      var done = false;
+      ProductPhoto? photo;
+      unawaited(
+        lost.latePhoto.then((value) {
+          photo = value;
+          done = true;
+        }),
+      );
+      for (var i = 0; i < 40 && !done; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 100)),
+        );
+        await tester.pump();
+      }
+      expect(done, isTrue, reason: 'the late photo never settled');
+      return photo;
+    }
+
+    testWidgets('throws ProductPhotoLostException whose late photo is a '
+        'cleaned JPEG', (tester) async {
+      final answer = Completer<Object?>();
+      final lost = await lose(tester, answer);
+
+      answer.complete({
+        'images': [jpegPath],
+        'pdf': null,
+        'discardedPages': 0,
+      });
+      final photo = await late(tester, lost);
+
+      expect(photo, isNotNull);
+      expect(photo!.mimeType, 'image/jpeg');
+      expect(photo.path, jpegPath);
+      expect(photo.bytes, isNotEmpty);
+    });
+
+    testWidgets('has no late photo when the scan ends without a page', (
+      tester,
+    ) async {
+      final answer = Completer<Object?>();
+      final lost = await lose(tester, answer);
+
+      answer.complete({'images': <String>[], 'pdf': null, 'discardedPages': 0});
+
+      expect(await late(tester, lost), isNull);
+    });
   });
 }

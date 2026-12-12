@@ -28,10 +28,14 @@ class _FakePhotos extends Fake implements ManualProductPhotoController {
   final Completer<ManualProductPhotoOutcome> pending;
 
   @override
-  Future<ManualProductPhotoOutcome> takeFrontPhoto() => pending.future;
+  Future<ManualProductPhotoOutcome> takeFrontPhoto({
+    void Function(ManualProductPhotoOutcome outcome)? onLatePhoto,
+  }) => pending.future;
 
   @override
-  Future<ManualProductPhotoOutcome> takeNutritionTablePhoto() => pending.future;
+  Future<ManualProductPhotoOutcome> takeNutritionTablePhoto({
+    void Function(ManualProductPhotoOutcome outcome)? onLatePhoto,
+  }) => pending.future;
 }
 
 typedef _Take = Future<void> Function({
