@@ -229,30 +229,29 @@ void main() {
       }
     }
 
-    testWidgets('takes a camera photo a few seconds after the app is back', (
-      tester,
-    ) async {
+    testWidgets('throws a lost-scan error, not a camera photo, a few seconds '
+        'after the app is back', (tester) async {
       final never = Completer<Object?>();
       answerScanner((_) => never.future);
       final picker = _FakePicker();
-      List<String>? pages;
+      Object? error;
 
       unawaited(
         scanDocumentPages(
           maxPages: 1,
           fallbackPicker: picker,
-        ).then((value) => pages = value),
+        ).then<void>((_) {}, onError: (Object e) => error = e),
       );
       await tester.pump();
       await leaveApp(tester);
       await returnToApp(tester);
       await tester.pump(const Duration(seconds: 1));
-      expect(picker.calls, 0);
+      expect(error, isNull);
 
       await tester.pump(const Duration(seconds: 5));
 
-      expect(picker.calls, 1);
-      expect(pages, ['/tmp/fallback.jpg']);
+      expect(error, isA<DocumentScanLostException>());
+      expect(picker.calls, 0);
     });
 
     testWidgets('an answer that comes shortly after the app is back counts', (
