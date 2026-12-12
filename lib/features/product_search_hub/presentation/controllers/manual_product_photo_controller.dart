@@ -3,6 +3,7 @@ import 'dart:developer' show log;
 import 'package:flutter/foundation.dart' show debugPrint;
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:yamt/core/device/document_scanner.dart';
 import 'package:yamt/features/product_nutrition/data/'
     'nutrition_label_ocr_repository.dart';
 import 'package:yamt/features/product_nutrition/domain/'
@@ -210,6 +211,9 @@ class ManualProductPhotoController extends _$ManualProductPhotoController {
         photo: null,
         outcome: ManualProductPhotoOutcome.cameraUnsupported,
       );
+    } on DocumentScanLostException {
+      debugPrint('[$_logName] The scanner gave no answer.');
+      return (photo: null, outcome: ManualProductPhotoOutcome.photoLost);
     } on Object catch (error, stackTrace) {
       debugPrint('[$_logName] Taking a package photo failed: $error');
       log(

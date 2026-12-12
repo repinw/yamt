@@ -22,21 +22,33 @@ const _lostAnswerGrace = Duration(seconds: 3);
 /// Whether a scan of ours is in flight.
 var _scanRunning = false;
 
+/// The scanner closed and the app is in front again, but the plugin never
+/// answered (#764). Unlike a cancel, a photo is missing that the user took
+/// or wanted to take.
+class DocumentScanLostException implements Exception {
+  /// Creates the exception.
+  const new();
+
+  @override
+  String toString() => 'DocumentScanLostException: the scanner gave no answer';
+}
+
 /// Takes up to [maxPages] photos with the native document scanner, which
 /// finds the edges, crops, and straightens each page. Returns the paths of
 /// the pages, or null when the user cancels.
 ///
 /// A scan that ends without a cancel but also without a page takes the
-/// camera photo, so a lost scan never looks like a cancel.
+/// camera photo, so an empty scan never looks like a cancel.
 ///
 /// On Android the plugin can lose the answer of a scan: the app comes back
 /// from the scanner and the call never completes (#764). Three seconds after
 /// the app returned from being hidden or paused (a bare inactive, such as
 /// the notification shade, does not count) without an answer, the scan
-/// counts as lost and a camera photo from [fallbackPicker] stands in. A
-/// late answer is ignored. The plugin then stays stuck on the lost scan and
-/// answers every later scan with ALREADY_ACTIVE, which takes the camera
-/// photo too. While a scan of ours runs, another call returns null at once.
+/// counts as lost and this throws a [DocumentScanLostException]; the camera
+/// does not open by itself. A late answer is ignored. The plugin then stays
+/// stuck on the lost scan and answers every later scan with ALREADY_ACTIVE,
+/// which takes a camera photo from [fallbackPicker] on the user's own tap.
+/// While a scan of ours runs, another call returns null at once.
 ///
 /// When the scanner reports a failure ([CunningDocumentScannerException]),
 /// for example on a device without it, a plain camera photo from
@@ -85,14 +97,10 @@ Future<List<String>?> _scan(
   }
   final List<String>? pages;
   try {
-    final scan = await _scanUnlessLost(maxPages, allowGallery: allowGallery);
-    if (scan.lost) {
-      debugPrint(
-        '[DocumentScanner] The scan answer is lost; using the camera.',
-      );
-      return await _pickCameraPhoto(fallbackPicker);
-    }
-    pages = scan.pages;
+    pages = await _scanUnlessLost(maxPages, allowGallery: allowGallery);
+  } on DocumentScanLostException {
+    debugPrint('[DocumentScanner] The scan answer is lost.');
+    rethrow;
   } on CunningDocumentScannerException catch (error, stackTrace) {
     // Only a scan of ours runs, so the plugin is stuck on an earlier scan
     // whose answer never came; it takes the camera photo as well.
@@ -136,9 +144,10 @@ Future<List<String>?> _scan(
   return await _pickCameraPhoto(fallbackPicker);
 }
 
-/// The pages of the scan, or `lost` when the app came back from the scanner
-/// and the plugin did not answer within [_lostAnswerGrace].
-Future<({List<String>? pages, bool lost})> _scanUnlessLost(
+/// The pages of the scan. Throws a [DocumentScanLostException] when the app
+/// came back from the scanner and the plugin did not answer within
+/// [_lostAnswerGrace].
+Future<List<String>?> _scanUnlessLost(
   int maxPages, {
   required bool allowGallery,
 }) async {
@@ -146,10 +155,7 @@ Future<({List<String>? pages, bool lost})> _scanUnlessLost(
   // scanner is a separate activity. On iOS the plugin's sheets keep the app
   // on screen, so the app can come back while they are still open.
   if (defaultTargetPlatform != TargetPlatform.android) {
-    return (
-      pages: await _scanPages(maxPages, allowGallery: allowGallery),
-      lost: false,
-    );
+    return await _scanPages(maxPages, allowGallery: allowGallery);
   }
   final lost = Completer<void>();
   Timer? grace;
@@ -168,8 +174,10 @@ Future<({List<String>? pages, bool lost})> _scanUnlessLost(
   final answer = _scanPages(maxPages, allowGallery: allowGallery);
   try {
     return await Future.any([
-      answer.then((pages) => (pages: pages, lost: false)),
-      lost.future.then((_) => (pages: null, lost: true)),
+      answer,
+      lost.future.then<List<String>?>(
+        (_) => throw const DocumentScanLostException(),
+      ),
     ]);
   } finally {
     lifecycle.dispose();
