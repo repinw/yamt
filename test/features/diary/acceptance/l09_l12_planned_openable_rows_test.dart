@@ -1,3 +1,4 @@
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/domain/meal_type.dart';
@@ -183,6 +184,77 @@ void main() {
     expect(find.text('Basmatireis'), findsNothing);
     expect(find.text('Hähnchenbrust'), findsNothing);
   });
+
+  for (final (locale, count) in [
+    (const Locale('de'), '3 Lebensmittel'),
+    (const Locale('en'), '3 foods'),
+  ]) {
+    testWidgets('L10: a three-food entry shows its count only on the badge '
+        '(${locale.languageCode})', (tester) async {
+      final handle = tester.ensureSemantics();
+      addTearDown(handle.dispose);
+      final three = eaten(
+        'c3',
+        _bowl,
+        protein: 14,
+        carbs: 30,
+        fat: 4,
+        kcal: 320,
+        foods: const [
+          CalorieEntryBundleComponentLike(
+            'Basmatireis',
+            protein: 10.5,
+            carbs: 20.4,
+            fat: 3.5,
+          ),
+          CalorieEntryBundleComponentLike(
+            'Hähnchenbrust',
+            protein: 2.2,
+            carbs: 7.7,
+            fat: 0.4,
+          ),
+          CalorieEntryBundleComponentLike(
+            'Brokkoli',
+            protein: 1.3,
+            carbs: 1.9,
+            fat: 0.1,
+          ),
+        ],
+      );
+      await pumpMeals(tester, [
+        meal(MealType.lunch, entries: [three, _turkey()]),
+      ], locale: locale);
+      final row = entryRow('c3');
+
+      // The count is on the badge.
+      expect(_badges(tester, row, _bowl).map((b) => b.$1), contains('3'));
+      // No visible amount text, in no language.
+      for (final text in ['3 Lebensmittel', '3 foods']) {
+        expect(find.text(text), findsNothing, reason: text);
+      }
+      expect(
+        textsIn(tester, row).where((t) => t.$1.contains('Lebensmittel')),
+        isEmpty,
+      );
+      expect(
+        textsIn(tester, row).where((t) => RegExp(r'\bfoods?\b').hasMatch(t.$1)),
+        isEmpty,
+      );
+      // A screen reader hears the count once: as the badge label.
+      final heard = <String>[];
+      void collect(SemanticsNode node) {
+        final label = node.label;
+        if (label.contains(count)) heard.add(label);
+        node.visitChildren((child) {
+          collect(child);
+          return true;
+        });
+      }
+
+      collect(tester.getSemantics(row));
+      expect(heard, hasLength(1), reason: 'heard: $heard');
+    });
+  }
 
   testWidgets('L11: rows that open have an arrow directly after the name', (
     tester,

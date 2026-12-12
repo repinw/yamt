@@ -148,7 +148,12 @@ void main() {
     ]);
 
     expect(find.text('100 kcal'), findsOneWidget);
-    expect(find.text('2 entries'), findsOneWidget);
+    final badge = find.byKey(DiaryMealsSectionKeys.entryCountBadge);
+    expect(
+      find.descendant(of: badge, matching: find.text('2')),
+      findsOneWidget,
+    );
+    expect(find.text('2 entries'), findsNothing);
 
     await tester.tap(find.text('Apple'));
     await tester.pumpAndSettle();
