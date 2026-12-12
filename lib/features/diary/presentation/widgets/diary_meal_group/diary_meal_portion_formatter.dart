@@ -14,9 +14,9 @@ String? formatDiaryMealPortionLabel(
   DiaryMealEntry entry,
 ) {
   final l10n = AppLocalizations.of(context)!;
-  final combinedFoods = entry.combinedFoods;
-  if (combinedFoods != null) {
-    return l10n.caloriesCombinedFoodCount(combinedFoods.length);
+  // A several-food entry has no amount: its count stands on the image.
+  if (entry.combinedFoods != null) {
+    return null;
   }
   if (entry.isPreparedMeal) {
     final consumed = entry.bundleConsumedPortions ?? 0;
