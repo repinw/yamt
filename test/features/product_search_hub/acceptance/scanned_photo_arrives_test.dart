@@ -503,5 +503,52 @@ void main() {
       expect(find.byType(AppSnackBarView), findsNothing);
       expect(_image(tile), findsNothing);
     });
+
+    testWidgets('F9 – a late scan after the lost message shows on the $name '
+        'tile', (tester) async {
+      final late = Completer<void>();
+      await pump(tester, [
+        _scanned([_jpegPath], gate: late),
+      ]);
+      await tester.ensureVisible(find.byKey(tile));
+      await tester.tap(find.byKey(tile));
+      await tester.pump();
+      await _leaveAndReturn(tester);
+      await _settle(tester, rounds: 14);
+      expect(
+        find.byType(AppSnackBarView),
+        findsOneWidget,
+        reason: 'the lost message showed first',
+      );
+      expect(_image(tile), findsNothing);
+
+      late.complete();
+      await _settle(tester);
+
+      expect(_image(tile), findsOneWidget);
+    });
+
+    testWidgets('F9/F8 – a late scan after I left the editor shows a message '
+        '($name)', (tester) async {
+      final late = Completer<void>();
+      await pump(tester, [
+        _scanned([_jpegPath], gate: late),
+      ]);
+      await tester.ensureVisible(find.byKey(tile));
+      await tester.tap(find.byKey(tile));
+      await tester.pump();
+      await _leaveAndReturn(tester);
+      await _settle(tester, rounds: 14);
+      // Let the lost message go, so that a message below is a new one.
+      await tester.pump(const Duration(seconds: 30));
+      await tester.pumpAndSettle();
+      expect(find.byType(AppSnackBarView), findsNothing);
+
+      await _leaveEditor(tester, tile);
+      late.complete();
+      await _settle(tester);
+
+      expect(find.byType(AppSnackBarView), findsOneWidget);
+    });
   }
 }
