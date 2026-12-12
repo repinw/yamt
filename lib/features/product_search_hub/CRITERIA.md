@@ -139,6 +139,11 @@ Sources of this section:
   cancel is not a lost photo.
 - "session decision 2026-12-10" means: small points the user told the #764
   session to decide itself on 2026-12-10.
+- "decision 2026-12-12" means: user decision 2026-12-12, asked directly in
+  the #764 session: when the scanner gives no answer, the app shows only the
+  message; the normal camera does not open by itself.
+- "session decision 2026-12-12" means: small points the user told the #764
+  session to decide itself on 2026-12-12.
 - "decision 2026-10-13" means: user decision 2026-10-13 that the AI check of
   the front photo shows no messages (product-photo-ai-silent).
 
@@ -202,22 +207,34 @@ Must not: the editor goes back to how it was with nothing happening, as
 after a cancel.
 
 ### F5 – A scanner that gives no answer shows a message
-Source: decision 2026-12-10; issue #764 (logcat: the scanner closes, the app
-is in front again, and no photo arrives).
+Source: decision 2026-12-10; decision 2026-12-12; issue #764 (logcat: the
+scanner closes, the app is in front again, and no photo arrives).
 Given: I am in the product editor and tap "Vorderseite".
 When: I come back from the scanner, and within a few seconds neither an
 image nor a cancel arrives.
-Then: a message shows; the editor does not wait for ever.
-Open: whether the normal camera also opens by itself (asked 2026-12-10). The
-exact wait is not fixed by a source.
+Then: a message shows.
+Must not: the normal camera opens by itself (decision 2026-12-12).
+Must not: the editor waits for ever.
+The exact wait is not fixed by a source.
 
 ### F6 – After a lost photo the next tap is not silent either
-Source: decision 2026-12-10; session decision 2026-12-10; issue #764.
+Source: decision 2026-12-10; session decision 2026-12-10; session decision
+2026-12-12; issue #764.
 Given: a front photo was lost (F3, F4 or F5) and I am still in the app.
 When: I tap "Vorderseite" again.
 Then: a photo arrives on the tile (by the scanner or the normal camera), or a
 message shows, or the scanner or the normal camera opens and I cancel it
 (silent, as in F2). The tap never does nothing.
+
+Given: the scanner gave no answer (F5), the message showed, and I have not
+restarted the app since.
+When: I tap "Vorderseite" again.
+Then: the normal camera opens (session decision 2026-12-12: the scanner
+stays blocked until the app restarts); a photo taken there shows on the
+"Vorderseite" tile, and closing the camera without a photo is silent, as in
+F2.
+Note: this is not the camera opening "by itself" (F5); it opens on my own
+tap.
 
 ### F7 – On the phone no front photo goes missing without a word
 Source: issue #764; decision 2026-12-10.
