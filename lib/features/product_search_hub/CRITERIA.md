@@ -256,3 +256,13 @@ Must not: the photo vanishes with nothing said.
 Must not: a message shows when the photo already showed on the tile and
 only the AI reading of it ends after I left the editor; the AI reading is
 silent (session decision 2026-12-10; decision 2026-10-13).
+
+### F9 – A late scan after the "photo lost" message still shows
+Source: decision 2026-12-10; session decision 2026-12-12.
+Given: I tapped "Vorderseite", and the message from F5 showed, but the
+scanner was only slow (e.g. I turned the screen off and on while it was
+still loading) and opens after all.
+When: I scan a page while I am still in the product editor.
+Then: the photo shows on the "Vorderseite" tile.
+Must not: the scanned photo is dropped without a word.
+If I left the editor meanwhile, F8 applies.
