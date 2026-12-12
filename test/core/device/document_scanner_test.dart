@@ -196,6 +196,7 @@ void main() {
 
       final pages = await scanDocumentPages(
         maxPages: 1,
+        throwOnLostAnswer: true,
         fallbackPicker: picker,
       );
 
@@ -203,6 +204,17 @@ void main() {
       expect(picker.calls, 1);
     },
   );
+
+  test('a caller that did not opt in gets no camera photo from a stuck '
+      'scanner', () async {
+    answerScanner((_) async => throw PlatformException(code: 'ALREADY_ACTIVE'));
+    final picker = _FakePicker();
+
+    final pages = await scanDocumentPages(maxPages: 1, fallbackPicker: picker);
+
+    expect(pages, isNull);
+    expect(picker.calls, 0);
+  });
 
   group('a scan whose answer is lost (#764)', () {
     final binding = TestWidgetsFlutterBinding.instance;
@@ -239,6 +251,7 @@ void main() {
       unawaited(
         scanDocumentPages(
           maxPages: 1,
+          throwOnLostAnswer: true,
           fallbackPicker: picker,
         ).then<void>((_) {}, onError: (Object e) => error = e),
       );
@@ -263,6 +276,7 @@ void main() {
       unawaited(
         scanDocumentPages(
           maxPages: 1,
+          throwOnLostAnswer: true,
           fallbackPicker: _FakePicker(),
         ).then<void>((_) {}, onError: (Object e) => error = e),
       );
@@ -343,6 +357,68 @@ void main() {
       expect(error, isNull);
       expect(pages, ['/tmp/slow.jpg']);
       expect(picker.calls, 0);
+    });
+
+    testWidgets('after a lost-looking wait of a caller that did not opt in, '
+        'a later opted-in scan is not silently null', (tester) async {
+      var scans = 0;
+      // The first scan never answers; the real plugin then refuses the next
+      // one with ALREADY_ACTIVE.
+      answerScanner((_) {
+        scans++;
+        if (scans == 1) return Completer<Object?>().future;
+        throw PlatformException(code: 'ALREADY_ACTIVE');
+      });
+      final picker = _FakePicker();
+      unawaited(scanDocumentPages(maxPages: 1, fallbackPicker: picker));
+      await tester.pump();
+      await leaveApp(tester);
+      await returnToApp(tester);
+      await tester.pump(const Duration(seconds: 6));
+
+      final pages = await scanDocumentPages(
+        maxPages: 1,
+        throwOnLostAnswer: true,
+        fallbackPicker: picker,
+      );
+
+      expect(pages, ['/tmp/fallback.jpg']);
+      expect(picker.calls, 1);
+    });
+
+    testWidgets('the late end of an old scan does not free a newer scan', (
+      tester,
+    ) async {
+      final old = Completer<Object?>();
+      final newer = Completer<Object?>();
+      var scans = 0;
+      answerScanner((_) {
+        scans++;
+        return scans == 1 ? old.future : newer.future;
+      });
+      final picker = _FakePicker();
+      unawaited(scanDocumentPages(maxPages: 1, fallbackPicker: picker));
+      await tester.pump();
+      await leaveApp(tester);
+      await returnToApp(tester);
+      await tester.pump(const Duration(seconds: 6));
+      // The old scan counts as lost, so a newer one may start.
+      unawaited(scanDocumentPages(maxPages: 1, fallbackPicker: picker));
+      await tester.pump();
+      expect(scans, 2);
+
+      old.complete(result(['/tmp/old.jpg']));
+      await tester.pump();
+      // The newer scan still runs: a third call is turned away at once.
+      final third = await scanDocumentPages(
+        maxPages: 1,
+        fallbackPicker: picker,
+      );
+
+      expect(third, isNull);
+      expect(scans, 2);
+      newer.complete(null);
+      await tester.pump();
     });
 
     testWidgets('an answer that comes shortly after the app is back counts', (
