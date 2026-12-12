@@ -79,7 +79,7 @@ class DiaryMealEntryTile extends StatelessWidget {
                 entry.totalKcal,
                 l10n.caloriesUnitKcal,
               ),
-        trailingLines: [?portionText],
+        amount: portionText,
         count: count,
         countLabel: countLabel ?? l10n.diaryMealEntryCount(count),
         expanded: expanded,
