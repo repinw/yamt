@@ -113,7 +113,14 @@ void main() {
       _entry('Bread + Gouda', kcal: 407, foods: const [_bread, _gouda]),
     ]);
 
-    expect(find.text('2 foods'), findsOneWidget);
+    expect(find.text('2 foods'), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byKey(DiaryMealsSectionKeys.entryCountBadge),
+        matching: find.text('2'),
+      ),
+      findsOneWidget,
+    );
     expect(find.byIcon(Icons.expand_more_rounded), findsOneWidget);
 
     await tester.tap(find.text('Bread + Gouda'));

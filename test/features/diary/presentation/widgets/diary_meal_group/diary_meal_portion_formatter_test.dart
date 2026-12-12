@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
+import 'package:yamt/features/calories/domain/calorie_entry_bundle_component.dart';
 import 'package:yamt/features/diary/domain/diary_meal_section.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_portion_formatter.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
@@ -70,6 +71,33 @@ void main() {
     // An amount edited off the portion grid falls back to grams.
     expect(label(_entry(55, portionAmount: 40, label: 'Brotscheibe')), '55 g');
     expect(label(_entry(37.5)), '37,5 g');
+    // A several-food entry has no amount text, even with a stored amount.
+    expect(
+      label(
+        const DiaryMealEntry(
+          id: 'combo',
+          mealType: MealType.breakfast,
+          name: 'Bread + Gouda',
+          totalKcal: 407,
+          totalProtein: 21,
+          totalCarbs: 36,
+          totalFat: 19,
+          consumedAmount: 100,
+          consumedUnit: ConsumedUnit.grams,
+          combinedFoods: [
+            CalorieEntryBundleComponent(
+              name: 'Bread',
+              amountLabel: '80 g',
+              totalKcal: 190,
+              totalProtein: 6,
+              totalCarbs: 36,
+              totalFat: 2,
+            ),
+          ],
+        ),
+      ),
+      isNull,
+    );
   });
 
   test('a meal plan reads as the meal is now', () {
