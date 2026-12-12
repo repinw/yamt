@@ -7,7 +7,6 @@ import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:uuid/uuid.dart';
 import 'package:yamt/core/data/storage_image_cache.dart';
@@ -18,6 +17,8 @@ import 'package:yamt/core/utils/photo_jpeg.dart';
 import 'package:yamt/core/utils/product_image_url.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/product_search_hub/data/photo_upload_repository.dart';
+import 'package:yamt/features/product_search_hub/data/'
+    'product_barcode_image_reader.dart';
 import 'package:yamt/features/product_search_hub/domain/product_photo.dart';
 import 'package:yamt/features/product_search_hub/domain/'
     'product_search_hub_exceptions.dart';
@@ -59,28 +60,10 @@ ProductPhotoRepository productPhotoRepository(Ref ref) {
           .timeout(_requestTimeout);
       return response.text;
     },
-    barcodeReader: _readBarcodeWithScanner,
+    barcodeReader: readBarcodeWithScanner,
     imageCache: storageImageCacheManager,
     uploads: ref.watch(photoUploadRepositoryProvider),
   );
-}
-
-Future<String?> _readBarcodeWithScanner(String path) async {
-  final controller = MobileScannerController(autoStart: false);
-  try {
-    final capture = await controller.analyzeImage(
-      path,
-      formats: const [
-        BarcodeFormat.ean13,
-        BarcodeFormat.ean8,
-        BarcodeFormat.upcA,
-        BarcodeFormat.upcE,
-      ],
-    );
-    return capture?.barcodes.firstOrNull?.rawValue;
-  } finally {
-    await controller.dispose();
-  }
 }
 
 /// Takes photos of food packages, reads their front and barcode, and stores
@@ -107,7 +90,8 @@ class ProductPhotoRepository {
 
   /// Scans the package with the document scanner, which crops it to its
   /// edges. Returns null when the user cancels. Throws a
-  /// [DocumentScanLostException] when the scanner gave no answer (#764).
+  /// [ProductPhotoLostException] when the scanner gave no answer (#764); a
+  /// photo that comes late is in its `latePhoto`.
   ///
   /// The photo becomes a JPEG of at most 1600 pixels a side without its
   /// metadata, since it may be shared. Throws
@@ -119,10 +103,19 @@ class ProductPhotoRepository {
             defaultTargetPlatform != TargetPlatform.iOS)) {
       throw const ProductPhotoCameraUnsupportedException();
     }
-    final path = (await scanDocumentPages(
-      maxPages: 1,
-      fallbackPicker: _imagePicker,
-    ))?.firstOrNull;
+    try {
+      return await _photoOf(
+        await scanDocumentPages(maxPages: 1, fallbackPicker: _imagePicker),
+      );
+    } on DocumentScanLostException catch (lost) {
+      throw ProductPhotoLostException(
+        latePhoto: lost.lateAnswer.then(_photoOf),
+      );
+    }
+  }
+
+  Future<ProductPhoto?> _photoOf(List<String>? pages) async {
+    final path = pages?.firstOrNull;
     if (path == null) return null;
     final bytes = await compute(
       (bytes) => cleanPhotoJpeg(bytes, quality: _photoQuality),

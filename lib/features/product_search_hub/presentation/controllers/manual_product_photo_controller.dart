@@ -1,9 +1,9 @@
+import 'dart:async' show unawaited;
 import 'dart:developer' show log;
 
 import 'package:flutter/foundation.dart' show debugPrint;
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:yamt/core/device/document_scanner.dart';
 import 'package:yamt/features/product_nutrition/data/'
     'nutrition_label_ocr_repository.dart';
 import 'package:yamt/features/product_nutrition/domain/'
@@ -16,6 +16,8 @@ import 'package:yamt/features/product_search_hub/domain/'
 import 'package:yamt/features/product_search_hub/presentation/controllers/'
     'manual_product_photo_state.dart';
 import 'package:yamt/features/product_search_hub/presentation/controllers/'
+    'manual_product_photo_taking.dart';
+import 'package:yamt/features/product_search_hub/presentation/controllers/'
     'manual_product_search_controller.dart';
 import 'package:yamt/features/product_search_hub/presentation/controllers/'
     'manual_product_search_models.dart';
@@ -23,6 +25,11 @@ import 'package:yamt/features/product_search_hub/presentation/controllers/'
 part 'manual_product_photo_controller.g.dart';
 
 const _logName = 'ManualProductPhotoController';
+
+typedef _ReadPhoto = Future<ManualProductPhotoOutcome> Function(
+  ProductPhotoRepository repository,
+  ProductPhoto photo,
+);
 
 /// Takes the package photos of the product editor, reads them into the
 /// product, and stores them when the product is saved.
@@ -42,24 +49,26 @@ class ManualProductPhotoController extends _$ManualProductPhotoController {
 
   /// Takes a photo of the package front and fills name, brand, package
   /// size, and barcode from it.
-  Future<ManualProductPhotoOutcome> takeFrontPhoto() async {
+  ///
+  /// When the scanner gives no answer, this returns
+  /// [ManualProductPhotoOutcome.photoLost]. A photo that still comes later,
+  /// because the scanner was only slow, is read like a normal one and its
+  /// outcome goes to [onLatePhoto]; after the controller is gone that
+  /// outcome is photoLost.
+  Future<ManualProductPhotoOutcome> takeFrontPhoto({
+    void Function(ManualProductPhotoOutcome outcome)? onLatePhoto,
+  }) async {
     // The other photo may still be read; only this one waits.
     if (state.isReadingFront || state.isSaving) {
       return ManualProductPhotoOutcome.canceled;
     }
-    final repository = ref.read(productPhotoRepositoryProvider);
-    final taken = await _takePhoto(repository);
-    final photo = taken.photo;
-    if (photo != null && !ref.mounted) {
-      // Release builds drop developer.log; debugPrint still reaches logcat.
-      debugPrint(
-        '[$_logName] The front photo came after the controller was gone.',
-      );
-      return ManualProductPhotoOutcome.photoLost;
-    }
-    if (photo == null || !ref.mounted) {
-      return taken.outcome ?? ManualProductPhotoOutcome.canceled;
-    }
+    return await _takeAndRead(_readFront, onLatePhoto);
+  }
+
+  Future<ManualProductPhotoOutcome> _readFront(
+    ProductPhotoRepository repository,
+    ProductPhoto photo,
+  ) async {
     state = state.copyWith(
       front: photo,
       isReadingFront: true,
@@ -92,24 +101,21 @@ class ManualProductPhotoController extends _$ManualProductPhotoController {
     }
   }
 
-  /// Takes a photo of the nutrition table and fills the values from it.
-  Future<ManualProductPhotoOutcome> takeNutritionTablePhoto() async {
+  /// Takes a photo of the nutrition table and fills the values from it. A
+  /// photo that comes late is handled as for [takeFrontPhoto].
+  Future<ManualProductPhotoOutcome> takeNutritionTablePhoto({
+    void Function(ManualProductPhotoOutcome outcome)? onLatePhoto,
+  }) async {
     if (state.isReadingNutritionTable || state.isSaving) {
       return ManualProductPhotoOutcome.canceled;
     }
-    final repository = ref.read(productPhotoRepositoryProvider);
-    final taken = await _takePhoto(repository);
-    final photo = taken.photo;
-    if (photo != null && !ref.mounted) {
-      debugPrint(
-        '[$_logName] The nutrition table photo came after the controller '
-        'was gone.',
-      );
-      return ManualProductPhotoOutcome.photoLost;
-    }
-    if (photo == null || !ref.mounted) {
-      return taken.outcome ?? ManualProductPhotoOutcome.canceled;
-    }
+    return await _takeAndRead(_readNutritionTable, onLatePhoto);
+  }
+
+  Future<ManualProductPhotoOutcome> _readNutritionTable(
+    ProductPhotoRepository repository,
+    ProductPhoto photo,
+  ) async {
     state = state.copyWith(
       nutritionTable: photo,
       isReadingNutritionTable: true,
@@ -197,33 +203,56 @@ class ManualProductPhotoController extends _$ManualProductPhotoController {
     }
   }
 
-  /// Takes a photo, or tells why there is none.
-  Future<({ProductPhoto? photo, ManualProductPhotoOutcome? outcome})>
-  _takePhoto(ProductPhotoRepository repository) async {
+  /// Takes a photo and reads it with [read]. A photo that comes after the
+  /// scanner counted as lost is read the same way, and its outcome goes to
+  /// [onLatePhoto]. Without a mounted controller the photo cannot be shown,
+  /// so the outcome is photoLost.
+  Future<ManualProductPhotoOutcome> _takeAndRead(
+    _ReadPhoto read,
+    void Function(ManualProductPhotoOutcome outcome)? onLatePhoto,
+  ) async {
+    final repository = ref.read(productPhotoRepositoryProvider);
+    final taken = await takeProductPhoto(repository);
+    final late = taken.latePhoto;
+    if (late != null) {
+      unawaited(_readLatePhoto(late, repository, read, onLatePhoto));
+    }
+    final photo = taken.photo;
+    if (photo != null && !ref.mounted) {
+      // Release builds drop developer.log; debugPrint still reaches logcat.
+      debugPrint('[$_logName] A photo came after the controller was gone.');
+      return ManualProductPhotoOutcome.photoLost;
+    }
+    if (photo == null || !ref.mounted) {
+      return taken.outcome ?? ManualProductPhotoOutcome.canceled;
+    }
+    return await read(repository, photo);
+  }
+
+  Future<void> _readLatePhoto(
+    Future<ProductPhoto?> latePhoto,
+    ProductPhotoRepository repository,
+    _ReadPhoto read,
+    void Function(ManualProductPhotoOutcome outcome)? onLatePhoto,
+  ) async {
+    final ProductPhoto? photo;
     try {
-      final photo = await repository.loadCameraPhoto();
-      return (
-        photo: photo,
-        outcome: photo == null ? ManualProductPhotoOutcome.canceled : null,
-      );
-    } on ProductPhotoCameraUnsupportedException {
-      return (
-        photo: null,
-        outcome: ManualProductPhotoOutcome.cameraUnsupported,
-      );
-    } on DocumentScanLostException {
-      debugPrint('[$_logName] The scanner gave no answer.');
-      return (photo: null, outcome: ManualProductPhotoOutcome.photoLost);
+      photo = await latePhoto;
     } on Object catch (error, stackTrace) {
-      debugPrint('[$_logName] Taking a package photo failed: $error');
       log(
-        'Taking a package photo failed.',
+        'The late package photo could not be read.',
         name: _logName,
         error: error,
         stackTrace: stackTrace,
       );
-      return (photo: null, outcome: ManualProductPhotoOutcome.cameraFailed);
+      return;
     }
+    if (photo == null) return;
+    if (!ref.mounted) {
+      onLatePhoto?.call(ManualProductPhotoOutcome.photoLost);
+      return;
+    }
+    onLatePhoto?.call(await read(repository, photo));
   }
 
   /// Hands a barcode the scanner finds on [photo] to the product. A photo

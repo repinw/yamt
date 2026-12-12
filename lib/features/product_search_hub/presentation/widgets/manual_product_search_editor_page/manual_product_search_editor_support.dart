@@ -181,7 +181,8 @@ Future<void> executeEditorSave({
 /// product's picture, so what the AI reads from it fills the form silently:
 /// a field it cannot read stays empty for the user. Only the camera's own
 /// problems are reported, and a photo that did not arrive, even after the
-/// page is gone (#764).
+/// page is gone (#764). A photo that comes after the scanner counted as lost
+/// is reported like any other.
 Future<void> takeEditorFrontPhoto({
   required ManualProductPhotoController photos,
   required BuildContext context,
@@ -190,24 +191,28 @@ Future<void> takeEditorFrontPhoto({
 }) async {
   final messenger = ScaffoldMessenger.of(context);
   final l10n = AppLocalizations.of(context)!;
-  final outcome = await photos.takeFrontPhoto();
-  if (outcome == ManualProductPhotoOutcome.photoLost) {
-    _showPhotoLost(messenger, l10n);
-    return;
-  }
-  if (!context.mounted) return;
-  switch (outcome) {
-    case ManualProductPhotoOutcome.cameraUnsupported:
-      onShowSnackBar(l10n.productEditorCameraUnsupported);
-    case ManualProductPhotoOutcome.cameraFailed:
-      onShowSnackBar(l10n.productEditorCameraFailed);
-    case _:
+  void show(ManualProductPhotoOutcome outcome) {
+    if (outcome == ManualProductPhotoOutcome.photoLost) {
+      _showPhotoLost(messenger, l10n);
       return;
+    }
+    if (!context.mounted) return;
+    switch (outcome) {
+      case ManualProductPhotoOutcome.cameraUnsupported:
+        onShowSnackBar(l10n.productEditorCameraUnsupported);
+      case ManualProductPhotoOutcome.cameraFailed:
+        onShowSnackBar(l10n.productEditorCameraFailed);
+      case _:
+        return;
+    }
   }
+
+  show(await photos.takeFrontPhoto(onLatePhoto: show));
 }
 
 /// Takes a photo of the nutrition table and reports problems, a photo that
-/// did not arrive included, even after the page is gone (#764).
+/// did not arrive included, even after the page is gone (#764). A photo that
+/// comes after the scanner counted as lost is reported like any other.
 Future<void> takeEditorNutritionTablePhoto({
   required ManualProductPhotoController photos,
   required BuildContext context,
@@ -218,12 +223,6 @@ Future<void> takeEditorNutritionTablePhoto({
   if (!context.mounted) return;
   final messenger = ScaffoldMessenger.of(context);
   final l10n = AppLocalizations.of(context)!;
-  final outcome = await photos.takeNutritionTablePhoto();
-  if (outcome == ManualProductPhotoOutcome.photoLost) {
-    _showPhotoLost(messenger, l10n);
-    return;
-  }
-  if (!context.mounted) return;
   void retake() => unawaited(
     takeEditorNutritionTablePhoto(
       photos: photos,
@@ -231,14 +230,23 @@ Future<void> takeEditorNutritionTablePhoto({
       onShowSnackBar: onShowSnackBar,
     ),
   );
-  _showPhotoOutcome(
-    outcome,
-    l10n: l10n,
-    onShowSnackBar: onShowSnackBar,
-    retake: retake,
-    retakeMessage: l10n.caloriesOcrRetakePhoto,
-    failedMessage: l10n.caloriesOcrFailed,
-  );
+  void show(ManualProductPhotoOutcome outcome) {
+    if (outcome == ManualProductPhotoOutcome.photoLost) {
+      _showPhotoLost(messenger, l10n);
+      return;
+    }
+    if (!context.mounted) return;
+    _showPhotoOutcome(
+      outcome,
+      l10n: l10n,
+      onShowSnackBar: onShowSnackBar,
+      retake: retake,
+      retakeMessage: l10n.caloriesOcrRetakePhoto,
+      failedMessage: l10n.caloriesOcrFailed,
+    );
+  }
+
+  show(await photos.takeNutritionTablePhoto(onLatePhoto: show));
 }
 
 /// The page may be gone, so the app's messenger shows it.
