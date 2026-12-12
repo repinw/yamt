@@ -317,6 +317,34 @@ void main() {
       expect(await lost.lateAnswer, isNull);
     });
 
+    testWidgets('a caller that did not ask for the lost-answer error still '
+        'gets the pages that come late', (tester) async {
+      // The shopping import and the other scan callers do not handle a lost
+      // scan; only the product editor opts in.
+      final answer = Completer<Object?>();
+      answerScanner((_) => answer.future);
+      final picker = _FakePicker();
+      List<String>? pages;
+      Object? error;
+
+      unawaited(
+        scanDocumentPages(
+          maxPages: 1,
+          fallbackPicker: picker,
+        ).then((value) => pages = value, onError: (Object e) => error = e),
+      );
+      await tester.pump();
+      await leaveApp(tester);
+      await returnToApp(tester);
+      await tester.pump(const Duration(seconds: 4));
+      answer.complete(result(['/tmp/slow.jpg']));
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(error, isNull);
+      expect(pages, ['/tmp/slow.jpg']);
+      expect(picker.calls, 0);
+    });
+
     testWidgets('an answer that comes shortly after the app is back counts', (
       tester,
     ) async {
