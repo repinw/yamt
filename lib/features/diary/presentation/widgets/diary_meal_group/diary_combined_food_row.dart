@@ -37,7 +37,7 @@ class DiaryCombinedFoodRow extends StatelessWidget {
         food.totalKcal,
         l10n.caloriesUnitKcal,
       ),
-      trailingLines: [food.amountLabel],
+      amount: food.amountLabel,
       onTap: onTap,
     );
   }
