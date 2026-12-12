@@ -27,7 +27,12 @@ var _scanRunning = false;
 /// or wanted to take.
 class DocumentScanLostException implements Exception {
   /// Creates the exception.
-  const new();
+  const new({required this.lateAnswer});
+
+  /// The pages the scanner still delivers, or null when it ends without a
+  /// page, fails, or never answers. The scanner may only have been slow to
+  /// open, so a caller can still use a late page.
+  final Future<List<String>?> lateAnswer;
 
   @override
   String toString() => 'DocumentScanLostException: the scanner gave no answer';
@@ -45,7 +50,8 @@ class DocumentScanLostException implements Exception {
 /// the app returned from being hidden or paused (a bare inactive, such as
 /// the notification shade, does not count) without an answer, the scan
 /// counts as lost and this throws a [DocumentScanLostException]; the camera
-/// does not open by itself. A late answer is ignored. The plugin then stays
+/// does not open by itself. A late answer reaches the caller through the
+/// exception's `lateAnswer`. If the plugin never answers, it then stays
 /// stuck on the lost scan and answers every later scan with ALREADY_ACTIVE,
 /// which takes a camera photo from [fallbackPicker] on the user's own tap.
 /// While a scan of ours runs, another call returns null at once.
@@ -176,23 +182,27 @@ Future<List<String>?> _scanUnlessLost(
     return await Future.any([
       answer,
       lost.future.then<List<String>?>(
-        (_) => throw const DocumentScanLostException(),
+        (_) => throw DocumentScanLostException(lateAnswer: _lateAnswer(answer)),
       ),
     ]);
   } finally {
     lifecycle.dispose();
     grace?.cancel();
-    if (lost.isCompleted) {
-      unawaited(
-        answer.then(
-          (_) => debugPrint('[DocumentScanner] The lost scan answered late.'),
-          onError: (Object error) =>
-              debugPrint('[DocumentScanner] The lost scan failed late: $error'),
-        ),
-      );
-    }
   }
 }
+
+/// The pages of a scan that answered after it counted as lost, or null when
+/// it ended without a page or failed.
+Future<List<String>?> _lateAnswer(Future<List<String>?> answer) => answer.then(
+  (pages) {
+    debugPrint('[DocumentScanner] The lost scan answered late.');
+    return pages == null || pages.isEmpty ? null : pages;
+  },
+  onError: (Object error) {
+    debugPrint('[DocumentScanner] The lost scan failed late: $error');
+    return null;
+  },
+);
 
 /// The plugin's scanDocuments without its null for an empty result.
 Future<List<String>?> _scanPages(

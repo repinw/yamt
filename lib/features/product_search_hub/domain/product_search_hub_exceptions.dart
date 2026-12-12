@@ -1,3 +1,5 @@
+import 'package:yamt/features/product_search_hub/domain/product_photo.dart';
+
 /// Failures in the product search hub that the user can act on.
 sealed class ProductSearchHubException implements Exception {
   const new();
@@ -43,6 +45,16 @@ final class ProductPhotoCameraUnsupportedException
     extends ProductSearchHubException {
   /// Creates the exception.
   const new();
+}
+
+/// The scanner closed and gave no photo, so the photo is missing (#764). The
+/// scanner may only have been slow to open, so a photo can still come.
+final class ProductPhotoLostException extends ProductSearchHubException {
+  /// Creates the exception.
+  const new({required this.latePhoto});
+
+  /// The photo that still arrives, or null when none does.
+  final Future<ProductPhoto?> latePhoto;
 }
 
 /// A barcode lookup found nothing because a source could not be reached, for

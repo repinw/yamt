@@ -59,4 +59,4 @@ final class ProductPhotoRepositoryProvider
 }
 
 String _$productPhotoRepositoryHash() =>
-    r'14ef8769aa2eb938a652f28dec68f81aba33223c';
+    r'aa9a77c6b9ffd9bb490c167716a2e9cb734d5efa';
