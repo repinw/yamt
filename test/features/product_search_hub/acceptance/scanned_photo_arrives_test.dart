@@ -101,6 +101,9 @@ typedef _Scan = Future<Object?> Function();
 
 late String _jpegPath;
 
+/// A second, differently sized photo, to tell two photos apart.
+late String _retryJpegPath;
+
 /// The scanner taps seen so far.
 int _scannerTaps = 0;
 
@@ -270,6 +273,10 @@ Future<void> _leaveAndReturn(WidgetTester tester) async {
   }
 }
 
+/// The bytes of the photo on the tile.
+Uint8List _shownBytes(WidgetTester tester, Key tile) =>
+    (tester.widget<Image>(_image(tile)).image as MemoryImage).bytes;
+
 Finder _image(Key tile) =>
     find.descendant(of: find.byKey(tile), matching: find.byType(Image));
 
@@ -281,6 +288,9 @@ void main() {
     _jpegPath = '${dir.path}/front.jpg';
     File(_jpegPath)
         .writeAsBytesSync(img.encodeJpg(img.Image(width: 16, height: 16)));
+    _retryJpegPath = '${dir.path}/retry.jpg';
+    File(_retryJpegPath)
+        .writeAsBytesSync(img.encodeJpg(img.Image(width: 40, height: 24)));
   });
 
   setUp(() {
@@ -301,12 +311,17 @@ void main() {
     List<_Scan> scans, {
     List<String?> camera = const [],
     Completer<void>? cameraGate,
+    Completer<void>? aiGate,
   }) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
     addTearDown(() => debugDefaultTargetPlatformOverride = null);
     final cam = _FakeCamera(camera, gate: cameraGate);
     _scannerDoes(scans);
-    await _openEditor(tester, _repository(cam));
+    await _openEditor(
+      tester,
+      _repository(cam, frontGate: aiGate),
+      ocrGate: aiGate,
+    );
     return cam;
   }
 
@@ -549,6 +564,52 @@ void main() {
       await _settle(tester);
 
       expect(find.byType(AppSnackBarView), findsOneWidget);
+    });
+
+    testWidgets('F10 – a late scan while a retry photo is being read is not '
+        'used, a message shows ($name)', (tester) async {
+      final late = Completer<void>();
+      final ai = Completer<void>();
+      await pump(tester, [
+        _scanned([_jpegPath], gate: late),
+        _scanned([_retryJpegPath]),
+      ], aiGate: ai);
+      // The first scan answers too slowly: the lost message shows.
+      await tester.ensureVisible(find.byKey(tile));
+      await tester.tap(find.byKey(tile));
+      await tester.pump();
+      await _leaveAndReturn(tester);
+      await _settle(tester, rounds: 14);
+      expect(find.byType(AppSnackBarView), findsOneWidget);
+      await tester.pump(const Duration(seconds: 30));
+      await tester.pumpAndSettle();
+      expect(find.byType(AppSnackBarView), findsNothing);
+      // The cook taps again; the retry photo is on the tile and being read.
+      await _tap(tester, tile, rounds: 6);
+      expect(_image(tile), findsOneWidget);
+      final retryBytes = _shownBytes(tester, tile);
+
+      late.complete();
+      await _settle(tester, rounds: 6);
+
+      expect(
+        find.byType(AppSnackBarView),
+        findsOneWidget,
+        reason: 'the late photo is not used, and the cook is told',
+      );
+      expect(_shownBytes(tester, tile), retryBytes);
+
+      ai.complete();
+      await _settle(tester, rounds: 6);
+
+      expect(_shownBytes(tester, tile), retryBytes);
+      if (tile == ManualProductPhotoSection.frontKey) {
+        expect(
+          find.text('Haferflocken zart'),
+          findsWidgets,
+          reason: 'the reading of the retry photo carried on',
+        );
+      }
     });
   }
 }
