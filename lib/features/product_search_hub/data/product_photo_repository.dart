@@ -106,7 +106,8 @@ class ProductPhotoRepository {
   final PhotoUploadRepository _uploads;
 
   /// Scans the package with the document scanner, which crops it to its
-  /// edges. Returns null when the user cancels.
+  /// edges. Returns null when the user cancels. Throws a
+  /// [DocumentScanLostException] when the scanner gave no answer (#764).
   ///
   /// The photo becomes a JPEG of at most 1600 pixels a side without its
   /// metadata, since it may be shared. Throws
