@@ -1318,6 +1318,17 @@ Sources used below:
   2026-12-12 the building session set what stands in place of the removed
   text and what a screen reader hears (see L10). Shown to the user in the
   phone test; may change after it.
+- **Handytest 2026-12-12** = the phone test of 2026-12-12 on commit
+  302d71b0c. The user chose two findings to fix before the push (user answer
+  2026-12-12: „Pfeil und kcal-Spalte“): the open arrow floated at the right
+  end of the name area instead of after the name (L11), and the kcal of a
+  planned row stood vertically centred next to the check button instead of
+  at the height of the eaten rows (L16).
+- **Build 2026-12-12 (Handytest)** = not a user decision: where the user's
+  words do not fix the exact place, the building session set it on
+  2026-12-12: the arrow stands inline after the last word of the name (L11),
+  and the kcal of a planned row stands left of the check button (L16). Shown
+  to the user in the next phone test; may change after it.
 
 Words used below:
 
@@ -1444,6 +1455,7 @@ for its name column because of its check button; when its macro line does
 not fit (for example a long amount text on a narrow phone), that row's line
 shrinks on its own and its columns do not line up with the eaten rows. It
 never overflows.
+Where the kcal of a planned row stand: see L16.
 
 #### L10 – A several-food entry shows like a merged row, its count only on the badge
 Source: Kombiniert 2026-12-06; Pfeil 2026-12-06; Ohne Mengentext 2026-12-12; build 2026-12-12 (empty amount line, screen reader).
@@ -1470,7 +1482,7 @@ under the name).
 Changed 2026-12-12: the amount text „N Lebensmittel“ is gone (L-Q2 answered).
 
 #### L11 – A row that opens has a small arrow directly after its name
-Source: Pfeil 2026-12-06.
+Source: Pfeil 2026-12-06; Handytest 2026-12-12; build 2026-12-12 (Handytest) for the inline place.
 Given: "Mittagessen" with the merged row "Eiweiss Sandwich" (2 entries), a
 several-food entry, the single eaten entry "Putenbrust" and a planned single
 entry.
@@ -1478,8 +1490,24 @@ When: I look at the rows.
 Then: the merged row and the several-food entry each show a small arrow
 directly after the name, in addition to the count badge (L5, L10).
 And: "Putenbrust" and the planned single entry show no arrow.
+And (build 2026-12-12 (Handytest), not a user decision): the arrow stands
+right after the last word of the name, in the same line as that word, with
+a small gap. It does not stand at the right end of the name area, and not
+between the name and the kcal column.
+- Name in one line ("Eiweiss Sandwich"): the arrow follows "Sandwich" in
+  that line.
+- Name in two lines ("Schnelles Ägyptisches" / "Koshari"): the arrow
+  follows "Koshari" in the second line; the first line has no arrow.
+- Name cut with an ellipsis (too long for the lines it may use): the arrow
+  stays visible right after the "…".
+And (proposal 2026-12-12, user may object; as built before the phone
+test): the arrow points down while the row is closed and up while it is
+open (L7, L10).
 Not: an arrow to the right of kcal (L6).
-Phone only: the size and shape of the arrow.
+Phone only: the size and shape of the arrow, and how big the gap after the
+last word looks.
+Changed 2026-12-12: the arrow stands inline after the last word of the name
+(Handytest 2026-12-12).
 
 #### L12 – Sub rows show the new macro line
 Source: Kombiniert 2026-12-06.
@@ -1523,6 +1551,21 @@ carbs / fat 33,6 / 42,6 / 31,7 g; its row shows E 34 / K 43 / F 32 (L1).
 When: I open the entry.
 Then: the detail view shows the values with their decimal: 33,6, 42,6 and
 31,7.
+
+#### L16 – kcal of a planned row stand at the same height as in an eaten row
+Source: Handytest 2026-12-12; build 2026-12-12 (Handytest) for the place left of the check button.
+Given: "Abendessen" with the eaten entry "Putenbrust" and the planned entry
+"Skyr" (dashed frame, check button on the right), both with an amount text.
+When: I look at the rows.
+Then: the kcal of "Skyr" stand at the top of the row, in line with the first
+line of its name, as the kcal of "Putenbrust" stand in line with the first
+line of "Putenbrust".
+And: the amount text of "Skyr" stands under its kcal, as in the eaten row.
+And (build 2026-12-12 (Handytest), not a user decision): the kcal of "Skyr"
+stand to the left of the check button.
+And: the check button keeps its place and size.
+Not: the kcal of a planned row centred vertically in the row.
+Phone only: how the planned row looks with the kcal at the top.
 
 Open questions for the user (#1015, step 1):
 
