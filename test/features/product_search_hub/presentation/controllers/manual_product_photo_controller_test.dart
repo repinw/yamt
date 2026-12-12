@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yamt/core/device/document_scanner.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/product_nutrition/data/'
     'nutrition_label_ocr_repository.dart';
@@ -328,6 +329,21 @@ void main() {
     expect(
       await photos.takeNutritionTablePhoto(),
       ManualProductPhotoOutcome.cameraFailed,
+    );
+  });
+
+  test('a scanner that gives no answer reports photoLost (#764)', () async {
+    final repository = _FakePhotoRepository()
+      ..cameraError = const DocumentScanLostException();
+    final (container: _, :photos, product: _) = _setUp(
+      repository,
+      _FakeNutritionOcrRepository(),
+    );
+
+    expect(await photos.takeFrontPhoto(), ManualProductPhotoOutcome.photoLost);
+    expect(
+      await photos.takeNutritionTablePhoto(),
+      ManualProductPhotoOutcome.photoLost,
     );
   });
 
