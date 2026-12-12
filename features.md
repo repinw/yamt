@@ -1012,9 +1012,19 @@ and feature description docs. This is product-facing; architecture rules stay in
   nothing about it (#659). A front without a package or a readable name, or
   one the AI cannot read at all (offline, a failed or throttled request, a
   broken answer), leaves the fields it could not fill empty for the user.
-  Only the camera's own problems (no camera, a failed photo) are reported.
+  Only the camera's own problems (no camera, a failed photo) and a lost
+  photo (see below) are reported.
   The nutrition table photo still asks
   for a new photo or reports a failed read.
+- A photo never goes missing without a word, for the front and for the
+  nutrition table photo (#764). Leaving the scanner or the camera without
+  a photo stays silent. A scan with no page, or a scanner failure, opens
+  the normal camera. When the scanner gives no answer a few seconds after
+  the user is back, the app shows "the photo did not reach us, take it
+  again" and does not open the camera. The scanner then stays blocked until
+  the app restarts, so the next tap opens the normal camera. A photo that
+  arrives late still shows on its tile. A photo that arrives after the user
+  closed the editor shows the same message.
 - On save both photos go to Firebase Storage under
   `product_images/{uid}/{photoId}/`, readable by every signed-in user. The
   front photo becomes the product image when the product has none. The
