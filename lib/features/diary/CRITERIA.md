@@ -1306,10 +1306,18 @@ Sources used below:
     lines, Kochmodus, goal card under "Fortschritt", receipt suggestions).
   - **Detail 2026-12-09** ("Ja, dort genau"): whole numbers only in the
     list; the detail view of an entry keeps the decimal.
+  - **Ohne Mengentext 2026-12-12** (issue #1015, "der text „3 Lebensmittel“
+    soll weg"; answers L-Q2): a several-food entry shows its count only as
+    the badge on the image; the text „3 Lebensmittel“ (English "3 foods") is
+    no longer in its row.
 - **Build 2026-12-10** = not a user decision: the building session set three
   limits of the columns on 2026-12-10 (four-digit numbers, text scale, a line
   that does not fit; see the limits under L3 and L9). They are shown to the
   user in the phone test and may change after it.
+- **Build 2026-12-12** = not a user decision: after Ohne Mengentext
+  2026-12-12 the building session set what stands in place of the removed
+  text and what a screen reader hears (see L10). Shown to the user in the
+  phone test; may change after it.
 
 Words used below:
 
@@ -1437,18 +1445,29 @@ not fit (for example a long amount text on a narrow phone), that row's line
 shrinks on its own and its columns do not line up with the eaten rows. It
 never overflows.
 
-#### L10 – A several-food entry shows like a merged row
-Source: Kombiniert 2026-12-06; Pfeil 2026-12-06.
-Given: "Mittagessen" with one several-food entry and the single eaten entry
-"Putenbrust".
+#### L10 – A several-food entry shows like a merged row, its count only on the badge
+Source: Kombiniert 2026-12-06; Pfeil 2026-12-06; Ohne Mengentext 2026-12-12; build 2026-12-12 (empty amount line, screen reader).
+Given: "Mittagessen" with one several-food entry made of three foods and the
+single eaten entry "Putenbrust".
 When: I look at the rows.
 Then: the several-food entry keeps its count badge on the image, shows no
 arrow or chevron to the right of kcal, and its kcal end at the same
 horizontal position as the kcal of "Putenbrust".
+And: its row shows the count only on the badge. The text „3 Lebensmittel“
+(English "3 foods") is not in the row, in no language.
+And (build 2026-12-12, not a user decision; shown to the user in the phone
+test): the amount line shows nothing in place of that text; no other text
+takes its place.
+And (build 2026-12-12, not a user decision): a screen reader hears the count
+of foods once, as the label of the badge, not a second time from the amount
+line.
 When: I tap the several-food entry.
 Then: its foods show under it; a second tap hides them again.
-Which number the badge of a several-food entry shows is open (L-Q1), and
-whether its amount text (for example „3 Lebensmittel“) stays is open (L-Q2).
+Which number the badge of a several-food entry shows is open (L-Q1); the
+build shows the number of foods.
+Phone only: how the row looks without the amount text (height, empty space
+under the name).
+Changed 2026-12-12: the amount text „N Lebensmittel“ is gone (L-Q2 answered).
 
 #### L11 – A row that opens has a small arrow directly after its name
 Source: Pfeil 2026-12-06.
@@ -1510,6 +1529,9 @@ Open questions for the user (#1015, step 1):
 - **L-Q1** (L10): Ein Eintrag aus mehreren Lebensmitteln zeigt am Bild eine
   Zahl. Welche: die Anzahl der Lebensmittel (z. B. „3“, so wie heute) oder
   etwas anderes? The build shows the number of foods, as before.
-- **L-Q2** (L10): Ein Eintrag aus drei Lebensmitteln zeigt am Bild die „3“
-  und darunter den Mengentext „3 Lebensmittel“. Soll der Text „3
-  Lebensmittel“ bleiben? (Ja / Nein)
+
+Answered questions:
+
+- **L-Q2** (L10), answered 2026-12-12 ("der text „3 Lebensmittel“ soll
+  weg"; source Ohne Mengentext 2026-12-12): the text „3 Lebensmittel“ goes;
+  the count shows only on the badge.
