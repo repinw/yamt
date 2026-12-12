@@ -1,6 +1,6 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/features/kitchen_utensils/data/'
-    'kitchen_utensil_repository.dart';
+    'kitchen_utensil_photo_repository.dart';
 
 part 'kitchen_utensil_image_url_provider.g.dart';
 
@@ -8,5 +8,7 @@ part 'kitchen_utensil_image_url_provider.g.dart';
 /// or of the full photo when no thumbnail exists.
 @riverpod
 Future<String?> kitchenUtensilImageUrl(Ref ref, String imageStoragePath) {
-  return ref.watch(kitchenUtensilRepositoryProvider).imageUrl(imageStoragePath);
+  return ref
+      .watch(kitchenUtensilPhotoRepositoryProvider)
+      .imageUrl(imageStoragePath);
 }

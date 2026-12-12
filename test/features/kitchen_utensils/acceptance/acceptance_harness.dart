@@ -21,7 +21,7 @@ import 'package:yamt/features/inventory/data/prepared_meal_image_picker.dart';
 import 'package:yamt/features/kitchen_utensils/data/'
     'firestore_kitchen_utensil_repository.dart';
 import 'package:yamt/features/kitchen_utensils/data/'
-    'kitchen_utensil_image_store.dart';
+    'kitchen_utensil_photo_repository.dart';
 import 'package:yamt/features/kitchen_utensils/data/'
     'kitchen_utensil_repository.dart';
 import 'package:yamt/features/kitchen_utensils/data/kitchen_utensil_store.dart';
@@ -242,19 +242,22 @@ App buildApp(
     firestore: setup.firestore,
     cipher: setup.cipher,
   );
-  final imageStore = FirebaseKitchenUtensilImageStore(storage: setup.storage);
   final household = (householdId: householdId, store: store);
-  final repository = makeThumbnail == null
-      ? FirestoreKitchenUtensilRepository(
-          household: household,
-          sessionShutdownSignal: SessionShutdownSignal(),
-          imageStore: imageStore,
+  final repository = FirestoreKitchenUtensilRepository(
+    household: household,
+    sessionShutdownSignal: SessionShutdownSignal(),
+  );
+  final photos = makeThumbnail == null
+      ? KitchenUtensilPhotoRepository(
+          storage: setup.storage,
+          householdId: householdId,
+          userId: 'user-1',
           preferences: SharedPreferencesStore(),
         )
-      : FirestoreKitchenUtensilRepository(
-          household: household,
-          sessionShutdownSignal: SessionShutdownSignal(),
-          imageStore: imageStore,
+      : KitchenUtensilPhotoRepository(
+          storage: setup.storage,
+          householdId: householdId,
+          userId: 'user-1',
           preferences: SharedPreferencesStore(),
           makeThumbnail: makeThumbnail,
         );
@@ -274,6 +277,7 @@ App buildApp(
     overrides: [
       householdDataOwnerUserIdProvider.overrideWith((ref) => 'owner-1'),
       kitchenUtensilRepositoryProvider.overrideWithValue(repository),
+      kitchenUtensilPhotoRepositoryProvider.overrideWithValue(photos),
       preparedMealImagePickerProvider.overrideWithValue(setup.picker),
     ],
   );

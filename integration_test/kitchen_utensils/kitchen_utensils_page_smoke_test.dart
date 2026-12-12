@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -7,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/auth/domain/user_profile.dart';
+import 'package:yamt/features/kitchen_utensils/data/'
+    'kitchen_utensil_photo_repository.dart';
 import 'package:yamt/features/kitchen_utensils/data/'
     'kitchen_utensil_repository.dart';
 import 'package:yamt/features/kitchen_utensils/data/'
@@ -16,6 +16,7 @@ import 'package:yamt/features/kitchen_utensils/presentation/'
     'kitchen_utensils_page.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
+import '../../test/helpers/fake_kitchen_utensil_photo_repository.dart';
 import '../../test/helpers/fake_signed_in_user.dart';
 
 /// Serves a fixed list through a real asynchronous stream.
@@ -38,19 +39,6 @@ class _FakeRepository implements KitchenUtensilRepository {
 
   @override
   Future<bool> delete(String utensilId) async => true;
-
-  @override
-  Future<String?> uploadImage({
-    required String utensilId,
-    required String imageId,
-    required Uint8List bytes,
-  }) async => null;
-
-  @override
-  Future<bool> deleteImage(String imageStoragePath) async => true;
-
-  @override
-  Future<String?> imageUrl(String imageStoragePath) async => null;
 }
 
 /// Smoke test for the unified look: the page opens empty and with utensils
@@ -75,6 +63,9 @@ void main() {
           ),
           kitchenUtensilRepositoryProvider.overrideWithValue(
             _FakeRepository(utensils),
+          ),
+          kitchenUtensilPhotoRepositoryProvider.overrideWithValue(
+            FakeKitchenUtensilPhotoRepository(),
           ),
         ],
         child: const MaterialApp(

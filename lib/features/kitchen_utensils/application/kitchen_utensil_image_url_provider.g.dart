@@ -67,7 +67,7 @@ final class KitchenUtensilImageUrlProvider
 }
 
 String _$kitchenUtensilImageUrlHash() =>
-    r'3f712d05f54a87d813905730e71008a8c9defa93';
+    r'586a8b3a9a0bb29a4dfaf845a9b813606c914d5f';
 
 /// Loads the download URL of the thumbnail of a stored kitchen utensil image,
 /// or of the full photo when no thumbnail exists.

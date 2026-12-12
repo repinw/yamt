@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:yamt/features/kitchen_utensils/data/kitchen_utensil_repository_contract.dart';
 import 'package:yamt/features/kitchen_utensils/domain/kitchen_utensil.dart';
@@ -45,17 +44,4 @@ class FakeKitchenUtensilRepository implements KitchenUtensilRepository {
     _changes.add(List.of(utensils));
     return true;
   }
-
-  @override
-  Future<String?> uploadImage({
-    required String utensilId,
-    required String imageId,
-    required Uint8List bytes,
-  }) async => null;
-
-  @override
-  Future<bool> deleteImage(String imageStoragePath) async => true;
-
-  @override
-  Future<String?> imageUrl(String imageStoragePath) async => null;
 }

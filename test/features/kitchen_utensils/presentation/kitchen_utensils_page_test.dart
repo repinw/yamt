@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,6 +18,8 @@ import 'package:yamt/features/inventory/data/prepared_meal_template_repository.d
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/kitchen_utensils/data/'
+    'kitchen_utensil_photo_repository.dart';
+import 'package:yamt/features/kitchen_utensils/data/'
     'kitchen_utensil_repository.dart';
 import 'package:yamt/features/kitchen_utensils/data/'
     'kitchen_utensil_repository_contract.dart';
@@ -31,6 +32,7 @@ import 'package:yamt/features/recipes/data/cook_run_repository.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../../helpers/fake_cook_run_repository.dart';
+import '../../../helpers/fake_kitchen_utensil_photo_repository.dart';
 import '../../../helpers/fake_vorrat_lists.dart';
 import '../../../helpers/root_navigator_test_utils.dart';
 import '../../../support/fake_prepared_meal_image_picker.dart';
@@ -82,25 +84,6 @@ class _FakeKitchenUtensilRepository implements KitchenUtensilRepository {
         .toList(growable: false);
     _controller.add(List<KitchenUtensil>.from(_utensils));
     return true;
-  }
-
-  @override
-  Future<String?> uploadImage({
-    required String utensilId,
-    required String imageId,
-    required Uint8List bytes,
-  }) async {
-    return 'households/household-1/kitchen_utensils/$utensilId/images/$imageId.jpg';
-  }
-
-  @override
-  Future<bool> deleteImage(String imageStoragePath) async {
-    return true;
-  }
-
-  @override
-  Future<String?> imageUrl(String imageStoragePath) async {
-    return 'https://example.test/$imageStoragePath';
   }
 
   Future<void> dispose() => _controller.close();
@@ -173,6 +156,9 @@ Widget _buildKitchenHarness({
     overrides: [
       householdDataOwnerUserIdProvider.overrideWith((ref) => 'owner-1'),
       kitchenUtensilRepositoryProvider.overrideWithValue(repository),
+      kitchenUtensilPhotoRepositoryProvider.overrideWithValue(
+        FakeKitchenUtensilPhotoRepository(),
+      ),
       preparedMealImagePickerProvider.overrideWithValue(
         imagePicker ?? FakePreparedMealImagePicker(),
       ),
@@ -211,6 +197,9 @@ Widget _buildCookbookHarness({
     overrides: [
       householdDataOwnerUserIdProvider.overrideWith((ref) => 'owner-1'),
       kitchenUtensilRepositoryProvider.overrideWithValue(kitchenRepository),
+      kitchenUtensilPhotoRepositoryProvider.overrideWithValue(
+        FakeKitchenUtensilPhotoRepository(),
+      ),
       authStateChangesProvider.overrideWith((ref) => Stream<User?>.value(null)),
       cookRunRepositoryProvider.overrideWithValue(FakeCookRunRepository()),
       preparedMealTemplateRepositoryProvider.overrideWithValue(
