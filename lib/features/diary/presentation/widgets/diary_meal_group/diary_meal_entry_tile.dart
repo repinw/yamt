@@ -29,7 +29,7 @@ class DiaryMealEntryTile extends StatelessWidget {
   /// How many logged entries the row stands for.
   final int count;
 
-  /// The count of a merged row as text; defaults to "N entries".
+  /// What the count badge reads aloud; defaults to "N entries".
   final String? countLabel;
 
   /// Expansion state of a merged group; `null` for a single entry.
@@ -52,7 +52,6 @@ class DiaryMealEntryTile extends StatelessWidget {
     );
     final portionText =
         this.portionText ?? formatDiaryMealPortionLabel(context, entry);
-    final countText = countLabel ?? l10n.diaryMealEntryCount(count);
 
     return Material(
       key: DiaryMealsSectionKeys.entryTile(entry.id),
@@ -80,11 +79,9 @@ class DiaryMealEntryTile extends StatelessWidget {
                 entry.totalKcal,
                 l10n.caloriesUnitKcal,
               ),
-        trailingLines: [
-          ?portionText,
-          // A combined entry already says its foods as the amount.
-          if (count > 1 && countText != portionText) countText,
-        ],
+        trailingLines: [?portionText],
+        count: count,
+        countLabel: countLabel ?? l10n.diaryMealEntryCount(count),
         expanded: expanded,
         onTap: onTap,
       ),
