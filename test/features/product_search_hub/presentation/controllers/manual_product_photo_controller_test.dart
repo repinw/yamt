@@ -4,7 +4,6 @@ import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yamt/core/device/document_scanner.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/product_nutrition/data/'
     'nutrition_label_ocr_repository.dart';
@@ -314,6 +313,94 @@ void main() {
     });
   }
 
+  for (final (name, take)
+      in <
+        (
+          String,
+          Future<ManualProductPhotoOutcome> Function(
+            ManualProductPhotoController,
+            void Function(ManualProductPhotoOutcome),
+          ),
+        )
+      >[
+        (
+          'front',
+          (photos, onLate) => photos.takeFrontPhoto(onLatePhoto: onLate),
+        ),
+        (
+          'nutrition table',
+          (photos, onLate) =>
+              photos.takeNutritionTablePhoto(onLatePhoto: onLate),
+        ),
+      ]) {
+    test('a $name photo that comes late is read and its outcome goes to '
+        'onLatePhoto (#764)', () async {
+      final late = Completer<ProductPhoto?>();
+      final repository = _FakePhotoRepository()
+        ..cameraError = ProductPhotoLostException(latePhoto: late.future);
+      final (container: _, :photos, product: _) = _setUp(repository);
+      final lateOutcomes = <ManualProductPhotoOutcome>[];
+
+      final first = await take(photos, lateOutcomes.add);
+      expect(first, ManualProductPhotoOutcome.photoLost);
+      expect(lateOutcomes, isEmpty);
+      late.complete(_photo('late'));
+      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(lateOutcomes, [ManualProductPhotoOutcome.read]);
+    });
+
+    test('a $name photo that comes late after the controller is gone '
+        'reports photoLost to onLatePhoto (#764)', () async {
+      final late = Completer<ProductPhoto?>();
+      final repository = _FakePhotoRepository()
+        ..cameraError = ProductPhotoLostException(latePhoto: late.future);
+      final container = ProviderContainer(
+        overrides: [
+          productPhotoRepositoryProvider.overrideWithValue(repository),
+          nutritionLabelOcrRepositoryProvider.overrideWithValue(
+            _FakeNutritionOcrRepository(),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      final subscription = container.listen(
+        manualProductPhotoControllerProvider(_config),
+        (_, _) {},
+      );
+      final photos = container.read(
+        manualProductPhotoControllerProvider(_config).notifier,
+      );
+      final lateOutcomes = <ManualProductPhotoOutcome>[];
+
+      expect(
+        await take(photos, lateOutcomes.add),
+        ManualProductPhotoOutcome.photoLost,
+      );
+      subscription.close();
+      await container.pump();
+      late.complete(_photo('late'));
+      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(lateOutcomes, [ManualProductPhotoOutcome.photoLost]);
+    });
+
+    test('a $name scan that ends with no late photo calls nothing (#764)', () {
+      final repository = _FakePhotoRepository()
+        ..cameraError = ProductPhotoLostException(latePhoto: Future.value());
+      final (container: _, :photos, product: _) = _setUp(repository);
+      final lateOutcomes = <ManualProductPhotoOutcome>[];
+
+      return take(photos, lateOutcomes.add).then((first) async {
+        await Future<void>.delayed(Duration.zero);
+        expect(first, ManualProductPhotoOutcome.photoLost);
+        expect(lateOutcomes, isEmpty);
+      });
+    });
+  }
+
   test('a camera that fails reports cameraFailed, not an AI failure', () async {
     final repository = _FakePhotoRepository()
       ..cameraError = Exception('permission denied');
@@ -334,7 +421,7 @@ void main() {
 
   test('a scanner that gives no answer reports photoLost (#764)', () async {
     final repository = _FakePhotoRepository()
-      ..cameraError = const DocumentScanLostException();
+      ..cameraError = ProductPhotoLostException(latePhoto: Future.value());
     final (container: _, :photos, product: _) = _setUp(
       repository,
       _FakeNutritionOcrRepository(),

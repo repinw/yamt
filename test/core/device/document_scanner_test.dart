@@ -254,6 +254,69 @@ void main() {
       expect(picker.calls, 0);
     });
 
+    Future<DocumentScanLostException> loseScan(
+      WidgetTester tester,
+      Completer<Object?> answer,
+    ) async {
+      answerScanner((_) => answer.future);
+      Object? error;
+      unawaited(
+        scanDocumentPages(
+          maxPages: 1,
+          fallbackPicker: _FakePicker(),
+        ).then<void>((_) {}, onError: (Object e) => error = e),
+      );
+      await tester.pump();
+      await leaveApp(tester);
+      await returnToApp(tester);
+      await tester.pump(const Duration(seconds: 6));
+      return error! as DocumentScanLostException;
+    }
+
+    testWidgets('the lost scan hands back the pages that come late', (
+      tester,
+    ) async {
+      final answer = Completer<Object?>();
+      final lost = await loseScan(tester, answer);
+
+      answer.complete(result(['/tmp/late.jpg']));
+
+      expect(await lost.lateAnswer, ['/tmp/late.jpg']);
+    });
+
+    testWidgets('the lost scan hands back null for a late empty answer', (
+      tester,
+    ) async {
+      final answer = Completer<Object?>();
+      final lost = await loseScan(tester, answer);
+
+      answer.complete(result(const []));
+
+      expect(await lost.lateAnswer, isNull);
+    });
+
+    testWidgets('the lost scan hands back null for a late failure, no throw', (
+      tester,
+    ) async {
+      final answer = Completer<Object?>();
+      final lost = await loseScan(tester, answer);
+
+      answer.completeError(PlatformException(code: 'scan_failed'));
+
+      expect(await lost.lateAnswer, isNull);
+    });
+
+    testWidgets('the lost scan hands back null for a late cancel', (
+      tester,
+    ) async {
+      final answer = Completer<Object?>();
+      final lost = await loseScan(tester, answer);
+
+      answer.complete(null);
+
+      expect(await lost.lateAnswer, isNull);
+    });
+
     testWidgets('an answer that comes shortly after the app is back counts', (
       tester,
     ) async {
