@@ -266,3 +266,15 @@ When: I scan a page while I am still in the product editor.
 Then: the photo shows on the "Vorderseite" tile.
 Must not: the scanned photo is dropped without a word.
 If I left the editor meanwhile, F8 applies.
+
+### F10 – A photo that arrives while the editor is busy is not used
+Source: session decision 2026-12-12; decision 2026-12-10.
+Given: I am in the product editor, and it is still reading a photo for
+"Vorderseite", or it is saving the product.
+When: another photo for "Vorderseite" arrives (a late scan as in F9, or the
+camera after a new tap).
+Then: the reading of the first photo, or the save, carries on unchanged; the
+arriving photo is not used, and the "photo lost" message shows.
+Must not: two photos are read at once for one tile, so that name, brand or
+size from one photo end up with the image of the other.
+Must not: the arriving photo vanishes without a word.
