@@ -192,7 +192,6 @@ void main() {
     testWidgets('L10: a three-food entry shows its count only on the badge '
         '(${locale.languageCode})', (tester) async {
       final handle = tester.ensureSemantics();
-      addTearDown(handle.dispose);
       final three = eaten(
         'c3',
         _bowl,
@@ -253,6 +252,7 @@ void main() {
 
       collect(tester.getSemantics(row));
       expect(heard, hasLength(1), reason: 'heard: $heard');
+      handle.dispose();
     });
   }
 
