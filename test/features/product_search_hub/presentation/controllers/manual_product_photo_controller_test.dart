@@ -56,6 +56,7 @@ class _FakePhotoRepository implements ProductPhotoRepository {
 
   Exception? cameraError;
   Completer<void>? cameraGate;
+  Completer<void>? saveGate;
 
   @override
   Future<ProductPhoto?> loadCameraPhoto() async {
@@ -83,6 +84,7 @@ class _FakePhotoRepository implements ProductPhotoRepository {
     required String barcode,
     required String name,
   }) async {
+    await saveGate?.future;
     saved.add((front: front, table: nutritionTable, barcode: barcode));
     return ProductPhotoUpload(
       frontAddress: front == null ? null : 'gs://bucket/front.jpg',
@@ -400,6 +402,86 @@ void main() {
       });
     });
   }
+
+  for (final (name, takeFirst, shown)
+      in <
+        (
+          String,
+          Future<ManualProductPhotoOutcome> Function(
+            ManualProductPhotoController,
+          ),
+          ProductPhoto? Function(ManualProductPhotoState),
+        )
+      >[
+        ('front', (photos) => photos.takeFrontPhoto(), (state) => state.front),
+        (
+          'nutrition table',
+          (photos) => photos.takeNutritionTablePhoto(),
+          (state) => state.nutritionTable,
+        ),
+      ]) {
+    test('a late $name photo that arrives while the product saves is not '
+        'used and reports photoLost (#764)', () async {
+      final late = Completer<ProductPhoto?>();
+      final repository = _FakePhotoRepository()..photos.add(_photo('first'));
+      final (:container, :photos, product: _) = _setUp(repository);
+      expect(await takeFirst(photos), ManualProductPhotoOutcome.read);
+      repository.cameraError = ProductPhotoLostException(
+        latePhoto: late.future,
+      );
+      final outcomes = <ManualProductPhotoOutcome>[];
+      final retake = name == 'front'
+          ? photos.takeFrontPhoto(onLatePhoto: outcomes.add)
+          : photos.takeNutritionTablePhoto(onLatePhoto: outcomes.add);
+      expect(await retake, ManualProductPhotoOutcome.photoLost);
+      repository.saveGate = Completer<void>();
+      final saving = photos.savePhotos(barcode: '4006381333931', name: 'Skyr');
+      await pumpEventQueue();
+
+      late.complete(_photo('late'));
+      await pumpEventQueue();
+
+      expect(outcomes, [ManualProductPhotoOutcome.photoLost]);
+      expect(
+        shown(container.read(manualProductPhotoControllerProvider(_config)))
+            ?.path,
+        'first',
+      );
+      repository.saveGate!.complete();
+      await saving;
+      expect(repository.saved, hasLength(1));
+    });
+  }
+
+  test('a late front photo that arrives while another front photo is read '
+      'is not used and reports photoLost (#764)', () async {
+    final late = Completer<ProductPhoto?>();
+    final repository = _FakePhotoRepository()
+      ..cameraError = ProductPhotoLostException(latePhoto: late.future);
+    final (:container, :photos, product: _) = _setUp(repository);
+    final outcomes = <ManualProductPhotoOutcome>[];
+    expect(
+      await photos.takeFrontPhoto(onLatePhoto: outcomes.add),
+      ManualProductPhotoOutcome.photoLost,
+    );
+    repository
+      ..cameraError = null
+      ..photos.add(_photo('retry'))
+      ..frontGate = Completer<void>();
+    final reading = photos.takeFrontPhoto();
+    await pumpEventQueue();
+
+    late.complete(_photo('late'));
+    await pumpEventQueue();
+
+    expect(outcomes, [ManualProductPhotoOutcome.photoLost]);
+    expect(
+      container.read(manualProductPhotoControllerProvider(_config)).front?.path,
+      'retry',
+    );
+    repository.frontGate!.complete();
+    expect(await reading, ManualProductPhotoOutcome.read);
+  });
 
   test('a camera that fails reports cameraFailed, not an AI failure', () async {
     final repository = _FakePhotoRepository()
