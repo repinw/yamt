@@ -74,6 +74,8 @@ Future<void> pumpMeals(
   List<DiaryMealSection> sections, {
   Locale locale = const Locale('de'),
   ThemeData? theme,
+  bool withAcceptButton = false,
+  Map<String, String> planPortionTexts = const {},
 }) async {
   tester.view.physicalSize = const Size(600, 2400);
   tester.view.devicePixelRatio = 1;
@@ -94,6 +96,8 @@ Future<void> pumpMeals(
                   targetKcal: 900,
                   onTapEntry: (_) {},
                   onTapPlan: (_) {},
+                  onAcceptPlan: withAcceptButton ? (_) {} : null,
+                  planPortionTexts: planPortionTexts,
                 ),
             ],
           ),
