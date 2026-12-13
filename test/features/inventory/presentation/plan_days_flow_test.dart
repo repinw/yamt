@@ -22,6 +22,8 @@ import 'package:yamt/features/inventory/presentation/inventory_pack_eat_flow.dar
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_page_plan_button.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
+    'eat_when_menu.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_plan_days_sheet.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -177,6 +179,71 @@ void main() {
     await _planDays(tester, threeDays);
 
     expect([for (final plan in plans.plans) plan.loggedAt.day], [10, 12, 14]);
+  });
+
+  group('days carried to a pack page', () {
+    final pack = haferflocken();
+    // Pieces without a serving size cannot be told in grams.
+    final pieces = InventoryItem.create(
+      id: 'pieces-1',
+      name: 'Haferflocken',
+      entryDate: DateTime.utc(2026, 11),
+      storeName: 'Aldi',
+      quantity: 3,
+    );
+    // What the diary search hands over after the arrow: two days picked.
+    final carried = InventoryItemEatRequest(
+      inventoryAmount: 2,
+      loggedAt: DateTime(2026, 12, 14, 12),
+      mealType: MealType.lunch,
+      isPlan: true,
+      planDays: [DateTime(2026, 12, 14), DateTime(2026, 12, 15)],
+    );
+
+    Future<FakePlannedEntryRepository> openCarried(WidgetTester tester) async {
+      final plans = await _pumpFlow(
+        tester,
+        items: [pack],
+        open: (context) => InventoryPackEatFlow.eat(
+          context,
+          from: pieces,
+          pack: pack,
+          request: carried,
+        ),
+      );
+      await tester.tap(find.byKey(_openFlowKey));
+      await settle(tester);
+      expect(find.byKey(_confirmKey), findsOneWidget);
+      return plans;
+    }
+
+    testWidgets('keeping the day plans both carried days', (tester) async {
+      final plans = await openCarried(tester);
+
+      await tester.tap(find.byKey(_confirmKey));
+      await settle(tester);
+
+      expect([for (final plan in plans.plans) plan.loggedAt.day], [14, 15]);
+    });
+
+    testWidgets('a day changed at the top plans that day, not the carried', (
+      tester,
+    ) async {
+      final plans = await openCarried(tester);
+
+      await tester.tap(find.byKey(EatWhenMenu.buttonKey));
+      await settle(tester);
+      await tester.tap(find.byKey(EatWhenMenu.pickDayKey));
+      await settle(tester);
+      await tester.tap(find.text('20').last);
+      await settle(tester);
+      await tester.tap(find.text('OK').last);
+      await settle(tester);
+      await tester.tap(find.byKey(_confirmKey));
+      await settle(tester);
+
+      expect([for (final plan in plans.plans) plan.loggedAt.day], [20]);
+    });
   });
 
   group('the message after planning from the sheet', () {
