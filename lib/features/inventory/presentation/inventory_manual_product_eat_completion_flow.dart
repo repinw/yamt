@@ -218,7 +218,10 @@ Future<InventoryManualProductSaveOutcome> _plan(
   }
   return switch (outcome) {
     InventoryEatPlanned(:final entries) =>
-      InventoryManualProductSaveOutcome.planned(entries),
+      InventoryManualProductSaveOutcome.planned(
+        entries,
+        pickedDays: eatResult.request.planDays.isNotEmpty,
+      ),
     InventoryEatFailed(:final failure) =>
       InventoryManualProductSaveOutcome.planFailed(failure),
     InventoryEatLogged() || InventoryEatNeedsEditor() => throw StateError(

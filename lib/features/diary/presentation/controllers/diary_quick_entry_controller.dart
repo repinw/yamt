@@ -13,7 +13,6 @@ import 'package:yamt/features/calories/application/diary_today_provider.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/domain/diary_day_status.dart';
 import 'package:yamt/features/calories/domain/quick_calorie_entry.dart';
-import 'package:yamt/features/diary/presentation/models/diary_quick_entry_result.dart';
 import 'package:yamt/features/inventory/domain/inventory_amount_parser.dart';
 
 part 'diary_quick_entry_controller.g.dart';
@@ -163,9 +162,18 @@ class DiaryQuickEntryController extends _$DiaryQuickEntryController {
     required String defaultName,
     DateTime? planDay,
   }) async {
+    final kcal = state.kcal;
+    final userId = ref.read(firebaseAuthProvider).currentUser?.uid;
+    if (kcal == null || state.isSaving || userId == null) {
+      return null;
+    }
+    final name = state.name.trim();
     final now = ref.read(clockProvider)();
-    final entry = _build(
-      defaultName: defaultName,
+    final entry = buildQuickCalorieEntry(
+      id: _uuid.v4(),
+      userId: userId,
+      name: name.isEmpty ? defaultName : name,
+      mealType: state.mealType,
       loggedAt: planDay == null
           ? state.loggedAt
           // A picker left open over midnight can hand back yesterday.
@@ -173,65 +181,23 @@ class DiaryQuickEntryController extends _$DiaryQuickEntryController {
               planDay.isBefore(state.today) ? state.today : planDay,
               now: now,
             ),
+      now: now,
+      kcal: kcal,
+      protein: state.valueOf(DiaryQuickEntryValue.protein),
+      carbs: state.valueOf(DiaryQuickEntryValue.carbs),
+      fat: state.valueOf(DiaryQuickEntryValue.fat),
     );
-    if (entry == null) {
-      return null;
-    }
     final saveEntry = ref.read(calorieEntrySaverProvider);
     final dayLog = ref.read(calorieDayLogServiceProvider);
     final isPlan = planDay != null || state.isPlan;
-    final saved = await _persist(() async {
+    state = state.copyWith(isSaving: true);
+    final result = await AsyncValue.guard(() async {
       if (!isPlan) {
         return await saveEntry(entry);
       }
       await dayLog.plan(entry);
       return true;
     });
-    return saved ? entry : null;
-  }
-
-  /// Saves the typed values as [save] does, and returns how the page closes,
-  /// or null when saving failed.
-  Future<DiaryQuickEntryResult?> submit({
-    required String defaultName,
-    DateTime? planDay,
-  }) async {
-    final isPlan = planDay != null || state.isPlan;
-    final entry = await save(defaultName: defaultName, planDay: planDay);
-    return entry == null ? null : DiaryQuickEntrySaved(entry, isPlan: isPlan);
-  }
-
-  /// The quick entry of the typed values on [loggedAt], or null when it
-  /// cannot be saved: no calories, saving, or no user.
-  CalorieEntry? _build({
-    required String defaultName,
-    required DateTime loggedAt,
-  }) {
-    final kcal = state.kcal;
-    final userId = ref.read(firebaseAuthProvider).currentUser?.uid;
-    if (kcal == null || state.isSaving || userId == null) {
-      return null;
-    }
-    final name = state.name.trim();
-    return buildQuickCalorieEntry(
-      id: _uuid.v4(),
-      userId: userId,
-      name: name.isEmpty ? defaultName : name,
-      mealType: state.mealType,
-      loggedAt: loggedAt,
-      now: ref.read(clockProvider)(),
-      kcal: kcal,
-      protein: state.valueOf(DiaryQuickEntryValue.protein),
-      carbs: state.valueOf(DiaryQuickEntryValue.carbs),
-      fat: state.valueOf(DiaryQuickEntryValue.fat),
-    );
-  }
-
-  /// Runs [write] while the page shows that it saves. Returns whether it
-  /// saved.
-  Future<bool> _persist(Future<bool> Function() write) async {
-    state = state.copyWith(isSaving: true);
-    final result = await AsyncValue.guard(write);
     if (result case AsyncError(:final error, :final stackTrace)) {
       log(
         'Failed to save quick entry.',
@@ -241,9 +207,9 @@ class DiaryQuickEntryController extends _$DiaryQuickEntryController {
       );
     }
     if (!ref.mounted) {
-      return false;
+      return null;
     }
     state = state.copyWith(isSaving: false);
-    return result.value == true;
+    return result.value == true ? entry : null;
   }
 }

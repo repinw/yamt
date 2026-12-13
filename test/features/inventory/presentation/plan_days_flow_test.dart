@@ -22,9 +22,9 @@ import 'package:yamt/features/inventory/presentation/inventory_pack_eat_flow.dar
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_page_plan_button.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
-    'eat_when_menu.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_plan_days_sheet.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
+    'eat_when_menu.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../../helpers/fake_inventory_item_repository.dart';

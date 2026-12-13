@@ -36,60 +36,64 @@ class EatPagePlanButton extends StatelessWidget {
       borderRadius: BorderRadius.horizontal(right: round),
     );
 
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        FilledButton.icon(
-          key: planKey,
-          onPressed: onPlan,
-          style: FilledButton.styleFrom(
-            backgroundColor: colors.accent,
-            foregroundColor: colors.onAccent,
-            minimumSize: const Size(0, AppFoodLabel.chip),
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-            tapTargetSize: MaterialTapTargetSize.padded,
-            shape: planDays == null ? null : left,
-          ),
-          icon: const Icon(Icons.event_rounded),
-          label: Text(l10n.eatPagePlanIconTooltip),
-        ),
-        if (planDays != null) ...[
-          SizedBox(
-            width: AppFoodLabel.chipOutline,
-            height: AppFoodLabel.chip,
-            // The line sits on the accent, so the two parts read as one pill.
-            child: ColoredBox(
-              color: Color.alphaBlend(
-                colors.onAccent.withValues(alpha: AppOpacities.buttonTag),
-                colors.accent,
-              ),
-            ),
-          ),
-          IconButton.filled(
-            key: planDaysKey,
-            tooltip: l10n.eatPlanDaysTooltip,
-            onPressed: planDays,
-            style: IconButton.styleFrom(
+    // Both parts and the line share the height of the taller part, also at
+    // large text.
+    return IntrinsicHeight(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          FilledButton.icon(
+            key: planKey,
+            onPressed: onPlan,
+            style: FilledButton.styleFrom(
               backgroundColor: colors.accent,
               foregroundColor: colors.onAccent,
-              // As wide as its tap target, so no gap opens next to the line,
-              // and as high as the "Planen" part: no padding adds to it.
-              padding: EdgeInsets.zero,
-              minimumSize: const Size(
-                kMinInteractiveDimension,
-                AppFoodLabel.chip,
-              ),
-              maximumSize: const Size(
-                kMinInteractiveDimension,
-                AppFoodLabel.chip,
-              ),
+              minimumSize: const Size(0, AppFoodLabel.chip),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
               tapTargetSize: MaterialTapTargetSize.padded,
-              shape: right,
+              shape: planDays == null ? null : left,
             ),
-            icon: const Icon(Icons.expand_more_rounded),
+            icon: const Icon(Icons.event_rounded),
+            label: Text(l10n.eatPagePlanIconTooltip),
           ),
+          if (planDays != null) ...[
+            SizedBox(
+              width: AppFoodLabel.chipOutline,
+              // The line sits on the accent, so the two parts read as one pill.
+              child: ColoredBox(
+                color: Color.alphaBlend(
+                  colors.onAccent.withValues(alpha: AppOpacities.buttonTag),
+                  colors.accent,
+                ),
+              ),
+            ),
+            IconButton.filled(
+              key: planDaysKey,
+              tooltip: l10n.eatPlanDaysTooltip,
+              onPressed: planDays,
+              style: IconButton.styleFrom(
+                backgroundColor: colors.accent,
+                foregroundColor: colors.onAccent,
+                // As wide as its tap target, so no gap opens next to the line;
+                // no padding adds to its height, which the row sets.
+                padding: EdgeInsets.zero,
+                minimumSize: const Size(
+                  kMinInteractiveDimension,
+                  AppFoodLabel.chip,
+                ),
+                maximumSize: const Size(
+                  kMinInteractiveDimension,
+                  double.infinity,
+                ),
+                tapTargetSize: MaterialTapTargetSize.padded,
+                shape: right,
+              ),
+              icon: const Icon(Icons.expand_more_rounded),
+            ),
+          ],
         ],
-      ],
+      ),
     );
   }
 }

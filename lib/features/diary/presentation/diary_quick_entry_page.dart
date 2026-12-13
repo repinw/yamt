@@ -149,20 +149,21 @@ class _DiaryQuickEntryPageState extends ConsumerState<DiaryQuickEntryPage> {
   Future<void> _save({DateTime? planDay}) async {
     FocusManager.instance.primaryFocus?.unfocus();
     final l10n = AppLocalizations.of(context)!;
-    final result = await _controller.submit(
+    final isPlan = planDay != null || ref.read(_provider).isPlan;
+    final entry = await _controller.save(
       defaultName: l10n.diaryQuickEntryDefaultName,
       planDay: planDay,
     );
     if (!mounted) {
       return;
     }
-    if (result == null) {
+    if (entry == null) {
       ScaffoldMessenger.of(
         context,
       ).showAppSnackBar(l10n.caloriesSaveFailed, tone: AppSnackBarTone.error);
       return;
     }
-    Navigator.of(context).pop(result);
+    Navigator.of(context).pop(DiaryQuickEntrySaved(entry, isPlan: isPlan));
   }
 
   void _openAi() {

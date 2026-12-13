@@ -11,10 +11,13 @@ InventoryItemEatRequest _eatRequest({
   ConsumedUnit? portionBaseUnit,
   double? portionCount,
   String? portionLabel,
+  DateTime? loggedAt,
+  List<DateTime> planDays = const [],
 }) {
   return InventoryItemEatRequest(
     inventoryAmount: 1,
-    loggedAt: DateTime.parse('2026-04-06T12:30:00Z'),
+    loggedAt: loggedAt ?? DateTime.parse('2026-04-06T12:30:00Z'),
+    planDays: planDays,
     mealType: MealType.lunch,
     calorieAmount: calorieAmount,
     calorieUnit: calorieUnit,
@@ -60,6 +63,49 @@ void main() {
         ),
         throwsA(isA<AssertionError>()),
       );
+    });
+  });
+
+  group('InventoryItemEatRequest.withCarriedDays', () {
+    final first = DateTime(2026, 4, 13, 12);
+    final carried = [
+      first,
+      DateTime(2026, 4, 14, 12),
+      DateTime(2026, 4, 16, 12),
+    ];
+
+    test('plans the carried days while loggedAt is on the first of them', () {
+      final request = _eatRequest(loggedAt: DateTime(2026, 4, 13, 18));
+
+      expect(request.withCarriedDays(carried).planDays, carried);
+    });
+
+    test('the days the page picked itself win over the carried days', () {
+      final own = [DateTime(2026, 4, 20, 12)];
+      final request = _eatRequest(
+        loggedAt: DateTime(2026, 4, 20, 12),
+        planDays: own,
+      );
+
+      expect(request.withCarriedDays(carried).planDays, own);
+    });
+
+    test('a day changed on the page plans that day, not the carried ones', () {
+      final request = _eatRequest(loggedAt: DateTime(2026, 4, 15, 12));
+
+      final result = request.withCarriedDays(carried);
+
+      expect(result.planDays, isEmpty);
+      expect(result.loggedAt, DateTime(2026, 4, 15, 12));
+    });
+
+    test('empty carried days change nothing', () {
+      final request = _eatRequest(loggedAt: first);
+
+      final result = request.withCarriedDays(const []);
+
+      expect(result.planDays, isEmpty);
+      expect(result.loggedAt, first);
     });
   });
 }
