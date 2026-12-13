@@ -12,7 +12,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 
 /// The days that can be planned, from the Monday of [today]'s week to the
 /// last day that can be planned, to pick days in. Days that hold plans carry
-/// a dot.
+/// a dot, unless the grid is [plain].
 class DiaryPlanDaysGrid extends ConsumerWidget {
   /// Creates the grid.
   const new({
@@ -20,6 +20,8 @@ class DiaryPlanDaysGrid extends ConsumerWidget {
     required this.selected,
     required this.onToggle,
     this.cellKey = dayKey,
+    this.title,
+    this.plain = false,
     super.key,
   });
 
@@ -39,15 +41,24 @@ class DiaryPlanDaysGrid extends ConsumerWidget {
   /// Gives the key of the cell of a day.
   final Key Function(DateTime day) cellKey;
 
+  /// The header above the grid, in place of the month and the range.
+  final String? title;
+
+  /// Whether the grid leaves out the dots of days with plans and their legend,
+  /// and marks today with a ring instead of a fill.
+  final bool plain;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final localeName = Localizations.localeOf(context).toLanguageTag();
     final first = dateOnly(today);
     final last = addLocalDays(first, diaryPlanAheadDayCount);
-    final planDays =
-        ref.watch(diaryPlanDaysProvider(first, last)).value ??
-        const <DateTime>{};
+    final planDays = plain
+        ? const <DateTime>{}
+        : ref.watch(diaryPlanDaysProvider(first, last)).value ??
+              const <DateTime>{};
+    final title = this.title;
     final monday = startOfCalendarWeek(first);
     final dayCount = localDaysBetween(monday, last) + 1;
     return Column(
@@ -60,11 +71,14 @@ class DiaryPlanDaysGrid extends ConsumerWidget {
           spacing: AppSpacing.md,
           children: [
             AppSectionHeader(
-              title: l10n.diaryPlanCopyRange(
-                DateFormat.MMMM(localeName).format(first),
-              ),
+              title:
+                  title ??
+                  l10n.diaryPlanCopyRange(
+                    DateFormat.MMMM(localeName).format(first),
+                  ),
             ),
-            AppSectionHeader(title: l10n.diaryPlanCopyPlannedLegend),
+            if (!plain)
+              AppSectionHeader(title: l10n.diaryPlanCopyPlannedLegend),
           ],
         ),
         Column(
@@ -81,6 +95,7 @@ class DiaryPlanDaysGrid extends ConsumerWidget {
                     today: first,
                     isSelected: selected.contains(addLocalDays(monday, index)),
                     hasPlans: planDays.contains(addLocalDays(monday, index)),
+                    plain: plain,
                     cellKey: cellKey,
                     onToggle: onToggle,
                   ),
@@ -99,6 +114,7 @@ class _DayCell extends StatelessWidget {
     required this.today,
     required this.isSelected,
     required this.hasPlans,
+    required this.plain,
     required this.cellKey,
     required this.onToggle,
   });
@@ -107,6 +123,7 @@ class _DayCell extends StatelessWidget {
   final DateTime today;
   final bool isSelected;
   final bool hasPlans;
+  final bool plain;
   final Key Function(DateTime day) cellKey;
   final ValueChanged<DateTime> onToggle;
 
@@ -118,6 +135,7 @@ class _DayCell extends StatelessWidget {
       isSelected: isSelected,
       isToday: isSameCalendarDay(day, today),
       plan: hasPlans ? DiaryCalendarDayPlan.open : null,
+      ringsToday: plain,
       onTap: day.isBefore(today) ? null : () => onToggle(day),
     );
   }

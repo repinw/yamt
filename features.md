@@ -198,9 +198,8 @@ and feature description docs. This is product-facing; architecture rules stay in
   in the diary, moves between days and meals like any entry, and its amount
   cannot be edited. On a future day it saves a plan instead, with undo, and
   the AI hint is hidden. On today or a past day, the "Planen" button next to
-  the day and meal plans it at once for that day and meal; its arrow asks
-  "Für welche Tage?" and plans every picked day. Without the calories, the
-  buttons only ask for them. Accepting the plan makes it a normal
+  the day and meal plans it at once for that day and meal; it has no arrow
+  for several days, and it stays disabled while the calories are empty. Accepting the plan makes it a normal
   quick entry; no Vorrat is taken.
 - Tile dashboard (#930): the top of a diary day is a grid of four columns.
   Its tiles take sizes of 1×1, 2×1, 2×2, 4×1 or 4×2 cells, or the full
@@ -319,9 +318,13 @@ and feature description docs. This is product-facing; architecture rules stay in
 - The eat page of a Vorrat item, a cooked meal, or a found food has a plan
   button ("Planen") at the top, next to the day and meal: it saves the food
   at once as a plan for that day and meal, also for today. Its arrow opens
-  "Für welche Tage?", a grid of today and the next 14 days with a dot on days
-  that hold plans; "Planen" there saves the food with the same amount on
-  every picked day, with one message and one undo.
+  the sheet "Für welche Tage?" with the header "Nächste 14 Tage" and a grid
+  of the days, today ringed. The sheet names the food, shows no calories and
+  no marks for days that already hold plans. Its button says "Tage wählen"
+  until a day is picked, then "N Tage planen", and saves the food with the
+  same amount on every picked day, with one message that names the food
+  ("<Name> für 2 Tage geplant") and one undo. A plan for today alone says
+  "<Name> für heute geplant".
   The day menu at the top also offers the next 14 days; a later day turns
   the main button into "Einplanen" and hides the plan button.
   Adding a food to a meal has no plan button.

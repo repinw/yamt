@@ -261,7 +261,6 @@ class _InventoryItemEatSheetBodyState
       context,
       name: widget.item.name,
       today: state.today,
-      kcal: state.nutrition?.eaten.kcal,
     );
     if (days != null && mounted) {
       _submit(widget.confirmIntent, asPlan: true, planDays: days);

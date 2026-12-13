@@ -216,28 +216,36 @@ void main() {
       await _planDays(tester, days);
     }
 
-    testWidgets('item page, one day: the message of one plan', (tester) async {
+    testWidgets('item page, one day: names the food and the day', (
+      tester,
+    ) async {
       await planItem(tester, [(2026, 12, 10)]);
 
-      expect(find.text('Für morgen geplant'), findsOneWidget);
+      expect(find.text('Haferflocken für morgen geplant'), findsOneWidget);
     });
 
-    testWidgets('item page, two days: "Für 2 Tage geplant"', (tester) async {
+    testWidgets('item page, two days: "Haferflocken für 2 Tage geplant"', (
+      tester,
+    ) async {
       await planItem(tester, [(2026, 12, 10), (2026, 12, 12)]);
 
-      expect(find.text('Für 2 Tage geplant'), findsOneWidget);
+      expect(find.text('Haferflocken für 2 Tage geplant'), findsOneWidget);
     });
 
-    testWidgets('meal page, one day: the message of one plan', (tester) async {
+    testWidgets('meal page, one day: names the food and the day', (
+      tester,
+    ) async {
       await planMeal(tester, [(2026, 12, 10)]);
 
-      expect(find.text('Für morgen geplant'), findsOneWidget);
+      expect(find.text('Linsencurry für morgen geplant'), findsOneWidget);
     });
 
-    testWidgets('meal page, two days: "Für 2 Tage geplant"', (tester) async {
+    testWidgets('meal page, two days: "Linsencurry für 2 Tage geplant"', (
+      tester,
+    ) async {
       await planMeal(tester, [(2026, 12, 10), (2026, 12, 12)]);
 
-      expect(find.text('Für 2 Tage geplant'), findsOneWidget);
+      expect(find.text('Linsencurry für 2 Tage geplant'), findsOneWidget);
     });
   });
 }

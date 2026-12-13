@@ -17,8 +17,8 @@ class EatPagePlanButton extends StatelessWidget {
   /// Key of the arrow part.
   static const planDaysKey = Key('eat_page_plan_days_button');
 
-  /// Called by the "Planen" part.
-  final VoidCallback onPlan;
+  /// Called by the "Planen" part; the part is disabled when null.
+  final VoidCallback? onPlan;
 
   /// Called by the arrow part. Without it, the button has no arrow.
   final VoidCallback? onPlanDays;
@@ -72,8 +72,14 @@ class EatPagePlanButton extends StatelessWidget {
             style: IconButton.styleFrom(
               backgroundColor: colors.accent,
               foregroundColor: colors.onAccent,
-              // As wide as its tap target, so no gap opens next to the line.
+              // As wide as its tap target, so no gap opens next to the line,
+              // and as high as the "Planen" part: no padding adds to it.
+              padding: EdgeInsets.zero,
               minimumSize: const Size(
+                kMinInteractiveDimension,
+                AppFoodLabel.chip,
+              ),
+              maximumSize: const Size(
                 kMinInteractiveDimension,
                 AppFoodLabel.chip,
               ),

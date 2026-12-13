@@ -64,9 +64,10 @@ abstract final class PreparedMealEatFlow {
         final (:entry, :isPlan) = eaten;
         scope.messenger.showAppSnackBar(
           isPlan
-              ? planSavedMessage(
+              ? plansSavedMessage(
                   scope.l10n,
-                  day: entry.loggedAt,
+                  name: request.meal.name,
+                  days: [entry.loggedAt],
                   today: scope.container.read(clockProvider)(),
                 )
               : scope.l10n.inventoryManualAddEatSucceeded,
@@ -121,6 +122,7 @@ abstract final class PreparedMealEatFlow {
     scope.messenger.showAppSnackBar(
       plansSavedMessage(
         scope.l10n,
+        name: request.meal.name,
         days: [for (final plan in plans) plan.loggedAt],
         today: scope.container.read(clockProvider)(),
       ),

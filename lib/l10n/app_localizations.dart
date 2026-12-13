@@ -14843,16 +14843,16 @@ abstract class AppLocalizations {
   /// **'Which days?'**
   String get eatPlanDaysTitle;
 
-  /// Kicker above the eatPlanDaysTitle in the plan-days sheet. Shows the food name.
+  /// Header above the day chips in the plan-days sheet, showing how many upcoming days can be picked.
   ///
   /// In en, this message translates to:
-  /// **'Plan · {name}'**
-  String eatPlanDaysKicker(String name);
+  /// **'Next {count} days'**
+  String eatPlanDaysRange(int count);
 
   /// Confirm button of the plan-days sheet. Plans the food on the selected number of days.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =0{Plan} =1{Plan 1 day} other{Plan {count} days}}'**
+  /// **'{count, plural, =0{Pick days} =1{Plan 1 day} other{Plan {count} days}}'**
   String eatPlanDaysConfirm(int count);
 
   /// Tooltip of the arrow next to the plan button on the eat page. Opens the plan-days sheet.
@@ -14861,11 +14861,17 @@ abstract class AppLocalizations {
   /// **'Plan several days'**
   String get eatPlanDaysTooltip;
 
-  /// Snack bar shown after the food was planned on the selected days.
+  /// Snack bar shown after the food was planned on one day. The day is 'today', 'tomorrow' or a date.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{Planned for 1 day} other{Planned for {count} days}}'**
-  String eatPlanDaysPlanned(int count);
+  /// **'{name} planned for {day}'**
+  String eatPlanDaySaved(String name, String day);
+
+  /// Snack bar shown after the food was planned on two or more days.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} planned for {count} days'**
+  String eatPlanDaysSaved(String name, int count);
 }
 
 class _AppLocalizationsDelegate

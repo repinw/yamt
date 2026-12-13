@@ -10,11 +10,7 @@ import '../../../../calories/support/fake_planned_entry_repository.dart';
 
 final _today = DateTime(2026, 12, 9, 12);
 
-Widget _app({
-  double textScale = 1,
-  double? kcal = 217,
-  ValueChanged<List<DateTime>?>? onResult,
-}) {
+Widget _app({double textScale = 1, ValueChanged<List<DateTime>?>? onResult}) {
   return UncontrolledProviderScope(
     container: ProviderContainer.test(
       overrides: [
@@ -38,7 +34,6 @@ Widget _app({
                     context,
                     name: 'Haferflocken',
                     today: _today,
-                    kcal: kcal,
                   );
                   onResult?.call(days);
                 },
@@ -58,9 +53,7 @@ Future<void> _open(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('shows the kicker, the title and a disabled confirm', (
-    tester,
-  ) async {
+  testWidgets('shows the title and a disabled confirm', (tester) async {
     await tester.pumpWidget(_app());
     await _open(tester);
 
@@ -68,44 +61,40 @@ void main() {
     expect(find.textContaining('Haferflocken'), findsOneWidget);
     final confirm = find.byKey(EatPlanDaysSheet.confirmKey);
     expect(
-      find.descendant(of: confirm, matching: find.text('Planen')),
+      find.descendant(of: confirm, matching: find.text('Tage wählen')),
       findsOneWidget,
     );
     expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
   });
 
-  testWidgets(
-    'counts the picked days and their kcal, and returns them sorted',
-    (tester) async {
-      List<DateTime>? result;
-      await tester.pumpWidget(_app(onResult: (days) => result = days));
-      await _open(tester);
+  testWidgets('counts the picked days, and returns them sorted', (
+    tester,
+  ) async {
+    List<DateTime>? result;
+    await tester.pumpWidget(_app(onResult: (days) => result = days));
+    await _open(tester);
 
-      await tester.tap(
-        find.byKey(EatPlanDaysSheet.dayKey(DateTime(2026, 12, 12))),
-      );
-      await tester.pump();
-      await tester.tap(
-        find.byKey(EatPlanDaysSheet.dayKey(DateTime(2026, 12, 10))),
-      );
-      await tester.pump();
+    await tester.tap(
+      find.byKey(EatPlanDaysSheet.dayKey(DateTime(2026, 12, 12))),
+    );
+    await tester.pump();
+    await tester.tap(
+      find.byKey(EatPlanDaysSheet.dayKey(DateTime(2026, 12, 10))),
+    );
+    await tester.pump();
 
-      final confirm = find.byKey(EatPlanDaysSheet.confirmKey);
-      expect(
-        find.descendant(of: confirm, matching: find.text('2 Tage planen')),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(of: confirm, matching: find.text('434 kcal')),
-        findsOneWidget,
-      );
+    final confirm = find.byKey(EatPlanDaysSheet.confirmKey);
+    expect(
+      find.descendant(of: confirm, matching: find.text('2 Tage planen')),
+      findsOneWidget,
+    );
+    expect(find.textContaining('kcal'), findsNothing);
 
-      await tester.tap(confirm);
-      await tester.pumpAndSettle();
+    await tester.tap(confirm);
+    await tester.pumpAndSettle();
 
-      expect(result, [DateTime(2026, 12, 10), DateTime(2026, 12, 12)]);
-    },
-  );
+    expect(result, [DateTime(2026, 12, 10), DateTime(2026, 12, 12)]);
+  });
 
   testWidgets('a second tap drops the day again', (tester) async {
     await tester.pumpWidget(_app());
@@ -123,18 +112,6 @@ void main() {
           .onPressed,
       isNull,
     );
-  });
-
-  testWidgets('an unknown amount shows no kcal', (tester) async {
-    await tester.pumpWidget(_app(kcal: null));
-    await _open(tester);
-
-    await tester.tap(
-      find.byKey(EatPlanDaysSheet.dayKey(DateTime(2026, 12, 10))),
-    );
-    await tester.pump();
-
-    expect(find.textContaining('kcal'), findsNothing);
   });
 
   testWidgets('closing the sheet returns null', (tester) async {

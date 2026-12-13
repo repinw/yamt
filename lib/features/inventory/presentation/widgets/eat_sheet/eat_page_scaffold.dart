@@ -23,6 +23,7 @@ class EatPageScaffold extends StatelessWidget {
     this.confirmHint,
     this.onPlan,
     this.onPlanDays,
+    this.planEnabled = true,
     this.onStore,
     this.onDiary,
     this.onDelete,
@@ -77,6 +78,10 @@ class EatPageScaffold extends StatelessWidget {
   /// Called by the arrow of the plan button, which plans several days. Without
   /// it, or without [onPlan], the plan button has no arrow.
   final VoidCallback? onPlanDays;
+
+  /// Whether the plan button can be tapped. A page with a plan button that
+  /// cannot plan yet, such as without calories, sets it to false.
+  final bool planEnabled;
 
   /// Key of the plan button.
   static const Key planButtonKey = EatPagePlanButton.planKey;
@@ -147,7 +152,7 @@ class EatPageScaffold extends StatelessWidget {
                         Flexible(child: whenControl),
                         if (onPlan case final plan?)
                           EatPagePlanButton(
-                            onPlan: plan,
+                            onPlan: planEnabled ? plan : null,
                             onPlanDays: onPlanDays,
                           ),
                       ],

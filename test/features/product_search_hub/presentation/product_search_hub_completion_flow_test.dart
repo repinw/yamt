@@ -26,6 +26,7 @@ import 'package:yamt/features/inventory/domain/global_food_item.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
+import 'package:yamt/features/inventory/domain/inventory_item_eat_request.dart';
 import 'package:yamt/features/inventory/domain/'
     'inventory_receipt_manual_product_models.dart';
 import 'package:yamt/features/inventory/presentation/controllers/'
@@ -460,7 +461,91 @@ void main() {
     expect(plan.sourceInventoryItemId, 'stocked');
     expect(plan.sourceInventoryAmountToRestore, 200);
     expect(inventoryController.addedItems, isEmpty);
-    expect(find.text('Planned for tomorrow'), findsOneWidget);
+    expect(find.text('Muesli planned for tomorrow'), findsOneWidget);
+  });
+
+  group('the message after planning from the eat page (K27, K32)', () {
+    Future<FakePlannedEntryRepository> plan(
+      WidgetTester tester,
+      List<DateTime> planDays,
+    ) async {
+      final plans = FakePlannedEntryRepository();
+      await tester.pumpWidget(
+        _buildCompletionHarness(
+          inventoryController: _RecordingInventoryItemsController(),
+          firebaseAuth: firebaseAuth,
+          overrides: [
+            plannedEntryRepositoryProvider.overrideWithValue(plans),
+            clockProvider.overrideWithValue(() => DateTime(2026, 4, 12, 20)),
+            globalFoodItemRepositoryProvider.overrideWithValue(
+              FakeGlobalFoodItemRepository(),
+            ),
+          ],
+          onRun: (context, container, l10n) async {
+            await completeProductSearchHubResult(
+              context: context,
+              container: container,
+              l10n: l10n,
+              args: const ProductSearchHubRouteArgs.diary(),
+              sourceKey: '4006381333931',
+              result:
+                  _manualResult(
+                    item: _manualItemWithNutrition(barcode: '4006381333931'),
+                    eatSelection: EatSelection(
+                      inventoryAmount: 200,
+                      loggedAt: DateTime(2026, 4, 13, 12),
+                      mealType: MealType.lunch,
+                    ),
+                  ).withEatRequest(
+                    InventoryItemEatRequest(
+                      inventoryAmount: 200,
+                      loggedAt: DateTime(2026, 4, 13, 12),
+                      mealType: MealType.lunch,
+                      isPlan: true,
+                      planDays: planDays,
+                    ),
+                  ),
+            );
+          },
+        ),
+      );
+      await tester.tap(find.text('run'));
+      await tester.pumpAndSettle();
+      return plans;
+    }
+
+    testWidgets('days picked in the sheet: names the food, three days', (
+      tester,
+    ) async {
+      final plans = await plan(tester, [
+        DateTime(2026, 4, 13, 12),
+        DateTime(2026, 4, 14, 12),
+        DateTime(2026, 4, 16, 12),
+      ]);
+
+      expect(plans.plans, hasLength(3));
+      expect(find.text('Muesli planned for 3 days'), findsOneWidget);
+      expect(find.text('Planned for the day'), findsNothing);
+    });
+
+    testWidgets('one day picked in the sheet: names the food and the day', (
+      tester,
+    ) async {
+      final plans = await plan(tester, [DateTime(2026, 4, 13, 12)]);
+
+      expect(plans.plans, hasLength(1));
+      expect(find.text('Muesli planned for tomorrow'), findsOneWidget);
+    });
+
+    testWidgets('plain "Planen" keeps the message "Planned for the day"', (
+      tester,
+    ) async {
+      final plans = await plan(tester, const []);
+
+      expect(plans.plans, hasLength(1));
+      expect(find.text('Planned for the day'), findsOneWidget);
+      expect(find.textContaining('Muesli'), findsNothing);
+    });
   });
 
   testWidgets('a failed plan says the entry was not saved', (tester) async {

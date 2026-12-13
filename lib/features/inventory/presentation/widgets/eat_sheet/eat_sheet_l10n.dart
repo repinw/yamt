@@ -38,6 +38,20 @@ String consumedUnitSymbol(AppLocalizations l10n, ConsumedUnit unit) {
   };
 }
 
+/// How the snack bars name [day]: "heute", "morgen", or the date.
+String _planDayLabel(
+  AppLocalizations l10n, {
+  required DateTime day,
+  required DateTime today,
+}) {
+  final days = localDaysBetween(dateOnly(today), dateOnly(day));
+  return switch (days) {
+    0 => l10n.diaryPlanSavedToday,
+    1 => l10n.diaryPlanSavedTomorrow,
+    _ => DateFormat.MMMEd(l10n.localeName).format(day),
+  };
+}
+
 /// The snack bar after a plan was saved for [day]: "Für heute geplant",
 /// "Für morgen geplant", or the date.
 String planSavedMessage(
@@ -45,24 +59,23 @@ String planSavedMessage(
   required DateTime day,
   required DateTime today,
 }) {
-  final days = localDaysBetween(dateOnly(today), dateOnly(day));
-  return l10n.diaryPlanSavedFor(switch (days) {
-    0 => l10n.diaryPlanSavedToday,
-    1 => l10n.diaryPlanSavedTomorrow,
-    _ => DateFormat.MMMEd(l10n.localeName).format(day),
-  });
+  return l10n.diaryPlanSavedFor(_planDayLabel(l10n, day: day, today: today));
 }
 
-/// The snack bar after plans were saved for [days]: the one of
-/// [planSavedMessage] for one day, else how many days were planned.
+/// The snack bar after plans of the food [name] were saved for [days]: the
+/// day, as "Haferflocken für heute geplant", for one day, else how many days.
 String plansSavedMessage(
   AppLocalizations l10n, {
+  required String name,
   required List<DateTime> days,
   required DateTime today,
 }) {
   return days.length == 1
-      ? planSavedMessage(l10n, day: days.single, today: today)
-      : l10n.eatPlanDaysPlanned(days.length);
+      ? l10n.eatPlanDaySaved(
+          name,
+          _planDayLabel(l10n, day: days.single, today: today),
+        )
+      : l10n.eatPlanDaysSaved(name, days.length);
 }
 
 /// Texts of the inventory item eat page.

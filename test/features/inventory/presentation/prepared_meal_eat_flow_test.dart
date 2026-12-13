@@ -433,7 +433,7 @@ void main() {
     );
     plans.plans.add(result!);
 
-    expect(find.text('Planned for today'), findsOneWidget);
+    expect(find.text('Rice bowl planned for today'), findsOneWidget);
 
     await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();

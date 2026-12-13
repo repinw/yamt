@@ -266,9 +266,6 @@ class _PreparedMealEatSheetBodyState
       context,
       name: meal.name,
       today: state.today,
-      kcal: meal.hasPendingRecipeIngredients
-          ? null
-          : state.nutrition?.total.kcal,
     );
     if (days != null && mounted) _submit(asPlan: true, planDays: days);
   }

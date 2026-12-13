@@ -259,16 +259,12 @@ void main() {
     tester,
   ) async {
     await openPage(tester);
-    // Without the calories, the plan button only asks for them.
-    await tester.tap(find.byKey(EatPageScaffold.planButtonKey));
-    await tester.pumpAndSettle();
-    expect(find.byType(DatePickerDialog), findsNothing);
+    // Without the calories, the plan button cannot be tapped (K31).
     expect(
       tester
-          .widget<TextField>(valueField(DiaryQuickEntryValue.kcal))
-          .focusNode!
-          .hasFocus,
-      isTrue,
+          .widget<ButtonStyleButton>(find.byKey(EatPageScaffold.planButtonKey))
+          .onPressed,
+      isNull,
     );
 
     await type(tester, DiaryQuickEntryValue.kcal, '650');

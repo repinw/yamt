@@ -258,6 +258,35 @@ void main() {
     expect(deleted, 1);
   });
 
+  testWidgets('page scaffold: planEnabled false disables the plan button', (
+    tester,
+  ) async {
+    var planned = 0;
+    Widget page({bool? planEnabled}) => _TestApp(
+      child: EatPageScaffold(
+        whenControl: const SizedBox(),
+        kcal: null,
+        confirmButtonKey: const Key('confirm'),
+        onConfirm: () {},
+        cancelButtonKey: const Key('close'),
+        onPlan: () => planned += 1,
+        planEnabled: planEnabled ?? true,
+        children: const [Text('Body')],
+      ),
+    );
+    VoidCallback? onPressed(WidgetTester tester) => tester
+        .widget<ButtonStyleButton>(find.byKey(EatPageScaffold.planButtonKey))
+        .onPressed;
+
+    await tester.pumpWidget(page());
+    expect(onPressed(tester), isNotNull);
+
+    await tester.pumpWidget(page(planEnabled: false));
+    expect(onPressed(tester), isNull);
+    await tester.tap(find.byKey(EatPageScaffold.planButtonKey));
+    expect(planned, 0);
+  });
+
   testWidgets('page scaffold shows Plan next to the day and meal', (
     tester,
   ) async {

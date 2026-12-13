@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/constants/app_food_label_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/theme/metric_accent_colors.dart';
@@ -60,6 +61,7 @@ class DiaryCalendarDayCell extends StatelessWidget {
     required this.isToday,
     required this.plan,
     required this.onTap,
+    this.ringsToday = false,
     super.key,
   });
 
@@ -82,6 +84,10 @@ class DiaryCalendarDayCell extends StatelessWidget {
   /// Called on a tap; null when the day cannot be picked.
   final VoidCallback? onTap;
 
+  /// Whether today shows a ring instead of a tinted fill and a dot, so that
+  /// it does not look picked.
+  final bool ringsToday;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -96,6 +102,7 @@ class DiaryCalendarDayCell extends StatelessWidget {
       (true, null) => null,
       (true, _) => colors.onPrimary,
       (false, DiaryCalendarDayPlan.overdue) => colors.error,
+      _ when isToday && ringsToday => null,
       // Today's own dot also stands for its plans.
       _ when isToday => accent,
       (false, DiaryCalendarDayPlan.open) => FoodLabelColors.of(context).plan,
@@ -106,10 +113,17 @@ class DiaryCalendarDayCell extends StatelessWidget {
       child: Material(
         color: isSelected
             ? accent
-            : isToday
+            : isToday && !ringsToday
             ? accent.withValues(alpha: AppOpacities.strongTint)
             : Colors.transparent,
-        shape: const CircleBorder(),
+        shape: isToday && ringsToday
+            ? CircleBorder(
+                side: BorderSide(
+                  color: accent,
+                  width: AppFoodLabel.chipOutline,
+                ),
+              )
+            : const CircleBorder(),
         child: AppInkWell(
           customBorder: const CircleBorder(),
           onTap: onTap,

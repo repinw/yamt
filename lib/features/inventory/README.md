@@ -364,8 +364,8 @@ already documented as a reusable presentation surface.
   page, the stock add page, "Nochmal planen" on the diary entry page, and
   the Kochbuch's recipe plan use it),
   `EatPlanDaysSheet` with `showEatPlanDaysSheet`
-  (`eat_plan_days_sheet.dart`, the sheet "Für welche Tage?": it returns the
-  picked days and saves nothing; the diary's quick entry page uses it too),
+  (`eat_plan_days_sheet.dart`, the sheet "Für welche Tage?": it shown with
+  `AppSheet`, it names the food, returns the picked days and saves nothing),
   `EatActionCard`, `EatChip`, `EatComponentsList`, `EatCountRow`,
   `EatMealPortionsRow` (the portion counter, with an optional maximum), `EatImageTile`,
   `EatInlineAmountField`, `EatFramedBox`, `EatLabelTitle`, `EatLabelInputRow`

@@ -18,15 +18,6 @@ class DiaryQuickEntrySaved extends DiaryQuickEntryResult {
   final bool isPlan;
 }
 
-/// The typed values were planned on several days, as [entries], one per day.
-class DiaryQuickEntryPlanned extends DiaryQuickEntryResult {
-  /// Creates the result.
-  const new(this.entries);
-
-  /// The saved plans, in the order of their days.
-  final List<CalorieEntry> entries;
-}
-
 /// The user chose the AI estimate instead, for the picked day and meal.
 class DiaryQuickEntryAiRequested extends DiaryQuickEntryResult {
   /// Creates the result.

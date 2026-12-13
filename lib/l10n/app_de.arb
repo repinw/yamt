@@ -4777,17 +4777,17 @@
   "@eatPlanDaysTitle": {
     "description": "Title of the sheet where the user picks the days to plan a food on, from the eat page."
   },
-  "eatPlanDaysKicker": "Planen · {name}",
-  "@eatPlanDaysKicker": {
-    "description": "Kicker above the eatPlanDaysTitle in the plan-days sheet. Shows the food name.",
+  "eatPlanDaysRange": "Nächste {count} Tage",
+  "@eatPlanDaysRange": {
+    "description": "Header above the day chips in the plan-days sheet, showing how many upcoming days can be picked.",
     "placeholders": {
-      "name": {
-        "type": "String",
-        "example": "Haferflocken"
+      "count": {
+        "type": "int",
+        "example": "14"
       }
     }
   },
-  "eatPlanDaysConfirm": "{count, plural, =0{Planen} =1{1 Tag planen} other{{count} Tage planen}}",
+  "eatPlanDaysConfirm": "{count, plural, =0{Tage wählen} =1{1 Tag planen} other{{count} Tage planen}}",
   "@eatPlanDaysConfirm": {
     "description": "Confirm button of the plan-days sheet. Plans the food on the selected number of days.",
     "placeholders": {
@@ -4801,10 +4801,28 @@
   "@eatPlanDaysTooltip": {
     "description": "Tooltip of the arrow next to the plan button on the eat page. Opens the plan-days sheet."
   },
-  "eatPlanDaysPlanned": "{count, plural, =1{Für 1 Tag geplant} other{Für {count} Tage geplant}}",
-  "@eatPlanDaysPlanned": {
-    "description": "Snack bar shown after the food was planned on the selected days.",
+  "eatPlanDaySaved": "{name} für {day} geplant",
+  "@eatPlanDaySaved": {
+    "description": "Snack bar shown after the food was planned on one day. The day is 'heute', 'morgen' or a date.",
     "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Haferflocken"
+      },
+      "day": {
+        "type": "String",
+        "example": "morgen"
+      }
+    }
+  },
+  "eatPlanDaysSaved": "{name} für {count} Tage geplant",
+  "@eatPlanDaysSaved": {
+    "description": "Snack bar shown after the food was planned on two or more days.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Haferflocken"
+      },
       "count": {
         "type": "int",
         "example": "3"
