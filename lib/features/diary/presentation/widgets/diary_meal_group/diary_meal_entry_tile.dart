@@ -57,7 +57,10 @@ class DiaryMealEntryTile extends StatelessWidget {
       key: DiaryMealsSectionKeys.entryTile(entry.id),
       color: Colors.transparent,
       child: DiaryFoodRow(
-        thumb: MealThumb(entry: entry, heroEnabled: count == 1),
+        thumb: KeyedSubtree(
+          key: DiaryMealsSectionKeys.rowImage(entry.id),
+          child: MealThumb(entry: entry, heroEnabled: count == 1),
+        ),
         name: entry.name,
         // A reminder has no macros to sum up.
         macros: entry.nutritionPending

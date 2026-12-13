@@ -19,6 +19,16 @@ abstract final class DiaryMealsSectionKeys {
     return ValueKey<String>('diary-meal-plan-$planId');
   }
 
+  /// Key of the box that the dashed frame of a plan is painted along.
+  static Key planFrame(String planId) {
+    return ValueKey<String>('diary-meal-plan-frame-$planId');
+  }
+
+  /// Key of the food image box of a row of the entry or plan [entryId].
+  static Key rowImage(String entryId) {
+    return ValueKey<String>('diary-row-image-$entryId');
+  }
+
   /// Key of the button that eats every plan of [mealType].
   static Key planAcceptAllButton(MealType mealType) {
     return ValueKey<String>('diary-meal-plan-accept-all-${mealType.name}');
