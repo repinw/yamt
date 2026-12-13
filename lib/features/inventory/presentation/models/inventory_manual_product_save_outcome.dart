@@ -19,7 +19,13 @@ enum InventoryManualProductSaveStatus {
 
 /// Manual product inventory save outcome.
 class InventoryManualProductSaveOutcome {
-  const new _({required this.status, this.item, this.plans, this.planFailure});
+  const new _({
+    required this.status,
+    this.item,
+    this.plans,
+    this.pickedDays = false,
+    this.planFailure,
+  });
 
   /// Saved outcome.
   factory saved(InventoryItem item) {
@@ -30,10 +36,14 @@ class InventoryManualProductSaveOutcome {
   }
 
   /// Planned outcome: [plans] were saved instead of the product.
-  factory planned(List<CalorieEntry> plans) {
+  ///
+  /// [pickedDays] tells that the plans were planned on days picked in the
+  /// eat sheet.
+  factory planned(List<CalorieEntry> plans, {required bool pickedDays}) {
     return InventoryManualProductSaveOutcome._(
       status: InventoryManualProductSaveStatus.planned,
       plans: plans,
+      pickedDays: pickedDays,
     );
   }
 
@@ -59,6 +69,9 @@ class InventoryManualProductSaveOutcome {
 
   /// The saved plans, one per day, when the food was planned.
   final List<CalorieEntry>? plans;
+
+  /// Whether the plans were planned on days picked in the eat sheet.
+  final bool pickedDays;
 
   /// Why the plan failed, when a plan failed.
   final InventoryEatFailure? planFailure;

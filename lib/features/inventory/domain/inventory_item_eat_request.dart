@@ -1,4 +1,5 @@
 import 'package:yamt/core/domain/meal_type.dart';
+import 'package:yamt/core/utils/date_utils.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 
 /// Defines inventory item eat request.
@@ -85,6 +86,17 @@ class InventoryItemEatRequest {
       isPlan: isPlan,
       planDays: planDays ?? this.planDays,
     );
+  }
+
+  /// This request planned on the days [carried] from an earlier page, as
+  /// long as it picked no days itself and [loggedAt] still lies on the first
+  /// of them; else this request.
+  InventoryItemEatRequest withCarriedDays(List<DateTime> carried) {
+    final keeps =
+        planDays.isEmpty &&
+        carried.isNotEmpty &&
+        isSameCalendarDay(loggedAt, carried.first);
+    return keeps ? copyWith(planDays: carried) : this;
   }
 
   /// Whether manual calorie portion.

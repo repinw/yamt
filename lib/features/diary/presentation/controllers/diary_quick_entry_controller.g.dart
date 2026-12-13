@@ -67,7 +67,7 @@ final class DiaryQuickEntryControllerProvider
 }
 
 String _$diaryQuickEntryControllerHash() =>
-    r'2e732b3855fc0cde7d9a4276aa907f08494b93a7';
+    r'30a558ff182983de609699dcadea4f1c0075173a';
 
 /// Holds the input of the quick entry page and saves it as a calorie entry
 /// without a food behind it.

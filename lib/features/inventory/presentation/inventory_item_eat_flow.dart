@@ -11,8 +11,7 @@ import 'package:yamt/features/calories/presentation/calorie_entry_editor_flow.da
 import 'package:yamt/features/inventory/domain/inventory_eat_outcome.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_eat_policy.dart';
-import 'package:yamt/features/inventory/domain/'
-    'inventory_item_eat_request.dart';
+import 'package:yamt/features/inventory/domain/inventory_item_eat_request.dart';
 import 'package:yamt/features/inventory/presentation/controllers/inventory_item_eat_controller.dart';
 import 'package:yamt/features/inventory/presentation/inventory_low_stock_flow.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet.dart';
@@ -27,15 +26,13 @@ class InventoryItemEatFlow {
   static bool shouldAwaitCompletion(
     InventoryItem item,
     InventoryItemEatRequest request,
-  ) {
-    return canDirectlySaveInventoryItemEatRequest(item, request);
-  }
+  ) => canDirectlySaveInventoryItemEatRequest(item, request);
 
   /// Opens the eat sheet for [item] and logs the entered amount.
   ///
-  /// Returns the saved entry, or null when the user cancels or saving fails.
-  /// [asPlan] plans the amount, on [planDays] when given, else on the days
-  /// picked on the sheet.
+  /// Returns the saved entry, or null on cancel or a failed save. [asPlan]
+  /// plans on the days picked on the sheet, else on [planDays] while the sheet
+  /// keeps the first of them, else on the day at the top.
   static Future<CalorieEntry?> eat({
     required BuildContext context,
     required InventoryItem item,
@@ -54,11 +51,10 @@ class InventoryItemEatFlow {
     if (request == null || !context.mounted) {
       return null;
     }
-    final days = planDays.isEmpty ? request.planDays : planDays;
     return await logRequest(
       context: context,
       item: item,
-      request: request.copyWith(planDays: days),
+      request: request.withCarriedDays(planDays),
     );
   }
 
@@ -120,7 +116,6 @@ class InventoryItemEatFlow {
       request: request,
       outcome: outcome,
     );
-
     if (shouldAwaitCompletion(item, request)) {
       await completion;
     } else {
@@ -176,9 +171,9 @@ class InventoryItemEatFlow {
     final l10n = AppLocalizations.of(context)!;
     try {
       switch (outcome) {
-        case InventoryEatLogged(:final entry, :final takenAmount):
-          _showEaten(context, container, item, entry, takenAmount);
-          return entry;
+        case final InventoryEatLogged logged:
+          _showEaten(context, container, item, logged);
+          return logged.entry;
         case InventoryEatPlanned(:final entries):
           ScaffoldMessenger.of(context).showAppSnackBar(
             plansSavedMessage(
@@ -221,13 +216,7 @@ class InventoryItemEatFlow {
             return null;
           }
           if (context.mounted) {
-            _showEaten(
-              context,
-              container,
-              item,
-              saved.entry,
-              saved.takenAmount,
-            );
+            _showEaten(context, container, item, saved);
           }
           return saved.entry;
       }
@@ -244,8 +233,7 @@ class InventoryItemEatFlow {
     }
   }
 
-  /// The result of an eat whose page is gone: the saved entry or plan. An
-  /// editor that cannot open gives its stock back.
+  /// The saved entry or plan of an eat whose page is gone; no editor opens.
   static Future<CalorieEntry?> _withoutPage(
     InventoryEatOutcome outcome,
   ) async => switch (outcome) {
@@ -298,13 +286,14 @@ class InventoryItemEatFlow {
     BuildContext context,
     ProviderContainer container,
     InventoryItem item,
-    CalorieEntry entry,
-    int takenAmount,
+    InventoryEatLogged logged,
   ) {
     ScaffoldMessenger.of(context).showAppSnackBar(
       AppLocalizations.of(context)!.inventoryManualAddEatSucceeded,
-      onUndo: () => undoEat(container: container, entry: entry),
+      onUndo: () => undoEat(container: container, entry: logged.entry),
     );
-    unawaited(InventoryLowStockFlow.ask(context, container, item, takenAmount));
+    unawaited(
+      InventoryLowStockFlow.ask(context, container, item, logged.takenAmount),
+    );
   }
 }

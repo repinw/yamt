@@ -53,6 +53,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../../helpers/inventory_item_whole_list_writes.dart';
 import '../../calories/support/fake_planned_entry_repository.dart';
+import '../../inventory/acceptance/plan_days_support.dart';
 import '../support/fake_product_search_sources.dart';
 
 void main() {
@@ -536,6 +537,61 @@ void main() {
       expect(plans.plans, hasLength(1));
       expect(find.text('Muesli planned for tomorrow'), findsOneWidget);
     });
+
+    testWidgets(
+      'days picked on the eat page the hub opened: names the food and '
+      'the day count',
+      (tester) async {
+        final plans = FakePlannedEntryRepository();
+        await tester.pumpWidget(
+          _buildCompletionHarness(
+            inventoryController: _RecordingInventoryItemsController(),
+            firebaseAuth: firebaseAuth,
+            overrides: [
+              plannedEntryRepositoryProvider.overrideWithValue(plans),
+              clockProvider.overrideWithValue(() => DateTime(2026, 4, 12, 20)),
+              globalFoodItemRepositoryProvider.overrideWithValue(
+                FakeGlobalFoodItemRepository(),
+              ),
+            ],
+            onRun: (context, container, l10n) async {
+              await completeProductSearchHubResult(
+                context: context,
+                container: container,
+                l10n: l10n,
+                args: const ProductSearchHubRouteArgs.diary(),
+                sourceKey: '4006381333931',
+                result: _manualResult(
+                  item: _manualItemWithNutrition(weight: null),
+                ),
+              );
+            },
+          ),
+        );
+        await tester.tap(find.text('run'));
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byKey(const Key('eat_page_amount_field')),
+          '200',
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(planArrow);
+        await tester.pumpAndSettle();
+        for (final day in [13, 14, 16]) {
+          final cell = dayCell(2026, 4, day);
+          await tester.ensureVisible(cell);
+          await tester.tap(cell);
+          await tester.pump();
+        }
+        await tester.pumpAndSettle();
+        await tester.tap(planConfirm);
+        await tester.pumpAndSettle();
+
+        expect(plans.plans, hasLength(3));
+        expect(find.text('Muesli planned for 3 days'), findsOneWidget);
+        expect(find.text('Planned for the day'), findsNothing);
+      },
+    );
 
     testWidgets('plain "Planen" keeps the message "Planned for the day"', (
       tester,

@@ -47,6 +47,9 @@ changes.
 - Plans: food the signed-in user plans to eat on a later day, stored
   encrypted apart from the calorie entries so no sum counts them, and the
   actions that save and delete them.
+- `planDaysFrom(days, today)` (`domain/calorie_plan_days.dart`): the days to
+  plan on. A day before today becomes today, and each day shows once, in
+  order. The Vorrat eat flow uses it.
 - The plan days grid: `diaryPlanDaysProvider`
   (`application/diary_plan_days_provider.dart`) gives the days that hold open
   plans, for the calendar dots and the plan days grid.

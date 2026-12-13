@@ -371,7 +371,9 @@ already documented as a reusable presentation surface.
   `EatInlineAmountField`, `EatFramedBox`, `EatLabelTitle`, `EatLabelInputRow`
   (one editable row of a food label), `EatTextLink`, `EatMissingValuesHint`
   with `productMissingValuesText` (the line that names a product's missing
-  values), `consumedUnitSymbol`, `planSavedMessage` and `formatQuickChipAmount`
+  values), `consumedUnitSymbol`, `planSavedMessage`, `plansSavedMessage` (the snack bar text after planning:
+  it names the food and the day, or the day count; `product_search_hub` uses
+  it) and `formatQuickChipAmount`
   (the amount with a quarter glyph such as "½"; `eat_sheet_l10n.dart`),
   `foodEstimateLevelLabel` and `foodEstimateComponents` (the name of an AI
   food's preparation level and its ingredient lines at that level;
