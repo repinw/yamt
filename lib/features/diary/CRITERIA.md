@@ -1491,6 +1491,7 @@ build shows the number of foods.
 Phone only: how the row looks without the amount text (height, empty space
 under the name).
 Changed 2026-12-12: the amount text „N Lebensmittel“ is gone (L-Q2 answered).
+A planned several-food entry: see L18.
 
 #### L11 – A row that opens has a small arrow directly after its name
 Source: Pfeil 2026-12-06; Handytest 2026-12-12; build 2026-12-12 (Handytest) for the inline place.
@@ -1605,6 +1606,22 @@ And (build 2026-12-13 (Handytest), not a user decision): the frame does not
 overlap the row "Putenbrust" above it, a row below it, or the meal heading
 "Abendessen" when "Skyr" is the first row of the meal.
 Phone only: whether the air around the content looks right.
+
+#### L18 – A planned several-food entry shows its count on the badge too
+Source: Geplant 2026-12-06 and Kombiniert 2026-12-06 together with Ohne Mengentext 2026-12-12; PR review 2026-12-13 (PR 1078: a planned several-food entry showed neither badge nor count text).
+Given: "Abendessen" with a planned entry made of three foods (dashed frame,
+check button on the right) and the eaten several-food entry of L10, also
+made of three foods.
+When: I look at the planned row.
+Then: its image carries a count badge, as the eaten several-food entry does
+(L10). The badge shows the same number as the badge of an eaten
+several-food entry with the same foods; the build shows the number of foods,
+here „3“ (which number is open, L-Q1).
+And: the text „3 Lebensmittel“ (English "3 foods") is not in the row, in no
+language (as L10).
+Not: a planned several-food row with neither badge nor count.
+Whether a planned several-food row shows the arrow after its name (L11) and
+opens its foods on a tap (L10) is not decided by any source here.
 
 Open questions for the user (#1015, step 1):
 
