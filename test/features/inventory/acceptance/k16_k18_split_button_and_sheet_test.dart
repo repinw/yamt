@@ -1,12 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/domain/meal_type.dart';
+import 'package:yamt/core/widgets/app_sheet.dart';
 
 import 'acceptance_harness.dart';
 import 'plan_days_support.dart';
 
-// Source: K16-K18 in lib/features/inventory/CRITERIA.md (#942, user decision
-// 2026-12-09). The sheet and the arrow do not exist yet.
+// Source: K16-K18 and K28 in lib/features/inventory/CRITERIA.md (#942).
 void main() {
   Future<VorratAcceptance> openHafer(WidgetTester tester) async {
     final item = haferflocken();
@@ -71,20 +71,17 @@ void main() {
     await openDaysSheet(tester);
 
     expect(planSheetTitle, findsOneWidget);
-    expect(find.text('Für welche Tage?'), findsOneWidget);
-    expect(find.textContaining('Planen'), findsWidgets);
     expect(
       find.descendant(
         of: find.byType(BottomSheet),
         matching: find.textContaining('Haferflocken'),
       ),
       findsWidgets,
-      reason: 'the kicker holds "Planen" and the food name',
+      reason: 'the sheet names the food',
     );
     expect(planConfirm, findsOneWidget);
     // Must not: meal chips, an amount field in the sheet.
     expect(find.byType(ChoiceChip), findsNothing);
-    // The eat page under the sheet keeps its own amount field.
     expect(
       find.descendant(
         of: find.byType(BottomSheet),
@@ -94,22 +91,103 @@ void main() {
     );
   });
 
-  testWidgets('K18: closing the sheet plans nothing, the page keeps 60 g', (
+  testWidgets('K18: the sheet is the standard sheet: handle, X, fixed button', (
     tester,
   ) async {
-    final app = await openHafer(tester);
+    await openHafer(tester);
+
     await openDaysSheet(tester);
 
-    // Closing keeps the eat page open with 60 g.
-    await tester.tapAt(const Offset(10, 10));
-    await settle(tester);
+    expect(find.byType(AppSheet), findsOneWidget);
+    expect(find.byKey(AppSheet.handleKey), findsOneWidget);
+    expect(find.byKey(AppSheet.closeKey), findsOneWidget, reason: 'the X');
+    expect(
+      find.descendant(
+        of: find.byKey(AppSheet.scrollKey),
+        matching: planConfirm,
+      ),
+      findsNothing,
+      reason: 'the confirm button is fixed at the bottom, not in the scroll',
+    );
+  });
 
+  Future<void> expectClosedWithoutPlan(
+    WidgetTester tester,
+    VorratAcceptance app,
+  ) async {
     expect(planSheetTitle, findsNothing);
     expect(app.plans.plans, isEmpty);
     expect(
       find.byKey(const Key('inventory_item_amount_dialog_confirm_button')),
       findsOneWidget,
+      reason: 'the eat page stays open',
     );
     expect(find.textContaining('60'), findsWidgets);
+  }
+
+  testWidgets('K18: the X closes the sheet, nothing is planned', (
+    tester,
+  ) async {
+    final app = await openHafer(tester);
+    await openDaysSheet(tester);
+
+    await tester.tap(find.byKey(AppSheet.closeKey));
+    await settle(tester);
+
+    await expectClosedWithoutPlan(tester, app);
+  });
+
+  testWidgets('K18: a tap beside the sheet closes it, nothing is planned', (
+    tester,
+  ) async {
+    final app = await openHafer(tester);
+    await openDaysSheet(tester);
+
+    await tester.tapAt(const Offset(10, 10));
+    await settle(tester);
+
+    await expectClosedWithoutPlan(tester, app);
+  });
+
+  testWidgets('K18: system back closes the sheet, nothing is planned', (
+    tester,
+  ) async {
+    final app = await openHafer(tester);
+    await openDaysSheet(tester);
+
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+
+    await expectClosedWithoutPlan(tester, app);
+  });
+
+  testWidgets('K18: dragging the sheet down closes it, nothing is planned', (
+    tester,
+  ) async {
+    final app = await openHafer(tester);
+    await openDaysSheet(tester);
+
+    await tester.fling(find.byType(AppSheet), const Offset(0, 600), 2000);
+    await settle(tester);
+
+    await expectClosedWithoutPlan(tester, app);
+  });
+
+  testWidgets('K28: the arrow part is as high as "Planen", edges flush', (
+    tester,
+  ) async {
+    await openHafer(tester);
+
+    // The visible shapes, not the 48 dp tap targets around them.
+    final planShape = tester.getRect(
+      find.descendant(of: planPart, matching: find.byType(Material)).first,
+    );
+    final arrowShape = tester.getRect(
+      find.descendant(of: planArrow, matching: find.byType(Material)).first,
+    );
+
+    expect(arrowShape.height, closeTo(planShape.height, 0.5));
+    expect(arrowShape.top, closeTo(planShape.top, 0.5));
+    expect(arrowShape.bottom, closeTo(planShape.bottom, 0.5));
   });
 }

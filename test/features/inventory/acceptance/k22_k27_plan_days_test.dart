@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart' show Key;
+import 'package:flutter/widgets.dart' show Key, Text;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/features/calories/domain/quick_calorie_entry.dart';
@@ -19,13 +19,14 @@ void main() {
     List<(int, int, int)> days = threeDays,
     bool confirm = true,
     List<dynamic> existing = const [],
+    DateTime? now,
   }) async {
     final item = haferflocken();
     final app = await pumpVorrat(
       tester,
       items: [item],
       openItemId: item.id,
-      now: planToday,
+      now: now ?? planToday,
       existingPlans: [
         for (final (index, (month, day)) in [
           for (final e in existing) e as (int, int),
@@ -36,7 +37,7 @@ void main() {
             name: 'Seed',
             mealType: MealType.dinner,
             loggedAt: DateTime(2026, month, day, 19),
-            now: planToday,
+            now: now ?? planToday,
             kcal: 100,
           ),
       ],
@@ -180,9 +181,48 @@ void main() {
       find.byKey(const Key('inventory_item_amount_dialog_confirm_button')),
       findsNothing,
     );
-    expect(find.text('Für 3 Tage geplant'), findsOneWidget);
+    expect(find.text('Haferflocken für 3 Tage geplant'), findsOneWidget);
     expect(find.text('Rückgängig'), findsOneWidget);
     expect(app.plans.plans, hasLength(3));
+  });
+
+  testWidgets('K27: only today: "Haferflocken für heute geplant"', (
+    tester,
+  ) async {
+    await planHafer(tester, days: const [(2026, 12, 12)], now: planToday12);
+
+    expect(find.text('Haferflocken für heute geplant'), findsOneWidget);
+    expect(find.text('Rückgängig'), findsOneWidget);
+  });
+
+  testWidgets('K27: only 2026-12-14: the message names that date', (
+    tester,
+  ) async {
+    await planHafer(tester, days: const [(2026, 12, 14)], now: planToday12);
+
+    // The date format is not fixed.
+    final message = find.byWidgetPredicate((widget) {
+      if (widget is! Text) return false;
+      final text = widget.data ?? '';
+      return text.startsWith('Haferflocken für ') &&
+          text.endsWith(' geplant') &&
+          text.contains('14') &&
+          !text.contains('heute') &&
+          !text.contains('Tage');
+    }, description: 'message "Haferflocken für <date> geplant"');
+    expect(message, findsOneWidget);
+  });
+
+  testWidgets('K27: two days: "Haferflocken für 2 Tage geplant"', (
+    tester,
+  ) async {
+    await planHafer(
+      tester,
+      days: const [(2026, 12, 14), (2026, 12, 15)],
+      now: planToday12,
+    );
+
+    expect(find.text('Haferflocken für 2 Tage geplant'), findsOneWidget);
   });
 
   testWidgets('K27: the undo removes the three plans, older plans stay', (
