@@ -1329,6 +1329,17 @@ Sources used below:
   2026-12-12: the arrow stands inline after the last word of the name (L11),
   and the kcal of a planned row stands left of the check button (L16). Shown
   to the user in the next phone test; may change after it.
+- **Handytest 2026-12-13** = the second phone test, of 2026-12-13 on commit
+  2bf286840. User finding: „der türkise rand ist viel zu schmal
+  angeschmiegt“. On the screenshot the dashed frame of a planned row almost
+  touched the image and the check button at the top and bottom (about 1 dp
+  of air), while it had about 8 dp of air on the left (L17).
+- **Build 2026-12-13 (Handytest)** = not a user decision: the building
+  session set on 2026-12-13 how much air the frame gets (the same small
+  spacing step it already has on the left, about 8 dp), that the content of
+  a planned row stays aligned with the eaten rows, and that the frame does
+  not cover the neighbouring rows or the meal heading (L17). Shown to the
+  user in the next phone test; may change after it.
 
 Words used below:
 
@@ -1566,6 +1577,34 @@ stand to the left of the check button.
 And: the check button keeps its place and size.
 Not: the kcal of a planned row centred vertically in the row.
 Phone only: how the planned row looks with the kcal at the top.
+
+#### L17 – The frame of a planned row has air around its content on all sides
+Source: Handytest 2026-12-13; build 2026-12-13 (Handytest) for the amount of air, the alignment and the neighbours.
+Given: "Abendessen" with the eaten entry "Putenbrust" and, under it, the
+planned entry "Skyr" (dashed frame in the plan colour, image on the left,
+check button on the right).
+When: I look at the row "Skyr".
+Then: the dashed frame has visible air between itself and the content on all
+four sides; it does not touch the image or the check button.
+And: the distance from the frame to the image is the same at the top, at the
+bottom and on the left.
+And (build 2026-12-13 (Handytest), not a user decision): the check button is
+at least that distance away from the frame on the right. At the top and at
+the bottom its tap box may stand up to 2 dp closer to the frame than the
+image, because the tap box (48 dp) is taller than the image (44 dp), both
+stand centred in the row, and the button keeps its size (L16). It never
+touches the frame.
+And (build 2026-12-13 (Handytest), not a user decision): that distance is the
+horizontal air the frame already has on the left, one small spacing step
+(about 8 dp), not about 1 dp.
+And (build 2026-12-13 (Handytest), not a user decision): the content of
+"Skyr" stays horizontally aligned with "Putenbrust": the image of "Skyr"
+stands under the image of "Putenbrust", and its macro columns stand under
+those of "Putenbrust" (L9, L3).
+And (build 2026-12-13 (Handytest), not a user decision): the frame does not
+overlap the row "Putenbrust" above it, a row below it, or the meal heading
+"Abendessen" when "Skyr" is the first row of the meal.
+Phone only: whether the air around the content looks right.
 
 Open questions for the user (#1015, step 1):
 
