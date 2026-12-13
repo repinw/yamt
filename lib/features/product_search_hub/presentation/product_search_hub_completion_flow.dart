@@ -2,6 +2,7 @@ import 'dart:developer' show log;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/inventory/domain/'
     'inventory_receipt_manual_product_models.dart';
@@ -11,6 +12,7 @@ import 'package:yamt/features/inventory/presentation/'
 import 'package:yamt/features/inventory/presentation/'
     'inventory_manual_product_save_flow.dart';
 import 'package:yamt/features/inventory/presentation/models/inventory_manual_product_save_outcome.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet_l10n.dart';
 import 'package:yamt/features/product_search_hub/domain/'
     'product_search_hub_completion_result.dart';
 import 'package:yamt/features/product_search_hub/domain/'
@@ -153,10 +155,17 @@ Future<ProductSearchHubCompletionResult> _eatInDiary({
   }
   if (outcome.status == InventoryManualProductSaveStatus.planned) {
     final plans = outcome.plans!;
+    // Days picked in the sheet name the food; "Planen" keeps its message.
+    final pickedDays = result.eatRequest?.planDays.isNotEmpty ?? false;
     ScaffoldMessenger.of(context).showAppSnackBar(
-      plans.length == 1
-          ? l10n.diaryPlanSaved
-          : l10n.eatPlanDaysPlanned(plans.length),
+      pickedDays
+          ? plansSavedMessage(
+              l10n,
+              name: result.item.name,
+              days: [for (final plan in plans) plan.loggedAt],
+              today: container.read(clockProvider)(),
+            )
+          : l10n.diaryPlanSaved,
       onUndo: () =>
           InventoryItemEatFlow.undoPlans(container: container, plans: plans),
     );

@@ -138,7 +138,8 @@ check-in composition.
   when the "Essen" button of the bar is tapped. Its quick entry
   action opens `presentation/diary_quick_entry_page.dart`, which
   saves a calorie quick entry through the calories entry saver without an
-  inventory item.
+  inventory item. Its "Planen" plans one day and meal only and stays disabled
+  while the calories are empty.
 - `presentation/progress_photo_capture_flow.dart`
   (`showProgressPhotoCapture`) is public UI for `features/home` and
   `features/progress`: the sheet

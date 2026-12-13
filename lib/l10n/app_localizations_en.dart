@@ -9258,8 +9258,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eatPlanDaysTitle => 'Which days?';
 
   @override
-  String eatPlanDaysKicker(String name) {
-    return 'Plan · $name';
+  String eatPlanDaysRange(int count) {
+    return 'Next $count days';
   }
 
   @override
@@ -9269,7 +9269,7 @@ class AppLocalizationsEn extends AppLocalizations {
       locale: localeName,
       other: 'Plan $count days',
       one: 'Plan 1 day',
-      zero: 'Plan',
+      zero: 'Pick days',
     );
     return '$_temp0';
   }
@@ -9278,13 +9278,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eatPlanDaysTooltip => 'Plan several days';
 
   @override
-  String eatPlanDaysPlanned(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Planned for $count days',
-      one: 'Planned for 1 day',
-    );
-    return '$_temp0';
+  String eatPlanDaySaved(String name, String day) {
+    return '$name planned for $day';
+  }
+
+  @override
+  String eatPlanDaysSaved(String name, int count) {
+    return '$name planned for $count days';
   }
 }

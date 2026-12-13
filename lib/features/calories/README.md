@@ -90,10 +90,13 @@ changes.
   the grid of the days that can be planned, from the Monday of this week to
   the last plannable day, with a dot on days that hold plans. The caller owns
   the picked days; `cellKey` gives the key of each day cell. Inventory's
-  "Für welche Tage?" sheet and the diary's copy sheet use it.
+  "Für welche Tage?" sheet and the diary's copy sheet use it. The option
+  `plain` hides the plan dots and the legend, and `title` replaces the month
+  header; the inventory sheet sets both.
   `DiaryCalendarDayCell`, `DiaryCalendarWeekdayRow` and `DiaryCalendarDayPlan`
   (`presentation/widgets/diary_calendar_day_cell.dart`) are its day cell,
   weekday row and plan dot, which the diary's calendar overview uses too.
+  The cell option `ringsToday` draws today as a ring instead of a tinted fill.
 - Calorie entry editors, goal dialogs, calculator sheets, the consumed-unit
   labels, and the debug menu section of the Home side menu.
 - `showCalorieEntryEditor` opens the new-entry editor on the root navigator.

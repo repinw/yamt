@@ -183,6 +183,7 @@ class InventoryItemEatFlow {
           ScaffoldMessenger.of(context).showAppSnackBar(
             plansSavedMessage(
               l10n,
+              name: item.name,
               days: [for (final entry in entries) entry.loggedAt],
               today: container.read(clockProvider)(),
             ),

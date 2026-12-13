@@ -190,47 +190,12 @@ class DiaryQuickEntryController extends _$DiaryQuickEntryController {
     return saved ? entry : null;
   }
 
-  /// Plans the typed values as quick entries named [defaultName] when no
-  /// name was typed, one on each of [days]. The plans are saved together:
-  /// when one fails, none stays. Returns the plans in the order of [days],
+  /// Saves the typed values as [save] does, and returns how the page closes,
   /// or null when saving failed.
-  Future<List<CalorieEntry>?> planOnDays({
-    required String defaultName,
-    required List<DateTime> days,
-  }) async {
-    final now = ref.read(clockProvider)();
-    // A day before today plans today, as the single plan does.
-    final planDays = planDaysFrom(days, now);
-    final plans = [
-      for (final day in planDays)
-        ?_build(
-          defaultName: defaultName,
-          loggedAt: loggedAtOnDay(day, now: now),
-        ),
-    ];
-    if (plans.length != planDays.length) {
-      return null;
-    }
-    final dayLog = ref.read(calorieDayLogServiceProvider);
-    final saved = await _persist(() async {
-      await dayLog.savePlans(plans);
-      return true;
-    });
-    return saved ? plans : null;
-  }
-
-  /// Saves the typed values as plans on each of [planDays], as a plan on
-  /// [planDay], or as the entry of the day on the page, and returns how the
-  /// page closes, or null when saving failed.
   Future<DiaryQuickEntryResult?> submit({
     required String defaultName,
     DateTime? planDay,
-    List<DateTime>? planDays,
   }) async {
-    if (planDays != null) {
-      final plans = await planOnDays(defaultName: defaultName, days: planDays);
-      return plans == null ? null : DiaryQuickEntryPlanned(plans);
-    }
     final isPlan = planDay != null || state.isPlan;
     final entry = await save(defaultName: defaultName, planDay: planDay);
     return entry == null ? null : DiaryQuickEntrySaved(entry, isPlan: isPlan);

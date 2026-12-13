@@ -29,17 +29,12 @@ import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
-    'eat_page_plan_button.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
-    'eat_plan_days_sheet.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_when_menu.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../calories/support/fake_calories_repositories.dart';
-import '../../calories/support/fake_planned_entry_repository.dart';
 import '../support/diary_dashboard_test_support.dart';
 import '../support/diary_quick_entry_test_support.dart';
 
@@ -157,66 +152,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(calorieLog.entries, isEmpty);
-  });
-
-  group('a quick entry planned on days from the sheet', () {
-    Future<FakePlannedEntryRepository> planDays(
-      WidgetTester tester,
-      List<int> days,
-    ) async {
-      final calorieLog = FakeCalorieLogRepository();
-      addTearDown(calorieLog.dispose);
-      final plans = FakePlannedEntryRepository();
-      await tester.pumpWidget(
-        _RouteHarness(
-          source: DiaryQuickEatSource.quickEntry,
-          selectedDay: DateTime(2026, 9, 28),
-          overrides: quickEntryOverrides(calorieLog, plans: plans),
-        ),
-      );
-      await tester.tap(find.byKey(_openFlowButtonKey));
-      await tester.pumpAndSettle();
-      await tester.enterText(
-        find.byKey(DiaryQuickEntryLabel.valueKey(DiaryQuickEntryValue.kcal)),
-        '300',
-      );
-      await tester.pump();
-      await tester.tap(find.byKey(EatPagePlanButton.planDaysKey));
-      await tester.pumpAndSettle();
-      for (final day in days) {
-        final cell = find.byKey(
-          EatPlanDaysSheet.dayKey(DateTime(2026, 9, day)),
-        );
-        await tester.ensureVisible(cell);
-        await tester.tap(cell);
-        await tester.pump();
-      }
-      await tester.tap(find.byKey(EatPlanDaysSheet.confirmKey));
-      await tester.pumpAndSettle();
-      return plans;
-    }
-
-    testWidgets('one day shows the message of a single plan', (tester) async {
-      final plans = await planDays(tester, [29]);
-
-      expect(plans.plans, hasLength(1));
-      expect(find.text('Planned for the day'), findsOneWidget);
-      expect(find.text('Planned for 1 day'), findsNothing);
-    });
-
-    testWidgets('two days show "Planned for 2 days" and one undo', (
-      tester,
-    ) async {
-      final plans = await planDays(tester, [29, 30]);
-
-      expect(plans.plans, hasLength(2));
-      expect(find.text('Planned for 2 days'), findsOneWidget);
-
-      await tester.tap(find.text('Undo'));
-      await tester.pumpAndSettle();
-
-      expect(plans.plans, isEmpty);
-    });
   });
 
   testWidgets(
