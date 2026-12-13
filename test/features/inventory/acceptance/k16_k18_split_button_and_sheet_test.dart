@@ -190,4 +190,23 @@ void main() {
     expect(arrowShape.top, closeTo(planShape.top, 0.5));
     expect(arrowShape.bottom, closeTo(planShape.bottom, 0.5));
   });
+
+  testWidgets('K28: at text scale 2.0 both parts stay equally high, flush', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    await openHafer(tester);
+
+    final planShape = tester.getRect(
+      find.descendant(of: planPart, matching: find.byType(Material)).first,
+    );
+    final arrowShape = tester.getRect(
+      find.descendant(of: planArrow, matching: find.byType(Material)).first,
+    );
+
+    expect(arrowShape.height, closeTo(planShape.height, 0.5));
+    expect(arrowShape.top, closeTo(planShape.top, 0.5));
+    expect(arrowShape.bottom, closeTo(planShape.bottom, 0.5));
+  });
 }
