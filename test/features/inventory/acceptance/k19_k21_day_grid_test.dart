@@ -6,7 +6,7 @@ import 'package:yamt/features/calories/domain/quick_calorie_entry.dart';
 import 'acceptance_harness.dart';
 import 'plan_days_support.dart';
 
-// Source: K19-K21 in lib/features/inventory/CRITERIA.md (#942). Today is
+// Source: K19 and K21 in lib/features/inventory/CRITERIA.md (#942). Today is
 // Wednesday 2026-12-09.
 void main() {
   Future<VorratAcceptance> openSheet(
@@ -90,40 +90,34 @@ void main() {
     expect(tester.widget<ButtonStyleButton>(planConfirm).onPressed, isNull);
   });
 
-  testWidgets('K20: a day with a plan shows a dot, a day without none', (
-    tester,
-  ) async {
-    await openSheet(tester, planned: [(2026, 12, 12)]);
-
-    expect(dayDot(2026, 12, 12), findsOneWidget);
-    expect(dayDot(2026, 12, 11), findsNothing);
-    expect(dayDot(2026, 12, 13), findsNothing);
-  });
-
-  testWidgets('K20: a day planned through this sheet shows a dot at once', (
+  testWidgets('K19: the grid has no way to page to later weeks', (
     tester,
   ) async {
     await openSheet(tester);
-    await pickDays(tester, [(2026, 12, 12)]);
-    await tester.tap(planConfirm);
-    await settle(tester);
 
-    // The eat page of the same food, a moment later.
-    await openEatPage(tester, grams: 60);
-    await openDaysSheet(tester);
-
-    expect(dayDot(2026, 12, 12), findsOneWidget);
+    final inSheet = find.byType(BottomSheet);
+    for (final icon in [
+      Icons.chevron_right,
+      Icons.chevron_left,
+      Icons.navigate_next,
+      Icons.navigate_before,
+      Icons.arrow_forward_ios,
+      Icons.arrow_back_ios,
+    ]) {
+      expect(
+        find.descendant(of: inSheet, matching: find.byIcon(icon)),
+        findsNothing,
+      );
+    }
   });
 
-  const kcalRows = <(int, String, String)>[
-    (1, '1 Tag planen', '217'),
-    (3, '3 Tage planen', '651'),
-    (15, '15 Tage planen', '3255'),
+  const rows = <(int, String)>[
+    (1, '1 Tag planen'),
+    (3, '3 Tage planen'),
+    (15, '15 Tage planen'),
   ];
-  for (final (count, label, kcal) in kcalRows) {
-    testWidgets('K21: $count day(s) picked: "$label", $kcal kcal', (
-      tester,
-    ) async {
+  for (final (count, label) in rows) {
+    testWidgets('K21: $count day(s) picked: "$label", no kcal', (tester) async {
       await openSheet(tester);
       // Today, +1 ... +14 are 15 days that can be picked.
       await pickDays(tester, [
@@ -131,12 +125,13 @@ void main() {
       ]);
 
       expect(
-        find.descendant(of: planConfirm, matching: find.textContaining(label)),
+        find.descendant(of: planConfirm, matching: find.text(label)),
         findsOneWidget,
       );
       expect(
-        find.descendant(of: planConfirm, matching: find.textContaining(kcal)),
-        findsOneWidget,
+        find.descendant(of: planConfirm, matching: find.textContaining('kcal')),
+        findsNothing,
+        reason: 'no kcal in the button, neither per day nor in total',
       );
       expect(
         tester.widget<ButtonStyleButton>(planConfirm).onPressed,
@@ -145,20 +140,24 @@ void main() {
     });
   }
 
-  testWidgets('K21: no day picked: no count, the button cannot be tapped', (
-    tester,
-  ) async {
-    await openSheet(tester);
+  testWidgets(
+    'K21: no day picked: "Tage wählen", the button cannot be tapped',
+    (tester) async {
+      await openSheet(tester);
 
-    // The text of this row is not fixed.
-    expect(tester.widget<ButtonStyleButton>(planConfirm).onPressed, isNull);
-    expect(
-      find.descendant(of: planConfirm, matching: find.textContaining('Tag')),
-      findsNothing,
-    );
-    expect(
-      find.descendant(of: planConfirm, matching: find.textContaining('kcal')),
-      findsNothing,
-    );
-  });
+      expect(tester.widget<ButtonStyleButton>(planConfirm).onPressed, isNull);
+      expect(
+        find.descendant(of: planConfirm, matching: find.text('Tage wählen')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: planConfirm, matching: find.text('Planen')),
+        findsNothing,
+      );
+      expect(
+        find.descendant(of: planConfirm, matching: find.textContaining('kcal')),
+        findsNothing,
+      );
+    },
+  );
 }

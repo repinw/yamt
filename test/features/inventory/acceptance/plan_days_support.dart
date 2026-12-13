@@ -16,8 +16,12 @@ final Finder planPart = find.byKey(const Key('eat_page_plan_button'));
 /// The arrow part of the split button (K16).
 final Finder planArrow = find.byKey(const Key('eat_page_plan_days_button'));
 
-/// The title of the sheet "Für welche Tage?".
-final Finder planSheetTitle = find.byKey(const Key('eat_plan_days_title'));
+/// The title of the sheet "Für welche Tage?" (found by its text: the sheet
+/// is the standard sheet of #1040, K18).
+final Finder planSheetTitle = find.text('Für welche Tage?');
+
+/// Saturday 2026-12-12, the "today" of K27 to K30.
+final planToday12 = DateTime(2026, 12, 12, 12);
 
 /// The confirm button of the sheet ("N Tage planen").
 final Finder planConfirm = find.byKey(const Key('eat_plan_days_confirm'));
