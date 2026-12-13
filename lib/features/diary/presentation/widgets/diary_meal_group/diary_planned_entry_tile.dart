@@ -42,6 +42,7 @@ class DiaryPlannedEntryTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final combinedFoods = plan.combinedFoods;
     return Stack(
       key: DiaryMealsSectionKeys.plannedEntryTile(plan.id),
       clipBehavior: Clip.none,
@@ -65,6 +66,12 @@ class DiaryPlannedEntryTile extends StatelessWidget {
                         entry: plan,
                         onTap: onTap,
                         portionText: portionText,
+                        count: combinedFoods?.length ?? 1,
+                        countLabel: combinedFoods == null
+                            ? null
+                            : l10n.caloriesCombinedFoodCount(
+                                combinedFoods.length,
+                              ),
                         // Too few portions left matters more than the
                         // meal prep mark.
                         tag: isShort
