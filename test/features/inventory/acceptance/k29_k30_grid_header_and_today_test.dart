@@ -7,7 +7,7 @@ import 'acceptance_harness.dart';
 import 'plan_days_support.dart';
 
 // Source: K29 and K30 in lib/features/inventory/CRITERIA.md (#942). Today is
-// Saturday 2026-12-12; the grid runs from Monday 2026-12-07 to 2026-12-26.
+// Saturday 2026-12-12; the grid runs from today to 2026-12-25 (14 days).
 void main() {
   Future<void> openSheet(
     WidgetTester tester, {
@@ -74,6 +74,32 @@ void main() {
     expect(find.text('Nächste 14 Tage'), findsOneWidget);
     expect(find.textContaining('Dezember'), findsNothing);
     expect(find.textContaining('2 Wochen'), findsNothing);
+  });
+
+  testWidgets('K29: the grid shows exactly the 14 days the header names', (
+    tester,
+  ) async {
+    await openSheet(tester);
+
+    for (var day = 12; day <= 25; day++) {
+      expect(dayCell(2026, 12, day), findsOneWidget, reason: 'day $day');
+    }
+    expect(dayCell(2026, 12, 11), findsNothing);
+    expect(dayCell(2026, 12, 26), findsNothing);
+    // Two full rows of 7 that start with today (a Saturday).
+    final tops = {
+      for (var day = 12; day <= 25; day++)
+        tester.getCenter(dayCell(2026, 12, day)).dy.round(),
+    };
+    expect(tops, hasLength(2));
+    expect(
+      find.descendant(of: find.byType(BottomSheet), matching: find.text('Sa')),
+      findsWidgets,
+    );
+    expect(
+      tester.getCenter(dayCell(2026, 12, 12)).dx,
+      lessThan(tester.getCenter(dayCell(2026, 12, 13)).dx),
+    );
   });
 
   testWidgets('K30: nothing picked: no day shows a filled circle', (
