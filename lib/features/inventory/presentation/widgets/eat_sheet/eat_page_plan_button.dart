@@ -1,12 +1,16 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_food_label_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/utils/text_measure.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// The plan button of the eat page: one accent pill as high as the day and
-/// meal pill, in 48 pixel tap targets. With [onPlanDays] it has two parts
-/// split by a thin line: "Planen" and an arrow that plans several days.
+/// meal pill, whose parts keep 48 pixel tap targets around the pill. With
+/// [onPlanDays] it has two parts split by a thin line: "Planen" and an arrow
+/// that plans several days.
 class EatPagePlanButton extends StatelessWidget {
   /// Creates the plan button.
   const new({required this.onPlan, this.onPlanDays, super.key});
@@ -36,64 +40,65 @@ class EatPagePlanButton extends StatelessWidget {
       borderRadius: BorderRadius.horizontal(right: round),
     );
 
-    // Both parts and the line share the height of the taller part, also at
-    // large text.
-    return IntrinsicHeight(
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          FilledButton.icon(
-            key: planKey,
-            onPressed: onPlan,
-            style: FilledButton.styleFrom(
+    final label = l10n.eatPagePlanIconTooltip;
+    // The pill is as high as the day pill and grows with the text, so the
+    // arrow, which has no text, is set to the height of the label. The tap
+    // targets reach 48 around the pill, so no part is stretched to them.
+    final pillHeight = math.max(
+      AppFoodLabel.chip,
+      measureTextHeight(context, label, Theme.of(context).textTheme.labelLarge),
+    );
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        FilledButton.icon(
+          key: planKey,
+          onPressed: onPlan,
+          style: FilledButton.styleFrom(
+            backgroundColor: colors.accent,
+            foregroundColor: colors.onAccent,
+            minimumSize: Size(0, pillHeight),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+            tapTargetSize: MaterialTapTargetSize.padded,
+            shape: planDays == null ? null : left,
+          ),
+          icon: const Icon(Icons.event_rounded),
+          label: Text(label),
+        ),
+        if (planDays != null) ...[
+          SizedBox(
+            width: AppFoodLabel.chipOutline,
+            height: pillHeight,
+            // The line sits on the accent, so the two parts read as one pill.
+            child: ColoredBox(
+              color: Color.alphaBlend(
+                colors.onAccent.withValues(alpha: AppOpacities.buttonTag),
+                colors.accent,
+              ),
+            ),
+          ),
+          IconButton.filled(
+            key: planDaysKey,
+            tooltip: l10n.eatPlanDaysTooltip,
+            onPressed: planDays,
+            style: IconButton.styleFrom(
               backgroundColor: colors.accent,
               foregroundColor: colors.onAccent,
-              minimumSize: const Size(0, AppFoodLabel.chip),
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              // As wide as its tap target, so no gap opens next to the line.
+              padding: EdgeInsets.zero,
+              minimumSize: Size(kMinInteractiveDimension, pillHeight),
+              maximumSize: const Size(
+                kMinInteractiveDimension,
+                double.infinity,
+              ),
               tapTargetSize: MaterialTapTargetSize.padded,
-              shape: planDays == null ? null : left,
+              shape: right,
             ),
-            icon: const Icon(Icons.event_rounded),
-            label: Text(l10n.eatPagePlanIconTooltip),
+            icon: const Icon(Icons.expand_more_rounded),
           ),
-          if (planDays != null) ...[
-            SizedBox(
-              width: AppFoodLabel.chipOutline,
-              // The line sits on the accent, so the two parts read as one pill.
-              child: ColoredBox(
-                color: Color.alphaBlend(
-                  colors.onAccent.withValues(alpha: AppOpacities.buttonTag),
-                  colors.accent,
-                ),
-              ),
-            ),
-            IconButton.filled(
-              key: planDaysKey,
-              tooltip: l10n.eatPlanDaysTooltip,
-              onPressed: planDays,
-              style: IconButton.styleFrom(
-                backgroundColor: colors.accent,
-                foregroundColor: colors.onAccent,
-                // As wide as its tap target, so no gap opens next to the line;
-                // no padding adds to its height, which the row sets.
-                padding: EdgeInsets.zero,
-                minimumSize: const Size(
-                  kMinInteractiveDimension,
-                  AppFoodLabel.chip,
-                ),
-                maximumSize: const Size(
-                  kMinInteractiveDimension,
-                  double.infinity,
-                ),
-                tapTargetSize: MaterialTapTargetSize.padded,
-                shape: right,
-              ),
-              icon: const Icon(Icons.expand_more_rounded),
-            ),
-          ],
         ],
-      ),
+      ],
     );
   }
 }

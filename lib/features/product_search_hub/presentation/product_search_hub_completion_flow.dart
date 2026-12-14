@@ -155,16 +155,13 @@ Future<ProductSearchHubCompletionResult> _eatInDiary({
   }
   if (outcome.status == InventoryManualProductSaveStatus.planned) {
     final plans = outcome.plans!;
-    // Days picked in the sheet name the food; "Planen" keeps its message.
     ScaffoldMessenger.of(context).showAppSnackBar(
-      outcome.pickedDays
-          ? plansSavedMessage(
-              l10n,
-              name: result.item.name,
-              days: [for (final plan in plans) plan.loggedAt],
-              today: container.read(clockProvider)(),
-            )
-          : l10n.diaryPlanSaved,
+      plansSavedMessage(
+        l10n,
+        name: result.item.name,
+        days: [for (final plan in plans) plan.loggedAt],
+        today: container.read(clockProvider)(),
+      ),
       onUndo: () =>
           InventoryItemEatFlow.undoPlans(container: container, plans: plans),
     );

@@ -12,23 +12,33 @@ const double _dotSize = 4;
 /// Localized Monday-to-Sunday weekday labels above the month grid.
 class DiaryCalendarWeekdayRow extends StatelessWidget {
   /// Creates the weekday row.
-  const new({required this.referenceDay, super.key});
+  const new({
+    required this.referenceDay,
+    this.startsOnReference = false,
+    super.key,
+  });
 
   /// Any day; its calendar week provides the weekday names.
   final DateTime referenceDay;
+
+  /// Whether the row starts on the weekday of [referenceDay] instead of on
+  /// Monday.
+  final bool startsOnReference;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final localeName = Localizations.localeOf(context).toLanguageTag();
-    final monday = startOfCalendarWeek(referenceDay);
+    final first = startsOnReference
+        ? dateOnly(referenceDay)
+        : startOfCalendarWeek(referenceDay);
     return Row(
       children: [
         for (var offset = 0; offset < DateTime.daysPerWeek; offset++)
           Expanded(
             child: Text(
               calendarWeekdayLabel(
-                DateTime(monday.year, monday.month, monday.day + offset),
+                DateTime(first.year, first.month, first.day + offset),
                 localeName,
               ),
               textAlign: TextAlign.center,
