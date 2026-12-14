@@ -42,6 +42,21 @@ double measureTextAscent(BuildContext context, String text, TextStyle? style) {
   }
 }
 
+/// Height of one line of [text] in [style] as `Text(text, style: style)` sets
+/// it, at the text scale of [context].
+double measureTextHeight(BuildContext context, String text, TextStyle? style) {
+  final painter = _painter(
+    context,
+    _plainSpan(context, text, style),
+    maxLines: 1,
+  )..layout();
+  try {
+    return painter.height;
+  } finally {
+    painter.dispose();
+  }
+}
+
 /// Whether [text] set in [style] fits [maxWidth] by [maxHeight] in at most
 /// [maxLines] lines without breaking inside a word.
 ///

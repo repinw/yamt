@@ -12,7 +12,8 @@ import 'package:yamt/l10n/app_localizations.dart';
 
 /// The days that can be planned, from the Monday of [today]'s week to the
 /// last day that can be planned, to pick days in. Days that hold plans carry
-/// a dot, unless the grid is [plain].
+/// a dot, unless the grid is [plain]. A [plain] grid starts on [today] and
+/// shows the plannable days only.
 class DiaryPlanDaysGrid extends ConsumerWidget {
   /// Creates the grid.
   const new({
@@ -45,7 +46,9 @@ class DiaryPlanDaysGrid extends ConsumerWidget {
   final String? title;
 
   /// Whether the grid leaves out the dots of days with plans and their legend,
-  /// and marks today with a ring instead of a fill.
+  /// marks today with a ring instead of a fill, and runs from today for
+  /// [diaryPlanAheadDayCount] days, with the weekday labels starting at
+  /// today's weekday, instead of from the Monday of today's week.
   final bool plain;
 
   @override
@@ -59,8 +62,10 @@ class DiaryPlanDaysGrid extends ConsumerWidget {
         : ref.watch(diaryPlanDaysProvider(first, last)).value ??
               const <DateTime>{};
     final title = this.title;
-    final monday = startOfCalendarWeek(first);
-    final dayCount = localDaysBetween(monday, last) + 1;
+    final start = plain ? first : startOfCalendarWeek(first);
+    final dayCount = plain
+        ? diaryPlanAheadDayCount
+        : localDaysBetween(start, last) + 1;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.md,
@@ -83,7 +88,10 @@ class DiaryPlanDaysGrid extends ConsumerWidget {
         ),
         Column(
           children: [
-            DiaryCalendarWeekdayRow(referenceDay: first),
+            DiaryCalendarWeekdayRow(
+              referenceDay: first,
+              startsOnReference: plain,
+            ),
             GridView.count(
               crossAxisCount: DateTime.daysPerWeek,
               shrinkWrap: true,
@@ -91,10 +99,10 @@ class DiaryPlanDaysGrid extends ConsumerWidget {
               children: [
                 for (var index = 0; index < dayCount; index++)
                   _DayCell(
-                    day: addLocalDays(monday, index),
+                    day: addLocalDays(start, index),
                     today: first,
-                    isSelected: selected.contains(addLocalDays(monday, index)),
-                    hasPlans: planDays.contains(addLocalDays(monday, index)),
+                    isSelected: selected.contains(addLocalDays(start, index)),
+                    hasPlans: planDays.contains(addLocalDays(start, index)),
                     plain: plain,
                     cellKey: cellKey,
                     onToggle: onToggle,

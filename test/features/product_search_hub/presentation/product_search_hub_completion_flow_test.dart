@@ -411,7 +411,7 @@ void main() {
     expect(commitStore.pendings, isEmpty);
     // The shared catalog still learns the product.
     expect(barcodeRepository.recordedBarcodes, ['4006381333931']);
-    expect(find.text('Planned for the day'), findsOneWidget);
+    expect(find.text('Muesli planned for tomorrow'), findsOneWidget);
   });
 
   testWidgets('diary mode plans a later day from the picked Vorrat pack', (
@@ -593,14 +593,14 @@ void main() {
       },
     );
 
-    testWidgets('plain "Planen" keeps the message "Planned for the day"', (
+    testWidgets('plain "Planen" names the food and the day too', (
       tester,
     ) async {
       final plans = await plan(tester, const []);
 
       expect(plans.plans, hasLength(1));
-      expect(find.text('Planned for the day'), findsOneWidget);
-      expect(find.textContaining('Muesli'), findsNothing);
+      expect(find.text('Planned for the day'), findsNothing);
+      expect(find.textContaining('Muesli planned for'), findsOneWidget);
     });
   });
 
