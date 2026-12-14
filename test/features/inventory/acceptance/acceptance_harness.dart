@@ -9,6 +9,7 @@ import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
+import 'package:yamt/core/theme/app_theme.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/calories/data/calorie_log_repository.dart';
 import 'package:yamt/features/calories/data/planned_entry_repository.dart';
@@ -242,6 +243,7 @@ Future<VorratAcceptance> pumpVorrat(
       container: container,
       child: withRouter
           ? MaterialApp.router(
+              theme: AppTheme.light(),
               locale: const Locale('de'),
               localizationsDelegates: appLocalizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
@@ -258,6 +260,7 @@ Future<VorratAcceptance> pumpVorrat(
               ),
             )
           : MaterialApp(
+              theme: AppTheme.light(),
               locale: const Locale('de'),
               localizationsDelegates: appLocalizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,

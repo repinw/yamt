@@ -8,6 +8,7 @@ import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/device/voice_search_service.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
+import 'package:yamt/core/theme/app_theme.dart';
 import 'package:yamt/features/diary/presentation/controllers/'
     'diary_quick_entry_controller.dart';
 import 'package:yamt/features/diary/presentation/diary_quick_entry_page.dart';
@@ -212,6 +213,7 @@ void main() {
           voiceSearchServiceProvider.overrideWithValue(_Voice()),
         ],
         child: MaterialApp.router(
+          theme: AppTheme.light(),
           locale: const Locale('de'),
           localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
@@ -242,6 +244,7 @@ void main() {
         ProviderScope(
           overrides: quickEntryOverrides(diary, plans: plans, clock: () => now),
           child: MaterialApp(
+            theme: AppTheme.light(),
             locale: const Locale('de'),
             localizationsDelegates: appLocalizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
