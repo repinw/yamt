@@ -9,7 +9,8 @@ import 'package:yamt/core/widgets/app_ink_well.dart';
 const double _dayCircleSize = 38;
 const double _dotSize = 4;
 
-/// Localized Monday-to-Sunday weekday labels above the month grid.
+/// Localized weekday labels above the month grid, from Monday to Sunday or,
+/// with [startsOnReference], starting on the weekday of the reference day.
 class DiaryCalendarWeekdayRow extends StatelessWidget {
   /// Creates the weekday row.
   const new({
@@ -18,7 +19,8 @@ class DiaryCalendarWeekdayRow extends StatelessWidget {
     super.key,
   });
 
-  /// Any day; its calendar week provides the weekday names.
+  /// Any day; its calendar week provides the weekday names, or with
+  /// [startsOnReference] its own weekday starts the row.
   final DateTime referenceDay;
 
   /// Whether the row starts on the weekday of [referenceDay] instead of on

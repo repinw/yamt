@@ -61,7 +61,7 @@ class EatPagePlanButton extends StatelessWidget {
             minimumSize: Size(0, pillHeight),
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
             tapTargetSize: MaterialTapTargetSize.padded,
-            shape: planDays == null ? null : left,
+            shape: planDays == null ? const StadiumBorder() : left,
           ),
           icon: const Icon(Icons.event_rounded),
           label: Text(label),

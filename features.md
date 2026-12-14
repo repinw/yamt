@@ -316,10 +316,12 @@ and feature description docs. This is product-facing; architecture rules stay in
   undo: it takes no stock and no portions until it is eaten. An item whose
   amount needs the calorie editor cannot be planned yet.
 - The eat page of a Vorrat item, a cooked meal, or a found food has a plan
-  button ("Planen") at the top, next to the day and meal: it saves the food
+  button ("Planen") at the top, next to the day and meal, as high as the day
+  pill beside it: it saves the food
   at once as a plan for that day and meal, also for today. Its arrow opens
   the sheet "Für welche Tage?" with the header "Nächste 14 Tage" and a grid
-  of the days, today ringed. The sheet names the food, shows no calories and
+  of the next 14 days in two rows of seven, starting on today (ringed), with the
+  weekday labels starting at today. The sheet names the food, shows no calories and
   no marks for days that already hold plans. Its button says "Tage wählen"
   until a day is picked, then "N Tage planen", and saves the food with the
   same amount on every picked day, with one message that names the food

@@ -13,7 +13,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 /// The days that can be planned, from the Monday of [today]'s week to the
 /// last day that can be planned, to pick days in. Days that hold plans carry
 /// a dot, unless the grid is [plain]. A [plain] grid starts on [today] and
-/// shows the plannable days only.
+/// shows today and the next 13 days.
 class DiaryPlanDaysGrid extends ConsumerWidget {
   /// Creates the grid.
   const new({
