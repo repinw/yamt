@@ -1,0 +1,114 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:yamt/features/calories/application/diary_today_provider.dart';
+import 'package:yamt/features/calories/domain/week_balance_mode.dart';
+import 'package:yamt/features/calories/presentation/widgets/week_balance_menu.dart';
+import 'package:yamt/features/diary/domain/diary_dashboard_tiles.dart';
+import 'package:yamt/features/diary/presentation/controllers/diary_balance_card_provider.dart';
+import 'package:yamt/features/diary/presentation/controllers/diary_budget_card_data_provider.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_card_menu.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_burn_week_card/diary_balance_card.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_tile.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_steps_card/diary_steps_card.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_steps_card/diary_steps_card_menu.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_week_card/diary_week_card.dart';
+import 'package:yamt/features/health/application/daily_steps_provider.dart';
+import 'package:yamt/features/health/application/health_steps_controller.dart';
+import 'package:yamt/l10n/app_localizations.dart';
+
+const _cardMode = [
+  DiaryTileMode(
+    id: DiaryTileModes.card,
+    icon: Icons.view_agenda_rounded,
+    label: _budgetLabel,
+  ),
+];
+
+/// The full daily budget card as a wide tile.
+const diaryBudgetTile = DiaryDashboardTile(
+  spec: diaryBudgetTileSpec,
+  icon: Icons.donut_large_rounded,
+  label: _budgetLabel,
+  modes: _cardMode,
+  builder: _buildBudget,
+  settings: _budgetSettings,
+);
+
+/// The week of the goal run as a wide tile.
+const diaryWeekTile = DiaryDashboardTile(
+  spec: diaryWeekTileSpec,
+  icon: Icons.calendar_month_rounded,
+  label: _weekLabel,
+  modes: _cardMode,
+  builder: _buildWeek,
+  settings: _weekSettings,
+  available: _weekAvailable,
+);
+
+/// The steps of the day as a wide tile.
+const diaryStepsTile = DiaryDashboardTile(
+  spec: diaryStepsTileSpec,
+  icon: Icons.directions_walk_rounded,
+  label: _stepsLabel,
+  modes: _cardMode,
+  builder: _buildSteps,
+  settings: _stepsSettings,
+  available: _stepsAvailable,
+);
+
+String _budgetLabel(AppLocalizations l10n) => l10n.diaryDashboardTileBudget;
+String _weekLabel(AppLocalizations l10n) => l10n.weekBalanceTitle;
+String _stepsLabel(AppLocalizations l10n) => l10n.diaryStepsLabel;
+
+Widget _buildBudget(DiaryTileArgs args) =>
+    DiaryBalanceCard(selectedDay: args.day);
+Widget _buildWeek(DiaryTileArgs args) => DiaryWeekCard(day: args.day);
+Widget _buildSteps(DiaryTileArgs args) => _StepsTile(day: args.day);
+
+Widget _budgetSettings(DiaryTileArgs args) => _BudgetSettings(day: args.day);
+Widget _weekSettings(DiaryTileArgs args) =>
+    const WeekBalanceMenu(showChangeLater: false, showHeading: false);
+Widget _stepsSettings(DiaryTileArgs args) =>
+    const DiaryStepsCardMenu(showHeading: false);
+
+bool _weekAvailable(WidgetRef ref, DateTime day) {
+  final balance = ref.watch(diaryWeekBalanceProvider(day));
+  return balance != null && balance.mode != WeekBalanceMode.off;
+}
+
+bool _stepsAvailable(WidgetRef ref, DateTime day) {
+  if (!ref.watch(healthStepsControllerProvider) ||
+      day.isAfter(ref.watch(diaryTodayProvider))) {
+    return false;
+  }
+  final steps = ref.watch(dailyStepsProvider(day));
+  return steps.value != null || steps.hasError || steps.isLoading;
+}
+
+class _StepsTile extends ConsumerWidget {
+  const new({required this.day});
+
+  final DateTime day;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => DiaryStepsCard(
+    day: day,
+    weekStart: ref.watch(diaryRunWeekStartProvider(day)),
+  );
+}
+
+class _BudgetSettings extends ConsumerWidget {
+  const new({required this.day});
+
+  final DateTime day;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final data = ref.watch(diaryBudgetCardDataProvider(day));
+    if (data == null) return const SizedBox.shrink();
+    return DiaryBudgetCardMenu(
+      targetKcal: data.metrics.targetKcal,
+      showHeading: false,
+    );
+  }
+}

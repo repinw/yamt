@@ -8,7 +8,6 @@ import 'package:yamt/core/constants/app_steps_card_constants.dart';
 import 'package:yamt/core/domain/local_day_window.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/theme/graphit_text_styles.dart';
-import 'package:yamt/core/widgets/app_haptic_feedback.dart';
 import 'package:yamt/core/widgets/holo_foil_card.dart';
 import 'package:yamt/features/calories/application/diary_today_provider.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_steps_card/diary_steps_card_fire.dart';
@@ -187,12 +186,7 @@ class DiaryStepsCard extends ConsumerWidget {
           ? l10n.diaryStepsSemantics(steps)
           : l10n.diaryStepsGoalSemantics(steps, goal),
       child: ExcludeSemantics(
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () {
-            AppHapticFeedback.selectionClick();
-            unawaited(showDiaryStepsCardMenu(context));
-          },
+        child: KeyedSubtree(
           // A day at its goal turns the card into a holo trophy, like the
           // budget card; at twice the goal the fire takes the gold's place.
           child: onFire

@@ -26,7 +26,10 @@ Future<void> showDiaryStepsCardMenu(BuildContext context) =>
 /// switch that takes the steps out of the diary again. No keyboard.
 class DiaryStepsCardMenu extends ConsumerWidget {
   /// Creates the menu.
-  const new({super.key});
+  const new({this.showHeading = true, super.key});
+
+  /// Whether the heading shows; a tile menu brings its own.
+  final bool showHeading;
 
   /// Key of the menu.
   static const menuKey = ValueKey<String>('diary-steps-menu');
@@ -109,10 +112,11 @@ class DiaryStepsCardMenu extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.md,
       children: [
-        AppDashboardSheetHeading(
-          icon: Icons.directions_walk_rounded,
-          label: l10n.diaryStepsMenuTitle,
-        ),
+        if (showHeading)
+          AppDashboardSheetHeading(
+            icon: Icons.directions_walk_rounded,
+            label: l10n.diaryStepsMenuTitle,
+          ),
         AppSectionHeader(title: l10n.diaryStepsMenuGoal),
         Row(
           children: [

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_dashboard_constants.dart';
@@ -208,7 +209,7 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
 
   /// The blocks of [tiles], packed again only when the tiles changed.
   List<DiaryDashboardBlock> _blocksOf(List<DiaryTilePlacement> tiles) {
-    if (!identical(tiles, _packedTiles)) {
+    if (!const ListEquality<DiaryTilePlacement>().equals(tiles, _packedTiles)) {
       _packedTiles = tiles;
       _blocks = packDiaryDashboard(tiles);
     }
@@ -231,7 +232,8 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
       onResizeStart: () => _onResizeStart(placement.id),
       onResizeUpdate: (global) => _onResizeUpdate(placement, global),
       onResizeEnd: () => _onResizeEnd(placement.id),
-      onMenu: () => unawaited(showDiaryDashboardTileSheet(context, tile)),
+      onMenu: () =>
+          unawaited(showDiaryDashboardTileSheet(context, tile, widget.day)),
     );
   }
 
@@ -239,7 +241,12 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
   Widget build(BuildContext context) {
     final layout = ref.watch(diaryDashboardLayoutControllerProvider);
     final editing = ref.watch(diaryDashboardEditControllerProvider);
-    final blocks = _blocksOf(layout.tiles);
+    // Outside edit mode a tile with nothing to show leaves no gap.
+    final blocks = _blocksOf(
+      editing
+          ? layout.tiles
+          : widget.tiles.withContent(layout, ref, widget.day),
+    );
     // A recognizer that goes away with edit mode or with its tile reports
     // no end, so the drag or resize ends here.
     ref.listen(diaryDashboardEditControllerProvider, (_, stillEditing) {

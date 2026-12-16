@@ -25,6 +25,12 @@ abstract final class DiaryTileIds {
 
   /// Past days with plans that were never eaten.
   static const overdue = 'overdue';
+
+  /// The week of the goal run as a strip of days.
+  static const week = 'week';
+
+  /// The steps of the day.
+  static const steps = 'steps';
 }
 
 /// Ids of the display modes of the diary dashboard tiles, saved in the
@@ -77,6 +83,8 @@ abstract final class DiaryTileModes {
 /// layout. A tile added later sorts itself in after the tile before it here.
 const diaryDashboardTileSpecs = <DiaryTileSpec>[
   diaryBudgetTileSpec,
+  diaryWeekTileSpec,
+  diaryStepsTileSpec,
   diaryKcalTileSpec,
   diaryMacrosTileSpec,
   diaryWeightTileSpec,
@@ -89,6 +97,22 @@ const diaryDashboardTileSpecs = <DiaryTileSpec>[
 /// The budget card, as one wide tile.
 const diaryBudgetTileSpec = DiaryTileSpec(
   id: DiaryTileIds.budget,
+  sizes: [DiaryTileSize.wide],
+  defaultSize: DiaryTileSize.wide,
+  modes: [DiaryTileModes.card],
+);
+
+/// The week card, as one wide tile.
+const diaryWeekTileSpec = DiaryTileSpec(
+  id: DiaryTileIds.week,
+  sizes: [DiaryTileSize.wide],
+  defaultSize: DiaryTileSize.wide,
+  modes: [DiaryTileModes.card],
+);
+
+/// The steps card, as one wide tile.
+const diaryStepsTileSpec = DiaryTileSpec(
+  id: DiaryTileIds.steps,
   sizes: [DiaryTileSize.wide],
   defaultSize: DiaryTileSize.wide,
   modes: [DiaryTileModes.card],

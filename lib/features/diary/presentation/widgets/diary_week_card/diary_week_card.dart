@@ -7,7 +7,6 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_week_card_constants.dart';
 import 'package:yamt/core/domain/local_day_window.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
-import 'package:yamt/core/widgets/app_haptic_feedback.dart';
 import 'package:yamt/features/calories/application/diary_today_provider.dart';
 import 'package:yamt/features/calories/domain/calorie_balance_cycle.dart';
 import 'package:yamt/features/calories/domain/week_balance_mode.dart';
@@ -45,18 +44,14 @@ class DiaryWeekCard extends ConsumerWidget {
     void openMenu() => unawaited(showWeekBalanceMenu(context));
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+      padding: EdgeInsets.zero,
       child: Semantics(
         container: true,
         label: l10n.weekBalanceTitle,
         customSemanticsActions: {
           CustomSemanticsAction(label: l10n.diaryWeekCardMenuOpen): openMenu,
         },
-        child: GestureDetector(
-          onLongPress: () {
-            AppHapticFeedback.mediumImpact();
-            openMenu();
-          },
+        child: KeyedSubtree(
           // No hairline: it sits beside the steps card, which has none
           // (user, 2026-12-06).
           child: DecoratedBox(
