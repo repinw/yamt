@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/features/diary/domain/diary_calendar_bounds.dart';
+import 'package:yamt/features/diary/presentation/controllers/diary_dashboard_edit_controller.dart';
 import 'package:yamt/features/diary/presentation/diary_calendar_controller.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_day_placeholder.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_day_view.dart';
@@ -121,6 +122,11 @@ class _DayPagesState extends ConsumerState<_DayPages> {
       },
       child: PageView.builder(
         controller: _pageController,
+        // While the tiles are edited a sideways swipe never turns the day:
+        // it would fire each time a finger misses a tile's resize corner.
+        physics: ref.watch(diaryDashboardEditControllerProvider)
+            ? const NeverScrollableScrollPhysics()
+            : null,
         itemCount: bounds.dayCount,
         allowImplicitScrolling: true,
         onPageChanged: (index) {

@@ -1,13 +1,11 @@
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_dashboard_constants.dart';
-import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_layout.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_keys.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_tile.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_tile_body.dart';
-import 'package:yamt/l10n/app_localizations.dart';
 
 /// What a slot reports while the user drags it or its resize corner, in
 /// global coordinates.
@@ -15,7 +13,7 @@ typedef DiaryDashboardPointerCallback = void Function(Offset global);
 
 /// One tile in the dashboard with its gestures: a long press enters edit
 /// mode, selects the tile and drags; in edit mode a short hold drags, a tap
-/// selects, and the selected tile's highlighted corner resizes.
+/// selects. The dashboard draws the selected tile's resize corners.
 class DiaryDashboardSlot extends StatelessWidget {
   /// Creates the slot of [tile].
   const new({
@@ -30,9 +28,6 @@ class DiaryDashboardSlot extends StatelessWidget {
     required this.onDragStart,
     required this.onDragUpdate,
     required this.onDragEnd,
-    required this.onResizeStart,
-    required this.onResizeUpdate,
-    required this.onResizeEnd,
     required this.onSelect,
     super.key,
   });
@@ -69,15 +64,6 @@ class DiaryDashboardSlot extends StatelessWidget {
 
   /// The drag of the tile ended or was cancelled.
   final VoidCallback onDragEnd;
-
-  /// The finger grabbed the resize corner.
-  final VoidCallback onResizeStart;
-
-  /// The finger moved on the resize corner.
-  final DiaryDashboardPointerCallback onResizeUpdate;
-
-  /// The finger left the resize corner, or the system cancelled it.
-  final VoidCallback onResizeEnd;
 
   /// The tile was tapped in edit mode.
   final VoidCallback onSelect;
@@ -118,12 +104,8 @@ class DiaryDashboardSlot extends StatelessWidget {
           ),
           (false, false) => body,
           (false, true) => _EditChrome(
-            tile: tile,
             wide: placement.size.isWide,
             selected: selected,
-            onResizeStart: onResizeStart,
-            onResizeUpdate: onResizeUpdate,
-            onResizeEnd: onResizeEnd,
             child: body,
           ),
         },
@@ -150,12 +132,6 @@ class _QuickHoldRecognizer extends LongPressGestureRecognizer {
   new() : super(duration: AppDashboard.editDragDelay);
 }
 
-/// Grabs the resize handle as soon as the finger lands, before the page
-/// can claim the drag as a scroll.
-class _GrabRecognizer extends LongPressGestureRecognizer {
-  new() : super(duration: AppDashboard.resizeDelay);
-}
-
 /// The cell a lifted tile leaves, at [height] for a wide tile.
 class _Gap extends StatelessWidget {
   const new({required this.height});
@@ -176,25 +152,12 @@ class _Gap extends StatelessWidget {
   }
 }
 
-/// The outline of a tile in edit mode, thin until the tile is selected,
-/// and the selected tile's highlighted corner that resizes it.
+/// The outline of a tile in edit mode, thin until the tile is selected.
 class _EditChrome extends StatelessWidget {
-  const new({
-    required this.tile,
-    required this.wide,
-    required this.selected,
-    required this.onResizeStart,
-    required this.onResizeUpdate,
-    required this.onResizeEnd,
-    required this.child,
-  });
+  const new({required this.wide, required this.selected, required this.child});
 
-  final DiaryDashboardTile tile;
   final bool wide;
   final bool selected;
-  final VoidCallback onResizeStart;
-  final DiaryDashboardPointerCallback onResizeUpdate;
-  final VoidCallback onResizeEnd;
   final Widget child;
 
   @override
@@ -210,87 +173,14 @@ class _EditChrome extends StatelessWidget {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(AppDashboard.tileRadius),
                 border: Border.all(
-                  color: selected ? colors.ink : colors.rule,
-                  width: selected
-                      ? AppDashboard.selectedOutline
-                      : AppDashboard.editOutline,
+                  color: colors.rule,
+                  width: AppDashboard.editOutline,
                 ),
               ),
             ),
           ),
         ),
-        if (selected && tile.sizes.length > 1)
-          PositionedDirectional(
-            bottom: 0,
-            end: 0,
-            child: Semantics(
-              button: true,
-              label: AppLocalizations.of(context)!.diaryDashboardResizeTile,
-              child: RawGestureDetector(
-                key: DiaryDashboardKeys.resize(tile.id),
-                behavior: HitTestBehavior.opaque,
-                gestures: {
-                  _GrabRecognizer:
-                      GestureRecognizerFactoryWithHandlers<_GrabRecognizer>(
-                        _GrabRecognizer.new,
-                        (r) => r
-                          ..onLongPressStart = ((_) => onResizeStart())
-                          ..onLongPressMoveUpdate = ((d) =>
-                              onResizeUpdate(d.globalPosition))
-                          ..onLongPressEnd = ((_) => onResizeEnd())
-                          ..onLongPressCancel = onResizeEnd,
-                      ),
-                },
-                child: CustomPaint(
-                  size: const Size.square(AppSizes.minTapTarget),
-                  painter: _GripPainter(
-                    color: colors.accent,
-                    rtl: Directionality.of(context) == TextDirection.rtl,
-                  ),
-                ),
-              ),
-            ),
-          ),
       ],
     );
   }
-}
-
-/// The highlighted bottom end corner of the selected tile: a thick stroke
-/// along the outline, so it reads as the place to pull.
-class _GripPainter extends CustomPainter {
-  const new({required this.color, required this.rtl});
-
-  final Color color;
-  final bool rtl;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    const radius = AppDashboard.tileRadius;
-    const arm = AppDashboard.gripArm;
-    if (rtl) {
-      canvas
-        ..translate(size.width, 0)
-        ..scale(-1, 1);
-    }
-    final path = Path()
-      ..moveTo(size.width, size.height - radius - arm)
-      ..lineTo(size.width, size.height - radius)
-      ..arcToPoint(
-        Offset(size.width - radius, size.height),
-        radius: const Radius.circular(radius),
-      )
-      ..lineTo(size.width - radius - arm, size.height);
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = color
-        ..style = PaintingStyle.stroke
-        ..strokeCap = StrokeCap.round
-        ..strokeWidth = AppDashboard.gripStroke,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_GripPainter old) => old.color != color || old.rtl != rtl;
 }
