@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
+import 'package:yamt/features/calories/domain/calorie_goal_settings.dart';
 import 'package:yamt/features/health/domain/progress_photo.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -38,18 +39,20 @@ List<ProgressPhoto> progressPhotoExamples() => [
 ];
 
 /// Pumps [home] at `/` with the Fortschritt sources and [photos]; every path
-/// in [stubRoutes] shows a [Text] with that path.
+/// in [stubRoutes] shows a [Text] with that path. [goalSettings] replaces
+/// the single goal of the examples.
 Future<GoRouter> pumpProgressPhotoHarness(
   WidgetTester tester, {
   required Widget home,
   required FakeProgressPhotoRepository photos,
   List<String> stubRoutes = const [],
   List<GoRoute> routes = const [],
+  CalorieGoalSettings? goalSettings,
 }) async {
   tester.view.physicalSize = const Size(1080, 4000);
   addTearDown(tester.view.reset);
   final settings = FakeCalorieSettingsRepository(
-    initialSettings: progressSettings(),
+    initialSettings: goalSettings ?? progressSettings(),
   );
   addTearDown(settings.dispose);
   final calorieLog = FakeCalorieLogRepository(
