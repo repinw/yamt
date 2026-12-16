@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_routes.dart';
+import 'package:yamt/core/theme/app_theme.dart';
 import 'package:yamt/features/health/domain/progress_photo.dart';
 import 'package:yamt/features/progress/domain/progress_period.dart';
 import 'package:yamt/features/progress/presentation/widgets/progress_photo_pose_chips.dart';
@@ -115,7 +117,17 @@ void main() {
     final router = await pumpProgressPhotoHarness(
       tester,
       home: const ProgressPhotoSection(scope: ProgressScope.all),
-      photos: FakeProgressPhotoRepository(photos: progressPhotoExamples()),
+      photos: FakeProgressPhotoRepository(
+        photos: [
+          ...progressPhotoExamples(),
+          // A second side photo, so that Seitlich can be compared.
+          ProgressPhoto(
+            id: 'side2',
+            day: DateTime(2026, 9, 22),
+            pose: ProgressPhotoPose.side,
+          ),
+        ],
+      ),
       stubRoutes: [
         AppRoutes.homeProgressPhotos,
         AppRoutes.homeProgressPhotoCompare,
@@ -128,13 +140,39 @@ void main() {
 
     router.pop();
     await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(ProgressPhotoPoseChips.poseKey(ProgressPhotoPose.side)),
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(ProgressPhotoSection.compareKey));
     await tester.pumpAndSettle();
     expect(
       find.text(
-        AppRoutes.homeProgressPhotoComparePath(pose: 'front', scope: 'all'),
+        AppRoutes.homeProgressPhotoComparePath(pose: 'side', scope: 'all'),
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('the button row keeps its place when a pose has no photo', (
+    tester,
+  ) async {
+    await pumpProgressPhotoHarness(
+      tester,
+      home: Theme(
+        data: AppTheme.light(),
+        child: const ProgressPhotoSection(scope: ProgressScope.all),
+      ),
+      photos: FakeProgressPhotoRepository(photos: progressPhotoExamples()),
+    );
+    final row = find.byKey(ProgressPhotoSection.compareKey);
+    final withPhotos = tester.getTopLeft(row).dy;
+
+    await tester.tap(
+      find.byKey(ProgressPhotoPoseChips.poseKey(ProgressPhotoPose.back)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.getTopLeft(row).dy, withPhotos);
   });
 }
