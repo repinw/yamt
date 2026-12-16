@@ -17,7 +17,6 @@ import 'package:yamt/features/diary/application/diary_day_dashboard_data.dart';
 import 'package:yamt/features/diary/application/'
     'diary_day_dashboard_live_data_provider.dart';
 import 'package:yamt/features/diary/data/diary_day_dashboard_cache_repository.dart';
-import 'package:yamt/features/diary/domain/diary_day_goal_signature.dart';
 import 'package:yamt/features/diary/presentation/controllers/'
     'diary_day_dashboard_refresh_errors.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_day_dashboard_state.dart';
@@ -99,11 +98,7 @@ class DiaryDayDashboardController extends _$DiaryDayDashboardController {
           error: next.error,
         );
       } else if (budgetRecovered ||
-          diaryDashboardGoalsChanged(
-            previous?.value,
-            next.value,
-            normalizedDay,
-          )) {
+          _goalsChanged(previous?.value, next.value)) {
         unawaited(_refreshSelectedDay(forceRefresh: true));
       }
     });
@@ -283,6 +278,15 @@ class DiaryDayDashboardController extends _$DiaryDayDashboardController {
       liveDataSubscription.close();
       goals.close();
     }
+  }
+
+  // Any new budget can change what the day shows: its goal, its carryover,
+  // or a goal that starts after the shown days.
+  static bool _goalsChanged(
+    CalorieGoalSettings? previous,
+    CalorieGoalSettings? next,
+  ) {
+    return previous != null && next != null && !identical(previous, next);
   }
 
   bool _isCurrentRefresh(int generation) {
