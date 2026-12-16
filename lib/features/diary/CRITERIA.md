@@ -2121,7 +2121,7 @@ Then: its sheet (D27) holds a switch "Hintergrund", switched on.
 When: I switch "Hintergrund" off.
 Then: at once the week tile shows only the strip of day fields (K14) standing directly on the page, without card colour and border; the sheet stays open.
 And: the strip runs from the tile's left edge to its right edge, in line with the page's other content; the inner side padding that only made room for the card's edge is gone.
-Changed 2026-12-16: before, the content kept the same size and place as with background (Session decision 2026-12-16). The user replaced that: with the background off, the tile's content uses the tile's whole width. Source: User 2026-12-16 ("achja, wenn hintergrund deaktivert ist soll die kachel die ganze breite ausnutzen"); Session decision 2026-12-16, not yet confirmed by the user (the height of the tile and of its row do not change; only the side padding goes, the padding at top and bottom stays; in edit mode the outline and frame keep the tile's box).
+Changed 2026-12-16: before, the content kept the same size and place as with background (Session decision 2026-12-16). The user replaced that: with the background off, the tile's content uses the tile's whole width. Source: User 2026-12-16 ("achja, wenn hintergrund deaktivert ist soll die kachel die ganze breite ausnutzen"); Session decision 2026-12-16, not yet confirmed by the user (the height of the tile and of its row do not change; only the side padding goes, the padding at top and bottom stays; the edit-mode outline and frame, see "Edit mode" below).
 | Background | Content of the week tile                        | Height of tile and row | Top and bottom padding |
 | ---------- | ----------------------------------------------- | ---------------------- | ---------------------- |
 | on         | inside the card, with the card's side padding   | as with background     | as with background     |
@@ -2141,7 +2141,13 @@ When: I switch its "Hintergrund" off.
 Then: only "Wochenzielbalance" is without background; when I swipe to "Schritte" it has its background; both stay so after "Fertig" and after a restart.
 The switch stays per tile also inside a stack, although a stack of one tile with and one without background looks uneven. Source: Session decision 2026-12-16, not yet confirmed by the user (phone test 2026-12-16).
 Gold card: when "Tagesbudget" reaches its goal and turns into the gold card (holo gold budget card), it keeps its gold also with "Hintergrund" off; the switch takes away only the plain card colour and border. Source: Proposal 2026-12-16, orchestrator decision, user may object (D-Q5 closed).
-Edit mode: a tile without background still has the thin outline of D10, and when selected the frame, so I can find, tap and hold it; outline and frame keep the tile's box, also when its content runs to its edges.
+Edit mode: a tile without background still has the thin outline of D10, and when selected the frame, so I can find, tap and hold it. The outline never covers or cuts content (D34):
+| Tile                                                        | Edit-mode outline                       |
+| ----------------------------------------------------------- | --------------------------------------- |
+| content runs to its edge (background off, or "Essensliste") | drawn a little outside the tile's box   |
+| any other tile                                              | on the tile's box                       |
+The selection frame always stays outside the outline.
+Changed 2026-12-16: before, outline and frame kept the tile's box also when the content ran to its edges, which went against D34. Source: Session decision 2026-12-16 to settle D31 against D34, not yet confirmed by the user.
 A tile with nothing to show (D27) in edit mode shows its symbol and name without background when its switch is off.
 When: I tap "Zurücksetzen" (D7).
 Then: every tile has its background again.
