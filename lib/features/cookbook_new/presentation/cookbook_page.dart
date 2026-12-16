@@ -7,6 +7,7 @@ import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/widgets/app_state_views.dart';
 import 'package:yamt/core/widgets/home_shell_menu_scope.dart';
 import 'package:yamt/core/widgets/home_shell_tab_top_chrome.dart';
+import 'package:yamt/features/cookbook_new/domain/cookbook_overview.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/'
     'cookbook_controller.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/'
@@ -29,7 +30,11 @@ import 'package:yamt/l10n/app_localizations.dart';
 /// Kochbuch tab: meals still in the pot, the strip "Ohne Rezept" with free
 /// cooking and the Vorlagen combined from the Vorrat, and the recipes. New
 /// recipes start from the lime "Rezept" button of the home bar.
-class CookbookPage extends ConsumerWidget {
+///
+/// While cook runs are listed, the page jumps back to the top whenever it
+/// shows again (back to the tab or back from a page above it), so "Läuft"
+/// stands in view (#980).
+class CookbookPage extends ConsumerStatefulWidget {
   /// Creates the Kochbuch page.
   const new({super.key});
 
@@ -37,10 +42,61 @@ class CookbookPage extends ConsumerWidget {
   static const retryKey = ValueKey<String>('cookbook-retry');
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<CookbookPage> createState() => _CookbookPageState();
+}
+
+class _CookbookPageState extends ConsumerState<CookbookPage> {
+  final _scrollController = ScrollController();
+
+  /// Whether the page was in view at the last check; the tab shell and a page
+  /// above it both switch the tickers off while the page is covered.
+  var _wasVisible = true;
+
+  /// Whether the page showed again and waits for the first settled overview.
+  var _jumpDue = false;
+
+  String get _localeCode => AppLocalizations.of(context)!.localeName;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final isVisible = TickerMode.valuesOf(context).enabled;
+    if (isVisible && !_wasVisible) {
+      _jumpDue = true;
+      _jumpToRunsIfDue(ref.read(cookbookControllerProvider(_localeCode)));
+    }
+    _wasVisible = isVisible;
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  /// Once the page showed again, the jump stays due until the overview has
+  /// settled (not loading, with a value), so a run that started while the page
+  /// was covered is counted. Then it jumps to the top if runs are listed.
+  void _jumpToRunsIfDue(AsyncValue<CookbookOverview> overview) {
+    final value = overview.value;
+    if (!_jumpDue || overview.isLoading || value == null) {
+      return;
+    }
+    _jumpDue = false;
+    if (value.runs.isNotEmpty && _scrollController.hasClients) {
+      _scrollController.jumpTo(0);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final provider = cookbookControllerProvider(l10n.localeName);
     final overviewAsync = ref.watch(provider);
+    // Riverpod pauses only watches while the tab is hidden or covered, not
+    // listens. This listen keeps the overview live on purpose, so a run that
+    // started while away is in the overview when the page shows again.
+    ref.listen(provider, (previous, next) => _jumpToRunsIfDue(next));
     final estimating = ref.watch(recipeEstimatesControllerProvider);
 
     final body = overviewAsync.when(
@@ -87,7 +143,7 @@ class CookbookPage extends ConsumerWidget {
       error: (error, stackTrace) => SliverFillRemaining(
         hasScrollBody: false,
         child: AppErrorRetryView(
-          retryButtonKey: retryKey,
+          retryButtonKey: CookbookPage.retryKey,
           message: l10n.cookbookLoadFailed,
           retryLabel: l10n.inventoryRetryAction,
           onRetry: () => ref.read(provider.notifier).retry(),
@@ -98,6 +154,7 @@ class CookbookPage extends ConsumerWidget {
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: CustomScrollView(
+        controller: _scrollController,
         slivers: [
           HomeShellTabTopChrome(
             title: l10n.homeCookbook,
