@@ -67,27 +67,55 @@ abstract final class AppDashboard {
   /// tile shows the change with one decimal.
   static const double weightFlatKgPerWeek = 0.05;
 
-  /// Height of the action bar on the edge of the selected tile.
-  static const double actionBarHeight = 44;
+  /// Width of the menu of the selected tile, at most.
+  static const double menuWidth = 300;
 
-  /// Icon size inside the action bar.
-  static const double actionBarIcon = 18;
+  /// Height of the menu's title row.
+  static const double menuTitleHeight = 52;
 
-  /// Distance of the action bar from the end of the selected tile.
-  static const double actionBarInset = 12;
+  /// Height of the menu's row of actions.
+  static const double menuActionHeight = 68;
 
-  /// Room under a selected wide tile for the half of the action bar that
-  /// hangs below it.
+  /// Icon size of a menu action.
+  static const double menuIcon = 24;
+
+  /// Corner radius of the menu.
+  static const double menuRadius = 24;
+
+  /// Height of the menu's arrow that points at the tile.
+  static const double menuArrow = 8;
+
+  /// Gap between the selected tile's frame and its menu.
+  static const double menuGap = 4;
+
+  /// How much lighter than a card the menu is, as the share of ink.
+  static const double menuLift = 0.1;
+
+  /// Gap between the selected tile and the frame around it.
+  static const double frameGap = 6;
+
+  /// Opacity of the frame's thin line between its corners.
+  static const double frameLineOpacity = 0.6;
+
+  /// Room under the last tile in edit mode.
   static const double actionBarRoom = 18;
 
-  /// Length of each arm of the highlighted corner that resizes a tile.
-  static const double gripArm = 14;
+  /// Length of each arm of the four highlighted corners that resize the
+  /// selected tile.
+  static const double gripArm = 12;
 
-  /// Stroke of the highlighted resize corner.
+  /// Stroke of the highlighted resize corners.
   static const double gripStroke = 5;
 
-  /// Width of the outline of the selected tile in edit mode.
-  static const double selectedOutline = 2.5;
+  /// How far a resize corner's grab area reaches outside the tile.
+  static const double gripOutside = 16;
+
+  /// How far a resize corner's grab area reaches into the tile, at most.
+  static const double gripInside = 40;
+
+  /// Share of the tile's shorter side a grab area may take, so the middle
+  /// of a small tile still drags it.
+  static const double gripInsideShare = 0.3;
 
   /// Darkness of the page behind the tile whose view is being swapped.
   static const double styleScrim = 0.72;

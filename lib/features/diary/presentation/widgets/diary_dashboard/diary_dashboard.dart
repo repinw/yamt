@@ -20,6 +20,7 @@ import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_d
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_style_view.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_tile.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_tile_actions.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_tile_grips.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_tile_sheet.dart';
 
 /// The diary day as a grid of tiles the user arranges: a long press enters
@@ -45,7 +46,7 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
   final _lift = DiaryDashboardLift();
   DiaryDashboardMetrics? _metrics;
   ScrollableState? _scrollable;
-  ({String id, Rect origin})? _resize;
+  ({String id, Rect origin, Alignment corner})? _resize;
   DiaryDashboardLayout? _before;
   String? _dragTarget;
   bool _settling = false;
@@ -172,10 +173,10 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
     _saveChange();
   }
 
-  void _onResizeStart(String id) {
+  void _onResizeStart(String id, Alignment corner) {
     final origin = _rectOf(id);
     if (_busy || origin == null) return;
-    _resize = (id: id, origin: origin);
+    _resize = (id: id, origin: origin, corner: corner);
     _before = ref.read(diaryDashboardLayoutControllerProvider);
   }
 
@@ -191,10 +192,12 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
         tile == null) {
       return;
     }
-    final rtl = Directionality.of(context) == TextDirection.rtl;
+    // From the corner across the one the finger holds.
+    final across = _resize!.corner * -1;
+    final fixed = across.alongSize(origin.size) + origin.topLeft;
     final span = Offset(
-      rtl ? origin.right - global.dx : global.dx - origin.left,
-      global.dy - origin.top,
+      (global.dx - fixed.dx).abs(),
+      (global.dy - fixed.dy).abs(),
     );
     final cells = metrics.cellsOf(span);
     final size = snapDiaryTileSize(tile.sizes, cells.columns, cells.rows);
@@ -211,15 +214,51 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
     _saveChange();
   }
 
-  /// The action bar of the selected tile, while no tile is lifted.
+  /// The frame of the selected tile, with its resize corners.
+  Widget? _grips(DiaryDashboardLayout layout, DiaryDashboardMetrics metrics) {
+    final placement = layout.tiles.where((t) => t.id == _selected).firstOrNull;
+    final tile = placement == null ? null : widget.tiles.byId(placement.id);
+    final rows = placement?.size.rows;
+    if (!ref.read(diaryDashboardEditControllerProvider) ||
+        placement == null ||
+        tile == null ||
+        rows == null ||
+        _lift.tileId != null) {
+      return null;
+    }
+    return DiaryDashboardTileGrips(
+      tileId: tile.id,
+      link: _links.putIfAbsent(tile.id, LayerLink.new),
+      size: Size(metrics.width(placement.size.columns), metrics.height(rows)),
+      resizable: tile.sizes.length > 1,
+      onResizeStart: (corner) => _onResizeStart(tile.id, corner),
+      onResizeUpdate: (global) => _onResizeUpdate(placement, global),
+      onResizeEnd: () => _onResizeEnd(tile.id),
+    );
+  }
+
+  /// The menu of the selected tile, while no tile is lifted.
   Widget? _actions(DiaryDashboardLayout layout, DiaryDashboardMetrics metrics) {
     final placement = layout.tiles.where((t) => t.id == _selected).firstOrNull;
     final tile = placement == null ? null : widget.tiles.byId(placement.id);
     if (placement == null || tile == null || _lift.tileId != null) return null;
+    final packed = _blocks
+        .whereType<DiaryGridBlock>()
+        .expand((block) => block.tiles)
+        .where((t) => t.placement.id == tile.id)
+        .firstOrNull;
+    final first = _blocks.firstOrNull;
     return DiaryDashboardTileActions(
       tile: tile,
       link: _links.putIfAbsent(tile.id, LayerLink.new),
-      compact: placement.size.columns < diaryDashboardColumns,
+      tileLeft: packed == null
+          ? 0
+          : packed.column * (metrics.cellWidth + AppDashboard.gap),
+      tileWidth: metrics.width(placement.size.columns),
+      boardWidth: metrics.width(diaryDashboardColumns),
+      below: first is DiaryWideBlock
+          ? first.placement.id == tile.id
+          : first is DiaryGridBlock && first.tiles.contains(packed),
       onStyle: tile.modes.length > 1 || tile.sizes.length > 1
           ? () => unawaited(
               showDiaryDashboardStyleView(context, tile, widget.day, metrics),
@@ -261,9 +300,6 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
       onDragStart: (global) => _onDragStart(placement, global),
       onDragUpdate: (global) => _onDragUpdate(placement.id, global),
       onDragEnd: () => _onDragEnd(placement.id),
-      onResizeStart: () => _onResizeStart(placement.id),
-      onResizeUpdate: (global) => _onResizeUpdate(placement, global),
-      onResizeEnd: () => _onResizeEnd(placement.id),
       selected: editing && _selected == placement.id,
       link: _links.putIfAbsent(placement.id, LayerLink.new),
       onSelect: () => setState(() {
@@ -326,19 +362,15 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
                       metrics: metrics,
                       slotBuilder: (p) => _slot(p, editing: editing),
                     ),
-                    // Room for the half of the action bar below the tile.
-                    DiaryWideBlock(:final placement) => Padding(
-                      padding: EdgeInsets.only(
-                        bottom: editing && placement.id == _selected
-                            ? AppDashboard.actionBarRoom
-                            : 0,
-                      ),
-                      child: _slot(placement, editing: editing),
+                    DiaryWideBlock(:final placement) => _slot(
+                      placement,
+                      editing: editing,
                     ),
                   },
                 if (editing) const SizedBox(height: AppDashboard.actionBarRoom),
               ],
             ),
+            ?_grips(layout, metrics),
             ?actions,
           ],
         );
