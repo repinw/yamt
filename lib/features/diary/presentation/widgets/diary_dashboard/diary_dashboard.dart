@@ -304,7 +304,7 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
       below: first is DiaryWideBlock
           ? first.placement.id == placement.id
           : first is DiaryGridBlock && first.tiles.contains(packed),
-      onStyle: page == 0 && (tile.modes.length > 1 || tile.sizes.length > 1)
+      onStyle: tile.modes.length > 1 || (page == 0 && tile.sizes.length > 1)
           ? () => unawaited(
               showDiaryDashboardStyleView(context, tile, widget.day, metrics),
             )

@@ -14,6 +14,7 @@ class DiaryDashboardTileBody extends ConsumerWidget {
     required this.tile,
     required this.placement,
     required this.day,
+    this.stacked = false,
     super.key,
   });
 
@@ -25,6 +26,10 @@ class DiaryDashboardTileBody extends ConsumerWidget {
 
   /// Normalized diary day.
   final DateTime day;
+
+  /// Whether the tile is part of a stack; then it leaves room at the
+  /// bottom for the stack's dots.
+  final bool stacked;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -66,10 +71,15 @@ class DiaryDashboardTileBody extends ConsumerWidget {
       return DecoratedBox(
         decoration: card,
         child: LayoutBuilder(
-          builder: (context, constraints) => Center(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: SizedBox(width: constraints.maxWidth, child: content),
+          builder: (context, constraints) => Padding(
+            padding: EdgeInsets.only(
+              bottom: stacked ? AppDashboard.stackDotRoom : 0,
+            ),
+            child: Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: SizedBox(width: constraints.maxWidth, child: content),
+              ),
             ),
           ),
         ),

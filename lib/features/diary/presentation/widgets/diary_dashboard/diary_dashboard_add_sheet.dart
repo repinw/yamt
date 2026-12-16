@@ -61,7 +61,9 @@ class DiaryDashboardAddSheet extends ConsumerWidget {
           icon: Icons.add_rounded,
           label: host == null
               ? l10n.diaryDashboardAddTile
-              : l10n.diaryDashboardStackCreate,
+              : (host.stack.isEmpty
+                    ? l10n.diaryDashboardStackCreate
+                    : l10n.diaryDashboardStackAdd),
         ),
         for (final (label, main) in [
           (l10n.diaryDashboardMainTilesLabel, true),

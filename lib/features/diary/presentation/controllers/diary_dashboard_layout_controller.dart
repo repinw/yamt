@@ -61,8 +61,7 @@ class DiaryDashboardLayoutController extends _$DiaryDashboardLayoutController {
 
   /// Switches tile [id] to display mode [mode] and saves.
   Future<bool> setMode(String id, String mode) {
-    final tile = _placement(id);
-    if (tile != null) state = state.update(tile.copyWith(mode: mode));
+    state = state.withMode(id, mode);
     return save();
   }
 
@@ -72,15 +71,17 @@ class DiaryDashboardLayoutController extends _$DiaryDashboardLayoutController {
     return save();
   }
 
-  /// Hides tile [id] and saves.
+  /// Hides tile [id] and saves; the first tile of its stack takes its
+  /// place.
   Future<bool> hide(String id) {
-    state = state.hide(id);
+    state = state.hideBottom(id);
     return save();
   }
 
   /// Lays the hidden tile [id] on the stack of tile [host] and saves.
   Future<bool> stackOn(String host, String id) {
-    state = state.stackOn(host, id);
+    final spec = diaryDashboardTileSpecs.where((s) => s.id == id).firstOrNull;
+    if (spec != null) state = state.stackOn(host, id, spec.defaultMode);
     return save();
   }
 

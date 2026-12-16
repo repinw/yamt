@@ -91,6 +91,7 @@ class DiaryDashboardSlot extends StatelessWidget {
             tile: tile,
             placement: placement,
             day: day,
+            stacked: stack.isNotEmpty,
           ),
         );
     // Edit mode ignores what is inside a tile, but a stack still swipes.
@@ -108,7 +109,9 @@ class DiaryDashboardSlot extends StatelessWidget {
                   DiaryTilePlacement(
                     id: stacked.id,
                     size: placement.size,
-                    mode: stacked.spec.defaultMode,
+                    mode:
+                        placement.stackModes[stacked.id] ??
+                        stacked.spec.defaultMode,
                   ),
                 ),
             ],
