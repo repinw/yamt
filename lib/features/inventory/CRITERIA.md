@@ -576,7 +576,7 @@ Sources used below:
 Out of scope: planning a recipe from the cookbook (not an eat page); the path
 "Auch planen für…" on the detail page of a planned entry.
 
-### K16 – The plan button is split into "Planen" and an arrow
+### K29 – The plan button is split into "Planen" and an arrow
 Source: user 2026-12-09 (a); mock B.
 Given: I open the eat page of "Haferflocken" from the Vorrat; the top shows
 "Heute · Mittagessen".
@@ -586,7 +586,7 @@ Phone only: whether the arrow is easy to see and to hit beside "Planen", and
 whether the button matches today's look (#1021); mock B notes "Pfeil ist neu,
 leicht zu übersehen".
 
-### K17 – "Planen" plans at once for the day and meal at the top
+### K30 – "Planen" plans at once for the day and meal at the top
 Source: user 2026-12-09 (a) ("plant mit einem Tipp sofort für den Tag oben,
 wie heute"); issue #942 (Heute (Referenz): "ohne Rückfrage"); User,
 12.12.2026 ("ja, Kalender kann weg": the date picker at the plan button is
@@ -607,16 +607,16 @@ plant für heute"). Today is 2026-12-09.
 | "8. Dez. · Mittagessen"      | 2026-12-09, Mittagessen          |
 | "3. Dez. · Abendessen"       | 2026-12-09, Abendessen           |
 
-A later day at the top has no "Planen" part: K26.
+A later day at the top has no "Planen" part: K39.
 
-### K18 – The arrow opens "Für welche Tage?"
+### K31 – The arrow opens "Für welche Tage?"
 Source: user 2026-12-09 (a); user 2026-12-09 (b); mock B.
 Given: the eat page of "Haferflocken" with 60 g (217 kcal), top "Heute ·
 Mittagessen".
 When: I tap the arrow next to "Planen".
 Then: a sheet opens with the title "Für welche Tage?", the food's name
-(mock B: kicker "Planen · Haferflocken"), the day grid (K19), and the
-confirm button (K21).
+(mock B: kicker "Planen · Haferflocken"), the day grid (K32), and the
+confirm button (K34).
 The sheet is the app's standard sheet (#1040): a handle, the title row with
 an X, the content, and the confirm button fixed at the bottom (Source: User
 2026-12-12/13; Handytest 2026-12-12 "wieso fehlt hier das X"). Where the
@@ -633,7 +633,7 @@ then the days are picked and confirmed in the sheet (Source: built
 2026-12-09).
 Phone only: whether the sheet matches today's look (#1021).
 
-### K19 – The grid offers today and the next 13 days
+### K32 – The grid offers today and the next 13 days
 Source: issue #942 ("Das Raster ist `DiaryPlanDaysGrid`"); user 2026-12-09
 (a) ("mit dem Tagesraster"); mock B (three weeks from the Monday of this
 week, past days grey, today marked); 14 days instead of 15: Handytest
@@ -652,7 +652,7 @@ today's weekday. No past day is shown, and no cell is empty.
 | Tue 2026-12-15     | Di Mi Do Fr Sa So Mo | 15, 16, 17, 18, 19, 20, 21 | 22, 23, 24, 25, 26, 27, 28 | Mon 14.12, Tue 29.12 |
 | Wed 2026-12-09     | Mi Do Fr Sa So Mo Di | 9, 10, 11, 12, 13, 14, 15  | 16, 17, 18, 19, 20, 21, 22 | Mon 07.12, Wed 23.12 |
 
-Every shown day can be picked; today is marked as today (K30).
+Every shown day can be picked; today is marked as today (K43).
 Must not: a third row, a lone day in a row, or a grey past day in this
 sheet.
 Not changed: the diary sheets that use the same day grid (copying a meal,
@@ -663,14 +663,14 @@ Tapping a picked day again drops it.
 When the sheet opens, no day is picked, not even the day at the top.
 Source: User, 12.12.2026 ("passt so, nichts vorgewählt").
 The grid shows only these days; there is no way to page to later weeks
-(Source: User 2026-12-12/13). Its header: K29. How today looks: K30.
+(Source: User 2026-12-12/13). Its header: K42. How today looks: K43.
 
-### K20 – A day with a plan shows a dot, for every kind of plan
+### K33 – A day with a plan shows a dot, for every kind of plan
 Retired 2026-12-13: the dot "schon geplant" and its legend are removed from
 the sheet (User 2026-12-12/13; Handytest 2026-12-12: "der sagt nichts
-aus"). Replaced by K30's last rule.
+aus"). Replaced by K43's last rule.
 
-### K21 – The button counts the days, without kcal
+### K34 – The button counts the days, without kcal
 Source: user 2026-12-09 (a) ("N Tage planen"); User 2026-12-12/13 (no kcal
 total in the button; Handytest 2026-12-12 "ergibt keinen Sinn"); row 0:
 Handytest 2026-12-12, session decision.
@@ -684,13 +684,13 @@ Given: the eat page holds 60 g "Haferflocken" = 217 kcal.
 | 14 (all)    | "14 Tage planen" | yes           |
 
 Changed 2026-12-14: the last row was 15 days; the grid now offers at most 14
-(K19).
+(K32).
 
 Must not: a kcal number in the button, neither per day nor in total (mock B
 showed "651 kcal"; overridden); "Planen" as the text of the button with no
 day picked.
 
-### K22 – Every picked day gets one plan with the amount and meal from the page
+### K35 – Every picked day gets one plan with the amount and meal from the page
 Source: user 2026-12-09 (b) (same amount on every day, no amounts per day);
 user 2026-12-09 (a) and mock B (no meal chips in the sheet, so the meal comes
 from the control at the top).
@@ -709,16 +709,16 @@ the same amount; no other day gets one.
 
 When: I change the top to "Abendessen" before I open the sheet.
 Then: the three plans are in Abendessen.
-Which pages have the arrow at all: K25.
+Which pages have the arrow at all: K38.
 
-### K23 – A different amount for one day is changed in the diary afterwards
+### K36 – A different amount for one day is changed in the diary afterwards
 Source: user 2026-12-09 (b).
-Given: K22 planned 60 g "Haferflocken" on 2026-12-10, 2026-12-12 and
+Given: K35 planned 60 g "Haferflocken" on 2026-12-10, 2026-12-12 and
 2026-12-14.
 When: in the diary I open the plan of 2026-12-12 and change it to 90 g.
 Then: 2026-12-12 holds 90 g; 2026-12-10 and 2026-12-14 still hold 60 g.
 
-### K24 – Planning several days takes no stock and no portions
+### K37 – Planning several days takes no stock and no portions
 Source: existing behavior kept: a plan takes no stock until it is eaten
 (`lib/features/inventory/application/inventory_plan_service.dart`), and a
 planned cooked meal keeps its portions until the plan is eaten
@@ -731,27 +731,27 @@ Then: the three plans are saved (6 portions planned in all), and the meal
 still shows 4 portions left.
 Must not: a block or an error because 6 > 4.
 
-### K25 – Which pages get the split button
+### K38 – Which pages get the split button
 Source: User, 12.12.2026 ("passt so"); quick entry row: User 2026-12-12/13.
 
 | Page                                                              | Split button "Planen" + arrow                     |
 | ----------------------------------------------------------------- | ------------------------------------------------- |
 | eat page of a Vorrat item                                         | yes                                               |
 | eat page of a cooked meal (Gericht) from the Vorrat               | yes                                               |
-| quick entry page ("Schnelleintrag")                               | no: only the single "Planen", no arrow (K31)      |
+| quick entry page ("Schnelleintrag")                               | no: only the single "Planen", no arrow (K44)      |
 | eat page of a food from the search (not in the Vorrat)            | yes                                               |
 | AI estimate page                                                  | yes                                               |
 | "Vorrat aufgefüllt" (stock add page; no day and meal at the top)  | no: keeps the single plan button with date picker |
 | diary entry, "Nochmal planen" (the top shows the entry's own day) | no: keeps the single plan button with date picker |
 
-### K26 – A later day at the top keeps today's behavior
+### K39 – A later day at the top keeps today's behavior
 Source: User, 12.12.2026 ("passt so, kein Pfeil").
 Given: the top shows a later day, e.g. "11. Dez. · Mittagessen"; the main
 button says "Einplanen".
 Then: there is no "Planen" part and no arrow, as today; "Einplanen" plans
 that one day.
 
-### K27 – After planning several days: one message with one undo
+### K40 – After planning several days: one message with one undo
 Source: User, 12.12.2026 ("passt so, kein Sprung"); the food's name in the
 message: Handytest 2026-12-12, session decision.
 Given: I plan 60 g "Haferflocken" on 3 days through the sheet.
@@ -773,10 +773,10 @@ Must not: the diary jumps to one of the planned days.
 When: I tap "Rückgängig".
 Then: all three plans of this action are gone; plans that were on those days
 before stay.
-Not changed: the single "Planen" (K17) keeps opening the planned day as
+Not changed: the single "Planen" (K30) keeps opening the planned day as
 before (existing behavior).
 
-### K28 – The split button reads as one button
+### K41 – The split button reads as one button
 Source: Handytest 2026-12-12 (S1: the arrow part stood about 4 dp higher
 and lower than "Planen", with a square left edge), session decision.
 Given: the eat page of "Haferflocken" from the Vorrat, top "Heute ·
@@ -787,7 +787,7 @@ Must not: a square inner edge of the arrow part that sticks out of the
 rounded shape.
 Phone only: whether the two parts read as one shape.
 
-### K29 – The grid header says "Nächste 14 Tage"
+### K42 – The grid header says "Nächste 14 Tage"
 Source: User 2026-12-12/13 (the header must fit what the grid shows);
 Handytest 2026-12-12 (S2: "Dezember · 2 Wochen" did not fit), session
 decision.
@@ -797,10 +797,10 @@ Then: the header above the grid reads "Nächste 14 Tage", whatever the
 month.
 Must not: a month name ("Dezember · 2 Wochen") in this header.
 The grid below it shows exactly the 14 days the header names, today and the
-next 13, in two full rows that start with today (K19; Handytest 2026-12-14,
+next 13, in two full rows that start with today (K32; Handytest 2026-12-14,
 point 2, session decision).
 
-### K30 – Today is marked, but does not look picked
+### K43 – Today is marked, but does not look picked
 Source: Handytest 2026-12-12 (S2: today had a filled circle and looked
 picked while the button stayed grey), session decision; no dot: User
 2026-12-12/13.
@@ -813,7 +813,7 @@ Must not: a dot under a day, or the legend "schon geplant", in this sheet,
 also not on days that hold plans.
 Phone only: whether today is easy to tell apart from a picked day.
 
-### K31 – The quick entry page has only "Planen"
+### K44 – The quick entry page has only "Planen"
 Source: User 2026-12-12/13 (only the single "Planen", no arrow); the
 disabled state: Handytest 2026-12-12 (S8: "Planen" looked ready while "Ins
 Tagebuch" was grey), session decision.
@@ -828,19 +828,19 @@ Then: there is one button "Planen" and no arrow beside it.
 
 When: I type 350 kcal and tap "Planen".
 Then: without any further question, a plan of 350 kcal for today,
-Abendessen, is saved, as with "Planen" on the eat page (K17).
+Abendessen, is saved, as with "Planen" on the eat page (K30).
 Must not: the sheet "Für welche Tage?" opens from this page.
 
-### K32 – Planning one day names the food in its message
+### K45 – Planning one day names the food in its message
 Source: Handytest 2026-12-12 (S15), session decision; the food from the
 search, the AI estimate page and "Einplanen" on a later day: Handytest
 2026-12-14 (point 3: a food from the search still said "Für den Tag
 geplant" while the sheet said "Apfel für 2 Tage geplant"), session decision.
 Changed 2026-12-14: before, only the Vorrat item and the cooked meal were
 covered.
-Applies to every eat page with the split button (K25).
+Applies to every eat page with the split button (K38).
 Given: today is 2026-12-12; the top shows "Heute · Mittagessen" or a past
-day such as "8. Dez. · Mittagessen" (both plan for today, K17).
+day such as "8. Dez. · Mittagessen" (both plan for today, K30).
 When: I tap the part "Planen".
 
 | Eat page                                          | Message after "Planen"           |
@@ -850,7 +850,7 @@ When: I tap the part "Planen".
 | food "Apfel" from the search, not in the Vorrat   | "Apfel für heute geplant"        |
 | AI estimate page, estimate named "Linsensuppe"    | "Linsensuppe für heute geplant"  |
 
-Given: today is 2026-12-12; the top shows a later day (K26).
+Given: today is 2026-12-12; the top shows a later day (K39).
 When: I tap "Einplanen".
 
 | Eat page                                          | Day at the top           | Message                                          |
@@ -859,13 +859,13 @@ When: I tap "Einplanen".
 | AI estimate page, estimate named "Linsensuppe"    | 2026-12-15               | "Linsensuppe für <date> geplant", e.g. "Di., 15. Dez." |
 | Vorrat item "Haferflocken"                        | 2026-12-13 (tomorrow)    | "Haferflocken für morgen geplant"                |
 
-The date format of the <date> row is not fixed, as in K27.
+The date format of the <date> row is not fixed, as in K40.
 Must not: "Für den Tag geplant" after "Planen" or "Einplanen" on any of
 these pages.
-Not covered: the message of the quick entry page (K31), and the pages #942
-does not reach, e.g. "Nochmal planen" on a diary entry (K25).
+Not covered: the message of the quick entry page (K44), and the pages #942
+does not reach, e.g. "Nochmal planen" on a diary entry (K38).
 
-### K33 – The plan pill is as high as the day and meal pill
+### K46 – The plan pill is as high as the day and meal pill
 Source: Handytest 2026-12-14 (point 1, the user: the "Planen" pill at the
 top is far too big, much higher than "Heute · Frühstück"), session decision.
 Given: the eat page of "Haferflocken" from the Vorrat, top "Heute ·
@@ -873,7 +873,7 @@ Frühstück", normal text size.
 Then: the visible pill "Planen" with its arrow is exactly as high as the
 visible pill "Heute · Frühstück" beside it (34 dp at normal text size).
 "Planen" and the arrow stay
-exactly as high as each other (K28).
+exactly as high as each other (K41).
 
 | Page                                                    | Plan pill                 | Height                         |
 | ------------------------------------------------------- | ------------------------- | ------------------------------ |
@@ -881,7 +881,7 @@ exactly as high as each other (K28).
 | eat page of a cooked meal from the Vorrat               | "Planen" + arrow          | same as the day and meal pill  |
 | eat page of a food from the search, not in the Vorrat   | "Planen" + arrow          | same as the day and meal pill  |
 | AI estimate page                                        | "Planen" + arrow          | same as the day and meal pill  |
-| quick entry page ("Schnelleintrag")                     | "Planen" only (K31, K34)  | same as the day and meal pill  |
+| quick entry page ("Schnelleintrag")                     | "Planen" only (K44, K47)  | same as the day and meal pill  |
 
 Each part ("Planen", the arrow) keeps a tap area at least 48 dp high, as the
 day and meal pill does; only the visible pill shrinks (Source: proposal
@@ -891,22 +891,22 @@ the text (Source: proposal 2026-12-14, user may object).
 Phone only: whether the two pills read as equally high, and whether
 "Planen" and the arrow are still easy to hit.
 
-### K34 – "Planen" on the quick entry page is the same pill as on the eat page
+### K47 – "Planen" on the quick entry page is the same pill as on the eat page
 Source: Handytest 2026-12-14 (point 4: the grey "Planen" on the quick entry
 page was a square-cornered box, on the eat page a round pill), session
 decision.
 Given: the quick entry page ("Schnelleintrag") and the eat page of
 "Haferflocken" from the Vorrat.
 Then: "Planen" on the quick entry page has the same round pill shape and the
-same height as the "Planen" part on the eat page (K33). Both keep the
+same height as the "Planen" part on the eat page (K46). Both keep the
 calendar icon before "Planen", as in the screenshots 03-btn.png and 08s.png
 of the phone test.
 
 | Calories field | "Planen" on the quick entry page                          |
 | -------------- | --------------------------------------------------------- |
-| empty          | round pill, greyed out, cannot be tapped (K31)            |
-| 350            | round pill, can be tapped (K31)                           |
+| empty          | round pill, greyed out, cannot be tapped (K44)            |
+| 350            | round pill, can be tapped (K44)                           |
 
 Must not: square or slightly rounded corners in either state; an arrow
-(K31).
+(K44).
 Phone only: whether both states look like the eat page's "Planen".
