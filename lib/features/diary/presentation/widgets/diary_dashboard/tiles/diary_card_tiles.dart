@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/calories/application/diary_today_provider.dart';
 import 'package:yamt/features/calories/domain/week_balance_mode.dart';
 import 'package:yamt/features/calories/presentation/widgets/week_balance_menu.dart';
+import 'package:yamt/features/diary/domain/diary_dashboard_layout_stacks.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_tiles.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_balance_card_provider.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_budget_card_data_provider.dart';
@@ -113,10 +114,10 @@ class _EntriesTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // The overdue plans tile replaces the hint.
+    // The overdue plans tile replaces the hint, also on a stack.
     final showsOverdueTile = ref.watch(
       diaryDashboardLayoutControllerProvider.select(
-        (layout) => layout.tiles.any((t) => t.id == DiaryTileIds.overdue),
+        (layout) => layout.placementOf(DiaryTileIds.overdue) != null,
       ),
     );
     return Column(
