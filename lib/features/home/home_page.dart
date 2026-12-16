@@ -246,14 +246,17 @@ class _HomePageState extends ConsumerState<HomePage> with RouteAware {
         openActions: _onActionPressed,
         child: Stack(
           children: [
-            // The tab pages see the bar as bottom padding, so their
-            // SafeArea, lists and homeShellPageBottomPadding clear it.
+            // The tab pages see the bar and its fade strip as bottom padding,
+            // so their SafeArea, lists and homeShellPageBottomPadding clear
+            // both.
             Builder(
               builder: (context) {
                 final media = MediaQuery.of(context);
                 return MediaQuery(
                   data: media.copyWith(
-                    padding: media.padding.copyWith(bottom: _barHeight),
+                    padding: media.padding.copyWith(
+                      bottom: _barHeight + AppGraphit.navBarFade,
+                    ),
                   ),
                   child: ContentVisibility(
                     isVisible: !_isCovered,
