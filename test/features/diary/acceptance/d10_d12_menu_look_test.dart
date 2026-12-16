@@ -79,6 +79,15 @@ void main() {
         reason: 'in the title row',
       );
       expect(x.center.dx, greaterThan(title.center.dx), reason: 'at its end');
+      final card = menuRect(tester);
+      expect(
+        card.right - x.right,
+        lessThanOrEqualTo(16),
+        reason:
+            'the "x" sits at the end of the menu card, not at the end of '
+            'the padded name',
+      );
+      expect(card.right - x.right, greaterThanOrEqualTo(0));
       expect(menuActions(tester), [
         TileMenuAction.view,
         TileMenuAction.settings,

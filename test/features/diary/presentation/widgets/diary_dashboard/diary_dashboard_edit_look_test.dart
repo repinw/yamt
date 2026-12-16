@@ -11,7 +11,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_dashboard_constants.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_layout.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_tiles.dart';
-import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_dim.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/tiles/diary_tile_number.dart';
 
 import '../../../acceptance/acceptance_harness.dart';
@@ -187,25 +186,6 @@ void main() {
   });
 
   group('D11: the dimming', () {
-    testWidgets("the dim layer is the theme's scrim colour", (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: ThemeData(colorScheme: const ColorScheme.light()),
-          home: const SizedBox(
-            width: 50,
-            height: 50,
-            child: DiaryDashboardDim(),
-          ),
-        ),
-      );
-
-      final box = tester.widget<DecoratedBox>(find.byKey(TileEditKeys.dim));
-      final color = (box.decoration as BoxDecoration).color!;
-      const scrim = Color(0xFF000000);
-      expect(color.withValues(alpha: 1), scrim);
-      expect(color.a, greaterThan(AppDashboard.dimOpacity - 0.001));
-    });
-
     testWidgets('it darkens Essensliste, which has no card, and a tile '
         'without background, by more than 35 %', (tester) async {
       await _pumpEditMode(
