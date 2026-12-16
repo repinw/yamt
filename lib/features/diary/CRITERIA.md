@@ -1680,6 +1680,11 @@ Sources used below:
   yet confirmed by the user.
 - **Proposal 2026-12-16** = a small gap decided by the criteria step (user
   rule 2026-12-10); the user may object.
+- **User 2026-12-16, phone test** = the user's sentences during the phone
+  test of build c18bc1598 on 2026-12-16, quoted where used.
+- **Phone test 2026-12-16, session finding** = what the session saw on the
+  phone in that test; the user asked for the findings to be built in
+  ("bau die funde ein").
 - The mock "Tagebuch-Kacheln: Bewegmodus" predates the frame, menu and
   stack decisions; it is not a source here.
 
@@ -1810,6 +1815,9 @@ Examples:
 | Kalorien 2×1 lying on a stack, in front   | Kalorien          | Ansicht, Einstellungen, Ausblenden          |
 Changed 2026-12-16: before, only Tagesbudget, Wochenzielbalance and Schritte showed "Einstellungen"; now every tile with a background does, for the switch "Hintergrund" (D31). Source: Session decision 2026-12-16, not yet confirmed by the user.
 "Ausblenden" looks like the other actions: same colour, not greyed out, not dimmed.
+And: the title row of the menu has an "x" at its end, which closes the menu (D12). Source: User 2026-12-16, phone test ("mach ein x dieser anzeige dass man es wieder schließen kann"; "oben sollte ein x stehen um das menü zu schließen"); Proposal 2026-12-16, user may object (its label for screen readers is "Schließen", as elsewhere in the app). The "x" is not an action of the row and does not count among them.
+And: the arrow between menu and tile is clearly visible, not only a hint at the menu's edge. Source: User 2026-12-16, phone test (the user did not see the arrow on build c18bc1598: "achso da ist ein pfeil, hab ih nicht gesehen").
+The labels of the actions: D33.
 | Action                           | Opens                                                                                     |
 | -------------------------------- | ----------------------------------------------------------------------------------------- |
 | "Ansicht"                        | the tile alone at its size on a darkened page, its views and sizes below it, and "Fertig" |
@@ -1817,7 +1825,7 @@ Changed 2026-12-16: before, only Tagesbudget, Wochenzielbalance and Schritte sho
 | "Stapel erstellen", "Zum Stapel" | the list of D20                                                                           |
 | "Ausblenden"                     | nothing; the tile goes (D19)                                                              |
 Not: buttons on the tiles themselves; actions on any tile but the selected one.
-Phone only: whether frame and corners read like a phone's home screen.
+Phone only: whether frame and corners read like a phone's home screen; whether the arrow is now seen at first glance.
 
 #### D11 – The menu stands on the side of its tile that faces the middle of the page, drawn over the other tiles, which are dimmed
 Source: User 2026-12-15/16 ("das menü wird über die resize ecke gemalt"); User 2026-12-16, after seeing the build on the phone ("die optionen soll über die anderen kacheln gemalt werden. die anderen kacheln etwas abdunkeln damit die ausgewähle kachel und das menü in der vordergrund rutschen wie im bukhe", a focus effect like bokeh); User 2026-12-16, reference shown on his phone, two screens (a phone's home screen: the menu card is translucent and what lies under it shows through blurred; the arrow points at the held tile); User 2026-12-16 ("genau schön in den fokus rutschen und menü über allen kacheln dort wo platz ist zur mitte hin malen"); Session decision 2026-12-16, not yet confirmed by the user (what decides the side: the tile's centre against the middle of the visible page between page header and edit bar; a centre exactly on the middle counts as upper half; dimming only while the menu is open; the "+" tile dimmed; edit bar and page header not dimmed; a menu near the edge of the page stays fully visible).
@@ -1838,20 +1846,24 @@ The arrow always points at the selected tile.
 And: in each case no tile moves; the tiles under the menu stay in their places.
 And: the menu covers no part of its own tile and none of its four resize corners, and it never covers the page header or the edit bar.
 And: the menu card is translucent; the part of the tiles under it shows through blurred, so the menu reads as floating in front.
-And: every other tile is slightly dimmed, so the selected tile and its menu come to the front; the selected tile, its frame and the menu are not dimmed.
+And: every other tile is clearly dimmed, so the selected tile and its menu come to the front; the selected tile, its frame and the menu are not dimmed.
+Changed 2026-12-16: before, "slightly dimmed"; build c18bc1598 laid 35 % of the page colour over the other tiles, which was barely visible on the phone. Now the dimming is darker than that and clearly visible; how much darker is the builder's choice. Source: User 2026-12-16, phone test ("mach die kacheln etwas dunkler im hintergrund").
+And: the menu card casts a shadow on what lies under it, so it reads as floating in front of the tiles. Source: User 2026-12-16, phone test ("mach ruhig 3d schatten rein").
+The project look rule forbids shadows (architecture/widgets-and-ui.md, Look; the list `glowGradientExceptions` in test/architecture/look_rules.dart). The user asks for this shadow on purpose, so the file that draws the menu's shadow gets an entry in that exceptions list, with this criterion and the user's sentence as its reason. Only the menu card gets a shadow; no other part of the dashboard does.
+And: the stack dots (D21) of another tile belong to that tile: where the menu lies over them, the menu is drawn over them too, as over the rest of the tile. Source: D11 (the menu is drawn over the other tiles); Phone test 2026-12-16, session finding (on build c18bc1598 a neighbouring tile's dots showed at the menu's edge).
 And: the "+" tile (D17) is dimmed like the other tiles; the edit bar (D6) and the page header (D3) are not dimmed.
 When: the menu closes (D12).
 Then: no tile moves, and no tile is dimmed any more, also while the tile stays selected.
 | State                                     | Other tiles and "+" tile | Selected tile, frame, menu | Edit bar, page header | A tile moves |
 | ----------------------------------------- | ------------------------ | -------------------------- | --------------------- | ------------ |
-| a tile selected, menu open                | slightly dimmed          | not dimmed                 | not dimmed            | no           |
+| a tile selected, menu open                | clearly dimmed           | not dimmed                 | not dimmed            | no           |
 | a tile selected, menu closed              | not dimmed               | not dimmed (no menu)       | not dimmed            | no           |
 | the menu opens or closes                  | —                        | —                          | —                     | no           |
 And: a tap on a dimmed tile works as in D12: the menu moves to that tile, which is then not dimmed, and the tile it left is dimmed.
 And: for a half-width tile at the left or right edge the menu stays inside the dashboard's width.
 And: when a tile is so tall that the menu does not fit on the visible page on its middle side, the menu stays fully visible; how (scrolling the page, or placing it otherwise) is the builder's choice, as long as it covers no part of its own tile and none of its resize corners.
 Not: a tile moving down or up when the menu opens or closes; the menu drawn under another tile; the menu over the page header or the edit bar.
-Phone only: whether the dimming reads as a focus on the selected tile and its menu; the translucent, blurred look of the menu card (a test checks only on which side the menu stands, that it overlaps the tiles there, and that no tile moves).
+Phone only: whether the dimming is now clearly visible and reads as a focus on the selected tile and its menu; the translucent, blurred look of the menu card and its shadow; whether a neighbouring tile's dots still peek out at the menu's edge (a test checks on which side the menu stands, that it overlaps the tiles there, that no tile moves, that the dimming is stronger than 35 %, and that the menu's file is in the exceptions list).
 
 #### D12 – A tap beside the menu closes it; a tap on another tile moves it there
 Source: User 2026-12-15/16 ("wenn man neben das menü drückt soll das menü verschwinden aber die kachel weiter ausgewählt bleiben"; "wenn man eine andere kachel anklickt dann springt das menü auf diese kachel über"); Accepted 2026-12-16 (the menu closes once the tile is dragged); Prototype only (a tap on the selected tile, a short hold).
@@ -1864,6 +1876,44 @@ Given: edit mode, "Schritte" selected with its menu open.
 | then tap on "Schritte" once more                 | opens on "Schritte"  | Schritte      |
 | hold "Schritte" and move it                      | closes once it moves | Schritte      |
 | hold "Gewicht" briefly without moving            | opens on "Gewicht"   | Gewicht       |
+| tap on the "x" in the menu's title row (D10)     | closes               | Schritte      |
+The row with the "x": source User 2026-12-16, phone test ("oben sollte ein x stehen um das menü zu schließen"); the tile stays selected as with a tap beside the menu. After the "x", a tap on "Schritte" opens its menu again, as in the table.
+
+#### D32 – The menu never stands over a view, sheet or dialog opened from it
+Source: Phone test 2026-12-16, session finding (on build c18bc1598 the menu's action row stood undimmed over the scrim of the opened dialog); D10 (what the actions open).
+Given: edit mode, "Gewicht" selected with its menu open.
+| I tap in the menu  | While it is open, the menu of "Gewicht" … |
+| ------------------ | ----------------------------------------- |
+| "Ansicht"          | is not seen; the view covers it           |
+| "Einstellungen"    | is not seen above the sheet or its scrim  |
+| "Stapel erstellen" | is not seen above the sheet or its scrim  |
+Then: the view or sheet and its darkening lie over the whole dashboard, menu included; no part of the menu (title, "x", arrow, actions) stands above them.
+When: I close the view or sheet.
+Then: "Gewicht" is still selected; whether its menu is open again is not decided here.
+Not: the menu or its action row drawn above a sheet, a dialog, or the darkened page of "Ansicht".
+
+#### D33 – The labels of the menu's actions never touch
+Source: Phone test 2026-12-16, session finding (on build c18bc1598 the four labels nearly touched); D10 (the actions).
+Given: edit mode, "Gewicht" 2×1 selected, so the menu shows four actions: "Ansicht", "Einstellungen", "Stapel erstellen", "Ausblenden"; the same with "Zum Stapel" in place of "Stapel erstellen".
+| Grid width | Text size        | Labels                                  |
+| ---------- | ---------------- | --------------------------------------- |
+| 288 dp     | normal           | no two neighbouring labels touch        |
+| 288 dp     | largest the app allows | no two neighbouring labels touch or overlap |
+| 412 dp     | normal           | no two neighbouring labels touch        |
+Whether a label wraps, shrinks or ends in "…" is the builder's choice.
+Not: a label running into its neighbour or under its neighbour's icon.
+Phone only: whether the row still reads well with large text.
+
+#### D34 – A tile's outline never covers its content
+Source: Phone test 2026-12-16, session finding (on build c18bc1598, in edit mode the outline of "Essensliste" cut into the kcal numbers and units at its right edge); D10 (the thin outline in edit mode).
+Given: edit mode is on.
+| Tile                             | Its outline and, when selected, its frame … |
+| -------------------------------- | ------------------------------------------- |
+| Essensliste, with entries        | lie outside its kcal numbers and units      |
+| any other tile, any view and size | lie outside its text, numbers and symbols  |
+| a tile without background (D31)  | lie outside its content                     |
+Not: the outline or frame drawn over a letter, a number, a unit or a symbol of the tile, or cutting it.
+Phone only: fine edges on the phone.
 
 #### D13 – In edit mode a tap inside a tile only selects it
 Source: Prototype only.
@@ -2028,7 +2078,20 @@ Given: a grid 288 dp wide or wider.
 | "Mahlzeiten", view "Liste" | each meal's name with its kcal number, readable     |
 Not: a letter, a name or a number is dropped or cut off.
 No earlier criterion in this file fixes what these tiles show; "as before this feature" means the content master showed at 4×1.
-Phone only: large text sizes.
+Changed 2026-12-16: the user accepts this proposal, so it is no longer open. On narrow phones (grids 288–328 dp wide) both tiles keep their names and numbers in the lower row; the numbers may be small there. Source: User 2026-12-16, phone test ("nehme ich so hin").
+How the three values of "Zahlen" share the width: D35.
+Phone only: large text sizes; how small the numbers get on a 288 dp grid.
+
+#### D35 – Macros "Zahlen" at 4×1 spreads its three values over the tile's width
+Source: Phone test 2026-12-16, session finding (on build c18bc1598 the three values stood packed at the left and the right third of the tile was empty); D30.
+Given: "Makros" at 4×1 in view "Zahlen".
+Then: E, K and F with their grams stand spread over the whole width of the tile, from its left part to its right part, in this order.
+| Grid width | Values                                             |
+| ---------- | -------------------------------------------------- |
+| 288 dp     | E, K, F spread over the width, none cut off (D30)  |
+| 412 dp     | E, K, F spread over the width                      |
+Not: the three values packed at one side with an empty third of the tile beside them.
+Whether they spread as equal columns or with equal gaps is the builder's choice.
 
 **Group: the tiles' own settings**
 
@@ -2050,33 +2113,41 @@ Then: outside edit mode the week tile takes no room (K3); in edit mode it keeps 
 The same holds for the steps tile with "Schritte im Tagebuch" off.
 
 #### D31 – A tile's background can be switched off
-Source: User 2026-12-16 ("wir brauchen eine option um den hintergrudn abzuschalten vom widget. zum beispiel möchte ich dass wochenasicht keinen rahmen/hintergrund hat und sich der ui anschmiegt, dann setze ich es in den einstellungen"); Session decision 2026-12-16, not yet confirmed by the user (every tile offers it; the label "Hintergrund", on by default; stored per tile with the layout, also for a tile lying on a stack; outline and frame stay in edit mode; "Zurücksetzen" switches every background on; content size and place do not change); Proposal 2026-12-16, user may object (the switch acts at once and the sheet stays open; a tile with nothing to show follows the switch in edit mode); the build (the food list has no background of its own, so it offers no switch).
+Source: User 2026-12-16 ("wir brauchen eine option um den hintergrudn abzuschalten vom widget. zum beispiel möchte ich dass wochenasicht keinen rahmen/hintergrund hat und sich der ui anschmiegt, dann setze ich es in den einstellungen"); Session decision 2026-12-16, not yet confirmed by the user (every tile offers it; the label "Hintergrund", on by default; stored per tile with the layout, also for a tile lying on a stack; outline and frame stay in edit mode; "Zurücksetzen" switches every background on; content size and place do not change, replaced 2026-12-16, see below); Proposal 2026-12-16, user may object (the switch acts at once and the sheet stays open; a tile with nothing to show follows the switch in edit mode); the build (the food list has no background of its own, so it offers no switch).
 Background = the tile's card colour and its border.
 Given: edit mode, "Wochenzielbalance" selected, mode "Anzeigen", with a run.
 When: I tap "Einstellungen".
 Then: its sheet (D27) holds a switch "Hintergrund", switched on.
 When: I switch "Hintergrund" off.
 Then: at once the week tile shows only the strip of day fields (K14) standing directly on the page, without card colour and border; the sheet stays open.
-And: the strip has the same size and the same place inside the tile as with background.
+And: the strip runs from the tile's left edge to its right edge, in line with the page's other content; the inner side padding that only made room for the card's edge is gone.
+Changed 2026-12-16: before, the content kept the same size and place as with background (Session decision 2026-12-16). The user replaced that: with the background off, the tile's content uses the tile's whole width. Source: User 2026-12-16 ("achja, wenn hintergrund deaktivert ist soll die kachel die ganze breite ausnutzen"); Session decision 2026-12-16, not yet confirmed by the user (the height of the tile and of its row do not change; only the side padding goes, the padding at top and bottom stays; in edit mode the outline and frame keep the tile's box).
+| Background | Content of the week tile                        | Height of tile and row | Top and bottom padding |
+| ---------- | ----------------------------------------------- | ---------------------- | ---------------------- |
+| on         | inside the card, with the card's side padding   | as with background     | as with background     |
+| off        | from the tile's left edge to its right edge     | unchanged              | unchanged              |
+The same holds for every tile with the switch: with the background off, its content uses the tile's whole width.
 And: after "Fertig" and after a restart of the app the week tile is still without background.
 | Tile                               | "Hintergrund" in its settings | Default |
 | ---------------------------------- | ----------------------------- | ------- |
 | Wochenzielbalance                  | yes                           | on      |
 | Schritte                           | yes                           | on      |
 | Gewicht, Kalorien, Makros, …       | yes                           | on      |
-| Tagesbudget                        | yes; the gold card is open (D-Q5) | on  |
+| Tagesbudget                        | yes; the gold card keeps its gold without background | on |
 | Essensliste                        | no (it has no background)     | –       |
 Every tile keeps its own switch; in a layout saved before this feature every tile has its background.
 Stacks: given a stack "Schritte" + "Wochenzielbalance", "Wochenzielbalance" in front and selected.
 When: I switch its "Hintergrund" off.
 Then: only "Wochenzielbalance" is without background; when I swipe to "Schritte" it has its background; both stay so after "Fertig" and after a restart.
-Edit mode: a tile without background still has the thin outline of D10, and when selected the frame, so I can find, tap and hold it.
+The switch stays per tile also inside a stack, although a stack of one tile with and one without background looks uneven. Source: Session decision 2026-12-16, not yet confirmed by the user (phone test 2026-12-16).
+Gold card: when "Tagesbudget" reaches its goal and turns into the gold card (holo gold budget card), it keeps its gold also with "Hintergrund" off; the switch takes away only the plain card colour and border. Source: Proposal 2026-12-16, orchestrator decision, user may object (D-Q5 closed).
+Edit mode: a tile without background still has the thin outline of D10, and when selected the frame, so I can find, tap and hold it; outline and frame keep the tile's box, also when its content runs to its edges.
 A tile with nothing to show (D27) in edit mode shows its symbol and name without background when its switch is off.
 When: I tap "Zurücksetzen" (D7).
 Then: every tile has its background again.
 Whether a hidden tile keeps its switch when it is shown again is open (D-Q4).
-Not: the switch changes the tile's size, its view, or the content inside it.
-Phone only: whether a tile without background "sich der UI anschmiegt".
+Not: the switch changes the tile's size, its height, its view, or what its content shows; it changes only the background and the side padding.
+Phone only: whether a tile without background "sich der UI anschmiegt"; whether a mixed stack looks too uneven.
 
 **Group: back key**
 
@@ -2100,6 +2171,9 @@ Open questions for the user (#1061):
 - **D-Q4** (D31): Du schaltest bei „Gewicht" den Hintergrund aus, blendest
   die Kachel aus und holst sie später über „+" zurück. Kommt sie ohne
   Hintergrund zurück? Pick of the criteria step: ja, ohne Hintergrund.
-- **D-Q5** (D31): Die Tagesbudget-Karte wird bei erreichtem Ziel zur
-  Goldkarte. Bleibt das Gold, wenn ihr Hintergrund aus ist? Pick of the
-  criteria step: ja, das Gold bleibt als Belohnung.
+- **D-Q5** (D31): Closed 2026-12-16: the gold card keeps its gold with
+  "Hintergrund" off (D31). Source: Proposal 2026-12-16, orchestrator
+  decision, user may object.
+- The open 4×1 question (D30, macros "Zahlen" and Mahlzeiten "Liste" on
+  288–328 dp grids): Closed 2026-12-16: names and numbers stay, the numbers
+  may be small. Source: User 2026-12-16, phone test ("nehme ich so hin").
