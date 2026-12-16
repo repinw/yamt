@@ -282,13 +282,11 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
               menuKey: _selection.measure.menuKey,
               day: widget.day,
               metrics: metrics,
+              covered: _selection.covered,
+              onCover: _selection.cover,
+              onClose: () => setState(_selection.closeMenu),
               onStack: () => _selection.forgetFront(_selection.id),
-              onHide: (next) {
-                _selection.forgetFront(_selection.id);
-                // The tile that takes the place of a hidden bottom tile
-                // stays selected.
-                if (next != null) _selection.id = next;
-              },
+              onHide: _selection.hidden,
             ),
           ],
         );

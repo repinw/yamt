@@ -87,6 +87,10 @@ const glowGradientExceptions = <String, String>{
   'lib/features/diary/presentation/widgets/diary_steps_card/'
           'diary_steps_card_fire.dart':
       'steps fire at twice the goal is a reward and stays (B2a)',
+  'lib/features/diary/presentation/widgets/diary_dashboard/'
+          'diary_dashboard_menu_shadow.dart':
+      'shadow of the tile menu card (diary CRITERIA D11; user, 2026-12-16: '
+      '"mach ruhig 3d schatten rein")',
 };
 
 /// Emoji, flags, and keycaps; ©, ® and ™ are text symbols and pass.

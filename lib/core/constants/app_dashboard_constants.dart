@@ -1,3 +1,5 @@
+import 'package:yamt/core/constants/app_sizes.dart';
+
 /// Sizes and timings of the diary dashboard grid.
 abstract final class AppDashboard {
   /// Gap between two cells.
@@ -82,8 +84,9 @@ abstract final class AppDashboard {
   /// Width of the menu of the selected tile, at most.
   static const double menuWidth = 340;
 
-  /// Least height of the menu's title row; it grows with the text.
-  static const double menuTitleMinHeight = 38;
+  /// Least height of the menu's title row, the height of the tap area of its
+  /// "x"; it grows with the text.
+  static const double menuTitleMinHeight = AppSizes.minTapTarget;
 
   /// Least height of the menu's row of actions; it grows with the text.
   static const double menuActionMinHeight = 58;
@@ -94,8 +97,8 @@ abstract final class AppDashboard {
   /// Corner radius of the menu.
   static const double menuRadius = 24;
 
-  /// Height of the menu's arrow that points at the tile.
-  static const double menuArrow = 8;
+  /// Height of the menu's arrow that points at the tile; it is twice as wide.
+  static const double menuArrow = 10;
 
   /// Opacity of the menu's card: the tiles under it show through, blurred.
   static const double menuOpacity = 0.78;
@@ -103,9 +106,11 @@ abstract final class AppDashboard {
   /// Blur of what shows through the menu's card.
   static const double menuBlur = 14;
 
-  /// Opacity of the page colour over every tile but the selected one while
-  /// the menu is open, so the selected tile and its menu come to the front.
-  static const double dimOpacity = 0.35;
+  /// Opacity of the scrim over every tile but the selected one while the
+  /// menu is open, so the selected tile and its menu come to the front. A
+  /// scrim darkens a light and a dark page alike and also a tile that has
+  /// no card.
+  static const double dimOpacity = 0.45;
 
   /// Least width of a one-row tile that shows its caption beside the number
   /// when the tile is too low for a caption line below it.
@@ -125,8 +130,27 @@ abstract final class AppDashboard {
   /// Gap between the selected tile's frame and its menu.
   static const double menuGap = 4;
 
-  /// How much lighter than a card the menu is, as the share of ink.
-  static const double menuLift = 0.1;
+  /// How far the menu's title row and its arrow stand out from a card, as
+  /// the share of ink mixed into the card colour; the arrow is drawn in it
+  /// without opacity so that it stands out from the dimmed tiles beside it.
+  static const double menuLift = 0.25;
+
+  /// How far the menu's row of actions stands out from a card, as the share
+  /// of ink mixed into the card colour.
+  static const double menuActionsLift = 0.1;
+
+  /// Opacity of the shadow the menu casts on what lies under it.
+  static const double menuShadowOpacity = 0.35;
+
+  /// Blur of the menu's shadow.
+  static const double menuShadowBlur = 16;
+
+  /// How far the menu's shadow falls down.
+  static const double menuShadowDrop = 6;
+
+  /// How far the menu's shadow reaches past the menu at most; the shadow is
+  /// cut off beyond it.
+  static const double menuShadowReach = 40;
 
   /// Gap between the selected tile and the frame around it.
   static const double frameGap = 6;
@@ -186,6 +210,10 @@ abstract final class AppDashboard {
 
   /// Width of the outline of a tile in edit mode.
   static const double editOutline = 1.5;
+
+  /// How far the outline of a tile whose content runs to its edge lies
+  /// outside the tile, so that it never covers the content.
+  static const double editOutlineReach = 2 * editOutline;
 
   /// Scale of the tile that follows the finger.
   static const double dragLiftScale = 1.04;

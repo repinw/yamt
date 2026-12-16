@@ -41,6 +41,9 @@ abstract final class DiaryTileEditKeys {
   /// The small arrow of the menu that points at its tile.
   static const menuArrow = ValueKey<String>('diary-tile-menu-arrow');
 
+  /// The "x" at the end of the menu's title row; it closes the menu.
+  static const menuClose = ValueKey<String>('diary-tile-menu-close');
+
   /// The dim layer over a tile slot and over the "+" tile while a tile menu
   /// is open.
   static const dim = ValueKey<String>('diary-tile-dim');
