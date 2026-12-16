@@ -3345,6 +3345,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diaryDashboardHideTile => 'Ausblenden';
 
   @override
+  String get diaryDashboardTileBackground => 'Hintergrund';
+
+  @override
   String get diaryDashboardStackCreate => 'Stapel erstellen';
 
   @override
