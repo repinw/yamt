@@ -33,6 +33,7 @@ const payloadOnly = [
   'progress_photos',
   'shopping_list_items',
   'ai_chef_settings',
+  'inventory_settings',
 ];
 // Private collections that also keep the time in plaintext for queries.
 const timed = ['calorie_entries', 'planned_entries'];

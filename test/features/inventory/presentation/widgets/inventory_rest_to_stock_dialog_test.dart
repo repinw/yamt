@@ -4,22 +4,23 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
-import 'package:yamt/core/preferences/app_preferences.dart';
-import 'package:yamt/features/inventory/presentation/controllers/rest_to_stock_question_controller.dart';
+import 'package:yamt/features/inventory/data/rest_to_stock_question_repository.dart';
 import 'package:yamt/features/inventory/presentation/widgets/inventory_rest_to_stock_dialog.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-import '../../../../helpers/memory_app_preferences.dart';
+import '../../../../helpers/fake_rest_to_stock_question_repository.dart';
 
 void main() {
   late ProviderContainer container;
+  late FakeRestToStockQuestionRepository stored;
   bool? answer;
 
   Future<void> pumpAndOpen(WidgetTester tester) async {
     answer = null;
+    stored = FakeRestToStockQuestionRepository();
     container = ProviderContainer(
       overrides: [
-        appPreferencesProvider.overrideWithValue(MemoryAppPreferences()),
+        restToStockQuestionRepositoryProvider.overrideWithValue(stored),
       ],
     );
     addTearDown(container.dispose);
@@ -53,7 +54,7 @@ void main() {
     matching: find.byType(Switch),
   );
 
-  bool askIsOn() => container.read(restToStockQuestionControllerProvider);
+  bool askIsOn() => stored.enabled;
 
   testWidgets('the switch is off when the dialog opens', (tester) async {
     await pumpAndOpen(tester);

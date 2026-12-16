@@ -8,7 +8,6 @@ import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/device/local_notifications.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
-import 'package:yamt/core/preferences/app_preferences.dart';
 import 'package:yamt/core/provider/app_version_provider.dart';
 import 'package:yamt/core/theme/app_themes.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
@@ -16,6 +15,7 @@ import 'package:yamt/features/calories/data/calorie_settings_repository.dart';
 import 'package:yamt/features/health/data/'
     'health_connection_service_provider.dart';
 import 'package:yamt/features/health/domain/health_connection_models.dart';
+import 'package:yamt/features/inventory/data/rest_to_stock_question_repository.dart';
 import 'package:yamt/features/inventory/presentation/widgets/'
     'inventory_rest_to_stock_dialog.dart';
 import 'package:yamt/features/settings/presentation/pages/settings_page.dart';
@@ -24,15 +24,13 @@ import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../test/features/calories/support/fake_calories_repositories.dart';
 import '../../test/helpers/fake_local_notifications.dart';
-import '../../test/helpers/memory_app_preferences.dart';
+import '../../test/helpers/fake_rest_to_stock_question_repository.dart';
 
-const _offKey = 'rest_to_stock_question_off_v1';
-
-List<Override> _overrides(MemoryAppPreferences preferences) {
+List<Override> _overrides(FakeRestToStockQuestionRepository stored) {
   final settingsRepository = FakeCalorieSettingsRepository();
   addTearDown(settingsRepository.dispose);
   return [
-    appPreferencesProvider.overrideWithValue(preferences),
+    restToStockQuestionRepositoryProvider.overrideWithValue(stored),
     localNotificationsProvider.overrideWithValue(FakeLocalNotifications()),
     authStateChangesProvider.overrideWithValue(const AsyncData<User?>(null)),
     appVersionProvider.overrideWithValue(const AsyncData('3.5.0+37')),
@@ -50,23 +48,24 @@ List<Override> _overrides(MemoryAppPreferences preferences) {
   ];
 }
 
-Widget _app(MemoryAppPreferences preferences, Widget home) => ProviderScope(
-  overrides: _overrides(preferences),
-  child: Consumer(
-    builder: (context, ref, _) {
-      final themes = ref.watch(appThemesProvider);
-      return MaterialApp(
-        theme: themes.light,
-        darkTheme: themes.dark,
-        themeMode: themes.mode,
-        locale: const Locale('de'),
-        localizationsDelegates: appLocalizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: home,
-      );
-    },
-  ),
-);
+Widget _app(FakeRestToStockQuestionRepository stored, Widget home) =>
+    ProviderScope(
+      overrides: _overrides(stored),
+      child: Consumer(
+        builder: (context, ref, _) {
+          final themes = ref.watch(appThemesProvider);
+          return MaterialApp(
+            theme: themes.light,
+            darkTheme: themes.dark,
+            themeMode: themes.mode,
+            locale: const Locale('de'),
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: home,
+          );
+        },
+      ),
+    );
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -74,10 +73,8 @@ void main() {
   testWidgets('the settings row turns the rest question off and on again', (
     tester,
   ) async {
-    final preferences = MemoryAppPreferences();
-    await tester.pumpWidget(
-      _app(preferences, const Scaffold(body: SettingsPage())),
-    );
+    final stored = FakeRestToStockQuestionRepository();
+    await tester.pumpWidget(_app(stored, const Scaffold(body: SettingsPage())));
     await tester.pumpAndSettle();
     final tile = find.byKey(SettingsPageKeys.restToStockQuestionTile);
     await tester.ensureVisible(tile);
@@ -85,21 +82,21 @@ void main() {
 
     await tester.tap(tile);
     await tester.pumpAndSettle();
-    expect(preferences.getStringSync(_offKey), '1');
+    expect(stored.enabled, isFalse);
 
     await tester.tap(tile);
     await tester.pumpAndSettle();
-    expect(preferences.getStringSync(_offKey), isNull);
+    expect(stored.enabled, isTrue);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('the dialog switch turns the rest question off for good', (
     tester,
   ) async {
-    final preferences = MemoryAppPreferences();
+    final stored = FakeRestToStockQuestionRepository();
     await tester.pumpWidget(
       _app(
-        preferences,
+        stored,
         Builder(
           builder: (context) => Scaffold(
             body: TextButton(
@@ -130,7 +127,7 @@ void main() {
     await tester.tap(find.byKey(inventoryRestToStockYesKey));
     await tester.pumpAndSettle();
 
-    expect(preferences.getStringSync(_offKey), '1');
+    expect(stored.enabled, isFalse);
     expect(tester.takeException(), isNull);
   });
 }
