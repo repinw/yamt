@@ -8,7 +8,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 
 /// The action bar of the selected tile in edit mode. It hangs on the tile's
 /// bottom edge, half outside, so it covers none of the tile's content:
-/// swap the view, the tile's settings, and last and quieter, hide.
+/// swap the view, the tile's settings, and last, hide.
 class DiaryDashboardTileActions extends StatelessWidget {
   /// Creates the bar of [tile], following [link].
   const new({
@@ -43,7 +43,10 @@ class DiaryDashboardTileActions extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final colors = FoodLabelColors.of(context);
+    // A tile that resizes keeps its bottom end corner free for the grip,
+    // so its bar hangs at the start; `left` is the side the bar sits on.
     final rtl = Directionality.of(context) == TextDirection.rtl;
+    final left = (tile.sizes.length > 1) != rtl;
     final actions = [
       if (onStyle != null)
         _Action(
@@ -66,7 +69,6 @@ class DiaryDashboardTileActions extends StatelessWidget {
         icon: Icons.visibility_off_rounded,
         label: l10n.diaryDashboardHideTile,
         compact: compact,
-        quiet: true,
         onTap: onHide,
       ),
     ];
@@ -76,10 +78,11 @@ class DiaryDashboardTileActions extends StatelessWidget {
       child: CompositedTransformFollower(
         link: link,
         showWhenUnlinked: false,
-        targetAnchor: rtl ? Alignment.bottomLeft : Alignment.bottomRight,
-        followerAnchor: rtl ? Alignment.centerLeft : Alignment.centerRight,
+        targetAnchor: left ? Alignment.bottomLeft : Alignment.bottomRight,
+        // A quarter of the bar lies on the tile, the rest hangs below it.
+        followerAnchor: Alignment(left ? -1 : 1, -0.5),
         offset: Offset(
-          rtl ? AppDashboard.actionBarInset : -AppDashboard.actionBarInset,
+          left ? AppDashboard.actionBarInset : -AppDashboard.actionBarInset,
           0,
         ),
         child: Material(
@@ -113,22 +116,17 @@ class _Action extends StatelessWidget {
     required this.label,
     required this.compact,
     required this.onTap,
-    this.quiet = false,
     super.key,
   });
 
   final IconData icon;
   final String label;
   final bool compact;
-  final bool quiet;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final paper = FoodLabelColors.of(context).paper;
-    final color = quiet
-        ? paper.withValues(alpha: AppDashboard.actionQuietOpacity)
-        : paper;
+    final color = FoodLabelColors.of(context).paper;
     return Semantics(
       button: true,
       label: label,
