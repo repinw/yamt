@@ -48,6 +48,7 @@ void main() {
     DateTime? weekStart,
     bool asksToRaise = false,
     bool motion = false,
+    bool background = true,
   }) async {
     await tester.pumpWidget(
       ProviderScope(
@@ -85,7 +86,11 @@ void main() {
             child: child!,
           ),
           home: Scaffold(
-            body: DiaryStepsCard(day: day ?? today, weekStart: weekStart),
+            body: DiaryStepsCard(
+              day: day ?? today,
+              weekStart: weekStart,
+              background: background,
+            ),
           ),
         ),
       ),
@@ -237,6 +242,35 @@ void main() {
     expect(find.byKey(DiaryStepsCard.emberKey), findsOneWidget);
     expect(find.byKey(DiaryStepsCard.fireKey), findsOneWidget);
     expect(find.byType(DiaryStepsFireLine), findsOneWidget);
+  });
+
+  /// The card colour of the steps card, null when it stands on the page.
+  Color? cardColour(WidgetTester tester) =>
+      (tester
+                  .widget<DecoratedBox>(find.byKey(DiaryStepsCard.cardKey))
+                  .decoration
+              as BoxDecoration)
+          .color;
+
+  testWidgets('D31: without background the card stands on the page, the '
+      'gold of a reached goal keeps its card', (tester) async {
+    await pumpCard(tester, goal: 5000, stepsOf: (_) => 4999);
+    expect(cardColour(tester), isNotNull);
+
+    await pumpCard(tester, goal: 5000, stepsOf: (_) => 4999, background: false);
+    expect(cardColour(tester), isNull);
+
+    await pumpCard(tester, goal: 5000, stepsOf: (_) => 5000, background: false);
+    expect(shines(tester), isTrue);
+    expect(cardColour(tester), isNotNull);
+
+    await pumpCard(
+      tester,
+      goal: 5000,
+      stepsOf: (_) => 10000,
+      background: false,
+    );
+    expect(cardColour(tester), isNotNull);
   });
 
   testWidgets('with motion the fire keeps running and stops with the card', (

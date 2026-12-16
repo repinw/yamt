@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_layout.dart';
+import 'package:yamt/features/diary/domain/diary_dashboard_layout_background.dart';
+import 'package:yamt/features/diary/domain/diary_dashboard_layout_stacks.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_tiles.dart';
 
 const _budget = DiaryTileSpec(
@@ -135,5 +137,111 @@ void main() {
       }),
       throwsA(isA<Exception>()),
     );
+  });
+
+  group('noBackground (D31)', () {
+    final base = DiaryDashboardLayout.initial(_catalog);
+
+    test('every tile has its background by default', () {
+      expect(base.noBackground, isEmpty);
+      expect(base.hasBackground('kcal'), isTrue);
+    });
+
+    test('withBackground takes it off and gives it back', () {
+      final off = base.withBackground('kcal', on: false);
+
+      expect(off.hasBackground('kcal'), isFalse);
+      expect(off.hasBackground('weight'), isTrue);
+      expect(off.noBackground, ['kcal']);
+      expect(off.withBackground('kcal', on: true).noBackground, isEmpty);
+      expect(off.withBackground('kcal', on: true), base);
+    });
+
+    test('taking it off twice lists the tile once', () {
+      final off = base
+          .withBackground('kcal', on: false)
+          .withBackground('kcal', on: false);
+
+      expect(off.noBackground, ['kcal']);
+    });
+
+    test('the layouts differ in equality and hash', () {
+      final off = base.withBackground('kcal', on: false);
+
+      expect(off == base, isFalse);
+      expect(
+        off,
+        DiaryDashboardLayout(
+          tiles: base.tiles,
+          hidden: base.hidden,
+          noBackground: const ['kcal'],
+        ),
+      );
+      expect(
+        off.hashCode,
+        DiaryDashboardLayout(
+          tiles: base.tiles,
+          hidden: base.hidden,
+          noBackground: const ['kcal'],
+        ).hashCode,
+      );
+      expect(off.hashCode == base.hashCode, isFalse);
+    });
+
+    test('json round trip keeps the tiles without background', () {
+      final off = base.withBackground('kcal', on: false);
+
+      expect(off.toJson()['noBackground'], ['kcal']);
+      expect(DiaryDashboardLayout.fromJson(off.toJson()), off);
+    });
+
+    test('a layout saved before the field reads with every background', () {
+      final layout = DiaryDashboardLayout.fromJson(const {
+        'tiles': [
+          {'id': 'kcal', 'size': 's2x1', 'mode': 'number'},
+        ],
+        'hidden': <String>[],
+      });
+
+      expect(layout.noBackground, isEmpty);
+    });
+
+    test('resolve drops ids of tiles that no longer exist and keeps the '
+        'others', () {
+      final saved = DiaryDashboardLayout(
+        tiles: base.tiles,
+        hidden: base.hidden,
+        noBackground: const ['kcal', 'gone', 'kcal'],
+      );
+
+      expect(saved.resolve(_catalog).noBackground, ['kcal']);
+    });
+
+    test('move, hide, show, update and withMode keep it', () {
+      final off = base.withBackground('kcal', on: false);
+
+      expect(off.move('kcal', 0).noBackground, ['kcal']);
+      expect(off.hide('kcal').noBackground, ['kcal']);
+      expect(off.hide('kcal').show(_kcal).noBackground, ['kcal']);
+      expect(off.update(off.tiles[1]).noBackground, ['kcal']);
+      expect(off.withMode('kcal', 'ring').noBackground, ['kcal']);
+    });
+
+    test('it survives a tile that is hidden or stacked', () {
+      final off = base
+          .withBackground('weight', on: false)
+          .withBackground('kcal', on: false);
+
+      final hidden = off.hide('weight');
+      expect(hidden.hasBackground('weight'), isFalse);
+
+      final stacked = off.stackOn('kcal', 'weight', 'sparkline');
+      expect(stacked.noBackground, ['weight', 'kcal']);
+      expect(stacked.unstack('kcal', 'weight').noBackground, [
+        'weight',
+        'kcal',
+      ]);
+      expect(stacked.hideBottom('kcal').noBackground, ['weight', 'kcal']);
+    });
   });
 }
