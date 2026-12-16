@@ -214,12 +214,14 @@ class _EditChrome extends StatelessWidget {
             ),
           ),
         ),
-        // Big and in the middle, never tucked into the corners; they shrink
-        // together on a tile too small for them.
+        // Big, in one row at the bottom end; they shrink together on a
+        // tile too small for them. The resize handle ends the row.
         Positioned.fill(
-          child: Center(
+          child: Align(
+            alignment: AlignmentDirectional.bottomEnd,
             child: FittedBox(
               fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.bottomEnd,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -243,42 +245,40 @@ class _EditChrome extends StatelessWidget {
                       tooltip: l10n.homeSettings,
                       onTap: onSettings,
                     ),
+                  if (tile.sizes.length > 1)
+                    RawGestureDetector(
+                      gestures: {
+                        _GrabRecognizer:
+                            GestureRecognizerFactoryWithHandlers<
+                              _GrabRecognizer
+                            >(
+                              _GrabRecognizer.new,
+                              (r) => r
+                                ..onLongPressStart = ((_) => onResizeStart())
+                                ..onLongPressMoveUpdate = ((d) =>
+                                    onResizeUpdate(d.globalPosition))
+                                ..onLongPressEnd = ((_) => onResizeEnd())
+                                ..onLongPressCancel = onResizeEnd,
+                            ),
+                      },
+                      child: _ActionButton(
+                        key: DiaryDashboardKeys.resize(tile.id),
+                        icon: Icons.open_in_full_rounded,
+                        tooltip: l10n.diaryDashboardResizeTile,
+                        onTap: null,
+                      ),
+                    ),
                 ],
               ),
             ),
           ),
         ),
-        if (tile.sizes.length > 1)
-          PositionedDirectional(
-            bottom: 0,
-            end: 0,
-            child: RawGestureDetector(
-              gestures: {
-                _GrabRecognizer:
-                    GestureRecognizerFactoryWithHandlers<_GrabRecognizer>(
-                      _GrabRecognizer.new,
-                      (r) => r
-                        ..onLongPressStart = ((_) => onResizeStart())
-                        ..onLongPressMoveUpdate = ((d) =>
-                            onResizeUpdate(d.globalPosition))
-                        ..onLongPressEnd = ((_) => onResizeEnd())
-                        ..onLongPressCancel = onResizeEnd,
-                    ),
-              },
-              child: _EditButton(
-                key: DiaryDashboardKeys.resize(tile.id),
-                icon: Icons.open_in_full_rounded,
-                tooltip: l10n.diaryDashboardResizeTile,
-                alignment: AlignmentDirectional.bottomEnd,
-              ),
-            ),
-          ),
       ],
     );
   }
 }
 
-/// A big round button in the middle of a tile in edit mode.
+/// A big round button in the row at the bottom end of a tile in edit mode.
 class _ActionButton extends StatelessWidget {
   const new({
     required this.icon,
