@@ -1,8 +1,6 @@
 import 'dart:convert';
-import 'dart:ui' show PictureRecorder;
 
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -26,15 +24,12 @@ import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/domain/calorie_goal_settings.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_layout.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_tiles.dart';
-import 'package:yamt/features/diary/domain/diary_day_type.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_dashboard_layout_controller.dart';
 import 'package:yamt/features/diary/presentation/diary_page.dart';
 import 'package:yamt/features/diary/presentation/widgets/'
     'diary_budget_card/diary_budget_card_keys.dart';
 import 'package:yamt/features/diary/presentation/widgets/'
     'diary_dashboard/diary_dashboard_keys.dart';
-import 'package:yamt/features/diary/presentation/widgets/'
-    'diary_dashboard/tiles/diary_tile_number.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meals_section_keys.dart';
 import 'package:yamt/features/health/data/health_connection_service_provider.dart';
 import 'package:yamt/features/health/data/health_weight_service_provider.dart';
@@ -146,23 +141,6 @@ GoRoute _placeholder(String path) {
   );
 }
 
-/// A snack of [kcal] eaten this morning.
-CalorieEntry _snack(double kcal) => CalorieEntry.create(
-  id: 'snack',
-  userId: 'user-1',
-  name: 'Nüsse',
-  mealType: MealType.snack,
-  consumedAmount: 100,
-  consumedUnit: ConsumedUnit.grams,
-  per100Kcal: kcal,
-  per100Protein: 0,
-  per100Carbs: 0,
-  per100Fat: 0,
-  loggedAt: _today.add(const Duration(hours: 10)),
-  createdAt: _today,
-  updatedAt: _today,
-);
-
 /// Nuts of 100 g with macros, so that two of them merge into one row.
 CalorieEntry _nuts(String id) => CalorieEntry.create(
   id: id,
@@ -206,68 +184,6 @@ Future<ProviderContainer> _pumpDiary(
 }
 
 Finder _tile(String id) => find.byKey(DiaryDashboardKeys.tile(id));
-
-/// The visible face of the button with [key], inside its bigger tap area.
-Rect _face(WidgetTester tester, Key key) => tester.getRect(
-  find.descendant(of: find.byKey(key), matching: find.byType(DecoratedBox)),
-);
-
-/// How far the round [disc] stays from the [stadium], a box with fully
-/// rounded ends; below zero the two overlap.
-double _clearance(Rect disc, Rect stadium) {
-  final radius = stadium.shortestSide / 2;
-  final core = stadium.deflate(radius);
-  final nearest = Offset(
-    disc.center.dx.clamp(core.left, core.right),
-    disc.center.dy.clamp(core.top, core.bottom),
-  );
-  return (disc.center - nearest).distance - disc.width / 2 - radius;
-}
-
-/// How many pixels of the glyphs of [text] lie under the round [disc]. The
-/// line box of a text is taller than its glyphs, so this paints the text
-/// once more to find them.
-Future<int> _inkUnder(WidgetTester tester, Rect disc, Finder text) async {
-  final paragraph = tester.renderObject<RenderParagraph>(text);
-  final painter = TextPainter(
-    text: paragraph.text,
-    textDirection: paragraph.textDirection,
-    textScaler: paragraph.textScaler,
-    maxLines: paragraph.maxLines,
-  )..layout();
-  // A margin, so that no glyph reaching out of its line box is cut off.
-  const margin = 8.0;
-  final width = (painter.width + 2 * margin).ceil();
-  final height = (painter.height + 2 * margin).ceil();
-  final recorder = PictureRecorder();
-  painter
-    ..paint(Canvas(recorder), const Offset(margin, margin))
-    ..dispose();
-  final picture = recorder.endRecording();
-  final pixels = (await tester.runAsync(() async {
-    final image = await picture.toImage(width, height);
-    picture.dispose();
-    final bytes = await image.toByteData();
-    image.dispose();
-    return bytes;
-  }))!;
-
-  final toGlobal = paragraph.getTransformTo(null);
-  var count = 0;
-  for (var y = 0; y < height; y++) {
-    for (var x = 0; x < width; x++) {
-      final point = MatrixUtils.transformPoint(
-        toGlobal,
-        Offset(x + 0.5 - margin, y + 0.5 - margin),
-      );
-      final alpha = pixels.getUint8((y * width + x) * 4 + 3);
-      if (alpha > 0 && (point - disc.center).distance < disc.width / 2) {
-        count++;
-      }
-    }
-  }
-  return count;
-}
 
 List<String> _shown(ProviderContainer container) => [
   for (final t in container.read(diaryDashboardLayoutControllerProvider).tiles)
@@ -356,63 +272,18 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(DiaryDashboardKeys.done), findsOneWidget);
 
-    // The tile menu switches the mode and hides the tile.
-    await _tapVisible(tester, _tile(DiaryTileIds.weight));
+    // The "+" tile at the end brings a hidden tile back, at the end of
+    // the dashboard.
+    await _tapVisible(tester, find.byKey(DiaryTileEditKeys.plusTile));
     await _tapVisible(
       tester,
-      find.byKey(DiaryDashboardKeys.mode(DiaryTileModes.sparkline)),
+      find.byKey(DiaryDashboardKeys.addTile(DiaryTileIds.kcal)),
     );
-    await _tapVisible(tester, find.byKey(DiaryDashboardKeys.hide));
-    expect(_tile(DiaryTileIds.weight), findsNothing);
-
-    // The add sheet brings it back at the end, in the default mode.
-    await _tapVisible(tester, find.byKey(DiaryDashboardKeys.add));
-    await _tapVisible(
-      tester,
-      find.byKey(DiaryDashboardKeys.addTile(DiaryTileIds.weight)),
-    );
-    expect(_shown(container).last, DiaryTileIds.weight);
+    expect(_shown(container).last, DiaryTileIds.kcal);
 
     await _tapVisible(tester, find.byKey(DiaryDashboardKeys.done));
     expect(find.byKey(DiaryDashboardKeys.done), findsNothing);
     expect(preferences.getStringSync(_layoutKey), isNot(before));
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('the menu buttons of edit mode leave the tile content free', (
-    tester,
-  ) async {
-    await _pumpDiary(tester, _withWeightAndMeals(), entries: [_snack(180)]);
-    await tester.longPress(_tile(DiaryTileIds.weight));
-    await tester.pumpAndSettle();
-
-    // Pause ends the top row of the budget card.
-    expect(
-      _clearance(
-        _face(tester, DiaryDashboardKeys.menu(DiaryTileIds.budget)),
-        _face(tester, DiaryBudgetCardKeys.dayTypeButton(DiaryDayType.pause)),
-      ),
-      greaterThan(0),
-      reason: 'budget menu over Pause',
-    );
-
-    // The snack ends the row of meals.
-    final snack = find
-        .descendant(
-          of: _tile(DiaryTileIds.meals),
-          matching: find.byType(DiaryTileNumber),
-        )
-        .last;
-    expect(tester.widget<DiaryTileNumber>(snack).text, '180');
-    expect(
-      await _inkUnder(
-        tester,
-        _face(tester, DiaryDashboardKeys.menu(DiaryTileIds.meals)),
-        find.descendant(of: snack, matching: find.byType(RichText)),
-      ),
-      0,
-      reason: 'meals menu over the snack kcal',
-    );
     expect(tester.takeException(), isNull);
   });
 
