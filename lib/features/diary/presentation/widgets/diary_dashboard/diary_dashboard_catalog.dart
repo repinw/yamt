@@ -25,6 +25,7 @@ const diaryDashboardCatalog = <DiaryDashboardTile>[
   diaryDayTypeTile,
   diaryMealsTile,
   diaryOverdueTile,
+  diaryEntriesTile,
 ];
 
 /// Finds a tile of the catalog.

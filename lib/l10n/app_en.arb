@@ -2016,6 +2016,10 @@
   "diaryDashboardTileMeals": "Meals",
   "diaryDashboardMealsModeBars": "Bars",
   "diaryDashboardMealsModeList": "List",
+  "diaryDashboardTileEntries": "Food list",
+  "@diaryDashboardTileEntries": {
+    "description": "Name of the diary dashboard tile that shows the day's logged foods grouped by meal (shown in the tile menu and the add sheet)."
+  },
   "diaryDashboardTileOverdue": "Open plans",
   "diaryDashboardOverdueModeCount": "Count",
   "diaryDashboardOverdueModeDays": "Days",

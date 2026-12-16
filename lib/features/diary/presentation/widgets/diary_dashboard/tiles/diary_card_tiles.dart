@@ -6,9 +6,12 @@ import 'package:yamt/features/calories/presentation/widgets/week_balance_menu.da
 import 'package:yamt/features/diary/domain/diary_dashboard_tiles.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_balance_card_provider.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_budget_card_data_provider.dart';
+import 'package:yamt/features/diary/presentation/controllers/diary_dashboard_layout_controller.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_card_menu.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_burn_week_card/diary_balance_card.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_tile.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_meals_section.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_overdue_plans_hint.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_steps_card/diary_steps_card.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_steps_card/diary_steps_card_menu.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_week_card/diary_week_card.dart';
@@ -56,6 +59,18 @@ const diaryStepsTile = DiaryDashboardTile(
   available: _stepsAvailable,
 );
 
+/// The foods of the day as a wide tile.
+const diaryEntriesTile = DiaryDashboardTile(
+  spec: diaryEntriesTileSpec,
+  icon: Icons.restaurant_rounded,
+  label: _entriesLabel,
+  modes: _cardMode,
+  builder: _buildEntries,
+);
+
+String _entriesLabel(AppLocalizations l10n) => l10n.diaryDashboardTileEntries;
+Widget _buildEntries(DiaryTileArgs args) => _EntriesTile(day: args.day);
+
 String _budgetLabel(AppLocalizations l10n) => l10n.diaryDashboardTileBudget;
 String _weekLabel(AppLocalizations l10n) => l10n.weekBalanceTitle;
 String _stepsLabel(AppLocalizations l10n) => l10n.diaryStepsLabel;
@@ -83,6 +98,30 @@ bool _stepsAvailable(WidgetRef ref, DateTime day) {
   }
   final steps = ref.watch(dailyStepsProvider(day));
   return steps.value != null || steps.hasError || steps.isLoading;
+}
+
+class _EntriesTile extends ConsumerWidget {
+  const new({required this.day});
+
+  final DateTime day;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    // The overdue plans tile replaces the hint.
+    final showsOverdueTile = ref.watch(
+      diaryDashboardLayoutControllerProvider.select(
+        (layout) => layout.tiles.any((t) => t.id == DiaryTileIds.overdue),
+      ),
+    );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (!showsOverdueTile) DiaryOverduePlansHint(selectedDay: day),
+        DiaryMealsSection(selectedDay: day),
+      ],
+    );
+  }
 }
 
 class _StepsTile extends ConsumerWidget {

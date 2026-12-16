@@ -3,16 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/core/widgets/app_responsive_viewport.dart';
-import 'package:yamt/features/diary/domain/diary_dashboard_tiles.dart';
-import 'package:yamt/features/diary/presentation/controllers/diary_dashboard_layout_controller.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_day_dashboard_controller.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard.dart';
-import 'package:yamt/features/diary/presentation/widgets/diary_meals_section.dart';
-import 'package:yamt/features/diary/presentation/widgets/diary_overdue_plans_hint.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_page_header.dart';
 
-/// Scrollable content of one diary day: the tile dashboard, steps, header,
-/// and meals.
+/// Scrollable content of one diary day: the header and the tile dashboard.
 class DiaryDayView extends ConsumerWidget {
   /// Creates the view of [day].
   const new({required this.day, required this.weeklyCheckInKey, super.key});
@@ -30,26 +25,20 @@ class DiaryDayView extends ConsumerWidget {
     final dashboardData = ref
         .watch(diaryDayDashboardControllerProvider(day))
         .data;
-    // The overdue plans tile replaces the hint.
-    final showsOverdueTile = ref.watch(
-      diaryDashboardLayoutControllerProvider.select(
-        (layout) => layout.tiles.any((t) => t.id == DiaryTileIds.overdue),
-      ),
-    );
-
     return CustomScrollView(
       scrollCacheExtent: const ScrollCacheExtent.pixels(0),
       slivers: [
         const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
+        // Above the tiles, so the food list tile cannot push it away. Not
+        // in a lazy list: the weekly check-in in the header opens itself.
         SliverPadding(
-          padding: EdgeInsets.fromLTRB(
-            horizontalPagePadding,
-            0,
-            horizontalPagePadding,
-            AppSpacing.xs,
-          ),
+          padding: EdgeInsets.symmetric(horizontal: horizontalPagePadding),
           sliver: SliverToBoxAdapter(
-            child: _NarrowContent(child: DiaryDashboard(day: day)),
+            child: DiaryPageHeader(
+              selectedDay: day,
+              dashboardData: dashboardData,
+              weeklyCheckInKey: weeklyCheckInKey,
+            ),
           ),
         ),
         SliverPadding(
@@ -59,27 +48,8 @@ class DiaryDayView extends ConsumerWidget {
             horizontalPagePadding,
             bottomPagePadding,
           ),
-          sliver: SliverMainAxisGroup(
-            slivers: [
-              // Not in a lazy list: the weekly check-in in the header opens
-              // itself, also while the tiles above push it below the screen.
-              SliverToBoxAdapter(
-                child: DiaryPageHeader(
-                  selectedDay: day,
-                  dashboardData: dashboardData,
-                  weeklyCheckInKey: weeklyCheckInKey,
-                ),
-              ),
-              SliverList.list(
-                children: [
-                  if (!showsOverdueTile)
-                    _NarrowContent(
-                      child: DiaryOverduePlansHint(selectedDay: day),
-                    ),
-                  _NarrowContent(child: DiaryMealsSection(selectedDay: day)),
-                ],
-              ),
-            ],
+          sliver: SliverToBoxAdapter(
+            child: _NarrowContent(child: DiaryDashboard(day: day)),
           ),
         ),
       ],
