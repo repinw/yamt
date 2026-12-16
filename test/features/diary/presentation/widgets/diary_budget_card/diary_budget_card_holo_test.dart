@@ -11,6 +11,7 @@ import 'package:yamt/features/diary/application/diary_burn_week_balance/diary_da
 import 'package:yamt/features/diary/presentation/controllers/diary_holo_preview_controller.dart';
 import 'package:yamt/features/diary/presentation/models/diary_budget_card_data.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_card.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_card_keys.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../../../../helpers/fake_accelerometer.dart';
@@ -33,8 +34,9 @@ DiaryBudgetCardData _data({required double eatenKcal}) => DiaryBudgetCardData(
 
 Future<ProviderContainer> _pump(
   WidgetTester tester,
-  DiaryBudgetCardData data,
-) async {
+  DiaryBudgetCardData data, {
+  bool background = true,
+}) async {
   final container = ProviderContainer(
     overrides: [
       appPreferencesProvider.overrideWithValue(MemoryAppPreferences()),
@@ -56,6 +58,7 @@ Future<ProviderContainer> _pump(
               showDetails: false,
               showEaten: false,
               today: DateTime(2026, 4, 27),
+              background: background,
             ),
           ),
         ),
@@ -106,5 +109,37 @@ void main() {
     toggle();
     await tester.pump();
     expect(_foil(tester), isFalse);
+  });
+
+  Color? cardColour(WidgetTester tester) =>
+      (tester
+                  .widget<DecoratedBox>(find.byKey(DiaryBudgetCardKeys.card))
+                  .decoration
+              as BoxDecoration)
+          .color;
+
+  testWidgets('D31: without background the card stands on the page; the '
+      'gold of a reached target and the debug foil keep their card', (
+    tester,
+  ) async {
+    FakeAccelerometer();
+    final container = await _pump(
+      tester,
+      _data(eatenKcal: 1000),
+      background: false,
+    );
+    expect(cardColour(tester), isNull);
+
+    container.read(diaryHoloPreviewControllerProvider.notifier).toggle();
+    await tester.pump();
+    expect(_foil(tester), isTrue);
+    expect(cardColour(tester), isNotNull);
+
+    await _pump(tester, _data(eatenKcal: 1950), background: false);
+    expect(_foil(tester), isTrue);
+    expect(cardColour(tester), isNotNull);
+
+    await _pump(tester, _data(eatenKcal: 1000));
+    expect(cardColour(tester), isNotNull);
   });
 }

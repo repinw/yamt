@@ -184,4 +184,41 @@ void main() {
     expect(_ids(container), isNot(contains(DiaryTileIds.weight)));
     expect(await controller.reset(), isFalse);
   });
+
+  test('D31: setBackground saves the tiles without background; reset gives '
+      'every tile its background back', () async {
+    final preferences = MemoryAppPreferences();
+    final container = _container(preferences);
+    final controller = _controller(container);
+
+    expect(
+      await controller.setBackground(DiaryTileIds.week, on: false),
+      isTrue,
+    );
+    expect(
+      await controller.setBackground(DiaryTileIds.steps, on: false),
+      isTrue,
+    );
+    expect(await controller.hide(DiaryTileIds.week), isTrue);
+    expect(await controller.show(DiaryTileIds.week), isTrue);
+
+    final saved = DiaryDashboardLayout.fromJson(
+      jsonDecode(preferences.getStringSync(_key)!) as Map<String, dynamic>,
+    );
+    expect(saved.noBackground, [DiaryTileIds.week, DiaryTileIds.steps]);
+    expect(saved, container.read(diaryDashboardLayoutControllerProvider));
+
+    expect(await controller.setBackground(DiaryTileIds.week, on: true), isTrue);
+    expect(
+      container.read(diaryDashboardLayoutControllerProvider).noBackground,
+      [DiaryTileIds.steps],
+    );
+
+    expect(await controller.reset(), isTrue);
+    expect(preferences.getStringSync(_key), isNull);
+    expect(
+      container.read(diaryDashboardLayoutControllerProvider).noBackground,
+      isEmpty,
+    );
+  });
 }
