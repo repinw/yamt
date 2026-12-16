@@ -4506,6 +4506,10 @@
   "@progressPhotosEmptyPastGoal": {
     "description": "Empty state of the photo list when a past goal is selected."
   },
+  "progressPhotoEmptyHint": "No photo",
+  "@progressPhotoEmptyHint": {
+    "description": "Hint in the Before or After photo frame of the progress photo section when the chosen pose has no photo for it."
+  },
   "progressPhotosAdd": "Add photo",
   "progressPhotosAll": "All photos",
   "progressPhotosCompare": "Compare",

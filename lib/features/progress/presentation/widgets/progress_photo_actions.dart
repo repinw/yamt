@@ -20,8 +20,8 @@ class ProgressPhotoActions extends StatelessWidget {
   /// Key of the button that opens the comparison.
   static const compareKey = ValueKey<String>('progress-photos-compare');
 
-  /// Opens the comparison.
-  final VoidCallback onCompare;
+  /// Opens the comparison, or null while it has no two photos to compare.
+  final VoidCallback? onCompare;
 
   /// The add button, or null where no photo can be added.
   final Widget? add;
