@@ -123,23 +123,27 @@ class DiaryDashboardTileActions extends StatelessWidget {
                         children: [
                           if (onStyle != null)
                             _Action(
+                              key: DiaryTileEditKeys.menuView,
                               icon: Icons.swap_horiz_rounded,
                               label: l10n.diaryDashboardModesLabel,
                               onTap: onStyle!,
                             ),
                           if (onSettings != null)
                             _Action(
+                              key: DiaryTileEditKeys.menuSettings,
                               icon: Icons.settings_rounded,
                               label: l10n.homeSettings,
                               onTap: onSettings!,
                             ),
                           if (onStack != null)
                             _Action(
+                              key: DiaryTileEditKeys.menuStack,
                               icon: Icons.add_box_rounded,
                               label: stackLabel,
                               onTap: onStack!,
                             ),
                           _Action(
+                            key: DiaryTileEditKeys.menuHide,
                             icon: Icons.visibility_off_rounded,
                             label: l10n.diaryDashboardHideTile,
                             onTap: onHide,
@@ -159,7 +163,12 @@ class DiaryDashboardTileActions extends StatelessWidget {
 }
 
 class _Action extends StatelessWidget {
-  const new({required this.icon, required this.label, required this.onTap});
+  const new({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    super.key,
+  });
 
   final IconData icon;
   final String label;

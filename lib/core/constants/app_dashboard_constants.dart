@@ -41,6 +41,14 @@ abstract final class AppDashboard {
   /// name or a ring; narrower, they drop out instead of turning unreadable.
   static const double macroValueMinScale = 0.6;
 
+  /// Height of the row of name and grams above a macro bar at text scale 1;
+  /// it grows with the text.
+  static const double macroBarTextHeight = 24;
+
+  /// Height of a macro bar's line in a row too low for its full height: the
+  /// bar with a little air around it.
+  static const double macroBarLowLine = 10.8;
+
   /// Stroke of a large progress ring in a tile.
   static const double ringStroke = 7;
 
@@ -50,6 +58,10 @@ abstract final class AppDashboard {
   /// Least height the number of a tile keeps before a caption shows below
   /// it.
   static const double numberMinHeight = 24;
+
+  /// Least height the number of a tile in a low full-width row keeps before
+  /// its caption drops out.
+  static const double lowNumberMinHeight = 10;
 
   /// Height one caption line takes at text scale 1; it grows with the text.
   static const double captionLineHeight = 18;
@@ -134,8 +146,9 @@ abstract final class AppDashboard {
   /// Room at the bottom of a stacked card for the stack's dots.
   static const double stackDotRoom = 4;
 
-  /// Height of a grid row as a share of the width of a cell: a row is lower
-  /// than a cell is wide, so a tile across the grid is a flat strip.
+  /// Height of a grid row that a full-width tile of one row fills alone, as a
+  /// share of the width of a cell: that tile is a flat strip. Every other row
+  /// is as high as a cell is wide.
   static const double rowAspect = 0.8;
 
   /// Where in the viewport the "+" tile lands after a tile was added: in

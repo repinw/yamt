@@ -77,6 +77,18 @@ abstract final class DiaryTileEditKeys {
   /// The mark of the dot of the front tile.
   static const stackDotMarked = ValueKey<String>('diary-stack-dot-marked');
 
+  /// "Ansicht" in the menu of the selected tile.
+  static const menuView = ValueKey<String>('diary-tile-menu-view');
+
+  /// "Einstellungen" in the menu of the selected tile.
+  static const menuSettings = ValueKey<String>('diary-tile-menu-settings');
+
+  /// "Stapel" (create or add) in the menu of the selected tile.
+  static const menuStack = ValueKey<String>('diary-tile-menu-stack');
+
+  /// "Ausblenden" in the menu of the selected tile.
+  static const menuHide = ValueKey<String>('diary-tile-menu-hide');
+
   /// The edit bar with "Zurücksetzen" and "Fertig".
   static const editBar = ValueKey<String>('diary-edit-bar');
 

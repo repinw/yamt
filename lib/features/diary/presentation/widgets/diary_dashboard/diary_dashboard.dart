@@ -92,11 +92,10 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
   Widget? _grips(DiaryDashboardLayout layout, DiaryDashboardMetrics metrics) {
     final placement = layout.tiles.where((t) => t.id == _selected).firstOrNull;
     final tile = placement == null ? null : widget.tiles.byId(placement.id);
-    final rows = placement?.size.rows;
     if (!ref.read(diaryDashboardEditControllerProvider) ||
         placement == null ||
         tile == null ||
-        rows == null ||
+        placement.size.isWide ||
         tile.sizes.length < 2 ||
         _gestures.liftedId != null) {
       return null;
@@ -104,7 +103,10 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
     return DiaryDashboardTileGrips(
       tileId: tile.id,
       link: _linkOf(tile.id),
-      size: Size(metrics.width(placement.size.columns), metrics.height(rows)),
+      size: Size(
+        metrics.width(placement.size.columns),
+        metrics.heightOf(placement.size),
+      ),
       onResizeStart: (corner) => _gestures.resizeStart(tile.id, corner),
       onResizeUpdate: (global) =>
           _gestures.resizeUpdate(tile, placement, global),
