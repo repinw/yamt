@@ -1673,6 +1673,8 @@
   "diaryDashboardSizeWide": "Ganze Breite",
   "diaryDashboardEdit": "Kacheln anordnen",
   "diaryDashboardTileBudget": "Tagesbudget",
+  "diaryDashboardMainTilesLabel": "Hauptkacheln",
+  "diaryDashboardExtraTilesLabel": "Zusatzkacheln",
   "diaryBalanceLoadFailed": "Balance konnte nicht geladen werden",
   "diaryBalanceEatenLabel": "Gegessen",
   "diaryBalanceLeftLabel": "Übrig",

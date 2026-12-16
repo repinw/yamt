@@ -5596,6 +5596,18 @@ abstract class AppLocalizations {
   /// **'Daily budget'**
   String get diaryDashboardTileBudget;
 
+  /// Section heading in the diary dashboard's add-tile sheet for the main tiles (daily budget, food list).
+  ///
+  /// In en, this message translates to:
+  /// **'Main tiles'**
+  String get diaryDashboardMainTilesLabel;
+
+  /// Section heading in the diary dashboard's add-tile sheet for all other, smaller tiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra tiles'**
+  String get diaryDashboardExtraTilesLabel;
+
   /// No description provided for @diaryBalanceLoadFailed.
   ///
   /// In en, this message translates to:

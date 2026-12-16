@@ -2092,6 +2092,14 @@
   "diaryDashboardSizeWide": "Full width",
   "diaryDashboardEdit": "Arrange tiles",
   "diaryDashboardTileBudget": "Daily budget",
+  "diaryDashboardMainTilesLabel": "Main tiles",
+  "@diaryDashboardMainTilesLabel": {
+    "description": "Section heading in the diary dashboard's add-tile sheet for the main tiles (daily budget, food list)."
+  },
+  "diaryDashboardExtraTilesLabel": "Extra tiles",
+  "@diaryDashboardExtraTilesLabel": {
+    "description": "Section heading in the diary dashboard's add-tile sheet for all other, smaller tiles."
+  },
   "diaryBalanceLoadFailed": "Balance could not be loaded",
   "diaryBalanceEatenLabel": "Eaten",
   "diaryBalanceLeftLabel": "Left",

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/widgets/app_dashboard_sheet.dart';
+import 'package:yamt/core/widgets/app_section_header.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_dashboard_layout_controller.dart';
 import 'package:yamt/features/diary/presentation/diary_dashboard_flow.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_catalog.dart';
@@ -33,6 +34,8 @@ class DiaryDashboardAddSheet extends ConsumerWidget {
       diaryDashboardLayoutControllerProvider.select((l) => l.hidden),
     );
 
+    final hiddenTiles = [for (final id in hidden) ?tiles.byId(id)];
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -41,23 +44,30 @@ class DiaryDashboardAddSheet extends ConsumerWidget {
           icon: Icons.add_rounded,
           label: l10n.diaryDashboardAddTile,
         ),
-        for (final id in hidden)
-          if (tiles.byId(id) case final tile?)
-            ListTile(
-              key: DiaryDashboardKeys.addTile(id),
-              leading: Icon(tile.icon),
-              title: Text(tile.label(l10n)),
-              onTap: () {
-                unawaited(
-                  changeDiaryDashboardFlow(
-                    context,
-                    ref,
-                    (layout) => layout.show(id),
-                  ),
-                );
-                Navigator.of(context).pop();
-              },
-            ),
+        for (final (label, main) in [
+          (l10n.diaryDashboardMainTilesLabel, true),
+          (l10n.diaryDashboardExtraTilesLabel, false),
+        ])
+          if (hiddenTiles.where((t) => t.isMain == main).toList()
+              case final group when group.isNotEmpty) ...[
+            AppSectionHeader(title: label),
+            for (final tile in group)
+              ListTile(
+                key: DiaryDashboardKeys.addTile(tile.id),
+                leading: Icon(tile.icon),
+                title: Text(tile.label(l10n)),
+                onTap: () {
+                  unawaited(
+                    changeDiaryDashboardFlow(
+                      context,
+                      ref,
+                      (layout) => layout.show(tile.id),
+                    ),
+                  );
+                  Navigator.of(context).pop();
+                },
+              ),
+          ],
       ],
     );
   }
