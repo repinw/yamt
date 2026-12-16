@@ -18,6 +18,9 @@ enum DiaryTileSize {
   /// Two by two cells.
   s2x2(2, 2),
 
+  /// Three cells wide, one cell high.
+  s3x1(3, 1),
+
   /// One full-width row.
   s4x1(4, 1),
 
