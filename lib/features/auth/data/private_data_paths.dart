@@ -20,6 +20,7 @@ List<String> privateDataCollections(String uid) {
     '$userPath/calorie_product_overrides',
     '$userPath/$_progressPhotos',
     '$userPath/ai_chef_settings',
+    '$userPath/inventory_settings',
   ];
 }
 
