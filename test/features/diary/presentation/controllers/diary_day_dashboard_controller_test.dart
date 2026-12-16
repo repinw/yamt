@@ -23,6 +23,7 @@ import 'package:yamt/features/calories/data/calorie_settings_repository.dart';
 import 'package:yamt/features/calories/data/planned_entry_repository.dart';
 import 'package:yamt/features/calories/domain/burn_week_run_state.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
+import 'package:yamt/features/calories/domain/calorie_goal_history_entry.dart';
 import 'package:yamt/features/calories/domain/calorie_goal_settings.dart';
 import 'package:yamt/features/diary/data/diary_day_dashboard_cache_repository.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_day_dashboard_controller.dart';
@@ -645,6 +646,65 @@ void main() {
     expect(failed.error, same(budgetError));
     expect(failed.data, isNull);
   });
+
+  test(
+    'a goal that starts beyond the shown days reaches the dashboard',
+    () async {
+      final logRepository = FakeCalorieLogRepository();
+      addTearDown(logRepository.dispose);
+      final settingsRepository = FakeCalorieSettingsRepository(
+        initialSettings: CalorieGoalSettings.single(
+          dailyKcalGoal: 2000,
+          calculatorProfile: null,
+          effectiveDate: DateTime(2026, 5),
+        ),
+      );
+      final container = _dashboardContainer(
+        preferences: MemoryAppPreferences(),
+        logRepository: logRepository,
+        selectedDay: selectedDay,
+        settingsRepository: settingsRepository,
+        calendarNow: () => selectedDay.add(const Duration(hours: 12)),
+      );
+      addTearDown(container.dispose);
+      final provider = diaryDayDashboardControllerProvider(selectedDay);
+      final subscription = container.listen(provider, (_, _) {});
+      addTearDown(subscription.close);
+      final initial = await _waitForDashboardRefresh(container, selectedDay);
+      expect(initial.data?.weekOverview.nextGoalStartDate, isNull);
+
+      // Twenty days ahead: no goal, training or pause signature of the days
+      // around the selected day changes, but the overview names the start.
+      final start = addLocalDays(selectedDay, 20);
+      await container
+          .read(calorieGoalControllerProvider.notifier)
+          .updateSettings(
+            (settings) => settings.copyWith(
+              goalHistory: [
+                ...settings.goalHistory,
+                CalorieGoalHistoryEntry(
+                  dailyKcalGoal: 1800,
+                  calculatorProfile: null,
+                  effectiveDate: start,
+                  changedAt: selectedDay,
+                ),
+              ],
+            ),
+          );
+      for (var i = 0; i < 40; i++) {
+        if (container.read(provider).data?.weekOverview.nextGoalStartDate !=
+            null) {
+          break;
+        }
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      }
+
+      expect(
+        container.read(provider).data?.weekOverview.nextGoalStartDate,
+        start,
+      );
+    },
+  );
 }
 
 ProviderContainer _dashboardContainer({

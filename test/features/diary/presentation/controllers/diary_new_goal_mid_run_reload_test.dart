@@ -2,10 +2,10 @@
 // the diary is open starts a new run at once, on the shown day and on a day
 // of the old run that was loaded before.
 //
-// `diaryDashboardGoalSignatures` compares only goal kcal, training and pause
-// days, so a new goal with the same kcal changes no signature. These tests
-// check that the diary still shows the new run then, and that a day of the
-// old run loaded before the new goal does not keep its seven fields.
+// A new goal with the same kcal changes no goal kcal, training or pause day.
+// These tests check that the diary still shows the new run then, and that a
+// day of the old run loaded before the new goal does not keep its seven
+// fields.
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../acceptance/acceptance_harness.dart';
