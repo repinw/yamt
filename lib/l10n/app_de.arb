@@ -1656,6 +1656,7 @@
   "diaryDashboardModeToggle": "Knöpfe",
   "diaryDayTypeTileSemantics": "{type}, tippen wechselt Training",
   "diaryDashboardHideTile": "Ausblenden",
+  "diaryDashboardTileBackground": "Hintergrund",
   "diaryDashboardStackCreate": "Stapel erstellen",
   "diaryDashboardStackAdd": "Zum Stapel",
   "diaryDashboardModesLabel": "Ansicht",

@@ -5494,6 +5494,12 @@ abstract class AppLocalizations {
   /// **'Hide'**
   String get diaryDashboardHideTile;
 
+  /// Label of a switch in a diary dashboard tile's settings sheet. Turning it off removes the tile's card background and border.
+  ///
+  /// In en, this message translates to:
+  /// **'Background'**
+  String get diaryDashboardTileBackground;
+
   /// Menu action of a selected diary dashboard tile in edit mode. Lays a second tile on top of this one so the user can swipe between them.
   ///
   /// In en, this message translates to:
