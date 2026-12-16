@@ -38,11 +38,14 @@ class DiaryDashboardAddSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
+    final host = stackOn;
+    // A stack also takes tiles the dashboard shows.
     final hidden = ref.watch(
-      diaryDashboardLayoutControllerProvider.select((l) => l.hidden),
+      diaryDashboardLayoutControllerProvider.select(
+        (l) => host == null ? l.hidden : l.stackable(host.id),
+      ),
     );
 
-    final host = stackOn;
     final hiddenTiles = [
       for (final id in hidden)
         if (tiles.byId(id) case final tile?
