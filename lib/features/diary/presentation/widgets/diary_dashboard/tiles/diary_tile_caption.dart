@@ -14,6 +14,7 @@ class DiaryTileCaption extends StatelessWidget {
     this.color,
     this.wholeOnly = false,
     this.semanticsLabel,
+    this.mainAxisAlignment = MainAxisAlignment.start,
     super.key,
   });
 
@@ -31,6 +32,9 @@ class DiaryTileCaption extends StatelessWidget {
   /// What a screen reader says instead of [text], for a short form of it.
   final String? semanticsLabel;
 
+  /// Where icon and text stand in the tile's width.
+  final MainAxisAlignment mainAxisAlignment;
+
   /// Color of icon and text; muted by default.
   final Color? color;
 
@@ -46,6 +50,7 @@ class DiaryTileCaption extends StatelessWidget {
     Widget row(bool showText) => !showText && icon == null
         ? Semantics(label: text, child: const SizedBox.shrink())
         : Row(
+            mainAxisAlignment: mainAxisAlignment,
             spacing: AppDashboard.captionGap,
             children: [
               if (icon case final icon?)
