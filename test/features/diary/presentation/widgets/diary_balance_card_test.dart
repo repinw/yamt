@@ -43,6 +43,7 @@ import 'package:yamt/features/diary/presentation/widgets/'
     'diary_week_card/diary_week_card.dart';
 import 'package:yamt/features/diary/presentation/widgets/'
     'diary_week_card/diary_week_card_keys.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_card_menu.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../../../helpers/auth_user_data_key_session.dart';
@@ -513,12 +514,13 @@ void main() {
   group('pace marker', () {
     final marker = find.byKey(DiaryBudgetLine.paceKey);
 
-    testWidgets('a long press on the card opens its menu', (tester) async {
+    testWidgets('the card menu opens with the pace switch in it', (
+      tester,
+    ) async {
       await _pumpToday(tester);
       expect(find.byKey(DiaryBudgetCardKeys.menu), findsNothing);
 
-      await tester.longPress(find.byKey(DiaryBudgetCardKeys.card));
-      await tester.pumpAndSettle();
+      await _openBudgetMenu(tester);
 
       expect(find.byKey(DiaryBudgetCardKeys.menu), findsOneWidget);
       expect(find.byKey(DiaryBudgetCardKeys.paceSwitch), findsOneWidget);
@@ -645,8 +647,7 @@ void main() {
         tester.element(find.byType(DiaryBalanceCard)),
       ).read(appPreferencesProvider);
 
-      await tester.longPress(find.byKey(DiaryBudgetCardKeys.card));
-      await tester.pumpAndSettle();
+      await _openBudgetMenu(tester);
       await tester.tap(find.byKey(DiaryBudgetCardKeys.paceSwitch));
       await tester.pumpAndSettle();
 
@@ -657,8 +658,7 @@ void main() {
       expect(find.byKey(DiaryBudgetCardKeys.menu), findsNothing);
       expect(marker, findsOneWidget);
 
-      await tester.longPress(find.byKey(DiaryBudgetCardKeys.card));
-      await tester.pumpAndSettle();
+      await _openBudgetMenu(tester);
       await tester.tap(find.byKey(DiaryBudgetCardKeys.paceSwitch));
       await tester.pumpAndSettle();
 
@@ -870,6 +870,17 @@ class _FakeBurnWeekRunController extends BurnWeekRunController {
 class _MockFirebaseAuth extends Mock implements FirebaseAuth;
 
 /// Today, 2026-04-27 at noon, with 800 kcal eaten of 2,000.
+/// Opens the card's menu as "Einstellungen" of its tile menu does (D27).
+Future<void> _openBudgetMenu(WidgetTester tester) async {
+  unawaited(
+    showDiaryBudgetCardMenu(
+      tester.element(find.byKey(DiaryBudgetCardKeys.card)),
+      targetKcal: 2000,
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
 Future<void> _pumpToday(
   WidgetTester tester, {
   bool showDetails = false,

@@ -432,9 +432,10 @@ void main() {
     expect(find.byKey(DiaryWeeklyCheckInCardKeys.hintCard), findsNothing);
     expect(find.byKey(DiaryWeeklyCheckInSheetKeys.sheet), findsNothing);
 
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, -200));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(DiaryWeeklyCheckInCardKeys.showAgainButton));
+    await _tapDiaryCardAction(
+      tester,
+      find.byKey(DiaryWeeklyCheckInCardKeys.showAgainButton),
+    );
     await _pumpFrames(tester);
 
     expect(find.byKey(DiaryWeeklyCheckInSheetKeys.sheet), findsOneWidget);
@@ -1614,12 +1615,9 @@ CalorieWeekOverview _dashboardWeekOverviewForPageTest({
 }
 
 Future<void> _tapDiaryCardAction(WidgetTester tester, Finder finder) async {
-  await tester.ensureVisible(finder);
-  await tester.pump();
-  if (finder.hitTestable().evaluate().isEmpty) {
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, -120));
-    await tester.pump();
-  }
+  // The page is long: bring the card to the middle, below the pinned header.
+  await Scrollable.ensureVisible(tester.element(finder), alignment: 0.5);
+  await tester.pumpAndSettle();
   await tester.tap(finder.hitTestable());
 }
 
