@@ -9,7 +9,6 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/app_fonts.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/utils/app_spring_curve.dart';
-import 'package:yamt/core/widgets/app_haptic_feedback.dart';
 import 'package:yamt/core/widgets/holo_foil_card.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_holo_preview_controller.dart';
 import 'package:yamt/features/diary/presentation/models/diary_budget_card_data.dart';
@@ -27,8 +26,8 @@ import 'package:yamt/l10n/app_localizations.dart';
 
 /// The diary's daily budget: the kcal left next to the macros, the toggles
 /// for the view and the day type, and with details the ledger and the day
-/// types of the run week. The last row holds "Nach Plan" and "Details". A
-/// long press opens the card's menu.
+/// types of the run week. The last row holds "Nach Plan" and "Details". Its
+/// menu opens from the tile menu of the dashboard.
 class DiaryBudgetCard extends StatelessWidget {
   /// Creates the card.
   const new({
@@ -65,11 +64,7 @@ class DiaryBudgetCard extends StatelessWidget {
           label: AppLocalizations.of(context)!.diaryBudgetMenuOpen,
         ): openMenu,
       },
-      child: GestureDetector(
-        onLongPress: () {
-          AppHapticFeedback.mediumImpact();
-          openMenu();
-        },
+      child: KeyedSubtree(
         // Hitting the target turns the card into a holo trophy.
         child: Consumer(
           builder: (context, ref, child) => HoloFoilCard(

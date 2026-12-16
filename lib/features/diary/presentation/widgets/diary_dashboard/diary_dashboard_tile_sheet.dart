@@ -16,15 +16,22 @@ import 'package:yamt/l10n/app_localizations.dart';
 Future<void> showDiaryDashboardTileSheet(
   BuildContext context,
   DiaryDashboardTile tile,
-) => showAppDashboardSheet(context, (_) => DiaryDashboardTileSheet(tile: tile));
+  DateTime day,
+) => showAppDashboardSheet(
+  context,
+  (_) => DiaryDashboardTileSheet(tile: tile, day: day),
+);
 
 /// Content of the menu of one tile.
 class DiaryDashboardTileSheet extends ConsumerWidget {
   /// Creates the menu of [tile].
-  const new({required this.tile, super.key});
+  const new({required this.tile, required this.day, super.key});
 
   /// The tile.
   final DiaryDashboardTile tile;
+
+  /// Normalized diary day the tile's own settings are for.
+  final DateTime day;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -90,6 +97,10 @@ class DiaryDashboardTileSheet extends ConsumerWidget {
             ],
           ),
         ],
+        if (tile.settings case final settings?)
+          settings(
+            DiaryTileArgs(day: day, size: placement.size, mode: placement.mode),
+          ),
         OutlinedButton.icon(
           key: DiaryDashboardKeys.hide,
           onPressed: () {

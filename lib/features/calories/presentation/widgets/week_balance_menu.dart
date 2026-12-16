@@ -14,13 +14,19 @@ Future<void> showWeekBalanceMenu(
   bool showChangeLater = true,
 }) => showAppDashboardSheet(
   context,
-  (_) => _WeekBalanceMenu(showChangeLater: showChangeLater),
+  (_) => WeekBalanceMenu(showChangeLater: showChangeLater),
 );
 
-class _WeekBalanceMenu extends StatelessWidget {
-  const new({required this.showChangeLater});
+/// Content of the week balance menu.
+class WeekBalanceMenu extends StatelessWidget {
+  /// Creates the menu.
+  const new({this.showChangeLater = true, this.showHeading = true, super.key});
 
+  /// Whether the line that names the settings shows.
   final bool showChangeLater;
+
+  /// Whether the heading shows; a tile menu brings its own.
+  final bool showHeading;
 
   @override
   Widget build(BuildContext context) {
@@ -32,10 +38,11 @@ class _WeekBalanceMenu extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.md,
       children: [
-        AppDashboardSheetHeading(
-          icon: Icons.calendar_month_rounded,
-          label: l10n.weekBalanceTitle,
-        ),
+        if (showHeading)
+          AppDashboardSheetHeading(
+            icon: Icons.calendar_month_rounded,
+            label: l10n.weekBalanceTitle,
+          ),
         WeekBalanceModeChoice(
           onPicked: () {
             // A second pick while the sheet leaves must not pop the page

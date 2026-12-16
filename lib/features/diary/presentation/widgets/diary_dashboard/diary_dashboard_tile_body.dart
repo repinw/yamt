@@ -1,12 +1,14 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_dashboard_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_layout.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_tile.dart';
+import 'package:yamt/l10n/app_localizations.dart';
 
 /// The visible tile: the card frame around a tile of fixed size, or a wide
 /// tile as it builds itself.
-class DiaryDashboardTileBody extends StatelessWidget {
+class DiaryDashboardTileBody extends ConsumerWidget {
   /// Creates the body of [tile] at [placement].
   const new({
     required this.tile,
@@ -25,7 +27,33 @@ class DiaryDashboardTileBody extends StatelessWidget {
   final DateTime day;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Only edit mode shows a tile with nothing to show: by its name.
+    if (!(tile.available?.call(ref, day) ?? true)) {
+      final colors = FoodLabelColors.of(context);
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          color: colors.card,
+          borderRadius: BorderRadius.circular(AppDashboard.tileRadius),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(AppDashboard.tilePadding * 2),
+          child: Row(
+            spacing: AppDashboard.gap,
+            children: [
+              Icon(tile.icon, color: colors.muted),
+              Expanded(
+                child: Text(
+                  tile.label(AppLocalizations.of(context)!),
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(color: colors.muted),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     final content = tile.builder(
       DiaryTileArgs(day: day, size: placement.size, mode: placement.mode),
     );

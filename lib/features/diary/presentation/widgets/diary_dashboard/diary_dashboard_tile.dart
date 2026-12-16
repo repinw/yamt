@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_layout.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -40,7 +41,8 @@ class DiaryTileMode {
 /// exact size of its cells; [builder] fills the inside and must look right
 /// at every size and every mode of [spec]: a small size shows less, never
 /// squeezed text. A wide tile brings its own frame and sets its own height.
-/// Taps inside work as usual; a long press belongs to the grid.
+/// Taps inside work as usual; a long press belongs to the grid, and the
+/// tile's settings open from the tile menu ([settings]).
 @immutable
 class DiaryDashboardTile {
   /// Creates the tile of [spec].
@@ -50,6 +52,8 @@ class DiaryDashboardTile {
     required this.label,
     required this.modes,
     required this.builder,
+    this.settings,
+    this.available,
   });
 
   /// What the layout knows of the tile: its id, sizes and modes.
@@ -66,6 +70,15 @@ class DiaryDashboardTile {
 
   /// Builds the inside of the tile.
   final Widget Function(DiaryTileArgs args) builder;
+
+  /// The tile's own settings, shown in the tile menu; null when it has
+  /// none.
+  final Widget Function(DiaryTileArgs args)? settings;
+
+  /// Whether the tile has something to show on a day; null when it always
+  /// has. A tile without anything to show leaves no gap, and in edit mode it
+  /// shows its name, so its menu stays in reach.
+  final bool Function(WidgetRef ref, DateTime day)? available;
 
   /// Stable id, saved in the layout.
   String get id => spec.id;

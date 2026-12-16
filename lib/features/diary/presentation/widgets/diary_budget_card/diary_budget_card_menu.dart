@@ -28,7 +28,10 @@ Future<void> showDiaryBudgetCardMenu(
 /// every macro shows its color, the one choice for every design.
 class DiaryBudgetCardMenu extends ConsumerWidget {
   /// Creates the menu.
-  const new({required this.targetKcal, super.key});
+  const new({required this.targetKcal, this.showHeading = true, super.key});
+
+  /// Whether the heading shows; a tile menu brings its own.
+  final bool showHeading;
 
   /// The day's kcal target the split shows in kcal.
   final double targetKcal;
@@ -45,10 +48,11 @@ class DiaryBudgetCardMenu extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.md,
       children: [
-        AppDashboardSheetHeading(
-          icon: Icons.donut_large_rounded,
-          label: l10n.diaryBudgetMenuTitle,
-        ),
+        if (showHeading)
+          AppDashboardSheetHeading(
+            icon: Icons.donut_large_rounded,
+            label: l10n.diaryBudgetMenuTitle,
+          ),
         AppSwitchListTile(
           key: DiaryBudgetCardKeys.paceSwitch,
           contentPadding: EdgeInsets.zero,

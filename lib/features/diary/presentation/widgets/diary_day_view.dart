@@ -4,15 +4,12 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/core/widgets/app_responsive_viewport.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_tiles.dart';
-import 'package:yamt/features/diary/presentation/controllers/diary_balance_card_provider.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_dashboard_layout_controller.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_day_dashboard_controller.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meals_section.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_overdue_plans_hint.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_page_header.dart';
-import 'package:yamt/features/diary/presentation/widgets/diary_steps_card/diary_steps_card.dart';
-import 'package:yamt/features/diary/presentation/widgets/diary_week_card/diary_week_card.dart';
 
 /// Scrollable content of one diary day: the tile dashboard, steps, header,
 /// and meals.
@@ -64,17 +61,6 @@ class DiaryDayView extends ConsumerWidget {
           ),
           sliver: SliverMainAxisGroup(
             slivers: [
-              SliverList.list(
-                children: [
-                  _NarrowContent(child: DiaryWeekCard(day: day)),
-                  _NarrowContent(
-                    child: DiaryStepsCard(
-                      day: day,
-                      weekStart: ref.watch(diaryRunWeekStartProvider(day)),
-                    ),
-                  ),
-                ],
-              ),
               // Not in a lazy list: the weekly check-in in the header opens
               // itself, also while the tiles above push it below the screen.
               SliverToBoxAdapter(
