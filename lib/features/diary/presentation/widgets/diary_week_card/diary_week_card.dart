@@ -32,7 +32,7 @@ class DiaryWeekCard extends ConsumerWidget {
   final DateTime day;
 
   /// Whether the card has its card colour; off, the strip stands on the page
-  /// in the same place.
+  /// and uses the whole width, at the same height.
   final bool background;
 
   @override
@@ -62,7 +62,10 @@ class DiaryWeekCard extends ConsumerWidget {
           borderRadius: BorderRadius.circular(AppWeekCard.radius),
         ),
         child: Padding(
-          padding: AppInsets.card,
+          // Without a card the strip uses the whole width.
+          padding: background
+              ? AppInsets.card
+              : const EdgeInsets.symmetric(vertical: AppSpacing.xl),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: AppWeekCard.fieldGap,

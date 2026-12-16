@@ -1,3 +1,4 @@
+import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_sizes.dart';
 
@@ -130,6 +131,22 @@ abstract final class AppBudgetCard {
 
   /// Check icon of a toggle chip that is on.
   static const double chipIcon = 15;
+
+  /// Padding of the card: the toggle row's last tap area reaches into the end
+  /// padding.
+  static const EdgeInsetsDirectional cardInsets =
+      EdgeInsetsDirectional.fromSTEB(
+        padding,
+        topPadding,
+        padding - dayTypeHitOverhang,
+        bottomPadding,
+      );
+
+  /// Padding of the content without a card: it uses the whole width.
+  static const EdgeInsetsDirectional bareInsets = EdgeInsetsDirectional.only(
+    top: topPadding,
+    bottom: bottomPadding,
+  );
 
   /// Edge length of a day type button and a day in the week strip.
   static const double dayButton = 36;

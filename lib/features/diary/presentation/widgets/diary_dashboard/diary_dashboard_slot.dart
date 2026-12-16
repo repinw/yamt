@@ -1,9 +1,12 @@
 import 'package:flutter/gestures.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_dashboard_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_layout.dart';
+import 'package:yamt/features/diary/domain/diary_dashboard_layout_background.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_layout_stacks.dart';
+import 'package:yamt/features/diary/presentation/controllers/diary_dashboard_layout_controller.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_dim.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_frame.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_keys.dart';
@@ -148,6 +151,7 @@ class DiaryDashboardSlot extends StatelessWidget {
           (false, false) => body,
           (false, true) => _EditChrome(
             wide: placement.size.isWide,
+            tile: pages.firstWhere((p) => p.id == front, orElse: () => tile),
             selected: selected,
             dimmed: dimmed,
             resizable: placement.stackSizes.length > 1,
@@ -198,9 +202,13 @@ class _Gap extends StatelessWidget {
 }
 
 /// The outline of a tile in edit mode, and the frame of the selected one.
-class _EditChrome extends StatelessWidget {
+/// A tile whose content runs to its edge, the food list or a tile without
+/// background, gets its outline a little outside its box, so the outline
+/// never covers the content (D34).
+class _EditChrome extends ConsumerWidget {
   const new({
     required this.wide,
+    required this.tile,
     required this.selected,
     required this.dimmed,
     required this.resizable,
@@ -208,25 +216,42 @@ class _EditChrome extends StatelessWidget {
   });
 
   final bool wide;
+
+  /// The tile in front.
+  final DiaryDashboardTile tile;
   final bool selected;
   final bool dimmed;
   final bool resizable;
   final Widget child;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final colors = FoodLabelColors.of(context);
+    final background = ref.watch(
+      diaryDashboardLayoutControllerProvider.select(
+        (layout) => layout.hasBackground(tile.id),
+      ),
+    );
+    final reach = tile.hasBackground && background
+        ? 0.0
+        : AppDashboard.editOutlineReach;
     return Stack(
       fit: wide ? StackFit.loose : StackFit.expand,
       clipBehavior: Clip.none,
       children: [
         child,
-        Positioned.fill(
+        Positioned(
+          left: -reach,
+          top: -reach,
+          right: -reach,
+          bottom: -reach,
           child: IgnorePointer(
             child: DecoratedBox(
               key: DiaryTileEditKeys.outline,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(AppDashboard.tileRadius),
+                borderRadius: BorderRadius.circular(
+                  AppDashboard.tileRadius + reach,
+                ),
                 border: Border.all(
                   color: colors.rule,
                   width: AppDashboard.editOutline,
