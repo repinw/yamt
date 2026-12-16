@@ -31,6 +31,14 @@ void main() {
       expectLastAboveBar(tester);
     });
 
+    testWidgets('K16: ${tab.name}, scrolled to the end, no fade of the bar '
+        'lies over the last element', (tester) async {
+      await _pump(tester, tab);
+      await scrollToEnd(tester);
+
+      expectLastAboveFade(tester);
+    });
+
     for (final scale in textScales.where((scale) => scale > 1)) {
       testWidgets('K17: ${tab.name} at system font $scale, the last element '
           'stands above the bar', (tester) async {
@@ -66,4 +74,26 @@ void main() {
     expect(heute, findsOneWidget);
     expect(tester.getRect(heute).bottom, lessThan(barTop(tester)));
   });
+
+  for (final inset in [0.0, 48.0]) {
+    testWidgets('K16: Vorrat history with $inset px system navigation, '
+        'scrolled to the end, the last event stands above the bar', (
+      tester,
+    ) async {
+      await pumpHomeShell(
+        tester,
+        tab: AcceptanceTab.vorrat,
+        size: phoneSize,
+        activityEvents: activityEventsOf(40),
+        bottomInset: inset,
+      );
+      await tapAndSettle(tester, headerTool('Verlauf'));
+      expect(find.textContaining('Ding 0'), findsWidgets);
+      await scrollToEnd(tester);
+
+      expect(find.textContaining('Ding 39'), findsWidgets);
+      expectLastAboveBar(tester);
+      expectLastAboveFade(tester);
+    });
+  }
 }

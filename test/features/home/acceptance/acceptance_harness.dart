@@ -22,10 +22,13 @@ import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/domain/calorie_goal_settings.dart';
 import 'package:yamt/features/diary/presentation/diary_calendar_controller.dart';
 import 'package:yamt/features/health/data/progress_photo_repository.dart';
+import 'package:yamt/features/inventory/data/'
+    'inventory_activity_event_repository.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_repository.dart';
 import 'package:yamt/features/inventory/data/'
     'prepared_meal_template_repository.dart';
+import 'package:yamt/features/inventory/domain/inventory_activity_event.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/recipes/data/cook_run_repository.dart';
 import 'package:yamt/features/scanner/data/receipt_ai_repository.dart';
@@ -99,6 +102,50 @@ List<CalorieEntry> overduePlans() {
 
 class _MockFirebaseAuth extends Mock implements FirebaseAuth;
 
+/// Content files whose rows overflow with the wide test font.
+const _testFontOverflowFiles = [
+  'diary_budget_view_switch.dart',
+  'diary_food_row.dart',
+  'diary_meal_group.dart',
+  'progress_week_budget.dart',
+];
+
+class _FakeActivityEvents implements InventoryActivityEventRepository {
+  const new(this.events);
+
+  final List<InventoryActivityEvent> events;
+
+  @override
+  Stream<List<InventoryActivityEvent>> watchRecent({int limit = 0}) async* {
+    yield events;
+  }
+
+  @override
+  Future<bool> appendAll(List<InventoryActivityEvent> events) async => true;
+}
+
+/// [count] consumed-item events of the Vorrat history, newest first.
+List<InventoryActivityEvent> activityEventsOf(int count) {
+  return [
+    for (var i = 0; i < count; i += 1)
+      InventoryActivityEvent(
+        id: 'event-$i',
+        type: InventoryActivityEventType.itemConsumed,
+        actorUserId: 'user-1',
+        actorDisplayName: 'Alex',
+        happenedAt: DateTime(2026, 11, 18, 12).subtract(Duration(hours: i)),
+        itemId: 'item-$i',
+        itemName: 'Ding $i',
+        amount: 1,
+        amountScale: 1,
+        beforeQuantity: 2,
+        afterQuantity: 1,
+        beforeCurrentAmount: 0,
+        afterCurrentAmount: 0,
+      ),
+  ];
+}
+
 /// An entry of the shopping list; open unless [done].
 ShoppingListItem shoppingItem(
   String id, {
@@ -157,6 +204,7 @@ Future<HomeShellHarness> pumpHomeShell(
   bool emptyVorrat = false,
   int vorratFoods = 1,
   int recipes = 0,
+  List<InventoryActivityEvent> activityEvents = const [],
   Size size = const Size(420, 900),
   double textScale = 1,
   double bottomInset = 0,
@@ -169,16 +217,14 @@ Future<HomeShellHarness> pumpHomeShell(
   tester.platformDispatcher.textScaleFactorTestValue = textScale;
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearAllTestValues);
-  // The test font is wider than the app font, so the view switch of the
-  // diary budget card overflows here. Every other overflow, in the bottom
-  // bar and in the tab headers above all, still fails the test.
+  // The test font is wider than the app font, so some content rows overflow
+  // here. Only the files in [_testFontOverflowFiles] are let through; every
+  // other overflow, in the bottom bar and in the tab headers above all,
+  // still fails the test at every system font size.
   final onError = FlutterError.onError;
   FlutterError.onError = (details) {
-    // At a large system font the wide test font overflows more rows; these
-    // tests look at where the content ends, not at the rows' own width.
     if (details.exceptionAsString().contains('overflowed') &&
-        (textScale > 1 ||
-            details.toString().contains('diary_budget_view_switch.dart'))) {
+        _testFontOverflowFiles.any(details.toString().contains)) {
       return;
     }
     onError?.call(details);
@@ -264,6 +310,9 @@ Future<HomeShellHarness> pumpHomeShell(
                 quantity: 1,
               ),
         ]),
+      ),
+      inventoryActivityEventRepositoryProvider.overrideWithValue(
+        _FakeActivityEvents(activityEvents),
       ),
       preparedMealTemplateRepositoryProvider.overrideWithValue(
         FakePreparedMealTemplateRepository(
