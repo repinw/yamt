@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/constants/app_dashboard_constants.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_layout.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_layout_stacks.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_dashboard_layout_controller.dart';
@@ -10,6 +9,7 @@ import 'package:yamt/features/diary/presentation/diary_dashboard_flow.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_add_sheet.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_catalog.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_grid_block.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_menu_placement.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_style_view.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_tile.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_tile_actions.dart';
@@ -19,40 +19,47 @@ import 'package:yamt/l10n/app_localizations.dart';
 /// The menu of the selected tile, wired to what its actions do. A stack
 /// shows the menu of the tile in front.
 class DiaryDashboardMenu extends ConsumerWidget {
-  /// Creates the menu of [placement], at [column] of the grid.
+  /// Creates the menu of [placement], standing at [place] next to its tile.
+  /// It lives in the overlay of [controller], over every tile, and shows
+  /// nothing while [placement] or [place] is null.
   const new({
+    required this.controller,
     required this.tiles,
     required this.placement,
     required this.page,
-    required this.column,
+    required this.linkOf,
+    required this.place,
     required this.day,
     required this.metrics,
-    required this.link,
     required this.onStack,
     required this.onHide,
     super.key,
   });
 
+  /// Shows the overlay that holds the menu.
+  final OverlayPortalController controller;
+
   /// The tiles the dashboard offers.
   final List<DiaryDashboardTile> tiles;
 
-  /// The selected tile, or the bottom tile of the selected stack.
-  final DiaryTilePlacement placement;
+  /// The selected tile, or the bottom tile of the selected stack; null while
+  /// no menu is open.
+  final DiaryTilePlacement? placement;
 
   /// The tile of the stack in front; 0 is the bottom tile.
   final int page;
 
-  /// Grid column the tile starts at.
-  final int column;
+  /// The anchor of the tile with an id.
+  final LayerLink Function(String id) linkOf;
+
+  /// Where the menu stands next to the tile; null until it is measured.
+  final DiaryMenuPlace? place;
 
   /// Normalized diary day.
   final DateTime day;
 
   /// Cell sizes of the dashboard.
   final DiaryDashboardMetrics metrics;
-
-  /// Where the menu finds the tile.
-  final LayerLink link;
 
   /// The list of tiles to lay on this one was opened.
   final VoidCallback onStack;
@@ -62,7 +69,15 @@ class DiaryDashboardMenu extends ConsumerWidget {
   final ValueChanged<String?> onHide;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context, WidgetRef ref) => OverlayPortal(
+    controller: controller,
+    overlayChildBuilder: (_) => _menu(context, ref),
+  );
+
+  Widget _menu(BuildContext context, WidgetRef ref) {
+    final placement = this.placement;
+    final place = this.place;
+    if (placement == null || place == null) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context)!;
     final layout = ref.watch(diaryDashboardLayoutControllerProvider);
     final front = page == 0 ? placement.id : placement.stack[page - 1];
@@ -79,10 +94,8 @@ class DiaryDashboardMenu extends ConsumerWidget {
             );
     return DiaryDashboardTileActions(
       tile: tile,
-      link: link,
-      tileLeft: column * (metrics.cellWidth + AppDashboard.gap),
-      tileWidth: metrics.width(placement.size.columns),
-      boardWidth: metrics.width(diaryDashboardColumns),
+      link: linkOf(placement.id),
+      place: place,
       // A tile on a stack takes its size from the stack: only the bottom
       // tile offers sizes.
       onStyle: tile.modes.length > 1 || (page == 0 && tile.sizes.length > 1)
@@ -90,7 +103,7 @@ class DiaryDashboardMenu extends ConsumerWidget {
               showDiaryDashboardStyleView(context, tile, day, metrics),
             )
           : null,
-      onSettings: tile.settings == null
+      onSettings: !tile.hasBackground && tile.settings == null
           ? null
           : () => unawaited(
               showDiaryDashboardTileSheet(

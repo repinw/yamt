@@ -4,7 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/widgets/app_dashboard_sheet.dart';
+import 'package:yamt/core/widgets/app_haptic_feedback.dart';
 import 'package:yamt/core/widgets/app_section_header.dart';
+import 'package:yamt/features/diary/domain/diary_dashboard_layout_background.dart';
+import 'package:yamt/features/diary/domain/diary_dashboard_layout_stacks.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_tiles.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_dashboard_layout_controller.dart';
 import 'package:yamt/features/diary/presentation/diary_dashboard_flow.dart';
@@ -70,6 +73,11 @@ class DiaryDashboardTileSheet extends ConsumerWidget {
     void change(Future<bool> Function(DiaryDashboardLayoutController) run) =>
         unawaited(changeDiaryDashboardFlow(context, ref, run));
 
+    final hasBackground = ref.watch(
+      diaryDashboardLayoutControllerProvider.select(
+        (l) => l.hasBackground(tile.id),
+      ),
+    );
     final style = part == DiaryTileSheetPart.style;
 
     return Column(
@@ -133,7 +141,37 @@ class DiaryDashboardTileSheet extends ConsumerWidget {
           settings(
             DiaryTileArgs(day: day, size: placement.size, mode: placement.mode),
           ),
+        if (!style && tile.hasBackground)
+          _BackgroundSwitch(
+            value: hasBackground,
+            onChanged: (on) =>
+                change((layout) => layout.setBackground(tile.id, on: on)),
+          ),
       ],
+    );
+  }
+}
+
+/// The switch that gives a tile its card colour and border, or takes them
+/// off. The `Switch` carries the key; a `SwitchListTile` cannot key it.
+class _BackgroundSwitch extends StatelessWidget {
+  const new({required this.value, required this.onChanged});
+
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final onChanged = AppHapticFeedback.wrapValueChanged<bool>(this.onChanged);
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      title: Text(AppLocalizations.of(context)!.diaryDashboardTileBackground),
+      trailing: Switch(
+        key: DiaryTileEditKeys.backgroundSwitch,
+        value: value,
+        onChanged: onChanged,
+      ),
+      onTap: () => onChanged?.call(!value),
     );
   }
 }

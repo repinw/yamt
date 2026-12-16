@@ -7,7 +7,12 @@ import 'package:yamt/l10n/app_localizations.dart';
 @immutable
 class DiaryTileArgs {
   /// Creates the arguments.
-  const new({required this.day, required this.size, required this.mode});
+  const new({
+    required this.day,
+    required this.size,
+    required this.mode,
+    this.background = true,
+  });
 
   /// Normalized diary day of the page.
   final DateTime day;
@@ -17,6 +22,10 @@ class DiaryTileArgs {
 
   /// Id of the display mode the user picked.
   final String mode;
+
+  /// Whether a tile that draws its own card (the budget, week and steps
+  /// cards) gives it its colour; the user can switch it off.
+  final bool background;
 }
 
 /// One display mode a tile offers, as the tile menu lists it.
@@ -93,6 +102,10 @@ class DiaryDashboardTile {
 
   /// Stable id, saved in the layout.
   String get id => spec.id;
+
+  /// Whether the tile stands on a card the user can switch off. The food list
+  /// stands on the page.
+  bool get hasBackground => id != DiaryTileIds.entries;
 
   /// Sizes the tile offers, smallest first.
   List<DiaryTileSize> get sizes => spec.sizes;

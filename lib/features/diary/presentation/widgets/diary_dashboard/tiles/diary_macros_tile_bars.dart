@@ -43,10 +43,11 @@ class DiaryMacrosBarsLayout extends StatelessWidget {
         // room.
         final nameWidth = diaryMacroNameWidth(context, names);
         final valueWidth = diaryMacroValueWidth(context, macros);
-        // A low row has no room for the whole line: the bar gives up the air
-        // around it and the texts take the height that is left.
+        // The low row of a full-width tile has no room for the whole line:
+        // the bar gives up the air around it and the texts take the height
+        // that is left.
         final textHeight =
-            sideBySide &&
+            size == DiaryTileSize.s4x1 &&
                 constraints.maxHeight <
                     MediaQuery.textScalerOf(context)
                             .scale(AppDashboard.macroBarTextHeight) +

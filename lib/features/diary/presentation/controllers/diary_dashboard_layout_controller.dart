@@ -4,6 +4,7 @@ import 'package:json_annotation/json_annotation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/features/diary/data/diary_dashboard_layout_repository.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_layout.dart';
+import 'package:yamt/features/diary/domain/diary_dashboard_layout_background.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_layout_stacks.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_tiles.dart';
 
@@ -63,6 +64,12 @@ class DiaryDashboardLayoutController extends _$DiaryDashboardLayoutController {
   /// Switches tile [id] to display mode [mode] and saves.
   Future<bool> setMode(String id, String mode) {
     state = state.withMode(id, mode);
+    return save();
+  }
+
+  /// Gives tile [id] its background back or takes it off, and saves.
+  Future<bool> setBackground(String id, {required bool on}) {
+    state = state.withBackground(id, on: on);
     return save();
   }
 

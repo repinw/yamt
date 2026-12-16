@@ -26,10 +26,14 @@ import 'package:yamt/l10n/app_localizations.dart';
 /// run.
 class DiaryWeekCard extends ConsumerWidget {
   /// Creates the card for [day].
-  const new({required this.day, super.key});
+  const new({required this.day, this.background = true, super.key});
 
   /// Normalized diary day, which gets the frame.
   final DateTime day;
+
+  /// Whether the card has its card colour; off, the strip stands on the page
+  /// in the same place.
+  final bool background;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -57,7 +61,7 @@ class DiaryWeekCard extends ConsumerWidget {
           child: DecoratedBox(
             key: DiaryWeekCardKeys.card,
             decoration: BoxDecoration(
-              color: colors.card,
+              color: background ? colors.card : null,
               borderRadius: BorderRadius.circular(AppWeekCard.radius),
             ),
             child: Padding(

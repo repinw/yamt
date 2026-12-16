@@ -35,6 +35,7 @@ class DiaryBudgetCard extends StatelessWidget {
     required this.showDetails,
     required this.showEaten,
     required this.today,
+    this.background = true,
     super.key,
   });
 
@@ -49,6 +50,10 @@ class DiaryBudgetCard extends StatelessWidget {
 
   /// Today, for the week strip.
   final DateTime today;
+
+  /// Whether the card has its card colour. Off, it stands on the page, but
+  /// the gold of a reached target keeps its card.
+  final bool background;
 
   @override
   Widget build(BuildContext context) {
@@ -67,61 +72,64 @@ class DiaryBudgetCard extends StatelessWidget {
       child: KeyedSubtree(
         // Hitting the target turns the card into a holo trophy.
         child: Consumer(
-          builder: (context, ref, child) => HoloFoilCard(
-            enabled:
+          builder: (context, ref, child) {
+            final gold =
                 data.hitsTarget ||
-                ref.watch(diaryHoloPreviewControllerProvider),
-            borderRadius: BorderRadius.circular(AppRadius.xl),
-            surface: colors.card,
-            child: child!,
-          ),
-          child: DecoratedBox(
-            key: DiaryBudgetCardKeys.card,
-            decoration: BoxDecoration(
-              color: colors.card,
+                ref.watch(diaryHoloPreviewControllerProvider);
+            return HoloFoilCard(
+              enabled: gold,
               borderRadius: BorderRadius.circular(AppRadius.xl),
+              surface: colors.card,
+              child: DecoratedBox(
+                key: DiaryBudgetCardKeys.card,
+                decoration: BoxDecoration(
+                  color: background || gold ? colors.card : null,
+                  borderRadius: BorderRadius.circular(AppRadius.xl),
+                ),
+                child: child,
+              ),
+            );
+          },
+          // The toggle row's last tap area reaches into the end padding.
+          child: Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(
+              AppBudgetCard.padding,
+              AppBudgetCard.topPadding,
+              AppBudgetCard.padding - AppBudgetCard.dayTypeHitOverhang,
+              AppBudgetCard.bottomPadding,
             ),
-            // The toggle row's last tap area reaches into the end padding.
-            child: Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(
-                AppBudgetCard.padding,
-                AppBudgetCard.topPadding,
-                AppBudgetCard.padding - AppBudgetCard.dayTypeHitOverhang,
-                AppBudgetCard.bottomPadding,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  DiaryBudgetToggleRow(
-                    day: data.day,
-                    showViewSwitch: !data.isPauseDay,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                DiaryBudgetToggleRow(
+                  day: data.day,
+                  showViewSwitch: !data.isPauseDay,
+                ),
+                const SizedBox(height: AppBudgetCard.toggleRowGap),
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(
+                    end: AppBudgetCard.dayTypeHitOverhang,
                   ),
-                  const SizedBox(height: AppBudgetCard.toggleRowGap),
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(
-                      end: AppBudgetCard.dayTypeHitOverhang,
-                    ),
-                    // Opening the details grows the card on a soft spring;
-                    // with less motion it shows its new height at once.
-                    child: _Spring(
-                      child: _Body(
-                        data: data,
-                        showDetails: showDetails,
-                        showEaten: showEaten,
-                        today: today,
-                      ),
+                  // Opening the details grows the card on a soft spring;
+                  // with less motion it shows its new height at once.
+                  child: _Spring(
+                    child: _Body(
+                      data: data,
+                      showDetails: showDetails,
+                      showEaten: showEaten,
+                      today: today,
                     ),
                   ),
-                  // The row's 48 high tap areas leave the gap above it.
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(
-                      end: AppBudgetCard.dayTypeHitOverhang,
-                    ),
-                    child: DiaryBudgetLastRow(showAfterPlan: data.offersPlans),
+                ),
+                // The row's 48 high tap areas leave the gap above it.
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(
+                    end: AppBudgetCard.dayTypeHitOverhang,
                   ),
-                ],
-              ),
+                  child: DiaryBudgetLastRow(showAfterPlan: data.offersPlans),
+                ),
+              ],
             ),
           ),
         ),

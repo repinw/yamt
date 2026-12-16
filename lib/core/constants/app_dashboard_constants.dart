@@ -97,9 +97,15 @@ abstract final class AppDashboard {
   /// Height of the menu's arrow that points at the tile.
   static const double menuArrow = 8;
 
-  /// Room the open menu takes below the block of its tile: the tiles under
-  /// it move down, so the menu covers none of them.
-  static const double menuRoom = 112;
+  /// Opacity of the menu's card: the tiles under it show through, blurred.
+  static const double menuOpacity = 0.78;
+
+  /// Blur of what shows through the menu's card.
+  static const double menuBlur = 14;
+
+  /// Opacity of the page colour over every tile but the selected one while
+  /// the menu is open, so the selected tile and its menu come to the front.
+  static const double dimOpacity = 0.35;
 
   /// Least width of a one-row tile that shows its caption beside the number
   /// when the tile is too low for a caption line below it.
