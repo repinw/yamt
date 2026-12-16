@@ -35,8 +35,15 @@ class DiaryTileNumberBody extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             spacing: AppDashboard.gap,
             children: [
-              Flexible(child: number),
-              Flexible(child: captions.first),
+              // The number keeps its width; the caption takes the rest.
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth:
+                      constraints.maxWidth * AppDashboard.numberBesideShare,
+                ),
+                child: number,
+              ),
+              Expanded(child: captions.first),
             ],
           );
         }
