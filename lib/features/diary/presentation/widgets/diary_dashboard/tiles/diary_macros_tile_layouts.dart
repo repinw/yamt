@@ -111,7 +111,9 @@ class _RingsLayout extends StatelessWidget {
 }
 
 /// The macros as three numbers with their names under them; two full-width
-/// rows add eaten of target.
+/// rows add eaten of target. In a one-row full-width tile the three stand
+/// spread over the width: the first at the left edge, the last at the right
+/// one, the second in the middle.
 class _NumbersLayout extends StatelessWidget {
   const new({required this.macros, required this.size});
 
@@ -137,6 +139,7 @@ class _NumbersLayout extends StatelessWidget {
         final valueWidth = DiaryTileNumber.sharedWidthOf(context, [
           for (final macro in macros) macro.value,
         ]);
+        final spread = size == DiaryTileSize.s4x1;
         return Row(
           spacing: AppSpacing.xs,
           children: [
@@ -147,7 +150,9 @@ class _NumbersLayout extends StatelessWidget {
                     macro.value,
                     sharedWidth: valueWidth,
                     color: macro.valueColor,
-                    alignment: AlignmentDirectional.bottomStart,
+                    alignment: spread
+                        ? _spreadAlignment(index, macros.length)
+                        : AlignmentDirectional.bottomStart,
                   ),
                   // A full-width tile may sit in a low row: the number shrinks
                   // to keep the name below it.
@@ -159,6 +164,9 @@ class _NumbersLayout extends StatelessWidget {
                       names[index],
                       color: macro.labelColor,
                       semanticsLabel: macro.label,
+                      mainAxisAlignment: spread
+                          ? _spreadAxis(index, macros.length)
+                          : MainAxisAlignment.start,
                     ),
                     if (withTotal && macro.total != null)
                       DiaryTileCaption(macro.total!, wholeOnly: true),
@@ -171,3 +179,17 @@ class _NumbersLayout extends StatelessWidget {
     );
   }
 }
+
+/// Where the number [index] of [count] stands in its column of a spread row.
+AlignmentDirectional _spreadAlignment(int index, int count) => switch (index) {
+  0 => AlignmentDirectional.bottomStart,
+  _ when index == count - 1 => AlignmentDirectional.bottomEnd,
+  _ => AlignmentDirectional.bottomCenter,
+};
+
+/// Where the name [index] of [count] stands in its column of a spread row.
+MainAxisAlignment _spreadAxis(int index, int count) => switch (index) {
+  0 => MainAxisAlignment.start,
+  _ when index == count - 1 => MainAxisAlignment.end,
+  _ => MainAxisAlignment.center,
+};
