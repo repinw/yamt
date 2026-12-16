@@ -90,15 +90,22 @@ class DiaryDashboardTileActions extends StatelessWidget {
             children: [
               ColoredBox(
                 color: title,
-                child: SizedBox(
-                  height: AppDashboard.menuTitleHeight,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minHeight: AppDashboard.menuTitleMinHeight,
+                  ),
                   child: Center(
-                    child: Text(
-                      tile.label(l10n),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.titleSmall
-                          ?.copyWith(color: colors.ink),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppSpacing.tight,
+                      ),
+                      child: Text(
+                        tile.label(l10n),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.titleSmall
+                            ?.copyWith(color: colors.ink),
+                      ),
                     ),
                   ),
                 ),
@@ -190,23 +197,28 @@ class _Action extends StatelessWidget {
         label: label,
         child: AppInkWell(
           onTap: onTap,
-          child: SizedBox(
-            height: AppDashboard.menuActionHeight,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              spacing: AppSpacing.tight,
-              children: [
-                Icon(icon, size: AppDashboard.menuIcon, color: color),
-                ExcludeSemantics(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.labelMedium
-                        ?.copyWith(color: color),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: AppDashboard.menuActionMinHeight,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.tight),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                spacing: AppSpacing.tight,
+                children: [
+                  Icon(icon, size: AppDashboard.menuIcon, color: color),
+                  ExcludeSemantics(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.labelMedium
+                          ?.copyWith(color: color),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
