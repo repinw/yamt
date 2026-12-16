@@ -144,4 +144,36 @@ void main() {
     // daytype offers no 4x1: it cannot stay on a 4x1 tile.
     expect(kcal(wrong).stack, isEmpty);
   });
+
+  test('tileIds and stackSizes of a lone tile are the tile and its own '
+      'sizes', () {
+    expect(_kcal.tileIds, ['kcal']);
+    expect(_kcal.stackSizes, [
+      DiaryTileSize.s1x1,
+      DiaryTileSize.s2x1,
+      DiaryTileSize.s2x2,
+      DiaryTileSize.s4x1,
+    ]);
+  });
+
+  test('stackSizes keeps only the sizes every tile of the stack offers, in '
+      'the order of the bottom tile', () {
+    final onTdee = _layout.stackOn('kcal', 'tdee', 'number').tiles.first;
+    expect(onTdee.tileIds, ['kcal', 'tdee']);
+    // kcal: 1x1 2x1 2x2 4x1; tdee: 1x1 2x1 4x1.
+    expect(onTdee.stackSizes, [
+      DiaryTileSize.s1x1,
+      DiaryTileSize.s2x1,
+      DiaryTileSize.s4x1,
+    ]);
+
+    final onThree = _layout
+        .stackOn('kcal', 'tdee', 'number')
+        .stackOn('kcal', 'macros', 'bars')
+        .tiles
+        .first;
+    expect(onThree.tileIds, ['kcal', 'tdee', 'macros']);
+    // macros: 2x1 2x2 4x1 4x2 -> only 2x1 and 4x1 are common.
+    expect(onThree.stackSizes, [DiaryTileSize.s2x1, DiaryTileSize.s4x1]);
+  });
 }

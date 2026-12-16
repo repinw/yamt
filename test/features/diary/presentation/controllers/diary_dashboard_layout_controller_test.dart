@@ -221,4 +221,109 @@ void main() {
       isEmpty,
     );
   });
+
+  group('stacks and drag actions (#1061)', () {
+    DiaryTilePlacement tile(ProviderContainer container, String id) => container
+        .read(diaryDashboardLayoutControllerProvider)
+        .tiles
+        .firstWhere((t) => t.id == id);
+
+    test('pin sets and clears the grid column without saving', () async {
+      final preferences = MemoryAppPreferences();
+      final container = _container(preferences);
+      final controller = _controller(container);
+      await controller.show(DiaryTileIds.weight);
+      await preferences.remove(_key);
+
+      controller.pin(DiaryTileIds.weight, 2);
+      expect(tile(container, DiaryTileIds.weight).column, 2);
+
+      controller.pin(DiaryTileIds.weight, null);
+      expect(tile(container, DiaryTileIds.weight).column, isNull);
+
+      controller.pin('gone', 2);
+      expect(preferences.getStringSync(_key), isNull);
+    });
+
+    test('stackOn keeps the view of a shown tile and saves', () async {
+      final preferences = MemoryAppPreferences();
+      final container = _container(preferences);
+      final controller = _controller(container);
+      await controller.show(DiaryTileIds.kcal);
+      await controller.show(DiaryTileIds.weight);
+      await controller.setMode(DiaryTileIds.weight, DiaryTileModes.sparkline);
+
+      expect(
+        await controller.stackOn(DiaryTileIds.kcal, DiaryTileIds.weight),
+        isTrue,
+      );
+
+      final kcal = tile(container, DiaryTileIds.kcal);
+      expect(kcal.stack, [DiaryTileIds.weight]);
+      expect(kcal.stackModes, {DiaryTileIds.weight: DiaryTileModes.sparkline});
+      expect(_ids(container), isNot(contains(DiaryTileIds.weight)));
+      final saved = DiaryDashboardLayout.fromJson(
+        jsonDecode(preferences.getStringSync(_key)!) as Map<String, dynamic>,
+      );
+      expect(saved, container.read(diaryDashboardLayoutControllerProvider));
+    });
+
+    test('stackOn gives a hidden tile its default view', () async {
+      final container = _container(MemoryAppPreferences());
+      final controller = _controller(container);
+      await controller.show(DiaryTileIds.kcal);
+
+      expect(
+        await controller.stackOn(DiaryTileIds.kcal, DiaryTileIds.meals),
+        isTrue,
+      );
+
+      expect(tile(container, DiaryTileIds.kcal).stackModes, {
+        DiaryTileIds.meals: diaryMealsTileSpec.defaultMode,
+      });
+      expect(
+        container.read(diaryDashboardLayoutControllerProvider).hidden,
+        isNot(contains(DiaryTileIds.meals)),
+      );
+    });
+
+    test('unstack takes the tile off, hides it and saves', () async {
+      final preferences = MemoryAppPreferences();
+      final container = _container(preferences);
+      final controller = _controller(container);
+      await controller.show(DiaryTileIds.kcal);
+      await controller.stackOn(DiaryTileIds.kcal, DiaryTileIds.meals);
+
+      expect(
+        await controller.unstack(DiaryTileIds.kcal, DiaryTileIds.meals),
+        isTrue,
+      );
+
+      expect(tile(container, DiaryTileIds.kcal).stack, isEmpty);
+      expect(
+        container.read(diaryDashboardLayoutControllerProvider).hidden,
+        contains(DiaryTileIds.meals),
+      );
+      final saved = DiaryDashboardLayout.fromJson(
+        jsonDecode(preferences.getStringSync(_key)!) as Map<String, dynamic>,
+      );
+      expect(saved, container.read(diaryDashboardLayoutControllerProvider));
+    });
+
+    test('setBackground on a failed save restores the layout and returns '
+        'false', () async {
+      final container = _container(MemoryAppPreferences(), signedIn: false);
+      final controller = _controller(container);
+      final before = container.read(diaryDashboardLayoutControllerProvider);
+
+      expect(
+        await controller.setBackground(DiaryTileIds.week, on: false),
+        isFalse,
+      );
+
+      final after = container.read(diaryDashboardLayoutControllerProvider);
+      expect(after, before);
+      expect(after.noBackground, isEmpty);
+    });
+  });
 }

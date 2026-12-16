@@ -3,21 +3,26 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/constants/app_dashboard_constants.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_menu_placement.dart';
 
-const double _height =
-    AppDashboard.menuArrow +
-    AppDashboard.menuTitleHeight +
-    AppDashboard.menuActionHeight;
+const double _height = diaryMenuMinHeight;
 
 // A page from y 100 to y 700 whose header ends at y 140: the middle of the
 // visible page is y 420. The board is 360 wide, from x 20.
 const _board = Rect.fromLTWH(20, 100, 360, 2000);
 
-DiaryMenuPlace _place(Rect tile, {double pageBottom = 700}) => placeDiaryMenu(
+DiaryMenuPlace _place(
+  Rect tile, {
+  double pageBottom = 700,
+  double reachUp = 0,
+  double reachDown = 0,
+}) => placeDiaryMenu(
   tile: tile,
   board: _board,
   pageTop: 100,
   headerBottom: 140,
   pageBottom: pageBottom,
+  height: _height,
+  reachUp: reachUp,
+  reachDown: reachDown,
 );
 
 void main() {
@@ -58,6 +63,7 @@ void main() {
       pageTop: 100,
       headerBottom: 140,
       pageBottom: 700,
+      height: _height,
     );
     expect(narrow.width, 300);
   });
@@ -128,5 +134,45 @@ void main() {
         ? tile.bottom + diaryMenuDistance
         : tile.top - diaryMenuDistance - _height;
     expect(natural + place.shift, greaterThanOrEqualTo(100));
+  });
+
+  group('scroll', () {
+    // The page is 600 high and the tile 560: no side has room for the menu.
+    const tile = Rect.fromLTWH(20, 120, 360, 560);
+    const belowTop = 680 + diaryMenuDistance;
+    const aboveTop = 120 - diaryMenuDistance - _height;
+
+    test('D11: the page scrolls down just far enough for the side toward '
+        'the middle when it can', () {
+      final place = _place(tile, reachDown: 500, reachUp: 500);
+
+      expect(
+        place.below,
+        isTrue,
+        reason: 'the tile centre is in the upper half',
+      );
+      expect(place.scroll, closeTo(belowTop + _height - 700, 0.01));
+      expect(place.shift, closeTo(-place.scroll, 0.01));
+    });
+
+    test('D11: when the middle side is out of reach the menu takes the '
+        'other side and the page scrolls up', () {
+      final place = _place(tile, reachUp: 500);
+
+      expect(place.below, isFalse);
+      expect(place.scroll, closeTo(aboveTop - 100, 0.01));
+      expect(place.scroll, lessThan(0));
+    });
+
+    test('D11: when neither side is reachable the page stays and the menu '
+        'is moved onto it', () {
+      final place = _place(tile, reachDown: 10, reachUp: 10);
+
+      expect(place.scroll, 0);
+      final natural = place.below ? belowTop : aboveTop;
+      final top = natural + place.shift;
+      expect(top, greaterThanOrEqualTo(100));
+      expect(top + _height, lessThanOrEqualTo(700));
+    });
   });
 }

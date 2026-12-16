@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart' show BottomSheet;
 import 'package:yamt/features/diary/domain/diary_dashboard_layout.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_tiles.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_card_keys.dart';
-import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_keys.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_day_navigator.dart';
 
 import 'acceptance_harness.dart';
@@ -135,9 +134,13 @@ void main() {
           frameIn(id),
           id == DiaryTileIds.week ? findsOneWidget : findsNothing,
         );
-        expect(find.byKey(DiaryDashboardKeys.menu(id)), findsNothing);
-        expect(find.byKey(DiaryDashboardKeys.hideTile(id)), findsNothing);
-        expect(find.byKey(DiaryDashboardKeys.settings(id)), findsNothing);
+        for (final word in ['Ausblenden', 'Einstellungen']) {
+          expect(
+            find.descendant(of: tileSlot(id), matching: find.text(word)),
+            findsNothing,
+            reason: 'no "$word" button of its own on ${tileNames[id]}',
+          );
+        }
       }
     });
 
