@@ -12,7 +12,7 @@ part of 'diary_dashboard_layout_controller.dart';
 /// [diaryDashboardTileSpecs]. Drags change it live; [save] stores it.
 ///
 /// The actions that save return false when the layout was not saved; the
-/// layout on screen keeps the change.
+/// layout on screen keeps the change, except for [setBackground].
 
 @ProviderFor(DiaryDashboardLayoutController)
 final diaryDashboardLayoutControllerProvider =
@@ -22,7 +22,7 @@ final diaryDashboardLayoutControllerProvider =
 /// [diaryDashboardTileSpecs]. Drags change it live; [save] stores it.
 ///
 /// The actions that save return false when the layout was not saved; the
-/// layout on screen keeps the change.
+/// layout on screen keeps the change, except for [setBackground].
 final class DiaryDashboardLayoutControllerProvider
     extends
         $NotifierProvider<
@@ -33,7 +33,7 @@ final class DiaryDashboardLayoutControllerProvider
   /// [diaryDashboardTileSpecs]. Drags change it live; [save] stores it.
   ///
   /// The actions that save return false when the layout was not saved; the
-  /// layout on screen keeps the change.
+  /// layout on screen keeps the change, except for [setBackground].
   DiaryDashboardLayoutControllerProvider._()
     : super(
         from: null,
@@ -62,13 +62,13 @@ final class DiaryDashboardLayoutControllerProvider
 }
 
 String _$diaryDashboardLayoutControllerHash() =>
-    r'f173458bd6bf831016942beb191d8e282c8d37e4';
+    r'52fd82d764e13fbee360a6b90b04183dc6197077';
 
 /// The diary dashboard layout of the signed-in user, resolved against
 /// [diaryDashboardTileSpecs]. Drags change it live; [save] stores it.
 ///
 /// The actions that save return false when the layout was not saved; the
-/// layout on screen keeps the change.
+/// layout on screen keeps the change, except for [setBackground].
 
 abstract class _$DiaryDashboardLayoutController
     extends $Notifier<DiaryDashboardLayout> {
