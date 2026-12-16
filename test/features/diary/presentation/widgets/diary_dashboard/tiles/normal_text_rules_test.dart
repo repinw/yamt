@@ -134,8 +134,22 @@ void main() {
               for (final grams in normalTextGrams) _drawnHeight(tester, grams),
             ];
             // The longest text is the smallest, the shortest the largest.
-            expect(heights[1], lessThan(heights[0] - 1), reason: '$heights');
-            expect(heights[2], greaterThan(heights[1] + 1), reason: '$heights');
+            // Rings 4×1 on the widest grid sit in a lower row since #1061
+            // and differ by half a dp only.
+            final margin =
+                mode == DiaryTileModes.rings && size == DiaryTileSize.s4x1
+                ? 0.3
+                : 1.0;
+            expect(
+              heights[1],
+              lessThan(heights[0] - margin),
+              reason: '$heights',
+            );
+            expect(
+              heights[2],
+              greaterThan(heights[1] + margin),
+              reason: '$heights',
+            );
           },
         );
       }
@@ -263,7 +277,7 @@ void main() {
           .getRect(find.text(MealType.lunch.localizedName(_l10n)))
           .shift(-tester.getTopLeft(find.byKey(largeTextSlotKey)));
       expect(lunch.left, closeTo(22, 0.01));
-      expect(lunch.top, closeTo(42.75, 0.01));
+      expect(lunch.top, closeTo(31.35, 0.01));
       expect(lunch.width, closeTo(71.92, 0.01));
     });
 
