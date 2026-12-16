@@ -12,13 +12,14 @@ import 'package:yamt/features/diary/presentation/controllers/diary_dashboard_edi
 import 'package:yamt/features/diary/presentation/controllers/diary_dashboard_layout_controller.dart';
 import 'package:yamt/features/diary/presentation/diary_dashboard_flow.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_catalog.dart';
-import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_edit_bar.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_edit_button.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_grid_block.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_keys.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_lift.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_slot.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_style_view.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_tile.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_tile_actions.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_tile_sheet.dart';
 
 /// The diary day as a grid of tiles the user arranges: a long press enters
@@ -39,6 +40,8 @@ class DiaryDashboard extends ConsumerStatefulWidget {
 
 class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
   final _slotKeys = <String, GlobalKey>{};
+  final _links = <String, LayerLink>{};
+  String? _selected;
   final _lift = DiaryDashboardLift();
   DiaryDashboardMetrics? _metrics;
   ScrollableState? _scrollable;
@@ -111,6 +114,7 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
     }
     if (rect == null || tile == null) return;
     AppHapticFeedback.mediumImpact();
+    _selected = placement.id;
     _dragTarget = null;
     _before = ref.read(diaryDashboardLayoutControllerProvider);
     _lift.show(
@@ -207,8 +211,33 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
     _saveChange();
   }
 
-  void _sheet(DiaryDashboardTile tile, DiaryTileSheetPart part) =>
-      unawaited(showDiaryDashboardTileSheet(context, tile, widget.day, part));
+  /// The action bar of the selected tile, while no tile is lifted.
+  Widget? _actions(DiaryDashboardLayout layout, DiaryDashboardMetrics metrics) {
+    final placement = layout.tiles.where((t) => t.id == _selected).firstOrNull;
+    final tile = placement == null ? null : widget.tiles.byId(placement.id);
+    if (placement == null || tile == null || _lift.tileId != null) return null;
+    return DiaryDashboardTileActions(
+      tile: tile,
+      link: _links.putIfAbsent(tile.id, LayerLink.new),
+      compact: placement.size.columns < diaryDashboardColumns,
+      onStyle: tile.modes.length > 1 || tile.sizes.length > 1
+          ? () => unawaited(
+              showDiaryDashboardStyleView(context, tile, widget.day, metrics),
+            )
+          : null,
+      onSettings: tile.settings == null
+          ? null
+          : () => unawaited(
+              showDiaryDashboardTileSheet(
+                context,
+                tile,
+                widget.day,
+                DiaryTileSheetPart.settings,
+              ),
+            ),
+      onHide: () => _save((layout) => layout.hide(tile.id)),
+    );
+  }
 
   /// The blocks of [tiles], packed again only when the tiles changed.
   List<DiaryDashboardBlock> _blocksOf(List<DiaryTilePlacement> tiles) {
@@ -235,13 +264,12 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
       onResizeStart: () => _onResizeStart(placement.id),
       onResizeUpdate: (global) => _onResizeUpdate(placement, global),
       onResizeEnd: () => _onResizeEnd(placement.id),
-      onHide: () => _save((layout) => layout.hide(tile.id)),
-      onStyle: tile.modes.length > 1 || tile.sizes.length > 1
-          ? () => _sheet(tile, DiaryTileSheetPart.style)
-          : null,
-      onSettings: tile.settings == null
-          ? null
-          : () => _sheet(tile, DiaryTileSheetPart.settings),
+      selected: editing && _selected == placement.id,
+      link: _links.putIfAbsent(placement.id, LayerLink.new),
+      onSelect: () => setState(() {
+        if (_selected != placement.id) DiaryDashboardEditHint.seen = true;
+        _selected = placement.id;
+      }),
     );
   }
 
@@ -258,7 +286,10 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
     // A recognizer that goes away with edit mode or with its tile reports
     // no end, so the drag or resize ends here.
     ref.listen(diaryDashboardEditControllerProvider, (_, stillEditing) {
-      if (!stillEditing) _endGesture(save: true);
+      if (!stillEditing) {
+        _selected = null;
+        _endGesture(save: true);
+      }
     });
     ref.listen(diaryDashboardLayoutControllerProvider, (_, next) {
       final id = _lift.tileId ?? _resize?.id;
@@ -275,26 +306,40 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
           MediaQuery.textScalerOf(context),
         );
         _metrics = metrics;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: AppDashboard.gap,
+        final actions = editing ? _actions(layout, metrics) : null;
+        return Stack(
+          clipBehavior: Clip.none,
           children: [
-            if (editing) ...[
-              if (!_barDeferred) DiaryDashboardEditBar(tiles: widget.tiles),
-            ] else if (layout.tiles.isEmpty)
-              const DiaryDashboardEditButton(),
-            for (final block in blocks)
-              switch (block) {
-                DiaryGridBlock() => DiaryDashboardGridBlock(
-                  block: block,
-                  metrics: metrics,
-                  slotBuilder: (p) => _slot(p, editing: editing),
-                ),
-                DiaryWideBlock(:final placement) => _slot(
-                  placement,
-                  editing: editing,
-                ),
-              },
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: AppDashboard.gap,
+              children: [
+                if (editing) ...[
+                  if (!_barDeferred && !DiaryDashboardEditHint.seen)
+                    const DiaryDashboardEditHint(),
+                ] else if (layout.tiles.isEmpty)
+                  const DiaryDashboardEditButton(),
+                for (final block in blocks)
+                  switch (block) {
+                    DiaryGridBlock() => DiaryDashboardGridBlock(
+                      block: block,
+                      metrics: metrics,
+                      slotBuilder: (p) => _slot(p, editing: editing),
+                    ),
+                    // Room for the half of the action bar below the tile.
+                    DiaryWideBlock(:final placement) => Padding(
+                      padding: EdgeInsets.only(
+                        bottom: editing && placement.id == _selected
+                            ? AppDashboard.actionBarRoom
+                            : 0,
+                      ),
+                      child: _slot(placement, editing: editing),
+                    ),
+                  },
+                if (editing) const SizedBox(height: AppDashboard.actionBarRoom),
+              ],
+            ),
+            ?actions,
           ],
         );
       },

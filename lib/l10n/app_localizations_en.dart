@@ -3338,6 +3338,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diaryDashboardEdit => 'Arrange tiles';
 
   @override
+  String get diaryDashboardEditHint => 'Tap a tile for options · hold to move';
+
+  @override
   String get diaryDashboardTileBudget => 'Daily budget';
 
   @override

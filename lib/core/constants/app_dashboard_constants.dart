@@ -67,20 +67,33 @@ abstract final class AppDashboard {
   /// tile shows the change with one decimal.
   static const double weightFlatKgPerWeek = 0.05;
 
-  /// Diameter of the round edit buttons on a tile in edit mode: the corner
-  /// radius, so each sits in its corner like a badge on the outline and
-  /// covers little of the content. Their tap areas stay bigger.
-  static const double editButtonSize = tileRadius;
+  /// Height of the action bar on the edge of the selected tile.
+  static const double actionBarHeight = 44;
 
-  /// Diameter of the action buttons in the middle of a tile in edit mode:
-  /// hide, swap the view, settings.
-  static const double actionButtonSize = 40;
+  /// Icon size inside the action bar.
+  static const double actionBarIcon = 18;
 
-  /// Icon size inside the action buttons.
-  static const double actionButtonIcon = 22;
+  /// Distance of the action bar from the end of the selected tile.
+  static const double actionBarInset = 12;
 
-  /// Icon size inside the edit buttons.
-  static const double editButtonIcon = 12;
+  /// Room under a selected wide tile for the half of the action bar that
+  /// hangs below it.
+  static const double actionBarRoom = 18;
+
+  /// Opacity of the quiet hide action in the action bar.
+  static const double actionQuietOpacity = 0.55;
+
+  /// Length of each arm of the highlighted corner that resizes a tile.
+  static const double gripArm = 14;
+
+  /// Stroke of the highlighted resize corner.
+  static const double gripStroke = 5;
+
+  /// Width of the outline of the selected tile in edit mode.
+  static const double selectedOutline = 2.5;
+
+  /// Darkness of the page behind the tile whose view is being swapped.
+  static const double styleScrim = 0.72;
 
   /// Width of the outline of a tile in edit mode.
   static const double editOutline = 1.5;

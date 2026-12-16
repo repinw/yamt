@@ -3399,6 +3399,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diaryDashboardEdit => 'Kacheln anordnen';
 
   @override
+  String get diaryDashboardEditHint =>
+      'Kachel antippen für Optionen · halten zum Verschieben';
+
+  @override
   String get diaryDashboardTileBudget => 'Tagesbudget';
 
   @override

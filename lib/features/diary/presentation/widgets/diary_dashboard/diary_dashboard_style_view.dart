@@ -1,0 +1,116 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/constants/app_dashboard_constants.dart';
+import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/features/diary/presentation/controllers/diary_dashboard_layout_controller.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_grid_block.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_tile.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_tile_body.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_tile_sheet.dart';
+import 'package:yamt/l10n/app_localizations.dart';
+
+/// Opens the view that swaps the look of [tile]: the page goes dark, the
+/// tile stands in front at its real size and shows each pick at once, and
+/// the choices sit below it, so nothing covers the result.
+Future<void> showDiaryDashboardStyleView(
+  BuildContext context,
+  DiaryDashboardTile tile,
+  DateTime day,
+  DiaryDashboardMetrics metrics,
+) => showGeneralDialog<void>(
+  context: context,
+  barrierDismissible: true,
+  barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+  barrierColor: Colors.black.withValues(alpha: AppDashboard.styleScrim),
+  pageBuilder: (_, _, _) => _StyleView(tile: tile, day: day, metrics: metrics),
+);
+
+class _StyleView extends ConsumerWidget {
+  const new({required this.tile, required this.day, required this.metrics});
+
+  final DiaryDashboardTile tile;
+  final DateTime day;
+  final DiaryDashboardMetrics metrics;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final placement = ref.watch(
+      diaryDashboardLayoutControllerProvider.select(
+        (l) => l.tiles.where((t) => t.id == tile.id).firstOrNull,
+      ),
+    );
+    if (placement == null) return const SizedBox.shrink();
+    final body = DiaryDashboardTileBody(
+      tile: tile,
+      placement: placement,
+      day: day,
+    );
+    void close() => Navigator.of(context).pop();
+
+    return Material(
+      type: MaterialType.transparency,
+      child: Column(
+        children: [
+          Expanded(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: close,
+              child: SafeArea(
+                bottom: false,
+                child: Center(
+                  child: IgnorePointer(
+                    child: switch (placement.size.rows) {
+                      final rows? => AnimatedContainer(
+                        duration: AppDashboard.reflow,
+                        curve: Curves.easeOutCubic,
+                        width: metrics.width(placement.size.columns),
+                        height: metrics.height(rows),
+                        child: body,
+                      ),
+                      null => Padding(
+                        padding: const EdgeInsets.all(AppSpacing.md),
+                        child: body,
+                      ),
+                    },
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Material(
+            color: Theme.of(context).colorScheme.surface,
+            shape: const RoundedRectangleBorder(
+              borderRadius: BorderRadius.vertical(
+                top: Radius.circular(AppRadius.lg),
+              ),
+            ),
+            child: SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: AppSpacing.md,
+                  children: [
+                    DiaryDashboardTileSheet(
+                      tile: tile,
+                      day: day,
+                      part: DiaryTileSheetPart.style,
+                    ),
+                    FilledButton(
+                      onPressed: close,
+                      child: Text(
+                        AppLocalizations.of(context)!.diaryDashboardDone,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
