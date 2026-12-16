@@ -47,10 +47,13 @@ kcal on every day, weight goal "Abnehmen".
 
 **Group: mode and menu**
 
-### K1 – Holding the week card opens its menu
-Source: notes ("Einstellungen über Halten (#930)", "zeig im mock"); FREIGABE; mock; KF list 11 (menu name).
+### K1 – The week tile's "Einstellungen" opens its menu
+Source: notes ("Einstellungen über Halten (#930)", "zeig im mock"); FREIGABE; mock; KF list 11 (menu name); D4, D10, D27.
+Changed 2026-12-16 (#1061): holding the week card no longer opens this menu; holding starts edit mode (D4), and the menu opens from the tile menu's "Einstellungen" (D27).
 Given: the week card is shown (mode "Anzeigen" or "Mit Übertrag").
 When: I hold the card (long press).
+Then: edit mode starts with the week tile selected and its tile menu open (D4, D10); no mode menu opens.
+When: I tap "Einstellungen" in the tile menu.
 Then: a menu sheet opens with the heading "Wochenzielbalance" and the choice of the mode.
 
 ### K2 – The menu offers exactly three modes
@@ -62,7 +65,8 @@ Then: it lists three options, one of them selected:
 | Aus           | Jeder Tag steht für sich.                           |
 | Anzeigen      | Zeigt die Woche. Dein Tagesbudget bleibt gleich.    |
 | Mit Übertrag  | Gleicht die Woche aus, höchstens <limit> kcal pro Tag. (see K35) |
-And: below the options stands "Später ändern: in den Einstellungen." when the menu was opened by holding the week card; opened from the settings, the line is missing (K4; notes, entry "2026-11-19 Handytest: Einstellungs-Zeile funktioniert", user: "ja, lass weg").
+And: the line "Später ändern: in den Einstellungen." is not shown, neither opened from the tile menu (D27) nor from the settings (K4; notes, entry "2026-11-19 Handytest: Einstellungs-Zeile funktioniert", user: "ja, lass weg").
+Changed 2026-12-16 (#1061): before, the line stood when the menu was opened by holding the week card; that way is gone (K1, D27).
 And: there is no separate switch for "Übertrag" and none for "anzeigen"; a
 carryover without the week card cannot be chosen.
 
@@ -95,6 +99,7 @@ Given: the menu of the week card is open.
 When: I pick "Aus".
 Then: the menu closes and the week card is gone from the diary.
 And: the budget card counts against the plain goal (K6).
+Changed 2026-12-16 (#1061): "gone" holds outside edit mode; in edit mode the week tile keeps its place and shows only its name (D27).
 
 ### K4 – The mode can also be changed in the settings, through one row
 Source: mock (text "Später ändern: in den Einstellungen."); KF list 11; notes, entry "2026-11-19 Handytest, Einstellungen" (user: "ja, mach eine zeile draus").
@@ -104,7 +109,8 @@ When: I open the app settings.
 Then: next to "Schritte im Tagebuch" stands one row "Wochenzielbalance" with the chosen mode as its subtitle: "Aus".
 And: the three options are not shown expanded in the settings.
 When: I tap the row.
-Then: the same menu opens as when I hold the week card (K1, K2, K35): heading "Wochenzielbalance", the three options with their lines, "Aus" selected.
+Then: the same menu opens as from the week tile's "Einstellungen" (K1, K2, K35, D27): heading "Wochenzielbalance", the three options with their lines, "Aus" selected.
+Changed 2026-12-16 (#1061): before, "as when I hold the week card"; holding now starts edit mode (D4). The week card comes back below only when its tile is not hidden; a hidden tile is open (D-Q2).
 And: the menu has no line "Später ändern: in den Einstellungen." (notes, entry "2026-11-19 Handytest: Einstellungs-Zeile funktioniert", user: "ja, lass weg").
 When: I pick "Mit Übertrag" there.
 Then: the menu closes and the row's subtitle reads "Mit Übertrag".
@@ -370,6 +376,7 @@ Source: FREIGABE ("schlanke Leiste aus sieben Tagesfeldern ohne Titel und ohne W
 Given: mode "Anzeigen" or "Mit Übertrag".
 When: I open today in the diary.
 Then: between the budget card and the steps card stands a card with seven fields, one for each day of the current run, in their order.
+Changed 2026-12-16 (#1061): this place holds for the default layout (D2); the week card is a tile the user can move, hide or stack (D1).
 And: a run cut short by a new goal has only its own days, so fewer fields (K47).
 And: the card has no title and no total for the week.
 
@@ -378,6 +385,7 @@ Source: notes, entry "Kriterien-Fragen · letzte Punkte", point 2 (2026-11-17: "
 Given: mode "Anzeigen" or "Mit Übertrag".
 When: the diary shows a day while no goal is set, or a day after the goal's run has ended.
 Then: there is no week card; the steps card follows the budget card directly.
+Changed 2026-12-16 (#1061): "follows directly" holds for the default layout (D2) outside edit mode; in edit mode the week tile keeps its place and shows only its name (D27).
 
 ### K15 – Day names under the fields
 Source: mock; notes (Vorschlag Version 34, point 3).
@@ -431,7 +439,7 @@ Then: the old run ends on Wednesday, the day before the new goal takes effect.
 When: I page the diary to Tuesday.
 Then: the strip shows only "Mo", "Di", "Mi" (K47), with no field for Thursday or later.
 When: I open Thursday (today), then Friday.
-Then: neither shows a week card (K37): the steps card follows the budget card directly.
+Then: neither shows a week card (K37): the steps card follows the budget card directly (in the default layout outside edit mode; changed 2026-12-16, #1061, see K37).
 And: each budget card counts against the plain new goal "2.000", with no carryover and no ledger row "Übertrag aus der Woche"; the old run's balance of −500 does not reach them.
 When: I open Saturday.
 Then: the strip shows the new run from Saturday to the next Friday, named "Sa", "So", "Mo", "Di", "Mi", "Do", "Fr"; Thursday and Friday appear in no strip.
@@ -694,11 +702,16 @@ Not: "74.9" with a dot in German.
 Bug criteria for which tiles the diary dashboard shows before the user ever
 changed its layout.
 
-#### T1 – The default layout shows only the budget card
+#### T1 – The default layout hides the extra tiles
 Source: user decision "die widgets sollen ausgeblendet bleiben" (before
 2026-11-22); user decision 2026-11-22 "Jetzt schon" (for release 3.11.1);
 orchestrator decision 2026-11-22 "keine Migration, wer sein Layout schon
 geändert hat, behält seine Wahl".
+Changed 2026-12-16 (#1061): the week card, the steps card and the food list
+became tiles (D1). They are shown in the default layout and are added to a
+layout saved before #1061 (D2); "Other tiles" below means the extra tiles
+only. Tiles are added through the "+" tile in edit mode (D17), not through
+"Kacheln anordnen". The weight and meals tiles stay as below.
 
 | Layout                                         | Budget card | Weight tile | "Mahlzeiten-Aufteilung" | Other tiles |
 | ---------------------------------------------- | ----------- | ----------- | ----------------------- | ----------- |
@@ -707,11 +720,13 @@ geändert hat, behält seine Wahl".
 | Saved by the user, without them                | as saved    | hidden      | hidden                  | as saved    |
 
 Given: I never changed the diary's tile layout.
-When: I edit the tiles ("Kacheln anordnen") and add the weight tile or the
-"Mahlzeiten-Aufteilung" tile.
+When: I enter edit mode and add the weight tile or the "Mahlzeiten" tile
+through the "+" tile (D17).
 Then: the added tile shows on the dashboard, as any other hidden tile can.
 
-Not: the update changes a saved layout (no migration).
+Not: the update hides or shows again a tile the user had shown or hidden in a
+saved layout (no migration). Adding the three new tiles of D2 is not such a
+change.
 
 ## Meldung bei freien kcal (#971, redesign for release 3.11.1)
 
@@ -1634,3 +1649,367 @@ Answered questions:
 - **L-Q2** (L10), answered 2026-12-12 ("der text „3 Lebensmittel“ soll
   weg"; source Ohne Mengentext 2026-12-12): the text „3 Lebensmittel“ goes;
   the count shows only on the badge.
+
+## Tagebuch-Kacheln: Bewegmodus, Menü und Stapel (#1061)
+
+Criteria for the edit mode of the diary dashboard: one way into it for every
+tile, one menu for every tile, stacks, and one size standard. Bug issue
+#1061 (a long press on a tile opened only that tile's own settings) widened
+to this feature. Numbered **D1 ff.** (D = dashboard). The settings menu
+"Personalisierung" is a separate issue and not part of this.
+
+This section changes K1, K2, K3, K4, K14, K37, K49 and T1; each carries a
+"Changed 2026-12-16" line that points here.
+
+Sources used below:
+
+- **User 2026-12-15/16** = the user's sentences in the tile session on
+  2026-12-15 and 2026-12-16, quoted where a criterion uses them. The goal
+  sentence: one uniform menu for every tile in the diary; a long press on
+  any tile starts move mode and unlocks the options; every display in the
+  diary becomes a tile.
+- **Accepted 2026-12-16** = the session's proposals the user accepted with
+  "bau mal alles ein" / "ja, bau alles ein" and then checked on the phone.
+- **Prototype, seen** = the prototype on branch
+  `claude/diary-tile-longpress-422ba9` (up to 679ca0f5c), seen by the user
+  on the phone 2026-12-16, as the session notes record it. Used only where
+  no sentence decides.
+- **Prototype only** = behaviour of that prototype that no note records as
+  seen by the user; the user may object.
+- **Session decision 2026-12-16** = decided by the session for the user, not
+  yet confirmed by the user.
+- **Proposal 2026-12-16** = a small gap decided by the criteria step (user
+  rule 2026-12-10); the user may object.
+- The mock "Tagebuch-Kacheln: Bewegmodus" predates the frame, menu and
+  stack decisions; it is not a source here.
+
+Words used below:
+
+- **Edit mode**: the state in which the tiles show outlines and can be
+  moved, resized, hidden and stacked. The user calls it "Bewegmodus".
+- **Selected tile**: the one tile in edit mode that carries the frame.
+- **Menu**: the card of the selected tile with its title and actions.
+- **Stack**: several tiles in one place; the user swipes between them.
+- **Front tile**: the tile of a stack that is shown.
+- **Bottom tile**: the tile that stood in that place before the stack was
+  made; the others lie on it.
+- **Tile with nothing to show**: the week tile in mode "Aus" or without a
+  run (K3, K37); the steps tile with steps off or on a coming day.
+
+**Group: every display is a tile**
+
+#### D1 – Week, steps and the food list are tiles
+Source: User 2026-12-15/16 (goal: every display in the diary becomes a tile); Prototype, seen.
+Given: I open the diary.
+Then: the week card ("Wochenzielbalance"), the steps card ("Schritte") and the food list ("Essensliste": the meal times with their entries, and the hint about open plans) are tiles of the dashboard like the budget card ("Tagesbudget").
+And: each can be held, moved, hidden and stacked like any other tile (D4 ff.), within D20 and D25.
+
+#### D2 – The default layout
+Source: User 2026-12-15/16 (goal); Prototype, seen (never changed layout); Prototype only (layouts saved before this feature); T1 (budget card first, the extra tiles hidden).
+Changes T1.
+| Layout                                                      | Shown, in this order                                                       | Hidden                                                                           |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| never changed by the user                                   | Tagesbudget, Wochenzielbalance, Schritte, Essensliste                      | Kalorien, Makros, Gewicht, Verbrauch (TDEE), Tagesart, Mahlzeiten, Offene Pläne  |
+| saved before this feature: Tagesbudget, Gewicht, Mahlzeiten | Tagesbudget, Wochenzielbalance, Schritte, Gewicht, Mahlzeiten, Essensliste | as saved                                                                         |
+| saved before this feature: Tagesbudget; Gewicht hidden      | Tagesbudget, Wochenzielbalance, Schritte, Essensliste                      | Gewicht, and the rest as saved                                                   |
+In a layout saved before this feature, week and steps go right after the budget card and the food list goes last.
+Outside edit mode a tile with nothing to show takes no room: in mode "Aus" the steps tile follows the budget card directly (K3).
+Not: a saved layout loses a tile it showed, or shows a tile it hid.
+
+#### D3 – The date header stands above the tiles
+Source: Prototype only.
+Given: I open the diary.
+Then: the page header (R1 ff.) stands above the first tile; no tile stands above it.
+Before this feature it stood between the steps card and the meal times.
+
+**Group: entering and leaving edit mode**
+
+#### D4 – A long press on any tile starts edit mode and selects that tile
+Source: issue #1061; User 2026-12-15/16 (goal: a long press on any tile starts move mode and unlocks the options).
+Changes K1.
+| I hold (long press)              | Edit mode | Selected, with its menu open      |
+| -------------------------------- | --------- | --------------------------------- |
+| Tagesbudget                      | starts    | Tagesbudget                       |
+| Wochenzielbalance                | starts    | Wochenzielbalance                 |
+| Schritte                         | starts    | Schritte                          |
+| Essensliste                      | starts    | Essensliste                       |
+| Gewicht (shown, 2×1)             | starts    | Gewicht                           |
+| a stack with "Schritte" in front | starts    | the stack; the menu of "Schritte" |
+Not: a long press opens a tile's own settings sheet (the bug of #1061), the budget card's menu, or the sheet "Wochenzielbalance" with its modes.
+When I keep the finger down after the hold and move it, the tile moves along (D14).
+
+#### D5 – Outside edit mode a tile's own taps work as before; no tap opens a settings sheet
+Source: User 2026-12-15/16 (goal: one uniform menu); Prototype only (the tap on the steps card).
+Given: edit mode is off.
+| I tap                            | Then                                     |
+| -------------------------------- | ---------------------------------------- |
+| "Details ⌄" on the budget card   | the card opens (B1)                      |
+| "Training" on the budget card    | the day type changes, as before          |
+| the steps card                   | nothing opens                            |
+| the week strip                   | nothing (K29)                            |
+Before this feature a tap on the steps card opened its settings; that tap is gone. The steps settings open from the menu (D27).
+
+#### D6 – The edit bar replaces the bottom bar
+Source: User 2026-12-15/16 ("Zurücksetzen" and "Fertig" at the bottom in place of the bottom navigation while editing).
+Given: edit mode is on.
+Then: at the bottom of the screen stands a bar with "Zurücksetzen" on the left and "Fertig" on the right, where the bottom navigation stood; the bottom navigation is not shown.
+When: I tap "Fertig".
+Then: edit mode ends; outlines, frame and menu are gone, and the bottom navigation is back.
+And: every change made in edit mode is still there after "Fertig" and after a restart of the app.
+Not: a "+" in the bar (the "+" is a tile, D17).
+
+#### D7 – "Zurücksetzen" goes back to the default layout
+Source: Prototype only (as on master before this feature).
+Given: edit mode, a changed layout with a stack and a hidden tile.
+When: I tap "Zurücksetzen".
+Then: the dashboard shows the layout of a never changed dashboard (D2, first row) at once; the stack is gone and its tiles are back where the default puts them (shown or hidden).
+And: edit mode stays on.
+Whether a question comes first is open (D-Q3).
+
+#### D8 – In edit mode a sideways swipe does not turn the day
+Source: User 2026-12-15/16 ("die resize ecke ist schwer zu treffen. es wird der blättern aktion ausgeführt wenn man nicht trifft"); Prototype, seen ("Tag blättert dabei nicht"); Proposal 2026-12-16 (the header arrows).
+Given: edit mode is on, the diary shows Thursday.
+When: I swipe sideways across a tile, beside a tile, or beside a resize corner (D16).
+Then: the diary still shows Thursday.
+And: a swipe on a stack changes its front tile (D21), not the day.
+When: I tap an arrow of the page header (R2).
+Then: the day changes and edit mode stays on.
+Given: edit mode is off.
+When: I swipe sideways anywhere but on a stack.
+Then: the day turns as before.
+
+#### D9 – A hint line says what tap and hold do
+Source: Prototype only.
+Given: I enter edit mode and have not tapped a tile since the app started.
+Then: above the tiles stands "Kachel antippen für Optionen · halten zum Verschieben".
+When: I tap a tile that is not the selected one.
+Then: the line is gone and does not come back until the app starts again.
+
+**Group: selection, frame and menu**
+
+#### D10 – The selected tile has a frame and a menu
+Source: User 2026-12-15/16 (on a held tile there is a frame, and a menu with "Stapel erstellen" and a remove action, like a phone's home screen: a frame with four thick corners, a menu card with a title and actions as an icon over a word; "„ausblenden" soll nicht ausgegraut sein"); Accepted 2026-12-16 (the two words of the stack action); Prototype, seen (which actions show when).
+Given: edit mode is on.
+Then: every tile has a thin outline; the selected tile also has a frame a little outside its edge, with four thick corners when the tile offers more than one size, without them otherwise.
+And: the menu shows the tile's name as its title and, in one row, its actions as an icon with a word below, in this order, each only when it applies:
+| Action             | Shows when                                                                                              |
+| ------------------ | ------------------------------------------------------------------------------------------------------- |
+| "Ansicht"          | the tile offers more than one view, or it offers more than one size and is not lying on a stack (D22)  |
+| "Einstellungen"    | the tile has its own settings: Tagesbudget, Wochenzielbalance, Schritte                                 |
+| "Stapel erstellen" | the tile carries no stack and another tile offers its size (D20)                                        |
+| "Zum Stapel"       | the tile carries a stack and another tile offers its size (D20)                                         |
+| "Ausblenden"       | always                                                                                                  |
+Examples:
+| Selected tile                             | Title             | Actions                                     |
+| ----------------------------------------- | ----------------- | ------------------------------------------- |
+| Tagesbudget                               | Tagesbudget       | Einstellungen, Ausblenden                   |
+| Wochenzielbalance, no stack               | Wochenzielbalance | Einstellungen, Stapel erstellen, Ausblenden |
+| stack Schritte + Woche, Schritte in front | Schritte          | Einstellungen, Zum Stapel, Ausblenden       |
+| Essensliste                               | Essensliste       | Ausblenden                                  |
+| Gewicht 2×1                               | Gewicht           | Ansicht, Stapel erstellen, Ausblenden       |
+"Ausblenden" looks like the other actions: same colour, not greyed out, not dimmed.
+| Action                           | Opens                                                                                     |
+| -------------------------------- | ----------------------------------------------------------------------------------------- |
+| "Ansicht"                        | the tile alone at its size on a darkened page, its views and sizes below it, and "Fertig" |
+| "Einstellungen"                  | a sheet headed by the tile's name with the tile's own settings (D27)                      |
+| "Stapel erstellen", "Zum Stapel" | the list of D20                                                                           |
+| "Ausblenden"                     | nothing; the tile goes (D19)                                                              |
+Not: buttons on the tiles themselves; actions on any tile but the selected one.
+Phone only: whether frame and corners read like a phone's home screen.
+
+#### D11 – The menu sits below its tile and covers no tile
+Source: User 2026-12-15/16 ("das menü wird über die resize ecke gemalt"); Accepted 2026-12-16 (the menu sits below its tile and the tiles under it move down while it is open).
+Given: edit mode, "Schritte" selected with its menu open, "Gewicht" below it.
+Then: the menu stands below "Schritte" with a small arrow pointing at it, and "Gewicht" has moved down by the menu's room, so the menu covers no part of any tile and none of the four resize corners.
+When: the menu closes (D12).
+Then: "Gewicht" moves back up.
+And: the same holds for the last tile, and for a half-width tile at the left or right edge: the menu stays inside the dashboard's width.
+
+#### D12 – A tap beside the menu closes it; a tap on another tile moves it there
+Source: User 2026-12-15/16 ("wenn man neben das menü drückt soll das menü verschwinden aber die kachel weiter ausgewählt bleiben"; "wenn man eine andere kachel anklickt dann springt das menü auf diese kachel über"); Accepted 2026-12-16 (the menu closes once the tile is dragged); Prototype only (a tap on the selected tile, a short hold).
+Given: edit mode, "Schritte" selected with its menu open.
+| I do                                             | Menu                 | Selected tile |
+| ------------------------------------------------ | -------------------- | ------------- |
+| tap on empty space beside the menu and the tiles | closes               | Schritte      |
+| tap on "Gewicht"                                 | opens on "Gewicht"   | Gewicht       |
+| tap on "Schritte" again                          | closes               | Schritte      |
+| then tap on "Schritte" once more                 | opens on "Schritte"  | Schritte      |
+| hold "Schritte" and move it                      | closes once it moves | Schritte      |
+| hold "Gewicht" briefly without moving            | opens on "Gewicht"   | Gewicht       |
+
+#### D13 – In edit mode a tap inside a tile only selects it
+Source: Prototype only.
+Given: edit mode is on.
+When: I tap "Details ⌄" or "Training" on the budget card, or a control inside any other tile.
+Then: that tile is selected (D12); the card does not open and the day type does not change.
+
+**Group: moving and resizing**
+
+#### D14 – Moving a tile
+Source: User 2026-12-15/16 (goal: move mode); Prototype, seen.
+Given: edit mode, layout Tagesbudget, Wochenzielbalance, Schritte, Gewicht.
+When: I hold "Gewicht" briefly and drag it up over "Wochenzielbalance".
+Then: "Gewicht" follows the finger, the other tiles make room, and when I let go it stands between "Tagesbudget" and "Wochenzielbalance".
+And: the new order stays after "Fertig" and after a restart.
+When: while dragging, the finger rests near the top or bottom edge of the page.
+Then: the page scrolls along.
+
+#### D15 – Two small tiles can stand one under the other
+Source: User 2026-12-15/16 ("zwei kleine kacheln sollen auch untereinander möglich sein, derzeit kann ich kleine nur nebeneinander plazieren"); Session decision 2026-12-16 (the column where a small tile was dropped is stored with the layout); Prototype, seen ("kleine Kachel per Ziehen unter eine andere (bleibt nach Neustart)").
+Given: edit mode, "Gewicht" 2×1 in the left half and "Kalorien" 2×1 in the right half of one row.
+When: I drag "Kalorien" below "Gewicht" and let go in the left half.
+Then: "Kalorien" stands in the left half directly under "Gewicht"; the right half beside them stays empty.
+And: after "Fertig" and after a restart of the app, "Kalorien" still stands under "Gewicht".
+| I let go of a 2×1 tile with the finger … | It stands in the … |
+| ---------------------------------------- | ------------------ |
+| in the left half                         | left half          |
+| in the right half                        | right half         |
+
+#### D16 – Resizing by any of the four corners
+Source: User 2026-12-15/16 ("die resize ecke ist schwer zu treffen"); Prototype, seen ("Rahmen mit vier Größen-Ecken").
+Given: edit mode, "Gewicht" 2×1 selected (it offers 1×1, 2×1, 2×2 and 4×1).
+When: I drag any of the four thick corners outward or inward.
+Then: the opposite corner stays put and the tile snaps to the offered size nearest to the span; it never takes a size it does not offer.
+And: a finger that lands a little beside a corner, outside the frame, still grabs it.
+And: a tile that offers one size (Tagesbudget, Wochenzielbalance, Schritte, Essensliste) has no thick corners and does not resize.
+Not decided: resizing the bottom tile of a stack to a size a tile on the stack does not offer.
+Phone only: whether the corners are easy to hit.
+
+**Group: adding and hiding**
+
+#### D17 – The "+" tile stands at the end in edit mode
+Source: User 2026-12-15/16 ("im bearbeiten modus soll das + unten als kachel angezeigt werden und wenn man drauf drückt wird dort die ausgewählte kachel plaziert"; "eine kachel „+" mit rahmen soll immer im bearbeiten modus stehen"); Accepted 2026-12-16 (after adding a tile the "+" tile scrolls back into view); Prototype, seen (the sheet and its two headings).
+Given: edit mode is on.
+Then: after the last tile stands an empty tile with a frame and a "+" in its middle, also when no tile is hidden.
+When: I tap it.
+Then: a sheet "Kachel hinzufügen" lists the hidden tiles, under "Hauptkacheln" (Tagesbudget, Essensliste) and "Zusatzkacheln" (all others); a heading without tiles is not shown.
+When: I pick "Gewicht".
+Then: the sheet closes, "Gewicht" stands at the end of the dashboard where the "+" tile was, at its default size, and the "+" tile stands after it, in view.
+Outside edit mode the "+" tile is not shown.
+
+#### D18 – Without any tile, a big "Kachel hinzufügen" stands in the middle
+Source: User 2026-12-15/16 ("wenn alle kacheln entfernt wordern dann soll dieses kachel+ symbol was oben rechts ist in der mitte groß gezeichnet werden. mit „kachel hinzufügen" oder sowas"); Proposal 2026-12-16 (the words "Kachel hinzufügen", the same as the sheet's heading).
+Given: I hid every tile and tapped "Fertig".
+Then: in the middle of the dashboard stands a big tile symbol with "Kachel hinzufügen" under it.
+When: I tap it.
+Then: edit mode starts and the sheet of D17 opens.
+In edit mode the big symbol is not shown; the "+" tile of D17 stands there instead.
+
+#### D19 – "Ausblenden" hides the tile at once
+Source: User 2026-12-15/16 ("„ausblenden" soll nicht ausgegraut sein"); Prototype, seen ("Kachel ist sofort weg, ohne Rückfrage und ohne „Rückgängig"").
+Given: edit mode, "Gewicht" selected.
+When: I tap "Ausblenden".
+Then: "Gewicht" is gone at once, without a question; the tiles after it move up; it is listed in "Kachel hinzufügen" (D17).
+And: hiding "Wochenzielbalance" does not change the mode (K2), and hiding "Schritte" does not change the setting "Schritte im Tagebuch". What happens when that mode or setting is switched on again while the tile is hidden is open (D-Q2).
+Stacks: D23.
+
+**Group: stacks**
+
+#### D20 – Making a stack
+Source: User 2026-12-15/16 ("stapel haben eine swipe möglichkeit. ich will auch stapel haben"; making a stack like on a phone's home screen); Accepted 2026-12-16 (the list is headed "Stapel erstellen" for a single tile and "Zum Stapel" for a stack, and also offers tiles the dashboard shows); Prototype, seen ("Stapel Schritte + Woche anlegen").
+Given: edit mode, "Schritte" (4×1) selected, no stack yet; "Wochenzielbalance" (4×1) shown; "Kalorien" (offers 4×1) hidden; "Tagesart" (offers no 4×1) hidden.
+When: I tap "Stapel erstellen".
+Then: a sheet headed "Stapel erstellen" lists the tiles that offer 4×1, shown and hidden ones: "Wochenzielbalance", "Kalorien", and the other hidden tiles that offer 4×1.
+And: it does not list "Tagesbudget", "Essensliste", "Tagesart", or a shown tile that carries a stack itself.
+When: I pick "Wochenzielbalance".
+Then: "Wochenzielbalance" leaves its own place and lies on "Schritte" as the last tile of the stack; "Schritte" stays in front.
+When: I open the stack's menu again.
+Then: its action reads "Zum Stapel", and the sheet it opens is headed "Zum Stapel"; a picked tile goes last on the stack.
+And: "Tagesbudget" and "Essensliste" never offer a stack action (they set their own height); neither does a tile whose size no other tile offers.
+
+#### D21 – A stack swipes, with dots below
+Source: User 2026-12-15/16 ("stapel haben eine swipe möglichkeit", "mit einem indikator unten"); Prototype, seen ("wischen im und außerhalb des Bearbeiten-Modus, Tag blättert dabei nicht").
+Given: a stack "Schritte" + "Wochenzielbalance", "Schritte" in front.
+Then: at the bottom of the tile stand two dots; the first is marked.
+When: I swipe the stack sideways, in edit mode or outside it.
+Then: "Wochenzielbalance" is in front and the second dot is marked; the diary still shows the same day.
+And: the dots stand clear of the front tile's last line of content.
+Phone only: whether the dots stand clear on every tile and size.
+
+#### D22 – Each tile of a stack keeps its own view; a tile lying on a stack offers no sizes
+Source: Accepted 2026-12-16 ("each stacked tile keeps its own view (display mode)"; "sizes are not offered for a tile inside a stack").
+Given: a 2×1 stack "Gewicht" (view "Zahl", bottom tile) + "Kalorien" (view "Ring"), "Kalorien" in front and selected.
+When: I tap "Ansicht".
+Then: it offers the views of "Kalorien" and no sizes.
+When: I pick "Balken".
+Then: "Kalorien" shows "Balken"; "Gewicht" still shows "Zahl" when I swipe back.
+And: both keep their views after "Fertig" and after a restart.
+When: "Gewicht" (the bottom tile) is in front and selected.
+Then: "Ansicht" offers its views and its sizes.
+
+#### D23 – "Ausblenden" on a stack takes only the tile in front
+Source: Accepted 2026-12-16 ("Ausblenden takes only the tile in front off a stack, and when it is the bottom tile the next one takes its place and stays selected").
+| Stack (bottom first)      | In front | After "Ausblenden"                                       | Selected afterwards |
+| ------------------------- | -------- | -------------------------------------------------------- | ------------------- |
+| Schritte, Woche, Kalorien | Woche    | stack Schritte, Kalorien; Woche hidden                   | the stack           |
+| Schritte, Woche, Kalorien | Schritte | stack Woche, Kalorien in the same place; Schritte hidden | Woche               |
+| Schritte, Woche           | Woche    | Schritte alone, no dots; Woche hidden                    | Schritte            |
+| Schritte, Woche           | Schritte | Woche alone in the same place, no dots; Schritte hidden  | Woche               |
+Each hidden tile is listed in "Kachel hinzufügen" afterwards.
+Not: the whole stack goes.
+
+#### D24 – A stack keeps its front tile when edit mode ends
+Source: Accepted 2026-12-16 ("a stack keeps its front tile when edit mode ends").
+Given: edit mode, a stack with "Wochenzielbalance" in front.
+When: I tap "Fertig".
+Then: the stack still shows "Wochenzielbalance".
+
+**Group: sizes**
+
+#### D25 – One size standard: week and steps are 4×1
+Source: User 2026-12-15/16 ("schritte und wochenbilanz haben die gleiche größe. wieso kann man sie nicht stapeln?"; "es braucht einen standard an den sich alle kacheln halten was größe angeht"; "mach es 4x1 aber senk die 1 höhe"); Session decision 2026-12-16 (the size 3×1 added during the prototype is removed again); Prototype, seen (the cards scaled into their place).
+| Tile              | Sizes it offers |
+| ----------------- | --------------- |
+| Wochenzielbalance | 4×1 only        |
+| Schritte          | 4×1 only        |
+So "Wochenzielbalance" and "Schritte" can lie on one stack (D20), also with every other tile that offers 4×1.
+No tile offers 3×1.
+A grid row is lower than a cell is wide (0.8 of a cell's width in the prototype). Whether that holds for all tiles or only for full-width rows is open (D-Q1).
+When the week card or the steps card needs more height than its 4×1 place, it is scaled down to fit inside it, never cut off.
+Phone only: whether the week strip and the steps card read well at this height.
+
+#### D26 – A one-row full-width number tile shows its caption beside the number
+Source: Accepted 2026-12-16 ("a one-row full-width number tile too low for a caption line shows the caption beside the number (Kalorien 4x1 „kcal übrig"), a half-width one drops it").
+Example: 900 kcal left, view "Zahl".
+| Tile                 | Shows                                       |
+| -------------------- | ------------------------------------------- |
+| Kalorien 4×1, "Zahl" | "900" with "kcal übrig" beside it, one line |
+| Kalorien 2×1, "Zahl" | "900" without a caption                     |
+Not: a caption cut off with "…" beside the number on a half-width tile.
+Phone only: large text sizes.
+
+**Group: the tiles' own settings**
+
+#### D27 – "Einstellungen" opens the tile's old settings
+Source: User 2026-12-15/16 (goal: one uniform menu); Prototype only (the headings, the missing line, the tile shown by its name).
+Changes K1, K2, K3, K4.
+| Tile              | "Einstellungen" opens a sheet headed | With                                                                                    |
+| ----------------- | ------------------------------------ | --------------------------------------------------------------------------------------- |
+| Tagesbudget       | Tagesbudget                          | the budget card's settings, as before                                                   |
+| Wochenzielbalance | Wochenzielbalance                    | the three modes of K2 with their lines, without "Später ändern: in den Einstellungen."  |
+| Schritte          | Schritte                             | the steps settings, as before                                                           |
+Picking a mode there works as in K3 and K4: the sheet closes and the mode is set.
+Given: the week tile is shown, mode "Anzeigen".
+When: I pick "Aus" in its settings.
+Then: outside edit mode the week tile takes no room (K3); in edit mode it keeps its place and shows only its symbol and the name "Wochenzielbalance", muted, so its menu stays in reach.
+The same holds for the steps tile with "Schritte im Tagebuch" off.
+
+**Group: back key**
+
+#### D28 – The back key ends edit mode
+Source: Proposal 2026-12-16 (it does what "Fertig" does, as a phone's home screen leaves its edit mode), user may object.
+Given: edit mode is on.
+When: I press the phone's back key or make the back gesture.
+Then: edit mode ends as with "Fertig" (D6); the app stays open on the diary.
+
+Open questions for the user (#1061):
+
+- **D-Q1** (D25): Die Zeilenhöhe ist jetzt niedriger als eine Zelle breit
+  (0,8). Gilt das für alle Kacheln (auch 1×1, 2×1, 2×2) oder nur für die
+  Streifen über die ganze Breite? The prototype: all tiles.
+- **D-Q2** (D19, K3, K4): Du blendest die Wochenkachel aus und stellst
+  danach in den Einstellungen „Anzeigen" ein. Kommt die Kachel von selbst
+  zurück, oder bleibt sie weg, bis du sie über „+" holst? The same for
+  "Schritte im Tagebuch". The prototype: it stays hidden.
+- **D-Q3** (D7): „Zurücksetzen" setzt deine Anordnung samt Stapeln sofort
+  zurück. Soll vorher eine Rückfrage kommen? The prototype: no question.
