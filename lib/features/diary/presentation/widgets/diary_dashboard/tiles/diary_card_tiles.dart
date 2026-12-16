@@ -38,7 +38,7 @@ const diaryBudgetTile = DiaryDashboardTile(
   isMain: true,
 );
 
-/// The week of the goal run as a wide tile.
+/// The week of the goal run as a tile across the grid, one row high.
 const diaryWeekTile = DiaryDashboardTile(
   spec: diaryWeekTileSpec,
   icon: Icons.calendar_month_rounded,
@@ -47,9 +47,10 @@ const diaryWeekTile = DiaryDashboardTile(
   builder: _buildWeek,
   settings: _weekSettings,
   available: _weekAvailable,
+  ownFrame: true,
 );
 
-/// The steps of the day as a wide tile.
+/// The steps of the day as a tile across the grid, one row high.
 const diaryStepsTile = DiaryDashboardTile(
   spec: diaryStepsTileSpec,
   icon: Icons.directions_walk_rounded,
@@ -58,6 +59,7 @@ const diaryStepsTile = DiaryDashboardTile(
   builder: _buildSteps,
   settings: _stepsSettings,
   available: _stepsAvailable,
+  ownFrame: true,
 );
 
 /// The foods of the day as a wide tile.

@@ -109,16 +109,16 @@ const diaryBudgetTileSpec = DiaryTileSpec(
 /// The week card, as one wide tile.
 const diaryWeekTileSpec = DiaryTileSpec(
   id: DiaryTileIds.week,
-  sizes: [DiaryTileSize.wide],
-  defaultSize: DiaryTileSize.wide,
+  sizes: [DiaryTileSize.s4x1],
+  defaultSize: DiaryTileSize.s4x1,
   modes: [DiaryTileModes.card],
 );
 
 /// The steps card, as one wide tile.
 const diaryStepsTileSpec = DiaryTileSpec(
   id: DiaryTileIds.steps,
-  sizes: [DiaryTileSize.wide],
-  defaultSize: DiaryTileSize.wide,
+  sizes: [DiaryTileSize.s4x1],
+  defaultSize: DiaryTileSize.s4x1,
   modes: [DiaryTileModes.card],
 );
 
