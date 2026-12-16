@@ -4,10 +4,10 @@
 //
 // The pins in normal_text_look_pins.dart came from that master and were
 // renewed for the unified look (#1021: Geist, 4 grid) and for the lower grid
-// row (#1061: a row is 0.8 of a cell's width). Not renewed: the macros
-// numbers tiles 2×1 and 4×1 on grids of 288 to 328 dp, which lost their
-// letters and names with the lower row and stay red until that is decided
-// (criteria D-Q1). To renew
+// row of a 4×1 tile (#1061: that row is 0.8 of a cell's width); every other
+// size keeps master's pin. Not renewed, red until it is decided: the macros
+// numbers tiles 4×1, the meals list 4×1, and the macros bars 2×1 on the 288 dp
+// grid. To renew
 // them after a change of the look on purpose, run this file on the commit
 // that should become the reference, with LOOK_PINS_OUT=<path to the pins>.
 //

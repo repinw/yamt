@@ -67,7 +67,7 @@ Future<void> pumpInTileSlot(
         child: SizedBox(
           key: largeTextSlotKey,
           width: metrics.width(slot.columns) - 2 * AppDashboard.tilePadding,
-          height: metrics.height(slot.rows!) - 2 * AppDashboard.tilePadding,
+          height: metrics.heightOf(slot) - 2 * AppDashboard.tilePadding,
           child: child,
         ),
       ),

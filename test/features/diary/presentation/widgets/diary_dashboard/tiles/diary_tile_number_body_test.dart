@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yamt/core/constants/app_dashboard_constants.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/tiles/diary_tile_number_body.dart';
 
 const _number = Key('number');
@@ -10,6 +11,7 @@ Future<void> _pump(
   WidgetTester tester, {
   required Size size,
   required bool captionBeside,
+  double numberMinHeight = AppDashboard.numberMinHeight,
 }) => tester.pumpWidget(
   Directionality(
     textDirection: TextDirection.ltr,
@@ -18,6 +20,7 @@ Future<void> _pump(
         size: size,
         child: DiaryTileNumberBody(
           captionBeside: captionBeside,
+          numberMinHeight: numberMinHeight,
           number: const SizedBox(key: _number, width: 60, height: 40),
           captions: const [
             SizedBox(key: _first, height: 16),
@@ -97,5 +100,46 @@ void main() {
     );
 
     expect(find.byKey(_number), findsOneWidget);
+  });
+
+  group('numberMinHeight', () {
+    // 200 dp wide: too narrow for a caption beside the number.
+    const size = Size(200, 38);
+
+    testWidgets('the usual minimum leaves no room for a caption line below '
+        'a low tile', (tester) async {
+      await _pump(tester, size: size, captionBeside: false);
+
+      expect(find.byKey(_number), findsOneWidget);
+      expect(find.byKey(_first), findsNothing);
+    });
+
+    testWidgets('a lower minimum lets the number shrink so one caption line '
+        'shows below it', (tester) async {
+      await _pump(
+        tester,
+        size: size,
+        captionBeside: false,
+        numberMinHeight: AppDashboard.lowNumberMinHeight,
+      );
+
+      final number = tester.getRect(find.byKey(_number));
+      final first = tester.getRect(find.byKey(_first));
+      expect(first.top, greaterThanOrEqualTo(number.bottom));
+      expect(find.byKey(_second), findsNothing, reason: 'only one fits');
+      expect(
+        first.bottom,
+        lessThanOrEqualTo(
+          tester.getRect(find.byType(DiaryTileNumberBody)).bottom + 0.01,
+        ),
+      );
+    });
+
+    testWidgets('the low minimum is lower than the usual one', (tester) async {
+      expect(
+        AppDashboard.lowNumberMinHeight,
+        lessThan(AppDashboard.numberMinHeight),
+      );
+    });
   });
 }

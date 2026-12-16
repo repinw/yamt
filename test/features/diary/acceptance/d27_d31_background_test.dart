@@ -7,7 +7,6 @@ import 'package:material_ui/material_ui.dart' show Switch;
 import 'package:yamt/features/diary/domain/diary_dashboard_layout.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_tiles.dart';
 
-import 'acceptance_contract.dart';
 import 'acceptance_harness.dart';
 import 'tile_edit_harness.dart';
 
@@ -36,7 +35,7 @@ Future<DiaryAcceptanceHarness> _pump(
 Future<void> _openSettings(WidgetTester tester, String id) async {
   if (inEditMode()) {
     await tapTile(tester, id);
-    if (menuTitled(tester, tileNames[id]!) == false) {
+    if (!menuTitled(tester, tileNames[id]!)) {
       await tapTile(tester, id);
     }
   } else {

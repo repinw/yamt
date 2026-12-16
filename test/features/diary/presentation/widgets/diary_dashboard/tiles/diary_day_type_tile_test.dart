@@ -66,7 +66,7 @@ Future<void> _pump(
                     metrics.width(slotSize.columns) -
                     2 * AppDashboard.tilePadding,
                 height:
-                    metrics.height(slotSize.rows!) -
+                    metrics.heightOf(slotSize) -
                     2 * AppDashboard.tilePadding,
                 child: diaryDayTypeTile.builder(
                   DiaryTileArgs(day: _day, size: size, mode: mode),

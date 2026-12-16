@@ -67,7 +67,7 @@ Future<void> _pump(
         body: Center(
           child: SizedBox(
             width: _metrics.width(size.columns) - 2 * AppDashboard.tilePadding,
-            height: _metrics.height(size.rows!) - 2 * AppDashboard.tilePadding,
+            height: _metrics.heightOf(size) - 2 * AppDashboard.tilePadding,
             child: DiaryKcalTileLayout(
               view: view ?? _view,
               size: size,
