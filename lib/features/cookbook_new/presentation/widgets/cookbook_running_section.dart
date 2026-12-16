@@ -30,6 +30,9 @@ class CookbookRunningSection extends StatelessWidget {
     super.key,
   });
 
+  /// Key of the "Läuft" section header.
+  static const titleKey = ValueKey<String>('cookbook-running-title');
+
   /// Key of the "Weiter" button of the cook run [runId].
   static ValueKey<String> continueKey(String runId) =>
       ValueKey<String>('cookbook-run-continue-$runId');
@@ -50,7 +53,7 @@ class CookbookRunningSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.xs,
       children: [
-        AppSectionHeader(title: l10n.cookbookRunningTitle),
+        AppSectionHeader(key: titleKey, title: l10n.cookbookRunningTitle),
         for (final run in runs) _RunCard(row: run),
         for (final meal in openMeals)
           CookbookOpenMealCard(

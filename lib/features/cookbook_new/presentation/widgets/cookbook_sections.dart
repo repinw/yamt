@@ -31,6 +31,14 @@ class CookbookSections extends StatelessWidget {
     super.key,
   });
 
+  /// Key of the "Ohne Rezept" section header.
+  static const withoutRecipeTitleKey = ValueKey<String>(
+    'cookbook-without-recipe-title',
+  );
+
+  /// Key of the recipes section header.
+  static const recipesTitleKey = ValueKey<String>('cookbook-recipes-title');
+
   /// What the Kochbuch shows.
   final CookbookOverview overview;
 
@@ -91,7 +99,10 @@ class CookbookSections extends StatelessWidget {
             children: [
               Padding(
                 padding: inset,
-                child: AppSectionHeader(title: l10n.cookbookWithoutRecipeTitle),
+                child: AppSectionHeader(
+                  key: withoutRecipeTitleKey,
+                  title: l10n.cookbookWithoutRecipeTitle,
+                ),
               ),
               CookbookTemplateStrip(
                 templates: overview.templates,
@@ -110,7 +121,10 @@ class CookbookSections extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: AppSpacing.xs,
               children: [
-                AppSectionHeader(title: l10n.cookbookRecipesTitle),
+                AppSectionHeader(
+                  key: recipesTitleKey,
+                  title: l10n.cookbookRecipesTitle,
+                ),
                 CookbookRecipeGrid(
                   estimating: estimating,
                   recipes: overview.recipes,
