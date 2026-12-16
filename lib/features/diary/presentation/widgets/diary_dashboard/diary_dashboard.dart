@@ -207,6 +207,9 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
     _saveChange();
   }
 
+  void _sheet(DiaryDashboardTile tile, DiaryTileSheetPart part) =>
+      unawaited(showDiaryDashboardTileSheet(context, tile, widget.day, part));
+
   /// The blocks of [tiles], packed again only when the tiles changed.
   List<DiaryDashboardBlock> _blocksOf(List<DiaryTilePlacement> tiles) {
     if (!const ListEquality<DiaryTilePlacement>().equals(tiles, _packedTiles)) {
@@ -232,8 +235,13 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
       onResizeStart: () => _onResizeStart(placement.id),
       onResizeUpdate: (global) => _onResizeUpdate(placement, global),
       onResizeEnd: () => _onResizeEnd(placement.id),
-      onMenu: () =>
-          unawaited(showDiaryDashboardTileSheet(context, tile, widget.day)),
+      onHide: () => _save((layout) => layout.hide(tile.id)),
+      onStyle: tile.modes.length > 1 || tile.sizes.length > 1
+          ? () => _sheet(tile, DiaryTileSheetPart.style)
+          : null,
+      onSettings: tile.settings == null
+          ? null
+          : () => _sheet(tile, DiaryTileSheetPart.settings),
     );
   }
 

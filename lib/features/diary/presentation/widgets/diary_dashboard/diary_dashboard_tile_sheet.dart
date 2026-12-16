@@ -12,20 +12,38 @@ import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_d
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_tile.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// Opens the menu of [tile]: its display modes, its sizes, and hide.
+/// What a tile menu shows.
+enum DiaryTileSheetPart {
+  /// The views to swap between: display modes and sizes.
+  style,
+
+  /// The tile's own settings.
+  settings,
+}
+
+/// Opens the menu of [tile] with [part].
 Future<void> showDiaryDashboardTileSheet(
   BuildContext context,
   DiaryDashboardTile tile,
   DateTime day,
+  DiaryTileSheetPart part,
 ) => showAppDashboardSheet(
   context,
-  (_) => DiaryDashboardTileSheet(tile: tile, day: day),
+  (_) => DiaryDashboardTileSheet(tile: tile, day: day, part: part),
 );
 
 /// Content of the menu of one tile.
 class DiaryDashboardTileSheet extends ConsumerWidget {
   /// Creates the menu of [tile].
-  const new({required this.tile, required this.day, super.key});
+  const new({
+    required this.tile,
+    required this.day,
+    required this.part,
+    super.key,
+  });
+
+  /// What the menu shows.
+  final DiaryTileSheetPart part;
 
   /// The tile.
   final DiaryDashboardTile tile;
@@ -46,13 +64,15 @@ class DiaryDashboardTileSheet extends ConsumerWidget {
     void change(Future<bool> Function(DiaryDashboardLayoutController) run) =>
         unawaited(changeDiaryDashboardFlow(context, ref, run));
 
+    final style = part == DiaryTileSheetPart.style;
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.md,
       children: [
         AppDashboardSheetHeading(icon: tile.icon, label: tile.label(l10n)),
-        if (tile.modes.length > 1) ...[
+        if (style && tile.modes.length > 1) ...[
           AppSectionHeader(title: l10n.diaryDashboardModesLabel),
           Wrap(
             spacing: AppSpacing.xs,
@@ -79,7 +99,7 @@ class DiaryDashboardTileSheet extends ConsumerWidget {
             ],
           ),
         ],
-        if (tile.sizes.length > 1) ...[
+        if (style && tile.sizes.length > 1) ...[
           AppSectionHeader(title: l10n.diaryDashboardSizesLabel),
           Wrap(
             spacing: AppSpacing.xs,
@@ -97,19 +117,10 @@ class DiaryDashboardTileSheet extends ConsumerWidget {
             ],
           ),
         ],
-        if (tile.settings case final settings?)
+        if (tile.settings case final settings? when !style)
           settings(
             DiaryTileArgs(day: day, size: placement.size, mode: placement.mode),
           ),
-        OutlinedButton.icon(
-          key: DiaryDashboardKeys.hide,
-          onPressed: () {
-            change((layout) => layout.hide(tile.id));
-            Navigator.of(context).pop();
-          },
-          icon: const Icon(Icons.visibility_off_rounded),
-          label: Text(l10n.diaryDashboardHideTile),
-        ),
       ],
     );
   }
