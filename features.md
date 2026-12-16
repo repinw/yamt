@@ -1158,6 +1158,10 @@ and feature description docs. This is product-facing; architecture rules stay in
   ("Zutaten sagen oder schreiben") and the tile "Neue Vorlage" ("aus dem Vorrat
   kombinieren"), followed by the saved Vorlagen; "Rezepte" is a two-column grid
   of recipe templates.
+- While cook runs are listed, the Kochbuch stands at its top again whenever
+  it shows again (back to the tab, or back from a page opened from it), so
+  "Läuft" is in view at once. It is not pinned: scrolling down moves it away.
+  Without cook runs the page keeps where it was (#980).
 - A template with recipe ingredients counts as a recipe; one without is a
   Vorlage.
 - Each Vorlage shows one square per food: ink when the Vorrat holds a matching
