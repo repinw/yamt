@@ -513,10 +513,9 @@ Written 2026-12-09 from issue #980 (phone test 2026-11-15). "Running" means
 a cook run that is not finished yet (issue #980). Favourites are out of
 scope (#966, #754).
 
-The user has not yet decided whether "beim Scrollen sofort sichtbar" means
-a pinned section (variant A) or a section that only stands at the top
-(variant B). Both variants are ANNAHME, open until the user decides
-(question 2026-12-09). Only one of them will hold; the other gets retired.
+User decision 2026-12-16 (Frage 0, Antwort B): "beim Scrollen sofort
+sichtbar" means variant B, "nur oben beim Öffnen". "Läuft" is not pinned; it
+scrolls away when I scroll myself. Variant A (LA1) is retired.
 
 ### L1 – "Läuft" stands above everything else
 Source: issue #980.
@@ -546,35 +545,27 @@ When: I open the tab Kochbuch.
 Then: no section "Läuft" shows; the page starts with "Ohne Rezept".
 
 ### LA1 – Variant A "angeheftet": "Läuft" stays visible while scrolling
-ANNAHME, offen bis User entscheidet (Frage 2026-12-09).
-Source: issue #980 ("auch beim Scrollen sofort sichtbar"), read as pinned.
-Given: one running run and enough recipes that the page scrolls.
-When: I scroll down to the last recipe.
-Then: "Läuft" with its run stays visible at the top of the page, directly
-under the page's top bar, while the recipes scroll beneath it.
-Open: with several runs, whether all of them stay pinned or only a
-compact line is not decided (question 4).
-Phone only: whether a pinned section takes too much room on a small phone.
+Retired 2026-12-16: User wählte Variante B.
 
 ### LB1 – Variant B "nur oben": coming back to the Kochbuch shows "Läuft"
-ANNAHME, offen bis User entscheidet (Frage 2026-12-09).
-Source: issue #980 ("sofort sichtbar"), read as "the page shows it when I
-come to it". Guess: the issue does not say that the page scrolls back up.
+Source: decision 2026-12-16 (Frage 0, Antwort B); issue #980 ("sofort
+sichtbar"). The user picked B as worded in the question: "es reicht, wenn
+die Seite beim Zurückkommen wieder ganz oben mit Läuft steht". Scrolling
+back to the top on return is that reading.
 Given: one running run; I had scrolled the Kochbuch down.
 When: I leave the tab and come back to the tab Kochbuch.
 Then: the page stands at its top and "Läuft" is visible.
 
 ### LB2 – Variant B: a new run is visible at once
-ANNAHME, offen bis User entscheidet (Frage 2026-12-09).
-Source: issue #980 ("sofort sichtbar"). Guess as in LB1.
+Source: decision 2026-12-16 (Frage 0, Antwort B); issue #980 ("sofort
+sichtbar"). Same reading as LB1.
 Given: I start cooking a recipe from far down in the Kochbuch.
 When: I come back from the cooking to the Kochbuch.
 Then: the page stands at its top and the new run is visible under "Läuft".
 And: while I scroll myself, "Läuft" scrolls away with the page.
 
-### Open questions (2026-12-09)
-0. "Beim Scrollen sofort sichtbar": soll "Läuft" oben angeheftet bleiben (A) oder nur beim Öffnen oben stehen (B)? A/B
+### Open questions (2026-12-09, updated 2026-12-16)
+Bis zur Antwort bleibt das heutige Verhalten.
 1. "Frei kochen" läuft gerade (kein Rezept). Gehört es oben unter "Läuft"? Ja/Nein
 2. Nur ein altes offenes Essen, kein Kochlauf: steht "Läuft" trotzdem oben? Ja/Nein
 3. Ein abgebrochener Kochlauf: verschwindet er aus "Läuft" wie ein fertiger? Ja/Nein
-4. Variante A mit drei laufenden Rezepten: alle drei angeheftet oder nur eine schmale Zeile "3 laufen"? Alle/Zeile
