@@ -5,6 +5,7 @@
 import 'dart:convert';
 
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/rendering.dart' show MatrixUtils, RenderParagraph;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -362,6 +363,50 @@ List<String> dayLabelLines(WidgetTester tester) => [
   ))
     text.data ?? '',
 ];
+
+/// Sets the view so that the dashboard (the grid) is [width] dp wide.
+Future<void> setGridWidth(WidgetTester tester, double width) async {
+  final ratio = tester.view.devicePixelRatio;
+  for (var i = 0; i < 4; i += 1) {
+    final view = tester.view.physicalSize.width / ratio;
+    final diff = width - dashboardRect(tester).width;
+    if (diff.abs() < 0.01) {
+      break;
+    }
+    tester.view.physicalSize = Size(
+      (view + diff) * ratio,
+      tester.view.physicalSize.height,
+    );
+    await settle(tester);
+  }
+  expect(dashboardRect(tester).width, closeTo(width, 0.5));
+}
+
+/// The box of the drawn letters of [paragraph] on the screen, not of the room
+/// around them, also when a parent scales the text down.
+Rect lettersRect(RenderParagraph paragraph) {
+  final length = paragraph.text.toPlainText().length;
+  final boxes = paragraph.getBoxesForSelection(
+    TextSelection(baseOffset: 0, extentOffset: length),
+  );
+  if (boxes.isEmpty) {
+    return MatrixUtils.transformRect(
+      paragraph.getTransformTo(null),
+      Offset.zero & paragraph.size,
+    );
+  }
+  var rect = boxes.first.toRect();
+  for (final box in boxes) {
+    rect = rect.expandToInclude(box.toRect());
+  }
+  return MatrixUtils.transformRect(paragraph.getTransformTo(null), rect);
+}
+
+/// Sets the system text scale to [scale] for the rest of the test.
+void setTextScale(WidgetTester tester, double scale) {
+  tester.platformDispatcher.textScaleFactorTestValue = scale;
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+}
 
 /// The frame of the selected tile inside the slot of [id].
 Finder frameIn(String id) =>

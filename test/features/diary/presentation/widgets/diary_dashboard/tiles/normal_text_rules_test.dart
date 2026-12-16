@@ -119,7 +119,9 @@ void main() {
       (DiaryTileModes.rings, DiaryTileSize.s4x1, [288.0, 311.0, 379.0]),
       (DiaryTileModes.numbers, DiaryTileSize.s2x1, [288.0, 311.0, 379.0]),
       (DiaryTileModes.numbers, DiaryTileSize.s2x2, [288.0, 311.0, 379.0]),
-      (DiaryTileModes.numbers, DiaryTileSize.s4x1, [288.0, 311.0, 379.0]),
+      // Not on 288 and 311 dp: there the numbers of this tile may be small
+      // and equal (D30, user 2026-12-16, phone test "nehme ich so hin").
+      (DiaryTileModes.numbers, DiaryTileSize.s4x1, [379.0]),
       (DiaryTileModes.numbers, DiaryTileSize.s4x2, [288.0, 311.0, 379.0]),
     ];
     for (final (mode, size, widths) in individual) {
@@ -288,7 +290,10 @@ void main() {
     testWidgets('the kcal of a list take one size each on their own', (
       tester,
     ) async {
-      await _pumpMeals(tester, DiaryTileSize.s4x1, false, 288);
+      // On the 288-328 dp grids the numbers of this 4×1 tile may be small
+      // and equal (D30, user 2026-12-16, phone test), so the rule is read on
+      // the wide grid.
+      await _pumpMeals(tester, DiaryTileSize.s4x1, false, 379);
 
       final heights = [for (final kcal in kcals) _drawnHeight(tester, kcal)];
       // 1.250 is wider than the others and shrinks more.
