@@ -50,6 +50,9 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
   /// menu and keeps the tile selected.
   bool _menuOpen = false;
 
+  /// Where the finger lifted the tile it drags.
+  Offset? _dragStart;
+
   /// The page in front of each stack, by the id of its bottom tile.
   final _stackPage = <String, int>{};
   final _lift = DiaryDashboardLift();
@@ -126,6 +129,7 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
     AppHapticFeedback.mediumImpact();
     _selected = placement.id;
     _menuOpen = true;
+    _dragStart = global;
     _dragTarget = null;
     _before = ref.read(diaryDashboardLayoutControllerProvider);
     _lift.show(
@@ -146,6 +150,14 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
 
   void _onDragUpdate(String id, Offset global) {
     if (_lift.tileId != id) return;
+    // The menu goes once the tile moves, so it does not cover where the
+    // tile lands.
+    final start = _dragStart;
+    if (_menuOpen &&
+        start != null &&
+        (global - start).distance > AppDashboard.menuDragSlop) {
+      setState(() => _menuOpen = false);
+    }
     _lift.follow(global);
     _reorderAt(global);
   }
