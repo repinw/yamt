@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:yamt/core/constants/app_routes.dart';
+import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/router/app_route_observer.dart';
 import 'package:yamt/core/router/home_shell_routes.dart';
@@ -23,7 +24,10 @@ import 'package:yamt/features/diary/presentation/diary_calendar_controller.dart'
 import 'package:yamt/features/health/data/progress_photo_repository.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_repository.dart';
+import 'package:yamt/features/inventory/data/'
+    'prepared_meal_template_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/recipes/data/cook_run_repository.dart';
 import 'package:yamt/features/scanner/data/receipt_ai_repository.dart';
 import 'package:yamt/features/scanner/data/receipt_draft_repository.dart';
 import 'package:yamt/features/scanner/data/receipt_gateway_providers.dart';
@@ -32,12 +36,15 @@ import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../../helpers/auth_user_data_key_session.dart';
+import '../../../helpers/fake_cook_run_repository.dart';
 import '../../../helpers/fake_inventory_item_repository.dart';
 import '../../../helpers/fake_prepared_meal_repository.dart';
+import '../../../helpers/fake_prepared_meal_template_repository.dart';
 import '../../../helpers/fake_progress_photo_repository.dart';
 import '../../../helpers/fake_signed_in_user.dart';
 import '../../../helpers/profile_summary_source_overrides.dart';
 import '../../../helpers/progress_source_overrides.dart' show progressProfile;
+import '../../../support/prepared_meal_test_data.dart';
 import '../../calories/support/fake_calories_repositories.dart';
 import '../../calories/support/fake_planned_entry_repository.dart';
 import '../../scanner/fakes/fake_receipt_ai_repository.dart';
@@ -61,6 +68,33 @@ enum AcceptanceTab {
   new(this.route);
 
   final String route;
+}
+
+/// [count] eaten entries on [acceptanceNow], spread over the meals.
+List<CalorieEntry> diaryEntries(int count) {
+  return [
+    for (var i = 0; i < count; i += 1)
+      CalorieEntry.placeholder(
+        id: 'entry-$i',
+        name: 'Gericht $i',
+        mealType: MealType.values[i % 4],
+        totalKcal: 100 + i.toDouble(),
+        loggedAt: DateTime(2026, 11, 19, 8 + i % 12),
+      ),
+  ];
+}
+
+/// One plan on a past day: the diary shows "Offene Pläne vom ..." for it.
+List<CalorieEntry> overduePlans() {
+  return [
+    CalorieEntry.placeholder(
+      id: 'plan-1',
+      name: 'Geplantes Gericht',
+      mealType: MealType.lunch,
+      totalKcal: 100,
+      loggedAt: DateTime(2026, 11, 17, 12),
+    ),
+  ];
 }
 
 class _MockFirebaseAuth extends Mock implements FirebaseAuth;
@@ -119,19 +153,32 @@ Future<HomeShellHarness> pumpHomeShell(
   AcceptanceTab tab = AcceptanceTab.tagebuch,
   List<ShoppingListItem> shopping = const [],
   List<CalorieEntry> calorieEntries = const [],
+  List<CalorieEntry> plans = const [],
   bool emptyVorrat = false,
+  int vorratFoods = 1,
+  int recipes = 0,
   Size size = const Size(420, 900),
+  double textScale = 1,
+  double bottomInset = 0,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
+  // The system navigation: gesture bar (24) or three-button bar (48).
+  tester.view.padding = FakeViewPadding(bottom: bottomInset);
+  tester.view.viewPadding = FakeViewPadding(bottom: bottomInset);
+  tester.platformDispatcher.textScaleFactorTestValue = textScale;
   addTearDown(tester.view.reset);
+  addTearDown(tester.platformDispatcher.clearAllTestValues);
   // The test font is wider than the app font, so the view switch of the
   // diary budget card overflows here. Every other overflow, in the bottom
   // bar and in the tab headers above all, still fails the test.
   final onError = FlutterError.onError;
   FlutterError.onError = (details) {
+    // At a large system font the wide test font overflows more rows; these
+    // tests look at where the content ends, not at the rows' own width.
     if (details.exceptionAsString().contains('overflowed') &&
-        details.toString().contains('diary_budget_view_switch.dart')) {
+        (textScale > 1 ||
+            details.toString().contains('diary_budget_view_switch.dart'))) {
       return;
     }
     onError?.call(details);
@@ -208,22 +255,35 @@ Future<HomeShellHarness> pumpHomeShell(
           // By default one food stands in the Vorrat; [emptyVorrat] holds
           // no food at all (the prepared meals are always empty).
           if (!emptyVorrat)
-            InventoryItem.create(
-              id: 'milk',
-              name: 'Milch',
-              entryDate: DateTime(2026, 11, 10),
-              storeName: 'Laden',
-              quantity: 1,
-            ),
+            for (var i = 0; i < vorratFoods; i += 1)
+              InventoryItem.create(
+                id: i == 0 ? 'milk' : 'food-$i',
+                name: i == 0 ? 'Milch' : 'Essen $i',
+                entryDate: DateTime(2026, 11, 10),
+                storeName: 'Laden',
+                quantity: 1,
+              ),
         ]),
       ),
+      preparedMealTemplateRepositoryProvider.overrideWithValue(
+        FakePreparedMealTemplateRepository(
+          templates: [
+            for (var i = 0; i < recipes; i += 1)
+              preparedMealTestData(
+                id: 'recipe-$i',
+                name: 'Rezept $i',
+              ).copyWith(recipeIngredients: const ['200 g Zutat']),
+          ],
+        ),
+      ),
+      cookRunRepositoryProvider.overrideWithValue(FakeCookRunRepository()),
       preparedMealRepositoryProvider.overrideWithValue(
         FakePreparedMealRepository(),
       ),
       shoppingListRepositoryProvider.overrideWithValue(shoppingRepository),
       userDataCipherProvider.overrideWithValue(testUserDataCipher),
       plannedEntryRepositoryProvider.overrideWithValue(
-        FakePlannedEntryRepository(),
+        FakePlannedEntryRepository(plans: [...plans]),
       ),
       // The Vorrat actions watch the scan coordinator while building.
       receiptAiRepositoryProvider.overrideWithValue(FakeReceiptAiRepository()),
