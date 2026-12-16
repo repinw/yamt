@@ -1,24 +1,19 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/device/local_notifications.dart';
-import 'package:yamt/core/l10n/app_localizations_delegates.dart';
-import 'package:yamt/core/preferences/app_preferences.dart';
 import 'package:yamt/core/provider/app_version_provider.dart';
-import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/calories/data/calorie_settings_repository.dart';
 import 'package:yamt/features/health/data/health_connection_service.dart';
 import 'package:yamt/features/health/data/'
     'health_connection_service_provider.dart';
 import 'package:yamt/features/health/domain/health_connection_models.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
-import 'package:yamt/features/settings/presentation/pages/settings_page.dart';
-import 'package:yamt/l10n/app_localizations.dart';
+import 'package:yamt/features/settings/presentation/pages/settings_page_keys.dart';
 
 import '../../../helpers/direct_diary_eat_harness.dart';
 import '../../../helpers/fake_local_notifications.dart';
-import '../../../helpers/memory_app_preferences.dart';
 import '../../calories/support/fake_calories_repositories.dart';
 
 /// "Magerquark", package 500 g (as the editor of a picked food hands it over).
@@ -75,35 +70,44 @@ Future<void> answerRestQuestion(WidgetTester tester, String label) async {
   await settleDirectEat(tester);
 }
 
-/// Opens the settings page of the app over [preferences], in German.
-Future<void> pumpSettings(
-  WidgetTester tester,
-  MemoryAppPreferences preferences,
-) async {
+/// Overrides that let the settings page open inside the eat app of
+/// [pumpDirectDiaryEat] (`extraOverrides`). Nothing of them holds the rest
+/// question setting.
+List<Override> settingsPageOverrides() {
   final settings = FakeCalorieSettingsRepository();
   addTearDown(settings.dispose);
-  await tester.pumpWidget(
-    ProviderScope(
-      overrides: [
-        appPreferencesProvider.overrideWithValue(preferences),
-        localNotificationsProvider.overrideWithValue(FakeLocalNotifications()),
-        authStateChangesProvider.overrideWith(
-          (ref) => Stream<User?>.value(null),
-        ),
-        appVersionProvider.overrideWithValue(const AsyncData('1.0.0+1')),
-        calorieSettingsRepositoryProvider.overrideWithValue(settings),
-        healthConnectionServiceProvider.overrideWith(
-          (ref) => _NoHealthConnection(),
-        ),
-      ],
-      child: const MaterialApp(
-        locale: Locale('de'),
-        localizationsDelegates: appLocalizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(body: SettingsPage()),
-      ),
+  return [
+    localNotificationsProvider.overrideWithValue(FakeLocalNotifications()),
+    appVersionProvider.overrideWithValue(const AsyncData('1.0.0+1')),
+    calorieSettingsRepositoryProvider.overrideWithValue(settings),
+    healthConnectionServiceProvider.overrideWith(
+      (ref) => _NoHealthConnection(),
     ),
+  ];
+}
+
+/// Opens the settings page from the eat app (same providers, so the same
+/// stored setting) and scrolls to the rest question row.
+Future<Finder> openRestQuestionRow(WidgetTester tester) async {
+  await tester.tap(find.byKey(const Key('direct_eat_settings')));
+  await tester.pumpAndSettle();
+  final tile = find.byKey(SettingsPageKeys.restToStockQuestionTile);
+  await tester.scrollUntilVisible(
+    tile,
+    200,
+    scrollable: find.byType(Scrollable).first,
   );
+  await tester.pumpAndSettle();
+  return tile;
+}
+
+/// The switch of the settings row [tile].
+Finder rowSwitch(Finder tile) =>
+    find.descendant(of: tile, matching: find.byType(Switch));
+
+/// Leaves the settings page again.
+Future<void> closeSettings(WidgetTester tester) async {
+  await tester.binding.handlePopRoute();
   await tester.pumpAndSettle();
 }
 

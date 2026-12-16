@@ -99,8 +99,8 @@ void main() {
     expect(askIsOn(), isTrue);
   });
 
-  testWidgets('dismissed without a button, switch on: question stays on, '
-      'answer false', (tester) async {
+  testWidgets('K30: dismissed without a button, switch on: the question is '
+      'turned off, answer false', (tester) async {
     await pumpAndOpen(tester);
 
     await tester.tap(dialogSwitch());
@@ -109,7 +109,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(AlertDialog), findsNothing);
-    expect(askIsOn(), isTrue);
+    expect(askIsOn(), isFalse);
     expect(answer, isFalse);
   });
 

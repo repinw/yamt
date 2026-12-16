@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -40,6 +41,7 @@ import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
     'product_search_hub_completion_flow.dart';
+import 'package:yamt/features/settings/presentation/pages/settings_page.dart';
 import 'package:yamt/features/shoppinglist/data/shopping_list_repository.dart';
 import 'package:yamt/features/shoppinglist/data/'
     'shopping_shelf_choice_repository.dart';
@@ -189,6 +191,7 @@ Future<DirectDiaryEatApp> pumpDirectDiaryEat(
   WidgetTester tester, {
   List<InventoryItem> items = const [],
   MemoryAppPreferences? preferences,
+  List<Override> extraOverrides = const [],
 }) async {
   final vorrat = FakeInventoryItemRepository(items);
   final shopping = FakeShoppingListRepository();
@@ -228,6 +231,7 @@ Future<DirectDiaryEatApp> pumpDirectDiaryEat(
         (ref) => Stream.value(const AppUpToDate()),
       ),
       clockProvider.overrideWithValue(DateTime.now),
+      ...extraOverrides,
     ],
   );
   addTearDown(diary.dispose);
@@ -265,6 +269,16 @@ Future<DirectDiaryEatApp> pumpDirectDiaryEat(
                           ),
                         ),
                         child: const Text('shopping'),
+                      ),
+                      FilledButton(
+                        key: const Key('direct_eat_settings'),
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) =>
+                                const Scaffold(body: SettingsPage()),
+                          ),
+                        ),
+                        child: const Text('settings'),
                       ),
                     ],
                   ),
