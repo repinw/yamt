@@ -50,6 +50,8 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
   /// menu and keeps the tile selected.
   bool _menuOpen = false;
 
+  final GlobalKey _addKey = GlobalKey();
+
   /// Where the finger lifted the tile it drags.
   Offset? _dragStart;
 
@@ -304,7 +306,6 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
         .expand((block) => block.tiles)
         .where((t) => t.placement.id == placement.id)
         .firstOrNull;
-    final first = _blocks.firstOrNull;
     return DiaryDashboardTileActions(
       tile: tile,
       link: _links.putIfAbsent(placement.id, LayerLink.new),
@@ -313,9 +314,7 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
           : packed.column * (metrics.cellWidth + AppDashboard.gap),
       tileWidth: metrics.width(placement.size.columns),
       boardWidth: metrics.width(diaryDashboardColumns),
-      below: first is DiaryWideBlock
-          ? first.placement.id == placement.id
-          : first is DiaryGridBlock && first.tiles.contains(packed),
+      below: true,
       onStyle: tile.modes.length > 1 || (page == 0 && tile.sizes.length > 1)
           ? () => unawaited(
               showDiaryDashboardStyleView(context, tile, widget.day, metrics),
@@ -359,6 +358,11 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
       // In front of a stack, hide takes only that tile off the stack.
       onHide: () {
         _stackPage.remove(placement.id);
+        // The tile that takes the place of a hidden bottom tile stays
+        // selected.
+        if (page == 0 && placement.stack.isNotEmpty) {
+          _selected = placement.stack.first;
+        }
         _save(
           (layout) => page == 0
               ? layout.hide(placement.id)
@@ -366,6 +370,27 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
         );
       },
     );
+  }
+
+  /// Whether [block] holds the tile [id].
+  bool _holds(DiaryDashboardBlock block, String? id) => switch (block) {
+    DiaryGridBlock(:final tiles) => tiles.any((t) => t.placement.id == id),
+    DiaryWideBlock(:final placement) => placement.id == id,
+  };
+
+  /// Opens the list of hidden tiles, then scrolls the "+" tile back into
+  /// view: the new tile pushed it down.
+  Future<void> _addTile() async {
+    await showDiaryDashboardAddSheet(context, widget.tiles);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final target = _addKey.currentContext;
+      if (target == null) return;
+      Scrollable.ensureVisible(
+        target,
+        alignment: AppDashboard.addTileScrollAlignment,
+        duration: AppDashboard.reflow,
+      );
+    });
   }
 
   /// The blocks of [tiles], packed again only when the tiles changed.
@@ -464,7 +489,7 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
                         );
                       },
                     ),
-                  for (final block in blocks)
+                  for (final block in blocks) ...[
                     switch (block) {
                       DiaryGridBlock() => DiaryDashboardGridBlock(
                         block: block,
@@ -476,11 +501,14 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
                         editing: editing,
                       ),
                     },
+                    // Room for the open menu, so it covers no tile below.
+                    if (actions != null && _holds(block, _selected))
+                      const SizedBox(height: AppDashboard.menuRoom),
+                  ],
                   if (editing)
                     DiaryDashboardAddTile(
-                      onTap: () => unawaited(
-                        showDiaryDashboardAddSheet(context, widget.tiles),
-                      ),
+                      key: _addKey,
+                      onTap: () => unawaited(_addTile()),
                     ),
                   if (editing)
                     const SizedBox(height: AppDashboard.actionBarRoom),

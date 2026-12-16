@@ -85,6 +85,14 @@ abstract final class AppDashboard {
   /// Height of the menu's arrow that points at the tile.
   static const double menuArrow = 8;
 
+  /// Room the open menu takes below the block of its tile: the tiles under
+  /// it move down, so the menu covers none of them.
+  static const double menuRoom = 112;
+
+  /// Least width of a one-row tile that shows its caption beside the number
+  /// when the tile is too low for a caption line below it.
+  static const double captionBesideMinWidth = 140;
+
   /// How far a lifted tile moves before its menu closes.
   static const double menuDragSlop = 12;
 
@@ -116,11 +124,15 @@ abstract final class AppDashboard {
   static const double stackDotInset = 5;
 
   /// Room at the bottom of a stacked card for the stack's dots.
-  static const double stackDotRoom = 10;
+  static const double stackDotRoom = 4;
 
   /// Height of a grid row as a share of the width of a cell: a row is lower
   /// than a cell is wide, so a tile across the grid is a flat strip.
   static const double rowAspect = 0.8;
+
+  /// Where in the viewport the "+" tile lands after a tile was added: in
+  /// the middle, clear of the bar at the bottom.
+  static const double addTileScrollAlignment = 0.5;
 
   /// Room under the last tile in edit mode.
   static const double actionBarRoom = 18;

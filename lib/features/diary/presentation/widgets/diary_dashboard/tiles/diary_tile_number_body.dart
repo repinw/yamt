@@ -5,6 +5,7 @@ import 'package:yamt/core/constants/app_dashboard_constants.dart';
 ///
 /// Captions drop out from the last one on when the tile is too low for
 /// them, for example with large text, so the number never gets squeezed.
+/// A wide tile then keeps the first caption beside the number.
 class DiaryTileNumberBody extends StatelessWidget {
   /// Creates the body of [number] with [captions].
   const new({required this.number, this.captions = const [], super.key});
@@ -25,6 +26,20 @@ class DiaryTileNumberBody extends StatelessWidget {
         final fitting = room <= 0
             ? 0
             : (room / lineHeight).floor().clamp(0, captions.length);
+        // Too low for a line below the number: a wide tile shows its first
+        // caption beside it.
+        if (fitting == 0 &&
+            captions.isNotEmpty &&
+            constraints.maxWidth >= AppDashboard.captionBesideMinWidth) {
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            spacing: AppDashboard.gap,
+            children: [
+              Flexible(child: number),
+              Flexible(child: captions.first),
+            ],
+          );
+        }
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
