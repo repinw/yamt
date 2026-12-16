@@ -137,3 +137,71 @@ small camera badge at its lower right, the same icon as "KI" in the product
 search (product_search_hub K1) and in the diary quick actions (diary L1).
 Must not: a cutlery icon; a sparkle icon.
 Phone only: whether the badge reads as a camera at its size.
+
+## Inhalt über der Leiste (Handytest-Funde, 2026-12-16)
+
+Bug fix, no issue. Phone tests 2026-12-11 to 2026-12-16 found nine times that
+content lies under the bottom bar (Vorrat, Tagebuch, Fortschritt; details in
+the comments of #1061 and #1062). User request 2026-12-16: "Behebe app-weit,
+dass Inhalt unter der unteren Navigationsleiste verschwindet: Der letzte
+Listeneintrag, Knöpfe oder Banner werden verdeckt, oder „Heute" steckt hinter
+der Leiste." Done when no page named there shows content under the bar, also
+at system font 1.3 and 2.0.
+
+"The bar" means the capsule and the lime button together (K2); its top edge is
+the higher of the two. "System font" is the phone's text size setting.
+
+Not in this section: where snackbars appear (a separate phone test finding);
+the diary behavior when a meal is expanded and scrolled (diary #1015); the
+shopping list page (its own page with its own footer, not under the bar).
+
+### K16 – Scrolled to the end, the last element stands above the bar
+Source: phone test findings 2026-12-12 to 2026-12-16 (#1061, #1062); user request 2026-12-16; proposal 2026-12-16, user may object (visible gap; all four tabs).
+Given: I am in a tab whose content is longer than the screen.
+When: I scroll to the very end.
+Then: the last element stands fully above the top edge of the bar, with a visible gap between it and the bar. Nothing of it is cut or covered.
+| Tab         | Last element at the end, for example | Found covered in a phone test |
+| ----------- | ------------------------------------ | ----------------------------- |
+| Vorrat      | the last food row                    | yes, half under the bar and "Hinzufügen" |
+| Tagebuch    | the last row of the last meal        | yes, "…411" peeked out on the right |
+| Kochbuch    | the last recipe                      | not reported |
+| Fortschritt | the hint under the weight            | yes, at system font 1.3 |
+Must not: the last element half behind the capsule or the lime button.
+
+### K17 – The same at large system font
+Source: phone test findings (#1061: weight hint at 1.3, "Heute" at 2.0); user request 2026-12-16 ("auch bei Systemschrift 1,3 und 2,0"); proposal 2026-12-16, user may object (the free space grows with the bar).
+Given: the system font is set as in the table.
+When: I scroll to the very end in each of the four tabs.
+Then: K16 holds. When the bar grows with the larger text, the free space at the end grows with it.
+| System font | Tagebuch, today                                     | Other tabs |
+| ----------- | --------------------------------------------------- | ---------- |
+| 1.0         | last element above the bar (K16)                    | as K16     |
+| 1.3         | last element above the bar (K16)                    | as K16; in Fortschritt the weight hint is fully visible |
+| 2.0         | "Heute" and the last element fully visible, not behind the bar | as K16 |
+
+### K18 – The same with every system navigation
+Source: user request 2026-12-16 ("app-weit"); proposal 2026-12-16, user may object.
+Given: the phone shows the gesture bar, or the three-button bar, or no system navigation at the bottom.
+When: I scroll to the very end in any of the four tabs.
+Then: K16 holds in all three cases: the bar does not sit on the system navigation, and the last element stays above the bar.
+
+### K19 – Banners, hints and errors at a page's end stand above the bar
+Source: phone test finding 2026-12-14 (banner „Offene Pläne vom …" half behind the bar); phone test findings (error message half behind the bar); proposal 2026-12-16, user may object (these count as content).
+Given: a page in one of the four tabs shows a banner, a hint or an error message at its bottom, e.g. the banner "Offene Pläne vom …" in Tagebuch.
+When: I scroll to the very end, or the page is short and does not scroll.
+Then: the banner, hint or error message stands fully above the bar; its text and its buttons are fully visible and tappable.
+Must not: a banner or error message half behind the bar.
+
+### K20 – Nothing shows through or beside the bar
+Source: phone test finding 2026-12-12 (Tagebuch: a cut "1", "411", "g" visible next to "Essen"); proposal 2026-12-16, user may object (solid background below the bar's top edge).
+Given: I am in any of the four tabs and scroll so that content passes under the bar (not at the end).
+When: I look at the bar and the space around it.
+Then: content may pass under the bar while I scroll; that is intended. From the bottom of the screen up to the top edge of the bar, the page background is solid: no text, number, picture or line of the content shows beside the capsule, between the capsule and the lime button, right of the lime button, or below them.
+Must not: parts of the content (e.g. "1", "411", "g") peeking out next to "Essen" or next to the capsule.
+
+### K21 – Above the bar the page fades softly
+Source: proposal 2026-12-16, user may object.
+Given: content passes under the bar while I scroll.
+When: I look just above the top edge of the bar.
+Then: the content fades softly into the page background there instead of ending at a hard line.
+Phone only: whether the fade looks calm and does not hide content I want to read while scrolling.
