@@ -50,7 +50,12 @@ void main() {
       container.read(diaryDashboardLayoutControllerProvider),
       DiaryDashboardLayout.initial(diaryDashboardTileSpecs),
     );
-    expect(_ids(container), [DiaryTileIds.budget]);
+    expect(_ids(container), [
+      DiaryTileIds.budget,
+      DiaryTileIds.week,
+      DiaryTileIds.steps,
+      DiaryTileIds.entries,
+    ]);
   });
 
   test('reads the saved layout and sorts in tiles it does not know', () {
@@ -68,9 +73,17 @@ void main() {
       MemoryAppPreferences(initialStrings: {_key: jsonEncode(saved.toJson())}),
     );
 
-    expect(_ids(container), [DiaryTileIds.meals]);
+    expect(_ids(container), [
+      DiaryTileIds.week,
+      DiaryTileIds.steps,
+      DiaryTileIds.meals,
+      DiaryTileIds.entries,
+    ]);
     expect(
-      container.read(diaryDashboardLayoutControllerProvider).tiles.last,
+      container
+          .read(diaryDashboardLayoutControllerProvider)
+          .tiles
+          .firstWhere((t) => t.id == DiaryTileIds.meals),
       saved.tiles.single,
     );
     expect(
