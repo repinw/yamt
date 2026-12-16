@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_layout.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_packing.dart';
+import 'package:yamt/features/diary/domain/diary_dashboard_tiles.dart';
 
 DiaryTilePlacement _tile(String id, DiaryTileSize size) =>
     DiaryTilePlacement(id: id, size: size, mode: 'm');
