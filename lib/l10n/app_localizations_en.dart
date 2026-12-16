@@ -3261,9 +3261,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diaryDashboardTileLoadFailed => 'Could not load this tile.';
 
   @override
-  String get diaryDashboardTileMenu => 'Tile options';
-
-  @override
   String get diaryDashboardResizeTile => 'Resize';
 
   @override
@@ -3342,9 +3339,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diaryDashboardSizeWide => 'Full width';
-
-  @override
-  String get diaryDashboardEdit => 'Arrange tiles';
 
   @override
   String get diaryDashboardEditHint => 'Tap a tile for options · hold to move';

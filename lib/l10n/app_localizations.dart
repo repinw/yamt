@@ -5452,12 +5452,6 @@ abstract class AppLocalizations {
   /// **'Could not load this tile.'**
   String get diaryDashboardTileLoadFailed;
 
-  /// No description provided for @diaryDashboardTileMenu.
-  ///
-  /// In en, this message translates to:
-  /// **'Tile options'**
-  String get diaryDashboardTileMenu;
-
   /// No description provided for @diaryDashboardResizeTile.
   ///
   /// In en, this message translates to:
@@ -5601,12 +5595,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Full width'**
   String get diaryDashboardSizeWide;
-
-  /// No description provided for @diaryDashboardEdit.
-  ///
-  /// In en, this message translates to:
-  /// **'Arrange tiles'**
-  String get diaryDashboardEdit;
 
   /// Hint line under the edit bar of the diary dashboard's edit mode; it goes away once the user has tapped a tile.
   ///

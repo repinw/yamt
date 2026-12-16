@@ -2034,7 +2034,6 @@
   "diaryDashboardOverdueNone": "No open plans",
   "diaryDashboardSaveFailed": "Could not save the tile layout.",
   "diaryDashboardTileLoadFailed": "Could not load this tile.",
-  "diaryDashboardTileMenu": "Tile options",
   "diaryDashboardResizeTile": "Resize",
   "diaryDashboardTileDayType": "Day type",
   "diaryDashboardModeIcon": "Icon",
@@ -2102,7 +2101,6 @@
     }
   },
   "diaryDashboardSizeWide": "Full width",
-  "diaryDashboardEdit": "Arrange tiles",
   "diaryDashboardEditHint": "Tap a tile for options · hold to move",
   "@diaryDashboardEditHint": {
     "description": "Hint line under the edit bar of the diary dashboard's edit mode; it goes away once the user has tapped a tile."

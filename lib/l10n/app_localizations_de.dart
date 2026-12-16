@@ -3322,9 +3322,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Kachel konnte nicht geladen werden.';
 
   @override
-  String get diaryDashboardTileMenu => 'Kachel anpassen';
-
-  @override
   String get diaryDashboardResizeTile => 'Größe ändern';
 
   @override
@@ -3403,9 +3400,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get diaryDashboardSizeWide => 'Ganze Breite';
-
-  @override
-  String get diaryDashboardEdit => 'Kacheln anordnen';
 
   @override
   String get diaryDashboardEditHint =>
