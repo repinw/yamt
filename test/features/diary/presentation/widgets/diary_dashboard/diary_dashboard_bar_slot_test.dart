@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,10 +22,10 @@ void main() {
           appPreferencesProvider.overrideWithValue(MemoryAppPreferences()),
           authStateChangesProvider.overrideWithValue(const AsyncData(null)),
         ],
-        child: MaterialApp(
+        child: const MaterialApp(
           localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const Scaffold(
+          home: Scaffold(
             body: Align(
               alignment: Alignment.bottomCenter,
               child: DiaryDashboardBarSlot(

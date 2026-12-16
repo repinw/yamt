@@ -30,6 +30,8 @@ import 'package:yamt/features/calories/domain/week_balance_mode.dart';
 import 'package:yamt/features/diary/presentation/widgets/'
     'diary_budget_card/diary_budget_card_keys.dart';
 import 'package:yamt/features/diary/presentation/widgets/'
+    'diary_budget_card/diary_budget_card_menu.dart';
+import 'package:yamt/features/diary/presentation/widgets/'
     'diary_budget_card/diary_budget_kcal_column.dart';
 import 'package:yamt/features/diary/presentation/widgets/'
     'diary_budget_card/diary_budget_line.dart';
@@ -43,7 +45,6 @@ import 'package:yamt/features/diary/presentation/widgets/'
     'diary_week_card/diary_week_card.dart';
 import 'package:yamt/features/diary/presentation/widgets/'
     'diary_week_card/diary_week_card_keys.dart';
-import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_card_menu.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../../../helpers/auth_user_data_key_session.dart';
