@@ -26,9 +26,10 @@ class DiaryDashboardMenu extends StatelessWidget {
     required this.controller,
     required this.tiles,
     required this.placement,
-    required this.page,
+    required this.front,
     required this.linkOf,
     required this.place,
+    required this.menuKey,
     required this.day,
     required this.metrics,
     required this.onStack,
@@ -46,14 +47,17 @@ class DiaryDashboardMenu extends StatelessWidget {
   /// no menu is open.
   final DiaryTilePlacement? placement;
 
-  /// The tile of the stack in front; 0 is the bottom tile.
-  final int page;
+  /// The id of the tile of the stack in front, or null for the bottom tile.
+  final String? front;
 
   /// The anchor of the tile with an id.
   final LayerLink Function(String id) linkOf;
 
   /// Where the menu stands next to the tile; null until it is measured.
   final DiaryMenuPlace? place;
+
+  /// The key of the menu, which tells the measure how high it stands.
+  final GlobalKey menuKey;
 
   /// Normalized diary day.
   final DateTime day;
@@ -65,7 +69,8 @@ class DiaryDashboardMenu extends StatelessWidget {
   final VoidCallback onStack;
 
   /// The tile in front was hidden; the argument is the tile that takes the
-  /// place of a hidden bottom tile and stays selected, or null.
+  /// place of a hidden bottom tile and stays selected, or null when none
+  /// does.
   final ValueChanged<String?> onHide;
 
   @override
@@ -83,9 +88,11 @@ class DiaryDashboardMenu extends StatelessWidget {
     if (placement == null || place == null) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context)!;
     final layout = ref.watch(diaryDashboardLayoutControllerProvider);
-    final front = page == 0 ? placement.id : placement.stack[page - 1];
-    final tile = tiles.byId(front);
+    final frontId = front ?? placement.id;
+    final onBottom = frontId == placement.id;
+    final tile = tiles.byId(frontId);
     if (tile == null) return const SizedBox.shrink();
+    final sizes = placement.stackSizes;
     // A wide tile sets its own height, so it carries no stack; and with no
     // other tile in this size there is nothing to stack.
     final canStack =
@@ -96,12 +103,13 @@ class DiaryDashboardMenu extends StatelessWidget {
               (id) => tiles.byId(id)?.sizes.contains(placement.size) ?? false,
             );
     return DiaryDashboardTileActions(
+      key: menuKey,
       tile: tile,
       link: linkOf(placement.id),
       place: place,
       // A tile on a stack takes its size from the stack: only the bottom
       // tile offers sizes.
-      onStyle: tile.modes.length > 1 || (page == 0 && tile.sizes.length > 1)
+      onStyle: tile.modes.length > 1 || (onBottom && sizes.length > 1)
           ? () => unawaited(
               showDiaryDashboardStyleView(context, tile, day, metrics),
             )
@@ -129,16 +137,12 @@ class DiaryDashboardMenu extends StatelessWidget {
           : l10n.diaryDashboardStackAdd,
       // In front of a stack, hide takes only that tile off the stack.
       onHide: () {
-        onHide(
-          page == 0 && placement.stack.isNotEmpty
-              ? placement.stack.first
-              : null,
-        );
+        onHide(onBottom ? placement.stack.firstOrNull : null);
         unawaited(
           changeDiaryDashboardFlow(
             context,
             ref,
-            (layout) => page == 0
+            (layout) => onBottom
                 ? layout.hide(placement.id)
                 : layout.unstack(placement.id, tile.id),
           ),

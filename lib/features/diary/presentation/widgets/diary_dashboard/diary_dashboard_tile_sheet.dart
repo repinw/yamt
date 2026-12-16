@@ -10,7 +10,6 @@ import 'package:yamt/features/diary/domain/diary_dashboard_layout_background.dar
 import 'package:yamt/features/diary/domain/diary_dashboard_layout_stacks.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_tiles.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_dashboard_layout_controller.dart';
-import 'package:yamt/features/diary/presentation/diary_dashboard_flow.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_keys.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_tile.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -35,8 +34,10 @@ Future<void> showDiaryDashboardTileSheet(
   (_) => DiaryDashboardTileSheet(tile: tile, day: day, part: part),
 );
 
-/// Content of the menu of one tile.
-class DiaryDashboardTileSheet extends ConsumerWidget {
+/// Content of the menu of one tile. A layout that was not saved says so
+/// inside the menu, because a snack bar would hide under a sheet or dialog
+/// that opens over the root navigator.
+class DiaryDashboardTileSheet extends ConsumerStatefulWidget {
   /// Creates the menu of [tile].
   const new({
     required this.tile,
@@ -55,9 +56,29 @@ class DiaryDashboardTileSheet extends ConsumerWidget {
   final DateTime day;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DiaryDashboardTileSheet> createState() =>
+      _DiaryDashboardTileSheetState();
+}
+
+class _DiaryDashboardTileSheetState
+    extends ConsumerState<DiaryDashboardTileSheet> {
+  bool _saveFailed = false;
+
+  Future<void> _change(
+    Future<bool> Function(DiaryDashboardLayoutController layout) run,
+  ) async {
+    final saved = await run(
+      ref.read(diaryDashboardLayoutControllerProvider.notifier),
+    );
+    if (mounted) setState(() => _saveFailed = !saved);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tile = widget.tile;
     final l10n = AppLocalizations.of(context)!;
-    final colors = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     final placement = ref.watch(
       diaryDashboardLayoutControllerProvider.select(
         (l) => l.placementOf(tile.id),
@@ -70,15 +91,12 @@ class DiaryDashboardTileSheet extends ConsumerWidget {
         (l) => !l.tiles.any((t) => t.id == tile.id),
       ),
     );
-    void change(Future<bool> Function(DiaryDashboardLayoutController) run) =>
-        unawaited(changeDiaryDashboardFlow(context, ref, run));
-
     final hasBackground = ref.watch(
       diaryDashboardLayoutControllerProvider.select(
         (l) => l.hasBackground(tile.id),
       ),
     );
-    final style = part == DiaryTileSheetPart.style;
+    final style = widget.part == DiaryTileSheetPart.style;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -114,38 +132,50 @@ class DiaryDashboardTileSheet extends ConsumerWidget {
                   label: Text(mode.label(l10n)),
                   selected: placement.mode == mode.id,
                   onSelected: (_) =>
-                      change((layout) => layout.setMode(tile.id, mode.id)),
+                      unawaited(_change((l) => l.setMode(tile.id, mode.id))),
                 ),
             ],
           ),
         ],
-        if (style && !stacked && tile.sizes.length > 1) ...[
+        if (style && !stacked && placement.stackSizes.length > 1) ...[
           AppSectionHeader(title: l10n.diaryDashboardSizesLabel),
           Wrap(
             spacing: AppSpacing.xs,
             runSpacing: AppSpacing.xs,
             children: [
-              for (final size in tile.sizes)
+              for (final size in placement.stackSizes)
                 ChoiceChip(
                   key: DiaryDashboardKeys.size(size.name),
                   showCheckmark: false,
                   label: Text(_sizeLabel(l10n, size)),
                   selected: placement.size == size,
                   onSelected: (_) =>
-                      change((layout) => layout.setSize(tile.id, size)),
+                      unawaited(_change((l) => l.setSize(tile.id, size))),
                 ),
             ],
           ),
         ],
         if (tile.settings case final settings? when !style)
           settings(
-            DiaryTileArgs(day: day, size: placement.size, mode: placement.mode),
+            DiaryTileArgs(
+              day: widget.day,
+              size: placement.size,
+              mode: placement.mode,
+            ),
           ),
         if (!style && tile.hasBackground)
           _BackgroundSwitch(
             value: hasBackground,
             onChanged: (on) =>
-                change((layout) => layout.setBackground(tile.id, on: on)),
+                unawaited(_change((l) => l.setBackground(tile.id, on: on))),
+          ),
+        if (_saveFailed)
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              l10n.diaryDashboardSaveFailed,
+              style: theme.textTheme.bodyMedium?.copyWith(color: colors.error),
+            ),
           ),
       ],
     );

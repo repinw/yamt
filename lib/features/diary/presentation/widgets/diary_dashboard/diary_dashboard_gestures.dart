@@ -7,6 +7,7 @@ import 'package:yamt/core/constants/app_dashboard_constants.dart';
 import 'package:yamt/core/widgets/app_haptic_feedback.dart';
 import 'package:yamt/core/widgets/app_responsive_viewport.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_layout.dart';
+import 'package:yamt/features/diary/domain/diary_dashboard_layout_stacks.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_packing.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_dashboard_edit_controller.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_dashboard_layout_controller.dart';
@@ -228,12 +229,10 @@ class DiaryDashboardGestures {
   }
 
   /// Snaps tile [placement] to the size closest to the span from where the
-  /// tile started to [global]; the start stays put while the tile moves.
-  void resizeUpdate(
-    DiaryDashboardTile tile,
-    DiaryTilePlacement placement,
-    Offset global,
-  ) {
+  /// tile started to [global]; the start stays put while the tile moves. A
+  /// tile that carries a stack takes only a size that every tile on it
+  /// offers.
+  void resizeUpdate(DiaryTilePlacement placement, Offset global) {
     final resize = _resize;
     final metrics = this.metrics;
     if (resize == null || resize.id != placement.id || metrics == null) return;
@@ -245,7 +244,11 @@ class DiaryDashboardGestures {
       (global.dy - fixed.dy).abs(),
     );
     final cells = metrics.cellsOf(span);
-    final size = snapDiaryTileSize(tile.sizes, cells.columns, cells.rows);
+    final size = snapDiaryTileSize(
+      placement.stackSizes,
+      cells.columns,
+      cells.rows,
+    );
     if (size == placement.size) return;
     AppHapticFeedback.selectionClick();
     ref

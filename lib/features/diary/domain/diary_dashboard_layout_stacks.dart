@@ -1,4 +1,25 @@
 import 'package:yamt/features/diary/domain/diary_dashboard_layout.dart';
+import 'package:yamt/features/diary/domain/diary_dashboard_tiles.dart';
+
+/// The sizes of a tile that carries a stack.
+extension DiaryTilePlacementStack on DiaryTilePlacement {
+  /// The tile and the tiles on its stack, the bottom tile first.
+  List<String> get tileIds => [id, ...stack];
+
+  /// The sizes the tile can take: those that it and every tile on its stack
+  /// offer, in the order the tile offers them.
+  List<DiaryTileSize> get stackSizes {
+    final specs = [
+      for (final spec in diaryDashboardTileSpecs)
+        if (tileIds.contains(spec.id)) spec,
+    ];
+    final own = specs.where((spec) => spec.id == id).firstOrNull;
+    return [
+      for (final size in own?.sizes ?? const <DiaryTileSize>[])
+        if (specs.every((spec) => spec.sizes.contains(size))) size,
+    ];
+  }
+}
 
 /// The stacks of a diary dashboard layout.
 extension DiaryDashboardStacks on DiaryDashboardLayout {
