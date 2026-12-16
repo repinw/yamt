@@ -31,6 +31,9 @@ abstract final class DiaryTileIds {
 
   /// The steps of the day.
   static const steps = 'steps';
+
+  /// The foods of the day, grouped by meal.
+  static const entries = 'entries';
 }
 
 /// Ids of the display modes of the diary dashboard tiles, saved in the
@@ -92,6 +95,7 @@ const diaryDashboardTileSpecs = <DiaryTileSpec>[
   diaryDayTypeTileSpec,
   diaryMealsTileSpec,
   diaryOverdueTileSpec,
+  diaryEntriesTileSpec,
 ];
 
 /// The budget card, as one wide tile.
@@ -199,4 +203,12 @@ const diaryOverdueTileSpec = DiaryTileSpec(
   defaultSize: DiaryTileSize.s2x1,
   modes: [DiaryTileModes.count, DiaryTileModes.days],
   visibleByDefault: false,
+);
+
+/// The foods of the day, as one wide tile.
+const diaryEntriesTileSpec = DiaryTileSpec(
+  id: DiaryTileIds.entries,
+  sizes: [DiaryTileSize.wide],
+  defaultSize: DiaryTileSize.wide,
+  modes: [DiaryTileModes.card],
 );

@@ -3288,6 +3288,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diaryDashboardMealsModeList => 'Liste';
 
   @override
+  String get diaryDashboardTileEntries => 'Essensliste';
+
+  @override
   String get diaryDashboardTileOverdue => 'Offene Pläne';
 
   @override

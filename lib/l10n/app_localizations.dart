@@ -5404,6 +5404,12 @@ abstract class AppLocalizations {
   /// **'List'**
   String get diaryDashboardMealsModeList;
 
+  /// Name of the diary dashboard tile that shows the day's logged foods grouped by meal (shown in the tile menu and the add sheet).
+  ///
+  /// In en, this message translates to:
+  /// **'Food list'**
+  String get diaryDashboardTileEntries;
+
   /// No description provided for @diaryDashboardTileOverdue.
   ///
   /// In en, this message translates to:
