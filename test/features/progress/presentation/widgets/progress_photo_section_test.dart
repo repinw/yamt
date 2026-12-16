@@ -105,7 +105,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('–'), findsWidgets);
+    expect(find.byKey(ProgressPhotoTile.emptyHintKey), findsOneWidget);
     expect(find.textContaining('20. Sept. 2026'), findsOneWidget);
   });
 
@@ -128,15 +128,11 @@ void main() {
 
     router.pop();
     await tester.pumpAndSettle();
-    await tester.tap(
-      find.byKey(ProgressPhotoPoseChips.poseKey(ProgressPhotoPose.side)),
-    );
-    await tester.pumpAndSettle();
     await tester.tap(find.byKey(ProgressPhotoSection.compareKey));
     await tester.pumpAndSettle();
     expect(
       find.text(
-        AppRoutes.homeProgressPhotoComparePath(pose: 'side', scope: 'all'),
+        AppRoutes.homeProgressPhotoComparePath(pose: 'front', scope: 'all'),
       ),
       findsOneWidget,
     );

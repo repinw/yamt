@@ -7,6 +7,7 @@ import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/features/diary/presentation/widgets/progress_photo_capture_sheet.dart';
 import 'package:yamt/features/health/domain/progress_photo.dart';
+import 'package:yamt/features/progress/domain/progress_period.dart';
 import 'package:yamt/features/progress/presentation/progress_page.dart';
 import 'package:yamt/features/progress/presentation/progress_photo_compare_page.dart';
 import 'package:yamt/features/progress/presentation/progress_photo_edit_flow.dart';
@@ -15,6 +16,7 @@ import 'package:yamt/features/progress/presentation/progress_photos_page.dart';
 import 'package:yamt/features/progress/presentation/widgets/progress_photo_move_sheet.dart';
 import 'package:yamt/features/progress/presentation/widgets/progress_photo_pose_chips.dart';
 import 'package:yamt/features/progress/presentation/widgets/progress_photo_section.dart';
+import 'package:yamt/features/progress/presentation/widgets/progress_scope_switch.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../test/features/calories/support/fake_calories_repositories.dart';
@@ -150,6 +152,23 @@ void main() {
       expect(photos.photos.map((photo) => photo.id), ['old', 'new', 'side']);
 
       router.pop();
+      await tester.pumpAndSettle();
+      // Over all goals the front pose still has two photos, so Vergleichen is
+      // enabled; the current goal alone holds only one.
+      final allChip = find.byKey(
+        ProgressScopeSwitch.chipKey(ProgressScope.all),
+      );
+      await tester.ensureVisible(allChip);
+      await tester.pumpAndSettle();
+      await tester.tap(allChip);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(
+        find.byKey(ProgressPhotoPoseChips.poseKey(ProgressPhotoPose.front)),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(ProgressPhotoPoseChips.poseKey(ProgressPhotoPose.front)),
+      );
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.byKey(ProgressPhotoSection.compareKey));
       await tester.pumpAndSettle();
