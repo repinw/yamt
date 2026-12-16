@@ -44,6 +44,10 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
   final _slotKeys = <String, GlobalKey>{};
   final _links = <String, LayerLink>{};
   String? _selected;
+
+  /// Whether the selected tile shows its menu; a tap beside it closes the
+  /// menu and keeps the tile selected.
+  bool _menuOpen = false;
   final _lift = DiaryDashboardLift();
   DiaryDashboardMetrics? _metrics;
   ScrollableState? _scrollable;
@@ -117,6 +121,7 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
     if (rect == null || tile == null) return;
     AppHapticFeedback.mediumImpact();
     _selected = placement.id;
+    _menuOpen = true;
     _dragTarget = null;
     _before = ref.read(diaryDashboardLayoutControllerProvider);
     _lift.show(
@@ -242,7 +247,12 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
   Widget? _actions(DiaryDashboardLayout layout, DiaryDashboardMetrics metrics) {
     final placement = layout.tiles.where((t) => t.id == _selected).firstOrNull;
     final tile = placement == null ? null : widget.tiles.byId(placement.id);
-    if (placement == null || tile == null || _lift.tileId != null) return null;
+    if (placement == null ||
+        tile == null ||
+        !_menuOpen ||
+        _lift.tileId != null) {
+      return null;
+    }
     final packed = _blocks
         .whereType<DiaryGridBlock>()
         .expand((block) => block.tiles)
@@ -305,7 +315,9 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
       link: _links.putIfAbsent(placement.id, LayerLink.new),
       onSelect: () => setState(() {
         if (_selected != placement.id) DiaryDashboardEditHint.seen = true;
-        _selected = placement.id;
+        // A tap beside an open menu only closes it.
+        _menuOpen = !_menuOpen;
+        if (_menuOpen) _selected = placement.id;
       }),
     );
   }
@@ -347,44 +359,50 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
         return Stack(
           clipBehavior: Clip.none,
           children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: AppDashboard.gap,
-              children: [
-                if (editing) ...[
-                  if (!_barDeferred && !DiaryDashboardEditHint.seen)
-                    const DiaryDashboardEditHint(),
-                ] else if (layout.tiles.isEmpty)
-                  DiaryDashboardEditButton(
-                    onPressed: () {
-                      ref
-                          .read(diaryDashboardEditControllerProvider.notifier)
-                          .start();
-                      unawaited(
-                        showDiaryDashboardAddSheet(context, widget.tiles),
-                      );
+            // A tap beside the menu closes it; the tile stays selected.
+            GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onTap: _menuOpen ? () => setState(() => _menuOpen = false) : null,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: AppDashboard.gap,
+                children: [
+                  if (editing) ...[
+                    if (!_barDeferred && !DiaryDashboardEditHint.seen)
+                      const DiaryDashboardEditHint(),
+                  ] else if (layout.tiles.isEmpty)
+                    DiaryDashboardEditButton(
+                      onPressed: () {
+                        ref
+                            .read(diaryDashboardEditControllerProvider.notifier)
+                            .start();
+                        unawaited(
+                          showDiaryDashboardAddSheet(context, widget.tiles),
+                        );
+                      },
+                    ),
+                  for (final block in blocks)
+                    switch (block) {
+                      DiaryGridBlock() => DiaryDashboardGridBlock(
+                        block: block,
+                        metrics: metrics,
+                        slotBuilder: (p) => _slot(p, editing: editing),
+                      ),
+                      DiaryWideBlock(:final placement) => _slot(
+                        placement,
+                        editing: editing,
+                      ),
                     },
-                  ),
-                for (final block in blocks)
-                  switch (block) {
-                    DiaryGridBlock() => DiaryDashboardGridBlock(
-                      block: block,
-                      metrics: metrics,
-                      slotBuilder: (p) => _slot(p, editing: editing),
+                  if (editing)
+                    DiaryDashboardAddTile(
+                      onTap: () => unawaited(
+                        showDiaryDashboardAddSheet(context, widget.tiles),
+                      ),
                     ),
-                    DiaryWideBlock(:final placement) => _slot(
-                      placement,
-                      editing: editing,
-                    ),
-                  },
-                if (editing)
-                  DiaryDashboardAddTile(
-                    onTap: () => unawaited(
-                      showDiaryDashboardAddSheet(context, widget.tiles),
-                    ),
-                  ),
-                if (editing) const SizedBox(height: AppDashboard.actionBarRoom),
-              ],
+                  if (editing)
+                    const SizedBox(height: AppDashboard.actionBarRoom),
+                ],
+              ),
             ),
             ?_grips(layout, metrics),
             ?actions,
