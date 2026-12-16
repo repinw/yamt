@@ -60,7 +60,13 @@ diary-facing Burn Week and weekly check-in composition.
   diary day (#930, #1061): the grid (`DiaryDashboard`) and its edit mode.
   Budget, week, steps and food list are tiles like the others. A long press
   on any tile starts edit mode and selects it: the tile gets a frame and a
-  floating menu over the dimmed tiles (display, settings, stack, hide).
+  floating menu over the dimmed tiles (display, settings, stack, hide). The
+  menu has a title row with a close "x" (`diary_dashboard_menu_title.dart`)
+  and a shadow (`diary_dashboard_menu_shadow.dart`, a look exception), and
+  it hides while a view or sheet opened from it is open. A tile without a
+  background stands on the tile's whole width, its edit outline lies outside
+  its box, and the budget card's rows reach past the tile's end for the
+  pause button's tap area (`diary_budget_card/diary_budget_end_bleed.dart`).
   Tiles move by holding and dragging, resize at the frame corners, and
   stack: the tiles of a stack swipe, and each keeps its own display. A
   dropped small tile pins to its column, so two small tiles can stand one

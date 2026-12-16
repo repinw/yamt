@@ -76,8 +76,10 @@ counted line fails too.
   Fixed exceptions: `glowGradientExceptions` in
   `test/architecture/look_rules.dart` names the files that keep a gradient or
   glow on purpose (colour wheel and sliders, scanner beam, holo gold budget
-  card, steps fire, bottom bar fade, recipe hero scrim), each with its reason. Only `look-glow-gradient` skips
-  them. Add a file there only with the user's yes.
+  card, steps fire, bottom bar fade, recipe hero scrim, and the shadow under
+  the floating diary tile menu in
+  `lib/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_menu_shadow.dart`),
+  each with its reason. Only `look-glow-gradient` skips them. Add a file there only with the user's yes.
 - `EdgeInsets` and `Radius` take tokens from `lib/core/constants/`, never a
   number literal other than 0. A factor next to `*` or `/` is allowed
   (`height / 2` for a pill).
