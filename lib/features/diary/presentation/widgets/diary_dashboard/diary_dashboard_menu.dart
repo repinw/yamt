@@ -18,7 +18,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 
 /// The menu of the selected tile, wired to what its actions do. A stack
 /// shows the menu of the tile in front.
-class DiaryDashboardMenu extends ConsumerWidget {
+class DiaryDashboardMenu extends StatelessWidget {
   /// Creates the menu of [placement], standing at [place] next to its tile.
   /// It lives in the overlay of [controller], over every tile, and shows
   /// nothing while [placement] or [place] is null.
@@ -69,9 +69,12 @@ class DiaryDashboardMenu extends ConsumerWidget {
   final ValueChanged<String?> onHide;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => OverlayPortal(
+  Widget build(BuildContext context) => OverlayPortal(
     controller: controller,
-    overlayChildBuilder: (_) => _menu(context, ref),
+    // The overlay builds apart from this widget, so it watches the layout
+    // itself.
+    overlayChildBuilder: (_) =>
+        Consumer(builder: (context, ref, _) => _menu(context, ref)),
   );
 
   Widget _menu(BuildContext context, WidgetRef ref) {

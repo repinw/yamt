@@ -198,22 +198,20 @@ class DiaryStepsCard extends ConsumerWidget {
           ? l10n.diaryStepsSemantics(steps)
           : l10n.diaryStepsGoalSemantics(steps, goal),
       child: ExcludeSemantics(
-        child: KeyedSubtree(
-          // A day at its goal turns the card into a holo trophy, like the
-          // budget card; at twice the goal the fire takes the gold's place.
-          child: onFire
-              ? DiaryStepsEmberFrame(
-                  key: emberKey,
-                  borderRadius: radius,
-                  child: surface,
-                )
-              : HoloFoilCard(
-                  enabled: reached,
-                  borderRadius: radius,
-                  surface: colors.card,
-                  child: surface,
-                ),
-        ),
+        // A day at its goal turns the card into a holo trophy, like the
+        // budget card; at twice the goal the fire takes the gold's place.
+        child: onFire
+            ? DiaryStepsEmberFrame(
+                key: emberKey,
+                borderRadius: radius,
+                child: surface,
+              )
+            : HoloFoilCard(
+                enabled: reached,
+                borderRadius: radius,
+                surface: colors.card,
+                child: surface,
+              ),
       ),
     );
     // Only today asks; an answer belongs to the running week.
