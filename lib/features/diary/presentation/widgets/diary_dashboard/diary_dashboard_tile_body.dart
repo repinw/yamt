@@ -12,7 +12,8 @@ import 'package:yamt/l10n/app_localizations.dart';
 
 /// The visible tile: the card frame around a tile of fixed size, or a wide
 /// tile as it builds itself. A tile whose background is off stands on the
-/// page without card colour and border, in the same place and size.
+/// page without card colour and border, at the same height and with its
+/// content across the whole width.
 class DiaryDashboardTileBody extends ConsumerWidget {
   /// Creates the body of [tile] at [placement].
   const new({
@@ -113,11 +114,16 @@ class DiaryDashboardTileBody extends ConsumerWidget {
       decoration: card,
       child: Padding(
         // A stacked tile leaves room for the stack's dots.
-        padding: const EdgeInsets.all(AppDashboard.tilePadding).copyWith(
-          bottom: stacked
-              ? AppDashboard.tilePadding + AppDashboard.stackDotPadding
-              : null,
-        ),
+        // Without a card the content uses the whole width.
+        padding:
+            EdgeInsets.symmetric(
+              horizontal: background ? AppDashboard.tilePadding : 0,
+              vertical: AppDashboard.tilePadding,
+            ).copyWith(
+              bottom: stacked
+                  ? AppDashboard.tilePadding + AppDashboard.stackDotPadding
+                  : null,
+            ),
         child: SizedBox.expand(child: content),
       ),
     );
