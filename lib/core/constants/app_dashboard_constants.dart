@@ -71,13 +71,13 @@ abstract final class AppDashboard {
   static const double menuWidth = 340;
 
   /// Height of the menu's title row.
-  static const double menuTitleHeight = 52;
+  static const double menuTitleHeight = 38;
 
   /// Height of the menu's row of actions.
-  static const double menuActionHeight = 68;
+  static const double menuActionHeight = 58;
 
   /// Icon size of a menu action.
-  static const double menuIcon = 24;
+  static const double menuIcon = 22;
 
   /// Corner radius of the menu.
   static const double menuRadius = 24;
@@ -110,7 +110,10 @@ abstract final class AppDashboard {
   static const double stackDot = 5;
 
   /// Distance of a stack's dots from the bottom of the tile.
-  static const double stackDotInset = 6;
+  static const double stackDotInset = 5;
+
+  /// Room at the bottom of a stacked card for the stack's dots.
+  static const double stackDotRoom = 10;
 
   /// Height of a grid row as a share of the width of a cell: a row is lower
   /// than a cell is wide, so a tile across the grid is a flat strip.

@@ -36,7 +36,7 @@ class _StyleView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final placement = ref.watch(
       diaryDashboardLayoutControllerProvider.select(
-        (l) => l.tiles.where((t) => t.id == tile.id).firstOrNull,
+        (l) => l.placementOf(tile.id),
       ),
     );
     if (placement == null) return const SizedBox.shrink();

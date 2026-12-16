@@ -57,10 +57,16 @@ class DiaryDashboardTileSheet extends ConsumerWidget {
     final colors = Theme.of(context).colorScheme;
     final placement = ref.watch(
       diaryDashboardLayoutControllerProvider.select(
-        (l) => l.tiles.where((t) => t.id == tile.id).firstOrNull,
+        (l) => l.placementOf(tile.id),
       ),
     );
     if (placement == null) return const SizedBox.shrink();
+    // A tile on a stack takes the size of the tile it lies on.
+    final stacked = ref.watch(
+      diaryDashboardLayoutControllerProvider.select(
+        (l) => !l.tiles.any((t) => t.id == tile.id),
+      ),
+    );
     void change(Future<bool> Function(DiaryDashboardLayoutController) run) =>
         unawaited(changeDiaryDashboardFlow(context, ref, run));
 
@@ -99,7 +105,7 @@ class DiaryDashboardTileSheet extends ConsumerWidget {
             ],
           ),
         ],
-        if (style && tile.sizes.length > 1) ...[
+        if (style && !stacked && tile.sizes.length > 1) ...[
           AppSectionHeader(title: l10n.diaryDashboardSizesLabel),
           Wrap(
             spacing: AppSpacing.xs,

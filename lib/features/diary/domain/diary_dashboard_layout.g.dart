@@ -22,6 +22,14 @@ DiaryTilePlacement _$DiaryTilePlacementFromJson(Map<String, dynamic> json) =>
               (v as List<dynamic>?)?.map((e) => e as String).toList() ??
               const [],
         ),
+        stackModes: $checkedConvert(
+          'stackModes',
+          (v) =>
+              (v as Map<String, dynamic>?)?.map(
+                (k, e) => MapEntry(k, e as String),
+              ) ??
+              const {},
+        ),
       );
       return val;
     });
@@ -33,6 +41,7 @@ Map<String, dynamic> _$DiaryTilePlacementToJson(DiaryTilePlacement instance) =>
       'mode': instance.mode,
       'column': instance.column,
       'stack': instance.stack,
+      'stackModes': instance.stackModes,
     };
 
 const _$DiaryTileSizeEnumMap = {
