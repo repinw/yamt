@@ -6,11 +6,13 @@ import 'package:yamt/core/preferences/app_preferences.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/features/auth/data/user_data_key_session.dart';
 import 'package:yamt/features/calories/application/burn_week_live_sync_provider.dart';
+import 'package:yamt/features/calories/application/burn_week_run_controller.dart';
 import 'package:yamt/features/calories/application/calorie_budget_settings_provider.dart';
 import 'package:yamt/features/calories/application/calorie_overview_revision_provider.dart';
 import 'package:yamt/features/calories/application/daily_nutrition_target_resolver_service.dart';
 import 'package:yamt/features/calories/application/day_budget.dart';
 import 'package:yamt/features/calories/application/diary_today_provider.dart';
+import 'package:yamt/features/calories/domain/burn_week_run_state.dart';
 import 'package:yamt/features/calories/domain/calorie_goal_settings.dart';
 import 'package:yamt/features/diary/application/diary_balance_provider.dart';
 import 'package:yamt/features/diary/application/diary_day_dashboard_data.dart';
@@ -73,6 +75,19 @@ class DiaryDayDashboardController extends _$DiaryDayDashboardController {
         return;
       }
       unawaited(refreshAfterMutation());
+    });
+
+    // A run restarted or reset, for example by the live sync after a goal
+    // that starts later, changes the day's card without a calorie log write.
+    ref.listen<AsyncValue<BurnWeekRunState>>(burnWeekRunControllerProvider, (
+      previous,
+      next,
+    ) {
+      final before = previous?.value;
+      final after = next.value;
+      if (before != null && after != null && !identical(before, after)) {
+        unawaited(_refreshSelectedDay(forceRefresh: true));
+      }
     });
 
     // Day type and goal edits change the budget without touching calorie logs,

@@ -705,6 +705,45 @@ void main() {
       );
     },
   );
+
+  test('a restarted run reaches the open day', () async {
+    final logRepository = FakeCalorieLogRepository();
+    addTearDown(logRepository.dispose);
+    final container = _dashboardContainer(
+      preferences: MemoryAppPreferences(),
+      logRepository: logRepository,
+      selectedDay: selectedDay,
+      calendarNow: () => selectedDay.add(const Duration(hours: 12)),
+    );
+    addTearDown(container.dispose);
+    final provider = diaryDayDashboardControllerProvider(selectedDay);
+    final subscription = container.listen(provider, (_, _) {});
+    addTearDown(subscription.close);
+    final initial = await _waitForDashboardRefresh(container, selectedDay);
+    expect(initial.data?.runState.currentWeekStartDayKey, isNull);
+
+    // What the live sync does after a goal that starts later.
+    final restartKey = localDayKey(addLocalDays(selectedDay, 5));
+    (container.read(
+      burnWeekRunControllerProvider.notifier,
+    ) as _FakeBurnWeekRunController).store(
+      const BurnWeekRunState.initial().copyWith(
+        currentWeekStartDayKey: restartKey,
+      ),
+    );
+    for (var i = 0; i < 40; i++) {
+      if (container.read(provider).data?.runState.currentWeekStartDayKey ==
+          restartKey) {
+        break;
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    }
+
+    expect(
+      container.read(provider).data?.runState.currentWeekStartDayKey,
+      restartKey,
+    );
+  });
 }
 
 ProviderContainer _dashboardContainer({
@@ -882,4 +921,9 @@ class _FakeBurnWeekRunController extends BurnWeekRunController {
 
   @override
   Future<BurnWeekRunState> build() async => initialState;
+
+  /// Stores [next] as a run write would.
+  void store(BurnWeekRunState next) {
+    state = AsyncData(next);
+  }
 }
