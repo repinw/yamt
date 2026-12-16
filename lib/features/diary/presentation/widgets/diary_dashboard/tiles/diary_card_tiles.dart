@@ -35,6 +35,7 @@ const diaryBudgetTile = DiaryDashboardTile(
   modes: _cardMode,
   builder: _buildBudget,
   settings: _budgetSettings,
+  isMain: true,
 );
 
 /// The week of the goal run as a wide tile.
@@ -66,6 +67,7 @@ const diaryEntriesTile = DiaryDashboardTile(
   label: _entriesLabel,
   modes: _cardMode,
   builder: _buildEntries,
+  isMain: true,
 );
 
 String _entriesLabel(AppLocalizations l10n) => l10n.diaryDashboardTileEntries;

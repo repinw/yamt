@@ -54,6 +54,7 @@ class DiaryDashboardTile {
     required this.builder,
     this.settings,
     this.available,
+    this.isMain = false,
   });
 
   /// What the layout knows of the tile: its id, sizes and modes.
@@ -79,6 +80,10 @@ class DiaryDashboardTile {
   /// has. A tile without anything to show leaves no gap, and in edit mode it
   /// shows its name, so its menu stays in reach.
   final bool Function(WidgetRef ref, DateTime day)? available;
+
+  /// Whether this is a main tile (the budget, the food list); the others
+  /// are extra tiles. The add sheet lists the two kinds apart.
+  final bool isMain;
 
   /// Stable id, saved in the layout.
   String get id => spec.id;

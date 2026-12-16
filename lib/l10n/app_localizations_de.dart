@@ -3402,6 +3402,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diaryDashboardTileBudget => 'Tagesbudget';
 
   @override
+  String get diaryDashboardMainTilesLabel => 'Hauptkacheln';
+
+  @override
+  String get diaryDashboardExtraTilesLabel => 'Zusatzkacheln';
+
+  @override
   String get diaryBalanceLoadFailed => 'Balance konnte nicht geladen werden';
 
   @override
