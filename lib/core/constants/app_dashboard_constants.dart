@@ -93,6 +93,10 @@ abstract final class AppDashboard {
   /// when the tile is too low for a caption line below it.
   static const double captionBesideMinWidth = 140;
 
+  /// Share of a tile's width its number takes at most when the caption
+  /// stands beside it.
+  static const double numberBesideShare = 0.6;
+
   /// How far a lifted tile moves before its menu closes.
   static const double menuDragSlop = 12;
 
