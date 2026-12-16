@@ -1100,8 +1100,10 @@ and feature description docs. This is product-facing; architecture rules stay in
   eaten amount. When the package size is known and less than the package is
   eaten, the app asks "Soll der Rest (300 g) in den Vorrat?"; "In den Vorrat"
   keeps the whole package in the Vorrat with the eaten amount taken off. The
-  question has a switch "Nicht mehr anzeigen" (applies to all foods);
-  Einstellungen → App → "Rest-Frage nach dem Essen" turns it on again. A product with g or ml but no package size is eaten in that
+  question has a switch "Nicht mehr anzeigen" (applies to all foods); it holds
+  for the account on every phone, and closing the question in any way with the
+  switch on counts. Einstellungen → App → "Rest-Frage nach dem Essen" turns it
+  on again. A product with g or ml but no package size is eaten in that
   unit. The eat page always shows the per-100 column.
 - In the diary, a scanned, searched, or recent food whose barcode is in the
   Vorrat asks "Vom Vorrat abziehen?" after "Ins Tagebuch", with a list of
