@@ -86,7 +86,7 @@ changes.
 - `showWeekBalanceMenu` (`presentation/widgets/week_balance_menu.dart`) opens
   the menu sheet of the week balance with `WeekBalanceModeChoice`
   (`presentation/widgets/week_balance_mode_choice.dart`), the choice of the
-  mode with its limit line. Holding the diary's week card and the settings
+  mode with its limit line. The diary's week tile (menu "Einstellungen") and the settings
   row open it; `WeekBalanceModeKeys` (`WeekBalanceModeKeys.menu` for the
   sheet) in `presentation/widgets/calories_page_keys.dart` names its keys.
 - `DiaryPlanDaysGrid` (`presentation/widgets/diary_plan_days_grid.dart`) is

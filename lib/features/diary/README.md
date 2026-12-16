@@ -1,8 +1,8 @@
 # Diary Feature
 
 Diary owns the daily log page, date selection, quick-eat buttons, logged meals,
-the daily budget card, the week card, and diary-facing Burn Week and weekly
-check-in composition.
+the tile dashboard (budget, week, steps and food list among its tiles), and
+diary-facing Burn Week and weekly check-in composition.
 
 ## Owns
 
@@ -47,27 +47,42 @@ check-in composition.
   that took stock gives it back to the Vorrat. Both use
   `DiaryEntryChangeController`. Bundles (prepared meals and combined foods) show their foods
   instead of the ruler.
-- `presentation/widgets/diary_steps_card/diary_steps_card.dart` shows the steps of the day
-  below the week card, with one slot per day of the run week that fills
+- `presentation/widgets/diary_steps_card/diary_steps_card.dart` is the
+  tile "Schritte" and shows the steps of the day, with one slot per day of the run week that fills
   day by day. With a steps goal it names the goal and a line fills up to
   it. After a week that met the goal on average, today's card asks whether
-  the goal goes up by 100 steps. A tap opens `diary_steps_card_menu.dart` with the steps goal and the
+  the goal goes up by 100 steps. "Einstellungen" in the tile menu opens
+  `diary_steps_card_menu.dart` with the steps goal and the
   switch that takes the steps out of the diary again. Health owns the
   steps, their switch and the goal; the card shows nothing while the steps
   are off.
 - `presentation/widgets/diary_dashboard/` owns the tile dashboard of a
-  diary day (#930): the grid (`DiaryDashboard`), edit mode, the tile and add
-  sheets, and the tiles with their shared parts (number, caption, ring,
-  sparkline) under `tiles/`. Each tile's id, sizes and display modes are a
+  diary day (#930, #1061): the grid (`DiaryDashboard`) and its edit mode.
+  Budget, week, steps and food list are tiles like the others. A long press
+  on any tile starts edit mode and selects it: the tile gets a frame and a
+  floating menu over the dimmed tiles (display, settings, stack, hide).
+  Tiles move by holding and dragging, resize at the frame corners, and
+  stack: the tiles of a stack swipe, and each keeps its own display. A
+  dropped small tile pins to its column, so two small tiles can stand one
+  under the other. Every tile except the food list has a switch that turns
+  its background off. In edit mode a "+" tile adds hidden tiles back, the
+  edit bar offers reset and "Fertig", and a hint line explains tap and hold
+  (`DiaryDashboardHintController`, shown until the first tap of the app
+  run). Each tile's id, sizes and display modes are a
   `DiaryTileSpec` in `domain/diary_dashboard_tiles.dart`; a
   `DiaryDashboardTile` in `diary_dashboard_catalog.dart` adds its icon,
-  names and builder. The budget card is the wide tile `budget`. The layout
+  names and builder, and the tiles with their shared parts (number, caption,
+  ring, sparkline) live under `tiles/`. The layout
   (`domain/diary_dashboard_layout.dart`, packed by
   `domain/diary_dashboard_packing.dart`) is saved per user in the device
   preferences (`data/diary_dashboard_layout_repository.dart`) and resolved
   against the specs on every read, so new tiles sort themselves in.
   `presentation/diary_dashboard_flow.dart` shows a snack bar when a change
   was not saved.
+- `presentation/widgets/diary_dashboard/diary_dashboard_bar_slot.dart`
+  (`DiaryDashboardBarSlot`) is public UI for `features/home`: the home page
+  wraps its bottom navigation in it, and while the diary is in edit mode the
+  slot shows the edit bar in its place.
 - `presentation/widgets/diary_budget_card/` owns the daily budget card
   (#907): the gold foil (#945, `HoloFoilCard` from `core/widgets`) when eaten
   plus open planned kcal land within 5 % of the target
@@ -78,20 +93,20 @@ check-in composition.
   (`core/utils/app_spring_curve.dart`), the
   training and pause toggles that set the day type through
   `DiaryDayTypeUpdater`, the ledger with the link to the budget sheet, the
-  run week's day types, closing the day before, and the menu a long press
-  opens (#928, in the sheet frame `showAppDashboardSheet` of core): the pace marker
+  run week's day types, closing the day before, and the menu that
+  "Einstellungen" of the tile menu opens (#928, in the sheet frame `showAppDashboardSheet` of core): the pace marker
   switch and the parts of the day (`DiaryMealShares`, `DiaryMealTimes`,
   saved on the device), which also set the meal headings' kcal against
   each meal's part. `DiaryBudgetCardData` (`presentation/models/`) maps
   `DiaryBalanceCardData` and the day's macros for it;
   `diary_burn_week_card/diary_balance_card.dart` loads it.
 - `presentation/widgets/diary_week_card/diary_week_card.dart` (#911) is the
-  week card between the tile dashboard and the steps card: seven day fields of
+  week tile: seven day fields of
   the goal run that holds the shown day (fewer for a run that a new goal cut
   short). Each finished day fills like the kcal line against its budget; with
   the budget card's details open, numbers stand under the finished days.
-  Holding the card opens the Calories menu `showWeekBalanceMenu`; a tap
-  does nothing. The card shows nothing in the
+  "Einstellungen" in the tile menu opens the Calories menu
+  `showWeekBalanceMenu`; a tap does nothing. The card shows nothing in the
   mode "Aus" or without a run. Calories owns the mode and `WeekBalance`.
 - The budget details sheet (`DiaryDailyBudgetDetailsData`) takes the
   carryover, the finished days before the shown day, the days left, and the
