@@ -49,7 +49,7 @@ void main() {
     expect(tester.widget<Switch>(rowSwitch()).value, isTrue);
   });
 
-  testWidgets('K31: shows the title and the subtitle', (tester) async {
+  testWidgets('K50: shows the title and the subtitle', (tester) async {
     await pumpTile(tester);
 
     expect(find.text('Rest-Frage nach dem Essen'), findsOneWidget);
