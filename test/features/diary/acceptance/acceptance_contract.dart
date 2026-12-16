@@ -201,6 +201,13 @@ abstract final class TileEditKeys {
   /// [menu].
   static const menuArrow = ValueKey<String>('diary-tile-menu-arrow');
 
+  /// The "x" at the end of the menu's title row (D10, D12): a tappable
+  /// widget inside [menu] (the key sits on the widget that takes the tap, or
+  /// on a widget that contains it and whose centre takes the tap). Its label
+  /// for screen readers is "Schließen". Not one of the actions of
+  /// [TileMenuAction]. A tap on it closes the menu; the tile stays selected.
+  static const menuClose = ValueKey<String>('diary-tile-menu-close');
+
   /// The dim layer (D11): a box that lies over the whole slot of a tile, and
   /// over the "+" tile ([plusTile]), while a tile menu is open; absent on
   /// every other tile, on the selected tile (so also inside its frame) and
@@ -208,6 +215,10 @@ abstract final class TileEditKeys {
   /// (`DiaryDashboardKeys.tile`) or inside [plusTile]. It covers the slot's
   /// rectangle (the tests read its rectangle), is slightly translucent, and
   /// lets taps through to the tile (a tap on a dimmed tile works as in D12).
+  /// Since 2026-12-16 the dimming is clearly visible: the tests compare the
+  /// drawn tile with and without the menu; its mean luminance must fall to
+  /// 65 % or less (more than 35 % darker). Dark page colours work too, as
+  /// long as the tile ends up that much darker than without the menu.
   /// Not inside [menu], [editBar], the page header or the selected slot.
   static const dim = ValueKey<String>('diary-tile-dim');
 

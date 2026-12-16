@@ -73,12 +73,18 @@ void main() {
     });
 
     testWidgets('D31: switching "Hintergrund" off at once shows the strip '
-        'without background, same size and place; the sheet stays open', (
-      tester,
-    ) async {
+        'without background, from the left edge of the tile to its right edge, '
+        'at the same height; the sheet stays open', (tester) async {
       await _pump(tester);
       final before = _weekDays(tester);
+      final slot = slotRect(tester, DiaryTileIds.week);
       expect(before, isNotEmpty, reason: 'the week strip is shown');
+      expect(
+        before.first.left,
+        greaterThan(slot.left + 1),
+        reason:
+            'with the background the strip has the side padding of the card',
+      );
       await _openSettings(tester, DiaryTileIds.week);
 
       await _switchOff(tester);
@@ -86,7 +92,19 @@ void main() {
       expect(openSheet, findsOneWidget, reason: 'the sheet stays open');
       expect(_switchOn(tester), isFalse);
       expect(_backgroundIn(DiaryTileIds.week), findsNothing);
-      expect(_weekDays(tester), before, reason: 'size and place do not change');
+      final after = _weekDays(tester);
+      expect(after, hasLength(before.length));
+      expect(slotRect(tester, DiaryTileIds.week), slot, reason: 'tile height');
+      expect(after.first.left, closeTo(slot.left, 1), reason: 'left edge');
+      expect(after.last.right, closeTo(slot.right, 1), reason: 'right edge');
+      for (var i = 0; i < before.length; i += 1) {
+        expect(after[i].top, closeTo(before[i].top, 0.5), reason: 'top $i');
+        expect(
+          after[i].bottom,
+          closeTo(before[i].bottom, 0.5),
+          reason: 'bottom $i',
+        );
+      }
     });
 
     testWidgets('D31: the tile keeps its outline and, selected, its frame '
