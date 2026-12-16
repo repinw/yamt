@@ -91,7 +91,7 @@ Current providers:
   rendered in the App section through its public
   `HomeWidgetVerboseModeBuilder`.
 - `features/inventory` for the day-before reminder's switch and time and the
-  rest question's switch (kept with the account, not the device), rendered in the App section through its public
+  rest question's switch (kept with the account, not the device). The day-before reminder renders in the App section, the rest question in the Personalisierung group, through their public
   `PlanShortageReminderSettingsBuilder` and `RestToStockQuestionSettingsBuilder`.
 - `core/widgets` for shared layout helpers.
 - `features/shared` for shared credential form widgets.

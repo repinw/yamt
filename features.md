@@ -1098,12 +1098,14 @@ and feature description docs. This is product-facing; architecture rules stay in
   Vorrat search, and no diary entry is made.
 - Eating a newly picked product has no stock limit: the stock is set to the
   eaten amount. When the package size is known and less than the package is
-  eaten, the app asks "Soll der Rest (300 g) in den Vorrat?"; "In den Vorrat"
-  keeps the whole package in the Vorrat with the eaten amount taken off. The
-  question has a switch "Nicht mehr anzeigen" (applies to all foods); it holds
-  for the account on every phone, and closing the question in any way with the
-  switch on counts. Einstellungen → App → "Rest-Frage nach dem Essen" turns it
-  on again. A product with g or ml but no package size is eaten in that
+  eaten, the app asks "300 g <food> übrig – in den Vorrat?"; "In den Vorrat"
+  keeps the whole package in the Vorrat with the eaten amount taken off, "Nein"
+  leaves it. Both buttons sit directly under the title. Below a divider, the
+  switch row "Nicht mehr fragen" ("Gilt für alle Lebensmittel") is off at every
+  open; it holds for the account on every phone, and closing the question in
+  any way with the switch on counts. Einstellungen → Personalisierung →
+  "Rest-Frage nach dem Essen" ("Nach dem Essen fragen, ob der Rest einer
+  Packung in den Vorrat kommt") turns it on again. A product with g or ml but no package size is eaten in that
   unit. The eat page always shows the per-100 column.
 - In the diary, a scanned, searched, or recent food whose barcode is in the
   Vorrat asks "Vom Vorrat abziehen?" after "Ins Tagebuch", with a list of
