@@ -6,13 +6,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:yamt/core/constants/app_dashboard_constants.dart';
-import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_layout.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_tiles.dart';
+import 'package:yamt/features/diary/presentation/controllers/diary_dashboard_edit_controller.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_dashboard_layout_controller.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_keys.dart';
@@ -46,11 +45,33 @@ final List<DiaryDashboardTile> _tiles = [
 ];
 
 /// The order the tests start from: the budget card, and the weight and meals
-/// tiles that a user added.
-const List<String> _defaultOrder = [
+/// tiles that a user added. The other default tiles are hidden.
+const List<String> _startOrder = [
   DiaryTileIds.budget,
   DiaryTileIds.weight,
   DiaryTileIds.meals,
+];
+
+/// The layout saved before the dashboard opens.
+final DiaryDashboardLayout _startLayout = DiaryDashboardLayout(
+  tiles: [
+    for (final id in _startOrder)
+      DiaryTilePlacement.of(
+        diaryDashboardTileSpecs.firstWhere((spec) => spec.id == id),
+      ),
+  ],
+  hidden: [
+    for (final spec in diaryDashboardTileSpecs)
+      if (!_startOrder.contains(spec.id)) spec.id,
+  ],
+);
+
+/// The tiles of the default layout (D1), after a reset.
+const List<String> _defaultOrder = [
+  DiaryTileIds.budget,
+  DiaryTileIds.week,
+  DiaryTileIds.steps,
+  DiaryTileIds.entries,
 ];
 
 const _prefsKey = 'diary_dashboard_layout_v1:anna';
@@ -66,7 +87,9 @@ Future<(ProviderContainer, AppPreferences, ScrollController)> _pump(
   addTearDown(tester.view.reset);
   final user = _MockUser();
   when(() => user.uid).thenReturn('anna');
-  final preferences = MemoryAppPreferences();
+  final preferences = MemoryAppPreferences(
+    initialStrings: {_prefsKey: jsonEncode(_startLayout.toJson())},
+  );
   final scroll = ScrollController();
   addTearDown(scroll.dispose);
   await tester.pumpWidget(
@@ -99,23 +122,7 @@ Future<(ProviderContainer, AppPreferences, ScrollController)> _pump(
   final container = ProviderScope.containerOf(
     tester.element(find.byType(DiaryDashboard)),
   );
-  // The default layout shows only the budget card (T1); these tests start
-  // from a layout that also shows the weight and meals tiles, unsaved.
-  await _showWeightAndMeals(tester, container);
-  await preferences.remove(_prefsKey);
   return (container, preferences, scroll);
-}
-
-Future<void> _showWeightAndMeals(
-  WidgetTester tester,
-  ProviderContainer container,
-) async {
-  final layout = container.read(
-    diaryDashboardLayoutControllerProvider.notifier,
-  );
-  await layout.show(DiaryTileIds.weight);
-  await layout.show(DiaryTileIds.meals);
-  await tester.pumpAndSettle();
 }
 
 List<String> _order(ProviderContainer container) => [
@@ -130,12 +137,15 @@ Future<void> _enterEditMode(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+bool _editing(ProviderContainer container) =>
+    container.read(diaryDashboardEditControllerProvider);
+
+Finder _menu() => find.byKey(DiaryTileEditKeys.menu);
+
 /// Holds tile [id] in edit mode until it follows the finger.
 Future<TestGesture> _holdInEditMode(WidgetTester tester, String id) async {
   final gesture = await tester.startGesture(tester.getCenter(_tile(id)));
-  await tester.pump(
-    AppDashboard.editDragDelay + const Duration(milliseconds: 50),
-  );
+  await tester.pump(kLongPressTimeout + const Duration(milliseconds: 50));
   return gesture;
 }
 
@@ -145,18 +155,15 @@ Future<void> _pumpFrames(WidgetTester tester, int count) async {
   }
 }
 
-/// The visible disc of the edit button [button], inside its tap area.
-Finder _disc(Key button) => find.descendant(
-  of: find.byKey(button),
-  matching: find.byType(DecoratedBox),
-);
-
 void main() {
   testWidgets('shows the tiles without edit chrome', (tester) async {
     final (container, _, _) = await _pump(tester);
 
-    expect(_order(container), _defaultOrder);
-    expect(find.byKey(DiaryDashboardKeys.done), findsNothing);
+    expect(_order(container), _startOrder);
+    expect(_editing(container), isFalse);
+    expect(find.byKey(DiaryTileEditKeys.plusTile), findsNothing);
+    expect(find.byKey(DiaryTileEditKeys.outline), findsNothing);
+    expect(_menu(), findsNothing);
     final weight = tester.getRect(_tile(DiaryTileIds.weight));
     final meals = tester.getRect(_tile(DiaryTileIds.meals));
     expect(meals.top, greaterThan(weight.bottom - 1));
@@ -164,67 +171,58 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a long press enters edit mode and "Fertig" leaves it', (
-    tester,
-  ) async {
-    await _pump(tester);
+  testWidgets('a long press enters edit mode with the tile selected and '
+      'its menu open; the "+" tile and the outlines show', (tester) async {
+    final (container, _, _) = await _pump(tester);
     await _enterEditMode(tester);
 
-    expect(find.byKey(DiaryDashboardKeys.done), findsOneWidget);
+    expect(_editing(container), isTrue);
+    expect(_menu(), findsOneWidget);
+    expect(find.byKey(DiaryTileEditKeys.plusTile), findsOneWidget);
+    expect(find.byKey(DiaryTileEditKeys.outline), findsWidgets);
     expect(
-      find.byKey(DiaryDashboardKeys.resize(DiaryTileIds.weight)),
+      find.descendant(
+        of: _tile(DiaryTileIds.weight),
+        matching: find.byKey(DiaryTileEditKeys.frame),
+      ),
       findsOneWidget,
     );
-    expect(
-      find.byKey(DiaryDashboardKeys.resize(DiaryTileIds.budget)),
-      findsNothing,
-    );
+    // Weight offers several sizes, so its frame has thick corners.
+    expect(find.byKey(DiaryTileEditKeys.frameCorner(0)), findsOneWidget);
 
-    await tester.tap(find.byKey(DiaryDashboardKeys.done));
+    container.read(diaryDashboardEditControllerProvider.notifier).finish();
     await tester.pumpAndSettle();
-    expect(find.byKey(DiaryDashboardKeys.done), findsNothing);
+    expect(_editing(container), isFalse);
+    expect(_menu(), findsNothing);
+    expect(find.byKey(DiaryTileEditKeys.plusTile), findsNothing);
   });
 
-  testWidgets('the edit buttons fill the tile corners and keep full taps', (
-    tester,
-  ) async {
+  testWidgets('a tile with one size has no frame corners', (tester) async {
     await _pump(tester);
-    await _enterEditMode(tester);
+    await tester.longPress(_tile(DiaryTileIds.budget));
+    await tester.pumpAndSettle();
 
-    final tile = tester.getRect(_tile(DiaryTileIds.weight));
-    for (final (button, corner) in [
-      (DiaryDashboardKeys.menu(DiaryTileIds.weight), Alignment.topRight),
-      (DiaryDashboardKeys.resize(DiaryTileIds.weight), Alignment.bottomRight),
-    ]) {
-      expect(
-        tester.getSize(find.byKey(button)),
-        const Size.square(AppSizes.minTapTarget),
-        reason: '$button',
-      );
-      expect(
-        tester.getRect(_disc(button)),
-        rectMoreOrLessEquals(
-          corner.inscribe(const Size.square(AppDashboard.tileRadius), tile),
-        ),
-        reason: '$button',
-      );
-    }
+    expect(
+      find.descendant(
+        of: _tile(DiaryTileIds.budget),
+        matching: find.byKey(DiaryTileEditKeys.frame),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(DiaryTileEditKeys.frameCorner(0)), findsNothing);
   });
 
-  testWidgets('dragging a tile onto another moves it there and saves', (
+  testWidgets('dragging a held tile onto another moves it there and saves', (
     tester,
   ) async {
     final (container, preferences, _) = await _pump(tester);
-    final mealsTop = tester.getRect(_tile(DiaryTileIds.meals)).top;
 
     final gesture = await tester.startGesture(
       tester.getCenter(_tile(DiaryTileIds.weight)),
     );
     await tester.pump(kLongPressTimeout + const Duration(milliseconds: 50));
     await tester.pumpAndSettle();
-    // The edit bar waits for the finger, so no tile moves under it.
-    expect(find.byKey(DiaryDashboardKeys.done), findsNothing);
-    expect(tester.getRect(_tile(DiaryTileIds.meals)).top, mealsTop);
+    expect(_editing(container), isTrue);
 
     await gesture.moveTo(tester.getCenter(_tile(DiaryTileIds.meals)));
     await tester.pumpAndSettle();
@@ -237,7 +235,6 @@ void main() {
       DiaryTileIds.weight,
     ];
     expect(_order(container), moved);
-    expect(find.byKey(DiaryDashboardKeys.done), findsOneWidget);
     final saved = preferences.getStringSync(_prefsKey);
     expect(saved, isNotNull);
     final ids = [
@@ -271,17 +268,17 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('"Fertig" during a drag drops the tile where it is', (
+  testWidgets('ending edit mode during a drag drops the tile where it is', (
     tester,
   ) async {
     final (container, preferences, _) = await _pump(tester);
-    await _enterEditMode(tester);
 
     final drag = await _holdInEditMode(tester, DiaryTileIds.weight);
+    await tester.pumpAndSettle();
     await drag.moveTo(tester.getCenter(_tile(DiaryTileIds.meals)));
     await tester.pumpAndSettle();
-    // A second finger.
-    await tester.tap(find.byKey(DiaryDashboardKeys.done));
+    // A second finger ends edit mode.
+    container.read(diaryDashboardEditControllerProvider.notifier).finish();
     await tester.pumpAndSettle();
     await drag.up();
     await tester.pumpAndSettle();
@@ -290,84 +287,21 @@ void main() {
     expect(preferences.getStringSync(_prefsKey), isNotNull);
     // The drag is over, so a long press arranges again.
     await _enterEditMode(tester);
-    expect(find.byKey(DiaryDashboardKeys.done), findsOneWidget);
+    expect(_editing(container), isTrue);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a reset that drops the dragged tile ends the drag', (
+  testWidgets('a corner of the frame snaps the tile to a bigger size', (
     tester,
   ) async {
     final (container, _, _) = await _pump(tester);
     await _enterEditMode(tester);
-    await tester.tap(find.byKey(DiaryDashboardKeys.add));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(DiaryDashboardKeys.addTile(DiaryTileIds.kcal)));
-    await tester.pumpAndSettle();
 
-    final drag = await _holdInEditMode(tester, DiaryTileIds.kcal);
-    await drag.moveBy(const Offset(0, -20));
-    await tester.pump();
-    // A second finger.
-    await tester.tap(find.byKey(DiaryDashboardKeys.reset));
-    await tester.pumpAndSettle();
-    await drag.up();
-    await tester.pumpAndSettle();
-    expect(_order(container), [DiaryTileIds.budget]);
-    await _showWeightAndMeals(tester, container);
-    expect(_order(container), _defaultOrder);
-
-    // The next drag moves a tile.
-    final next = await _holdInEditMode(tester, DiaryTileIds.weight);
-    await next.moveTo(tester.getCenter(_tile(DiaryTileIds.meals)));
-    await tester.pumpAndSettle();
-    await next.up();
-    await tester.pumpAndSettle();
-    expect(_order(container).last, DiaryTileIds.weight);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('a resize handle waits while another tile is dragged', (
-    tester,
-  ) async {
-    final (container, _, _) = await _pump(tester);
-    await _enterEditMode(tester);
-    final handle = tester.getCenter(
-      find.byKey(DiaryDashboardKeys.resize(DiaryTileIds.weight)),
+    final corner = tester.getCenter(
+      find.byKey(DiaryTileEditKeys.frameCorner(3)),
     );
     final cell = tester.getSize(_tile(DiaryTileIds.weight));
-
-    final drag = await _holdInEditMode(tester, DiaryTileIds.meals);
-    // A second finger pulls the weight tile's handle as far as a 2×2 needs.
-    final resize = await tester.startGesture(handle);
-    await tester.pump(const Duration(milliseconds: 20));
-    await resize.moveBy(Offset(0, cell.height * 1.1));
-    await tester.pump();
-    await resize.up();
-    await drag.up();
-    await tester.pumpAndSettle();
-
-    expect(
-      container
-          .read(diaryDashboardLayoutControllerProvider)
-          .tiles
-          .firstWhere((t) => t.id == DiaryTileIds.weight)
-          .size,
-      DiaryTileSize.s2x1,
-    );
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('the corner handle snaps the tile to a bigger size', (
-    tester,
-  ) async {
-    final (container, _, _) = await _pump(tester);
-    await _enterEditMode(tester);
-
-    final handle = tester.getCenter(
-      find.byKey(DiaryDashboardKeys.resize(DiaryTileIds.weight)),
-    );
-    final cell = tester.getSize(_tile(DiaryTileIds.weight));
-    final gesture = await tester.startGesture(handle);
+    final gesture = await tester.startGesture(corner);
     await tester.pump(const Duration(milliseconds: 20));
     await gesture.moveBy(Offset(0, cell.height * 1.1));
     await tester.pump();
@@ -385,53 +319,58 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the tile menu switches the mode and hides the tile', (
-    tester,
-  ) async {
+  testWidgets('"Hide" in the tile menu hides the tile', (tester) async {
     final (container, _, _) = await _pump(tester);
     await _enterEditMode(tester);
 
-    await tester.tap(_tile(DiaryTileIds.weight));
-    await tester.pumpAndSettle();
     await tester.tap(
-      find.byKey(DiaryDashboardKeys.mode(DiaryTileModes.sparkline)),
+      find.descendant(
+        of: _menu(),
+        matching: find.text(_l10n.diaryDashboardHideTile),
+      ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('sparkline s2x1'), findsOneWidget);
 
-    await tester.tap(find.byKey(DiaryDashboardKeys.hide));
-    await tester.pumpAndSettle();
     expect(_order(container), [DiaryTileIds.budget, DiaryTileIds.meals]);
+    expect(
+      container.read(diaryDashboardLayoutControllerProvider).hidden,
+      contains(DiaryTileIds.weight),
+    );
   });
 
-  testWidgets('a hidden tile comes back from the add sheet; reset restores', (
-    tester,
-  ) async {
+  testWidgets('a hidden tile comes back from the "+" tile; reset restores '
+      'the default layout', (tester) async {
     final (container, preferences, _) = await _pump(tester);
     await _enterEditMode(tester);
 
-    await tester.tap(find.byKey(DiaryDashboardKeys.add));
+    await tester.tap(find.byKey(DiaryTileEditKeys.plusTile));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(DiaryDashboardKeys.addTile(DiaryTileIds.kcal)));
     await tester.pumpAndSettle();
-    expect(_order(container), [..._defaultOrder, DiaryTileIds.kcal]);
+    expect(_order(container), [..._startOrder, DiaryTileIds.kcal]);
 
-    await tester.tap(find.byKey(DiaryDashboardKeys.reset));
+    await container
+        .read(diaryDashboardLayoutControllerProvider.notifier)
+        .reset();
     await tester.pumpAndSettle();
-    expect(_order(container), [DiaryTileIds.budget]);
+    expect(_order(container), _defaultOrder);
     expect(preferences.getStringSync(_prefsKey), isNull);
   });
 
   testWidgets('a change that was not saved says so', (tester) async {
     final (container, _, _) = await _pump(tester, signedIn: false);
-    await _enterEditMode(tester);
-
-    await tester.tap(_tile(DiaryTileIds.weight));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(DiaryDashboardKeys.hide));
+    await tester.longPress(_tile(DiaryTileIds.budget));
     await tester.pumpAndSettle();
 
-    expect(_order(container), isNot(contains(DiaryTileIds.weight)));
+    await tester.tap(
+      find.descendant(
+        of: _menu(),
+        matching: find.text(_l10n.diaryDashboardHideTile),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(_order(container), isNot(contains(DiaryTileIds.budget)));
     expect(find.text(_l10n.diaryDashboardSaveFailed), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();

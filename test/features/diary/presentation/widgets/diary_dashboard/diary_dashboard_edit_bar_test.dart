@@ -29,7 +29,7 @@ void main() {
             theme: theme,
             localizationsDelegates: appLocalizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
-            home: const Scaffold(body: DiaryDashboardEditBar(tiles: [])),
+            home: const Scaffold(body: DiaryDashboardEditBar()),
           ),
         ),
       );

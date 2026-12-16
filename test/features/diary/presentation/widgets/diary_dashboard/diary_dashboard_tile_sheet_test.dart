@@ -50,6 +50,8 @@ Future<void> _openSheet(WidgetTester tester, ThemeData theme) async {
     showDiaryDashboardTileSheet(
       tester.element(find.byType(Scaffold)),
       diaryWeightTile,
+      DateTime(2026, 12, 16),
+      DiaryTileSheetPart.style,
     ),
   );
   await tester.pumpAndSettle();
