@@ -1,3 +1,4 @@
+import 'package:uuid/uuid.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_match.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_planned_meal.dart';
@@ -6,6 +7,8 @@ import 'package:yamt/features/shoppinglist/domain/shopping_planned_meal.dart';
 class ShoppingListAddition {
   /// Creates an addition helper.
   const new();
+
+  static const _uuid = Uuid();
 
   /// Validates names and normalizes quantities and prices.
   ShoppingListAddInput? parseAddItemInput({
@@ -78,6 +81,20 @@ class ShoppingListAddition {
     next[index] = _merge(next[index], input);
     return next;
   }
+
+  /// [mergeAddedItem] for each of [inputs] in turn; each new entry gets a
+  /// new id.
+  List<ShoppingListItem> mergeAddedItems(
+    List<ShoppingListItem> previousItems,
+    List<ShoppingListAddInput> inputs,
+  ) => inputs.fold(
+    previousItems,
+    (items, input) => mergeAddedItem(
+      previousItems: items,
+      input: input,
+      generatedId: _uuid.v4(),
+    ),
+  );
 
   ShoppingListItem _merge(
     ShoppingListItem current,

@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:uuid/uuid.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/features/shoppinglist/application/shopping_list_writer.dart';
 import 'package:yamt/features/shoppinglist/data/shopping_list_repository.dart';
@@ -70,7 +69,6 @@ class ShoppingListController extends _$ShoppingListController {
   Future<bool> addItem({
     required String name,
     String? brand,
-    String? note,
     ShoppingPlannedMeal? plannedFor,
     int quantity = 1,
     double estimatedUnitPrice = 0,
@@ -79,7 +77,6 @@ class ShoppingListController extends _$ShoppingListController {
     final revert = await addItemWithRevert(
       name: name,
       brand: brand,
-      note: note,
       plannedFor: plannedFor,
       quantity: quantity,
       estimatedUnitPrice: estimatedUnitPrice,
@@ -110,7 +107,9 @@ class ShoppingListController extends _$ShoppingListController {
       isPrivate: isPrivate,
     );
     if (input == null) return Future.value();
-    return _mutateWithRevert((items) => _add(items, input));
+    return _mutateWithRevert(
+      (items) => _addition.mergeAddedItems(items, [input]),
+    );
   }
 
   /// Adds or merges several products in one save, as an import does. Entries
@@ -133,7 +132,7 @@ class ShoppingListController extends _$ShoppingListController {
     ];
     if (inputs.isEmpty) return Future.value();
     return _mutateWithRevert(
-      (items) => inputs.fold<List<ShoppingListItem>>(items, _add),
+      (items) => _addition.mergeAddedItems(items, inputs),
     );
   }
 
@@ -144,15 +143,6 @@ class ShoppingListController extends _$ShoppingListController {
   Future<bool> revertAll(List<ShoppingListRevert> reverts) => _mutate(
     (items) =>
         reverts.fold<List<ShoppingListItem>>(items, applyShoppingListRevert),
-  );
-
-  List<ShoppingListItem> _add(
-    List<ShoppingListItem> items,
-    ShoppingListAddInput input,
-  ) => _addition.mergeAddedItem(
-    previousItems: items,
-    input: input,
-    generatedId: const Uuid().v4(),
   );
 
   /// Removes a list entry while retaining favorite and schedule settings.
