@@ -21,6 +21,7 @@ class SettingsRestToStockQuestionTile extends StatelessWidget {
             key: SettingsPageKeys.restToStockQuestionTile,
             icon: Icons.inventory_2_rounded,
             title: l10n.settingsRestToStockQuestionTitle,
+            subtitle: l10n.settingsRestToStockQuestionSubtitle,
             showChevron: false,
             trailing: Switch(value: enabled, onChanged: setEnabled),
             onTap: () => setEnabled(!enabled),

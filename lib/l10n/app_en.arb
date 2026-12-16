@@ -130,14 +130,6 @@
   "productEditorTakeNutritionTablePhoto": "Photograph the nutrition table",
   "productSearchHubCreateProductAction": "Create product",
   "productSearchHubStoredInVorrat": "{name} is in stock",
-  "inventoryRestToStockQuestion": "Put the rest ({amount}) into stock?",
-  "@inventoryRestToStockQuestion": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "inventoryRestToStockNo": "No",
   "inventoryRestToStockYes": "To stock",
   "inventoryLowStockQuestion": "Stock is running low. Put it on the shopping list?",
@@ -7949,16 +7941,36 @@
       }
     }
   },
-  "inventoryRestToStockDontShowAgain": "Don't show again",
-  "@inventoryRestToStockDontShowAgain": {
-    "description": "Label of the switch in the question 'Put the rest into stock?' after eating less than a package; on means the question never shows again."
-  },
-  "inventoryRestToStockDontShowAgainAllFoods": "Applies to all foods",
-  "@inventoryRestToStockDontShowAgainAllFoods": {
-    "description": "Text under the switch 'Don't show again' in the question 'Put the rest into stock?'; says the switch is not only for this food."
+  "inventoryRestToStockDontAskAgainAllFoods": "Applies to all foods",
+  "@inventoryRestToStockDontAskAgainAllFoods": {
+    "description": "Subtitle under the switch inventoryRestToStockDontAskAgain (\"Don't ask again\") in the question 'Put the rest into stock?'; says the switch applies to all foods, not only this one."
   },
   "settingsRestToStockQuestionTitle": "Ask about the rest after eating",
   "@settingsRestToStockQuestionTitle": {
-    "description": "Settings switch row (section App); on means the app asks whether the rest of a package goes into stock after eating less than the package."
+    "description": "Settings switch row in section Personalization (settingsPersonalizationSection); on means the app asks whether the rest of a package goes into stock after eating less than the package."
+  },
+  "inventoryRestToStockTitle": "{amount} {food} left – put it into stock?",
+  "@inventoryRestToStockTitle": {
+    "description": "Title of the question dialog after eating less than a package; asks whether the rest goes into stock. {amount} is a formatted amount like '300 g', {food} is the food name.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "food": {
+        "type": "String"
+      }
+    }
+  },
+  "inventoryRestToStockDontAskAgain": "Don't ask again",
+  "@inventoryRestToStockDontAskAgain": {
+    "description": "Switch label in the rest-to-stock question dialog; on means the question never shows again."
+  },
+  "settingsPersonalizationSection": "Personalization",
+  "@settingsPersonalizationSection": {
+    "description": "Section header in the settings that groups the personal settings."
+  },
+  "settingsRestToStockQuestionSubtitle": "Ask after eating whether the rest of a package goes into stock",
+  "@settingsRestToStockQuestionSubtitle": {
+    "description": "Subtitle of the settings switch row about the rest question; explains that the app asks after eating whether the rest of a package goes into stock."
   }
 }

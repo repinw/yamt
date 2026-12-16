@@ -300,11 +300,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String inventoryRestToStockQuestion(String amount) {
-    return 'Soll der Rest ($amount) in den Vorrat?';
-  }
-
-  @override
   String get inventoryRestToStockNo => 'Nein';
 
   @override
@@ -9394,12 +9389,24 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get inventoryRestToStockDontShowAgain => 'Nicht mehr anzeigen';
-
-  @override
-  String get inventoryRestToStockDontShowAgainAllFoods =>
+  String get inventoryRestToStockDontAskAgainAllFoods =>
       'Gilt für alle Lebensmittel';
 
   @override
   String get settingsRestToStockQuestionTitle => 'Rest-Frage nach dem Essen';
+
+  @override
+  String inventoryRestToStockTitle(String amount, String food) {
+    return '$amount $food übrig – in den Vorrat?';
+  }
+
+  @override
+  String get inventoryRestToStockDontAskAgain => 'Nicht mehr fragen';
+
+  @override
+  String get settingsPersonalizationSection => 'Personalisierung';
+
+  @override
+  String get settingsRestToStockQuestionSubtitle =>
+      'Nach dem Essen fragen, ob der Rest einer Packung in den Vorrat kommt';
 }

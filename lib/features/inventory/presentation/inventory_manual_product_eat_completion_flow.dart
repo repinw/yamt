@@ -271,5 +271,6 @@ Future<bool> _askKeepRest(
       amount,
       unit.localizedName(l10n),
     ),
+    food: item.name,
   );
 }

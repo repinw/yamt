@@ -54,6 +54,11 @@ abstract final class SettingsPageKeys {
     'settings-plan-shortage-reminder-tile',
   );
 
+  /// Section "Personalisierung" of the settings page.
+  static const personalizationSection = ValueKey<String>(
+    'settings-personalization-section',
+  );
+
   /// Row turning the question about the rest after eating on or off.
   static const restToStockQuestionTile = ValueKey<String>(
     'settings-rest-to-stock-question-tile',

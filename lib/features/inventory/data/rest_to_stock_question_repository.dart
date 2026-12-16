@@ -25,8 +25,8 @@ RestToStockQuestionRepository restToStockQuestionRepository(Ref ref) {
   );
 }
 
-/// Stores whether the app asks "Soll der Rest in den Vorrat?" after eating
-/// less than a package.
+/// Stores whether the app asks the rest question after eating less than
+/// a package.
 ///
 /// The choice belongs to the user, not to the household, and lives encrypted
 /// with the data key of the user in

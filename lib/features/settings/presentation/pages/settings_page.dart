@@ -73,11 +73,15 @@ class SettingsPage extends ConsumerWidget {
                         const _HealthGoalsSection(),
                         SettingsAppearanceSection(reveal: revealAppearance),
                         SettingsSection(
+                          key: SettingsPageKeys.personalizationSection,
+                          title: l10n.settingsPersonalizationSection,
+                          children: const [SettingsRestToStockQuestionTile()],
+                        ),
+                        SettingsSection(
                           title: l10n.settingsAppSectionTitle,
                           children: [
                             const SettingsPlanShortageReminderTile(),
                             const SettingsPlanShortageReminderTimeTile(),
-                            const SettingsRestToStockQuestionTile(),
                             SettingsTile(
                               key: SettingsPageKeys.privacyTile,
                               icon: Icons.lock_outline_rounded,

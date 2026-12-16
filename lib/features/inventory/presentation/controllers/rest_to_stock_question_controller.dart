@@ -7,8 +7,8 @@ part 'rest_to_stock_question_controller.g.dart';
 
 const _logName = 'RestToStockQuestionController';
 
-/// Whether the app asks "Soll der Rest in den Vorrat?" after eating less than
-/// the package. One choice for all foods, saved for the account; on until the
+/// Whether the app asks the rest question after eating less than the
+/// package. One choice for all foods, saved for the account; on until the
 /// user turns it off.
 ///
 /// The question is on while nothing is stored, while the stored choice is
