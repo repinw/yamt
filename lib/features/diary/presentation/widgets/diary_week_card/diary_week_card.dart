@@ -47,52 +47,47 @@ class DiaryWeekCard extends ConsumerWidget {
     final showDetails = ref.watch(diaryBalanceDetailsControllerProvider);
     void openMenu() => unawaited(showWeekBalanceMenu(context));
 
-    return Padding(
-      padding: EdgeInsets.zero,
-      child: Semantics(
-        container: true,
-        label: l10n.weekBalanceTitle,
-        customSemanticsActions: {
-          CustomSemanticsAction(label: l10n.diaryWeekCardMenuOpen): openMenu,
-        },
-        child: KeyedSubtree(
-          // No hairline: it sits beside the steps card, which has none
-          // (user, 2026-12-06).
-          child: DecoratedBox(
-            key: DiaryWeekCardKeys.card,
-            decoration: BoxDecoration(
-              color: background ? colors.card : null,
-              borderRadius: BorderRadius.circular(AppWeekCard.radius),
-            ),
-            child: Padding(
-              padding: AppInsets.card,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: AppWeekCard.fieldGap,
-                children: [
-                  for (final (index, field) in balance.days.indexed)
-                    Expanded(
-                      child: DiaryWeekDayField(
-                        key: DiaryWeekCardKeys.day(index),
-                        index: index,
-                        day: field,
-                        balance: balance,
-                        today: today,
-                        isShown: isSameLocalDay(field.date, day),
-                        showNumber: showDetails,
-                      ),
-                    ),
-                  // A run cut short by a new goal has fewer fields; they keep
-                  // the width they have with seven and start at the left.
-                  for (
-                    var empty = balance.days.length;
-                    empty < calorieGoalRunLengthDays;
-                    empty += 1
-                  )
-                    const Expanded(child: SizedBox.shrink()),
-                ],
-              ),
-            ),
+    return Semantics(
+      container: true,
+      label: l10n.weekBalanceTitle,
+      customSemanticsActions: {
+        CustomSemanticsAction(label: l10n.diaryWeekCardMenuOpen): openMenu,
+      },
+      // No hairline: it sits beside the steps card, which has none
+      // (user, 2026-12-06).
+      child: DecoratedBox(
+        key: DiaryWeekCardKeys.card,
+        decoration: BoxDecoration(
+          color: background ? colors.card : null,
+          borderRadius: BorderRadius.circular(AppWeekCard.radius),
+        ),
+        child: Padding(
+          padding: AppInsets.card,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: AppWeekCard.fieldGap,
+            children: [
+              for (final (index, field) in balance.days.indexed)
+                Expanded(
+                  child: DiaryWeekDayField(
+                    key: DiaryWeekCardKeys.day(index),
+                    index: index,
+                    day: field,
+                    balance: balance,
+                    today: today,
+                    isShown: isSameLocalDay(field.date, day),
+                    showNumber: showDetails,
+                  ),
+                ),
+              // A run cut short by a new goal has fewer fields; they keep
+              // the width they have with seven and start at the left.
+              for (
+                var empty = balance.days.length;
+                empty < calorieGoalRunLengthDays;
+                empty += 1
+              )
+                const Expanded(child: SizedBox.shrink()),
+            ],
           ),
         ),
       ),

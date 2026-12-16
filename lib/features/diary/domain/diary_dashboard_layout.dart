@@ -53,9 +53,11 @@ class DiaryTilePlacement {
 
   /// Ids of the tiles that lie on this one as a stack, in order. The user
   /// swipes between this tile and them; they take this tile's size.
+  /// Temporary compatibility, added in 3.12.0: removed from 3.15.0 on.
   final List<String> stack;
 
   /// The display mode of each tile of [stack], by its id.
+  /// Temporary compatibility, added in 3.12.0: removed from 3.15.0 on.
   final Map<String, String> stackModes;
 
   /// Copies the placement with a new size or mode.
@@ -149,9 +151,7 @@ class DiaryDashboardLayout {
 
   /// Ids of the tiles that stand without card colour and border, shown,
   /// hidden or stacked. Every other tile has its background.
-  ///
-  /// Temporary compatibility, added in 3.12.0: the empty default for layouts
-  /// saved before this field; removed from 3.15.0 on.
+  /// Temporary compatibility, added in 3.12.0: removed from 3.15.0 on.
   final List<String> noBackground;
 
   /// Copies the layout with other [tiles] or [hidden] tiles; the tiles

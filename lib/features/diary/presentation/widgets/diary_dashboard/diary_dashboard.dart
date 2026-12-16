@@ -98,10 +98,14 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
   }
 
   /// The resize corners of the selected tile, when it has several sizes.
-  Widget? _grips(DiaryDashboardLayout layout, DiaryDashboardMetrics metrics) {
+  Widget? _grips(
+    DiaryDashboardLayout layout,
+    DiaryDashboardMetrics metrics, {
+    required bool editing,
+  }) {
     final placement = layout.tiles.where((t) => t.id == _selected).firstOrNull;
     final tile = placement == null ? null : widget.tiles.byId(placement.id);
-    if (!ref.read(diaryDashboardEditControllerProvider) ||
+    if (!editing ||
         placement == null ||
         tile == null ||
         placement.size.isWide ||
@@ -268,7 +272,7 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
                 top: 0,
                 child: DiaryDashboardEditHint(),
               ),
-            ?_grips(layout, metrics),
+            ?_grips(layout, metrics, editing: editing),
             DiaryDashboardMenu(
               controller: _menuOverlay,
               tiles: widget.tiles,
