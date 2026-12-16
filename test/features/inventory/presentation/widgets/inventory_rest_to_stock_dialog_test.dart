@@ -37,6 +37,7 @@ void main() {
                   context,
                   container: container,
                   rest: '300 g',
+                  food: 'Magerquark',
                 ).then((value) => answer = value),
               ),
               child: const Text('open'),

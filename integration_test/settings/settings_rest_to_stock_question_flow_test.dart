@@ -118,6 +118,7 @@ void main() {
                   context,
                   container: ProviderScope.containerOf(context),
                   rest: '300 g',
+                  food: 'Magerquark',
                 ),
               ),
               child: const Text('open'),
