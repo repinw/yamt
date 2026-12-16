@@ -41,6 +41,58 @@ void main() {
     expect(packDiaryDashboard(const []), isEmpty);
   });
 
+  test('a tile with a column goes under the tiles that take that column', () {
+    final blocks = packDiaryDashboard([
+      _tile('a', DiaryTileSize.s2x1),
+      _tile('b', DiaryTileSize.s2x1),
+      const DiaryTilePlacement(
+        id: 'c',
+        size: DiaryTileSize.s2x1,
+        mode: 'm',
+        column: 0,
+      ),
+    ]);
+
+    final grid = blocks.single as DiaryGridBlock;
+    expect(grid.rows, 2);
+    expect(
+      [for (final t in grid.tiles) (t.placement.id, t.column, t.row)],
+      [('a', 0, 0), ('b', 2, 0), ('c', 0, 1)],
+    );
+  });
+
+  test('a pinned small tile leaves the cells before it empty', () {
+    final blocks = packDiaryDashboard([
+      const DiaryTilePlacement(
+        id: 'a',
+        size: DiaryTileSize.s1x1,
+        mode: 'm',
+        column: 3,
+      ),
+      _tile('b', DiaryTileSize.s2x1),
+    ]);
+
+    final grid = blocks.single as DiaryGridBlock;
+    expect(
+      [for (final t in grid.tiles) (t.placement.id, t.column, t.row)],
+      [('a', 3, 0), ('b', 0, 0)],
+    );
+  });
+
+  test('a column too far right for the width is pulled back inside', () {
+    final blocks = packDiaryDashboard([
+      const DiaryTilePlacement(
+        id: 'a',
+        size: DiaryTileSize.s2x1,
+        mode: 'm',
+        column: 3,
+      ),
+    ]);
+
+    final grid = blocks.single as DiaryGridBlock;
+    expect(grid.tiles.single.column, 2);
+  });
+
   test('a resize drag snaps to the closest offered size', () {
     const sizes = [DiaryTileSize.s1x1, DiaryTileSize.s2x1, DiaryTileSize.s2x2];
 
