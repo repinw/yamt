@@ -14,6 +14,7 @@ import 'package:yamt/core/widgets/home_nav_entry.dart';
 import 'package:yamt/core/widgets/home_nav_item.dart';
 import 'package:yamt/core/widgets/home_shell_chrome.dart';
 import 'package:yamt/core/widgets/home_shell_menu_scope.dart';
+import 'package:yamt/core/widgets/size_reporter.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/cookbook_recipe_actions.dart';
 import 'package:yamt/features/diary/presentation/diary_tab_change_flow.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_quick_eat_actions.dart';
@@ -57,6 +58,10 @@ class _HomePageState extends ConsumerState<HomePage> with RouteAware {
   /// Whether a sheet, dialog, or page covers the shell.
   var _isCovered = false;
 
+  /// Height of the home bar as it is laid out now, with the system
+  /// navigation below it; it grows with the text size.
+  var _barHeight = 0.0;
+
   /// Opens one weight entry at a time, also on a double tap (#703).
   final _weightEntry = ExclusiveRunner();
 
@@ -98,6 +103,12 @@ class _HomePageState extends ConsumerState<HomePage> with RouteAware {
       index,
       initialLocation: index == widget.navigationShell.currentIndex,
     );
+  }
+
+  void _onBarSize(Size size) {
+    if (mounted && size.height != _barHeight) {
+      setState(() => _barHeight = size.height);
+    }
   }
 
   void _open(HomeSlidePanel panel) => setState(() {
@@ -235,25 +246,35 @@ class _HomePageState extends ConsumerState<HomePage> with RouteAware {
         openActions: _onActionPressed,
         child: Stack(
           children: [
-            ContentVisibility(
-              isVisible: !_isCovered,
-              child: widget.navigationShell,
+            // The tab pages see the bar as bottom padding, so their
+            // SafeArea, lists and homeShellPageBottomPadding clear it.
+            Builder(
+              builder: (context) {
+                final media = MediaQuery.of(context);
+                return MediaQuery(
+                  data: media.copyWith(
+                    padding: media.padding.copyWith(bottom: _barHeight),
+                  ),
+                  child: ContentVisibility(
+                    isVisible: !_isCovered,
+                    child: widget.navigationShell,
+                  ),
+                );
+              },
             ),
             Positioned(
               left: 0,
               right: 0,
               bottom: 0,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  HomeBottomNavBar(
-                    entries: _navEntries(context, l10n),
-                    action: HomeNavAction(
-                      label: _actionLabel(l10n, currentTab),
-                      onPressed: _onActionPressed,
-                    ),
+              child: SizeReporter(
+                onChanged: _onBarSize,
+                child: HomeBottomNavBar(
+                  entries: _navEntries(context, l10n),
+                  action: HomeNavAction(
+                    label: _actionLabel(l10n, currentTab),
+                    onPressed: _onActionPressed,
                   ),
-                ],
+                ),
               ),
             ),
           ],
