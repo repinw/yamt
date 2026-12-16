@@ -45,6 +45,13 @@ touch colors, text styles, spacing, accessibility, or strings. Index:
   NEVER give a text container a fixed height.
 - Tap targets are at least 48 by 48 logical pixels. An icon-only button MUST
   have a `tooltip` or a `Semantics` label.
+- A page in a home tab clears the floating home bar through
+  `MediaQuery.paddingOf(context).bottom` or `homeShellPageBottomPadding`. The
+  home shell fills that padding with the bar's measured height and its fade
+  strip. NEVER compute
+  the bar height from `AppGraphit.navBarHeight`, `navBarBottomMargin`, or
+  `navBarFade` outside the bar and the shell. *Enforced by:
+  `test/architecture/home_bar_height_test.dart`.*
 
 ## Look
 
@@ -109,6 +116,7 @@ Building blocks for the look (spec: `lib/core/theme/CRITERIA.md`):
 - Architecture test (`test/architecture/architecture_test.dart`): rule
   `theme-values` and the `look-*` rules of `test/architecture/look_rules.dart`.
 - `test/architecture/file_size_test.dart`.
+- `test/architecture/home_bar_height_test.dart`.
 - Lints: `max_file_lines` (`tools/architecture_lints`),
   `prefer_const_constructors`, `use_build_context_synchronously`.
 - By hand: jscpd (`.jscpd.json`), gate 6 of the
