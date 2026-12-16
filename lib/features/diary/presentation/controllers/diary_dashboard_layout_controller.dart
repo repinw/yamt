@@ -45,6 +45,13 @@ class DiaryDashboardLayoutController extends _$DiaryDashboardLayoutController {
   /// Moves tile [id] to [index] without saving, for a running drag.
   void move(String id, int index) => state = state.move(id, index);
 
+  /// Puts tile [id] at grid [column] without saving, for a running drag.
+  void pin(String id, int? column) {
+    final tile = state.tiles.where((t) => t.id == id).firstOrNull;
+    if (tile == null || tile.column == column) return;
+    state = state.update(tile.atColumn(column));
+  }
+
   /// Gives tile [id] the [size] without saving, for a running resize.
   void resize(String id, DiaryTileSize size) {
     final tile = _placement(id);

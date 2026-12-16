@@ -76,7 +76,12 @@ class DiaryTileSpec {
 @JsonSerializable(checked: true)
 class DiaryTilePlacement {
   /// Creates a placement.
-  const new({required this.id, required this.size, required this.mode});
+  const new({
+    required this.id,
+    required this.size,
+    required this.mode,
+    this.column,
+  });
 
   /// The default placement of [spec].
   factory of(DiaryTileSpec spec) => DiaryTilePlacement(
@@ -101,23 +106,35 @@ class DiaryTilePlacement {
   /// Display mode id.
   final String mode;
 
+  /// The grid column the user dropped the tile at, counted from 0. Null
+  /// while the tile takes the first free cell. A tile at a column goes
+  /// under the tiles before it that take that column, so two small tiles
+  /// can stand one under the other.
+  final int? column;
+
   /// Copies the placement with a new size or mode.
   DiaryTilePlacement copyWith({DiaryTileSize? size, String? mode}) =>
       DiaryTilePlacement(
         id: id,
         size: size ?? this.size,
         mode: mode ?? this.mode,
+        column: column,
       );
+
+  /// Copies the placement to [column]; null frees it again.
+  DiaryTilePlacement atColumn(int? column) =>
+      DiaryTilePlacement(id: id, size: size, mode: mode, column: column);
 
   @override
   bool operator ==(Object other) =>
       other is DiaryTilePlacement &&
       other.id == id &&
       other.size == size &&
-      other.mode == mode;
+      other.mode == mode &&
+      other.column == column;
 
   @override
-  int get hashCode => Object.hash(id, size, mode);
+  int get hashCode => Object.hash(id, size, mode, column);
 }
 
 /// The user's arrangement of the diary dashboard: the shown tiles in order

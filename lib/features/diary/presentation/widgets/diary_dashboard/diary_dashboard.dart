@@ -151,6 +151,7 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
     final dragId = _lift.tileId;
     if (dragId == null || _settling) return;
     final tiles = ref.read(diaryDashboardLayoutControllerProvider).tiles;
+    _pinAt(dragId, tiles, global);
     final target = tiles
         .where(
           (t) => t.id != dragId && (_rectOf(t.id)?.contains(global) ?? false),
@@ -170,6 +171,27 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
     _settling = true;
     _settleTimer?.cancel();
     _settleTimer = Timer(AppDashboard.reflow, () => _settling = false);
+  }
+
+  /// Puts the lifted tile at the grid column under the finger.
+  void _pinAt(String dragId, List<DiaryTilePlacement> tiles, Offset global) {
+    final dragged = tiles.where((t) => t.id == dragId).firstOrNull;
+    final metrics = _metrics;
+    final box = context.findRenderObject();
+    if (dragged == null ||
+        dragged.size.isWide ||
+        metrics == null ||
+        box is! RenderBox) {
+      return;
+    }
+    final left =
+        box.globalToLocal(global).dx - metrics.width(dragged.size.columns) / 2;
+    final column = (left / (metrics.cellWidth + AppDashboard.gap))
+        .round()
+        .clamp(0, diaryDashboardColumns - dragged.size.columns);
+    ref
+        .read(diaryDashboardLayoutControllerProvider.notifier)
+        .pin(dragId, column);
   }
 
   void _onDragEnd(String id) {
@@ -315,9 +337,10 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
       link: _links.putIfAbsent(placement.id, LayerLink.new),
       onSelect: () => setState(() {
         if (_selected != placement.id) DiaryDashboardEditHint.seen = true;
-        // A tap beside an open menu only closes it.
-        _menuOpen = !_menuOpen;
-        if (_menuOpen) _selected = placement.id;
+        // A tap on another tile moves the menu there; one on the selected
+        // tile closes or opens its menu.
+        _menuOpen = _selected != placement.id || !_menuOpen;
+        _selected = placement.id;
       }),
     );
   }
