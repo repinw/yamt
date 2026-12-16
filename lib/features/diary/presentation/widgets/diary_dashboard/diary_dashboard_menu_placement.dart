@@ -26,6 +26,10 @@ typedef DiaryMenuPlace = ({
 
   /// Distance of the arrow's middle from the menu's left edge.
   double arrow,
+
+  /// How far the page scrolls down, negative up, to make the menu fit on its
+  /// side of the tile; 0 when it fits or the page cannot scroll that far.
+  double scroll,
 });
 
 /// Gap between a tile and its menu.
@@ -38,14 +42,19 @@ const double diaryMenuDistance = AppDashboard.frameGap + AppDashboard.menuGap;
 ///
 /// The menu stands below a tile whose centre is in the upper half of the
 /// page, middle included, and above any other. It stays on the page: when
-/// it does not fit on one side it takes the other side, and when it fits on
-/// neither it is moved onto the page.
+/// it does not fit on one side it takes the other side. When it fits on
+/// neither, the page scrolls just far enough, by at most [reachDown] down or
+/// [reachUp] up, that it fits on the side toward the middle, else on the
+/// other; where the page cannot scroll that far the menu is moved onto the
+/// page.
 DiaryMenuPlace placeDiaryMenu({
   required Rect tile,
   required Rect board,
   required double pageTop,
   required double headerBottom,
   required double pageBottom,
+  double reachUp = 0,
+  double reachDown = 0,
 }) {
   const height =
       AppDashboard.menuArrow +
@@ -61,15 +70,29 @@ DiaryMenuPlace placeDiaryMenu({
   final aboveTop = tile.top - diaryMenuDistance - height;
   bool fits(double top) => top >= pageTop && top + height <= pageBottom;
   final upper = tile.center.dy <= (headerBottom + pageBottom) / 2;
-  final below = fits(belowTop) == fits(aboveTop) ? upper : fits(belowTop);
+  double onPage(double top) =>
+      top.clamp(pageTop, math.max(pageTop, pageBottom - height)) - top;
+  bool reachable(double shift) => shift <= reachUp && -shift <= reachDown;
+  var below = fits(belowTop) == fits(aboveTop) ? upper : fits(belowTop);
+  var scroll = 0.0;
+  if (!fits(belowTop) && !fits(aboveTop)) {
+    final middle = upper ? belowTop : aboveTop;
+    final other = upper ? aboveTop : belowTop;
+    if (reachable(onPage(middle))) {
+      scroll = -onPage(middle);
+    } else if (reachable(onPage(other))) {
+      below = !upper;
+      scroll = -onPage(other);
+    }
+  }
   final natural = below ? belowTop : aboveTop;
-  final top = natural.clamp(pageTop, math.max(pageTop, pageBottom - height));
   return (
     below: below,
     dx: left - tile.left,
-    shift: top - natural,
+    shift: onPage(natural),
     width: width,
     arrow: (tile.center.dx - left).clamp(edge, width - edge),
+    scroll: scroll,
   );
 }
 
@@ -99,6 +122,8 @@ class DiaryMenuMeasure {
   RenderBox? _label;
   String? _tile;
   bool _queued = false;
+  String? _arranged;
+  bool _arrange = false;
   Timer? _settled;
 
   /// The scrollable page, whose scrolling the measure follows.
@@ -113,9 +138,18 @@ class DiaryMenuMeasure {
   /// open.
   void follow(String? id) {
     _tile = id;
-    if (id == null) _label = null;
+    if (id == null) {
+      _label = null;
+      _arranged = null;
+    }
     _settled?.cancel();
-    _settled = id == null ? null : Timer(AppDashboard.reflow, _measure);
+    _settled = id == null
+        ? null
+        : Timer(AppDashboard.reflow, () {
+            _arrange = _arranged != id;
+            _arranged = id;
+            _measure();
+          });
     _measure();
   }
 
@@ -145,12 +179,29 @@ class DiaryMenuMeasure {
         return;
       }
       final next = _place(board, viewport, tile);
+      if (_arrange) {
+        _arrange = false;
+        if (next.scroll != 0) _scrollBy(next.scroll);
+      }
       if (next != place) {
         place = next;
         onChanged();
       }
     });
     SchedulerBinding.instance.scheduleFrame();
+  }
+
+  /// Scrolls the page by [delta] once, as the menu opens on a tile and the
+  /// tiles stand still; a page that the user scrolls later stays as it is.
+  void _scrollBy(double delta) {
+    final position = _scrollable!.position;
+    unawaited(
+      position.animateTo(
+        position.pixels + delta,
+        duration: AppDashboard.reflow,
+        curve: Curves.easeOutCubic,
+      ),
+    );
   }
 
   /// The page is the part of [viewport] above the edit bar, which the home
@@ -163,6 +214,7 @@ class DiaryMenuMeasure {
       bottom = math.min(bottom, bar.localToGlobal(Offset.zero).dy);
     }
     final label = _labelBox();
+    final position = _scrollable!.position;
     return placeDiaryMenu(
       tile: tile,
       board: board.localToGlobal(Offset.zero) & board.size,
@@ -171,6 +223,8 @@ class DiaryMenuMeasure {
           ? top
           : label.localToGlobal(Offset(0, label.size.height)).dy,
       pageBottom: bottom,
+      reachUp: position.pixels - position.minScrollExtent,
+      reachDown: position.maxScrollExtent - position.pixels,
     );
   }
 
