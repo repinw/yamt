@@ -20,20 +20,6 @@ abstract final class DiaryDashboardKeys {
   /// tile.
   static Key tile(String id) => Key('diary_dashboard_tile_$id');
 
-  /// No widget has this key any more: the edit bar has no "+" (D6), and
-  /// tests check that it shows nowhere.
-  static const add = Key('diary_dashboard_add');
-
-  /// No widget has this key any more: a tile has no menu button of its own
-  /// (D10), and tests check that it shows nowhere.
-  static Key menu(String id) => Key('diary_dashboard_menu_$id');
-
-  /// No widget has this key any more, see [menu].
-  static Key hideTile(String id) => Key('diary_dashboard_hide_$id');
-
-  /// No widget has this key any more, see [menu].
-  static Key settings(String id) => Key('diary_dashboard_settings_$id');
-
   /// The resize handle of tile [id] in edit mode.
   static Key resize(String id) => Key('diary_dashboard_resize_$id');
 
