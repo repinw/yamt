@@ -10,12 +10,16 @@ import 'package:yamt/core/widgets/home_bottom_nav_bar.dart';
 import 'package:yamt/core/widgets/home_nav_action.dart';
 import 'package:yamt/core/widgets/home_nav_entry.dart';
 import 'package:yamt/core/widgets/home_nav_item.dart';
+import 'package:yamt/core/widgets/size_reporter.dart';
 
 import '../../helpers/app_font_test_utils.dart';
 
 const _tabs = ['Tagebuch', 'Vorrat', 'Kochbuch', 'Fortschritt'];
 
-HomeBottomNavBar _bar([String actionLabel = 'Hinzufügen']) => HomeBottomNavBar(
+HomeBottomNavBar _bar([
+  String actionLabel = 'Hinzufügen',
+  VoidCallback? onAction,
+]) => HomeBottomNavBar(
   entries: [
     for (final (index, label) in _tabs.indexed)
       HomeNavEntry(
@@ -24,7 +28,7 @@ HomeBottomNavBar _bar([String actionLabel = 'Hinzufügen']) => HomeBottomNavBar(
         onTap: () {},
       ),
   ],
-  action: HomeNavAction(label: actionLabel, onPressed: () {}),
+  action: HomeNavAction(label: actionLabel, onPressed: onAction ?? () {}),
 );
 
 Future<void> _pump(
@@ -34,6 +38,7 @@ Future<void> _pump(
   Widget Function(Widget bar)? around,
   bool appFont = false,
   String actionLabel = 'Hinzufügen',
+  VoidCallback? onAction,
 }) async {
   tester.view.physicalSize = Size(width, 800);
   tester.view.devicePixelRatio = 1;
@@ -49,8 +54,11 @@ Future<void> _pump(
       home: Scaffold(
         extendBody: true,
         body: around == null
-            ? Align(alignment: Alignment.bottomCenter, child: _bar(actionLabel))
-            : around(_bar(actionLabel)),
+            ? Align(
+                alignment: Alignment.bottomCenter,
+                child: _bar(actionLabel, onAction),
+              )
+            : around(_bar(actionLabel, onAction)),
       ),
     ),
   );
@@ -80,38 +88,21 @@ void main() {
       });
     }
 
-    testWidgets('the last content row clears a grown bar at text scale 2.0', (
-      tester,
-    ) async {
+    testWidgets('the last content row clears a grown bar at text scale 2.0 '
+        'when the page gets the bar height as bottom padding', (tester) async {
       const lastRow = Key('last-row');
       await _pump(
         tester,
         width: 360,
         textScale: 2,
-        around: (bar) => Stack(
-          children: [
-            Builder(
-              builder: (context) => ListView(
-                padding: EdgeInsets.only(
-                  bottom: homeShellPageBottomPadding(context),
-                ),
-                children: [
-                  for (var i = 0; i < 30; i += 1) const SizedBox(height: 48),
-                  const SizedBox(key: lastRow, height: 48),
-                ],
-              ),
-            ),
-            Positioned(left: 0, right: 0, bottom: 0, child: bar),
-          ],
-        ),
+        around: (bar) => _PageAboveBar(lastRowKey: lastRow, bar: bar),
       );
+      await tester.pump();
       await tester.drag(find.byType(ListView), const Offset(0, -5000));
       await tester.pump();
 
       final rowBottom = tester.getBottomLeft(find.byKey(lastRow)).dy;
-      final barTop = tester
-          .getTopLeft(find.byKey(HomeBottomNavBar.actionKey))
-          .dy;
+      final barTop = tester.getTopLeft(find.byType(HomeBottomNavBar)).dy;
       expect(_barHeight(tester), greaterThan(AppGraphit.navBarHeight));
       expect(
         rowBottom,
@@ -119,6 +110,99 @@ void main() {
         reason: 'the last row ends at $rowBottom, the bar starts at $barTop',
       );
     });
+
+    testWidgets('its own box starts at the capsule top, the fade is outside', (
+      tester,
+    ) async {
+      await _pump(tester, width: 400, textScale: 1);
+
+      final bar = tester.getRect(find.byType(HomeBottomNavBar));
+      final button = tester.getRect(find.byKey(HomeBottomNavBar.actionKey));
+      expect(bar.top, button.top, reason: 'no fade or margin above the box');
+      expect(bar.bottom, 800, reason: 'the box ends at the screen bottom');
+    });
+
+    testWidgets('the area beside the capsule and the button is opaque', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        width: 400,
+        textScale: 1,
+        around: (bar) => RepaintBoundary(
+          child: Stack(
+            children: [
+              const Positioned.fill(
+                child: ColoredBox(color: Color(0xFFFF0000)),
+              ),
+              Positioned(left: 0, right: 0, bottom: 0, child: bar),
+            ],
+          ),
+        ),
+      );
+
+      final bar = tester.getRect(find.byType(HomeBottomNavBar));
+      final button = tester.getRect(find.byKey(HomeBottomNavBar.actionKey));
+      final boundary = tester.renderObject<RenderRepaintBoundary>(
+        find.byType(RepaintBoundary).first,
+      );
+      final data = (await tester.runAsync(() async {
+        final image = await boundary.toImage();
+        final bytes = await image.toByteData();
+        image.dispose();
+        return bytes;
+      }))!;
+      bool isRed(Offset at) {
+        final i = (at.dy.toInt() * 400 + at.dx.toInt()) * 4;
+        return data.getUint8(i) > 200 &&
+            data.getUint8(i + 1) < 60 &&
+            data.getUint8(i + 2) < 60;
+      }
+
+      expect(isRed(Offset(2, bar.center.dy)), isFalse, reason: 'left margin');
+      expect(
+        isRed(Offset(button.left - 2, bar.center.dy)),
+        isFalse,
+        reason: 'gap to the lime button',
+      );
+      expect(isRed(Offset(200, bar.bottom - 2)), isFalse, reason: 'below');
+    });
+
+    testWidgets('a tap in the gap to the lime button does not reach the page', (
+      tester,
+    ) async {
+      var pageTaps = 0;
+      var actionTaps = 0;
+      await _pump(
+        tester,
+        width: 400,
+        textScale: 1,
+        around: (bar) => Stack(
+          children: [
+            Positioned.fill(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => pageTaps += 1,
+              ),
+            ),
+            Positioned(left: 0, right: 0, bottom: 0, child: bar),
+          ],
+        ),
+        onAction: () => actionTaps += 1,
+      );
+
+      final bar = tester.getRect(find.byType(HomeBottomNavBar));
+      final button = tester.getRect(find.byKey(HomeBottomNavBar.actionKey));
+      await tester.tapAt(Offset(button.left - 2, bar.center.dy));
+      await tester.tapAt(Offset(2, bar.center.dy));
+
+      expect(pageTaps, 0, reason: 'taps beside the capsule stop at the bar');
+      expect(actionTaps, 0);
+
+      await tester.tapAt(Offset(200, bar.top - 10));
+      expect(pageTaps, 1, reason: 'a tap above the bar reaches the page');
+    });
+
     group('tab words at large text', () {
       setUpAll(loadAppFonts);
 
@@ -293,4 +377,54 @@ void main() {
       }
     });
   });
+}
+
+/// A page with a long list above [bar], laid out as the home shell does: the
+/// page gets the measured bar height as its bottom padding.
+class _PageAboveBar extends StatefulWidget {
+  const new({required this.lastRowKey, required this.bar});
+
+  final Key lastRowKey;
+  final Widget bar;
+
+  @override
+  State<_PageAboveBar> createState() => _PageAboveBarState();
+}
+
+class _PageAboveBarState extends State<_PageAboveBar> {
+  double _barHeight = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    return Stack(
+      children: [
+        MediaQuery(
+          data: media.copyWith(
+            padding: media.padding.copyWith(bottom: _barHeight),
+          ),
+          child: Builder(
+            builder: (context) => ListView(
+              padding: EdgeInsets.only(
+                bottom: homeShellPageBottomPadding(context),
+              ),
+              children: [
+                for (var i = 0; i < 30; i += 1) const SizedBox(height: 48),
+                SizedBox(key: widget.lastRowKey, height: 48),
+              ],
+            ),
+          ),
+        ),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: SizeReporter(
+            onChanged: (size) => setState(() => _barHeight = size.height),
+            child: widget.bar,
+          ),
+        ),
+      ],
+    );
+  }
 }
