@@ -11107,6 +11107,12 @@ abstract class AppLocalizations {
   /// **'No photos from this goal.'**
   String get progressPhotosEmptyPastGoal;
 
+  /// Hint in the Before or After photo frame of the progress photo section when the chosen pose has no photo for it.
+  ///
+  /// In en, this message translates to:
+  /// **'No photo'**
+  String get progressPhotoEmptyHint;
+
   /// No description provided for @progressPhotosAdd.
   ///
   /// In en, this message translates to:

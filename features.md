@@ -562,11 +562,13 @@ and feature description docs. This is product-facing; architecture rules stay in
     against their goals;
   - progress photos, under the goal card: pose chips, "Vorher" (the first
     photo of the pose in the scope; in Gesamt also photos from before the
-    first goal) next to "Nachher" (the newest), each with its day and weight,
+    first goal) next to "Nachher" (the newest), each with its day and weight
+    (a tile without a photo of the pose says "Noch kein Foto"),
     the weight change between them and the weeks in between. "Alle Fotos"
     opens every photo grouped by goal, newest first; a long press deletes a
-    photo after a question. "Vergleichen" lays both photos on top of each
-    other with a slider between them; both days can be picked. Without
+    photo after a question. "Vergleichen" works from two photos of the pose
+    and lays both photos on top of each other with a slider between them; both
+    days can be picked. Without
     photos the section offers "Foto hinzufügen"; with photos an add-photo
     button next to "Alle Fotos" and "Vergleichen" opens the capture sheet
     with the chosen pose (not in a past goal);

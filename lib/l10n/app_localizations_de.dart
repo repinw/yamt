@@ -6837,6 +6837,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get progressPhotosEmptyPastGoal => 'Keine Fotos aus diesem Ziel.';
 
   @override
+  String get progressPhotoEmptyHint => 'Kein Foto';
+
+  @override
   String get progressPhotosAdd => 'Foto hinzufügen';
 
   @override

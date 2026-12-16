@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/constants/app_sizes.dart';
+import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/features/diary/presentation/progress_photo_capture_flow.dart';
 import 'package:yamt/features/diary/presentation/widgets/progress_photo_frame.dart';
 import 'package:yamt/features/health/domain/progress_photo.dart';
@@ -132,14 +133,17 @@ class _ProgressPhotoSectionState extends ConsumerState<ProgressPhotoSection> {
           ),
           const SizedBox(height: AppSpacing.md),
           ProgressPhotoActions(
-            onCompare: () => unawaited(
-              context.push(
-                AppRoutes.homeProgressPhotoComparePath(
-                  pose: _pose.name,
-                  scope: widget.scope.name,
-                ),
-              ),
-            ),
+            // Before and after both exist only from two photos of the pose.
+            onCompare: before == null || after == null
+                ? null
+                : () => unawaited(
+                    context.push(
+                      AppRoutes.homeProgressPhotoComparePath(
+                        pose: _pose.name,
+                        scope: widget.scope.name,
+                      ),
+                    ),
+                  ),
             // A photo taken today does not belong to a past goal.
             add: widget.scope is ProgressPastGoalScope
                 ? null
@@ -161,8 +165,8 @@ class _ProgressPhotoSectionState extends ConsumerState<ProgressPhotoSection> {
   }
 }
 
-/// A photo with a kicker above and its day and weight below; an empty frame
-/// without a photo.
+/// A photo with a kicker above and its day and weight below; an outlined frame
+/// with a hint without a photo.
 class ProgressPhotoTile extends StatelessWidget {
   /// Creates the tile.
   const new({
@@ -181,27 +185,49 @@ class ProgressPhotoTile extends StatelessWidget {
   /// The weight shown with the photo.
   final double? weightKg;
 
+  /// Key of the hint in the frame of a tile without a photo.
+  static const emptyHintKey = ValueKey<String>('progress-photo-empty-hint');
+
   @override
   Widget build(BuildContext context) {
     final photo = this.photo;
+    final theme = Theme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: AppSpacing.xs,
       children: [
         Text(kicker, style: progressKickerStyle(context)),
-        if (photo == null)
+        if (photo == null) ...[
           AspectRatio(
             aspectRatio: AppSizes.progressPhotoAspectRatio,
-            child: ColoredBox(
-              color: Theme.of(context).colorScheme.surfaceContainerHighest,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                border: Border.all(color: theme.colorScheme.outlineVariant),
+              ),
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.xs),
+                  child: Text(
+                    AppLocalizations.of(context)!.progressPhotoEmptyHint,
+                    key: emptyHintKey,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: FoodLabelColors.of(context).muted,
+                    ),
+                  ),
+                ),
+              ),
             ),
-          )
-        else
+          ),
+          // Keeps the height of a tile with a photo.
+          Text('', style: theme.textTheme.bodySmall),
+        ] else ...[
           ProgressPhotoFrame(photoId: photo.id),
-        Text(
-          photo == null ? '–' : progressPhotoCaption(context, photo, weightKg),
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
+          Text(
+            progressPhotoCaption(context, photo, weightKg),
+            style: theme.textTheme.bodySmall,
+          ),
+        ],
       ],
     );
   }
