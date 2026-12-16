@@ -16,7 +16,7 @@ const _logName = 'DiaryDashboardLayoutController';
 /// [diaryDashboardTileSpecs]. Drags change it live; [save] stores it.
 ///
 /// The actions that save return false when the layout was not saved; the
-/// layout on screen keeps the change.
+/// layout on screen keeps the change, except for [setBackground].
 @riverpod
 class DiaryDashboardLayoutController extends _$DiaryDashboardLayoutController {
   @override
@@ -67,10 +67,16 @@ class DiaryDashboardLayoutController extends _$DiaryDashboardLayoutController {
     return save();
   }
 
-  /// Gives tile [id] its background back or takes it off, and saves.
-  Future<bool> setBackground(String id, {required bool on}) {
-    state = state.withBackground(id, on: on);
-    return save();
+  /// Gives tile [id] its background back or takes it off, and saves. A
+  /// layout that was not saved goes back to what it was, so the switch that
+  /// asked for the change does not stay flipped.
+  Future<bool> setBackground(String id, {required bool on}) async {
+    final before = state;
+    final changed = state.withBackground(id, on: on);
+    state = changed;
+    final saved = await save();
+    if (!saved && ref.mounted && state == changed) state = before;
+    return saved;
   }
 
   /// Gives tile [id] the [size] and saves.
@@ -86,10 +92,13 @@ class DiaryDashboardLayoutController extends _$DiaryDashboardLayoutController {
     return save();
   }
 
-  /// Lays the hidden tile [id] on the stack of tile [host] and saves.
+  /// Lays tile [id] on the stack of tile [host] and saves. A tile that the
+  /// dashboard shows keeps its view; a hidden one takes its default view.
   Future<bool> stackOn(String host, String id) {
     final spec = diaryDashboardTileSpecs.where((s) => s.id == id).firstOrNull;
-    if (spec != null) state = state.stackOn(host, id, spec.defaultMode);
+    if (spec != null) {
+      state = state.stackOn(host, id, _placement(id)?.mode ?? spec.defaultMode);
+    }
     return save();
   }
 
