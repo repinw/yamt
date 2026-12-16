@@ -1795,7 +1795,7 @@ And: the menu shows the tile's name as its title and, in one row, its actions as
 | Action             | Shows when                                                                                              |
 | ------------------ | ------------------------------------------------------------------------------------------------------- |
 | "Ansicht"          | the tile offers more than one view, or it offers more than one size and is not lying on a stack (D22)  |
-| "Einstellungen"    | the tile has its own settings: Tagesbudget, Wochenzielbalance, Schritte                                 |
+| "Einstellungen"    | every tile but "Essensliste" (D27, D31)                                                                 |
 | "Stapel erstellen" | the tile carries no stack and another tile offers its size (D20)                                        |
 | "Zum Stapel"       | the tile carries a stack and another tile offers its size (D20)                                         |
 | "Ausblenden"       | always                                                                                                  |
@@ -1806,7 +1806,9 @@ Examples:
 | Wochenzielbalance, no stack               | Wochenzielbalance | Einstellungen, Stapel erstellen, Ausblenden |
 | stack Schritte + Woche, Schritte in front | Schritte          | Einstellungen, Zum Stapel, Ausblenden       |
 | Essensliste                               | Essensliste       | Ausblenden                                  |
-| Gewicht 2×1                               | Gewicht           | Ansicht, Stapel erstellen, Ausblenden       |
+| Gewicht 2×1                               | Gewicht           | Ansicht, Einstellungen, Stapel erstellen, Ausblenden |
+| Kalorien 2×1 lying on a stack, in front   | Kalorien          | Ansicht, Einstellungen, Ausblenden          |
+Changed 2026-12-16: before, only Tagesbudget, Wochenzielbalance and Schritte showed "Einstellungen"; now every tile with a background does, for the switch "Hintergrund" (D31). Source: Session decision 2026-12-16, not yet confirmed by the user.
 "Ausblenden" looks like the other actions: same colour, not greyed out, not dimmed.
 | Action                           | Opens                                                                                     |
 | -------------------------------- | ----------------------------------------------------------------------------------------- |
@@ -2038,11 +2040,43 @@ Changes K1, K2, K3, K4.
 | Tagesbudget       | Tagesbudget                          | the budget card's settings, as before                                                   |
 | Wochenzielbalance | Wochenzielbalance                    | the three modes of K2 with their lines, without "Später ändern: in den Einstellungen."  |
 | Schritte          | Schritte                             | the steps settings, as before                                                           |
+| any other tile but "Essensliste", e.g. Gewicht | the tile's name, e.g. Gewicht | only the switch "Hintergrund" (D31)                                       |
+Every sheet in this table also holds the switch "Hintergrund" (D31), below the tile's own settings.
+Changed 2026-12-16: before, only the first three rows existed. Source: Session decision 2026-12-16, not yet confirmed by the user (every tile offers it); Proposal 2026-12-16, user may object (the switch below the own settings).
 Picking a mode there works as in K3 and K4: the sheet closes and the mode is set.
 Given: the week tile is shown, mode "Anzeigen".
 When: I pick "Aus" in its settings.
 Then: outside edit mode the week tile takes no room (K3); in edit mode it keeps its place and shows only its symbol and the name "Wochenzielbalance", muted, so its menu stays in reach.
 The same holds for the steps tile with "Schritte im Tagebuch" off.
+
+#### D31 – A tile's background can be switched off
+Source: User 2026-12-16 ("wir brauchen eine option um den hintergrudn abzuschalten vom widget. zum beispiel möchte ich dass wochenasicht keinen rahmen/hintergrund hat und sich der ui anschmiegt, dann setze ich es in den einstellungen"); Session decision 2026-12-16, not yet confirmed by the user (every tile offers it; the label "Hintergrund", on by default; stored per tile with the layout, also for a tile lying on a stack; outline and frame stay in edit mode; "Zurücksetzen" switches every background on; content size and place do not change); Proposal 2026-12-16, user may object (the switch acts at once and the sheet stays open; a tile with nothing to show follows the switch in edit mode); the build (the food list has no background of its own, so it offers no switch).
+Background = the tile's card colour and its border.
+Given: edit mode, "Wochenzielbalance" selected, mode "Anzeigen", with a run.
+When: I tap "Einstellungen".
+Then: its sheet (D27) holds a switch "Hintergrund", switched on.
+When: I switch "Hintergrund" off.
+Then: at once the week tile shows only the strip of day fields (K14) standing directly on the page, without card colour and border; the sheet stays open.
+And: the strip has the same size and the same place inside the tile as with background.
+And: after "Fertig" and after a restart of the app the week tile is still without background.
+| Tile                               | "Hintergrund" in its settings | Default |
+| ---------------------------------- | ----------------------------- | ------- |
+| Wochenzielbalance                  | yes                           | on      |
+| Schritte                           | yes                           | on      |
+| Gewicht, Kalorien, Makros, …       | yes                           | on      |
+| Tagesbudget                        | yes; the gold card is open (D-Q5) | on  |
+| Essensliste                        | no (it has no background)     | –       |
+Every tile keeps its own switch; in a layout saved before this feature every tile has its background.
+Stacks: given a stack "Schritte" + "Wochenzielbalance", "Wochenzielbalance" in front and selected.
+When: I switch its "Hintergrund" off.
+Then: only "Wochenzielbalance" is without background; when I swipe to "Schritte" it has its background; both stay so after "Fertig" and after a restart.
+Edit mode: a tile without background still has the thin outline of D10, and when selected the frame, so I can find, tap and hold it.
+A tile with nothing to show (D27) in edit mode shows its symbol and name without background when its switch is off.
+When: I tap "Zurücksetzen" (D7).
+Then: every tile has its background again.
+Whether a hidden tile keeps its switch when it is shown again is open (D-Q4).
+Not: the switch changes the tile's size, its view, or the content inside it.
+Phone only: whether a tile without background "sich der UI anschmiegt".
 
 **Group: back key**
 
@@ -2063,3 +2097,9 @@ Open questions for the user (#1061):
   "Schritte im Tagebuch". The prototype: it stays hidden.
 - **D-Q3** (D7): „Zurücksetzen" setzt deine Anordnung samt Stapeln sofort
   zurück. Soll vorher eine Rückfrage kommen? The prototype: no question.
+- **D-Q4** (D31): Du schaltest bei „Gewicht" den Hintergrund aus, blendest
+  die Kachel aus und holst sie später über „+" zurück. Kommt sie ohne
+  Hintergrund zurück? Pick of the criteria step: ja, ohne Hintergrund.
+- **D-Q5** (D31): Die Tagesbudget-Karte wird bei erreichtem Ziel zur
+  Goldkarte. Bleibt das Gold, wenn ihr Hintergrund aus ist? Pick of the
+  criteria step: ja, das Gold bleibt als Belohnung.
