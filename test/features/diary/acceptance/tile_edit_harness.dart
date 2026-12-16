@@ -78,9 +78,31 @@ Future<void> holdTile(WidgetTester tester, String id) async {
   await settle(tester);
 }
 
-/// Taps the slot of [id], at the point the menu does not cover.
+/// A point on the slot of [id] that an open tile menu does not cover (D11: the
+/// menu is drawn over the tiles toward the middle of the page); the top left
+/// corner when no menu is open.
+Offset pointOnTile(WidgetTester tester, String id, {double inset = 6}) {
+  final rect = slotRect(tester, id);
+  final candidates = [
+    rect.topLeft + Offset(inset, inset),
+    rect.topRight + Offset(-inset, inset),
+    rect.bottomLeft + Offset(inset, -inset),
+    rect.bottomRight + Offset(-inset, -inset),
+    rect.center,
+  ];
+  if (!menuOpen(tester)) {
+    return candidates.first;
+  }
+  final menu = menuRect(tester).inflate(2);
+  return candidates.firstWhere(
+    (point) => !menu.contains(point),
+    orElse: () => candidates.first,
+  );
+}
+
+/// Taps the slot of [id], at a point the menu does not cover.
 Future<void> tapTile(WidgetTester tester, String id) async {
-  await tester.tapAt(slotRect(tester, id).topLeft + const Offset(6, 6));
+  await tester.tapAt(pointOnTile(tester, id));
   await settle(tester);
 }
 
@@ -195,7 +217,7 @@ Future<void> dragTile(
 /// or the finger would grab its resize corner.
 Future<void> dragTileTo(WidgetTester tester, String id, Offset target) async {
   final rect = slotRect(tester, id);
-  final grab = rect.topLeft + const Offset(12, 12);
+  final grab = pointOnTile(tester, id, inset: 12);
   await dragTile(tester, grab, target - rect.topLeft);
 }
 

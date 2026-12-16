@@ -7,6 +7,7 @@ import 'package:yamt/features/diary/domain/diary_dashboard_layout.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_tiles.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_card_keys.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_keys.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_day_navigator.dart';
 
 import 'acceptance_harness.dart';
 import 'tile_edit_harness.dart';
@@ -81,8 +82,8 @@ void main() {
       ]);
     });
 
-    testWidgets('D10: Gewicht 2×1 offers Ansicht, Stapel erstellen, '
-        'Ausblenden', (tester) async {
+    testWidgets('D10: Gewicht 2×1 offers Ansicht, Einstellungen, '
+        'Stapel erstellen, Ausblenden', (tester) async {
       await _pump(
         tester,
         [place(DiaryTileIds.budget), place(DiaryTileIds.weight)],
@@ -90,6 +91,7 @@ void main() {
       );
       await expectMenu(tester, DiaryTileIds.weight, 'Gewicht', [
         TileMenuAction.view,
+        TileMenuAction.settings,
         TileMenuAction.createStack,
         TileMenuAction.hide,
       ]);
@@ -278,29 +280,225 @@ void main() {
       place(DiaryTileIds.weight),
     ];
 
-    testWidgets('D11: the menu stands below its tile with an arrow, covers '
-        'no tile, and the tiles under it move down while it is open', (
-      tester,
-    ) async {
+    // The tall dashboard in a short phone: tiles can be scrolled to either
+    // half of the visible page.
+    final scrollLayout = [
+      place(DiaryTileIds.budget),
+      place(DiaryTileIds.week),
+      place(DiaryTileIds.steps),
+      place(DiaryTileIds.weight),
+      place(DiaryTileIds.macros, size: DiaryTileSize.s4x2),
+      place(DiaryTileIds.meals, size: DiaryTileSize.s4x2),
+      place(DiaryTileIds.entries),
+    ];
+
+    Rect band(WidgetTester tester) {
+      final header = tester.getRect(find.byKey(DiaryDayNavigatorKeys.label));
+      final bar = tester.getRect(find.byKey(TileEditKeys.editBar));
+      return Rect.fromLTRB(0, header.bottom, 10000, bar.top);
+    }
+
+    /// Scrolls the page so that the centre of [id] stands at [y], then taps
+    /// the tile so that its menu opens (D12) with the page as it is.
+    Future<void> selectAt(WidgetTester tester, String id, double y) async {
+      final scrollable = find
+          .byWidgetPredicate((w) => w is Scrollable && w.axis == Axis.vertical)
+          .first;
+      final position = tester.state<ScrollableState>(scrollable).position;
+      final shift = slotRect(tester, id).center.dy - y;
+      position.jumpTo(
+        (position.pixels + shift).clamp(0, position.maxScrollExtent),
+      );
+      await settle(tester);
+      expect(
+        slotRect(tester, id).center.dy,
+        closeTo(y, 1),
+        reason: 'the page could be scrolled so that $id stands at $y',
+      );
+      await tapTile(tester, id);
+      if (!menuTitled(tester, tileNames[id]!)) {
+        await tapTile(tester, id);
+      }
+      expect(menuTitled(tester, tileNames[id]!), isTrue);
+    }
+
+    Future<void> shortPhone(WidgetTester tester) async {
+      await _pump(tester, scrollLayout, hidden: const [DiaryTileIds.kcal]);
+      tester.view.physicalSize = const Size(1400, 1700);
+      await settle(tester);
+      await holdTile(tester, DiaryTileIds.budget);
+    }
+
+    void expectArrowUp(WidgetTester tester, Rect menu, Rect tile) {
+      final arrow = tester.getRect(find.byKey(TileEditKeys.menuArrow));
+      expect(arrow.center.dy, lessThan(menu.center.dy), reason: 'points up');
+      expect(arrow.center.dx, inInclusiveRange(tile.left, tile.right));
+    }
+
+    void expectArrowDown(WidgetTester tester, Rect menu, Rect tile) {
+      final arrow = tester.getRect(find.byKey(TileEditKeys.menuArrow));
+      expect(
+        arrow.center.dy,
+        greaterThan(menu.center.dy),
+        reason: 'points down',
+      );
+      expect(arrow.center.dx, inInclusiveRange(tile.left, tile.right));
+    }
+
+    void expectNoCorner(WidgetTester tester, Rect menu) {
+      for (final corner
+          in find
+              .byWidgetPredicate(
+                (w) =>
+                    w.key is ValueKey<String> &&
+                    (w.key! as ValueKey<String>).value.startsWith(
+                      'diary-tile-frame-corner-',
+                    ),
+              )
+              .evaluate()) {
+        final rect = tester.getRect(find.byWidget(corner.widget));
+        expect(menu.overlaps(rect.deflate(1)), isFalse, reason: 'corner free');
+      }
+    }
+
+    void expectInsidePage(WidgetTester tester, Rect menu) {
+      final dash = dashboardRect(tester);
+      final page = band(tester);
+      expect(menu.left, greaterThanOrEqualTo(dash.left - 1));
+      expect(menu.right, lessThanOrEqualTo(dash.right + 1));
+      expect(menu.top, greaterThanOrEqualTo(page.top - 1));
+      expect(menu.bottom, lessThanOrEqualTo(page.bottom + 1));
+    }
+
+    testWidgets('D11: a tile in the upper half: the menu stands below it, '
+        'its arrow points up at it, it is drawn over the tiles below and '
+        'no tile moves', (tester) async {
       await _pump(tester, layout, hidden: const [DiaryTileIds.kcal]);
       await holdTile(tester, DiaryTileIds.steps);
+      final tileRects = {
+        for (final id in shownSlotIds(tester)) id: slotRect(tester, id),
+      };
 
       final menu = menuRect(tester);
-      final steps = slotRect(tester, DiaryTileIds.steps);
-      final weight = slotRect(tester, DiaryTileIds.weight);
+      final steps = tileRects[DiaryTileIds.steps]!;
+      final weight = tileRects[DiaryTileIds.weight]!;
       expect(menu.top, greaterThanOrEqualTo(steps.bottom - 1));
-      expect(find.byKey(TileEditKeys.menuArrow), findsOneWidget);
-      expect(weight.top, greaterThanOrEqualTo(menu.bottom - 1));
-      final openTop = weight.top;
+      expectArrowUp(tester, menu, steps);
+      expect(
+        menu.overlaps(weight.deflate(1)),
+        isTrue,
+        reason: 'the menu is drawn over the tile below it',
+      );
 
-      await tester.tapAt(Offset(weight.right + 80, weight.center.dy));
+      // Closing and opening it again moves no tile.
+      final beside = Offset(dashboardRect(tester).right - 6, weight.center.dy);
+      expect(menu.inflate(2).contains(beside), isFalse);
+      await tester.tapAt(beside);
       await settle(tester);
       expect(menuOpen(tester), isFalse);
+      for (final id in tileRects.keys) {
+        expect(slotRect(tester, id), tileRects[id], reason: '$id on close');
+      }
+      await tapTile(tester, DiaryTileIds.steps);
+      expect(menuOpen(tester), isTrue);
+      for (final id in tileRects.keys) {
+        expect(slotRect(tester, id), tileRects[id], reason: '$id on open');
+      }
+      await tapTile(tester, DiaryTileIds.weight);
+      expect(menuTitled(tester, 'Gewicht'), isTrue);
+      for (final id in tileRects.keys) {
+        expect(slotRect(tester, id), tileRects[id], reason: '$id on move');
+      }
+    });
+
+    testWidgets('D11: Tagesbudget at the top of the page: the menu stands '
+        'below it', (tester) async {
+      await _pump(tester, null);
+      await holdTile(tester, DiaryTileIds.budget);
+
+      final menu = menuRect(tester);
+      final budget = slotRect(tester, DiaryTileIds.budget);
+      expect(menu.top, greaterThanOrEqualTo(budget.bottom - 1));
+      expectArrowUp(tester, menu, budget);
+    });
+
+    testWidgets('D11: a tile in the lower half (just above the edit bar): '
+        'the menu stands above it, the arrow points down, it covers the '
+        'tile above and nothing of its own tile or corners', (tester) async {
+      await shortPhone(tester);
+      final page = band(tester);
+      await selectAt(tester, DiaryTileIds.weight, page.bottom - 80);
+
+      final menu = menuRect(tester);
+      final weight = slotRect(tester, DiaryTileIds.weight);
+      final steps = slotRect(tester, DiaryTileIds.steps);
+      expect(menu.bottom, lessThanOrEqualTo(weight.top + 1));
+      expectArrowDown(tester, menu, weight);
       expect(
-        slotRect(tester, DiaryTileIds.weight).top,
-        lessThan(openTop),
-        reason: 'Gewicht moves back up',
+        menu.overlaps(steps.deflate(1)),
+        isTrue,
+        reason: 'over the tile above',
       );
+      expectNoCorner(tester, menu);
+      expectInsidePage(tester, menu);
+    });
+
+    testWidgets('D11: the same tile scrolled to just below the page '
+        'header: the menu stands below it', (tester) async {
+      await shortPhone(tester);
+      final page = band(tester);
+      await selectAt(tester, DiaryTileIds.weight, page.top + 80);
+
+      final menu = menuRect(tester);
+      final weight = slotRect(tester, DiaryTileIds.weight);
+      expect(menu.top, greaterThanOrEqualTo(weight.bottom - 1));
+      expectArrowUp(tester, menu, weight);
+      expectNoCorner(tester, menu);
+      expectInsidePage(tester, menu);
+    });
+
+    testWidgets('D11: a centre just above the middle of the visible page: '
+        'below; just under the middle: above', (tester) async {
+      await shortPhone(tester);
+      final page = band(tester);
+      final middle = (page.top + page.bottom) / 2;
+
+      await selectAt(tester, DiaryTileIds.weight, middle - 4);
+      var menu = menuRect(tester);
+      var weight = slotRect(tester, DiaryTileIds.weight);
+      expect(
+        menu.top,
+        greaterThanOrEqualTo(weight.bottom - 1),
+        reason: 'above middle',
+      );
+
+      await selectAt(tester, DiaryTileIds.weight, middle + 4);
+      menu = menuRect(tester);
+      weight = slotRect(tester, DiaryTileIds.weight);
+      expect(
+        menu.bottom,
+        lessThanOrEqualTo(weight.top + 1),
+        reason: 'below middle',
+      );
+    });
+
+    testWidgets('D11: a tile so tall that the menu does not fit on its '
+        'side: the menu stays fully visible and covers neither the tile '
+        'nor its corners', (tester) async {
+      await shortPhone(tester);
+      await tapTile(tester, DiaryTileIds.macros);
+      if (!menuTitled(tester, 'Makros')) {
+        await tapTile(tester, DiaryTileIds.macros);
+      }
+
+      final menu = menuRect(tester);
+      expectInsidePage(tester, menu);
+      expect(
+        menu.overlaps(slotRect(tester, DiaryTileIds.macros).deflate(1)),
+        isFalse,
+        reason: 'not over its own tile',
+      );
+      expectNoCorner(tester, menu);
     });
 
     testWidgets('D11: the menu of a tile covers none of the four resize '
@@ -342,11 +540,76 @@ void main() {
       expect(menu.left, greaterThanOrEqualTo(dash.left - 1));
       expect(menu.right, lessThanOrEqualTo(dash.right + 1));
       expect(
-        menu.top,
-        greaterThanOrEqualTo(slotRect(tester, DiaryTileIds.entries).bottom - 1),
+        menu.overlaps(slotRect(tester, DiaryTileIds.entries).deflate(1)),
+        isFalse,
       );
-      final plus = tester.getRect(find.byKey(TileEditKeys.plusTile));
-      expect(menu.overlaps(plus.deflate(1)), isFalse);
+    });
+
+    Finder dimIn(Finder of) =>
+        find.descendant(of: of, matching: find.byKey(TileEditKeys.dim));
+
+    testWidgets('D11: while the menu is open every other tile and the "+" '
+        'tile are dimmed; the selected tile, frame, menu, edit bar and '
+        'header are not', (tester) async {
+      await _pump(tester, layout, hidden: const [DiaryTileIds.kcal]);
+      await holdTile(tester, DiaryTileIds.steps);
+
+      for (final id in shownSlotIds(tester)) {
+        expect(
+          dimIn(tileSlot(id)),
+          id == DiaryTileIds.steps ? findsNothing : findsOneWidget,
+          reason: 'dim on ${tileNames[id]}',
+        );
+        if (id != DiaryTileIds.steps) {
+          final dim = tester.getRect(dimIn(tileSlot(id)));
+          final slot = slotRect(tester, id);
+          expect(dim.contains(slot.topLeft + const Offset(2, 2)), isTrue);
+          expect(dim.contains(slot.bottomRight - const Offset(2, 2)), isTrue);
+        }
+      }
+      expect(dimIn(find.byKey(TileEditKeys.plusTile)), findsOneWidget);
+      expect(dimIn(find.byKey(TileEditKeys.menu)), findsNothing);
+      expect(dimIn(find.byKey(TileEditKeys.editBar)), findsNothing);
+      expect(dimIn(find.byKey(DiaryDayNavigatorKeys.label)), findsNothing);
+      expect(frameIn(DiaryTileIds.steps), findsOneWidget);
+      expect(find.byKey(TileEditKeys.dim), findsNWidgets(3));
+    });
+
+    testWidgets('D11: the menu closed: nothing is dimmed, also while the '
+        'tile stays selected', (tester) async {
+      await _pump(tester, layout, hidden: const [DiaryTileIds.kcal]);
+      await holdTile(tester, DiaryTileIds.steps);
+      final weight = slotRect(tester, DiaryTileIds.weight);
+
+      await tester.tapAt(
+        Offset(dashboardRect(tester).right - 6, weight.center.dy),
+      );
+      await settle(tester);
+
+      expect(menuOpen(tester), isFalse);
+      expect(frameIn(DiaryTileIds.steps), findsOneWidget);
+      expect(find.byKey(TileEditKeys.dim), findsNothing);
+    });
+
+    testWidgets('D11: a tap on a dimmed tile moves the menu there: that '
+        'tile is not dimmed, the one it left is', (tester) async {
+      await _pump(tester, layout, hidden: const [DiaryTileIds.kcal]);
+      await holdTile(tester, DiaryTileIds.steps);
+
+      await tapTile(tester, DiaryTileIds.weight);
+
+      expect(menuTitled(tester, 'Gewicht'), isTrue);
+      expect(dimIn(tileSlot(DiaryTileIds.weight)), findsNothing);
+      expect(dimIn(tileSlot(DiaryTileIds.steps)), findsOneWidget);
+      expect(dimIn(tileSlot(DiaryTileIds.budget)), findsOneWidget);
+    });
+
+    testWidgets('D11: no dimming outside edit mode', (tester) async {
+      await _pump(tester, layout, hidden: const [DiaryTileIds.kcal]);
+      await holdTile(tester, DiaryTileIds.steps);
+      await tapDone(tester);
+
+      expect(find.byKey(TileEditKeys.dim), findsNothing);
     });
   });
 
@@ -367,8 +630,10 @@ void main() {
         'closes the menu, the tile stays selected', (tester) async {
       await setUp(tester);
       final weight = slotRect(tester, DiaryTileIds.weight);
+      final beside = Offset(dashboardRect(tester).right - 6, weight.center.dy);
+      expect(menuRect(tester).inflate(2).contains(beside), isFalse);
 
-      await tester.tapAt(Offset(weight.right + 80, weight.center.dy));
+      await tester.tapAt(beside);
       await settle(tester);
 
       expect(menuOpen(tester), isFalse);
