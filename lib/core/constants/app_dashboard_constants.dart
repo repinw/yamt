@@ -82,11 +82,11 @@ abstract final class AppDashboard {
   /// Width of the menu of the selected tile, at most.
   static const double menuWidth = 340;
 
-  /// Height of the menu's title row.
-  static const double menuTitleHeight = 38;
+  /// Least height of the menu's title row; it grows with the text.
+  static const double menuTitleMinHeight = 38;
 
-  /// Height of the menu's row of actions.
-  static const double menuActionHeight = 58;
+  /// Least height of the menu's row of actions; it grows with the text.
+  static const double menuActionMinHeight = 58;
 
   /// Icon size of a menu action.
   static const double menuIcon = 22;

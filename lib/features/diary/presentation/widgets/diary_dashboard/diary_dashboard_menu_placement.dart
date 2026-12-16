@@ -35,10 +35,18 @@ typedef DiaryMenuPlace = ({
 /// Gap between a tile and its menu.
 const double diaryMenuDistance = AppDashboard.frameGap + AppDashboard.menuGap;
 
-/// Places the menu of [tile] in the [board], the dashboard's box, all in
-/// global coordinates. The visible page runs from [pageTop], under the page
-/// header, to [pageBottom]. Its middle lies between [headerBottom], the lower
-/// edge of the day label, and [pageBottom].
+/// Height of a menu at the normal text size, with its arrow; the menu grows
+/// with the text, and [DiaryMenuMeasure] reads its real height once it
+/// stands.
+const double diaryMenuMinHeight =
+    AppDashboard.menuArrow +
+    AppDashboard.menuTitleMinHeight +
+    AppDashboard.menuActionMinHeight;
+
+/// Places the menu of [tile], [height] high with its arrow, in the [board],
+/// the dashboard's box, all in global coordinates. The visible page runs from
+/// [pageTop], under the page header, to [pageBottom]. Its middle lies between
+/// [headerBottom], the lower edge of the day label, and [pageBottom].
 ///
 /// The menu stands below a tile whose centre is in the upper half of the
 /// page, middle included, and above any other. It stays on the page: when
@@ -53,13 +61,10 @@ DiaryMenuPlace placeDiaryMenu({
   required double pageTop,
   required double headerBottom,
   required double pageBottom,
+  required double height,
   double reachUp = 0,
   double reachDown = 0,
 }) {
-  const height =
-      AppDashboard.menuArrow +
-      AppDashboard.menuTitleHeight +
-      AppDashboard.menuActionHeight;
   const edge = AppDashboard.menuRadius + AppDashboard.menuArrow;
   final width = math.min(AppDashboard.menuWidth, board.width);
   final left = (tile.center.dx - width / 2).clamp(
@@ -108,6 +113,9 @@ class DiaryMenuMeasure {
   /// Key of the dashboard's box, which the menu stays inside.
   final GlobalKey boardKey = GlobalKey();
 
+  /// Key of the menu, which tells how high it stands.
+  final GlobalKey menuKey = GlobalKey();
+
   /// The global rectangle of the tile with an id, or null when it is not on
   /// screen.
   final Rect? Function(String id) rectOf;
@@ -135,21 +143,25 @@ class DiaryMenuMeasure {
   }
 
   /// Measures the menu of tile [id], which is open; null when no menu is
-  /// open.
+  /// open. The dashboard calls it with every build: the menu is placed again,
+  /// but only a menu that opens, or opens on another tile, waits for the
+  /// tiles to settle and scrolls the page.
   void follow(String? id) {
-    _tile = id;
-    if (id == null) {
-      _label = null;
-      _arranged = null;
+    if (id != _tile) {
+      _tile = id;
+      if (id == null) {
+        _label = null;
+        _arranged = null;
+      }
+      _settled?.cancel();
+      _settled = id == null
+          ? null
+          : Timer(AppDashboard.reflow, () {
+              _arrange = _arranged != id;
+              _arranged = id;
+              _measure();
+            });
     }
-    _settled?.cancel();
-    _settled = id == null
-        ? null
-        : Timer(AppDashboard.reflow, () {
-            _arrange = _arranged != id;
-            _arranged = id;
-            _measure();
-          });
     _measure();
   }
 
@@ -215,6 +227,7 @@ class DiaryMenuMeasure {
     }
     final label = _labelBox();
     final position = _scrollable!.position;
+    final menu = menuKey.currentContext?.findRenderObject();
     return placeDiaryMenu(
       tile: tile,
       board: board.localToGlobal(Offset.zero) & board.size,
@@ -223,6 +236,10 @@ class DiaryMenuMeasure {
           ? top
           : label.localToGlobal(Offset(0, label.size.height)).dy,
       pageBottom: bottom,
+      // A menu that does not stand yet is as high as at the normal text size.
+      height: menu is RenderBox && menu.hasSize
+          ? menu.size.height
+          : diaryMenuMinHeight,
       reachUp: position.pixels - position.minScrollExtent,
       reachDown: position.maxScrollExtent - position.pixels,
     );
