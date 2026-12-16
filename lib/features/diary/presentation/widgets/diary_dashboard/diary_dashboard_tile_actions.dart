@@ -237,3 +237,44 @@ class DiaryDashboardEditHint extends StatelessWidget {
         ?.copyWith(color: FoodLabelColors.of(context).muted),
   );
 }
+
+/// The empty tile at the end of the dashboard in edit mode: a tap opens the
+/// list of hidden tiles, and the picked tile lands here.
+class DiaryDashboardAddTile extends StatelessWidget {
+  /// Creates the tile.
+  const new({required this.onTap, super.key});
+
+  /// Opens the list of hidden tiles.
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = FoodLabelColors.of(context);
+    return Semantics(
+      button: true,
+      label: AppLocalizations.of(context)!.diaryDashboardAddTile,
+      child: GestureDetector(
+        key: DiaryDashboardKeys.add,
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppDashboard.tileRadius),
+            border: Border.all(
+              color: colors.rule,
+              width: AppDashboard.editOutline,
+            ),
+          ),
+          child: SizedBox(
+            height: AppDashboard.addTileHeight,
+            child: Icon(
+              Icons.add_rounded,
+              size: AppDashboard.menuIcon,
+              color: colors.ink,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

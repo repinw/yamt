@@ -97,6 +97,15 @@ abstract final class AppDashboard {
   /// Opacity of the frame's thin line between its corners.
   static const double frameLineOpacity = 0.6;
 
+  /// Size of the symbol in the middle of a dashboard without tiles.
+  static const double emptyIcon = 72;
+
+  /// Room above and below the symbol of a dashboard without tiles.
+  static const double emptyPadding = 96;
+
+  /// Height of the empty "+" tile at the end of the dashboard in edit mode.
+  static const double addTileHeight = 88;
+
   /// Room under the last tile in edit mode.
   static const double actionBarRoom = 18;
 

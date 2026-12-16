@@ -11,6 +11,7 @@ import 'package:yamt/features/diary/domain/diary_dashboard_packing.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_dashboard_edit_controller.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_dashboard_layout_controller.dart';
 import 'package:yamt/features/diary/presentation/diary_dashboard_flow.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_add_sheet.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_catalog.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_edit_button.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_grid_block.dart';
@@ -354,7 +355,16 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
                   if (!_barDeferred && !DiaryDashboardEditHint.seen)
                     const DiaryDashboardEditHint(),
                 ] else if (layout.tiles.isEmpty)
-                  const DiaryDashboardEditButton(),
+                  DiaryDashboardEditButton(
+                    onPressed: () {
+                      ref
+                          .read(diaryDashboardEditControllerProvider.notifier)
+                          .start();
+                      unawaited(
+                        showDiaryDashboardAddSheet(context, widget.tiles),
+                      );
+                    },
+                  ),
                 for (final block in blocks)
                   switch (block) {
                     DiaryGridBlock() => DiaryDashboardGridBlock(
@@ -367,6 +377,12 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
                       editing: editing,
                     ),
                   },
+                if (editing)
+                  DiaryDashboardAddTile(
+                    onTap: () => unawaited(
+                      showDiaryDashboardAddSheet(context, widget.tiles),
+                    ),
+                  ),
                 if (editing) const SizedBox(height: AppDashboard.actionBarRoom),
               ],
             ),
