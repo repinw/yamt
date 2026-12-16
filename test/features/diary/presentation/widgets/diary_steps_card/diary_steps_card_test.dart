@@ -273,6 +273,34 @@ void main() {
     expect(cardColour(tester), isNotNull);
   });
 
+  /// How far the card's content stands from the card's left edge.
+  double sideInset(WidgetTester tester) {
+    final card = tester.getRect(find.byKey(DiaryStepsCard.cardKey));
+    final content = tester.getRect(
+      find
+          .descendant(
+            of: find.byKey(DiaryStepsCard.cardKey),
+            matching: find.byType(Column),
+          )
+          .first,
+    );
+    return content.left - card.left;
+  }
+
+  testWidgets('D31: without background the content uses the whole width; '
+      'the gold card keeps its side padding', (tester) async {
+    await pumpCard(tester, goal: 5000, stepsOf: (_) => 4999);
+    final padded = sideInset(tester);
+    expect(padded, greaterThan(1), reason: 'with the card: its side padding');
+
+    await pumpCard(tester, goal: 5000, stepsOf: (_) => 4999, background: false);
+    expect(sideInset(tester), closeTo(0, 0.01), reason: 'the whole width');
+
+    await pumpCard(tester, goal: 5000, stepsOf: (_) => 5000, background: false);
+    expect(shines(tester), isTrue, reason: 'the setup: the gold card');
+    expect(sideInset(tester), padded, reason: 'gold keeps card and padding');
+  });
+
   testWidgets('with motion the fire keeps running and stops with the card', (
     tester,
   ) async {

@@ -7,7 +7,8 @@ import 'dart:typed_data';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// The drawn screen, one logical pixel per image pixel.
+/// The drawn screen, one logical pixel per image pixel (the shot is taken at
+/// the view's device pixel ratio and scaled back to logical size).
 class ScreenShot {
   new(this._data, this.width, this.height);
 
@@ -57,7 +58,13 @@ Future<ScreenShot> takeScreenShot(WidgetTester tester) async {
   final layer = view.debugLayer! as OffsetLayer;
   final size = view.size;
   final shot = await tester.runAsync(() async {
-    final image = await layer.toImage(Offset.zero & size, pixelRatio: 1);
+    // The layer lives in physical pixels; the harness runs at a device pixel
+    // ratio above 1, so take all of it and scale it down to logical size.
+    final dpr = tester.view.devicePixelRatio;
+    final image = await layer.toImage(
+      Offset.zero & (size * dpr),
+      pixelRatio: 1 / dpr,
+    );
     final data = await image.toByteData();
     final result = ScreenShot(data!, image.width, image.height);
     image.dispose();

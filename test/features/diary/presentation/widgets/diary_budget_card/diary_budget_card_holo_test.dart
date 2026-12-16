@@ -142,4 +142,33 @@ void main() {
     await _pump(tester, _data(eatenKcal: 1000));
     expect(cardColour(tester), isNotNull);
   });
+
+  /// How far the card's content stands from the card's left edge.
+  double sideInset(WidgetTester tester) {
+    final card = tester.getRect(find.byKey(DiaryBudgetCardKeys.card));
+    final content = tester.getRect(
+      find
+          .descendant(
+            of: find.byKey(DiaryBudgetCardKeys.card),
+            matching: find.byType(Column),
+          )
+          .first,
+    );
+    return content.left - card.left;
+  }
+
+  testWidgets('D31: without background the content runs flush to the left '
+      'edge; the gold card keeps its side padding', (tester) async {
+    FakeAccelerometer();
+    await _pump(tester, _data(eatenKcal: 1000));
+    final padded = sideInset(tester);
+    expect(padded, greaterThan(1), reason: 'with the card: its side padding');
+
+    await _pump(tester, _data(eatenKcal: 1000), background: false);
+    expect(sideInset(tester), closeTo(0, 0.01), reason: 'flush left');
+
+    await _pump(tester, _data(eatenKcal: 1950), background: false);
+    expect(_foil(tester), isTrue, reason: 'the setup: the gold card');
+    expect(sideInset(tester), padded, reason: 'gold keeps card and padding');
+  });
 }
