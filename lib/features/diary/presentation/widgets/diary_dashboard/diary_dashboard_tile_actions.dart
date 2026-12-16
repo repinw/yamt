@@ -7,6 +7,8 @@ import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_keys.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_menu_placement.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_menu_shadow.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_menu_title.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_tile.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -28,6 +30,8 @@ class DiaryDashboardTileActions extends StatelessWidget {
     required this.onStack,
     required this.stackLabel,
     required this.onHide,
+    required this.onClose,
+    required this.covered,
     super.key,
   });
 
@@ -56,22 +60,32 @@ class DiaryDashboardTileActions extends StatelessWidget {
   /// Hides the tile.
   final VoidCallback onHide;
 
+  /// Closes the menu; the tile stays selected.
+  final VoidCallback onClose;
+
+  /// Whether a view, sheet or dialog lies over the dashboard: the menu is
+  /// then laid out but neither drawn nor hit, so it never stands over them.
+  final bool covered;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final colors = FoodLabelColors.of(context);
-    final title = Color.alphaBlend(
-      colors.ink.withValues(alpha: AppDashboard.menuLift),
-      colors.card,
-    ).withValues(alpha: AppDashboard.menuOpacity);
-    final actions = colors.card.withValues(alpha: AppDashboard.menuOpacity);
+    Color lifted(double lift) =>
+        Color.alphaBlend(colors.ink.withValues(alpha: lift), colors.card);
+    final title = lifted(AppDashboard.menuLift)
+        .withValues(alpha: AppDashboard.menuOpacity);
+    final actions = lifted(AppDashboard.menuActionsLift)
+        .withValues(alpha: AppDashboard.menuOpacity);
+    // The arrow has no opacity: beside the dimmed tiles a translucent one
+    // looked like the menu's own edge. It has the colour of the title row.
     final arrow = Padding(
       padding: EdgeInsets.only(left: place.arrow - AppDashboard.menuArrow),
       child: CustomPaint(
         key: DiaryTileEditKeys.menuArrow,
         size: const Size(2 * AppDashboard.menuArrow, AppDashboard.menuArrow),
         painter: _ArrowPainter(
-          color: place.below ? title : actions,
+          color: lifted(AppDashboard.menuLift),
           up: place.below,
         ),
       ),
@@ -90,24 +104,9 @@ class DiaryDashboardTileActions extends StatelessWidget {
             children: [
               ColoredBox(
                 color: title,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    minHeight: AppDashboard.menuTitleMinHeight,
-                  ),
-                  child: Center(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: AppSpacing.tight,
-                      ),
-                      child: Text(
-                        tile.label(l10n),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.titleSmall
-                            ?.copyWith(color: colors.ink),
-                      ),
-                    ),
-                  ),
+                child: DiaryDashboardMenuTitle(
+                  title: tile.label(l10n),
+                  onClose: onClose,
                 ),
               ),
               ColoredBox(
@@ -162,13 +161,23 @@ class DiaryDashboardTileActions extends StatelessWidget {
           place.dx,
           (below ? diaryMenuDistance : -diaryMenuDistance) + place.shift,
         ),
-        child: SizedBox(
-          width: place.width,
-          child: Column(
-            key: DiaryTileEditKeys.menu,
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: below ? [arrow, card] : [card, arrow],
+        // The menu keeps its size while it is covered, so it stands in its
+        // place again when the view or sheet closes.
+        child: Visibility(
+          visible: !covered,
+          maintainState: true,
+          maintainAnimation: true,
+          maintainSize: true,
+          child: SizedBox(
+            width: place.width,
+            child: Column(
+              key: DiaryTileEditKeys.menu,
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: below
+                  ? [arrow, DiaryDashboardMenuShadow(child: card)]
+                  : [DiaryDashboardMenuShadow(child: card), arrow],
+            ),
           ),
         ),
       ),
@@ -202,19 +211,27 @@ class _Action extends StatelessWidget {
               minHeight: AppDashboard.menuActionMinHeight,
             ),
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.tight),
+              // The side padding keeps the labels of two actions apart.
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.tight,
+                vertical: AppSpacing.tight,
+              ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 spacing: AppSpacing.tight,
                 children: [
                   Icon(icon, size: AppDashboard.menuIcon, color: color),
+                  // The label shrinks as a whole, so a long one never runs into
+                  // its neighbour's.
                   ExcludeSemantics(
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.labelMedium
-                          ?.copyWith(color: color),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        style: Theme.of(context).textTheme.labelSmall
+                            ?.copyWith(color: color),
+                      ),
                     ),
                   ),
                 ],

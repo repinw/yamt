@@ -2,8 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_dashboard_constants.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_keys.dart';
 
-/// A light layer in the page colour over a tile that a menu of another tile
-/// leaves behind. Taps go through to the tile.
+/// A dark layer over a tile that a menu of another tile leaves behind. It
+/// darkens the tile's card or, for a tile without one, the page under its
+/// content. Taps go through to the tile.
 class DiaryDashboardDim extends StatelessWidget {
   /// Creates the layer; it fills the box it is placed in.
   const new({super.key});
@@ -14,7 +15,7 @@ class DiaryDashboardDim extends StatelessWidget {
       child: DecoratedBox(
         key: DiaryTileEditKeys.dim,
         decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface
+          color: Theme.of(context).colorScheme.scrim
               .withValues(alpha: AppDashboard.dimOpacity),
           borderRadius: BorderRadius.circular(AppDashboard.tileRadius),
         ),

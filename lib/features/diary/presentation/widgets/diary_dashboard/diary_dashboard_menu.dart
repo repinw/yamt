@@ -32,6 +32,9 @@ class DiaryDashboardMenu extends StatelessWidget {
     required this.menuKey,
     required this.day,
     required this.metrics,
+    required this.covered,
+    required this.onCover,
+    required this.onClose,
     required this.onStack,
     required this.onHide,
     super.key,
@@ -64,6 +67,18 @@ class DiaryDashboardMenu extends StatelessWidget {
 
   /// Cell sizes of the dashboard.
   final DiaryDashboardMetrics metrics;
+
+  /// Whether a view, sheet or dialog that an action opened lies over the
+  /// dashboard: the menu is not shown then, so it never stands over them or
+  /// their darkening (D32).
+  final bool covered;
+
+  /// A view, sheet or dialog was opened by an action; it ends with the
+  /// future.
+  final ValueChanged<Future<void>> onCover;
+
+  /// The "x" was tapped: the menu closes and the tile stays selected.
+  final VoidCallback onClose;
 
   /// The list of tiles to lay on this one was opened.
   final VoidCallback onStack;
@@ -110,13 +125,13 @@ class DiaryDashboardMenu extends StatelessWidget {
       // A tile on a stack takes its size from the stack: only the bottom
       // tile offers sizes.
       onStyle: tile.modes.length > 1 || (onBottom && sizes.length > 1)
-          ? () => unawaited(
+          ? () => onCover(
               showDiaryDashboardStyleView(context, tile, day, metrics),
             )
           : null,
       onSettings: !tile.hasBackground && tile.settings == null
           ? null
-          : () => unawaited(
+          : () => onCover(
               showDiaryDashboardTileSheet(
                 context,
                 tile,
@@ -127,11 +142,13 @@ class DiaryDashboardMenu extends StatelessWidget {
       onStack: canStack
           ? () {
               onStack();
-              unawaited(
+              onCover(
                 showDiaryDashboardAddSheet(context, tiles, stackOn: placement),
               );
             }
           : null,
+      onClose: onClose,
+      covered: covered,
       stackLabel: placement.stack.isEmpty
           ? l10n.diaryDashboardStackCreate
           : l10n.diaryDashboardStackAdd,
