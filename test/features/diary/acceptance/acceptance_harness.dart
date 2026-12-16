@@ -38,8 +38,11 @@ import 'package:yamt/features/calories/domain/calorie_goal_settings.dart';
 import 'package:yamt/features/calories/domain/calorie_goal_settings_history.dart';
 import 'package:yamt/features/calories/domain/calorie_goal_source.dart';
 import 'package:yamt/features/calories/domain/calorie_goal_transition_helpers.dart';
+import 'package:yamt/features/diary/presentation/controllers/diary_dashboard_edit_controller.dart';
 import 'package:yamt/features/diary/presentation/diary_page.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_card_keys.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_edit_bar.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_keys.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_day_navigator.dart';
 import 'package:yamt/features/health/data/health_connection_service_provider.dart';
 import 'package:yamt/features/health/data/health_steps_service_provider.dart';
@@ -53,7 +56,6 @@ import 'package:yamt/l10n/app_localizations.dart';
 import '../../../helpers/auth_user_data_key_session.dart';
 import '../../../helpers/fake_accelerometer.dart';
 import '../../../helpers/fake_health_steps_service.dart';
-import '../../../helpers/long_press_test_utils.dart';
 import '../../../helpers/memory_app_preferences.dart';
 import '../../calories/support/fake_calories_repositories.dart';
 import '../../calories/support/fake_planned_entry_repository.dart';
@@ -451,7 +453,7 @@ class DiaryAcceptanceHarness {
   }) async {
     await pumpApp(
       tester,
-      const DiaryPage(includeHomeShellChrome: true),
+      const DiaryWithEditBar(),
       locale: locale,
       theme: theme,
     );
@@ -519,6 +521,25 @@ class DiaryAcceptanceHarness {
   Future<void> pop(WidgetTester tester) async {
     navigatorKey.currentState!.pop();
     await settle(tester);
+  }
+}
+
+/// The diary with the edit bar below it while edit mode is on, as the home
+/// shell shows it in place of its bottom bar (D6). The real home shell is
+/// pumped by `pumpHome` in tile_edit_harness.dart.
+class DiaryWithEditBar extends ConsumerWidget {
+  /// Creates the diary page with the bar.
+  const new({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Column(
+      children: [
+        const Expanded(child: DiaryPage(includeHomeShellChrome: true)),
+        if (ref.watch(diaryDashboardEditControllerProvider))
+          const DiaryDashboardEditBar(),
+      ],
+    );
   }
 }
 
@@ -691,15 +712,36 @@ Future<void> toggleDetails(WidgetTester tester) async {
   await settle(tester);
 }
 
-/// Opens the week card's menu with a long press (K1).
+/// Opens the week tile's mode menu (K1, D4, D27): holds the week tile, which
+/// starts edit mode with the tile selected and its tile menu open, then taps
+/// "Einstellungen" in that menu.
 Future<void> openWeekCardMenu(WidgetTester tester) async {
   expect(
     find.byKey(WeekCardKeys.card),
     findsOneWidget,
-    reason: 'the week card (#911) is shown, so it can be held for its menu',
+    reason: 'the week card (#911) is shown, so it can be held',
   );
-  await longPressOpeningRoute(tester, find.byKey(WeekCardKeys.card));
+  await tester.longPress(find.byKey(WeekCardKeys.card));
   await settle(tester);
+  // Found by its word, so that the many tests that only pick a mode do not
+  // depend on the menu's key; the tests of D10 check the menu itself.
+  final settings = find.text(TileMenuAction.settings.label);
+  expect(
+    settings,
+    findsOneWidget,
+    reason: 'holding the week tile starts edit mode with its menu open (D4)',
+  );
+  await tester.tap(settings);
+  await settle(tester);
+}
+
+/// Ends edit mode with "Fertig" when it is on (D6).
+Future<void> leaveEditMode(WidgetTester tester) async {
+  final done = find.byKey(DiaryDashboardKeys.done);
+  if (done.evaluate().isNotEmpty) {
+    await tester.tap(done);
+    await settle(tester);
+  }
 }
 
 /// Picks [mode] in the open menu of the week card or in the settings.
@@ -726,6 +768,7 @@ Future<void> chooseModeInDiary(
   await openWeekCardMenu(tester);
   await pickMode(tester, mode);
   await closeMenuIfOpen(tester);
+  await leaveEditMode(tester);
 }
 
 /// Waits until no snack bar is on the screen. The app's snack bars sit at

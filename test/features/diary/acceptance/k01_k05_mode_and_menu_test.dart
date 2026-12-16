@@ -8,6 +8,7 @@ import 'package:yamt/features/settings/presentation/pages/settings_page.dart';
 import 'package:yamt/features/settings/presentation/pages/settings_page_keys.dart';
 
 import 'acceptance_harness.dart';
+import 'tile_edit_harness.dart';
 
 /// Monday 2.200, Tuesday 1.900, Wednesday 3.000; today is Thursday.
 DiaryAcceptanceHarness thursdayRun() => DiaryAcceptanceHarness(
@@ -32,33 +33,61 @@ void _expectSelected(WeekBalanceMode mode) {
 
 void main() {
   group('K1', () {
-    testWidgets('K1: holding the week card in "Anzeigen" opens the menu '
+    testWidgets('K1: holding the week card in "Anzeigen" starts edit mode '
+        'with the week tile selected and its tile menu open; no mode menu '
+        'opens', (tester) async {
+      await thursdayRun().pumpDiary(tester);
+
+      await tester.longPress(find.byKey(WeekCardKeys.card));
+      await settle(tester);
+
+      expect(inEditMode(), isTrue);
+      expect(menuOpen(tester), isTrue);
+      expect(menuTitled(tester, 'Wochenzielbalance'), isTrue);
+      expect(find.byKey(WeekCardKeys.menu), findsNothing);
+      for (final mode in WeekBalanceMode.values) {
+        expect(find.byKey(WeekCardKeys.modeOption(mode)), findsNothing);
+      }
+    });
+
+    testWidgets('K1: "Einstellungen" in the tile menu opens the sheet '
         '"Wochenzielbalance" with the mode choice', (tester) async {
       await thursdayRun().pumpDiary(tester);
 
       await openWeekCardMenu(tester);
 
-      final menu = find.byKey(WeekCardKeys.menu);
-      expect(menu, findsOneWidget);
+      expect(find.byKey(WeekCardKeys.menu), findsOneWidget);
       expect(
-        find.descendant(of: menu, matching: find.text('Wochenzielbalance')),
+        find.descendant(
+          of: openSheet,
+          matching: find.text('Wochenzielbalance'),
+        ),
         findsOneWidget,
+        reason: 'the sheet is headed "Wochenzielbalance"',
       );
       for (final mode in WeekBalanceMode.values) {
         expect(find.byKey(WeekCardKeys.modeOption(mode)), findsOneWidget);
       }
     });
 
-    testWidgets('K1: holding the week card in "Mit Übertrag" opens the same '
-        'menu', (tester) async {
+    testWidgets('K1: holding the week card in "Mit Übertrag" starts edit mode '
+        'and opens the same menus', (tester) async {
       await thursdayRun().pumpDiary(tester);
       await chooseModeInDiary(tester, WeekBalanceMode.carryover);
+      expect(inEditMode(), isFalse);
 
-      await openWeekCardMenu(tester);
+      await tester.longPress(find.byKey(WeekCardKeys.card));
+      await settle(tester);
+      expect(inEditMode(), isTrue);
+      expect(menuTitled(tester, 'Wochenzielbalance'), isTrue);
+      expect(find.byKey(WeekCardKeys.menu), findsNothing);
 
+      await tapMenuAction(tester, TileMenuAction.settings);
+
+      expect(find.byKey(WeekCardKeys.menu), findsOneWidget);
       expect(
         find.descendant(
-          of: find.byKey(WeekCardKeys.menu),
+          of: openSheet,
           matching: find.text('Wochenzielbalance'),
         ),
         findsOneWidget,
@@ -93,11 +122,11 @@ void main() {
       );
       final menu = find.byKey(WeekCardKeys.menu);
       expect(
-        find.descendant(
-          of: menu,
-          matching: find.text('Später ändern: in den Einstellungen.'),
-        ),
-        findsOneWidget,
+        find.text('Später ändern: in den Einstellungen.'),
+        findsNothing,
+        reason:
+            'the hint is gone, also when the menu opens from the tile '
+            'menu (D27)',
       );
       expect(
         find.descendant(of: menu, matching: find.byType(Switch)),
@@ -146,11 +175,13 @@ void main() {
 
   group('K3', () {
     testWidgets('K3: picking "Aus" closes the menu and removes the week '
-        'card; the budget card counts against the plain goal', (tester) async {
+        'card outside edit mode; the budget card counts against the plain '
+        'goal', (tester) async {
       await thursdayRun().pumpDiary(tester);
       await openWeekCardMenu(tester);
 
       await pickMode(tester, WeekBalanceMode.off);
+      await leaveEditMode(tester);
 
       expect(find.byKey(WeekCardKeys.menu), findsNothing);
       expect(find.byKey(WeekCardKeys.card), findsNothing);
