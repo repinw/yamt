@@ -6,12 +6,12 @@ import 'package:yamt/features/settings/presentation/widgets/settings_tiles/setti
 import '../../../helpers/direct_diary_eat_harness.dart';
 import 'rest_question_harness.dart';
 
-// Source: K29, K30, K31 and K32 in lib/features/inventory/CRITERIA.md, section
+// Source: K48, K49, K50 and K51 in lib/features/inventory/CRITERIA.md, section
 // "Turning off the rest question" (issue #1027). Every food that is picked or
 // scanned is eaten into the diary through the completion of the product
 // search hub; the rest question comes when less than the package is eaten.
 //
-// Not tested here (phone only, K30): the app closed and opened again, and a
+// Not tested here (phone only, K49): the app closed and opened again, and a
 // second phone signed in to the same account. The setting is kept with the
 // account, not on the device; these tests drive it through the question and
 // the settings row only.
@@ -42,7 +42,7 @@ void main() {
         .fold<int>(0, (sum, item) => sum + item.currentAmount);
   }
 
-  testWidgets('K29: the title names rest and food', (tester) async {
+  testWidgets('K48: the title names rest and food', (tester) async {
     await pump(tester);
     await eatMagerquarkUntilQuestion(tester);
 
@@ -53,7 +53,7 @@ void main() {
     expect(textHas('Soll der Rest'), findsNothing);
   });
 
-  testWidgets('K29: buttons "Nein" then "In den Vorrat" side by side, '
+  testWidgets('K48: buttons "Nein" then "In den Vorrat" side by side, '
       'under the title', (tester) async {
     await pump(tester);
     await eatMagerquarkUntilQuestion(tester);
@@ -66,7 +66,7 @@ void main() {
     expect(no.dy, greaterThan(title.dy));
   });
 
-  testWidgets('K29: below the buttons: a divider, then the switch row '
+  testWidgets('K48: below the buttons: a divider, then the switch row '
       '"Nicht mehr fragen" with "Gilt für alle Lebensmittel" under it and '
       'the switch on the right', (tester) async {
     await pump(tester);
@@ -90,8 +90,8 @@ void main() {
     expect(textHas('Nicht mehr anzeigen'), findsNothing);
   });
 
-  group('K30: with the switch on, how the question is closed', () {
-    testWidgets('K30: "In den Vorrat": the 300 g go into the Vorrat, '
+  group('K49: with the switch on, how the question is closed', () {
+    testWidgets('K49: "In den Vorrat": the 300 g go into the Vorrat, '
         'the diary entry is saved, the question is off', (tester) async {
       final app = await pump(tester);
       await eatMagerquarkUntilQuestion(tester);
@@ -106,7 +106,7 @@ void main() {
       expect(restQuestion(), findsNothing);
     });
 
-    testWidgets('K30: "Nein": no rest in the Vorrat, the diary entry is '
+    testWidgets('K49: "Nein": no rest in the Vorrat, the diary entry is '
         'saved, the question is off', (tester) async {
       final app = await pump(tester);
       await eatMagerquarkUntilQuestion(tester);
@@ -121,7 +121,7 @@ void main() {
       expect(restQuestion(), findsNothing);
     });
 
-    testWidgets('K30: a tap outside the question counts: no rest in the '
+    testWidgets('K49: a tap outside the question counts: no rest in the '
         'Vorrat, the question is off', (tester) async {
       final app = await pump(tester);
       await eatMagerquarkUntilQuestion(tester);
@@ -137,7 +137,7 @@ void main() {
       expect(restQuestion(), findsNothing);
     });
 
-    testWidgets('K30: "back" on the question counts: no rest in the '
+    testWidgets('K49: "back" on the question counts: no rest in the '
         'Vorrat, the question is off', (tester) async {
       final app = await pump(tester);
       await eatMagerquarkUntilQuestion(tester);
@@ -154,7 +154,7 @@ void main() {
     });
   });
 
-  group('K30: while the question is off', () {
+  group('K49: while the question is off', () {
     Future<DirectDiaryEatApp> turnOff(WidgetTester tester) async {
       final app = await pump(tester);
       await eatMagerquarkUntilQuestion(tester);
@@ -164,7 +164,7 @@ void main() {
       return app;
     }
 
-    testWidgets('K30: "Magerquark" again, 100 g: no question, entry saved, '
+    testWidgets('K49: "Magerquark" again, 100 g: no question, entry saved, '
         'nothing goes into the Vorrat', (tester) async {
       final app = await turnOff(tester);
       await startEatingStraightIntoDiary(
@@ -178,7 +178,7 @@ void main() {
       await expectNoRestInVorrat(app);
     });
 
-    testWidgets('K30: another food, "Skyr" (450 g), 150 g: no question, '
+    testWidgets('K49: another food, "Skyr" (450 g), 150 g: no question, '
         'entry saved, nothing goes into the Vorrat', (tester) async {
       final app = await turnOff(tester);
       await startEatingStraightIntoDiary(tester, eatNowResult(skyr(), 150));
@@ -190,8 +190,8 @@ void main() {
     });
   });
 
-  group('K31: the settings row "Rest-Frage nach dem Essen"', () {
-    testWidgets('K31: never turned off: the row shows on, and the rest '
+  group('K50: the settings row "Rest-Frage nach dem Essen"', () {
+    testWidgets('K50: never turned off: the row shows on, and the rest '
         'question shows', (tester) async {
       await pump(tester);
       final tile = await openRestQuestionRow(tester);
@@ -203,7 +203,7 @@ void main() {
       expect(restQuestion(), findsOneWidget);
     });
 
-    testWidgets('K31: turned off with "Nicht mehr fragen": the row shows '
+    testWidgets('K50: turned off with "Nicht mehr fragen": the row shows '
         'off; set to on, the question shows again with the switch', (
       tester,
     ) async {
@@ -226,7 +226,7 @@ void main() {
       expect(restQuestionSwitchIsOn(tester), isFalse);
     });
 
-    testWidgets('K31: never turned off, row set to off: no rest question, '
+    testWidgets('K50: never turned off, row set to off: no rest question, '
         'only the 200 g are saved', (tester) async {
       final app = await pump(tester);
       final tile = await openRestQuestionRow(tester);
@@ -241,7 +241,7 @@ void main() {
       await expectNoRestInVorrat(app);
     });
 
-    testWidgets('K31: the row sits in "Personalisierung" with its subtitle, '
+    testWidgets('K50: the row sits in "Personalisierung" with its subtitle, '
         'after "Darstellung" and before "App"', (tester) async {
       useTallScreen(tester);
       await pump(tester);
@@ -281,8 +281,8 @@ void main() {
     });
   });
 
-  group('K32: the switch "Nicht mehr fragen" is off at every open', () {
-    testWidgets('K32: first rest question ever: off', (tester) async {
+  group('K51: the switch "Nicht mehr fragen" is off at every open', () {
+    testWidgets('K51: first rest question ever: off', (tester) async {
       await pump(tester);
       await eatMagerquarkUntilQuestion(tester);
 
@@ -290,7 +290,7 @@ void main() {
       expect(restQuestionSwitchIsOn(tester), isFalse);
     });
 
-    testWidgets('K32: after "Nein" with the switch untouched, the question '
+    testWidgets('K51: after "Nein" with the switch untouched, the question '
         'for "Skyr" (rest 300 g): off', (tester) async {
       await pump(tester);
       await eatMagerquarkUntilQuestion(tester);
@@ -305,7 +305,7 @@ void main() {
       expect(restQuestionSwitchIsOn(tester), isFalse);
     });
 
-    testWidgets('K32: switch on and off again, then "In den Vorrat": the '
+    testWidgets('K51: switch on and off again, then "In den Vorrat": the '
         'next question has it off', (tester) async {
       await pump(tester);
       await eatMagerquarkUntilQuestion(tester);
@@ -321,7 +321,7 @@ void main() {
       expect(restQuestionSwitchIsOn(tester), isFalse);
     });
 
-    testWidgets('K32: turned off with the switch, on again in the '
+    testWidgets('K51: turned off with the switch, on again in the '
         'settings: the question has it off', (tester) async {
       await pump(tester);
       await eatMagerquarkUntilQuestion(tester);

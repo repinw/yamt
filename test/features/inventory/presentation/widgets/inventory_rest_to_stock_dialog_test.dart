@@ -104,7 +104,7 @@ void main() {
     expect(askIsOn(), isTrue);
   });
 
-  testWidgets('K30: dismissed without a button, switch on: the question is '
+  testWidgets('K49: dismissed without a button, switch on: the question is '
       'turned off, answer false', (tester) async {
     await pumpAndOpen(tester);
 
