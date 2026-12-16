@@ -2,8 +2,6 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/constants/app_routes.dart';
-import 'package:yamt/core/theme/app_theme.dart';
 import 'package:yamt/features/diary/presentation/widgets/progress_photo_capture_sheet.dart';
 import 'package:yamt/features/diary/presentation/widgets/progress_photo_frame.dart';
 import 'package:yamt/features/health/domain/progress_photo.dart';
@@ -14,34 +12,12 @@ import 'package:yamt/features/progress/presentation/widgets/progress_photo_secti
 import '../../../helpers/app_font_test_utils.dart';
 import '../../../helpers/fake_progress_photo_repository.dart';
 import '../../../helpers/progress_photo_harness.dart';
+import 'acceptance_harness.dart';
 
 /// Photos of the pose "Vorne" only.
 List<ProgressPhoto> _frontOnly() => progressPhotoExamples()
     .where((photo) => photo.pose == ProgressPhotoPose.front)
     .toList();
-
-Future<void> _pump(
-  WidgetTester tester, {
-  required FakeProgressPhotoRepository photos,
-  ProgressScope scope = ProgressScope.all,
-}) => pumpProgressPhotoHarness(
-  tester,
-  // The app theme and real glyph widths, as on a phone.
-  home: Theme(
-    data: AppTheme.light(),
-    child: ProgressPhotoSection(scope: scope),
-  ),
-  photos: photos,
-  stubRoutes: [
-    AppRoutes.homeProgressPhotos,
-    AppRoutes.homeProgressPhotoCompare,
-  ],
-);
-
-Future<void> _choosePose(WidgetTester tester, ProgressPhotoPose pose) async {
-  await tester.tap(find.byKey(ProgressPhotoPoseChips.poseKey(pose)));
-  await tester.pumpAndSettle();
-}
 
 Future<void> _tapAdd(WidgetTester tester) async {
   await tester.ensureVisible(find.byKey(ProgressPhotoSection.addKey));
@@ -66,7 +42,7 @@ void main() {
   for (final scope in [ProgressScope.all, ProgressScope.goal]) {
     testWidgets('K1: add button with photos next to Alle Fotos and '
         'Vergleichen (${scope.name})', (tester) async {
-      await _pump(
+      await pumpPhotoArea(
         tester,
         scope: scope,
         photos: FakeProgressPhotoRepository(photos: progressPhotoExamples()),
@@ -100,12 +76,12 @@ void main() {
   for (final pose in ProgressPhotoPose.values) {
     testWidgets('K2: pose chip ${pose.name} opens the capture sheet with '
         '${pose.name} selected', (tester) async {
-      await _pump(
+      await pumpPhotoArea(
         tester,
         photos: FakeProgressPhotoRepository(photos: progressPhotoExamples()),
       );
 
-      await _choosePose(tester, pose);
+      await choosePose(tester, pose);
       await _tapAdd(tester);
 
       _expectSheetPose(tester, pose);
@@ -114,12 +90,12 @@ void main() {
 
   testWidgets('K3: add button stays for a pose without photo and opens '
       'the sheet with Seitlich', (tester) async {
-    await _pump(
+    await pumpPhotoArea(
       tester,
       photos: FakeProgressPhotoRepository(photos: _frontOnly()),
     );
 
-    await _choosePose(tester, ProgressPhotoPose.side);
+    await choosePose(tester, ProgressPhotoPose.side);
 
     expect(find.byKey(ProgressPhotoSection.addKey), findsOneWidget);
     await _tapAdd(tester);
@@ -133,9 +109,9 @@ void main() {
       photos: _frontOnly(),
       pickedImage: Uint8List.fromList([1, 2, 3]),
     );
-    await _pump(tester, photos: photos);
+    await pumpPhotoArea(tester, photos: photos);
 
-    await _choosePose(tester, ProgressPhotoPose.side);
+    await choosePose(tester, ProgressPhotoPose.side);
     await _tapAdd(tester);
     await tester.tap(find.byKey(ProgressPhotoCaptureSheet.galleryKey));
     await tester.pumpAndSettle();
