@@ -55,6 +55,7 @@ class DiaryDashboardTile {
     this.settings,
     this.available,
     this.isMain = false,
+    this.ownFrame = false,
   });
 
   /// What the layout knows of the tile: its id, sizes and modes.
@@ -84,6 +85,11 @@ class DiaryDashboardTile {
   /// Whether this is a main tile (the budget, the food list); the others
   /// are extra tiles. The add sheet lists the two kinds apart.
   final bool isMain;
+
+  /// Whether [builder] returns a card with its own frame and padding. At a
+  /// fixed size the grid then only gives it the cell: the card stands in
+  /// the middle of it, scaled down when it is too high.
+  final bool ownFrame;
 
   /// Stable id, saved in the layout.
   String get id => spec.id;

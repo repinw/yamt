@@ -58,12 +58,26 @@ class DiaryDashboardTileBody extends ConsumerWidget {
       DiaryTileArgs(day: day, size: placement.size, mode: placement.mode),
     );
     if (placement.size.isWide) return content;
+    final card = BoxDecoration(
+      color: FoodLabelColors.of(context).card,
+      borderRadius: BorderRadius.circular(AppDashboard.tileRadius),
+    );
+    if (tile.ownFrame) {
+      return DecoratedBox(
+        decoration: card,
+        child: LayoutBuilder(
+          builder: (context, constraints) => Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: SizedBox(width: constraints.maxWidth, child: content),
+            ),
+          ),
+        ),
+      );
+    }
 
     return DecoratedBox(
-      decoration: BoxDecoration(
-        color: FoodLabelColors.of(context).card,
-        borderRadius: BorderRadius.circular(AppDashboard.tileRadius),
-      ),
+      decoration: card,
       child: Padding(
         padding: const EdgeInsets.all(AppDashboard.tilePadding),
         child: SizedBox.expand(child: content),
