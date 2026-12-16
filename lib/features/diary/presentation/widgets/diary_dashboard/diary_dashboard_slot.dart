@@ -6,6 +6,7 @@ import 'package:yamt/features/diary/domain/diary_dashboard_layout.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_keys.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_tile.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_tile_body.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_tile_grips.dart';
 
 /// What a slot reports while the user drags it or its resize corner, in
 /// global coordinates.
@@ -106,6 +107,7 @@ class DiaryDashboardSlot extends StatelessWidget {
           (false, true) => _EditChrome(
             wide: placement.size.isWide,
             selected: selected,
+            resizable: tile.sizes.length > 1,
             child: body,
           ),
         },
@@ -152,12 +154,18 @@ class _Gap extends StatelessWidget {
   }
 }
 
-/// The outline of a tile in edit mode, thin until the tile is selected.
+/// The outline of a tile in edit mode, and the frame of the selected one.
 class _EditChrome extends StatelessWidget {
-  const new({required this.wide, required this.selected, required this.child});
+  const new({
+    required this.wide,
+    required this.selected,
+    required this.resizable,
+    required this.child,
+  });
 
   final bool wide;
   final bool selected;
+  final bool resizable;
   final Widget child;
 
   @override
@@ -165,6 +173,7 @@ class _EditChrome extends StatelessWidget {
     final colors = FoodLabelColors.of(context);
     return Stack(
       fit: wide ? StackFit.loose : StackFit.expand,
+      clipBehavior: Clip.none,
       children: [
         child,
         Positioned.fill(
@@ -180,6 +189,21 @@ class _EditChrome extends StatelessWidget {
             ),
           ),
         ),
+        if (selected)
+          Positioned(
+            left: -AppDashboard.frameGap,
+            top: -AppDashboard.frameGap,
+            right: -AppDashboard.frameGap,
+            bottom: -AppDashboard.frameGap,
+            child: IgnorePointer(
+              child: CustomPaint(
+                painter: DiaryDashboardFramePainter(
+                  color: colors.ink,
+                  corners: resizable,
+                ),
+              ),
+            ),
+          ),
       ],
     );
   }

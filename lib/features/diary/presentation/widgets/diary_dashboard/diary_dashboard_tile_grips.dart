@@ -3,12 +3,10 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_dashboard_constants.dart';
-import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_keys.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// The frame around the selected tile, as a phone's home screen frames a
-/// widget: a thin line, and four thick corners when the tile resizes. Each
+/// The grab areas on the four corners of the selected tile's frame. Each
 /// corner grabs the resize; its grab area reaches past the frame, so a
 /// finger beside the corner still hits it.
 class DiaryDashboardTileGrips extends StatelessWidget {
@@ -17,7 +15,6 @@ class DiaryDashboardTileGrips extends StatelessWidget {
     required this.tileId,
     required this.link,
     required this.size,
-    required this.resizable,
     required this.onResizeStart,
     required this.onResizeUpdate,
     required this.onResizeEnd,
@@ -32,9 +29,6 @@ class DiaryDashboardTileGrips extends StatelessWidget {
 
   /// Size of the tile.
   final Size size;
-
-  /// Whether the tile has several sizes; then the corners resize it.
-  final bool resizable;
 
   /// The finger grabbed the corner at this alignment.
   final ValueChanged<Alignment> onResizeStart;
@@ -71,49 +65,38 @@ class DiaryDashboardTileGrips extends StatelessWidget {
           height: size.height + 2 * outside,
           child: Stack(
             children: [
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: CustomPaint(
-                    painter: _CornersPainter(
-                      color: FoodLabelColors.of(context).ink,
-                      corners: resizable,
+              for (final corner in _corners)
+                Align(
+                  key: ValueKey(corner),
+                  alignment: corner,
+                  child: Semantics(
+                    button: true,
+                    label: AppLocalizations.of(context)!
+                        .diaryDashboardResizeTile,
+                    child: RawGestureDetector(
+                      key: corner == Alignment.bottomRight
+                          ? DiaryDashboardKeys.resize(tileId)
+                          : null,
+                      behavior: HitTestBehavior.opaque,
+                      gestures: {
+                        _GrabRecognizer:
+                            GestureRecognizerFactoryWithHandlers<
+                              _GrabRecognizer
+                            >(
+                              _GrabRecognizer.new,
+                              (r) => r
+                                ..onLongPressStart = ((_) =>
+                                    onResizeStart(corner))
+                                ..onLongPressMoveUpdate = ((d) =>
+                                    onResizeUpdate(d.globalPosition))
+                                ..onLongPressEnd = ((_) => onResizeEnd())
+                                ..onLongPressCancel = onResizeEnd,
+                            ),
+                      },
+                      child: SizedBox.square(dimension: outside + inside),
                     ),
                   ),
                 ),
-              ),
-              if (resizable)
-                for (final corner in _corners)
-                  Align(
-                    key: ValueKey(corner),
-                    alignment: corner,
-                    child: Semantics(
-                      button: true,
-                      label: AppLocalizations.of(context)!
-                          .diaryDashboardResizeTile,
-                      child: RawGestureDetector(
-                        key: corner == Alignment.bottomRight
-                            ? DiaryDashboardKeys.resize(tileId)
-                            : null,
-                        behavior: HitTestBehavior.opaque,
-                        gestures: {
-                          _GrabRecognizer:
-                              GestureRecognizerFactoryWithHandlers<
-                                _GrabRecognizer
-                              >(
-                                _GrabRecognizer.new,
-                                (r) => r
-                                  ..onLongPressStart = ((_) =>
-                                      onResizeStart(corner))
-                                  ..onLongPressMoveUpdate = ((d) =>
-                                      onResizeUpdate(d.globalPosition))
-                                  ..onLongPressEnd = ((_) => onResizeEnd())
-                                  ..onLongPressCancel = onResizeEnd,
-                              ),
-                        },
-                        child: SizedBox.square(dimension: outside + inside),
-                      ),
-                    ),
-                  ),
             ],
           ),
         ),
@@ -128,20 +111,23 @@ class _GrabRecognizer extends LongPressGestureRecognizer {
   new() : super(duration: AppDashboard.resizeDelay);
 }
 
-/// The frame's thin line, and a thick stroke around each of its corners.
-class _CornersPainter extends CustomPainter {
+/// The frame around the selected tile, as a phone's home screen frames a
+/// widget: a thin line, and four thick corners when the tile resizes.
+class DiaryDashboardFramePainter extends CustomPainter {
+  /// Creates the painter of a frame in [color]; it fills the canvas.
   const new({required this.color, required this.corners});
 
+  /// Colour of the line and the corners.
   final Color color;
+
+  /// Whether the tile resizes; then the corners are thick.
   final bool corners;
 
   @override
   void paint(Canvas canvas, Size size) {
     const radius = AppDashboard.tileRadius + AppDashboard.frameGap;
     const arm = AppDashboard.gripArm;
-    final tile = (Offset.zero & size).deflate(
-      AppDashboard.gripOutside - AppDashboard.frameGap,
-    );
+    final tile = Offset.zero & size;
     canvas.drawRRect(
       RRect.fromRectAndRadius(tile, const Radius.circular(radius)),
       Paint()
@@ -185,6 +171,6 @@ class _CornersPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_CornersPainter old) =>
+  bool shouldRepaint(DiaryDashboardFramePainter old) =>
       old.color != color || old.corners != corners;
 }

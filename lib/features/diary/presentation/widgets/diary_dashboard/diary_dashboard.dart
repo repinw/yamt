@@ -215,7 +215,7 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
     _saveChange();
   }
 
-  /// The frame of the selected tile, with its resize corners.
+  /// The resize corners of the selected tile, when it has several sizes.
   Widget? _grips(DiaryDashboardLayout layout, DiaryDashboardMetrics metrics) {
     final placement = layout.tiles.where((t) => t.id == _selected).firstOrNull;
     final tile = placement == null ? null : widget.tiles.byId(placement.id);
@@ -224,6 +224,7 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
         placement == null ||
         tile == null ||
         rows == null ||
+        tile.sizes.length < 2 ||
         _lift.tileId != null) {
       return null;
     }
@@ -231,7 +232,6 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
       tileId: tile.id,
       link: _links.putIfAbsent(tile.id, LayerLink.new),
       size: Size(metrics.width(placement.size.columns), metrics.height(rows)),
-      resizable: tile.sizes.length > 1,
       onResizeStart: (corner) => _onResizeStart(tile.id, corner),
       onResizeUpdate: (global) => _onResizeUpdate(placement, global),
       onResizeEnd: () => _onResizeEnd(tile.id),
