@@ -87,14 +87,7 @@ class ShoppingListNamesService {
       ];
       final inputs = [for (final line in lines) ?_input(line, open, source)];
       if (inputs.isEmpty) return null;
-      return inputs.fold<List<ShoppingListItem>>(
-        items,
-        (list, input) => _addition.mergeAddedItem(
-          previousItems: list,
-          input: input,
-          generatedId: _uuid.v4(),
-        ),
-      );
+      return _addition.mergeAddedItems(items, inputs);
     });
   }
 
