@@ -91,11 +91,15 @@ abstract final class AppDashboard {
 
   /// Least width of a one-row tile that shows its caption beside the number
   /// when the tile is too low for a caption line below it.
-  static const double captionBesideMinWidth = 140;
+  static const double captionBesideMinWidth = 240;
 
   /// Share of a tile's width its number takes at most when the caption
   /// stands beside it.
   static const double numberBesideShare = 0.6;
+
+  /// Extra room under the content of a stacked tile with the usual
+  /// padding, so the stack's dots stand clear of its last line.
+  static const double stackDotPadding = 8;
 
   /// How far a lifted tile moves before its menu closes.
   static const double menuDragSlop = 12;
