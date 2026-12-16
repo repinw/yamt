@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_dashboard_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_layout.dart';
+import 'package:yamt/features/diary/domain/diary_dashboard_layout_stacks.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_dim.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_frame.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_keys.dart';
@@ -33,9 +34,9 @@ class DiaryDashboardSlot extends StatelessWidget {
     required this.onDragUpdate,
     required this.onDragEnd,
     required this.onSelect,
-    this.stack = const [],
-    this.stackPage = 0,
-    this.onStackPage,
+    required this.pages,
+    required this.front,
+    required this.onFront,
     super.key,
   });
 
@@ -79,48 +80,42 @@ class DiaryDashboardSlot extends StatelessWidget {
   /// The tile was tapped in edit mode.
   final VoidCallback onSelect;
 
-  /// The tiles stacked on this one; the user swipes between them.
-  final List<DiaryDashboardTile> stack;
+  /// The tiles the slot shows, [tile] and the tiles stacked on it that have
+  /// something to show; the user swipes between them.
+  final List<DiaryDashboardTile> pages;
 
-  /// The tile of the stack in front; 0 is [tile].
-  final int stackPage;
+  /// The id of the tile of the stack in front.
+  final String front;
 
-  /// The user swiped the stack to the tile at this index; 0 is [tile].
-  final ValueChanged<int>? onStackPage;
+  /// The user swiped the stack to the tile with this id.
+  final ValueChanged<String> onFront;
 
   @override
   Widget build(BuildContext context) {
-    Widget page(DiaryDashboardTile tile, DiaryTilePlacement placement) =>
-        IgnorePointer(
-          ignoring: editing,
-          child: DiaryDashboardTileBody(
-            tile: tile,
-            placement: placement,
-            day: day,
-            stacked: stack.isNotEmpty,
-          ),
-        );
+    Widget pageOf(DiaryDashboardTile shown) => IgnorePointer(
+      ignoring: editing,
+      child: DiaryDashboardTileBody(
+        tile: shown,
+        placement: shown.id == tile.id
+            ? placement
+            : DiaryTilePlacement(
+                id: shown.id,
+                size: placement.size,
+                mode: placement.stackModes[shown.id] ?? shown.spec.defaultMode,
+              ),
+        day: day,
+        stacked: pages.length > 1,
+      ),
+    );
     // Edit mode ignores what is inside a tile, but a stack still swipes.
-    final body = stack.isEmpty
-        ? page(tile, placement)
+    final body = pages.length < 2
+        ? pageOf(pages.first)
         : DiaryDashboardStack(
-            key: ValueKey(stack.length),
-            initialPage: stackPage,
-            onPage: (index) => onStackPage?.call(index),
-            pages: [
-              page(tile, placement),
-              for (final stacked in stack)
-                page(
-                  stacked,
-                  DiaryTilePlacement(
-                    id: stacked.id,
-                    size: placement.size,
-                    mode:
-                        placement.stackModes[stacked.id] ??
-                        stacked.spec.defaultMode,
-                  ),
-                ),
-            ],
+            // The pages change with edit mode: the stack starts again.
+            key: ValueKey(pages.map((p) => p.id).join(',')),
+            initialPage: pages.indexWhere((p) => p.id == front),
+            onPage: (index) => onFront(pages[index].id),
+            pages: [for (final shown in pages) pageOf(shown)],
           );
 
     // The detector stays while the tile is lifted: it carries the drag. It
@@ -155,7 +150,7 @@ class DiaryDashboardSlot extends StatelessWidget {
             wide: placement.size.isWide,
             selected: selected,
             dimmed: dimmed,
-            resizable: tile.sizes.length > 1,
+            resizable: placement.stackSizes.length > 1,
             child: body,
           ),
         },

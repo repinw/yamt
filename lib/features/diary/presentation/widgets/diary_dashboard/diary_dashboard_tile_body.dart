@@ -4,6 +4,7 @@ import 'package:yamt/core/constants/app_dashboard_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_layout.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_layout_background.dart';
+import 'package:yamt/features/diary/presentation/controllers/diary_dashboard_edit_controller.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_dashboard_layout_controller.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_keys.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_tile.dart';
@@ -50,6 +51,9 @@ class DiaryDashboardTileBody extends ConsumerWidget {
     );
     // Only edit mode shows a tile with nothing to show: by its name.
     if (!(tile.available?.call(ref, day) ?? true)) {
+      if (!ref.watch(diaryDashboardEditControllerProvider)) {
+        return const SizedBox.shrink();
+      }
       return DecoratedBox(
         key: key,
         decoration: card,
