@@ -92,7 +92,7 @@ class DiaryDashboardTileBody extends ConsumerWidget {
         // A stacked tile leaves room for the stack's dots.
         padding: const EdgeInsets.all(AppDashboard.tilePadding).copyWith(
           bottom: stacked
-              ? AppDashboard.tilePadding + AppDashboard.stackDotRoom
+              ? AppDashboard.tilePadding + AppDashboard.stackDotPadding
               : null,
         ),
         child: SizedBox.expand(child: content),
