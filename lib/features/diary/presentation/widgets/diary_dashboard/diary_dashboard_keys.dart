@@ -26,6 +26,12 @@ abstract final class DiaryDashboardKeys {
   /// The menu button of tile [id] in edit mode.
   static Key menu(String id) => Key('diary_dashboard_menu_$id');
 
+  /// The hide button of tile [id] in edit mode.
+  static Key hideTile(String id) => Key('diary_dashboard_hide_$id');
+
+  /// The settings button of tile [id] in edit mode.
+  static Key settings(String id) => Key('diary_dashboard_settings_$id');
+
   /// The resize handle of tile [id] in edit mode.
   static Key resize(String id) => Key('diary_dashboard_resize_$id');
 

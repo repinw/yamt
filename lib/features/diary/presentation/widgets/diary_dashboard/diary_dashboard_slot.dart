@@ -14,8 +14,8 @@ import 'package:yamt/l10n/app_localizations.dart';
 typedef DiaryDashboardPointerCallback = void Function(Offset global);
 
 /// One tile in the dashboard with its gestures: a long press enters edit
-/// mode and drags; in edit mode a short hold drags, a tap opens the menu and
-/// the corner handle resizes.
+/// mode and drags; in edit mode a short hold drags and the corners hold the
+/// buttons to hide the tile, swap its view, open its settings and resize.
 class DiaryDashboardSlot extends StatelessWidget {
   /// Creates the slot of [tile].
   const new({
@@ -31,7 +31,9 @@ class DiaryDashboardSlot extends StatelessWidget {
     required this.onResizeStart,
     required this.onResizeUpdate,
     required this.onResizeEnd,
-    required this.onMenu,
+    required this.onHide,
+    required this.onStyle,
+    required this.onSettings,
     super.key,
   });
 
@@ -71,8 +73,15 @@ class DiaryDashboardSlot extends StatelessWidget {
   /// The finger left the resize handle, or the system cancelled it.
   final VoidCallback onResizeEnd;
 
-  /// The tile menu should open.
-  final VoidCallback onMenu;
+  /// The tile should hide.
+  final VoidCallback onHide;
+
+  /// The menu that swaps the tile's view should open; null when the tile
+  /// has one view at one size.
+  final VoidCallback? onStyle;
+
+  /// The tile's own settings should open; null when it has none.
+  final VoidCallback? onSettings;
 
   @override
   Widget build(BuildContext context) {
@@ -91,16 +100,10 @@ class DiaryDashboardSlot extends StatelessWidget {
         LongPressGestureRecognizer: _dragGesture<LongPressGestureRecognizer>(
           LongPressGestureRecognizer.new,
         ),
-        if (editing) ...{
+        if (editing)
           _QuickHoldRecognizer: _dragGesture<_QuickHoldRecognizer>(
             _QuickHoldRecognizer.new,
           ),
-          TapGestureRecognizer:
-              GestureRecognizerFactoryWithHandlers<TapGestureRecognizer>(
-                TapGestureRecognizer.new,
-                (r) => r.onTap = onMenu,
-              ),
-        },
       },
       child: switch ((lifted, editing)) {
         (true, _) => _Gap(height: placement.size.isWide ? liftedHeight : null),
@@ -108,7 +111,9 @@ class DiaryDashboardSlot extends StatelessWidget {
         (false, true) => _EditChrome(
           tile: tile,
           wide: placement.size.isWide,
-          onMenu: onMenu,
+          onHide: onHide,
+          onStyle: onStyle,
+          onSettings: onSettings,
           onResizeStart: onResizeStart,
           onResizeUpdate: onResizeUpdate,
           onResizeEnd: onResizeEnd,
@@ -163,13 +168,15 @@ class _Gap extends StatelessWidget {
   }
 }
 
-/// The outline, the menu button and the resize handle of a tile in edit
-/// mode, over the tile.
+/// The outline and the corner buttons of a tile in edit mode, over the
+/// tile: hide, swap the view, settings and the resize handle.
 class _EditChrome extends StatelessWidget {
   const new({
     required this.tile,
     required this.wide,
-    required this.onMenu,
+    required this.onHide,
+    required this.onStyle,
+    required this.onSettings,
     required this.onResizeStart,
     required this.onResizeUpdate,
     required this.onResizeEnd,
@@ -178,7 +185,9 @@ class _EditChrome extends StatelessWidget {
 
   final DiaryDashboardTile tile;
   final bool wide;
-  final VoidCallback onMenu;
+  final VoidCallback onHide;
+  final VoidCallback? onStyle;
+  final VoidCallback? onSettings;
   final VoidCallback onResizeStart;
   final DiaryDashboardPointerCallback onResizeUpdate;
   final VoidCallback onResizeEnd;
@@ -207,14 +216,38 @@ class _EditChrome extends StatelessWidget {
         ),
         PositionedDirectional(
           top: 0,
-          end: 0,
+          start: 0,
           child: _EditButton(
-            key: DiaryDashboardKeys.menu(tile.id),
-            icon: Icons.more_horiz_rounded,
-            tooltip: l10n.diaryDashboardTileMenu,
-            onTap: onMenu,
+            key: DiaryDashboardKeys.hideTile(tile.id),
+            icon: Icons.visibility_off_rounded,
+            tooltip: l10n.diaryDashboardHideTile,
+            alignment: AlignmentDirectional.topStart,
+            onTap: onHide,
           ),
         ),
+        if (onStyle != null)
+          PositionedDirectional(
+            top: 0,
+            end: 0,
+            child: _EditButton(
+              key: DiaryDashboardKeys.menu(tile.id),
+              icon: Icons.swap_horiz_rounded,
+              tooltip: l10n.diaryDashboardModesLabel,
+              onTap: onStyle,
+            ),
+          ),
+        if (onSettings != null)
+          PositionedDirectional(
+            bottom: 0,
+            start: 0,
+            child: _EditButton(
+              key: DiaryDashboardKeys.settings(tile.id),
+              icon: Icons.tune_rounded,
+              tooltip: l10n.homeSettings,
+              alignment: AlignmentDirectional.bottomStart,
+              onTap: onSettings,
+            ),
+          ),
         if (tile.sizes.length > 1)
           PositionedDirectional(
             bottom: 0,
