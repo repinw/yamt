@@ -17,6 +17,10 @@ import 'package:yamt/core/widgets/home_nav_label_sizes.dart';
 /// as a lime button with a plus and the action's word under it, so the button
 /// keeps its size for every word.
 ///
+/// The bar's own box ends at the top edge of the capsule and the button and
+/// is solid below it. The soft fade into the page is painted above that box,
+/// outside it, so the box height is the space a page has to leave free.
+///
 /// The four tab words share one size: the largest at which every word fits
 /// its tab with [AppGraphit.navWordGap] on each side, never above the scaled
 /// label size. The action word fits its button the same way and is never
@@ -76,10 +80,18 @@ class HomeBottomNavBar extends StatelessWidget {
         ),
       ),
     );
-    // The fade is only to look at: taps in it reach the page.
+    // The bar paints its page background solid, so nothing of the page shows
+    // beside or between the capsule and the button. Only the fade above the
+    // bar's top edge is soft; it is to look at, taps in it reach the page.
     return Stack(
+      clipBehavior: Clip.none,
       children: [
-        Positioned.fill(
+        Positioned.fill(child: ColoredBox(color: colors.paper)),
+        Positioned(
+          left: 0,
+          right: 0,
+          top: -AppGraphit.navBarFade,
+          height: AppGraphit.navBarFade,
           child: IgnorePointer(
             child: DecoratedBox(
               decoration: BoxDecoration(
@@ -87,7 +99,6 @@ class HomeBottomNavBar extends StatelessWidget {
                   begin: Alignment.bottomCenter,
                   end: Alignment.topCenter,
                   colors: [colors.paper, colors.paper.withValues(alpha: 0)],
-                  stops: const [0.5, 1],
                 ),
               ),
             ),
@@ -96,11 +107,10 @@ class HomeBottomNavBar extends StatelessWidget {
         SafeArea(
           top: false,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.md,
-              AppGraphit.navBarFade,
-              AppSpacing.md,
-              AppGraphit.navBarBottomMargin,
+            padding: const EdgeInsets.only(
+              left: AppSpacing.md,
+              right: AppSpacing.md,
+              bottom: AppGraphit.navBarBottomMargin,
             ),
             child: ConstrainedBox(
               constraints: const BoxConstraints(
