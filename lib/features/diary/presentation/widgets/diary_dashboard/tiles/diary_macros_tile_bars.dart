@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/constants/app_budget_card_constants.dart';
 import 'package:yamt/core/constants/app_dashboard_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_tiles.dart';
@@ -42,6 +43,22 @@ class DiaryMacrosBarsLayout extends StatelessWidget {
         // room.
         final nameWidth = diaryMacroNameWidth(context, names);
         final valueWidth = diaryMacroValueWidth(context, macros);
+        // A low row has no room for the whole line: the bar gives up the air
+        // around it and the texts take the height that is left.
+        final textHeight =
+            sideBySide &&
+                constraints.maxHeight <
+                    MediaQuery.textScalerOf(context)
+                            .scale(AppDashboard.macroBarTextHeight) +
+                        AppSpacing.xxs +
+                        AppBudgetCard.macroLine
+            ? math.max<double>(
+                0,
+                constraints.maxHeight -
+                    AppSpacing.xxs -
+                    AppDashboard.macroBarLowLine,
+              )
+            : null;
         final bars = [
           for (final (index, macro) in macros.indexed)
             _Bar(
@@ -50,6 +67,7 @@ class DiaryMacrosBarsLayout extends StatelessWidget {
               nameMinWidth: nameWidth,
               nameMaxWidth: width * AppDashboard.macroNameShare,
               valueWidth: valueWidth,
+              textHeight: textHeight,
             ),
         ];
 
@@ -85,6 +103,7 @@ class _Bar extends StatelessWidget {
     required this.nameMinWidth,
     required this.nameMaxWidth,
     required this.valueWidth,
+    required this.textHeight,
   });
 
   final DiaryMacroTileView macro;
@@ -99,37 +118,59 @@ class _Bar extends StatelessWidget {
   /// The shared size of the grams.
   final double? valueWidth;
 
+  /// Height of the row of name and grams in a low row, where the line below
+  /// it is cut down to its bar; null where both have their full height.
+  final double? textHeight;
+
   @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: AppSpacing.xxs,
-    children: [
-      Row(
-        spacing: AppSpacing.xs,
-        children: [
-          ConstrainedBox(
-            constraints: BoxConstraints(
-              minWidth: math.min(nameMinWidth, nameMaxWidth),
-              maxWidth: nameMaxWidth,
-            ),
-            child: DiaryMacroName(
-              name,
-              label: macro.label,
-              color: macro.labelColor,
+  Widget build(BuildContext context) {
+    final text = Row(
+      spacing: AppSpacing.xs,
+      children: [
+        ConstrainedBox(
+          constraints: BoxConstraints(
+            minWidth: math.min(nameMinWidth, nameMaxWidth),
+            maxWidth: nameMaxWidth,
+          ),
+          child: DiaryMacroName(
+            name,
+            label: macro.label,
+            color: macro.labelColor,
+          ),
+        ),
+        Expanded(child: DiaryMacroValue(macro, sharedWidth: valueWidth)),
+      ],
+    );
+    final line = DiaryBudgetLine(
+      eaten: macro.eaten,
+      planned: macro.planned,
+      target: macro.target,
+      scaleKcal: macro.scale,
+      compact: true,
+      eatenColor: macro.eatenColor,
+    );
+    final height = textHeight;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.xxs,
+      children: [
+        if (height == null) ...[
+          text,
+          line,
+        ] else ...[
+          SizedBox(height: height, child: text),
+          SizedBox(
+            height: AppDashboard.macroBarLowLine,
+            child: ClipRect(
+              child: OverflowBox(
+                maxHeight: AppBudgetCard.macroLine,
+                child: line,
+              ),
             ),
           ),
-          Expanded(child: DiaryMacroValue(macro, sharedWidth: valueWidth)),
         ],
-      ),
-      DiaryBudgetLine(
-        eaten: macro.eaten,
-        planned: macro.planned,
-        target: macro.target,
-        scaleKcal: macro.scale,
-        compact: true,
-        eatenColor: macro.eatenColor,
-      ),
-    ],
-  );
+      ],
+    );
+  }
 }

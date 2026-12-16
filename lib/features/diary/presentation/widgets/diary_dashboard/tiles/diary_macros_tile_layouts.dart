@@ -149,6 +149,11 @@ class _NumbersLayout extends StatelessWidget {
                     color: macro.valueColor,
                     alignment: AlignmentDirectional.bottomStart,
                   ),
+                  // A full-width tile may sit in a low row: the number shrinks
+                  // to keep the name below it.
+                  numberMinHeight: size.columns == DiaryTileSize.s4x1.columns
+                      ? AppDashboard.lowNumberMinHeight
+                      : AppDashboard.numberMinHeight,
                   captions: [
                     DiaryTileCaption(
                       names[index],

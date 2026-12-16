@@ -12,6 +12,7 @@ class DiaryTileNumberBody extends StatelessWidget {
     required this.number,
     this.captions = const [],
     this.captionBeside = false,
+    this.numberMinHeight = AppDashboard.numberMinHeight,
     super.key,
   });
 
@@ -25,13 +26,17 @@ class DiaryTileNumberBody extends StatelessWidget {
   /// there is below it: the tile is one row high.
   final bool captionBeside;
 
+  /// Least height the number keeps before a caption shows below it; a row
+  /// too low for the usual one lets the number shrink to keep its caption.
+  final double numberMinHeight;
+
   @override
   Widget build(BuildContext context) {
     final lineHeight = MediaQuery.textScalerOf(context)
         .scale(AppDashboard.captionLineHeight);
     return LayoutBuilder(
       builder: (context, constraints) {
-        final room = constraints.maxHeight - AppDashboard.numberMinHeight;
+        final room = constraints.maxHeight - numberMinHeight;
         final fitting = room <= 0
             ? 0
             : (room / lineHeight).floor().clamp(0, captions.length);

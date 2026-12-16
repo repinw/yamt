@@ -61,15 +61,15 @@ class _StyleView extends ConsumerWidget {
                 bottom: false,
                 child: Center(
                   child: IgnorePointer(
-                    child: switch (placement.size.rows) {
-                      final rows? => AnimatedContainer(
+                    child: switch (placement.size.isWide) {
+                      false => AnimatedContainer(
                         duration: AppDashboard.reflow,
                         curve: Curves.easeOutCubic,
                         width: metrics.width(placement.size.columns),
-                        height: metrics.height(rows),
+                        height: metrics.heightOf(placement.size),
                         child: body,
                       ),
-                      null => Padding(
+                      true => Padding(
                         padding: const EdgeInsets.all(AppSpacing.md),
                         child: body,
                       ),
