@@ -6,7 +6,7 @@ import 'package:yamt/core/widgets/app_sheet.dart';
 import 'acceptance_harness.dart';
 import 'plan_days_support.dart';
 
-// Source: K16-K18 and K28 in lib/features/inventory/CRITERIA.md (#942).
+// Source: K29-K31 and K41 in lib/features/inventory/CRITERIA.md (#942).
 void main() {
   Future<VorratAcceptance> openHafer(WidgetTester tester) async {
     final item = haferflocken();
@@ -20,7 +20,7 @@ void main() {
     return app;
   }
 
-  testWidgets('K16: the plan button has a part "Planen" and an arrow', (
+  testWidgets('K29: the plan button has a part "Planen" and an arrow', (
     tester,
   ) async {
     await openHafer(tester);
@@ -33,7 +33,7 @@ void main() {
     expect(planArrow, findsOneWidget, reason: 'an arrow beside "Planen"');
   });
 
-  testWidgets('K17: "Planen" plans today, Mittagessen, 60 g at once', (
+  testWidgets('K30: "Planen" plans today, Mittagessen, 60 g at once', (
     tester,
   ) async {
     final app = await openHafer(tester);
@@ -63,7 +63,7 @@ void main() {
     );
   });
 
-  testWidgets('K18: the arrow opens "Für welche Tage?" with the food name', (
+  testWidgets('K31: the arrow opens "Für welche Tage?" with the food name', (
     tester,
   ) async {
     await openHafer(tester);
@@ -91,7 +91,7 @@ void main() {
     );
   });
 
-  testWidgets('K18: the sheet is the standard sheet: handle, X, fixed button', (
+  testWidgets('K31: the sheet is the standard sheet: handle, X, fixed button', (
     tester,
   ) async {
     await openHafer(tester);
@@ -125,7 +125,7 @@ void main() {
     expect(find.textContaining('60'), findsWidgets);
   }
 
-  testWidgets('K18: the X closes the sheet, nothing is planned', (
+  testWidgets('K31: the X closes the sheet, nothing is planned', (
     tester,
   ) async {
     final app = await openHafer(tester);
@@ -137,7 +137,7 @@ void main() {
     await expectClosedWithoutPlan(tester, app);
   });
 
-  testWidgets('K18: a tap beside the sheet closes it, nothing is planned', (
+  testWidgets('K31: a tap beside the sheet closes it, nothing is planned', (
     tester,
   ) async {
     final app = await openHafer(tester);
@@ -149,7 +149,7 @@ void main() {
     await expectClosedWithoutPlan(tester, app);
   });
 
-  testWidgets('K18: system back closes the sheet, nothing is planned', (
+  testWidgets('K31: system back closes the sheet, nothing is planned', (
     tester,
   ) async {
     final app = await openHafer(tester);
@@ -161,7 +161,7 @@ void main() {
     await expectClosedWithoutPlan(tester, app);
   });
 
-  testWidgets('K18: dragging the sheet down closes it, nothing is planned', (
+  testWidgets('K31: dragging the sheet down closes it, nothing is planned', (
     tester,
   ) async {
     final app = await openHafer(tester);
@@ -173,7 +173,7 @@ void main() {
     await expectClosedWithoutPlan(tester, app);
   });
 
-  testWidgets('K28: the arrow part is as high as "Planen", edges flush', (
+  testWidgets('K41: the arrow part is as high as "Planen", edges flush', (
     tester,
   ) async {
     await openHafer(tester);
@@ -191,7 +191,7 @@ void main() {
     expect(arrowShape.bottom, closeTo(planShape.bottom, 0.5));
   });
 
-  testWidgets('K28: at text scale 2.0 both parts stay equally high, flush', (
+  testWidgets('K41: at text scale 2.0 both parts stay equally high, flush', (
     tester,
   ) async {
     tester.platformDispatcher.textScaleFactorTestValue = 2;

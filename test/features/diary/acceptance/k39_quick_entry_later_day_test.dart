@@ -10,7 +10,7 @@ import '../../calories/support/fake_calories_repositories.dart';
 import '../../calories/support/fake_planned_entry_repository.dart';
 import '../support/diary_quick_entry_test_support.dart';
 
-// Source: K26 in lib/features/inventory/CRITERIA.md (#942), for
+// Source: K39 in lib/features/inventory/CRITERIA.md (#942), for
 // the quick entry page of the diary. Today is Wednesday 2026-12-09, 12:30.
 void main() {
   const arrow = Key('eat_page_plan_days_button');
@@ -60,7 +60,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('K26: a later day at the top: no "Planen" part, no arrow', (
+  testWidgets('K39: a later day at the top: no "Planen" part, no arrow', (
     tester,
   ) async {
     await openPage(tester, loggedAt: DateTime(2026, 12, 11, 12, 30));

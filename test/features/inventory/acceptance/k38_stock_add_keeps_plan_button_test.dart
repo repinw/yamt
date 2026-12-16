@@ -10,10 +10,10 @@ import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../shoppinglist/support/fake_shopping_list_repository.dart';
 
-// Source: K25 in lib/features/inventory/CRITERIA.md (#942), the row "Vorrat
+// Source: K38 in lib/features/inventory/CRITERIA.md (#942), the row "Vorrat
 // aufgefüllt": no arrow, today's plan button stays.
 void main() {
-  testWidgets('K25: "Vorrat aufgefüllt" keeps its plan button, no arrow', (
+  testWidgets('K38: "Vorrat aufgefüllt" keeps its plan button, no arrow', (
     tester,
   ) async {
     final shopping = FakeShoppingListRepository();

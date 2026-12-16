@@ -6,7 +6,7 @@ import 'package:yamt/features/calories/domain/quick_calorie_entry.dart';
 import 'acceptance_harness.dart';
 import 'plan_days_support.dart';
 
-// Source: K29 and K30 in lib/features/inventory/CRITERIA.md (#942). Today is
+// Source: K42 and K43 in lib/features/inventory/CRITERIA.md (#942). Today is
 // Saturday 2026-12-12; the grid runs from today to 2026-12-25 (14 days).
 void main() {
   Future<void> openSheet(
@@ -68,7 +68,7 @@ void main() {
     description: 'a dot under a day',
   );
 
-  testWidgets('K29: the header reads "Nächste 14 Tage"', (tester) async {
+  testWidgets('K42: the header reads "Nächste 14 Tage"', (tester) async {
     await openSheet(tester);
 
     expect(find.text('Nächste 14 Tage'), findsOneWidget);
@@ -76,7 +76,7 @@ void main() {
     expect(find.textContaining('2 Wochen'), findsNothing);
   });
 
-  testWidgets('K29: the grid shows exactly the 14 days the header names', (
+  testWidgets('K42: the grid shows exactly the 14 days the header names', (
     tester,
   ) async {
     await openSheet(tester);
@@ -102,7 +102,7 @@ void main() {
     );
   });
 
-  testWidgets('K30: nothing picked: no day shows a filled circle', (
+  testWidgets('K43: nothing picked: no day shows a filled circle', (
     tester,
   ) async {
     await openSheet(tester);
@@ -114,7 +114,7 @@ void main() {
     );
   });
 
-  testWidgets('K30: today is marked in some way, unlike tomorrow', (
+  testWidgets('K43: today is marked in some way, unlike tomorrow', (
     tester,
   ) async {
     await openSheet(tester);
@@ -136,7 +136,7 @@ void main() {
     expect(look(12), isNot(look(13)), reason: 'today is marked as today');
   });
 
-  testWidgets('K30: picking today and 2026-12-14 fills exactly those two', (
+  testWidgets('K43: picking today and 2026-12-14 fills exactly those two', (
     tester,
   ) async {
     await openSheet(tester);
@@ -146,7 +146,7 @@ void main() {
     expect(filledDays(tester), {12, 14});
   });
 
-  testWidgets('K30: no dot and no legend, also on days that hold plans', (
+  testWidgets('K43: no dot and no legend, also on days that hold plans', (
     tester,
   ) async {
     await openSheet(tester, planned: [(2026, 12, 14), (2026, 12, 18)]);

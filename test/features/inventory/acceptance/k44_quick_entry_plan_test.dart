@@ -16,7 +16,7 @@ import '../../diary/support/diary_quick_entry_test_support.dart';
 import 'acceptance_harness.dart';
 import 'plan_days_support.dart';
 
-// Source: K25 (row quick entry) and K31 in lib/features/inventory/CRITERIA.md
+// Source: K38 (row quick entry) and K44 in lib/features/inventory/CRITERIA.md
 // (#942). Today is 2026-12-12, the top reads "Heute · Abendessen".
 void main() {
   late FakeCalorieLogRepository diary;
@@ -63,7 +63,7 @@ void main() {
   VoidCallback? onPressed(WidgetTester tester, Finder finder) =>
       tester.widget<ButtonStyleButton>(finder).onPressed;
 
-  testWidgets('K31: only "Planen", no arrow beside it', (tester) async {
+  testWidgets('K44: only "Planen", no arrow beside it', (tester) async {
     await openPage(tester);
 
     expect(planPart, findsOneWidget);
@@ -74,7 +74,7 @@ void main() {
     expect(planArrow, findsNothing);
   });
 
-  testWidgets('K31: empty calories: neither button can be tapped', (
+  testWidgets('K44: empty calories: neither button can be tapped', (
     tester,
   ) async {
     await openPage(tester);
@@ -87,7 +87,7 @@ void main() {
     expect(onPressed(tester, planPart), isNull, reason: '"Planen"');
   });
 
-  testWidgets('K31: 350 kcal: both buttons can be tapped', (tester) async {
+  testWidgets('K44: 350 kcal: both buttons can be tapped', (tester) async {
     await openPage(tester);
 
     await tester.enterText(
@@ -103,7 +103,7 @@ void main() {
     expect(onPressed(tester, planPart), isNotNull);
   });
 
-  testWidgets('K31: 350 kcal and "Planen" saves a plan at once', (
+  testWidgets('K44: 350 kcal and "Planen" saves a plan at once', (
     tester,
   ) async {
     await openPage(tester);
