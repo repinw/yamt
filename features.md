@@ -123,9 +123,10 @@ and feature description docs. This is product-facing; architecture rules stay in
 ## Diary
 
 - Daily diary page for meals, calorie balance, activity, and weight.
-- Steps from Health Connect or Apple Health, only to look at: a narrow card
-  under the daily budget shows the steps of the day and one slot per day of
-  the run week, which fill day by day. A tap on the card opens its menu
+- Steps from Health Connect or Apple Health, only to look at: a narrow tile
+  (by default under the week card) shows the steps of the day and one slot
+  per day of the run week, which fill day by day. "Einstellungen" in the
+  tile menu opens its menu
   with the "Schrittziel" (minus and plus in steps of 500, or 5.000, 7.500
   and 10.000 with one tap). With a goal the card names it, a line fills up
   to it, a full slot is the goal, the card shines in gold foil once the day
@@ -201,25 +202,31 @@ and feature description docs. This is product-facing; architecture rules stay in
   the day and meal plans it at once for that day and meal; it has no arrow
   for several days, and it stays disabled while the calories are empty. Accepting the plan makes it a normal
   quick entry; no Vorrat is taken.
-- Tile dashboard (#930): the top of a diary day is a grid of four columns.
-  Its tiles take sizes of 1×1, 2×1, 2×2, 4×1 or 4×2 cells, or the full
-  width at their own height (the daily budget card). A long press on a tile
-  enters edit mode for every day and keeps dragging the tile: it moves to
-  the cell of the tile under the finger, and the others slide aside. In
-  edit mode a short hold drags, a tap or the "⋯" corner button opens the
-  tile menu (display mode, size, "Ausblenden"), and the corner handle
-  resizes the tile to the closest size it offers. A dragged tile scrolls
-  the page at the top edge and above the home bar. The bar above the grid
-  shows once the first drag ends; it adds hidden tiles back at the end,
-  resets to the default layout and leaves with "Fertig". With every tile
-  hidden, a button leads back into edit mode. The layout is saved per user
-  on the device; a change that was not saved says so in a snack bar. A
-  tile that a later version adds shows after the tile before it in the
-  catalog, or starts hidden when it is not part of the default layout.
-  The default layout, before the user changes anything, shows only the
-  daily budget card; the weight, meals, kcal, macros, TDEE, day type and
-  overdue plans tiles start hidden and come back through "Kacheln
-  anordnen". A layout the user saved keeps its tiles.
+- Tile dashboard (#930, #1061): the top of a diary day is a grid of four
+  columns. The daily budget card, the week card, the steps card and the food
+  list are tiles like the others. Tiles take sizes of 1×1, 2×1, 2×2, 4×1 or
+  4×2 cells, or the full width at their own height (budget card, food list).
+  A long press on any tile starts edit mode for every day and selects the
+  tile: it gets a frame, and a menu floats over the dimmed tiles on the side
+  that faces the middle of the page. The menu shows the tile's name and its
+  actions: "Ansicht" (display mode and size), "Einstellungen" (the tile's own
+  settings and the switch "Hintergrund"), "Stapel erstellen" or "Zum Stapel",
+  and "Ausblenden". A tap on another tile selects it; holding and dragging
+  moves a tile, and the others slide aside; the page scrolls at the top edge
+  and above the edit bar. A small tile dropped under another small tile
+  stays there. The four frame corners resize the tile to the closest size it
+  offers. A stack holds tiles of one size: swipe sideways to change the
+  front tile, dots show the place, and each tile keeps its own view. In edit
+  mode a swipe does not turn the day, the edit bar with "Zurücksetzen" and
+  "Fertig" takes the place of the bottom navigation, a hint line says "Kachel
+  antippen für Optionen · halten zum Verschieben" until the first tap, and a
+  "+" tile after the last tile adds hidden tiles back. The back key ends edit
+  mode. The layout is saved per user on the device; a change that was not
+  saved says so in a snack bar. A tile that a later version adds shows after
+  the tile before it in the catalog, or starts hidden when it is not part of
+  the default layout. The default layout shows the budget card, the week
+  card, the steps card and the food list; the other tiles start hidden and
+  come back through the "+" tile. A layout the user saved keeps its tiles.
   While the "Offene Pläne" tile shows, the overdue plans line below the
   dashboard hides.
 - Daily budget card (#907), set in Geist: the kcal left as a big number
@@ -230,8 +237,8 @@ and feature description docs. This is product-facing; architecture rules stay in
   the hand or lying on the table), fine gold glitter sparkles slowly and
   faster while the phone moves, and a gold sheen follows the light. Open
   plans count here even when "Nach Plan" is off. Never on a pause day or a
-  day that does not count; Reduce Motion keeps the card still. A long press on
-  the card opens its menu "Tagesbudget" (#928) with the switch
+  day that does not count; Reduce Motion keeps the card still. The tile
+  menu's "Einstellungen" opens its menu "Tagesbudget" (#928) with the switch
   "Soll-Strich" (off by default, saved on the device). While it is on,
   today's kcal line gets a small triangle with a thin stroke where the day
   should be by now, and each meal heading shows its
@@ -371,7 +378,7 @@ and feature description docs. This is product-facing; architecture rules stay in
   show no weekly check-in and no budget details.
 - The week balance is a setting ("Wochenzielbalance") with three modes:
   "Aus", "Anzeigen" and "Mit Übertrag". It is saved per account, and every
-  account starts with "Anzeigen". Hold the week card to change it in a menu
+  account starts with "Anzeigen". Open "Einstellungen" in the week tile's menu to change it in a menu
   with a line for each mode, or tap the row "Wochenzielbalance" in the settings next to "Schritte im
   Tagebuch", which opens the same menu. Switching recomputes the whole running run.
   - "Aus" and "Anzeigen": every day has only its own goal. The budget
@@ -386,7 +393,7 @@ and feature description docs. This is product-facing; architecture rules stay in
     dropped. The budget, the macro targets, the widget, and the free kcal
     notices use the budget with the carryover. "Details" shows it as a chip
     ("2.200 − 125 aus der Woche") and a ledger row.
-- The week card sits between the tile dashboard and the steps card in the modes
+- The week card is a dashboard tile (after the budget card by default) in the modes
   "Anzeigen" and "Mit Übertrag", with no title and no total: one field for
   each day of the run that holds the shown day, named "Mo" to "So", with
   "Heute" in bold and the shown day framed. A finished day's field fills like
