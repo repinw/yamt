@@ -214,43 +214,40 @@ class _EditChrome extends StatelessWidget {
             ),
           ),
         ),
-        PositionedDirectional(
-          top: 0,
-          start: 0,
-          child: _EditButton(
-            key: DiaryDashboardKeys.hideTile(tile.id),
-            icon: Icons.visibility_off_rounded,
-            tooltip: l10n.diaryDashboardHideTile,
-            alignment: AlignmentDirectional.topStart,
-            size: AppDashboard.hideButtonSize,
-            iconSize: AppDashboard.hideButtonIcon,
-            inset: AppDashboard.hideButtonInset,
-            onTap: onHide,
+        // Big and in the middle, never tucked into the corners; they shrink
+        // together on a tile too small for them.
+        Positioned.fill(
+          child: Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _ActionButton(
+                    key: DiaryDashboardKeys.hideTile(tile.id),
+                    icon: Icons.visibility_off_rounded,
+                    tooltip: l10n.diaryDashboardHideTile,
+                    onTap: onHide,
+                  ),
+                  if (onStyle != null)
+                    _ActionButton(
+                      key: DiaryDashboardKeys.menu(tile.id),
+                      icon: Icons.swap_horiz_rounded,
+                      tooltip: l10n.diaryDashboardModesLabel,
+                      onTap: onStyle,
+                    ),
+                  if (onSettings != null)
+                    _ActionButton(
+                      key: DiaryDashboardKeys.settings(tile.id),
+                      icon: Icons.tune_rounded,
+                      tooltip: l10n.homeSettings,
+                      onTap: onSettings,
+                    ),
+                ],
+              ),
+            ),
           ),
         ),
-        if (onStyle != null)
-          PositionedDirectional(
-            top: 0,
-            end: 0,
-            child: _EditButton(
-              key: DiaryDashboardKeys.menu(tile.id),
-              icon: Icons.swap_horiz_rounded,
-              tooltip: l10n.diaryDashboardModesLabel,
-              onTap: onStyle,
-            ),
-          ),
-        if (onSettings != null)
-          PositionedDirectional(
-            bottom: 0,
-            start: 0,
-            child: _EditButton(
-              key: DiaryDashboardKeys.settings(tile.id),
-              icon: Icons.tune_rounded,
-              tooltip: l10n.homeSettings,
-              alignment: AlignmentDirectional.bottomStart,
-              onTap: onSettings,
-            ),
-          ),
         if (tile.sizes.length > 1)
           PositionedDirectional(
             bottom: 0,
@@ -281,7 +278,31 @@ class _EditChrome extends StatelessWidget {
   }
 }
 
-/// A round button in a corner of a tile in edit mode.
+/// A big round button in the middle of a tile in edit mode.
+class _ActionButton extends StatelessWidget {
+  const new({
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+    super.key,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => _EditButton(
+    icon: icon,
+    tooltip: tooltip,
+    alignment: AlignmentDirectional.center,
+    size: AppDashboard.actionButtonSize,
+    iconSize: AppDashboard.actionButtonIcon,
+    onTap: onTap,
+  );
+}
+
+/// A round button on a tile in edit mode, by default in a corner.
 class _EditButton extends StatelessWidget {
   const new({
     required this.icon,
@@ -289,14 +310,12 @@ class _EditButton extends StatelessWidget {
     this.alignment = AlignmentDirectional.topEnd,
     this.size = AppDashboard.editButtonSize,
     this.iconSize = AppDashboard.editButtonIcon,
-    this.inset = 0,
     this.onTap,
     super.key,
   });
 
   final double size;
   final double iconSize;
-  final double inset;
 
   final IconData icon;
   final String tooltip;
@@ -315,7 +334,7 @@ class _EditButton extends StatelessWidget {
         child: SizedBox.square(
           dimension: AppSizes.minTapTarget,
           child: Padding(
-            padding: EdgeInsets.all(inset),
+            padding: EdgeInsets.zero,
             child: Align(
               alignment: alignment,
               child: DecoratedBox(

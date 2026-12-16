@@ -72,14 +72,12 @@ abstract final class AppDashboard {
   /// covers little of the content. Their tap areas stay bigger.
   static const double editButtonSize = tileRadius;
 
-  /// Diameter of the hide button, the biggest of the edit buttons.
-  static const double hideButtonSize = 30;
+  /// Diameter of the action buttons in the middle of a tile in edit mode:
+  /// hide, swap the view, settings.
+  static const double actionButtonSize = 40;
 
-  /// Icon size inside the hide button.
-  static const double hideButtonIcon = 18;
-
-  /// Distance of the hide button from the tile's corner.
-  static const double hideButtonInset = 4;
+  /// Icon size inside the action buttons.
+  static const double actionButtonIcon = 22;
 
   /// Icon size inside the edit buttons.
   static const double editButtonIcon = 12;
