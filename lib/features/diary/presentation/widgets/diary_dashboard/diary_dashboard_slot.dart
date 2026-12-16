@@ -222,6 +222,9 @@ class _EditChrome extends StatelessWidget {
             icon: Icons.visibility_off_rounded,
             tooltip: l10n.diaryDashboardHideTile,
             alignment: AlignmentDirectional.topStart,
+            size: AppDashboard.hideButtonSize,
+            iconSize: AppDashboard.hideButtonIcon,
+            inset: AppDashboard.hideButtonInset,
             onTap: onHide,
           ),
         ),
@@ -284,9 +287,16 @@ class _EditButton extends StatelessWidget {
     required this.icon,
     required this.tooltip,
     this.alignment = AlignmentDirectional.topEnd,
+    this.size = AppDashboard.editButtonSize,
+    this.iconSize = AppDashboard.editButtonIcon,
+    this.inset = 0,
     this.onTap,
     super.key,
   });
+
+  final double size;
+  final double iconSize;
+  final double inset;
 
   final IconData icon;
   final String tooltip;
@@ -304,19 +314,18 @@ class _EditButton extends StatelessWidget {
         onTap: onTap,
         child: SizedBox.square(
           dimension: AppSizes.minTapTarget,
-          child: Align(
-            alignment: alignment,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: colors.ink,
-                shape: BoxShape.circle,
-              ),
-              child: SizedBox.square(
-                dimension: AppDashboard.editButtonSize,
-                child: Icon(
-                  icon,
-                  size: AppDashboard.editButtonIcon,
-                  color: colors.paper,
+          child: Padding(
+            padding: EdgeInsets.all(inset),
+            child: Align(
+              alignment: alignment,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: colors.ink,
+                  shape: BoxShape.circle,
+                ),
+                child: SizedBox.square(
+                  dimension: size,
+                  child: Icon(icon, size: iconSize, color: colors.paper),
                 ),
               ),
             ),
