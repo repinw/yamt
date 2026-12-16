@@ -1964,7 +1964,13 @@ Source: User 2026-12-15/16 ("schritte und wochenbilanz haben die gleiche größe
 | Schritte          | 4×1 only        |
 So "Wochenzielbalance" and "Schritte" can lie on one stack (D20), also with every other tile that offers 4×1.
 No tile offers 3×1.
-A grid row is lower than a cell is wide (0.8 of a cell's width in the prototype). Whether that holds for all tiles or only for full-width rows is open (D-Q1).
+Changed 2026-12-16: the lower row holds only for a row that a 4×1 tile fills (was open as D-Q1). Source: Proposal 2026-12-16 (orchestrator decision, reversible; user may object). Reason: with the lower row on all tiles, the macros tile "Zahlen" 2×1 lost its letters E, K and F on narrow phones (grid 288–328 dp wide).
+| A grid row holding …                         | Row height                            |
+| -------------------------------------------- | ------------------------------------- |
+| a 4×1 tile (also a 4×1 stack)                | 0.8 of a cell's width                 |
+| 1×1 or 2×1 tiles                             | one cell's width (square), as before  |
+| part of a 2×2 or 4×2 tile                    | one cell's width (square), as before  |
+Example: on a 288 dp wide grid, "Makros" 2×1 in view "Zahlen" shows E, K and F with their grams, as before this feature.
 When the week card or the steps card needs more height than its 4×1 place, it is scaled down to fit inside it, never cut off.
 Phone only: whether the week strip and the steps card read well at this height.
 
@@ -1976,6 +1982,24 @@ Example: 900 kcal left, view "Zahl".
 | Kalorien 4×1, "Zahl" | "900" with "kcal übrig" beside it, one line |
 | Kalorien 2×1, "Zahl" | "900" without a caption                     |
 Not: a caption cut off with "…" beside the number on a half-width tile.
+Phone only: large text sizes.
+
+#### D29 – Macros "Balken" at 4×1 draws its bars without overlap in the lower row
+Source: Proposal 2026-12-16 (orchestrator decision, reversible; user may object); D25 (the lower 4×1 row).
+Given: "Makros" at 4×1 in view "Balken", on a grid 288 dp wide or wider.
+Then: it shows the three bars with their names and grams, as before this feature, only lower.
+Not: a bar, a name or a gram number overlaps another or is cut off.
+Phone only: large text sizes.
+
+#### D30 – Macros "Zahlen" and Mahlzeiten "Liste" at 4×1 keep their content in the lower row
+Source: Proposal 2026-12-16 (orchestrator decision, reversible; user may object); D25 (the lower 4×1 row).
+Given: a grid 288 dp wide or wider.
+| Tile at 4×1                | Shows, as before this feature, only lower           |
+| -------------------------- | --------------------------------------------------- |
+| "Makros", view "Zahlen"    | the letters E, K and F, each with its grams         |
+| "Mahlzeiten", view "Liste" | each meal's name with its kcal number, readable     |
+Not: a letter, a name or a number is dropped or cut off.
+No earlier criterion in this file fixes what these tiles show; "as before this feature" means the content master showed at 4×1.
 Phone only: large text sizes.
 
 **Group: the tiles' own settings**
@@ -2004,9 +2028,9 @@ Then: edit mode ends as with "Fertig" (D6); the app stays open on the diary.
 
 Open questions for the user (#1061):
 
-- **D-Q1** (D25): Die Zeilenhöhe ist jetzt niedriger als eine Zelle breit
-  (0,8). Gilt das für alle Kacheln (auch 1×1, 2×1, 2×2) oder nur für die
-  Streifen über die ganze Breite? The prototype: all tiles.
+- **D-Q1** (D25): Closed 2026-12-16: only rows that a 4×1 tile fills are
+  lower; all other rows keep the square height (D25). Source: Proposal
+  2026-12-16 (orchestrator decision, reversible; user may object).
 - **D-Q2** (D19, K3, K4): Du blendest die Wochenkachel aus und stellst
   danach in den Einstellungen „Anzeigen" ein. Kommt die Kachel von selbst
   zurück, oder bleibt sie weg, bis du sie über „+" holst? The same for
