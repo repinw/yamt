@@ -3284,6 +3284,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diaryDashboardHideTile => 'Hide';
 
   @override
+  String get diaryDashboardStackCreate => 'Create stack';
+
+  @override
+  String get diaryDashboardStackAdd => 'Add to stack';
+
+  @override
   String get diaryDashboardModesLabel => 'View';
 
   @override

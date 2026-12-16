@@ -5494,6 +5494,18 @@ abstract class AppLocalizations {
   /// **'Hide'**
   String get diaryDashboardHideTile;
 
+  /// Menu action of a selected diary dashboard tile in edit mode. Lays a second tile on top of this one so the user can swipe between them.
+  ///
+  /// In en, this message translates to:
+  /// **'Create stack'**
+  String get diaryDashboardStackCreate;
+
+  /// Same menu action as diaryDashboardStackCreate, shown when the tile already is a stack. Adds one more tile to it.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to stack'**
+  String get diaryDashboardStackAdd;
+
   /// No description provided for @diaryDashboardModesLabel.
   ///
   /// In en, this message translates to:

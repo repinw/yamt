@@ -81,6 +81,7 @@ class DiaryTilePlacement {
     required this.size,
     required this.mode,
     this.column,
+    this.stack = const [],
   });
 
   /// The default placement of [spec].
@@ -112,6 +113,10 @@ class DiaryTilePlacement {
   /// can stand one under the other.
   final int? column;
 
+  /// Ids of the tiles that lie on this one as a stack, in order. The user
+  /// swipes between this tile and them; they take this tile's size.
+  final List<String> stack;
+
   /// Copies the placement with a new size or mode.
   DiaryTilePlacement copyWith({DiaryTileSize? size, String? mode}) =>
       DiaryTilePlacement(
@@ -119,11 +124,26 @@ class DiaryTilePlacement {
         size: size ?? this.size,
         mode: mode ?? this.mode,
         column: column,
+        stack: stack,
       );
 
   /// Copies the placement to [column]; null frees it again.
-  DiaryTilePlacement atColumn(int? column) =>
-      DiaryTilePlacement(id: id, size: size, mode: mode, column: column);
+  DiaryTilePlacement atColumn(int? column) => DiaryTilePlacement(
+    id: id,
+    size: size,
+    mode: mode,
+    column: column,
+    stack: stack,
+  );
+
+  /// Copies the placement with the tiles of [stack] on it.
+  DiaryTilePlacement withStack(List<String> stack) => DiaryTilePlacement(
+    id: id,
+    size: size,
+    mode: mode,
+    column: column,
+    stack: List.unmodifiable(stack),
+  );
 
   @override
   bool operator ==(Object other) =>
@@ -131,10 +151,17 @@ class DiaryTilePlacement {
       other.id == id &&
       other.size == size &&
       other.mode == mode &&
-      other.column == column;
+      other.column == column &&
+      const ListEquality<String>().equals(other.stack, stack);
 
   @override
-  int get hashCode => Object.hash(id, size, mode, column);
+  int get hashCode => Object.hash(
+    id,
+    size,
+    mode,
+    column,
+    const ListEquality<String>().hash(stack),
+  );
 }
 
 /// The user's arrangement of the diary dashboard: the shown tiles in order
@@ -174,20 +201,35 @@ class DiaryDashboardLayout {
     for (final tile in tiles) {
       final spec = specs[tile.id];
       if (spec == null || shown.any((t) => t.id == tile.id)) continue;
+      final size = spec.sizes.contains(tile.size)
+          ? tile.size
+          : spec.defaultSize;
       shown.add(
-        tile.copyWith(
-          size: spec.sizes.contains(tile.size) ? null : spec.defaultSize,
-          mode: spec.modes.contains(tile.mode) ? null : spec.defaultMode,
-        ),
+        tile
+            .copyWith(
+              size: size,
+              mode: spec.modes.contains(tile.mode) ? null : spec.defaultMode,
+            )
+            .withStack([
+              for (final id in tile.stack.toSet())
+                if (specs[id]?.sizes.contains(size) ?? false) id,
+            ]),
       );
     }
+    final stacked = {for (final tile in shown) ...tile.stack};
+    shown.removeWhere((t) => stacked.contains(t.id));
     final hiddenIds = [
       for (final id in hidden.toSet())
-        if (specs.containsKey(id) && !shown.any((t) => t.id == id)) id,
+        if (specs.containsKey(id) &&
+            !stacked.contains(id) &&
+            !shown.any((t) => t.id == id))
+          id,
     ];
     for (final (index, spec) in catalog.indexed) {
       final known =
-          shown.any((t) => t.id == spec.id) || hiddenIds.contains(spec.id);
+          shown.any((t) => t.id == spec.id) ||
+          stacked.contains(spec.id) ||
+          hiddenIds.contains(spec.id);
       if (known) continue;
       if (!spec.visibleByDefault) {
         hiddenIds.add(spec.id);
@@ -229,9 +271,35 @@ class DiaryDashboardLayout {
         hidden: hidden,
       );
 
-  /// Hides tile [id].
+  /// Hides tile [id], with the tiles stacked on it.
   DiaryDashboardLayout hide(String id) => DiaryDashboardLayout(
     tiles: List.unmodifiable(tiles.where((t) => t.id != id)),
+    hidden: List.unmodifiable({
+      ...hidden,
+      id,
+      ...?tiles.where((t) => t.id == id).firstOrNull?.stack,
+    }),
+  );
+
+  /// Lays the hidden tile [id] on the shown tile [host] as the last of its
+  /// stack.
+  DiaryDashboardLayout stackOn(String host, String id) => DiaryDashboardLayout(
+    tiles: List.unmodifiable([
+      for (final t in tiles)
+        if (t.id == host) t.withStack([...t.stack, id]) else t,
+    ]),
+    hidden: List.unmodifiable(hidden.where((h) => h != id)),
+  );
+
+  /// Takes tile [id] off the stack of the shown tile [host] and hides it.
+  DiaryDashboardLayout unstack(String host, String id) => DiaryDashboardLayout(
+    tiles: List.unmodifiable([
+      for (final t in tiles)
+        if (t.id == host)
+          t.withStack(t.stack.where((s) => s != id).toList())
+        else
+          t,
+    ]),
     hidden: List.unmodifiable({...hidden, id}),
   );
 

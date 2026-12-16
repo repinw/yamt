@@ -23,6 +23,8 @@ class DiaryDashboardTileActions extends StatelessWidget {
     required this.below,
     required this.onStyle,
     required this.onSettings,
+    required this.onStack,
+    required this.stackLabel,
     required this.onHide,
     super.key,
   });
@@ -50,6 +52,13 @@ class DiaryDashboardTileActions extends StatelessWidget {
 
   /// Opens the tile's own settings; null when it has none.
   final VoidCallback? onSettings;
+
+  /// Opens the list of tiles to lay on this one; null when the tile cannot
+  /// carry a stack.
+  final VoidCallback? onStack;
+
+  /// Label of the stack action.
+  final String stackLabel;
 
   /// Hides the tile.
   final VoidCallback onHide;
@@ -128,6 +137,12 @@ class DiaryDashboardTileActions extends StatelessWidget {
                               icon: Icons.settings_outlined,
                               label: l10n.homeSettings,
                               onTap: onSettings!,
+                            ),
+                          if (onStack != null)
+                            _Action(
+                              icon: Icons.add_box_outlined,
+                              label: stackLabel,
+                              onTap: onStack!,
                             ),
                           _Action(
                             key: DiaryDashboardKeys.hideTile(tile.id),

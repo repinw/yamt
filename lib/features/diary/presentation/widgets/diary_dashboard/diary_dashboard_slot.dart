@@ -4,6 +4,7 @@ import 'package:yamt/core/constants/app_dashboard_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_layout.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_keys.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_stack.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_tile.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_tile_body.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_tile_grips.dart';
@@ -30,6 +31,8 @@ class DiaryDashboardSlot extends StatelessWidget {
     required this.onDragUpdate,
     required this.onDragEnd,
     required this.onSelect,
+    this.stack = const [],
+    this.onStackPage,
     super.key,
   });
 
@@ -69,12 +72,42 @@ class DiaryDashboardSlot extends StatelessWidget {
   /// The tile was tapped in edit mode.
   final VoidCallback onSelect;
 
+  /// The tiles stacked on this one; the user swipes between them.
+  final List<DiaryDashboardTile> stack;
+
+  /// The user swiped the stack to the tile at this index; 0 is [tile].
+  final ValueChanged<int>? onStackPage;
+
   @override
   Widget build(BuildContext context) {
-    final body = IgnorePointer(
-      ignoring: editing,
-      child: DiaryDashboardTileBody(tile: tile, placement: placement, day: day),
-    );
+    Widget page(DiaryDashboardTile tile, DiaryTilePlacement placement) =>
+        IgnorePointer(
+          ignoring: editing,
+          child: DiaryDashboardTileBody(
+            tile: tile,
+            placement: placement,
+            day: day,
+          ),
+        );
+    // Edit mode ignores what is inside a tile, but a stack still swipes.
+    final body = stack.isEmpty
+        ? page(tile, placement)
+        : DiaryDashboardStack(
+            key: ValueKey(stack.length),
+            onPage: (index) => onStackPage?.call(index),
+            pages: [
+              page(tile, placement),
+              for (final stacked in stack)
+                page(
+                  stacked,
+                  DiaryTilePlacement(
+                    id: stacked.id,
+                    size: placement.size,
+                    mode: stacked.spec.defaultMode,
+                  ),
+                ),
+            ],
+          );
 
     // The detector stays while the tile is lifted: it carries the drag. It
     // takes the whole tile, also where the ignored body leaves gaps in edit
