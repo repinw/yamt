@@ -2,7 +2,6 @@
 // standard, the caption beside the number, and "Einstellungen" of the tiles.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yamt/features/diary/domain/diary_dashboard_layout.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_tiles.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_card_keys.dart';
 

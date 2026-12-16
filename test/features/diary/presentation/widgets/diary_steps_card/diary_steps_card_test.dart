@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -24,6 +26,14 @@ const _ready = HealthConnectionStatus(
   permissionState: HealthPermissionState.granted,
   historyAccess: HealthHistoryAccess.granted,
 );
+
+/// Opens the card's menu as "Einstellungen" of its tile menu does (D27).
+Future<void> openMenu(WidgetTester tester) async {
+  unawaited(
+    showDiaryStepsCardMenu(tester.element(find.byKey(DiaryStepsCard.cardKey))),
+  );
+  await tester.pumpAndSettle();
+}
 
 void main() {
   final today = DateTime(2026, 6, 15);
@@ -257,8 +267,7 @@ void main() {
     String menuGoal() =>
         tester.widget<Text>(find.byKey(DiaryStepsCardMenu.goalKey)).data!;
 
-    await tester.tap(find.byKey(DiaryStepsCard.cardKey));
-    await tester.pumpAndSettle();
+    await openMenu(tester);
     expect(menuGoal(), 'Kein Ziel');
     expect(
       tester
@@ -294,8 +303,7 @@ void main() {
   testWidgets('plus stops at the highest goal of the menu', (tester) async {
     await pumpCard(tester, goal: 49900);
 
-    await tester.tap(find.byKey(DiaryStepsCard.cardKey));
-    await tester.pumpAndSettle();
+    await openMenu(tester);
     await tester.tap(find.byKey(DiaryStepsCardMenu.moreKey));
     await tester.pumpAndSettle();
 
@@ -311,8 +319,7 @@ void main() {
   testWidgets('minus under one step removes the goal', (tester) async {
     await pumpCard(tester, goal: 500);
 
-    await tester.tap(find.byKey(DiaryStepsCard.cardKey));
-    await tester.pumpAndSettle();
+    await openMenu(tester);
     await tester.tap(find.byKey(DiaryStepsCardMenu.lessKey));
     await tester.pumpAndSettle();
 
@@ -324,8 +331,7 @@ void main() {
   ) async {
     await pumpCard(tester);
 
-    await tester.tap(find.byKey(DiaryStepsCard.cardKey));
-    await tester.pumpAndSettle();
+    await openMenu(tester);
     await tester.tap(find.byKey(DiaryStepsCardMenu.showSwitchKey));
     await tester.pumpAndSettle();
 

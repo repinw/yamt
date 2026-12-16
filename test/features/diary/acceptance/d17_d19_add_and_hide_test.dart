@@ -47,7 +47,7 @@ void main() {
         greaterThanOrEqualTo(slotRect(tester, DiaryTileIds.entries).bottom - 1),
       );
       expect(
-        find.descendant(of: plus, matching: find.byIcon(Icons.add)),
+        find.descendant(of: plus, matching: find.byIcon(Icons.add_rounded)),
         findsOneWidget,
         reason: 'a "+" in the middle',
       );

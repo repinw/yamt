@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_dashboard_constants.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
-import 'package:yamt/features/diary/domain/diary_dashboard_layout.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_tiles.dart';
 import 'package:yamt/features/diary/presentation/models/diary_kcal_tile_view.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_grid_block.dart';
@@ -107,7 +106,7 @@ void main() {
     for (final (size, mode, caption) in [
       (DiaryTileSize.s2x2, DiaryTileModes.ring, _view.ringCaption),
       (DiaryTileSize.s4x1, DiaryTileModes.ring, _view.ringCaption),
-      (DiaryTileSize.s2x1, DiaryTileModes.number, _view.caption),
+      (DiaryTileSize.s4x1, DiaryTileModes.number, _view.caption),
       (DiaryTileSize.s2x2, DiaryTileModes.bar, _view.caption),
     ]) {
       await _pump(tester, size, mode);
@@ -115,5 +114,19 @@ void main() {
       expect(find.text(caption), findsOneWidget, reason: '${size.name} $mode');
       expect(find.text(_l10n.caloriesUnitKcal), findsNothing);
     }
+  });
+
+  testWidgets('D26: Zahl 2×1 shows the number without a caption, 4×1 puts '
+      'the caption beside the number', (tester) async {
+    await _pump(tester, DiaryTileSize.s2x1, DiaryTileModes.number);
+    expect(find.text(_view.value), findsOneWidget);
+    expect(find.text(_view.caption), findsNothing);
+
+    await _pump(tester, DiaryTileSize.s4x1, DiaryTileModes.number);
+    final number = tester.getRect(find.text(_view.value));
+    final caption = tester.getRect(find.text(_view.caption));
+    expect(caption.left, greaterThanOrEqualTo(number.right));
+    expect(caption.top, lessThan(number.bottom));
+    expect(tester.takeException(), isNull);
   });
 }

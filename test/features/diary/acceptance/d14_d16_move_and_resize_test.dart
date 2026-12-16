@@ -72,7 +72,9 @@ void main() {
         hidden: const [DiaryTileIds.kcal],
       );
       await harness.pumpDiary(tester);
-      tester.view.physicalSize = const Size(1400, 1500);
+      // 560 x 1000: the held Schritte tile is on screen, away from the edges,
+      // and the page is longer.
+      tester.view.physicalSize = const Size(1400, 2500);
       await settle(tester);
       await holdTile(tester, DiaryTileIds.steps);
       final scrollable = find
@@ -86,11 +88,21 @@ void main() {
       final before = tester.state<ScrollableState>(scrollable).position.pixels;
 
       final rect = slotRect(tester, DiaryTileIds.steps);
-      final gesture = await tester.startGesture(rect.center);
-      await tester.pump(const Duration(milliseconds: 700));
       final bottom =
           tester.view.physicalSize.height / tester.view.devicePixelRatio;
-      for (final y in [rect.center.dy + 60, bottom - 24]) {
+      expect(rect.bottom, lessThan(bottom - 150), reason: 'tile is on screen');
+      final gesture = await tester.startGesture(rect.center);
+      await tester.pump(const Duration(milliseconds: 700));
+      // Control: a finger in the middle of the screen does not scroll.
+      for (final y in [rect.center.dy - 60, bottom / 2]) {
+        await gesture.moveTo(Offset(rect.center.dx, y));
+        await tester.pump(const Duration(milliseconds: 40));
+      }
+      await tester.pump(const Duration(seconds: 2));
+      final mid = tester.state<ScrollableState>(scrollable).position.pixels;
+      expect(mid, before, reason: 'a finger mid-screen does not scroll');
+
+      for (final y in [bottom - 60, bottom - 24]) {
         await gesture.moveTo(Offset(rect.center.dx, y));
         await tester.pump(const Duration(milliseconds: 40));
       }
@@ -259,7 +271,8 @@ void main() {
 
       final after = slotRect(tester, DiaryTileIds.weight);
       expect(after.right, closeTo(before.right, 2));
-      expect(after.width, closeTo(before.width * 2, 4));
+      // 4×1 is the whole dashboard width, two 2×1 widths and the gap.
+      expect(after.width, closeTo(dashboardRect(tester).width, 4));
     });
 
     testWidgets('D16: dragging the bottom left and the top right corner '
