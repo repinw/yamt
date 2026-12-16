@@ -8,8 +8,8 @@ part of 'rest_to_stock_question_controller.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Whether the app asks "Soll der Rest in den Vorrat?" after eating less than
-/// the package. One choice for all foods, saved for the account; on until the
+/// Whether the app asks the rest question after eating less than the
+/// package. One choice for all foods, saved for the account; on until the
 /// user turns it off.
 ///
 /// The question is on while nothing is stored, while the stored choice is
@@ -21,8 +21,8 @@ part of 'rest_to_stock_question_controller.dart';
 final restToStockQuestionControllerProvider =
     RestToStockQuestionControllerProvider._();
 
-/// Whether the app asks "Soll der Rest in den Vorrat?" after eating less than
-/// the package. One choice for all foods, saved for the account; on until the
+/// Whether the app asks the rest question after eating less than the
+/// package. One choice for all foods, saved for the account; on until the
 /// user turns it off.
 ///
 /// The question is on while nothing is stored, while the stored choice is
@@ -31,8 +31,8 @@ final restToStockQuestionControllerProvider =
 /// stream has not delivered yet.
 final class RestToStockQuestionControllerProvider
     extends $NotifierProvider<RestToStockQuestionController, bool> {
-  /// Whether the app asks "Soll der Rest in den Vorrat?" after eating less than
-  /// the package. One choice for all foods, saved for the account; on until the
+  /// Whether the app asks the rest question after eating less than the
+  /// package. One choice for all foods, saved for the account; on until the
   /// user turns it off.
   ///
   /// The question is on while nothing is stored, while the stored choice is
@@ -69,8 +69,8 @@ final class RestToStockQuestionControllerProvider
 String _$restToStockQuestionControllerHash() =>
     r'e2f8475c5c59e9a4ba1828ead6ad9f6d7cc44f32';
 
-/// Whether the app asks "Soll der Rest in den Vorrat?" after eating less than
-/// the package. One choice for all foods, saved for the account; on until the
+/// Whether the app asks the rest question after eating less than the
+/// package. One choice for all foods, saved for the account; on until the
 /// user turns it off.
 ///
 /// The question is on while nothing is stored, while the stored choice is

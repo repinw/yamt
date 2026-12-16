@@ -4,8 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/inventory/presentation/controllers/rest_to_stock_question_controller.dart';
 
-/// Builds the control of the question "Soll der Rest in den Vorrat?" after
-/// eating less than a package.
+/// Builds the control of the rest question after eating less than a
+/// package.
 ///
 /// Public edge for surfaces owned by other features (the settings page):
 /// they get the current value and the setter without reaching into the

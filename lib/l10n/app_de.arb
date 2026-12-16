@@ -85,7 +85,6 @@
   "productEditorTakeNutritionTablePhoto": "Nährwerttabelle fotografieren",
   "productSearchHubCreateProductAction": "Produkt erstellen",
   "productSearchHubStoredInVorrat": "{name} ist im Vorrat",
-  "inventoryRestToStockQuestion": "Soll der Rest ({amount}) in den Vorrat?",
   "inventoryRestToStockNo": "Nein",
   "inventoryRestToStockYes": "In den Vorrat",
   "inventoryLowStockQuestion": "Vorrat ist bald leer, auf Einkaufsliste setzen?",
@@ -4829,7 +4828,10 @@
       }
     }
   },
-  "inventoryRestToStockDontShowAgain": "Nicht mehr anzeigen",
-  "inventoryRestToStockDontShowAgainAllFoods": "Gilt für alle Lebensmittel",
-  "settingsRestToStockQuestionTitle": "Rest-Frage nach dem Essen"
+  "inventoryRestToStockDontAskAgainAllFoods": "Gilt für alle Lebensmittel",
+  "settingsRestToStockQuestionTitle": "Rest-Frage nach dem Essen",
+  "inventoryRestToStockTitle": "{amount} {food} übrig – in den Vorrat?",
+  "inventoryRestToStockDontAskAgain": "Nicht mehr fragen",
+  "settingsPersonalizationSection": "Personalisierung",
+  "settingsRestToStockQuestionSubtitle": "Nach dem Essen fragen, ob der Rest einer Packung in den Vorrat kommt"
 }

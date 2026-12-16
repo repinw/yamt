@@ -295,11 +295,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String inventoryRestToStockQuestion(String amount) {
-    return 'Put the rest ($amount) into stock?';
-  }
-
-  @override
   String get inventoryRestToStockNo => 'No';
 
   @override
@@ -9288,13 +9283,24 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get inventoryRestToStockDontShowAgain => 'Don\'t show again';
-
-  @override
-  String get inventoryRestToStockDontShowAgainAllFoods =>
-      'Applies to all foods';
+  String get inventoryRestToStockDontAskAgainAllFoods => 'Applies to all foods';
 
   @override
   String get settingsRestToStockQuestionTitle =>
       'Ask about the rest after eating';
+
+  @override
+  String inventoryRestToStockTitle(String amount, String food) {
+    return '$amount $food left – put it into stock?';
+  }
+
+  @override
+  String get inventoryRestToStockDontAskAgain => 'Don\'t ask again';
+
+  @override
+  String get settingsPersonalizationSection => 'Personalization';
+
+  @override
+  String get settingsRestToStockQuestionSubtitle =>
+      'Ask after eating whether the rest of a package goes into stock';
 }

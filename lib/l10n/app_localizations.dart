@@ -590,12 +590,6 @@ abstract class AppLocalizations {
   /// **'{name} is in stock'**
   String productSearchHubStoredInVorrat(String name);
 
-  /// No description provided for @inventoryRestToStockQuestion.
-  ///
-  /// In en, this message translates to:
-  /// **'Put the rest ({amount}) into stock?'**
-  String inventoryRestToStockQuestion(String amount);
-
   /// No description provided for @inventoryRestToStockNo.
   ///
   /// In en, this message translates to:
@@ -14873,23 +14867,41 @@ abstract class AppLocalizations {
   /// **'{name} planned for {count} days'**
   String eatPlanDaysSaved(String name, int count);
 
-  /// Label of the switch in the question 'Put the rest into stock?' after eating less than a package; on means the question never shows again.
-  ///
-  /// In en, this message translates to:
-  /// **'Don\'t show again'**
-  String get inventoryRestToStockDontShowAgain;
-
-  /// Text under the switch 'Don't show again' in the question 'Put the rest into stock?'; says the switch is not only for this food.
+  /// Subtitle under the switch inventoryRestToStockDontAskAgain ("Don't ask again") in the question 'Put the rest into stock?'; says the switch applies to all foods, not only this one.
   ///
   /// In en, this message translates to:
   /// **'Applies to all foods'**
-  String get inventoryRestToStockDontShowAgainAllFoods;
+  String get inventoryRestToStockDontAskAgainAllFoods;
 
-  /// Settings switch row (section App); on means the app asks whether the rest of a package goes into stock after eating less than the package.
+  /// Settings switch row in section Personalization (settingsPersonalizationSection); on means the app asks whether the rest of a package goes into stock after eating less than the package.
   ///
   /// In en, this message translates to:
   /// **'Ask about the rest after eating'**
   String get settingsRestToStockQuestionTitle;
+
+  /// Title of the question dialog after eating less than a package; asks whether the rest goes into stock. {amount} is a formatted amount like '300 g', {food} is the food name.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} {food} left – put it into stock?'**
+  String inventoryRestToStockTitle(String amount, String food);
+
+  /// Switch label in the rest-to-stock question dialog; on means the question never shows again.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t ask again'**
+  String get inventoryRestToStockDontAskAgain;
+
+  /// Section header in the settings that groups the personal settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Personalization'**
+  String get settingsPersonalizationSection;
+
+  /// Subtitle of the settings switch row about the rest question; explains that the app asks after eating whether the rest of a package goes into stock.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask after eating whether the rest of a package goes into stock'**
+  String get settingsRestToStockQuestionSubtitle;
 }
 
 class _AppLocalizationsDelegate
