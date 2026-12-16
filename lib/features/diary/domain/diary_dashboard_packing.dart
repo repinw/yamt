@@ -77,7 +77,8 @@ final class DiaryWideBlock extends DiaryDashboardBlock {
 
 /// Packs [tiles] in order into blocks. Each tile of fixed size takes the
 /// first free cell from the top left where it fits, so a small tile fills a
-/// gap that a wider one before it left. A wide tile ends the block before
+/// gap that a wider one before it left. A tile with a column takes the
+/// first row where it fits at that column. A wide tile ends the block before
 /// it and starts a new one after it.
 List<DiaryDashboardBlock> packDiaryDashboard(List<DiaryTilePlacement> tiles) {
   final blocks = <DiaryDashboardBlock>[];
@@ -116,8 +117,12 @@ DiaryGridBlock _packGrid(List<DiaryTilePlacement> tiles) {
     final width = tile.size.columns;
     final height = tile.size.rows!;
     for (var row = 0; ; row++) {
-      final column = Iterable<int>.generate(diaryDashboardColumns - width + 1)
-          .firstWhereOrNull((c) => fits(row, c, width, height));
+      final last = diaryDashboardColumns - width;
+      final pinned = tile.column?.clamp(0, last);
+      final column = pinned != null
+          ? (fits(row, pinned, width, height) ? pinned : null)
+          : Iterable<int>.generate(last + 1)
+                .firstWhereOrNull((c) => fits(row, c, width, height));
       if (column == null) continue;
       while (taken.length < row + height) {
         taken.add(List.filled(diaryDashboardColumns, false));

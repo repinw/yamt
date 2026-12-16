@@ -15,6 +15,7 @@ DiaryTilePlacement _$DiaryTilePlacementFromJson(Map<String, dynamic> json) =>
           (v) => $enumDecode(_$DiaryTileSizeEnumMap, v),
         ),
         mode: $checkedConvert('mode', (v) => v as String),
+        column: $checkedConvert('column', (v) => (v as num?)?.toInt()),
       );
       return val;
     });
@@ -24,6 +25,7 @@ Map<String, dynamic> _$DiaryTilePlacementToJson(DiaryTilePlacement instance) =>
       'id': instance.id,
       'size': _$DiaryTileSizeEnumMap[instance.size]!,
       'mode': instance.mode,
+      'column': instance.column,
     };
 
 const _$DiaryTileSizeEnumMap = {
