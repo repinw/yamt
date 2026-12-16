@@ -40,11 +40,19 @@ DiaryTilePlacement _placement(String id) => DiaryTilePlacement.of(
   diaryDashboardTileSpecs.firstWhere((s) => s.id == id),
 );
 
+const List<String> _newTiles = [DiaryTileIds.week, DiaryTileIds.steps];
+
 void main() {
-  test('T1: never changed layout shows only the budget card', () {
+  test('T1: a never changed layout shows budget, week, steps and the food '
+      'list and hides the extra tiles (D2)', () {
     final container = _container(MemoryAppPreferences());
 
-    expect(_shown(container), [DiaryTileIds.budget]);
+    expect(_shown(container), [
+      DiaryTileIds.budget,
+      DiaryTileIds.week,
+      DiaryTileIds.steps,
+      DiaryTileIds.entries,
+    ]);
     expect(
       _layout(container).hidden,
       containsAll([
@@ -59,7 +67,8 @@ void main() {
     );
   });
 
-  test('T1: a saved layout with weight and meals keeps both shown', () {
+  test('T1: a saved layout with weight and meals keeps both shown, gets '
+      'week and steps after the budget card and the food list last', () {
     final saved = DiaryDashboardLayout(
       tiles: [
         _placement(DiaryTileIds.budget),
@@ -74,12 +83,15 @@ void main() {
 
     expect(_shown(container), [
       DiaryTileIds.budget,
+      ..._newTiles,
       DiaryTileIds.weight,
       DiaryTileIds.meals,
+      DiaryTileIds.entries,
     ]);
   });
 
-  test('T1: a saved layout without weight and meals keeps them hidden', () {
+  test('T1: a saved layout without weight and meals keeps them hidden and '
+      'gets week, steps and the food list', () {
     final saved = DiaryDashboardLayout(
       tiles: [_placement(DiaryTileIds.budget)],
       hidden: const [DiaryTileIds.weight, DiaryTileIds.meals],
@@ -88,14 +100,20 @@ void main() {
       MemoryAppPreferences(initialStrings: {_key: jsonEncode(saved.toJson())}),
     );
 
-    expect(_shown(container), [DiaryTileIds.budget]);
+    expect(_shown(container), [
+      DiaryTileIds.budget,
+      ..._newTiles,
+      DiaryTileIds.entries,
+    ]);
     expect(
       _layout(container).hidden,
       containsAll([DiaryTileIds.weight, DiaryTileIds.meals]),
+      reason: 'a tile the user hid stays hidden',
     );
   });
 
-  test('T1: adding the hidden weight and meals tiles shows them', () async {
+  test('T1: adding the hidden weight and meals tiles shows them at the '
+      'end', () async {
     final container = _container(MemoryAppPreferences());
     final controller = container.read(
       diaryDashboardLayoutControllerProvider.notifier,
@@ -106,6 +124,9 @@ void main() {
 
     expect(_shown(container), [
       DiaryTileIds.budget,
+      DiaryTileIds.week,
+      DiaryTileIds.steps,
+      DiaryTileIds.entries,
       DiaryTileIds.weight,
       DiaryTileIds.meals,
     ]);

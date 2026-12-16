@@ -33,8 +33,12 @@ enum WeekBalanceMode {
 /// Keys of the week card (#911), its menu, and the mode choice in the
 /// settings.
 abstract final class WeekCardKeys {
-  /// The week card between the budget card and the steps card (K14). Holding
-  /// it opens [menu] (K1).
+  /// The week card, a tile of the dashboard that stands between the budget
+  /// card and the steps card in the default layout (K14, D2). Holding it
+  /// starts edit mode with the week tile selected and its tile menu open
+  /// (K1, D4); [menu] opens from that menu's "Einstellungen" (K1, D27). It
+  /// is absent while the week tile shows nothing: in mode "Aus", and in edit
+  /// mode when it only shows its name (D27).
   static const card = ValueKey<String>('diary-week-card');
 
   /// The field of the run's day at [index] (0 = the run's first day).
@@ -84,7 +88,8 @@ abstract final class WeekCardKeys {
   /// Inside [day].
   static const extraPiece = ValueKey<String>('diary-week-card-extra');
 
-  /// The menu sheet that holding the card opens (K1).
+  /// The menu sheet, headed "Wochenzielbalance", that the tile menu's
+  /// "Einstellungen" opens (K1, D27); the settings row opens it too (K4).
   static const menu = ValueKey<String>('diary-week-card-menu');
 
   /// The option of [mode], in the card's menu and in the settings (K2, K4).
@@ -154,4 +159,97 @@ abstract final class BudgetCardKeys {
   /// shown.
   static ValueKey<String> dayTypeWord(DiaryDayType type) =>
       ValueKey<String>('diary-budget-day-type-word-${type.name}');
+}
+
+/// The actions of the tile menu in edit mode (D10), by the German word that
+/// stands under their icon.
+enum TileMenuAction {
+  /// "Ansicht".
+  view('Ansicht'),
+
+  /// "Einstellungen".
+  settings('Einstellungen'),
+
+  /// "Stapel erstellen".
+  createStack('Stapel erstellen'),
+
+  /// "Zum Stapel".
+  addToStack('Zum Stapel'),
+
+  /// "Ausblenden".
+  hide('Ausblenden');
+
+  new(this.label);
+
+  /// The word under the icon.
+  final String label;
+}
+
+/// Keys of the edit mode of the diary dashboard (#1061, D1 ff.) that the
+/// acceptance tests need. `DiaryDashboardKeys` (done, reset, tile, resize,
+/// ...) keeps the keys it has; the builder gives these exact keys to the
+/// widgets named here. The slot of a tile carries `DiaryDashboardKeys.tile`
+/// with the tile's id; the slot of a stack carries the key of its bottom
+/// tile (D21).
+abstract final class TileEditKeys {
+  /// The menu card of the selected tile (D10): title and actions. One at
+  /// most on the page. The tile's name is a `Text` inside it; each action is
+  /// found by its word ([TileMenuAction.label]), as a `Text` inside it.
+  static const menu = ValueKey<String>('diary-tile-menu');
+
+  /// The small arrow of the menu that points at its tile (D11). Inside
+  /// [menu].
+  static const menuArrow = ValueKey<String>('diary-tile-menu-arrow');
+
+  /// The thin outline every tile has in edit mode (D10). Inside every tile
+  /// slot, shown only in edit mode.
+  static const outline = ValueKey<String>('diary-tile-outline');
+
+  /// The frame of the selected tile, a little outside its edge (D10). One
+  /// at most on the page; inside the slot of the selected tile or stack.
+  static const frame = ValueKey<String>('diary-tile-frame');
+
+  /// The thick corner [index] of [frame] (0 top left, 1 top right, 2 bottom
+  /// left, 3 bottom right), only on a tile that offers more than one size
+  /// (D10, D16). Inside [frame].
+  static ValueKey<String> frameCorner(int index) =>
+      ValueKey<String>('diary-tile-frame-corner-$index');
+
+  /// The "+" tile after the last tile in edit mode (D17). Not shown outside
+  /// edit mode.
+  static const plusTile = ValueKey<String>('diary-tile-plus');
+
+  /// The big "Kachel hinzufügen" symbol in the middle of an empty dashboard
+  /// outside edit mode (D18).
+  static const emptyAdd = ValueKey<String>('diary-dashboard-empty-add');
+
+  /// The row of dots at the bottom of a stack (D21). Inside the stack's slot.
+  static const stackDots = ValueKey<String>('diary-stack-dots');
+
+  /// The dot [index] of a stack (D21). Inside [stackDots].
+  static ValueKey<String> stackDot(int index) =>
+      ValueKey<String>('diary-stack-dot-$index');
+
+  /// The mark of the dot of the front tile, a descendant of exactly one
+  /// [stackDot] (D21).
+  static const stackDotMarked = ValueKey<String>('diary-stack-dot-marked');
+
+  /// The edit bar with "Zurücksetzen" and "Fertig" (D6).
+  static const editBar = ValueKey<String>('diary-edit-bar');
+
+  /// The sheet of D20 (title "Stapel erstellen" or "Zum Stapel") and the
+  /// sheet of D17 ("Kachel hinzufügen"); the tiles are listed as `Text`
+  /// with their names.
+  static const stackSheet = ValueKey<String>('diary-stack-sheet');
+
+  /// The sheet "Kachel hinzufügen" (D17).
+  static const addSheet = ValueKey<String>('diary-add-sheet');
+
+  /// The view and size choice that "Ansicht" opens (D10, D22), over a
+  /// darkened page.
+  static const viewSheet = ValueKey<String>('diary-tile-view-sheet');
+
+  /// The mark of the picked view in [viewSheet], a descendant of exactly one
+  /// `DiaryDashboardKeys.mode(<view id>)` (D22).
+  static const viewSelected = ValueKey<String>('diary-tile-view-selected');
 }
