@@ -13,9 +13,9 @@ import 'package:yamt/features/calories/data/closed_day_repository.dart';
 import 'package:yamt/features/calories/data/planned_entry_repository.dart';
 import 'package:yamt/features/cookbook_new/presentation/cookbook_page.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
-    'cookbook_recipe_card.dart';
-import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'cookbook_running_section.dart';
+import 'package:yamt/features/cookbook_new/presentation/widgets/'
+    'cookbook_sections.dart';
 import 'package:yamt/features/home/home_page.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_repository.dart';
@@ -192,12 +192,12 @@ class _LiveRuns extends FakeCookRunRepository {
   }
 }
 
-const _skipUntilDecided = 'wartet auf User-Entscheidung #980';
-
 // The section titles as the German ARB writes them.
-final Finder _runningTitle = find.text('Läuft');
-final Finder _withoutRecipeTitle = find.text('Ohne Rezept');
-final Finder _recipesTitle = find.text('Rezepte');
+final Finder _runningTitle = find.byKey(CookbookRunningSection.titleKey);
+final Finder _withoutRecipeTitle = find.byKey(
+  CookbookSections.withoutRecipeTitleKey,
+);
+final Finder _recipesTitle = find.byKey(CookbookSections.recipesTitleKey);
 
 CookRun _run(String id, {String recipeId = 'pasta'}) => buildCookRun(
   id: id,
@@ -342,37 +342,7 @@ void main() {
     );
   });
 
-  group('Variante A (Annahme, #980)', () {
-    testWidgets('LA1: Läuft stays visible at the top while scrolling', (
-      tester,
-    ) async {
-      _smallPhone(tester);
-      await tester.pumpWidget(
-        _app(
-          templates: FakePreparedMealTemplateRepository(templates: manyRecipes),
-          meals: const [],
-          runs: [_run('recipe-pasta')],
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      await _scrollToEnd(tester);
-
-      expect(_pageScroll(tester).position.pixels, greaterThan(0));
-      expect(_runningTitle, findsOneWidget);
-      final card = tester.getRect(_continue('recipe-pasta'));
-      // Directly under the top bar: inside the upper part of the view.
-      expect(card.top, greaterThanOrEqualTo(0));
-      expect(card.bottom, lessThan(240));
-      // While the recipes scroll beneath it.
-      expect(
-        tester.getTopLeft(find.byType(CookbookRecipeCard).last).dy,
-        greaterThan(card.bottom),
-      );
-    });
-  }, skip: _skipUntilDecided);
-
-  group('Variante B (Annahme, #980)', () {
+  group('Variante B: Läuft only on top (#980)', () {
     testWidgets('LB1: coming back to the tab shows Läuft at the top', (
       tester,
     ) async {
@@ -435,5 +405,31 @@ void main() {
         lessThanOrEqualTo(0),
       );
     });
-  }, skip: _skipUntilDecided);
+  });
+
+  testWidgets('L3: without a running run coming back keeps the scroll offset', (
+    tester,
+  ) async {
+    _smallPhone(tester);
+    late GoRouter router;
+    await tester.pumpWidget(
+      _app(
+        templates: FakePreparedMealTemplateRepository(templates: manyRecipes),
+        meals: const [],
+        onRouter: (value) => router = value,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await _scrollToEnd(tester);
+    final before = _pageScroll(tester).position.pixels;
+    expect(before, greaterThan(0));
+
+    router.go(AppRoutes.homeDiary);
+    await tester.pumpAndSettle();
+    router.go(AppRoutes.homeInventoryTemplates);
+    await tester.pumpAndSettle();
+
+    expect(_runningTitle, findsNothing);
+    expect(_pageScroll(tester).position.pixels, before);
+  });
 }
