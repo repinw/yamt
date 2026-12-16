@@ -10,8 +10,8 @@ import 'package:yamt/l10n/app_localizations.dart';
 
 /// The menu of the selected tile in edit mode, as a phone's home screen
 /// shows it for a widget: a card with the tile's name and its actions (swap
-/// the view, settings, hide), and an arrow that points at the tile. It sits
-/// above the tile, or below the first tiles of the page.
+/// the view, settings, stack, hide), and an arrow that points at the tile.
+/// It sits below the tile.
 class DiaryDashboardTileActions extends StatelessWidget {
   /// Creates the menu of [tile], following [link].
   const new({
@@ -20,7 +20,6 @@ class DiaryDashboardTileActions extends StatelessWidget {
     required this.tileLeft,
     required this.tileWidth,
     required this.boardWidth,
-    required this.below,
     required this.onStyle,
     required this.onSettings,
     required this.onStack,
@@ -43,9 +42,6 @@ class DiaryDashboardTileActions extends StatelessWidget {
 
   /// Width of the dashboard, which the menu stays inside.
   final double boardWidth;
-
-  /// Whether the menu sits below the tile, not above it.
-  final bool below;
 
   /// Opens the view to swap the tile's look; null when it has one look.
   final VoidCallback? onStyle;
@@ -79,8 +75,9 @@ class DiaryDashboardTileActions extends StatelessWidget {
     final arrow = Padding(
       padding: EdgeInsets.only(left: arrowAt - AppDashboard.menuArrow),
       child: CustomPaint(
+        key: DiaryTileEditKeys.menuArrow,
         size: const Size(2 * AppDashboard.menuArrow, AppDashboard.menuArrow),
-        painter: _ArrowPainter(color: surface, up: below),
+        painter: _ArrowPainter(color: surface),
       ),
     );
     const distance = AppDashboard.frameGap + AppDashboard.menuGap;
@@ -90,16 +87,16 @@ class DiaryDashboardTileActions extends StatelessWidget {
       child: CompositedTransformFollower(
         link: link,
         showWhenUnlinked: false,
-        targetAnchor: below ? Alignment.bottomLeft : Alignment.topLeft,
-        followerAnchor: below ? Alignment.topLeft : Alignment.bottomLeft,
-        offset: Offset(left - tileLeft, below ? distance : -distance),
+        targetAnchor: Alignment.bottomLeft,
+        offset: Offset(left - tileLeft, distance),
         child: SizedBox(
           width: width,
           child: Column(
+            key: DiaryTileEditKeys.menu,
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (below) arrow,
+              arrow,
               Material(
                 color: surface,
                 elevation: AppSpacing.xs,
@@ -126,27 +123,24 @@ class DiaryDashboardTileActions extends StatelessWidget {
                         children: [
                           if (onStyle != null)
                             _Action(
-                              key: DiaryDashboardKeys.menu(tile.id),
                               icon: Icons.swap_horiz_rounded,
                               label: l10n.diaryDashboardModesLabel,
                               onTap: onStyle!,
                             ),
                           if (onSettings != null)
                             _Action(
-                              key: DiaryDashboardKeys.settings(tile.id),
-                              icon: Icons.settings_outlined,
+                              icon: Icons.settings_rounded,
                               label: l10n.homeSettings,
                               onTap: onSettings!,
                             ),
                           if (onStack != null)
                             _Action(
-                              icon: Icons.add_box_outlined,
+                              icon: Icons.add_box_rounded,
                               label: stackLabel,
                               onTap: onStack!,
                             ),
                           _Action(
-                            key: DiaryDashboardKeys.hideTile(tile.id),
-                            icon: Icons.visibility_off_outlined,
+                            icon: Icons.visibility_off_rounded,
                             label: l10n.diaryDashboardHideTile,
                             onTap: onHide,
                           ),
@@ -156,7 +150,6 @@ class DiaryDashboardTileActions extends StatelessWidget {
                   ],
                 ),
               ),
-              if (!below) arrow,
             ],
           ),
         ),
@@ -166,12 +159,7 @@ class DiaryDashboardTileActions extends StatelessWidget {
 }
 
 class _Action extends StatelessWidget {
-  const new({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-    super.key,
-  });
+  const new({required this.icon, required this.label, required this.onTap});
 
   final IconData icon;
   final String label;
@@ -211,85 +199,24 @@ class _Action extends StatelessWidget {
   }
 }
 
-/// The menu's arrow, a triangle that points up or down at the tile.
+/// The menu's arrow, a triangle that points up at the tile.
 class _ArrowPainter extends CustomPainter {
-  const new({required this.color, required this.up});
+  const new({required this.color});
 
   final Color color;
-  final bool up;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final base = up ? size.height : 0.0;
     canvas.drawPath(
       Path()
-        ..moveTo(0, base)
-        ..lineTo(size.width / 2, size.height - base)
-        ..lineTo(size.width, base)
+        ..moveTo(0, size.height)
+        ..lineTo(size.width / 2, 0)
+        ..lineTo(size.width, size.height)
         ..close(),
       Paint()..color = color,
     );
   }
 
   @override
-  bool shouldRepaint(_ArrowPainter old) => old.color != color || old.up != up;
-}
-
-/// The line under the edit bar that says what a tap and a hold do, until
-/// the user tapped a tile once.
-class DiaryDashboardEditHint extends StatelessWidget {
-  /// Creates the hint.
-  const new({super.key});
-
-  /// Whether the user has tapped a tile in this run of the app.
-  static bool seen = false;
-
-  @override
-  Widget build(BuildContext context) => Text(
-    AppLocalizations.of(context)!.diaryDashboardEditHint,
-    textAlign: TextAlign.center,
-    style: Theme.of(context).textTheme.bodySmall
-        ?.copyWith(color: FoodLabelColors.of(context).muted),
-  );
-}
-
-/// The empty tile at the end of the dashboard in edit mode: a tap opens the
-/// list of hidden tiles, and the picked tile lands here.
-class DiaryDashboardAddTile extends StatelessWidget {
-  /// Creates the tile.
-  const new({required this.onTap, super.key});
-
-  /// Opens the list of hidden tiles.
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = FoodLabelColors.of(context);
-    return Semantics(
-      button: true,
-      label: AppLocalizations.of(context)!.diaryDashboardAddTile,
-      child: GestureDetector(
-        key: DiaryDashboardKeys.add,
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppDashboard.tileRadius),
-            border: Border.all(
-              color: colors.rule,
-              width: AppDashboard.editOutline,
-            ),
-          ),
-          child: SizedBox(
-            height: AppDashboard.addTileHeight,
-            child: Icon(
-              Icons.add_rounded,
-              size: AppDashboard.menuIcon,
-              color: colors.ink,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  bool shouldRepaint(_ArrowPainter old) => old.color != color;
 }

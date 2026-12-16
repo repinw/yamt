@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_dashboard_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
-import 'package:yamt/features/diary/domain/diary_dashboard_layout.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_tiles.dart';
 import 'package:yamt/features/diary/presentation/models/diary_kcal_tile_view.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_line.dart';
@@ -38,8 +37,9 @@ class DiaryKcalTileLayout extends StatelessWidget {
   };
 }
 
-/// The kcal tile as a number with its caption; one cell shows the number
-/// alone, two rows add eaten of target.
+/// The kcal tile as a number with its caption; one cell and a half-width row
+/// show the number alone, a full-width row puts the caption beside it, two
+/// rows add eaten of target.
 class _NumberLayout extends StatelessWidget {
   const new({required this.view, required this.size});
 
@@ -51,18 +51,22 @@ class _NumberLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final single = size == DiaryTileSize.s1x1;
+    // A row is too low for a caption line under the number: the full-width
+    // row shows it beside the number, the half-width row drops it.
+    final oneRow = size.rows == 1;
+    final alone = size == DiaryTileSize.s1x1 || size == DiaryTileSize.s2x1;
     final number = DiaryTileNumber(
       view.value,
       color: view.color,
-      alignment: single
+      alignment: size == DiaryTileSize.s1x1
           ? AlignmentDirectional.center
           : AlignmentDirectional.bottomStart,
     );
-    if (single) return number;
+    if (alone) return number;
 
     return DiaryTileNumberBody(
       number: number,
+      captionBeside: oneRow,
       captions: [
         DiaryTileCaption(view.caption),
         if (size.rows == 2 && view.total != null) DiaryTileCaption(view.total!),

@@ -177,9 +177,6 @@ abstract final class AppDashboard {
   /// Hold before a drag starts in edit mode; a quicker swipe scrolls.
   static const Duration editDragDelay = Duration(milliseconds: 150);
 
-  /// Hold before the resize handle grabs; it grabs at once.
-  static const Duration resizeDelay = Duration(milliseconds: 1);
-
   /// Tiles sliding to their new cells.
   static const Duration reflow = Duration(milliseconds: 200);
 

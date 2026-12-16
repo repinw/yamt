@@ -62,7 +62,7 @@ final class DiaryDashboardLayoutControllerProvider
 }
 
 String _$diaryDashboardLayoutControllerHash() =>
-    r'6d8b1e8b50dfccd3b385d639db08f1d8424f37f5';
+    r'f0dd6decd579feacab421c72e01cb79c7f339837';
 
 /// The diary dashboard layout of the signed-in user, resolved against
 /// [diaryDashboardTileSpecs]. Drags change it live; [save] stores it.

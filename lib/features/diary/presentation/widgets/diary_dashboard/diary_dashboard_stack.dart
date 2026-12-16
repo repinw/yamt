@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_dashboard_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_keys.dart';
 
 /// A stack of tiles in one cell of the dashboard, as a phone's home screen
 /// stacks widgets: the user swipes sideways between [pages], and dots at the
@@ -59,17 +60,28 @@ class _DiaryDashboardStackState extends State<DiaryDashboardStack> {
           bottom: AppDashboard.stackDotInset,
           child: IgnorePointer(
             child: Row(
+              key: DiaryTileEditKeys.stackDots,
               mainAxisAlignment: MainAxisAlignment.center,
               spacing: AppDashboard.stackDot,
               children: [
                 for (var i = 0; i < widget.pages.length; i++)
                   DecoratedBox(
+                    key: DiaryTileEditKeys.stackDot(i),
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: i == _page ? colors.ink : colors.muted,
+                      color: colors.muted,
                     ),
-                    child: const SizedBox.square(
+                    child: SizedBox.square(
                       dimension: AppDashboard.stackDot,
+                      child: i == _page
+                          ? DecoratedBox(
+                              key: DiaryTileEditKeys.stackDotMarked,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: colors.ink,
+                              ),
+                            )
+                          : null,
                     ),
                   ),
               ],

@@ -8,13 +8,22 @@ import 'package:yamt/core/constants/app_dashboard_constants.dart';
 /// A wide tile then keeps the first caption beside the number.
 class DiaryTileNumberBody extends StatelessWidget {
   /// Creates the body of [number] with [captions].
-  const new({required this.number, this.captions = const [], super.key});
+  const new({
+    required this.number,
+    this.captions = const [],
+    this.captionBeside = false,
+    super.key,
+  });
 
   /// The number, usually a `DiaryTileNumber`.
   final Widget number;
 
   /// Caption lines below the number, most important first.
   final List<Widget> captions;
+
+  /// Whether the first caption stands beside the number, however much room
+  /// there is below it: the tile is one row high.
+  final bool captionBeside;
 
   @override
   Widget build(BuildContext context) {
@@ -28,9 +37,11 @@ class DiaryTileNumberBody extends StatelessWidget {
             : (room / lineHeight).floor().clamp(0, captions.length);
         // Too low for a line below the number: a wide tile shows its first
         // caption beside it.
-        if (fitting == 0 &&
-            captions.isNotEmpty &&
-            constraints.maxWidth >= AppDashboard.captionBesideMinWidth) {
+        if (captions.isNotEmpty &&
+            (captionBeside ||
+                (fitting == 0 &&
+                    constraints.maxWidth >=
+                        AppDashboard.captionBesideMinWidth))) {
           return Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             spacing: AppDashboard.gap,

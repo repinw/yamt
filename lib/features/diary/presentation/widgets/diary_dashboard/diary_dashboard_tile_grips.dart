@@ -85,12 +85,9 @@ class DiaryDashboardTileGrips extends StatelessWidget {
                             >(
                               _GrabRecognizer.new,
                               (r) => r
-                                ..onLongPressStart = ((_) =>
-                                    onResizeStart(corner))
-                                ..onLongPressMoveUpdate = ((d) =>
-                                    onResizeUpdate(d.globalPosition))
-                                ..onLongPressEnd = ((_) => onResizeEnd())
-                                ..onLongPressCancel = onResizeEnd,
+                                ..onGrab = (() => onResizeStart(corner))
+                                ..onMove = onResizeUpdate
+                                ..onRelease = onResizeEnd,
                             ),
                       },
                       child: SizedBox.square(dimension: outside + inside),
@@ -105,72 +102,42 @@ class DiaryDashboardTileGrips extends StatelessWidget {
   }
 }
 
-/// Grabs a resize corner as soon as the finger lands, before the page can
-/// claim the drag as a scroll.
-class _GrabRecognizer extends LongPressGestureRecognizer {
-  new() : super(duration: AppDashboard.resizeDelay);
-}
+/// Grabs a resize corner the moment the finger lands: it wins the gesture
+/// at once, so the page cannot claim the drag as a scroll first.
+class _GrabRecognizer extends OneSequenceGestureRecognizer {
+  new();
 
-/// The frame around the selected tile, as a phone's home screen frames a
-/// widget: a thin line, and four thick corners when the tile resizes.
-class DiaryDashboardFramePainter extends CustomPainter {
-  /// Creates the painter of a frame in [color]; it fills the canvas.
-  const new({required this.color, required this.corners});
+  /// The finger landed on the corner.
+  VoidCallback? onGrab;
 
-  /// Colour of the line and the corners.
-  final Color color;
+  /// The finger moved, in global coordinates.
+  ValueChanged<Offset>? onMove;
 
-  /// Whether the tile resizes; then the corners are thick.
-  final bool corners;
+  /// The finger let go, or the system cancelled the gesture.
+  VoidCallback? onRelease;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    const radius = AppDashboard.tileRadius + AppDashboard.frameGap;
-    const arm = AppDashboard.gripArm;
-    final tile = Offset.zero & size;
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(tile, const Radius.circular(radius)),
-      Paint()
-        ..color = color.withValues(alpha: AppDashboard.frameLineOpacity)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = AppDashboard.editOutline,
-    );
-    if (!corners) return;
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..strokeWidth = AppDashboard.gripStroke;
-    // The bottom right corner, mirrored into the other three.
-    for (final (flipX, flipY) in [
-      (1.0, 1.0),
-      (-1.0, 1.0),
-      (1.0, -1.0),
-      (-1.0, -1.0),
-    ]) {
-      canvas
-        ..save()
-        ..translate(tile.center.dx, tile.center.dy)
-        ..scale(flipX, flipY);
-      final right = tile.width / 2;
-      final bottom = tile.height / 2;
-      canvas
-        ..drawPath(
-          Path()
-            ..moveTo(right, bottom - radius - arm)
-            ..lineTo(right, bottom - radius)
-            ..arcToPoint(
-              Offset(right - radius, bottom),
-              radius: const Radius.circular(radius),
-            )
-            ..lineTo(right - radius - arm, bottom),
-          paint,
-        )
-        ..restore();
+  void addAllowedPointer(PointerDownEvent event) {
+    startTrackingPointer(event.pointer, event.transform);
+    resolve(GestureDisposition.accepted);
+    onGrab?.call();
+  }
+
+  @override
+  void handleEvent(PointerEvent event) {
+    switch (event) {
+      case PointerMoveEvent():
+        onMove?.call(event.position);
+      case PointerUpEvent() || PointerCancelEvent():
+        stopTrackingPointer(event.pointer);
+        onRelease?.call();
+      default:
     }
   }
 
   @override
-  bool shouldRepaint(DiaryDashboardFramePainter old) =>
-      old.color != color || old.corners != corners;
+  void didStopTrackingLastPointer(int pointer) {}
+
+  @override
+  String get debugDescription => 'grab';
 }

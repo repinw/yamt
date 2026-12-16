@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/widgets/app_dashboard_sheet.dart';
 import 'package:yamt/core/widgets/app_section_header.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_layout.dart';
+import 'package:yamt/features/diary/domain/diary_dashboard_layout_stacks.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_dashboard_layout_controller.dart';
 import 'package:yamt/features/diary/presentation/diary_dashboard_flow.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_catalog.dart';
@@ -54,6 +55,9 @@ class DiaryDashboardAddSheet extends ConsumerWidget {
     ];
 
     return Column(
+      key: host == null
+          ? DiaryTileEditKeys.addSheet
+          : DiaryTileEditKeys.stackSheet,
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

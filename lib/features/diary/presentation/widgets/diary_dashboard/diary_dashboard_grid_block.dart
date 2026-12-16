@@ -45,6 +45,7 @@ class DiaryDashboardGridBlock extends StatelessWidget {
     required this.block,
     required this.metrics,
     required this.slotBuilder,
+    this.menuAfterRow,
     super.key,
   });
 
@@ -57,10 +58,20 @@ class DiaryDashboardGridBlock extends StatelessWidget {
   /// Builds the slot of one tile.
   final Widget Function(DiaryTilePlacement placement) slotBuilder;
 
+  /// The last row of the tile whose menu is open, or null without a menu.
+  /// The rows below it move down by the menu's room, so the menu covers no
+  /// tile.
+  final int? menuAfterRow;
+
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: metrics.height(block.rows),
+    final menuRow = menuAfterRow;
+    return AnimatedContainer(
+      duration: AppDashboard.reflow,
+      curve: Curves.easeOutCubic,
+      height:
+          metrics.height(block.rows) +
+          (menuRow == null ? 0 : AppDashboard.menuRoom),
       child: Stack(
         children: [
           for (final packed in block.tiles)
@@ -69,7 +80,11 @@ class DiaryDashboardGridBlock extends StatelessWidget {
               duration: AppDashboard.reflow,
               curve: Curves.easeOutCubic,
               start: packed.column * (metrics.cellWidth + AppDashboard.gap),
-              top: packed.row * (metrics.rowHeight + AppDashboard.gap),
+              top:
+                  packed.row * (metrics.rowHeight + AppDashboard.gap) +
+                  (menuRow != null && packed.row > menuRow
+                      ? AppDashboard.menuRoom
+                      : 0),
               width: metrics.width(packed.placement.size.columns),
               height: metrics.height(packed.placement.size.rows!),
               child: slotBuilder(packed.placement),

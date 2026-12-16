@@ -22,7 +22,7 @@ class DiaryDashboardEditButton extends StatelessWidget {
       button: true,
       label: label,
       child: GestureDetector(
-        key: DiaryDashboardKeys.edit,
+        key: DiaryTileEditKeys.emptyAdd,
         behavior: HitTestBehavior.opaque,
         onTap: onPressed,
         child: Padding(

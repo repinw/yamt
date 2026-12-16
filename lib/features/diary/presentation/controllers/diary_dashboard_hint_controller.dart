@@ -1,0 +1,15 @@
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'diary_dashboard_hint_controller.g.dart';
+
+/// Whether the user has tapped a tile in edit mode since the app started,
+/// so the hint line above the tiles has done its job. Not saved: a new start
+/// of the app shows the hint again.
+@Riverpod(keepAlive: true)
+class DiaryDashboardHintController extends _$DiaryDashboardHintController {
+  @override
+  bool build() => false;
+
+  /// The user has tapped a tile; the hint stays away from now on.
+  void markSeen() => state = true;
+}

@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/widgets/app_dashboard_sheet.dart';
 import 'package:yamt/core/widgets/app_section_header.dart';
-import 'package:yamt/features/diary/domain/diary_dashboard_layout.dart';
+import 'package:yamt/features/diary/domain/diary_dashboard_tiles.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_dashboard_layout_controller.dart';
 import 'package:yamt/features/diary/presentation/diary_dashboard_flow.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_keys.dart';
@@ -87,7 +87,13 @@ class DiaryDashboardTileSheet extends ConsumerWidget {
               for (final mode in tile.modes)
                 ChoiceChip(
                   key: DiaryDashboardKeys.mode(mode.id),
-                  avatar: Icon(mode.icon),
+                  // The icon of the picked view is its mark.
+                  avatar: Icon(
+                    mode.icon,
+                    key: placement.mode == mode.id
+                        ? DiaryTileEditKeys.viewSelected
+                        : null,
+                  ),
                   // In the label's color: the Material default would paint
                   // the icon of a selected chip in its fill, others in the
                   // accent.
