@@ -381,6 +381,7 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
       selected: editing && _selected == placement.id,
       link: _links.putIfAbsent(placement.id, LayerLink.new),
       stack: [for (final id in placement.stack) ?widget.tiles.byId(id)],
+      stackPage: _stackPage[placement.id] ?? 0,
       onStackPage: (page) => setState(() => _stackPage[placement.id] = page),
       onSelect: () => setState(() {
         if (_selected != placement.id) DiaryDashboardEditHint.seen = true;

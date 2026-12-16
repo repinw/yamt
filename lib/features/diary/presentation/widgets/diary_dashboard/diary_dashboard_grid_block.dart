@@ -12,7 +12,7 @@ class DiaryDashboardMetrics {
     final cell = (width - gaps) / diaryDashboardColumns;
     final rowHeight = textScaler
         .clamp(maxScaleFactor: AppDashboard.maxRowTextScale)
-        .scale(cell);
+        .scale(cell * AppDashboard.rowAspect);
     return DiaryDashboardMetrics._(cell, rowHeight);
   }
 
