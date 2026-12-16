@@ -112,6 +112,10 @@ abstract final class AppDashboard {
   /// Distance of a stack's dots from the bottom of the tile.
   static const double stackDotInset = 6;
 
+  /// Height of a grid row as a share of the width of a cell: a row is lower
+  /// than a cell is wide, so a tile across the grid is a flat strip.
+  static const double rowAspect = 0.8;
+
   /// Room under the last tile in edit mode.
   static const double actionBarRoom = 18;
 

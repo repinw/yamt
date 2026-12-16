@@ -7,7 +7,12 @@ import 'package:yamt/core/theme/food_label_colors.dart';
 /// bottom show which one is in front.
 class DiaryDashboardStack extends StatefulWidget {
   /// Creates the stack of [pages].
-  const new({required this.pages, required this.onPage, super.key});
+  const new({
+    required this.pages,
+    required this.onPage,
+    this.initialPage = 0,
+    super.key,
+  });
 
   /// The tiles of the stack, the first in front at the start.
   final List<Widget> pages;
@@ -15,13 +20,18 @@ class DiaryDashboardStack extends StatefulWidget {
   /// The user swiped to the page at this index.
   final ValueChanged<int> onPage;
 
+  /// The page in front when the stack is built, so it stays in front when
+  /// edit mode builds the tile anew.
+  final int initialPage;
+
   @override
   State<DiaryDashboardStack> createState() => _DiaryDashboardStackState();
 }
 
 class _DiaryDashboardStackState extends State<DiaryDashboardStack> {
-  final _controller = PageController();
-  int _page = 0;
+  late final int _first = widget.initialPage.clamp(0, widget.pages.length - 1);
+  late final _controller = PageController(initialPage: _first);
+  late int _page = _first;
 
   @override
   void dispose() {

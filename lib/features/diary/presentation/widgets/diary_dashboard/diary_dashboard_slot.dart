@@ -32,6 +32,7 @@ class DiaryDashboardSlot extends StatelessWidget {
     required this.onDragEnd,
     required this.onSelect,
     this.stack = const [],
+    this.stackPage = 0,
     this.onStackPage,
     super.key,
   });
@@ -75,6 +76,9 @@ class DiaryDashboardSlot extends StatelessWidget {
   /// The tiles stacked on this one; the user swipes between them.
   final List<DiaryDashboardTile> stack;
 
+  /// The tile of the stack in front; 0 is [tile].
+  final int stackPage;
+
   /// The user swiped the stack to the tile at this index; 0 is [tile].
   final ValueChanged<int>? onStackPage;
 
@@ -94,6 +98,7 @@ class DiaryDashboardSlot extends StatelessWidget {
         ? page(tile, placement)
         : DiaryDashboardStack(
             key: ValueKey(stack.length),
+            initialPage: stackPage,
             onPage: (index) => onStackPage?.call(index),
             pages: [
               page(tile, placement),
