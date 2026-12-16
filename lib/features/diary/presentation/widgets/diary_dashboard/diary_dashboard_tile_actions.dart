@@ -101,6 +101,8 @@ class DiaryDashboardTileActions extends StatelessWidget {
           type: MaterialType.transparency,
           child: Column(
             mainAxisSize: MainAxisSize.min,
+            // The title row spans the card: its "x" stands at the card's end.
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               ColoredBox(
                 color: title,

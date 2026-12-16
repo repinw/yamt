@@ -14,6 +14,7 @@ import 'package:yamt/features/diary/presentation/controllers/diary_holo_preview_
 import 'package:yamt/features/diary/presentation/models/diary_budget_card_data.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_card_keys.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_card_menu.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_end_bleed.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_fade_in.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_kcal_column.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_last_row.dart';
@@ -90,7 +91,7 @@ class DiaryBudgetCard extends StatelessWidget {
                 padding: card
                     ? AppBudgetCard.cardInsets
                     : AppBudgetCard.bareInsets,
-                child: child,
+                child: card ? child : DiaryBudgetEndBleed(child: child!),
               ),
             ),
           );
