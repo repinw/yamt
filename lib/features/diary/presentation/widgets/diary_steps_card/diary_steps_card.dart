@@ -31,7 +31,12 @@ import 'package:yamt/l10n/app_localizations.dart';
 /// not jump.
 class DiaryStepsCard extends ConsumerWidget {
   /// Creates the card for [day].
-  const new({required this.day, required this.weekStart, super.key});
+  const new({
+    required this.day,
+    required this.weekStart,
+    this.background = true,
+    super.key,
+  });
 
   /// Key of the card.
   static const cardKey = ValueKey<String>('diary_steps_card');
@@ -53,6 +58,10 @@ class DiaryStepsCard extends ConsumerWidget {
 
   /// First day of the run week of [day]; null draws no week bars.
   final DateTime? weekStart;
+
+  /// Whether the card has its card colour. Off, it stands on the page, but
+  /// the gold of a reached goal keeps its card.
+  final bool background;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -100,7 +109,10 @@ class DiaryStepsCard extends ConsumerWidget {
 
     final surface = DecoratedBox(
       key: cardKey,
-      decoration: BoxDecoration(color: colors.card, borderRadius: radius),
+      decoration: BoxDecoration(
+        color: background || reached ? colors.card : null,
+        borderRadius: radius,
+      ),
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: AppStepsCard.horizontalPadding,

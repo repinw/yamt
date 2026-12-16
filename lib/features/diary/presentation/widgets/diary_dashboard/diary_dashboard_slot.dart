@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_dashboard_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_layout.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_dim.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_frame.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_keys.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_stack.dart';
@@ -24,6 +25,7 @@ class DiaryDashboardSlot extends StatelessWidget {
     required this.day,
     required this.editing,
     required this.selected,
+    required this.dimmed,
     required this.link,
     required this.lifted,
     required this.liftedHeight,
@@ -51,6 +53,10 @@ class DiaryDashboardSlot extends StatelessWidget {
 
   /// Whether this is the one tile the action bar belongs to.
   final bool selected;
+
+  /// Whether a dim layer lies over the tile, because a menu of another tile
+  /// is open.
+  final bool dimmed;
 
   /// Where the action bar finds the tile.
   final LayerLink link;
@@ -148,6 +154,7 @@ class DiaryDashboardSlot extends StatelessWidget {
           (false, true) => _EditChrome(
             wide: placement.size.isWide,
             selected: selected,
+            dimmed: dimmed,
             resizable: tile.sizes.length > 1,
             child: body,
           ),
@@ -200,12 +207,14 @@ class _EditChrome extends StatelessWidget {
   const new({
     required this.wide,
     required this.selected,
+    required this.dimmed,
     required this.resizable,
     required this.child,
   });
 
   final bool wide;
   final bool selected;
+  final bool dimmed;
   final bool resizable;
   final Widget child;
 
@@ -231,6 +240,7 @@ class _EditChrome extends StatelessWidget {
             ),
           ),
         ),
+        if (dimmed) const Positioned.fill(child: DiaryDashboardDim()),
         if (selected)
           Positioned(
             left: -AppDashboard.frameGap,

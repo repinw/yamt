@@ -67,6 +67,11 @@ DiaryDashboardLayout _$DiaryDashboardLayoutFromJson(
       'hidden',
       (v) => (v as List<dynamic>).map((e) => e as String).toList(),
     ),
+    noBackground: $checkedConvert(
+      'noBackground',
+      (v) =>
+          (v as List<dynamic>?)?.map((e) => e as String).toList() ?? const [],
+    ),
   );
   return val;
 });
@@ -76,4 +81,5 @@ Map<String, dynamic> _$DiaryDashboardLayoutToJson(
 ) => <String, dynamic>{
   'tiles': instance.tiles.map((e) => e.toJson()).toList(),
   'hidden': instance.hidden,
+  'noBackground': instance.noBackground,
 };

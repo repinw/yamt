@@ -11,6 +11,11 @@ abstract final class DiaryDashboardKeys {
   /// "Zurücksetzen" of the edit bar.
   static const reset = Key('diary_dashboard_reset');
 
+  /// The edit bar, which the menu of a tile keeps clear of.
+  static final GlobalKey editBar = GlobalKey(
+    debugLabel: 'diary_dashboard_edit_bar',
+  );
+
   /// The slot of tile [id]; the slot of a stack has the key of its bottom
   /// tile.
   static Key tile(String id) => Key('diary_dashboard_tile_$id');
@@ -49,6 +54,19 @@ abstract final class DiaryTileEditKeys {
 
   /// The small arrow of the menu that points at its tile.
   static const menuArrow = ValueKey<String>('diary-tile-menu-arrow');
+
+  /// The dim layer over a tile slot and over the "+" tile while a tile menu
+  /// is open.
+  static const dim = ValueKey<String>('diary-tile-dim');
+
+  /// The switch "Hintergrund" in the settings sheet of a tile.
+  static const backgroundSwitch = ValueKey<String>(
+    'diary-tile-background-switch',
+  );
+
+  /// The card colour and border of a tile, absent while its background is
+  /// off.
+  static const background = ValueKey<String>('diary-tile-background');
 
   /// The thin outline every tile has in edit mode.
   static const outline = ValueKey<String>('diary-tile-outline');

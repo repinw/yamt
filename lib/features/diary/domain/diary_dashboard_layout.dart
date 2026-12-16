@@ -116,15 +116,19 @@ class DiaryTilePlacement {
   );
 }
 
-/// The user's arrangement of the diary dashboard: the shown tiles in order
-/// and the tiles the user hid.
+/// The user's arrangement of the diary dashboard: the shown tiles in order,
+/// the tiles the user hid, and the tiles the user took the background off.
 ///
 /// A tile in neither list is new to the user; [resolve] sorts it in.
 @immutable
 @JsonSerializable(checked: true, explicitToJson: true)
 class DiaryDashboardLayout {
   /// Creates a layout.
-  const new({required this.tiles, required this.hidden});
+  const new({
+    required this.tiles,
+    required this.hidden,
+    this.noBackground = const [],
+  });
 
   /// The layout of [catalog] before the user changed anything.
   factory initial(List<DiaryTileSpec> catalog) =>
@@ -142,6 +146,24 @@ class DiaryDashboardLayout {
 
   /// Ids of the tiles the user hid.
   final List<String> hidden;
+
+  /// Ids of the tiles that stand without card colour and border, shown,
+  /// hidden or stacked. Every other tile has its background.
+  ///
+  /// Temporary compatibility, added in 3.12.0: the empty default for layouts
+  /// saved before this field; removed from 3.15.0 on.
+  final List<String> noBackground;
+
+  /// Copies the layout with other [tiles] or [hidden] tiles; the tiles
+  /// without background stay.
+  DiaryDashboardLayout copyWith({
+    List<DiaryTilePlacement>? tiles,
+    List<String>? hidden,
+  }) => DiaryDashboardLayout(
+    tiles: tiles ?? this.tiles,
+    hidden: hidden ?? this.hidden,
+    noBackground: noBackground,
+  );
 
   /// The layout against the tiles of [catalog]: drops tiles that no longer
   /// exist, fixes sizes and modes a tile no longer offers, and sorts in the
@@ -204,6 +226,9 @@ class DiaryDashboardLayout {
     return DiaryDashboardLayout(
       tiles: List.unmodifiable(shown),
       hidden: List.unmodifiable(hiddenIds),
+      noBackground: List.unmodifiable(
+        noBackground.toSet().where(specs.containsKey),
+      ),
     );
   }
 
@@ -214,21 +239,19 @@ class DiaryDashboardLayout {
     final next = [...tiles];
     final tile = next.removeAt(from);
     next.insert(index.clamp(0, next.length), tile);
-    return DiaryDashboardLayout(tiles: List.unmodifiable(next), hidden: hidden);
+    return copyWith(tiles: List.unmodifiable(next));
   }
 
   /// Replaces the placement of the shown tile with the id of [placement].
-  DiaryDashboardLayout update(DiaryTilePlacement placement) =>
-      DiaryDashboardLayout(
-        tiles: List.unmodifiable([
-          for (final t in tiles)
-            if (t.id == placement.id) placement else t,
-        ]),
-        hidden: hidden,
-      );
+  DiaryDashboardLayout update(DiaryTilePlacement placement) => copyWith(
+    tiles: List.unmodifiable([
+      for (final t in tiles)
+        if (t.id == placement.id) placement else t,
+    ]),
+  );
 
   /// Hides tile [id], with the tiles stacked on it.
-  DiaryDashboardLayout hide(String id) => DiaryDashboardLayout(
+  DiaryDashboardLayout hide(String id) => copyWith(
     tiles: List.unmodifiable(tiles.where((t) => t.id != id)),
     hidden: List.unmodifiable({
       ...hidden,
@@ -237,20 +260,8 @@ class DiaryDashboardLayout {
     }),
   );
 
-  /// The placement tile [id] is drawn with: its own when the dashboard
-  /// shows it, or the size of the tile it is stacked on with its own mode.
-  DiaryTilePlacement? placementOf(String id) {
-    for (final t in tiles) {
-      if (t.id == id) return t;
-      if (t.stackModes[id] case final mode? when t.stack.contains(id)) {
-        return DiaryTilePlacement(id: id, size: t.size, mode: mode);
-      }
-    }
-    return null;
-  }
-
   /// Switches tile [id], shown or stacked, to display [mode].
-  DiaryDashboardLayout withMode(String id, String mode) => DiaryDashboardLayout(
+  DiaryDashboardLayout withMode(String id, String mode) => copyWith(
     tiles: List.unmodifiable([
       for (final t in tiles)
         if (t.id == id)
@@ -260,11 +271,10 @@ class DiaryDashboardLayout {
         else
           t,
     ]),
-    hidden: hidden,
   );
 
   /// Shows the hidden tile of [spec] at the end, at its default size.
-  DiaryDashboardLayout show(DiaryTileSpec spec) => DiaryDashboardLayout(
+  DiaryDashboardLayout show(DiaryTileSpec spec) => copyWith(
     tiles: List.unmodifiable([
       ...tiles.where((t) => t.id != spec.id),
       DiaryTilePlacement.of(spec),
@@ -276,11 +286,13 @@ class DiaryDashboardLayout {
   bool operator ==(Object other) =>
       other is DiaryDashboardLayout &&
       const ListEquality<DiaryTilePlacement>().equals(other.tiles, tiles) &&
-      const ListEquality<String>().equals(other.hidden, hidden);
+      const ListEquality<String>().equals(other.hidden, hidden) &&
+      const ListEquality<String>().equals(other.noBackground, noBackground);
 
   @override
   int get hashCode => Object.hash(
     const ListEquality<DiaryTilePlacement>().hash(tiles),
     const ListEquality<String>().hash(hidden),
+    const ListEquality<String>().hash(noBackground),
   );
 }

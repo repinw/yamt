@@ -29,6 +29,7 @@ class DiaryDashboardEditBar extends ConsumerWidget {
       canPop: false,
       onPopInvokedWithResult: (_, _) => finish(),
       child: SafeArea(
+        key: DiaryDashboardKeys.editBar,
         top: false,
         minimum: const EdgeInsets.fromLTRB(
           AppSpacing.md,

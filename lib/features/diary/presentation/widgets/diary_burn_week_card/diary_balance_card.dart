@@ -18,10 +18,13 @@ import 'package:yamt/l10n/app_localizations.dart';
 /// Daily budget card of the diary page, with its loading and error states.
 class DiaryBalanceCard extends ConsumerWidget {
   /// Creates the diary balance card.
-  const new({required this.selectedDay, super.key});
+  const new({required this.selectedDay, this.background = true, super.key});
 
   /// The selected diary day.
   final DateTime selectedDay;
+
+  /// Whether the card has its card colour; see [DiaryBudgetCard.background].
+  final bool background;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -37,6 +40,7 @@ class DiaryBalanceCard extends ConsumerWidget {
         showDetails: ref.watch(diaryBalanceDetailsControllerProvider),
         showEaten: ref.watch(diaryBudgetEatenViewControllerProvider),
         today: ref.watch(diaryTodayProvider),
+        background: background,
       );
     }
 

@@ -1,0 +1,194 @@
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:flutter/scheduler.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/constants/app_dashboard_constants.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_keys.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_day_navigator.dart';
+
+/// Where the menu of a tile stands: on the side of the tile that faces the
+/// middle of the visible page. The menu follows its tile; this says on which
+/// side and how far it is moved from the tile's edge.
+typedef DiaryMenuPlace = ({
+  /// Whether the menu stands below its tile, its arrow pointing up.
+  bool below,
+
+  /// Distance of the menu's left edge from the tile's left edge.
+  double dx,
+
+  /// How far the menu is moved along the page, away from the gap that it
+  /// keeps from the tile's edge, to stay on the page.
+  double shift,
+
+  /// Width of the menu.
+  double width,
+
+  /// Distance of the arrow's middle from the menu's left edge.
+  double arrow,
+});
+
+/// Gap between a tile and its menu.
+const double diaryMenuDistance = AppDashboard.frameGap + AppDashboard.menuGap;
+
+/// Places the menu of [tile] in the [board], the dashboard's box, all in
+/// global coordinates. The visible page runs from [pageTop], under the page
+/// header, to [pageBottom]. Its middle lies between [headerBottom], the lower
+/// edge of the day label, and [pageBottom].
+///
+/// The menu stands below a tile whose centre is in the upper half of the
+/// page, middle included, and above any other. It stays on the page: when
+/// it does not fit on one side it takes the other side, and when it fits on
+/// neither it is moved onto the page.
+DiaryMenuPlace placeDiaryMenu({
+  required Rect tile,
+  required Rect board,
+  required double pageTop,
+  required double headerBottom,
+  required double pageBottom,
+}) {
+  const height =
+      AppDashboard.menuArrow +
+      AppDashboard.menuTitleHeight +
+      AppDashboard.menuActionHeight;
+  const edge = AppDashboard.menuRadius + AppDashboard.menuArrow;
+  final width = math.min(AppDashboard.menuWidth, board.width);
+  final left = (tile.center.dx - width / 2).clamp(
+    board.left,
+    board.right - width,
+  );
+  final belowTop = tile.bottom + diaryMenuDistance;
+  final aboveTop = tile.top - diaryMenuDistance - height;
+  bool fits(double top) => top >= pageTop && top + height <= pageBottom;
+  final upper = tile.center.dy <= (headerBottom + pageBottom) / 2;
+  final below = fits(belowTop) == fits(aboveTop) ? upper : fits(belowTop);
+  final natural = below ? belowTop : aboveTop;
+  final top = natural.clamp(pageTop, math.max(pageTop, pageBottom - height));
+  return (
+    below: below,
+    dx: left - tile.left,
+    shift: top - natural,
+    width: width,
+    arrow: (tile.center.dx - left).clamp(edge, width - edge),
+  );
+}
+
+/// Measures where the menu of a tile stands, after the frame that laid the
+/// tile out, again once the tiles have slid to their cells, and whenever the
+/// page scrolls: the side it stands on depends on where the tile is on the
+/// page.
+class DiaryMenuMeasure {
+  /// Creates the measure, which asks for tile rectangles and tells when the
+  /// place changed.
+  new({required this.rectOf, required this.onChanged});
+
+  /// Key of the dashboard's box, which the menu stays inside.
+  final GlobalKey boardKey = GlobalKey();
+
+  /// The global rectangle of the tile with an id, or null when it is not on
+  /// screen.
+  final Rect? Function(String id) rectOf;
+
+  /// The place changed.
+  final VoidCallback onChanged;
+
+  /// Where the menu stands; null until it is measured.
+  DiaryMenuPlace? place;
+
+  ScrollableState? _scrollable;
+  RenderBox? _label;
+  String? _tile;
+  bool _queued = false;
+  Timer? _settled;
+
+  /// The scrollable page, whose scrolling the measure follows.
+  ScrollableState? get scrollable => _scrollable;
+
+  set scrollable(ScrollableState? scrollable) {
+    _scrollable?.position.removeListener(_measure);
+    _scrollable = scrollable?..position.addListener(_measure);
+  }
+
+  /// Measures the menu of tile [id], which is open; null when no menu is
+  /// open.
+  void follow(String? id) {
+    _tile = id;
+    if (id == null) _label = null;
+    _settled?.cancel();
+    _settled = id == null ? null : Timer(AppDashboard.reflow, _measure);
+    _measure();
+  }
+
+  /// Forgets [place], because another tile is selected.
+  void reset() => place = null;
+
+  /// Stops measuring.
+  void dispose() {
+    _settled?.cancel();
+    scrollable = null;
+  }
+
+  void _measure() {
+    if (_queued || _tile == null) return;
+    _queued = true;
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      _queued = false;
+      final id = _tile;
+      final tile = id == null ? null : rectOf(id);
+      final board = boardKey.currentContext?.findRenderObject();
+      final viewport = _scrollable?.context.findRenderObject();
+      if (tile == null ||
+          board is! RenderBox ||
+          viewport is! RenderBox ||
+          !board.hasSize ||
+          !viewport.hasSize) {
+        return;
+      }
+      final next = _place(board, viewport, tile);
+      if (next != place) {
+        place = next;
+        onChanged();
+      }
+    });
+    SchedulerBinding.instance.scheduleFrame();
+  }
+
+  /// The page is the part of [viewport] above the edit bar, which the home
+  /// shell draws over the bottom of the viewport.
+  DiaryMenuPlace _place(RenderBox board, RenderBox viewport, Rect tile) {
+    final top = viewport.localToGlobal(Offset.zero).dy;
+    var bottom = top + viewport.size.height;
+    final bar = DiaryDashboardKeys.editBar.currentContext?.findRenderObject();
+    if (bar is RenderBox && bar.hasSize) {
+      bottom = math.min(bottom, bar.localToGlobal(Offset.zero).dy);
+    }
+    final label = _labelBox();
+    return placeDiaryMenu(
+      tile: tile,
+      board: board.localToGlobal(Offset.zero) & board.size,
+      pageTop: top,
+      headerBottom: label == null
+          ? top
+          : label.localToGlobal(Offset(0, label.size.height)).dy,
+      pageBottom: bottom,
+    );
+  }
+
+  /// The day label of the page header, found once while a menu is open.
+  RenderBox? _labelBox() {
+    if (_label?.attached ?? false) return _label;
+    RenderBox? found;
+    void visit(Element element) {
+      if (found != null) return;
+      if (element.widget.key == DiaryDayNavigatorKeys.label) {
+        final box = element.renderObject;
+        if (box is RenderBox && box.hasSize) found = box;
+        return;
+      }
+      element.visitChildren(visit);
+    }
+
+    WidgetsBinding.instance.rootElement?.visitChildren(visit);
+    return _label = found;
+  }
+}

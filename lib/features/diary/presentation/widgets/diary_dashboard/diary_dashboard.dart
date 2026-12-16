@@ -18,6 +18,7 @@ import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_d
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_grid_block.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_keys.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_menu.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_menu_placement.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_slot.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_tile.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_tile_grips.dart';
@@ -41,6 +42,11 @@ class DiaryDashboard extends ConsumerStatefulWidget {
 class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
   final _slotKeys = <String, GlobalKey>{};
   final _links = <String, LayerLink>{};
+  late final _menuMeasure = DiaryMenuMeasure(
+    rectOf: _rectOf,
+    onChanged: () => setState(() {}),
+  );
+  final _menuOverlay = OverlayPortalController()..show();
 
   /// The tile that carries the frame, or the bottom tile of the stack that
   /// does.
@@ -60,6 +66,7 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
     onLifted: (id) => setState(() {
       _selected = id;
       _menuOpen = true;
+      _menuMeasure.reset();
     }),
     onMoved: () => setState(() => _menuOpen = false),
   );
@@ -80,10 +87,12 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     _gestures.scrollable = Scrollable.maybeOf(context, axis: Axis.vertical);
+    _menuMeasure.scrollable = _gestures.scrollable;
   }
 
   @override
   void dispose() {
+    _menuMeasure.dispose();
     _gestures.dispose();
     super.dispose();
   }
@@ -114,42 +123,6 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
     );
   }
 
-  /// The menu of the selected tile, while no tile is lifted.
-  Widget? _menu(DiaryDashboardLayout layout, DiaryDashboardMetrics metrics) {
-    final placement = layout.tiles.where((t) => t.id == _selected).firstOrNull;
-    if (placement == null || !_menuOpen || _gestures.liftedId != null) {
-      return null;
-    }
-    final packed = _blocks
-        .whereType<DiaryGridBlock>()
-        .expand((block) => block.tiles)
-        .where((t) => t.placement.id == placement.id)
-        .firstOrNull;
-    return DiaryDashboardMenu(
-      tiles: widget.tiles,
-      placement: placement,
-      page: (_stackPage[placement.id] ?? 0).clamp(0, placement.stack.length),
-      column: packed?.column ?? 0,
-      day: widget.day,
-      metrics: metrics,
-      link: _linkOf(placement.id),
-      onStack: () => _stackPage.remove(placement.id),
-      onHide: (next) {
-        _stackPage.remove(placement.id);
-        // The tile that takes the place of a hidden bottom tile stays
-        // selected.
-        if (next != null) _selected = next;
-      },
-    );
-  }
-
-  /// The last row of the selected tile inside [block], or null when the
-  /// block does not hold it.
-  int? _menuRowIn(DiaryGridBlock block) => block.tiles
-      .where((t) => t.placement.id == _selected)
-      .map((t) => t.row + (t.placement.size.rows ?? 1) - 1)
-      .firstOrNull;
-
   /// The blocks of [tiles], packed again only when the tiles changed.
   List<DiaryDashboardBlock> _blocksOf(List<DiaryTilePlacement> tiles) {
     if (!const ListEquality<DiaryTilePlacement>().equals(tiles, _packedTiles)) {
@@ -159,7 +132,11 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
     return _blocks;
   }
 
-  Widget _slot(DiaryTilePlacement placement, {required bool editing}) {
+  Widget _slot(
+    DiaryTilePlacement placement, {
+    required bool editing,
+    required bool menuShown,
+  }) {
     final id = placement.id;
     return DiaryDashboardSlot(
       key: _keyOf(id),
@@ -174,6 +151,7 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
       onDragUpdate: (global) => _gestures.dragUpdate(id, global),
       onDragEnd: () => _gestures.dragEnd(id),
       selected: editing && _selected == id,
+      dimmed: menuShown && _selected != id,
       link: _linkOf(id),
       stack: [for (final id in placement.stack) ?widget.tiles.byId(id)],
       stackPage: _stackPage[id] ?? 0,
@@ -185,6 +163,7 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
         // A tap on another tile moves the menu there; one on the selected
         // tile closes or opens its menu.
         _menuOpen = _selected != id || !_menuOpen;
+        if (_selected != id) _menuMeasure.reset();
         _selected = id;
       }),
     );
@@ -225,8 +204,17 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
           MediaQuery.textScalerOf(context),
         );
         _gestures.metrics = metrics;
-        final menu = editing ? _menu(layout, metrics) : null;
+        final selected = layout.tiles
+            .where((t) => t.id == _selected)
+            .firstOrNull;
+        final menuShown =
+            editing &&
+            _menuOpen &&
+            selected != null &&
+            _gestures.liftedId == null;
+        _menuMeasure.follow(menuShown ? _selected : null);
         return Stack(
+          key: _menuMeasure.boardKey,
           clipBehavior: Clip.none,
           children: [
             // A tap beside the menu closes it; the tile stays selected.
@@ -253,21 +241,21 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
                       DiaryGridBlock() => DiaryDashboardGridBlock(
                         block: block,
                         metrics: metrics,
-                        slotBuilder: (p) => _slot(p, editing: editing),
-                        menuAfterRow: menu == null ? null : _menuRowIn(block),
+                        slotBuilder: (p) =>
+                            _slot(p, editing: editing, menuShown: menuShown),
                       ),
                       DiaryWideBlock(:final placement) => _slot(
                         placement,
                         editing: editing,
+                        menuShown: menuShown,
                       ),
                     },
-                    // Room for the open menu, so it covers no tile below.
-                    if (menu != null &&
-                        block is DiaryWideBlock &&
-                        block.placement.id == _selected)
-                      const SizedBox(height: AppDashboard.menuRoom),
                   ],
-                  if (editing) DiaryDashboardAddTile(tiles: widget.tiles),
+                  if (editing)
+                    DiaryDashboardAddTile(
+                      tiles: widget.tiles,
+                      dimmed: menuShown,
+                    ),
                   if (editing)
                     const SizedBox(height: AppDashboard.actionBarRoom),
                 ],
@@ -281,7 +269,26 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
                 child: DiaryDashboardEditHint(),
               ),
             ?_grips(layout, metrics),
-            ?menu,
+            DiaryDashboardMenu(
+              controller: _menuOverlay,
+              tiles: widget.tiles,
+              placement: menuShown ? selected : null,
+              page: (_stackPage[_selected] ?? 0).clamp(
+                0,
+                selected?.stack.length ?? 0,
+              ),
+              linkOf: _linkOf,
+              place: _menuMeasure.place,
+              day: widget.day,
+              metrics: metrics,
+              onStack: () => _stackPage.remove(_selected),
+              onHide: (next) {
+                _stackPage.remove(_selected);
+                // The tile that takes the place of a hidden bottom tile
+                // stays selected.
+                if (next != null) _selected = next;
+              },
+            ),
           ],
         );
       },

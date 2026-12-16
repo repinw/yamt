@@ -3,11 +3,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_dashboard_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_layout.dart';
+import 'package:yamt/features/diary/domain/diary_dashboard_layout_background.dart';
+import 'package:yamt/features/diary/presentation/controllers/diary_dashboard_layout_controller.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_keys.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_tile.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// The visible tile: the card frame around a tile of fixed size, or a wide
-/// tile as it builds itself.
+/// tile as it builds itself. A tile whose background is off stands on the
+/// page without card colour and border, in the same place and size.
 class DiaryDashboardTileBody extends ConsumerWidget {
   /// Creates the body of [tile] at [placement].
   const new({
@@ -33,14 +37,22 @@ class DiaryDashboardTileBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final colors = FoodLabelColors.of(context);
+    final background = ref.watch(
+      diaryDashboardLayoutControllerProvider.select(
+        (layout) => layout.hasBackground(tile.id),
+      ),
+    );
+    final key = background ? DiaryTileEditKeys.background : null;
+    final card = BoxDecoration(
+      color: background ? colors.card : null,
+      borderRadius: BorderRadius.circular(AppDashboard.tileRadius),
+    );
     // Only edit mode shows a tile with nothing to show: by its name.
     if (!(tile.available?.call(ref, day) ?? true)) {
-      final colors = FoodLabelColors.of(context);
       return DecoratedBox(
-        decoration: BoxDecoration(
-          color: colors.card,
-          borderRadius: BorderRadius.circular(AppDashboard.tileRadius),
-        ),
+        key: key,
+        decoration: card,
         child: Padding(
           padding: const EdgeInsets.all(AppDashboard.tilePadding * 2),
           child: Row(
@@ -60,15 +72,21 @@ class DiaryDashboardTileBody extends ConsumerWidget {
       );
     }
     final content = tile.builder(
-      DiaryTileArgs(day: day, size: placement.size, mode: placement.mode),
+      DiaryTileArgs(
+        day: day,
+        size: placement.size,
+        mode: placement.mode,
+        background: background,
+      ),
     );
-    if (placement.size.isWide) return content;
-    final card = BoxDecoration(
-      color: FoodLabelColors.of(context).card,
-      borderRadius: BorderRadius.circular(AppDashboard.tileRadius),
-    );
+    if (placement.size.isWide) {
+      return tile.hasBackground
+          ? KeyedSubtree(key: key, child: content)
+          : content;
+    }
     if (tile.ownFrame) {
       return DecoratedBox(
+        key: key,
         decoration: card,
         child: LayoutBuilder(
           builder: (context, constraints) => Padding(
@@ -87,6 +105,7 @@ class DiaryDashboardTileBody extends ConsumerWidget {
     }
 
     return DecoratedBox(
+      key: key,
       decoration: card,
       child: Padding(
         // A stacked tile leaves room for the stack's dots.

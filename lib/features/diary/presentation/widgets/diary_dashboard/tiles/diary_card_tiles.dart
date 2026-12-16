@@ -80,9 +80,11 @@ String _weekLabel(AppLocalizations l10n) => l10n.weekBalanceTitle;
 String _stepsLabel(AppLocalizations l10n) => l10n.diaryStepsLabel;
 
 Widget _buildBudget(DiaryTileArgs args) =>
-    DiaryBalanceCard(selectedDay: args.day);
-Widget _buildWeek(DiaryTileArgs args) => DiaryWeekCard(day: args.day);
-Widget _buildSteps(DiaryTileArgs args) => _StepsTile(day: args.day);
+    DiaryBalanceCard(selectedDay: args.day, background: args.background);
+Widget _buildWeek(DiaryTileArgs args) =>
+    DiaryWeekCard(day: args.day, background: args.background);
+Widget _buildSteps(DiaryTileArgs args) =>
+    _StepsTile(day: args.day, background: args.background);
 
 Widget _budgetSettings(DiaryTileArgs args) => _BudgetSettings(day: args.day);
 Widget _weekSettings(DiaryTileArgs args) =>
@@ -129,13 +131,15 @@ class _EntriesTile extends ConsumerWidget {
 }
 
 class _StepsTile extends ConsumerWidget {
-  const new({required this.day});
+  const new({required this.day, required this.background});
 
   final DateTime day;
+  final bool background;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => DiaryStepsCard(
     day: day,
+    background: background,
     weekStart: ref.watch(diaryRunWeekStartProvider(day)),
   );
 }
