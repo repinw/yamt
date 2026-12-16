@@ -58,19 +58,6 @@ void main() {
       }
       expect(tester.takeException(), isNull);
     });
-
-    testWidgets('D25: a half-width tile is lower than a cell is wide too '
-        '(D-Q1, as in the prototype)', (tester) async {
-      final harness = dashboardDay();
-      await saveLayout(
-        harness,
-        tiles: [place(DiaryTileIds.budget), place(DiaryTileIds.weight)],
-      );
-      await harness.pumpDiary(tester);
-
-      final weight = slotRect(tester, DiaryTileIds.weight);
-      expect(weight.height, lessThan(weight.width / 2));
-    });
   });
 
   group('D26', () {

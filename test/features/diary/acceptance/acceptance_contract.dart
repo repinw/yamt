@@ -201,6 +201,34 @@ abstract final class TileEditKeys {
   /// [menu].
   static const menuArrow = ValueKey<String>('diary-tile-menu-arrow');
 
+  /// The dim layer (D11): a box that lies over the whole slot of a tile, and
+  /// over the "+" tile ([plusTile]), while a tile menu is open; absent on
+  /// every other tile, on the selected tile (so also inside its frame) and
+  /// everywhere else, also when the menu is closed. Inside the slot it dims
+  /// (`DiaryDashboardKeys.tile`) or inside [plusTile]. It covers the slot's
+  /// rectangle (the tests read its rectangle), is slightly translucent, and
+  /// lets taps through to the tile (a tap on a dimmed tile works as in D12).
+  /// Not inside [menu], [editBar], the page header or the selected slot.
+  static const dim = ValueKey<String>('diary-tile-dim');
+
+  /// The switch "Hintergrund" in the settings sheet of a tile (D27, D31):
+  /// the key sits on the `Switch` widget itself (its `value` is what the
+  /// tests read), and the word "Hintergrund" is a `Text` in the same row.
+  /// One at most per sheet; every sheet that "Einstellungen" opens has it,
+  /// below the tile's own settings. Tapping it switches at once and the
+  /// sheet stays open.
+  static const backgroundSwitch = ValueKey<String>(
+    'diary-tile-background-switch',
+  );
+
+  /// The background of a tile (D31): the box that carries the tile's card
+  /// colour and its border. Inside the slot of the tile (inside a stack's
+  /// slot: of the front tile). Present exactly while the tile is drawn with
+  /// its background; absent while its switch is off, and always absent on
+  /// "Essensliste". The tile's content is not inside it as a requirement,
+  /// but must stay where it is when this key goes (same size, same place).
+  static const background = ValueKey<String>('diary-tile-background');
+
   /// The thin outline every tile has in edit mode (D10). Inside every tile
   /// slot, shown only in edit mode.
   static const outline = ValueKey<String>('diary-tile-outline');
