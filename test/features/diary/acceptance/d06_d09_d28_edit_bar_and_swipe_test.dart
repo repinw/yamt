@@ -1,6 +1,7 @@
 // D6, D7, D8, D9, D28 of lib/features/diary/CRITERIA.md (#1061): the edit
 // bar, "Zurücksetzen", no day turn in edit mode, the hint line, the back key.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:yamt/core/widgets/home_bottom_nav_bar.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_tiles.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_keys.dart';
@@ -30,7 +31,14 @@ void main() {
       expect(find.text('Fertig'), findsOneWidget);
       expect(reset.center.dx, lessThan(done.center.dx));
       expect(done.bottom, greaterThan(1400), reason: 'at the screen bottom');
-      expect(find.byKey(DiaryDashboardKeys.add), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byKey(TileEditKeys.editBar),
+          matching: find.byIcon(Icons.add),
+        ),
+        findsNothing,
+        reason: 'no "+" in the edit bar',
+      );
 
       await tapDone(tester);
 
