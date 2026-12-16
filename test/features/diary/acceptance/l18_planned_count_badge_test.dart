@@ -61,11 +61,7 @@ void main() {
       await pumpMeals(
         tester,
         [
-          meal(
-            MealType.dinner,
-            entries: [_bowl('e')],
-            planned: [_bowl('pl')],
-          ),
+          meal(MealType.dinner, entries: [_bowl('e')], planned: [_bowl('pl')]),
         ],
         locale: locale,
         withAcceptButton: true,

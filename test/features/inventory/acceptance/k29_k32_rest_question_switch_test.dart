@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/features/settings/presentation/pages/settings_page_keys.dart';
 import 'package:yamt/features/settings/presentation/widgets/settings_tiles/settings_tiles.dart';
 
 import '../../../helpers/direct_diary_eat_harness.dart';
@@ -263,10 +264,7 @@ void main() {
       expect(titles.indexOf('App'), greaterThan(personal));
       expect(
         find.descendant(
-          of: find.byWidgetPredicate(
-            (widget) =>
-                widget is SettingsSection && widget.title == 'Personalisierung',
-          ),
+          of: find.byKey(SettingsPageKeys.personalizationSection),
           matching: tile,
         ),
         findsOneWidget,

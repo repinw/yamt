@@ -20,7 +20,6 @@ import 'package:yamt/features/inventory/presentation/widgets/'
     'inventory_rest_to_stock_dialog.dart';
 import 'package:yamt/features/settings/presentation/pages/settings_page.dart';
 import 'package:yamt/features/settings/presentation/pages/settings_page_keys.dart';
-import 'package:yamt/features/settings/presentation/widgets/settings_tiles/settings_tiles.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../test/features/calories/support/fake_calories_repositories.dart';
@@ -83,10 +82,7 @@ void main() {
     // K31: the row sits in the group "Personalisierung", not in "App".
     expect(
       find.descendant(
-        of: find.byWidgetPredicate(
-          (widget) =>
-              widget is SettingsSection && widget.title == 'Personalisierung',
-        ),
+        of: find.byKey(SettingsPageKeys.personalizationSection),
         matching: tile,
       ),
       findsOneWidget,
