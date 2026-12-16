@@ -284,12 +284,20 @@ class DiaryDashboardLayout {
     }),
   );
 
-  /// Lays the hidden tile [id] on the shown tile [host] as the last of its
-  /// stack.
+  /// The ids of the tiles that can go on the stack of the shown tile
+  /// [host]: hidden tiles, and shown ones that carry no stack themselves.
+  List<String> stackable(String host) => [
+    for (final t in tiles)
+      if (t.id != host && t.stack.isEmpty) t.id,
+    ...hidden,
+  ];
+
+  /// Lays tile [id], hidden or shown, on the shown tile [host] as the last
+  /// of its stack.
   DiaryDashboardLayout stackOn(String host, String id) => DiaryDashboardLayout(
     tiles: List.unmodifiable([
       for (final t in tiles)
-        if (t.id == host) t.withStack([...t.stack, id]) else t,
+        if (t.id == host) t.withStack([...t.stack, id]) else if (t.id != id) t,
     ]),
     hidden: List.unmodifiable(hidden.where((h) => h != id)),
   );

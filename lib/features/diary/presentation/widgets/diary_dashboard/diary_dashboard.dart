@@ -320,7 +320,16 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
               ),
             ),
       // A wide tile sets its own height, so it carries no stack.
-      onStack: placement.size.isWide
+      // Nothing to stack: no other tile comes in this size.
+      onStack:
+          placement.size.isWide ||
+              !layout
+                  .stackable(placement.id)
+                  .any(
+                    (id) =>
+                        widget.tiles.byId(id)?.sizes.contains(placement.size) ??
+                        false,
+                  )
           ? null
           : () {
               _stackPage.remove(placement.id);
