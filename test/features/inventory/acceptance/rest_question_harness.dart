@@ -32,8 +32,26 @@ Finder textHas(String words) => find.byWidgetPredicate(
   description: 'text with "$words" (any case)',
 );
 
-/// The question "Soll der Rest ... in den Vorrat?" is open.
-Finder restQuestion() => textHas('Soll der Rest');
+/// A rest question is open (new or old title, any food).
+Finder restQuestion() => textHas('in den Vorrat?');
+
+/// The exact title of the open rest question, e.g.
+/// "300 g Magerquark übrig – in den Vorrat?" (compared without case).
+Finder restQuestionTitle(String title) => textHas(title);
+
+/// The switch row label inside the open rest question.
+Finder restQuestionSwitchLabel() => find.descendant(
+  of: find.byType(AlertDialog),
+  matching: textHas('Nicht mehr fragen'),
+);
+
+/// Whether the switch of the open rest question is on.
+bool restQuestionSwitchIsOn(WidgetTester tester) =>
+    tester.widget<Switch>(restQuestionSwitch()).value;
+
+/// Eats 150 g of "Skyr" (450 g package) and leaves the rest question open.
+Future<void> eatSkyrUntilQuestion(WidgetTester tester) =>
+    startEatingStraightIntoDiary(tester, eatNowResult(skyr(), 150));
 
 /// The switch inside the rest question.
 Finder restQuestionSwitch() => find.descendant(
@@ -84,6 +102,13 @@ List<Override> settingsPageOverrides() {
       (ref) => _NoHealthConnection(),
     ),
   ];
+}
+
+/// Makes the test screen tall, so that every settings section is built.
+void useTallScreen(WidgetTester tester) {
+  tester.view.physicalSize = const Size(800, 6000);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
 }
 
 /// Opens the settings page from the eat app (same providers, so the same

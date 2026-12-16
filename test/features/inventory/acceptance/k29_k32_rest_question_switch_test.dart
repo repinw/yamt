@@ -1,10 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/features/settings/presentation/widgets/settings_tiles/settings_tiles.dart';
 
 import '../../../helpers/direct_diary_eat_harness.dart';
 import 'rest_question_harness.dart';
 
-// Source: K29, K30 and K31 in lib/features/inventory/CRITERIA.md, section
+// Source: K29, K30, K31 and K32 in lib/features/inventory/CRITERIA.md, section
 // "Turning off the rest question" (issue #1027). Every food that is picked or
 // scanned is eaten into the diary through the completion of the product
 // search hub; the rest question comes when less than the package is eaten.
@@ -40,17 +41,52 @@ void main() {
         .fold<int>(0, (sum, item) => sum + item.currentAmount);
   }
 
-  testWidgets('K29: the rest question has the switch "Nicht mehr anzeigen" '
-      'and the text "Gilt für alle Lebensmittel"', (tester) async {
+  testWidgets('K29: the title names rest and food', (tester) async {
     await pump(tester);
     await eatMagerquarkUntilQuestion(tester);
 
-    expect(restQuestion(), findsOneWidget);
-    expect(find.text('Nein'), findsOneWidget);
-    expect(find.text('In den Vorrat'), findsOneWidget);
-    expect(textHas('Nicht mehr anzeigen'), findsOneWidget);
-    expect(textHas('Gilt für alle Lebensmittel'), findsOneWidget);
-    expect(restQuestionSwitch(), findsOneWidget);
+    expect(
+      restQuestionTitle('300 g Magerquark übrig – in den Vorrat?'),
+      findsOneWidget,
+    );
+    expect(textHas('Soll der Rest'), findsNothing);
+  });
+
+  testWidgets('K29: buttons "Nein" then "In den Vorrat" side by side, '
+      'under the title', (tester) async {
+    await pump(tester);
+    await eatMagerquarkUntilQuestion(tester);
+
+    final title = tester.getCenter(restQuestion());
+    final no = tester.getCenter(find.text('Nein'));
+    final yes = tester.getCenter(find.text('In den Vorrat'));
+    expect(no.dx, lessThan(yes.dx));
+    expect((no.dy - yes.dy).abs(), lessThan(2));
+    expect(no.dy, greaterThan(title.dy));
+  });
+
+  testWidgets('K29: below the buttons: a divider, then the switch row '
+      '"Nicht mehr fragen" with "Gilt für alle Lebensmittel" under it and '
+      'the switch on the right', (tester) async {
+    await pump(tester);
+    await eatMagerquarkUntilQuestion(tester);
+
+    final buttonsY = tester.getCenter(find.text('In den Vorrat')).dy;
+    final label = tester.getCenter(restQuestionSwitchLabel());
+    final hint = tester.getCenter(textHas('Gilt für alle Lebensmittel'));
+    final toggle = tester.getCenter(restQuestionSwitch());
+    final divider = find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.byType(Divider),
+    );
+    expect(divider, findsOneWidget);
+    final dividerY = tester.getCenter(divider).dy;
+
+    expect(dividerY, greaterThan(buttonsY));
+    expect(label.dy, greaterThan(dividerY));
+    expect(hint.dy, greaterThan(label.dy));
+    expect(toggle.dx, greaterThan(label.dx));
+    expect(textHas('Nicht mehr anzeigen'), findsNothing);
   });
 
   group('K30: with the switch on, how the question is closed', () {
@@ -166,7 +202,7 @@ void main() {
       expect(restQuestion(), findsOneWidget);
     });
 
-    testWidgets('K31: turned off with "Nicht mehr anzeigen": the row shows '
+    testWidgets('K31: turned off with "Nicht mehr fragen": the row shows '
         'off; set to on, the question shows again with the switch', (
       tester,
     ) async {
@@ -185,8 +221,8 @@ void main() {
 
       await eatMagerquarkUntilQuestion(tester);
       expect(restQuestion(), findsOneWidget);
-      expect(textHas('Nicht mehr anzeigen'), findsOneWidget);
-      expect(restQuestionSwitch(), findsOneWidget);
+      expect(restQuestionSwitchLabel(), findsOneWidget);
+      expect(restQuestionSwitchIsOn(tester), isFalse);
     });
 
     testWidgets('K31: never turned off, row set to off: no rest question, '
@@ -202,6 +238,106 @@ void main() {
       expect(restQuestion(), findsNothing);
       expect(app.diary.entries, hasLength(1));
       await expectNoRestInVorrat(app);
+    });
+
+    testWidgets('K31: the row sits in "Personalisierung" with its subtitle, '
+        'after "Darstellung" and before "App"', (tester) async {
+      useTallScreen(tester);
+      await pump(tester);
+      final tile = await openRestQuestionRow(tester);
+
+      expect(
+        textHas(
+          'Nach dem Essen fragen, ob der Rest einer Packung in den '
+          'Vorrat kommt',
+        ),
+        findsOneWidget,
+      );
+      final titles = tester
+          .widgetList<SettingsSection>(find.byType(SettingsSection))
+          .map((section) => section.title)
+          .toList();
+      final personal = titles.indexOf('Personalisierung');
+      expect(personal, isNonNegative);
+      expect(personal, titles.indexOf('Darstellung') + 1);
+      expect(titles.indexOf('App'), greaterThan(personal));
+      expect(
+        find.descendant(
+          of: find.byWidgetPredicate(
+            (widget) =>
+                widget is SettingsSection && widget.title == 'Personalisierung',
+          ),
+          matching: tile,
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byWidgetPredicate(
+            (widget) => widget is SettingsSection && widget.title == 'App',
+          ),
+          matching: tile,
+        ),
+        findsNothing,
+      );
+    });
+  });
+
+  group('K32: the switch "Nicht mehr fragen" is off at every open', () {
+    testWidgets('K32: first rest question ever: off', (tester) async {
+      await pump(tester);
+      await eatMagerquarkUntilQuestion(tester);
+
+      expect(restQuestionSwitchLabel(), findsOneWidget);
+      expect(restQuestionSwitchIsOn(tester), isFalse);
+    });
+
+    testWidgets('K32: after "Nein" with the switch untouched, the question '
+        'for "Skyr" (rest 300 g): off', (tester) async {
+      await pump(tester);
+      await eatMagerquarkUntilQuestion(tester);
+      await answerRestQuestion(tester, 'Nein');
+      await letSnackBarRunOut(tester);
+      await eatSkyrUntilQuestion(tester);
+
+      expect(
+        restQuestionTitle('300 g Skyr übrig – in den Vorrat?'),
+        findsOneWidget,
+      );
+      expect(restQuestionSwitchIsOn(tester), isFalse);
+    });
+
+    testWidgets('K32: switch on and off again, then "In den Vorrat": the '
+        'next question has it off', (tester) async {
+      await pump(tester);
+      await eatMagerquarkUntilQuestion(tester);
+      await switchOn(tester);
+      await tester.tap(restQuestionSwitch());
+      await tester.pump();
+      expect(restQuestionSwitchIsOn(tester), isFalse);
+      await answerRestQuestion(tester, 'In den Vorrat');
+      await letSnackBarRunOut(tester);
+      await eatMagerquarkUntilQuestion(tester);
+
+      expect(restQuestion(), findsOneWidget);
+      expect(restQuestionSwitchIsOn(tester), isFalse);
+    });
+
+    testWidgets('K32: turned off with the switch, on again in the '
+        'settings: the question has it off', (tester) async {
+      await pump(tester);
+      await eatMagerquarkUntilQuestion(tester);
+      await switchOn(tester);
+      await answerRestQuestion(tester, 'Nein');
+      await letSnackBarRunOut(tester);
+      final tile = await openRestQuestionRow(tester);
+      await tester.tap(tile);
+      await tester.pumpAndSettle();
+      await closeSettings(tester);
+      await eatMagerquarkUntilQuestion(tester);
+
+      expect(restQuestion(), findsOneWidget);
+      expect(restQuestionSwitchIsOn(tester), isFalse);
     });
   });
 }
