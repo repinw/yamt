@@ -202,10 +202,11 @@ void main() {
       await settle(tester);
       expect(_backgroundIn(DiaryTileIds.steps), findsNothing);
 
+      // A stack does not wrap (D20, D21): swipe back to Schritte.
       await swipeSideways(
         tester,
         slotRect(tester, DiaryTileIds.steps).center,
-        -300,
+        300,
       );
       expect(
         _backgroundIn(DiaryTileIds.steps),

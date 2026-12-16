@@ -158,9 +158,11 @@ void main() {
     ) async {
       await stack(tester);
       await holdTile(tester, DiaryTileIds.budget);
-      final slot = slotRect(tester, DiaryTileIds.steps);
+      // D11: the budget tile's menu covers part of the stack; start the swipe
+      // on a point of the stack that it does not cover.
+      final from = pointOnTile(tester, DiaryTileIds.steps, inset: 40);
 
-      await swipeSideways(tester, slot.center, -300);
+      await swipeSideways(tester, from, -300);
 
       expect(_weekInFront(tester, DiaryTileIds.steps), isTrue);
       expect(markedDot(tester, DiaryTileIds.steps), 1);
@@ -443,8 +445,8 @@ void main() {
       );
       await harness.pumpDiary(tester);
       await holdTile(tester, DiaryTileIds.budget);
-      final slot = slotRect(tester, DiaryTileIds.steps);
-      await swipeSideways(tester, slot.center, -300);
+      final from = pointOnTile(tester, DiaryTileIds.steps, inset: 40);
+      await swipeSideways(tester, from, -300);
       expect(_weekInFront(tester, DiaryTileIds.steps), isTrue);
 
       await leaveEditMode(tester);

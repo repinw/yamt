@@ -572,7 +572,9 @@ void main() {
       expect(dimIn(find.byKey(TileEditKeys.editBar)), findsNothing);
       expect(dimIn(find.byKey(DiaryDayNavigatorKeys.label)), findsNothing);
       expect(frameIn(DiaryTileIds.steps), findsOneWidget);
-      expect(find.byKey(TileEditKeys.dim), findsNWidgets(3));
+      // D2 sorts week and entries into the saved layout: 4 other tiles + "+".
+      expect(shownSlotIds(tester), hasLength(5));
+      expect(find.byKey(TileEditKeys.dim), findsNWidgets(5));
     });
 
     testWidgets('D11: the menu closed: nothing is dimmed, also while the '
@@ -685,7 +687,8 @@ void main() {
         'its menu', (tester) async {
       await setUp(tester);
 
-      await tester.longPress(tileSlot(DiaryTileIds.weight));
+      // D11: the open menu covers part of the tiles; hold a point it does not.
+      await tester.longPressAt(pointOnTile(tester, DiaryTileIds.weight));
       await settle(tester);
 
       expect(menuTitled(tester, 'Gewicht'), isTrue);
