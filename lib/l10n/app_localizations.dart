@@ -5590,6 +5590,12 @@ abstract class AppLocalizations {
   /// **'Arrange tiles'**
   String get diaryDashboardEdit;
 
+  /// Hint line under the edit bar of the diary dashboard's edit mode; it goes away once the user has tapped a tile.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a tile for options · hold to move'**
+  String get diaryDashboardEditHint;
+
   /// No description provided for @diaryDashboardTileBudget.
   ///
   /// In en, this message translates to:

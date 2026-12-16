@@ -1672,6 +1672,7 @@
   "diaryDashboardSizeLabel": "{columns}×{rows}",
   "diaryDashboardSizeWide": "Ganze Breite",
   "diaryDashboardEdit": "Kacheln anordnen",
+  "diaryDashboardEditHint": "Kachel antippen für Optionen · halten zum Verschieben",
   "diaryDashboardTileBudget": "Tagesbudget",
   "diaryDashboardMainTilesLabel": "Hauptkacheln",
   "diaryDashboardExtraTilesLabel": "Zusatzkacheln",

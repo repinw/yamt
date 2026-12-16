@@ -9,13 +9,13 @@ import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_d
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_tile_body.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// What a slot reports while the user drags it or its resize handle, in
+/// What a slot reports while the user drags it or its resize corner, in
 /// global coordinates.
 typedef DiaryDashboardPointerCallback = void Function(Offset global);
 
 /// One tile in the dashboard with its gestures: a long press enters edit
-/// mode and drags; in edit mode a short hold drags and the corners hold the
-/// buttons to hide the tile, swap its view, open its settings and resize.
+/// mode, selects the tile and drags; in edit mode a short hold drags, a tap
+/// selects, and the selected tile's highlighted corner resizes.
 class DiaryDashboardSlot extends StatelessWidget {
   /// Creates the slot of [tile].
   const new({
@@ -23,6 +23,8 @@ class DiaryDashboardSlot extends StatelessWidget {
     required this.placement,
     required this.day,
     required this.editing,
+    required this.selected,
+    required this.link,
     required this.lifted,
     required this.liftedHeight,
     required this.onDragStart,
@@ -31,9 +33,7 @@ class DiaryDashboardSlot extends StatelessWidget {
     required this.onResizeStart,
     required this.onResizeUpdate,
     required this.onResizeEnd,
-    required this.onHide,
-    required this.onStyle,
-    required this.onSettings,
+    required this.onSelect,
     super.key,
   });
 
@@ -48,6 +48,12 @@ class DiaryDashboardSlot extends StatelessWidget {
 
   /// Whether the dashboard is in edit mode.
   final bool editing;
+
+  /// Whether this is the one tile the action bar belongs to.
+  final bool selected;
+
+  /// Where the action bar finds the tile.
+  final LayerLink link;
 
   /// Whether the tile follows the finger, so its cell shows a gap.
   final bool lifted;
@@ -64,24 +70,17 @@ class DiaryDashboardSlot extends StatelessWidget {
   /// The drag of the tile ended or was cancelled.
   final VoidCallback onDragEnd;
 
-  /// The finger grabbed the resize handle.
+  /// The finger grabbed the resize corner.
   final VoidCallback onResizeStart;
 
-  /// The finger moved on the resize handle.
+  /// The finger moved on the resize corner.
   final DiaryDashboardPointerCallback onResizeUpdate;
 
-  /// The finger left the resize handle, or the system cancelled it.
+  /// The finger left the resize corner, or the system cancelled it.
   final VoidCallback onResizeEnd;
 
-  /// The tile should hide.
-  final VoidCallback onHide;
-
-  /// The menu that swaps the tile's view should open; null when the tile
-  /// has one view at one size.
-  final VoidCallback? onStyle;
-
-  /// The tile's own settings should open; null when it has none.
-  final VoidCallback? onSettings;
+  /// The tile was tapped in edit mode.
+  final VoidCallback onSelect;
 
   @override
   Widget build(BuildContext context) {
@@ -93,33 +92,42 @@ class DiaryDashboardSlot extends StatelessWidget {
     // The detector stays while the tile is lifted: it carries the drag. It
     // takes the whole tile, also where the ignored body leaves gaps in edit
     // mode.
-    return RawGestureDetector(
-      key: DiaryDashboardKeys.tile(tile.id),
-      behavior: HitTestBehavior.opaque,
-      gestures: {
-        LongPressGestureRecognizer: _dragGesture<LongPressGestureRecognizer>(
-          LongPressGestureRecognizer.new,
-        ),
-        if (editing)
-          _QuickHoldRecognizer: _dragGesture<_QuickHoldRecognizer>(
-            _QuickHoldRecognizer.new,
+    return CompositedTransformTarget(
+      link: link,
+      child: RawGestureDetector(
+        key: DiaryDashboardKeys.tile(tile.id),
+        behavior: HitTestBehavior.opaque,
+        gestures: {
+          LongPressGestureRecognizer: _dragGesture<LongPressGestureRecognizer>(
+            LongPressGestureRecognizer.new,
           ),
-      },
-      child: switch ((lifted, editing)) {
-        (true, _) => _Gap(height: placement.size.isWide ? liftedHeight : null),
-        (false, false) => body,
-        (false, true) => _EditChrome(
-          tile: tile,
-          wide: placement.size.isWide,
-          onHide: onHide,
-          onStyle: onStyle,
-          onSettings: onSettings,
-          onResizeStart: onResizeStart,
-          onResizeUpdate: onResizeUpdate,
-          onResizeEnd: onResizeEnd,
-          child: body,
-        ),
-      },
+          if (editing) ...{
+            _QuickHoldRecognizer: _dragGesture<_QuickHoldRecognizer>(
+              _QuickHoldRecognizer.new,
+            ),
+            TapGestureRecognizer:
+                GestureRecognizerFactoryWithHandlers<TapGestureRecognizer>(
+                  TapGestureRecognizer.new,
+                  (r) => r.onTap = onSelect,
+                ),
+          },
+        },
+        child: switch ((lifted, editing)) {
+          (true, _) => _Gap(
+            height: placement.size.isWide ? liftedHeight : null,
+          ),
+          (false, false) => body,
+          (false, true) => _EditChrome(
+            tile: tile,
+            wide: placement.size.isWide,
+            selected: selected,
+            onResizeStart: onResizeStart,
+            onResizeUpdate: onResizeUpdate,
+            onResizeEnd: onResizeEnd,
+            child: body,
+          ),
+        },
+      ),
     );
   }
 
@@ -168,15 +176,13 @@ class _Gap extends StatelessWidget {
   }
 }
 
-/// The outline and the corner buttons of a tile in edit mode, over the
-/// tile: hide, swap the view, settings and the resize handle.
+/// The outline of a tile in edit mode, thin until the tile is selected,
+/// and the selected tile's highlighted corner that resizes it.
 class _EditChrome extends StatelessWidget {
   const new({
     required this.tile,
     required this.wide,
-    required this.onHide,
-    required this.onStyle,
-    required this.onSettings,
+    required this.selected,
     required this.onResizeStart,
     required this.onResizeUpdate,
     required this.onResizeEnd,
@@ -185,9 +191,7 @@ class _EditChrome extends StatelessWidget {
 
   final DiaryDashboardTile tile;
   final bool wide;
-  final VoidCallback onHide;
-  final VoidCallback? onStyle;
-  final VoidCallback? onSettings;
+  final bool selected;
   final VoidCallback onResizeStart;
   final DiaryDashboardPointerCallback onResizeUpdate;
   final VoidCallback onResizeEnd;
@@ -195,7 +199,6 @@ class _EditChrome extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
     final colors = FoodLabelColors.of(context);
     return Stack(
       fit: wide ? StackFit.loose : StackFit.expand,
@@ -207,149 +210,87 @@ class _EditChrome extends StatelessWidget {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(AppDashboard.tileRadius),
                 border: Border.all(
-                  color: colors.ink,
-                  width: AppDashboard.editOutline,
+                  color: selected ? colors.ink : colors.rule,
+                  width: selected
+                      ? AppDashboard.selectedOutline
+                      : AppDashboard.editOutline,
                 ),
               ),
             ),
           ),
         ),
-        // Big, in one row at the bottom end; they shrink together on a
-        // tile too small for them. The resize handle ends the row.
-        Positioned.fill(
-          child: Align(
-            alignment: AlignmentDirectional.bottomEnd,
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: AlignmentDirectional.bottomEnd,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _ActionButton(
-                    key: DiaryDashboardKeys.hideTile(tile.id),
-                    icon: Icons.visibility_off_rounded,
-                    tooltip: l10n.diaryDashboardHideTile,
-                    onTap: onHide,
-                  ),
-                  if (onStyle != null)
-                    _ActionButton(
-                      key: DiaryDashboardKeys.menu(tile.id),
-                      icon: Icons.swap_horiz_rounded,
-                      tooltip: l10n.diaryDashboardModesLabel,
-                      onTap: onStyle,
-                    ),
-                  if (onSettings != null)
-                    _ActionButton(
-                      key: DiaryDashboardKeys.settings(tile.id),
-                      icon: Icons.tune_rounded,
-                      tooltip: l10n.homeSettings,
-                      onTap: onSettings,
-                    ),
-                  if (tile.sizes.length > 1)
-                    RawGestureDetector(
-                      gestures: {
-                        _GrabRecognizer:
-                            GestureRecognizerFactoryWithHandlers<
-                              _GrabRecognizer
-                            >(
-                              _GrabRecognizer.new,
-                              (r) => r
-                                ..onLongPressStart = ((_) => onResizeStart())
-                                ..onLongPressMoveUpdate = ((d) =>
-                                    onResizeUpdate(d.globalPosition))
-                                ..onLongPressEnd = ((_) => onResizeEnd())
-                                ..onLongPressCancel = onResizeEnd,
-                            ),
-                      },
-                      child: _ActionButton(
-                        key: DiaryDashboardKeys.resize(tile.id),
-                        icon: Icons.open_in_full_rounded,
-                        tooltip: l10n.diaryDashboardResizeTile,
-                        onTap: null,
+        if (selected && tile.sizes.length > 1)
+          PositionedDirectional(
+            bottom: 0,
+            end: 0,
+            child: Semantics(
+              button: true,
+              label: AppLocalizations.of(context)!.diaryDashboardResizeTile,
+              child: RawGestureDetector(
+                key: DiaryDashboardKeys.resize(tile.id),
+                behavior: HitTestBehavior.opaque,
+                gestures: {
+                  _GrabRecognizer:
+                      GestureRecognizerFactoryWithHandlers<_GrabRecognizer>(
+                        _GrabRecognizer.new,
+                        (r) => r
+                          ..onLongPressStart = ((_) => onResizeStart())
+                          ..onLongPressMoveUpdate = ((d) =>
+                              onResizeUpdate(d.globalPosition))
+                          ..onLongPressEnd = ((_) => onResizeEnd())
+                          ..onLongPressCancel = onResizeEnd,
                       ),
-                    ),
-                ],
+                },
+                child: CustomPaint(
+                  size: const Size.square(AppSizes.minTapTarget),
+                  painter: _GripPainter(
+                    color: colors.accent,
+                    rtl: Directionality.of(context) == TextDirection.rtl,
+                  ),
+                ),
               ),
             ),
           ),
-        ),
       ],
     );
   }
 }
 
-/// A big round button in the row at the bottom end of a tile in edit mode.
-class _ActionButton extends StatelessWidget {
-  const new({
-    required this.icon,
-    required this.tooltip,
-    required this.onTap,
-    super.key,
-  });
+/// The highlighted bottom end corner of the selected tile: a thick stroke
+/// along the outline, so it reads as the place to pull.
+class _GripPainter extends CustomPainter {
+  const new({required this.color, required this.rtl});
 
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback? onTap;
+  final Color color;
+  final bool rtl;
 
   @override
-  Widget build(BuildContext context) => _EditButton(
-    icon: icon,
-    tooltip: tooltip,
-    alignment: AlignmentDirectional.center,
-    size: AppDashboard.actionButtonSize,
-    iconSize: AppDashboard.actionButtonIcon,
-    onTap: onTap,
-  );
-}
-
-/// A round button on a tile in edit mode, by default in a corner.
-class _EditButton extends StatelessWidget {
-  const new({
-    required this.icon,
-    required this.tooltip,
-    this.alignment = AlignmentDirectional.topEnd,
-    this.size = AppDashboard.editButtonSize,
-    this.iconSize = AppDashboard.editButtonIcon,
-    this.onTap,
-  });
-
-  final double size;
-  final double iconSize;
-
-  final IconData icon;
-  final String tooltip;
-  final AlignmentDirectional alignment;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = FoodLabelColors.of(context);
-    return Semantics(
-      button: true,
-      label: tooltip,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: SizedBox.square(
-          dimension: AppSizes.minTapTarget,
-          child: Padding(
-            padding: EdgeInsets.zero,
-            child: Align(
-              alignment: alignment,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: colors.ink,
-                  shape: BoxShape.circle,
-                ),
-                child: SizedBox.square(
-                  dimension: size,
-                  child: Icon(icon, size: iconSize, color: colors.paper),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
+  void paint(Canvas canvas, Size size) {
+    const radius = AppDashboard.tileRadius;
+    const arm = AppDashboard.gripArm;
+    if (rtl) {
+      canvas
+        ..translate(size.width, 0)
+        ..scale(-1, 1);
+    }
+    final path = Path()
+      ..moveTo(size.width, size.height - radius - arm)
+      ..lineTo(size.width, size.height - radius)
+      ..arcToPoint(
+        Offset(size.width - radius, size.height),
+        radius: const Radius.circular(radius),
+      )
+      ..lineTo(size.width - radius - arm, size.height);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..strokeWidth = AppDashboard.gripStroke,
     );
   }
+
+  @override
+  bool shouldRepaint(_GripPainter old) => old.color != color || old.rtl != rtl;
 }
