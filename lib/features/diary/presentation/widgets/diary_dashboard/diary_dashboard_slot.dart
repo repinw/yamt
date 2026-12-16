@@ -311,7 +311,6 @@ class _EditButton extends StatelessWidget {
     this.size = AppDashboard.editButtonSize,
     this.iconSize = AppDashboard.editButtonIcon,
     this.onTap,
-    super.key,
   });
 
   final double size;
