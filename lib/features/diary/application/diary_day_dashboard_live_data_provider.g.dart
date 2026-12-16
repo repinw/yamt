@@ -9,11 +9,19 @@ part of 'diary_day_dashboard_live_data_provider.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 /// Loads live dashboard inputs through Diary's application boundary.
+///
+/// It loads again by itself when an input changes: the week overview, the Burn
+/// Week run, the overview revision that every entry and plan write marks, and
+/// whether the daily TDEE still loads.
 
 @ProviderFor(diaryDayDashboardLiveData)
 final diaryDayDashboardLiveDataProvider = DiaryDayDashboardLiveDataFamily._();
 
 /// Loads live dashboard inputs through Diary's application boundary.
+///
+/// It loads again by itself when an input changes: the week overview, the Burn
+/// Week run, the overview revision that every entry and plan write marks, and
+/// whether the daily TDEE still loads.
 
 final class DiaryDayDashboardLiveDataProvider
     extends
@@ -26,6 +34,10 @@ final class DiaryDayDashboardLiveDataProvider
         $FutureModifier<DiaryDayDashboardLiveData>,
         $FutureProvider<DiaryDayDashboardLiveData> {
   /// Loads live dashboard inputs through Diary's application boundary.
+  ///
+  /// It loads again by itself when an input changes: the week overview, the Burn
+  /// Week run, the overview revision that every entry and plan write marks, and
+  /// whether the daily TDEE still loads.
   DiaryDayDashboardLiveDataProvider._({
     required DiaryDayDashboardLiveDataFamily super.from,
     required DateTime super.argument,
@@ -72,9 +84,13 @@ final class DiaryDayDashboardLiveDataProvider
 }
 
 String _$diaryDayDashboardLiveDataHash() =>
-    r'40c9771f33c3b5bc492c223c42e78b07b25c6833';
+    r'97dfaa4f36c4dbe7463b0c6ae7fb96f731f99c02';
 
 /// Loads live dashboard inputs through Diary's application boundary.
+///
+/// It loads again by itself when an input changes: the week overview, the Burn
+/// Week run, the overview revision that every entry and plan write marks, and
+/// whether the daily TDEE still loads.
 
 final class DiaryDayDashboardLiveDataFamily extends $Family
     with
@@ -92,6 +108,10 @@ final class DiaryDayDashboardLiveDataFamily extends $Family
       );
 
   /// Loads live dashboard inputs through Diary's application boundary.
+  ///
+  /// It loads again by itself when an input changes: the week overview, the Burn
+  /// Week run, the overview revision that every entry and plan write marks, and
+  /// whether the daily TDEE still loads.
 
   DiaryDayDashboardLiveDataProvider call(DateTime selectedDay) =>
       DiaryDayDashboardLiveDataProvider._(argument: selectedDay, from: this);

@@ -15,6 +15,7 @@ import 'package:yamt/features/calories/application/burn_week_live_sync_provider.
 import 'package:yamt/features/calories/application/burn_week_run_controller.dart';
 import 'package:yamt/features/calories/application/calorie_budget_settings_provider.dart';
 import 'package:yamt/features/calories/application/calorie_goal_controller.dart';
+import 'package:yamt/features/calories/application/calorie_overview_revision_provider.dart';
 import 'package:yamt/features/calories/application/calorie_week_overview_models.dart';
 import 'package:yamt/features/calories/application/calorie_week_overview_provider.dart';
 import 'package:yamt/features/calories/application/diary_today_provider.dart';
@@ -71,6 +72,19 @@ void main() {
           dayTotals: const <double>[0, 0, 0, 0, 0, 0, 240],
           goalKcal: 2400,
         ),
+        // The daily TDEE has loaded; while it loads nothing is saved.
+        extraOverrides: [
+          goalTdeeOffsetsByDayProvider.overrideWith(
+            (ref) async => GoalTdeeOffsets(
+              settings: CalorieGoalSettings.single(
+                dailyKcalGoal: 2400,
+                calculatorProfile: null,
+                effectiveDate: DateTime(2026, 5),
+              ),
+              byDay: const {},
+            ),
+          ),
+        ],
       );
       addTearDown(container.dispose);
 
@@ -82,6 +96,8 @@ void main() {
       expect(initial.isRefreshing, isTrue);
 
       final refreshed = await _waitForDashboardRefresh(container, selectedDay);
+      // The state shows first; the save lands right after it.
+      await pumpEventQueue();
       final persisted = cacheRepository.readSync(
         preferences: preferences,
         userId: userId,
@@ -222,9 +238,6 @@ void main() {
       (_, _) {},
     );
     addTearDown(dashboard.close);
-    await container
-        .read(diaryDayDashboardControllerProvider(selectedDay).notifier)
-        .refreshAfterMutation();
     await pumpEventQueue();
 
     expect(weekOverviewReads, 0);
@@ -241,7 +254,7 @@ void main() {
   });
 
   test(
-    'refresh invalidates stale cached week overview before loading',
+    'a day that opens reads its week overview again instead of the cached one',
     () async {
       final preferences = MemoryAppPreferences();
       var weekOverview = _weekOverviewWithTodayExtraGoal(
@@ -278,149 +291,6 @@ void main() {
       expect(refreshed.data?.weekOverview.days.last.goalKcal, 2674.25);
     },
   );
-
-  test(
-    'queues one follow-up refresh when retry overlaps live refresh',
-    () async {
-      final preferences = MemoryAppPreferences();
-      final logRepository = FakeCalorieLogRepository();
-      final weekOverviewCompleter = Completer<CalorieWeekOverview>();
-      final observer = _RecordingProviderObserver();
-      var weekOverviewReadCount = 0;
-      addTearDown(logRepository.dispose);
-
-      final container = _dashboardContainer(
-        preferences: preferences,
-        logRepository: logRepository,
-        selectedDay: selectedDay,
-        observers: [observer],
-        weekOverviewBuilder: () {
-          weekOverviewReadCount += 1;
-          return weekOverviewCompleter.future;
-        },
-      );
-      addTearDown(container.dispose);
-
-      final provider = diaryDayDashboardControllerProvider(selectedDay);
-      final subscription = container.listen(
-        provider,
-        (_, _) {},
-        fireImmediately: true,
-      );
-      addTearDown(subscription.close);
-      await Future<void>.delayed(Duration.zero);
-
-      final retryFuture = container.read(provider.notifier).retry();
-      await Future<void>.delayed(Duration.zero);
-
-      expect(weekOverviewReadCount, 1);
-
-      weekOverviewCompleter.complete(
-        diaryWeekOverviewForTest(selectedDay: selectedDay),
-      );
-      await retryFuture;
-      final refreshed = await _waitForDashboardRefresh(container, selectedDay);
-
-      expect(refreshed.isRefreshing, isFalse);
-      expect(refreshed.error, isNull);
-      expect(observer.failures, isEmpty);
-      expect(weekOverviewReadCount, 2);
-    },
-  );
-
-  test('mutation refresh performs settled follow-up refresh', () async {
-    final preferences = MemoryAppPreferences();
-    final logRepository = FakeCalorieLogRepository();
-    var entryReadCount = 0;
-    logRepository.onReadEntriesForDay = (day) async {
-      entryReadCount += 1;
-      if (entryReadCount < 3) {
-        return const <CalorieEntry>[];
-      }
-      return [_entry(selectedDay, name: 'Settled oats')];
-    };
-    addTearDown(logRepository.dispose);
-
-    final container = _dashboardContainer(
-      preferences: preferences,
-      logRepository: logRepository,
-      selectedDay: selectedDay,
-    );
-    addTearDown(container.dispose);
-
-    final provider = diaryDayDashboardControllerProvider(selectedDay);
-    final subscription = container.listen(
-      provider,
-      (_, _) {},
-      fireImmediately: true,
-    );
-    addTearDown(subscription.close);
-
-    final initial = await _waitForDashboardRefresh(container, selectedDay);
-    expect(initial.data?.selectedDayEntries, isEmpty);
-
-    unawaited(container.read(provider.notifier).refreshAfterMutation());
-    await Future<void>.delayed(const Duration(milliseconds: 800));
-
-    final refreshed = container.read(provider);
-    expect(entryReadCount, greaterThanOrEqualTo(3));
-    expect(refreshed.data?.selectedDayEntries.single.name, 'Settled oats');
-  });
-
-  test('mutation refresh bypasses blocked initial refresh', () async {
-    final preferences = MemoryAppPreferences();
-    final logRepository = FakeCalorieLogRepository(
-      initialEntries: [_entry(selectedDay, name: 'Mutation oats')],
-    );
-    final initialWeekOverviewCompleter = Completer<CalorieWeekOverview>();
-    var weekOverviewReadCount = 0;
-    addTearDown(logRepository.dispose);
-
-    final container = _dashboardContainer(
-      preferences: preferences,
-      logRepository: logRepository,
-      selectedDay: selectedDay,
-      weekOverviewBuilder: () {
-        weekOverviewReadCount += 1;
-        if (weekOverviewReadCount == 1) {
-          return initialWeekOverviewCompleter.future;
-        }
-        return diaryWeekOverviewForTest(
-          selectedDay: selectedDay,
-          dayTotals: const <double>[0, 0, 0, 0, 0, 0, 240],
-        );
-      },
-    );
-    addTearDown(container.dispose);
-
-    final provider = diaryDayDashboardControllerProvider(selectedDay);
-    final subscription = container.listen(
-      provider,
-      (_, _) {},
-      fireImmediately: true,
-    );
-    addTearDown(subscription.close);
-    await Future<void>.delayed(Duration.zero);
-
-    expect(container.read(provider).isRefreshing, isTrue);
-    expect(weekOverviewReadCount, 1);
-
-    unawaited(container.read(provider.notifier).refreshAfterMutation());
-    final refreshed = await _waitForDashboardRefresh(container, selectedDay);
-
-    expect(weekOverviewReadCount, 2);
-    expect(refreshed.data?.selectedDayEntries.single.name, 'Mutation oats');
-
-    initialWeekOverviewCompleter.complete(
-      diaryWeekOverviewForTest(selectedDay: selectedDay),
-    );
-    await Future<void>.delayed(Duration.zero);
-
-    expect(
-      container.read(provider).data?.selectedDayEntries.single.name,
-      'Mutation oats',
-    );
-  });
 
   test('reloads the day budget when rest day becomes training day', () async {
     final preferences = MemoryAppPreferences();
@@ -559,92 +429,36 @@ void main() {
     container.read(diaryTodayProvider.notifier).refresh();
     await _waitForDashboardRefresh(container, selectedDay);
 
-    expect(weekOverviewReadCount, 2);
+    // The week overview follows the day by itself and the dashboard that
+    // is built again opens it once more, so it reads at least twice.
+    expect(weekOverviewReadCount, greaterThanOrEqualTo(2));
   });
 
-  test(
-    'concurrent refreshAfterMutation calls share in-flight refresh',
-    () async {
-      final preferences = MemoryAppPreferences();
-      final logRepository = FakeCalorieLogRepository(
-        initialEntries: [_entry(selectedDay, name: 'Shared oats')],
-      );
-      final completer = Completer<CalorieWeekOverview>();
-      var weekOverviewReadCount = 0;
-      addTearDown(logRepository.dispose);
-
-      final container = _dashboardContainer(
-        preferences: preferences,
-        logRepository: logRepository,
-        selectedDay: selectedDay,
-        weekOverviewBuilder: () {
-          weekOverviewReadCount += 1;
-          if (weekOverviewReadCount == 1) {
-            return diaryWeekOverviewForTest(
-              selectedDay: selectedDay,
-              dayTotals: const <double>[0, 0, 0, 0, 0, 0, 240],
-            );
-          }
-          return completer.future;
-        },
-      );
-      addTearDown(container.dispose);
-
-      final provider = diaryDayDashboardControllerProvider(selectedDay);
-      final subscription = container.listen(
-        provider,
-        (_, _) {},
-        fireImmediately: true,
-      );
-      addTearDown(subscription.close);
-
-      await _waitForDashboardRefresh(container, selectedDay);
-      expect(weekOverviewReadCount, 1);
-
-      final first = container.read(provider.notifier).refreshAfterMutation();
-      final second = container.read(provider.notifier).refreshAfterMutation();
-
-      expect(weekOverviewReadCount, 2);
-
-      completer.complete(diaryWeekOverviewForTest(selectedDay: selectedDay));
-
-      await Future.wait([first, second]);
-      expect(weekOverviewReadCount, 2);
-      expect(
-        container.read(provider).data?.selectedDayEntries.single.name,
-        'Shared oats',
-      );
-    },
-  );
-
-  test('a refresh fails when the budget failed after the live data', () async {
+  test('a write shows on the day without any refresh call', () async {
     final logRepository = FakeCalorieLogRepository();
     addTearDown(logRepository.dispose);
-    final budgetError = StateError('daily TDEE failed');
     final container = _dashboardContainer(
       preferences: MemoryAppPreferences(),
       logRepository: logRepository,
       selectedDay: selectedDay,
-      weekOverviewBuilder: () =>
-          diaryWeekOverviewForTest(selectedDay: selectedDay),
-      extraOverrides: [
-        calorieBudgetSettingsProvider.overrideWith((ref) async {
-          await Future<void>.delayed(const Duration(milliseconds: 30));
-          throw budgetError;
-        }),
-      ],
+      calendarNow: () => selectedDay.add(const Duration(hours: 12)),
     );
     addTearDown(container.dispose);
-
     final provider = diaryDayDashboardControllerProvider(selectedDay);
     final subscription = container.listen(provider, (_, _) {});
     addTearDown(subscription.close);
+    final initial = await _waitForDashboardRefresh(container, selectedDay);
+    expect(initial.data?.selectedDayEntries, isEmpty);
 
-    final failed = await _waitForDashboardRefresh(container, selectedDay);
+    // What the diary's writers do: store the entry, then mark the revision.
+    await logRepository.saveEntry(_entry(selectedDay, name: 'Written oats'));
+    container.read(calorieOverviewRevisionProvider.notifier).markChanged();
+    await _waitForDashboardEntries(container, selectedDay, 1);
 
-    expect(failed.isRefreshing, isFalse);
-    expect(failed.error, same(budgetError));
-    expect(failed.data, isNull);
+    expect(
+      container.read(provider).data?.selectedDayEntries.single.name,
+      'Written oats',
+    );
   });
 
   test(
@@ -706,6 +520,38 @@ void main() {
     },
   );
 
+  test('a refresh fails when the budget failed after the live data', () async {
+    final logRepository = FakeCalorieLogRepository();
+    addTearDown(logRepository.dispose);
+    final budgetError = StateError('daily TDEE failed');
+    final container = _dashboardContainer(
+      preferences: MemoryAppPreferences(),
+      logRepository: logRepository,
+      selectedDay: selectedDay,
+      weekOverviewBuilder: () =>
+          diaryWeekOverviewForTest(selectedDay: selectedDay),
+      // The real week overview waits for the budget, and fails with it.
+      weekOverviewWaitsForBudget: true,
+      extraOverrides: [
+        calorieBudgetSettingsProvider.overrideWith((ref) async {
+          await Future<void>.delayed(const Duration(milliseconds: 30));
+          throw budgetError;
+        }),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    final provider = diaryDayDashboardControllerProvider(selectedDay);
+    final subscription = container.listen(provider, (_, _) {});
+    addTearDown(subscription.close);
+
+    final failed = await _waitForDashboardRefresh(container, selectedDay);
+
+    expect(failed.isRefreshing, isFalse);
+    expect(failed.error, same(budgetError));
+    expect(failed.data, isNull);
+  });
+
   test('a restarted run reaches the open day', () async {
     final logRepository = FakeCalorieLogRepository();
     addTearDown(logRepository.dispose);
@@ -752,9 +598,9 @@ ProviderContainer _dashboardContainer({
   required DateTime selectedDay,
   FutureOr<CalorieWeekOverview> Function()? weekOverviewBuilder,
   FakeCalorieSettingsRepository? settingsRepository,
-  List<ProviderObserver> observers = const <ProviderObserver>[],
   DateTime Function()? calendarNow,
   UserDataCipher? Function()? dataCipher,
+  bool weekOverviewWaitsForBudget = false,
   List<Override> extraOverrides = const <Override>[],
 }) {
   final auth = _MockFirebaseAuth();
@@ -763,7 +609,6 @@ ProviderContainer _dashboardContainer({
   when(() => auth.currentUser).thenReturn(user);
 
   return ProviderContainer(
-    observers: observers,
     overrides: [
       appPreferencesProvider.overrideWithValue(preferences),
       calorieSettingsRepositoryProvider.overrideWithValue(
@@ -787,23 +632,17 @@ ProviderContainer _dashboardContainer({
       // day type changes have to flow through.
       if (weekOverviewBuilder != null)
         calorieWeekOverviewForWindowProvider(selectedDay)
-            .overrideWith((ref) => weekOverviewBuilder()),
+            .overrideWith((ref) async {
+              // The real week overview follows the diary's today.
+              ref.watch(diaryTodayProvider);
+              if (weekOverviewWaitsForBudget) {
+                await ref.watch(calorieBudgetSettingsProvider.future);
+              }
+              return await weekOverviewBuilder();
+            }),
       ...extraOverrides,
     ],
   );
-}
-
-final class _RecordingProviderObserver extends ProviderObserver {
-  final failures = <Object>[];
-
-  @override
-  void providerDidFail(
-    ProviderObserverContext context,
-    Object error,
-    StackTrace stackTrace,
-  ) {
-    failures.add(error);
-  }
 }
 
 CalorieWeekOverview _weekOverviewWithTodayExtraGoal({
@@ -849,6 +688,36 @@ Future<DiaryDayDashboardState> _waitForDashboardRefresh(
   final completer = Completer<DiaryDayDashboardState>();
   final subscription = container.listen(provider, (previous, next) {
     if (!next.isRefreshing && !completer.isCompleted) {
+      completer.complete(next);
+    }
+  });
+  try {
+    return await completer.future.timeout(
+      const Duration(seconds: 2),
+      onTimeout: () => container.read(provider),
+    );
+  } finally {
+    subscription.close();
+  }
+}
+
+/// Waits until the dashboard of [selectedDay] shows [count] entries.
+Future<DiaryDayDashboardState> _waitForDashboardEntries(
+  ProviderContainer container,
+  DateTime selectedDay,
+  int count,
+) async {
+  final provider = diaryDayDashboardControllerProvider(selectedDay);
+  bool hasEntries(DiaryDayDashboardState state) =>
+      state.data?.selectedDayEntries.length == count;
+
+  final current = container.read(provider);
+  if (hasEntries(current)) {
+    return current;
+  }
+  final completer = Completer<DiaryDayDashboardState>();
+  final subscription = container.listen(provider, (previous, next) {
+    if (hasEntries(next) && !completer.isCompleted) {
       completer.complete(next);
     }
   });

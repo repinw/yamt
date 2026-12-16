@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,8 +6,6 @@ import 'package:yamt/core/domain/local_day_window.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
-import 'package:yamt/features/diary/presentation/controllers/'
-    'diary_day_dashboard_controller.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_entry_change_controller.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_plan_controller.dart';
 import 'package:yamt/features/diary/presentation/diary_inventory_food_picker.dart';
@@ -207,7 +203,7 @@ class DiaryQuickEatFlow {
             ));
       return;
     }
-    await _eatInventorySelection(
+    await _eatSelection(
       context: context,
       selection: selection,
       mealType: mealType,
@@ -215,40 +211,13 @@ class DiaryQuickEatFlow {
     );
   }
 
-  static Future<void> _eatInventorySelection({
+  static Future<void> _eatSelection({
     required BuildContext context,
     required DiaryInventoryFoodSelection selection,
     required MealType mealType,
     required DateTime loggedAt,
   }) async {
-    final container = ProviderScope.containerOf(context, listen: false);
-    final entry = await _eatSelection(
-      context: context,
-      selection: selection,
-      mealType: mealType,
-      loggedAt: loggedAt,
-    );
-    if (entry == null) {
-      return;
-    }
-    unawaited(
-      container
-          .read(
-            diaryDayDashboardControllerProvider(
-              normalizeLocalDay(entry.loggedAt),
-            ).notifier,
-          )
-          .refreshAfterMutation(),
-    );
-  }
-
-  static Future<CalorieEntry?> _eatSelection({
-    required BuildContext context,
-    required DiaryInventoryFoodSelection selection,
-    required MealType mealType,
-    required DateTime loggedAt,
-  }) {
-    return switch (selection) {
+    await switch (selection) {
       DiaryInventoryItemFoodSelection(:final item) => InventoryItemEatFlow.eat(
         context: context,
         item: item,
@@ -262,7 +231,7 @@ class DiaryQuickEatFlow {
         initialMealType: mealType,
       ),
       // Opened before, in _openInventoryPicker.
-      DiaryOpenPreparedMealSelection() => Future.value(),
+      DiaryOpenPreparedMealSelection() => Future<void>.value(),
     };
   }
 }
