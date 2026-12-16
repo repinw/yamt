@@ -465,7 +465,7 @@ void main() {
     expect(find.text('Muesli planned for tomorrow'), findsOneWidget);
   });
 
-  group('the message after planning from the eat page (K27, K32)', () {
+  group('the message after planning from the eat page (K40, K45)', () {
     Future<FakePlannedEntryRepository> plan(
       WidgetTester tester,
       List<DateTime> planDays,

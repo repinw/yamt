@@ -10,7 +10,7 @@ import '../../../support/prepared_meal_test_data.dart';
 import 'acceptance_harness.dart';
 import 'plan_days_support.dart';
 
-// Source: K22, K24 and K27 in lib/features/inventory/CRITERIA.md (#942).
+// Source: K35, K37 and K40 in lib/features/inventory/CRITERIA.md (#942).
 void main() {
   const threeDays = [(2026, 12, 10), (2026, 12, 12), (2026, 12, 14)];
 
@@ -52,7 +52,7 @@ void main() {
     return app;
   }
 
-  testWidgets('K22: Vorrat item 60 g: one plan of 60 g on each picked day', (
+  testWidgets('K35: Vorrat item 60 g: one plan of 60 g on each picked day', (
     tester,
   ) async {
     final app = await planHafer(tester);
@@ -71,7 +71,7 @@ void main() {
     expect(plansOn(plans, 12, 9), isEmpty);
   });
 
-  testWidgets('K22: the meal from the top (Abendessen) is used on all days', (
+  testWidgets('K35: the meal from the top (Abendessen) is used on all days', (
     tester,
   ) async {
     final item = haferflocken();
@@ -99,7 +99,7 @@ void main() {
     );
   });
 
-  testWidgets('K22: cooked meal 1 Portion: one plan of 1 Portion per day', (
+  testWidgets('K35: cooked meal 1 Portion: one plan of 1 Portion per day', (
     tester,
   ) async {
     final meal = preparedMealTestData(
@@ -131,7 +131,7 @@ void main() {
     expect({for (final plan in plans) plan.loggedAt.day}, {10, 12, 14});
   });
 
-  testWidgets('K24: 2 portions on 3 days: 6 portions planned, 4 still left', (
+  testWidgets('K37: 2 portions on 3 days: 6 portions planned, 4 still left', (
     tester,
   ) async {
     final meal = preparedMealTestData(
@@ -161,7 +161,7 @@ void main() {
     expect(app.meals.meals.single.remainingPortions, 4);
   });
 
-  testWidgets('K24: planning takes nothing from the Vorrat item', (
+  testWidgets('K37: planning takes nothing from the Vorrat item', (
     tester,
   ) async {
     final app = await planHafer(tester);
@@ -171,7 +171,7 @@ void main() {
     expect(app.diary.entries, isEmpty);
   });
 
-  testWidgets('K27: sheet and page close, one message, one undo', (
+  testWidgets('K40: sheet and page close, one message, one undo', (
     tester,
   ) async {
     final app = await planHafer(tester);
@@ -186,7 +186,7 @@ void main() {
     expect(app.plans.plans, hasLength(3));
   });
 
-  testWidgets('K27: only today: "Haferflocken für heute geplant"', (
+  testWidgets('K40: only today: "Haferflocken für heute geplant"', (
     tester,
   ) async {
     await planHafer(tester, days: const [(2026, 12, 12)], now: planToday12);
@@ -195,7 +195,7 @@ void main() {
     expect(find.text('Rückgängig'), findsOneWidget);
   });
 
-  testWidgets('K27: only 2026-12-14: the message names that date', (
+  testWidgets('K40: only 2026-12-14: the message names that date', (
     tester,
   ) async {
     await planHafer(tester, days: const [(2026, 12, 14)], now: planToday12);
@@ -213,7 +213,7 @@ void main() {
     expect(message, findsOneWidget);
   });
 
-  testWidgets('K27: two days: "Haferflocken für 2 Tage geplant"', (
+  testWidgets('K40: two days: "Haferflocken für 2 Tage geplant"', (
     tester,
   ) async {
     await planHafer(
@@ -225,7 +225,7 @@ void main() {
     expect(find.text('Haferflocken für 2 Tage geplant'), findsOneWidget);
   });
 
-  testWidgets('K27: the undo removes the three plans, older plans stay', (
+  testWidgets('K40: the undo removes the three plans, older plans stay', (
     tester,
   ) async {
     final app = await planHafer(tester, existing: const [(12, 12)]);

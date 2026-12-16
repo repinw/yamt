@@ -259,7 +259,7 @@ void main() {
     tester,
   ) async {
     await openPage(tester);
-    // Without the calories, the plan button cannot be tapped (K31).
+    // Without the calories, the plan button cannot be tapped (K44).
     expect(
       tester
           .widget<ButtonStyleButton>(find.byKey(EatPageScaffold.planButtonKey))

@@ -10,17 +10,17 @@ import 'acceptance_harness.dart';
 /// Wednesday 2026-12-09, the "today" of the criteria for planning days.
 final planToday = DateTime(2026, 12, 9, 12);
 
-/// The "Planen" part of the split button (K16).
+/// The "Planen" part of the split button (K29).
 final Finder planPart = find.byKey(const Key('eat_page_plan_button'));
 
-/// The arrow part of the split button (K16).
+/// The arrow part of the split button (K29).
 final Finder planArrow = find.byKey(const Key('eat_page_plan_days_button'));
 
 /// The title of the sheet "Für welche Tage?" (found by its text: the sheet
-/// is the standard sheet of #1040, K18).
+/// is the standard sheet of #1040, K31).
 final Finder planSheetTitle = find.text('Für welche Tage?');
 
-/// Saturday 2026-12-12, the "today" of K27 to K30.
+/// Saturday 2026-12-12, the "today" of K40 to K43.
 final planToday12 = DateTime(2026, 12, 12, 12);
 
 /// The confirm button of the sheet ("N Tage planen").
@@ -34,7 +34,7 @@ Finder dayCell(int year, int month, int day) =>
 Finder dayDot(int year, int month, int day) =>
     find.byKey(ValueKey('diary-calendar-dot-$year-$month-$day'));
 
-/// 500 g "Haferflocken", 362 kcal per 100 g: 60 g are 217 kcal (K18).
+/// 500 g "Haferflocken", 362 kcal per 100 g: 60 g are 217 kcal (K31).
 InventoryItem haferflocken() =>
     pack('hafer-1', 500, name: 'Haferflocken').copyWith(
       nutrition: const GlobalFoodNutrition(

@@ -6,7 +6,7 @@ import 'package:yamt/features/calories/domain/quick_calorie_entry.dart';
 import 'acceptance_harness.dart';
 import 'plan_days_support.dart';
 
-// Source: K19 and K21 in lib/features/inventory/CRITERIA.md (#942). Today is
+// Source: K32 and K34 in lib/features/inventory/CRITERIA.md (#942). Today is
 // Wednesday 2026-12-09 unless a test says otherwise; the grid shows today and
 // the next 13 days in two rows of 7.
 void main() {
@@ -77,7 +77,7 @@ void main() {
     ),
   ];
   for (final (today, row1, row2, hidden) in tables) {
-    testWidgets('K19: today ${today.month}/${today.day}: labels start with '
+    testWidgets('K32: today ${today.month}/${today.day}: labels start with '
         'today, two full rows, first and last day', (tester) async {
       await openSheet(tester, today: today);
 
@@ -121,7 +121,7 @@ void main() {
     });
   }
 
-  testWidgets('K19: no past day is shown: Monday 2026-12-07 is not in the '
+  testWidgets('K32: no past day is shown: Monday 2026-12-07 is not in the '
       'grid', (tester) async {
     await openSheet(tester);
 
@@ -129,7 +129,7 @@ void main() {
     expect(dayCell(2026, 12, 8), findsNothing);
   });
 
-  testWidgets('K19: every one of the 14 days can be picked', (tester) async {
+  testWidgets('K32: every one of the 14 days can be picked', (tester) async {
     await openSheet(tester);
 
     await pickDays(tester, fourteenDays(DateTime(2026, 12, 9)));
@@ -140,7 +140,7 @@ void main() {
     );
   });
 
-  testWidgets('K19: today + 14 (2026-12-23) is not in the grid', (
+  testWidgets('K32: today + 14 (2026-12-23) is not in the grid', (
     tester,
   ) async {
     await openSheet(tester);
@@ -149,7 +149,7 @@ void main() {
     expect(dayCell(2026, 12, 23), findsNothing);
   });
 
-  testWidgets('K19: tapping a picked day again drops it', (tester) async {
+  testWidgets('K32: tapping a picked day again drops it', (tester) async {
     await openSheet(tester);
 
     await pickDays(tester, [(2026, 12, 10), (2026, 12, 12)]);
@@ -161,13 +161,13 @@ void main() {
     );
   });
 
-  testWidgets('K19: no day is picked when the sheet opens', (tester) async {
+  testWidgets('K32: no day is picked when the sheet opens', (tester) async {
     await openSheet(tester);
 
     expect(tester.widget<ButtonStyleButton>(planConfirm).onPressed, isNull);
   });
 
-  testWidgets('K19: the grid has no way to page to later weeks', (
+  testWidgets('K32: the grid has no way to page to later weeks', (
     tester,
   ) async {
     await openSheet(tester);
@@ -194,7 +194,7 @@ void main() {
     (14, '14 Tage planen'),
   ];
   for (final (count, label) in rows) {
-    testWidgets('K21: $count day(s) picked: "$label", no kcal', (tester) async {
+    testWidgets('K34: $count day(s) picked: "$label", no kcal', (tester) async {
       await openSheet(tester);
       // Today, +1 ... +13 are the 14 days that can be picked.
       await pickDays(tester, [
@@ -218,7 +218,7 @@ void main() {
   }
 
   testWidgets(
-    'K21: no day picked: "Tage wählen", the button cannot be tapped',
+    'K34: no day picked: "Tage wählen", the button cannot be tapped',
     (tester) async {
       await openSheet(tester);
 

@@ -42,7 +42,7 @@ import 'acceptance_harness.dart';
 import 'plan_days_support.dart';
 import 'search_plan_support.dart';
 
-// Source: K33 and K34 in lib/features/inventory/CRITERIA.md (#942). Only the
+// Source: K46 and K47 in lib/features/inventory/CRITERIA.md (#942). Only the
 // visible pills are measured: how they look and read stays a phone check.
 const _whenKey = Key('eat_page_when_button');
 
@@ -125,7 +125,7 @@ void main() {
     }
   }
 
-  testWidgets('K33: Vorrat item: "Planen" and arrow are as high as the day '
+  testWidgets('K46: Vorrat item: "Planen" and arrow are as high as the day '
       'pill, 34 dp', (tester) async {
     final item = haferflocken();
     await pumpVorrat(tester, items: [item], openItemId: item.id, now: now);
@@ -136,7 +136,7 @@ void main() {
     expect(_shape(tester, planPart).height, closeTo(34, 0.5));
   });
 
-  testWidgets('K33: cooked meal: "Planen" and arrow are as high as the day '
+  testWidgets('K46: cooked meal: "Planen" and arrow are as high as the day '
       'pill', (tester) async {
     final meal = preparedMealTestData(
       name: 'Linsencurry',
@@ -156,14 +156,14 @@ void main() {
     expectSameHeight(tester);
   });
 
-  testWidgets('K33: food from the search: "Planen" and arrow are as high as '
+  testWidgets('K46: food from the search: "Planen" and arrow are as high as '
       'the day pill', (tester) async {
     await openSearchFoodEatPage(tester, now: now);
 
     expectSameHeight(tester);
   });
 
-  testWidgets('K33: AI estimate page: "Planen" and arrow are as high as the '
+  testWidgets('K46: AI estimate page: "Planen" and arrow are as high as the '
       'day pill', (tester) async {
     final router = GoRouter(
       routes: [
@@ -295,7 +295,7 @@ void main() {
       expect(planArrow, findsNothing);
     }
 
-    testWidgets('K34: calories empty: round pill as high as the day pill, '
+    testWidgets('K47: calories empty: round pill as high as the day pill, '
         'greyed out', (tester) async {
       await openPage(tester);
 
@@ -308,7 +308,7 @@ void main() {
       expect(_shape(tester, planPart).height, closeTo(34, 0.5));
     });
 
-    testWidgets('K34: 350 kcal: round pill as high as the day pill, can be '
+    testWidgets('K47: 350 kcal: round pill as high as the day pill, can be '
         'tapped', (tester) async {
       await openPage(tester);
       await tester.enterText(

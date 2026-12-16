@@ -7,11 +7,11 @@ import 'acceptance_harness.dart';
 import 'plan_days_support.dart';
 import 'search_plan_support.dart';
 
-// Source: K32 in lib/features/inventory/CRITERIA.md (#942). Today is
+// Source: K45 in lib/features/inventory/CRITERIA.md (#942). Today is
 // 2026-12-12, the top reads "Heute · Mittagessen" or a later day. The row with
 // a past day at the top is not covered here.
 void main() {
-  testWidgets('K32: Vorrat item: "Haferflocken für heute geplant"', (
+  testWidgets('K45: Vorrat item: "Haferflocken für heute geplant"', (
     tester,
   ) async {
     final item = haferflocken();
@@ -31,7 +31,7 @@ void main() {
     expect(find.text('Haferflocken für heute geplant'), findsOneWidget);
   });
 
-  testWidgets('K32: cooked meal: "Linsencurry für heute geplant"', (
+  testWidgets('K45: cooked meal: "Linsencurry für heute geplant"', (
     tester,
   ) async {
     final meal = preparedMealTestData(
@@ -58,7 +58,7 @@ void main() {
 
   final today = DateTime(2026, 12, 12, 12);
 
-  testWidgets('K32: food "Apfel" from the search: "Apfel für heute geplant"', (
+  testWidgets('K45: food "Apfel" from the search: "Apfel für heute geplant"', (
     tester,
   ) async {
     final run = await planFoodFromSearch(
@@ -74,7 +74,7 @@ void main() {
     expect(find.text('Für den Tag geplant'), findsNothing);
   });
 
-  testWidgets('K32: AI estimate "Linsensuppe": "Linsensuppe für heute '
+  testWidgets('K45: AI estimate "Linsensuppe": "Linsensuppe für heute '
       'geplant"', (tester) async {
     final run = await planFoodFromSearch(
       tester,
@@ -89,7 +89,7 @@ void main() {
     expect(find.text('Für den Tag geplant'), findsNothing);
   });
 
-  testWidgets('K32: "Einplanen" on tomorrow, food from the search: "Apfel '
+  testWidgets('K45: "Einplanen" on tomorrow, food from the search: "Apfel '
       'für morgen geplant"', (tester) async {
     final run = await planFoodFromSearch(
       tester,
@@ -104,7 +104,7 @@ void main() {
     expect(find.text('Für den Tag geplant'), findsNothing);
   });
 
-  testWidgets('K32: "Einplanen" on 2026-12-15, AI estimate: names the food '
+  testWidgets('K45: "Einplanen" on 2026-12-15, AI estimate: names the food '
       'and the date', (tester) async {
     final run = await planFoodFromSearch(
       tester,
@@ -129,7 +129,7 @@ void main() {
     expect(find.text('Für den Tag geplant'), findsNothing);
   });
 
-  testWidgets('K32: "Einplanen" on tomorrow, Vorrat item: "Haferflocken für '
+  testWidgets('K45: "Einplanen" on tomorrow, Vorrat item: "Haferflocken für '
       'morgen geplant"', (tester) async {
     final item = haferflocken();
     final app = await pumpVorrat(

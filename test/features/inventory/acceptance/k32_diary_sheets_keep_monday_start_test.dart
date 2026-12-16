@@ -8,11 +8,11 @@ import 'package:yamt/features/calories/presentation/widgets/diary_plan_days_grid
 import 'package:yamt/features/diary/presentation/widgets/diary_plan_days_sheet.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-// Source: K19, "Not changed" in lib/features/inventory/CRITERIA.md (#942):
+// Source: K32, "Not changed" in lib/features/inventory/CRITERIA.md (#942):
 // the diary sheets that use the same day grid keep their start on Monday and
 // the days they show today. Today is Saturday 2026-12-12.
 void main() {
-  testWidgets('K19: the diary plan sheet still starts on the Monday of this '
+  testWidgets('K32: the diary plan sheet still starts on the Monday of this '
       'week, the weekday labels start with Mo', (tester) async {
     final today = DateTime(2026, 12, 12, 12);
     final plan = buildQuickCalorieEntry(
