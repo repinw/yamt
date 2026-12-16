@@ -15,11 +15,12 @@ discard events, and inventory-backed calorie handoff context.
   stock, also of a partly eaten food (#763).
 - Household inventory activity events and timeline UI for shared stock changes.
 - Prepared meal domain models and mutation workflows.
-- The choice to ask "Soll der Rest in den Vorrat?" after eating less than a
+- The choice to ask "<rest> <food> übrig – in den Vorrat?" after eating less than a
   package. It belongs to the account, not to the device or the household:
   `data/rest_to_stock_question_repository.dart` keeps it encrypted in
   `users/{uid}/inventory_settings/rest_question`. Closing the question in any
-  way with its switch "Nicht mehr anzeigen" on turns it off.
+  way with its switch "Nicht mehr fragen" on turns it off. The switch is off at
+  every open.
 - Inventory repositories and stores for Firestore-backed inventory data. The
   stores encrypt every document with the household key
   (`householdCipherProvider`); only the fields that queries need stay
@@ -275,7 +276,7 @@ already documented as a reusable presentation surface.
   notification settings. Settings uses it for its rows.
 - `presentation/widgets/rest_to_stock_question_settings_builder.dart`
   (`RestToStockQuestionSettingsBuilder`) gives another feature's surface the
-  on/off choice of the account's "Soll der Rest in den Vorrat?" question with
+  on/off choice of the account's rest question ("in den Vorrat?") with
   its setter. Settings uses it for its row.
 - `presentation/widgets/plan_shortage_reminder_listener.dart`
   (`PlanShortageReminderListener`) wraps the app in `lib/app.dart`: it keeps
