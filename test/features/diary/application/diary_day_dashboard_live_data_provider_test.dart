@@ -5,17 +5,28 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/domain/local_day_window.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/features/calories/application/burn_week_run_controller.dart';
+import 'package:yamt/features/calories/application/calorie_budget_settings_provider.dart';
 import 'package:yamt/features/calories/application/calorie_week_overview_models.dart';
 import 'package:yamt/features/calories/application/calorie_week_overview_provider.dart';
 import 'package:yamt/features/calories/data/calorie_log_repository.dart';
 import 'package:yamt/features/calories/data/planned_entry_repository.dart';
 import 'package:yamt/features/calories/domain/burn_week_run_state.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
+import 'package:yamt/features/calories/domain/calorie_goal_settings.dart';
 import 'package:yamt/features/diary/application/'
     'diary_day_dashboard_live_data_provider.dart';
 
 import '../../calories/support/fake_calories_repositories.dart';
 import '../../calories/support/fake_planned_entry_repository.dart';
+
+final _noGoalOffsets = GoalTdeeOffsets(
+  settings: CalorieGoalSettings.single(
+    dailyKcalGoal: 2000,
+    calculatorProfile: null,
+    effectiveDate: DateTime(2026, 4),
+  ),
+  byDay: const {},
+);
 
 void main() {
   test('combines week overview, run state, and selected day entries', () async {
@@ -73,6 +84,9 @@ void main() {
         plannedEntryRepositoryProvider.overrideWithValue(
           FakePlannedEntryRepository(),
         ),
+        goalTdeeOffsetsByDayProvider.overrideWith(
+          (ref) async => _noGoalOffsets,
+        ),
         calorieWeekOverviewForWindowProvider(normalizedDay).overrideWith((ref) {
           final completer = Completer<CalorieWeekOverview>();
           completions.add(completer);
@@ -86,6 +100,13 @@ void main() {
     addTearDown(repository.dispose);
     addTearDown(container.dispose);
 
+    // Loading the offsets later builds the live data again, as intended.
+    final offsets = container.listen(
+      goalTdeeOffsetsByDayProvider.future,
+      (_, _) {},
+    );
+    addTearDown(offsets.close);
+    await offsets.read();
     final dataFuture = container.read(
       diaryDayDashboardLiveDataProvider(selectedDay).future,
     );
@@ -117,6 +138,9 @@ void main() {
           plannedEntryRepositoryProvider.overrideWithValue(
             FakePlannedEntryRepository(),
           ),
+          goalTdeeOffsetsByDayProvider.overrideWith(
+            (ref) async => _noGoalOffsets,
+          ),
           calorieWeekOverviewForWindowProvider(normalizedDay)
               .overrideWith((ref) => weekOverview.future),
           burnWeekRunControllerProvider.overrideWith(
@@ -127,6 +151,13 @@ void main() {
       addTearDown(repository.dispose);
       addTearDown(container.dispose);
 
+      // Loading the offsets later builds the live data again, as intended.
+      final offsets = container.listen(
+        goalTdeeOffsetsByDayProvider.future,
+        (_, _) {},
+      );
+      addTearDown(offsets.close);
+      await offsets.read();
       final dataFuture = container.read(
         diaryDayDashboardLiveDataProvider(selectedDay).future,
       );

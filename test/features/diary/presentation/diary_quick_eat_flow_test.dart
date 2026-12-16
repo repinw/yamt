@@ -359,32 +359,6 @@ void main() {
 
     expect(find.textContaining('Prepared meal action failed'), findsOneWidget);
   });
-
-  testWidgets('prepared meal consume success refreshes diary dashboard', (
-    tester,
-  ) async {
-    var dashboardRetryCount = 0;
-    await _pumpInventoryFlowHarness(
-      tester,
-      inventoryItems: const <InventoryItem>[],
-      preparedMeals: [_preparedMeal(id: 'meal-1', name: 'Refresh Meal')],
-      onDashboardRetry: (_) {
-        dashboardRetryCount += 1;
-        return null;
-      },
-    );
-
-    await tester.tap(find.byKey(_openInventoryFlowButtonKey));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Refresh Meal'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('prepared_meal_eat_confirm_button')));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
-
-    expect(dashboardRetryCount, greaterThanOrEqualTo(1));
-    expect(find.text('Added to diary'), findsOneWidget);
-  });
 }
 
 const _openFlowButtonKey = Key('open_quick_eat_flow');
@@ -505,12 +479,11 @@ Future<void> _pumpInventoryFlowHarness(
   required List<InventoryItem> inventoryItems,
   required List<PreparedMeal> preparedMeals,
   bool failPreparedMealConsume = false,
-  DiaryDayDashboardState? Function(int retryCount)? onDashboardRetry,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        _dashboardOverrideFor(_inventoryFlowDay, onRetry: onDashboardRetry),
+        _dashboardOverrideFor(_inventoryFlowDay),
         diaryQuickEatInventoryProvider.overrideWith(
           (ref) => _diaryQuickEatInventoryData(inventoryItems, preparedMeals),
         ),
@@ -604,15 +577,11 @@ class _InventoryFlowHarness extends ConsumerWidget {
   }
 }
 
-Override _dashboardOverrideFor(
-  DateTime day, {
-  DiaryDayDashboardState? Function(int retryCount)? onRetry,
-}) {
+Override _dashboardOverrideFor(DateTime day) {
   final normalizedDay = normalizeLocalDay(day);
   return diaryDayDashboardControllerProvider(normalizedDay).overrideWith(
     () => FakeDiaryDayDashboardController(
       diaryDashboardLoadedStateForTest(selectedDay: normalizedDay),
-      onRetry: onRetry,
     ),
   );
 }

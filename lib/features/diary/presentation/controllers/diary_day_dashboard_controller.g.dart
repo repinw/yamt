@@ -8,17 +8,26 @@ part of 'diary_day_dashboard_controller.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Loads and caches the render-ready diary dashboard for one day.
+/// Shows and caches the render-ready diary dashboard for one day.
+///
+/// The live data loads again by itself when one of its inputs changes; this
+/// controller shows what it delivers.
 
 @ProviderFor(DiaryDayDashboardController)
 final diaryDayDashboardControllerProvider =
     DiaryDayDashboardControllerFamily._();
 
-/// Loads and caches the render-ready diary dashboard for one day.
+/// Shows and caches the render-ready diary dashboard for one day.
+///
+/// The live data loads again by itself when one of its inputs changes; this
+/// controller shows what it delivers.
 final class DiaryDayDashboardControllerProvider
     extends
         $NotifierProvider<DiaryDayDashboardController, DiaryDayDashboardState> {
-  /// Loads and caches the render-ready diary dashboard for one day.
+  /// Shows and caches the render-ready diary dashboard for one day.
+  ///
+  /// The live data loads again by itself when one of its inputs changes; this
+  /// controller shows what it delivers.
   DiaryDayDashboardControllerProvider._({
     required DiaryDayDashboardControllerFamily super.from,
     required DateTime super.argument,
@@ -65,9 +74,12 @@ final class DiaryDayDashboardControllerProvider
 }
 
 String _$diaryDayDashboardControllerHash() =>
-    r'4ad62929353e28ee109ae38323ed85e4f263c0f0';
+    r'f83c9848f5aa445d20c99aa6e75d3237f9c28c09';
 
-/// Loads and caches the render-ready diary dashboard for one day.
+/// Shows and caches the render-ready diary dashboard for one day.
+///
+/// The live data loads again by itself when one of its inputs changes; this
+/// controller shows what it delivers.
 
 final class DiaryDayDashboardControllerFamily extends $Family
     with
@@ -87,7 +99,10 @@ final class DiaryDayDashboardControllerFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// Loads and caches the render-ready diary dashboard for one day.
+  /// Shows and caches the render-ready diary dashboard for one day.
+  ///
+  /// The live data loads again by itself when one of its inputs changes; this
+  /// controller shows what it delivers.
 
   DiaryDayDashboardControllerProvider call(DateTime selectedDay) =>
       DiaryDayDashboardControllerProvider._(argument: selectedDay, from: this);
@@ -96,7 +111,10 @@ final class DiaryDayDashboardControllerFamily extends $Family
   String toString() => r'diaryDayDashboardControllerProvider';
 }
 
-/// Loads and caches the render-ready diary dashboard for one day.
+/// Shows and caches the render-ready diary dashboard for one day.
+///
+/// The live data loads again by itself when one of its inputs changes; this
+/// controller shows what it delivers.
 
 abstract class _$DiaryDayDashboardController
     extends $Notifier<DiaryDayDashboardState> {

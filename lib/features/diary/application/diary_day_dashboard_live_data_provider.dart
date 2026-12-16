@@ -1,6 +1,9 @@
+import 'package:riverpod/riverpod.dart' show ProviderListenableSelect;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/domain/local_day_window.dart';
 import 'package:yamt/features/calories/application/burn_week_run_controller.dart';
+import 'package:yamt/features/calories/application/calorie_budget_settings_provider.dart';
+import 'package:yamt/features/calories/application/calorie_overview_revision_provider.dart';
 import 'package:yamt/features/calories/application/calorie_week_overview_models.dart';
 import 'package:yamt/features/calories/application/calorie_week_overview_provider.dart';
 import 'package:yamt/features/calories/data/calorie_log_repository.dart';
@@ -37,6 +40,10 @@ class DiaryDayDashboardLiveData {
 }
 
 /// Loads live dashboard inputs through Diary's application boundary.
+///
+/// It loads again by itself when an input changes: the week overview, the Burn
+/// Week run, the overview revision that every entry and plan write marks, and
+/// whether the daily TDEE still loads.
 @riverpod
 Future<DiaryDayDashboardLiveData> diaryDayDashboardLiveData(
   Ref ref,
@@ -45,6 +52,13 @@ Future<DiaryDayDashboardLiveData> diaryDayDashboardLiveData(
   final keepAliveLink = ref.keepAlive();
   try {
     final normalizedDay = normalizeLocalDay(selectedDay);
+    // The entries and plans below are read once, so a write loads them again.
+    // The budget is interim while the daily TDEE loads; once it has loaded the
+    // dashboard is built again, also when the offsets leave the goals as they
+    // are.
+    ref
+      ..watch(calorieOverviewRevisionProvider)
+      ..watch(goalTdeeOffsetsByDayProvider.select((state) => state.isLoading));
     final weekOverviewFuture = ref.watch(
       calorieWeekOverviewForWindowProvider(normalizedDay).future,
     );

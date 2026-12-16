@@ -293,6 +293,9 @@ void main() {
     expect(find.byKey(DiaryBudgetCardKeys.reopenPreviousDay), findsNothing);
     expect(find.text('Close Sunday'), findsOneWidget);
 
+    // A new scope: the dashboard follows its inputs, not the overrides that
+    // a second pump swaps in.
+    await tester.pumpWidget(const SizedBox());
     await _pumpTomorrow(tester, isPreviousDayClosed: true);
 
     expect(find.byKey(DiaryBudgetCardKeys.closePreviousDay), findsNothing);

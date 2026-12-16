@@ -156,15 +156,6 @@ class FakeDiaryDayDashboardController extends DiaryDayDashboardController {
     }
   }
 
-  @override
-  Future<void> refreshAfterMutation() async {
-    _retryCount += 1;
-    final nextState = onRetry?.call(_retryCount);
-    if (nextState != null) {
-      state = nextState;
-    }
-  }
-
   // Test fake must mutate inherited Notifier state without exposing a setter.
   // ignore: use_setters_to_change_properties
   void _replaceState(DiaryDayDashboardState nextState) {

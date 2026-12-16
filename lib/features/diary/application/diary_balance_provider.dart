@@ -1,6 +1,5 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/domain/local_day_window.dart';
-import 'package:yamt/features/calories/application/calorie_resolved_goal_provider.dart';
 import 'package:yamt/features/calories/application/calorie_week_overview_models.dart';
 import 'package:yamt/features/calories/application/calorie_week_overview_provider.dart';
 import 'package:yamt/features/calories/application/day_budget.dart';
@@ -169,43 +168,4 @@ Future<double?> diaryDayBudgetKcal(Ref ref, DateTime day) async {
     return dayGoalKcal(week);
   }
   return week.days.last.isPauseDay ? null : week.todayFlexibleGoalKcal;
-}
-
-/// Actions needed by diary balance presentation widgets.
-@riverpod
-DiaryBalanceActions diaryBalanceActions(Ref ref) {
-  return DiaryBalanceActions(
-    refreshBalance: (selectedDay) {
-      if (!ref.mounted) {
-        return;
-      }
-      final normalizedSelectedDay = normalizeLocalDay(selectedDay);
-      final visibleDays = buildRollingLocalDays(
-        anchorDay: normalizedSelectedDay,
-      );
-      ref
-        ..invalidate(resolvedCalorieGoalForDayProvider(normalizedSelectedDay))
-        ..invalidate(
-          resolvedCalorieGoalsForDaysProvider(
-            ResolvedCalorieGoalDaysRequest.fromDays(visibleDays),
-          ),
-        )
-        ..invalidate(
-          calorieWeekOverviewForWindowProvider(normalizedSelectedDay),
-        );
-    },
-  );
-}
-
-/// Operations that bridge diary balance UI to application state.
-class DiaryBalanceActions {
-  /// Creates diary balance actions.
-  const new({required this._refreshBalance});
-
-  final void Function(DateTime selectedDay) _refreshBalance;
-
-  /// Refreshes the balance source and the Calories adapters it reads.
-  void refreshBalance(DateTime selectedDay) {
-    _refreshBalance(selectedDay);
-  }
 }
