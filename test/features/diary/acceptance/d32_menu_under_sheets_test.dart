@@ -1,7 +1,6 @@
 // D32 of lib/features/diary/CRITERIA.md (#1061): the tile menu never stands
 // over the view, a settings sheet or a stack sheet opened from it, nor over
 // their darkening.
-import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_tiles.dart';
@@ -56,6 +55,23 @@ void _expectMenuDarkened(ScreenShot before, ScreenShot after, Rect menu) {
   );
 }
 
+/// Whether something of [finder] reaches the screen: no widget above it, up
+/// to the root, hides it (Visibility off, fully transparent, off stage).
+bool _painted(Finder finder) {
+  var painted = true;
+  finder.evaluate().first.visitAncestorElements((ancestor) {
+    final widget = ancestor.widget;
+    if ((widget is Visibility && !widget.visible) ||
+        (widget is Opacity && widget.opacity == 0) ||
+        (widget is Offstage && widget.offstage)) {
+      painted = false;
+      return false;
+    }
+    return true;
+  });
+  return painted;
+}
+
 void _expectMenuNotAbove(WidgetTester tester) {
   for (final MapEntry(key: name, value: finder) in _menuParts().entries) {
     expect(
@@ -86,14 +102,19 @@ Future<void> _openMenuOnWeight(WidgetTester tester) async {
 void main() {
   testWidgets('D32: "Ansicht": the view covers the menu', (tester) async {
     await _openMenuOnWeight(tester);
-    final before = await takeScreenShot(tester);
-    final menu = menuRect(tester);
 
     await tapMenuAction(tester, TileMenuAction.view);
 
     expect(find.byKey(TileEditKeys.viewSheet), findsOneWidget);
     _expectMenuNotAbove(tester);
-    _expectMenuDarkened(before, await takeScreenShot(tester), menu);
+    // The view shows the tile alone at its size on a darkened page, so that
+    // tile stands where the menu was: the area is not darker than before, but
+    // nothing of the menu is drawn there.
+    for (final MapEntry(key: name, value: finder) in _menuParts().entries) {
+      if (finder.evaluate().isNotEmpty) {
+        expect(_painted(finder), isFalse, reason: '$name is drawn');
+      }
+    }
   });
 
   testWidgets('D32: "Einstellungen": the menu is not above the sheet or its '

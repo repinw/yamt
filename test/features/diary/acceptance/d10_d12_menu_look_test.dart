@@ -91,13 +91,15 @@ void main() {
       tester,
     ) async {
       final handle = tester.ensureSemantics();
-      addTearDown(handle.dispose);
       await _pumpWeightMenu(tester);
 
-      expect(
-        tester.getSemantics(find.byKey(TileEditKeys.menuClose)).label,
-        contains('Schließen'),
-      );
+      final label = tester
+          .getSemantics(find.byKey(TileEditKeys.menuClose))
+          .label;
+      // Disposed here, not in a tear-down: the framework checks for an open
+      // handle before the tear-downs run.
+      handle.dispose();
+      expect(label, contains('Schließen'));
     });
 
     testWidgets('D12: a tap on the "x" closes the menu; the tile stays '
@@ -120,7 +122,10 @@ void main() {
         expect(slotRect(tester, id), rects[id], reason: '$id does not move');
       }
 
-      await tapTile(tester, DiaryTileIds.weight);
+      // Not at a corner: the corners of a selected tile with several sizes
+      // are its resize grips. The centre is the tile itself.
+      await tester.tapAt(slotRect(tester, DiaryTileIds.weight).center);
+      await settle(tester);
 
       expect(menuTitled(tester, 'Gewicht'), isTrue);
     });
