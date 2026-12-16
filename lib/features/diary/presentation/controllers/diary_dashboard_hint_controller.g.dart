@@ -11,6 +11,9 @@ part of 'diary_dashboard_hint_controller.dart';
 /// Whether the user has tapped a tile in edit mode since the app started,
 /// so the hint line above the tiles has done its job. Not saved: a new start
 /// of the app shows the hint again.
+///
+/// Kept alive on purpose (D9): the hint shows once for each start of the app,
+/// not once for each visit to the diary page.
 
 @ProviderFor(DiaryDashboardHintController)
 final diaryDashboardHintControllerProvider =
@@ -19,11 +22,17 @@ final diaryDashboardHintControllerProvider =
 /// Whether the user has tapped a tile in edit mode since the app started,
 /// so the hint line above the tiles has done its job. Not saved: a new start
 /// of the app shows the hint again.
+///
+/// Kept alive on purpose (D9): the hint shows once for each start of the app,
+/// not once for each visit to the diary page.
 final class DiaryDashboardHintControllerProvider
     extends $NotifierProvider<DiaryDashboardHintController, bool> {
   /// Whether the user has tapped a tile in edit mode since the app started,
   /// so the hint line above the tiles has done its job. Not saved: a new start
   /// of the app shows the hint again.
+  ///
+  /// Kept alive on purpose (D9): the hint shows once for each start of the app,
+  /// not once for each visit to the diary page.
   DiaryDashboardHintControllerProvider._()
     : super(
         from: null,
@@ -57,6 +66,9 @@ String _$diaryDashboardHintControllerHash() =>
 /// Whether the user has tapped a tile in edit mode since the app started,
 /// so the hint line above the tiles has done its job. Not saved: a new start
 /// of the app shows the hint again.
+///
+/// Kept alive on purpose (D9): the hint shows once for each start of the app,
+/// not once for each visit to the diary page.
 
 abstract class _$DiaryDashboardHintController extends $Notifier<bool> {
   bool build();
