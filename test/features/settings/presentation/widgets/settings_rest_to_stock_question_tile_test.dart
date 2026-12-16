@@ -49,6 +49,19 @@ void main() {
     expect(tester.widget<Switch>(rowSwitch()).value, isTrue);
   });
 
+  testWidgets('K31: shows the title and the subtitle', (tester) async {
+    await pumpTile(tester);
+
+    expect(find.text('Rest-Frage nach dem Essen'), findsOneWidget);
+    expect(
+      find.text(
+        'Nach dem Essen fragen, ob der Rest einer Packung in den Vorrat '
+        'kommt',
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('tapping the row flips the setting', (tester) async {
     await pumpTile(tester);
 

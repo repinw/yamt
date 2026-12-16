@@ -35,8 +35,7 @@ import 'package:yamt/features/inventory/presentation/widgets/'
     'eat_sheet/inventory_item_eat_sheet_body.dart';
 import 'package:yamt/features/inventory/presentation/widgets/'
     'inventory_pack_choice_sheet.dart';
-import 'package:yamt/features/inventory/presentation/widgets/'
-    'inventory_rest_to_stock_dialog.dart';
+import 'package:yamt/features/inventory/presentation/widgets/inventory_rest_to_stock_dialog.dart';
 import 'package:yamt/features/product_search_hub/domain/'
     'product_search_hub_completion_result.dart';
 import 'package:yamt/features/product_search_hub/domain/'
@@ -680,7 +679,7 @@ void main() {
     await tester.tap(find.text('run'));
     await tester.pumpAndSettle();
     // 300 g of the 500 g package stay; "No" keeps only the eaten amount.
-    expect(find.text('Put the rest (300 g) into stock?'), findsOneWidget);
+    expect(find.byKey(inventoryRestToStockYesKey), findsOneWidget);
     await tester.tap(find.text('No'));
     await tester.pumpAndSettle();
 
