@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/constants/app_dashboard_constants.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_menu_placement.dart';
 
-const _height =
+const double _height =
     AppDashboard.menuArrow +
     AppDashboard.menuTitleHeight +
     AppDashboard.menuActionHeight;
@@ -64,7 +64,7 @@ void main() {
 
   test('D11: a half-width tile at the left edge keeps its menu in the '
       'board; the arrow still points at the tile', () {
-    final tile = const Rect.fromLTWH(20, 150, 170, 100);
+    const tile = Rect.fromLTWH(20, 150, 170, 100);
 
     final place = _place(tile);
 
@@ -75,7 +75,7 @@ void main() {
 
   test('D11: a half-width tile at the right edge keeps its menu in the '
       'board; the arrow still points at the tile', () {
-    final tile = const Rect.fromLTWH(210, 150, 170, 100);
+    const tile = Rect.fromLTWH(210, 150, 170, 100);
 
     final place = _place(tile);
 
@@ -96,7 +96,7 @@ void main() {
   test('D11: the menu takes the side where it fits when the middle side '
       'has no room', () {
     // Upper half, but the room below the tile ends before the menu does.
-    final tile = const Rect.fromLTWH(20, 330, 360, 80);
+    const tile = Rect.fromLTWH(20, 330, 360, 80);
 
     final place = _place(tile, pageBottom: 480);
 
@@ -106,7 +106,7 @@ void main() {
 
   test('D11: a menu that fits on neither side is moved onto the page', () {
     // The page is 600 high, the tile 560: no side has room for the menu.
-    final tile = const Rect.fromLTWH(20, 120, 360, 560);
+    const tile = Rect.fromLTWH(20, 120, 360, 560);
 
     final place = _place(tile);
 
@@ -120,7 +120,7 @@ void main() {
 
   test('D11: a menu above a tile whose top lies above the page is moved '
       'down onto the page', () {
-    final tile = const Rect.fromLTWH(20, 60, 360, 600);
+    const tile = Rect.fromLTWH(20, 60, 360, 600);
 
     final place = _place(tile);
 
