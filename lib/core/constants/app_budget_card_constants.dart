@@ -142,7 +142,8 @@ abstract final class AppBudgetCard {
         bottomPadding,
       );
 
-  /// Padding of the content without a card: it uses the whole width.
+  /// Padding of the content without a card: it uses the whole width, the toggle
+  /// row's tap area reaches past the tile's edge (see DiaryBudgetEndBleed).
   static const EdgeInsetsDirectional bareInsets = EdgeInsetsDirectional.only(
     top: topPadding,
     bottom: bottomPadding,
