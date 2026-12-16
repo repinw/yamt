@@ -66,8 +66,9 @@ List<(String, Rect)> _texts(WidgetTester tester, String id) => [
 
 String _plain(Text text) => text.data ?? text.textSpan?.toPlainText() ?? '';
 
-/// Every text of [id] lies inside its slot, and no two texts overlap. (The test font is wider than the app's, so a
-/// name may be shortened with "…" here; that is not asserted.)
+/// Every text of [id] lies inside its slot, and no two texts overlap. (The
+/// test font is wider than the app's, so a name may be shortened with "…"
+/// here; that is not asserted.)
 void _expectInsideNoOverlap(WidgetTester tester, String id) {
   final slot = slotRect(tester, id);
   final texts = find.descendant(of: tileSlot(id), matching: find.byType(Text));

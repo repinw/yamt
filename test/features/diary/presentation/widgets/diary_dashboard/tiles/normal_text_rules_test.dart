@@ -180,15 +180,19 @@ void main() {
 
       final first = inTile(tester, names[0]);
       expect(first.left, closeTo(0, 0.01));
-      expect(first.top, closeTo(4.43, 0.01));
+      // The low row of a 4×1 tile (#1061) leaves no air above the names; the
+      // names, grams and bars stay side by side without overlap.
+      expect(first.top, closeTo(0.3, 0.01));
       // The bars sit 8 dp apart instead of 12 since the 4 grid (#1021); the
       // macro names are w600 (T2), so they are narrower.
       expect(inTile(tester, names[1]).left, closeTo(98.33, 0.01));
       expect(inTile(tester, names[2]).left, closeTo(196.67, 0.01));
       final grams = inTile(tester, normalTextGrams[0]);
       expect(grams.left, closeTo(52.66, 0.01));
-      expect(grams.top, closeTo(4.39, 0.01));
+      expect(grams.top, closeTo(0.27, 0.01));
       expect(grams.width, closeTo(37.68, 0.01));
+      expect(first.right, lessThan(grams.left));
+      expect(grams.right, lessThan(inTile(tester, names[1]).left));
     });
 
     testWidgets('bars 4×1 on a 320 dp phone no longer overflow their tile', (
@@ -277,7 +281,7 @@ void main() {
           .getRect(find.text(MealType.lunch.localizedName(_l10n)))
           .shift(-tester.getTopLeft(find.byKey(largeTextSlotKey)));
       expect(lunch.left, closeTo(22, 0.01));
-      expect(lunch.top, closeTo(31.35, 0.01));
+      expect(lunch.top, closeTo(42.75, 0.01));
       expect(lunch.width, closeTo(71.92, 0.01));
     });
 

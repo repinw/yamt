@@ -59,7 +59,7 @@ Future<void> _pump(WidgetTester tester, DiaryTileSize size) async {
               width:
                   _metrics.width(size.columns) - 2 * AppDashboard.tilePadding,
               height:
-                  _metrics.height(size.rows!) - 2 * AppDashboard.tilePadding,
+                  _metrics.heightOf(size) - 2 * AppDashboard.tilePadding,
               child: DiaryWeightTileContent(
                 args: DiaryTileArgs(
                   day: _today,

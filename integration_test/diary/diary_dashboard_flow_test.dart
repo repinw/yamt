@@ -272,6 +272,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(DiaryDashboardKeys.done), findsOneWidget);
 
+    // The menu of the held tile offers its actions; "Ausblenden" takes the
+    // tile off the dashboard.
+    expect(find.byKey(DiaryTileEditKeys.menuView), findsOneWidget);
+    await _tapVisible(tester, find.byKey(DiaryTileEditKeys.menuHide));
+    expect(_tile(DiaryTileIds.weight), findsNothing);
+    expect(_shown(container), isNot(contains(DiaryTileIds.weight)));
+
     // The "+" tile at the end brings a hidden tile back, at the end of
     // the dashboard.
     await _tapVisible(tester, find.byKey(DiaryTileEditKeys.plusTile));
