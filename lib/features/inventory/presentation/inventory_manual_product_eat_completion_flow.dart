@@ -244,7 +244,10 @@ Future<bool> _askKeepRest(
   InventoryItem item,
   InventoryItemEatSheetResult eatResult,
 ) async {
-  if (!container.read(restToStockQuestionControllerProvider)) {
+  final asks = await container
+      .read(restToStockQuestionControllerProvider.notifier)
+      .loadEnabled();
+  if (!asks || !context.mounted) {
     return false;
   }
   final rest = inventoryManualAddRestAmount(

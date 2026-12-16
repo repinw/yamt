@@ -9,21 +9,36 @@ part of 'rest_to_stock_question_controller.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 /// Whether the app asks "Soll der Rest in den Vorrat?" after eating less than
-/// the package. One choice for all foods, saved on the device; on until the
+/// the package. One choice for all foods, saved for the account; on until the
 /// user turns it off.
+///
+/// The question is on while nothing is stored, while the stored choice is
+/// loading, and while signed out. This state serves the settings row; the eat
+/// flow reads the stored choice itself, so it never asks against an "off" the
+/// stream has not delivered yet.
 
 @ProviderFor(RestToStockQuestionController)
 final restToStockQuestionControllerProvider =
     RestToStockQuestionControllerProvider._();
 
 /// Whether the app asks "Soll der Rest in den Vorrat?" after eating less than
-/// the package. One choice for all foods, saved on the device; on until the
+/// the package. One choice for all foods, saved for the account; on until the
 /// user turns it off.
+///
+/// The question is on while nothing is stored, while the stored choice is
+/// loading, and while signed out. This state serves the settings row; the eat
+/// flow reads the stored choice itself, so it never asks against an "off" the
+/// stream has not delivered yet.
 final class RestToStockQuestionControllerProvider
     extends $NotifierProvider<RestToStockQuestionController, bool> {
   /// Whether the app asks "Soll der Rest in den Vorrat?" after eating less than
-  /// the package. One choice for all foods, saved on the device; on until the
+  /// the package. One choice for all foods, saved for the account; on until the
   /// user turns it off.
+  ///
+  /// The question is on while nothing is stored, while the stored choice is
+  /// loading, and while signed out. This state serves the settings row; the eat
+  /// flow reads the stored choice itself, so it never asks against an "off" the
+  /// stream has not delivered yet.
   RestToStockQuestionControllerProvider._()
     : super(
         from: null,
@@ -52,11 +67,16 @@ final class RestToStockQuestionControllerProvider
 }
 
 String _$restToStockQuestionControllerHash() =>
-    r'49a10c91fb7642aaf20b4dc09d34833d5df24eba';
+    r'e2f8475c5c59e9a4ba1828ead6ad9f6d7cc44f32';
 
 /// Whether the app asks "Soll der Rest in den Vorrat?" after eating less than
-/// the package. One choice for all foods, saved on the device; on until the
+/// the package. One choice for all foods, saved for the account; on until the
 /// user turns it off.
+///
+/// The question is on while nothing is stored, while the stored choice is
+/// loading, and while signed out. This state serves the settings row; the eat
+/// flow reads the stored choice itself, so it never asks against an "off" the
+/// stream has not delivered yet.
 
 abstract class _$RestToStockQuestionController extends $Notifier<bool> {
   bool build();

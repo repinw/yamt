@@ -1127,6 +1127,13 @@ service cloud.firestore {
         && isEncryptedDocument(request.resource.data, []);
     }
 
+    // Whether the rest question after eating shows.
+    match /users/{uid}/inventory_settings/{settingsId} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && isEncryptedDocument(request.resource.data, []);
+    }
+
     match /users/{uid}/health_weights/{weightId} {
       allow read, delete: if isOwner(uid);
       allow create, update: if isOwner(uid)

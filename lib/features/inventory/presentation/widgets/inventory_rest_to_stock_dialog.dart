@@ -1,13 +1,9 @@
-import 'dart:developer' show log;
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/widgets/app_switch_list_tile.dart';
 import 'package:yamt/features/inventory/presentation/controllers/'
     'rest_to_stock_question_controller.dart';
 import 'package:yamt/l10n/app_localizations.dart';
-
-const _logName = 'InventoryRestToStockDialog';
 
 /// Key of the button that puts the rest into the Vorrat.
 const inventoryRestToStockYesKey = Key('inventory_rest_to_stock_yes');
@@ -17,8 +13,8 @@ const inventoryRestToStockYesKey = Key('inventory_rest_to_stock_yes');
 /// in which only the eaten amount is saved.
 ///
 /// The dialog has a switch "Nicht mehr anzeigen", off at first. Closing the
-/// dialog with a button while it is on turns the question off for all foods
-/// through the setting in [container].
+/// dialog in any way, a tap outside and back included, while it is on turns
+/// the question off for all foods through the setting in [container].
 Future<bool> showInventoryRestToStockDialog(
   BuildContext context, {
   required ProviderContainer container,
@@ -58,19 +54,10 @@ Future<bool> showInventoryRestToStockDialog(
       ),
     ),
   );
-  if (stopAsking && keepsRest != null) {
-    try {
-      await container
-          .read(restToStockQuestionControllerProvider.notifier)
-          .setEnabled(enabled: false);
-    } on Object catch (error, stackTrace) {
-      log(
-        'Failed to turn off the rest question.',
-        name: _logName,
-        error: error,
-        stackTrace: stackTrace,
-      );
-    }
+  if (stopAsking) {
+    await container
+        .read(restToStockQuestionControllerProvider.notifier)
+        .setEnabled(enabled: false);
   }
   return keepsRest ?? false;
 }
