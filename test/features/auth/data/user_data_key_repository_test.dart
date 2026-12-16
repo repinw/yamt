@@ -25,6 +25,7 @@ void main() {
       'calorie_product_overrides',
       'progress_photos',
       'ai_chef_settings',
+      'inventory_settings',
     ];
     for (final collection in deleted) {
       await firestore.doc('users/u1/$collection/d1').set(<String, dynamic>{

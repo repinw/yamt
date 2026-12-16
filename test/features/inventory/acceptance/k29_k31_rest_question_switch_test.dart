@@ -10,9 +10,9 @@ import 'rest_question_harness.dart';
 // search hub; the rest question comes when less than the package is eaten.
 //
 // Not tested here (phone only, K30): the app closed and opened again, and a
-// second phone signed in to the same account. The setting is not read from or
-// written to the device preferences by these tests: they drive it through
-// the question and the settings row only.
+// second phone signed in to the same account. The setting is kept with the
+// account, not on the device; these tests drive it through the question and
+// the settings row only.
 void main() {
   Future<DirectDiaryEatApp> pump(WidgetTester tester) =>
       pumpDirectDiaryEat(tester, extraOverrides: settingsPageOverrides());

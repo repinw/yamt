@@ -2,13 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
-import 'package:yamt/core/preferences/app_preferences.dart';
+import 'package:yamt/features/inventory/data/rest_to_stock_question_repository.dart';
 import 'package:yamt/features/inventory/presentation/controllers/rest_to_stock_question_controller.dart';
 import 'package:yamt/features/settings/presentation/pages/settings_page_keys.dart';
 import 'package:yamt/features/settings/presentation/widgets/settings_rest_to_stock_question_tile.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-import '../../../../helpers/memory_app_preferences.dart';
+import '../../../../helpers/fake_rest_to_stock_question_repository.dart';
 
 void main() {
   late ProviderContainer container;
@@ -16,7 +16,9 @@ void main() {
   Future<void> pumpTile(WidgetTester tester) async {
     container = ProviderContainer(
       overrides: [
-        appPreferencesProvider.overrideWithValue(MemoryAppPreferences()),
+        restToStockQuestionRepositoryProvider.overrideWithValue(
+          FakeRestToStockQuestionRepository(),
+        ),
       ],
     );
     addTearDown(container.dispose);

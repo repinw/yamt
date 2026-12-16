@@ -25,6 +25,7 @@ import 'package:yamt/features/inventory/data/'
     'inventory_calorie_entry_commit_store.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_repository.dart';
+import 'package:yamt/features/inventory/data/rest_to_stock_question_repository.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
@@ -55,6 +56,7 @@ import '../features/shoppinglist/support/fake_shopping_list_repository.dart';
 import 'fake_barcode_sources.dart';
 import 'fake_inventory_item_repository.dart';
 import 'fake_prepared_meal_repository.dart';
+import 'fake_rest_to_stock_question_repository.dart';
 import 'fake_shopping_shelf_choice_repository.dart';
 import 'household_members_overrides.dart';
 import 'memory_app_preferences.dart';
@@ -190,7 +192,6 @@ InventoryReceiptManualProductResult toVorratResult(InventoryItem item) =>
 Future<DirectDiaryEatApp> pumpDirectDiaryEat(
   WidgetTester tester, {
   List<InventoryItem> items = const [],
-  MemoryAppPreferences? preferences,
   List<Override> extraOverrides = const [],
 }) async {
   final vorrat = FakeInventoryItemRepository(items);
@@ -215,11 +216,12 @@ Future<DirectDiaryEatApp> pumpDirectDiaryEat(
         FakePlannedEntryRepository(),
       ),
       preparedMealRepositoryProvider.overrideWithValue(meals),
+      restToStockQuestionRepositoryProvider.overrideWithValue(
+        FakeRestToStockQuestionRepository(),
+      ),
       shoppingListRepositoryProvider.overrideWithValue(shopping),
       shoppingShelfChoiceRepositoryProvider.overrideWithValue(shelves),
-      appPreferencesProvider.overrideWithValue(
-        preferences ?? MemoryAppPreferences(),
-      ),
+      appPreferencesProvider.overrideWithValue(MemoryAppPreferences()),
       globalBarcodeCandidateRepositoryProvider.overrideWithValue(
         FakeGlobalBarcodeCandidateRepository(),
       ),
