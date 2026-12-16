@@ -1817,13 +1817,34 @@ Examples:
 Not: buttons on the tiles themselves; actions on any tile but the selected one.
 Phone only: whether frame and corners read like a phone's home screen.
 
-#### D11 – The menu sits below its tile and covers no tile
-Source: User 2026-12-15/16 ("das menü wird über die resize ecke gemalt"); Accepted 2026-12-16 (the menu sits below its tile and the tiles under it move down while it is open).
-Given: edit mode, "Schritte" selected with its menu open, "Gewicht" below it.
-Then: the menu stands below "Schritte" with a small arrow pointing at it, and "Gewicht" has moved down by the menu's room, so the menu covers no part of any tile and none of the four resize corners.
+#### D11 – The menu stands above its tile (below when there is no room), drawn over the other tiles, which are dimmed
+Source: User 2026-12-15/16 ("das menü wird über die resize ecke gemalt"); User 2026-12-16, after seeing the build on the phone ("die optionen soll über die anderen kacheln gemalt werden. die anderen kacheln etwas abdunkeln damit die ausgewähle kachel und das menü in der vordergrund rutschen wie im bukhe", a focus effect like bokeh); User 2026-12-16, reference shown on his phone, two screens (a phone's home screen: the menu card is translucent and what lies under it shows through blurred; the menu stands above the held tile with its arrow pointing down at it, and below the topmost tile with its arrow pointing up); Session reading of the reference, not yet confirmed by the user (the exact rule: above when there is room, else below); Session decision 2026-12-16, not yet confirmed by the user (dimming only while the menu is open; the "+" tile dimmed; edit bar and page header not dimmed; a menu near the bottom of the page stays fully visible).
+Changed 2026-12-16: before, the menu stood below its tile and the tiles under it moved down by the menu's room while it was open, so the menu covered no tile (source was "Accepted 2026-12-16"). The user replaced that after the phone test: the menu is drawn over the other tiles, it stands above its tile when there is room, and no tile moves.
+Given: edit mode, layout Tagesbudget, Wochenzielbalance, Schritte, Gewicht, the page scrolled to the top.
+| Selected tile | Visible room above it, below the page header | The menu stands … | Drawn over               | Its arrow points |
+| ------------- | -------------------------------------------- | ----------------- | ------------------------ | ---------------- |
+| Schritte      | enough for the menu                          | above "Schritte"  | the tiles above it       | down at Schritte |
+| Gewicht       | enough for the menu                          | above "Gewicht"   | the tiles above it       | down at Gewicht  |
+| Tagesbudget   | not enough (the topmost tile)                | below it          | the tiles below it       | up at Tagesbudget |
+"Room above" counts only the visible part of the page between the page header (D3) and the tile; the menu never covers the page header.
+The arrow always points at the selected tile.
+And: in each case no tile moves; the tiles under the menu stay in their places.
+And: the menu covers no part of its own tile and none of its four resize corners.
+And: the menu card is translucent; the part of the tiles under it shows through blurred, so the menu reads as floating in front.
+And: every other tile is slightly dimmed, the "+" tile (D17) too; the selected tile, its frame and the menu are not dimmed.
+And: the edit bar (D6) and the page header (D3) are not dimmed.
 When: the menu closes (D12).
-Then: "Gewicht" moves back up.
-And: the same holds for the last tile, and for a half-width tile at the left or right edge: the menu stays inside the dashboard's width.
+Then: no tile moves, and no tile is dimmed any more, also while the tile stays selected.
+| State                                     | Other tiles and "+" tile | Selected tile, frame, menu | Edit bar, page header | A tile moves |
+| ----------------------------------------- | ------------------------ | -------------------------- | --------------------- | ------------ |
+| a tile selected, menu open                | slightly dimmed          | not dimmed                 | not dimmed            | no           |
+| a tile selected, menu closed              | not dimmed               | not dimmed (no menu)       | not dimmed            | no           |
+| the menu opens or closes                  | —                        | —                          | —                     | no           |
+And: a tap on a dimmed tile works as in D12: the menu moves to that tile, which is then not dimmed, and the tile it left is dimmed.
+And: for a half-width tile at the left or right edge the menu stays inside the dashboard's width.
+And: when the menu stands below a tile near the bottom of the page, it stays fully visible and is not hidden under the edit bar; how (scrolling the page, or placing it otherwise) is the builder's choice, as long as it covers no part of its own tile and none of its resize corners.
+Not: a tile moving down or up when the menu opens or closes; the menu drawn under another tile; the menu over the page header.
+Phone only: whether the dimming reads as a focus on the selected tile and its menu; the translucent, blurred look of the menu card (a test checks only where the menu stands, that it overlaps the tiles there, and that no tile moves).
 
 #### D12 – A tap beside the menu closes it; a tap on another tile moves it there
 Source: User 2026-12-15/16 ("wenn man neben das menü drückt soll das menü verschwinden aber die kachel weiter ausgewählt bleiben"; "wenn man eine andere kachel anklickt dann springt das menü auf diese kachel über"); Accepted 2026-12-16 (the menu closes once the tile is dragged); Prototype only (a tap on the selected tile, a short hold).
