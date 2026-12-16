@@ -1,4 +1,68 @@
-import 'package:yamt/features/diary/domain/diary_dashboard_layout.dart';
+import 'package:meta/meta.dart';
+
+/// A size a diary dashboard tile can take, in grid cells.
+enum DiaryTileSize {
+  /// One cell.
+  s1x1(1, 1),
+
+  /// Two cells side by side.
+  s2x1(2, 1),
+
+  /// Two by two cells.
+  s2x2(2, 2),
+
+  /// One full-width row.
+  s4x1(4, 1),
+
+  /// Two full-width rows.
+  s4x2(4, 2),
+
+  /// The full width at the height its content needs, such as the budget
+  /// card.
+  wide(4, null);
+
+  new(this.columns, this.rows);
+
+  /// Columns the tile spans.
+  final int columns;
+
+  /// Rows the tile spans, or null when its content sets the height.
+  final int? rows;
+
+  /// Whether the content sets the height.
+  bool get isWide => rows == null;
+}
+
+/// What the dashboard needs to know of one tile kind to resolve a layout.
+@immutable
+class DiaryTileSpec {
+  /// Creates the spec of tile [id].
+  const new({
+    required this.id,
+    required this.sizes,
+    required this.defaultSize,
+    required this.modes,
+    this.visibleByDefault = true,
+  });
+
+  /// Stable id, saved in the layout.
+  final String id;
+
+  /// Sizes the tile offers, smallest first.
+  final List<DiaryTileSize> sizes;
+
+  /// Size of a newly shown tile.
+  final DiaryTileSize defaultSize;
+
+  /// Ids of the display modes the tile offers; the first is the default.
+  final List<String> modes;
+
+  /// Whether the default layout shows the tile. Others start hidden.
+  final bool visibleByDefault;
+
+  /// Mode of a newly shown tile.
+  String get defaultMode => modes.first;
+}
 
 /// Ids of the diary dashboard tiles, saved in the layout.
 abstract final class DiaryTileIds {

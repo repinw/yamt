@@ -1,78 +1,12 @@
 import 'package:collection/collection.dart';
 import 'package:json_annotation/json_annotation.dart';
 import 'package:meta/meta.dart';
+import 'package:yamt/features/diary/domain/diary_dashboard_tiles.dart';
 
 part 'diary_dashboard_layout.g.dart';
 
 /// Number of columns of the diary dashboard grid.
 const diaryDashboardColumns = 4;
-
-/// A size a diary dashboard tile can take, in grid cells.
-enum DiaryTileSize {
-  /// One cell.
-  s1x1(1, 1),
-
-  /// Two cells side by side.
-  s2x1(2, 1),
-
-  /// Two by two cells.
-  s2x2(2, 2),
-
-  /// Three cells wide, one cell high.
-  s3x1(3, 1),
-
-  /// One full-width row.
-  s4x1(4, 1),
-
-  /// Two full-width rows.
-  s4x2(4, 2),
-
-  /// The full width at the height its content needs, such as the budget
-  /// card.
-  wide(4, null);
-
-  new(this.columns, this.rows);
-
-  /// Columns the tile spans.
-  final int columns;
-
-  /// Rows the tile spans, or null when its content sets the height.
-  final int? rows;
-
-  /// Whether the content sets the height.
-  bool get isWide => rows == null;
-}
-
-/// What the dashboard needs to know of one tile kind to resolve a layout.
-@immutable
-class DiaryTileSpec {
-  /// Creates the spec of tile [id].
-  const new({
-    required this.id,
-    required this.sizes,
-    required this.defaultSize,
-    required this.modes,
-    this.visibleByDefault = true,
-  });
-
-  /// Stable id, saved in the layout.
-  final String id;
-
-  /// Sizes the tile offers, smallest first.
-  final List<DiaryTileSize> sizes;
-
-  /// Size of a newly shown tile.
-  final DiaryTileSize defaultSize;
-
-  /// Ids of the display modes the tile offers; the first is the default.
-  final List<String> modes;
-
-  /// Whether the default layout shows the tile. Others start hidden.
-  final bool visibleByDefault;
-
-  /// Mode of a newly shown tile.
-  String get defaultMode => modes.first;
-}
 
 /// One shown tile: which tile, at which size, in which mode.
 @immutable
@@ -157,7 +91,7 @@ class DiaryTilePlacement {
   );
 
   /// The stack as ids with their display modes, in order.
-  Map<String, String> get _stacked => {
+  Map<String, String> get stacked => {
     for (final id in stack) id: ?stackModes[id],
   };
 
@@ -303,14 +237,6 @@ class DiaryDashboardLayout {
     }),
   );
 
-  /// The ids of the tiles that can go on the stack of the shown tile
-  /// [host]: hidden tiles, and shown ones that carry no stack themselves.
-  List<String> stackable(String host) => [
-    for (final t in tiles)
-      if (t.id != host && t.stack.isEmpty) t.id,
-    ...hidden,
-  ];
-
   /// The placement tile [id] is drawn with: its own when the dashboard
   /// shows it, or the size of the tile it is stacked on with its own mode.
   DiaryTilePlacement? placementOf(String id) {
@@ -323,53 +249,6 @@ class DiaryDashboardLayout {
     return null;
   }
 
-  /// Lays tile [id], hidden or shown, in display [mode] on the shown tile
-  /// [host] as the last of its stack.
-  DiaryDashboardLayout stackOn(String host, String id, String mode) =>
-      DiaryDashboardLayout(
-        tiles: List.unmodifiable([
-          for (final t in tiles)
-            if (t.id == host)
-              t.withStack({...t._stacked, id: mode})
-            else if (t.id != id)
-              t,
-        ]),
-        hidden: List.unmodifiable(hidden.where((h) => h != id)),
-      );
-
-  /// Takes tile [id] off the stack of the shown tile [host] and hides it.
-  DiaryDashboardLayout unstack(String host, String id) => DiaryDashboardLayout(
-    tiles: List.unmodifiable([
-      for (final t in tiles)
-        if (t.id == host) t.withStack({...t._stacked}..remove(id)) else t,
-    ]),
-    hidden: List.unmodifiable({...hidden, id}),
-  );
-
-  /// Hides the shown tile [id] that carries a stack: the first tile of the
-  /// stack takes its place and carries the rest.
-  DiaryDashboardLayout hideBottom(String id) {
-    final host = tiles.where((t) => t.id == id).firstOrNull;
-    final next = host?.stack.firstOrNull;
-    final mode = host?.stackModes[next];
-    if (host == null || next == null || mode == null) return hide(id);
-    return DiaryDashboardLayout(
-      tiles: List.unmodifiable([
-        for (final t in tiles)
-          if (t.id == id)
-            DiaryTilePlacement(
-              id: next,
-              size: t.size,
-              mode: mode,
-              column: t.column,
-            ).withStack({...t._stacked}..remove(next))
-          else
-            t,
-      ]),
-      hidden: List.unmodifiable({...hidden, id}),
-    );
-  }
-
   /// Switches tile [id], shown or stacked, to display [mode].
   DiaryDashboardLayout withMode(String id, String mode) => DiaryDashboardLayout(
     tiles: List.unmodifiable([
@@ -377,7 +256,7 @@ class DiaryDashboardLayout {
         if (t.id == id)
           t.copyWith(mode: mode)
         else if (t.stack.contains(id))
-          t.withStack({...t._stacked, id: mode})
+          t.withStack({...t.stacked, id: mode})
         else
           t,
     ]),

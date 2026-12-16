@@ -4,6 +4,7 @@ import 'package:yamt/core/constants/app_dashboard_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_dashboard_layout_controller.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_grid_block.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_keys.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_tile.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_tile_body.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_tile_sheet.dart';
@@ -21,7 +22,8 @@ Future<void> showDiaryDashboardStyleView(
   context: context,
   barrierDismissible: true,
   barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-  barrierColor: Colors.black.withValues(alpha: AppDashboard.styleScrim),
+  barrierColor: Theme.of(context).colorScheme.scrim
+      .withValues(alpha: AppDashboard.styleScrim),
   pageBuilder: (_, _, _) => _StyleView(tile: tile, day: day, metrics: metrics),
 );
 
@@ -78,6 +80,7 @@ class _StyleView extends ConsumerWidget {
             ),
           ),
           Material(
+            key: DiaryTileEditKeys.viewSheet,
             color: Theme.of(context).colorScheme.surface,
             shape: const RoundedRectangleBorder(
               borderRadius: BorderRadius.vertical(

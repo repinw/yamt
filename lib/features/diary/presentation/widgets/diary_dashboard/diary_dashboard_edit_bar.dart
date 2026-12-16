@@ -11,8 +11,9 @@ import 'package:yamt/features/diary/presentation/diary_dashboard_flow.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_keys.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// The bar of the dashboard's edit mode: reset, add a hidden tile, and
-/// "Fertig". It takes the place of the home bar at the bottom of the page.
+/// The bar of the dashboard's edit mode: "Zurücksetzen" and "Fertig". It
+/// takes the place of the home bar at the bottom of the page, and the back
+/// key ends edit mode like "Fertig".
 class DiaryDashboardEditBar extends ConsumerWidget {
   /// Creates the bar.
   const new({super.key});
@@ -22,49 +23,54 @@ class DiaryDashboardEditBar extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final colorScheme = Theme.of(context).colorScheme;
     final colors = FoodLabelColors.of(context);
-    return SafeArea(
-      top: false,
-      minimum: const EdgeInsets.fromLTRB(
-        AppSpacing.md,
-        0,
-        AppSpacing.md,
-        AppGraphit.navBarBottomMargin,
-      ),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: colors.card,
-          borderRadius: BorderRadius.circular(AppRadius.xl),
-          border: Border.all(color: colors.rule, width: AppFoodLabel.outline),
+    void finish() =>
+        ref.read(diaryDashboardEditControllerProvider.notifier).finish();
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (_, _) => finish(),
+      child: SafeArea(
+        top: false,
+        minimum: const EdgeInsets.fromLTRB(
+          AppSpacing.md,
+          0,
+          AppSpacing.md,
+          AppGraphit.navBarBottomMargin,
         ),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.xs),
-          child: Row(
-            children: [
-              TextButton(
-                key: DiaryDashboardKeys.reset,
-                onPressed: () => unawaited(
-                  changeDiaryDashboardFlow(
-                    context,
-                    ref,
-                    (layout) => layout.reset(),
+        child: DecoratedBox(
+          key: DiaryTileEditKeys.editBar,
+          decoration: BoxDecoration(
+            color: colors.card,
+            borderRadius: BorderRadius.circular(AppRadius.xl),
+            border: Border.all(color: colors.rule, width: AppFoodLabel.outline),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.xs),
+            child: Row(
+              children: [
+                TextButton(
+                  key: DiaryDashboardKeys.reset,
+                  onPressed: () => unawaited(
+                    changeDiaryDashboardFlow(
+                      context,
+                      ref,
+                      (layout) => layout.reset(),
+                    ),
                   ),
+                  child: Text(l10n.diaryDashboardReset),
                 ),
-                child: Text(l10n.diaryDashboardReset),
-              ),
-              const Spacer(),
-              FilledButton(
-                key: DiaryDashboardKeys.done,
-                // Ink, because the accent marks only one thing per screen.
-                style: FilledButton.styleFrom(
-                  backgroundColor: colorScheme.onSurface,
-                  foregroundColor: colorScheme.surface,
+                const Spacer(),
+                FilledButton(
+                  key: DiaryDashboardKeys.done,
+                  // Ink, because the accent marks only one thing per screen.
+                  style: FilledButton.styleFrom(
+                    backgroundColor: colorScheme.onSurface,
+                    foregroundColor: colorScheme.surface,
+                  ),
+                  onPressed: finish,
+                  child: Text(l10n.diaryDashboardDone),
                 ),
-                onPressed: () => ref
-                    .read(diaryDashboardEditControllerProvider.notifier)
-                    .finish(),
-                child: Text(l10n.diaryDashboardDone),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

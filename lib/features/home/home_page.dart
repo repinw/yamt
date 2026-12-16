@@ -16,9 +16,8 @@ import 'package:yamt/core/widgets/home_shell_chrome.dart';
 import 'package:yamt/core/widgets/home_shell_menu_scope.dart';
 import 'package:yamt/core/widgets/size_reporter.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/cookbook_recipe_actions.dart';
-import 'package:yamt/features/diary/presentation/controllers/diary_dashboard_edit_controller.dart';
 import 'package:yamt/features/diary/presentation/diary_tab_change_flow.dart';
-import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_edit_bar.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_bar_slot.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_quick_eat_actions.dart';
 import 'package:yamt/features/home/domain/home_action_ranking.dart';
 import 'package:yamt/features/home/presentation/controllers/home_action_usage_controller.dart';
@@ -240,6 +239,15 @@ class _HomePageState extends ConsumerState<HomePage> with RouteAware {
     );
   }
 
+  Widget _bottomNav(AppLocalizations l10n, HomeTabType currentTab) =>
+      HomeBottomNavBar(
+        entries: _navEntries(context, l10n),
+        action: HomeNavAction(
+          label: _actionLabel(l10n, currentTab),
+          onPressed: _onActionPressed,
+        ),
+      );
+
   Widget _buildShell(AppLocalizations l10n, HomeTabType currentTab) {
     return Scaffold(
       extendBody: true,
@@ -278,17 +286,12 @@ class _HomePageState extends ConsumerState<HomePage> with RouteAware {
                   children: [
                     // While the diary's tiles are edited, their bar takes
                     // the place of the home bar.
-                    if (currentTab == HomeTabType.diary &&
-                        ref.watch(diaryDashboardEditControllerProvider))
-                      const DiaryDashboardEditBar()
+                    if (currentTab == HomeTabType.diary)
+                      DiaryDashboardBarSlot(
+                        child: _bottomNav(l10n, currentTab),
+                      )
                     else
-                      HomeBottomNavBar(
-                        entries: _navEntries(context, l10n),
-                        action: HomeNavAction(
-                          label: _actionLabel(l10n, currentTab),
-                          onPressed: _onActionPressed,
-                        ),
-                      ),
+                      _bottomNav(l10n, currentTab),
                   ],
                 ),
               ),

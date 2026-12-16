@@ -48,7 +48,6 @@ const _$DiaryTileSizeEnumMap = {
   DiaryTileSize.s1x1: 's1x1',
   DiaryTileSize.s2x1: 's2x1',
   DiaryTileSize.s2x2: 's2x2',
-  DiaryTileSize.s3x1: 's3x1',
   DiaryTileSize.s4x1: 's4x1',
   DiaryTileSize.s4x2: 's4x2',
   DiaryTileSize.wide: 'wide',
