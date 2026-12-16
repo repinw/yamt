@@ -49,6 +49,34 @@ double barTop(WidgetTester tester) {
   return capsule < button ? capsule : button;
 }
 
+/// The top edge of the soft fade above the bar: the gradient box that the
+/// bar paints above its own top edge.
+double fadeTop(WidgetTester tester) {
+  final fades = find.descendant(
+    of: find.byType(HomeBottomNavBar),
+    matching: find.byWidgetPredicate(
+      (widget) =>
+          widget is DecoratedBox &&
+          widget.decoration is BoxDecoration &&
+          (widget.decoration as BoxDecoration).gradient != null,
+    ),
+  );
+  expect(fades, findsOneWidget, reason: 'the bar paints one fade strip');
+  return tester.getRect(fades).top;
+}
+
+/// Expects the last element of the page above the top of the bar's fade, so
+/// no wash of the page colour lies over it.
+void expectLastAboveFade(WidgetTester tester, {String? reason}) {
+  final top = fadeTop(tester);
+  final bottom = lastTextBottom(tester);
+  expect(
+    bottom,
+    lessThanOrEqualTo(top),
+    reason: '${reason ?? ''} last text bottom $bottom, fade top $top',
+  );
+}
+
 /// Scrolls the page of the tab to its very end by dragging it, as a finger
 /// does, until the vertical scrollable with the most to scroll cannot move.
 Future<void> scrollToEnd(WidgetTester tester) async {
