@@ -68,7 +68,7 @@ abstract final class AppDashboard {
   static const double weightFlatKgPerWeek = 0.05;
 
   /// Width of the menu of the selected tile, at most.
-  static const double menuWidth = 300;
+  static const double menuWidth = 340;
 
   /// Height of the menu's title row.
   static const double menuTitleHeight = 52;
@@ -105,6 +105,12 @@ abstract final class AppDashboard {
 
   /// Height of the empty "+" tile at the end of the dashboard in edit mode.
   static const double addTileHeight = 88;
+
+  /// Size of a dot under a stack of tiles, and the gap between two dots.
+  static const double stackDot = 5;
+
+  /// Distance of a stack's dots from the bottom of the tile.
+  static const double stackDotInset = 6;
 
   /// Room under the last tile in edit mode.
   static const double actionBarRoom = 18;

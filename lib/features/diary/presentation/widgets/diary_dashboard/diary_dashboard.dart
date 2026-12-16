@@ -23,6 +23,7 @@ import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_d
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_tile_actions.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_tile_grips.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_tile_sheet.dart';
+import 'package:yamt/l10n/app_localizations.dart';
 
 /// The diary day as a grid of tiles the user arranges: a long press enters
 /// edit mode, where tiles move, resize, switch modes and hide.
@@ -48,6 +49,9 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
   /// Whether the selected tile shows its menu; a tap beside it closes the
   /// menu and keeps the tile selected.
   bool _menuOpen = false;
+
+  /// The page in front of each stack, by the id of its bottom tile.
+  final _stackPage = <String, int>{};
   final _lift = DiaryDashboardLift();
   DiaryDashboardMetrics? _metrics;
   ScrollableState? _scrollable;
@@ -268,7 +272,15 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
   /// The menu of the selected tile, while no tile is lifted.
   Widget? _actions(DiaryDashboardLayout layout, DiaryDashboardMetrics metrics) {
     final placement = layout.tiles.where((t) => t.id == _selected).firstOrNull;
-    final tile = placement == null ? null : widget.tiles.byId(placement.id);
+    // The tile in front: the selected one, or one of its stack.
+    final page = placement == null
+        ? 0
+        : (_stackPage[placement.id] ?? 0).clamp(0, placement.stack.length);
+    final tile = placement == null
+        ? null
+        : widget.tiles.byId(
+            page == 0 ? placement.id : placement.stack[page - 1],
+          );
     if (placement == null ||
         tile == null ||
         !_menuOpen ||
@@ -278,21 +290,21 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
     final packed = _blocks
         .whereType<DiaryGridBlock>()
         .expand((block) => block.tiles)
-        .where((t) => t.placement.id == tile.id)
+        .where((t) => t.placement.id == placement.id)
         .firstOrNull;
     final first = _blocks.firstOrNull;
     return DiaryDashboardTileActions(
       tile: tile,
-      link: _links.putIfAbsent(tile.id, LayerLink.new),
+      link: _links.putIfAbsent(placement.id, LayerLink.new),
       tileLeft: packed == null
           ? 0
           : packed.column * (metrics.cellWidth + AppDashboard.gap),
       tileWidth: metrics.width(placement.size.columns),
       boardWidth: metrics.width(diaryDashboardColumns),
       below: first is DiaryWideBlock
-          ? first.placement.id == tile.id
+          ? first.placement.id == placement.id
           : first is DiaryGridBlock && first.tiles.contains(packed),
-      onStyle: tile.modes.length > 1 || tile.sizes.length > 1
+      onStyle: page == 0 && (tile.modes.length > 1 || tile.sizes.length > 1)
           ? () => unawaited(
               showDiaryDashboardStyleView(context, tile, widget.day, metrics),
             )
@@ -307,7 +319,31 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
                 DiaryTileSheetPart.settings,
               ),
             ),
-      onHide: () => _save((layout) => layout.hide(tile.id)),
+      // A wide tile sets its own height, so it carries no stack.
+      onStack: placement.size.isWide
+          ? null
+          : () {
+              _stackPage.remove(placement.id);
+              unawaited(
+                showDiaryDashboardAddSheet(
+                  context,
+                  widget.tiles,
+                  stackOn: placement,
+                ),
+              );
+            },
+      stackLabel: placement.stack.isEmpty
+          ? AppLocalizations.of(context)!.diaryDashboardStackCreate
+          : AppLocalizations.of(context)!.diaryDashboardStackAdd,
+      // In front of a stack, hide takes only that tile off the stack.
+      onHide: () {
+        _stackPage.remove(placement.id);
+        _save(
+          (layout) => page == 0
+              ? layout.hide(placement.id)
+              : layout.unstack(placement.id, tile.id),
+        );
+      },
     );
   }
 
@@ -335,6 +371,8 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
       onDragEnd: () => _onDragEnd(placement.id),
       selected: editing && _selected == placement.id,
       link: _links.putIfAbsent(placement.id, LayerLink.new),
+      stack: [for (final id in placement.stack) ?widget.tiles.byId(id)],
+      onStackPage: (page) => setState(() => _stackPage[placement.id] = page),
       onSelect: () => setState(() {
         if (_selected != placement.id) DiaryDashboardEditHint.seen = true;
         // A tap on another tile moves the menu there; one on the selected

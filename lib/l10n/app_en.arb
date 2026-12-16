@@ -2048,6 +2048,14 @@
     }
   },
   "diaryDashboardHideTile": "Hide",
+  "diaryDashboardStackCreate": "Create stack",
+  "@diaryDashboardStackCreate": {
+    "description": "Menu action of a selected diary dashboard tile in edit mode. Lays a second tile on top of this one so the user can swipe between them."
+  },
+  "diaryDashboardStackAdd": "Add to stack",
+  "@diaryDashboardStackAdd": {
+    "description": "Same menu action as diaryDashboardStackCreate, shown when the tile already is a stack. Adds one more tile to it."
+  },
   "diaryDashboardModesLabel": "View",
   "diaryDashboardTileWeight": "Weight",
   "diaryDashboardWeightModeNumber": "Number",

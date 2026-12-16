@@ -78,6 +78,18 @@ class DiaryDashboardLayoutController extends _$DiaryDashboardLayoutController {
     return save();
   }
 
+  /// Lays the hidden tile [id] on the stack of tile [host] and saves.
+  Future<bool> stackOn(String host, String id) {
+    state = state.stackOn(host, id);
+    return save();
+  }
+
+  /// Takes tile [id] off the stack of tile [host], hides it and saves.
+  Future<bool> unstack(String host, String id) {
+    state = state.unstack(host, id);
+    return save();
+  }
+
   /// Shows the hidden tile [id] at the end and saves.
   Future<bool> show(String id) {
     final spec = diaryDashboardTileSpecs.where((s) => s.id == id).firstOrNull;
