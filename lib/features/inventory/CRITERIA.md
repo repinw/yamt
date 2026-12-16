@@ -19,7 +19,7 @@ written here; they are open questions, marked "Not decided:".
 
 The section "Turning off the rest question" at the end holds issue #1027: the
 rest question after a barcode scan gets a switch "Nicht mehr fragen" and a
-settings row (K29–K32). It has its own sources, listed there.
+settings row (K48–K51). It has its own sources, listed there.
 
 How texts are checked: a test compares the words of a text, not its case.
 
@@ -938,13 +938,13 @@ Sources used below:
 Where the question shows today (named only so the Given lines are clear, not a
 source): after a barcode scan or a pick in the search, I eat less than the
 known package of the food into the diary, and the app asks whether the rest
-goes into the Vorrat (its look: K29). Below, "the rest question" means this
+goes into the Vorrat (its look: K48). Below, "the rest question" means this
 question.
 
 Vorschlag lines are proposals of the coordinator; they are not sources and
 are not tested until the user confirms them.
 
-### K29 – The rest question names rest and food, with the switch "Nicht mehr fragen" below the buttons
+### K48 – The rest question names rest and food, with the switch "Nicht mehr fragen" below the buttons
 Source: issue #1027; user 2026-12-05; user 2026-12-16 (F4); mock C; user 2026-12-16 phone test.
 Changed 2026-12-16: the title names the food, and the switch is now "Nicht mehr fragen" below the buttons (was "Nicht mehr anzeigen" next to them).
 Given: I scan "Magerquark" (package 500 g) and eat 200 g into the diary.
@@ -960,7 +960,7 @@ English (source: proposal 2026-12-16, user may object): title "300 g Magerquark 
 Must not: the old title "Soll der Rest (300 g) in den Vorrat?" or the label "Nicht mehr anzeigen".
 Phone only: that "In den Vorrat" looks like the main button and is wider (a test checks only that both buttons are there, in this order).
 
-### K30 – With the switch on, the question never shows again, and the rest is handled as with "Nein"
+### K49 – With the switch on, the question never shows again, and the rest is handled as with "Nein"
 Source: issue #1027 („bekommt die Frage nie wieder gestellt, bei keinem Lebensmittel“); user 2026-12-05 („für immer stoppt, bis man es in den Einstellungen wieder einschaltet“); user 2026-12-16 (F1 „ja“: while the question is off, the rest is handled as with „Nein“; F2 „ja“: the button tapped with the switch still counts this time; F3: „wegklicken ist bestätigen. also wer aktiv den haken setzt, gilt es“; F6: „fürs konto“).
 Given: I scan "Magerquark" (package 500 g) and eat 200 g into the diary; the rest question shows "300 g Magerquark übrig – in den Vorrat?"; I turn on "Nicht mehr fragen".
 | How I close the question                       | This rest of 300 g "Magerquark"     | The question from then on |
@@ -981,7 +981,7 @@ Must not: the rest going into the Vorrat by itself while the question is off.
 Phone only: closing and opening the app for real (a test can rebuild the app on the same stored setting); the second phone of the same account (a test cannot show two devices).
 Not decided: whether the setting also holds for other members of the same household. "Fürs Konto" means only my own account.
 
-### K31 – The settings row "Rest-Frage nach dem Essen" turns the question on and off
+### K50 – The settings row "Rest-Frage nach dem Essen" turns the question on and off
 Source: issue #1027 („In den Einstellungen lässt sich die Frage wieder einschalten“); user 2026-12-05; user 2026-12-16 (F4 the row title, F5 that the row is always there: „ja“); mock C and user 2026-12-16 phone test (group, place, subtitle).
 Changed 2026-12-16 (source: mock C; user 2026-12-16 phone test): the row moves out of the group "App" into the new group "Personalisierung" and gets a subtitle.
 The row "Rest-Frage nach dem Essen" is a switch in Einstellungen, group "Personalisierung", with the subtitle "Nach dem Essen fragen, ob der Rest einer Packung in den Vorrat kommt". It is always there. On means the rest question shows; a change works at once, without a save button.
@@ -990,17 +990,17 @@ English (source: proposal 2026-12-16, user may object): group "Personalization",
 Note for building (source: issue #1082 as named by the user 2026-12-16): more rows will join "Personalisierung" later; those rows are not criteria here.
 | Start                                              | Row shows | I set the row to | Then I scan "Magerquark" and eat 200 g of its 500 g |
 | -------------------------------------------------- | --------- | ---------------- | --------------------------------------------------- |
-| I turned the question off with "Nicht mehr fragen" (K30) | off | on            | the rest question shows, with the switch "Nicht mehr fragen" off (K29, K32) |
+| I turned the question off with "Nicht mehr fragen" (K49) | off | on            | the rest question shows, with the switch "Nicht mehr fragen" off (K48, K51) |
 | the question was never turned off                  | on        | (unchanged) on   | the rest question shows                             |
-| the question was never turned off                  | on        | off              | no rest question; only the 200 g are saved (K30)    |
+| the question was never turned off                  | on        | off              | no rest question; only the 200 g are saved (K49)    |
 
-### K32 – The switch "Nicht mehr fragen" is off each time the question shows
+### K51 – The switch "Nicht mehr fragen" is off each time the question shows
 Source: user 2026-12-16 phone test („der regler soll nicht automatisch gewählt sein“); mock C.
-Replaces the open point "Not decided: whether the switch is off each time" of K29 (decided 2026-12-16).
+Replaces the open point "Not decided: whether the switch is off each time" of K48 (decided 2026-12-16).
 | Before                                                                 | The rest question shows        | Switch "Nicht mehr fragen" |
 | ---------------------------------------------------------------------- | ------------------------------ | -------------------------- |
 | first rest question ever                                               | for "Magerquark", rest 300 g   | off                        |
 | the last rest question I closed with "Nein", switch untouched          | for "Skyr", rest 300 g         | off                        |
 | I turned the switch on and off again, then tapped "In den Vorrat"      | for "Magerquark", rest 300 g   | off                        |
-| I turned the question off with the switch (K30), then on again in the settings (K31) | for "Magerquark", rest 300 g | off              |
+| I turned the question off with the switch (K49), then on again in the settings (K50) | for "Magerquark", rest 300 g | off              |
 Must not: the switch is on without my tap.
