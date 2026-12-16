@@ -80,9 +80,6 @@ abstract final class AppDashboard {
   /// hangs below it.
   static const double actionBarRoom = 18;
 
-  /// Opacity of the quiet hide action in the action bar.
-  static const double actionQuietOpacity = 0.55;
-
   /// Length of each arm of the highlighted corner that resizes a tile.
   static const double gripArm = 14;
 
