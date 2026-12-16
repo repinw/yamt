@@ -15,7 +15,10 @@ void main() {
   late FakeRestToStockQuestionRepository stored;
   bool? answer;
 
-  Future<void> pumpAndOpen(WidgetTester tester) async {
+  Future<void> pumpAndOpen(
+    WidgetTester tester, {
+    String food = 'Magerquark',
+  }) async {
     answer = null;
     stored = FakeRestToStockQuestionRepository();
     container = ProviderContainer(
@@ -37,7 +40,7 @@ void main() {
                   context,
                   container: container,
                   rest: '300 g',
-                  food: 'Magerquark',
+                  food: food,
                 ).then((value) => answer = value),
               ),
               child: const Text('open'),
@@ -128,5 +131,26 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.widget<Switch>(dialogSwitch()).value, isFalse);
+  });
+
+  testWidgets('a phone with text scale 2.0 and a long food name shows the '
+      'dialog without overflow', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+
+    await pumpAndOpen(
+      tester,
+      food:
+          'Bio Haferdrink ungesüßt mit Calcium und Vitamin D im '
+          'Mehrwegglas aus regionaler Herstellung',
+    );
+
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(find.text('Nein'), findsOneWidget);
+    expect(find.byKey(inventoryRestToStockYesKey), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }
