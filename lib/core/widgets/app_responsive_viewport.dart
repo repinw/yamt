@@ -16,10 +16,11 @@ double responsivePageHorizontalPadding(BuildContext context) {
 /// Bottom padding that keeps scrollable home-shell content above chrome,
 /// including the floating home bar.
 ///
-/// The home shell hands the real height of its bar to the tab pages as the
-/// bottom padding of their [MediaQuery]; the gap above the bar comes on top.
+/// The home shell hands the real height of its bar and the fade strip above it
+/// to the tab pages as the bottom padding of their [MediaQuery]; a small gap
+/// comes on top.
 double homeShellPageBottomPadding(BuildContext context) {
-  return MediaQuery.paddingOf(context).bottom + AppSpacing.xxxxl;
+  return MediaQuery.paddingOf(context).bottom + AppSpacing.xs;
 }
 
 /// Shared page/list padding for scrollable screens.

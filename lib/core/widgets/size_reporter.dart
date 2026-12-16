@@ -42,6 +42,10 @@ class _RenderSizeReporter extends RenderProxyBox {
     }
     final changed = size;
     _reported = changed;
-    SchedulerBinding.instance.addPostFrameCallback((_) => onChanged(changed));
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (attached) {
+        onChanged(changed);
+      }
+    });
   }
 }

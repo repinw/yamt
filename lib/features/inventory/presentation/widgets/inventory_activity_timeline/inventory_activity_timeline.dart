@@ -88,7 +88,7 @@ class InventoryActivityTimeline extends ConsumerWidget {
         horizontalPadding,
         AppSpacing.md,
         horizontalPadding,
-        AppSpacing.xl,
+        homeShellPageBottomPadding(context),
       ),
       sliver: SliverList.separated(
         itemCount: groupedEvents.length,
