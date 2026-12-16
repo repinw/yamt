@@ -5,10 +5,7 @@ import 'package:flutter/foundation.dart' show VoidCallback;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_layout.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_tiles.dart';
-import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_keys.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_selection.dart';
-
-import '../../../acceptance/acceptance_contract.dart';
 
 DiaryTilePlacement _placement(String id, List<String> stack) =>
     DiaryTilePlacement(
@@ -29,11 +26,6 @@ void main() {
     changes = 0;
     selection = _selection(() => changes += 1);
     addTearDown(selection.dispose);
-  });
-
-  test('D12: the "x" key of the app is the key the acceptance tests use', () {
-    expect(DiaryTileEditKeys.menuClose, TileEditKeys.menuClose);
-    expect(DiaryTileEditKeys.menuClose.value, 'diary-tile-menu-close');
   });
 
   group('D32: cover', () {

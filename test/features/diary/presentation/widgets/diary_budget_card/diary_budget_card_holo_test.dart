@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/constants/app_budget_card_constants.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
 import 'package:yamt/core/widgets/holo_foil_card.dart';
@@ -8,6 +9,7 @@ import 'package:yamt/features/calories/application/calorie_goal_controller.dart'
 import 'package:yamt/features/calories/domain/calorie_goal_settings.dart';
 import 'package:yamt/features/calories/domain/diary_day_status.dart';
 import 'package:yamt/features/diary/application/diary_burn_week_balance/diary_daily_balance_metrics.dart';
+import 'package:yamt/features/diary/domain/diary_day_type.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_holo_preview_controller.dart';
 import 'package:yamt/features/diary/presentation/models/diary_budget_card_data.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_card.dart';
@@ -170,5 +172,32 @@ void main() {
     await _pump(tester, _data(eatenKcal: 1950), background: false);
     expect(_foil(tester), isTrue, reason: 'the setup: the gold card');
     expect(sideInset(tester), padded, reason: 'gold keeps card and padding');
+  });
+
+  testWidgets('D31: without background the content runs flush to the right '
+      "edge too: the body rows and the toggle row end at the tile's edge", (
+    tester,
+  ) async {
+    FakeAccelerometer();
+    await _pump(tester, _data(eatenKcal: 1000), background: false);
+
+    final card = tester.getRect(find.byKey(DiaryBudgetCardKeys.card));
+    final lastRow = tester.getRect(find.byKey(DiaryBudgetCardKeys.lastRow));
+    expect(
+      lastRow.right,
+      closeTo(card.right, 1),
+      reason: "the last row reaches the tile's right edge",
+    );
+    // The pause button's 48 dp tap area may reach past the edge; what shows
+    // of it ends at the edge.
+    final pause = find.byKey(
+      DiaryBudgetCardKeys.dayTypeButton(DiaryDayType.pause),
+    );
+    expect(pause, findsOneWidget);
+    expect(
+      tester.getRect(pause).right - AppBudgetCard.dayTypeHitOverhang,
+      closeTo(card.right, 1),
+      reason: "the toggle row ends at the tile's right edge",
+    );
   });
 }
