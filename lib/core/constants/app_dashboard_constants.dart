@@ -85,6 +85,9 @@ abstract final class AppDashboard {
   /// Height of the menu's arrow that points at the tile.
   static const double menuArrow = 8;
 
+  /// How far a lifted tile moves before its menu closes.
+  static const double menuDragSlop = 12;
+
   /// Gap between the selected tile's frame and its menu.
   static const double menuGap = 4;
 
