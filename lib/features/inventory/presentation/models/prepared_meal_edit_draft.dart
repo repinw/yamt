@@ -265,6 +265,14 @@ extension PreparedMealEditRows on List<PreparedMealEditRow> {
       ),
   ];
 
+  /// Whether these are the same rows with the same amounts as [other].
+  bool hasSameAmountsAs(List<PreparedMealEditRow> other) =>
+      length == other.length &&
+      [
+        for (final (index, row) in indexed)
+          row.id == other[index].id && row.amount == other[index].amount,
+      ].every((same) => same);
+
   /// How many rows before the one at [position] hold the same Vorrat item.
   int occurrenceAt(int position) =>
       take(position)

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/data/local_image_asset_ref.dart';
 import 'package:yamt/core/data/local_image_store_provider.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/widgets/app_leave_guard.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/domain/eat_meal_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
@@ -17,14 +18,11 @@ import 'package:yamt/features/inventory/presentation/controllers/inventory_item_
 import 'package:yamt/features/inventory/presentation/inventory_combine_pick_page.dart';
 import 'package:yamt/features/inventory/presentation/models/inventory_list_entry.dart';
 import 'package:yamt/features/inventory/presentation/models/prepared_meal_edit_draft.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_framed_box.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_meal_portions_row.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_meal_table.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_scaffold.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_text_link.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/prepared_meal_edit_food_row.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/prepared_meal_edit_header.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/prepared_meal_edit_open_rows.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/prepared_meal_edit_rows_box.dart';
 import 'package:yamt/features/inventory/presentation/widgets/prepared_meals/prepared_meal_image_picker_field.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -82,6 +80,7 @@ class _PreparedMealEditPageState extends ConsumerState<PreparedMealEditPage>
   late final _name = TextEditingController(text: widget.meal.name);
   late int _portions = widget.meal.totalPortions;
   late List<PreparedMealEditRow> _rows;
+  late final List<PreparedMealEditRow> _openedRows;
   List<String> _deletedRows = const <String>[];
   // What each removed row's Vorrat item could give a row that joins again.
   Map<String, int> _reach = const {};
@@ -91,6 +90,17 @@ class _PreparedMealEditPageState extends ConsumerState<PreparedMealEditPage>
   Uint8List? _imageBytes;
 
   PreparedMeal get _meal => widget.meal;
+
+  /// Whether the editor differs from what it opened with. Spaces around the
+  /// name do not count: the save trims it.
+  bool get _isDirty =>
+      _name.text.trim() != _meal.name ||
+      _portions != _meal.totalPortions ||
+      // A photo added and removed again leaves the image as it was.
+      _imageBytes != null ||
+      (_imageChanged && _meal.imageUrl != null) ||
+      _deletedRows.isNotEmpty ||
+      !_rows.hasSameAmountsAs(_openedRows);
 
   bool get _isLocked => !_meal.allows(PreparedMealAction.editIngredients);
 
@@ -106,6 +116,7 @@ class _PreparedMealEditPageState extends ConsumerState<PreparedMealEditPage>
           available: _available(items, component.inventoryItemId),
         ),
     ];
+    _openedRows = _rows;
     _name.addListener(() => setState(() {}));
   }
 
@@ -144,83 +155,65 @@ class _PreparedMealEditPageState extends ConsumerState<PreparedMealEditPage>
             _deletedRows.isEmpty);
     final canSave = _name.text.trim().isNotEmpty && keepsIngredients;
 
-    return EatPageScaffold(
-      whenControl: const SizedBox.shrink(),
-      kcal: nutrition.total.kcal,
-      confirmButtonKey: PreparedMealEditPage.saveKey,
-      confirmLabel: l10n.productEditorSaveAction,
-      onConfirm: canSave ? _save : null,
-      confirmHint: keepsIngredients
-          ? null
-          : l10n.preparedMealEmptyIngredientsMessage,
-      cancelButtonKey: const Key('prepared_meal_edit_close'),
-      children: [
-        PreparedMealEditHeader(
-          nameController: _name,
-          imageUrl: _imageChanged ? null : _meal.imageUrl,
-          imageBytes: imageBytes,
-          collageImageUrls: [for (final row in _rows) row.imageUrl],
-          fallbackLetter: inventoryPictureLetter(_name.text),
-          hasPicture:
-              imageBytes != null || (!_imageChanged && _meal.imageUrl != null),
-          supportsCamera: supportsPreparedMealCamera,
-          onPickImage: _pickImage,
-          onClearImage: () => setState(() {
-            _imageBytes = null;
-            _imageChanged = true;
-          }),
-        ),
-        if (_isLocked)
-          Text(
-            l10n.preparedMealEditLockedHint,
-            key: const Key('prepared_meal_edit_locked_hint'),
-            style: Theme.of(context).textTheme.bodySmall
-                ?.copyWith(color: colors.muted),
+    return AppLeaveGuard(
+      isDirty: _isDirty,
+      title: l10n.commonDiscardChangesQuestion,
+      consequence: l10n.preparedMealEditDiscardConsequence,
+      child: EatPageScaffold(
+        whenControl: const SizedBox.shrink(),
+        kcal: nutrition.total.kcal,
+        confirmButtonKey: PreparedMealEditPage.saveKey,
+        confirmLabel: l10n.productEditorSaveAction,
+        onConfirm: canSave ? _save : null,
+        confirmHint: keepsIngredients
+            ? null
+            : l10n.preparedMealEmptyIngredientsMessage,
+        cancelButtonKey: const Key('prepared_meal_edit_close'),
+        children: [
+          PreparedMealEditHeader(
+            nameController: _name,
+            imageUrl: _imageChanged ? null : _meal.imageUrl,
+            imageBytes: imageBytes,
+            collageImageUrls: [for (final row in _rows) row.imageUrl],
+            fallbackLetter: inventoryPictureLetter(_name.text),
+            hasPicture:
+                imageBytes != null ||
+                (!_imageChanged && _meal.imageUrl != null),
+            supportsCamera: supportsPreparedMealCamera,
+            onPickImage: _pickImage,
+            onClearImage: () => setState(() {
+              _imageBytes = null;
+              _imageChanged = true;
+            }),
           ),
-        EatFramedBox(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final (position, row) in _rows.indexed)
-                _rowOf(row, _rows.occurrenceAt(position)),
-              PreparedMealEditOpenRows(
-                openRows: rowsMeal.pendingRecipeIngredients,
-                ignoredRows: rowsMeal.ignoredPendingRecipeIngredients,
-                onDelete: _isLocked ? null : _deleteRow,
-              ),
-              if (!_isLocked)
-                EatTextLink(
-                  buttonKey: PreparedMealEditPage.addKey,
-                  label: l10n.eatPageCombineAdd,
-                  onPressed: _add,
-                ),
-            ],
+          if (_isLocked)
+            Text(
+              l10n.preparedMealEditLockedHint,
+              key: const Key('prepared_meal_edit_locked_hint'),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: colors.muted),
+            ),
+          PreparedMealEditRowsBox(
+            rows: _rows,
+            openRowId: _openId,
+            isLocked: _isLocked,
+            openRows: rowsMeal.pendingRecipeIngredients,
+            ignoredRows: rowsMeal.ignoredPendingRecipeIngredients,
+            onToggle: (id) =>
+                setState(() => _openId = _openId == id ? null : id),
+            onRemove: _remove,
+            onAmountChanged: _setAmount,
+            onDeleteRow: _deleteRow,
+            onAdd: _add,
           ),
-        ),
-        if (!_isLocked)
-          EatMealPortionsRow(
-            portions: _portions,
-            onChanged: (portions) => setState(() => _portions = portions),
-          ),
-        EatMealTable(meal: nutrition, portions: _portions),
-      ],
-    );
-  }
-
-  Widget _rowOf(PreparedMealEditRow row, int occurrence) {
-    return PreparedMealEditFoodRow(
-      key: ValueKey<int>(row.id),
-      row: row,
-      removeKey: PreparedMealEditPage.removeKey(
-        row.itemId,
-        occurrence: occurrence,
+          if (!_isLocked)
+            EatMealPortionsRow(
+              portions: _portions,
+              onChanged: (portions) => setState(() => _portions = portions),
+            ),
+          EatMealTable(meal: nutrition, portions: _portions),
+        ],
       ),
-      isOpen: _openId == row.id,
-      onTap: () => setState(() => _openId = _openId == row.id ? null : row.id),
-      onRemove: _isLocked ? null : () => _remove(row.id),
-      onAmountChanged: _isLocked
-          ? null
-          : (amount) => _setAmount(row.id, amount),
     );
   }
 
