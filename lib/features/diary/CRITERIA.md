@@ -1685,6 +1685,11 @@ Sources used below:
 - **Phone test 2026-12-16, session finding** = what the session saw on the
   phone in that test; the user asked for the findings to be built in
   ("bau die funde ein").
+- **User 2026-12-17, phone test** = the user's sentences during the second
+  phone test, of build 1350a50c7 on 2026-12-17, quoted where used.
+- **Phone test 2026-12-17, session finding** = what the session saw on the
+  phone in that test; the user asked for the findings to be built in
+  ("Ja, bauen").
 - The mock "Tagebuch-Kacheln: Bewegmodus" predates the frame, menu and
   stack decisions; it is not a source here.
 
@@ -1859,11 +1864,19 @@ Then: no tile moves, and no tile is dimmed any more, also while the tile stays s
 | a tile selected, menu open                | clearly dimmed           | not dimmed                 | not dimmed            | no           |
 | a tile selected, menu closed              | not dimmed               | not dimmed (no menu)       | not dimmed            | no           |
 | the menu opens or closes                  | —                        | —                          | —                     | no           |
+And: every other tile is dimmed to the same degree, whatever it is: a tile with its card, a tile without background (D31), a stack, and "Essensliste" over its whole visible height. Everything a dimmed tile shows is dimmed, its texts, numbers and images included; no text stays as bright as without the menu.
+Changed 2026-12-17: before, the criterion said only "clearly dimmed"; on build 1350a50c7 "Essensliste" was barely dimmed, its texts stayed bright, while "Schritte" was clearly dimmed. Source: Phone test 2026-12-17, session finding.
+| Other tile while the menu is open           | Dimmed                                    |
+| ------------------------------------------- | ----------------------------------------- |
+| Schritte, with background                   | yes, the reference degree                 |
+| Wochenzielbalance, background off (D31)     | yes, the same degree as "Schritte"        |
+| Essensliste, entries with images            | yes, the same degree, over its whole visible height, names, kcal numbers and images included |
+| a stack, its front tile and dots            | yes, the same degree                      |
 And: a tap on a dimmed tile works as in D12: the menu moves to that tile, which is then not dimmed, and the tile it left is dimmed.
 And: for a half-width tile at the left or right edge the menu stays inside the dashboard's width.
 And: when a tile is so tall that the menu does not fit on the visible page on its middle side, the menu stays fully visible; how (scrolling the page, or placing it otherwise) is the builder's choice, as long as it covers no part of its own tile and none of its resize corners.
 Not: a tile moving down or up when the menu opens or closes; the menu drawn under another tile; the menu over the page header or the edit bar.
-Phone only: whether the dimming is now clearly visible and reads as a focus on the selected tile and its menu; the translucent, blurred look of the menu card and its shadow; whether a neighbouring tile's dots still peek out at the menu's edge (a test checks on which side the menu stands, that it overlaps the tiles there, that no tile moves, that the dimming is stronger than 35 %, and that the menu's file is in the exceptions list).
+Phone only: whether the dimming is now clearly visible and reads as a focus on the selected tile and its menu; the translucent, blurred look of the menu card and its shadow; whether a neighbouring tile's dots still peek out at the menu's edge (a test checks on which side the menu stands, that it overlaps the tiles there, that no tile moves, that the dimming is stronger than 35 %, that every other tile, "Essensliste" included, gets the same dimming over its whole box, and that the menu's file is in the exceptions list).
 
 #### D12 – A tap beside the menu closes it; a tap on another tile moves it there
 Source: User 2026-12-15/16 ("wenn man neben das menü drückt soll das menü verschwinden aber die kachel weiter ausgewählt bleiben"; "wenn man eine andere kachel anklickt dann springt das menü auf diese kachel über"); Accepted 2026-12-16 (the menu closes once the tile is dragged); Prototype only (a tap on the selected tile, a short hold).
@@ -2124,7 +2137,7 @@ And: the strip runs from the tile's left edge to its right edge, in line with th
 Changed 2026-12-16: before, the content kept the same size and place as with background (Session decision 2026-12-16). The user replaced that: with the background off, the tile's content uses the tile's whole width. Source: User 2026-12-16 ("achja, wenn hintergrund deaktivert ist soll die kachel die ganze breite ausnutzen"); Session decision 2026-12-16, not yet confirmed by the user (the height of the tile and of its row do not change; only the side padding goes, the padding at top and bottom stays; the edit-mode outline and frame, see "Edit mode" below).
 | Background | Content of the week tile                        | Height of tile and row | Top and bottom padding |
 | ---------- | ----------------------------------------------- | ---------------------- | ---------------------- |
-| on         | inside the card, with the card's side padding   | as with background     | as with background     |
+| on         | inside the card, with the same side padding as the budget card (D36) | as with background     | as with background     |
 | off        | from the tile's left edge to its right edge     | unchanged              | unchanged              |
 The same holds for every tile with the switch: with the background off, its content uses the tile's whole width.
 And: after "Fertig" and after a restart of the app the week tile is still without background.
@@ -2154,6 +2167,22 @@ Then: every tile has its background again.
 Whether a hidden tile keeps its switch when it is shown again is open (D-Q4).
 Not: the switch changes the tile's size, its height, its view, or what its content shows; it changes only the background and the side padding.
 Phone only: whether a tile without background "sich der UI anschmiegt"; whether a mixed stack looks too uneven.
+Changed 2026-12-17: the row "on" of the week tile's table said "with the card's side padding"; that padding now equals the budget card's (D36). Source: User 2026-12-17, phone test.
+
+#### D36 – With background, the week tile has the budget card's side padding
+Source: User 2026-12-17, phone test ("die ränder der wochenbalance sind größer als die von tageswidget kann es sein? also das padding"; on build 1350a50c7 the week tile's strip started about 29 dp from its card's edge, the budget card's content about 20 dp); D31 (the side padding with background on).
+Changes D31 (row "on" of the week tile's table).
+Given: "Tagesbudget" and "Wochenzielbalance" both shown at full width, both with "Hintergrund" on, mode "Anzeigen" with a run.
+Then: the gap between the card's left edge and the first day field of the week strip is the same as the gap between the budget card's left edge and its content; the same holds on the right side.
+And: so the contents of both cards line up, left and right, one under the other.
+| Week tile                                             | Its side padding on screen          |
+| ----------------------------------------------------- | ----------------------------------- |
+| alone, background on                                  | the same as the budget card's       |
+| in front of a stack, background on                    | the same as the budget card's       |
+| scaled down to fit its 4×1 place (D25)                | the same as the budget card's, as measured on screen |
+| background off                                        | none (D31)                          |
+Not: the week tile's content starting further in than the budget card's.
+Top and bottom padding are not changed by this criterion.
 
 **Group: back key**
 
