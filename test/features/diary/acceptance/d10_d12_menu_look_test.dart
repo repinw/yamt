@@ -169,7 +169,7 @@ void main() {
   });
 
   group('D11: dimming and shadow', () {
-    testWidgets('D11: the other tiles are darker by more than 35 % while the '
+    testWidgets('D11: the other tiles are darker by about 60 % while the '
         'menu is open than without it; the selected tile is not dimmed', (
       tester,
     ) async {
@@ -191,7 +191,7 @@ void main() {
       final plain = closed.meanLuminance(budget);
       expect(
         dimmed / plain,
-        lessThanOrEqualTo(0.65),
+        lessThanOrEqualTo(0.45),
         reason: 'Tagesbudget: $dimmed with the menu, $plain without',
       );
       final selectedOpen = open.meanLuminance(weight.deflate(8));

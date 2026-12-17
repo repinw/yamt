@@ -1873,6 +1873,7 @@ Changed 2026-12-17: before, the criterion said only "clearly dimmed"; on build 1
 | Essensliste, entries with images            | yes, the same degree, over its whole visible height, names, kcal numbers and images included |
 | a stack, its front tile and dots            | yes, the same degree                      |
 And: a tap on a dimmed tile works as in D12: the menu moves to that tile, which is then not dimmed, and the tile it left is dimmed.
+Changed 2026-12-17: on the second phone test 45 % was too weak (the entries list without a card stayed well readable). Now every other tile keeps at most about 40 % of its brightness while the menu is open (a dimming of about 60 %). Source: User 2026-12-17, phone test ("stell stärker und zeig mir"). Whether 60 % is enough stays phone only until the user has seen it.
 And: for a half-width tile at the left or right edge the menu stays inside the dashboard's width.
 And: when a tile is so tall that the menu does not fit on the visible page on its middle side, the menu stays fully visible; how (scrolling the page, or placing it otherwise) is the builder's choice, as long as it covers no part of its own tile and none of its resize corners.
 Not: a tile moving down or up when the menu opens or closes; the menu drawn under another tile; the menu over the page header or the edit bar.
