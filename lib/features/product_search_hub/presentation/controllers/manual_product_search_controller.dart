@@ -207,6 +207,13 @@ class InventoryReceiptManualProductController
     );
   }
 
+  /// Fills the editor from the recent item it opened with. What it shows
+  /// then is the state the editor opened with, so it is no change.
+  void openWithRecentItem(InventoryItem item) {
+    applyRecentItem(item);
+    state = state.copyWith(initial: state);
+  }
+
   /// Apply scanned barcode only.
   void applyScannedBarcodeOnly(String barcode) {
     state = state.copyWith(

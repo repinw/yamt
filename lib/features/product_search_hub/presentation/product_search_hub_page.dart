@@ -80,6 +80,7 @@ class _ProductSearchHubPageState extends State<ProductSearchHubPage> {
     if (_showsAiPage && aiDraftItem != null) {
       return ManualProductAiSearchPage(
         item: aiDraftItem,
+        initialPrompt: widget.args.initialQuery ?? '',
         quickEatConfig: productSearchHubQuickEatConfig(widget.args),
         initialAction: widget.args.initialManualProductAction,
         offersEatInstead: widget.args.offersEatInstead,

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/utils/product_image_url.dart';
+import 'package:yamt/core/widgets/app_leave_guard.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/presentation/models/'
@@ -118,7 +119,7 @@ class _InventoryReceiptManualProductEditorPageState
       scheduleEditorInitialRecentItem(
         recentItem: widget.initialRecentItem,
         isMounted: () => mounted,
-        onApplyRecentItem: _controller.applyRecentItem,
+        onApplyRecentItem: _controller.openWithRecentItem,
       );
     }
   }
@@ -138,30 +139,39 @@ class _InventoryReceiptManualProductEditorPageState
               selectedAction: _selectedAction,
             ));
 
-    return ManualProductSearchEditorFormView(
-      state: state,
-      controller: ref.watch(_provider.notifier),
-      quickEatConfig: widget.quickEatConfig,
-      selectedAction: _selectedAction,
-      showActionSelector: _showActionSelector,
-      showEatImmediatelyOption: widget.showEatImmediatelyOption,
-      imageUrl: normalizeProductImageUrl(
-        widget.config.item.imageUrl ?? state.matchedProduct?.imageUrl,
+    return AppLeaveGuard(
+      isDirty: state.isChanged || photoState.hasPhoto,
+      title: widget.isEdit
+          ? l10n.commonDiscardChangesQuestion
+          : l10n.productEditorDiscardNewQuestion,
+      consequence: widget.isEdit
+          ? l10n.productEditorDiscardChangesConsequence
+          : l10n.productEditorDiscardNewConsequence,
+      child: ManualProductSearchEditorFormView(
+        state: state,
+        controller: ref.watch(_provider.notifier),
+        quickEatConfig: widget.quickEatConfig,
+        selectedAction: _selectedAction,
+        showActionSelector: _showActionSelector,
+        showEatImmediatelyOption: widget.showEatImmediatelyOption,
+        imageUrl: normalizeProductImageUrl(
+          widget.config.item.imageUrl ?? state.matchedProduct?.imageUrl,
+        ),
+        photoState: photoState,
+        canSave: canSave,
+        onScanBarcode: () => unawaited(_openBarcodeScanner()),
+        onTakeFrontPhoto: _onTakeFrontPhoto,
+        onTakeNutritionTablePhoto: _onTakeNutritionTablePhoto,
+        onNoBarcodeChanged: (value) =>
+            _controller.updateHasNoBarcode(value: value),
+        onActionChanged: (action) => setState(() => _selectedAction = action),
+        onSave: isDone ? _closePage : _onSave,
+        confirmLabel: !widget.isEdit
+            ? null
+            : isDone
+            ? l10n.productEditorDoneAction
+            : l10n.productEditorSaveChangesAction,
       ),
-      photoState: photoState,
-      canSave: canSave,
-      onScanBarcode: () => unawaited(_openBarcodeScanner()),
-      onTakeFrontPhoto: _onTakeFrontPhoto,
-      onTakeNutritionTablePhoto: _onTakeNutritionTablePhoto,
-      onNoBarcodeChanged: (value) =>
-          _controller.updateHasNoBarcode(value: value),
-      onActionChanged: (action) => setState(() => _selectedAction = action),
-      onSave: isDone ? _closePage : _onSave,
-      confirmLabel: !widget.isEdit
-          ? null
-          : isDone
-          ? l10n.productEditorDoneAction
-          : l10n.productEditorSaveChangesAction,
     );
   }
 
