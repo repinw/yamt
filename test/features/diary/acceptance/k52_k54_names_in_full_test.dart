@@ -1,6 +1,7 @@
 // K52 to K54 (look, user 2026-12-17, "A: ganz zeigen"): long names in the
 // diary's entry rows, the "Aus Vorrat essen" tiles and the meal heading show
 // in full, and the kcal and amounts stay whole.
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/domain/meal_type.dart';
@@ -9,6 +10,8 @@ import 'package:yamt/features/diary/presentation/widgets/diary_inventory_food_pi
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_group.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meals_section_keys.dart';
 
+import '../../../helpers/look_text_checks.dart'
+    show expectNotClipped, expectPartsOnOneLine;
 import 'entry_macro_line_harness.dart';
 import 'name_in_full_harness.dart';
 
@@ -27,7 +30,6 @@ Widget _meals(List<DiaryMealSection> sections) {
           targetKcal: 900,
           onTapEntry: (_) {},
           onTapPlan: (_) {},
-          planPortionTexts: const {},
         ),
     ],
   );
@@ -148,10 +150,43 @@ void main() {
         find.descendant(of: group, matching: find.text('Frühstück')),
         'the meal heading',
       );
-      expectOneLine(
-        tester,
-        find.byKey(DiaryMealsSectionKeys.mealKcalOfTarget(MealType.breakfast)),
-        'the kcal of the heading',
+      final kcal = find.byKey(
+        DiaryMealsSectionKeys.mealKcalOfTarget(MealType.breakfast),
+      );
+      final kcalParagraph = find
+          .descendant(of: kcal, matching: find.byType(RichText))
+          .first;
+      if (scale < 2) {
+        expectOneLine(tester, kcal, 'the kcal of the heading');
+      } else {
+        // At text size 2.0 "1.190 / 900 kcal" is wider than the line in
+        // the test font, so it wraps between its groups; each group stays
+        // whole ("A: ganz zeigen": numbers and units never split).
+        final checked = expectPartsOnOneLine(tester, kcalParagraph, [
+          '1.190',
+          '900 kcal',
+        ]);
+        expect(checked, greaterThan(0), reason: 'the groups were checked');
+        expect(
+          tester.renderObject<RenderParagraph>(kcalParagraph).didExceedMaxLines,
+          isFalse,
+          reason: 'the kcal of the heading are cut',
+        );
+      }
+      expectNotClipped(tester, kcalParagraph, 'the kcal of the heading');
+      // On the right: the kcal end at the right end of the heading, also
+      // when they moved under the name.
+      final heading = tester.getRect(
+        find.descendant(of: group, matching: find.text('Frühstück')),
+      );
+      final right = tester.getRect(kcal).right;
+      final groupRight = tester.getRect(group).right;
+      expect(
+        groupRight - right,
+        lessThan(heading.left - tester.getRect(group).left + 1),
+        reason:
+            'the kcal end where the heading ends on the right, '
+            'as far in as the name starts on the left',
       );
     });
   }

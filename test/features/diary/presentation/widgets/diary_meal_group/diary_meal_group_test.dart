@@ -7,6 +7,9 @@ import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_
 import 'package:yamt/features/diary/presentation/widgets/diary_meals_section_keys.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
+import '../../../../../helpers/look_text_checks.dart'
+    show paragraphOf, plainWords;
+
 DiaryMealEntry _entry(String name, double kcal) => DiaryMealEntry(
   id: name,
   mealType: MealType.lunch,
@@ -64,7 +67,7 @@ final Finder _target = find.byKey(
 
 String? _targetText(WidgetTester tester) => _target.evaluate().isEmpty
     ? null
-    : tester.widget<Text>(_target).textSpan?.toPlainText();
+    : plainWords(tester.widget<Text>(_target).textSpan!.toPlainText());
 
 void main() {
   group('with a target', () {
@@ -78,7 +81,7 @@ void main() {
 
       expect(_targetText(tester), '650 / 700 kcal');
       expect(find.text('Lunch'), findsOneWidget);
-      expect(find.text('650 kcal'), findsNothing);
+      expect(paragraphOf('650 kcal'), findsNothing);
       expect(tester.takeException(), isNull);
     });
 
@@ -153,7 +156,7 @@ void main() {
         _lunch([_entry('Rice', 400), _entry('Chicken', 250)]),
       );
 
-      expect(find.text('650 kcal'), findsOneWidget);
+      expect(paragraphOf('650 kcal'), findsOneWidget);
       expect(_target, findsNothing);
     });
 
@@ -163,7 +166,7 @@ void main() {
       await _pump(tester, _lunch([_entry('Rice', 400)]));
 
       // Only the row of the food shows its kcal.
-      expect(find.text('400 kcal'), findsOneWidget);
+      expect(paragraphOf('400 kcal'), findsOneWidget);
       expect(_target, findsNothing);
     });
   });

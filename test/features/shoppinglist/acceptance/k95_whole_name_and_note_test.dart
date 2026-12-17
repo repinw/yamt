@@ -9,7 +9,6 @@
 //
 // Red for the right reason today: the name has maxLines 2 and the note line
 // maxLines 1 with an ellipsis, so the paragraph reports didExceedMaxLines.
-import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -101,7 +100,11 @@ void main() {
         '$scale', (tester) async {
       await _pump(tester, scale: scale);
 
-      expectPartsOnOneLine(tester, _note, ['500 g', '24. Dez.']);
+      final checked = expectPartsOnOneLine(tester, _note, [
+        '500 g',
+        '24. Dez.',
+      ]);
+      expect(checked, greaterThan(0), reason: 'a part fits and was checked');
     });
   }
 }

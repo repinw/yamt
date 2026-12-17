@@ -14,6 +14,7 @@ import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/recipe_estimate.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
+import '../../../../helpers/look_text_checks.dart';
 import '../../../../support/prepared_meal_test_data.dart';
 
 const _lines = ['500 g Beans'];
@@ -88,12 +89,14 @@ void main() {
     matching: find.byType(AppMacroLine),
   );
 
-  String plain(WidgetTester tester, String id) => tester
-      .widget<RichText>(
-        find.descendant(of: macroLine(id), matching: find.byType(RichText)),
-      )
-      .text
-      .toPlainText();
+  String plain(WidgetTester tester, String id) => plainWords(
+    tester
+        .widget<RichText>(
+          find.descendant(of: macroLine(id), matching: find.byType(RichText)),
+        )
+        .text
+        .toPlainText(),
+  );
 
   testWidgets('sits on an AppCard and shows kcal and macros of a fitting '
       'estimate as one AppMacroLine', (tester) async {

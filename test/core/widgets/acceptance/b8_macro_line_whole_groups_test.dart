@@ -6,7 +6,6 @@
 // Red for the right reason today: the kcal, the letter and the number are
 // separated by plain spaces, so a narrow line breaks inside a group.
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';

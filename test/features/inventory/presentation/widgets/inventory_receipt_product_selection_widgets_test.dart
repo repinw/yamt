@@ -7,6 +7,8 @@ import 'package:yamt/features/inventory/presentation/widgets/'
     'inventory_receipt_product_selection_widgets.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
+import '../../../../helpers/look_text_checks.dart';
+
 Widget _harness(Widget child) => MaterialApp(
   locale: const Locale('de'),
   localizationsDelegates: appLocalizationsDelegates,
@@ -36,10 +38,7 @@ void main() {
 
     expect(find.text('Verified'), findsOneWidget);
     expect(find.byType(AppMacroLine), findsOneWidget);
-    expect(
-      find.text('124 kcal · E 7,5 · K 12 · F 3,5', findRichText: true),
-      findsOneWidget,
-    );
+    expect(paragraphOf('124 kcal · E 7,5 · K 12 · F 3,5'), findsOneWidget);
   });
 
   testWidgets('nutrition chips collapse when no value is available', (

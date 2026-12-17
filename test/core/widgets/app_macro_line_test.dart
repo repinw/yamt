@@ -5,6 +5,8 @@ import 'package:yamt/core/theme/app_theme.dart';
 import 'package:yamt/core/widgets/app_macro_line.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
+import '../../helpers/look_text_checks.dart';
+
 Future<void> _pump(WidgetTester tester, AppMacroLine line) {
   return tester.pumpWidget(
     MaterialApp(
@@ -24,7 +26,7 @@ String _text(WidgetTester tester) {
       matching: find.byType(RichText),
     ),
   );
-  return rich.text.toPlainText();
+  return plainWords(rich.text.toPlainText());
 }
 
 void main() {

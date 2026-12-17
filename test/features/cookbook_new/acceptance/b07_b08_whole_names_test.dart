@@ -155,7 +155,8 @@ void main() {
         tester.widget<RichText>(line).text.toPlainText(),
       );
       expect(macroGroups(words), hasLength(4));
-      expectPartsOnOneLine(tester, line, macroGroups(words));
+      final checked = expectPartsOnOneLine(tester, line, macroGroups(words));
+      expect(checked, greaterThan(0), reason: 'a group fits and was checked');
     });
 
     testWidgets('B8: a card in "Läuft" shows the whole name at text scale '
@@ -180,9 +181,15 @@ void main() {
       final words = plainWords(
         tester.widget<RichText>(_since).text.toPlainText(),
       );
-      expectPartsOnOneLine(tester, _since, [
+      final checked = expectPartsOnOneLine(tester, _since, [
         words.substring(words.indexOf('seit ') + 'seit '.length),
       ]);
+      // From text scale 1.3 the card leaves the line 75 px or less (16 px at
+      // 2.0), so the date does not fit it even on a line of its own and there
+      // is nothing to keep whole.
+      if (scale < 1.3) {
+        expect(checked, 1, reason: 'the date fits the line and was checked');
+      }
     });
   }
 }

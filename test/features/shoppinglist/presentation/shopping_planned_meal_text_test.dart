@@ -11,6 +11,8 @@ import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_en
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_planned_meal_text.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
+import '../../../helpers/look_text_checks.dart';
+
 // Wednesday, 18 November 2026.
 final _wednesday = DateTime(2026, 11, 18, 9);
 
@@ -40,7 +42,7 @@ Future<String> _text(
     text = shoppingPlannedForText(context, plan, now: _wednesday);
     return const SizedBox();
   });
-  return text;
+  return plainWords(text);
 }
 
 void main() {
@@ -100,6 +102,6 @@ void main() {
       );
     });
 
-    expect(find.text('1 l · For Thu · Breakfast'), findsOneWidget);
+    expect(paragraphOf('1 l · For Thu · Breakfast'), findsOneWidget);
   });
 }

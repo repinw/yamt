@@ -4,6 +4,7 @@ import 'package:yamt/core/theme/app_theme.dart';
 import 'package:yamt/core/theme/metric_accent_colors.dart';
 import 'package:yamt/core/widgets/app_macro_line.dart';
 
+import '../../../helpers/look_text_checks.dart';
 import 'acceptance_harness.dart';
 
 /// Leaf spans of every rich text inside the macro line, in order.
@@ -26,7 +27,8 @@ List<TextSpan> _leaves(WidgetTester tester) {
   return leaves;
 }
 
-String _plain(List<TextSpan> leaves) => leaves.map((s) => s.text).join();
+String _plain(List<TextSpan> leaves) =>
+    plainWords(leaves.map((s) => s.text).join());
 
 Color? _colorOf(WidgetTester tester, String number) {
   final theme = AppTheme.light();

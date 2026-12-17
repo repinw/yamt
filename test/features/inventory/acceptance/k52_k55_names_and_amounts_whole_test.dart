@@ -20,6 +20,8 @@ import 'package:yamt/features/inventory/presentation/widgets/inventory_list/'
     'inventory_entry_tile.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
+import '../../../helpers/look_text_checks.dart';
+
 const _scales = [1.0, 1.3, 2.0];
 const _longName = 'Paniermehl aus ofenfrischem Weizenbrot mit Röstaromen';
 const _longBrand = 'Alnatura Bio Superlangermarkenname Manufaktur GmbH';
@@ -32,7 +34,6 @@ InventoryItem _food({String name = 'Haferflocken', String? brand}) {
     entryDate: DateTime(2026, 9),
     storeName: 'Store',
     quantity: 1,
-    initialQuantity: 1,
     initialAmount: 500,
     currentAmount: 500,
     amountUnit: InventoryAmountUnit.gram,
@@ -61,9 +62,8 @@ Widget _app({
       supportedLocales: AppLocalizations.supportedLocales,
       theme: ThemeData(extensions: const [FoodLabelColors.dark]),
       builder: (context, app) => MediaQuery(
-        data: MediaQuery.of(
-          context,
-        ).copyWith(textScaler: TextScaler.linear(scale)),
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: TextScaler.linear(scale)),
         child: app!,
       ),
       home: Scaffold(body: home),
@@ -84,9 +84,13 @@ Future<void> _pump(
   await tester.pump();
 }
 
+/// The paragraph of [text]: `find.text` already finds the paragraph itself
+/// (a `RichText`) in this Flutter version, so look below it only when it
+/// finds a `Text` widget.
 RenderParagraph _paragraphOf(WidgetTester tester, Finder text) {
+  final inside = find.descendant(of: text, matching: find.byType(RichText));
   return tester.renderObject<RenderParagraph>(
-    find.descendant(of: text, matching: find.byType(RichText)).first,
+    inside.evaluate().isEmpty ? text : inside.first,
   );
 }
 
@@ -114,18 +118,30 @@ void main() {
       await _pump(
         tester,
         InventoryEntryRow(
-          entry: InventoryFoodEntry(
-            _food(name: 'Haferflocken', brand: _longBrand),
-          ),
+          entry: InventoryFoodEntry(_food(brand: _longBrand)),
           tiltLeft: true,
         ),
         scale: scale,
       );
 
-      final kcal = find.textContaining('363 kcal/100 g');
+      final kcal = paragraphWhere(
+        (words) => words.contains('363 kcal/100 g'),
+        description: 'a paragraph with "363 kcal/100 g"',
+      );
       expect(kcal, findsWidgets);
       for (var i = 0; i < kcal.evaluate().length; i++) {
-        expect(_paragraphOf(tester, kcal.at(i)).didExceedMaxLines, isFalse);
+        final one = kcal.at(i);
+        expect(
+          tester.renderObject<RenderParagraph>(one).didExceedMaxLines,
+          isFalse,
+        );
+        expectNotClipped(tester, one, 'the kcal');
+        // At text scale 2.0 the kcal are wider than the whole line even on a
+        // line of their own (in the test font), so they cannot stay whole.
+        final checked = expectPartsOnOneLine(tester, one, ['363 kcal/100 g']);
+        if (scale < 2) {
+          expect(checked, 1, reason: 'the kcal fit the line, so stay whole');
+        }
       }
       expect(tester.takeException(), isNull);
     });
@@ -134,13 +150,26 @@ void main() {
         '(text scale $scale)', (tester) async {
       await _pump(
         tester,
-        Align(
-          alignment: Alignment.topLeft,
-          child: SizedBox(
-            width: 110,
-            child: InventoryEntryTile(
-              entry: InventoryFoodEntry(_food(name: _longName)),
-              tiltLeft: true,
+        // As in the real list: a row of tiles, as high as its tallest tile,
+        // in a scrolling list.
+        SingleChildScrollView(
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 110,
+              child: IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: InventoryEntryTile(
+                        entry: InventoryFoodEntry(_food(name: _longName)),
+                        tiltLeft: true,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
         ),
@@ -197,7 +226,7 @@ void main() {
 }
 
 class _FakeRepository implements InventoryActivityEventRepository {
-  const _FakeRepository(this.events);
+  const new(this.events);
 
   final List<InventoryActivityEvent> events;
 
