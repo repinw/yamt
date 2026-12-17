@@ -1047,3 +1047,19 @@ Then: nothing is written to the catalog and no barcode is recorded for
 Not covered: a barcode I add later by editing a private Vorrat item; an AI
 estimate in these places (rule 1 of 2026-11-02, unchanged).
 Phone only: the camera scan of the barcode.
+
+### K52 (Look): A long food name in the Vorrat list shows in full
+In a Vorrat list row a long name wraps at word boundaries over as many lines as it needs. It has no "…". Example: "Paniermehl aus ofenfrischem Weizenbrot" shows every word.
+Source: User 2026-12-17, "A: ganz zeigen" (phone test #1062: "Paniermehl aus ofenfrischem…" was cut).
+
+### K53 (Look): The kcal in the info line of a Vorrat row is never cut
+The info line "Marke · 363 kcal/100 g" always shows the number with its unit, "363 kcal/100 g", whole. When space is short, the brand gives way (it may be shortened or wrap), never the kcal.
+Source: User 2026-12-17, "A: ganz zeigen" (phone test #1062: "Haferflocken … 363 kc…" had the kcal cut).
+
+### K54 (Look): A long food name on the Vorrat tile shows in full
+On the small tile of the quick overview grid a long name wraps at word boundaries over as many lines as it needs, with no "…".
+Source: User 2026-12-17, "A: ganz zeigen".
+
+### K55 (Look): An amount with its unit in the Verlauf never breaks
+In the Verlauf (inventory history) the amount and its unit, such as "500 g", stay on one line: no break between the number and the unit, at any text size (also 1.3 and 2.0).
+Source: User 2026-12-17, "A: ganz zeigen" (phone test #1062: at text size 1.3 "500 / g" broke).
