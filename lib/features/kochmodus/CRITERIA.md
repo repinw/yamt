@@ -471,3 +471,49 @@ K20 (Look): In the ingredient cards of "Zuweisen", every label and button that h
 | 400 ml da              | none needed, or "400 ml" / "da"     | "400" / "ml da"              |
 | Haferflocken · 500 g da | "Haferflocken ·" / "500 g da"      | "… 500" / "g da"             |
 Source: User 2026-12-17, "A: ganz zeigen" (rule: number and unit never split); phone test 2026-12-19 (at text size 2.0 the button broke as "Nur 250 / g / nehmen").
+
+## Rückfrage vor Datenverlust (Issue: #1091)
+
+Sources: **Decision A** (user, 2026-12-17, „a“): before any deed that takes
+away saved data, the app asks with the choice sheet of #1040
+(`lib/core/widgets/CRITERIA.md` C1–C5): the question as title, one red row
+named after the deed with one sentence of what happens, no „Abbrechen“;
+X, scrim and back: nothing happens. The „Rückgängig“ snackbar stays where it
+is today, unchanged. **Decision Dialog** (user, 2026-12-19; see the
+shared rule in the diary file): since 2026-12-19 the question is the
+confirm dialog (`lib/core/widgets/CRITERIA.md` C6–C11), a dialog in the
+middle with the deed button on the left (grey, red text) and the safe
+button on the right; a discarded cooking is saved data, so the safe button
+is „Behalten“; no X; scrim and back act like „Behalten“. **Funde**: #323
+(„Kochen verwerfen geht ohne
+Rückfrage“); #980 phone test 2026-12-17 (Kochmodus „Verwerfen“ without
+asking). **Session 2026-12-17**: removing a line or chip inside a running
+cooking does not ask (diary RA5, E22). The shared rule is RA1–RA6 in
+`lib/features/diary/CRITERIA.md` (section „Rückfrage vor Datenverlust
+(gemeinsame Regel)“), the session decisions E21–E33 there. Title
+and sentences are a proposal of 2026-12-17 (E30, E32); the user may object.
+
+### D1 – "Verwerfen" asks before a cooking is discarded
+Source: Decision A; Funde (#323, #980 phone test 2026-12-17); caller brief
+2026-12-17 ("Rückgängig" restores only in part: what the cooking put into
+the Vorrat stays gone); proposal 2026-12-17 for title and sentence (E30,
+E32), and for the page below (E25). Changed 2026-12-19: Decision Dialog
+(confirm dialog, safe button "Behalten").
+Given: a cooking of "Linsensuppe" is running, with or without "Kokosmilch"
+put into the Vorrat for it by search, barcode or KI.
+| Way in                                               | Dialog title         | Deed button  | Sentence                                                                                               | Safe button |
+| ---------------------------------------------------- | -------------------- | ------------ | ------------------------------------------------------------------------------------------------------ | ----------- |
+| menu (⋮) on "Vorbereiten", "Verwerfen"               | "Kochen verwerfen?"  | "Verwerfen"  | "Wir löschen dieses Kochen; was du nur dafür neu in den Vorrat gelegt hast, löschen wir mit."           | "Behalten"  |
+| menu (⋮) on a cooking step, "Verwerfen"              | "Kochen verwerfen?"  | "Verwerfen"  | the same                                                                                               | "Behalten"  |
+
+Then, on the question:
+| What I do on the question          | Expected                                                                                     |
+| ---------------------------------- | -------------------------------------------------------------------------------------------- |
+| tap "Verwerfen"                    | the cooking is discarded and its page closes; "Kochen verworfen" with "Rückgängig", as today  |
+| tap "Behalten", the scrim, or back | the cooking stays as it was; "Vorbereiten" or the step stays open                            |
+And: "Rückgängig" restores the cooking as today, and what the cooking put
+into the Vorrat stays gone, as today; the snackbar does not change (diary
+RA3).
+Must not: the cooking is discarded before "Verwerfen" in the dialog is
+tapped; the sentence promises that "Rückgängig" brings everything back; an
+X; a button "OK", "Ja", "Abbrechen" or "Weiter bearbeiten".

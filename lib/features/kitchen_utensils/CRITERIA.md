@@ -163,3 +163,64 @@ Then: the cover shows that photo, not the first letter of the name.
 And: a utensil whose photo was never shown on this device shows the first
 letter offline and its photo once the network is back (U12).
 Phone only (in part): real airplane mode and a real app restart on the phone.
+
+## Rückfrage vor Datenverlust (Issue: #1091)
+
+Sources: **Decision A** (user, 2026-12-17, „a“): before any deed that takes
+away saved data, the app asks with the choice sheet of #1040
+(`lib/core/widgets/CRITERIA.md` C1–C5): the question as title, one red row
+named after the deed with one sentence of what happens, no „Abbrechen“;
+X, scrim and back: nothing happens. The „Rückgängig“ snackbar stays where it
+is today, unchanged. **Decision Eingabe** (user, 2026-12-17, „Ja, mit
+dazu“): X/Zurück in an editor with typed, unsaved input also asks first,
+with the same sheet. **Decision Dialog** (user, 2026-12-19; see the shared
+rule in the diary file): since 2026-12-19 the question is the confirm
+dialog (`lib/core/widgets/CRITERIA.md` C6–C11), a dialog in the middle
+with the deed button on the left (grey, red text) and the safe button on
+the right: „Behalten“ when deleting, „Weiter bearbeiten“ when leaving the
+sheet; no X; scrim and back act like the safe button. The shared rule is
+RA1–RA6 in
+`lib/features/diary/CRITERIA.md` (section „Rückfrage vor Datenverlust
+(gemeinsame Regel)“), the session decisions E21–E33 there. Titles
+and sentences are a proposal of 2026-12-17 (E30, E31); the user may object.
+
+### D1 – "Utensil löschen" asks first
+Source: Decision A; proposal 2026-12-17 for title and sentence (E30).
+Changed 2026-12-19: Decision Dialog (confirm dialog, safe button
+"Behalten").
+Given: "Küchenutensilien" holds the utensil "Topf 24 cm".
+When: I open its menu on the card and tap "Utensil löschen".
+Then: the confirm dialog "Topf 24 cm löschen?" opens with the sentence
+"Wir löschen das Utensil.", the deed button "Utensil löschen" and the safe
+button "Behalten".
+| What I do on the question          | Expected                                                                 |
+| ---------------------------------- | ------------------------------------------------------------------------ |
+| tap "Utensil löschen"              | the utensil is gone; "Utensil gelöscht." with "Rückgängig", as today      |
+| tap "Behalten", the scrim, or back | "Topf 24 cm" stays, with its photo                                       |
+And: "Rückgängig" brings it back with its photo, as today (diary RA3).
+Must not: the utensil is gone before the deed button is tapped; an X; a
+button "OK", "Ja" or "Abbrechen".
+
+### D2 – Leaving the utensil sheet with input asks first
+Source: Decision Eingabe; diary RA4; proposal 2026-12-17 for titles and
+sentences (E31). Changed 2026-12-19: Decision Dialog (confirm dialog, deed
+button "Verwerfen", safe button "Weiter bearbeiten").
+| Sheet                                                    | What I did before leaving                   | Leaving                                                                                                         |
+| -------------------------------------------------------- | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| "Utensil hinzufügen" (or "Topf oder Pfanne hinzufügen")  | nothing                                     | the sheet closes, no question                                                                                   |
+| "Utensil hinzufügen"                                     | name "Topf 24 cm"                           | asks: "Utensil verwerfen?", deed button "Verwerfen", sentence "Wir speichern das Utensil nicht."                |
+| "Utensil hinzufügen"                                     | only a photo                                | asks, the same                                                                                                  |
+| "Utensil bearbeiten" of "Topf 24 cm", 850 g              | nothing                                     | the sheet closes, no question                                                                                   |
+| "Utensil bearbeiten" of "Topf 24 cm", 850 g              | weight changed to 900                       | asks: "Änderungen verwerfen?", deed button "Verwerfen", sentence "Das Utensil bleibt, wie es war."              |
+| "Utensil bearbeiten" of "Topf 24 cm", 850 g              | weight changed to 900, then back to 850     | the sheet closes, no question                                                                                   |
+Every way out of the sheet counts: its X where it has one, a tap on the
+scrim, dragging it down, system back.
+| What I do on the question                   | Expected                                                     |
+| ------------------------------------------- | ------------------------------------------------------------ |
+| tap "Verwerfen"                             | the question and the sheet close; nothing is saved           |
+| tap "Weiter bearbeiten", the scrim, or back | the question closes; the sheet stays open with my input      |
+And: saving closes the sheet without a question, as today.
+Must not: the typed name, weight or photo is lost without the question; an
+X on the question; a button "OK", "Ja" or "Abbrechen".
+Phone only: how the question looks above the utensil sheet (a dialog above
+a sheet) on the device.

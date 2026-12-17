@@ -1,9 +1,9 @@
 # Standard-Bausteine – acceptance criteria
 
 Criteria for issue #1040 "Standard-Bausteine: Bottom Sheet, Dialog und
-Hinweisfläche": the shared sheet, the choice sheet, the input sheet, the
-progress states and the hint surface in `lib/core/widgets/`, plus six proof
-call sites (U1–U6).
+Hinweisfläche": the shared sheet, the confirm dialog (until 2026-12-19 the
+choice sheet), the input sheet, the progress states and the hint surface in
+`lib/core/widgets/`, plus six proof call sites (U1–U6).
 
 Sources and their short names:
 
@@ -17,7 +17,15 @@ Sources and their short names:
 - **Decision Wahl** (user, 2026-12-10, "Idee 3"): confirmations are a choice
   sheet from below; each choice is a large row with one sentence of what
   happens; the dangerous choice is red; no "Abbrechen" button, the way out
-  is the X and the scrim.
+  is the X and the scrim. Replaced 2026-12-19 for confirmations by
+  decision Dialog (C1–C5 retired, now C6–C11).
+- **Decision Dialog** (user, 2026-12-19, phone test of #1091): „mach eine
+  normale abfrage daraus“ and „wills ich A haben bei dialog“, pointing to
+  board „Bestätigen A2“ (file project/DialogAx.dc.html) on the #1040
+  canvas; „x ist gleiches wie behalten, dann brauchen wir X nicht mehr“ (no
+  X; scrim and back act like the safe button); „passt so“ on the safe
+  labels „Behalten“ and „Weiter bearbeiten“. All confirmations look the
+  same.
 - **Decision Scope** (user, 2026-12-10, "ja mach das. ich will keine 10
   entscheidungen gleichzeutig treffen"): #1040 only builds the blocks.
 - **Session** (#1040 session, 2026-12-10, posted in #1040; the user may
@@ -26,11 +34,11 @@ Sources and their short names:
   the middle only where the page must be blocked (board "Fortschritt A");
   hint = card with an icon column, text, buttons flush below, error tinted
   red (board "Hinweis A"); a confirmation with one action uses the choice
-  sheet with one row.
+  sheet with one row (replaced 2026-12-19 by decision Dialog).
 - **Mock <name>**: a board of the #1040 canvas
   (https://claude.ai/artifact/LER3PiVAtTXyvZnjzhTMCM): "Sheet B", "Kurzes
   Sheet" variant B, "Idee 3", "Eingabe B", "Idee 4", "Fortschritt A",
-  "Hinweis A". Texts on the boards (Beleg, Rezept, Preis) are examples, not
+  "Hinweis A", "Bestätigen A2". Texts on the boards (Beleg, Rezept, Preis) are examples, not
   fixed texts, unless a criterion says so.
 - **Rule inline**: standing rule kept by the user 2026-11-19: a sheet hides
   snackbars under it, so its errors show inside the sheet.
@@ -140,44 +148,87 @@ device.
 ## Choice sheet (confirmation)
 
 ### C1 – A confirmation is a choice sheet
-Source: decision Wahl; mock "Idee 3".
-Given: an action that needs a confirmation.
-Then: a sheet from below opens (S1–S7 hold), with the question as its
-title, an optional lead line in the muted text colour, and one large row per
-choice.
-Must not: a dialog in the middle of the screen.
+Retired 2026-12-19: decision Dialog; a confirmation is a dialog in the
+middle (C6).
 
 ### C2 – Each choice row says what happens
-Source: decision Wahl; mock "Idee 3"; issue notes for board "Idee 3" ("Knöpfe
-heißen wie die Tat").
-Rule: a row shows the name of the deed in the title weight, and below it one
-sentence in the muted text colour that says what then happens. The whole row
-is one tap target.
-Example (mock "Idee 3", look only): "Artikel behalten" / "Wir löschen nur den
-Beleg und seine Fotos."
-Must not: a row labelled "OK", "Ja" or "Nein".
+Retired 2026-12-19: decision Dialog; the dialog has one sentence and two
+buttons, no rows (C6, C7).
 
 ### C3 – The dangerous choice is red
-Source: decision Wahl; mock "Idee 3".
-Rule: the name of a choice that deletes or removes something shows in the
-error colour; the other names show in the text colour. The sentence below
-stays muted in both.
+Retired 2026-12-19: decision Dialog; the look of the buttons is C8.
 
 ### C4 – No "Abbrechen" button
-Source: decision Wahl; mock "Idee 3" ("Kein „Abbrechen“-Knopf: das X und die
-Abdunklung sind der Ausweg").
-| What I do                | Expected                                   |
-| ------------------------ | ------------------------------------------ |
-| tap a choice row         | sheet closes, that choice happens          |
-| tap X, scrim, back, drag | sheet closes, nothing happens (S2)         |
-Must not: an "Abbrechen" button or row.
+Retired 2026-12-19: decision Dialog; the ways out are C9.
 
 ### C5 – A confirmation with one deed has one row
-Source: session ("eine einfache Nachfrage mit nur einer Tat nutzt dasselbe
-Wahl-Sheet mit einer Zeile").
-Given: a confirmation with only one deed, e.g. "Löschen?".
-Then: the choice sheet shows exactly one row; not doing it is the way out of
-C4.
+Retired 2026-12-19: decision Dialog; every confirmation has the deed button
+and the safe button (C7).
+
+## Confirm dialog
+
+Every confirmation of #1091 (the RA table in
+`lib/features/diary/CRITERIA.md`) and U2 uses this dialog (decision
+Dialog: all confirmations look the same). The sites in diary RA6 keep
+their question as it is for now (user 2026-12-20, „später als issue“).
+
+### C6 – A confirmation is a dialog in the middle
+Source: decision Dialog („mach eine normale abfrage daraus“, „wills ich A
+haben bei dialog“); mock "Bestätigen A2".
+Given: an action that needs a confirmation, e.g. "Entfernen" on the recipe
+"Linsensuppe".
+Then: a dialog opens in the middle of the screen over a dim scrim, with
+rounded corners of 24 and an inner padding of 24.
+And: its title is the question ("Linsensuppe entfernen?"); below the title
+stands one sentence of what happens ("Wir löschen das Rezept aus dem
+Kochbuch.").
+Must not: a sheet from below; a handle.
+
+### C7 – Two buttons side by side: the deed left, the safe choice right
+Source: decision Dialog; mock "Bestätigen A2"; issue notes for board "Idee
+3" ("Knöpfe heißen wie die Tat").
+Then: below the sentence stand exactly two buttons in one row, each half
+the width of the dialog's content and at least 48 high. The left one is
+the deed, named after the deed ("Entfernen"); the right one is the safe
+choice (C10).
+Must not: a button "OK", "Ja", "Nein" or "Abbrechen"; a third button.
+
+### C8 – The deed is grey with red text, the safe choice is filled
+Source: decision Dialog; mock "Bestätigen A2".
+Rule: the deed button has a tonal grey background and its label in the
+error colour; the safe button is filled in the accent colour.
+
+### C9 – No X; the scrim and back act like the safe button
+Source: decision Dialog („x ist gleiches wie behalten, dann brauchen wir X
+nicht mehr“).
+| What I do           | Expected                                                           |
+| ------------------- | ------------------------------------------------------------------ |
+| tap the deed button | the dialog closes, the deed happens                                |
+| tap the safe button | the dialog closes, nothing happens; the page below stays as it was |
+| tap the scrim       | the same as the safe button                                        |
+| system back         | the same as the safe button                                        |
+Must not: an X in the dialog; a way out other than the deed button does
+the deed.
+
+### C10 – The safe button's label
+Source: decision Dialog („passt so“ on the safe labels).
+| The question                                                                                                                                                                                        | Safe button         |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| deletes, removes, unbundles, resets or discards something saved (entry, plan, recipe, Vorlage, cooking, utensil, meal, shopping entry, weight, tile layout, meal shares), e.g. "Linsensuppe entfernen?", "Kochen verwerfen?" | "Behalten"          |
+| the leave guard of an editor with unsaved input, "… verwerfen?", e.g. "Schnelleintrag verwerfen?", "Änderungen verwerfen?"                                                                          | "Weiter bearbeiten" |
+Note: "Kochen verwerfen?" discards a saved cooking, so it takes "Behalten",
+not "Weiter bearbeiten".
+And: a question that takes nothing away, "Anna zum Admin machen?", has the
+safe button „Nicht jetzt“ (orchestrator decision 2026-12-20, user may
+object; U2).
+
+### C11 – A long button label wraps
+Source: proposal 2026-12-19, user may object (E34).
+Given: a label too long for half the width, e.g. "Von der Liste nehmen"
+beside "Behalten" on a small phone.
+Then: the label wraps to a second line inside its button; both buttons keep
+half the width and the same height.
+Must not: a label is cut with "…".
 
 ## Input sheet
 
@@ -277,7 +328,7 @@ least 20 px wide; text and buttons keep their place.
 ## Proof call sites
 
 Each block has at least one proof call site in #1040 (Proof sites): the
-sheet in U1, the choice sheet in U2, the input sheet in U3, the progress box
+sheet in U1, the confirm dialog in U2, the input sheet in U3, the progress box
 in U4, the progress button in U5, the hint card in U6. None lies in
 `lib/features/scanner/`. At each site only the look and the way of the block
 change; texts and actions stay as today unless a criterion says otherwise.
@@ -292,20 +343,28 @@ Then: the sheet shows the handle, the title "Sortieren" and the X beside it
 And: its rows and switches and what they do stay as they are today; every
 change still applies at once.
 
-### U2 – Household confirmations use the choice sheet with one row
-Source: caller brief 2026-12-10 (proof site); decision Wahl; session (C5).
+### U2 – Household confirmations use the confirm dialog
+Source: caller brief 2026-12-10 (proof site); decision Dialog (C6–C10).
+Changed 2026-12-19: from the choice sheet with one row to the confirm
+dialog, so all confirmations look the same; proposal 2026-12-19 for the
+deed colour of "Zum Admin machen" (E12); orchestrator decision 2026-12-20
+(listed in the PR under „Selbst entschieden“, user may object): the safe
+button of "Anna zum Admin machen?" reads „Nicht jetzt“, and "Haushalt
+verlassen?" stays as it is, because it is a choice, not a yes-no question.
 Given: I am admin of a household with the member "Anna".
-| I tap                      | Sheet title              | Row name           | Row colour |
-| -------------------------- | ------------------------ | ------------------ | ---------- |
-| "Entfernen" on Anna        | "Mitglied entfernen?"    | "Entfernen"        | error red  |
-| "Zum Admin machen" on Anna | "Anna zum Admin machen?" | "Zum Admin machen" | text       |
-Then: below the row name stands one sentence of what happens (wording may
+| I tap                      | Dialog title             | Deed button (left)                                  | Safe button (right)          |
+| -------------------------- | ------------------------ | --------------------------------------------------- | ---------------------------- |
+| "Entfernen" on Anna        | "Mitglied entfernen?"    | "Entfernen", tonal grey, label in error red (C8)    | "Behalten"                   |
+| "Zum Admin machen" on Anna | "Anna zum Admin machen?" | "Zum Admin machen", tonal grey, label in text colour (E12) | "Nicht jetzt"                |
+Then: below the title stands one sentence of what happens (wording may
 change with the l10n agent; today's message texts are the starting point).
-| What I do            | Expected                              |
-| -------------------- | ------------------------------------- |
-| tap the row          | the action runs, as today             |
-| tap X, scrim or back | nothing happens, Anna stays as she is |
-Must not: an "Abbrechen" button; a dialog in the middle.
+| What I do                            | Expected                              |
+| ------------------------------------ | ------------------------------------- |
+| tap the deed button                  | the action runs, as today             |
+| tap the safe button, scrim, or back  | nothing happens, Anna stays as she is |
+Must not: an "Abbrechen" button; an X; a sheet from below.
+Not here: "Haushalt verlassen?" (its own dialog with the pick of who leads
+next and "Abbrechen") stays as it is (orchestrator decision 2026-12-20).
 
 ### U3 – "Name ändern" in the shopping import uses the input sheet
 Source: caller brief 2026-12-10 (proof site); session; mock "Eingabe B".
@@ -407,7 +466,8 @@ Small gaps settled while writing (2026-12-10). The user may object to each.
 - E10 (H3) The info hint uses the card look of B1: one card look in the app.
 - E11 (H4) The spinner is at least 20 px: the smallest icon size of T8.
 - E12 (U2) "Zum Admin machen" is not red: nothing is deleted; you stay a
-  member.
+  member. Changed 2026-12-19: in the confirm dialog its deed button keeps
+  the tonal grey of C8, with its label in the text colour, not red.
 - E13 (U3) An empty name changes nothing and spaces are trimmed: as the
   rename does today.
 - E14 (U4–U6) The progress box, the progress button and the hint card each
@@ -432,6 +492,11 @@ Small gaps settled while writing (2026-12-10). The user may object to each.
   household card: icon and text, no button, so it fits the card without a
   product change.
 
+- E34 (C11, 2026-12-19) A label too long for half the width wraps inside
+  its button and is never cut: the hint card wraps the same way (H1); both
+  buttons keep half the width as on "Bestätigen A2".
+
 ## Offene Fragen
 
-None.
+None. (Q1 and Q2 of 2026-12-19 were settled by the orchestrator on
+2026-12-20, see U2.)
