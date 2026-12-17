@@ -21,6 +21,8 @@ String _words(String value, {required String appName}) {
       .replaceAll('}', ' ');
 }
 
+final _vs = RegExp(r'(?<!\p{L})vs\.', unicode: true);
+
 final _capitalWord = RegExp(
   r'(?<![\p{L}])\p{Lu}{4,}(?![\p{L}])',
   unicode: true,
@@ -32,7 +34,7 @@ String? _problem(String words) {
     return 'the word "${capital.group(0)}" is fully in capitals';
   }
   if (words.contains('Ø')) return 'it uses "Ø"';
-  if (words.contains('vs.')) return 'it uses "vs."';
+  if (_vs.hasMatch(words)) return 'it uses "vs."';
   return null;
 }
 
@@ -45,6 +47,7 @@ void main() {
       _problem(_words('Training vs. normaler Tag', appName: 'App')),
       isNotNull,
     );
+    expect(_problem(_words('Die Farbe des Motivs.', appName: 'App')), isNull);
     expect(_problem(_words('Mit KI schätzen', appName: 'App')), isNull);
     expect(_problem(_words('Willkommen bei YAMT', appName: 'YAMT')), isNull);
     expect(_problem(_words('{kcal} kcal am Tag', appName: 'App')), isNull);

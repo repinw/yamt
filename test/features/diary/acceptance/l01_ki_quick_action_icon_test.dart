@@ -8,14 +8,17 @@ import '../../home/acceptance/action_panel_harness.dart';
 import '../../product_search_hub/acceptance/search_hub_harness.dart';
 
 void main() {
-  testWidgets('L1: the quick action "KI" under Essen shows the KI icon', (
-    tester,
-  ) async {
-    await openActionPanel(tester, HomeTabPanel.tagebuch);
-    expect(find.text('KI'), findsOneWidget);
-    expectKiIcon(
-      find.byKey(DiaryMealsSectionKeys.quickEatSource(DiaryQuickEatSource.ai)),
-      mustNot: [Icons.edit_note_rounded],
-    );
-  });
+  testWidgets(
+    'L1: the quick action "Mit KI schätzen" under Essen shows the KI icon',
+    (tester) async {
+      await openActionPanel(tester, HomeTabPanel.tagebuch);
+      expect(find.text('Mit KI schätzen'), findsOneWidget);
+      expectKiIcon(
+        find.byKey(
+          DiaryMealsSectionKeys.quickEatSource(DiaryQuickEatSource.ai),
+        ),
+        mustNot: [Icons.edit_note_rounded],
+      );
+    },
+  );
 }

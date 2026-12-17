@@ -455,11 +455,12 @@ And: Saturday and Sunday show, in their budget cards and their fields in the wee
 When: on the same Thursday I make Friday a normal day again.
 Then: the close counts again: Friday shows "Donnerstag abgeschlossen", and Friday, Saturday and Sunday show "2.300".
 
-### K51 – "Tagesarten im Run" shows only the days of its run
-Source: notes, entry "2026-11-18, von der Session entschieden (dem User gesagt, keine Aussage des Users), Folgerungen …" ("Die Tagesarten-Leiste in den Details zeigt nur die Tage des Runs"); K47; K48. Applies only while the strip "Tagesarten im Run" exists (O3).
+### K51 – "Tagesarten im Abschnitt" shows only the days of its run
+Note: label changed to „Tagesarten im Abschnitt“ (was „Tagesarten im Run“), User 2026-12-17 (#1061).
+Source: notes, entry "2026-11-18, von der Session entschieden (dem User gesagt, keine Aussage des Users), Folgerungen …" ("Die Tagesarten-Leiste in den Details zeigt nur die Tage des Runs"); K47; K48. Applies only while the strip "Tagesarten im Abschnitt" exists (O3).
 Given: the setup of the training example in K48 (old run cut short to Monday–Wednesday, training days Monday and Wednesday; the new goal trains Thursday, Friday and Saturday).
 When: I page the diary to Tuesday and open "Details" on the budget card.
-Then: the strip "Tagesarten im Run" shows only Monday, Tuesday and Wednesday; no day from Thursday on is in it, so none can be switched there.
+Then: the strip "Tagesarten im Abschnitt" shows only Monday, Tuesday and Wednesday; no day from Thursday on is in it, so none can be switched there.
 And: its count of training days counts only those days: 2, not 5.
 
 ### K29 – A plain tap on the strip does nothing
@@ -560,9 +561,9 @@ And: today never turns red for being under, because the day is not over yet.
 - O1: decided 2026-11-17 (entry "Kriterien-Fragen · Punkt 13"), now K35 and K36.
 - O2 (KF 2): asking the next day whether an empty or very low day was a
   fasting day. Separate issue idea, not part of #911.
-- O3: whether the strip "Tagesarten im Run" in the budget card's details stays
+- O3: whether the strip "Tagesarten im Abschnitt" in the budget card's details stays
   next to the new week card. Answered by issue #1006 (user decision
-  2026-11-19): the opened card still shows "Tagesarten im Run" (B3).
+  2026-11-19): the opened card still shows "Tagesarten im Abschnitt" (B3).
 
 ## Ruhiger Tagebuch-Kopf (#1002)
 
@@ -649,11 +650,12 @@ Then: it still shows its macro line and the amount on the right, as today.
 
 #### R8 – Macro numbers under an entry are always in the macro colours
 Source: user decision 2026-11-20 ("farbig. 'makros immer bunt' hat keine auswirkung darauf"); mock Farben.dc.html; issue #1002.
-Given: the setting "Makros immer bunt" is on, and an entry under a meal has protein, carbs and fat.
+Note: the setting is now labelled "Nährwerte immer bunt" (was "Makros immer bunt"), User 2026-12-17 (#1061).
+Given: the setting "Nährwerte immer bunt" is on, and an entry under a meal has protein, carbs and fat.
 When: I look at the macro line under the entry.
 Then: the protein number is in the protein colour (red), the carbs number in the carbs colour (blue) and the fat number in the fat colour (yellow). Only the numbers are coloured: no pills, no backgrounds.
 
-Given: the setting "Makros immer bunt" is off, and the same entry.
+Given: the setting "Nährwerte immer bunt" is off, and the same entry.
 When: I look at the macro line under the entry.
 Then: the line looks exactly the same: all three numbers in their macro colours. The setting has no effect on this line.
 
@@ -1087,9 +1089,9 @@ Phone only: whether the block still looks like it floats.
 Source: issue ("Aufgeklappt zeigt die Karte dasselbe wie heute: gegessen/Ziel bei kcal und Makros; die Rechnung mit „Alle Tage“; die Tagesarten im Run").
 Given: the budget card shows a day of a run, view "Übrig".
 When: details are closed.
-Then: no "eaten / target" line shows under any bar, and neither the ledger, "Alle Tage" nor "Tagesarten im Run" shows.
+Then: no "eaten / target" line shows under any bar, and neither the ledger, "Alle Tage" nor "Tagesarten im Abschnitt" shows.
 When: I open the details.
-Then: "<eaten> / <target> kcal" stands under the kcal bar (B2), "<eaten> / <target> g" under each macro bar, the ledger with "Alle Tage" shows, and the strip "Tagesarten im Run" shows (K51).
+Then: "<eaten> / <target> kcal" stands under the kcal bar (B2), "<eaten> / <target> g" under each macro bar, the ledger with "Alle Tage" shows, and the strip "Tagesarten im Abschnitt" shows (K51).
 And: unlike today, no chip "… aus der Woche" stands in the kcal column; the carryover shows only as the ledger row "Übertrag aus der Woche" (K10; user 2026-12-05, phone test; changed 2026-12-05).
 
 #### B4 – The big kcal number fills its column, at most 64
@@ -1174,11 +1176,12 @@ Sources used below:
   small things decided by the session)": one KI icon everywhere, so the user
   recognizes it.
 
-#### L1 – The "KI" quick action shows the KI icon
+#### L1 – The "Mit KI schätzen" quick action shows the KI icon
 Source: User 2026-12-10 (phone test, variant F); Session decision 2026-12-10.
+Note: label changed to „Mit KI schätzen“ (was „KI“), User 2026-12-17 (#1061).
 Given: I am in the Tagebuch tab.
 When: I tap "Essen".
-Then: the quick action "KI" shows the KI icon: the speech bubble with the
+Then: the quick action "Mit KI schätzen" shows the KI icon: the speech bubble with the
 small camera badge at its lower right, the same icon as "KI" in the product
 search (product_search_hub K1) and "KI-Vorschlag" in the Hinzufügen menu
 (home K15).
@@ -1390,7 +1393,7 @@ Given: an entry with 34 g protein, 43 g carbs and 32 g fat.
 When: I look at its macro line.
 Then: the letters E, K and F are in the muted grey text colour; 34 is in the
 protein colour, 43 in the carbs colour, 32 in the fat colour (as in R8, also
-with "Makros immer bunt" off).
+with "Nährwerte immer bunt" off; label was "Makros immer bunt" until User 2026-12-17, #1061).
 Not: a coloured letter, a pill or a background.
 
 #### L3 – E, K and F stand in fixed columns under each other

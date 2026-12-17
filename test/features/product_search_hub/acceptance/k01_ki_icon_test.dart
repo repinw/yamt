@@ -12,7 +12,11 @@ const _aiKey = Key('product_search_hub_search_ai_action');
 const _createKey = Key('product_search_hub_search_create_own_action');
 
 void _expectKiAndCreate() {
-  expect(find.text('KI'), findsOneWidget, reason: 'the action "KI" shows');
+  expect(
+    find.text('Mit KI schätzen'),
+    findsOneWidget,
+    reason: 'the action "Mit KI schätzen" shows',
+  );
   expect(find.text('Erstellen'), findsOneWidget);
   expectKiIcon(find.byKey(_aiKey), mustNot: [Icons.edit_note_rounded]);
   final create = find.byKey(_createKey);
