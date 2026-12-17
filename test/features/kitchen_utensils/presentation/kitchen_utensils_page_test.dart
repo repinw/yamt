@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/widgets/app_choice_sheet.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
@@ -312,6 +313,8 @@ void main() {
     await tester.tap(find.byTooltip('Show menu'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Delete utensil'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(AppChoiceSheet.choiceKey(0)));
     await tester.pumpAndSettle();
 
     expect(find.text('Pot'), findsNothing);

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod/src/framework.dart' show Override;
+import 'package:yamt/core/widgets/app_choice_sheet.dart';
 import 'package:yamt/core/domain/local_day_window.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
@@ -132,6 +133,9 @@ void main() {
     await tester.ensureVisible(find.byKey(DiaryPlanDetailsPage.removeKey));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(DiaryPlanDetailsPage.removeKey));
+    await tester.pumpAndSettle();
+    expect(repository.plans, [plan], reason: 'nothing goes before the answer');
+    await tester.tap(find.byKey(AppChoiceSheet.choiceKey(0)));
     await tester.pumpAndSettle();
     expect(repository.plans, isEmpty);
     expect(find.text('Plan deleted'), findsOneWidget);

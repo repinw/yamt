@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'manual_product_form_field.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
@@ -167,6 +168,10 @@ void main() {
         await tester.tap(find.byKey(ManualProductPhotoSection.scanBarcodeKey));
         await tester.pumpAndSettle();
         scanner.scan('4006381333931');
+        await tester.pumpAndSettle();
+        // The "no product found" snackbar sits on top of the editor X: let
+        // it run out before tapping.
+        await tester.pump(AppDurations.snackBar);
         await tester.pumpAndSettle();
         expect(
           fieldText(tester, ManualProductFormField.barcode),

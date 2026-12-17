@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
+import 'package:yamt/core/widgets/app_choice_sheet.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/cookbook_new/data/recipe_assignment_repository.dart';
 import 'package:yamt/features/cookbook_new/presentation/cookbook_page.dart';
@@ -102,6 +103,12 @@ Widget _app({
   );
 }
 
+/// Answers the question before removing with its one row.
+Future<void> _confirmRemove(WidgetTester tester) async {
+  await tester.tap(find.byKey(AppChoiceSheet.choiceKey(0)));
+  await tester.pumpAndSettle();
+}
+
 Future<void> _longPressRemove(WidgetTester tester, Finder card) async {
   await tester.ensureVisible(card);
   await tester.pumpAndSettle();
@@ -109,6 +116,7 @@ Future<void> _longPressRemove(WidgetTester tester, Finder card) async {
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(CookbookEntryInkWell.removeKey));
   await tester.pumpAndSettle();
+  await _confirmRemove(tester);
 }
 
 Future<void> _undo(WidgetTester tester) async {
@@ -188,6 +196,7 @@ void main() {
       CustomSemanticsAction.getIdentifier(remove),
     );
     await tester.pumpAndSettle();
+    await _confirmRemove(tester);
 
     expect(find.byKey(CookbookTemplateTile.tileKey('bowl')), findsNothing);
     expect(templates.templates, isEmpty);
@@ -243,6 +252,9 @@ void main() {
     expect(find.byType(RecipePage), findsOneWidget);
 
     await tester.tap(find.byKey(RecipeHero.removeKey));
+    await tester.pumpAndSettle();
+    expect(templates.templates, [_recipe], reason: 'asked first');
+    await tester.tap(find.byKey(AppChoiceSheet.choiceKey(0)));
     await tester.pump();
     // A second tap while the page slides out removes nothing more, and the
     // page keeps its recipe until it is gone.
