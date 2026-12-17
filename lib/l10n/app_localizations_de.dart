@@ -137,7 +137,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get productSearchHubBarcodeAction => 'Barcode';
 
   @override
-  String get productSearchHubAiAction => 'KI';
+  String get productSearchHubAiAction => 'Mit KI schätzen';
 
   @override
   String get productSearchHubCreateOwnAction => 'Erstellen';
@@ -2405,10 +2405,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get caloriesGoalReachedBody =>
-      'Du hast dein Zielgewicht erreicht. Möchtest du den aktuellen 7-Tage-Run fortsetzen oder jetzt ein neues Ziel setzen?';
+      'Du hast dein Zielgewicht erreicht. Möchtest du den aktuellen 7-Tage-Abschnitt fortsetzen oder jetzt ein neues Ziel setzen?';
 
   @override
-  String get caloriesGoalReachedContinue => 'Run fortsetzen';
+  String get caloriesGoalReachedContinue => 'Abschnitt fortsetzen';
 
   @override
   String get caloriesGoalReachedNewGoal => 'Neues Ziel setzen';
@@ -2423,7 +2423,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String caloriesNewGoalTdee(String kcal) {
-    return 'TDEE $kcal kcal';
+    return 'Berechneter Verbrauch $kcal kcal';
   }
 
   @override
@@ -2509,16 +2509,16 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get caloriesGoalStartFoodTrackingTitle =>
-      'Hast du dein Essen heute getrackt?';
+      'Hast du dein Essen heute eingetragen?';
 
   @override
   String caloriesGoalStartFoodTrackingBody(int entryCount) {
-    return 'Ich habe heute $entryCount Essenseinträge gefunden. Soll heute als voller Tracking-Tag für dieses neue Ziel zählen?';
+    return 'Ich habe heute $entryCount Essenseinträge gefunden. Soll heute als voller Tag mit Einträgen für dieses neue Ziel zählen?';
   }
 
   @override
   String get caloriesGoalStartNoFoodTrackingTitle =>
-      'Heute kein Essen getrackt';
+      'Heute kein Essen eingetragen';
 
   @override
   String get caloriesGoalStartNoFoodTrackingBody =>
@@ -2535,32 +2535,32 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get caloriesLearnedTdeeSheetTitle =>
-      'Ziel aus gelerntem TDEE neu berechnen';
+      'Berechneter Verbrauch: Ziel neu berechnen';
 
   @override
   String get caloriesLearnedTdeeSheetSubtitle =>
-      'Verwende deinen letzten erfolgreichen Wochen-Check-in statt einer Aktivitätsschätzung.';
+      'Verwende deinen letzten erfolgreichen 7-Tage-Rückblick statt einer Aktivitätsschätzung.';
 
   @override
-  String get caloriesLearnedTdeeLabel => 'Gelernter TDEE';
+  String get caloriesLearnedTdeeLabel => 'Berechneter Verbrauch';
 
   @override
   String get caloriesLearnedTdeeResultLabel => 'Neues Tagesziel';
 
   @override
   String get caloriesLearnedTdeeUseProfileResetAction =>
-      'Profilbasierten Reset nutzen';
+      'Auf Profil zurücksetzen';
 
   @override
   String get caloriesLearnedTdeeSaveFailed =>
-      'Das Ziel aus dem gelernten TDEE konnte nicht gespeichert werden.';
+      'Das Ziel aus dem berechneten Verbrauch konnte nicht gespeichert werden.';
 
   @override
   String get caloriesLearnedTdeeRunRestartFailed =>
-      'Ziel gespeichert, aber der Run konnte nicht neu starten.';
+      'Ziel gespeichert, aber der Abschnitt konnte nicht neu starten.';
 
   @override
-  String get caloriesWeeklyCheckInDialogTitle => 'Wochen-Check-in';
+  String get caloriesWeeklyCheckInDialogTitle => '7-Tage-Rückblick';
 
   @override
   String get caloriesWeeklyCheckInDialogBlockedBody =>
@@ -2572,25 +2572,24 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get caloriesWeeklyCheckInBlockedUnstableWeight =>
-      'Die Gewichtsdaten waren diese Woche zu unruhig für ein verlässliches TDEE-Update. Füge gleichmäßigere Wiegewerte hinzu und versuche es erneut.';
+      'Die Gewichtsdaten waren diese Woche zu unruhig für eine verlässliche Berechnung des Verbrauchs. Füge gleichmäßigere Wiegewerte hinzu und versuche es erneut.';
 
   @override
   String get caloriesWeeklyCheckInLaterAction => 'Später';
 
   @override
   String get caloriesWeeklyCheckInApplyFailed =>
-      'Der Wochen-Check-in konnte nicht geschlossen werden.';
+      'Der 7-Tage-Rückblick konnte nicht geschlossen werden.';
 
   @override
-  String get caloriesWeeklyCheckInHintReadyTitle => 'Wochen-Check-in bereit';
+  String get caloriesWeeklyCheckInHintReadyTitle => 'Rückblick bereit';
 
   @override
   String get caloriesWeeklyCheckInHintReadyBody =>
       'Deine letzten 7 abgeschlossenen Tage sind bereit zur Prüfung.';
 
   @override
-  String get caloriesWeeklyCheckInHintBlockedTitle =>
-      'Wochen-Check-in braucht Daten';
+  String get caloriesWeeklyCheckInHintBlockedTitle => 'Rückblick braucht Daten';
 
   @override
   String get caloriesWeeklyCheckInHintBlockedBody =>
@@ -2604,7 +2603,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get caloriesWeeklyCheckInHintStaleBody =>
-      'Nutze den nächsten Wochen-Check-in, damit dein Ziel aktuell bleibt.';
+      'Nutze den nächsten Rückblick, damit dein Ziel aktuell bleibt.';
 
   @override
   String get caloriesWeeklyCheckInHintUrgentTitle =>
@@ -2615,14 +2614,15 @@ class AppLocalizationsDe extends AppLocalizations {
       'Du verwendest schon länger ältere Zieldaten.';
 
   @override
-  String get caloriesWeeklyCheckInRedoAction => 'Check-in wiederholen';
+  String get caloriesWeeklyCheckInRedoAction => 'Rückblick wiederholen';
 
   @override
-  String get caloriesWeeklyCheckInShowAgainAction => 'Wochen-Check-in anzeigen';
+  String get caloriesWeeklyCheckInShowAgainAction =>
+      '7-Tage-Rückblick anzeigen';
 
   @override
   String get caloriesWeeklyCheckInShowAgainFailed =>
-      'Der Wochen-Check-in konnte nicht erneut geöffnet werden.';
+      'Der 7-Tage-Rückblick konnte nicht erneut geöffnet werden.';
 
   @override
   String get caloriesWeeklyCheckInSkipDayAction =>
@@ -2634,7 +2634,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get caloriesWeeklyCheckInAutoAdjustedHint =>
-      'Ziel durch Wochen-Check-in aktualisiert:';
+      'Ziel durch 7-Tage-Rückblick aktualisiert:';
 
   @override
   String get caloriesWeeklyCheckInTrackMissingWeightAction =>
@@ -2646,11 +2646,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get caloriesWeeklyCheckInBlockedTooManyMissingIntake =>
-      'Dieser Zeitraum hat 3 oder mehr fehlende Aufnahmetage. Wir behalten dein letztes gelerntes Ziel, bis du wieder mehr vollständige Tage geloggt hast.';
+      'Dieser Zeitraum hat 3 oder mehr fehlende Aufnahmetage. Wir behalten dein letztes gelerntes Ziel, bis du wieder mehr vollständige Tage eingetragen hast.';
 
   @override
   String get caloriesWeeklyCheckInBlockedSkippedWithoutAverage =>
-      'Ein ausgelassener Tag braucht frühere geloggte Aufnahme im selben Zeitraum, bevor wir ihn schätzen können.';
+      'Ein ausgelassener Tag braucht frühere eingetragene Aufnahme im selben Zeitraum, bevor wir ihn schätzen können.';
 
   @override
   String caloriesWeeklyCheckInBlockedMissingStartWeightOn(Object date) {
@@ -2707,15 +2707,15 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get caloriesWeeklyCheckInDebugDumpAction =>
-      'Wochen-Check-in-Status ausgeben';
+      'Rückblick-Status ausgeben';
 
   @override
   String get caloriesWeeklyCheckInDebugDumpPrinted =>
-      'Wochen-Check-in-Debug-Ausgabe gedruckt.';
+      'Rückblick-Debug-Ausgabe gedruckt.';
 
   @override
   String get caloriesWeeklyCheckInDebugDumpFailed =>
-      'Wochen-Check-in-Debug-Ausgabe konnte nicht gedruckt werden.';
+      'Rückblick-Debug-Ausgabe konnte nicht gedruckt werden.';
 
   @override
   String burnWeekPracticeDayBadge(Object date) {
@@ -3017,7 +3017,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diaryQuickEatSourceManualSearch => 'Suche';
 
   @override
-  String get diaryQuickEatSourceAi => 'KI';
+  String get diaryQuickEatSourceAi => 'Mit KI schätzen';
 
   @override
   String get diaryQuickEatInventoryTitle => 'Aus Vorrat essen';
@@ -3042,7 +3042,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get diaryQuickEntryAiHint =>
-      'Fehlende Makros zählen als 0 g. Die KI-Schätzung ist genauer.';
+      'Fehlende Nährwerte zählen als 0 g. Die KI-Schätzung ist genauer.';
 
   @override
   String get diaryQuickEntryAiAction => 'Lieber mit KI schätzen';
@@ -3252,7 +3252,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diaryDashboardKcalModeRing => 'Ring';
 
   @override
-  String get diaryDashboardTileMacros => 'Makros';
+  String get diaryDashboardTileMacros => 'Nährwerte';
 
   @override
   String get diaryDashboardMacrosModeBars => 'Balken';
@@ -3368,7 +3368,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get diaryDashboardTileTdee => 'Verbrauch (TDEE)';
+  String get diaryDashboardTileTdee => 'Verbrauch';
 
   @override
   String get diaryDashboardTdeeModeNumber => 'Zahl';
@@ -3387,7 +3387,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String diaryDashboardTdeeAgainst(String goal, String tdee) {
-    return 'Ziel $goal · TDEE $tdee';
+    return 'Ziel $goal · Verbrauch $tdee';
   }
 
   @override
@@ -3461,7 +3461,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String progressGoalAverageKcal(String kcal) {
-    return 'Ø $kcal kcal/Tag';
+    return 'Im Schnitt $kcal kcal am Tag';
   }
 
   @override
@@ -3475,7 +3475,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get progressAveragePerDay => 'Schnitt pro Tag';
+  String get progressAveragePerDay => 'Im Schnitt pro Tag';
 
   @override
   String get progressScopeGoal => 'Aktuelles Ziel';
@@ -3488,19 +3488,19 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String progressRunKicker(int run, int day, int total) {
-    return 'Run $run · Tag $day von $total';
+    return 'Abschnitt $run · Tag $day von $total';
   }
 
   @override
-  String get progressDayTypeKickerGoal => 'Seit Zielstart · Schnitt';
+  String get progressDayTypeKickerGoal => 'Durchschnitt seit Zielstart';
 
   @override
   String progressDayTypeKickerPastGoal(int number) {
-    return 'Ziel $number · Schnitt';
+    return 'Durchschnitt Ziel $number';
   }
 
   @override
-  String get progressDayTypeKickerAll => 'Alle Ziele · Schnitt';
+  String get progressDayTypeKickerAll => 'Durchschnitt aller Ziele';
 
   @override
   String progressGoalMarker(int number) {
@@ -3613,12 +3613,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String progressWeightRateSince(String date) {
-    return 'Ø seit $date';
+    return 'Im Schnitt seit $date';
   }
 
   @override
   String progressWeightRateRange(String start, String end) {
-    return 'Ø $start – $end';
+    return 'Im Schnitt $start – $end';
   }
 
   @override
@@ -3642,7 +3642,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get progressToday => 'heute';
 
   @override
-  String get progressTdeeKicker => 'TDEE · täglich';
+  String get progressTdeeKicker => 'Berechneter Verbrauch · täglich';
 
   @override
   String progressTdeeChange(String kcal) {
@@ -3656,26 +3656,26 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String progressTdeeNextCheckIn(String date) {
-    return 'nächster Check-in $date';
+    return 'nächster Rückblick $date';
   }
 
   @override
-  String get progressTdeeCheckInOpen => 'Check-in wartet im Tagebuch';
+  String get progressTdeeCheckInOpen => 'Rückblick wartet im Tagebuch';
 
   @override
-  String get progressTdeeLegendLine => 'TDEE';
+  String get progressTdeeLegendLine => 'Berechneter Verbrauch';
 
   @override
   String get progressTdeeLegendDay => 'Tageswert';
 
   @override
-  String get progressTdeeLegendCheckIn => 'Check-in';
+  String get progressTdeeLegendCheckIn => 'Rückblick';
 
   @override
   String get progressTdeeEmpty => 'Die Kurve beginnt mit deinem ersten Ziel.';
 
   @override
-  String get progressDayTypeTitle => 'Training vs. normaler Tag';
+  String get progressDayTypeTitle => 'Training und normaler Tag';
 
   @override
   String progressDayTypeDays(String type, int count) {
@@ -3801,7 +3801,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get diaryBudgetDetailsCarryoverExplanation =>
-      'Der Übertrag ist die Bilanz abgeschlossener Tage, verteilt auf die verbleibenden Tage dieses 7-Tage-Runs.';
+      'Der Übertrag ist die Bilanz abgeschlossener Tage, verteilt auf die verbleibenden Tage dieses 7-Tage-Abschnitts.';
 
   @override
   String get diaryBudgetDetailsDaySavedLabel => 'eingespart';
@@ -3829,7 +3829,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String diaryBudgetDetailsMacroAdjustment(String carbs, String fat) {
-    return 'Makro-Anpassung: Carbs $carbs · Fett $fat';
+    return 'Nährwert-Anpassung: Kohlenhydrate $carbs · Fett $fat';
   }
 
   @override
@@ -3838,7 +3838,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get diaryBudgetDetailsNoPreviousDays =>
-      'Dies ist der erste Tag deines aktuellen Laufs. Es gibt noch keinen Übertrag.';
+      'Dies ist der erste Tag deines aktuellen Abschnitts. Es gibt noch keinen Übertrag.';
 
   @override
   String get diaryActivityTitle => 'Aktivität';
@@ -3859,7 +3859,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Trage dein Gewicht ein für bessere Berechnung.';
 
   @override
-  String get diaryWeightTrackNowAction => 'JETZT TRACKEN';
+  String get diaryWeightTrackNowAction => 'Jetzt eintragen';
 
   @override
   String get diaryWeightAddAction => 'Gewicht eintragen';
@@ -3967,14 +3967,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsHealthGoalsSectionTitle => 'Gesundheit und Ziele';
 
   @override
-  String get settingsMacroGoalsTitle => 'Makronährstoff-Ziele';
+  String get settingsMacroGoalsTitle => 'Nährwert-Ziele';
 
   @override
   String get settingsMacroGoalsSubtitle =>
       'Eiweiß-, Fett- & Kohlenhydrate-Verteilung';
 
   @override
-  String get settingsMacroGoalsSheetTitle => 'Makronährstoff-Verteilung';
+  String get settingsMacroGoalsSheetTitle => 'Nährwert-Verteilung';
 
   @override
   String get settingsMacroGoalsSportActiveLabel => 'Sportlich aktiv';
@@ -4105,11 +4105,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get settingsCustomAllMacrosColored => 'Makros immer bunt';
+  String get settingsCustomAllMacrosColored => 'Nährwerte immer bunt';
 
   @override
   String get settingsCustomAllMacrosColoredHint =>
-      'Aus: nur das niedrigste Makro ist farbig';
+      'Aus: nur der niedrigste Nährwert ist farbig';
 
   @override
   String get settingsCustomColorPaper => 'Hintergrund';
@@ -4586,7 +4586,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsHomeWidgetVerboseModeSubtitle =>
-      'Mahlzeiten und Makros zeigen, nicht nur verbleibende kcal';
+      'Mahlzeiten und Nährwerte zeigen, nicht nur verbleibende kcal';
 
   @override
   String get settingsPlanShortageReminderTitle =>
@@ -4807,7 +4807,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get introWelcomeBody =>
-      'Tracke, was du isst, lerne, was dein Körper wirklich verbrennt, und behalte deine Küche im Griff.';
+      'Trag ein, was du isst, lerne, was dein Körper wirklich verbrennt, und behalte deine Küche im Griff.';
 
   @override
   String get introStartAction => 'Los geht\'s';
@@ -5826,7 +5826,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get profileMacroWeightLabel => 'Makro-Gewicht';
+  String get profileMacroWeightLabel => 'Gewicht für Nährwerte';
 
   @override
   String profileMacroWeightSince(String date) {
@@ -5941,18 +5941,18 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get profileEditMacrosLabel => 'Makros';
+  String get profileEditMacrosLabel => 'Nährwerte';
 
   @override
   String get profileEditMacrosStay => 'bleiben gleich';
 
   @override
   String get profileEditNoteLearned =>
-      'Dein Verbrauch ist gelernt. Deshalb ändert sich nur die Aufteilung der Makros.';
+      'Dein Verbrauch ist gelernt. Deshalb ändert sich nur die Aufteilung der Nährwerte.';
 
   @override
   String get profileEditNoteManual =>
-      'Dein Kalorienziel ist fest eingestellt. Deshalb ändert sich nur die Aufteilung der Makros.';
+      'Dein Kalorienziel ist fest eingestellt. Deshalb ändert sich nur die Aufteilung der Nährwerte.';
 
   @override
   String get profileEditNoteCorrection =>
@@ -5964,16 +5964,17 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String profileTrainingRunRange(String start, String end) {
-    return 'Run $start – $end';
+    return 'Abschnitt $start – $end';
   }
 
   @override
   String profileTrainingRunNote(String date) {
-    return 'diesen Run bis $date';
+    return 'diesen Abschnitt bis $date';
   }
 
   @override
-  String get profileTrainingEffectTitle => 'Das ändert sich in diesem Run';
+  String get profileTrainingEffectTitle =>
+      'Das ändert sich in diesem Abschnitt';
 
   @override
   String profileTrainingBecomesTraining(String date) {
@@ -5986,11 +5987,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get profileTrainingRunSum => 'Summe des Runs';
+  String get profileTrainingRunSum => 'Summe des Abschnitts';
 
   @override
   String get profileTrainingNote =>
-      'Gilt nur für diesen Run, wie ein Tagestyp im Tagebuch. Die Summe des Runs bleibt. Bei eingeschaltetem Übertrag gibt der Übertrag an die restlichen Tage weiter, um wie viel vergangene Tage darüber oder darunter lagen.';
+      'Gilt nur für diesen Abschnitt, wie ein Tagestyp im Tagebuch. Die Summe des Abschnitts bleibt. Bei eingeschaltetem Übertrag gibt der Übertrag an die restlichen Tage weiter, um wie viel vergangene Tage darüber oder darunter lagen.';
 
   @override
   String get profileTrainingPauseDay => 'Pausentag';
@@ -6055,7 +6056,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get diaryQuickEatQuickEntryDescription =>
-      'Kalorien und Makros von Hand eintragen';
+      'Kalorien und Nährwerte von Hand eintragen';
 
   @override
   String get diaryQuickEatAiDescription =>
@@ -6067,7 +6068,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String diaryCheckInRunKicker(int run, String range) {
-    return 'Run $run · $range';
+    return 'Abschnitt $run · $range';
   }
 
   @override
@@ -6079,7 +6080,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diaryCheckInReviewTitle => 'Woche geschafft';
 
   @override
-  String get diaryCheckInBlockedTitle => 'Check-in braucht Daten';
+  String get diaryCheckInBlockedTitle => 'Rückblick braucht Daten';
 
   @override
   String diaryCheckInGoalSince(String weight, String date) {
@@ -6109,7 +6110,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diaryCheckInTrainingFact => 'Training';
 
   @override
-  String get diaryCheckInTrainingDaysCaption => 'Tage im Run';
+  String get diaryCheckInTrainingDaysCaption => 'Tage im Abschnitt';
 
   @override
   String get diaryCheckInWeightChart => 'Gewicht';
@@ -6118,14 +6119,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diaryCheckInTrend => 'Trend';
 
   @override
-  String get diaryCheckInTdeeChart => 'Verbrauch (TDEE) je Run';
+  String get diaryCheckInTdeeChart => 'Berechneter Verbrauch je Abschnitt';
 
   @override
-  String get diaryCheckInMeasuredTdee => 'Gemessener Verbrauch';
+  String get diaryCheckInMeasuredTdee => 'Berechneter Verbrauch';
 
   @override
   String diaryCheckInMeasuredTdeeDetail(String kcal) {
-    return 'TDEE $kcal aus diesem Run';
+    return '$kcal kcal aus diesem Abschnitt';
   }
 
   @override
@@ -6155,7 +6156,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diaryCheckInSessions => 'Einheiten';
 
   @override
-  String get diaryCheckInSameAsLastRun => 'Wie letzter Run';
+  String get diaryCheckInSameAsLastRun => 'Wie letzter Abschnitt';
 
   @override
   String get diaryCheckInNoSession => 'Keine Einheit';
@@ -6186,7 +6187,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get diaryCheckInMacros => 'Makros';
+  String get diaryCheckInMacros => 'Nährwerte';
 
   @override
   String get diaryCheckInMacrosPrevious => 'bisher';
@@ -6243,13 +6244,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get diaryCheckInLoadFailed =>
-      'Der Check-in konnte nicht geladen werden.';
+      'Der Rückblick konnte nicht geladen werden.';
 
   @override
   String get diaryHoloPreviewAction => 'Vorschau Holo-Budgetkarte';
 
   @override
-  String get diaryCheckInPreviewAction => 'Wochen-Check-in Vorschau';
+  String get diaryCheckInPreviewAction => '7-Tage-Rückblick Vorschau';
 
   @override
   String get diaryCheckInGoalReachedPreviewAction => 'Vorschau Ziel erreicht';
@@ -6847,7 +6848,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get progressPhotosEmpty =>
-      'Noch keine Fotos. Füg eins hinzu oder mach es im nächsten Check-in.';
+      'Noch keine Fotos. Füg eins hinzu oder mach es im nächsten Rückblick.';
 
   @override
   String get progressPhotosEmptyPastGoal => 'Keine Fotos aus diesem Ziel.';
@@ -6985,7 +6986,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String progressWeightsRun(int number, String date) {
-    return 'Run $number · seit $date';
+    return 'Abschnitt $number · seit $date';
   }
 
   @override
@@ -7143,7 +7144,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get diaryBudgetCarbsLabel => 'Kohlenh.';
+  String get diaryBudgetCarbsLabel => 'Kohlenhydrate';
 
   @override
   String get diaryBudgetViewLeft => 'Übrig';
@@ -7245,11 +7246,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diaryBudgetAllDays => 'Alle Tage';
 
   @override
-  String get diaryBudgetWeekTitle => 'Tagesarten im Run';
+  String get diaryBudgetWeekTitle => 'Tagesarten im Abschnitt';
 
   @override
   String diaryBudgetRunEndedNotice(String date) {
-    return 'Run beendet · neuer Run zählt ab $date';
+    return 'Abschnitt beendet · neuer Abschnitt zählt ab $date';
   }
 
   @override
@@ -7334,11 +7335,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Zeigt auf der kcal-Linie von heute, wo du jetzt stehen solltest, und bei jeder Mahlzeit ihr Ziel';
 
   @override
-  String get diaryBudgetMenuAllMacros => 'Makros immer bunt';
+  String get diaryBudgetMenuAllMacros => 'Nährwerte immer bunt';
 
   @override
   String get diaryBudgetMenuAllMacrosHint =>
-      'Aus: nur das niedrigste Makro ist farbig';
+      'Aus: nur der niedrigste Nährwert ist farbig';
 
   @override
   String get diaryBudgetMenuPaceNotice => 'Meldung bei freien kcal';
@@ -7427,7 +7428,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String diaryStepsRaiseText(String steps) {
-    return 'Du hast in deinem letzten 7-Tage-Lauf durchschnittlich dein Schrittziel erreicht. Möchtest du die Herausforderung annehmen und $steps Schritte täglich mehr machen?';
+    return 'Du hast in deinem letzten 7-Tage-Abschnitt durchschnittlich dein Schrittziel erreicht. Möchtest du die Herausforderung annehmen und $steps Schritte täglich mehr machen?';
   }
 
   @override
@@ -7561,14 +7562,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get dataExportAiPrompt =>
-      'Ich tracke mein Essen mit der App yamt. Unten stehen meine Daten aus diesem Zeitraum. Bewerte bitte meine Ernährung: Was mache ich gut, was falsch, und was soll ich konkret ändern, um mein Ziel zu erreichen? Beachte Trainings- und Pausentage.';
+      'Ich trage mein Essen mit der App yamt ein. Unten stehen meine Daten aus diesem Zeitraum. Bewerte bitte meine Ernährung: Was mache ich gut, was falsch, und was soll ich konkret ändern, um mein Ziel zu erreichen? Beachte Trainings- und Pausentage.';
 
   @override
   String get dataExportFieldsHeader => 'Felder';
 
   @override
   String get dataExportFieldsText =>
-      '- kcal: Kilokalorien. E, K, F: Eiweiß, Kohlenhydrate, Fett in Gramm.\n- Ziel: kcal- und Makroziel des Tages. Trainingstage haben ein höheres kcal-Ziel, Ruhetage ein niedrigeres, damit die Woche aufgeht.\n- Pausentag: ein Tag ohne Ziel, zum Beispiel bei Krankheit oder im Urlaub.\n- TDEE: geschätzter Tagesverbrauch, gelernt aus Gewicht und Essen, wie im Fortschritt. Das Training steckt schon drin; Trainingstage verschieben nur das Tagesziel.\n- Tageswert: der TDEE, den das geglättete Essen und der Gewichtstrend des Tages ergeben, vor Einlaufphase und Tagesdeckel des TDEE; er schwankt stark, der TDEE folgt ihm langsam.\n- Gewicht: Wiegung des Tages; Trend: geglättetes Gewicht.\n- Tagesabschnitte: wie sich das kcal-Ziel des Tages auf die Mahlzeiten aufteilt.';
+      '- kcal: Kilokalorien. E, K, F: Eiweiß, Kohlenhydrate, Fett in Gramm.\n- Ziel: kcal- und Nährwertziel des Tages. Trainingstage haben ein höheres kcal-Ziel, Ruhetage ein niedrigeres, damit die Woche aufgeht.\n- Pausentag: ein Tag ohne Ziel, zum Beispiel bei Krankheit oder im Urlaub.\n- Berechneter Verbrauch: geschätzter Tagesverbrauch, gelernt aus Gewicht und Essen, wie im Fortschritt. Das Training steckt schon drin; Trainingstage verschieben nur das Tagesziel.\n- Tageswert: der berechnete Verbrauch, den das geglättete Essen und der Gewichtstrend des Tages ergeben, vor Einlaufphase und Tagesdeckel des Verbrauchs; er schwankt stark, der berechnete Verbrauch folgt ihm langsam.\n- Gewicht: Wiegung des Tages; Trend: geglättetes Gewicht.\n- Tagesabschnitte: wie sich das kcal-Ziel des Tages auf die Mahlzeiten aufteilt.';
 
   @override
   String get dataExportGoalsHeader => 'Ziele';
@@ -7615,7 +7616,7 @@ class AppLocalizationsDe extends AppLocalizations {
     String tdee,
     String dayValue,
   ) {
-    return 'Schnitt pro Tag mit Einträgen: $kcal kcal, Eiweiß $protein g, Kohlenhydrate $carbs g, Fett $fat g. TDEE $tdee kcal (wie im Fortschritt), Tageswert im Schnitt $dayValue kcal (aus geglättetem Essen und Gewichtstrend, nicht weiter geglättet).';
+    return 'Im Schnitt pro Tag mit Einträgen: $kcal kcal, Eiweiß $protein g, Kohlenhydrate $carbs g, Fett $fat g. Berechneter Verbrauch $tdee kcal (wie im Fortschritt), Tageswert im Schnitt $dayValue kcal (aus geglättetem Essen und Gewichtstrend, nicht weiter geglättet).';
   }
 
   @override
@@ -7654,7 +7655,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String dataExportDayTdee(String tdee) {
-    return 'TDEE $tdee kcal';
+    return 'Berechneter Verbrauch $tdee kcal';
   }
 
   @override
@@ -7683,14 +7684,14 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get dataExportKpiEaten => 'Ø gegessen';
+  String get dataExportKpiEaten => 'Im Schnitt gegessen';
 
   @override
-  String get dataExportKpiTdee => 'Ø TDEE';
+  String get dataExportKpiTdee => 'Berechneter Verbrauch im Schnitt';
 
   @override
   String dataExportKpiTdeeDayValue(String dayValue) {
-    return 'kcal · Tageswert Ø $dayValue';
+    return 'kcal · Tageswert im Schnitt $dayValue';
   }
 
   @override
@@ -7705,19 +7706,21 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get dataExportChartCombined => 'Essen, Gewicht und TDEE zusammen';
+  String get dataExportChartCombined =>
+      'Essen, Gewicht und berechneter Verbrauch zusammen';
 
   @override
   String get dataExportChartWeight => 'Gewicht';
 
   @override
-  String get dataExportChartTdee => 'TDEE-Verlauf';
+  String get dataExportChartTdee => 'Verlauf des berechneten Verbrauchs';
 
   @override
-  String get dataExportChartKcal => 'kcal gegessen vs. Ziel';
+  String get dataExportChartKcal => 'kcal gegessen im Vergleich zum Ziel';
 
   @override
-  String get dataExportChartMacros => 'Makros im Schnitt vs. Ziel';
+  String get dataExportChartMacros =>
+      'Nährwerte im Schnitt, im Vergleich zum Ziel';
 
   @override
   String get dataExportLegendEaten => 'gegessen';
@@ -7729,7 +7732,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get dataExportLegendWeight => 'Gewicht';
 
   @override
-  String get dataExportLegendTdee => 'TDEE';
+  String get dataExportLegendTdee => 'Berechneter Verbrauch';
 
   @override
   String get dataExportColumnDate => 'Datum';
@@ -7768,7 +7771,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get dataExportColumnTrend => 'Trend kg';
 
   @override
-  String get dataExportColumnTdee => 'TDEE kcal';
+  String get dataExportColumnTdee => 'Verbrauch kcal';
 
   @override
   String get dataExportColumnTdeeDayValue => 'Tageswert kcal';
