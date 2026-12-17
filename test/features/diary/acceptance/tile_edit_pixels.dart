@@ -50,6 +50,23 @@ class ScreenShot {
     }
     return count == 0 ? 0 : sum / count;
   }
+
+  /// Like [meanLuminance], but leaves out the points inside [hole] (for
+  /// example an open menu over a tile). Null when nothing is left.
+  double? meanLuminanceOutside(Rect rect, Rect hole) {
+    var sum = 0.0;
+    var count = 0;
+    for (var y = rect.top + 1; y < rect.bottom - 1; y += 3) {
+      for (var x = rect.left + 1; x < rect.right - 1; x += 3) {
+        if (hole.contains(Offset(x, y))) {
+          continue;
+        }
+        sum += luminanceAt(x, y);
+        count += 1;
+      }
+    }
+    return count == 0 ? null : sum / count;
+  }
 }
 
 /// Draws the whole screen once and returns its pixels.

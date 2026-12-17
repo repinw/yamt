@@ -1,0 +1,86 @@
+// D36 of lib/features/diary/CRITERIA.md (#1061): with the background on, the
+// week tile's content has the budget card's side padding.
+import 'package:flutter_test/flutter_test.dart';
+import 'package:yamt/features/diary/domain/diary_dashboard_tiles.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_card_keys.dart';
+
+import 'acceptance_contract.dart';
+import 'acceptance_harness.dart';
+import 'tile_edit_harness.dart';
+
+/// The left and right edge of the week strip's day fields.
+(double, double) _weekContent(WidgetTester tester) {
+  final days = [
+    for (var i = 0; i < 7; i += 1)
+      if (find.byKey(WeekCardKeys.day(i)).evaluate().isNotEmpty)
+        tester.getRect(find.byKey(WeekCardKeys.day(i))),
+  ];
+  expect(days, isNotEmpty, reason: 'the week strip is shown');
+  return (days.first.left, days.last.right);
+}
+
+/// The left and right edge of the budget card's content: its left column
+/// and its last row.
+(double, double) _budgetContent(WidgetTester tester) => (
+  tester.getRect(find.byKey(DiaryBudgetCardKeys.kcalColumn)).left,
+  tester.getRect(find.byKey(DiaryBudgetCardKeys.lastRow)).right,
+);
+
+void _expectLinedUp(WidgetTester tester) {
+  final (weekLeft, weekRight) = _weekContent(tester);
+  final (budgetLeft, budgetRight) = _budgetContent(tester);
+  expect(weekLeft, closeTo(budgetLeft, 1), reason: 'left edges of contents');
+  expect(weekRight, closeTo(budgetRight, 1), reason: 'right edges of contents');
+}
+
+/// The width of the dashboard on a phone, where the strip is scaled down to
+/// fit (D25): 29 dp against 20 dp were measured there.
+const _phoneWidth = 328.0;
+
+void main() {
+  for (final width in <double?>[null, _phoneWidth]) {
+    final where = width == null ? 'wide dashboard' : 'phone width $width';
+
+    testWidgets('D36: alone with background on, the week strip lines up '
+        'with the budget card content, left and right ($where)', (
+      tester,
+    ) async {
+      final harness = dashboardDay();
+      await saveLayout(
+        harness,
+        tiles: [place(DiaryTileIds.budget), place(DiaryTileIds.week)],
+        hidden: const [DiaryTileIds.kcal],
+      );
+      await harness.pumpDiary(tester);
+      if (width != null) {
+        await setGridWidth(tester, width);
+      }
+
+      _expectLinedUp(tester);
+    });
+
+    testWidgets('D36: in front of a stack with background on, the same '
+        '($where)', (tester) async {
+      final harness = dashboardDay();
+      await saveLayout(
+        harness,
+        tiles: [
+          place(DiaryTileIds.budget),
+          place(DiaryTileIds.steps, stack: const [DiaryTileIds.week]),
+        ],
+        hidden: const [DiaryTileIds.kcal],
+      );
+      await harness.pumpDiary(tester);
+      if (width != null) {
+        await setGridWidth(tester, width);
+      }
+      await swipeSideways(
+        tester,
+        slotRect(tester, DiaryTileIds.steps).center,
+        -300,
+      );
+
+      _expectLinedUp(tester);
+    });
+  }
+}
