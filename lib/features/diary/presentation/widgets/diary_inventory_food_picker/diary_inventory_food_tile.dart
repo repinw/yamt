@@ -55,10 +55,10 @@ class DiaryInventoryFoodTile extends StatelessWidget {
             imageBytes: imageBytes,
           ),
         ),
-        title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+        title: Text(title),
         subtitle: subtitle == null || subtitle!.trim().isEmpty
             ? null
-            : Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis),
+            : Text(subtitle!),
         trailing: const Icon(Icons.chevron_right_rounded),
         onTap: onTap,
       ),

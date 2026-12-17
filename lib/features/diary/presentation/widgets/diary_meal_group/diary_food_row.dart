@@ -111,6 +111,7 @@ class DiaryFoodRow extends StatelessWidget {
                       children: [
                         Text(
                           kcalText,
+                          softWrap: false,
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: colors.onSurface,
                             fontWeight: FontWeight.w600,
@@ -119,7 +120,7 @@ class DiaryFoodRow extends StatelessWidget {
                         if (amount case final amount?)
                           Text(
                             amount,
-                            maxLines: 1,
+                            softWrap: false,
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: colors.onSurfaceVariant,
                             ),
@@ -137,11 +138,11 @@ class DiaryFoodRow extends StatelessWidget {
   }
 }
 
-/// The name in at most two lines, with the open arrow right after its last
-/// line, after the ellipsis when the name is cut.
+/// The name in full, over as many lines as it needs, with the open arrow
+/// right after its last line.
 ///
-/// An arrow set into the text would vanish with the cut part, so the arrow
-/// stands where the last line ends, and the text leaves room for it.
+/// The arrow stands where the last line ends, and the text leaves room for it
+/// when the last line is full.
 class _Name extends StatelessWidget {
   const new({required this.name, required this.style, required this.expanded});
 
@@ -151,10 +152,7 @@ class _Name extends StatelessWidget {
   /// Expansion state; `null` shows no arrow.
   final bool? expanded;
 
-  static const _maxLines = 2;
-
-  /// Lays out [name] in [maxWidth] and returns the box of its last line,
-  /// with the ellipsis if the name is cut.
+  /// Lays out [name] in [maxWidth] and returns the box of its last line.
   static Rect _lastLine(TextPainter painter, String name, double maxWidth) {
     painter.layout(maxWidth: maxWidth);
     final metrics = painter.computeLineMetrics().last;
@@ -170,12 +168,7 @@ class _Name extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Text(
-      name,
-      maxLines: _maxLines,
-      overflow: TextOverflow.ellipsis,
-      style: style,
-    );
+    final text = Text(name, style: style);
     final expanded = this.expanded;
     if (expanded == null) return text;
 
@@ -197,13 +190,10 @@ class _Name extends StatelessWidget {
           text: span,
           textDirection: direction,
           textScaler: scaler,
-          maxLines: _maxLines,
-          ellipsis: '\u2026',
         );
         var line = _lastLine(painter, name, constraints.maxWidth);
         var reserve = 0.0;
-        if (painter.didExceedMaxLines ||
-            line.right + arrowSpace > constraints.maxWidth) {
+        if (line.right + arrowSpace > constraints.maxWidth) {
           reserve = arrowSpace;
           final width = max<double>(0, constraints.maxWidth - reserve);
           line = _lastLine(painter, name, width);
