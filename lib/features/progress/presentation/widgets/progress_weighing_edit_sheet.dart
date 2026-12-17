@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/widgets/app_confirm_question.dart';
+import 'package:yamt/core/widgets/app_leave_guard.dart';
+import 'package:yamt/core/widgets/app_sheet.dart';
 import 'package:yamt/core/widgets/weight_entry_dialog.dart';
 import 'package:yamt/features/progress/domain/progress_weight_list.dart';
 import 'package:yamt/features/progress/presentation/models/progress_weighing_action.dart';
@@ -50,9 +53,16 @@ class _ProgressWeighingEditSheetState extends State<ProgressWeighingEditSheet> {
     text: _initialText,
   );
   // A weighing of 3.8.1 and older has no time; it starts at midday.
-  late DateTime _at =
+  late final DateTime _initialAt =
       widget.weighing.at ?? widget.weighing.day.add(const Duration(hours: 12));
+  late DateTime _at = _initialAt;
   String? _error;
+
+  /// Whether the weight, day or time differs from what the sheet opened
+  /// with. The weight compares by value: "72,40" is "72.4".
+  bool get _isDirty =>
+      parseWeightKg(_weight.text) != parseWeightKg(_initialText) ||
+      _at != _initialAt;
 
   @override
   void dispose() {
@@ -121,28 +131,60 @@ class _ProgressWeighingEditSheetState extends State<ProgressWeighingEditSheet> {
     );
   }
 
+  Future<void> _delete() async {
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await askConfirmation(
+      context,
+      title: l10n.progressWeighingDeleteQuestion,
+      deed: l10n.progressWeighingDelete,
+      consequence: l10n.progressWeighingDeleteConsequence,
+    );
+    if (confirmed && mounted) {
+      Navigator.of(context)
+          .pop<ProgressWeighingAction>(const ProgressWeighingDelete());
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final locale = Localizations.localeOf(context).toLanguageTag();
     final error = Theme.of(context).colorScheme.error;
-    return SafeArea(
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          AppSpacing.md,
-          0,
-          AppSpacing.md,
-          AppSpacing.md + MediaQuery.viewInsetsOf(context).bottom,
+    return AppLeaveGuard(
+      isDirty: _isDirty,
+      title: l10n.commonDiscardChangesQuestion,
+      consequence: l10n.progressWeighingDiscardConsequence,
+      child: AppSheet(
+        title: l10n.progressWeighingEditTitle,
+        footer: Row(
+          spacing: AppSpacing.md,
+          children: [
+            Expanded(
+              child: OutlinedButton(
+                key: ProgressWeighingEditSheet.deleteKey,
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: error,
+                  side: BorderSide(color: error),
+                ),
+                onPressed: () => unawaited(_delete()),
+                child: Text(l10n.progressWeighingDelete),
+              ),
+            ),
+            Expanded(
+              flex: 2,
+              child: FilledButton(
+                key: ProgressWeighingEditSheet.saveKey,
+                onPressed: _save,
+                child: Text(l10n.diaryWeightSaveAction),
+              ),
+            ),
+          ],
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: AppSpacing.md,
           children: [
-            Text(
-              l10n.progressWeighingEditTitle,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
             TextField(
               key: ProgressWeighingEditSheet.weightKey,
               controller: _weight,
@@ -150,6 +192,7 @@ class _ProgressWeighingEditSheetState extends State<ProgressWeighingEditSheet> {
               textInputAction: TextInputAction.done,
               autocorrect: false,
               enableSuggestions: false,
+              onChanged: (_) => setState(() {}),
               onSubmitted: (_) => _save(),
               decoration: InputDecoration(
                 labelText: l10n.caloriesCalculatorWeightLabel,
@@ -186,33 +229,6 @@ class _ProgressWeighingEditSheetState extends State<ProgressWeighingEditSheet> {
                     ),
                 child: Text(l10n.progressWeighingCount),
               ),
-            Row(
-              spacing: AppSpacing.md,
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    key: ProgressWeighingEditSheet.deleteKey,
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: error,
-                      side: BorderSide(color: error),
-                    ),
-                    onPressed: () => Navigator.of(context)
-                        .pop<ProgressWeighingAction>(
-                          const ProgressWeighingDelete(),
-                        ),
-                    child: Text(l10n.progressWeighingDelete),
-                  ),
-                ),
-                Expanded(
-                  flex: 2,
-                  child: FilledButton(
-                    key: ProgressWeighingEditSheet.saveKey,
-                    onPressed: _save,
-                    child: Text(l10n.diaryWeightSaveAction),
-                  ),
-                ),
-              ],
-            ),
           ],
         ),
       ),
