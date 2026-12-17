@@ -73,8 +73,6 @@ class CookbookRecipeCard extends ConsumerWidget {
             ),
             Text(
               entry.meal.name,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
               style: textTheme.titleSmall?.copyWith(color: colors.ink),
             ),
             _CardEstimate(

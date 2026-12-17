@@ -67,8 +67,6 @@ class CookbookTemplateTile extends StatelessWidget {
               ),
               Text(
                 meal.name,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.titleSmall
                     ?.copyWith(color: colors.ink),
               ),
