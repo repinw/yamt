@@ -1528,8 +1528,9 @@ between the name and the kcal column.
   that line.
 - Name in two lines ("Schnelles Ägyptisches" / "Koshari"): the arrow
   follows "Koshari" in the second line; the first line has no arrow.
-- Name cut with an ellipsis (too long for the lines it may use): the arrow
-  stays visible right after the "…".
+- Long name (changed 2026-12-17 because of K52, which shows names in full
+  with no "…"): the name is shown in full over as many lines as it needs,
+  and the arrow stands right after its last word.
 And (proposal 2026-12-12, user may object; as built before the phone
 test): the arrow points down while the row is closed and up while it is
 open (L7, L10).
