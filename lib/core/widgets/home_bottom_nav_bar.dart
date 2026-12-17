@@ -80,9 +80,53 @@ class HomeBottomNavBar extends StatelessWidget {
         ),
       ),
     );
-    // The bar paints its page background solid, so nothing of the page shows
-    // beside or between the capsule and the button. Only the fade above the
-    // bar's top edge is soft; it is to look at, taps in it reach the page.
+    return HomeBarBackdrop(
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.only(
+            left: AppSpacing.md,
+            right: AppSpacing.md,
+            bottom: AppGraphit.navBarBottomMargin,
+          ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: AppGraphit.navBarHeight,
+            ),
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: AppSpacing.xs,
+                children: [
+                  Expanded(child: capsule),
+                  _ActionButton(action: action, sizes: sizes),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The ground of a bar at the bottom of a home shell page: it paints the
+/// page's paper colour solid behind [child], so nothing of the page shows
+/// beside or around it, and fades the page softly into it above its top edge.
+///
+/// The fade is painted outside the box, so the box has the size of [child]
+/// and that is the space a page has to leave free. The fade is to look at;
+/// taps in it reach the page.
+class HomeBarBackdrop extends StatelessWidget {
+  /// Creates the ground of a bar around [child].
+  const new({required this.child, super.key});
+
+  /// The bar, usually a [SafeArea] with its margins.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = FoodLabelColors.of(context);
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -104,31 +148,7 @@ class HomeBottomNavBar extends StatelessWidget {
             ),
           ),
         ),
-        SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.only(
-              left: AppSpacing.md,
-              right: AppSpacing.md,
-              bottom: AppGraphit.navBarBottomMargin,
-            ),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                minHeight: AppGraphit.navBarHeight,
-              ),
-              child: IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: AppSpacing.xs,
-                  children: [
-                    Expanded(child: capsule),
-                    _ActionButton(action: action, sizes: sizes),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
+        child,
       ],
     );
   }
