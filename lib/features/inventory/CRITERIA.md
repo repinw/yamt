@@ -19,7 +19,8 @@ written here; they are open questions, marked "Not decided:".
 
 The section "Turning off the rest question" at the end holds issue #1027: the
 rest question after a barcode scan gets a switch "Nicht mehr fragen" and a
-settings row (K48–K51). It has its own sources, listed there.
+settings row (K48–K51). It has its own sources, listed there. The same holds
+for the last section, sharing a product I create myself (K52).
 
 How texts are checked: a test compares the words of a text, not its case.
 
@@ -1004,3 +1005,45 @@ Replaces the open point "Not decided: whether the switch is off each time" of K4
 | I turned the switch on and off again, then tapped "In den Vorrat"      | for "Magerquark", rest 300 g   | off                        |
 | I turned the question off with the switch (K49), then on again in the settings (K50) | for "Magerquark", rest 300 g | off              |
 Must not: the switch is on without my tap.
+
+## A product I create myself is shared only with a barcode (bug 2026-12-17)
+
+Sources used below:
+
+- **Rule 5 of 2026-11-02** = the user's decision of 2026-11-02: a product I
+  typed myself goes into the yamt catalog of shared foods only with a
+  barcode; without one it stays private. Reason given: private home-made
+  foods (e.g. "Omas Linsensuppe") must not show in everyone's search. Rules
+  6/7 of the same day: a private own item picked from "Zuletzt verwendet"
+  stays private when I swap a product too.
+- **User 2026-12-17 (a)** = "es soll überall erstellt werden wo man produkte
+  selbst anlegt mit barcode. ohne barcode ist es eine andere sache."
+- **Proposal 2026-12-17** = a point this criteria run settled itself (user
+  rule 2026-12-10, small gaps), user may object.
+
+### K52 – Everywhere I create a product, a barcode decides whether it is shared
+Source: User 2026-12-17 (a); rule 5 of 2026-11-02; per row as noted.
+Given: in the product search I tap "Erstellen" and type "Booster
+Mate-Mango", 0.5 l, 21 kcal / 100 ml, once with the barcode 4260123456789
+and once without a barcode, in each place below, and finish that place's
+step (save, eat, plan, fill, cook).
+| Where I create it                                                          | With barcode                                                          | Without barcode                                 |
+| -------------------------------------------------------------------------- | --------------------------------------------------------------------- | ----------------------------------------------- |
+| the Vorrat, "Lebensmittel hinzufügen"                                       | catalog product "Booster Mate-Mango" with my values; barcode recorded for it | private: no catalog product, no barcode record |
+| the diary, search, eaten at once                                            | same as above                                                         | private                                         |
+| the diary, search, planned                                                  | same as above                                                         | private                                         |
+| the eat page of a meal, filling an open row                                 | same as above                                                         | private                                         |
+| the Kochmodus, a recipe line through the product search                     | same as above                                                         | private                                         |
+| the Vorrat selection, adding a food through the search, the meal eaten at once (the food goes into the Vorrat and is used up in the same step) | same as above                    | private                                         |
+| "Produkt wechseln" on a Vorrat item (rules 5–7 of 2026-11-02)               | same as above                                                         | private                                         |
+| "Beleg prüfen", a receipt line                                              | see scanner B11–B14                                                   | see scanner B11                                 |
+Then, for every row with barcode: a later barcode scan of 4260123456789 in
+the product search finds "Booster Mate-Mango" with my values, also when my
+Vorrat item is gone (scanner B13).
+When: I leave one of these places before its last step (back, close,
+cancel).
+Then: nothing is written to the catalog and no barcode is recorded for
+"Booster Mate-Mango" (proposal 2026-12-17, as scanner B12).
+Not covered: a barcode I add later by editing a private Vorrat item; an AI
+estimate in these places (rule 1 of 2026-11-02, unchanged).
+Phone only: the camera scan of the barcode.
