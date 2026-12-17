@@ -57,6 +57,7 @@ import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../../helpers/inventory_item_whole_list_writes.dart';
+import '../../../helpers/look_text_checks.dart';
 import '../../calories/support/fake_calories_repositories.dart';
 import '../../shoppinglist/support/fake_shopping_list_repository.dart';
 
@@ -474,7 +475,7 @@ Future<void> _pumpTestApp(
   );
 }
 
-Finder _stockLabel(String text) => find.text(text, findRichText: true);
+Finder _stockLabel(String text) => paragraphOf(text);
 
 Future<void> _scrollUntilVisible(WidgetTester tester, Finder finder) async {
   expect(finder, findsWidgets);

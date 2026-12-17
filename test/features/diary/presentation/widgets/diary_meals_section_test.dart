@@ -39,6 +39,7 @@ import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_when_
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../../../helpers/fake_vorrat_lists.dart';
+import '../../../../helpers/look_text_checks.dart' show paragraphOf, plainWords;
 import '../../../../helpers/memory_app_preferences.dart';
 import '../../../calories/support/fake_planned_entry_repository.dart';
 import '../../support/diary_dashboard_test_support.dart';
@@ -609,7 +610,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(DiaryMealsSectionKeys.mealGroup(MealType.lunch)),
-          matching: find.text('650 kcal'),
+          matching: paragraphOf('650 kcal'),
         ),
         total == null ? findsNothing : findsOneWidget,
       );
@@ -779,7 +780,7 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.descendant(of: row, matching: find.text('0 kcal')),
+      find.descendant(of: row, matching: paragraphOf('0 kcal')),
       findsNothing,
     );
   });
@@ -818,7 +819,7 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.descendant(of: row, matching: find.text('450 kcal')),
+      find.descendant(of: row, matching: paragraphOf('450 kcal')),
       findsNothing,
     );
   });
@@ -948,10 +949,10 @@ void main() {
       );
 
       expect(
-        find.text('700 kcal'),
+        paragraphOf('700 kcal'),
         countsPlans ? findsOneWidget : findsNothing,
       );
-      expect(find.text('0 kcal'), findsNothing);
+      expect(paragraphOf('0 kcal'), findsNothing);
     });
   }
 
@@ -1016,7 +1017,7 @@ void main() {
       final finder = find.byKey(DiaryMealsSectionKeys.mealKcalOfTarget(meal));
       return finder.evaluate().isEmpty
           ? null
-          : tester.widget<Text>(finder).textSpan?.toPlainText();
+          : plainWords(tester.widget<Text>(finder).textSpan!.toPlainText());
     }
 
     testWidgets("with the pace marker on, each logged meal's heading shows "
@@ -1027,7 +1028,7 @@ void main() {
       expect(target(tester, MealType.breakfast), '250 / 500 kcal');
       expect(target(tester, MealType.dinner), '400 / 600 kcal');
       // The target replaces the plain total of a meal of several foods.
-      expect(find.text('250 kcal'), findsNothing);
+      expect(paragraphOf('250 kcal'), findsNothing);
       expect(tester.takeException(), isNull);
     });
 
@@ -1035,7 +1036,7 @@ void main() {
       await pump(tester, shares: '0,60,30,10');
 
       expect(target(tester, MealType.breakfast), isNull);
-      expect(find.text('250 kcal'), findsOneWidget);
+      expect(paragraphOf('250 kcal'), findsOneWidget);
       expect(target(tester, MealType.dinner), '400 / 600 kcal');
     });
 
@@ -1046,7 +1047,7 @@ void main() {
 
       expect(target(tester, MealType.breakfast), isNull);
       expect(target(tester, MealType.dinner), isNull);
-      expect(find.text('250 kcal'), findsOneWidget);
+      expect(paragraphOf('250 kcal'), findsOneWidget);
     });
   });
 
@@ -1111,10 +1112,10 @@ void main() {
     expect(find.text('Snack'), findsNothing);
 
     expect(find.text('Breakfast'), findsOneWidget);
-    expect(find.text('250 kcal'), findsOneWidget);
+    expect(paragraphOf('250 kcal'), findsOneWidget);
     // Dinner has one food, so its heading repeats no kcal.
     expect(find.text('Dinner'), findsOneWidget);
-    expect(find.text('400 kcal'), findsOneWidget);
+    expect(paragraphOf('400 kcal'), findsOneWidget);
     expect(find.text('P 20g · C 55g · F 10g'), findsNothing);
 
     final oats = find.byKey(DiaryMealsSectionKeys.entryTile('oats'));
@@ -1123,7 +1124,7 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.descendant(of: oats, matching: find.text('100 kcal')),
+      find.descendant(of: oats, matching: paragraphOf('100 kcal')),
       findsOneWidget,
     );
     // Protein, carbs and fat stand in columns with whole grams.
@@ -1177,20 +1178,20 @@ void main() {
     );
 
     expect(find.text('Oats'), findsOneWidget);
-    expect(find.text('225 kcal'), findsOneWidget);
+    expect(paragraphOf('225 kcal'), findsOneWidget);
     expect(find.text('60 g'), findsOneWidget);
     // The count sits on the image as a badge, not as a line of text.
     expect(find.text('3 entries'), findsNothing);
     final semantics = tester.ensureSemantics();
     expect(find.bySemanticsLabel(RegExp('3 entries')), findsOneWidget);
     semantics.dispose();
-    expect(find.text('75 kcal'), findsNothing);
+    expect(paragraphOf('75 kcal'), findsNothing);
 
     await tester.tap(find.text('Oats'));
     await tester.pumpAndSettle();
 
     expect(find.text('Oats'), findsNWidgets(4));
-    expect(find.text('75 kcal'), findsNWidgets(3));
+    expect(paragraphOf('75 kcal'), findsNWidgets(3));
 
     await tester.tap(find.text('Oats').first);
     await tester.pumpAndSettle();
@@ -1256,7 +1257,7 @@ void main() {
     expect(find.text('Bread'), findsOneWidget);
     expect(find.text('Gouda'), findsOneWidget);
     expect(find.text('60 g'), findsOneWidget);
-    expect(find.text('217 kcal'), findsOneWidget);
+    expect(paragraphOf('217 kcal'), findsOneWidget);
   });
 
   testWidgets('shows retry and reloads after meals load error', (tester) async {

@@ -12,11 +12,13 @@ import 'package:yamt/features/inventory/presentation/widgets/'
     'inventory_activity_timeline/inventory_activity_timeline.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
+import '../../../../../helpers/look_text_checks.dart';
+
 void main() {
   testWidgets('timeline renders household activity events', (tester) async {
     await _pumpTimeline(tester, [_event(id: 'event-1', itemName: 'Milk')]);
 
-    expect(find.text('Alex ate 1 item of Milk.'), findsOneWidget);
+    expect(paragraphOf('Alex ate 1 item of Milk.'), findsOneWidget);
   });
 
   testWidgets('a row shows the food picture with the action badge, or only '
@@ -118,9 +120,11 @@ void main() {
 }
 
 String _rowLabel(WidgetTester tester, String eventId) {
-  return tester
-      .getSemantics(find.byKey(InventoryActivityTimeline.rowKey(eventId)))
-      .label;
+  return plainWords(
+    tester
+        .getSemantics(find.byKey(InventoryActivityTimeline.rowKey(eventId)))
+        .label,
+  );
 }
 
 InventoryActivityEvent _event({

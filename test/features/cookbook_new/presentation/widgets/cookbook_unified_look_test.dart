@@ -16,6 +16,7 @@ import 'package:yamt/features/cookbook_new/presentation/widgets/'
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
+import '../../../../helpers/look_text_checks.dart';
 import '../../../../support/prepared_meal_test_data.dart';
 
 Widget _app(Widget child) => ProviderScope(
@@ -91,7 +92,10 @@ void main() {
           matching: find.byType(RichText),
         ),
       );
-      expect(rich.text.toPlainText(), '200 kcal · E 10 · K 20 · F 4');
+      expect(
+        plainWords(rich.text.toPlainText()),
+        '200 kcal · E 10 · K 20 · F 4',
+      );
     });
   });
 

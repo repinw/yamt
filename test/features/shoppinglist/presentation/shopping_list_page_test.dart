@@ -16,6 +16,7 @@ import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_pa
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../../helpers/fake_shopping_shelf_choice_repository.dart';
+import '../../../helpers/look_text_checks.dart';
 import '../../../helpers/memory_app_preferences.dart';
 import '../acceptance/acceptance_harness.dart';
 import '../support/fake_shopping_list_repository.dart';
@@ -466,7 +467,9 @@ void main() {
       await longPressAndSettle(tester, tileOf('flour'));
 
       expect(
-        tester.widget<Text>(find.byKey(ShoppingListPageKeys.sheetNote)).data,
+        plainWords(
+          tester.widget<Text>(find.byKey(ShoppingListPageKeys.sheetNote)).data!,
+        ),
         '500 g',
       );
     });

@@ -46,6 +46,7 @@ import '../../test/features/calories/support/fake_calories_repositories.dart';
 import '../../test/features/calories/support/fake_planned_entry_repository.dart';
 import '../../test/helpers/auth_user_data_key_session.dart';
 import '../../test/helpers/fake_local_notifications.dart';
+import '../../test/helpers/look_text_checks.dart' show plainWords;
 import '../../test/helpers/memory_app_preferences.dart';
 import '../../test/helpers/time_picker_test_utils.dart';
 
@@ -200,7 +201,7 @@ String? _breakfastTarget(WidgetTester tester) {
   );
   return finder.evaluate().isEmpty
       ? null
-      : tester.widget<Text>(finder).textSpan?.toPlainText();
+      : plainWords(tester.widget<Text>(finder).textSpan!.toPlainText());
 }
 
 /// The share of the day the pace marker stands at, from its place on the

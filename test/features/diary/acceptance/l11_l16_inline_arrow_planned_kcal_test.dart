@@ -128,21 +128,21 @@ void main() {
     expect(arrow.center.dy, greaterThan(first.bottom));
   });
 
-  testWidgets('L11: a name cut with an ellipsis keeps the arrow visible after '
-      'the dots', (tester) async {
+  testWidgets('L11: a long name shown in full (K52) keeps the arrow right '
+      'after its last word', (tester) async {
     await pumpMeals(tester, [
       meal(MealType.lunch, entries: [_several('c', _long)]),
     ]);
     await _narrow(tester, 300);
     final row = entryRow('c');
     final paragraph = _nameParagraph(tester, row, _long);
-    expect(paragraph.didExceedMaxLines, isTrue, reason: 'name is cut');
+    expect(paragraph.didExceedMaxLines, isFalse, reason: 'name is whole');
     final box = tester.getRect(row);
     final arrow = _arrow(tester, row);
     expect(arrow.width, greaterThan(0));
     expect(arrow.left, greaterThanOrEqualTo(box.left));
     expect(arrow.right, lessThanOrEqualTo(box.right));
-    // In a line of the name, after its last painted word and the "…".
+    // In a line of the name, after its last painted word.
     final nameTop = paragraph.localToGlobal(Offset.zero).dy;
     final nameBottom = nameTop + paragraph.size.height;
     expect(arrow.center.dy, inInclusiveRange(nameTop, nameBottom));

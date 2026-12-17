@@ -56,6 +56,35 @@ void expectShownInFull(WidgetTester tester, Finder paragraph) {
   );
 }
 
+/// Fails if [paragraph] is clipped: a line of it is wider than the paragraph
+/// itself, so its end lies outside what the screen shows. The text may wrap,
+/// but no line may run out of the box.
+///
+/// A text with `softWrap: false` never reports `didExceedMaxLines`, so this
+/// is the check that catches its clipped end.
+void expectNotClipped(WidgetTester tester, Finder paragraph, String why) {
+  final render = _render(tester, paragraph);
+  final box = render.size.width;
+  final text = render.text.toPlainText();
+  // A space at the end of a wrapped line hangs out past the box without
+  // showing, so only the letters of each line are measured.
+  for (var i = 0; i < text.length; i++) {
+    if (text[i] == ' ' || text[i] == '\n') continue;
+    final boxes = render.getBoxesForSelection(
+      TextSelection(baseOffset: i, extentOffset: i + 1),
+    );
+    for (final textBox in boxes) {
+      expect(
+        textBox.right,
+        lessThanOrEqualTo(box + 0.5),
+        reason:
+            '$why is clipped: its text reaches ${textBox.right} in a box of '
+            '$box ("$text")',
+      );
+    }
+  }
+}
+
 /// Fails if one of [parts] stands on two or more lines of [paragraph].
 ///
 /// A part that is wider than the paragraph even on a line of its own cannot

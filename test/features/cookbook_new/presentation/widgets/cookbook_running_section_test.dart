@@ -14,6 +14,7 @@ import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
+import '../../../../helpers/look_text_checks.dart';
 import '../../../../support/prepared_meal_test_data.dart';
 import '../../../kochmodus/kochmodus_fixtures.dart';
 import '../../../recipes/cook_run_fixtures.dart';
@@ -170,7 +171,7 @@ void main() {
       ],
     );
 
-    expect(find.text('Cooking · timer until 8:30 PM'), findsOneWidget);
+    expect(paragraphOf('Cooking · timer until 8:30 PM'), findsOneWidget);
   });
 
   testWidgets('a free cooking run is titled "Free cooking"', (tester) async {
@@ -234,8 +235,8 @@ void main() {
       ],
     );
 
-    expect(find.text('you · since 6:30 PM'), findsOneWidget);
-    expect(find.text('Ada · since Nov 3'), findsOneWidget);
+    expect(paragraphOf('you · since 6:30 PM'), findsOneWidget);
+    expect(paragraphOf('Ada · since Nov 3'), findsOneWidget);
   });
 
   testWidgets('"Weiter" opens the cook run once its lines are assigned', (

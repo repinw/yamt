@@ -22,6 +22,8 @@ import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_list_controller.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
+import '../../test/helpers/look_text_checks.dart';
+
 class _StreamingInventoryActivityEventRepository
     implements InventoryActivityEventRepository {
   new(List<InventoryActivityEvent> events)
@@ -242,17 +244,17 @@ void main() {
     await tester.tap(find.byIcon(Icons.history_rounded));
     await _pumpUntilFound(
       tester,
-      find.text('Alex added 1 item of Milk.'),
+      paragraphOf('Alex added 1 item of Milk.'),
       description: 'newest history entry',
     );
 
     final dayFormat = DateFormat.yMMMd('en');
     expect(find.text(dayFormat.format(DateTime(2026, 4, 8))), findsOneWidget);
     expect(find.text(dayFormat.format(DateTime(2026, 4, 7))), findsOneWidget);
-    expect(find.text('Sam ate 2 items of Bread.'), findsOneWidget);
+    expect(paragraphOf('Sam ate 2 items of Bread.'), findsOneWidget);
     expect(
-      tester.getTopLeft(find.text('Alex added 1 item of Milk.')).dy,
-      lessThan(tester.getTopLeft(find.text('Sam ate 2 items of Bread.')).dy),
+      tester.getTopLeft(paragraphOf('Alex added 1 item of Milk.')).dy,
+      lessThan(tester.getTopLeft(paragraphOf('Sam ate 2 items of Bread.')).dy),
     );
 
     // A food with a picture shows it with the action as a small badge.
@@ -296,7 +298,7 @@ void main() {
     ]);
     await _pumpUntilFound(
       tester,
-      find.text('Alex discarded 1 item of Flour.'),
+      paragraphOf('Alex discarded 1 item of Flour.'),
       description: 'streamed history entry',
     );
     expect(
@@ -307,8 +309,8 @@ void main() {
       findsOneWidget,
     );
     expect(
-      tester.getTopLeft(find.text('Alex discarded 1 item of Flour.')).dy,
-      lessThan(tester.getTopLeft(find.text('Alex added 1 item of Milk.')).dy),
+      tester.getTopLeft(paragraphOf('Alex discarded 1 item of Flour.')).dy,
+      lessThan(tester.getTopLeft(paragraphOf('Alex added 1 item of Milk.')).dy),
     );
 
     await tester.tap(find.byIcon(Icons.inventory_2_rounded));
@@ -322,6 +324,6 @@ void main() {
       emptyStockMessage,
       description: 'empty inventory stock view after returning',
     );
-    expect(find.text('Alex added 1 item of Milk.'), findsNothing);
+    expect(paragraphOf('Alex added 1 item of Milk.'), findsNothing);
   });
 }

@@ -7,6 +7,7 @@ import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'cookbook_open_meal_card.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
+import '../../../../helpers/look_text_checks.dart';
 import '../../../../support/prepared_meal_test_data.dart';
 
 Future<void> _pumpCard(
@@ -41,13 +42,13 @@ void main() {
   testWidgets('a pot from today shows the time', (tester) async {
     await _pumpCard(tester, DateTime(2026, 10, 2, 18, 30));
 
-    expect(find.text('In the pot since 6:30 PM'), findsOneWidget);
+    expect(paragraphOf('In the pot since 6:30 PM'), findsOneWidget);
   });
 
   testWidgets('a pot from an earlier day shows the day', (tester) async {
     await _pumpCard(tester, DateTime(2026, 9, 28, 18, 30));
 
-    expect(find.text('In the pot since Sep 28'), findsOneWidget);
+    expect(paragraphOf('In the pot since Sep 28'), findsOneWidget);
   });
 
   testWidgets('a pot with open rows names both and continues', (tester) async {
@@ -57,7 +58,10 @@ void main() {
       openRows: const ['40 g Butter', '200 g Rice'],
     );
 
-    expect(find.text('In the pot since 6:30 PM · 2 rows open'), findsOneWidget);
+    expect(
+      paragraphOf('In the pot since 6:30 PM · 2 rows open'),
+      findsOneWidget,
+    );
     expect(find.text('Continue'), findsOneWidget);
   });
 

@@ -7,6 +7,8 @@ import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_
 import 'package:yamt/features/diary/presentation/widgets/diary_meals_section_keys.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
+import '../../../helpers/look_text_checks.dart' show paragraphOf;
+
 DiaryMealEntry _entry({
   double kcal = 786,
   double? amount,
@@ -105,7 +107,7 @@ void main() {
     await _pump(tester, entry: _entry(), target: 730);
 
     final name = find.text('Mittagessen');
-    final kcal = find.text('786 / 730 kcal', findRichText: true);
+    final kcal = paragraphOf('786 / 730 kcal');
     final copy = find.byKey(
       DiaryMealsSectionKeys.mealCopyButton(MealType.lunch),
     );
@@ -141,7 +143,7 @@ void main() {
             brightness: brightness,
           );
 
-          expect(find.text(label, findRichText: true), findsOneWidget);
+          expect(paragraphOf(label), findsOneWidget);
           final leaves = _headerLeaves(tester);
           final eatenLeaf = leaves.singleWhere((leaf) => leaf.$1 == number);
           expect(_isOrange(eatenLeaf.$2), isOver, reason: 'eaten $number');

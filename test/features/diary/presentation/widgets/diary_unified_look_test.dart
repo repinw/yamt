@@ -25,6 +25,7 @@ import 'package:yamt/features/diary/presentation/widgets/diary_meals_section_key
 import 'package:yamt/features/diary/presentation/widgets/diary_plan_days_sheet.dart';
 
 import '../../../../core/theme/acceptance/acceptance_harness.dart';
+import '../../../../helpers/look_text_checks.dart';
 
 const _entry = DiaryMealEntry(
   id: 'food_1',
@@ -238,7 +239,9 @@ void main() {
       (700.0, 30.0, 80.0, 20.0),
     );
     expect(
-      find.textContaining('700 kcal · E 30 · K 80 · F 20', findRichText: true),
+      paragraphWhere(
+        (words) => words.contains('700 kcal · E 30 · K 80 · F 20'),
+      ),
       findsOneWidget,
     );
     expect(find.text('Auch planen für'), findsOneWidget);
