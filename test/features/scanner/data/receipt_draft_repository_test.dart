@@ -213,6 +213,74 @@ void main() {
     expect(draft.aliasLineIds, {'l1'});
   });
 
+  test('shared products are kept in shared_products.json, apart from the '
+      'others', () async {
+    final id = await make('u1', DateTime(2026, 12, 9));
+
+    await repository.markProductsShared(id, {'l1': 'g1'});
+    await repository.markProductsShared(id, {'l2': 'g2'});
+    await repository.markItemsSaved(id, {'l3'});
+
+    final draft = (await ReceiptDraftRepository(root: root).load(id))!;
+    expect(draft.sharedProducts, {'l1': 'g1', 'l2': 'g2'});
+    expect(draft.savedLineIds, {'l3'});
+    expect(draft.aliasLineIds, isEmpty);
+    final file = root
+        .listSync(recursive: true)
+        .whereType<File>()
+        .singleWhere((f) => f.path.endsWith('shared_products.json'));
+    expect(file.readAsStringSync(), contains('l1'));
+  });
+
+  test('a line that is marked again keeps the newest product', () async {
+    final id = await make('u1', DateTime(2026, 12, 9));
+
+    await repository.markProductsShared(id, {'l1': 'g1', 'l2': 'g2'});
+    await repository.markProductsShared(id, {'l1': 'g3'});
+
+    expect((await repository.load(id))!.sharedProducts, {
+      'l1': 'g3',
+      'l2': 'g2',
+    });
+  });
+
+  for (final entry in {
+    'a list': '["l1"]',
+    'a non-string value': '{"l1": 5}',
+  }.entries) {
+    test('a shared_products.json holding ${entry.key} reads as unreadable, '
+        'the other marks stay', () async {
+      final id = await make('u1', DateTime(2026, 12, 9));
+      await repository.markItemsSaved(id, {'l1'});
+      await repository.markProductsShared(id, {'l1': 'g1'});
+      root
+          .listSync(recursive: true)
+          .whereType<File>()
+          .singleWhere((f) => f.path.endsWith('shared_products.json'))
+          .writeAsStringSync(entry.value);
+
+      final draft = (await ReceiptDraftRepository(root: root).load(id))!;
+
+      expect(draft.unreadable, isTrue);
+      expect(draft.sharedProducts, isEmpty);
+      expect(draft.savedLineIds, {'l1'});
+    });
+  }
+
+  test(
+    'a draft without shared_products.json reads with no shared products',
+    () async {
+      final id = await make('u1', DateTime(2026, 12, 9));
+      await repository.markItemsSaved(id, {'l1'});
+
+      final draft = (await repository.load(id))!;
+
+      expect(draft.sharedProducts, isEmpty);
+      expect(draft.unreadable, isFalse);
+      expect(draft.savedLineIds, {'l1'});
+    },
+  );
+
   test('a run that finishes after a newer one started is dropped', () async {
     final id = await make('u1', DateTime(2026, 12, 9));
     final base = sampleReceipt(draftId: id);

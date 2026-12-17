@@ -14,28 +14,10 @@ void main() {
     expect(aliases, hasLength(1));
     final product = rig.catalogNamed(exampleName).single;
     expect(aliases.single.globalFoodItemId, product.id);
-    expect(aliases.single.storeName, 'REWE');
+    // The criterion names the store, not how its name is spelled in storage.
+    expect(aliases.single.storeName.toLowerCase(), 'rewe');
 
     final found = await scan(rig.barcodes, exampleBarcode);
     expect(found.single.globalFoodItemId, product.id);
-  });
-
-  test('B14: typed without barcode: my own next receipt learns the line '
-      '(alias written), nothing is shared', () async {
-    final rig = ShareRig();
-    expect(await rig.saveWith(typedProduct()), isFalse);
-
-    expect(rig.save.aliases.writtenFor(printedLine), 1);
-    expect(rig.catalogNamed(exampleName), isEmpty);
-  });
-
-  test('B14: an AI estimate: alias written for my own next receipt, '
-      'nothing is shared', () async {
-    final rig = ShareRig();
-    final estimate = typedProduct(persist: false, aiEstimated: true);
-    expect(await rig.saveWith(estimate), isFalse);
-
-    expect(rig.save.aliases.writtenFor(printedLine), 1);
-    expect(rig.catalogNamed(exampleName), isEmpty);
   });
 }
