@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/widgets/app_confirm_question.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_rules.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_action_card.dart';
@@ -77,7 +80,9 @@ class EatMealActionsCard extends StatelessWidget {
           icon: Icons.call_split_rounded,
           label: l10n.preparedMealUnbundleAction,
           color: colors.ink,
-          onPressed: onUnbundle,
+          onPressed: onUnbundle == null
+              ? null
+              : () => unawaited(_askThenUnbundle(context, l10n)),
         ),
         (
           key: const Key('eat_meal_action_throw_away'),
@@ -88,5 +93,19 @@ class EatMealActionsCard extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  /// Asks whether to unbundle the meal; only the row runs [onUnbundle].
+  Future<void> _askThenUnbundle(
+    BuildContext context,
+    AppLocalizations l10n,
+  ) async {
+    final confirmed = await askConfirmation(
+      context,
+      title: l10n.preparedMealUnbundleQuestion(meal.name),
+      deed: l10n.preparedMealUnbundleAction,
+      consequence: l10n.preparedMealUnbundleConsequence,
+    );
+    if (confirmed) onUnbundle?.call();
   }
 }
