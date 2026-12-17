@@ -580,3 +580,45 @@ B8 (Look): A card in "Läuft" shows the name of the meal in full, wrapping at wo
 
 ### B9 (Look) – A Vorlage tile in "Ohne Rezept" shows at most 3 lines of its name
 B9 (Look): In the horizontal row "Ohne Rezept" the name of a Vorlage tile wraps at word boundaries over at most 3 lines; a longer name ends with "…" on the third line, so one long name does not make the whole row tall. Example: "Haferflocken mit Skyr, Blaubeeren, Walnüssen und einem Löffel Honig" shows its first 3 lines and ends with "…". A name that fits in 1 to 3 lines shows whole, with no "…". Only this row: recipe cards in the grid keep the whole name (B7), and the macro line under the tile still breaks only between its groups (B7). Source: User 2026-12-19, "Max. 3 Zeilen" (phone test 2026-12-19: a long Vorlage name made the row very tall).
+
+## Rückfrage vor Datenverlust (Issue: #1091)
+
+Sources: **Decision A** (user, 2026-12-17, „a“): before any deed that takes
+away saved data, the app asks with the choice sheet of #1040
+(`lib/core/widgets/CRITERIA.md` C1–C5): the question as title, one red row
+named after the deed with one sentence of what happens, no „Abbrechen“;
+X, scrim and back: nothing happens. The „Rückgängig“ snackbar stays where it
+is today, unchanged. **Decision Dialog** (user, 2026-12-19; see the
+shared rule in the diary file): since 2026-12-19 the question is the
+confirm dialog (`lib/core/widgets/CRITERIA.md` C6–C11), a dialog in the
+middle with the deed button on the left (grey, red text) and the safe
+button „Behalten“ on the right; no X; scrim and back act like „Behalten“.
+**Funde**: #323 („Rezeptseite … Mülleimer … löscht das
+Rezept sofort ohne Rückfrage“); phone tests and orchestrator tally (Kochbuch
+recipe delete at once, the trash next to the pencil). The shared rule is
+RA1–RA6 in `lib/features/diary/CRITERIA.md` (section „Rückfrage vor
+Datenverlust (gemeinsame Regel)“), the session decisions E21–E33 there. Titles and sentences are a proposal of 2026-12-17 (E30); the user may
+object.
+
+### D1 – "Entfernen" asks before a recipe or Vorlage leaves the Kochbuch
+Source: Decision A; Funde (#323); proposal 2026-12-17 for title and
+sentence (E30), and for the page below (E25). Changed 2026-12-19: Decision
+Dialog (confirm dialog, safe button "Behalten").
+Given: the Kochbuch holds the recipe "Linsensuppe" and the Vorlage
+"Müsli-Bowl" under "Ohne Rezept".
+| Way in                                                 | Dialog title              | Deed button  | Sentence                                    | Safe button |
+| ------------------------------------------------------ | ------------------------- | ------------ | ------------------------------------------- | ----------- |
+| long press on "Linsensuppe", "Entfernen" in the menu   | "Linsensuppe entfernen?"  | "Entfernen"  | "Wir löschen das Rezept aus dem Kochbuch."  | "Behalten"  |
+| long press on "Müsli-Bowl", "Entfernen" in the menu    | "Müsli-Bowl entfernen?"   | "Entfernen"  | "Wir löschen die Vorlage aus dem Kochbuch." | "Behalten"  |
+| the trash on the recipe page of "Linsensuppe"          | "Linsensuppe entfernen?"  | "Entfernen"  | "Wir löschen das Rezept aus dem Kochbuch."  | "Behalten"  |
+
+Then, on the question:
+| What I do on the question    | Long press way                                                   | Recipe page way                                                                 |
+| ---------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| tap "Entfernen"              | it leaves the Kochbuch; "Linsensuppe entfernt" with "Rückgängig", as today | the page closes, it leaves the Kochbuch; "Linsensuppe entfernt" with "Rückgängig" on the Kochbuch, as today |
+| tap "Behalten", the scrim, or back | nothing changes; the Kochbuch shows it as before            | nothing changes; the recipe page stays open                                      |
+And: "Rückgängig" brings it back as today; the snackbar does not change
+(diary RA3).
+And: while the recipe is being cooked, the trash stays off, as today.
+Must not: it leaves the Kochbuch before "Entfernen" in the dialog is
+tapped; a sheet from below; an X; a button "OK", "Ja" or "Abbrechen".

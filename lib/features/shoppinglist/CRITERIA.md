@@ -135,9 +135,12 @@ Then: the sheet shows 3, and the tile of "Milch" shows count 3.
 Retired 2026-11-25: the user dropped "In den Wagen" from the long-press sheet, because a tap on the tile already ticks it off (K1, K9).
 
 ### K12 – "Von der Liste nehmen" removes the entry
-Source: mock 7c.
+Source: mock 7c. Changed 2026-12-17 (Rückfrage vor Datenverlust, K96):
+"Von der Liste nehmen" asks first; the entry goes after the row in that
+question.
 Given: the details of an open entry "Eier" are open.
-When: I tap "Von der Liste nehmen".
+When: I tap "Von der Liste nehmen", then the row "Von der Liste nehmen" in
+the question (K96).
 Then: "Eier" is neither among the open entries nor under "Im Wagen".
 
 ### K13 – Favorite and standing order in the details
@@ -949,3 +952,45 @@ Phone only: how the image looks in the details sheet.
 
 ### K95 (Look) – A tile shows its whole name and keeps numbers and dates whole
 K95 (Look): A tile shows the name of its entry in full, wrapping at word boundaries over as many lines as it needs, with no "…"; the note line ("500 g · Für 24. Dez. · Abendessen") is cut by no "…" either, and an amount with its unit ("500 g") and a date ("24. Dez.") never split across two lines. Source: User 2026-12-17, "A: ganz zeigen" (phone test #1063, finding: "CREME CRE…", "LASAGNE BOLOGNES…").
+
+## Rückfrage vor Datenverlust (Issue: #1091)
+
+Sources: **Decision A** (user, 2026-12-17, „a“): before any deed that takes
+away saved data, the app asks with the choice sheet of #1040
+(`lib/core/widgets/CRITERIA.md` C1–C5): the question as title, one red row
+named after the deed with one sentence of what happens, no „Abbrechen“;
+X, scrim and back: nothing happens. The „Rückgängig“ snackbar stays where it
+is today, unchanged. **Decision Dialog** (user, 2026-12-19; see the
+shared rule in the diary file): since 2026-12-19 the question is the
+confirm dialog (`lib/core/widgets/CRITERIA.md` C6–C11), a dialog in the
+middle with the deed button on the left (grey, red text) and the safe
+button „Behalten“ on the right; no X; scrim and back act like „Behalten“.
+**Session 2026-12-17**: the favourite toggle and the
+other small changes in the details sheet do not ask (diary RA5, E22). The
+shared rule is RA1–RA6 in `lib/features/diary/CRITERIA.md` (section
+„Rückfrage vor Datenverlust (gemeinsame Regel)“), the session decisions
+E21–E33 there. Title and sentence are a proposal of 2026-12-17
+(E30), and so is the details sheet staying open (E25); the user may object.
+
+### K96 – "Von der Liste nehmen" asks first
+Source: Decision A; K12; proposal 2026-12-17 for title and sentence (E30),
+and for the sheet below (E25). Changed 2026-12-19: Decision Dialog
+(confirm dialog, safe button "Behalten").
+Given: the open entry "Eier", quantity 10; I long-press it and its details
+sheet is open (K9).
+When: I tap "Von der Liste nehmen".
+Then: the confirm dialog "Eier von der Liste nehmen?" opens above the
+details sheet, with the sentence "Wir löschen den Eintrag von der
+Einkaufsliste.", the deed button "Von der Liste nehmen" and the safe button
+"Behalten".
+| What I do on the question          | Expected                                                                          |
+| ---------------------------------- | --------------------------------------------------------------------------------- |
+| tap "Von der Liste nehmen"         | the dialog and the details sheet close; "Eier" is gone (K12)                      |
+| tap "Behalten", the scrim, or back | the question closes; the details sheet of "Eier" stays open; "Eier" stays with 10 |
+And: no "Rückgängig" shows, as today (diary RA3).
+And: "+", "−", "Als Favorit speichern" and closing the details sheet with
+× or a tap beside it still act at once without a question (K72, K73).
+Must not: "Eier" is gone before the deed button is tapped; an X on the
+question; a button "OK", "Ja" or "Abbrechen".
+Phone only: how the question looks above the details sheet (a dialog above
+a sheet) on the device.

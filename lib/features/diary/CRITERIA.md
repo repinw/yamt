@@ -873,13 +873,16 @@ The pace marker uses them too (its values: P14).
 Not: Frühstück bis 9:00, Mittagessen bis 13:00, Abendessen bis 19:00.
 
 #### P9 – Own meal times are kept; "Zurücksetzen" brings the new standard
-Source: Decision 7.
+Source: Decision 7. Changed 2026-12-17 (Rückfrage vor Datenverlust, D4):
+"Zurücksetzen" asks first; the times below follow the deed button
+"Zurücksetzen" in that question (until 2026-12-19 a row; Decision Dialog).
 | Meal times before the update   | After the update        |
 | ------------------------------ | ----------------------- |
 | never changed by me            | 6 / 11 / 16 / 20 / 21   |
 | own: 7 / 10 / 14 / 19 / 22     | 7 / 10 / 14 / 19 / 22   |
 Given: I have own meal times.
-When: I tap "Zurücksetzen" in the meal times editor.
+When: I tap "Zurücksetzen" in the meal times editor, then the row
+"Zurücksetzen" in the question (D4).
 Then: the times are 6 / 11 / 16 / 20 / 21.
 
 #### P10 – Pause days stay quiet
@@ -2254,3 +2257,429 @@ the heading stay whole on one line. This holds at text size 100 %, 130 % and
 
 Fett über 56 g bei großer Schrift bleibt so; Zahl und Einheit stehen
 zusammen. Source: proposal 2026-12-17, user may object.
+
+## Rückfrage vor Datenverlust (gemeinsame Regel)
+
+Criteria for "Rückfrage vor Datenverlust" (Issue: #1091), added
+2026-12-17: the app asks with the confirm dialog of #1040
+(`lib/core/widgets/CRITERIA.md` C6–C11; until 2026-12-19 the choice sheet
+C1–C5) before a deed that takes away saved data, and before an editor with
+typed, unsaved input closes. This section
+holds the shared rule (RA1–RA6) and the session decisions (E21–E33) for
+every feature; it stands in the diary file because the diary has the most
+sites. Each site has its own criterion in its feature's CRITERIA.md (table
+below); the diary's own sites are in the next section, „Rückfrage vor
+Datenverlust (Issue: #1091)“. The #1040 scope ("no other sheet moves to
+the blocks", Decision Scope in `lib/core/widgets/CRITERIA.md`) is about
+#1040; this issue moves the sites below to the confirm dialog.
+
+Sources and their short names:
+
+- **Funde** (phone tests and the orchestrator tally, 6 mentions): Tagebuch
+  „Aus Plan entfernen“ deletes at once; Kochbuch recipe delete at once (the
+  trash next to the pencil); prepared meal „Auflösen“ at once (2×);
+  Kochmodus „Verwerfen“ without asking (#980 phone test 2026-12-17).
+  Related tally, 2 mentions: X/Zurück drops typed input without asking
+  (Produkteditor, Schnelleintrag). Issue comments: #1061 („Aus Plan
+  entfernen … löscht sofort“; „Schnelleintrag mit Name und 100 kcal: X
+  schließt ohne Rückfrage, die Eingabe ist verloren“), #1062 („Auflösen löst
+  die Mahlzeit sofort auf, ohne Rückfrage“; „Zurück und X schließen den
+  Editor ohne Rückfrage, obwohl Name, Fotos und Nährwerte ausgefüllt sind“;
+  „Produkt erstellen: Zurück schließt das ausgefüllte Formular ohne
+  Nachfrage“), #323 („Rezeptseite … Mülleimer … löscht das Rezept sofort
+  ohne Rückfrage“; „Kochen verwerfen geht ohne Rückfrage“).
+- **Decision A** (user, 2026-12-17, „a“): before any deed that takes away
+  saved data, ask with the choice sheet of #1040 (C1–C5): the question as
+  title, one red row named after the deed with one sentence of what
+  happens, no „Abbrechen“, X/scrim/back = nothing happens. The existing
+  „Rückgängig“ snackbar stays where it exists today; the snackbar itself
+  (look, place, 4 s) does not change. Changed 2026-12-19 by Decision
+  Dialog: the look of the question.
+- **Decision Eingabe** (user, 2026-12-17, „Ja, mit dazu“): X/Zurück in an
+  editor with typed, unsaved input also asks first, with the same choice
+  sheet. Changed 2026-12-19 by Decision Dialog: the same confirm dialog.
+- **Decision Dialog** (user, 2026-12-19, phone test): „mach eine normale
+  abfrage daraus“, „wills ich A haben bei dialog“ (board „Bestätigen A2“ of
+  the #1040 canvas): the question is the confirm dialog of
+  `lib/core/widgets/CRITERIA.md` C6–C11, a dialog in the middle with the
+  question as title, one sentence, the deed button on the left (grey with
+  red text, named after the deed) and the safe button on the right (filled).
+  „x ist gleiches wie behalten, dann brauchen wir X nicht mehr“: no X; scrim
+  and back act like the safe button. „passt so“ on the safe labels:
+  „Behalten“ for questions that delete, remove, unbundle, reset or discard
+  something saved; „Weiter bearbeiten“ for the leave guard on unsaved input
+  („… verwerfen?“). Titles, deed labels and sentences stay as they are.
+- **Session 2026-12-17** (the user may object; E21–E24 below): sites that
+  already ask stay as they are; small draft-only removals inside an open
+  editor do not ask; nothing in `lib/features/scanner/` changes.
+- **Proposal 2026-12-17**: a small gap settled while writing, listed under
+  "Von der Session entschieden" below (E25 and on); the user may object.
+  The question titles and sentences of the sites are proposals too; the
+  deed button names are the button labels of today.
+
+| Site                                                  | Feature file       | Criterion | Safe button (Decision Dialog) |
+| ----------------------------------------------------- | ------------------ | --------- | ----------------------------- |
+| Kochbuch: "Entfernen" (long press, recipe page)       | cookbook_new       | D1        | "Behalten"                    |
+| Tagebuch: "Aus Plan entfernen"                        | diary              | D1        | "Behalten"                    |
+| Tagebuch: "Eintrag entfernen"                         | diary              | D2        | "Behalten"                    |
+| Tagebuch: tiles "Zurücksetzen"                        | diary              | D3        | "Behalten"                    |
+| Tagebuch: meal shares and times "Zurücksetzen"        | diary              | D4        | "Behalten"                    |
+| Tagebuch: Schnelleintrag, leaving with input          | diary              | D5        | "Weiter bearbeiten"           |
+| Tagebuch: entry details, leaving a changed amount     | diary              | D6        | "Weiter bearbeiten"           |
+| Kochmodus: "Verwerfen"                                | kochmodus          | D1        | "Behalten"                    |
+| Utensilien: "Utensil löschen"                         | kitchen_utensils   | D1        | "Behalten"                    |
+| Utensilien: utensil sheet, leaving with input         | kitchen_utensils   | D2        | "Weiter bearbeiten"           |
+| Vorrat: meal "Auflösen"                               | inventory          | K60       | "Behalten"                    |
+| Vorrat: meal editor, leaving with input               | inventory          | K61       | "Weiter bearbeiten"           |
+| Einkauf: "Von der Liste nehmen"                       | shoppinglist       | K96       | "Behalten"                    |
+| Produkteditor, leaving with input                     | product_search_hub | K7        | "Weiter bearbeiten"           |
+| KI-Produktsuche, leaving with input                   | product_search_hub | K8        | "Weiter bearbeiten"           |
+| Fortschritt: weighing "Löschen"                       | progress           | D1        | "Behalten"                    |
+| Fortschritt: "Gewicht bearbeiten", leaving with changes | progress         | D2        | "Weiter bearbeiten"           |
+
+Not covered here: the Vorrat add page ("Zum Vorrat hinzufügen") has no
+typed input, only a package count (E29); the Belegzeile „Löschen“ and
+everything else in `lib/features/scanner/` (E24); the guest „Abmelden“
+without a question (E23).
+
+#### RA1 – A deed that takes away saved data asks first
+Source: Decision A; Funde. Changed 2026-12-19: Decision Dialog (the look).
+Given: a deed of a site above, e.g. "Entfernen" on the recipe
+"Linsensuppe".
+When: I tap it.
+Then: the confirm dialog opens (C6): its title is the question, below it
+one sentence of what then happens; the deed button on the left carries the
+label of the button I tapped, grey with red text (C7, C8); the safe button
+on the right reads "Behalten" (C10).
+And: nothing is deleted or changed while the dialog is open.
+Must not: the deed runs at once; a sheet from below; an X; a button "OK",
+"Ja", "Nein" or "Abbrechen"; a third button.
+
+#### RA2 – The deed button runs the deed, every other way out changes nothing
+Source: Decision A; proposal 2026-12-17 for the page below (E25). Changed
+2026-12-19: Decision Dialog (C9: no X; scrim and back act like the safe
+button).
+| What I do on the question  | Expected                                                                                                   |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| tap the deed button        | the dialog closes and the deed runs, with the messages it shows today                                      |
+| tap the safe button        | the dialog closes; nothing is deleted or changed; the page or sheet where I tapped the deed is open as it was, its input kept |
+| tap the scrim              | the same as the safe button                                                                                |
+| system back                | the same as the safe button                                                                                |
+Must not: a way out other than the deed button deletes or changes
+anything, or closes the page or sheet below.
+
+#### RA3 – "Rückgängig" stays as it is
+Source: Decision A.
+| The deed today                     | After the deed button is tapped                                                     |
+| ---------------------------------- | ----------------------------------------------------------------------------------- |
+| shows a snackbar with "Rückgängig" | the same snackbar: same text, place, and time (4 s); "Rückgängig" restores as today |
+| shows no "Rückgängig"              | still none                                                                          |
+Must not: the question replaces the snackbar; the snackbar changes its look,
+place or time.
+
+#### RA4 – Leaving an editor with unsaved input asks first
+Source: Decision Eingabe; Funde (#1061, #1062); caller brief 2026-12-17
+("only when something differs from the state the editor opened with");
+proposal 2026-12-17 for the rows marked (E26, E27). Changed 2026-12-19:
+Decision Dialog (the question's look, its safe button and its ways out).
+Given: an editor of a site above, opened with the name field empty (a new
+item) or with the name "Müsli" (a saved item). "Opened with" is what the
+editor shows right after it opened, filled-in values included.
+| What I changed before leaving                                              | Leaving                     |
+| -------------------------------------------------------------------------- | --------------------------- |
+| nothing                                                                    | closes at once, no question |
+| typed "Kuchen" into the empty name                                         | asks                        |
+| typed "Kuchen", then deleted it again                                      | closes at once, no question |
+| typed only spaces into the empty name (E26)                                | closes at once, no question |
+| added only a photo                                                         | asks                        |
+| changed "Müsli" to "Müsli Nuss" in a saved item                            | asks                        |
+| changed only a choice the editor holds, e.g. the meal of a new entry (E27) | asks                        |
+Every way out of the editor counts: the X or close button, system back,
+and for a sheet also a tap on the scrim and dragging it down.
+Then (when it asks): the confirm dialog opens (C6) with one sentence of
+what is lost, the deed button "Verwerfen" (grey with red text, C8) and the
+safe button "Weiter bearbeiten" (C10); the title and the sentence of each
+editor stand in its feature criterion.
+| What I do on the question          | Expected                                                     |
+| ---------------------------------- | ------------------------------------------------------------ |
+| tap "Verwerfen"                    | the question and the editor close; nothing is saved          |
+| tap "Weiter bearbeiten"            | the question closes; the editor stays open with all my input |
+| tap the scrim, or system back      | the same as "Weiter bearbeiten" (C9)                         |
+And: saving closes the editor without a question, as today.
+Must not: typed input is lost without the question; an untouched editor
+asks; saving asks; an X on the question.
+Phone only: the Android back gesture from the screen edge (tests send
+system back).
+
+#### RA5 – Small removals inside an open editor do not ask
+Source: Session 2026-12-17 (E22).
+Given: an open editor or a running Kochmodus.
+When: I remove a chip with its X, a row of a draft, a photo of a draft,
+toggle the favourite, or remove a line or chip inside the running Kochmodus.
+Then: it acts at once, as today, without a question.
+And: leaving the editor afterwards asks by RA4 when the draft differs.
+
+#### RA6 – Places that ask today stay as they are
+Source: Session 2026-12-17 (E21). Changed 2026-12-19: Decision Dialog
+(the household questions "Mitglied entfernen?" and "<Name> zum Admin
+machen?" move to the confirm dialog, `lib/core/widgets/CRITERIA.md` U2).
+Changed 2026-12-20: user („später als issue“): the sites below stay in
+#1091 as they are; moving them to the confirm dialog is a later issue.
+Orchestrator decision 2026-12-20 (user may object): "Haushalt verlassen?"
+stays as it is, because it is a choice, not a yes-no question.
+These keep their question as it is today and get no second one: deleting
+the account; "Haushalt verlassen?"; "Beleg verwerfen"; deleting a progress
+photo; discarding a cooked meal; "Aussortieren" in the Vorrat; deleting a
+diary entry that took stock (its stock question, D2 in the next section);
+leaving the recipe editors (new and guided) with changes.
+Must not: one of them shows the confirm dialog in addition to its
+question, or loses its question.
+
+### Von der Session entschieden (Rückfrage vor Datenverlust)
+
+- E21 (RA6) Sites that ask today keep their question as it is (account
+  delete, household, "Beleg verwerfen", progress photo, cooked meal
+  discard, Vorrat "Aussortieren", diary entry with stock question, recipe
+  editors): session 2026-12-17; moving them to the choice sheet belongs in
+  other issues (Decision Scope of #1040 in `lib/core/widgets/CRITERIA.md`).
+  Changed 2026-12-19: the two household confirmations (remove a member,
+  make admin) move to the confirm dialog with everything else (Decision
+  Dialog, core U2). Changed 2026-12-20: the other sites stay as they are
+  in #1091 (user, „später als issue“); "Haushalt verlassen?" stays too
+  (orchestrator decision 2026-12-20, a choice, not a yes-no question).
+- E22 (RA5) Small draft-only removals inside an open editor (chip X, a row
+  of a draft, a photo of a draft, favourite toggle, Kochmodus in-run line
+  or chip remove) do not ask: session 2026-12-17.
+- E23 Guest „Abmelden“ without a question is a separate finding, not part
+  of this issue: session 2026-12-17.
+- E24 Nothing in `lib/features/scanner/` changes; the Belegzeile „Löschen“
+  stays out: session 2026-12-17; other branches own the scanner. The
+  product editor (product_search_hub K7) asks wherever it opens, also from
+  a receipt line.
+- E25 (RA2) Leaving the question keeps the page or sheet where the deed was
+  tapped open as it was (recipe page, plan details, entry details, meal
+  page, "Gewicht bearbeiten", the shopping details sheet), its input kept:
+  "nothing happens" means the user is back where they were. Since
+  2026-12-19 this holds for the safe button, the scrim and back (C9).
+- E26 (RA4) Only spaces typed into an empty field count as unchanged: a
+  saved name is trimmed, so nothing would be lost.
+- E27 (RA4) Any difference from the opened state asks, also a changed day or
+  meal of a new entry: the caller's rule "something differs"; one rule for
+  all editors.
+- E28 (diary D3, D4) "Zurücksetzen" asks only when an own setting is saved;
+  at the standard it acts without a question: nothing would be lost.
+- E29 The Vorrat add page ("Zum Vorrat hinzufügen") holds only the package
+  count (stepper), no typed input, so leaving it does not ask.
+- E30 Question titles name the item ("Linsensuppe entfernen?"); the deed
+  button (until 2026-12-19 the row) keeps today's button label; the sentence speaks as „wir“: Decision A and
+  the app voice; the l10n agent may polish.
+- E31 Editors ask "<Ding> verwerfen?" for a new item and "Änderungen
+  verwerfen?" for a saved one, with "… bleibt, wie er/sie/es war.":
+  "Produkt verwerfen?" on a saved product could read like deleting it.
+- E32 (kochmodus D1) The "Verwerfen" sentence says that what was put into
+  the Vorrat only for this cooking is deleted too: "Rückgängig" does not
+  bring it back (caller brief 2026-12-17), so the sentence must say it
+  first.
+- E33 (diary D1) "Aus Plan entfernen" on the error snackbar of a failed
+  eat (its meal is gone) asks too: it is the same deed as on the details
+  page.
+
+## Rückfrage vor Datenverlust (Issue: #1091)
+
+Sources:
+
+- **Decision A** (user, 2026-12-17, „a“): before any deed that takes away
+  saved data, the app asks with the choice sheet of #1040
+  (`lib/core/widgets/CRITERIA.md` C1–C5): the question as title, one red
+  row named after the deed with one sentence of what happens, no
+  „Abbrechen“; X, scrim and back: nothing happens. The „Rückgängig“
+  snackbar stays where it is today; the snackbar itself (look, place, 4 s)
+  does not change.
+- **Decision Eingabe** (user, 2026-12-17, „Ja, mit dazu“): X/Zurück in an
+  editor with typed, unsaved input also asks first, with the same sheet.
+- **Decision Dialog** (user, 2026-12-19; see the shared rule above): since
+  2026-12-19 the question is the confirm dialog (`lib/core/widgets/CRITERIA.md`
+  C6–C11): deed button left, grey with red text; safe button right,
+  „Behalten“ for a deed on saved data, „Weiter bearbeiten“ for leaving an
+  editor; no X; scrim and back act like the safe button.
+- **Funde**: #1061 („Aus Plan entfernen … löscht sofort“; „Schnelleintrag
+  mit Name und 100 kcal: X schließt ohne Rückfrage, die Eingabe ist
+  verloren“); phone tests and orchestrator tally (Tagebuch „Aus Plan
+  entfernen“ deletes at once; X/Zurück drops typed input in the
+  Schnelleintrag).
+- **Session 2026-12-17** and **proposal 2026-12-17**: the shared rule RA1–RA6
+  and the session decisions E21–E33 in the section „Rückfrage vor
+  Datenverlust (gemeinsame Regel)“ above; the user may object. Titles and sentences are proposals (E30, E31).
+
+#### D1 – "Aus Plan entfernen" asks first
+Source: Decision A; Funde (#1061); proposal 2026-12-17 for title and
+sentence (E30), for the page below (E25), and for the snackbar way in
+(E33). Changed 2026-12-19: Decision Dialog (confirm dialog, safe button
+"Behalten").
+Given: "Haferflocken" is planned for tomorrow's Frühstück.
+| Way in                                                                                   | Dialog title                            | Deed button           | Sentence                               | Safe button |
+| ---------------------------------------------------------------------------------------- | --------------------------------------- | --------------------- | -------------------------------------- | ----------- |
+| I open the plan's details and tap "Aus Plan entfernen"                                    | "Haferflocken aus dem Plan entfernen?"  | "Aus Plan entfernen"  | "Wir löschen den geplanten Eintrag."   | "Behalten"  |
+| eating the plan failed because its meal is gone, and I tap "Aus Plan entfernen" on that error snackbar | "Haferflocken aus dem Plan entfernen?" | "Aus Plan entfernen" | "Wir löschen den geplanten Eintrag." | "Behalten"  |
+
+Then, on the question:
+| What I do on the question          | Expected                                                                 |
+| ---------------------------------- | ------------------------------------------------------------------------ |
+| tap "Aus Plan entfernen"           | the plan is gone; "Plan gelöscht" with "Rückgängig" shows, as today       |
+| tap "Behalten", the scrim, or back | the plan stays; from the details, the details page stays open as it was |
+Must not: the plan is gone before the deed button is tapped; an X; a
+button "OK", "Ja" or "Abbrechen".
+
+#### D2 – "Eintrag entfernen" never deletes without a question
+Source: Decision A; session 2026-12-17 (E21: the stock question stays as
+it is); proposal 2026-12-17 for title and sentence (E30), and for the page
+below (E25). Changed 2026-12-19: Decision Dialog (confirm dialog, safe
+button "Behalten"; the stock question stays as it is, RA6).
+Rule: tapping the trash "Eintrag entfernen" on an entry's details page
+first shows a question. An entry that took stock from the Vorrat shows
+today's stock question (whether the stock goes back into the Vorrat, or,
+when its Vorrat item is gone, whether to remove it without it), as today;
+every other entry shows the confirm dialog "<name> entfernen?" with the
+sentence "Wir löschen den Eintrag aus dem Tagebuch.", the deed button
+"Eintrag entfernen" and the safe button "Behalten".
+One row per way an entry comes into the diary:
+| How the entry came into the diary                                                         | Tapping "Eintrag entfernen" shows                                       |
+| ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Schnelleintrag "Kuchen", 300 kcal                                                         | the confirm dialog "Kuchen entfernen?"                                  |
+| a product from the search, eaten straight into the diary                                  | the confirm dialog, with its name                                       |
+| a KI estimate, eaten straight into the diary                                              | the confirm dialog, with its name                                       |
+| a KI scan that goes into the Vorrat and is eaten up in the same step                      | the stock question when it shows one today, else the confirm dialog     |
+| eaten from the Vorrat ("Milch", 200 ml)                                                   | today's stock question, no confirm dialog                               |
+| eaten from the Vorrat, and the Vorrat item is gone since                                  | today's question about removing it without its Vorrat item, no confirm dialog |
+| portions of a prepared meal of the Vorrat, also one cooked in the Kochmodus               | today's stock question, no confirm dialog                               |
+| a combined meal or several-food entry that took from the Vorrat                           | today's stock question, no confirm dialog                               |
+| a several-food entry that took nothing from the Vorrat                                    | the confirm dialog, with its name                                       |
+| a plan eaten as planned that took stock from the Vorrat                                   | today's stock question, no confirm dialog                               |
+| a plan eaten as planned that took nothing from the Vorrat                                 | the confirm dialog, with its name                                       |
+| made with "Nochmal" on another entry's details page                                       | the stock question when it took stock from the Vorrat, else the confirm dialog |
+Then, on the confirm dialog:
+| What I do on the confirm dialog    | Expected                                                                       |
+| ---------------------------------- | ------------------------------------------------------------------------------ |
+| tap "Eintrag entfernen"            | the entry is gone, the page closes; "Eintrag entfernt" with "Rückgängig", as today |
+| tap "Behalten", the scrim, or back | the entry stays; its details page stays open as it was                         |
+Must not: an entry is deleted without any question; the stock question and
+the confirm dialog both show for one tap; an X; a button "OK", "Ja" or
+"Abbrechen".
+And: when the Vorrat item vanishes while the stock question runs, the
+follow-up question of today stays as it is.
+
+#### D3 – Tiles "Zurücksetzen" asks first
+Source: Decision A; proposal 2026-12-17 for title and sentence (E30), and
+for the standard layout (E28). Changed 2026-12-19: Decision Dialog
+(confirm dialog, safe button "Behalten").
+Given: I edit the diary tiles and my own layout is saved, e.g. the steps
+tile is added.
+When: I tap "Zurücksetzen".
+Then: the confirm dialog "Kachel-Anordnung zurücksetzen?" opens with the
+sentence "Wir löschen deine Anordnung und zeigen die Kacheln wie am
+Anfang.", the deed button "Zurücksetzen" and the safe button "Behalten".
+| What I do on the question          | Expected                                                    |
+| ---------------------------------- | ----------------------------------------------------------- |
+| tap "Zurücksetzen"                 | the tiles stand as at the start (T1), as "Zurücksetzen" does today |
+| tap "Behalten", the scrim, or back | my layout stays; edit mode stays open                        |
+And: when no own layout is saved, "Zurücksetzen" acts without a question
+(E28).
+Must not: my layout is gone before the deed button is tapped; an X; a
+button "OK", "Ja" or "Abbrechen".
+
+#### D4 – Meal shares and times "Zurücksetzen" asks first
+Source: Decision A; proposal 2026-12-17 for title and sentence (E30), and
+for the standard values (E28). Changed 2026-12-19: Decision Dialog
+(confirm dialog, safe button "Behalten").
+Given: in the editor of the meal shares and times (budget card menu) my own
+shares or times are saved, e.g. Frühstück by 7:00.
+When: I tap "Zurücksetzen".
+Then: the confirm dialog "Mahlzeiten zurücksetzen?" opens with the sentence
+"Wir setzen Anteile und Uhrzeiten aller Mahlzeiten auf den Standard
+zurück.", the deed button "Zurücksetzen" and the safe button "Behalten".
+| What I do on the question          | Expected                                                        |
+| ---------------------------------- | --------------------------------------------------------------- |
+| tap "Zurücksetzen"                 | shares and times are the standard (times as in P9)              |
+| tap "Behalten", the scrim, or back | my shares and times stay; the editor stays open                 |
+And: when shares and times already are the standard, "Zurücksetzen" acts
+without a question (E28).
+Must not: my shares or times are gone before the deed button is tapped; an
+X; a button "OK", "Ja" or "Abbrechen".
+
+#### D5 – Leaving the Schnelleintrag with input asks first
+Source: Decision Eingabe; Funde (#1061); RA4; proposal 2026-12-17 for
+title and sentence (E31), and for day and meal (E27). Changed 2026-12-19:
+Decision Dialog (confirm dialog, safe button "Weiter bearbeiten").
+Given: I open the Schnelleintrag for today's Mittagessen.
+| What I did before X or system back              | Leaving                      |
+| ----------------------------------------------- | ---------------------------- |
+| nothing                                         | the page closes, no question |
+| name "Kuchen" and 100 kcal                      | asks                         |
+| only 100 kcal                                   | asks                         |
+| typed "Kuchen", then deleted it again           | the page closes, no question |
+| only changed the meal to Abendessen             | asks                         |
+Then (when it asks): the confirm dialog "Schnelleintrag verwerfen?" with
+the sentence "Wir speichern den Eintrag nicht.", the deed button
+"Verwerfen" and the safe button "Weiter bearbeiten".
+| What I do on the question                   | Expected                                             |
+| ------------------------------------------- | ---------------------------------------------------- |
+| tap "Verwerfen"                             | the page closes, nothing is saved                    |
+| tap "Weiter bearbeiten", the scrim, or back | the page stays open with "Kuchen" and 100 kcal       |
+And: saving or planning closes the page without a question, as today.
+Must not: "Kuchen" and 100 kcal are lost without the question; an X on the
+question; a button "OK", "Ja" or "Abbrechen".
+Phone only: the Android back gesture from the screen edge (tests send
+system back).
+And: the KI hint "Lieber mit KI schätzen" also leaves the page; it never
+asks, see D7.
+
+#### D7 – The KI hint takes the typed name along
+Source: user 2026-12-17, „Zur KI mitnehmen“; proposal 2026-12-17 for the
+name going into "Beschreibung" (the search already hands its text to the
+KI page this way), user may object.
+Given: I open the Schnelleintrag for today's Mittagessen; a macro is still
+empty, so the hint "Lieber mit KI schätzen" shows.
+When: I tap "Lieber mit KI schätzen".
+| What I typed before                         | The KI page "Was isst du?" opens with             |
+| ------------------------------------------- | ------------------------------------------------- |
+| name "Kuchen" and 100 kcal                  | "Kuchen" in "Beschreibung"                        |
+| name "Kuchen" only                          | "Kuchen" in "Beschreibung"                        |
+| name "  Kuchen  " (spaces around it)        | "Kuchen" in "Beschreibung"                        |
+| only 100 kcal                               | "Beschreibung" empty                              |
+| nothing                                     | "Beschreibung" empty                              |
+| only changed the meal to Abendessen         | "Beschreibung" empty; the food goes to Abendessen |
+Then: the food from the KI page goes to the day and meal I had picked on
+the Schnelleintrag, as today.
+Must not: the question "Schnelleintrag verwerfen?" (D5) shows on this way;
+"Kuchen" is lost on the way to the KI page.
+And (source: user 2026-12-17, „Nein, wegfallen“): typed kcal and macros
+do not go along; only the name does. With "Kuchen", 100 kcal and 20 g
+Fett, "Beschreibung" holds "Kuchen" only, with no "100" and no "kcal".
+
+#### D6 – Leaving the entry details with a changed amount asks first
+Source: Decision Eingabe; RA4; proposal 2026-12-17 for title and
+sentence (E31). Changed 2026-12-19: Decision Dialog (confirm dialog, safe
+button "Weiter bearbeiten").
+Given: the entry "Haferflocken", 50 g; I open its details.
+| What I did before X or system back                               | Leaving                      |
+| ---------------------------------------------------------------- | ---------------------------- |
+| nothing                                                          | the page closes, no question |
+| changed the amount to 80 g, not saved                            | asks                         |
+| changed it to 80 g, then back to 50 g                            | the page closes, no question |
+| cleared the amount field                                         | asks                         |
+| moved it to Abendessen (saved at once, as today), amount unchanged | the page closes, no question |
+Then (when it asks): the confirm dialog "Änderungen verwerfen?" with the
+sentence "Der Eintrag bleibt, wie er war.", the deed button "Verwerfen"
+and the safe button "Weiter bearbeiten".
+| What I do on the question                   | Expected                                          |
+| ------------------------------------------- | ------------------------------------------------- |
+| tap "Verwerfen"                             | the page closes; the entry keeps 50 g             |
+| tap "Weiter bearbeiten", the scrim, or back | the page stays open with 80 g in the field        |
+And: saving the amount closes the page without a question, as today.
+Must not: 80 g is lost without the question; an X on the question; a
+button "OK", "Ja" or "Abbrechen".
+
+Open questions for the user (Rückfrage vor Datenverlust):
+
+None open. (The question of 2026-12-19 about the RA6 sites was answered
+2026-12-20: „später als issue“, see RA6.)

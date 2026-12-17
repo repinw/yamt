@@ -281,3 +281,81 @@ size from one photo end up with the image of the other.
 Must not: the arriving photo vanishes without a word.
 
 K6 (Look): The AI action under the search field reads "Mit KI schätzen" (not "KI"). Source: User 2026-12-17, "passt so".
+
+## Rückfrage vor Datenverlust (Issue: #1091)
+
+Sources:
+
+- **Decision Eingabe** (user, 2026-12-17, „Ja, mit dazu“): X/Zurück in an
+  editor with typed, unsaved input asks first, with the choice sheet of
+  #1040 (`lib/core/widgets/CRITERIA.md` C1–C5): the question as title, one
+  red row named after the deed with one sentence of what happens, no
+  „Abbrechen“; X, scrim and back: nothing happens (Decision A, user,
+  2026-12-17, „a“).
+- **Decision Dialog** (user, 2026-12-19; see the shared rule in the diary
+  file): since 2026-12-19 the question is the confirm dialog
+  (`lib/core/widgets/CRITERIA.md` C6–C11), a dialog in the middle with the
+  deed button „Verwerfen“ on the left (grey, red text) and the safe button
+  „Weiter bearbeiten“ on the right; no X; scrim and back act like „Weiter
+  bearbeiten“.
+- **Funde**: #1062 („Zurück und X schließen den Editor ohne Rückfrage,
+  obwohl Name, Fotos und Nährwerte ausgefüllt sind“; „Produkt erstellen:
+  Zurück schließt das ausgefüllte Formular ohne Nachfrage“); orchestrator
+  tally (X/Zurück drops typed input in the Produkteditor, 2 mentions).
+- **Session 2026-12-17** and **proposal 2026-12-17**: the shared rule RA1–RA6
+  and the session decisions E21–E33 in `lib/features/diary/CRITERIA.md`
+  (section „Rückfrage vor Datenverlust (gemeinsame Regel)“); titles and sentences are proposals (E31); the user may object.
+
+### K7 – Leaving the product editor with input asks first
+Source: Decision Eingabe; Funde (#1062); diary RA4; proposal 2026-12-17 for
+titles and sentences (E31). Changed 2026-12-19: Decision Dialog (confirm
+dialog, deed button "Verwerfen", safe button "Weiter bearbeiten").
+| Editor                                                         | What I did before X or system back                         | Leaving                                                                                                       |
+| -------------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| "Produkt erstellen" from the search                            | nothing                                                    | the editor closes, no question                                                                                |
+| "Produkt erstellen" from the search                            | name "Dinkelbrot", 240 kcal per 100 g                      | asks: "Produkt verwerfen?", deed button "Verwerfen", sentence "Wir speichern das Produkt nicht."              |
+| "Produkt erstellen" from the search                            | only a photo of the front                                  | asks, the same                                                                                                |
+| "Produkt erstellen" from the search                            | only a scanned barcode                                     | asks, the same                                                                                                |
+| "Produkt erstellen" from the search                            | typed "Dinkelbrot", then deleted it again                  | the editor closes, no question                                                                                |
+| opened filled in: with the typed search text "Dinkelbrot", after an unknown barcode, from a recent item, or from a receipt line | nothing                    | the editor closes, no question                                                                                |
+| opened filled in, as in the row above                          | kcal changed                                               | asks: "Produkt verwerfen?", as for a new product                                                              |
+| the editor of the saved Vorrat item "Dinkelbrot"               | nothing                                                    | the editor closes, no question                                                                                |
+| the editor of the saved Vorrat item "Dinkelbrot"               | kcal changed from 240 to 250                               | asks: "Änderungen verwerfen?", deed button "Verwerfen", sentence "Das Produkt bleibt, wie es war."            |
+
+| What I do on the question                   | Expected                                                          |
+| ------------------------------------------- | ----------------------------------------------------------------- |
+| tap "Verwerfen"                             | the editor closes; nothing is saved                               |
+| tap "Weiter bearbeiten", the scrim, or back | the editor stays open with name, photos and nutrition values as I left them |
+And: "what it opened with" is what the editor shows right after it opened,
+filled-in values included.
+And: the editor asks wherever it opens, also from a receipt line; nothing
+of the receipt pages themselves changes (E24).
+And: saving, and "Fertig" on an unchanged saved item, close the editor
+without a question, as today.
+Must not: name, photos or nutrition values are lost without the question;
+an X on the question; a button "OK", "Ja" or "Abbrechen".
+
+### K8 – Leaving the KI search with photos or text asks first
+Source: Decision Eingabe; diary RA4; proposal 2026-12-17 for title and
+sentence (E31). Changed 2026-12-19: Decision Dialog (confirm dialog, safe
+button "Weiter bearbeiten").
+Given: I open "KI" from the search.
+| What I did before X or system back                                   | Leaving                        |
+| -------------------------------------------------------------------- | ------------------------------ |
+| nothing                                                              | the page closes, no question   |
+| took one photo                                                       | asks                           |
+| typed "Teller Nudeln mit Pesto"                                      | asks                           |
+| tapped the chip "Große Portion" only                                 | asks                           |
+| typed "Teller", then deleted it again                                | the page closes, no question   |
+| opened it to estimate a saved KI food again, with its text and photos, and changed nothing | the page closes, no question |
+| opened it with the search text "Nudeln" as description, and changed nothing | the page closes, no question |
+Then (when it asks): the confirm dialog "KI-Suche verwerfen?" with the
+sentence "Wir speichern deine Fotos und deine Beschreibung nicht.", the
+deed button "Verwerfen" and the safe button "Weiter bearbeiten".
+| What I do on the question                   | Expected                                                   |
+| ------------------------------------------- | ---------------------------------------------------------- |
+| tap "Verwerfen"                             | the page closes; nothing is sent to the KI or saved        |
+| tap "Weiter bearbeiten", the scrim, or back | the page stays open with my photos and text                |
+And: the button that starts the estimate never asks; it works as today.
+Must not: my photos or text are lost without the question; an X on the
+question; a button "OK", "Ja" or "Abbrechen".

@@ -1104,3 +1104,70 @@ Decided after review (session decision 2026-12-19, confirmed by the orchestrator
 - Not covered: when I pick a later day on the eat page, the pill text itself changes; then the top row may change its height once. No space is kept for a hidden "Planen" there.
 - At text size 1.0 the top row stays one row when "Planen" goes away.
 Note for building: the look baseline count of the day and meal pill for "look-name-ellipsis" goes down from 1 to 0 (the entry goes).
+
+## Rückfrage vor Datenverlust (Issue: #1091)
+
+Sources: **Decision A** (user, 2026-12-17, „a“): before any deed that takes
+away saved data, the app asks with the choice sheet of #1040
+(`lib/core/widgets/CRITERIA.md` C1–C5): the question as title, one red row
+named after the deed with one sentence of what happens, no „Abbrechen“;
+X, scrim and back: nothing happens. The „Rückgängig“ snackbar stays where it
+is today, unchanged. **Decision Eingabe** (user, 2026-12-17, „Ja, mit
+dazu“): X/Zurück in an editor with typed, unsaved input also asks first,
+with the same sheet. **Decision Dialog** (user, 2026-12-19; see the shared
+rule in the diary file): since 2026-12-19 the question is the confirm
+dialog (`lib/core/widgets/CRITERIA.md` C6–C11), a dialog in the middle
+with the deed button on the left (grey, red text) and the safe button on
+the right: „Behalten“ for „Auflösen“, „Weiter bearbeiten“ when leaving the
+editor; no X; scrim and back act like the safe button. **Funde**: #1062
+(„Auflösen löst die Mahlzeit sofort
+auf, ohne Rückfrage“); phone tests and orchestrator tally (prepared meal
+„Auflösen“ at once, 2×). **Session 2026-12-17**: "Aussortieren" keeps its
+question as today (E21); the x of an ingredient inside the meal editor does
+not ask (E22); the Vorrat add page "Zum Vorrat hinzufügen" holds no typed
+input and does not ask (E29). The shared rule is RA1–RA6 in
+`lib/features/diary/CRITERIA.md` (section „Rückfrage vor Datenverlust
+(gemeinsame Regel)“), the session decisions E21–E33 there. Titles
+and sentences are a proposal of 2026-12-17 (E30, E31); the user may object.
+
+### K60 – "Auflösen" asks before a meal goes back into its ingredients
+Source: Decision A; Funde (#1062); proposal 2026-12-17 for title and
+sentence (E30), and for the page below (E25). Changed 2026-12-19: Decision
+Dialog (confirm dialog, safe button "Behalten").
+Given: the Vorrat holds the meal "Linsensuppe" with 4 portions, made of
+"Linsen" and "Karotten"; I open its page.
+When: I tap "Auflösen" in the card "Mahlzeit".
+Then: the confirm dialog "Linsensuppe auflösen?" opens with the sentence
+"Wir legen die übrigen Zutaten zurück in den Vorrat und löschen die
+Mahlzeit.", the deed button "Auflösen" and the safe button "Behalten".
+| What I do on the question          | Expected                                                                      |
+| ---------------------------------- | ----------------------------------------------------------------------------- |
+| tap "Auflösen"                     | the meal is gone, its remaining ingredients are back in the Vorrat, as today  |
+| tap "Behalten", the scrim, or back | "Linsensuppe" stays with 4 portions; "Linsen" and "Karotten" stay as they were; the meal's page stays open |
+And: no "Rückgängig" shows after "Auflösen", as today (diary RA3).
+Must not: the meal is gone before the deed button is tapped; an X; a
+button "OK", "Ja" or "Abbrechen".
+
+### K61 – Leaving the meal editor with changes asks first
+Source: Decision Eingabe; diary RA4, RA5; proposal 2026-12-17 for title and
+sentence (E31). Changed 2026-12-19: Decision Dialog (confirm dialog, safe
+button "Weiter bearbeiten").
+Given: the meal "Linsensuppe" with 4 portions and 200 g "Linsen"; I open
+its editor with "Bearbeiten".
+| What I did before X or system back                                   | Leaving                        |
+| -------------------------------------------------------------------- | ------------------------------ |
+| nothing                                                              | the editor closes, no question |
+| renamed it "Linsensuppe scharf"                                      | asks                           |
+| moved "Linsen" to 250 g                                              | asks                           |
+| tapped the x of "Karotten" (no question at the x)                    | asks                           |
+| moved "Linsen" to 250 g, then back to 200 g                          | the editor closes, no question |
+Then (when it asks): the confirm dialog "Änderungen verwerfen?" with the
+sentence "Die Mahlzeit bleibt, wie sie war.", the deed button "Verwerfen"
+and the safe button "Weiter bearbeiten".
+| What I do on the question                   | Expected                                                          |
+| ------------------------------------------- | ----------------------------------------------------------------- |
+| tap "Verwerfen"                             | the editor closes; the meal and the Vorrat stay as before         |
+| tap "Weiter bearbeiten", the scrim, or back | the editor stays open with my changes                             |
+And: saving closes the editor without a question, as today (K19).
+Must not: my changes are lost without the question; the x of an ingredient
+asks; an X on the question; a button "OK", "Ja" or "Abbrechen".
