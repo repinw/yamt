@@ -95,6 +95,10 @@ class ShoppingListEntryTile extends ConsumerWidget {
       item,
       now: ref.watch(clockProvider)(),
     );
+    final noteStyle = theme.textTheme.labelSmall?.copyWith(
+      color: colors.onSurfaceVariant,
+    );
+    final noteLine = reason ?? note;
     final outlined = !placement.isAssigned && !item.isDone;
     return Semantics(
       button: true,
@@ -145,21 +149,22 @@ class ShoppingListEntryTile extends ConsumerWidget {
                           const SizedBox(height: AppSpacing.xs),
                           Text(
                             item.name,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
                             textAlign: TextAlign.center,
                             style: theme.textTheme.labelLarge,
                           ),
-                          for (final line in [brand, reason ?? note])
-                            if (line.isNotEmpty)
-                              Text(
-                                line,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.labelSmall?.copyWith(
-                                  color: colors.onSurfaceVariant,
-                                ),
-                              ),
+                          if (brand.isNotEmpty)
+                            Text(
+                              brand,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: noteStyle,
+                            ),
+                          if (noteLine.isNotEmpty)
+                            Text(
+                              noteLine,
+                              textAlign: TextAlign.center,
+                              style: noteStyle,
+                            ),
                         ],
                       ),
                     ),

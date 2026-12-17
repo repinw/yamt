@@ -2,6 +2,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/domain/local_day_window.dart';
 import 'package:yamt/core/l10n/meal_type_l10n.dart';
+import 'package:yamt/core/utils/no_break_space.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_planned_meal.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -23,8 +24,10 @@ String shoppingPlannedForText(
       !day.isBefore(today) &&
       day.isBefore(DateTime(today.year, today.month, today.day + 7));
   return l10n.shoppingListPlannedFor(
-    (inComingWeek ? DateFormat.E(localeName) : DateFormat.MMMd(localeName))
-        .format(day),
+    keepTogether(
+      (inComingWeek ? DateFormat.E(localeName) : DateFormat.MMMd(localeName))
+          .format(day),
+    ),
     plan.mealType.localizedName(l10n),
   );
 }
@@ -37,8 +40,9 @@ String shoppingEntryNoteText(
   required DateTime now,
 }) {
   final plan = item.plannedFor;
+  final note = item.note;
   return [
-    ?item.note,
+    if (note != null) keepNumbersWithUnits(note),
     if (plan != null) shoppingPlannedForText(context, plan, now: now),
   ].join(AppLocalizations.of(context)!.shoppingDetailSeparator);
 }
