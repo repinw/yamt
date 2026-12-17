@@ -416,6 +416,24 @@ abstract class AppLocalizations {
   /// **'Save changes'**
   String get productEditorSaveChangesAction;
 
+  /// Title of the question before a new product with unsaved input is discarded.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard the product?'**
+  String get productEditorDiscardNewQuestion;
+
+  /// Body of the question before a new product is discarded.
+  ///
+  /// In en, this message translates to:
+  /// **'We do not save the product.'**
+  String get productEditorDiscardNewConsequence;
+
+  /// Body of the question before the product editor is left with unsaved changes.
+  ///
+  /// In en, this message translates to:
+  /// **'The product stays as it was.'**
+  String get productEditorDiscardChangesConsequence;
+
   /// No description provided for @productEditorDoneAction.
   ///
   /// In en, this message translates to:
@@ -2332,6 +2350,12 @@ abstract class AppLocalizations {
   /// **'Prepared meals'**
   String get preparedMealSectionTitle;
 
+  /// Body of the question before the prepared meal editor is left with unsaved changes.
+  ///
+  /// In en, this message translates to:
+  /// **'The meal stays as it was.'**
+  String get preparedMealEditDiscardConsequence;
+
   /// No description provided for @preparedMealEditLockedHint.
   ///
   /// In en, this message translates to:
@@ -2559,6 +2583,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{remaining}/{total} portions'**
   String preparedMealPortionsRemaining(String remaining, int total);
+
+  /// Title of the question before a prepared meal is broken up. name is the meal name.
+  ///
+  /// In en, this message translates to:
+  /// **'Break up {name}?'**
+  String preparedMealUnbundleQuestion(String name);
+
+  /// Body of the question before a prepared meal is broken up.
+  ///
+  /// In en, this message translates to:
+  /// **'We put the remaining ingredients back into the Vorrat and delete the meal.'**
+  String get preparedMealUnbundleConsequence;
 
   /// No description provided for @preparedMealUnbundleAction.
   ///
@@ -2955,6 +2991,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Please enter a weight greater than 0.'**
   String get kitchenUtensilInvalidWeight;
+
+  /// Title of the question before a kitchen utensil is deleted. name is the utensil name.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String kitchenUtensilDeleteQuestion(String name);
+
+  /// Body of the question before a kitchen utensil is deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'We delete the utensil.'**
+  String get kitchenUtensilDeleteConsequence;
+
+  /// Title of the question before a new kitchen utensil with unsaved input is discarded.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard the utensil?'**
+  String get kitchenUtensilDiscardNewQuestion;
+
+  /// Body of the question before a new kitchen utensil is discarded.
+  ///
+  /// In en, this message translates to:
+  /// **'We do not save the utensil.'**
+  String get kitchenUtensilDiscardNewConsequence;
+
+  /// Body of the question before a kitchen utensil editor is left with unsaved changes.
+  ///
+  /// In en, this message translates to:
+  /// **'The utensil stays as it was.'**
+  String get kitchenUtensilDiscardChangesConsequence;
 
   /// No description provided for @kitchenUtensilIdentityRequired.
   ///
@@ -3585,6 +3651,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back onto the list'**
   String get shoppingListPutBackAction;
+
+  /// Title of the question before an item is taken off the shopping list. name is the item name.
+  ///
+  /// In en, this message translates to:
+  /// **'Take {name} off the list?'**
+  String shoppingListRemoveQuestion(String name);
+
+  /// Body of the question before an item is taken off the shopping list.
+  ///
+  /// In en, this message translates to:
+  /// **'We delete the entry from the shopping list.'**
+  String get shoppingListRemoveConsequence;
 
   /// No description provided for @shoppingListRemoveFromListAction.
   ///
@@ -4594,6 +4672,18 @@ abstract class AppLocalizations {
   /// **'Delete from diary'**
   String get caloriesDeleteDiaryOnlyConfirmAction;
 
+  /// Title of the question before a diary entry is removed. name is the food name.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}?'**
+  String caloriesRemoveEntryQuestion(String name);
+
+  /// Body of the question before a diary entry is removed.
+  ///
+  /// In en, this message translates to:
+  /// **'We delete the entry from the diary.'**
+  String get caloriesRemoveEntryConsequence;
+
   /// No description provided for @caloriesDeleteFailed.
   ///
   /// In en, this message translates to:
@@ -4695,6 +4785,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Logged again. Your inventory ran out, so it is empty now.'**
   String get caloriesEatAgainMissedStockMessage;
+
+  /// Body of the question before a diary entry editor is left with unsaved changes.
+  ///
+  /// In en, this message translates to:
+  /// **'The entry stays as it was.'**
+  String get diaryEntryDiscardConsequence;
 
   /// No description provided for @diaryEntryAgainAction.
   ///
@@ -5038,6 +5134,18 @@ abstract class AppLocalizations {
   /// **'Missing macros count as 0 g. The AI estimate is more precise.'**
   String get diaryQuickEntryAiHint;
 
+  /// Title of the question before a quick diary entry with unsaved input is discarded.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard the quick entry?'**
+  String get diaryQuickEntryDiscardQuestion;
+
+  /// Body of the question before a quick diary entry is discarded.
+  ///
+  /// In en, this message translates to:
+  /// **'We do not save the entry.'**
+  String get diaryQuickEntryDiscardConsequence;
+
   /// No description provided for @diaryQuickEntryAiAction.
   ///
   /// In en, this message translates to:
@@ -5212,6 +5320,18 @@ abstract class AppLocalizations {
   /// **'Plan could not be logged'**
   String get diaryPlanAcceptFailed;
 
+  /// Title of the question before a planned diary entry is removed from the plan. name is the food name.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} from the plan?'**
+  String diaryPlanRemoveQuestion(String name);
+
+  /// Body of the question before a planned diary entry is removed from the plan.
+  ///
+  /// In en, this message translates to:
+  /// **'We delete the planned entry.'**
+  String get diaryPlanRemoveConsequence;
+
   /// No description provided for @diaryPlanRemoveAction.
   ///
   /// In en, this message translates to:
@@ -5373,6 +5493,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'F'**
   String get diaryDashboardMacroFatShort;
+
+  /// Title of the question before the diary dashboard tile layout is reset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset the tile layout?'**
+  String get diaryDashboardResetQuestion;
+
+  /// Body of the question before the diary dashboard tile layout is reset.
+  ///
+  /// In en, this message translates to:
+  /// **'We delete your layout and show the tiles as at the start.'**
+  String get diaryDashboardResetConsequence;
 
   /// No description provided for @diaryDashboardReset.
   ///
@@ -7741,6 +7873,18 @@ abstract class AppLocalizations {
   /// **'Undo'**
   String get commonUndoAction;
 
+  /// Button that discards unsaved input in a discard question. Shared by all features.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get commonDiscardAction;
+
+  /// Title of the question before leaving an editor with unsaved changes. Shared by all features.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes?'**
+  String get commonDiscardChangesQuestion;
+
   /// No description provided for @commonUndoFailed.
   ///
   /// In en, this message translates to:
@@ -9421,6 +9565,18 @@ abstract class AppLocalizations {
   /// **'The photo could not be saved. The food is saved without an image.'**
   String get foodEstimatePhotoNotSaved;
 
+  /// Title of the question before the AI food search with its photos and description is discarded.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard the AI search?'**
+  String get foodEstimateDiscardQuestion;
+
+  /// Body of the question before the AI food search is discarded.
+  ///
+  /// In en, this message translates to:
+  /// **'We do not save your photos and your description.'**
+  String get foodEstimateDiscardConsequence;
+
   /// No description provided for @foodEstimateRemovePhoto.
   ///
   /// In en, this message translates to:
@@ -10296,6 +10452,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} removed'**
   String cookbookRemovedMessage(String name);
+
+  /// Title of the question before a recipe or template is removed from the cookbook. name is its name.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}?'**
+  String cookbookRemoveQuestion(String name);
+
+  /// Body of the question before a recipe is removed from the cookbook.
+  ///
+  /// In en, this message translates to:
+  /// **'We delete the recipe from the cookbook.'**
+  String get cookbookRemoveRecipeConsequence;
+
+  /// Body of the question before a template is removed from the cookbook.
+  ///
+  /// In en, this message translates to:
+  /// **'We delete the template from the cookbook.'**
+  String get cookbookRemoveTemplateConsequence;
 
   /// No description provided for @cookbookRemoveFailed.
   ///
@@ -11515,6 +11689,24 @@ abstract class AppLocalizations {
   /// **'Saved to Health on another device. You can change it only there.'**
   String get progressWeighingOtherDevice;
 
+  /// Title of the question before a weight entry is deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the weight?'**
+  String get progressWeighingDeleteQuestion;
+
+  /// Body of the question before a weight entry is deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'We delete this weight.'**
+  String get progressWeighingDeleteConsequence;
+
+  /// Body of the question before the weight edit sheet is left with unsaved changes.
+  ///
+  /// In en, this message translates to:
+  /// **'The weight stays as it was.'**
+  String get progressWeighingDiscardConsequence;
+
   /// Error shown when deleting a weight fails.
   ///
   /// In en, this message translates to:
@@ -11802,6 +11994,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{percent} % · {kcal} kcal'**
   String diaryMealSharesPart(String percent, String kcal);
+
+  /// Title of the question before the meal shares and times of the diary are reset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset the meals?'**
+  String get diaryMealSharesResetQuestion;
+
+  /// Body of the question before the meal shares and times are reset to the standard.
+  ///
+  /// In en, this message translates to:
+  /// **'We set the shares and times of all meals back to the standard.'**
+  String get diaryMealSharesResetConsequence;
 
   /// Button in the budget card menu that goes back to the standard split of the day over the meals and the standard meal times.
   ///
@@ -13270,6 +13474,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'We could not put the meal into the stock. Check the lines and try again.'**
   String get kochmodusFinishFailed;
+
+  /// Title of the question before a cooking run in cooking mode is discarded.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard this cooking?'**
+  String get kochmodusDiscardQuestion;
+
+  /// Body of the question before a cooking run is discarded. Also deletes foods that were put into the stock only for it.
+  ///
+  /// In en, this message translates to:
+  /// **'We delete this cooking; whatever you put into the Vorrat only for it, we delete too.'**
+  String get kochmodusDiscardConsequence;
 
   /// Cooking mode: snack bar with undo after Verwerfen
   ///

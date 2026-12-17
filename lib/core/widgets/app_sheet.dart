@@ -101,10 +101,7 @@ class AppSheet extends StatelessWidget {
               const _Handle(),
               _Header(title: title),
               if (compact)
-                Padding(
-                  padding: _contentPadding,
-                  child: child,
-                )
+                Padding(padding: _contentPadding, child: child)
               else
                 Flexible(
                   child: SingleChildScrollView(
@@ -205,7 +202,7 @@ class _Header extends StatelessWidget {
               Icons.close_rounded,
               semanticLabel: MaterialLocalizations.of(context).closeButtonLabel,
             ),
-            onPressed: () => Navigator.of(context).pop(),
+            onPressed: () => Navigator.of(context).maybePop(),
           ),
         ],
       ),

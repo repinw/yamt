@@ -56,6 +56,9 @@
   "productEditorCreateAction": "Erstellen",
   "productEditorSaveAction": "Speichern",
   "productEditorSaveChangesAction": "Änderungen speichern",
+  "productEditorDiscardNewQuestion": "Produkt verwerfen?",
+  "productEditorDiscardNewConsequence": "Wir speichern das Produkt nicht.",
+  "productEditorDiscardChangesConsequence": "Das Produkt bleibt, wie es war.",
   "productEditorDoneAction": "Fertig",
   "productEditorFrontPhotoHint": "Name, Marke, Packung",
   "productEditorNutritionTablePhoto": "Nährwerttabelle",
@@ -755,6 +758,7 @@
   "inventoryLoadFailed": "Vorratsartikel konnten nicht geladen werden.",
   "inventoryRetryAction": "Erneut versuchen",
   "preparedMealSectionTitle": "Mahlzeiten",
+  "preparedMealEditDiscardConsequence": "Die Mahlzeit bleibt, wie sie war.",
   "preparedMealEditLockedHint": "Von dieser Mahlzeit wurde schon gegessen. Zutaten und Portionen bleiben daher fest; Name und Bild kannst du ändern.",
   "preparedMealNameLabel": "Mahlzeitname",
   "preparedMealClearNameAction": "Namen leeren",
@@ -824,6 +828,15 @@
       }
     }
   },
+  "preparedMealUnbundleQuestion": "{name} auflösen?",
+  "@preparedMealUnbundleQuestion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "preparedMealUnbundleConsequence": "Wir legen die übrigen Zutaten zurück in den Vorrat und löschen die Mahlzeit.",
   "preparedMealUnbundleAction": "Auflösen",
   "preparedMealWeightAction": "Gewicht ändern",
   "preparedMealWeightWholeHint": "Wieg das ganze Gericht, am besten abgekühlt. Gramm pro Portion und je 100 g rechnen sich daraus neu.",
@@ -914,6 +927,18 @@
   "kitchenUtensilSaveFailed": "Utensil konnte nicht gespeichert werden.",
   "kitchenUtensilDeleteFailed": "Utensil konnte nicht gelöscht werden.",
   "kitchenUtensilInvalidWeight": "Bitte gib ein Gewicht größer als 0 ein.",
+  "kitchenUtensilDeleteQuestion": "{name} löschen?",
+  "@kitchenUtensilDeleteQuestion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "kitchenUtensilDeleteConsequence": "Wir löschen das Utensil.",
+  "kitchenUtensilDiscardNewQuestion": "Utensil verwerfen?",
+  "kitchenUtensilDiscardNewConsequence": "Wir speichern das Utensil nicht.",
+  "kitchenUtensilDiscardChangesConsequence": "Das Utensil bleibt, wie es war.",
   "kitchenUtensilIdentityRequired": "Füge einen Namen oder ein Foto hinzu.",
   "preparedMealTemplateImportReviewTitle": "Rezept prüfen",
   "preparedMealTemplateImportReviewInstructionsTitle": "Kurze Anleitung",
@@ -1212,6 +1237,15 @@
   "shoppingFinishCloseAction": "Schließen",
   "shoppingListMoveToCartAction": "In den Wagen",
   "shoppingListPutBackAction": "Zurück auf die Liste",
+  "shoppingListRemoveQuestion": "{name} von der Liste nehmen?",
+  "@shoppingListRemoveQuestion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shoppingListRemoveConsequence": "Wir löschen den Eintrag von der Einkaufsliste.",
   "shoppingListRemoveFromListAction": "Von der Liste nehmen",
   "shoppingPrivateListLoadFailed": "Deine private Liste konnte nicht geladen werden.",
   "shoppingListSaveFailed": "Die Einkaufsliste konnte nicht gespeichert werden.",
@@ -1483,6 +1517,15 @@
     }
   },
   "caloriesDeleteDiaryOnlyConfirmAction": "Aus Tagebuch löschen",
+  "caloriesRemoveEntryQuestion": "{name} entfernen?",
+  "@caloriesRemoveEntryQuestion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "caloriesRemoveEntryConsequence": "Wir löschen den Eintrag aus dem Tagebuch.",
   "caloriesDeleteFailed": "Eintrag konnte nicht gelöscht werden.",
   "caloriesAddEntryTitle": "Kalorien-Eintrag hinzufügen",
   "caloriesEntryDetailsTitle": "Kalorien-Eintragsdetails",
@@ -1500,6 +1543,7 @@
   "caloriesEntryReturnedToInventoryMessage": "Zurück im Vorrat",
   "caloriesEatAgainDoneMessage": "Nochmal eingetragen",
   "caloriesEatAgainMissedStockMessage": "Nochmal eingetragen. Dein Vorrat hat nicht gereicht und ist jetzt leer.",
+  "diaryEntryDiscardConsequence": "Der Eintrag bleibt, wie er war.",
   "diaryEntryAgainAction": "Nochmal",
   "caloriesEntryPer100Label": "Je 100 {unit}",
   "caloriesEntryAmountStockExhaustedMessage": "Menge geändert. Dein Vorrat hat nicht gereicht und ist jetzt leer.",
@@ -1557,6 +1601,8 @@
   "diaryQuickEntryValuesHeader": "Gegessen",
   "diaryQuickEntryKcalMissing": "Noch offen: Kalorien",
   "diaryQuickEntryAiHint": "Fehlende Nährwerte zählen als 0 g. Die KI-Schätzung ist genauer.",
+  "diaryQuickEntryDiscardQuestion": "Schnelleintrag verwerfen?",
+  "diaryQuickEntryDiscardConsequence": "Wir speichern den Eintrag nicht.",
   "diaryQuickEntryAiAction": "Lieber mit KI schätzen",
   "diaryQuickEntrySaved": "Ins Tagebuch eingetragen",
   "diaryPlanSavedFor": "Für {day} geplant",
@@ -1593,6 +1639,15 @@
   "diaryPlanAcceptedWithoutStock": "Eingetragen – nicht mehr im Vorrat",
   "diaryPlanAcceptedRecipe": "Eingetragen – Vorrat nicht abgezogen",
   "diaryPlanAcceptFailed": "Plan konnte nicht eingetragen werden",
+  "diaryPlanRemoveQuestion": "{name} aus dem Plan entfernen?",
+  "@diaryPlanRemoveQuestion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "diaryPlanRemoveConsequence": "Wir löschen den geplanten Eintrag.",
   "diaryPlanRemoveAction": "Aus Plan entfernen",
   "diaryOverduePlansHint": "{count, plural, =1{Offene Pläne vom {day}} other{Offene Pläne an {count} Tagen, zuletzt {day}}}",
   "@diaryOverduePlansHint": {
@@ -1630,6 +1685,8 @@
   "diaryDashboardMacroProteinShort": "E",
   "diaryDashboardMacroCarbsShort": "K",
   "diaryDashboardMacroFatShort": "F",
+  "diaryDashboardResetQuestion": "Kachel-Anordnung zurücksetzen?",
+  "diaryDashboardResetConsequence": "Wir löschen deine Anordnung und zeigen die Kacheln wie am Anfang.",
   "diaryDashboardReset": "Zurücksetzen",
   "diaryDashboardAddTile": "Kachel hinzufügen",
   "diaryDashboardTileMeals": "Mahlzeiten",
@@ -2409,6 +2466,8 @@
   "authErrorGoogleSignInCanceled": "Google-Anmeldung fehlgeschlagen. Bitte erneut versuchen.",
   "authErrorGoogleIdTokenMissing": "Google-Anmeldung hat kein gültiges Token geliefert.",
   "commonUndoAction": "Rückgängig",
+  "commonDiscardAction": "Verwerfen",
+  "commonDiscardChangesQuestion": "Änderungen verwerfen?",
   "commonUndoFailed": "Rückgängig fehlgeschlagen.",
   "commonNotImplementedYet": "Noch nicht implementiert",
   "commonKcalValue": "{kcal} kcal",
@@ -2928,6 +2987,8 @@
   "foodEstimateFromGallery": "oder Bild aus Galerie",
   "foodEstimateAnotherPhoto": "Noch eins",
   "foodEstimatePhotoNotSaved": "Das Foto konnte nicht gespeichert werden. Das Essen wird ohne Bild gespeichert.",
+  "foodEstimateDiscardQuestion": "KI-Suche verwerfen?",
+  "foodEstimateDiscardConsequence": "Wir speichern deine Fotos und deine Beschreibung nicht.",
   "foodEstimateRemovePhoto": "Foto {index} entfernen",
   "@foodEstimateRemovePhoto": {
     "placeholders": {
@@ -3081,6 +3142,16 @@
   "cookbookRemoveAction": "Entfernen",
   "cookbookEntryMenuHint": "Aktionen zeigen",
   "cookbookRemovedMessage": "{name} entfernt",
+  "cookbookRemoveQuestion": "{name} entfernen?",
+  "@cookbookRemoveQuestion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cookbookRemoveRecipeConsequence": "Wir löschen das Rezept aus dem Kochbuch.",
+  "cookbookRemoveTemplateConsequence": "Wir löschen die Vorlage aus dem Kochbuch.",
   "cookbookRemoveFailed": "{name} konnte nicht entfernt werden.",
   "homeActionWeigh": "Wiegen",
   "homeActionProgress": "Erfassen",
@@ -3384,6 +3455,9 @@
   "progressWeighingCount": "Wieder zählen",
   "progressWeighingOpenHealth": "In Health öffnen",
   "progressWeighingOtherDevice": "Auf einem anderen Gerät in Health gespeichert. Ändern kannst du es nur dort.",
+  "progressWeighingDeleteQuestion": "Gewicht löschen?",
+  "progressWeighingDeleteConsequence": "Wir löschen dieses Gewicht.",
+  "progressWeighingDiscardConsequence": "Das Gewicht bleibt, wie es war.",
   "progressWeighingDeleteFailed": "Das Gewicht konnte nicht gelöscht werden.",
   "progressWeighingIgnoreFailed": "Das Gewicht konnte nicht geändert werden.",
   "progressWeighingOpenHealthFailed": "Health konnte nicht geöffnet werden.",
@@ -3432,6 +3506,8 @@
   "diaryMealKcalOfTarget": "{eaten} / {target} kcal",
   "diaryMealSharesTitle": "Tagesabschnitte",
   "diaryMealSharesPart": "{percent} % · {kcal} kcal",
+  "diaryMealSharesResetQuestion": "Mahlzeiten zurücksetzen?",
+  "diaryMealSharesResetConsequence": "Wir setzen Anteile und Uhrzeiten aller Mahlzeiten auf den Standard zurück.",
   "diaryMealSharesReset": "Zurücksetzen",
   "diaryMealSharesPercent": "{percent} %",
   "diaryMealSharesBorder": "Grenze zwischen {before} und {after}",
@@ -3913,6 +3989,8 @@
   "kochmodusFinishFailed": "Wir konnten die Mahlzeit nicht in den Vorrat legen. Prüfe die Zeilen und versuch es noch einmal.",
   "kochmodusSaveFailed": "Wir konnten das Kochen nicht speichern.",
   "kochmodusDiscardFailed": "Wir konnten das Kochen nicht verwerfen.",
+  "kochmodusDiscardQuestion": "Kochen verwerfen?",
+  "kochmodusDiscardConsequence": "Wir löschen dieses Kochen; was du nur dafür neu in den Vorrat gelegt hast, löschen wir mit.",
   "kochmodusDiscarded": "Kochen verworfen",
   "kochmodusLoadFailed": "Wir konnten das Kochen nicht laden.",
   "kochmodusGone": "Dieses Kochen gibt es nicht mehr.",

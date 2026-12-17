@@ -59,6 +59,18 @@
   "productEditorCreateAction": "Create",
   "productEditorSaveAction": "Save",
   "productEditorSaveChangesAction": "Save changes",
+  "productEditorDiscardNewQuestion": "Discard the product?",
+  "@productEditorDiscardNewQuestion": {
+    "description": "Title of the question before a new product with unsaved input is discarded."
+  },
+  "productEditorDiscardNewConsequence": "We do not save the product.",
+  "@productEditorDiscardNewConsequence": {
+    "description": "Body of the question before a new product is discarded."
+  },
+  "productEditorDiscardChangesConsequence": "The product stays as it was.",
+  "@productEditorDiscardChangesConsequence": {
+    "description": "Body of the question before the product editor is left with unsaved changes."
+  },
   "productEditorDoneAction": "Done",
   "productEditorFrontPhotoHint": "Name, brand, size",
   "productEditorNutritionTablePhoto": "Nutrition table",
@@ -878,6 +890,10 @@
   "inventoryLoadFailed": "Could not load inventory items.",
   "inventoryRetryAction": "Retry",
   "preparedMealSectionTitle": "Prepared meals",
+  "preparedMealEditDiscardConsequence": "The meal stays as it was.",
+  "@preparedMealEditDiscardConsequence": {
+    "description": "Body of the question before the prepared meal editor is left with unsaved changes."
+  },
   "preparedMealEditLockedHint": "Portions of this meal are already eaten, so its ingredients and portions stay fixed. You can still change the name and picture.",
   "preparedMealNameLabel": "Meal name",
   "preparedMealClearNameAction": "Clear name",
@@ -949,6 +965,19 @@
         "type": "int"
       }
     }
+  },
+  "preparedMealUnbundleQuestion": "Break up {name}?",
+  "@preparedMealUnbundleQuestion": {
+    "description": "Title of the question before a prepared meal is broken up. name is the meal name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "preparedMealUnbundleConsequence": "We put the remaining ingredients back into the Vorrat and delete the meal.",
+  "@preparedMealUnbundleConsequence": {
+    "description": "Body of the question before a prepared meal is broken up."
   },
   "preparedMealUnbundleAction": "Return to inventory",
   "preparedMealWeightAction": "Change weight",
@@ -1059,6 +1088,31 @@
   "kitchenUtensilSaveFailed": "Utensil could not be saved.",
   "kitchenUtensilDeleteFailed": "Utensil could not be deleted.",
   "kitchenUtensilInvalidWeight": "Please enter a weight greater than 0.",
+  "kitchenUtensilDeleteQuestion": "Delete {name}?",
+  "@kitchenUtensilDeleteQuestion": {
+    "description": "Title of the question before a kitchen utensil is deleted. name is the utensil name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "kitchenUtensilDeleteConsequence": "We delete the utensil.",
+  "@kitchenUtensilDeleteConsequence": {
+    "description": "Body of the question before a kitchen utensil is deleted."
+  },
+  "kitchenUtensilDiscardNewQuestion": "Discard the utensil?",
+  "@kitchenUtensilDiscardNewQuestion": {
+    "description": "Title of the question before a new kitchen utensil with unsaved input is discarded."
+  },
+  "kitchenUtensilDiscardNewConsequence": "We do not save the utensil.",
+  "@kitchenUtensilDiscardNewConsequence": {
+    "description": "Body of the question before a new kitchen utensil is discarded."
+  },
+  "kitchenUtensilDiscardChangesConsequence": "The utensil stays as it was.",
+  "@kitchenUtensilDiscardChangesConsequence": {
+    "description": "Body of the question before a kitchen utensil editor is left with unsaved changes."
+  },
   "kitchenUtensilIdentityRequired": "Add a name or photo.",
   "preparedMealTemplateImportReviewTitle": "Review recipe",
   "preparedMealTemplateImportReviewInstructionsTitle": "Short instructions",
@@ -1435,6 +1489,19 @@
   "shoppingFinishCloseAction": "Close",
   "shoppingListMoveToCartAction": "Into the cart",
   "shoppingListPutBackAction": "Back onto the list",
+  "shoppingListRemoveQuestion": "Take {name} off the list?",
+  "@shoppingListRemoveQuestion": {
+    "description": "Title of the question before an item is taken off the shopping list. name is the item name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shoppingListRemoveConsequence": "We delete the entry from the shopping list.",
+  "@shoppingListRemoveConsequence": {
+    "description": "Body of the question before an item is taken off the shopping list."
+  },
   "shoppingListRemoveFromListAction": "Take off the list",
   "shoppingPrivateListLoadFailed": "Could not load your private list.",
   "@shoppingPrivateListLoadFailed": {
@@ -1771,6 +1838,19 @@
     }
   },
   "caloriesDeleteDiaryOnlyConfirmAction": "Delete from diary",
+  "caloriesRemoveEntryQuestion": "Remove {name}?",
+  "@caloriesRemoveEntryQuestion": {
+    "description": "Title of the question before a diary entry is removed. name is the food name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "caloriesRemoveEntryConsequence": "We delete the entry from the diary.",
+  "@caloriesRemoveEntryConsequence": {
+    "description": "Body of the question before a diary entry is removed."
+  },
   "caloriesDeleteFailed": "Could not delete entry.",
   "caloriesAddEntryTitle": "Add calorie entry",
   "caloriesEntryDetailsTitle": "Calorie entry details",
@@ -1796,6 +1876,10 @@
   "caloriesEntryReturnedToInventoryMessage": "Returned to inventory",
   "caloriesEatAgainDoneMessage": "Logged again",
   "caloriesEatAgainMissedStockMessage": "Logged again. Your inventory ran out, so it is empty now.",
+  "diaryEntryDiscardConsequence": "The entry stays as it was.",
+  "@diaryEntryDiscardConsequence": {
+    "description": "Body of the question before a diary entry editor is left with unsaved changes."
+  },
   "diaryEntryAgainAction": "Again",
   "caloriesEntryPer100Label": "Per 100 {unit}",
   "caloriesEntryAmountStockExhaustedMessage": "Amount changed. Your inventory ran out, so it is empty now.",
@@ -1884,6 +1968,14 @@
   "diaryQuickEntryValuesHeader": "Eaten",
   "diaryQuickEntryKcalMissing": "Still missing: calories",
   "diaryQuickEntryAiHint": "Missing macros count as 0 g. The AI estimate is more precise.",
+  "diaryQuickEntryDiscardQuestion": "Discard the quick entry?",
+  "@diaryQuickEntryDiscardQuestion": {
+    "description": "Title of the question before a quick diary entry with unsaved input is discarded."
+  },
+  "diaryQuickEntryDiscardConsequence": "We do not save the entry.",
+  "@diaryQuickEntryDiscardConsequence": {
+    "description": "Body of the question before a quick diary entry is discarded."
+  },
   "diaryQuickEntryAiAction": "Estimate with AI instead",
   "diaryQuickEntrySaved": "Added to diary",
   "diaryPlanSavedFor": "Planned for {day}",
@@ -1951,6 +2043,19 @@
   "diaryPlanAcceptedWithoutStock": "Logged – no longer in stock",
   "diaryPlanAcceptedRecipe": "Logged – stock not deducted",
   "diaryPlanAcceptFailed": "Plan could not be logged",
+  "diaryPlanRemoveQuestion": "Remove {name} from the plan?",
+  "@diaryPlanRemoveQuestion": {
+    "description": "Title of the question before a planned diary entry is removed from the plan. name is the food name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "diaryPlanRemoveConsequence": "We delete the planned entry.",
+  "@diaryPlanRemoveConsequence": {
+    "description": "Body of the question before a planned diary entry is removed from the plan."
+  },
   "diaryPlanRemoveAction": "Remove from plan",
   "diaryOverduePlansHint": "{count, plural, =1{Open plans from {day}} other{Open plans on {count} days, last {day}}}",
   "@diaryOverduePlansHint": {
@@ -2012,6 +2117,14 @@
   "diaryDashboardMacroProteinShort": "P",
   "diaryDashboardMacroCarbsShort": "C",
   "diaryDashboardMacroFatShort": "F",
+  "diaryDashboardResetQuestion": "Reset the tile layout?",
+  "@diaryDashboardResetQuestion": {
+    "description": "Title of the question before the diary dashboard tile layout is reset."
+  },
+  "diaryDashboardResetConsequence": "We delete your layout and show the tiles as at the start.",
+  "@diaryDashboardResetConsequence": {
+    "description": "Body of the question before the diary dashboard tile layout is reset."
+  },
   "diaryDashboardReset": "Reset",
   "diaryDashboardAddTile": "Add tile",
   "diaryDashboardTileMeals": "Meals",
@@ -2953,6 +3066,14 @@
   "authErrorGoogleSignInCanceled": "Google sign-in failed. Please try again.",
   "authErrorGoogleIdTokenMissing": "Google sign-in did not return a valid token.",
   "commonUndoAction": "Undo",
+  "commonDiscardAction": "Discard",
+  "@commonDiscardAction": {
+    "description": "Button that discards unsaved input in a discard question. Shared by all features."
+  },
+  "commonDiscardChangesQuestion": "Discard changes?",
+  "@commonDiscardChangesQuestion": {
+    "description": "Title of the question before leaving an editor with unsaved changes. Shared by all features."
+  },
   "commonUndoFailed": "Could not undo.",
   "commonNotImplementedYet": "Not implemented yet",
   "commonKcalValue": "{kcal} kcal",
@@ -3607,6 +3728,14 @@
   "foodEstimateFromGallery": "or pick from gallery",
   "foodEstimateAnotherPhoto": "One more",
   "foodEstimatePhotoNotSaved": "The photo could not be saved. The food is saved without an image.",
+  "foodEstimateDiscardQuestion": "Discard the AI search?",
+  "@foodEstimateDiscardQuestion": {
+    "description": "Title of the question before the AI food search with its photos and description is discarded."
+  },
+  "foodEstimateDiscardConsequence": "We do not save your photos and your description.",
+  "@foodEstimateDiscardConsequence": {
+    "description": "Body of the question before the AI food search is discarded."
+  },
   "foodEstimateRemovePhoto": "Remove photo {index}",
   "@foodEstimateRemovePhoto": {
     "placeholders": {
@@ -4078,6 +4207,23 @@
     "placeholders": {
       "name": {"type": "String"}
     }
+  },
+  "cookbookRemoveQuestion": "Remove {name}?",
+  "@cookbookRemoveQuestion": {
+    "description": "Title of the question before a recipe or template is removed from the cookbook. name is its name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cookbookRemoveRecipeConsequence": "We delete the recipe from the cookbook.",
+  "@cookbookRemoveRecipeConsequence": {
+    "description": "Body of the question before a recipe is removed from the cookbook."
+  },
+  "cookbookRemoveTemplateConsequence": "We delete the template from the cookbook.",
+  "@cookbookRemoveTemplateConsequence": {
+    "description": "Body of the question before a template is removed from the cookbook."
   },
   "cookbookRemoveFailed": "Could not remove {name}.",
   "@cookbookRemoveFailed": {
@@ -4721,6 +4867,18 @@
   "@progressWeighingOtherDevice": {
     "description": "Note shown when a weight was saved to Health by another device and can only be changed there."
   },
+  "progressWeighingDeleteQuestion": "Delete the weight?",
+  "@progressWeighingDeleteQuestion": {
+    "description": "Title of the question before a weight entry is deleted."
+  },
+  "progressWeighingDeleteConsequence": "We delete this weight.",
+  "@progressWeighingDeleteConsequence": {
+    "description": "Body of the question before a weight entry is deleted."
+  },
+  "progressWeighingDiscardConsequence": "The weight stays as it was.",
+  "@progressWeighingDiscardConsequence": {
+    "description": "Body of the question before the weight edit sheet is left with unsaved changes."
+  },
   "progressWeighingDeleteFailed": "Could not delete the weight.",
   "@progressWeighingDeleteFailed": {
     "description": "Error shown when deleting a weight fails."
@@ -4976,6 +5134,14 @@
       "percent": {"type": "String"},
       "kcal": {"type": "String"}
     }
+  },
+  "diaryMealSharesResetQuestion": "Reset the meals?",
+  "@diaryMealSharesResetQuestion": {
+    "description": "Title of the question before the meal shares and times of the diary are reset."
+  },
+  "diaryMealSharesResetConsequence": "We set the shares and times of all meals back to the standard.",
+  "@diaryMealSharesResetConsequence": {
+    "description": "Body of the question before the meal shares and times are reset to the standard."
   },
   "diaryMealSharesReset": "Reset",
   "@diaryMealSharesReset": {
@@ -6444,6 +6610,14 @@
   "kochmodusFinishFailed": "We could not put the meal into the stock. Check the lines and try again.",
   "@kochmodusFinishFailed": {
     "description": "Error snack bar on the Kochmodus step 'Portion' when 'In Vorrat' fails (replaces the old cookFinishFailed there)."
+  },
+  "kochmodusDiscardQuestion": "Discard this cooking?",
+  "@kochmodusDiscardQuestion": {
+    "description": "Title of the question before a cooking run in cooking mode is discarded."
+  },
+  "kochmodusDiscardConsequence": "We delete this cooking; whatever you put into the Vorrat only for it, we delete too.",
+  "@kochmodusDiscardConsequence": {
+    "description": "Body of the question before a cooking run is discarded. Also deletes foods that were put into the stock only for it."
   },
   "kochmodusDiscarded": "Cooking discarded",
   "@kochmodusDiscarded": {
