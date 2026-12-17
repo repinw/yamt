@@ -455,3 +455,8 @@ was already filled in, and no second cooking of "Linsensuppe" is started.
 | one of "Linsensuppe", with a generation   | that cooking                                 |
 | one of "Linsensuppe", without a generation (older app version) | that cooking            |
 | one of "Chili" only                       | a new draft, id "recipe-<recipe id>"         |
+
+## Names show whole (look, #1063)
+
+### K19 (Look) – The title of "Zuweisen" shows the whole recipe name
+K19 (Look): The top bar of "Zuweisen" shows the name of the recipe in full, wrapping at word boundaries over as many lines as it needs, with no "…". Source: User 2026-12-17, "A: ganz zeigen" (phone test #1063, finding: the recipe name in the title is cut).
