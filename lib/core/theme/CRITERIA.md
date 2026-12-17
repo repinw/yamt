@@ -189,6 +189,13 @@ Rule: in scope, every place that shows kcal for a food, a meal or a day uses
 Example: the preview in the macro goals sheet shows the three numbers in
 their colours, without tinted boxes or borders.
 
+### B8 (Look) – AppMacroLine never splits a group
+Source: user decision 2026-12-17, "A: ganz zeigen" (phone test #323, finding:
+"· K" at the end of a line).
+Rule: the macro line wraps only between its " · " groups. Each of "120 kcal",
+"≈ 120 kcal", "E 3", "K 12" and "F 4" stays whole on one line.
+Must not happen: "120 / kcal", "K / 12", or "· K" at the end of a line.
+
 ## Moving the areas
 
 ### M1 – The guard baseline is empty for every in-scope file
