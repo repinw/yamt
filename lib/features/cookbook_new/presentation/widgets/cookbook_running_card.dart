@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/utils/no_break_space.dart';
 import 'package:yamt/core/widgets/app_card.dart';
 
 /// Card row of something still on its way into the Vorrat: a
@@ -24,9 +25,11 @@ class CookbookRunningCard extends StatelessWidget {
   static String timeOrDay(BuildContext context, DateTime time, DateTime now) {
     final localizations = MaterialLocalizations.of(context);
     final local = time.toLocal();
-    return DateUtils.isSameDay(local, now)
-        ? localizations.formatTimeOfDay(TimeOfDay.fromDateTime(local))
-        : localizations.formatShortMonthDay(local);
+    return keepTogether(
+      DateUtils.isSameDay(local, now)
+          ? localizations.formatTimeOfDay(TimeOfDay.fromDateTime(local))
+          : localizations.formatShortMonthDay(local),
+    );
   }
 
   /// The picture, already sized.
@@ -58,39 +61,46 @@ class CookbookRunningCard extends StatelessWidget {
     final colors = FoodLabelColors.of(context);
     final textTheme = Theme.of(context).textTheme;
     final detail = this.detail;
+    // The button goes under the text when the text would have to squeeze
+    // beside it.
     return AppCard(
-      child: Row(
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
         spacing: AppSpacing.md,
+        runSpacing: AppSpacing.xs,
         children: [
-          picture,
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: AppSpacing.xxs,
-              children: [
-                Text(
-                  name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: textTheme.titleMedium?.copyWith(color: colors.ink),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: AppSpacing.md,
+            children: [
+              picture,
+              Flexible(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: AppSpacing.xxs,
+                  children: [
+                    Text(
+                      name,
+                      style: textTheme.titleMedium?.copyWith(color: colors.ink),
+                    ),
+                    Text(
+                      status,
+                      style: textTheme.labelMedium?.copyWith(
+                        color: attention ? colors.low : colors.ink,
+                      ),
+                    ),
+                    if (detail != null)
+                      Text(
+                        detail,
+                        style: textTheme.labelSmall?.copyWith(
+                          color: colors.muted,
+                        ),
+                      ),
+                  ],
                 ),
-                Text(
-                  status,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: textTheme.labelMedium?.copyWith(
-                    color: attention ? colors.low : colors.ink,
-                  ),
-                ),
-                if (detail != null)
-                  Text(
-                    detail,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: textTheme.labelSmall?.copyWith(color: colors.muted),
-                  ),
-              ],
-            ),
+              ),
+            ],
           ),
           FilledButton.tonal(
             key: actionKey,
