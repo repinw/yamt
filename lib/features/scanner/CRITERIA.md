@@ -756,18 +756,26 @@ When: I save the receipt and the save succeeds.
 | a catalog product, picked unchanged                    | no new catalog product; my Vorrat item points at the picked one; its barcode is recorded for it                  | rule 2; proposal 2026-12-17 (receipt path) |
 | an AI estimate ("KI")                                  | no catalog product, nothing recorded for a barcode; only my Vorrat item has it                                    | rule 1; proposal 2026-12-17 (receipt path) |
 Must not: my Vorrat item points at a catalog product that does not exist.
+Not decided / not covered by the fix of 2026-12-17, separate issue: a later
+receipt line pre-filled from the learned alias of a private product (typed
+without barcode, or AI estimate; see B14) gives a Vorrat item that points at
+an id that is not in the catalog. This was so before the fix and the fix does
+not change it. It waits for the open question in B14 on how a private
+product's alias works.
 Not covered: a catalog product I picked and then changed in the editor (rule
 3 of 2026-11-02 on the receipt path).
 
 ### B12 – Nothing is shared for a line that is not saved
 Source: B6; E7; E11; proposal 2026-12-17 (the catalog product and the
-barcode follow the save, as the alias does).
+barcode follow the save, as the alias does); last row: proposal 2026-12-17,
+user may object.
 | Situation                                                                                 | Catalog and barcode                                          |
 | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
 | I created "Booster Mate-Mango" with barcode for a line, then ignored the line, and saved  | nothing written for "Booster Mate-Mango"                     |
 | I created it for a line, then picked another product for that line, and saved             | nothing written for "Booster Mate-Mango"                     |
 | I created it for a line, then discarded the draft ("Verwerfen", E7)                        | nothing written for "Booster Mate-Mango"                     |
 | The first save failed after the catalog product was written; I save again (E10, E11)      | "Booster Mate-Mango" exists once in the catalog; its barcode is recorded once |
+| Two lines of one receipt both have "Booster Mate-Mango" (created for the first, picked for the second), and I save | "Booster Mate-Mango" exists once in the catalog; its barcode is recorded once; both Vorrat items point at it |
 
 ### B13 – A later barcode scan finds the product I created on a receipt
 Source: User 2026-12-17 (a), (b); inventory K2 (unchanged).
@@ -807,7 +815,15 @@ made them, while User 2026-12-17 (c) asks that other users get the product
 as a suggestion. Whether one user's assignment is enough is open.
 Given: I typed a product without a barcode (B11, second row) or took an AI
 estimate (fifth row) for the line, and saved.
-Then: my own next receipt with the same line is pre-filled with it (B2).
-Must not: that private product is ever suggested or pre-filled on another
-user's receipt.
+Must not (goal): that private product is ever suggested or pre-filled on
+another user's receipt.
+Not decided / not covered by the fix of 2026-12-17, separate issue: today
+the learned alias of such a line is stored where all users read it, with the
+private product inside, so another user's receipt with the same printed line
+at the same store can get it as a candidate. The "Must not" above is not
+met, and was not met before the fix. No source decides yet whether the alias
+of a private product is learned for me alone (then my own next receipt with
+the same line is pre-filled with it, B2) or not learned at all. Open question
+for the user: "Soll die Zuordnung einer Belegzeile zu einem privaten Produkt
+nur für mich gelernt werden, oder gar nicht?"
 Phone only: what the other user sees on their own receipt.
