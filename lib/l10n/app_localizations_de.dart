@@ -189,6 +189,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get productEditorSaveChangesAction => 'Änderungen speichern';
 
   @override
+  String get productEditorDiscardNewQuestion => 'Produkt verwerfen?';
+
+  @override
+  String get productEditorDiscardNewConsequence =>
+      'Wir speichern das Produkt nicht.';
+
+  @override
+  String get productEditorDiscardChangesConsequence =>
+      'Das Produkt bleibt, wie es war.';
+
+  @override
   String get productEditorDoneAction => 'Fertig';
 
   @override
@@ -1361,6 +1372,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get preparedMealSectionTitle => 'Mahlzeiten';
 
   @override
+  String get preparedMealEditDiscardConsequence =>
+      'Die Mahlzeit bleibt, wie sie war.';
+
+  @override
   String get preparedMealEditLockedHint =>
       'Von dieser Mahlzeit wurde schon gegessen. Zutaten und Portionen bleiben daher fest; Name und Bild kannst du ändern.';
 
@@ -1504,6 +1519,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String preparedMealPortionsRemaining(String remaining, int total) {
     return '$remaining/$total Portionen';
   }
+
+  @override
+  String preparedMealUnbundleQuestion(String name) {
+    return '$name auflösen?';
+  }
+
+  @override
+  String get preparedMealUnbundleConsequence =>
+      'Wir legen die übrigen Zutaten zurück in den Vorrat und löschen die Mahlzeit.';
 
   @override
   String get preparedMealUnbundleAction => 'Auflösen';
@@ -1734,6 +1758,25 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get kitchenUtensilInvalidWeight =>
       'Bitte gib ein Gewicht größer als 0 ein.';
+
+  @override
+  String kitchenUtensilDeleteQuestion(String name) {
+    return '$name löschen?';
+  }
+
+  @override
+  String get kitchenUtensilDeleteConsequence => 'Wir löschen das Utensil.';
+
+  @override
+  String get kitchenUtensilDiscardNewQuestion => 'Utensil verwerfen?';
+
+  @override
+  String get kitchenUtensilDiscardNewConsequence =>
+      'Wir speichern das Utensil nicht.';
+
+  @override
+  String get kitchenUtensilDiscardChangesConsequence =>
+      'Das Utensil bleibt, wie es war.';
 
   @override
   String get kitchenUtensilIdentityRequired =>
@@ -2164,6 +2207,15 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get shoppingListPutBackAction => 'Zurück auf die Liste';
+
+  @override
+  String shoppingListRemoveQuestion(String name) {
+    return '$name von der Liste nehmen?';
+  }
+
+  @override
+  String get shoppingListRemoveConsequence =>
+      'Wir löschen den Eintrag von der Einkaufsliste.';
 
   @override
   String get shoppingListRemoveFromListAction => 'Von der Liste nehmen';
@@ -2792,6 +2844,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get caloriesDeleteDiaryOnlyConfirmAction => 'Aus Tagebuch löschen';
 
   @override
+  String caloriesRemoveEntryQuestion(String name) {
+    return '$name entfernen?';
+  }
+
+  @override
+  String get caloriesRemoveEntryConsequence =>
+      'Wir löschen den Eintrag aus dem Tagebuch.';
+
+  @override
   String get caloriesDeleteFailed => 'Eintrag konnte nicht gelöscht werden.';
 
   @override
@@ -2846,6 +2907,9 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get caloriesEatAgainMissedStockMessage =>
       'Nochmal eingetragen. Dein Vorrat hat nicht gereicht und ist jetzt leer.';
+
+  @override
+  String get diaryEntryDiscardConsequence => 'Der Eintrag bleibt, wie er war.';
 
   @override
   String get diaryEntryAgainAction => 'Nochmal';
@@ -3045,6 +3109,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'Fehlende Nährwerte zählen als 0 g. Die KI-Schätzung ist genauer.';
 
   @override
+  String get diaryQuickEntryDiscardQuestion => 'Schnelleintrag verwerfen?';
+
+  @override
+  String get diaryQuickEntryDiscardConsequence =>
+      'Wir speichern den Eintrag nicht.';
+
+  @override
   String get diaryQuickEntryAiAction => 'Lieber mit KI schätzen';
 
   @override
@@ -3162,6 +3233,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diaryPlanAcceptFailed => 'Plan konnte nicht eingetragen werden';
 
   @override
+  String diaryPlanRemoveQuestion(String name) {
+    return '$name aus dem Plan entfernen?';
+  }
+
+  @override
+  String get diaryPlanRemoveConsequence => 'Wir löschen den geplanten Eintrag.';
+
+  @override
   String get diaryPlanRemoveAction => 'Aus Plan entfernen';
 
   @override
@@ -3271,6 +3350,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get diaryDashboardMacroFatShort => 'F';
+
+  @override
+  String get diaryDashboardResetQuestion => 'Kachel-Anordnung zurücksetzen?';
+
+  @override
+  String get diaryDashboardResetConsequence =>
+      'Wir löschen deine Anordnung und zeigen die Kacheln wie am Anfang.';
 
   @override
   String get diaryDashboardReset => 'Zurücksetzen';
@@ -4709,6 +4795,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get commonUndoAction => 'Rückgängig';
 
   @override
+  String get commonDiscardAction => 'Verwerfen';
+
+  @override
+  String get commonDiscardChangesQuestion => 'Änderungen verwerfen?';
+
+  @override
   String get commonUndoFailed => 'Rückgängig fehlgeschlagen.';
 
   @override
@@ -5751,6 +5843,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'Das Foto konnte nicht gespeichert werden. Das Essen wird ohne Bild gespeichert.';
 
   @override
+  String get foodEstimateDiscardQuestion => 'KI-Suche verwerfen?';
+
+  @override
+  String get foodEstimateDiscardConsequence =>
+      'Wir speichern deine Fotos und deine Beschreibung nicht.';
+
+  @override
   String foodEstimateRemovePhoto(int index) {
     return 'Foto $index entfernen';
   }
@@ -6338,6 +6437,19 @@ class AppLocalizationsDe extends AppLocalizations {
   String cookbookRemovedMessage(String name) {
     return '$name entfernt';
   }
+
+  @override
+  String cookbookRemoveQuestion(String name) {
+    return '$name entfernen?';
+  }
+
+  @override
+  String get cookbookRemoveRecipeConsequence =>
+      'Wir löschen das Rezept aus dem Kochbuch.';
+
+  @override
+  String get cookbookRemoveTemplateConsequence =>
+      'Wir löschen die Vorlage aus dem Kochbuch.';
 
   @override
   String cookbookRemoveFailed(String name) {
@@ -7094,6 +7206,16 @@ class AppLocalizationsDe extends AppLocalizations {
       'Auf einem anderen Gerät in Health gespeichert. Ändern kannst du es nur dort.';
 
   @override
+  String get progressWeighingDeleteQuestion => 'Gewicht löschen?';
+
+  @override
+  String get progressWeighingDeleteConsequence => 'Wir löschen dieses Gewicht.';
+
+  @override
+  String get progressWeighingDiscardConsequence =>
+      'Das Gewicht bleibt, wie es war.';
+
+  @override
   String get progressWeighingDeleteFailed =>
       'Das Gewicht konnte nicht gelöscht werden.';
 
@@ -7286,6 +7408,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String diaryMealSharesPart(String percent, String kcal) {
     return '$percent % · $kcal kcal';
   }
+
+  @override
+  String get diaryMealSharesResetQuestion => 'Mahlzeiten zurücksetzen?';
+
+  @override
+  String get diaryMealSharesResetConsequence =>
+      'Wir setzen Anteile und Uhrzeiten aller Mahlzeiten auf den Standard zurück.';
 
   @override
   String get diaryMealSharesReset => 'Zurücksetzen';
@@ -8271,6 +8400,13 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get kochmodusFinishFailed =>
       'Wir konnten die Mahlzeit nicht in den Vorrat legen. Prüfe die Zeilen und versuch es noch einmal.';
+
+  @override
+  String get kochmodusDiscardQuestion => 'Kochen verwerfen?';
+
+  @override
+  String get kochmodusDiscardConsequence =>
+      'Wir löschen dieses Kochen; was du nur dafür neu in den Vorrat gelegt hast, löschen wir mit.';
 
   @override
   String get kochmodusDiscarded => 'Kochen verworfen';
