@@ -4,10 +4,10 @@ import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/widgets/app_leave_guard.dart';
+import 'package:yamt/core/widgets/app_sheet.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_image_picker.dart';
-import 'package:yamt/features/inventory/presentation/widgets/prepared_meals/'
-    'prepared_meal_sheet_widgets.dart';
 import 'package:yamt/features/kitchen_utensils/application/'
     'kitchen_utensil_image_url_provider.dart';
 import 'package:yamt/features/kitchen_utensils/domain/kitchen_utensil.dart';
@@ -45,14 +45,10 @@ Future<KitchenUtensilSheetResult?> showKitchenUtensilSheet({
   KitchenUtensil? initialUtensil,
   String? title,
 }) {
-  return showModalBottomSheet<KitchenUtensilSheetResult>(
-    context: context,
-    isScrollControlled: true,
-    useRootNavigator: true,
-    backgroundColor: Colors.transparent,
-    builder: (context) {
-      return KitchenUtensilSheet(initialUtensil: initialUtensil, title: title);
-    },
+  return showAppSheet<KitchenUtensilSheetResult>(
+    context,
+    builder: (_) =>
+        KitchenUtensilSheet(initialUtensil: initialUtensil, title: title),
   );
 }
 
@@ -111,51 +107,82 @@ class _KitchenUtensilSheetState extends ConsumerState<KitchenUtensilSheet> {
         .read(preparedMealImagePickerProvider)
         .supportsCamera;
 
-    return PreparedMealSheetContainer(
-      formKey: _formKey,
-      children: [
-        Text(
-          initialUtensil == null
-              ? widget.title ?? l10n.kitchenUtensilAddTitle
-              : l10n.kitchenUtensilEditTitle,
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
-        const SizedBox(height: AppSpacing.md),
-        TextFormField(
-          controller: _nameController,
-          textInputAction: TextInputAction.next,
-          decoration: InputDecoration(labelText: l10n.kitchenUtensilNameLabel),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        TextFormField(
-          controller: _weightController,
-          keyboardType: TextInputType.number,
-          decoration: InputDecoration(
-            labelText: l10n.kitchenUtensilWeightLabel,
-            helperText: l10n.kitchenUtensilWeightHelper,
-            helperMaxLines: 2,
+    final name = initialUtensil == null
+        ? widget.title ?? l10n.kitchenUtensilAddTitle
+        : l10n.kitchenUtensilEditTitle;
+    return ListenableBuilder(
+      listenable: Listenable.merge([_nameController, _weightController]),
+      builder: (context, _) => AppLeaveGuard(
+        isDirty: _isDirty,
+        title: initialUtensil == null
+            ? l10n.kitchenUtensilDiscardNewQuestion
+            : l10n.commonDiscardChangesQuestion,
+        consequence: initialUtensil == null
+            ? l10n.kitchenUtensilDiscardNewConsequence
+            : l10n.kitchenUtensilDiscardChangesConsequence,
+        child: AppSheet(
+          title: name,
+          footer: FilledButton(
+            onPressed: _submit,
+            child: Text(
+              initialUtensil == null
+                  ? l10n.kitchenUtensilAddShort
+                  : l10n.inventoryReceiptReviewEditAction,
+            ),
           ),
-          validator: _validateWeight,
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TextFormField(
+                  controller: _nameController,
+                  textInputAction: TextInputAction.next,
+                  decoration: InputDecoration(
+                    labelText: l10n.kitchenUtensilNameLabel,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                TextFormField(
+                  controller: _weightController,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(
+                    labelText: l10n.kitchenUtensilWeightLabel,
+                    helperText: l10n.kitchenUtensilWeightHelper,
+                    helperMaxLines: 2,
+                  ),
+                  validator: _validateWeight,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                KitchenUtensilImageField(
+                  label: _nameController.text,
+                  imageBytes: _imageBytes,
+                  imageUrl: visibleImageUrl,
+                  supportsCamera: supportsCamera,
+                  isPickingImage: _isPickingImage,
+                  onPickImage: _pickImage,
+                  onClearImage: _clearImage,
+                ),
+              ],
+            ),
+          ),
         ),
-        const SizedBox(height: AppSpacing.md),
-        KitchenUtensilImageField(
-          label: _nameController.text,
-          imageBytes: _imageBytes,
-          imageUrl: visibleImageUrl,
-          supportsCamera: supportsCamera,
-          isPickingImage: _isPickingImage,
-          onPickImage: _pickImage,
-          onClearImage: _clearImage,
-        ),
-        const SizedBox(height: AppSpacing.md),
-        PreparedMealSheetActions(
-          primaryLabel: initialUtensil == null
-              ? l10n.kitchenUtensilAddShort
-              : l10n.inventoryReceiptReviewEditAction,
-          onPrimaryPressed: _submit,
-        ),
-      ],
+      ),
     );
+  }
+
+  /// Whether the sheet holds input that differs from what it opened with: a
+  /// new utensil from an empty form, an edit from the utensil's own values.
+  bool get _isDirty {
+    final utensil = widget.initialUtensil;
+    // A photo added and removed again leaves the image as it was.
+    final imageDiffers =
+        _imageBytes != null ||
+        (_imageChanged && utensil?.imageStoragePath != null);
+    return imageDiffers ||
+        _nameController.text.trim() != (utensil?.name ?? '') ||
+        _weightController.text.trim() !=
+            (utensil?.weightGrams.toString() ?? '');
   }
 
   String? _validateWeight(String? value) {
