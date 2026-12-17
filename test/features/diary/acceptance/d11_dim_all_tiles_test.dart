@@ -76,7 +76,7 @@ void main() {
       slotRect(tester, DiaryTileIds.steps),
       menu,
     )!;
-    expect(reference, lessThanOrEqualTo(0.65), reason: 'Schritte is dimmed');
+    expect(reference, lessThanOrEqualTo(0.45), reason: 'Schritte is dimmed');
     final report = StringBuffer('Schritte ratio $reference');
 
     void expectSame(String what, Rect rect) {
