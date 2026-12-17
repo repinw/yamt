@@ -537,7 +537,7 @@ class DiaryWithEditBar extends ConsumerWidget {
       children: [
         const Expanded(child: DiaryPage(includeHomeShellChrome: true)),
         if (ref.watch(diaryDashboardEditControllerProvider))
-          const DiaryDashboardEditBar(),
+          const DiaryDashboardEditBar(bottomMargin: 20),
       ],
     );
   }

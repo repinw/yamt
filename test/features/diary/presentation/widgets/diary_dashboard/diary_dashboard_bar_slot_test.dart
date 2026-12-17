@@ -29,6 +29,7 @@ void main() {
             body: Align(
               alignment: Alignment.bottomCenter,
               child: DiaryDashboardBarSlot(
+                bottomMargin: 20,
                 child: SizedBox(key: _homeBar, height: 40),
               ),
             ),
