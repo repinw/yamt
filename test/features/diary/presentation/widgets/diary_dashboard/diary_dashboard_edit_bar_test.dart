@@ -80,4 +80,34 @@ void main() {
     final bar = tester.getRect(find.byKey(DiaryTileEditKeys.editBar));
     expect(800 - bar.bottom, 20);
   });
+
+  testWidgets('the bar stands the system navigation plus its margin above the '
+      'screen bottom', (tester) async {
+    tester.view.physicalSize = const Size(420, 800);
+    tester.view.devicePixelRatio = 1;
+    tester.view.padding = const FakeViewPadding(bottom: 48);
+    tester.view.viewPadding = const FakeViewPadding(bottom: 48);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appPreferencesProvider.overrideWithValue(MemoryAppPreferences()),
+          authStateChangesProvider.overrideWithValue(const AsyncData(null)),
+        ],
+        child: const MaterialApp(
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: Align(
+              alignment: Alignment.bottomCenter,
+              child: DiaryDashboardEditBar(bottomMargin: 20),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final bar = tester.getRect(find.byKey(DiaryTileEditKeys.editBar));
+    expect(800 - bar.bottom, 48 + 20);
+  });
 }

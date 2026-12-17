@@ -2213,3 +2213,5 @@ Open questions for the user (#1061):
 - The open 4×1 question (D30, macros "Zahlen" and Mahlzeiten "Liste" on
   288–328 dp grids): Closed 2026-12-16: names and numbers stay, the numbers
   may be small. Source: User 2026-12-16, phone test ("nehme ich so hin").
+
+D37 (Look): the tile edit bar is opaque like the home bar: the whole box of the bar (beside the card and below it down to the screen edge) is filled with the page's paper colour so no tile shows beside or below it, and above the bar the page fades softly over the same height as above the home bar (home K20 and K21 apply to the edit bar too). Source: proposal 2026-12-17 by the orchestrator, user may object; follows the user's choice of 2026-12-17 for the home bar ("deckend lassen wie jetzt").
