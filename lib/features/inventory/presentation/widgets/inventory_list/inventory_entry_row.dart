@@ -4,10 +4,13 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/theme/graphit_text_styles.dart';
+import 'package:yamt/core/utils/no_break_space.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/core/widgets/graphit_stock_bar.dart';
 import 'package:yamt/features/inventory/presentation/models/'
     'inventory_list_entry.dart';
+import 'package:yamt/features/inventory/presentation/widgets/inventory_list/'
+    'inventory_entry_info_line.dart';
 import 'package:yamt/features/inventory/presentation/widgets/inventory_list/'
     'inventory_entry_picture.dart';
 import 'package:yamt/features/inventory/presentation/widgets/inventory_list/'
@@ -129,8 +132,6 @@ class InventoryEntryRow extends StatelessWidget {
                             Expanded(
                               child: Text(
                                 entry.name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
                                 style: textTheme.titleMedium?.copyWith(
                                   color: colors.ink,
                                   fontWeight: FontWeight.w600,
@@ -146,7 +147,7 @@ class InventoryEntryRow extends StatelessWidget {
                                         .graphitNumberOn(textTheme.titleMedium)
                                         ?.copyWith(color: amountColor),
                                   ),
-                                  const TextSpan(text: ' '),
+                                  const TextSpan(text: noBreakSpace),
                                   TextSpan(
                                     text: texts.unit,
                                     style: small?.copyWith(color: amountColor),
@@ -156,26 +157,16 @@ class InventoryEntryRow extends StatelessWidget {
                             ),
                           ],
                         ),
-                        Row(
-                          spacing: AppSpacing.xs,
-                          children: [
-                            Expanded(
-                              child: Text(
-                                texts.info,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: texts.infoIsWarning
-                                    ? small?.copyWith(color: colors.low)
-                                    : small,
-                              ),
-                            ),
-                            Text(
-                              status ?? texts.ofFull,
-                              style: status == null && texts.ofFullIsWarning
-                                  ? small?.copyWith(color: colors.low)
-                                  : small,
-                            ),
-                          ],
+                        InventoryEntryInfoLine(
+                          info: texts.info,
+                          infoEnd: texts.infoEnd,
+                          infoStyle: texts.infoIsWarning
+                              ? small?.copyWith(color: colors.low)
+                              : small,
+                          ofFull: status ?? texts.ofFull,
+                          ofFullStyle: status == null && texts.ofFullIsWarning
+                              ? small?.copyWith(color: colors.low)
+                              : small,
                         ),
                         Padding(
                           padding: const EdgeInsets.only(top: AppSpacing.xxs),

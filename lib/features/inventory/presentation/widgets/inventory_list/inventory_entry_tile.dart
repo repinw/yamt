@@ -3,6 +3,7 @@ import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/theme/graphit_text_styles.dart';
+import 'package:yamt/core/utils/no_break_space.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/core/widgets/graphit_stock_bar.dart';
 import 'package:yamt/features/inventory/presentation/models/'
@@ -83,16 +84,18 @@ class InventoryEntryTile extends StatelessWidget {
               ),
               Text(
                 entry.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
                 style: textTheme.labelLarge?.copyWith(
                   color: colors.ink,
                   fontWeight: FontWeight.w600,
                 ),
               ),
               Text(
-                l10n.inventoryEatSheetAmountWithUnit(texts.amount, texts.unit),
-                maxLines: 1,
+                keepTogether(
+                  l10n.inventoryEatSheetAmountWithUnit(
+                    texts.amount,
+                    texts.unit,
+                  ),
+                ),
                 style: context
                     .graphitNumberOn(textTheme.labelLarge)
                     ?.copyWith(color: amountColor),

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/utils/no_break_space.dart';
 import 'package:yamt/core/widgets/app_responsive_viewport.dart';
 import 'package:yamt/core/widgets/app_section_header.dart';
 import 'package:yamt/features/inventory/data/'
@@ -274,12 +275,12 @@ String _titleForEvent(AppLocalizations l10n, InventoryActivityEvent event) {
 String _amountLabel(AppLocalizations l10n, InventoryActivityEvent event) {
   final unit = event.itemAmountUnit;
   if (unit == null) {
-    return l10n.inventoryActivityPieceAmount(event.amount);
+    return keepTogether(l10n.inventoryActivityPieceAmount(event.amount));
   }
   final value = formatInventoryAmountValue(
     amount: event.amount,
     unit: unit,
     scale: event.amountScale,
   );
-  return '$value ${unit.code}';
+  return '$value$noBreakSpace${unit.code}';
 }

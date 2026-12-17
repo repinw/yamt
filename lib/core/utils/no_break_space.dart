@@ -1,5 +1,5 @@
 /// A space that never wraps to a new line.
-const noBreakSpace = ' ';
+const noBreakSpace = '\u00A0';
 
 /// [text] with every space a no-break space, so it stays on one line: an
 /// amount with its unit, a date, or the kcal of a food.
