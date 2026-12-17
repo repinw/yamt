@@ -1,4 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:yamt/features/diary/domain/diary_dashboard_tiles.dart';
+import 'package:yamt/features/diary/presentation/controllers/diary_dashboard_edit_controller.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_keys.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_week_card/diary_week_card_keys.dart';
 
 import 'acceptance_harness.dart';
 import 'bar_geometry.dart';
@@ -70,8 +75,10 @@ void main() {
     );
     await scrollToEnd(tester);
 
-    final heute = find.text('Heute');
+    // The week card's label; the day navigator on top has a "Heute" too.
+    final heute = find.byKey(DiaryWeekCardKeys.dayName(2));
     expect(heute, findsOneWidget);
+    expect(tester.widget<Text>(heute).data, 'Heute');
     expect(tester.getRect(heute).bottom, lessThan(barTop(tester)));
   });
 
@@ -95,5 +102,38 @@ void main() {
       expectLastAboveBar(tester);
       expectLastAboveFade(tester);
     });
+  }
+
+  for (final scale in [1.0, 2.0]) {
+    for (final inset in [24.0, 48.0]) {
+      testWidgets('K16: Tagebuch in tile edit mode at system font $scale and '
+          '$inset px system navigation, scrolled to the end, the last tile '
+          'stands above the edit bar', (tester) async {
+        final shell = await pumpHomeShell(
+          tester,
+          size: phoneSize,
+          calorieEntries: diaryEntries(24),
+          textScale: scale,
+          bottomInset: inset,
+        );
+        shell.container
+            .read(diaryDashboardEditControllerProvider.notifier)
+            .start();
+        await settle(tester);
+        await scrollToEnd(tester);
+
+        final bar = find.byKey(DiaryTileEditKeys.editBar);
+        expect(bar, findsOneWidget);
+        final last = find.byKey(DiaryDashboardKeys.tile(DiaryTileIds.entries));
+        expect(last, findsOneWidget);
+        final tileBottom = tester.getRect(last).bottom;
+        final barTop = tester.getRect(bar).top;
+        expect(
+          tileBottom,
+          lessThan(barTop),
+          reason: 'last tile bottom $tileBottom, edit bar top $barTop',
+        );
+      });
+    }
   }
 }
