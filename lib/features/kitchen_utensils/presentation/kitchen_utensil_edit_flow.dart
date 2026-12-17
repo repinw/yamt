@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/widgets/app_confirm_question.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/kitchen_utensils/domain/kitchen_utensil.dart';
 import 'package:yamt/features/kitchen_utensils/domain/'
@@ -105,19 +106,31 @@ abstract final class KitchenUtensilEditFlow {
     return true;
   }
 
-  /// Deletes [utensil].
+  /// Asks whether to delete [utensil], then deletes it. Leaving the question
+  /// deletes nothing and returns false.
   static Future<bool> delete(
     BuildContext context,
     WidgetRef ref,
     KitchenUtensil utensil,
   ) async {
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await askConfirmation(
+      context,
+      title: l10n.kitchenUtensilDeleteQuestion(
+        utensil.name ?? l10n.kitchenUtensilUnnamedLabel,
+      ),
+      deed: l10n.kitchenUtensilDeleteAction,
+      consequence: l10n.kitchenUtensilDeleteConsequence,
+    );
+    if (!confirmed || !context.mounted) {
+      return false;
+    }
     final deleted = await ref
         .read(kitchenUtensilsControllerProvider.notifier)
         .deleteUtensil(utensil.id);
     if (!context.mounted) {
       return deleted != null;
     }
-    final l10n = AppLocalizations.of(context)!;
     if (deleted == null) {
       _messenger(context).showAppSnackBar(
         l10n.kitchenUtensilDeleteFailed,
