@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/domain/local_day_window.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
+import 'package:yamt/core/widgets/app_sheet.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/activity/presentation/diary_weight_tracking_flow.dart';
 import 'package:yamt/features/progress/domain/progress_weight_list.dart';
@@ -43,19 +44,25 @@ Future<void> openProgressWeighing(
   }
   final canEdit = editable;
   final now = ref.read(clockProvider)();
-  final action = await showModalBottomSheet<ProgressWeighingAction>(
-    context: context,
-    useRootNavigator: true,
-    useSafeArea: true,
-    isScrollControlled: true,
-    showDragHandle: true,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
-    ),
-    builder: (_) => canEdit
-        ? ProgressWeighingEditSheet(weighing: weighing, now: now)
-        : ProgressWeighingInfoSheet(weighing: weighing),
-  );
+  final action = canEdit
+      ? await showAppSheet<ProgressWeighingAction>(
+          context,
+          builder: (_) =>
+              ProgressWeighingEditSheet(weighing: weighing, now: now),
+        )
+      : await showModalBottomSheet<ProgressWeighingAction>(
+          context: context,
+          useRootNavigator: true,
+          useSafeArea: true,
+          isScrollControlled: true,
+          showDragHandle: true,
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(
+              top: Radius.circular(AppRadius.xl),
+            ),
+          ),
+          builder: (_) => ProgressWeighingInfoSheet(weighing: weighing),
+        );
   if (action == null || !context.mounted) return;
   final l10n = AppLocalizations.of(context)!;
   final controller = ref.read(progressWeighingControllerProvider.notifier);
