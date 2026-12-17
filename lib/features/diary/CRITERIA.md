@@ -2231,3 +2231,25 @@ K55 (Look): The dashboard tile of the macros is called "Nährwerte" (not "Makros
 K56 (Look): The weekly check-in and the goal texts use plain German: "Run" is "Abschnitt" ("Abschnitt 8 · …", "7-Tage-Abschnitt"), "TDEE" is "Berechneter Verbrauch", "Check-in" is "7-Tage-Rückblick" (on buttons "Rückblick", for example "Rückblick wiederholen"), "Makros" is "Nährwerte" ("Kohlenh." on the budget card stays short, see K53). Source: User 2026-12-17, "Abschnitt", "passt so"; "7-Tage-Rückblick"; "es ist ja der berechnete Verbrauch".
 K57 (Look): On the budget card the carbs label shows exactly "Kohlenh.", neither cut off with "…" nor clipped, and stands cleanly beside "Eiweiß" and "Fett" with their gram values, also with three-digit grams such as "165 g", at phone widths 360 and 411 dp and text sizes 1.0 and 1.3. Source: User 2026-12-19, "ja lass die abkürzung" (phone test: the long word showed "Kohlenhyd…").
 K58 (Look): The title of the 7-day review step reads "Abschnitt geschafft" (not "Woche geschafft") in German; English stays as it is. Source: User 2026-12-19, "Abschnitt wäre da besser".
+
+## Lange Namen ganz zeigen (#1061, #1062, look fixes)
+
+K52 (Look): In the diary's list of entries (eaten, planned, merged and the
+foods of a combined entry), a long food name shows in full over as many lines
+as it needs, wrapping between words, with no "…". The kcal and the amount on
+the right stay whole, each on one line. When space is short, the name gives
+way, not the kcal. This holds at text size 100 %, 130 % and 200 % on a
+phone 360 wide. Source: User 2026-12-17, "A: ganz zeigen".
+
+K53 (Look): In "Aus Vorrat essen", the title of a food and its subtitle (the
+brand, or "x von y Portionen") show in full over as many lines as they need,
+with no "…". This holds at text size 100 %, 130 % and 200 % on a phone 360
+wide. Source: User 2026-12-17, "A: ganz zeigen".
+
+K54 (Look): The meal heading in the diary ("Frühstück" and the others) shows
+in full over as many lines as it needs, with no "…"; the kcal on the right of
+the heading stay whole on one line. This holds at text size 100 %, 130 % and
+200 % on a phone 360 wide. Source: User 2026-12-17, "A: ganz zeigen".
+
+Fett über 56 g bei großer Schrift bleibt so; Zahl und Einheit stehen
+zusammen. Source: proposal 2026-12-17, user may object.
