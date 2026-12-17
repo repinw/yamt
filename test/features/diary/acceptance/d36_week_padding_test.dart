@@ -1,5 +1,6 @@
 // D36 of lib/features/diary/CRITERIA.md (#1061): with the background on, the
 // week tile's content has the budget card's side padding.
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_tiles.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_card_keys.dart';
@@ -25,6 +26,20 @@ import 'tile_edit_harness.dart';
   tester.getRect(find.byKey(DiaryBudgetCardKeys.kcalColumn)).left,
   tester.getRect(find.byKey(DiaryBudgetCardKeys.lastRow)).right,
 );
+
+/// The first day field is painted smaller than it is laid out: the strip
+/// is scaled down.
+void _expectScaledDown(WidgetTester tester) {
+  final box = tester.renderObject<RenderBox>(find.byKey(WeekCardKeys.day(0)));
+  final painted = tester.getRect(find.byKey(WeekCardKeys.day(0))).height;
+  expect(
+    painted,
+    lessThan(box.size.height - 0.5),
+    reason:
+        'the week strip is scaled down (painted $painted of '
+        '${box.size.height})',
+  );
+}
 
 void _expectLinedUp(WidgetTester tester) {
   final (weekLeft, weekRight) = _weekContent(tester);
@@ -56,6 +71,9 @@ void main() {
         await setGridWidth(tester, width);
       }
 
+      if (width != null) {
+        _expectScaledDown(tester);
+      }
       _expectLinedUp(tester);
     });
 
@@ -80,6 +98,9 @@ void main() {
         -300,
       );
 
+      if (width != null) {
+        _expectScaledDown(tester);
+      }
       _expectLinedUp(tester);
     });
   }
