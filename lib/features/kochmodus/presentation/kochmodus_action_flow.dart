@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/widgets/app_confirm_question.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/presentation/widgets/stock_amount_text.dart';
@@ -178,13 +179,21 @@ abstract final class KochmodusActionFlow {
     );
   }
 
-  /// Discards the run of [target] without asking ("Verwerfen"), closes the
-  /// page of [context] and offers "Rückgängig", which stores the run again.
+  /// Asks whether to discard the run of [target] ("Verwerfen"), then discards
+  /// it, closes the page of [context] and offers "Rückgängig", which stores
+  /// the run again. What the run put into the Vorrat stays gone.
   static Future<void> discard(
     BuildContext context,
     KochmodusTarget target,
   ) async {
     final l10n = AppLocalizations.of(context)!;
+    final confirmed = await askConfirmation(
+      context,
+      title: l10n.kochmodusDiscardQuestion,
+      deed: l10n.cookingDiscardAction,
+      consequence: l10n.kochmodusDiscardConsequence,
+    );
+    if (!confirmed || !context.mounted) return;
     final messenger = ScaffoldMessenger.of(context);
     final container = ProviderScope.containerOf(context, listen: false);
     final run = await result(
