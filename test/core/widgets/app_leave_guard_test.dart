@@ -182,6 +182,29 @@ void main() {
     });
   });
 
+  testWidgets('a clean guard stays silent when another PopScope blocks the '
+      'pop', (tester) async {
+    _dirty.value = false;
+    await pumpOpener(
+      tester,
+      onOpen: (context) => Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (_) => PopScope<void>(
+            canPop: false,
+            child: _guarded(const Scaffold(body: Center(key: _pageCloseKey))),
+          ),
+        ),
+      ),
+    );
+    await tapOpen(tester);
+
+    await tester.binding.handlePopRoute();
+    await _settle(tester);
+
+    expect(_questionOpen(), isFalse);
+    expect(find.byKey(_pageCloseKey), findsOneWidget);
+  });
+
   group('a page', () {
     testWidgets('clean pops on the close button without a question', (
       tester,

@@ -12,6 +12,7 @@ import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
+import 'package:yamt/core/widgets/app_choice_sheet.dart';
 import 'package:yamt/core/widgets/app_switch_list_tile.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/auth/data/user_data_key_session.dart';
@@ -377,6 +378,7 @@ void main() {
     await _openMenu(tester);
     expect(_part(tester, MealType.breakfast), 'Aus');
     await _tap(tester, DiaryMealSharesEditor.resetKey);
+    await _tap(tester, AppChoiceSheet.choiceKey(0));
     expect(_part(tester, MealType.breakfast), '25 % · 500 kcal');
     expect(_part(tester, MealType.lunch), '35 % · 700 kcal');
     expect(_time(tester, DiaryMealSharesEditor.startKey), 'ab 06:00');
