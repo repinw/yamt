@@ -1,7 +1,7 @@
 // The training example of K48 and K51 of lib/features/diary/CRITERIA.md
 // (#911): a run cut short by a new goal with other training days keeps the
-// day goals of its own training days, and the strip "Tagesarten im Run" in
-// the budget card's details shows only that run's days.
+// day goals of its own training days, and the strip "Tagesarten im Abschnitt"
+// in the budget card's details shows only that run's days.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_card_keys.dart';
 
@@ -52,7 +52,7 @@ Future<Map<String, String>> _oldRunBudgets(WidgetTester tester) async {
   return budgets;
 }
 
-/// The keyed fields of the strip "Tagesarten im Run", from index 0 on.
+/// The keyed fields of the strip "Tagesarten im Abschnitt", from index 0 on.
 int _dayTypeFieldCount(WidgetTester tester) {
   var count = 0;
   while (find.byKey(DiaryBudgetCardKeys.weekDay(count)).evaluate().isNotEmpty) {
@@ -91,7 +91,7 @@ void main() {
   });
 
   group('K51', () {
-    testWidgets('K51: on Tuesday, "Tagesarten im Run" shows only Monday, '
+    testWidgets('K51: on Tuesday, "Tagesarten im Abschnitt" shows only Monday, '
         'Tuesday and Wednesday', (tester) async {
       await _account().pumpDiary(tester);
       await previousDay(tester, times: 2);
@@ -99,7 +99,7 @@ void main() {
 
       final strip = find.byKey(DiaryBudgetCardKeys.weekStrip);
       expect(strip, findsOneWidget);
-      expect(textUnder(tester, strip), contains('Tagesarten im Run'));
+      expect(textUnder(tester, strip), contains('Tagesarten im Abschnitt'));
       expect(
         _dayTypeFieldCount(tester),
         3,

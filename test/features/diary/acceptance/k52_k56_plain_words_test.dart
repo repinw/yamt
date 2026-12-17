@@ -1,7 +1,6 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/theme/app_theme.dart';
 import 'package:yamt/features/activity/presentation/widgets/weight_card/'
@@ -9,16 +8,16 @@ import 'package:yamt/features/activity/presentation/widgets/weight_card/'
 import 'package:yamt/features/calories/domain/diary_day_status.dart';
 import 'package:yamt/features/diary/application/diary_burn_week_balance/'
     'diary_daily_balance_metrics.dart';
+import 'package:yamt/features/diary/presentation/diary_quick_eat_flow.dart';
 import 'package:yamt/features/diary/presentation/models/diary_budget_card_data.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/'
     'diary_budget_macro_column.dart';
-import 'package:yamt/features/diary/presentation/diary_quick_eat_flow.dart';
-import 'package:yamt/features/diary/presentation/widgets/'
-    'diary_meals_section_keys.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/tiles/'
     'diary_macros_tile.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/tiles/'
     'diary_tdee_tile.dart';
+import 'package:yamt/features/diary/presentation/widgets/'
+    'diary_meals_section_keys.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 import 'package:yamt/l10n/app_localizations_de.dart';
 

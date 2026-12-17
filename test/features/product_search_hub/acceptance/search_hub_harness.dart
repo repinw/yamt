@@ -52,6 +52,7 @@ Future<void> openSearchHub(
   FakeGlobalFoodItemRepository? catalog,
   FakeOffProductSearchRepository? off,
   bool offline = false,
+  ThemeData? theme,
 }) async {
   final realSources = catalog != null || off != null;
   tester.view.physicalSize = const Size(411 * 3, 900 * 3);
@@ -78,6 +79,7 @@ Future<void> openSearchHub(
         ),
       ],
       child: MaterialApp(
+        theme: theme,
         locale: const Locale('de'),
         localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,

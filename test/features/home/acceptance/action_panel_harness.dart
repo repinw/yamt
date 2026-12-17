@@ -21,7 +21,11 @@ import '../../scanner/fakes/in_memory_draft_repository.dart';
 enum HomeTabPanel { vorrat, tagebuch }
 
 /// Shows the real action panel of [tab] in German on a 411 dp phone.
-Future<void> openActionPanel(WidgetTester tester, HomeTabPanel tab) async {
+Future<void> openActionPanel(
+  WidgetTester tester,
+  HomeTabPanel tab, {
+  ThemeData? theme,
+}) async {
   tester.view.physicalSize = const Size(411 * 3, 900 * 3);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
@@ -35,6 +39,7 @@ Future<void> openActionPanel(WidgetTester tester, HomeTabPanel tab) async {
         firebaseAuthProvider.overrideWithValue(FakeUserChangesAuth('u1')),
       ],
       child: MaterialApp(
+        theme: theme,
         locale: const Locale('de'),
         localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,

@@ -196,7 +196,7 @@ void main() {
     expect(
       find.text(
         'Dein Verbrauch ist gelernt. Deshalb ändert sich nur die Aufteilung '
-        'der Makros.',
+        'der Nährwerte.',
       ),
       findsOneWidget,
     );

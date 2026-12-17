@@ -139,7 +139,7 @@ void main() {
         greaterThanOrEqualTo(
           globalRect(tester, find.byKey(DiaryBudgetCardKeys.weekStrip)).bottom,
         ),
-        reason: 'the row stays below the strip "Tagesarten im Run"',
+        reason: 'the row stays below the strip "Tagesarten im Abschnitt"',
       );
       expect(arrowPointsDown(tester, arrow), isFalse, reason: 'open: up');
 
@@ -412,7 +412,10 @@ void main() {
       expect(find.byKey(DiaryBudgetCardKeys.allDaysLink), findsNothing);
       expect(find.byKey(DiaryBudgetCardKeys.weekStrip), findsNothing);
       expect(budgetCardText(tester), isNot(contains('Alle Tage')));
-      expect(budgetCardText(tester), isNot(contains('Tagesarten im Run')));
+      expect(
+        budgetCardText(tester),
+        isNot(contains('Tagesarten im Abschnitt')),
+      );
 
       await toggleDetails(tester);
 
@@ -430,7 +433,7 @@ void main() {
       expect(find.byKey(DiaryBudgetCardKeys.ledger), findsOneWidget);
       expect(budgetCardText(tester), contains('Alle Tage'));
       expect(find.byKey(DiaryBudgetCardKeys.weekStrip), findsOneWidget);
-      expect(budgetCardText(tester), contains('Tagesarten im Run'));
+      expect(budgetCardText(tester), contains('Tagesarten im Abschnitt'));
     });
   });
 }

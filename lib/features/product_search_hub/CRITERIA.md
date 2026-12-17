@@ -7,10 +7,10 @@ Sources used in this file:
 
 - **Atlas 2026-12-09** = the atlas run comment on issue #1021 "Einheitlicher
   Look" (master 467a239b7, 2026-12-09), finding 2: on "Suche", "Bon-Zeile
-  suchen" and "Lebensmittel wählen" the actions "KI" and "Erstellen" show the
+  suchen" and "Lebensmittel wählen" the actions "KI" (now "Mit KI schätzen", User 2026-12-17, #1061) and "Erstellen" show the
   same icon.
 - **Brief 2026-12-10** = the orchestrator's brief (not the user): the KI icon
-  is chosen from the existing theme; the only requirement is that "KI" and
+  is chosen from the existing theme; the only requirement is that "KI" (now "Mit KI schätzen") and
   "Erstellen" are told apart by their icons.
 - **Look rules** = `architecture/widgets-and-ui.md`, section "Look", and
   `lib/core/theme/CRITERIA.md` (T9: rounded icons only, no sparkle icon).
@@ -48,11 +48,12 @@ How texts are checked: a test compares the words of a text, not its case.
 
 ## Unified look (#1021)
 
-### K1 – "KI" shows the KI icon, apart from "Erstellen"
+### K1 – "Mit KI schätzen" shows the KI icon, apart from "Erstellen"
+Note: label changed to „Mit KI schätzen“ (was „KI“), User 2026-12-17 (#1061).
 Source: Atlas 2026-12-09, finding 2; Look rules (T9); User 2026-12-10 (phone
 test, variant F).
-Rule: wherever the search shows the actions "KI" and "Erstellen" together,
-"KI" shows the KI icon: one combined icon, a speech bubble with a small
+Rule: wherever the search shows the actions "Mit KI schätzen" (was "KI") and
+"Erstellen" together, "Mit KI schätzen" shows the KI icon: one combined icon, a speech bubble with a small
 camera as a badge at its lower right. "Erstellen" shows a different icon.
 The atlas saw the defect on three ways into the search (atlas names, not
 screen titles): "Suche", "Bon-Zeile suchen", "Lebensmittel wählen". The rule

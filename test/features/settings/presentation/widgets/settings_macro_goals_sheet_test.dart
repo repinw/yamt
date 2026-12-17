@@ -33,7 +33,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Verify header and elements exist
-    expect(find.text('Makronährstoff-Verteilung'), findsOneWidget);
+    expect(find.text('Nährwert-Verteilung'), findsOneWidget);
     expect(
       find.byKey(SettingsMacroGoalsSheetKeys.sportActiveSwitch),
       findsOneWidget,
