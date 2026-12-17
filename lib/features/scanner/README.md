@@ -14,6 +14,7 @@ and the interactive receipt review flow.
 - The resume hint for unfinished receipts (`ReceiptDraftResumeHint`), which the Vorrat page shows at its top.
 - The analysis without a dialog: it runs detached, and `ReceiptAnalysisController` and `ReceiptAnalysisBar` tell the cook how it ended.
 - The repeatable save: a retry after a failed or partial save writes no line twice.
+- What a receipt line's product shares: the save decides it with `FoodSharing.forNewItem`, like a new Vorrat item from the product search.
 
 ## Draft Storage
 
@@ -32,6 +33,10 @@ draft is written under a `.tmp` name and renamed when complete.
 - `saved_lines.json`: the lines whose Vorrat item a save wrote.
 - `alias_lines.json`: the lines whose alias a save wrote. The two markers are
   set separately, so a retry after an alias failure writes only aliases.
+- `shared_products.json`: a map from line id to the id of the product that a
+  save shared for it (catalog product and barcode record). A line is shared
+  again when its product changed; the same product on two lines of one save is
+  shared once.
 - `finished`: an empty file that ends the draft after a successful save. The
   photos stay.
 
@@ -53,10 +58,17 @@ on first use.
    no new analysis.
 4. A save needs a draft and writes line by line. The Vorrat item of a line has
    the id `receiptItemId(draftId, lineId)` (`domain/receipt_item_id.dart`, UUID
-   v5), so a retry finds the item it wrote before. The gateway marks each line
-   in `saved_lines.json` and, after its alias, in `alias_lines.json`; a retry
-   skips marked work and never overwrites the item of a line that is already in
-   the Vorrat. `removeSavedLines` throws when the Vorrat refuses.
+   v5), so a retry finds the item it wrote before. Per line the gateway first
+   shares the product (`FoodSharing.forNewItem`, written through
+   `ManualProductCatalogService`: catalog product and barcode record), marks it
+   in `shared_products.json` (`markProductsShared`), then writes the item (`saved_lines.json`) and its
+   alias (`alias_lines.json`); a retry skips marked work and never overwrites
+   the item of a line that is already in the Vorrat. A product the cook created
+   with a barcode goes into the shared catalog; one without a barcode, or an AI
+   estimate (`CandidateSource.created`, `aiEstimate`), stays private. `removeSavedLines` throws when the Vorrat refuses.
+   A temporary migration (`_withPickerProductsCreated` in
+   `receipt_draft_directory.dart`, added in 3.12.0, removed in 3.15.0) reads
+   picker products of old drafts as `created`.
 5. The receipt JSON is read strictly: an explicit null on a required key
    throws, and the draft reads as unreadable. A failed load in "Erneut
    analysieren" shows an error snackbar.
@@ -138,7 +150,7 @@ Other features may consume these scanner entry points:
 
 - The core scanner logic is decoupled from persistence and concrete backends via domain contracts (`abstract interface class`).
 - Yamt-specific host adapters are colocated in `data/adapters/`:
-  - `YamtReceiptStorageGateway` connects to `InventoryItemRepository` and `GlobalFoodItemRepository`.
+  - `YamtReceiptStorageGateway` connects to `InventoryItemRepository`, `ManualProductCatalogService` and the receipt alias repository. `receipt_item_builders.dart` builds the item and the catalog product.
   - `YamtReceiptProductResolver` connects to `GlobalFoodItemMatcher` and `OffProductSearchRepository`.
   - `YamtReceiptManualProductPicker` opens the host product search / manual item creation sheets.
 - `SharedReceiptListener` wraps the root router, listens for share intents, and runs the scan coordinator. The Vorrat list is snapshot-driven, so a save needs no invalidation.
