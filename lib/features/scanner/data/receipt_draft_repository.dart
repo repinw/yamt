@@ -151,6 +151,20 @@ class ReceiptDraftRepository {
   Future<void> markAliasesSaved(String draftId, Set<String> lineIds) =>
       _addLines(draftId, (draft) => draft.aliasLinesFile, lineIds);
 
+  /// Records that a save shared the products [productOfLine], by line ID. A
+  /// line that is recorded again keeps the newest product.
+  Future<void> markProductsShared(
+    String draftId,
+    Map<String, String> productOfLine,
+  ) => _writeInDraft(draftId, (directory) async {
+    final draft = ReceiptDraftDirectory(directory);
+    final shared = await draft.readSharedProducts();
+    await _replaceFile(
+      draft.sharedProductsFile,
+      jsonEncode({...shared, ...productOfLine}),
+    );
+  });
+
   /// Deletes the draft and its files.
   Future<void> discard(String draftId) {
     _analysisRuns.remove(draftId);

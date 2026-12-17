@@ -56,4 +56,6 @@ const _$CandidateSourceEnumMap = {
   CandidateSource.catalogFuzzy: 'catalogFuzzy',
   CandidateSource.barcode: 'barcode',
   CandidateSource.manualSearch: 'manualSearch',
+  CandidateSource.created: 'created',
+  CandidateSource.aiEstimate: 'aiEstimate',
 };

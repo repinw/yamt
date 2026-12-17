@@ -1,6 +1,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/features/inventory/application/global_food_item_matcher.dart';
-import 'package:yamt/features/inventory/data/global_food_item_repository.dart';
+import 'package:yamt/features/inventory/application/'
+    'manual_product_catalog_service.dart';
 import 'package:yamt/features/inventory/data/global_food_receipt_alias_repository.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/data/off_product_search_repository.dart';
@@ -32,7 +33,7 @@ ReceiptProductResolver receiptProductResolver(Ref ref) {
 ReceiptStorageGateway receiptStorageGateway(Ref ref) {
   return YamtReceiptStorageGateway(
     inventoryItemRepository: ref.watch(inventoryItemRepositoryProvider),
-    globalFoodItemRepository: ref.watch(globalFoodItemRepositoryProvider),
+    catalogService: ref.watch(manualProductCatalogServiceProvider),
     globalFoodReceiptAliasRepository: ref.watch(
       globalFoodReceiptAliasRepositoryProvider,
     ),

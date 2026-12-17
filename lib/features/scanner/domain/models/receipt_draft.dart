@@ -13,6 +13,7 @@ class ReceiptDraft {
     this.receipt,
     this.savedLineIds = const <String>{},
     this.aliasLineIds = const <String>{},
+    this.sharedProducts = const <String, String>{},
     this.unreadable = false,
   });
 
@@ -33,6 +34,11 @@ class ReceiptDraft {
 
   /// The lines of [receipt] whose alias a save already wrote.
   final Set<String> aliasLineIds;
+
+  /// The ID of the product that a save already shared for a line of
+  /// [receipt], by line ID: the catalog product and the barcode record. A
+  /// line whose product changed since has another ID here.
+  final Map<String, String> sharedProducts;
 
   /// Whether the stored state of the draft cannot be read. [receipt] is null
   /// then.

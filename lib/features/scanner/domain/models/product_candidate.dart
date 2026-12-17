@@ -21,6 +21,13 @@ enum CandidateSource {
 
   /// Wurde über die manuelle Freitextsuche vom Nutzer ausgewählt.
   manualSearch,
+
+  /// Der Nutzer hat das Produkt in der Suche selbst eingetragen. Ohne
+  /// Barcode bleibt es privat (`FoodSharing`).
+  created,
+
+  /// Eine KI-Schätzung. Sie bleibt privat und wird nie geteilt.
+  aiEstimate,
 }
 
 /// Repräsentiert ein konkretes Produkt aus dem Katalog, das einer Belegzeile

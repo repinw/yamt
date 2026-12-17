@@ -93,6 +93,7 @@ class InMemoryDraftStore implements ReceiptDraftRepository {
     ScannedReceipt? receipt,
     Set<String>? saved,
     Set<String>? aliased,
+    Map<String, String>? shared,
   }) => ReceiptDraft(
     id: d.id,
     takenAt: d.takenAt,
@@ -100,6 +101,7 @@ class InMemoryDraftStore implements ReceiptDraftRepository {
     receipt: receipt ?? d.receipt,
     savedLineIds: saved ?? d.savedLineIds,
     aliasLineIds: aliased ?? d.aliasLineIds,
+    sharedProducts: shared ?? d.sharedProducts,
     unreadable: d.unreadable,
   );
 
@@ -135,6 +137,15 @@ class InMemoryDraftStore implements ReceiptDraftRepository {
         draftId,
         (d) => _copy(d, aliased: {...d.aliasLineIds, ...lineIds}),
       );
+
+  @override
+  Future<void> markProductsShared(
+    String draftId,
+    Map<String, String> productOfLine,
+  ) async => _replace(
+    draftId,
+    (d) => _copy(d, shared: {...d.sharedProducts, ...productOfLine}),
+  );
 
   @override
   Future<void> discard(String draftId) async {
