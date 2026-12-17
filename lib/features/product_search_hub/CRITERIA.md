@@ -278,3 +278,5 @@ arriving photo is not used, and the "photo lost" message shows.
 Must not: two photos are read at once for one tile, so that name, brand or
 size from one photo end up with the image of the other.
 Must not: the arriving photo vanishes without a word.
+
+K6 (Look): The AI action under the search field reads "Mit KI schätzen" (not "KI"). Source: User 2026-12-17, "passt so".

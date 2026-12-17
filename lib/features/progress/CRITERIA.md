@@ -122,3 +122,8 @@ photo of the chosen pose, that is at least two photos of that pose.
 | 2                                      | enabled                       |
 | 3                                      | enabled                       |
 | 1, but 2 of another pose               | disabled                      |
+
+K10 (Look): The kicker of the week budget reads "Abschnitt 3 · Tag 4 von 7" (not "Run 3 · …"). Source: User 2026-12-17, "Abschnitt", "passt so".
+K11 (Look): The consumption section reads "Berechneter Verbrauch" where it said "TDEE", and "Rückblick" where it said "Check-in". Source: User 2026-12-17, "es ist ja der berechnete Verbrauch", "7-Tage-Rückblick".
+K12 (Look): The day-type section is titled "Training und normaler Tag" (not "Training vs. normaler Tag"); its kicker reads "Durchschnitt seit Zielstart", "Durchschnitt Ziel 1" for a past goal, and "Durchschnitt aller Ziele" for all goals. Source: User 2026-12-17, "passt so"; the title: proposal 2026-12-17, user may object.
+K13 (Look): The goal card reads "Im Schnitt 1.980 kcal am Tag" (not "Ø 1.980 kcal/Tag"); no text on the Fortschritt tab uses "Ø". Source: User 2026-12-17, "passt so".

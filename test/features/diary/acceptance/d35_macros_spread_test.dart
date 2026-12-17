@@ -1,4 +1,4 @@
-// D35 of lib/features/diary/CRITERIA.md (#1061): "Makros" 4×1 in view
+// D35 of lib/features/diary/CRITERIA.md (#1061): "Nährwerte" 4×1 in view
 // "Zahlen" spreads E, K and F with their grams over the whole width of the
 // tile.
 import 'package:flutter/rendering.dart';
@@ -39,7 +39,7 @@ void main() {
   setUpAll(loadAppFonts);
 
   for (final width in [288.0, 412.0]) {
-    testWidgets('D35: "Makros" 4×1 "Zahlen" on a ${width.toInt()} dp grid '
+    testWidgets('D35: "Nährwerte" 4×1 "Zahlen" on a ${width.toInt()} dp grid '
         'spreads E, K and F over the whole width, in this order', (
       tester,
     ) async {
