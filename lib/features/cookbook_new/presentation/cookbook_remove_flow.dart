@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/widgets/app_confirm_question.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/'
     'cookbook_controller.dart';
@@ -17,17 +18,30 @@ abstract final class CookbookRemoveFlow {
   /// Key of the snack bar that says the template is gone.
   static const snackBarKey = ValueKey<String>('cookbook-removed');
 
-  /// Removes [template] and shows "… entfernt" with "Rückgängig", which saves
+  /// Asks whether to remove [template], then removes it and shows
+  /// "… entfernt" with "Rückgängig", which saves
   /// it back with the same id and content. With [closePage], the page of
   /// [context] closes first, so the snack bar shows on the Kochbuch, and the
   /// template goes once the page is out of sight.
-  /// Returns whether the template is gone; a failure says so.
+  /// Returns whether the template is gone; a failure says so, and so does
+  /// leaving the question (false, nothing changes).
   static Future<bool> remove(
     BuildContext context, {
     required PreparedMeal template,
     bool closePage = false,
   }) async {
     final l10n = AppLocalizations.of(context)!;
+    final confirmed = await askConfirmation(
+      context,
+      title: l10n.cookbookRemoveQuestion(template.name),
+      deed: l10n.cookbookRemoveAction,
+      consequence: template.recipeIngredients.isEmpty
+          ? l10n.cookbookRemoveTemplateConsequence
+          : l10n.cookbookRemoveRecipeConsequence,
+    );
+    if (!confirmed || !context.mounted) {
+      return false;
+    }
     final messenger = ScaffoldMessenger.of(context);
     final container = ProviderScope.containerOf(context, listen: false);
     CookbookController controller() =>
