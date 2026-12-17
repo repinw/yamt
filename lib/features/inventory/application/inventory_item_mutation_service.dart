@@ -1,26 +1,14 @@
-import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/features/inventory/application/inventory_item_writer.dart';
 import 'package:yamt/features/inventory/domain/inventory_activity_event.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_stock_changes.dart';
 
-part 'inventory_item_mutation_service.g.dart';
-
 /// The result of reducing inventory item stock.
 typedef InventoryItemReductionResult = ({int removedAmount});
 
 /// A deleted item and where it stood in the list, so it can come back.
 typedef DeletedInventoryItem = ({InventoryItem item, int index});
-
-/// The Vorrat item mutations provider.
-@riverpod
-InventoryItemMutationService inventoryItemMutationService(Ref ref) =>
-    InventoryItemMutationService(
-      writer: ref.watch(inventoryItemWriterProvider),
-      clock: ref.watch(clockProvider),
-    );
 
 /// Changes the stock of Vorrat items, adds and deletes them.
 ///

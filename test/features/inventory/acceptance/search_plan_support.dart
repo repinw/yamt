@@ -34,7 +34,10 @@ class _MockUser extends Mock implements User;
 
 class _Stock extends InventoryItemsController {
   @override
-  Future<List<InventoryItem>> build() async => const <InventoryItem>[];
+  Future<List<InventoryItem>> build() async {
+    super.build();
+    return const <InventoryItem>[];
+  }
 
   @override
   Future<bool> addItem(InventoryItem item) async => true;

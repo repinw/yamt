@@ -1,7 +1,5 @@
 import 'dart:developer' show log;
 
-import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/features/inventory/application/inventory_item_writer.dart';
 import 'package:yamt/features/inventory/data/'
     'inventory_discard_event_repository.dart';
@@ -10,22 +8,11 @@ import 'package:yamt/features/inventory/domain/inventory_discard_event.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_stock_changes.dart';
 
-part 'inventory_item_discard_service.g.dart';
-
 /// The result of discarding inventory item stock.
 typedef InventoryItemDiscardResult = ({
   String discardEventId,
   int removedAmount,
 });
-
-/// The Vorrat discard service provider.
-@riverpod
-InventoryItemDiscardService inventoryItemDiscardService(Ref ref) =>
-    InventoryItemDiscardService(
-      writer: ref.watch(inventoryItemWriterProvider),
-      discardEvents: ref.watch(inventoryDiscardEventRepositoryProvider),
-      clock: ref.watch(clockProvider),
-    );
 
 /// Throws Vorrat stock away and takes that back, together with its discard
 /// event.
