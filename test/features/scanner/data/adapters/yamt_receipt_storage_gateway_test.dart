@@ -439,9 +439,9 @@ void main() {
         ),
       ];
 
-      expect(
-        () => gateway.saveReceipt(receipt: receipt, items: items),
-        throwsA(isA<Exception>()),
+      await expectLater(
+        gateway.saveReceipt(receipt: receipt, items: items),
+        throwsA(isA<StateError>()),
       );
       expect(invRepo.appendedItems, isEmpty);
       expect(aliasRepo.appendedAliases, isEmpty);

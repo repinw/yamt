@@ -99,5 +99,83 @@ void main() {
       expect(candidate.hasNutrition, isFalse);
       expect(candidate.nutrition, isNull);
     });
+
+    InventoryItem itemOf({
+      String id = 'inv-1',
+      String? barcode,
+      bool aiEstimated = false,
+    }) => InventoryItem.create(
+      id: id,
+      name: 'Booster Mate-Mango',
+      entryDate: DateTime(2026, 12, 17),
+      storeName: 'Rewe',
+      quantity: 1,
+      barcode: barcode,
+      aiEstimated: aiEstimated,
+    );
+
+    ProductCandidate map(
+      InventoryItem item, {
+      String? catalogId,
+      bool persist = true,
+    }) => YamtReceiptManualProductPicker.mapResultToCandidate(
+      InventoryReceiptManualProductResult(
+        item: item,
+        action: InventoryReceiptManualProductAction.addToInventory,
+        selectedGlobalFoodItemId: catalogId,
+        requiresGlobalPersistence: persist,
+      ),
+    );
+
+    test('a product typed without a catalog id is created', () {
+      final candidate = map(itemOf());
+
+      expect(candidate.source, CandidateSource.created);
+      expect(candidate.requiresPersistence, isTrue);
+    });
+
+    test('an AI estimate is an aiEstimate, also with a catalog id', () {
+      expect(
+        map(itemOf(aiEstimated: true), persist: false).source,
+        CandidateSource.aiEstimate,
+      );
+      expect(
+        map(itemOf(aiEstimated: true), catalogId: 'g1').source,
+        CandidateSource.aiEstimate,
+      );
+    });
+
+    test('a product with a catalog id is a manual search pick', () {
+      final candidate = map(itemOf(), catalogId: 'g1', persist: false);
+
+      expect(candidate.source, CandidateSource.manualSearch);
+      expect(candidate.requiresPersistence, isFalse);
+    });
+
+    test('requiresPersistence follows the result', () {
+      expect(map(itemOf(), catalogId: 'g1').requiresPersistence, isTrue);
+      expect(
+        map(itemOf(), catalogId: 'g1', persist: false).requiresPersistence,
+        isFalse,
+      );
+    });
+
+    test('without a catalog id and barcode the id is the item id', () {
+      expect(map(itemOf(id: 'inv-77')).id, 'inv-77');
+    });
+
+    test('a catalog id wins over the barcode', () {
+      expect(map(itemOf(barcode: '4260123456789'), catalogId: 'g1').id, 'g1');
+    });
+
+    test('with a barcode the id follows the barcode, not the item id', () {
+      final a = map(itemOf(barcode: '4260123456789'));
+      final b = map(itemOf(id: 'inv-2', barcode: '4260123456789'));
+      final other = map(itemOf(barcode: '4260123456790'));
+
+      expect(a.id, b.id);
+      expect(a.id, isNot('inv-1'));
+      expect(a.id, isNot(other.id));
+    });
   });
 }
