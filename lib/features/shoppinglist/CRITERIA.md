@@ -944,3 +944,8 @@ Source: user decision 2026-12-16 after the phone test of #1029 („ja, Produktbi
 | shows the image of its Vorrat item (K89)         | the same image, no shelf icon                           |
 | shows the icon of its shelf (no image, or typed) | the icon of its shelf                                   |
 Phone only: how the image looks in the details sheet.
+
+## Names and notes show whole (look, #1062, #1063)
+
+### K95 (Look) – A tile shows its whole name and keeps numbers and dates whole
+K95 (Look): A tile shows the name of its entry in full, wrapping at word boundaries over as many lines as it needs, with no "…"; the note line ("500 g · Für 24. Dez. · Abendessen") is cut by no "…" either, and an amount with its unit ("500 g") and a date ("24. Dez.") never split across two lines. Source: User 2026-12-17, "A: ganz zeigen" (phone test #1063, finding: "CREME CRE…", "LASAGNE BOLOGNES…").
