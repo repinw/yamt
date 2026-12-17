@@ -59,13 +59,17 @@ Future<void> cardMenu(WidgetTester tester, String action) async {
   await settle(tester, seconds: 1);
 }
 
-/// Leaves the top sheet by [way]. The X exists only when the sheet has one;
-/// returns false when [way] is the X and there is none.
+/// Leaves the top sheet by [way]. Every sheet has an X (#1040 Decision X), so
+/// a missing X fails the test.
 Future<bool> leaveBy(WidgetTester tester, Way way) async {
   switch (way) {
     case Way.close:
       final close = find.byKey(AppSheet.closeKey);
-      if (close.evaluate().isEmpty) return false;
+      expect(
+        close,
+        findsWidgets,
+        reason: 'the sheet has no X (AppSheet.closeKey)',
+      );
       await tester.tap(close.last);
     case Way.scrim:
       await tester.tapAt(const Offset(5, 5));
