@@ -5,8 +5,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_food_label_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/widgets/app_confirm_question.dart';
 import 'package:yamt/core/widgets/home_bottom_nav_bar.dart';
+import 'package:yamt/features/diary/domain/diary_dashboard_layout.dart';
+import 'package:yamt/features/diary/domain/diary_dashboard_tiles.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_dashboard_edit_controller.dart';
+import 'package:yamt/features/diary/presentation/controllers/diary_dashboard_layout_controller.dart';
 import 'package:yamt/features/diary/presentation/diary_dashboard_flow.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_keys.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -47,13 +51,7 @@ class DiaryDashboardEditBar extends ConsumerWidget {
             Flexible(
               child: TextButton(
                 key: DiaryDashboardKeys.reset,
-                onPressed: () => unawaited(
-                  changeDiaryDashboardFlow(
-                    context,
-                    ref,
-                    (layout) => layout.reset(),
-                  ),
-                ),
+                onPressed: () => unawaited(_reset(context, ref)),
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(l10n.diaryDashboardReset),
@@ -99,4 +97,23 @@ class DiaryDashboardEditBar extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Resets the layout to the standard. An own layout asks first; the standard
+/// has nothing to lose.
+Future<void> _reset(BuildContext context, WidgetRef ref) async {
+  final l10n = AppLocalizations.of(context)!;
+  final isOwn =
+      ref.read(diaryDashboardLayoutControllerProvider) !=
+      DiaryDashboardLayout.initial(diaryDashboardTileSpecs);
+  if (isOwn) {
+    final confirmed = await askConfirmation(
+      context,
+      title: l10n.diaryDashboardResetQuestion,
+      deed: l10n.diaryDashboardReset,
+      consequence: l10n.diaryDashboardResetConsequence,
+    );
+    if (!confirmed || !context.mounted) return;
+  }
+  await changeDiaryDashboardFlow(context, ref, (layout) => layout.reset());
 }

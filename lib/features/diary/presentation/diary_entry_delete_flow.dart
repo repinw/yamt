@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/widgets/app_confirm_question.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/domain/calorie_entry_delete_result.dart';
@@ -16,7 +17,8 @@ import 'package:yamt/l10n/app_localizations.dart';
 /// the page's container, never through the page's `context`.
 abstract final class DiaryEntryDeleteFlow {
   /// Removes [entry] and closes the page. An entry that took stock asks
-  /// first whether the stock goes back to the Vorrat.
+  /// first whether the stock goes back to the Vorrat; any other entry asks
+  /// whether to remove it.
   static Future<void> remove(
     BuildContext context, {
     required CalorieEntry entry,
@@ -24,6 +26,16 @@ abstract final class DiaryEntryDeleteFlow {
     if (!entry.canRestoreToInventory &&
         !entry.canReturnPreparedMealToInventory &&
         !entry.canReturnCombinedToInventory) {
+      final l10n = AppLocalizations.of(context)!;
+      final confirmed = await askConfirmation(
+        context,
+        title: l10n.caloriesRemoveEntryQuestion(entry.name),
+        deed: l10n.caloriesRemoveEntryAction,
+        consequence: l10n.caloriesRemoveEntryConsequence,
+      );
+      if (!confirmed || !context.mounted) {
+        return;
+      }
       await _delete(context, entry: entry, restoreToInventory: false);
       return;
     }

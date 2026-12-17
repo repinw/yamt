@@ -5,6 +5,7 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/utils/date_utils.dart';
+import 'package:yamt/core/widgets/app_leave_guard.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/diary/presentation/controllers/'
     'diary_quick_entry_controller.dart';
@@ -92,6 +93,19 @@ class _DiaryQuickEntryPageState extends ConsumerState<DiaryQuickEntryPage> {
     final l10n = AppLocalizations.of(context)!;
     final state = ref.watch(_provider);
 
+    // While it saves, back leaves the page open: the save closes it itself.
+    return PopScope<void>(
+      canPop: !state.isSaving,
+      child: AppLeaveGuard(
+        isDirty: !state.isSaving && ref.watch(_provider.notifier).hasChanges(),
+        title: l10n.diaryQuickEntryDiscardQuestion,
+        consequence: l10n.diaryQuickEntryDiscardConsequence,
+        child: _scaffold(l10n, state),
+      ),
+    );
+  }
+
+  Widget _scaffold(AppLocalizations l10n, DiaryQuickEntryState state) {
     return EatPageScaffold(
       // A failed save shows its snack bar on this page.
       whenControl: EatWhenMenu(
@@ -172,6 +186,7 @@ class _DiaryQuickEntryPageState extends ConsumerState<DiaryQuickEntryPage> {
       DiaryQuickEntryAiRequested(
         loggedAt: state.loggedAt,
         mealType: state.mealType,
+        name: state.name.trim(),
       ),
     );
   }
