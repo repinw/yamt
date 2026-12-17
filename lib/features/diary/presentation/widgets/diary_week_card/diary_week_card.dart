@@ -31,8 +31,8 @@ class DiaryWeekCard extends ConsumerWidget {
   /// Normalized diary day, which gets the frame.
   final DateTime day;
 
-  /// Whether the card has its card colour; off, the strip stands on the page
-  /// and uses the whole width, at the same height.
+  /// Whether the card has its card colour; off, the strip stands on the page.
+  /// The card never has side padding; the tile's `sideInset` gives it.
   final bool background;
 
   @override
