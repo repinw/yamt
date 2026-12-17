@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_food_label_constants.dart';
-import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_dashboard_edit_controller.dart';
@@ -15,8 +14,11 @@ import 'package:yamt/l10n/app_localizations.dart';
 /// takes the place of the home bar at the bottom of the page, and the back
 /// key ends edit mode like "Fertig".
 class DiaryDashboardEditBar extends ConsumerWidget {
-  /// Creates the bar.
-  const new({super.key});
+  /// Creates the bar with [bottomMargin] below it.
+  const new({required this.bottomMargin, super.key});
+
+  /// Gap between the bar and the bottom edge of the safe area.
+  final double bottomMargin;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -31,11 +33,11 @@ class DiaryDashboardEditBar extends ConsumerWidget {
       child: SafeArea(
         key: DiaryDashboardKeys.editBar,
         top: false,
-        minimum: const EdgeInsets.fromLTRB(
+        minimum: EdgeInsets.fromLTRB(
           AppSpacing.md,
           0,
           AppSpacing.md,
-          AppGraphit.navBarBottomMargin,
+          bottomMargin,
         ),
         child: DecoratedBox(
           key: DiaryTileEditKeys.editBar,

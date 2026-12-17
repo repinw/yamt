@@ -247,7 +247,10 @@ class _HomePageState extends ConsumerState<HomePage> with RouteAware {
                     // While the diary's tiles are edited, their bar takes
                     // the place of the home bar.
                     if (currentTab == HomeTabType.diary)
-                      DiaryDashboardBarSlot(child: _bottomNav(l10n, currentTab))
+                      DiaryDashboardBarSlot(
+                        bottomMargin: AppGraphit.navBarBottomMargin,
+                        child: _bottomNav(l10n, currentTab),
+                      )
                     else
                       _bottomNav(l10n, currentTab),
                   ],
