@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
@@ -12,9 +13,15 @@ export 'meal_edit_harness.dart' show MealEditApp;
 
 /// The kitchen of K52 and K53: the meal "Linsensuppe" with 4 portions, made
 /// of 200 g "Linsen" and 100 g "Karotten"; each Vorrat pack held 500 g.
-Future<MealEditApp> pumpLinsensuppe(WidgetTester tester) async {
+Future<MealEditApp> pumpLinsensuppe(
+  WidgetTester tester, {
+  String? imageUrl,
+  List<Override> overrides = const [],
+}) async {
   final app = await pumpMealEdit(
     tester,
+    imageUrl: imageUrl,
+    overrides: overrides,
     items: [
       flour('linsen', 500, name: 'Linsen'),
       flour('karotten', 500, name: 'Karotten'),

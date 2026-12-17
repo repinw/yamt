@@ -1,17 +1,22 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:yamt/core/domain/meal_type.dart';
+import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/diary/presentation/diary_plan_details_page.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meals_section_keys.dart';
-import 'package:yamt/features/inventory/application/'
-    'inventory_plan_accept_service.dart';
-import 'package:yamt/features/inventory/application/'
-    'inventory_quick_eat_data_providers.dart';
-import 'package:yamt/features/inventory/domain/inventory_exceptions.dart';
-import 'package:yamt/features/inventory/domain/inventory_item.dart';
-import 'package:yamt/features/inventory/domain/prepared_meal.dart';
+import 'package:yamt/features/inventory/data/'
+    'inventory_activity_event_repository.dart';
+import 'package:yamt/features/inventory/data/'
+    'inventory_discard_event_repository.dart';
+import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
+import 'package:yamt/features/inventory/data/prepared_meal_repository.dart';
 
+import '../../../helpers/fake_inventory_item_repository.dart';
+import '../../../helpers/fake_prepared_meal_repository.dart';
+import '../../../helpers/prepared_meal_service_fakes.dart';
 import '../../../helpers/rueckfrage_choice_question_utils.dart';
 import 'acceptance_harness.dart';
 
@@ -23,36 +28,44 @@ const _row = 'Aus Plan entfernen';
 const _sentence = 'Wir löschen den geplanten Eintrag.';
 const _planId = 'plan-hafer';
 
-/// An accept service whose meal is gone, so eating the plan fails.
-class _MealGoneService implements InventoryPlanAcceptService {
-  const new();
+class _MockFirebaseAuth extends Mock implements FirebaseAuth;
 
-  @override
-  Future<InventoryPlanAcceptResult> accept(
-    CalorieEntry plan, {
-    required List<InventoryItem> items,
-    required List<PreparedMeal> meals,
-  }) async => throw const PlanSourceGoneException('The meal is gone.');
+class _MockUser extends Mock implements User;
 
-  @override
-  Future<void> undo(CalorieEntry entry, CalorieEntry plan) async {}
+FirebaseAuth _signedInAuth() {
+  final user = _MockUser();
+  when(() => user.uid).thenReturn('user-1');
+  final auth = _MockFirebaseAuth();
+  when(() => auth.currentUser).thenReturn(user);
+  return auth;
 }
 
 class _PlanHarness extends DiaryAcceptanceHarness {
   new() : super(now: DateTime(2026, 11, 18, 9));
 
+  /// An empty Vorrat and no cooked meals, as repositories: the meal the plan
+  /// was made from is gone.
   @override
   List<Override> overrides() => [
     ...super.overrides(),
-    inventoryPlanAcceptServiceProvider.overrideWithValue(
-      const _MealGoneService(),
+    inventoryItemRepositoryProvider.overrideWithValue(
+      FakeInventoryItemRepository(const []),
     ),
-    inventoryQuickEatInventoryProvider.overrideWith(
-      (ref) async => const InventoryQuickEatInventoryData(items: [], meals: []),
+    preparedMealRepositoryProvider.overrideWithValue(
+      FakePreparedMealRepository(),
+    ),
+    firebaseAuthProvider.overrideWithValue(_signedInAuth()),
+    inventoryDiscardEventRepositoryProvider.overrideWithValue(
+      NoDiscardEvents(),
+    ),
+    inventoryActivityEventRepositoryProvider.overrideWithValue(
+      NoActivityEvents(),
     ),
   ];
 
-  /// "Haferflocken" planned for Frühstück [daysAhead] days from today.
+  /// "Haferflocken" planned for Frühstück [daysAhead] days from today. It was
+  /// planned from a meal that is not in the Vorrat any more, so eating the
+  /// plan fails in the real accept service.
   void planOats({required int daysAhead}) {
     final at = DateTime(now.year, now.month, now.day + daysAhead, 8);
     plans.plans.add(
@@ -70,6 +83,9 @@ class _PlanHarness extends DiaryAcceptanceHarness {
         loggedAt: at,
         createdAt: at,
         updatedAt: at,
+      ).copyWith(
+        bundleSourcePreparedMealId: 'meal-gone',
+        nutritionPending: true,
       ),
     );
   }

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -141,6 +142,7 @@ Future<EditorApp> pumpProductEditor(
   required InventoryItem item,
   bool isEdit = false,
   InventoryItem? recent,
+  List<Override> overrides = const [],
 }) async {
   final photos = FakePhotos();
   final app = EditorApp(photos);
@@ -187,7 +189,10 @@ Future<EditorApp> pumpProductEditor(
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
   final container = ProviderContainer(
-    overrides: [productPhotoRepositoryProvider.overrideWithValue(photos)],
+    overrides: [
+      productPhotoRepositoryProvider.overrideWithValue(photos),
+      ...overrides,
+    ],
   );
   addTearDown(container.dispose);
   await tester.pumpWidget(

@@ -205,6 +205,49 @@ void main() {
     expect(find.byKey(_pageCloseKey), findsOneWidget);
   });
 
+  testWidgets('a sheet field keeps focus and text when the sheet turns '
+      'dirty', (tester) async {
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+    final focus = FocusNode();
+    addTearDown(focus.dispose);
+    _dirty.value = false;
+    await pumpOpener(
+      tester,
+      onOpen: (context) => showAppSheet<void>(
+        context,
+        builder: (_) => _guarded(
+          AppSheet(
+            title: 'Bearbeiten',
+            child: TextField(
+              key: const Key('guarded_field'),
+              controller: controller,
+              focusNode: focus,
+              onChanged: (text) => _dirty.value = text.isNotEmpty,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tapOpen(tester);
+    await tester.tap(find.byKey(const Key('guarded_field')));
+    await tester.pump();
+    expect(focus.hasFocus, isTrue);
+
+    await tester.enterText(find.byKey(const Key('guarded_field')), '72.4');
+    await _settle(tester);
+
+    expect(_dirty.value, isTrue);
+    expect(focus.hasFocus, isTrue);
+    expect(controller.text, '72.4');
+
+    // And back to clean: still the same field.
+    await tester.enterText(find.byKey(const Key('guarded_field')), '');
+    await _settle(tester);
+    expect(_dirty.value, isFalse);
+    expect(focus.hasFocus, isTrue);
+  });
+
   group('a page', () {
     testWidgets('clean pops on the close button without a question', (
       tester,
