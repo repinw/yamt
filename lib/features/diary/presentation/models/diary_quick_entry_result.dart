@@ -21,11 +21,19 @@ class DiaryQuickEntrySaved extends DiaryQuickEntryResult {
 /// The user chose the AI estimate instead, for the picked day and meal.
 class DiaryQuickEntryAiRequested extends DiaryQuickEntryResult {
   /// Creates the result.
-  const new({required this.loggedAt, required this.mealType});
+  const new({
+    required this.loggedAt,
+    required this.mealType,
+    required this.name,
+  });
 
   /// When the food is logged.
   final DateTime loggedAt;
 
   /// Meal the food is logged to.
   final MealType mealType;
+
+  /// The typed name, trimmed; empty when none was typed. The AI page takes it
+  /// as the description.
+  final String name;
 }

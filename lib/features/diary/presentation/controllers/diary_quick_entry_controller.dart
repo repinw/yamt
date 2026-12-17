@@ -133,6 +133,15 @@ class DiaryQuickEntryController extends _$DiaryQuickEntryController {
     );
   }
 
+  /// Whether the page holds input that differs from what it opened with: a
+  /// typed name or value, another day, or another meal. Spaces alone do not
+  /// count, as the saved name is trimmed.
+  bool hasChanges() =>
+      state.name.trim().isNotEmpty ||
+      state.texts.values.any((text) => text.trim().isNotEmpty) ||
+      state.mealType != initialMealType ||
+      dateOnly(state.loggedAt) != dateOnly(initialLoggedAt);
+
   /// Sets the typed name.
   void setName(String name) => state = state.copyWith(name: name);
 

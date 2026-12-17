@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/domain/local_day_window.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/widgets/app_confirm_question.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_entry_details_state.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_plan_details_controller.dart';
@@ -47,6 +50,17 @@ final class DiaryPlanChange extends DiaryPlanDetailsAction {
 
   /// The plan with its new day, meal, amount or portions.
   final CalorieEntry plan;
+}
+
+/// Asks whether to remove [plan] from the plan; true when the user said yes.
+Future<bool> askRemoveDiaryPlan(BuildContext context, CalorieEntry plan) {
+  final l10n = AppLocalizations.of(context)!;
+  return askConfirmation(
+    context,
+    title: l10n.diaryPlanRemoveQuestion(plan.name),
+    deed: l10n.diaryPlanRemoveAction,
+    consequence: l10n.diaryPlanRemoveConsequence,
+  );
 }
 
 /// Details of a plan, in the food label look of the entry details.
@@ -112,6 +126,15 @@ class _DiaryPlanDetailsPageState extends ConsumerState<DiaryPlanDetailsPage> {
   void dispose() {
     _amount.dispose();
     super.dispose();
+  }
+
+  /// Asks whether to remove the plan, then closes the page with the removal.
+  Future<void> askThenRemove(
+    void Function(DiaryPlanDetailsAction action) pop,
+  ) async {
+    if (await askRemoveDiaryPlan(context, widget.plan) && mounted) {
+      pop(const DiaryPlanRemove());
+    }
   }
 
   @override
@@ -228,7 +251,7 @@ class _DiaryPlanDetailsPageState extends ConsumerState<DiaryPlanDetailsPage> {
               icon: Icons.event_busy_rounded,
               label: l10n.diaryPlanRemoveAction,
               color: Theme.of(context).colorScheme.error,
-              onPressed: () => pop(const DiaryPlanRemove()),
+              onPressed: () => unawaited(askThenRemove(pop)),
             ),
           ],
         ),

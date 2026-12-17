@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/core/domain/local_day_window.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/widgets/app_leave_guard.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/domain/calorie_entry_edits.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_entry_details_controller.dart';
@@ -88,6 +89,21 @@ class _DiaryEntryDetailsPageState extends ConsumerState<DiaryEntryDetailsPage> {
     // An invalid amount counts as changed, so nothing repeats the stored one.
     final isChanged = state.changedAmount != null || state.hasAmountError;
     final canRepeat = canRepeatCalorieEntry(entry);
+    return AppLeaveGuard(
+      isDirty: isChanged && !_isSaving,
+      title: l10n.commonDiscardChangesQuestion,
+      consequence: l10n.diaryEntryDiscardConsequence,
+      child: _scaffold(state, isChanged: isChanged, canRepeat: canRepeat),
+    );
+  }
+
+  Widget _scaffold(
+    DiaryEntryDetailsState state, {
+    required bool isChanged,
+    required bool canRepeat,
+  }) {
+    final l10n = AppLocalizations.of(context)!;
+    final entry = state.entry;
     return EatPageScaffold(
       // The snack bars of the changes use the app's messenger, so they
       // stay on the diary after the page closes.

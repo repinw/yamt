@@ -159,12 +159,17 @@ Future<void> _changeDiaryPlanFlow(
   );
 }
 
-/// Deletes [plan] and offers undo in a snack bar.
+/// Deletes [plan] and offers undo in a snack bar. With [ask] it asks first
+/// and changes nothing when the question is left; the details page asks
+/// before it closes, so it does not.
 Future<void> deleteDiaryPlanFlow(
   BuildContext context,
   WidgetRef ref, {
   required CalorieEntry plan,
+  bool ask = false,
 }) async {
+  if (ask && !await askRemoveDiaryPlan(context, plan)) return;
+  if (!context.mounted) return;
   final messenger = ScaffoldMessenger.of(context);
   final l10n = AppLocalizations.of(context)!;
   // The undo may come after the row is gone, so it reads the controller from
@@ -211,7 +216,9 @@ Future<void> acceptDiaryPlanFlow(
               label: l10n.diaryPlanRemoveAction,
               onPressed: () {
                 if (context.mounted) {
-                  unawaited(deleteDiaryPlanFlow(context, ref, plan: plan));
+                  unawaited(
+                    deleteDiaryPlanFlow(context, ref, plan: plan, ask: true),
+                  );
                 }
               },
             )

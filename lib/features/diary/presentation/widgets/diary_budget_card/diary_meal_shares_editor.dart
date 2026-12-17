@@ -8,6 +8,7 @@ import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/l10n/meal_type_l10n.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/theme/graphit_text_styles.dart';
+import 'package:yamt/core/widgets/app_confirm_question.dart';
 import 'package:yamt/features/diary/domain/diary_meal_shares.dart';
 import 'package:yamt/features/diary/domain/diary_meal_times.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_meal_shares_controller.dart';
@@ -113,20 +114,33 @@ class _DiaryMealSharesEditorState extends ConsumerState<DiaryMealSharesEditor> {
           alignment: AlignmentDirectional.centerStart,
           child: TextButton.icon(
             key: DiaryMealSharesEditor.resetKey,
-            onPressed: () {
-              unawaited(
-                ref.read(diaryMealSharesControllerProvider.notifier).reset(),
-              );
-              unawaited(
-                ref.read(diaryMealTimesControllerProvider.notifier).reset(),
-              );
-            },
+            onPressed: () => unawaited(_reset(l10n)),
             icon: const Icon(Icons.restart_alt_rounded),
             label: Text(l10n.diaryMealSharesReset),
           ),
         ),
       ],
     );
+  }
+
+  /// Goes back to the standard shares and times. Own ones ask first; the
+  /// standard has nothing to lose.
+  Future<void> _reset(AppLocalizations l10n) async {
+    final isOwn =
+        ref.read(diaryMealSharesControllerProvider) !=
+            DiaryMealShares.standard ||
+        ref.read(diaryMealTimesControllerProvider) != DiaryMealTimes.standard;
+    if (isOwn) {
+      final confirmed = await askConfirmation(
+        context,
+        title: l10n.diaryMealSharesResetQuestion,
+        deed: l10n.diaryMealSharesReset,
+        consequence: l10n.diaryMealSharesResetConsequence,
+      );
+      if (!confirmed || !mounted) return;
+    }
+    unawaited(ref.read(diaryMealSharesControllerProvider.notifier).reset());
+    unawaited(ref.read(diaryMealTimesControllerProvider.notifier).reset());
   }
 
   /// A meal's [share] in words, with its [kcal] when the day has a target.

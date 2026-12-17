@@ -122,12 +122,17 @@ class DiaryQuickEatFlow {
     switch (result) {
       case DiaryQuickEntrySaved(:final entry, :final isPlan):
         _showQuickEntrySaved(context, entry, isPlan: isPlan);
-      case DiaryQuickEntryAiRequested(:final loggedAt, :final mealType):
+      case DiaryQuickEntryAiRequested(
+        :final loggedAt,
+        :final mealType,
+        :final name,
+      ):
         await _openProductSearchHub(
           context: context,
           initialIntent: ProductSearchHubInitialIntent.ai,
           mealType: mealType,
           loggedAt: loggedAt,
+          initialQuery: name,
         );
     }
   }
@@ -163,11 +168,13 @@ class DiaryQuickEatFlow {
     required ProductSearchHubInitialIntent initialIntent,
     required MealType mealType,
     required DateTime loggedAt,
+    String? initialQuery,
   }) async {
     await context.push<void>(
       AppRoutes.homeProductSearchHub,
       extra: ProductSearchHubRouteArgs.diary(
         initialIntent: initialIntent,
+        initialQuery: initialQuery,
         preselectedMealType: mealType,
         preselectedLoggedAt: loggedAt,
       ),
