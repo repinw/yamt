@@ -18,6 +18,7 @@ class InventoryEntryTexts {
     required this.unit,
     required this.ofFull,
     required this.info,
+    this.infoEnd = '',
     this.ofFullIsWarning = false,
     this.infoIsWarning = false,
   });
@@ -60,6 +61,7 @@ class InventoryEntryTexts {
       ofFull: ofFull,
       ofFullIsWarning: missing > 0 || entry.isLow,
       info: texts.info,
+      infoEnd: texts.infoEnd,
       infoIsWarning: texts.infoIsWarning,
     );
   }
@@ -76,8 +78,12 @@ class InventoryEntryTexts {
   /// Whether [ofFull] warns: almost empty, or plans lack stock.
   final bool ofFullIsWarning;
 
-  /// Brand and energy of a food, or the portions of a meal.
+  /// Brand of a food, or the portions of a meal. A long one gives way to
+  /// [infoEnd].
   final String info;
+
+  /// Energy of a food, such as "363 kcal/100 g"; it is never cut.
+  final String infoEnd;
 
   /// Whether [info] warns, such as missing meal ingredients.
   final bool infoIsWarning;
@@ -89,9 +95,6 @@ InventoryEntryTexts _food(InventoryItem item, AppLocalizations l10n) {
   final kcalText = kcal == null
       ? ''
       : l10n.inventoryRowKcalPer100(formatInventoryNutritionValue(kcal));
-  final info = brand.isNotEmpty && kcalText.isNotEmpty
-      ? l10n.inventoryRowInfo(brand, kcalText)
-      : (brand.isNotEmpty ? brand : kcalText);
 
   final unit = item.amountUnit;
   if (item.usesAmountProgress && unit != null) {
@@ -110,7 +113,8 @@ InventoryEntryTexts _food(InventoryItem item, AppLocalizations l10n) {
           unitName,
         ),
       ),
-      info: info,
+      info: brand,
+      infoEnd: kcalText,
     );
   }
   final initial = item.effectiveInitialQuantity;
@@ -120,7 +124,8 @@ InventoryEntryTexts _food(InventoryItem item, AppLocalizations l10n) {
     ofFull: l10n.inventoryRowOfAmount(
       l10n.inventoryEatSheetAmountWithUnit('$initial', l10n.inventoryUnitPiece),
     ),
-    info: info,
+    info: brand,
+    infoEnd: kcalText,
   );
 }
 
