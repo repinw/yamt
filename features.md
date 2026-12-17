@@ -913,6 +913,9 @@ and feature description docs. This is product-facing; architecture rules stay in
 - Candidate selection and manual product search from receipt items.
 - Receipt price summary for total, savable items, and excluded lines.
 - Save reviewed receipt items into inventory.
+- A product the cook creates on a receipt with a barcode goes into the shared
+  catalog and its barcode is recorded, like a product created in the Vorrat.
+  Without a barcode, or as an AI estimate, it stays private.
 - Every receipt is saved as a draft on the phone before the analysis starts,
   whether it comes from the camera, a file, or a share. The draft keeps the
   photos or PDF, the analysis result, and every change in the review. Nothing
