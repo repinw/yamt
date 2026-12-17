@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -82,6 +83,8 @@ Future<MealEditApp> pumpMealEdit(
   int portions = 4,
   List<String> openRows = const [],
   int? netWeight,
+  String? imageUrl,
+  List<Override> overrides = const [],
 }) async {
   final now = acceptanceNow;
   final built = buildPreparedMealFromVorlage(
@@ -122,6 +125,7 @@ Future<MealEditApp> pumpMealEdit(
         ...openRows,
       ],
       finalNetWeight: netWeight,
+      imageUrl: imageUrl ?? cooked.imageUrl,
     ),
   ]);
   final auth = _MockFirebaseAuth();
@@ -146,6 +150,7 @@ Future<MealEditApp> pumpMealEdit(
         (ref) => Stream.value(const AppUpToDate()),
       ),
       clockProvider.overrideWithValue(() => now),
+      ...overrides,
     ],
   );
   addTearDown(container.dispose);
