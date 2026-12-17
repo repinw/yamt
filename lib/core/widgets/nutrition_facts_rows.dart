@@ -2,6 +2,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/domain/nutrition_facts.dart';
 import 'package:yamt/core/theme/metric_accent_colors.dart';
+import 'package:yamt/core/utils/no_break_space.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 const _kilojoulesPerKilocalorie = 4.184;
@@ -74,7 +75,7 @@ List<NutritionFactsRow> nutritionFactsRows(
       }
       // No-break spaces keep a value and its unit together when the
       // minimum wraps in the narrow column.
-      return l10n.caloriesNutritionTableAtLeast(text.replaceAll(' ', '\u00A0'));
+      return l10n.caloriesNutritionTableAtLeast(keepTogether(text));
     }
 
     final eatenValue = nutrient.of(eaten);
