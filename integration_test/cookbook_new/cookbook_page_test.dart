@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
+import 'package:yamt/core/widgets/app_choice_sheet.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/calories/data/closed_day_repository.dart';
 import 'package:yamt/features/calories/data/planned_entry_repository.dart';
@@ -254,6 +255,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(CookbookEntryInkWell.removeKey));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(AppChoiceSheet.choiceKey(0)));
+    await tester.pumpAndSettle();
 
     expect(recipeCard, findsNothing);
     expect(templates.templates, [template]);
@@ -277,6 +280,8 @@ void main() {
     await tester.longPress(templateTile);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(CookbookEntryInkWell.removeKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(AppChoiceSheet.choiceKey(0)));
     await tester.pumpAndSettle();
 
     expect(templateTile, findsNothing);
