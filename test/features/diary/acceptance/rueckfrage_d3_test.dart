@@ -6,27 +6,33 @@ import 'package:yamt/features/diary/domain/diary_dashboard_tiles.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_dashboard_edit_controller.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_dashboard_layout_controller.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_keys.dart';
+import 'package:yamt/features/health/domain/manual_health_weight_entry.dart';
 
 import 'acceptance_harness.dart';
 import 'rueckfrage_harness_b.dart';
 
 void main() {
   final now = DateTime(2026, 6, 17, 12);
-  final weightTile = find.byKey(DiaryDashboardKeys.tile(DiaryTileIds.weight));
+  final addedTile = find.byKey(DiaryDashboardKeys.tile(DiaryTileIds.kcal));
 
-  /// The diary in edit mode; with [ownLayout] the weight tile is added (the
+  /// The diary in edit mode; with [ownLayout] the kcal tile is added (the
   /// steps tile of the criterion is any added tile).
   Future<DiaryAcceptanceHarness> editTiles(
     WidgetTester tester, {
     required bool ownLayout,
   }) async {
     final harness = DiaryAcceptanceHarness(now: now);
+    // A weight of the day keeps the "weight missing" prompt (with its own
+    // "OK") off the page, so the question's buttons are the only ones.
+    harness.weights.entries.add(
+      ManualHealthWeightEntry(day: DateTime(2026, 6, 17), weightKg: 80),
+    );
     await harness.pumpDiary(tester);
     if (ownLayout) {
       await tester.runAsync(
         () => harness.container
             .read(diaryDashboardLayoutControllerProvider.notifier)
-            .show(DiaryTileIds.weight),
+            .show(DiaryTileIds.kcal),
       );
     }
     harness.container
@@ -45,7 +51,7 @@ void main() {
     tester,
   ) async {
     await editTiles(tester, ownLayout: true);
-    expect(weightTile, findsOneWidget);
+    expect(addedTile, findsOneWidget);
 
     await tapReset(tester);
 
@@ -56,7 +62,7 @@ void main() {
           'Wir löschen deine Anordnung und zeigen die Kacheln wie am Anfang.',
     );
     // Must not: the layout is gone before the row is tapped.
-    expect(weightTile, findsOneWidget);
+    expect(addedTile, findsOneWidget);
   });
 
   testWidgets('D3: tapping the row "Zurücksetzen" shows the tiles as at the '
@@ -68,7 +74,7 @@ void main() {
     await tapChoiceRow(tester);
 
     expect(find.byKey(AppChoiceSheet.choiceKey(0)), findsNothing);
-    expect(weightTile, findsNothing);
+    expect(addedTile, findsNothing);
     expect(
       find.byKey(DiaryDashboardKeys.tile(DiaryTileIds.budget)),
       findsOneWidget,
@@ -85,7 +91,7 @@ void main() {
       await leaveSheet(tester, way);
 
       expect(find.byKey(AppChoiceSheet.choiceKey(0)), findsNothing);
-      expect(weightTile, findsOneWidget);
+      expect(addedTile, findsOneWidget);
       expect(find.byKey(DiaryDashboardKeys.done), findsOneWidget);
     });
   }
@@ -98,6 +104,6 @@ void main() {
 
     expect(find.byKey(AppChoiceSheet.choiceKey(0)), findsNothing);
     expect(find.byKey(DiaryDashboardKeys.done), findsOneWidget);
-    expect(weightTile, findsNothing);
+    expect(addedTile, findsNothing);
   });
 }

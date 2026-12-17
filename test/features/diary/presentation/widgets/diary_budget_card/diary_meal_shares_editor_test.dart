@@ -6,6 +6,7 @@ import 'package:yamt/core/constants/app_budget_card_constants.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
+import 'package:yamt/core/widgets/app_choice_sheet.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_meal_shares_editor.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -86,6 +87,14 @@ Future<void> _pick(WidgetTester tester, Key key, TimeOfDay time) async {
   await tester.tap(find.byKey(key));
   await tester.pumpAndSettle();
   await pickTimeInOpenPicker(tester, time);
+}
+
+/// Taps reset and answers the question with its one row.
+Future<void> _confirmReset(WidgetTester tester) async {
+  await tester.tap(find.byKey(DiaryMealSharesEditor.resetKey));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(AppChoiceSheet.choiceKey(0)));
+  await tester.pumpAndSettle();
 }
 
 void main() {
@@ -456,8 +465,7 @@ void main() {
     testWidgets('goes back to the standard split', (tester) async {
       final preferences = await _pump(tester, savedShares: '0,60,30,10');
 
-      await tester.tap(find.byKey(DiaryMealSharesEditor.resetKey));
-      await tester.pumpAndSettle();
+      await _confirmReset(tester);
 
       expect(_part(tester, MealType.breakfast), '25 % · 500 kcal');
       expect(preferences.getStringSync(_sharesKey), isNull);
@@ -469,8 +477,7 @@ void main() {
         savedTimes: '330,480,750,1080,1350',
       );
 
-      await tester.tap(find.byKey(DiaryMealSharesEditor.resetKey));
-      await tester.pumpAndSettle();
+      await _confirmReset(tester);
 
       expect(_time(tester, DiaryMealSharesEditor.startKey), 'from 6:00 AM');
       expect(_timeOf(tester, MealType.breakfast), 'by 11:00 AM');
@@ -493,8 +500,7 @@ void main() {
       expect(preferences.getStringSync(_sharesKey), '40,20,30,10');
       expect(preferences.getStringSync(_timesKey), '360,480,480,1200,1260');
 
-      await tester.tap(find.byKey(DiaryMealSharesEditor.resetKey));
-      await tester.pumpAndSettle();
+      await _confirmReset(tester);
 
       expect(_part(tester, MealType.breakfast), '25 % · 500 kcal');
       expect(_part(tester, MealType.lunch), '35 % · 700 kcal');

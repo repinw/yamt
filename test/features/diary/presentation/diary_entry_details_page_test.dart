@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:riverpod/src/framework.dart' show Override;
+import 'package:yamt/core/widgets/app_choice_sheet.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
@@ -534,6 +535,13 @@ void main() {
     final repository = await _open(tester, [_skyr()]);
 
     await _tapCardLine(tester, EatPageScaffold.deleteButtonKey);
+    expect(
+      repository.entries,
+      isNotEmpty,
+      reason: 'nothing goes before the answer',
+    );
+    await tester.tap(find.byKey(AppChoiceSheet.choiceKey(0)));
+    await tester.pumpAndSettle();
 
     expect(repository.entries, isEmpty);
     expect(_isPageOpen(), isFalse);

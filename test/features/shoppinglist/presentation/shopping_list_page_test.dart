@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/widgets/app_choice_sheet.dart';
 import 'package:yamt/core/constants/app_shopping_constants.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
@@ -487,6 +488,7 @@ void main() {
         tester,
         find.byKey(ShoppingListPageKeys.sheetRemoveButton),
       );
+      await tapAndSettle(tester, find.byKey(AppChoiceSheet.choiceKey(0)));
 
       expect(find.byKey(ShoppingListPageKeys.sheetRemoveButton), findsNothing);
       expect(app.repository.savedItems.map((item) => item.id), ['eggs']);
