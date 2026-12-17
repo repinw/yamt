@@ -706,3 +706,108 @@ fertig“ with the loading circle); each analysis ends with its own bar (E20).
 | I discard the REWE draft while both run                | Only the REWE analysis stops; the Edeka analysis goes on         |
 Must not: the second scan waits for the first analysis, or replaces or
 mixes with the first draft.
+
+## Selbst angelegte Produkte aus dem Beleg teilen (bug 2026-12-17)
+
+What happens to the product of a receipt line when I save the receipt: what
+goes into the yamt catalog of shared foods, what is recorded for its barcode,
+and what the learned alias of the line points to. Bug: a product I created
+myself in "Beleg prüfen" (search, then "Erstellen"), with a barcode, stayed a
+Vorrat item only; a later barcode scan of the package did not find it.
+
+Sources used below:
+
+- **Rules 2026-11-02** = the user's case-by-case decisions of 2026-11-02 on
+  what a picked food shares, for a new Vorrat item from the product search and
+  for swapping the product: (1) an AI estimate stays private, no catalog, no
+  barcode; (2) a catalog product picked unchanged: the item points at it, its
+  barcode is recorded; (4) a hit from the search server: new catalog product
+  and its barcode; (5) a product I typed myself goes into the catalog only
+  with a barcode, without one it stays private. Reason given: private
+  home-made foods (e.g. "Omas Linsensuppe") must not show in everyone's
+  search; a barcode means a packaged product worth sharing.
+- **User 2026-12-17 (a)** = "es soll überall erstellt werden wo man produkte
+  selbst anlegt mit barcode. ohne barcode ist es eine andere sache."
+- **User 2026-12-17 (b)** = "eigenen vorrat soll er nicht suchen, weil es
+  theoretisch im katalog oder im suchserver vorhanden sein muss. ohne wäre es
+  nie in den vorrat gekommen."
+- **User 2026-12-17 (c)** = "wenn ein beleg gescannt wurde muss auch der
+  alias vom beleg abgelegt werden damit andere nutzer beim scan ihres belegs
+  das produkt als vorschlag bekommen."
+- **Proposal 2026-12-17** = a point this criteria run settled itself (user
+  rule 2026-12-10, small gaps), user may object.
+
+Example used below: at REWE the printed line "BOOSTER MATE MANGO" has no
+candidate. I search, tap "Erstellen" and type "Booster Mate-Mango", 0.5 l,
+21 kcal / 100 ml, with the barcode 4260123456789.
+
+The same rule for the other places where I create a product myself:
+inventory K52.
+
+### B11 – A receipt line's product is shared like a new Vorrat item
+Source: per row.
+Given: a receipt line whose product I got as in the first column.
+When: I save the receipt and the save succeeds.
+| How I got the line's product                          | After the save                                                                                                     | Source |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ------ |
+| typed myself ("Erstellen"), with barcode 4260123456789 | a catalog product "Booster Mate-Mango" with my name, size and nutrition values exists; 4260123456789 is recorded for it; my Vorrat item points at it | User 2026-12-17 (a); rule 5 |
+| typed myself, no barcode                              | no catalog product, nothing recorded for a barcode; only my Vorrat item has the product                           | rule 5; User 2026-12-17 (a) |
+| a hit from the search server                          | a new catalog product with the hit's data; its barcode is recorded for it; my Vorrat item points at it           | rule 4; proposal 2026-12-17 (receipt path) |
+| a catalog product, picked unchanged                    | no new catalog product; my Vorrat item points at the picked one; its barcode is recorded for it                  | rule 2; proposal 2026-12-17 (receipt path) |
+| an AI estimate ("KI")                                  | no catalog product, nothing recorded for a barcode; only my Vorrat item has it                                    | rule 1; proposal 2026-12-17 (receipt path) |
+Must not: my Vorrat item points at a catalog product that does not exist.
+Not covered: a catalog product I picked and then changed in the editor (rule
+3 of 2026-11-02 on the receipt path).
+
+### B12 – Nothing is shared for a line that is not saved
+Source: B6; E7; E11; proposal 2026-12-17 (the catalog product and the
+barcode follow the save, as the alias does).
+| Situation                                                                                 | Catalog and barcode                                          |
+| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| I created "Booster Mate-Mango" with barcode for a line, then ignored the line, and saved  | nothing written for "Booster Mate-Mango"                     |
+| I created it for a line, then picked another product for that line, and saved             | nothing written for "Booster Mate-Mango"                     |
+| I created it for a line, then discarded the draft ("Verwerfen", E7)                        | nothing written for "Booster Mate-Mango"                     |
+| The first save failed after the catalog product was written; I save again (E10, E11)      | "Booster Mate-Mango" exists once in the catalog; its barcode is recorded once |
+
+### B13 – A later barcode scan finds the product I created on a receipt
+Source: User 2026-12-17 (a), (b); inventory K2 (unchanged).
+Given: I saved the receipt of the example (B11, first row).
+| Where the barcode 4260123456789 is scanned later                         | Expected                                                         |
+| ------------------------------------------------------------------------ | ---------------------------------------------------------------- |
+| I scan it in the product search ("Barcode")                               | "Booster Mate-Mango" is found, with 0.5 l and 21 kcal / 100 ml    |
+| I scan it in the product editor                                           | "Booster Mate-Mango" is found, with the same values               |
+| I deleted my Vorrat item first, then scan it in the product search        | "Booster Mate-Mango" is still found                               |
+| Another user, not in my household, scans it in the product search        | "Booster Mate-Mango" is found, with the same values               |
+Given: I typed "Booster Mate-Mango" without a barcode on a receipt (B11,
+second row), the barcode is unknown to the catalog and the search server,
+and I later scan 4260123456789.
+Then: it is not found through my Vorrat item; the scan answers as for any
+unknown barcode.
+Not decided: the barcode the user reported (4044703006392) is also known to
+the search server, as a different entry without nutrition values. Which of
+the two the scan shows first, or whether it shows both, is open.
+Must not: a product that exists only as a Vorrat item is found by its
+barcode (User 2026-12-17 (b)). What happens once a found product is in my
+Vorrat (inventory K2) is unchanged.
+Phone only: the camera scan itself, and the row "another user" on a real
+second account (a test can check it with a second signed-in user and the
+catalog).
+
+### B14 – The learned alias of the line points to the catalog product
+Source: User 2026-12-17 (c); B7; rule 5 (reason: private foods not in
+everyone's search).
+Given: I saved the receipt of the example (B11, first row).
+Then: the learned alias for the printed line "BOOSTER MATE MANGO" at REWE
+points to the catalog product "Booster Mate-Mango", the same one the barcode
+finds (B13). My next REWE receipt with that line is pre-filled with it (B2).
+For other users the alias counts as my assignment of that product to that
+line (B9).
+Not decided: B9 shows others' assignments only when two or more other users
+made them, while User 2026-12-17 (c) asks that other users get the product
+as a suggestion. Whether one user's assignment is enough is open.
+Given: I typed a product without a barcode (B11, second row) or took an AI
+estimate (fifth row) for the line, and saved.
+Then: my own next receipt with the same line is pre-filled with it (B2).
+Must not: that private product is ever suggested or pre-filled on another
+user's receipt.
+Phone only: what the other user sees on their own receipt.
