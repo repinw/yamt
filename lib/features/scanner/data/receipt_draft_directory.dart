@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:developer' as developer;
 import 'dart:io';
 
+import 'package:yamt/features/scanner/domain/models/product_candidate.dart';
 import 'package:yamt/features/scanner/domain/models/receipt_draft.dart';
 import 'package:yamt/features/scanner/domain/models/scanned_receipt.dart';
 
@@ -15,7 +16,8 @@ const _pageIndexDigits = 3;
 /// so a draft whose other files cannot be read still reads with its photos.
 /// The analysis result is `receipt.json`; `saved_lines.json` and
 /// `alias_lines.json` name the lines whose Vorrat item and whose alias a save
-/// already wrote; an empty file `finished` ends the draft.
+/// already wrote; `shared_products.json` maps a line to the ID of the product
+/// that a save shared for it; an empty file `finished` ends the draft.
 class ReceiptDraftDirectory {
   /// Wraps the draft directory [directory].
   const new(this.directory);
@@ -62,6 +64,9 @@ class ReceiptDraftDirectory {
 
   /// The lines whose alias a save wrote.
   File get aliasLinesFile => File('${directory.path}/alias_lines.json');
+
+  /// The product that a save shared for each line.
+  File get sharedProductsFile => File('${directory.path}/shared_products.json');
 
   /// The marker that ends the draft.
   File get finishedFile => File('${directory.path}/finished');
@@ -113,11 +118,14 @@ class ReceiptDraftDirectory {
     final receipt = await readOrMark(() async {
       final text = await _readText(receiptFile);
       if (text == null) return null;
-      return ScannedReceipt.fromJson(jsonDecode(text) as Map<String, dynamic>)
-          .copyWith(draftId: id, sourceFilePaths: filePaths);
+      return _withPickerProductsCreated(
+        ScannedReceipt.fromJson(jsonDecode(text) as Map<String, dynamic>)
+            .copyWith(draftId: id, sourceFilePaths: filePaths),
+      );
     });
     final saved = await readOrMark(() => readLines(savedLinesFile));
     final aliased = await readOrMark(() => readLines(aliasLinesFile));
+    final shared = await readOrMark(readSharedProducts);
     return ReceiptDraft(
       id: id,
       takenAt: DateTime.fromMicrosecondsSinceEpoch(
@@ -127,6 +135,7 @@ class ReceiptDraftDirectory {
       receipt: receipt,
       savedLineIds: saved ?? const <String>{},
       aliasLineIds: aliased ?? const <String>{},
+      sharedProducts: shared ?? const <String, String>{},
       unreadable: unreadable,
     );
   }
@@ -138,6 +147,16 @@ class ReceiptDraftDirectory {
     return (jsonDecode(text) as List<dynamic>).cast<String>().toSet();
   }
 
+  /// The product ID that a save shared for each line ID; none when there is
+  /// no such file.
+  Future<Map<String, String>> readSharedProducts() async {
+    final text = await _readText(sharedProductsFile);
+    if (text == null) return <String, String>{};
+    return (jsonDecode(text) as Map<String, dynamic>).map(
+      (line, product) => MapEntry(line, product as String),
+    );
+  }
+
   /// The text of [file]; null when there is no such file.
   Future<String?> _readText(File file) async {
     try {
@@ -146,4 +165,32 @@ class ReceiptDraftDirectory {
       return null;
     }
   }
+}
+
+/// Temporary migration, added in 3.12.0: removed in 3.15.0.
+///
+/// Before 3.12.0 the product picker gave every product that the cook typed,
+/// estimated with AI, or picked from the search the source `manualSearch`, and
+/// the id `picker_<microseconds>` of its own item unless a catalog product was
+/// picked (its catalog id). A draft kept from then would be saved as a search
+/// hit and share a product with no catalog document. Such a product reads as
+/// one that the cook created: its `requiresPersistence` is false, so a save
+/// shares nothing for it.
+ScannedReceipt _withPickerProductsCreated(ScannedReceipt receipt) {
+  ProductCandidate migrated(ProductCandidate product) =>
+      product.source == CandidateSource.manualSearch &&
+          product.id.startsWith('picker_')
+      ? product.copyWith(source: CandidateSource.created)
+      : product;
+  return receipt.copyWith(
+    items: [
+      for (final item in receipt.items)
+        item.copyWith(
+          matchedProduct: item.matchedProduct == null
+              ? null
+              : migrated(item.matchedProduct!),
+          candidates: item.candidates.map(migrated).toList(growable: false),
+        ),
+    ],
+  );
 }

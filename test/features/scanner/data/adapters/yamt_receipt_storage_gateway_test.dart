@@ -1,6 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yamt/features/inventory/application/'
+    'manual_product_catalog_service.dart';
+import 'package:yamt/features/inventory/data/'
+    'global_barcode_candidate_repository_contract.dart';
 import 'package:yamt/features/inventory/data/global_food_item_repository_contract.dart';
 import 'package:yamt/features/inventory/data/global_food_receipt_alias_repository_contract.dart';
+import 'package:yamt/features/inventory/domain/global_barcode_candidate.dart';
 import 'package:yamt/features/inventory/domain/global_food_item.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/global_food_receipt_alias.dart';
@@ -83,6 +88,21 @@ class _FakeGlobalFoodItemRepository implements GlobalFoodItemRepository {
   }) async => appendedItems;
 }
 
+class _FakeBarcodeRepository implements GlobalBarcodeCandidateRepository {
+  @override
+  Future<List<GlobalBarcodeCandidate>> readCandidates({
+    required String barcode,
+    int limit = 5,
+  }) async => const [];
+
+  @override
+  Future<void> recordSelection({
+    required String barcode,
+    required GlobalFoodItem globalFoodItem,
+    required DateTime selectedAt,
+  }) async {}
+}
+
 void main() {
   group('YamtReceiptStorageGateway', () {
     late _FakeInventoryItemRepository invRepo;
@@ -119,7 +139,10 @@ void main() {
       aliasRepo = _FakeAliasRepository();
       gateway = YamtReceiptStorageGateway(
         inventoryItemRepository: invRepo,
-        globalFoodItemRepository: globalFoodRepo,
+        catalogService: ManualProductCatalogService(
+          globalFoods: globalFoodRepo,
+          barcodeCandidates: _FakeBarcodeRepository(),
+        ),
         globalFoodReceiptAliasRepository: aliasRepo,
         draftRepository: InMemoryDraftStore(),
         now: () => DateTime(2026, 9, 20, 8),

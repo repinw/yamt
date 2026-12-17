@@ -1,10 +1,12 @@
-import 'package:yamt/features/inventory/data/global_food_item_repository_contract.dart';
+import 'package:yamt/features/inventory/application/'
+    'manual_product_catalog_service.dart';
 import 'package:yamt/features/inventory/data/global_food_receipt_alias_repository_contract.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository_contract.dart';
+import 'package:yamt/features/inventory/domain/food_sharing.dart';
 import 'package:yamt/features/inventory/domain/global_food_item.dart';
 import 'package:yamt/features/inventory/domain/global_food_receipt_alias.dart';
-import 'package:yamt/features/inventory/domain/inventory_amount_unit_aliases.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/scanner/data/adapters/receipt_item_builders.dart';
 import 'package:yamt/features/scanner/data/receipt_draft_repository.dart';
 import 'package:yamt/features/scanner/domain/contracts/receipt_storage_gateway.dart';
 import 'package:yamt/features/scanner/domain/models/product_candidate.dart';
@@ -16,19 +18,21 @@ import 'package:yamt/features/scanner/domain/receipt_item_id.dart';
 ///
 /// Converts confirmed scanner items into [InventoryItem]s and saves them
 /// via [InventoryItemRepository], while recording OCR aliases via
-/// [GlobalFoodReceiptAliasRepository].
+/// [GlobalFoodReceiptAliasRepository]. What a line's product shares with
+/// other users, a catalog product and its barcode, follows [FoodSharing] and
+/// is written through [ManualProductCatalogService] before the item.
 class YamtReceiptStorageGateway implements ReceiptStorageGateway {
   /// Creates a [YamtReceiptStorageGateway].
   new({
     required this._inventoryItemRepository,
-    required this._globalFoodItemRepository,
+    required this._catalogService,
     required this._globalFoodReceiptAliasRepository,
     required this._draftRepository,
     this._now = DateTime.now,
   });
 
   final InventoryItemRepository _inventoryItemRepository;
-  final GlobalFoodItemRepository _globalFoodItemRepository;
+  final ManualProductCatalogService _catalogService;
   final GlobalFoodReceiptAliasRepository _globalFoodReceiptAliasRepository;
   final ReceiptDraftRepository _draftRepository;
   final DateTime Function() _now;
@@ -46,17 +50,37 @@ class YamtReceiptStorageGateway implements ReceiptStorageGateway {
     final draft = await _draftRepository.load(draftId);
     final saved = draft?.savedLineIds ?? const <String>{};
     final aliased = draft?.aliasLineIds ?? const <String>{};
+    final shared = {...?draft?.sharedProducts};
+    // A product that a save shared once is not shared again, not even for
+    // another line: a second vote of the same cook counts again and the
+    // rules refuse it with the same time.
+    final sharedIds = shared.values.toSet();
     final lines = items
         .where((i) => i.status == ReceiptItemStatus.confirmed)
         .where((i) => !i.isDeposit && !i.isDiscount)
         .toList(growable: false);
 
-    // Each line is written in two steps, the Vorrat item and the alias, and
-    // each step is marked right after its write. A retry repeats only what
-    // is not marked, so it never writes an item again that the cook has
-    // since changed or deleted.
+    // Each line is written in three steps, its shared product, its Vorrat
+    // item and its alias, and each step is marked right after its write. A
+    // retry repeats only what is not marked, so it never writes an item again
+    // that the cook has since changed or deleted, and records a barcode once.
+    // The product comes first: the item points at a catalog product only
+    // once the catalog has it. The mark of the product names the product, so
+    // a line whose product the cook changed shares the new one.
     Set<String>? inStock;
     for (final line in lines) {
+      final sharing = _sharingOf(line);
+      final productId = line.matchedProduct?.id;
+      if (productId != null &&
+          shared[line.id] != productId &&
+          (sharedIds.contains(productId) ||
+              await _shareProduct(receipt, line, sharing, now))) {
+        shared[line.id] = productId;
+        sharedIds.add(productId);
+        await _draftRepository.markProductsShared(draftId, {
+          line.id: productId,
+        });
+      }
       if (!saved.contains(line.id)) {
         // The item of a line that a kill left written but unmarked is in
         // stock already: it is marked without a second write.
@@ -64,7 +88,7 @@ class YamtReceiptStorageGateway implements ReceiptStorageGateway {
           for (final item in await _inventoryItemRepository.readAllForChange())
             item.id,
         };
-        await _saveItem(receipt, line, now, inStock);
+        await _saveItem(receipt, line, sharing, now, inStock);
         await _draftRepository.markItemsSaved(draftId, {line.id});
       }
       final alias = _buildAlias(receipt, line, now);
@@ -90,24 +114,66 @@ class YamtReceiptStorageGateway implements ReceiptStorageGateway {
     }
   }
 
+  /// What the product of [line] shares, decided like a new Vorrat item
+  /// that the cook picked in the product search.
+  FoodSharing _sharingOf(ReceiptLineItem line) {
+    final product = line.matchedProduct;
+    // A candidate that asks for the catalog is a new product, otherwise it
+    // is a catalog product that the cook picked, as in the product swap.
+    final isNew = product?.requiresPersistence ?? false;
+    final isTyped = product?.source == CandidateSource.created;
+    return FoodSharing.forNewItem(
+      staysPrivate: product?.source == CandidateSource.aiEstimate,
+      requiresGlobalPersistence: isNew,
+      picksCatalogProduct: !isNew && !isTyped,
+      picksExternalProduct: isNew && !isTyped,
+      hasBarcode: _barcodeOf(product) != null,
+    );
+  }
+
+  /// Writes the catalog product and the barcode record of [line] that
+  /// [sharing] asks for, and returns whether it wrote anything. A line that
+  /// the cook did not touch, pre-filled from an own alias, adds no new
+  /// evidence, as with its alias.
+  Future<bool> _shareProduct(
+    ScannedReceipt receipt,
+    ReceiptLineItem line,
+    FoodSharing sharing,
+    DateTime now,
+  ) async {
+    final product = line.matchedProduct;
+    final barcode = _barcodeOf(product);
+    final recordsBarcode = sharing.barcodeCandidate && barcode != null;
+    if (product == null ||
+        line.isPrefilled ||
+        !(sharing.catalogProduct || recordsBarcode)) {
+      return false;
+    }
+    await _catalogService.share(
+      product: buildReceiptGlobalItem(product, receipt.storeName, line, now),
+      append: sharing.catalogProduct,
+      barcode: recordsBarcode ? barcode : null,
+      selectedAt: now,
+    );
+    return true;
+  }
+
+  String? _barcodeOf(ProductCandidate? product) {
+    final barcode = product?.barcode?.trim();
+    return barcode == null || barcode.isEmpty ? null : barcode;
+  }
+
   Future<void> _saveItem(
     ScannedReceipt receipt,
     ReceiptLineItem line,
+    FoodSharing sharing,
     DateTime now,
     Set<String> inStock,
   ) async {
-    final storeName = receipt.storeName;
-    final product = line.matchedProduct;
-    if (storeName != null &&
-        storeName.isNotEmpty &&
-        product != null &&
-        product.requiresPersistence) {
-      await _persistGlobalItem(_buildGlobalItem(product, storeName, line, now));
-    }
     final itemId = receiptItemId(receipt.draftId!, line.id);
     if (!inStock.contains(itemId)) {
       await _persistInventoryItem(
-        _buildInventoryItem(receipt, line, now, itemId),
+        buildReceiptInventoryItem(receipt, line, sharing, now, itemId),
       );
     }
   }
@@ -133,80 +199,9 @@ class YamtReceiptStorageGateway implements ReceiptStorageGateway {
     return GlobalFoodReceiptAlias.tryCreate(
       storeName: storeName,
       receiptName: line.rawName,
-      globalFoodItem: _buildGlobalItem(product, storeName, line, now),
+      globalFoodItem: buildReceiptGlobalItem(product, storeName, line, now),
       now: now,
     );
-  }
-
-  InventoryItem _buildInventoryItem(
-    ScannedReceipt receipt,
-    ReceiptLineItem item,
-    DateTime now,
-    String id,
-  ) {
-    final product = item.matchedProduct;
-    final amount = _resolveInventoryAmount(item, product?.packageSize);
-    final unitPrice =
-        item.unitPrice ??
-        (item.quantity > 0
-            ? (item.totalPrice / item.quantity)
-            : item.totalPrice);
-
-    return InventoryItem.create(
-      id: id,
-      name: item.displayName,
-      storeName: receipt.storeName ?? '',
-      // When the item was added; the receipt's own date stays in
-      // receiptDate, so the Vorrat sorts a late scan as new.
-      entryDate: now,
-      quantity: amount.quantity,
-      initialQuantity: amount.quantity,
-      unitPrice: unitPrice,
-      currencyCode: receipt.currency,
-      weight: amount.weight,
-      barcode: product?.barcode,
-      brand: product?.brand,
-      category: product?.category,
-      imageUrl: product?.imageUrl,
-      nutrition: product?.nutrition,
-      servingSize: product?.servingSize,
-      servingQuantity: product?.servingQuantity,
-      servingQuantityUnit: product?.servingQuantityUnit,
-      ocrName: item.rawName,
-      receiptId: receipt.id,
-      receiptDate: receipt.dateTime,
-      globalFoodItemId: product?.id,
-    ).withDerivedAmount(weight: amount.weight, quantity: amount.quantity);
-  }
-
-  GlobalFoodItem _buildGlobalItem(
-    ProductCandidate product,
-    String storeName,
-    ReceiptLineItem item,
-    DateTime now,
-  ) {
-    return GlobalFoodItem.create(
-      id: product.id,
-      name: product.name,
-      now: now,
-      brand: product.brand,
-      category: product.category,
-      storeName: storeName,
-      barcode: product.barcode,
-      imageUrl: product.imageUrl,
-      packageWeight: _firstNonEmpty(item.packageWeight, product.packageSize),
-      nutrition: product.nutrition,
-      servingSize: product.servingSize,
-      servingQuantity: product.servingQuantity,
-      servingQuantityUnit: product.servingQuantityUnit,
-    );
-  }
-
-  Future<void> _persistGlobalItem(GlobalFoodItem item) async {
-    final success = await _globalFoodItemRepository.appendAll([item]);
-    if (!success) {
-      throw Exception('Failed to save receipt product to global catalog.');
-    }
   }
 
   Future<void> _persistInventoryItem(InventoryItem item) async {
@@ -246,30 +241,5 @@ class YamtReceiptStorageGateway implements ReceiptStorageGateway {
     if (alias != null) {
       await _globalFoodReceiptAliasRepository.appendAll([alias]);
     }
-  }
-
-  ({int quantity, String? weight}) _resolveInventoryAmount(
-    ReceiptLineItem item,
-    String? productPackageSize,
-  ) {
-    final unit = item.unit?.trim();
-    final conversion = resolveInventoryAmountUnitAlias(unit);
-    if (conversion != null && conversion.base != InventoryAmountUnit.piece) {
-      return (quantity: 1, weight: '${item.quantity}$unit');
-    }
-
-    return (
-      quantity: item.quantity.toInt().clamp(1, 9999),
-      weight: _firstNonEmpty(item.packageWeight, productPackageSize),
-    );
-  }
-
-  String? _firstNonEmpty(String? primary, String? fallback) {
-    final primaryValue = primary?.trim();
-    if (primaryValue != null && primaryValue.isNotEmpty) return primaryValue;
-    final fallbackValue = fallback?.trim();
-    return fallbackValue == null || fallbackValue.isEmpty
-        ? null
-        : fallbackValue;
   }
 }
