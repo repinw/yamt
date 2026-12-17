@@ -1,4 +1,5 @@
 import 'package:intl/intl.dart';
+import 'package:yamt/core/utils/no_break_space.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/kochmodus/application/cook_line_amount.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_line_view.dart';
@@ -71,7 +72,7 @@ String _keptText(
     InventoryAmountUnit.milliliter => l10n.cookAmountMilliliters(value),
     InventoryAmountUnit.piece => l10n.cookAmountPieces(value),
   };
-  return text.replaceAll(' ', _noBreakSpace);
+  return keepTogether(text);
 }
 
 /// What the foods of [line] still have for it, in the unit the first is kept
@@ -107,5 +108,4 @@ String _text(
   };
 }
 
-const _noBreakSpace = '\u00A0';
 const _maxFractionDigits = 2;

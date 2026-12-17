@@ -1,5 +1,6 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/utils/no_break_space.dart';
 import 'package:yamt/core/widgets/nutrition_facts_rows.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/inventory/domain/eat_meal_nutrition.dart';
@@ -34,7 +35,7 @@ class EatMealTable extends StatelessWidget {
       for (final MapEntry(key: unit, value: amount) in meal.amounts.entries)
         // A no-break space keeps the amount and unit on one line when the
         // header wraps under "total".
-        '${number.format(amount)}\u00A0${consumedUnitSymbol(l10n, unit)}',
+        number.format(amount) + noBreakSpace + consumedUnitSymbol(l10n, unit),
     ].join(' + ');
     final singleUnit = meal.amounts.length == 1
         ? meal.amounts.keys.single

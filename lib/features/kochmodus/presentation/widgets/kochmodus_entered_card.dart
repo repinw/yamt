@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/utils/no_break_space.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/presentation/'
     'prepared_meal_pending_food_flow.dart';
@@ -206,7 +207,7 @@ class KochmodusEnteredCard extends StatelessWidget {
     final need =
         line.roughNeed ||
             (line.weight is CookWeightEstimated && cookKeptByWeight(item))
-        ? l10n.eatPageApprox(amount(taken)).replaceAll(' ', _noBreakSpace)
+        ? keepTogether(l10n.eatPageApprox(amount(taken)))
         : amount(taken);
     if (item.aiEstimated) return l10n.kochmodusEnteredEstimated(need);
     final rest = item.currentAmount - taken;
@@ -219,5 +220,3 @@ class KochmodusEnteredCard extends StatelessWidget {
         : l10n.kochmodusEnteredPackAll(pack);
   }
 }
-
-const _noBreakSpace = '\u00A0';
