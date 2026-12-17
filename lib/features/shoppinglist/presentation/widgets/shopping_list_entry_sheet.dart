@@ -173,16 +173,9 @@ class _EntrySheet extends ConsumerWidget {
           const SizedBox(height: AppSpacing.xs),
           TextButton(
             key: ShoppingListPageKeys.sheetRemoveButton,
-            onPressed: () {
-              unawaited(
-                ShoppingListEntryFlow.run(
-                  context,
-                  ref,
-                  (controller) => controller.removeItem(item.id),
-                ),
-              );
-              Navigator.of(context).pop();
-            },
+            onPressed: () => unawaited(
+              ShoppingListEntryFlow.confirmRemove(context, ref, item),
+            ),
             child: Text(l10n.shoppingListRemoveFromListAction),
           ),
         ],

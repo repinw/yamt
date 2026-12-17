@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/widgets/app_confirm_question.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_list_controller.dart';
@@ -34,6 +37,30 @@ abstract final class ShoppingListEntryFlow {
         firstDue: input.firstDue,
       ),
     );
+  }
+
+  /// Asks whether to take [item] off the list; the row removes it and closes
+  /// the details sheet of [context]. Any other way out of the question leaves
+  /// the entry and the sheet as they were.
+  static Future<void> confirmRemove(
+    BuildContext context,
+    WidgetRef ref,
+    ShoppingListItem item,
+  ) async {
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await askConfirmation(
+      context,
+      title: l10n.shoppingListRemoveQuestion(item.name),
+      deed: l10n.shoppingListRemoveFromListAction,
+      consequence: l10n.shoppingListRemoveConsequence,
+    );
+    if (!confirmed || !context.mounted) {
+      return;
+    }
+    unawaited(
+      run(context, ref, (controller) => controller.removeItem(item.id)),
+    );
+    Navigator.of(context).pop();
   }
 
   /// Runs [action] on the list controller and returns whether it saved. The
