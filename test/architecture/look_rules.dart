@@ -4,7 +4,8 @@ import 'architecture_rules.dart';
 
 /// The look rules of `architecture/widgets-and-ui.md`, section "Look". They
 /// keep generic tells out of the UI: uppercase labels, heavy weights, mixed
-/// icon styles, sparkles, emoji, glows, gradients, and magic numbers.
+/// icon styles, sparkles, cut-off names, emoji, glows, gradients, and magic
+/// numbers.
 final List<ArchitectureRule> lookRules = [
   _uiLineRule(
     id: 'look-uppercase',
@@ -42,6 +43,14 @@ final List<ArchitectureRule> lookRules = [
       r'\b(?:BoxShadow|LinearGradient|RadialGradient|SweepGradient'
       r'|ShaderMask|MaskFilter\.blur|Gradient\.(?:linear|radial|sweep))\(',
     ),
+  ),
+  _uiLineRule(
+    id: 'look-name-ellipsis',
+    rule:
+        'widgets-and-ui.md, Look: no TextOverflow.ellipsis. Show the whole '
+        'name (let it wrap), or keep a number whole, instead of cutting it '
+        'off (user decision 2026-12-17, "A: ganz zeigen").',
+    pattern: RegExp(r'\bTextOverflow\.ellipsis\b'),
   ),
   ArchitectureRule(
     id: 'look-emoji',

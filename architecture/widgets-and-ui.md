@@ -80,6 +80,9 @@ counted line fails too.
   the floating diary tile menu in
   `lib/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_menu_shadow.dart`),
   each with its reason. Only `look-glow-gradient` skips them. Add a file there only with the user's yes.
+- NEVER add a `TextOverflow.ellipsis`. Names show in full and wrap; a number
+  with its unit or a date stays whole (user, 2026-12-17, "A: ganz zeigen").
+  The counts in the baseline only go down.
 - `EdgeInsets` and `Radius` take tokens from `lib/core/constants/`, never a
   number literal other than 0. A factor next to `*` or `/` is allowed
   (`height / 2` for a pill).
