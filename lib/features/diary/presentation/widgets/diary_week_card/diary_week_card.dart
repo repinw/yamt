@@ -62,10 +62,9 @@ class DiaryWeekCard extends ConsumerWidget {
           borderRadius: BorderRadius.circular(AppWeekCard.radius),
         ),
         child: Padding(
-          // Without a card the strip uses the whole width.
-          padding: background
-              ? AppInsets.card
-              : const EdgeInsets.symmetric(vertical: AppSpacing.xl),
+          // The side padding of the card belongs to the tile (D36), which keeps
+          // it at full size when it scales the card down.
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: AppWeekCard.fieldGap,

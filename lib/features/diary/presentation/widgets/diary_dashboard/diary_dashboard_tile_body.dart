@@ -6,6 +6,7 @@ import 'package:yamt/features/diary/domain/diary_dashboard_layout.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_layout_background.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_dashboard_edit_controller.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_dashboard_layout_controller.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_fit_height.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_keys.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_tile.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -93,16 +94,14 @@ class DiaryDashboardTileBody extends ConsumerWidget {
       return DecoratedBox(
         key: key,
         decoration: card,
-        child: LayoutBuilder(
-          builder: (context, constraints) => Padding(
-            padding: EdgeInsets.only(
-              bottom: stacked ? AppDashboard.stackDotRoom : 0,
-            ),
-            child: Center(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: SizedBox(width: constraints.maxWidth, child: content),
-              ),
+        child: Padding(
+          padding: EdgeInsets.only(
+            bottom: stacked ? AppDashboard.stackDotRoom : 0,
+          ),
+          child: Center(
+            child: DiaryDashboardFitHeight(
+              inset: background ? tile.sideInset : 0,
+              child: content,
             ),
           ),
         ),
