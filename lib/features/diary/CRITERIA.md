@@ -1658,6 +1658,8 @@ tile, one menu for every tile, stacks, and one size standard. Bug issue
 to this feature. Numbered **D1 ff.** (D = dashboard). The settings menu
 "Personalisierung" is a separate issue and not part of this.
 
+Tile names follow K55 (#1061, User 2026-12-17): the macros tile is „Nährwerte“, the consumption tile is „Verbrauch“.
+
 This section changes K1, K2, K3, K4, K14, K37, K49 and T1; each carries a
 "Changed 2026-12-16" line that points here.
 
@@ -1719,7 +1721,7 @@ Source: User 2026-12-15/16 (goal); Prototype, seen (never changed layout); Proto
 Changes T1.
 | Layout                                                      | Shown, in this order                                                       | Hidden                                                                           |
 | ----------------------------------------------------------- | -------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| never changed by the user                                   | Tagesbudget, Wochenzielbalance, Schritte, Essensliste                      | Kalorien, Makros, Gewicht, Verbrauch (TDEE), Tagesart, Mahlzeiten, Offene Pläne  |
+| never changed by the user                                   | Tagesbudget, Wochenzielbalance, Schritte, Essensliste                      | Kalorien, Nährwerte, Gewicht, Verbrauch, Tagesart, Mahlzeiten, Offene Pläne         |
 | saved before this feature: Tagesbudget, Gewicht, Mahlzeiten | Tagesbudget, Wochenzielbalance, Schritte, Gewicht, Mahlzeiten, Essensliste | as saved                                                                         |
 | saved before this feature: Tagesbudget; Gewicht hidden      | Tagesbudget, Wochenzielbalance, Schritte, Essensliste                      | Gewicht, and the rest as saved                                                   |
 In a layout saved before this feature, week and steps go right after the budget card and the food list goes last.
@@ -2063,7 +2065,7 @@ Changed 2026-12-16: the lower row holds only for a row that a 4×1 tile fills (w
 | a 4×1 tile (also a 4×1 stack)                | 0.8 of a cell's width                 |
 | 1×1 or 2×1 tiles                             | one cell's width (square), as before  |
 | part of a 2×2 or 4×2 tile                    | one cell's width (square), as before  |
-Example: on a 288 dp wide grid, "Makros" 2×1 in view "Zahlen" shows E, K and F with their grams, as before this feature.
+Example: on a 288 dp wide grid, "Nährwerte" 2×1 in view "Zahlen" shows E, K and F with their grams, as before this feature.
 When the week card or the steps card needs more height than its 4×1 place, it is scaled down to fit inside it, never cut off.
 Phone only: whether the week strip and the steps card read well at this height.
 
@@ -2079,7 +2081,7 @@ Phone only: large text sizes.
 
 #### D29 – Macros "Balken" at 4×1 draws its bars without overlap in the lower row
 Source: Proposal 2026-12-16 (orchestrator decision, reversible; user may object); D25 (the lower 4×1 row).
-Given: "Makros" at 4×1 in view "Balken", on a grid 288 dp wide or wider.
+Given: "Nährwerte" at 4×1 in view "Balken", on a grid 288 dp wide or wider.
 Then: it shows the three bars with their names and grams, as before this feature, only lower.
 Not: a bar, a name or a gram number overlaps another or is cut off.
 Phone only: large text sizes.
@@ -2089,7 +2091,7 @@ Source: Proposal 2026-12-16 (orchestrator decision, reversible; user may object)
 Given: a grid 288 dp wide or wider.
 | Tile at 4×1                | Shows, as before this feature, only lower           |
 | -------------------------- | --------------------------------------------------- |
-| "Makros", view "Zahlen"    | the letters E, K and F, each with its grams         |
+| "Nährwerte", view "Zahlen" | the letters E, K and F, each with its grams         |
 | "Mahlzeiten", view "Liste" | each meal's name with its kcal number, readable     |
 Not: a letter, a name or a number is dropped or cut off.
 No earlier criterion in this file fixes what these tiles show; "as before this feature" means the content master showed at 4×1.
@@ -2099,7 +2101,7 @@ Phone only: large text sizes; how small the numbers get on a 288 dp grid.
 
 #### D35 – Macros "Zahlen" at 4×1 spreads its three values over the tile's width
 Source: Phone test 2026-12-16, session finding (on build c18bc1598 the three values stood packed at the left and the right third of the tile was empty); D30.
-Given: "Makros" at 4×1 in view "Zahlen".
+Given: "Nährwerte" at 4×1 in view "Zahlen".
 Then: E, K and F with their grams stand spread over the whole width of the tile, from its left part to its right part, in this order.
 | Grid width | Values                                             |
 | ---------- | -------------------------------------------------- |
@@ -2147,7 +2149,7 @@ And: after "Fertig" and after a restart of the app the week tile is still withou
 | ---------------------------------- | ----------------------------- | ------- |
 | Wochenzielbalance                  | yes                           | on      |
 | Schritte                           | yes                           | on      |
-| Gewicht, Kalorien, Makros, …       | yes                           | on      |
+| Gewicht, Kalorien, Nährwerte, …    | yes                           | on      |
 | Tagesbudget                        | yes; the gold card keeps its gold without background | on |
 | Essensliste                        | no (it has no background)     | –       |
 Every tile keeps its own switch; in a layout saved before this feature every tile has its background.
@@ -2218,3 +2220,9 @@ Open questions for the user (#1061):
 D37 (Look): the tile edit bar is opaque like the home bar: the whole box of the bar (beside the card and below it down to the screen edge) is filled with the page's paper colour so no tile shows beside or below it, and above the bar the page fades softly over the same height as above the home bar (home K20 and K21 apply to the edit bar too). Source: proposal 2026-12-17 by the orchestrator, user may object; follows the user's choice of 2026-12-17 for the home bar ("deckend lassen wie jetzt").
 
 D38 (Look): in edit mode the content of an edge-to-edge tile (a tile whose content runs to its edge: "Essensliste", or a tile with "Hintergrund" off, D31) keeps a clear gap to the inner edge of its outline on the left and on the right: at least 8 dp, so no letter, number, unit or image touches or looks cut by it; the outline stays fully on screen (the page margin is about 16 dp); the same holds for the thicker selection outline of a selected tile and for a stack of such tiles; a tile with a card keeps its outline as it is. This sharpens the row "drawn a little outside the tile's box" of D31 and D34. Source: User 2026-12-19, phone finding ("hä, die zahlen ragen doch drüber?", then "es ist kosmetisch, also direkt beheben"); the 8 dp are a proposal 2026-12-19, user may object.
+
+K52 (Look): The button on the weight card that asks for today's weight reads "Jetzt eintragen" (not "JETZT TRACKEN"). Source: proposal 2026-12-17 (pattern "Gewicht eintragen"), user may object.
+K53 (Look): The budget card names the carbs "Kohlenhydrate" in full, not "Kohlenh.". Source: proposal 2026-12-17, user may object.
+K54 (Look): In the food pick menu under "Essen" the entry that estimates a meal with the AI reads "Mit KI schätzen"; its description stays "Beschreib eine Mahlzeit, die KI schätzt sie". Source: User 2026-12-17, "passt so".
+K55 (Look): The dashboard tile of the macros is called "Nährwerte" (not "Makros"), and the tile of the calculated consumption is called "Verbrauch" (not "Verbrauch (TDEE)"). Source: User 2026-12-17, "passt so" (Nährwerte); "es ist ja der berechnete Verbrauch" (Verbrauch, short because the tile is small).
+K56 (Look): The weekly check-in and the goal texts use plain German: "Run" is "Abschnitt" ("Abschnitt 8 · …", "7-Tage-Abschnitt"), "TDEE" is "Berechneter Verbrauch", "Check-in" is "7-Tage-Rückblick" (on buttons "Rückblick", for example "Rückblick wiederholen"), "Makros" is "Nährwerte", "Kohlenh." is "Kohlenhydrate". Source: User 2026-12-17, "Abschnitt", "passt so"; "7-Tage-Rückblick"; "es ist ja der berechnete Verbrauch".

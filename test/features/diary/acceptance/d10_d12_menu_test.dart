@@ -490,7 +490,7 @@ void main() {
         'nor its corners', (tester) async {
       await shortPhone(tester);
       await tapTile(tester, DiaryTileIds.macros);
-      if (!menuTitled(tester, 'Makros')) {
+      if (!menuTitled(tester, 'Nährwerte')) {
         await tapTile(tester, DiaryTileIds.macros);
       }
 

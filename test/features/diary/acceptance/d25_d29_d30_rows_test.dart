@@ -186,36 +186,39 @@ void main() {
       expect(weight.height, greaterThanOrEqualTo(weight.width / 2 - 12));
     });
 
-    testWidgets('D25: "Makros" 2×1 "Zahlen" on a 288 dp grid shows E, K and F '
-        'with their grams', (tester) async {
-      await _pumpOnly(tester, [
-        place(
-          DiaryTileIds.macros,
-          size: DiaryTileSize.s2x1,
-          mode: DiaryTileModes.numbers,
-        ),
-      ], width: 288);
+    testWidgets(
+      'D25: "Nährwerte" 2×1 "Zahlen" on a 288 dp grid shows E, K and F '
+      'with their grams',
+      (tester) async {
+        await _pumpOnly(tester, [
+          place(
+            DiaryTileIds.macros,
+            size: DiaryTileSize.s2x1,
+            mode: DiaryTileModes.numbers,
+          ),
+        ], width: 288);
 
-      final texts = _texts(tester, DiaryTileIds.macros);
-      for (final letter in ['E', 'K', 'F']) {
+        final texts = _texts(tester, DiaryTileIds.macros);
+        for (final letter in ['E', 'K', 'F']) {
+          expect(
+            texts.where((t) => t.$1 == letter),
+            hasLength(1),
+            reason: 'letter $letter',
+          );
+        }
         expect(
-          texts.where((t) => t.$1 == letter),
-          hasLength(1),
-          reason: 'letter $letter',
+          texts.where((t) => RegExp(r'^\d+ g$').hasMatch(t.$1)),
+          hasLength(3),
+          reason: 'three gram numbers',
         );
-      }
-      expect(
-        texts.where((t) => RegExp(r'^\d+ g$').hasMatch(t.$1)),
-        hasLength(3),
-        reason: 'three gram numbers',
-      );
-      _expectInsideNoOverlap(tester, DiaryTileIds.macros);
-    });
+        _expectInsideNoOverlap(tester, DiaryTileIds.macros);
+      },
+    );
   });
 
   group('D29', () {
     for (final width in [288.0, 311.0, 328.0, 536.0]) {
-      testWidgets('D29: "Makros" 4×1 "Balken" on a ${width.toInt()} dp grid '
+      testWidgets('D29: "Nährwerte" 4×1 "Balken" on a ${width.toInt()} dp grid '
           'shows three names with grams, none over another or cut off', (
         tester,
       ) async {
@@ -248,7 +251,7 @@ void main() {
 
   group('D30', () {
     for (final width in [288.0, 311.0, 328.0, 536.0]) {
-      testWidgets('D30: "Makros" 4×1 "Zahlen" on a ${width.toInt()} dp grid '
+      testWidgets('D30: "Nährwerte" 4×1 "Zahlen" on a ${width.toInt()} dp grid '
           'shows each macro with its grams, none dropped or cut off', (
         tester,
       ) async {

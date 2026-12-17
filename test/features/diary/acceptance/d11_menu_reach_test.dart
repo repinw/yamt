@@ -116,7 +116,7 @@ void main() {
       reason: 'the setup: the page has room for the tile but not for the menu',
     );
     await tapTile(tester, DiaryTileIds.macros);
-    if (!menuTitled(tester, 'Makros')) {
+    if (!menuTitled(tester, 'Nährwerte')) {
       await tapTile(tester, DiaryTileIds.macros);
     }
 
