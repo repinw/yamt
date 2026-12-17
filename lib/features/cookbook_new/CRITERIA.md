@@ -569,3 +569,11 @@ Bis zur Antwort bleibt das heutige Verhalten.
 1. "Frei kochen" läuft gerade (kein Rezept). Gehört es oben unter "Läuft"? Ja/Nein
 2. Nur ein altes offenes Essen, kein Kochlauf: steht "Läuft" trotzdem oben? Ja/Nein
 3. Ein abgebrochener Kochlauf: verschwindet er aus "Läuft" wie ein fertiger? Ja/Nein
+
+## Names and dates show whole (look, #323, #1063)
+
+### B7 (Look) – Recipe cards and Vorlage tiles show their whole name
+B7 (Look): A recipe card and a Vorlage tile show the name of the recipe in full, wrapping at word boundaries over as many lines as it needs, with no "…"; the macro line under it ("120 kcal · E 3 · K 12 · F 4") breaks only between its groups ("120 kcal", "E 3", "K 12", "F 4" each stay whole). Source: User 2026-12-17, "A: ganz zeigen" (phone test #323, finding: card names cut, "· K" at the end of a line).
+
+### B8 (Look) – A card in "Läuft" shows its whole name and keeps its date whole
+B8 (Look): A card in "Läuft" shows the name of the meal in full, wrapping at word boundaries over as many lines as it needs, with no "…"; the line under the status ("du · seit 24. Nov.") is cut by no "…", and its date never splits across two lines. Source: User 2026-12-17, "A: ganz zeigen" (phone test #323, finding: the Läuft card cuts the recipe name).
