@@ -17,8 +17,7 @@ class DiaryDashboardFitHeight extends SingleChildRenderObjectWidget {
   final double inset;
 
   @override
-  RenderBox createRenderObject(BuildContext context) =>
-      _RenderFitHeight(inset);
+  RenderBox createRenderObject(BuildContext context) => _RenderFitHeight(inset);
 
   @override
   void updateRenderObject(BuildContext context, RenderBox renderObject) {
@@ -108,8 +107,9 @@ class _RenderFitHeight extends RenderBox
     size = fitted;
   }
 
-  Matrix4 get _transform => Matrix4.translationValues(_left, 0, 0)
-    ..scaleByDouble(_scale, _scale, 1, 1);
+  Matrix4 get _transform =>
+      Matrix4.translationValues(_left, 0, 0)
+        ..scaleByDouble(_scale, _scale, 1, 1);
 
   @override
   void paint(PaintingContext context, Offset offset) {
@@ -140,8 +140,7 @@ class _RenderFitHeight extends RenderBox
     return result.addWithPaintTransform(
       transform: _transform,
       position: position,
-      hitTest: (result, position) =>
-          child.hitTest(result, position: position),
+      hitTest: (result, position) => child.hitTest(result, position: position),
     );
   }
 }
