@@ -48,29 +48,42 @@ class DiaryDashboardEditBar extends ConsumerWidget {
           ),
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.xs),
+            // Each button gets half the width at most, and its label shrinks
+            // as a whole at large text instead of overflowing.
             child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              spacing: AppSpacing.xs,
               children: [
-                TextButton(
-                  key: DiaryDashboardKeys.reset,
-                  onPressed: () => unawaited(
-                    changeDiaryDashboardFlow(
-                      context,
-                      ref,
-                      (layout) => layout.reset(),
+                Flexible(
+                  child: TextButton(
+                    key: DiaryDashboardKeys.reset,
+                    onPressed: () => unawaited(
+                      changeDiaryDashboardFlow(
+                        context,
+                        ref,
+                        (layout) => layout.reset(),
+                      ),
+                    ),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(l10n.diaryDashboardReset),
                     ),
                   ),
-                  child: Text(l10n.diaryDashboardReset),
                 ),
-                const Spacer(),
-                FilledButton(
-                  key: DiaryDashboardKeys.done,
-                  // Ink, because the accent marks only one thing per screen.
-                  style: FilledButton.styleFrom(
-                    backgroundColor: colorScheme.onSurface,
-                    foregroundColor: colorScheme.surface,
+                Flexible(
+                  child: FilledButton(
+                    key: DiaryDashboardKeys.done,
+                    // Ink, because the accent marks only one thing per screen.
+                    style: FilledButton.styleFrom(
+                      backgroundColor: colorScheme.onSurface,
+                      foregroundColor: colorScheme.surface,
+                    ),
+                    onPressed: finish,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(l10n.diaryDashboardDone),
+                    ),
                   ),
-                  onPressed: finish,
-                  child: Text(l10n.diaryDashboardDone),
                 ),
               ],
             ),
