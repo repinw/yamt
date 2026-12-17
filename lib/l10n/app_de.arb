@@ -208,6 +208,7 @@
   "inventoryRowLow": "fast leer",
   "inventoryRowInfo": "{first} · {second}",
   "@inventoryRowInfo": {
+    "description": "The brand ({first}) and the kcal ({second}) in a Vorrat row; the code splits the sentence at {first}, so {first} must come first.",
     "placeholders": {
       "first": {
         "type": "String"

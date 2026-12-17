@@ -800,7 +800,7 @@ abstract class AppLocalizations {
   /// **'almost empty'**
   String get inventoryRowLow;
 
-  /// No description provided for @inventoryRowInfo.
+  /// The brand ({first}) and the kcal ({second}) in a Vorrat row; the code splits the sentence at {first}, so {first} must come first.
   ///
   /// In en, this message translates to:
   /// **'{first} · {second}'**
