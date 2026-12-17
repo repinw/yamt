@@ -139,8 +139,6 @@ class _TopBar extends StatelessWidget {
           Expanded(
             child: Text(
               view.run.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.titleMedium,
             ),
           ),
