@@ -1448,6 +1448,7 @@ class _RecordingInventoryItemsController extends InventoryItemsController {
 
   @override
   Future<List<InventoryItem>> build() async {
+    super.build();
     return const <InventoryItem>[];
   }
 

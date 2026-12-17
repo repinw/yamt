@@ -8,21 +8,21 @@ part of 'inventory_items_controller.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Writes the Vorrat items and keeps the undo state of a delete. The list
-/// itself is [InventoryItems]; this controller keeps it alive and lays what
-/// it wrote over it.
+/// The screens' door to Vorrat item changes: it keeps [InventoryItemChanges]
+/// alive, forwards to it, and keeps the undo state of a delete. The list
+/// itself is [InventoryItems].
 
 @ProviderFor(InventoryItemsController)
 final inventoryItemsControllerProvider = InventoryItemsControllerProvider._();
 
-/// Writes the Vorrat items and keeps the undo state of a delete. The list
-/// itself is [InventoryItems]; this controller keeps it alive and lays what
-/// it wrote over it.
+/// The screens' door to Vorrat item changes: it keeps [InventoryItemChanges]
+/// alive, forwards to it, and keeps the undo state of a delete. The list
+/// itself is [InventoryItems].
 final class InventoryItemsControllerProvider
     extends $NotifierProvider<InventoryItemsController, void> {
-  /// Writes the Vorrat items and keeps the undo state of a delete. The list
-  /// itself is [InventoryItems]; this controller keeps it alive and lays what
-  /// it wrote over it.
+  /// The screens' door to Vorrat item changes: it keeps [InventoryItemChanges]
+  /// alive, forwards to it, and keeps the undo state of a delete. The list
+  /// itself is [InventoryItems].
   InventoryItemsControllerProvider._()
     : super(
         from: null,
@@ -51,11 +51,11 @@ final class InventoryItemsControllerProvider
 }
 
 String _$inventoryItemsControllerHash() =>
-    r'4edaf67222b5c790c962b751a64af6c57a3ff12e';
+    r'f1652ce704f15522c426d152f5dda36da8784591';
 
-/// Writes the Vorrat items and keeps the undo state of a delete. The list
-/// itself is [InventoryItems]; this controller keeps it alive and lays what
-/// it wrote over it.
+/// The screens' door to Vorrat item changes: it keeps [InventoryItemChanges]
+/// alive, forwards to it, and keeps the undo state of a delete. The list
+/// itself is [InventoryItems].
 
 abstract class _$InventoryItemsController extends $Notifier<void> {
   void build();

@@ -1,20 +1,14 @@
-import 'dart:async';
-import 'dart:developer' show log;
-
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:yamt/core/utils/serialized_mutation_queue.dart';
+import 'package:yamt/features/inventory/application/inventory_item_changes.dart';
 import 'package:yamt/features/inventory/application/inventory_item_discard_service.dart';
 import 'package:yamt/features/inventory/application/inventory_item_edit_service.dart';
 import 'package:yamt/features/inventory/application/inventory_item_mutation_service.dart';
-import 'package:yamt/features/inventory/application/inventory_item_writer.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
-import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/domain/food_estimate.dart';
 import 'package:yamt/features/inventory/domain/food_sharing.dart';
 import 'package:yamt/features/inventory/domain/global_food_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_discard_event.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
-import 'package:yamt/features/inventory/domain/inventory_item_stock_changes.dart';
 import 'package:yamt/features/inventory/domain/inventory_plan_shopping.dart';
 import 'package:yamt/features/shoppinglist/application/'
     'shopping_list_operations.dart';
@@ -23,14 +17,12 @@ import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_lis
 
 part 'inventory_items_controller.g.dart';
 
-const _controllerLogName = 'InventoryItemsController';
-
-/// Writes the Vorrat items and keeps the undo state of a delete. The list
-/// itself is [InventoryItems]; this controller keeps it alive and lays what
-/// it wrote over it.
+/// The screens' door to Vorrat item changes: it keeps [InventoryItemChanges]
+/// alive, forwards to it, and keeps the undo state of a delete. The list
+/// itself is [InventoryItems].
 @riverpod
 class InventoryItemsController extends _$InventoryItemsController {
-  final _mutationQueue = SerializedMutationQueue();
+  late InventoryItemChanges _changes;
   ({DeletedInventoryItem deleted, int generation})? _pendingDeletedItem;
 
   @override
@@ -38,65 +30,16 @@ class InventoryItemsController extends _$InventoryItemsController {
     // Kept so the list outlives a single write and the undo state below
     // stays in step with it; the list's changes need no rebuild here.
     ref.listen(inventoryItemsProvider, (_, _) {});
+    // Watched, so the changes and their write queue live as long as this
+    // controller; a call after it is disposed fails inside the queue.
+    _changes = ref.watch(inventoryItemChangesProvider.notifier);
   }
 
   InventoryItems get _list => ref.read(inventoryItemsProvider.notifier);
 
-  InventoryItemMutationService get _mutations =>
-      ref.read(inventoryItemMutationServiceProvider);
-
-  InventoryItemDiscardService get _discards =>
-      ref.read(inventoryItemDiscardServiceProvider);
-
-  InventoryItemEditService get _edits =>
-      ref.read(inventoryItemEditServiceProvider);
-
-  /// Runs [change] on the queue with the cached list (#309) and lays the
-  /// written list over the shown one unless the household or refresh moved on.
-  Future<T> _mutate<T>(
-    T fallback,
-    Future<InventoryItemChange<T>> Function(List<InventoryItem> items) change,
-  ) {
-    return _mutationQueue.run<T>(
-      onError: (error, stackTrace) => log(
-        'Unexpected inventory mutation error.',
-        name: _controllerLogName,
-        error: error,
-        stackTrace: stackTrace,
-      ),
-      operation: () async {
-        final list = _list;
-        final generation = list.generation();
-        final repository = ref.read(inventoryItemRepositoryProvider);
-        final items = await repository.readAllForChange();
-        if (!ref.mounted) {
-          return fallback;
-        }
-        final (:result, :written) = await change(items);
-        final current = list.latest();
-        if (written != null &&
-            current != null &&
-            generation == list.generation()) {
-          list.publish(
-            applyInventoryItemChanges(
-              current: current,
-              previous: items,
-              next: written,
-            ),
-          );
-        }
-        return result;
-      },
-      fallbackValue: fallback,
-    );
-  }
-
   /// Delete item.
   Future<bool> deleteItem(String itemId) async {
-    final deleted = await _mutate(
-      null,
-      (items) => _mutations.delete(items, itemId),
-    );
+    final deleted = await _changes.delete(itemId);
     if (deleted != null) {
       _pendingDeletedItem = (deleted: deleted, generation: _list.generation());
     }
@@ -110,10 +53,7 @@ class InventoryItemsController extends _$InventoryItemsController {
     if (pending == null || pending.generation != _list.generation()) {
       return false;
     }
-    final restored = await _mutate(
-      false,
-      (items) => _mutations.restoreDeleted(items, pending.deleted),
-    );
+    final restored = await _changes.restoreDeleted(pending.deleted);
     if (restored && identical(_pendingDeletedItem, pending)) {
       _pendingDeletedItem = null;
     }
@@ -126,11 +66,7 @@ class InventoryItemsController extends _$InventoryItemsController {
     int amount, {
     DateTime? consumedAt,
   }) {
-    if (amount < 1) return Future<InventoryItemReductionResult?>.value();
-    return _mutate(
-      null,
-      (items) => _mutations.eat(items, itemId, amount, consumedAt: consumedAt),
-    );
+    return _changes.eat(itemId, amount, consumedAt: consumedAt);
   }
 
   /// Throw away item and return the actual discarded amount.
@@ -139,23 +75,13 @@ class InventoryItemsController extends _$InventoryItemsController {
     int amount,
     InventoryDiscardReason reason,
   ) {
-    if (amount < 1) return Future<InventoryItemDiscardResult?>.value();
-    return _mutate(
-      null,
-      (items) => _discards.throwAway(items, itemId, amount, reason),
-    );
+    return _changes.throwAway(itemId, amount, reason);
   }
 
   /// Returns several amounts to their items in one write. Nothing changes
   /// when an item is missing or an amount is below 1.
   Future<bool> restoreConsumedItems(Map<String, int> amountsByItemId) {
-    if (amountsByItemId.isEmpty || amountsByItemId.values.any((a) => a < 1)) {
-      return Future<bool>.value(false);
-    }
-    return _mutate(
-      false,
-      (items) => _mutations.restore(items, amountsByItemId),
-    );
+    return _changes.restore(amountsByItemId);
   }
 
   /// Restore stock for a thrown-away item and delete its discard event.
@@ -164,17 +90,10 @@ class InventoryItemsController extends _$InventoryItemsController {
     required int amount,
     required String discardEventId,
   }) {
-    if (amount < 1 || discardEventId.trim().isEmpty) {
-      return Future<bool>.value(false);
-    }
-    return _mutate(
-      false,
-      (items) => _discards.undoThrowAway(
-        items,
-        itemId: itemId,
-        amount: amount,
-        discardEventId: discardEventId,
-      ),
+    return _changes.undoThrowAway(
+      itemId: itemId,
+      amount: amount,
+      discardEventId: discardEventId,
     );
   }
 
@@ -199,22 +118,18 @@ class InventoryItemsController extends _$InventoryItemsController {
       ref.read(shoppingListControllerProvider.notifier).revert(revert);
 
   /// Update item.
-  Future<bool> updateItem(InventoryItem item) =>
-      _mutate(false, (items) => _edits.update(items, item));
+  Future<bool> updateItem(InventoryItem item) => _changes.update(item);
 
   /// Saves [change] of the AI food [itemId], which keeps its stock (#763).
   Future<bool> changeAiFood(String itemId, AiFoodChange change) =>
-      _mutate(false, (items) => _edits.changeAiFood(items, itemId, change));
+      _changes.changeAiFood(itemId, change);
 
   /// Points [pendingItem] at the catalog product [globalFoodItemId], see
   /// [InventoryItemEditService.linkToCatalog].
   Future<bool> linkToCatalog(
     InventoryItem pendingItem,
     String globalFoodItemId,
-  ) => _mutate(
-    false,
-    (items) => _edits.linkToCatalog(items, pendingItem, globalFoodItemId),
-  );
+  ) => _changes.linkToCatalog(pendingItem, globalFoodItemId);
 
   /// Replaces the product reference on an existing full inventory item.
   Future<bool> swapItemCandidate({
@@ -225,22 +140,17 @@ class InventoryItemsController extends _$InventoryItemsController {
     bool aiEstimated = false,
     SavedFoodEstimate? aiEstimate,
   }) {
-    return _mutate(
-      false,
-      (items) => _edits.swap(
-        items,
-        itemId: itemId,
-        resolvedProduct: resolvedProduct,
-        sharing: sharing,
-        weight: weight,
-        aiEstimated: aiEstimated,
-        aiEstimate: aiEstimate,
-      ),
+    return _changes.swap(
+      itemId: itemId,
+      resolvedProduct: resolvedProduct,
+      sharing: sharing,
+      weight: weight,
+      aiEstimated: aiEstimated,
+      aiEstimate: aiEstimate,
     );
   }
 
   /// Adds a newly created item and shows it once it is written, so follow-up
   /// flows can reference it before the item stream catches up.
-  Future<bool> addItem(InventoryItem item) =>
-      _mutate(false, (items) => _mutations.add(items, item));
+  Future<bool> addItem(InventoryItem item) => _changes.add(item);
 }

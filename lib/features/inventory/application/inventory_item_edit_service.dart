@@ -1,7 +1,5 @@
 import 'dart:developer' show log;
 
-import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/features/inventory/application/inventory_item_writer.dart';
 import 'package:yamt/features/inventory/data/'
     'global_barcode_candidate_repository.dart';
@@ -13,20 +11,8 @@ import 'package:yamt/features/inventory/domain/global_food_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_stock_changes.dart';
 
-part 'inventory_item_edit_service.g.dart';
-
 /// A change of an AI food that keeps its stock, such as a new level (#763).
 typedef AiFoodChange = InventoryItem Function(InventoryItem item);
-
-/// The Vorrat item edit service provider.
-@riverpod
-InventoryItemEditService inventoryItemEditService(Ref ref) =>
-    InventoryItemEditService(
-      writer: ref.watch(inventoryItemWriterProvider),
-      globalFoods: ref.watch(globalFoodItemRepositoryProvider),
-      barcodeCandidates: ref.watch(globalBarcodeCandidateRepositoryProvider),
-      clock: ref.watch(clockProvider),
-    );
 
 /// Edits full Vorrat items: their details and their product.
 class InventoryItemEditService {

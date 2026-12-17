@@ -67,8 +67,13 @@ Other features may consume these public Inventory entry points:
   features, reads it; a retry is one `ref.invalidate` of it. It owns the
   old rows migration and the stock of a finalized eat that shows before the
   stream catches up.
-  `InventoryItemsController` only writes: it keeps the list alive and lays
-  what it wrote over it, so a reader never sees a stale list.
+  `InventoryItemsController` writes the items through
+  `InventoryItemChanges` (`application/inventory_item_changes.dart`,
+  internal to this feature): each change runs on its queue from a fresh
+  read, and it lays what it wrote over the list, so a reader never sees a
+  stale list. The controller keeps it alive and keeps the undo state of a
+  delete. Meals, the cooking mode and receipts still write items beside
+  this queue.
 - `application/prepared_meals.dart`: `preparedMealsProvider`, the one live
   list of the Vorrat meals, the same way: every reader reads it, a retry is
   one `ref.invalidate` of it, and `PreparedMealsController` only writes.
