@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/widgets/app_choice_sheet.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_page_keys.dart';
 
 import 'acceptance_harness.dart';
@@ -102,6 +103,10 @@ void main() {
     await longPressAndSettle(tester, tileOf('Eier'));
 
     await tester.tap(find.text('Von der Liste nehmen'));
+    await settle(tester);
+    // Changed 2026-12-17 (K12, K95): the question comes first; its row
+    // takes the entry off the list.
+    await tester.tap(find.byKey(AppChoiceSheet.choiceKey(0)));
     await settle(tester);
 
     expect(tileOf('Eier'), findsNothing);
