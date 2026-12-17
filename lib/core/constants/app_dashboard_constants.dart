@@ -110,7 +110,7 @@ abstract final class AppDashboard {
   /// menu is open, so the selected tile and its menu come to the front. A
   /// scrim darkens a light and a dark page alike and also a tile that has
   /// no card.
-  static const double dimOpacity = 0.45;
+  static const double dimOpacity = 0.6;
 
   /// Least width of a one-row tile that shows its caption beside the number
   /// when the tile is too low for a caption line below it.
