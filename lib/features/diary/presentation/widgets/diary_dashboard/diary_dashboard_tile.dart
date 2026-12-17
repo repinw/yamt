@@ -65,6 +65,7 @@ class DiaryDashboardTile {
     this.available,
     this.isMain = false,
     this.ownFrame = false,
+    this.sideInset = 0,
   });
 
   /// What the layout knows of the tile: its id, sizes and modes.
@@ -99,6 +100,11 @@ class DiaryDashboardTile {
   /// fixed size the grid then only gives it the cell: the card stands in
   /// the middle of it, scaled down when it is too high.
   final bool ownFrame;
+
+  /// Space that an [ownFrame] tile with a background keeps free at its left
+  /// and right, on screen also when the content is scaled down. The content
+  /// brings no side padding of its own then.
+  final double sideInset;
 
   /// Stable id, saved in the layout.
   String get id => spec.id;

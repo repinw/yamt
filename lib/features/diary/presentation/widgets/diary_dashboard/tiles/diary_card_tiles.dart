@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/constants/app_budget_card_constants.dart';
 import 'package:yamt/features/calories/application/diary_today_provider.dart';
 import 'package:yamt/features/calories/domain/week_balance_mode.dart';
 import 'package:yamt/features/calories/presentation/widgets/week_balance_menu.dart';
@@ -49,6 +50,8 @@ const diaryWeekTile = DiaryDashboardTile(
   settings: _weekSettings,
   available: _weekAvailable,
   ownFrame: true,
+  // The same side padding as the budget card's content (D36).
+  sideInset: AppBudgetCard.padding,
 );
 
 /// The steps of the day as a tile across the grid, one row high.
