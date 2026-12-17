@@ -13,23 +13,34 @@ Future<void> _pump(
   required double childHeight,
   double inset = 0,
   VoidCallback? onTap,
+}) => _pumpChild(
+  tester,
+  tileHeight: tileHeight,
+  inset: inset,
+  child: GestureDetector(
+    key: _childKey,
+    behavior: HitTestBehavior.opaque,
+    onTap: onTap,
+    child: SizedBox(height: childHeight),
+  ),
+);
+
+/// Pumps a [DiaryDashboardFitHeight] around any [child] (or none).
+Future<void> _pumpChild(
+  WidgetTester tester, {
+  required double tileHeight,
+  Widget? child,
+  double inset = 0,
+  double tileWidth = _tileWidth,
 }) => tester.pumpWidget(
   Directionality(
     textDirection: TextDirection.ltr,
     child: Align(
       alignment: Alignment.topLeft,
       child: SizedBox(
-        width: _tileWidth,
+        width: tileWidth,
         height: tileHeight,
-        child: DiaryDashboardFitHeight(
-          inset: inset,
-          child: GestureDetector(
-            key: _childKey,
-            behavior: HitTestBehavior.opaque,
-            onTap: onTap,
-            child: SizedBox(height: childHeight),
-          ),
-        ),
+        child: DiaryDashboardFitHeight(inset: inset, child: child),
       ),
     ),
   ),
@@ -100,5 +111,110 @@ void main() {
     // In the inset: not on the child.
     await tester.tapAt(const Offset(10, 50));
     expect(taps, 1);
+  });
+
+  testWidgets('a child that gets taller when wider (AspectRatio) still '
+      'paints inside the space', (tester) async {
+    await _pumpChild(
+      tester,
+      tileHeight: 100,
+      child: const AspectRatio(
+        key: _childKey,
+        aspectRatio: 1,
+        child: SizedBox.expand(),
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+    final rect = _onScreen(tester);
+    expect(rect.top, greaterThanOrEqualTo(-0.01));
+    expect(rect.bottom, lessThanOrEqualTo(100.01));
+    expect(
+      tester.getSize(find.byType(DiaryDashboardFitHeight)).height,
+      lessThanOrEqualTo(100.01),
+    );
+  });
+
+  testWidgets('a scaled-down caption (FittedBox) that gets taller when '
+      'wider still paints inside the space', (tester) async {
+    await _pumpChild(
+      tester,
+      tileHeight: 20,
+      inset: 10,
+      child: const FittedBox(
+        key: _childKey,
+        child: SizedBox(width: 400, height: 40),
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+    final rect = _onScreen(tester);
+    expect(rect.bottom, lessThanOrEqualTo(20.01));
+  });
+
+  testWidgets('a tap in the right half of the scaled child lands on the '
+      'right target, not on the left one', (tester) async {
+    var left = 0;
+    var right = 0;
+    await _pumpChild(
+      tester,
+      tileHeight: 100,
+      child: Row(
+        children: [
+          Expanded(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => left += 1,
+              child: const SizedBox(height: 200),
+            ),
+          ),
+          Expanded(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => right += 1,
+              child: const SizedBox(height: 200),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    // Screen x 250 of 300 is in the right half; unscaled it would be x 250
+    // of a 600 wide layout, the left half.
+    await tester.tapAt(const Offset(250, 50));
+    expect((left, right), (0, 1));
+    await tester.tapAt(const Offset(50, 50));
+    expect((left, right), (1, 1));
+  });
+
+  testWidgets('no space at all (maxHeight 0) does not throw', (tester) async {
+    await _pump(tester, tileHeight: 0, childHeight: 200);
+
+    expect(tester.takeException(), isNull);
+    expect(tester.getSize(find.byType(DiaryDashboardFitHeight)).height, 0);
+  });
+
+  testWidgets('a width smaller than twice the inset does not throw', (
+    tester,
+  ) async {
+    await _pumpChild(
+      tester,
+      tileHeight: 100,
+      tileWidth: 30,
+      inset: 20,
+      child: const SizedBox(height: 200),
+    );
+
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('without a child nothing throws and nothing is hit', (
+    tester,
+  ) async {
+    await _pumpChild(tester, tileHeight: 100, inset: 20);
+
+    expect(tester.takeException(), isNull);
+    await tester.tapAt(const Offset(50, 50));
+    expect(tester.takeException(), isNull);
   });
 }

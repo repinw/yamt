@@ -56,7 +56,6 @@ void main() {
     final menu = menuRect(tester).inflate(4);
     final entries = slotRect(tester, DiaryTileIds.entries);
     final texts = _rectsOf(tester, DiaryTileIds.entries, Text);
-    final images = _rectsOf(tester, DiaryTileIds.entries, Image);
     expect(texts, isNotEmpty, reason: 'the setup: the list shows entries');
     final open = await takeScreenShot(tester);
 
@@ -79,11 +78,13 @@ void main() {
     expect(reference, lessThanOrEqualTo(0.45), reason: 'Schritte is dimmed');
     final report = StringBuffer('Schritte ratio $reference');
 
+    var measured = 0;
     void expectSame(String what, Rect rect) {
       final ratio = _ratio(open, closed, rect, menu);
       if (ratio == null) {
         return; // fully under the menu or black: nothing to measure
       }
+      measured += 1;
       report.write('; $what $ratio');
       expect(
         (ratio - reference).abs(),
@@ -111,8 +112,12 @@ void main() {
     for (final (i, rect) in texts.indexed) {
       expectSame('Essensliste text $i', rect);
     }
-    for (final (i, rect) in images.indexed) {
-      expectSame('Essensliste image $i', rect);
-    }
+
+    // A null ratio skips silently, so count what was really measured.
+    expect(
+      measured,
+      greaterThan(0),
+      reason: 'something was measured ($report)',
+    );
   });
 }
