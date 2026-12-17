@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/l10n/meal_type_l10n.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/utils/no_break_space.dart';
+import 'package:yamt/core/utils/text_measure.dart';
 import 'package:yamt/features/diary/domain/diary_meal_section.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_entry_group_tile.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_planned_entry_tile.dart';
@@ -79,38 +81,34 @@ class DiaryMealGroup extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: Text(
-                section.mealType.localizedName(l10n),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+              child: _MealHeading(
+                name: section.mealType.localizedName(l10n),
                 style: labelStyle,
+                kcal: switch (targetKcal) {
+                  final target? => _kcalOfTarget(
+                    l10n: l10n,
+                    style: labelStyle,
+                    overStyle: labelStyle?.copyWith(
+                      color: FoodLabelColors.of(context).over,
+                    ),
+                    eaten: heading.kcal.round(),
+                    target: target.round(),
+                    format: numberFormat.format,
+                  ),
+                  // A single counted row already shows the same kcal.
+                  null when heading.rows > 1 => TextSpan(
+                    text: keepTogether(
+                      l10n.commonKcalValue(heading.kcal.round()),
+                    ),
+                    style: labelStyle,
+                  ),
+                  null => null,
+                },
+                kcalKey: targetKcal == null
+                    ? null
+                    : DiaryMealsSectionKeys.mealKcalOfTarget(section.mealType),
               ),
             ),
-            if (targetKcal case final target?) ...[
-              const SizedBox(width: AppSpacing.md),
-              _KcalOfTarget(
-                textKey: DiaryMealsSectionKeys.mealKcalOfTarget(
-                  section.mealType,
-                ),
-                style: labelStyle,
-                overStyle: labelStyle?.copyWith(
-                  color: FoodLabelColors.of(context).over,
-                ),
-                eaten: heading.kcal.round(),
-                target: target.round(),
-                format: numberFormat.format,
-              ),
-            ]
-            // A single counted row already shows the same kcal.
-            else if (heading.rows > 1) ...[
-              const SizedBox(width: AppSpacing.md),
-              Text(
-                '${numberFormat.format(heading.kcal.round())} '
-                '${l10n.caloriesUnitKcal}',
-                maxLines: 1,
-                style: labelStyle,
-              ),
-            ],
             if (onCopy case final copy?)
               IconButton(
                 key: DiaryMealsSectionKeys.mealCopyButton(section.mealType),
@@ -165,46 +163,74 @@ class DiaryMealGroup extends StatelessWidget {
   }
 }
 
-/// "eaten / target kcal", with the eaten number in [overStyle] when the meal
-/// is over its target.
-class _KcalOfTarget extends StatelessWidget {
+/// "eaten / target kcal" with the eaten number in [overStyle] when the meal
+/// is over its target. Number and unit are joined; the text breaks only at
+/// " / ".
+TextSpan _kcalOfTarget({
+  required AppLocalizations l10n,
+  required TextStyle? style,
+  required TextStyle? overStyle,
+  required int eaten,
+  required int target,
+  required String Function(int) format,
+}) {
+  // The sentence puts the eaten number where the marker stands.
+  const marker = '\u0000';
+  final parts = l10n
+      .diaryMealKcalOfTarget(marker, format(target))
+      .split(marker);
+  return TextSpan(
+    style: style,
+    children: [
+      TextSpan(text: keepNumbersWithUnits(parts.first)),
+      TextSpan(text: format(eaten), style: eaten > target ? overStyle : null),
+      TextSpan(text: keepNumbersWithUnits(parts.last)),
+    ],
+  );
+}
+
+/// The meal name and its [kcal]: side by side with the kcal on the right when
+/// both fit one line, else the kcal under the name, still on the right. The
+/// name wraps and is never cut.
+class _MealHeading extends StatelessWidget {
   const new({
-    required this.textKey,
+    required this.name,
     required this.style,
-    required this.overStyle,
-    required this.eaten,
-    required this.target,
-    required this.format,
+    required this.kcal,
+    required this.kcalKey,
   });
 
-  final Key textKey;
+  final String name;
   final TextStyle? style;
-  final TextStyle? overStyle;
-  final int eaten;
-  final int target;
-  final String Function(int) format;
+  final TextSpan? kcal;
+  final Key? kcalKey;
 
   @override
   Widget build(BuildContext context) {
-    // The sentence puts the eaten number where the marker stands.
-    const marker = '\u0000';
-    final parts = AppLocalizations.of(context)!
-        .diaryMealKcalOfTarget(marker, format(target))
-        .split(marker);
-    return Text.rich(
-      TextSpan(
-        style: style,
-        children: [
-          TextSpan(text: parts.first),
-          TextSpan(
-            text: format(eaten),
-            style: eaten > target ? overStyle : null,
-          ),
-          TextSpan(text: parts.last),
-        ],
-      ),
-      key: textKey,
-      maxLines: 1,
+    final nameText = Text(name, style: style);
+    final kcal = this.kcal;
+    if (kcal == null) {
+      return nameText;
+    }
+    final kcalText = Text.rich(kcal, key: kcalKey, textAlign: TextAlign.end);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final fits =
+            measureTextWidth(context, name, style) +
+                AppSpacing.md +
+                measureLineWidth(context, kcal) <=
+            constraints.maxWidth;
+        if (fits) {
+          return Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [nameText, kcalText],
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [nameText, kcalText],
+        );
+      },
     );
   }
 }
