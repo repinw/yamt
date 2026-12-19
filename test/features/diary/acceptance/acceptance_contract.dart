@@ -446,6 +446,10 @@ abstract final class MealPageKeys {
     'diary-meal-page-switch-selected',
   );
 
+  /// The loading state of the page (M30), shown while the day's entries
+  /// load; none of the macro tiles, headings or the table stands then.
+  static const loading = ValueKey<String>('diary-meal-page-loading');
+
   /// The fixed button "Hinzufügen" at the bottom (M24).
   static const addButton = ValueKey<String>('diary-meal-page-add');
 }
