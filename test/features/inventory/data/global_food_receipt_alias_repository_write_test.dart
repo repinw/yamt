@@ -1,15 +1,15 @@
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yamt/features/inventory/data/firestore_global_food_receipt_alias_repository.dart';
+import 'package:yamt/features/inventory/data/global_food_receipt_alias_repository.dart';
 import 'package:yamt/features/inventory/domain/global_food_receipt_alias.dart';
 
 import 'global_food_receipt_alias_repository_test_support.dart';
 
-FirestoreGlobalFoodReceiptAliasRepository _repository(
+GlobalFoodReceiptAliasRepository _repository(
   FakeFirebaseFirestore? firestore, {
   String? userId = 'user-1',
 }) {
-  return FirestoreGlobalFoodReceiptAliasRepository(
+  return GlobalFoodReceiptAliasRepository(
     firestore: firestore,
     currentUserId: userId,
   );

@@ -1,13 +1,11 @@
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yamt/features/inventory/data/firestore_global_food_item_repository.dart';
+import 'package:yamt/features/inventory/data/global_food_item_repository.dart';
 
 import 'global_food_item_repository_test_support.dart';
 
-FirestoreGlobalFoodItemRepository _repository(
-  FakeFirebaseFirestore? firestore,
-) {
-  return FirestoreGlobalFoodItemRepository(
+GlobalFoodItemRepository _repository(FakeFirebaseFirestore? firestore) {
+  return GlobalFoodItemRepository(
     firestore: firestore,
     currentUserId: 'user-1',
   );

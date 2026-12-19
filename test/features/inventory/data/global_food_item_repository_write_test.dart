@@ -1,6 +1,6 @@
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yamt/features/inventory/data/firestore_global_food_item_repository.dart';
+import 'package:yamt/features/inventory/data/global_food_item_repository.dart';
 import 'package:yamt/features/inventory/domain/global_food_item.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 
@@ -9,14 +9,11 @@ import 'global_food_item_repository_test_support.dart';
 const GlobalFoodNutritionQualityStatus _verified =
     GlobalFoodNutritionQualityStatus.verified;
 
-FirestoreGlobalFoodItemRepository _repository(
+GlobalFoodItemRepository _repository(
   FakeFirebaseFirestore? firestore, {
   String? userId = 'user-1',
 }) {
-  return FirestoreGlobalFoodItemRepository(
-    firestore: firestore,
-    currentUserId: userId,
-  );
+  return GlobalFoodItemRepository(firestore: firestore, currentUserId: userId);
 }
 
 Future<Map<String, dynamic>> _stored(FakeFirebaseFirestore firestore) async {

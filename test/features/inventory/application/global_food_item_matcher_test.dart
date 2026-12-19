@@ -2,9 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/inventory/application/global_food_item_matcher.dart';
 import 'package:yamt/features/inventory/application/global_food_local_candidate_matcher.dart';
 import 'package:yamt/features/inventory/application/off_product_candidate_source.dart';
-import 'package:yamt/features/inventory/data/global_food_item_repository_contract.dart';
+import 'package:yamt/features/inventory/data/global_food_item_repository.dart';
 import 'package:yamt/features/inventory/data/'
-    'global_food_receipt_alias_repository_contract.dart';
+    'global_food_receipt_alias_repository.dart';
 import 'package:yamt/features/inventory/data/off_product_search_repository.dart';
 import 'package:yamt/features/inventory/domain/global_food_item.dart';
 import 'package:yamt/features/inventory/domain/global_food_match_candidate.dart';

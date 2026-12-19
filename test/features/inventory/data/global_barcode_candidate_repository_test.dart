@@ -2,7 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/inventory/data/'
-    'firestore_global_barcode_candidate_repository.dart';
+    'global_barcode_candidate_repository.dart';
 import 'package:yamt/features/inventory/domain/global_barcode_candidate.dart';
 import 'package:yamt/features/inventory/domain/global_food_item.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
@@ -90,7 +90,7 @@ void main() {
             ).toJson(),
           );
 
-      final repository = FirestoreGlobalBarcodeCandidateRepository(
+      final repository = GlobalBarcodeCandidateRepository(
         firestore: firestore,
         currentUserId: 'user-1',
       );
@@ -120,11 +120,11 @@ void main() {
         ),
       );
 
-      final firstRepository = FirestoreGlobalBarcodeCandidateRepository(
+      final firstRepository = GlobalBarcodeCandidateRepository(
         firestore: firestore,
         currentUserId: 'user-1',
       );
-      final secondRepository = FirestoreGlobalBarcodeCandidateRepository(
+      final secondRepository = GlobalBarcodeCandidateRepository(
         firestore: firestore,
         currentUserId: 'user-2',
       );
@@ -195,7 +195,7 @@ void main() {
             ).toJson(),
           );
 
-      final repository = FirestoreGlobalBarcodeCandidateRepository(
+      final repository = GlobalBarcodeCandidateRepository(
         firestore: firestore,
         currentUserId: 'user-1',
         indexedReaderOverride: (normalizedBarcode, limit) async {
@@ -217,9 +217,35 @@ void main() {
     },
   );
 
+  test(
+    'without Firestore nothing is found and recording does nothing',
+    () async {
+      const repository = GlobalBarcodeCandidateRepository(
+        firestore: null,
+        currentUserId: 'user-1',
+      );
+      final now = DateTime.parse('2026-04-13T10:00:00Z');
+
+      expect(
+        await repository.readCandidates(barcode: '4006381333931'),
+        isEmpty,
+      );
+      await repository.recordSelection(
+        barcode: '4006381333931',
+        globalFoodItem: GlobalFoodItem.create(
+          id: 'off-4006381333931',
+          name: 'Milk',
+          now: now,
+          barcode: '4006381333931',
+        ),
+        selectedAt: now,
+      );
+    },
+  );
+
   test('readCandidates throws when Firestore cannot be reached', () async {
     final firestore = _UnreachableFirestore();
-    final repository = FirestoreGlobalBarcodeCandidateRepository(
+    final repository = GlobalBarcodeCandidateRepository(
       firestore: firestore,
       currentUserId: 'user-1',
     );
