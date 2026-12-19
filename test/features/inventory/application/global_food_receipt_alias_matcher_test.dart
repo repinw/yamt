@@ -4,7 +4,7 @@ import 'package:yamt/features/inventory/application/'
 import 'package:yamt/features/inventory/application/'
     'global_food_receipt_alias_matcher.dart';
 import 'package:yamt/features/inventory/data/'
-    'global_food_receipt_alias_repository_contract.dart';
+    'global_food_receipt_alias_repository.dart';
 import 'package:yamt/features/inventory/domain/global_food_item.dart';
 import 'package:yamt/features/inventory/domain/global_food_match_candidate.dart';
 import 'package:yamt/features/inventory/domain/global_food_receipt_alias.dart';
