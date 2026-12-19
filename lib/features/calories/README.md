@@ -89,6 +89,11 @@ changes.
   mode with its limit line. The diary's week tile (menu "Einstellungen") and the settings
   row open it; `WeekBalanceModeKeys` (`WeekBalanceModeKeys.menu` for the
   sheet) in `presentation/widgets/calories_page_keys.dart` names its keys.
+  The sheet content is the public widget `WeekBalanceMenu`; its parameter
+  `showHeading` (default true) hides the heading, and `showChangeLater`
+  hides the line that names the settings. The diary's week tile embeds the
+  widget in its own menu with both set to false, because the tile brings
+  its own heading.
 - `DiaryPlanDaysGrid` (`presentation/widgets/diary_plan_days_grid.dart`) is
   the grid of the days that can be planned, from the Monday of this week to
   the last plannable day, with a dot on days that hold plans. The caller owns
