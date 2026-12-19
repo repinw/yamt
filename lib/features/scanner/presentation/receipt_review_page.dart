@@ -188,7 +188,6 @@ class _ReceiptReviewPageState extends ConsumerState<ReceiptReviewPage> {
     final candidate = await picker.pickOrEditProduct(
       context,
       initialQuery: item.searchQuery,
-      barcode: item.matchedProduct?.barcode,
       rawName: item.searchQuery,
       storeName: ref
           .read(receiptReviewControllerProvider(widget.initialReceipt))

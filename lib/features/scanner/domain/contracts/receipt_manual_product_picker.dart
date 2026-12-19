@@ -9,6 +9,9 @@ import 'package:yamt/features/scanner/domain/models/product_candidate.dart';
 abstract interface class ReceiptManualProductPicker {
   /// Opens product search or custom editor and returns the resulting
   /// [ProductCandidate] or null if dismissed.
+  ///
+  /// [barcode] is only the one the cook just scanned for the line, never the
+  /// barcode of the product the line had before.
   Future<ProductCandidate?> pickOrEditProduct(
     BuildContext context, {
     required String initialQuery,
