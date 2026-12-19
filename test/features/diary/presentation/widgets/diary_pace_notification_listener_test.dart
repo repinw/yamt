@@ -122,7 +122,7 @@ class _Harness {
       overrides: [
         appPreferencesProvider.overrideWithValue(
           MemoryAppPreferences(
-            initialInts: {'diary_pace_marker_v1': 1},
+            initialInts: {'diary_pace_marker_v2': 1},
             initialStrings: {
               'diary_pace_notification_on_v1': 'set',
               ...strings,

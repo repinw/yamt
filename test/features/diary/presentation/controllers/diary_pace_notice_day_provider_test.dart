@@ -21,7 +21,7 @@ import '../../../../helpers/memory_app_preferences.dart';
 import '../../support/diary_dashboard_test_support.dart';
 
 const _onKey = 'diary_pace_notification_on_v1';
-const _markerKey = 'diary_pace_marker_v1';
+const _markerKey = 'diary_pace_marker_v2';
 final _today = DateTime(2026, 11, 12);
 
 DiaryDailyBalanceMetrics _daily(double target, {double eaten = 0}) =>
@@ -68,7 +68,7 @@ void main() {
       overrides: [
         appPreferencesProvider.overrideWithValue(
           MemoryAppPreferences(
-            initialInts: {if (markerOn) _markerKey: 1},
+            initialInts: {_markerKey: markerOn ? 1 : 0},
             initialStrings: {if (noticesOn) _onKey: 'set', ...strings},
           ),
         ),

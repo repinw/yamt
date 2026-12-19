@@ -23,7 +23,7 @@ import '../../../../helpers/fake_local_notifications.dart';
 import '../../../../helpers/memory_app_preferences.dart';
 
 const _onKey = 'diary_pace_notification_on_v1';
-const _markerKey = 'diary_pace_marker_v1';
+const _markerKey = 'diary_pace_marker_v2';
 const _tomorrowKey = 'diary_pace_notification_tomorrow_v1';
 const _idBase = 300000000;
 const int _tomorrowId = _idBase + 50;
@@ -107,7 +107,7 @@ void main() {
         appPreferencesProvider.overrideWithValue(
           preferences ??
               MemoryAppPreferences(
-                initialInts: {if (markerOn) _markerKey: 1},
+                initialInts: {_markerKey: markerOn ? 1 : 0},
                 initialStrings: {if (noticesOn) _onKey: 'set'},
               ),
         ),

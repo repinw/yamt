@@ -653,7 +653,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(marker, findsOneWidget);
-      expect(preferences.getIntSync('diary_pace_marker_v1'), 1);
+      expect(preferences.getIntSync('diary_pace_marker_v2'), 1);
 
       await pressSystemBack(tester);
       expect(find.byKey(DiaryBudgetCardKeys.menu), findsNothing);
@@ -664,7 +664,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(marker, findsNothing);
-      expect(preferences.getIntSync('diary_pace_marker_v1'), isNull);
+      expect(preferences.getIntSync('diary_pace_marker_v2'), 0);
       expect(tester.takeException(), isNull);
     });
   });
@@ -723,7 +723,7 @@ Future<void> _pumpBalanceCard(
   when(() => auth.currentUser).thenReturn(null);
 
   final preferences = MemoryAppPreferences(
-    initialInts: {if (paceMarkerOn) 'diary_pace_marker_v1': 1},
+    initialInts: {'diary_pace_marker_v2': paceMarkerOn ? 1 : 0},
   );
   await tester.pumpWidget(
     ProviderScope(

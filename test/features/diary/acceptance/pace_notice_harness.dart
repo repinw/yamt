@@ -19,7 +19,7 @@ import '../../../helpers/fake_local_notifications.dart';
 import '../../../helpers/memory_app_preferences.dart';
 
 const _onKey = 'diary_pace_notification_on_v1';
-const _markerKey = 'diary_pace_marker_v1';
+const _markerKey = 'diary_pace_marker_v2';
 
 /// Today in the acceptance tests of the notice.
 final DateTime paceToday = DateTime(2026, 11, 12);
@@ -92,7 +92,7 @@ class PaceHarness {
   new({DateTime? now, bool markerOn = true, bool noticesOn = true})
     : now = now ?? paceAt(0, 30) {
     preferences = MemoryAppPreferences(
-      initialInts: {if (markerOn) _markerKey: 1},
+      initialInts: {_markerKey: markerOn ? 1 : 0},
       initialStrings: {if (noticesOn) _onKey: 'set'},
     );
     container = ProviderContainer(

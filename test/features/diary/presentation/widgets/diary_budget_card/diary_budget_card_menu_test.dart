@@ -13,7 +13,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 import '../../../../../helpers/memory_app_preferences.dart';
 import '../../../../../helpers/system_back_test_utils.dart';
 
-const _markerKey = 'diary_pace_marker_v1';
+const _markerKey = 'diary_pace_marker_v2';
 const _openKey = ValueKey<String>('open-menu');
 
 /// A page with a button that opens the menu of a day with 2,000 kcal.
@@ -22,7 +22,7 @@ Future<MemoryAppPreferences> _pump(
   bool markerOn = false,
 }) async {
   final preferences = MemoryAppPreferences(
-    initialInts: {if (markerOn) _markerKey: 1},
+    initialInts: {_markerKey: markerOn ? 1 : 0},
   );
   await tester.pumpWidget(
     ProviderScope(
@@ -134,7 +134,7 @@ void main() {
     await _toggle(tester);
 
     expect(_switchOn(tester), isFalse);
-    expect(preferences.getIntSync(_markerKey), isNull);
+    expect(preferences.getIntSync(_markerKey), 0);
     expect(_editor, findsNothing);
     expect(_kicker(tester), findsNothing);
     expect(tester.takeException(), isNull);

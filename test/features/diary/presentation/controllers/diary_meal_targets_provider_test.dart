@@ -14,7 +14,7 @@ import 'package:yamt/features/diary/presentation/controllers/diary_pace_marker_c
 
 import '../../../../helpers/memory_app_preferences.dart';
 
-const _markerKey = 'diary_pace_marker_v1';
+const _markerKey = 'diary_pace_marker_v2';
 const _sharesKey = 'diary_meal_shares_v1';
 
 final _day = DateTime(2026, 4, 27);
@@ -63,7 +63,7 @@ void main() {
       overrides: [
         appPreferencesProvider.overrideWithValue(
           MemoryAppPreferences(
-            initialInts: {if (markerOn) _markerKey: 1},
+            initialInts: {_markerKey: markerOn ? 1 : 0},
             initialStrings: {_sharesKey: ?shares},
           ),
         ),
