@@ -115,6 +115,8 @@ List<int> macroNumbers(WidgetTester tester, String meal) {
 
 /// Taps the image row of [meal].
 Future<void> tapImageRow(WidgetTester tester, String meal) async {
+  await tester.ensureVisible(find.byKey(MealBarKeys.imageRow(meal)));
+  await settle(tester);
   await tester.tap(find.byKey(MealBarKeys.imageRow(meal)));
   await settle(tester);
 }
@@ -141,6 +143,8 @@ List<String> blockOrder(WidgetTester tester) {
 
 /// Holds "Essensliste", taps "Ansicht", and returns the view choice.
 Future<Finder> openViewChoice(WidgetTester tester) async {
+  await tester.ensureVisible(tileSlot(DiaryTileIds.entries).first);
+  await settle(tester);
   await holdTile(tester, DiaryTileIds.entries);
   await tapMenuAction(tester, TileMenuAction.view);
   final sheet = find.byKey(TileEditKeys.viewSheet);

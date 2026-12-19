@@ -86,4 +86,88 @@ void main() {
       expect(planned.headingTotal(withOpenPlans: true), (kcal: 650, rows: 2));
     });
   });
+
+  group('DiaryMealSection bar numbers', () {
+    DiaryMealEntry food(
+      String id,
+      double kcal, {
+      double protein = 0,
+      double carbs = 0,
+      double fat = 0,
+      bool pending = false,
+    }) => DiaryMealEntry(
+      id: id,
+      mealType: MealType.lunch,
+      name: id,
+      totalKcal: kcal,
+      totalProtein: protein,
+      totalCarbs: carbs,
+      totalFat: fat,
+      nutritionPending: pending,
+    );
+    DiaryMealSection section({required bool countsPlans}) => DiaryMealSection(
+      mealType: MealType.lunch,
+      totalKcal: 0,
+      entries: [food('rice', 400, protein: 8, carbs: 85, fat: 1)],
+      plannedEntries: [
+        food('plan', 250, protein: 30, carbs: 2, fat: 10),
+        food('reminder', 0, protein: 99, carbs: 99, fat: 99, pending: true),
+      ],
+      countsPlans: countsPlans,
+    );
+
+    test(
+      'a day of today keeps the plans out until "Nach Plan" counts them',
+      () {
+        final today = section(countsPlans: false);
+
+        expect(today.barKcal(withOpenPlans: false), (eaten: 400, planned: 0));
+        expect(today.barKcal(withOpenPlans: true), (eaten: 400, planned: 250));
+      },
+    );
+
+    test('a planned day shows its plans in the planned part, never eaten', () {
+      final planned = section(countsPlans: true);
+
+      expect(planned.barKcal(withOpenPlans: false), (eaten: 400, planned: 250));
+      expect(planned.barKcal(withOpenPlans: true), (eaten: 400, planned: 250));
+    });
+
+    test('the heading macros follow the plans that count, as the total', () {
+      final today = section(countsPlans: false);
+
+      expect(today.headingMacros(withOpenPlans: false), (
+        protein: 8,
+        carbs: 85,
+        fat: 1,
+      ));
+      expect(today.headingMacros(withOpenPlans: true), (
+        protein: 38,
+        carbs: 87,
+        fat: 11,
+      ));
+      expect(section(countsPlans: true).headingMacros(withOpenPlans: false), (
+        protein: 38,
+        carbs: 87,
+        fat: 11,
+      ));
+    });
+
+    test('a reminder without kcal never counts in bar or macros', () {
+      final only = DiaryMealSection(
+        mealType: MealType.lunch,
+        totalKcal: 0,
+        entries: const [],
+        plannedEntries: [food('reminder', 0, protein: 5, pending: true)],
+        countsPlans: true,
+      );
+
+      expect(only.barKcal(withOpenPlans: true), (eaten: 0, planned: 0));
+      expect(only.headingMacros(withOpenPlans: true), (
+        protein: 0,
+        carbs: 0,
+        fat: 0,
+      ));
+    });
+  });
 }

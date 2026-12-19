@@ -300,10 +300,10 @@ void main() {
       final (a, b) = await lines(tester, 2, 400);
       FlutterError.onError = previous;
 
-      // Only the meal heading may overflow (diary_meal_group.dart:79, not
-      // part of #1015); the entry rows must not.
+      // Only the meal heading may overflow (its Row stands in
+      // diary_meal_group.dart, not part of #1015); the entry rows must not.
       expect(
-        overflows.where((o) => !o.contains('diary_meal_group.dart:79')),
+        overflows.where((o) => !o.contains('diary_meal_group.dart')),
         isEmpty,
       );
       for (final (line, id) in [(a, 'a'), (b, 'b')]) {

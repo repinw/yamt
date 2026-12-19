@@ -61,6 +61,7 @@ import '../../calories/support/fake_calories_repositories.dart';
 import '../../calories/support/fake_planned_entry_repository.dart';
 import '../../shoppinglist/support/fake_shopping_list_repository.dart';
 import 'acceptance_contract.dart';
+import 'plan_accept_fake.dart';
 
 export 'acceptance_contract.dart';
 
@@ -412,6 +413,7 @@ class DiaryAcceptanceHarness {
       FakeShoppingListRepository(),
     ),
     plannedEntryRepositoryProvider.overrideWithValue(plans),
+    ...planAcceptOverrides(plans),
     burnWeekRunStateRepositoryProvider.overrideWithValue(runStateRepository),
     burnWeekLiveSyncTickerPeriodProvider.overrideWithValue(null),
     burnWeekLiveSyncProvider.overrideWith((ref) => null),

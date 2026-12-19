@@ -44,6 +44,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 import '../../test/features/calories/support/fake_calories_repositories.dart';
 import '../../test/features/calories/support/fake_planned_entry_repository.dart';
 import '../../test/helpers/auth_user_data_key_session.dart';
+import '../../test/helpers/diary_food_list_preferences.dart';
 import '../../test/helpers/fake_health_steps_service.dart';
 import '../../test/helpers/memory_app_preferences.dart';
 
@@ -254,7 +255,9 @@ Future<void> _drawEveryTile(
 /// A saved layout that shows the weight and meals tiles, which the default
 /// layout hides.
 MemoryAppPreferences _withWeightAndMeals() {
-  var layout = DiaryDashboardLayout.initial(diaryDashboardTileSpecs);
+  var layout = withFoodListView(
+    DiaryDashboardLayout.initial(diaryDashboardTileSpecs),
+  );
   for (final spec in diaryDashboardTileSpecs) {
     if (spec.id == DiaryTileIds.weight || spec.id == DiaryTileIds.meals) {
       layout = layout.show(spec);
