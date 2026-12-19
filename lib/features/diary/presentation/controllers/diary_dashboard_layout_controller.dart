@@ -1,12 +1,15 @@
+import 'dart:async';
 import 'dart:developer' show log;
 
 import 'package:json_annotation/json_annotation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/diary/data/diary_dashboard_layout_repository.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_layout.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_layout_background.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_layout_stacks.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_tiles.dart';
+import 'package:yamt/features/diary/presentation/controllers/diary_pace_marker_controller.dart';
 
 part 'diary_dashboard_layout_controller.g.dart';
 
@@ -17,10 +20,53 @@ const _logName = 'DiaryDashboardLayoutController';
 ///
 /// The actions that save return false when the layout was not saved; the
 /// layout on screen keeps the change, except for [setBackground].
+///
+/// The view "Balken" of the food list belongs to the pace marker: the layout
+/// never shows it while the marker is off, turning the marker off switches
+/// the view to "Liste", and choosing "Balken" or resetting the layout turns
+/// the marker on. This controller keeps the rule, so it lives while the diary
+/// page does, as the marker's switch does.
 @riverpod
 class DiaryDashboardLayoutController extends _$DiaryDashboardLayoutController {
+  /// Whether the view "Liste" that the pace rule forced is not saved yet,
+  /// because the layout arrived in "Balken" or its save failed. The marker
+  /// turning on saves it, so "Balken" does not come back by itself.
+  bool _forcedListUnsaved = false;
+
   @override
   DiaryDashboardLayout build() {
+    final marker = ref.listen(diaryPaceMarkerControllerProvider, (_, on) {
+      if (!on) {
+        state = state.withMode(DiaryTileIds.entries, DiaryTileModes.list);
+        unawaited(_saveForcedList());
+      } else if (_forcedListUnsaved) {
+        unawaited(_saveForcedList());
+      }
+    });
+    final stored = _stored();
+    final layout = marker.read()
+        ? stored
+        : stored.withMode(DiaryTileIds.entries, DiaryTileModes.list);
+    _forcedListUnsaved = layout != stored;
+    if (_forcedListUnsaved) {
+      // A save is no change of this provider's state, but it waits until the
+      // build is done.
+      unawaited(
+        Future.microtask(() async {
+          if (ref.mounted) await _saveForcedList();
+        }),
+      );
+    }
+    return layout;
+  }
+
+  Future<void> _saveForcedList() async {
+    // Nobody signed in has no layout to save; the next sign-in builds again.
+    if (ref.read(authStateChangesProvider).asData?.value == null) return;
+    _forcedListUnsaved = !await save();
+  }
+
+  DiaryDashboardLayout _stored() {
     final repository = ref.watch(diaryDashboardLayoutRepositoryProvider);
     try {
       final saved = repository.cachedLayout();
@@ -64,6 +110,13 @@ class DiaryDashboardLayoutController extends _$DiaryDashboardLayoutController {
   /// Switches tile [id] to display mode [mode] and saves.
   Future<bool> setMode(String id, String mode) {
     state = state.withMode(id, mode);
+    if (id == DiaryTileIds.entries && mode == DiaryTileModes.bars) {
+      unawaited(
+        ref
+            .read(diaryPaceMarkerControllerProvider.notifier)
+            .show(visible: true),
+      );
+    }
     return save();
   }
 
@@ -117,6 +170,9 @@ class DiaryDashboardLayoutController extends _$DiaryDashboardLayoutController {
 
   /// Goes back to the default layout and forgets the saved one.
   Future<bool> reset() {
+    unawaited(
+      ref.read(diaryPaceMarkerControllerProvider.notifier).show(visible: true),
+    );
     state = DiaryDashboardLayout.initial(diaryDashboardTileSpecs);
     return _guard(
       'Failed to delete the diary dashboard layout.',

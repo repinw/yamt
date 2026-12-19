@@ -8,18 +8,21 @@ part of 'diary_pace_marker_controller.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Whether today's kcal line marks where the day should be by now, saved on
-/// the device. Off until the user turns it on in the budget card's menu.
+/// Whether today's kcal line marks where the day should be by now, and the
+/// meal times have their kcal targets, saved on the device. On until the user
+/// turns it off in the budget card's menu.
 
 @ProviderFor(DiaryPaceMarkerController)
 final diaryPaceMarkerControllerProvider = DiaryPaceMarkerControllerProvider._();
 
-/// Whether today's kcal line marks where the day should be by now, saved on
-/// the device. Off until the user turns it on in the budget card's menu.
+/// Whether today's kcal line marks where the day should be by now, and the
+/// meal times have their kcal targets, saved on the device. On until the user
+/// turns it off in the budget card's menu.
 final class DiaryPaceMarkerControllerProvider
     extends $NotifierProvider<DiaryPaceMarkerController, bool> {
-  /// Whether today's kcal line marks where the day should be by now, saved on
-  /// the device. Off until the user turns it on in the budget card's menu.
+  /// Whether today's kcal line marks where the day should be by now, and the
+  /// meal times have their kcal targets, saved on the device. On until the user
+  /// turns it off in the budget card's menu.
   DiaryPaceMarkerControllerProvider._()
     : super(
         from: null,
@@ -50,8 +53,9 @@ final class DiaryPaceMarkerControllerProvider
 String _$diaryPaceMarkerControllerHash() =>
     r'e4fbe9d0ebeef2eaf52083ad9d63f23899fce12a';
 
-/// Whether today's kcal line marks where the day should be by now, saved on
-/// the device. Off until the user turns it on in the budget card's menu.
+/// Whether today's kcal line marks where the day should be by now, and the
+/// meal times have their kcal targets, saved on the device. On until the user
+/// turns it off in the budget card's menu.
 
 abstract class _$DiaryPaceMarkerController extends $Notifier<bool> {
   bool build();
