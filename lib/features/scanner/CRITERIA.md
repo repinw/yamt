@@ -827,3 +827,33 @@ the same line is pre-filled with it, B2) or not learned at all. Open question
 for the user: "Soll die Zuordnung einer Belegzeile zu einem privaten Produkt
 nur für mich gelernt werden, oder gar nicht?"
 Phone only: what the other user sees on their own receipt.
+
+### B15 – A new product for a line does not take the old product's barcode
+Source: emulator test finding 2026-12-19; orchestrator decision 2026-12-19
+(„der Fund gehört auf deinen Branch“); User 2026-12-17 (a) (a barcode decides
+sharing); B11 „Must not“ spirit; last Given: proposal 2026-12-19, user may
+object.
+Given: on „Beleg prüfen“ a line already has a product, e.g. a search-server
+hit with the barcode 4015637019086.
+When: I open the line, tap „Produkt wechseln“ (or „Produkt suchen“), then
+„Erstellen“, and type "Booster Mate-Mango".
+Then: the barcode field of the editor starts empty.
+| What I do with the barcode field | The new product's barcode |
+| -------------------------------- | ------------------------- |
+| nothing                          | none                      |
+| I type 4260123456789             | 4260123456789             |
+| I scan 4260123456789             | 4260123456789             |
+| I tap „Hat keinen“               | none                      |
+After the save, B11 applies as for any product I typed myself: with
+4260123456789 it is shared under that barcode; without a barcode it stays
+private.
+Given: I scan a barcode for the line with the line's barcode button, and the
+scan leads to „Erstellen“.
+Then: the editor starts with the scanned barcode filled in (the package in my
+hand), as before.
+Given: the line's product came from such a barcode scan, and I then tap
+„Produkt wechseln“, then „Erstellen“.
+Then: the barcode field starts empty here too; I scan or type it again if it
+is the same package.
+Must not: the new product is created with, shared under, or recorded for
+4015637019086, the barcode of the product the line had before.
