@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_graphit_constants.dart';
+import 'package:yamt/core/constants/app_routes.dart';
+import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/router/app_route_observer.dart';
 import 'package:yamt/core/utils/exclusive_runner.dart';
 import 'package:yamt/core/widgets/content_visibility.dart';
@@ -136,11 +138,26 @@ class _HomePageState extends ConsumerState<HomePage> with RouteAware {
   /// What the action button does: it opens the actions of the tab.
   void _onActionPressed() => _open(const HomeTabActionsPanel());
 
+  /// The meal time whose page the diary shows, or null. That page has no
+  /// bottom bar, and what is added from it lands at its meal time.
+  MealType? get _mealPage {
+    final name = widget
+        .navigationShell
+        .shellRouteContext
+        .routerState
+        .pathParameters[AppRoutes.homeDiaryMealParam];
+    return MealType.values.asNameMap()[name];
+  }
+
   /// The actions of [tab] for the action panel.
   List<HomeActionSection> _actions(HomeTabType tab) {
     return switch (tab) {
       HomeTabType.inventory => inventoryAddActions(context, ref),
-      HomeTabType.diary => diaryQuickEatActions(context, ref),
+      HomeTabType.diary => diaryQuickEatActions(
+        context,
+        ref,
+        mealType: _mealPage,
+      ),
       HomeTabType.cookbook => cookbookRecipeActions(context, ref),
       HomeTabType.progress => progressActions(
         context,
@@ -214,6 +231,8 @@ class _HomePageState extends ConsumerState<HomePage> with RouteAware {
       body: HomeShellMenuScope(
         openMenu: () => _open(const HomeSideMenuPanel()),
         openActions: _onActionPressed,
+        isMenuOpen: _isMenuOpen,
+        closeMenu: _closeMenu,
         child: Stack(
           children: [
             // The tab pages see the bar and its fade strip as bottom padding,
@@ -239,21 +258,26 @@ class _HomePageState extends ConsumerState<HomePage> with RouteAware {
               left: 0,
               right: 0,
               bottom: 0,
-              child: SizeReporter(
-                onChanged: _onBarSize,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // While the diary's tiles are edited, their bar takes
-                    // the place of the home bar.
-                    if (currentTab == HomeTabType.diary)
-                      DiaryDashboardBarSlot(
-                        bottomMargin: AppGraphit.navBarBottomMargin,
-                        child: _bottomNav(l10n, currentTab),
-                      )
-                    else
-                      _bottomNav(l10n, currentTab),
-                  ],
+              // The page of a meal time covers the bar. The bar stays laid out,
+              // so its height, which the pages keep clear, does not change.
+              child: Offstage(
+                offstage: _mealPage != null,
+                child: SizeReporter(
+                  onChanged: _onBarSize,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // While the diary's tiles are edited, their bar takes
+                      // the place of the home bar.
+                      if (currentTab == HomeTabType.diary)
+                        DiaryDashboardBarSlot(
+                          bottomMargin: AppGraphit.navBarBottomMargin,
+                          child: _bottomNav(l10n, currentTab),
+                        )
+                      else
+                        _bottomNav(l10n, currentTab),
+                    ],
+                  ),
                 ),
               ),
             ),

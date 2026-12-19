@@ -12,6 +12,7 @@ import 'package:yamt/features/diary/domain/diary_dashboard_tiles.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_dashboard_layout_controller.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_keys.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_tile.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_entries_view_picker.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// What a tile menu shows.
@@ -106,36 +107,43 @@ class _DiaryDashboardTileSheetState
         AppDashboardSheetHeading(icon: tile.icon, label: tile.label(l10n)),
         if (style && tile.modes.length > 1) ...[
           AppSectionHeader(title: l10n.diaryDashboardModesLabel),
-          Wrap(
-            spacing: AppSpacing.xs,
-            runSpacing: AppSpacing.xs,
-            children: [
-              for (final mode in tile.modes)
-                ChoiceChip(
-                  key: DiaryDashboardKeys.mode(mode.id),
-                  // The icon of the picked view is its mark.
-                  avatar: Icon(
-                    mode.icon,
-                    key: placement.mode == mode.id
-                        ? DiaryTileEditKeys.viewSelected
-                        : null,
+          if (tile.id == DiaryTileIds.entries)
+            DiaryEntriesViewPicker(
+              selected: placement.mode,
+              onPick: (mode) =>
+                  unawaited(_change((l) => l.setMode(tile.id, mode))),
+            )
+          else
+            Wrap(
+              spacing: AppSpacing.xs,
+              runSpacing: AppSpacing.xs,
+              children: [
+                for (final mode in tile.modes)
+                  ChoiceChip(
+                    key: DiaryDashboardKeys.mode(mode.id),
+                    // The icon of the picked view is its mark.
+                    avatar: Icon(
+                      mode.icon,
+                      key: placement.mode == mode.id
+                          ? DiaryTileEditKeys.viewSelected
+                          : null,
+                    ),
+                    // In the label's color: the Material default would paint
+                    // the icon of a selected chip in its fill, others in the
+                    // accent.
+                    iconTheme: IconThemeData(
+                      color: placement.mode == mode.id
+                          ? colors.surface
+                          : colors.onSurface,
+                    ),
+                    showCheckmark: false,
+                    label: Text(mode.label(l10n)),
+                    selected: placement.mode == mode.id,
+                    onSelected: (_) =>
+                        unawaited(_change((l) => l.setMode(tile.id, mode.id))),
                   ),
-                  // In the label's color: the Material default would paint
-                  // the icon of a selected chip in its fill, others in the
-                  // accent.
-                  iconTheme: IconThemeData(
-                    color: placement.mode == mode.id
-                        ? colors.surface
-                        : colors.onSurface,
-                  ),
-                  showCheckmark: false,
-                  label: Text(mode.label(l10n)),
-                  selected: placement.mode == mode.id,
-                  onSelected: (_) =>
-                      unawaited(_change((l) => l.setMode(tile.id, mode.id))),
-                ),
-            ],
-          ),
+              ],
+            ),
         ],
         if (style && !stacked && placement.stackSizes.length > 1) ...[
           AppSectionHeader(title: l10n.diaryDashboardSizesLabel),

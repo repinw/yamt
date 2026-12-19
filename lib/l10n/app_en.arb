@@ -2174,6 +2174,14 @@
     "description": "Same menu action as diaryDashboardStackCreate, shown when the tile already is a stack. Adds one more tile to it."
   },
   "diaryDashboardModesLabel": "View",
+  "diaryEntriesViewPictures": "With pictures",
+  "@diaryEntriesViewPictures": {
+    "description": "Greyed, not yet selectable option in the Ansicht picker of the Essensliste tile; the food list with pictures."
+  },
+  "diaryEntriesViewTable": "Table",
+  "@diaryEntriesViewTable": {
+    "description": "Option in the Ansicht picker of the Essensliste tile; shows the food list as a table. Short, it sits in a narrow chip."
+  },
   "diaryDashboardTileWeight": "Weight",
   "diaryDashboardWeightModeNumber": "Number",
   "diaryDashboardWeightModeSparkline": "Trend line",
@@ -2237,6 +2245,14 @@
   "diaryMealsEmptyHint": "Tap “Eat” below to log food by barcode, from the inventory, search, or AI.",
   "diaryMealsPlanEmptyTitle": "Nothing planned yet",
   "diaryMealsPlanEmptyHint": "Tap “Eat” below to add what you want to eat on this day.",
+  "diaryMealPageWithPlanned": "Incl. planned",
+  "@diaryMealPageWithPlanned": {
+    "description": "One side of the switch Eaten | Incl. planned above the nutrition table on the meal-time page; also the table's column header. Shows eaten plus planned values."
+  },
+  "diaryMealPageAdd": "Add",
+  "@diaryMealPageAdd": {
+    "description": "Fixed button at the bottom of the meal-time page; adds food to this meal time. Short, it is a button."
+  },
   "diaryMacroEatenOfTarget": "{eaten} / {target} g",
   "@diaryMacroEatenOfTarget": {
     "placeholders": {

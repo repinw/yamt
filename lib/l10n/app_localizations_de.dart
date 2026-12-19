@@ -3440,6 +3440,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diaryDashboardModesLabel => 'Ansicht';
 
   @override
+  String get diaryEntriesViewPictures => 'Mit Bildern';
+
+  @override
+  String get diaryEntriesViewTable => 'Tabelle';
+
+  @override
   String get diaryDashboardTileWeight => 'Gewicht';
 
   @override
@@ -3528,6 +3534,12 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get diaryMealsPlanEmptyHint =>
       'Über „Essen“ unten trägst du ein, was du an diesem Tag essen willst.';
+
+  @override
+  String get diaryMealPageWithPlanned => 'Mit Geplantem';
+
+  @override
+  String get diaryMealPageAdd => 'Hinzufügen';
 
   @override
   String diaryMacroEatenOfTarget(String eaten, String target) {

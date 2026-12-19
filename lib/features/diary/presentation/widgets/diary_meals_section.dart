@@ -1,37 +1,34 @@
 import 'dart:async' show unawaited;
 
-import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
-import 'package:yamt/core/constants/app_routes.dart';
+import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/core/domain/local_day_window.dart';
+import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/widgets/metric_card_helpers.dart';
-import 'package:yamt/features/calories/domain/calorie_entry.dart';
-import 'package:yamt/features/diary/domain/diary_meal_section.dart';
-import 'package:yamt/features/diary/presentation/controllers/diary_after_plan_controller.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_day_dashboard_controller.dart';
-import 'package:yamt/features/diary/presentation/controllers/diary_meal_targets_provider.dart';
-import 'package:yamt/features/diary/presentation/controllers/diary_plan_meals_controller.dart';
 import 'package:yamt/features/diary/presentation/diary_calendar_controller.dart';
-import 'package:yamt/features/diary/presentation/diary_plan_flow.dart';
-import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_group.dart';
-import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_portion_formatter.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_bars.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_group_scope.dart';
 import 'package:yamt/features/diary/presentation/widgets/'
     'diary_meal_group/diary_meals_skeleton.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meals_empty_state.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meals_section_keys.dart';
-import 'package:yamt/features/inventory/application/inventory_plan_demand_provider.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// Meals logged on the selected diary day.
+/// Meals logged on the selected diary day, as the view "Liste" or, with
+/// [bars], as the view "Balken".
 class DiaryMealsSection extends ConsumerWidget {
   /// Creates the diary meals section.
-  const new({required this.selectedDay, super.key});
+  const new({required this.selectedDay, this.bars = false, super.key});
 
   /// The selected diary day.
   final DateTime selectedDay;
+
+  /// Whether each meal time shows as a block with a kcal bar, all of them,
+  /// also an empty one, instead of the list of the meals that have rows.
+  final bool bars;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -40,10 +37,9 @@ class DiaryMealsSection extends ConsumerWidget {
       diaryDayDashboardControllerProvider(normalizedDay),
     );
     final data = dashboardState.data;
-    final sections = data?.mealSections;
     final l10n = AppLocalizations.of(context)!;
 
-    if (sections == null) {
+    if (data == null) {
       if (!dashboardState.showError) {
         return const DiaryMealsSkeleton();
       }
@@ -63,12 +59,12 @@ class DiaryMealsSection extends ConsumerWidget {
       );
     }
 
-    final loggedSections = sections.where(
+    final loggedSections = data.mealSections.where(
       (section) =>
           section.entries.isNotEmpty || section.plannedEntries.isNotEmpty,
     );
 
-    if (loggedSections.isEmpty) {
+    if (!bars && loggedSections.isEmpty) {
       return DiaryMealsEmptyState(
         isFutureDay: ref.watch(
           diaryCalendarControllerProvider.select(
@@ -78,97 +74,39 @@ class DiaryMealsSection extends ConsumerWidget {
       );
     }
 
-    CalorieEntry? planOf(DiaryMealEntry row) =>
-        data?.plannedEntries.firstWhereOrNull((entry) => entry.id == row.id);
-    // A plan is eaten from its own day on.
-    final canAccept = !ref.watch(
-      diaryCalendarControllerProvider.select(
-        (state) => state.isFutureDay(normalizedDay),
-      ),
-    );
-    final shortPlanIds =
-        ref
-            .watch(openPlanDemandProvider)
-            .value
-            ?.missingShareByPlanId
-            .keys
-            .toSet() ??
-        const <String>{};
-    final planMeals = ref.watch(diaryPlanMealsProvider(normalizedDay));
-    final countsOpenPlans = ref.watch(
-      diaryDayPlansProvider(normalizedDay)
-          .select((plans) => plans?.counted ?? false),
-    );
-    final targets = ref.watch(diaryMealTargetsProvider(normalizedDay));
-    final planPortionTexts = {
-      for (final plan in data?.plannedEntries ?? const <CalorieEntry>[])
-        plan.id: ?diaryPlanPortionText(l10n, plan, planMeals[plan.id]),
-    };
+    if (bars) {
+      return Padding(
+        // More air above the first meal, so the start of the food list is
+        // seen at a glance, and one entry row of room below the last one.
+        padding: const EdgeInsets.only(
+          top: AppSpacing.xxxl,
+          bottom: AppSizes.minTapTarget,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: AppSpacing.xl,
+          children: [
+            for (final type in MealType.sectionOrder)
+              DiaryMealGroupScope(
+                key: ValueKey<MealType>(type),
+                day: normalizedDay,
+                section: data.sectionOf(type),
+                opensPage: true,
+                builder: (context, group) => DiaryMealBars(group: group),
+              ),
+          ],
+        ),
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.xxl,
       children: [
         for (final section in loggedSections)
-          DiaryMealGroup(
+          DiaryMealGroupScope(
+            day: normalizedDay,
             section: section,
-            shortPlanIds: shortPlanIds,
-            planPortionTexts: planPortionTexts,
-            countsOpenPlans: countsOpenPlans,
-            targetKcal: targets?[section.mealType],
-            onCopy: data == null
-                ? null
-                : () => unawaited(
-                    copyDiaryMealFlow(
-                      context,
-                      ref,
-                      day: normalizedDay,
-                      mealType: section.mealType,
-                      entries: [
-                        ...data.selectedDayEntries,
-                        ...data.plannedEntries,
-                      ],
-                    ),
-                  ),
-            onTapEntry: (entry) => unawaited(
-              context.push<void>(
-                AppRoutes.homeCaloriesEntryDetailsPath(entry.id),
-              ),
-            ),
-            onTapPlan: (row) {
-              if (planOf(row) case final plan?) {
-                unawaited(
-                  openDiaryPlanFlow(
-                    context,
-                    ref,
-                    plan: plan,
-                    canAccept: canAccept,
-                  ),
-                );
-              }
-            },
-            onAcceptAllPlans: canAccept
-                ? () => unawaited(
-                    acceptAllDiaryPlansFlow(
-                      context,
-                      ref,
-                      // A reminder waits for its meal's values; one tap
-                      // on its own row says so.
-                      plans: [
-                        for (final row in section.plannedEntries)
-                          if (planOf(row) case final plan?
-                              when !plan.nutritionPending)
-                            plan,
-                      ],
-                    ),
-                  )
-                : null,
-            onAcceptPlan: canAccept
-                ? (row) {
-                    if (planOf(row) case final plan?) {
-                      unawaited(acceptDiaryPlanFlow(context, ref, plan: plan));
-                    }
-                  }
-                : null,
+            builder: (context, group) => group,
           ),
       ],
     );

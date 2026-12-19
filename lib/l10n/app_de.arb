@@ -1717,6 +1717,14 @@
   "diaryDashboardStackCreate": "Stapel erstellen",
   "diaryDashboardStackAdd": "Zum Stapel",
   "diaryDashboardModesLabel": "Ansicht",
+  "diaryEntriesViewPictures": "Mit Bildern",
+  "@diaryEntriesViewPictures": {
+    "description": "Ausgegraut, noch nicht wählbar: Ansicht der Essensliste mit Bildern. Steht in der Auswahl „Ansicht“ der Kachel „Essensliste“."
+  },
+  "diaryEntriesViewTable": "Tabelle",
+  "@diaryEntriesViewTable": {
+    "description": "Option in der Auswahl „Ansicht“ der Kachel „Essensliste“; zeigt die Essensliste als Tabelle. Kurz, es ist ein Chip."
+  },
   "diaryDashboardTileWeight": "Gewicht",
   "diaryDashboardWeightModeNumber": "Zahl",
   "diaryDashboardWeightModeSparkline": "Verlauf",
@@ -1744,6 +1752,14 @@
   "diaryMealsEmptyHint": "Über „Essen“ unten per Barcode, Vorrat, Suche oder KI eintragen.",
   "diaryMealsPlanEmptyTitle": "Noch nichts geplant",
   "diaryMealsPlanEmptyHint": "Über „Essen“ unten trägst du ein, was du an diesem Tag essen willst.",
+  "diaryMealPageWithPlanned": "Mit Geplantem",
+  "@diaryMealPageWithPlanned": {
+    "description": "One side of the switch Gegessen | Mit Geplantem above the nutrition table on the meal-time page; also the table's column header. Shows eaten plus planned values."
+  },
+  "diaryMealPageAdd": "Hinzufügen",
+  "@diaryMealPageAdd": {
+    "description": "Feste Schaltfläche unten auf der Seite der Mahlzeit; fügt dieser Mahlzeit Essen hinzu. Kurz, es ist ein Button."
+  },
   "diaryMacroEatenOfTarget": "{eaten} / {target} g",
   "diaryMealEntryCount": "{count, plural, =1{1 Eintrag} other{{count} Einträge}}",
   "@diaryMealEntryCount": {

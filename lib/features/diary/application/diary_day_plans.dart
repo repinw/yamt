@@ -73,6 +73,10 @@ class DiaryDayPlans {
   /// after them. Never true unless [isOffered].
   final bool counted;
 
+  /// Whether a meal page starts with its plans counted: as "Nach Plan" stands
+  /// where it is shown, and on where it is not.
+  bool get startsMealPageWithPlans => !isOffered || counted;
+
   /// Planned kcal on offer; zero when none are offered.
   final double kcal;
 

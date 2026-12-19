@@ -71,13 +71,31 @@ const diaryEntriesTile = DiaryDashboardTile(
   spec: diaryEntriesTileSpec,
   icon: Icons.restaurant_rounded,
   label: _entriesLabel,
-  modes: _cardMode,
+  modes: _entriesModes,
   builder: _buildEntries,
   isMain: true,
 );
 
+const _entriesModes = [
+  DiaryTileMode(
+    id: DiaryTileModes.bars,
+    icon: Icons.align_horizontal_left_rounded,
+    label: _entriesBarsLabel,
+  ),
+  DiaryTileMode(
+    id: DiaryTileModes.list,
+    icon: Icons.view_list_rounded,
+    label: _entriesListLabel,
+  ),
+];
+
 String _entriesLabel(AppLocalizations l10n) => l10n.diaryDashboardTileEntries;
-Widget _buildEntries(DiaryTileArgs args) => _EntriesTile(day: args.day);
+String _entriesBarsLabel(AppLocalizations l10n) =>
+    l10n.diaryDashboardMealsModeBars;
+String _entriesListLabel(AppLocalizations l10n) =>
+    l10n.diaryDashboardMealsModeList;
+Widget _buildEntries(DiaryTileArgs args) =>
+    _EntriesTile(day: args.day, bars: args.mode == DiaryTileModes.bars);
 
 String _budgetLabel(AppLocalizations l10n) => l10n.diaryDashboardTileBudget;
 String _weekLabel(AppLocalizations l10n) => l10n.weekBalanceTitle;
@@ -111,9 +129,10 @@ bool _stepsAvailable(WidgetRef ref, DateTime day) {
 }
 
 class _EntriesTile extends ConsumerWidget {
-  const new({required this.day});
+  const new({required this.day, required this.bars});
 
   final DateTime day;
+  final bool bars;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -128,7 +147,7 @@ class _EntriesTile extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (!showsOverdueTile) DiaryOverduePlansHint(selectedDay: day),
-        DiaryMealsSection(selectedDay: day),
+        DiaryMealsSection(selectedDay: day, bars: bars),
       ],
     );
   }

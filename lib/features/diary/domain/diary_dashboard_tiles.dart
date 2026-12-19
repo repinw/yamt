@@ -144,6 +144,14 @@ abstract final class DiaryTileModes {
 
   /// The weekdays.
   static const days = 'days';
+
+  /// The food list with pictures; shown in the view choice, not yet
+  /// selectable.
+  static const pictures = 'pictures';
+
+  /// The food list as a table; shown in the view choice, not yet
+  /// selectable.
+  static const table = 'table';
 }
 
 /// Every tile the diary dashboard offers, in the order of the default
@@ -269,10 +277,12 @@ const diaryOverdueTileSpec = DiaryTileSpec(
   visibleByDefault: false,
 );
 
-/// The foods of the day, as one wide tile.
+/// The foods of the day, as one wide tile. "Balken" comes first, so it is
+/// the view of a new install and also the one a layout saved with the old
+/// single view ("card") resolves to (#1015).
 const diaryEntriesTileSpec = DiaryTileSpec(
   id: DiaryTileIds.entries,
   sizes: [DiaryTileSize.wide],
   defaultSize: DiaryTileSize.wide,
-  modes: [DiaryTileModes.card],
+  modes: [DiaryTileModes.bars, DiaryTileModes.list],
 );

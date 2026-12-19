@@ -108,6 +108,15 @@ abstract final class AppRoutes {
   /// Legacy calorie tab route alias.
   static const String homeCalories = homeDiary;
 
+  /// Path parameter of [homeDiaryMealSegment] with the meal time.
+  static const homeDiaryMealParam = 'meal';
+
+  /// Segment of the meal page of the diary, a child of [homeDiary].
+  static const homeDiaryMealSegment = 'meal/:$homeDiaryMealParam';
+
+  /// The page of the meal time [meal] (`MealType.name`) of the diary day.
+  static String homeDiaryMealPath(String meal) => '$homeDiary/meal/$meal';
+
   /// Calorie entry details route with entry id parameter.
   static const homeCaloriesEntryDetails =
       '/home/calories/entry/:entryId/details';
