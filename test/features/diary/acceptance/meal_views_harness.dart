@@ -30,7 +30,8 @@ const lunchTarget = 730;
 const _sharesKey = 'diary_meal_shares_v1';
 
 /// The switch that turns the meal targets on (`DiaryPaceMarkerController`).
-const _paceMarkerKey = 'diary_pace_marker_v1';
+const _paceMarkerKey = 'diary_pace_marker_v2';
+const _oldPaceMarkerKey = 'diary_pace_marker_v1';
 
 /// A food entry of Thursday (the day of the test) with exactly these totals.
 CalorieEntry food(
@@ -69,17 +70,19 @@ CalorieEntry food(
 /// shows "Essensliste" in that view (a user who chose it, M3). Without both
 /// no layout is saved: a new install.
 ///
-/// "Soll-Strich" (the pace marker) is switched on by the test, as the bar
-/// needs it for its meal targets. With [paceMarkerStored] false nothing is
-/// stored for it, which is a new install (M36) and, in today's build, the
-/// stored state of a user whose marker is off (M37). [pauseToday] makes
+/// "Soll-Strich" (the pace marker) is on unless stored otherwise: nothing
+/// stored is a new install (M36). [markerOff] stores that the user turned it
+/// off. [markerBeforeUpdate] stores the value the build before the update
+/// kept for it (the old key; 1 was on, nothing was off, M37). [pauseToday]
+/// makes
 /// Thursday a pause day, [shares] are the shares of the meal times in percent.
 Future<DiaryAcceptanceHarness> mealDay({
   List<CalorieEntry> eaten = const [],
   List<CalorieEntry> planned = const [],
   FoodListView? view,
   String? storedMode,
-  bool paceMarkerStored = true,
+  bool markerOff = false,
+  int? markerBeforeUpdate,
   bool pauseToday = false,
   String shares = '20,50,20,10',
 }) async {
@@ -90,8 +93,11 @@ Future<DiaryAcceptanceHarness> mealDay({
     pauseDays: {if (pauseToday) runDay(3)},
   );
   await harness.preferences.setString(_sharesKey, shares);
-  if (paceMarkerStored) {
-    await harness.preferences.setInt(_paceMarkerKey, 1);
+  if (markerOff) {
+    await harness.preferences.setInt(_paceMarkerKey, 0);
+  }
+  if (markerBeforeUpdate != null) {
+    await harness.preferences.setInt(_oldPaceMarkerKey, markerBeforeUpdate);
   }
   for (final entry in eaten) {
     await harness.log.saveEntry(entry);

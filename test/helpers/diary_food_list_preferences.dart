@@ -15,7 +15,9 @@ DiaryDashboardLayout withFoodListView(DiaryDashboardLayout layout) =>
     layout.withMode(DiaryTileIds.entries, DiaryTileModes.list);
 
 /// Preferences of [userId] with the default diary layout, the food list in
-/// the view "Liste", and the extra [initialStrings] and [initialInts].
+/// the view "Liste", the pace marker off (the flows read plain meal totals;
+/// the marker is on for a new install, M36), and the extra [initialStrings]
+/// and [initialInts].
 MemoryAppPreferences preferencesWithFoodListView({
   String userId = 'user-1',
   Map<String, String> initialStrings = const {},
@@ -29,6 +31,6 @@ MemoryAppPreferences preferencesWithFoodListView({
       diaryLayoutPreferenceKey(userId): jsonEncode(layout.toJson()),
       ...initialStrings,
     },
-    initialInts: initialInts,
+    initialInts: {'diary_pace_marker_v2': 0, ...initialInts},
   );
 }

@@ -1007,10 +1007,11 @@ void main() {
       tester,
       selectedDay: selectedDay,
       sections: sections,
+      hasPreferences: true,
       overrides: [
         appPreferencesProvider.overrideWithValue(
           MemoryAppPreferences(
-            initialInts: {if (markerOn) 'diary_pace_marker_v1': 1},
+            initialInts: {'diary_pace_marker_v2': markerOn ? 1 : 0},
             initialStrings: {'diary_meal_shares_v1': ?shares},
           ),
         ),
@@ -1379,6 +1380,7 @@ Future<void> _pumpMealsSection(
   List<CalorieEntry> selectedDayEntries = const [],
   Set<String> shortPlanIds = const {},
   List<Override> overrides = const [],
+  bool hasPreferences = false,
 }) async {
   await _pumpDiaryWidget(
     tester,
@@ -1394,6 +1396,12 @@ Future<void> _pumpMealsSection(
         ),
       ),
       _planDemand(shortPlanIds: shortPlanIds),
+      // The meals show plain totals; the targets have their own tests that
+      // turn the marker on (it is on for a new install, M36).
+      if (!hasPreferences)
+        appPreferencesProvider.overrideWithValue(
+          MemoryAppPreferences(initialInts: {'diary_pace_marker_v2': 0}),
+        ),
       ...overrides,
     ],
   );

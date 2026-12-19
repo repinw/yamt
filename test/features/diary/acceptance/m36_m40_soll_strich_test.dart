@@ -3,9 +3,9 @@
 // update turns it on once; turning it off switches to "Liste"; choosing
 // "Balken" turns it on; a meal time without target shows only the number.
 //
-// The state of a phone before the update is the stored state of today's
-// build: nothing stored for "Soll-Strich" when it is off, the int 1 when it is
-// on; a layout is stored with the old single view of "Essensliste" or not.
+// The state of a phone before the update is what the build before kept under
+// the old key: nothing when the marker was off, the int 1 when it was on; a
+// layout is stored with the old single view of "Essensliste" or not.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/domain/meal_type.dart';
@@ -29,7 +29,7 @@ bool _barsShown() => showsBars();
 bool _listShown() => _lunchRow.evaluate().isNotEmpty && !showsBars();
 
 Future<DiaryAcceptanceHarness> _day({
-  bool stored = true,
+  int? beforeUpdate,
   FoodListView? view,
   String? storedMode,
   bool pause = false,
@@ -41,7 +41,7 @@ Future<DiaryAcceptanceHarness> _day({
   planned: planned,
   view: view,
   storedMode: storedMode,
-  paceMarkerStored: stored,
+  markerBeforeUpdate: beforeUpdate,
   pauseToday: pause,
   shares: shares,
 );
@@ -51,7 +51,7 @@ void main() {
     testWidgets('M36: a new install shows "Balken" with "Soll-Strich" on', (
       tester,
     ) async {
-      final harness = await _day(stored: false);
+      final harness = await _day();
       await harness.pumpHome(tester);
 
       expect(_barsShown(), isTrue);
@@ -60,7 +60,7 @@ void main() {
 
     testWidgets('M36: a new install has the meal targets that "Soll-Strich" '
         'gives: the bar reads "eaten / target"', (tester) async {
-      final harness = await _day(stored: false);
+      final harness = await _day();
       await harness.pumpHome(tester);
 
       expect(
@@ -86,15 +86,15 @@ void main() {
   });
 
   group('M37', () {
-    for (final (name, stored, mode) in [
-      ('off, no layout stored', false, null),
-      ('off, a layout with the old single view stored', false, 'card'),
-      ('on, no layout stored', true, null),
-      ('on, a layout with the old single view stored', true, 'card'),
+    for (final (name, before, mode) in [
+      ('off, no layout stored', null, null),
+      ('off, a layout with the old single view stored', null, 'card'),
+      ('on, no layout stored', 1, null),
+      ('on, a layout with the old single view stored', 1, 'card'),
     ]) {
       testWidgets('M37: before the update "Soll-Strich" was $name: now it is '
           'on and "Essensliste" shows "Balken"', (tester) async {
-        final harness = await _day(stored: stored, storedMode: mode);
+        final harness = await _day(beforeUpdate: before, storedMode: mode);
         await harness.pumpHome(tester);
 
         expect(_barsShown(), isTrue);
@@ -106,7 +106,7 @@ void main() {
         'after a restart; the update does not turn it on again', (
       tester,
     ) async {
-      final harness = await _day(stored: false, storedMode: 'card');
+      final harness = await _day(storedMode: 'card');
       await harness.pumpHome(tester);
       await setSollStrich(tester, on: false);
 

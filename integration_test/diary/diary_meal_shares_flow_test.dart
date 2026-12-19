@@ -153,7 +153,7 @@ Widget _buildApp(
   );
 }
 
-const _markerKey = 'diary_pace_marker_v1';
+const _markerKey = 'diary_pace_marker_v2';
 const _sharesKey = 'diary_meal_shares_v1';
 const _timesKey = 'diary_meal_times_v1';
 const _noticeKey = 'diary_pace_notification_on_v1';
@@ -243,6 +243,12 @@ Future<void> _openMenu(WidgetTester tester) async {
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(DiaryTileEditKeys.menuSettings));
   await tester.pumpAndSettle();
+  // A long press starts edit mode with the tile menu (D4); its word
+  // "Einstellungen" opens the budget menu (D27). The menu action has no key.
+  if (find.byKey(DiaryBudgetCardKeys.menu).evaluate().isEmpty) {
+    await tester.tap(find.text('Einstellungen'));
+    await tester.pumpAndSettle();
+  }
   expect(find.byKey(DiaryBudgetCardKeys.menu), findsOneWidget);
 }
 
@@ -397,7 +403,7 @@ void main() {
     // Switched off, the line and the heading are as they were.
     await _openMenu(tester);
     await _tap(tester, DiaryBudgetCardKeys.paceSwitch);
-    expect(preferences.getIntSync(_markerKey), isNull);
+    expect(preferences.getIntSync(_markerKey), 0);
     expect(find.byKey(DiaryMealSharesEditor.blocksKey), findsNothing);
     expect(find.byKey(DiaryBudgetCardKeys.paceNoticeSwitch), findsNothing);
     await _closeMenu(tester);

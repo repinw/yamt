@@ -5,7 +5,8 @@ import 'package:yamt/features/diary/presentation/controllers/diary_pace_marker_c
 
 import '../../../../helpers/memory_app_preferences.dart';
 
-const _key = 'diary_pace_marker_v1';
+const _key = 'diary_pace_marker_v2';
+const _oldKey = 'diary_pace_marker_v1';
 
 void main() {
   ProviderContainer containerWith(MemoryAppPreferences preferences) {
@@ -16,36 +17,44 @@ void main() {
     return container;
   }
 
-  test('is off until the user turns it on', () {
+  test('is on until the user turns it off', () {
     final container = containerWith(MemoryAppPreferences());
-
-    expect(container.read(diaryPaceMarkerControllerProvider), isFalse);
-  });
-
-  test('starts on when it was saved as on', () {
-    final container = containerWith(
-      MemoryAppPreferences(initialInts: {_key: 1}),
-    );
 
     expect(container.read(diaryPaceMarkerControllerProvider), isTrue);
   });
 
-  test('a saved value that is not 1 starts off', () {
-    for (final value in [0, 2, -1]) {
+  test('starts on when it was saved as on, off when saved as off', () {
+    expect(
+      containerWith(MemoryAppPreferences(initialInts: {_key: 1}))
+          .read(diaryPaceMarkerControllerProvider),
+      isTrue,
+    );
+    expect(
+      containerWith(MemoryAppPreferences(initialInts: {_key: 0}))
+          .read(diaryPaceMarkerControllerProvider),
+      isFalse,
+    );
+  });
+
+  test('the key of the version before ignores what it held (M37)', () {
+    for (final stored in [
+      <String, int>{},
+      {_oldKey: 1},
+    ]) {
       final container = containerWith(
-        MemoryAppPreferences(initialInts: {_key: value}),
+        MemoryAppPreferences(initialInts: stored),
       );
 
       expect(
         container.read(diaryPaceMarkerControllerProvider),
-        isFalse,
-        reason: '$value',
+        isTrue,
+        reason: '$stored',
       );
     }
   });
 
   test('showing it switches at once and saves it as 1', () async {
-    final preferences = MemoryAppPreferences();
+    final preferences = MemoryAppPreferences(initialInts: {_key: 0});
     final container = containerWith(preferences);
     final states = <bool>[];
     final subscription = container.listen(
@@ -67,7 +76,7 @@ void main() {
     );
   });
 
-  test('hiding it switches at once and forgets the saved value', () async {
+  test('hiding it switches at once and saves it as 0', () async {
     final preferences = MemoryAppPreferences(initialInts: {_key: 1});
     final container = containerWith(preferences);
     final states = <bool>[];
@@ -83,8 +92,7 @@ void main() {
         .show(visible: false);
 
     expect(states, [true, false]);
-    expect(preferences.getIntSync(_key), isNull);
-    expect(await preferences.keys(), isNot(contains(_key)));
+    expect(preferences.getIntSync(_key), 0);
     expect(
       containerWith(preferences).read(diaryPaceMarkerControllerProvider),
       isFalse,
