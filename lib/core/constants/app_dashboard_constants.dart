@@ -212,8 +212,27 @@ abstract final class AppDashboard {
   static const double editOutline = 1.5;
 
   /// How far the outline of a tile whose content runs to its edge lies
-  /// outside the tile, so that it never covers the content.
+  /// above and below the tile, so that it never covers the content.
   static const double editOutlineReach = 2 * editOutline;
+
+  /// Clear gap between the content of a tile that runs to its edge and the
+  /// inner edge of its outline, left and right (D38).
+  static const double editEdgeContentGap = 8;
+
+  /// How far a letter of such a tile may reach past the tile's box: the
+  /// edge of a glyph is a little wider than its layout box.
+  static const double editEdgeContentOverhang = 0.5;
+
+  /// How far the outline of a tile whose content runs to its edge lies
+  /// left and right of the tile: the clear gap, the outline's stroke and the
+  /// overhang of the content.
+  static const double editOutlineSideReach =
+      editEdgeContentGap + editOutline + editEdgeContentOverhang;
+
+  /// How far the selection frame of such a tile lies left and right of the
+  /// tile: as far outside the outline as above and below the tile.
+  static const double editFrameSideReach =
+      editOutlineSideReach + frameGap - editOutlineReach;
 
   /// Scale of the tile that follows the finger.
   static const double dragLiftScale = 1.04;

@@ -203,8 +203,8 @@ class _Gap extends StatelessWidget {
 
 /// The outline of a tile in edit mode, and the frame of the selected one.
 /// A tile whose content runs to its edge, the food list or a tile without
-/// background, gets its outline a little outside its box, so the outline
-/// never covers the content (D34).
+/// background, gets its outline and frame outside its box, left and right
+/// far enough for a clear gap to the content (D34, D38).
 class _EditChrome extends ConsumerWidget {
   const new({
     required this.wide,
@@ -232,25 +232,28 @@ class _EditChrome extends ConsumerWidget {
         (layout) => layout.hasBackground(tile.id),
       ),
     );
-    final reach = tile.hasBackground && background
-        ? 0.0
-        : AppDashboard.editOutlineReach;
+    final edgeToEdge = !(tile.hasBackground && background);
+    final reach = edgeToEdge ? AppDashboard.editOutlineReach : 0.0;
+    final sideReach = edgeToEdge ? AppDashboard.editOutlineSideReach : 0.0;
+    final frameSide = edgeToEdge
+        ? AppDashboard.editFrameSideReach
+        : AppDashboard.frameGap;
     return Stack(
       fit: wide ? StackFit.loose : StackFit.expand,
       clipBehavior: Clip.none,
       children: [
         child,
         Positioned(
-          left: -reach,
+          left: -sideReach,
           top: -reach,
-          right: -reach,
+          right: -sideReach,
           bottom: -reach,
           child: IgnorePointer(
             child: DecoratedBox(
               key: DiaryTileEditKeys.outline,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(
-                  AppDashboard.tileRadius + reach,
+                  AppDashboard.tileRadius + sideReach,
                 ),
                 border: Border.all(
                   color: colors.rule,
@@ -263,9 +266,9 @@ class _EditChrome extends ConsumerWidget {
         if (dimmed) const Positioned.fill(child: DiaryDashboardDim()),
         if (selected)
           Positioned(
-            left: -AppDashboard.frameGap,
+            left: -frameSide,
             top: -AppDashboard.frameGap,
-            right: -AppDashboard.frameGap,
+            right: -frameSide,
             bottom: -AppDashboard.frameGap,
             child: IgnorePointer(
               child: DiaryDashboardFrame(color: colors.ink, corners: resizable),
