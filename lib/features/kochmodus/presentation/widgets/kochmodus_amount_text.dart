@@ -97,7 +97,8 @@ String _text(
   String? measure,
 ) {
   final label = measure?.trim() ?? '';
-  return switch (unit) {
+  // A number stays with its unit; the words of a measure may still wrap.
+  return keepNumbersWithUnits(switch (unit) {
     TemplateIngredientUnit.gram => l10n.cookAmountGrams(quantity),
     TemplateIngredientUnit.milliliter => l10n.cookAmountMilliliters(quantity),
     TemplateIngredientUnit.piece when label.isNotEmpty => l10n.cookAmountOf(
@@ -105,7 +106,7 @@ String _text(
       label,
     ),
     TemplateIngredientUnit.piece => quantity,
-  };
+  });
 }
 
 const _maxFractionDigits = 2;

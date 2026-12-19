@@ -1,3 +1,4 @@
+import 'package:yamt/core/utils/no_break_space.dart';
 import 'package:yamt/features/kochmodus/domain/cook_line_weight.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_line_view.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_amount_text.dart';
@@ -12,7 +13,8 @@ typedef KochmodusCardHint = ({String text, bool warn});
 /// What the card of [line] says large: the amount ("250 g", "3", "1 Dose",
 /// "≈ 20 g", "1 Prise", what was weighed) and the food under it ("Mehl",
 /// "Butter zum Braten", "Salz"). A text with a measure of its own that cannot
-/// be split safely stays whole as the name, without an amount.
+/// be split safely stays whole as the name, without an amount. A number stays
+/// with its unit on one line.
 ({String? amount, String name}) kochmodusCardTitle(
   AppLocalizations l10n,
   KochmodusLineView line,
@@ -22,7 +24,7 @@ typedef KochmodusCardHint = ({String text, bool warn});
   final weighed = line.weighsInstead ? line.line.weighed : null;
   if (weighed != null) {
     return (
-      amount: l10n.cookAmountGrams('$weighed'),
+      amount: keepNumbersWithUnits(l10n.cookAmountGrams('$weighed')),
       name: need == null ? text : kochmodusNeedParts(l10n, need).name,
     );
   }
@@ -30,14 +32,16 @@ typedef KochmodusCardHint = ({String text, bool warn});
   if (need != null && !(line.roughNeed && cookTextStartsWithMeasure(text))) {
     final (:amount, :name) = kochmodusNeedParts(l10n, need);
     return (
-      amount: line.roughNeed ? l10n.eatPageApprox(amount) : amount,
+      amount: keepNumbersWithUnits(
+        line.roughNeed ? l10n.eatPageApprox(amount) : amount,
+      ),
       name: name,
     );
   }
   final measure = cookTextMeasure(text);
   return measure == null
       ? (amount: null, name: line.text)
-      : (amount: measure.measure, name: measure.food);
+      : (amount: keepNumbersWithUnits(measure.measure), name: measure.food);
 }
 
 /// [need] as its amount and its food: "1 Dose" and "Mais" for "1 Dose Mais",
@@ -55,7 +59,10 @@ typedef KochmodusCardHint = ({String text, bool warn});
       : null;
   return measure == null
       ? (amount: amount, name: need.name)
-      : (amount: '$amount ${measure.measure}', name: measure.food);
+      : (
+          amount: keepNumbersWithUnits('$amount ${measure.measure}'),
+          name: measure.food,
+        );
 }
 
 /// The amount [line] has in this cooking, as a step's sentence says it before
@@ -148,7 +155,10 @@ List<KochmodusCardHint> kochmodusCardHints(
 String? _items(AppLocalizations l10n, KochmodusLineView line) {
   final first = line.pictureItem;
   if (first == null) return null;
-  final items = l10n.kochmodusAssignItems(first.name, line.itemCount - 1);
+  final items = l10n.kochmodusAssignItems(
+    keepNumbersWithUnits(first.name),
+    line.itemCount - 1,
+  );
   return switch (kochmodusThereText(l10n, line)) {
     final amount? => l10n.kochmodusAssignItemThere(items, amount),
     null => items,
