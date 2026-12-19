@@ -50,7 +50,7 @@ void main() {
     expect(find.text('JETZT TRACKEN'), findsNothing);
   });
 
-  testWidgets('K53: the budget card names the carbs "Kohlenhydrate"', (
+  testWidgets('K53: the budget card names the carbs "Kohlenh."', (
     tester,
   ) async {
     const metrics = DiaryDailyBalanceMetrics(
@@ -90,8 +90,8 @@ void main() {
       ),
     );
 
-    expect(find.text('Kohlenhydrate'), findsOneWidget);
-    expect(find.text('Kohlenh.'), findsNothing);
+    expect(find.text('Kohlenh.'), findsOneWidget);
+    expect(find.text('Kohlenhydrate'), findsNothing);
   });
 
   testWidgets('K54: the food pick menu entry reads "Mit KI schätzen"', (
