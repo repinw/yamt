@@ -110,4 +110,18 @@ abstract final class DiaryTileEditKeys {
 
   /// The mark of the picked view in the view sheet.
   static const viewSelected = ValueKey<String>('diary-tile-view-selected');
+
+  /// The small preview of the food list in the view [id] of the view sheet.
+  static ValueKey<String> viewPreview(String id) =>
+      ValueKey<String>('diary-tile-view-preview-$id');
+
+  /// The tile that the view sheet shows above its choices, cut to the room
+  /// it has.
+  static const viewShownTile = ValueKey<String>('diary-tile-view-shown-tile');
+
+  /// The opaque background under [viewShownTile] of a tile that stands on
+  /// the page.
+  static const viewShownBackground = ValueKey<String>(
+    'diary-tile-view-shown-background',
+  );
 }

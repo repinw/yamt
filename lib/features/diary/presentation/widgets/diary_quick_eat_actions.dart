@@ -3,6 +3,7 @@ import 'dart:async' show unawaited;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/domain/local_day_window.dart';
+import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/widgets/barcode_icon.dart';
 import 'package:yamt/core/widgets/home_action_entry.dart';
 import 'package:yamt/core/widgets/ki_icon.dart';
@@ -13,11 +14,13 @@ import 'package:yamt/l10n/app_localizations.dart';
 
 /// The ways to log food to the selected diary day: barcode, Vorrat, quick
 /// entry, AI, and search. The barcode, the fastest way to log a packaged
-/// food, comes first. On a future day each of them saves a plan.
+/// food, comes first. On a future day each of them saves a plan. Opened
+/// from the page of a meal time, [mealType] is the meal the food lands in.
 List<HomeActionSection> diaryQuickEatActions(
   BuildContext context,
-  WidgetRef ref,
-) {
+  WidgetRef ref, {
+  MealType? mealType,
+}) {
   final l10n = AppLocalizations.of(context)!;
   final selectedDay = normalizeLocalDay(
     ref.watch(
@@ -42,6 +45,7 @@ List<HomeActionSection> diaryQuickEatActions(
           ref: ref,
           source: source,
           selectedDay: selectedDay,
+          mealType: mealType,
         ),
       ),
     );

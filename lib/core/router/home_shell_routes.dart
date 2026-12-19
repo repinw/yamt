@@ -1,6 +1,8 @@
 import 'package:go_router/go_router.dart';
 import 'package:yamt/core/constants/app_routes.dart';
+import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/features/cookbook_new/presentation/cookbook_page.dart';
+import 'package:yamt/features/diary/presentation/diary_meal_page.dart';
 import 'package:yamt/features/diary/presentation/diary_page.dart';
 import 'package:yamt/features/home/home_page.dart';
 import 'package:yamt/features/inventory/presentation/inventory_page.dart';
@@ -32,6 +34,24 @@ StatefulShellRoute buildHomeShellRoute() {
             path: AppRoutes.homeDiary,
             builder: (context, state) =>
                 const DiaryPage(includeHomeShellChrome: true),
+            routes: [
+              GoRoute(
+                path: AppRoutes.homeDiaryMealSegment,
+                // A name that is no meal time, such as one from an old link,
+                // shows the diary.
+                redirect: (context, state) =>
+                    MealType.values.asNameMap().containsKey(
+                      state.pathParameters[AppRoutes.homeDiaryMealParam],
+                    )
+                    ? null
+                    : AppRoutes.homeDiary,
+                builder: (context, state) => DiaryMealPage(
+                  meal: MealType.values.byName(
+                    state.pathParameters[AppRoutes.homeDiaryMealParam]!,
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),

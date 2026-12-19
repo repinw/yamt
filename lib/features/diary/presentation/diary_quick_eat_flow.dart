@@ -43,7 +43,8 @@ class DiaryQuickEatFlow {
 
   /// Opens [source] for [selectedDay].
   ///
-  /// The current time sets both the logged time and the preselected meal type.
+  /// The current time sets the logged time and, without a [mealType], the
+  /// preselected meal type; a [mealType] is the page of that meal time asking.
   /// [ref] backs the meal page that a meal in the pot or with open rows
   /// opens from the Vorrat picker.
   static Future<void> openSource({
@@ -51,6 +52,7 @@ class DiaryQuickEatFlow {
     required WidgetRef ref,
     required DiaryQuickEatSource source,
     required DateTime selectedDay,
+    MealType? mealType,
   }) {
     final now = DateTime.now();
     final day = normalizeLocalDay(selectedDay);
@@ -58,7 +60,7 @@ class DiaryQuickEatFlow {
       context: context,
       ref: ref,
       source: source,
-      mealType: MealType.defaultForDateTime(now),
+      mealType: mealType ?? MealType.defaultForDateTime(now),
       loggedAt: DateTime(day.year, day.month, day.day, now.hour, now.minute),
     );
   }

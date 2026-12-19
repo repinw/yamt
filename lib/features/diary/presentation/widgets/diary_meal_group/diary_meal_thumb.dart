@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/constants/app_meal_view_constants.dart';
 import 'package:yamt/core/constants/hero_tags.dart';
 import 'package:yamt/core/data/local_image_asset_ref.dart';
 import 'package:yamt/core/data/local_image_store_provider.dart';
@@ -17,19 +18,28 @@ class MealThumb extends ConsumerWidget {
   ///
   /// With [heroEnabled] the image flies into the entry details page on
   /// open. Only rows that open one entry enable it: a merged row stands for
-  /// several entries and must not share a tag with its children.
-  new({required DiaryMealEntry entry, bool heroEnabled = false, super.key})
-    : name = entry.name,
-      imageUrl = entry.imageUrl,
-      imageAssetId = entry.imageAssetId,
-      heroEntryId = heroEnabled ? entry.id : null;
+  /// several entries and must not share a tag with its children. A
+  /// [compact] thumbnail is the small one of the image row.
+  new({
+    required DiaryMealEntry entry,
+    bool heroEnabled = false,
+    this.compact = false,
+    super.key,
+  }) : name = entry.name,
+       imageUrl = entry.imageUrl,
+       imageAssetId = entry.imageAssetId,
+       heroEntryId = heroEnabled ? entry.id : null;
 
   /// Creates a thumbnail for one food of a combined entry.
   new food({required CalorieEntryBundleComponent food, super.key})
-    : name = food.name,
+    : compact = false,
+      name = food.name,
       imageUrl = food.imageUrl,
       imageAssetId = null,
       heroEntryId = null;
+
+  /// Whether the thumbnail is the small one of the image row.
+  final bool compact;
 
   /// Name whose initial shows without an image.
   final String name;
@@ -52,9 +62,11 @@ class MealThumb extends ConsumerWidget {
     final imageUrl = this.imageUrl;
     final fallback = AppImagePlaceholder(name: name);
     final thumb = ClipRRect(
-      borderRadius: BorderRadius.circular(AppRadius.md),
+      borderRadius: BorderRadius.circular(
+        compact ? AppRadius.sm : AppRadius.md,
+      ),
       child: SizedBox.square(
-        dimension: _thumbSize,
+        dimension: compact ? AppMealView.thumbSize : _thumbSize,
         child: storedImageBytes != null
             ? Image.memory(storedImageBytes, fit: BoxFit.cover)
             : imageUrl == null

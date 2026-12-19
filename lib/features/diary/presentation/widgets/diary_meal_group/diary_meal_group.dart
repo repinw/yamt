@@ -26,6 +26,7 @@ class DiaryMealGroup extends StatelessWidget {
     this.planPortionTexts = const {},
     this.countsOpenPlans = false,
     this.onCopy,
+    this.onOpen,
     this.targetKcal,
     super.key,
   });
@@ -58,9 +59,45 @@ class DiaryMealGroup extends StatelessWidget {
   /// Copies the meal as plans to other days. Without it, no copy icon.
   final VoidCallback? onCopy;
 
+  /// Opens the page of the meal; only the view "Balken" has one.
+  final VoidCallback? onOpen;
+
   /// The meal's part of the day's kcal target. With it, the heading shows
   /// the counted kcal against it.
   final double? targetKcal;
+
+  /// Whether the meal has more than one plan that can be eaten as planned.
+  /// Reminders wait for their meal's values.
+  bool get hasSeveralPlansToEat =>
+      section.plannedEntries.where((plan) => !plan.nutritionPending).length > 1;
+
+  /// The rows of the eaten entries.
+  List<Widget> eatenRows() => [
+    for (final group in section.entryGroups)
+      DiaryMealEntryGroupTile(
+        key: ValueKey<String>(group.entries.first.id),
+        group: group,
+        onTapEntry: onTapEntry,
+      ),
+  ];
+
+  /// The rows of the plans.
+  List<Widget> planRows() => [
+    for (final plan in section.plannedEntries)
+      Padding(
+        padding: const EdgeInsets.only(top: AppSpacing.xs),
+        child: DiaryPlannedEntryTile(
+          plan: plan,
+          isShort: shortPlanIds.contains(plan.id),
+          portionText: planPortionTexts[plan.id],
+          onTap: () => onTapPlan(plan),
+          onAccept: switch (onAcceptPlan) {
+            final accept? => () => accept(plan),
+            null => null,
+          },
+        ),
+      ),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -121,12 +158,8 @@ class DiaryMealGroup extends StatelessWidget {
                 ),
                 icon: const Icon(Icons.content_copy_rounded),
               ),
-            // Reminders wait for their meal's values.
             if (onAcceptAllPlans case final acceptAll?
-                when section.plannedEntries
-                        .where((plan) => !plan.nutritionPending)
-                        .length >
-                    1)
+                when hasSeveralPlansToEat)
               IconButton(
                 key: DiaryMealsSectionKeys.planAcceptAllButton(
                   section.mealType,
@@ -138,26 +171,8 @@ class DiaryMealGroup extends StatelessWidget {
           ],
         ),
         const SizedBox(height: AppSpacing.xxs),
-        for (final group in section.entryGroups)
-          DiaryMealEntryGroupTile(
-            key: ValueKey<String>(group.entries.first.id),
-            group: group,
-            onTapEntry: onTapEntry,
-          ),
-        for (final plan in section.plannedEntries)
-          Padding(
-            padding: const EdgeInsets.only(top: AppSpacing.xs),
-            child: DiaryPlannedEntryTile(
-              plan: plan,
-              isShort: shortPlanIds.contains(plan.id),
-              portionText: planPortionTexts[plan.id],
-              onTap: () => onTapPlan(plan),
-              onAccept: switch (onAcceptPlan) {
-                final accept? => () => accept(plan),
-                null => null,
-              },
-            ),
-          ),
+        ...eatenRows(),
+        ...planRows(),
       ],
     );
   }

@@ -1,14 +1,18 @@
+import 'package:collection/collection.dart';
 import 'package:json_annotation/json_annotation.dart';
+import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/features/calories/application/calorie_week_overview_models.dart';
 import 'package:yamt/features/calories/application/day_budget.dart';
 import 'package:yamt/features/calories/domain/burn_week_run_state.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
+import 'package:yamt/features/calories/domain/calorie_entry_nutrition_facts.dart';
 import 'package:yamt/features/calories/domain/diary_day_status.dart';
 import 'package:yamt/features/diary/application/diary_day_dashboard_live_data_provider.dart';
 import 'package:yamt/features/diary/application/diary_day_dashboard_mappers.dart';
 import 'package:yamt/features/diary/application/diary_nutrition_bars_data.dart';
 import 'package:yamt/features/diary/domain/diary_macro_targets.dart';
 import 'package:yamt/features/diary/domain/diary_meal_section.dart';
+import 'package:yamt/features/inventory/domain/eat_meal_nutrition.dart';
 
 part 'diary_day_dashboard_data.g.dart';
 
@@ -154,6 +158,34 @@ class DiaryDayDashboardData {
       ),
       carryoverMacroDelta: snapshot.carryoverMacroDelta,
     );
+  }
+
+  /// The meal time [meal] of the day, without rows when it has none.
+  DiaryMealSection sectionOf(MealType meal) =>
+      mealSections.firstWhereOrNull((section) => section.mealType == meal) ??
+      DiaryMealSection.empty(meal);
+
+  /// The nutrients of what the day holds at [meal]: its eaten entries, and
+  /// with [withPlans] its plans too. A reminder without values never counts.
+  /// Energy and the macros are unknown when one entry lacks them, any other
+  /// nutrient adds up the entries that list it and is a minimum then.
+  EatMealNutrition mealNutrition(MealType meal, {required bool withPlans}) {
+    final section = sectionOf(meal);
+    final eaten = {for (final entry in section.entries) entry.id};
+    final planned = {
+      if (withPlans)
+        for (final plan in section.plannedEntries)
+          if (!plan.nutritionPending) plan.id,
+    };
+    return EatMealNutrition.combine([
+      for (final entry in [...selectedDayEntries, ...plannedEntries])
+        if (eaten.contains(entry.id) || planned.contains(entry.id))
+          (
+            eaten: calorieEntryEatenFacts(entry),
+            amount: entry.consumedAmount,
+            unit: entry.consumedUnit,
+          ),
+    ]);
   }
 
   /// Selected diary day.

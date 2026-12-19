@@ -99,6 +99,15 @@ class DiaryMealSection {
     required this.totalKcal,
   }) : entryGroups = groupDiaryMealEntries(entries);
 
+  /// A meal time without entries or plans.
+  factory empty(MealType mealType) => DiaryMealSection(
+    mealType: mealType,
+    entries: const [],
+    plannedEntries: const [],
+    countsPlans: false,
+    totalKcal: 0,
+  );
+
   /// Meal type.
   final MealType mealType;
 
@@ -121,12 +130,7 @@ class DiaryMealSection {
   /// [withOpenPlans] (today's head counts them on the user's choice). A
   /// reminder without kcal is no counted row.
   ({double kcal, int rows}) headingTotal({required bool withOpenPlans}) {
-    final plans = countsPlans || withOpenPlans
-        ? [
-            for (final plan in plannedEntries)
-              if (!plan.nutritionPending) plan,
-          ]
-        : const <DiaryMealEntry>[];
+    final plans = _countedPlans(withOpenPlans: withOpenPlans);
     return (
       kcal: countsPlans
           ? totalKcal
@@ -134,6 +138,39 @@ class DiaryMealSection {
       rows: entryGroups.length + plans.length,
     );
   }
+
+  /// The plans that count in the meal's numbers: all of them when they are
+  /// the day itself or [withOpenPlans], else none. A reminder without kcal
+  /// never counts.
+  List<DiaryMealEntry> _countedPlans({required bool withOpenPlans}) =>
+      countsPlans || withOpenPlans
+      ? [
+          for (final plan in plannedEntries)
+            if (!plan.nutritionPending) plan,
+        ]
+      : const <DiaryMealEntry>[];
+
+  /// The protein, carbs and fat of the meal heading: the eaten entries, and
+  /// the plans that count, as [headingTotal] counts them.
+  ({double protein, double carbs, double fat}) headingMacros({
+    required bool withOpenPlans,
+  }) {
+    final plans = _countedPlans(withOpenPlans: withOpenPlans);
+    return (
+      protein: plans.fold(totalProtein, (sum, p) => sum + p.totalProtein),
+      carbs: plans.fold(totalCarbs, (sum, p) => sum + p.totalCarbs),
+      fat: plans.fold(totalFat, (sum, p) => sum + p.totalFat),
+    );
+  }
+
+  /// The kcal the bar of the meal shows: what was eaten, and next to it the
+  /// plans that count, as [headingTotal] counts them. Unlike [totalKcal],
+  /// the eaten part never holds a plan of a planned day.
+  ({double eaten, double planned}) barKcal({required bool withOpenPlans}) => (
+    eaten: entries.fold(0, (sum, entry) => sum + entry.totalKcal),
+    planned: _countedPlans(withOpenPlans: withOpenPlans)
+        .fold(0, (sum, plan) => sum + plan.totalKcal),
+  );
 
   /// [entries] with identical foods merged, computed once.
   final List<DiaryMealEntryGroup> entryGroups;

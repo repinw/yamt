@@ -5644,6 +5644,18 @@ abstract class AppLocalizations {
   /// **'View'**
   String get diaryDashboardModesLabel;
 
+  /// Greyed, not yet selectable option in the Ansicht picker of the Essensliste tile; the food list with pictures.
+  ///
+  /// In en, this message translates to:
+  /// **'With pictures'**
+  String get diaryEntriesViewPictures;
+
+  /// Option in the Ansicht picker of the Essensliste tile; shows the food list as a table. Short, it sits in a narrow chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Table'**
+  String get diaryEntriesViewTable;
+
   /// No description provided for @diaryDashboardTileWeight.
   ///
   /// In en, this message translates to:
@@ -5805,6 +5817,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap “Eat” below to add what you want to eat on this day.'**
   String get diaryMealsPlanEmptyHint;
+
+  /// One side of the switch Eaten | Incl. planned above the nutrition table on the meal-time page; also the table's column header. Shows eaten plus planned values.
+  ///
+  /// In en, this message translates to:
+  /// **'Incl. planned'**
+  String get diaryMealPageWithPlanned;
+
+  /// Fixed button at the bottom of the meal-time page; adds food to this meal time. Short, it is a button.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get diaryMealPageAdd;
 
   /// No description provided for @diaryMacroEatenOfTarget.
   ///
