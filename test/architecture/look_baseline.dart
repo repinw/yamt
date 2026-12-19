@@ -85,8 +85,6 @@ const lookBaseline = <String, Map<String, int>>{
     'lib/features/inventory/presentation/widgets/eat_sheet/eat_meal_header.dart':
         1,
     'lib/features/inventory/presentation/widgets/eat_sheet/eat_page_header.dart':
-        2,
-    'lib/features/inventory/presentation/widgets/eat_sheet/eat_when_menu.dart':
         1,
     'lib/features/inventory/presentation/widgets/inventory_list/inventory_entry_info_line.dart':
         1,

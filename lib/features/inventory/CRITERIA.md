@@ -1068,3 +1068,34 @@ Source: User 2026-12-17, "A: ganz zeigen" (phone test #1062: at text size 1.3 "5
 In a Vorrat list row the package size, such as "von 800 g", always stands right-aligned directly under the amount, in every row and at any text size (also 1.3 and 2.0). When the info line "Marke · 363 kcal/100 g" and the package size do not fit side by side, the info line wraps (as in K53: the brand gives way, the kcal stays whole), and the package size stays on the right under the amount. "von 800 g" itself never splits.
 Must not: the package size moves to its own line on the left, under the info line.
 Source: phone test 2026-12-19 (with a long info line or large text "von 800 g" moved to its own line on the left; the tester persona could not find the package size at a fixed place); User 2026-12-17, "A: ganz zeigen" (number and unit never split).
+
+### K57 (Look): The food name in the eat page header shows in full
+Source: phone test 2026-12-19 (text size 2.0, diary entry details page: "Test Eiweissbrot Proteinkorn mit Leinsamen und Sonnenblumenkernen" showed as "Test / Eiweissbro…"); User 2026-12-17, "A: ganz zeigen"; User 2026-12-19, "mach mal".
+Given: the food "Test Eiweissbrot Proteinkorn mit Leinsamen und Sonnenblumenkernen" with a brand.
+Then: the large name beside the image in the header wraps at word boundaries over as many lines as it needs and shows every word. It has no "…".
+| Page                                                       | Text size | Name               |
+| ---------------------------------------------------------- | --------- | ------------------ |
+| diary entry details page (tap on a diary entry)            | 1.0       | every word, no "…" |
+| diary entry details page                                   | 1.3       | every word, no "…" |
+| diary entry details page                                   | 2.0       | every word, no "…" |
+| eat page "Aus Vorrat essen" of the same food in the Vorrat | 1.0       | every word, no "…" |
+| eat page "Aus Vorrat essen"                                | 1.3       | every word, no "…" |
+| eat page "Aus Vorrat essen"                                | 2.0       | every word, no "…" |
+The brand line above the name stays one line and may end with "…" (User 2026-12-17: when space is short, the brand gives way).
+Must not: the name cut after two lines; the page overflowing.
+Not covered: a single word longer than the line may still break inside the word; that goes to the later tile and word-break rework (User 2026-12-19, "Zum Kachel-Umbau").
+Note for building: the look baseline count of the eat page header for "look-name-ellipsis" goes down from 2 to 1 (only the brand keeps its "…").
+
+### K58 (Look): The day and meal pill at the top shows its whole text
+Source: phone test 2026-12-19 (text size 2.0, diary entry details page: "Heute · Mittagessen" showed as "Heute · Mit…"); User 2026-12-17, "A: ganz zeigen" (dates never split); User 2026-12-19, "mach mal".
+Given: text size 2.0; the day and meal pill at the top of the page, between the close button and "Planen" (where the page has "Planen").
+Then: the pill shows its whole day and meal text, with no "…". The pill may wrap or grow for it. A date in it never splits.
+| Page                                            | Pill text                                       | Shows                                            |
+| ----------------------------------------------- | ----------------------------------------------- | ------------------------------------------------ |
+| diary entry details page                        | "Heute · Mittagessen"                           | "Heute" and "Mittagessen" whole, no "…"          |
+| eat page "Aus Vorrat essen"                     | "Heute · Mittagessen"                           | "Heute" and "Mittagessen" whole, no "…"          |
+| eat page "Aus Vorrat essen", a later day picked | "<date> · Abendessen", date e.g. "Di., 15. Dez." | the date on one line, "Abendessen" whole, no "…" |
+The date format is not fixed, as in K40. The close button and "Planen" with its arrow stay whole and can be tapped.
+Must not: "…" in the pill; the top row overflowing.
+Not decided: how the pill grows beside "Planen" when its text does not fit on one line (open question 2026-12-19). Until then a test checks only the text, the missing "…", and that the close button and "Planen" can be tapped.
+Note for building: the look baseline count of the day and meal pill for "look-name-ellipsis" goes down from 1 to 0 (the entry goes).
