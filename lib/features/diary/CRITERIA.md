@@ -1986,6 +1986,7 @@ Then: in the middle of the dashboard stands a big tile symbol with "Kachel hinzu
 When: I tap it.
 Then: edit mode starts and the sheet of D17 opens.
 In edit mode the big symbol is not shown; the "+" tile of D17 stands there instead.
+The big symbol also stands when the layout holds tiles but outside edit mode none is drawn, because each is a tile with nothing to show (for example only the week tile with mode "Aus", or only the steps tile on a coming day); a tap on it works as above. Source: PR review 2026-12-19, bug (the user was stuck: nothing to hold).
 
 #### D19 – "Ausblenden" hides the tile at once
 Source: User 2026-12-15/16 ("„ausblenden" soll nicht ausgegraut sein"); Prototype, seen ("Kachel ist sofort weg, ohne Rückfrage und ohne „Rückgängig"").
