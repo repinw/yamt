@@ -292,3 +292,180 @@ abstract final class TileEditKeys {
   /// `DiaryDashboardKeys.mode(<view id>)` (D22).
   static const viewSelected = ValueKey<String>('diary-tile-view-selected');
 }
+
+/// The views of the tile "Essensliste" (#1015 step 2, M2). [id] is the
+/// display-mode id stored in the layout (`DiaryTilePlacement.mode`); [label]
+/// is the German name in the view choice. The ids "bars" and "list" are the
+/// ones `DiaryTileModes.bars` and `DiaryTileModes.list` already have. The old
+/// single view of the tile was saved as "card" (`DiaryTileModes.card`).
+enum FoodListView {
+  /// "Balken", the view of a new install (M3).
+  bars('bars', 'Balken'),
+
+  /// "Liste", the list as it was before this step (R5 ff., L1 ff.).
+  list('list', 'Liste'),
+
+  /// "Mit Bildern", greyed out in this step.
+  pictures('pictures', 'Mit Bildern'),
+
+  /// "Tabelle", greyed out in this step.
+  table('table', 'Tabelle');
+
+  new(this.id, this.label);
+
+  /// The mode id in the saved layout.
+  final String id;
+
+  /// The name in the view choice.
+  final String label;
+}
+
+/// Keys of the view "Balken" of "Essensliste" (M6 ff.), by meal time. `meal`
+/// is `MealType.name` ("breakfast", "lunch", "dinner", "snack"). The builder
+/// gives these exact keys to the widgets named here.
+abstract final class MealBarKeys {
+  /// One whole meal block: heading, bar, image row and, while open, its
+  /// entries. Present for every meal time, also an empty one (M6).
+  static ValueKey<String> block(String meal) =>
+      ValueKey<String>('diary-meal-block-$meal');
+
+  /// The heading line: name, arrow, macro line. One tap area (M14).
+  static ValueKey<String> heading(String meal) =>
+      ValueKey<String>('diary-meal-heading-$meal');
+
+  /// The small arrow pointing right after the name (M7). Inside [heading].
+  static ValueKey<String> headingArrow(String meal) =>
+      ValueKey<String>('diary-meal-heading-arrow-$meal');
+
+  /// The macro line of the heading: letters E, K, F with whole numbers
+  /// (M7, M8). Inside [heading].
+  static ValueKey<String> macroLine(String meal) =>
+      ValueKey<String>('diary-meal-macro-line-$meal');
+
+  /// The track of the bar, as wide as the bar (M7, M10). Its right end is the
+  /// right end the macro line has to meet (M7). One tap area (M14).
+  static ValueKey<String> bar(String meal) =>
+      ValueKey<String>('diary-meal-bar-$meal');
+
+  /// The eaten part of the bar, up to the target. Inside [bar]; absent or
+  /// zero wide with nothing eaten. Its width is the eaten kcal on the bar's
+  /// scale (M10, M11).
+  static ValueKey<String> barEaten(String meal) =>
+      ValueKey<String>('diary-meal-bar-eaten-$meal');
+
+  /// The planned part of the bar, in the plan colour. Inside [bar]; absent
+  /// when the bar shows no planned part (M10).
+  static ValueKey<String> barPlanned(String meal) =>
+      ValueKey<String>('diary-meal-bar-planned-$meal');
+
+  /// The part of the bar above the target ("drüber"), in the orange warning
+  /// colour. Inside [bar]; absent when the meal time is not over (M10).
+  static ValueKey<String> barOver(String meal) =>
+      ValueKey<String>('diary-meal-bar-over-$meal');
+
+  /// The text "eaten / target" in the bar, for example "300 / 730" (M10,
+  /// M11). Inside [bar]. One `Text`.
+  static ValueKey<String> barNumber(String meal) =>
+      ValueKey<String>('diary-meal-bar-number-$meal');
+
+  /// The label "+N" inside the planned part (M10). Inside [barPlanned]; absent
+  /// when it is left out. One `Text`.
+  static ValueKey<String> barPlannedLabel(String meal) =>
+      ValueKey<String>('diary-meal-bar-planned-label-$meal');
+
+  /// The image row with the down arrow at its right end (M7, M12, M14). One
+  /// tap area. Absent for a meal time without any row (M6).
+  static ValueKey<String> imageRow(String meal) =>
+      ValueKey<String>('diary-meal-image-row-$meal');
+
+  /// The image box of the row of entry or plan [entryId] in an image row
+  /// (M12, M13). A merged row or a several-food entry is one image, keyed
+  /// with the id of its first entry, as `DiaryMealsSectionKeys.entryTile`.
+  /// The box exists whether or not the food has a picture.
+  static ValueKey<String> image(String entryId) =>
+      ValueKey<String>('diary-meal-image-$entryId');
+
+  /// The dashed frame in the plan colour around the image of the plan
+  /// [entryId] (M13). Inside [image]; absent for an eaten entry.
+  static ValueKey<String> imageFrame(String entryId) =>
+      ValueKey<String>('diary-meal-image-frame-$entryId');
+
+  /// The text "+N" after the images (M12). Inside [imageRow]; absent without
+  /// hidden rows. One `Text`.
+  static ValueKey<String> imageMore(String meal) =>
+      ValueKey<String>('diary-meal-image-more-$meal');
+
+  /// The arrow at the right end of the image row (M7, M14, M15): always the
+  /// same down-pointing icon, turned by half a turn while the meal time is
+  /// open. The tests read the turn from the render transform of the keyed
+  /// widget (as for `BudgetCardKeys.detailsArrow`), so the key sits on the
+  /// turned widget or on a widget inside it.
+  static ValueKey<String> rowArrow(String meal) =>
+      ValueKey<String>('diary-meal-row-arrow-$meal');
+
+  /// The pale layer over the images and "+N" of an open image row (M15): a
+  /// widget (an `Opacity`, `AnimatedOpacity` or `FadeTransition`) around the
+  /// images and "+N" but not around the arrow. Present only while open.
+  static ValueKey<String> paleImages(String meal) =>
+      ValueKey<String>('diary-meal-pale-images-$meal');
+}
+
+/// Keys of the meal page (M20 ff.).
+abstract final class MealPageKeys {
+  /// The page; the root of everything on it.
+  static const page = ValueKey<String>('diary-meal-page');
+
+  /// The title "Mittagessen" (a `Text`).
+  static const title = ValueKey<String>('diary-meal-page-title');
+
+  /// One of the three macro tiles (M20, M23): protein, carbs, fat. The
+  /// number is a `Text` inside, the letter E / K / F too.
+  static ValueKey<String> macroTile(DiaryBudgetMacroKind kind) =>
+      ValueKey<String>('diary-meal-page-macro-${kind.name}');
+
+  /// The heading "Gegessen" over the eaten entries (M20); absent without
+  /// eaten entries.
+  static const eatenHeading = ValueKey<String>('diary-meal-page-eaten');
+
+  /// The heading "Geplant" over the planned entries (M20); absent without
+  /// planned entries.
+  static const plannedHeading = ValueKey<String>('diary-meal-page-planned');
+
+  /// The side "Gegessen" of the switch (M22). Tapping it picks it.
+  static const switchEaten = ValueKey<String>('diary-meal-page-switch-eaten');
+
+  /// The side "Mit Geplantem" of the switch (M22). Tapping it picks it.
+  static const switchWithPlanned = ValueKey<String>(
+    'diary-meal-page-switch-planned',
+  );
+
+  /// The mark of the picked side, a descendant of exactly one of the two
+  /// sides (M22).
+  static const switchSelected = ValueKey<String>(
+    'diary-meal-page-switch-selected',
+  );
+
+  /// The fixed button "Hinzufügen" at the bottom (M24).
+  static const addButton = ValueKey<String>('diary-meal-page-add');
+}
+
+/// Keys of the view choice of "Essensliste" (M1, M4, M5), the sheet with the
+/// key `TileEditKeys.viewSheet`. Each view is a `DiaryDashboardKeys.mode(id)`
+/// as for every tile (D22), with the ids of [FoodListView]; the greyed-out
+/// views have their key too.
+abstract final class FoodListViewKeys {
+  /// The small preview of the food list in the view [id], inside the choice
+  /// `DiaryDashboardKeys.mode(id)` (M1).
+  static ValueKey<String> preview(String id) =>
+      ValueKey<String>('diary-tile-view-preview-$id');
+
+  /// The tile "Essensliste" as shown above the views in the sheet (M4, M5).
+  static const shownTile = ValueKey<String>('diary-tile-view-shown-tile');
+
+  /// The opaque background of [shownTile] (M4): a box with a fill colour
+  /// (`Container`, `DecoratedBox` or `ColoredBox`) whose colour is fully
+  /// opaque and whose rectangle covers the whole of [shownTile].
+  static const shownBackground = ValueKey<String>(
+    'diary-tile-view-shown-background',
+  );
+}

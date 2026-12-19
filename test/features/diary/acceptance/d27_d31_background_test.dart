@@ -193,7 +193,7 @@ void main() {
 
       await holdTile(tester, DiaryTileIds.entries);
 
-      expect(menuActions(tester), [TileMenuAction.hide]);
+      expect(menuActions(tester), [TileMenuAction.view, TileMenuAction.hide]);
     });
 
     testWidgets('D31: in a stack only the front tile loses its background; '

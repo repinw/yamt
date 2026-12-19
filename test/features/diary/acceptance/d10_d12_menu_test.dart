@@ -74,9 +74,11 @@ void main() {
       ]);
     });
 
-    testWidgets('D10: Essensliste offers only Ausblenden', (tester) async {
+    testWidgets('D10: Essensliste offers Ansicht, Ausblenden (since #1015 '
+        'step 2 it has more than one view, M1)', (tester) async {
       await _pump(tester, null);
       await expectMenu(tester, DiaryTileIds.entries, 'Essensliste', [
+        TileMenuAction.view,
         TileMenuAction.hide,
       ]);
     });

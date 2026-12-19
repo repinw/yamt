@@ -38,6 +38,11 @@ import 'acceptance_harness.dart';
 
 class _MockFirebaseAuth extends Mock implements FirebaseAuth;
 
+class _SignedInUser extends Mock implements User {
+  @override
+  String get uid => 'user-1';
+}
+
 /// The German names of the tiles, as the menu title shows them (D10).
 const tileNames = <String, String>{
   DiaryTileIds.budget: 'Tagesbudget',
@@ -428,15 +433,17 @@ Rect dashboardRect(WidgetTester tester) =>
 /// the bottom bar (D6) or the back key (D28); everything else uses
 /// `pumpDiary`.
 extension HomeShellDiary on DiaryAcceptanceHarness {
-  /// Opens the home shell on the diary, in German.
-  Future<void> pumpHome(WidgetTester tester) async {
+  /// Opens the home shell on the diary, in German. With [signedIn] the
+  /// auth service knows the user, which the quick entry needs to save.
+  Future<void> pumpHome(WidgetTester tester, {bool signedIn = false}) async {
     tester.view
       ..physicalSize = const Size(1400, 4000)
       ..devicePixelRatio = 2.5;
     addTearDown(tester.view.reset);
     FakeAccelerometer();
     final firebaseAuth = _MockFirebaseAuth();
-    when(() => firebaseAuth.currentUser).thenReturn(null);
+    when(() => firebaseAuth.currentUser)
+        .thenReturn(signedIn ? _SignedInUser() : null);
     final routeObserver = RouteObserver<ModalRoute<void>>();
     final router = GoRouter(
       initialLocation: AppRoutes.homeDiary,

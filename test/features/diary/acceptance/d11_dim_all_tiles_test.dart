@@ -40,7 +40,7 @@ void main() {
         place(DiaryTileIds.budget),
         place(DiaryTileIds.steps),
         place(DiaryTileIds.week),
-        place(DiaryTileIds.entries),
+        place(DiaryTileIds.entries, mode: FoodListView.list.id),
         place(DiaryTileIds.weight),
       ],
       hidden: const [DiaryTileIds.kcal],
