@@ -152,6 +152,9 @@ class _PreparedMealEatSheetBodyState
       // On a later day the confirm button plans already.
       onPlan: canPlan && !state.isPotTooLight && !state.isPlan ? _plan : null,
       onPlanDays: _planDays,
+      // A pot too light hides Plan; its place stays so the top row keeps its
+      // height.
+      planHidden: canPlan && state.isPotTooLight && !state.isPlan,
       cancelButtonKey: const Key('prepared_meal_eat_cancel_button'),
       children: [
         EatPageHeader(

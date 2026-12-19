@@ -69,7 +69,7 @@ class EatWhenMenu extends StatelessWidget {
     final colors = FoodLabelColors.of(context);
     final day = isSameCalendarDay(loggedAt, today)
         ? l10n.caloriesTodayAction
-        : keepNumbersWithUnits(
+        : keepTogether(
             MaterialLocalizations.of(context).formatShortMonthDay(loggedAt),
           );
     final label = l10n.eatPageWhen(day, mealType.localizedName(l10n));
