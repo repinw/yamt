@@ -357,6 +357,11 @@ void main() {
       tester.getCenter(plan).dy,
       lessThan(tester.getTopLeft(find.text('Body')).dy),
     );
+    expect(
+      tester.getTopRight(plan).dx,
+      closeTo(tester.getTopRight(find.text(longPill)).dx, 0.5),
+      reason: 'Plan is right-aligned with the pill row',
+    );
     await tester.tap(plan);
     expect(planned, 1);
   });

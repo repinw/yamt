@@ -10,8 +10,8 @@ import 'k57_k58_support.dart';
 import 'plan_days_support.dart';
 
 // Source: K58 in lib/features/inventory/CRITERIA.md (#1062). The text size
-// is 2.0. How the pill grows beside "Planen" is open, so only the text, the
-// missing "…" and the tap targets are checked.
+// is 2.0. The pill shows whole; when it does not fit beside "Planen", "Planen"
+// goes right-aligned under it (decided, see k58_top_row_layout_test.dart).
 const _scale = 2.0;
 
 void expectPillWhole(WidgetTester tester, String words, List<String> parts) {
