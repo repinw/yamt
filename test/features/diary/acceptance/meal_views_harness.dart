@@ -7,6 +7,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/domain/meal_type.dart';
+import 'package:yamt/core/widgets/app_switch_list_tile.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_tiles.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_quick_entry_controller.dart';
@@ -67,19 +68,31 @@ CalorieEntry food(
 /// and, when [view] (or the raw [storedMode]) is given, a saved layout that
 /// shows "Essensliste" in that view (a user who chose it, M3). Without both
 /// no layout is saved: a new install.
+///
+/// "Soll-Strich" (the pace marker) is switched on by the test, as the bar
+/// needs it for its meal targets. With [paceMarkerStored] false nothing is
+/// stored for it, which is a new install (M36) and, in today's build, the
+/// stored state of a user whose marker is off (M37). [pauseToday] makes
+/// Thursday a pause day, [shares] are the shares of the meal times in percent.
 Future<DiaryAcceptanceHarness> mealDay({
   List<CalorieEntry> eaten = const [],
   List<CalorieEntry> planned = const [],
   FoodListView? view,
   String? storedMode,
+  bool paceMarkerStored = true,
+  bool pauseToday = false,
+  String shares = '20,50,20,10',
 }) async {
   final harness = DiaryAcceptanceHarness(
     now: morningOf(runDay(3)),
     goalKcal: 1460,
     eaten: {runDay(0): 1000, runDay(1): 1000, runDay(2): 1000},
+    pauseDays: {if (pauseToday) runDay(3)},
   );
-  await harness.preferences.setString(_sharesKey, '20,50,20,10');
-  await harness.preferences.setInt(_paceMarkerKey, 1);
+  await harness.preferences.setString(_sharesKey, shares);
+  if (paceMarkerStored) {
+    await harness.preferences.setInt(_paceMarkerKey, 1);
+  }
   for (final entry in eaten) {
     await harness.log.saveEntry(entry);
   }
@@ -194,4 +207,46 @@ Future<void> addSkyrByQuickEntry(WidgetTester tester) async {
   await tester.pump();
   await tester.tap(find.byKey(DiaryQuickEntryPage.confirmKey));
   await settle(tester);
+}
+
+/// Opens the menu "Tagesbudget" through the settings of the budget tile (D27)
+/// and returns the switch "Soll-Strich" in it.
+Future<Finder> openSollStrichMenu(WidgetTester tester) async {
+  await holdTile(tester, DiaryTileIds.budget);
+  await tapMenuAction(tester, TileMenuAction.settings);
+  final toggle = find.byKey(DiaryBudgetCardKeys.paceSwitch);
+  expect(toggle, findsOneWidget, reason: 'the menu has "Soll-Strich"');
+  return toggle;
+}
+
+/// Whether the switch "Soll-Strich" is on.
+bool sollStrichOn(WidgetTester tester) => tester
+    .widget<AppSwitchListTile>(find.byKey(DiaryBudgetCardKeys.paceSwitch))
+    .value;
+
+/// Closes the menu "Tagesbudget" and leaves edit mode.
+Future<void> closeSollStrichMenu(WidgetTester tester) async {
+  await tester.binding.handlePopRoute();
+  await settle(tester);
+  await tapDone(tester);
+}
+
+/// Switches "Soll-Strich" to [on] in the menu "Tagesbudget" and leaves it.
+Future<void> setSollStrich(WidgetTester tester, {required bool on}) async {
+  final toggle = await openSollStrichMenu(tester);
+  if (sollStrichOn(tester) != on) {
+    await tester.ensureVisible(toggle);
+    await tester.tap(toggle);
+    await settle(tester);
+  }
+  expect(sollStrichOn(tester), on, reason: 'the switch took the choice');
+  await closeSollStrichMenu(tester);
+}
+
+/// Reads the state of "Soll-Strich" from the menu and leaves it.
+Future<bool> readSollStrich(WidgetTester tester) async {
+  await openSollStrichMenu(tester);
+  final on = sollStrichOn(tester);
+  await closeSollStrichMenu(tester);
+  return on;
 }
