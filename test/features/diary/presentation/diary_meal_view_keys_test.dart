@@ -51,6 +51,7 @@ void main() {
     expect(DiaryMealPageKeys.switchWithPlanned, MealPageKeys.switchWithPlanned);
     expect(DiaryMealPageKeys.switchSelected, MealPageKeys.switchSelected);
     expect(DiaryMealPageKeys.addButton, MealPageKeys.addButton);
+    expect(DiaryMealPageKeys.loading, MealPageKeys.loading);
   });
 
   test('the view sheet keys have the values of the contract', () {

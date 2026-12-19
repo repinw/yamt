@@ -17,7 +17,6 @@ void main() {
     tester,
   ) async {
     final semantics = tester.ensureSemantics();
-    addTearDown(semantics.dispose);
     final harness = await mealDay(
       eaten: [
         food(
@@ -47,13 +46,13 @@ void main() {
       expect(label, contains(value), reason: '$name reads its value');
       expect(label, contains('g'), reason: '$name reads its unit');
     }
+    semantics.dispose();
   });
 
   testWidgets('M33: "Balken" and "Liste" read as buttons, the chosen one as '
       'selected; "Mit Bildern" and "Tabelle" as buttons that are not '
       'available', (tester) async {
     final semantics = tester.ensureSemantics();
-    addTearDown(semantics.dispose);
     final harness = await mealDay(
       eaten: [food('e1', 'Putenbrust', MealType.lunch)],
       view: FoodListView.bars,
@@ -80,5 +79,6 @@ void main() {
         reason: '${view.label}: button, selected=$chosen, enabled=$available',
       );
     }
+    semantics.dispose();
   });
 }
