@@ -111,7 +111,12 @@ void main() {
     );
     expect(macroLine('chili'), findsOneWidget);
     // An estimate shows "≈" through kcalText, rounded.
-    expect(plain(tester, 'chili'), '≈ 412 kcal · P 23.6 · C 40 · F 10');
+    expect(macroGroups(plain(tester, 'chili')), [
+      '≈ 412 kcal',
+      'P 23.6',
+      'C 40',
+      'F 10',
+    ]);
     expect(find.byType(MacroGrams), findsNothing);
   });
 

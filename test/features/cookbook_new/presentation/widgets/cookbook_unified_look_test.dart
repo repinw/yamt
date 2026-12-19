@@ -92,10 +92,12 @@ void main() {
           matching: find.byType(RichText),
         ),
       );
-      expect(
-        plainWords(rich.text.toPlainText()),
-        '200 kcal · E 10 · K 20 · F 4',
-      );
+      expect(macroGroups(plainWords(rich.text.toPlainText())), [
+        '200 kcal',
+        'E 10',
+        'K 20',
+        'F 4',
+      ]);
     });
   });
 

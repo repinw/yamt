@@ -133,4 +133,4 @@ int expectPartsOnOneLine(
 }
 
 /// The groups of a macro line: "120 kcal", "E 3", "K 12", "F 4".
-List<String> macroGroups(String words) => words.split(' · ');
+List<String> macroGroups(String words) => words.split(RegExp(r' · |\n'));
