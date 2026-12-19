@@ -2849,6 +2849,7 @@ Then: it lands in the meal time the app picks by the time of day, as before this
 
 #### M10 – The bar shows eaten, and planned only with "Nach Plan"
 Source: User 2026-12-16 ("planen soll in der planenfarbe gekennzeinet sein"; "außer man hat "nach plan" nicht eingeschaltet"); the reading of the two: Session decision 2026-12-19, not yet confirmed by the user; Prototype, seen.
+Holds for a meal time with a kcal target. What the bar shows without a target (pace marker off, a pause day, a meal time whose share is 0) is open (M-Q5).
 Given: view "Balken", "Mittagessen" with a target of 730 kcal, 300 kcal eaten and 200 kcal planned.
 | "Nach Plan" | Bar of "Mittagessen"                                                                   |
 | ----------- | -------------------------------------------------------------------------------------- |
@@ -2873,6 +2874,7 @@ Changed 2026-12-19: M-Q4 closed by the prototype the user accepted.
 
 #### M11 – The number in the bar never stands over a border between two colours
 Source: User 2026-12-19 ("lass wie es ist", on the proposal to keep the number always on the left); the rule: Prototype, seen.
+Holds for a meal time with a kcal target; without a target it is open (M-Q5).
 Given: view "Balken"; a meal time with its bar and its number.
 Then: the number stands wholly inside one part of the bar or wholly on its empty part; no border between two colours of the bar runs through it.
 | Meal time                                                | The number stands …                       |
@@ -3050,10 +3052,84 @@ Source: Proposal 2026-12-19, user may object (D1: the hint about open plans belo
 Given: there are open plans of earlier days.
 Then: the hint about open plans shows in "Essensliste" in the view "Balken" at the same place as in the view "Liste".
 
+**Group: after the review (2026-12-19)**
+
+Source of M28–M35 unless a line says otherwise: Review 2026-12-19, session decision, user may object.
+
+#### M28 – Back closes the side add menu first, then the meal page
+Given: the meal page of "Frühstück" on Thursday is open, and I tapped "Hinzufügen", so the side add menu is open (M24).
+| I do                                   | Then                                                       |
+| -------------------------------------- | ---------------------------------------------------------- |
+| tap the back arrow or use system back  | the side menu closes; the meal page of "Frühstück" stays   |
+| tap "Hinzufügen" again and add "Skyr"  | "Skyr" is logged at "Frühstück" on Thursday (M24)          |
+| use back once more                     | the meal page closes; the diary shows Thursday             |
+Not: the first back closes the meal page together with the menu.
+
+#### M29 – An unknown meal time in the page's address shows the diary
+Given: the meal page is opened with a meal time name that does not exist (e.g. a link with a wrong or old name).
+Then: the diary shows instead; no error page, no crash.
+Not decided by any source: whether a short hint says why; until decided, no hint.
+
+#### M30 – The meal page shows loading, then the food list's load error, never a false empty meal
+Source: Review 2026-12-19, session decision, user may object; errors.md as cited under "Ladefehler sichtbar" (a failed load shows a load error, never a plausible empty value; the page shows the existing load error text of the page or card, as E2).
+| The day's entries …   | The meal page shows                                                                              |
+| --------------------- | ------------------------------------------------------------------------------------------------ |
+| are still loading     | a loading state                                                                                  |
+| failed to load        | the same load error the food list shows for a failed day, "Mahlzeiten konnten nicht geladen werden", with "Erneut versuchen" |
+| loaded                | M20                                                                                              |
+When: I tap "Erneut versuchen" and the load works.
+Then: the page shows the meal time as in M20.
+Not: "Gegessen" empty, macro tiles at 0 or a nutrition table of zeros while loading or after a failure.
+No criterion in this file fixes the food list's own load error yet; the text above is the one the food list shows today.
+
+#### M31 – The nutrition table sums incomplete values as the app's meal table does
+Sharpens M21. Source: Review 2026-12-19, session decision, user may object; features.md (the nutrition label of a meal made of several foods: "–" when a food lacks energy or a macro; another value that a food lacks adds up the foods that list it and shows as a minimum, "mind. 2 g").
+Given: the meal page of "Mittagessen" with "Putenbrust" (sugar 0,5 g, all values known) and a quick entry (kcal and macros only, no sugar, no salt).
+| Row              | Shows                                 |
+| ---------------- | ------------------------------------- |
+| Brennwert        | the exact sum                          |
+| Eiweiß, Kohlenhydrate, Fett | the exact sums              |
+| davon Zucker     | a minimum: "mind. " before the sum of the foods that list it (here 0,5 g, formatted as that table formats it), never as an exact value |
+| Salz             | "mind. …" in the same way              |
+Given: an entry that lacks energy or a macro.
+Then: that row shows "–", as the meal table does.
+And: with the switch on "Mit Geplantem" (M22) the planned entries count by the same rule.
+Not: a sum shown as exact when one entry lacks the value.
+
+#### M32 – Large text: the bar's number and "+N" stay readable
+Given: view "Balken"; system text size at the largest the app allows; a meal time "1.208 / 274" with a planned part "+200".
+Then: the number in the bar and "+N" show in full, not cut off and not running out of the bar; the bar grows in height or the text shrinks to fit (builder's choice).
+And: M11 still holds: the number crosses no border; "+N" is left out rather than cut (M10).
+Phone only: whether it still reads well.
+
+#### M33 – Screen reader: macro tiles and the view choice
+Given: a screen reader is on.
+| Element                                      | It reads                                                  |
+| -------------------------------------------- | --------------------------------------------------------- |
+| each macro tile on the meal page (M20)       | its name and its value, e.g. "Eiweiß, 50 g"               |
+| "Balken" and "Liste" in the view choice (M2) | a button with its name, and "ausgewählt" for the chosen one |
+| "Mit Bildern" and "Tabelle"                  | a button with its name, not available (disabled)          |
+The exact spoken words come from the platform; the tests check name, value, button role, selected and enabled states.
+
+#### M34 – The image row is at least 48 dp high
+Given: view "Balken", a meal time with entries.
+Then: the tap area of its image row (M14) is at least 48 dp high, the app's minimum tap target; the tap areas of heading and bar do not overlap it.
+
+#### M35 – A message on the meal page does not cover "Hinzufügen"
+Given: the meal page is open.
+When: I add a food there, or tick off a planned entry, and the app shows a snack bar or message.
+Then: "Hinzufügen" stays fully visible and can be tapped while the message shows.
+Phone only: if no test can place the message; then the phone test checks it.
+
 Open questions for the user (#1015, step 2):
 
 - **M-Q2** (M6, R9): Sollen auch in der Ansicht „Liste“ alle Tageszeiten
   immer dastehen, auch leere? Until answered, "Liste" stays as today (R9).
+- **M-Q5** (M10, M11): Was zeigt der Balken einer Tageszeit ohne kcal-Ziel?
+  Ein Ziel gibt es heute nur bei eingeschaltetem Tempo-Strich (aus als
+  Standard), nie an einem Pausentag oder bei einem Anteil von 0. Gebaut: der
+  Balken bleibt leer und zeigt nur die gegessene Zahl. Asked 2026-12-19,
+  answer pending.
 
 Answered questions:
 
