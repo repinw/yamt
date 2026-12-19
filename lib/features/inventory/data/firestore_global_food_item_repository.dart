@@ -1,19 +1,27 @@
 import 'dart:developer' show log;
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:yamt/core/utils/barcode_utils.dart';
 import 'package:yamt/core/utils/store_name_normalizer.dart';
+import 'package:yamt/features/inventory/data/global_catalog_created_by_field.dart';
 import 'package:yamt/features/inventory/data/global_food_item_repository_contract.dart';
-import 'package:yamt/features/inventory/data/global_food_item_store.dart';
+import 'package:yamt/features/inventory/data/global_food_item_update_data.dart';
+import 'package:yamt/features/inventory/data/read_documents_by_id.dart';
 import 'package:yamt/features/inventory/domain/global_food_item.dart';
+import 'package:yamt/features/inventory/domain/global_food_item_patch.dart';
 
 const String _repositoryLogName = 'FirestoreGlobalFoodItemRepository';
+const String _globalFoodItemsCollection = 'global_food_items';
 
 /// Defines firestore global food item repository.
 class FirestoreGlobalFoodItemRepository implements GlobalFoodItemRepository {
-  /// Creates an instance.
-  new({required this._store});
+  /// Creates an instance. Without [_firestore] nothing is found or saved.
+  new({required this._firestore, required this._currentUserId});
 
-  final GlobalFoodItemStore _store;
+  final FirebaseFirestore? _firestore;
+
+  /// The author of new items.
+  final String? _currentUserId;
   Future<void> _writeBarrier = Future<void>.value();
 
   @override
@@ -32,18 +40,20 @@ class FirestoreGlobalFoodItemRepository implements GlobalFoodItemRepository {
         normalizedBarcode.isNotEmpty ||
         (foodFingerprint?.trim().isNotEmpty ?? false) ||
         searchTokens.any((token) => token.trim().isNotEmpty);
-    if (!hasQuery) {
+    final firestore = _firestore;
+    if (!hasQuery || firestore == null) {
       return const <GlobalFoodItem>[];
     }
 
     try {
-      final documents = await _store.searchCandidates(
-        normalizedName: normalizedName,
-        normalizedStoreName: normalizedStoreName,
-        barcode: normalizedBarcode.isEmpty ? null : normalizedBarcode,
-        foodFingerprint: foodFingerprint,
-        searchTokens: searchTokens,
-        limit: limit,
+      final documents = await _queryCandidates(
+        firestore.collection(_globalFoodItemsCollection),
+        normalizedName: _trimmedOrNull(normalizedName),
+        normalizedStoreName: _trimmedOrNull(normalizedStoreName),
+        barcode: _trimmedOrNull(normalizedBarcode),
+        foodFingerprint: _trimmedOrNull(foodFingerprint),
+        searchTokens: _queryTokens(searchTokens),
+        limit: limit < 1 ? 1 : limit,
       );
       return _decodeDocuments(documents);
     } on Object catch (error, stackTrace) {
@@ -62,22 +72,113 @@ class FirestoreGlobalFoodItemRepository implements GlobalFoodItemRepository {
     if (items.isEmpty) {
       return Future<bool>.value(true);
     }
-    return _runExclusiveWrite(() {
+    return _runExclusiveWrite(() async {
       final documentsById = <String, Map<String, dynamic>>{
         for (final item in items) item.id: _normalizeItem(item).toJson(),
       };
-      return _store.upsertAll(documentsById: documentsById);
+      final firestore = _firestore;
+      if (firestore == null) {
+        return false;
+      }
+      try {
+        await _upsertDocuments(firestore, documentsById);
+        return true;
+      } on Object catch (error, stackTrace) {
+        log(
+          'Failed to upsert global food items.',
+          name: _repositoryLogName,
+          error: error,
+          stackTrace: stackTrace,
+        );
+        return false;
+      }
     });
   }
 
+  Future<Map<String, Map<String, dynamic>>> _queryCandidates(
+    CollectionReference<Map<String, dynamic>> collection, {
+    required String? normalizedName,
+    required String? normalizedStoreName,
+    required String? barcode,
+    required String? foodFingerprint,
+    required List<String> searchTokens,
+    required int limit,
+  }) {
+    final queries = <Future<QuerySnapshot<Map<String, dynamic>>>>[
+      if (normalizedName != null)
+        collection
+            .where('normalized_name', isEqualTo: normalizedName)
+            .limit(limit)
+            .get(),
+      if (normalizedStoreName != null)
+        collection
+            .where('normalized_store_name', isEqualTo: normalizedStoreName)
+            .limit(limit)
+            .get(),
+      if (barcode != null)
+        collection.where('barcode', isEqualTo: barcode).limit(limit).get(),
+      if (foodFingerprint != null)
+        collection
+            .where('food_fingerprint', isEqualTo: foodFingerprint)
+            .limit(limit)
+            .get(),
+      if (searchTokens.isNotEmpty)
+        collection
+            .where('search_tokens', arrayContainsAny: searchTokens)
+            .limit(limit)
+            .get(),
+    ];
+    return readDocumentsById(queries);
+  }
+
+  Future<void> _upsertDocuments(
+    FirebaseFirestore firestore,
+    Map<String, Map<String, dynamic>> documentsById,
+  ) async {
+    final collection = firestore.collection(_globalFoodItemsCollection);
+    for (final entry in documentsById.entries) {
+      await firestore.runTransaction((transaction) async {
+        final reference = collection.doc(entry.key);
+        final nextDocument = compactGlobalFoodItemMap(entry.value);
+        final snapshot = await transaction.get(reference);
+        if (!snapshot.exists) {
+          transaction.set(reference, <String, dynamic>{
+            ...nextDocument,
+            ...globalCatalogCreatedBy(_currentUserId),
+          });
+          return;
+        }
+
+        final currentData = snapshot.data() ?? const <String, dynamic>{};
+        final currentItem = GlobalFoodItem.fromJson(currentData);
+        final patchItem = GlobalFoodItem.fromJson(nextDocument);
+        final mergedItem = mergeGlobalFoodItemPatch(
+          currentItem: currentItem,
+          patchItem: patchItem,
+          updatedAt:
+              DateTime.tryParse(nextDocument['updated_at'] as String? ?? '') ??
+              patchItem.updatedAt,
+        );
+        transaction.update(
+          reference,
+          buildGlobalFoodItemUpdateData(
+            currentData: currentData,
+            mergedData: compactGlobalFoodItemMap(mergedItem.toJson()),
+          ),
+        );
+      });
+    }
+  }
+
   List<GlobalFoodItem> _decodeDocuments(
-    List<GlobalFoodItemDocument> documents,
+    Map<String, Map<String, dynamic>> dataById,
   ) {
     final items = <GlobalFoodItem>[];
-    for (var index = 0; index < documents.length; index++) {
-      final json = Map<String, dynamic>.from(documents[index].data);
+    var index = 0;
+    for (final entry in dataById.entries) {
+      final json = Map<String, dynamic>.from(entry.value);
       if ((json['id'] as String?)?.trim().isEmpty ?? true) {
-        json['id'] = documents[index].id;
+        json['id'] = entry.key;
       }
       try {
         items.add(_normalizeItem(GlobalFoodItem.fromJson(json)));
@@ -89,15 +190,16 @@ class FirestoreGlobalFoodItemRepository implements GlobalFoodItemRepository {
           stackTrace: stackTrace,
         );
       }
+      index++;
     }
     return items;
   }
 
   GlobalFoodItem _normalizeItem(GlobalFoodItem item) {
     final name = item.name.trim();
-    final brand = _normalizeOptionalText(item.brand);
-    final category = _normalizeOptionalText(item.category);
-    final storeName = _normalizeStoreName(item.storeName);
+    final brand = _trimmedOrNull(item.brand);
+    final category = _trimmedOrNull(item.category);
+    final storeName = _trimmedOrNull(normalizeStoreName(item.storeName));
     final normalizedName = normalizeGlobalFoodText(name);
     final normalizedBrand = normalizeGlobalFoodText(brand ?? '');
     final normalizedStoreName = normalizeGlobalFoodText(storeName ?? '');
@@ -121,7 +223,7 @@ class FirestoreGlobalFoodItemRepository implements GlobalFoodItemRepository {
     );
   }
 
-  String? _normalizeOptionalText(String? value) {
+  String? _trimmedOrNull(String? value) {
     final trimmed = value?.trim();
     if (trimmed == null || trimmed.isEmpty) {
       return null;
@@ -129,8 +231,21 @@ class FirestoreGlobalFoodItemRepository implements GlobalFoodItemRepository {
     return trimmed;
   }
 
-  String? _normalizeStoreName(String? value) {
-    return _normalizeOptionalText(normalizeStoreName(value));
+  List<String> _queryTokens(List<String> tokens) {
+    final normalized = <String>{};
+    for (final token in tokens) {
+      final trimmed = _trimmedOrNull(token);
+      if (trimmed == null ||
+          trimmed.length < 2 ||
+          RegExp(r'^\d+$').hasMatch(trimmed)) {
+        continue;
+      }
+      normalized.add(trimmed);
+      if (normalized.length == 10) {
+        break;
+      }
+    }
+    return normalized.toList(growable: false);
   }
 
   Future<T> _runExclusiveWrite<T>(Future<T> Function() operation) {

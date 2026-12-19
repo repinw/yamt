@@ -1,4 +1,28 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:yamt/features/inventory/domain/global_food_receipt_alias.dart';
+
+const String _globalFoodReceiptAliasesCollection =
+    'global_food_item_receipt_aliases';
+const String _usersCollection = 'users';
+const String _aliasVotesCollection = 'global_food_item_receipt_alias_votes';
+
+/// The shared receipt aliases.
+CollectionReference<Map<String, dynamic>> receiptAliasCollection(
+  FirebaseFirestore firestore,
+) {
+  return firestore.collection(_globalFoodReceiptAliasesCollection);
+}
+
+/// The aliases that [userId] saved, one vote per alias.
+CollectionReference<Map<String, dynamic>> receiptAliasVoteCollection(
+  FirebaseFirestore firestore,
+  String userId,
+) {
+  return firestore
+      .collection(_usersCollection)
+      .doc(userId)
+      .collection(_aliasVotesCollection);
+}
 
 /// Aliases saved in one Firestore transaction. Each alias also writes the
 /// user's vote: 2 reads and 2 writes per alias.

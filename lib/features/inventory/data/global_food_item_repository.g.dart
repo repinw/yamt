@@ -59,4 +59,4 @@ final class GlobalFoodItemRepositoryProvider
 }
 
 String _$globalFoodItemRepositoryHash() =>
-    r'aaf98359b98cd7966bcbcbd6d7b9cb0fb9d4b281';
+    r'c190196275617d079b34e9dc689c4a74a95477bc';
