@@ -31,7 +31,10 @@ import 'package:yamt/features/diary/presentation/widgets/'
 import 'package:yamt/features/diary/presentation/widgets/'
     'diary_dashboard/diary_dashboard_keys.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meals_section_keys.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_steps_card/diary_steps_card.dart';
+import 'package:yamt/features/health/application/health_steps_controller.dart';
 import 'package:yamt/features/health/data/health_connection_service_provider.dart';
+import 'package:yamt/features/health/data/health_steps_service_provider.dart';
 import 'package:yamt/features/health/data/health_weight_service_provider.dart';
 import 'package:yamt/features/health/data/manual_health_weight_repository_provider.dart';
 import 'package:yamt/features/health/domain/health_connection_models.dart';
@@ -41,6 +44,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 import '../../test/features/calories/support/fake_calories_repositories.dart';
 import '../../test/features/calories/support/fake_planned_entry_repository.dart';
 import '../../test/helpers/auth_user_data_key_session.dart';
+import '../../test/helpers/fake_health_steps_service.dart';
 import '../../test/helpers/memory_app_preferences.dart';
 
 class _MockFirebaseAuth extends Mock implements FirebaseAuth;
@@ -115,8 +119,16 @@ GoRoute _placeholder(String path) {
         FakeBurnWeekRunStateRepository(),
       ),
       healthConnectionServiceProvider.overrideWithValue(
-        FakeHealthConnectionService(const HealthConnectionStatus.unsupported()),
+        FakeHealthConnectionService(
+          const HealthConnectionStatus(
+            platform: HealthPlatform.android,
+            healthConnectAvailability: HealthConnectAvailability.available,
+            permissionState: HealthPermissionState.granted,
+            historyAccess: HealthHistoryAccess.granted,
+          ),
+        ),
       ),
+      healthStepsServiceProvider.overrideWithValue(FakeHealthStepsService()),
       healthWeightServiceProvider.overrideWithValue(
         FakeHealthWeightService(const []),
       ),
@@ -177,6 +189,8 @@ Future<ProviderContainer> _pumpDiary(
   final log = FakeCalorieLogRepository(initialEntries: [...entries]);
   addTearDown(settings.dispose);
   addTearDown(log.dispose);
+  // Steps are on, with data, so that the steps card has something to show.
+  await healthStepsPreference.set(preferences, on: true);
   final (app, container) = _buildApp(preferences, settings, log);
   await tester.pumpWidget(app);
   await tester.pumpAndSettle();
@@ -198,7 +212,8 @@ Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
 }
 
 /// Shows every tile but those of [except] and draws each in every size and
-/// mode.
+/// mode. Steps are on with data (see [_pumpDiary]), so the steps card draws
+/// too.
 Future<void> _drawEveryTile(
   WidgetTester tester,
   ProviderContainer container, {
@@ -223,6 +238,9 @@ Future<void> _drawEveryTile(
         await layout.setMode(spec.id, mode);
         await tester.pumpAndSettle();
         expect(_tile(spec.id), findsOneWidget, reason: spec.id);
+        if (spec.id == DiaryTileIds.steps) {
+          expect(find.byKey(DiaryStepsCard.cardKey), findsOneWidget);
+        }
         expect(
           tester.takeException(),
           isNull,
@@ -268,6 +286,9 @@ void main() {
     }
     expect(_tile(DiaryTileIds.kcal), findsNothing);
 
+    // The weight tile lies below the week, steps and food tiles (D2).
+    await tester.ensureVisible(_tile(DiaryTileIds.weight));
+    await tester.pumpAndSettle();
     await tester.longPress(_tile(DiaryTileIds.weight));
     await tester.pumpAndSettle();
     expect(find.byKey(DiaryDashboardKeys.done), findsOneWidget);
@@ -340,8 +361,14 @@ void main() {
   ) async {
     final container = await _pumpDiary(tester, MemoryAppPreferences());
 
-    // T1: before any change the page shows only the budget card.
-    expect(_shown(container), [DiaryTileIds.budget]);
+    // D2 (changes T1): before any change the page shows the budget, week,
+    // steps and food tiles, and not the weight and meals tiles.
+    expect(_shown(container), [
+      DiaryTileIds.budget,
+      DiaryTileIds.week,
+      DiaryTileIds.steps,
+      DiaryTileIds.entries,
+    ]);
     expect(_tile(DiaryTileIds.weight), findsNothing);
     expect(_tile(DiaryTileIds.meals), findsNothing);
 

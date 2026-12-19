@@ -1,5 +1,6 @@
 // The mode of the week balance (#911), picked where the user picks it: in
-// the menu of the diary's week card, which a long press opens, and in the
+// the settings of the diary's week tile (a long press starts edit mode, the
+// tile menu holds "Einstellungen", D4 and D27), and in the
 // settings row. Widgets are found by key.
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,6 +18,7 @@ import 'package:yamt/features/calories/domain/calorie_goal_settings.dart';
 import 'package:yamt/features/calories/domain/week_balance_mode.dart';
 import 'package:yamt/features/calories/presentation/widgets/calories_page_keys.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_card_keys.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_keys.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_week_card/diary_week_card_keys.dart';
 import 'package:yamt/features/health/data/'
     'health_connection_service_provider.dart';
@@ -27,7 +29,6 @@ import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../test/features/calories/support/fake_calories_repositories.dart';
 import '../../test/features/diary/acceptance/acceptance_harness.dart' as diary;
-import '../../test/helpers/long_press_test_utils.dart';
 import '../../test/helpers/memory_app_preferences.dart';
 
 Finder _option(WeekBalanceMode mode, {Finder? within}) {
@@ -53,7 +54,11 @@ String _budgetKcal(WidgetTester tester) =>
     diary.textUnder(tester, find.byKey(DiaryBudgetCardKeys.kcalValue));
 
 Future<void> _openWeekCardMenu(WidgetTester tester) async {
-  await longPressOpeningRoute(tester, find.byKey(DiaryWeekCardKeys.card));
+  // D4: the hold starts edit mode and opens the tile menu; D27: its
+  // "Einstellungen" opens the modes.
+  await tester.longPress(find.byKey(DiaryWeekCardKeys.card));
+  await diary.settle(tester);
+  await tester.tap(find.byKey(DiaryTileEditKeys.menuSettings));
   await diary.settle(tester);
   expect(find.byKey(WeekBalanceModeKeys.menu), findsOneWidget);
 }
@@ -62,6 +67,18 @@ Future<void> _pickInMenu(WidgetTester tester, WeekBalanceMode mode) async {
   final option = _option(mode, within: find.byKey(WeekBalanceModeKeys.menu));
   await tester.ensureVisible(option);
   await tester.tap(option);
+  await diary.settle(tester);
+}
+
+/// Picks [mode] in the sheet of the week tile (the sheet closes, K3) and
+/// leaves edit mode with "Fertig".
+Future<void> _pickInTileSettings(
+  WidgetTester tester,
+  WeekBalanceMode mode,
+) async {
+  await _pickInMenu(tester, mode);
+  expect(find.byKey(WeekBalanceModeKeys.menu), findsNothing);
+  await tester.tap(find.byKey(DiaryDashboardKeys.done));
   await diary.settle(tester);
 }
 
@@ -117,8 +134,10 @@ FakeCalorieSettingsRepository _settingsRepository() {
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('holding the week card opens its menu; a pick stores the mode, '
-      'closes the menu and moves the budget', (tester) async {
+  testWidgets('holding the week tile and tapping "Einstellungen" opens the '
+      'modes; a pick stores the mode, closes the sheet and moves the budget', (
+    tester,
+  ) async {
     // Thursday of a run from Monday: Mo 2.200, Tu 1.900, We 3.000.
     final harness = diary.DiaryAcceptanceHarness(
       now: diary.morningOf(diary.runDay(3)),
@@ -133,9 +152,7 @@ void main() {
 
     await _openWeekCardMenu(tester);
     expect(_selected(within: find.byKey(WeekBalanceModeKeys.menu)), isNotNull);
-    await _pickInMenu(tester, WeekBalanceMode.carryover);
-
-    expect(find.byKey(WeekBalanceModeKeys.menu), findsNothing);
+    await _pickInTileSettings(tester, WeekBalanceMode.carryover);
     expect(
       (await harness.settings.readSettings()).weekBalanceMode,
       WeekBalanceMode.carryover,
@@ -147,9 +164,7 @@ void main() {
       _selected(within: find.byKey(WeekBalanceModeKeys.menu)),
       WeekBalanceMode.carryover,
     );
-    await _pickInMenu(tester, WeekBalanceMode.show);
-
-    expect(find.byKey(WeekBalanceModeKeys.menu), findsNothing);
+    await _pickInTileSettings(tester, WeekBalanceMode.show);
     expect(
       (await harness.settings.readSettings()).weekBalanceMode,
       WeekBalanceMode.show,
@@ -231,7 +246,7 @@ void main() {
     );
     await harness.pumpDiary(tester);
     await _openWeekCardMenu(tester);
-    await _pickInMenu(tester, WeekBalanceMode.carryover);
+    await _pickInTileSettings(tester, WeekBalanceMode.carryover);
 
     expect(find.byKey(DiaryWeekCardKeys.day(6)), findsOneWidget);
     expect(_budgetKcal(tester), '2.000');

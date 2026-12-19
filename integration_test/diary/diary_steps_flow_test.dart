@@ -19,6 +19,7 @@ import 'package:yamt/features/calories/data/planned_entry_repository.dart';
 import 'package:yamt/features/calories/domain/calorie_calculator_profile.dart';
 import 'package:yamt/features/calories/domain/calorie_goal_settings.dart';
 import 'package:yamt/features/diary/presentation/diary_page.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_keys.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_steps_card/diary_steps_card.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_steps_card/diary_steps_card_menu.dart';
 import 'package:yamt/features/health/data/health_connection_service_provider.dart';
@@ -161,7 +162,7 @@ void _useTallView(WidgetTester tester) {
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('the diary shows the steps and the card menu sets a goal', (
+  testWidgets('the diary shows the steps and the tile settings set a goal', (
     tester,
   ) async {
     final settings = FakeCalorieSettingsRepository(
@@ -208,13 +209,20 @@ void main() {
     ];
     expect(fills, [11, 22, 5.5, 0, 0, 0, 0]);
 
-    // A tap opens the card's menu; a usual goal shows on the card with its
+    // D5: a tap opens nothing. The hold starts edit mode and opens the tile
+    // menu (D4), whose "Einstellungen" open the steps settings (D27); a usual
+    // goal shows on the card with its
     // line, and "no goal" takes both away again.
     String cardText() => tester
         .widget<Text>(find.byKey(DiaryStepsCard.valueKey))
         .textSpan!
         .toPlainText();
     await tester.tap(find.byKey(DiaryStepsCard.cardKey));
+    await tester.pumpAndSettle();
+    expect(find.byKey(DiaryStepsCardMenu.menuKey), findsNothing);
+    await tester.longPress(find.byKey(DiaryStepsCard.cardKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(DiaryTileEditKeys.menuSettings));
     await tester.pumpAndSettle();
     expect(find.byKey(DiaryStepsCardMenu.menuKey), findsOneWidget);
 
