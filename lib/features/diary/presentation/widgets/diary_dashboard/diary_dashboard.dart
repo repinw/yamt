@@ -223,7 +223,7 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: AppDashboard.gap,
                 children: [
-                  if (!editing && layout.tiles.isEmpty)
+                  if (!editing && blocks.isEmpty)
                     DiaryDashboardEditButton(
                       onPressed: () {
                         ref
