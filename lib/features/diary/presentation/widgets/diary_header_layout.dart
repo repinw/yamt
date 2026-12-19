@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/widgets/measure_only.dart';
 
 /// Lays out the diary header: the leading tools, the trailing tools and the
 /// day with its arrows.
@@ -27,7 +28,7 @@ class DiaryHeaderLayout extends MultiChildRenderObjectWidget {
            trailing,
            day,
            for (final reference in references)
-             _MeasureOnly(child: ExcludeFocus(child: reference)),
+             MeasureOnly(child: ExcludeFocus(child: reference)),
          ],
        );
 
@@ -42,36 +43,6 @@ class DiaryHeaderLayout extends MultiChildRenderObjectWidget {
   void updateRenderObject(BuildContext context, RenderBox renderObject) {
     (renderObject as _RenderDiaryHeader).dayWidth = dayWidth;
   }
-}
-
-/// A child that takes part in the layout but is never painted, hit-tested,
-/// read by accessibility, or found by widget tests.
-class _MeasureOnly extends SingleChildRenderObjectWidget {
-  const new({required super.child});
-
-  @override
-  SingleChildRenderObjectElement createElement() => _MeasureOnlyElement(this);
-
-  @override
-  RenderBox createRenderObject(BuildContext context) => _RenderMeasureOnly();
-}
-
-class _MeasureOnlyElement extends SingleChildRenderObjectElement {
-  new(_MeasureOnly super.widget);
-
-  @override
-  void debugVisitOnstageChildren(ElementVisitor visitor) {}
-}
-
-class _RenderMeasureOnly extends RenderProxyBox {
-  @override
-  void paint(PaintingContext context, Offset offset) {}
-
-  @override
-  bool hitTest(BoxHitTestResult result, {required Offset position}) => false;
-
-  @override
-  void visitChildrenForSemantics(RenderObjectVisitor visitor) {}
 }
 
 typedef _Measure = Size Function(RenderBox child, BoxConstraints constraints);
