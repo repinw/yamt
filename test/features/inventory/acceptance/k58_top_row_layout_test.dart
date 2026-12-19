@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/domain/meal_type.dart';
@@ -74,8 +73,6 @@ void main() {
 
       final pill = tester.getRect(whenPill);
       final plan = tester.getRect(planPart);
-      // ignore: avoid_print
-      print('MEASURED width=$width pill=$pill plan=$plan');
       expect(
         plan.top,
         lessThan(pill.bottom - 0.5),
