@@ -297,7 +297,7 @@ String? normalizeGlobalFoodReceiptAliasStoreName(String? rawValue) {
   if (safeStoreName == null || safeStoreName == 'Unknown') {
     return null;
   }
-  final normalized = normalizeGlobalFoodReceiptAliasText(safeStoreName);
+  final normalized = normalizeGlobalFoodText(safeStoreName);
   if (normalized.isEmpty) {
     return null;
   }
@@ -310,28 +310,11 @@ String? normalizeGlobalFoodReceiptObservedName(String? rawValue) {
   if (trimmed == null || trimmed.isEmpty) {
     return null;
   }
-  final normalized = normalizeGlobalFoodReceiptAliasText(trimmed);
+  final normalized = normalizeGlobalFoodText(trimmed);
   if (normalized.isEmpty) {
     return null;
   }
   return normalized;
-}
-
-/// Normalize global food receipt alias text.
-String normalizeGlobalFoodReceiptAliasText(String rawValue) {
-  final lower = rawValue.trim().toLowerCase();
-  if (lower.isEmpty) {
-    return '';
-  }
-
-  return lower
-      .replaceAll('ß', 'ss')
-      .replaceAll('ä', 'ae')
-      .replaceAll('ö', 'oe')
-      .replaceAll('ü', 'ue')
-      .replaceAll(RegExp('[^a-z0-9]+'), ' ')
-      .replaceAll(RegExp(r'\s+'), ' ')
-      .trim();
 }
 
 /// Compact global food receipt alias text.
@@ -362,7 +345,7 @@ bool isReceiptAliasNoise(String token) {
 
 /// Build global food receipt alias search tokens.
 List<String> buildGlobalFoodReceiptAliasSearchTokens(String rawValue) {
-  final normalized = normalizeGlobalFoodReceiptAliasText(rawValue);
+  final normalized = normalizeGlobalFoodText(rawValue);
   if (normalized.isEmpty) {
     return const <String>[];
   }
