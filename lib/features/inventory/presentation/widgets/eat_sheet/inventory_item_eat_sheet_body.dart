@@ -187,6 +187,7 @@ class _InventoryItemEatSheetBodyState
         ? _fields.pieceWeight
         : _fields.inventoryAmount;
     final plansOnly = widget.plansOnly && !state.isPastDay;
+    final offersPlan = _canPlan && !widget.plansOnly;
 
     return EatPageScaffold(
       whenControl: EatWhenMenu(
@@ -203,7 +204,9 @@ class _InventoryItemEatSheetBodyState
       confirmButtonKey: _confirmKey,
       onConfirm: () => _submit(widget.confirmIntent, asPlan: plansOnly),
       // On a later day the confirm button plans already.
-      onPlan: _canPlan && !widget.plansOnly && !state.isPlan ? _plan : null,
+      onPlan: offersPlan && !state.isPlan ? _plan : null,
+      // Its place stays unseen, so the top row keeps its height.
+      planHidden: offersPlan && state.isPlan,
       onPlanDays: widget.offersPlanDays ? _planDays : null,
       onStore: widget.onStore,
       onDelete: widget.onRemove,

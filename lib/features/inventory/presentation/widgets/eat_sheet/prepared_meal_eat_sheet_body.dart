@@ -115,6 +115,9 @@ class _PreparedMealEatSheetBodyState
         meal.allows(PreparedMealAction.plan) &&
         widget.meal.isInPot == meal.isInPot;
     final canEat = !isInPot && meal.allows(PreparedMealAction.eat);
+    final onPlan = canPlan && !state.isPotTooLight && !state.isPlan
+        ? _plan
+        : null;
     final nutrition = state.nutrition;
     // A nutrient that only some ingredients list is a minimum.
     final facts = nutrition == null
@@ -150,11 +153,11 @@ class _PreparedMealEatSheetBodyState
           ? _submit
           : null,
       // On a later day the confirm button plans already.
-      onPlan: canPlan && !state.isPotTooLight && !state.isPlan ? _plan : null,
+      onPlan: onPlan,
       onPlanDays: _planDays,
-      // A pot too light hides Plan; its place stays so the top row keeps its
-      // height.
-      planHidden: canPlan && state.isPotTooLight && !state.isPlan,
+      // A pot too light or a later day hides Plan; its place stays so the top
+      // row keeps its height.
+      planHidden: canPlan && onPlan == null,
       cancelButtonKey: const Key('prepared_meal_eat_cancel_button'),
       children: [
         EatPageHeader(
