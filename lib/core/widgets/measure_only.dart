@@ -2,10 +2,11 @@ import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A child that takes part in the layout but is never painted, hit-tested,
-/// read by accessibility, or found by widget tests.
+/// read by accessibility, focused, or found by widget tests.
 class MeasureOnly extends SingleChildRenderObjectWidget {
   /// Creates a child that is only measured.
-  const new({required super.child, super.key});
+  new({required Widget child, super.key})
+    : super(child: ExcludeFocus(child: child));
 
   @override
   SingleChildRenderObjectElement createElement() => _MeasureOnlyElement(this);

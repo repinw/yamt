@@ -27,8 +27,7 @@ class DiaryHeaderLayout extends MultiChildRenderObjectWidget {
            leading,
            trailing,
            day,
-           for (final reference in references)
-             MeasureOnly(child: ExcludeFocus(child: reference)),
+           for (final reference in references) MeasureOnly(child: reference),
          ],
        );
 
