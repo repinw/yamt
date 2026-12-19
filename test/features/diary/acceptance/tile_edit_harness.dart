@@ -435,7 +435,11 @@ Rect dashboardRect(WidgetTester tester) =>
 extension HomeShellDiary on DiaryAcceptanceHarness {
   /// Opens the home shell on the diary, in German. With [signedIn] the
   /// auth service knows the user, which the quick entry needs to save.
-  Future<void> pumpHome(WidgetTester tester, {bool signedIn = false}) async {
+  Future<void> pumpHome(
+    WidgetTester tester, {
+    bool signedIn = false,
+    String location = AppRoutes.homeDiary,
+  }) async {
     tester.view
       ..physicalSize = const Size(1400, 4000)
       ..devicePixelRatio = 2.5;
@@ -446,7 +450,7 @@ extension HomeShellDiary on DiaryAcceptanceHarness {
         .thenReturn(signedIn ? _SignedInUser() : null);
     final routeObserver = RouteObserver<ModalRoute<void>>();
     final router = GoRouter(
-      initialLocation: AppRoutes.homeDiary,
+      initialLocation: location,
       observers: [routeObserver],
       routes: [buildHomeShellRoute()],
     );

@@ -10,6 +10,7 @@ import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
+import 'package:yamt/core/router/home_shell_routes.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/auth/data/user_data_key_session.dart';
 import 'package:yamt/features/calories/application/burn_week_live_sync_provider.dart';
@@ -21,7 +22,6 @@ import 'package:yamt/features/calories/domain/calorie_calculator_profile.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/domain/calorie_goal_settings.dart';
 import 'package:yamt/features/diary/presentation/diary_meal_page.dart';
-import 'package:yamt/features/diary/presentation/diary_page.dart';
 import 'package:yamt/features/diary/presentation/models/diary_budget_card_data.dart'
     show DiaryBudgetMacroKind;
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_bar_keys.dart';
@@ -30,7 +30,6 @@ import 'package:yamt/features/health/data/health_connection_service_provider.dar
 import 'package:yamt/features/health/data/health_weight_service_provider.dart';
 import 'package:yamt/features/health/data/manual_health_weight_repository_provider.dart';
 import 'package:yamt/features/health/domain/health_connection_models.dart';
-import 'package:yamt/features/home/home_page.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../test/features/calories/support/fake_calories_repositories.dart';
@@ -44,13 +43,6 @@ class _MockUser extends Mock implements User;
 
 final _now = DateTime(2026, 10, 31, 12, 30);
 final _today = DateTime(2026, 10, 31);
-
-GoRoute _placeholder(String path) {
-  return GoRoute(
-    path: path,
-    builder: (context, state) => const Scaffold(body: SizedBox.expand()),
-  );
-}
 
 CalorieEntry _food(String id, String name, MealType meal, {int hour = 12}) =>
     CalorieEntry.create(
@@ -80,40 +72,10 @@ CalorieEntry _food(String id, String name, MealType meal, {int hour = 12}) =>
   when(() => user.uid).thenReturn('user-1');
   final auth = _MockFirebaseAuth();
   when(() => auth.currentUser).thenReturn(user);
+  // The real routes of the home shell, so a break in them shows here.
   final router = GoRouter(
     initialLocation: AppRoutes.homeDiary,
-    routes: [
-      StatefulShellRoute.indexedStack(
-        builder: (context, state, navigationShell) =>
-            HomePage(navigationShell: navigationShell),
-        branches: [
-          StatefulShellBranch(routes: [_placeholder(AppRoutes.homeInventory)]),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: AppRoutes.homeDiary,
-                builder: (context, state) =>
-                    const DiaryPage(includeHomeShellChrome: true),
-                routes: [
-                  GoRoute(
-                    path: AppRoutes.homeDiaryMealSegment,
-                    builder: (context, state) => DiaryMealPage(
-                      meal: MealType.values.byName(
-                        state.pathParameters[AppRoutes.homeDiaryMealParam]!,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [_placeholder(AppRoutes.homeInventoryTemplates)],
-          ),
-          StatefulShellBranch(routes: [_placeholder(AppRoutes.homeProgress)]),
-        ],
-      ),
-    ],
+    routes: [buildHomeShellRoute()],
   );
   addTearDown(router.dispose);
 
@@ -204,6 +166,7 @@ void main() {
 
     await _tapVisible(tester, heading);
 
+    expect(find.byType(DiaryMealPage), findsOneWidget);
     expect(find.byKey(DiaryMealPageKeys.page), findsOneWidget);
     expect(find.byKey(DiaryMealPageKeys.title), findsOneWidget);
     expect(find.byKey(DiaryMealPageKeys.eatenHeading), findsOneWidget);
@@ -214,11 +177,18 @@ void main() {
       findsOneWidget,
     );
 
-    // The switch counts the planned food in or out of the table.
+    // The switch counts the planned food in or out of the table, and marks
+    // the side that is picked.
+    Finder picked(Key side) => find.descendant(
+      of: find.byKey(side),
+      matching: find.byKey(DiaryMealPageKeys.switchSelected),
+    );
     await _tapVisible(tester, find.byKey(DiaryMealPageKeys.switchEaten));
-    expect(find.byKey(DiaryMealPageKeys.switchSelected), findsOneWidget);
+    expect(picked(DiaryMealPageKeys.switchEaten), findsOneWidget);
+    expect(picked(DiaryMealPageKeys.switchWithPlanned), findsNothing);
     await _tapVisible(tester, find.byKey(DiaryMealPageKeys.switchWithPlanned));
-    expect(find.byKey(DiaryMealPageKeys.switchSelected), findsOneWidget);
+    expect(picked(DiaryMealPageKeys.switchWithPlanned), findsOneWidget);
+    expect(picked(DiaryMealPageKeys.switchEaten), findsNothing);
 
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
@@ -238,6 +208,7 @@ void main() {
       find.byKey(DiaryMealBarKeys.bar(MealType.dinner)),
     );
 
+    expect(find.byType(DiaryMealPage), findsOneWidget);
     expect(find.byKey(DiaryMealPageKeys.page), findsOneWidget);
     expect(find.byKey(DiaryMealPageKeys.eatenHeading), findsNothing);
     expect(find.byKey(DiaryMealPageKeys.plannedHeading), findsNothing);
