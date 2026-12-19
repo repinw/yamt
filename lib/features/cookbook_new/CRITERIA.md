@@ -572,8 +572,11 @@ Bis zur Antwort bleibt das heutige Verhalten.
 
 ## Names and dates show whole (look, #323, #1063)
 
-### B7 (Look) – Recipe cards and Vorlage tiles show their whole name
-B7 (Look): A recipe card and a Vorlage tile show the name of the recipe in full, wrapping at word boundaries over as many lines as it needs, with no "…"; the macro line under it ("120 kcal · E 3 · K 12 · F 4") breaks only between its groups ("120 kcal", "E 3", "K 12", "F 4" each stay whole). Source: User 2026-12-17, "A: ganz zeigen" (phone test #323, finding: card names cut, "· K" at the end of a line).
+### B7 (Look) – Recipe cards show their whole name
+B7 (Look): A recipe card shows the name of the recipe in full, wrapping at word boundaries over as many lines as it needs, with no "…". The macro line under a recipe card or a Vorlage tile ("120 kcal · E 3 · K 12 · F 4") breaks only between its groups ("120 kcal", "E 3", "K 12", "F 4" each stay whole). Source: User 2026-12-17, "A: ganz zeigen" (phone test #323, finding: card names cut, "· K" at the end of a line). Changed 2026-12-19: the Vorlage tiles in the row "Ohne Rezept" no longer show their whole name, see B9 (User 2026-12-19, "Max. 3 Zeilen").
 
 ### B8 (Look) – A card in "Läuft" shows its whole name and keeps its date whole
 B8 (Look): A card in "Läuft" shows the name of the meal in full, wrapping at word boundaries over as many lines as it needs, with no "…"; the line under the status ("du · seit 24. Nov.") is cut by no "…", and its date never splits across two lines. Source: User 2026-12-17, "A: ganz zeigen" (phone test #323, finding: the Läuft card cuts the recipe name).
+
+### B9 (Look) – A Vorlage tile in "Ohne Rezept" shows at most 3 lines of its name
+B9 (Look): In the horizontal row "Ohne Rezept" the name of a Vorlage tile wraps at word boundaries over at most 3 lines; a longer name ends with "…" on the third line, so one long name does not make the whole row tall. Example: "Haferflocken mit Skyr, Blaubeeren, Walnüssen und einem Löffel Honig" shows its first 3 lines and ends with "…". A name that fits in 1 to 3 lines shows whole, with no "…". Only this row: recipe cards in the grid keep the whole name (B7), and the macro line under the tile still breaks only between its groups (B7). Source: User 2026-12-19, "Max. 3 Zeilen" (phone test 2026-12-19: a long Vorlage name made the row very tall).

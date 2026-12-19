@@ -1063,3 +1063,8 @@ Source: User 2026-12-17, "A: ganz zeigen".
 ### K55 (Look): An amount with its unit in the Verlauf never breaks
 In the Verlauf (inventory history) the amount and its unit, such as "500 g", stay on one line: no break between the number and the unit, at any text size (also 1.3 and 2.0).
 Source: User 2026-12-17, "A: ganz zeigen" (phone test #1062: at text size 1.3 "500 / g" broke).
+
+### K56 (Look): The package size "von …" stands at the same place in every Vorrat row
+In a Vorrat list row the package size, such as "von 800 g", always stands right-aligned directly under the amount, in every row and at any text size (also 1.3 and 2.0). When the info line "Marke · 363 kcal/100 g" and the package size do not fit side by side, the info line wraps (as in K53: the brand gives way, the kcal stays whole), and the package size stays on the right under the amount. "von 800 g" itself never splits.
+Must not: the package size moves to its own line on the left, under the info line.
+Source: phone test 2026-12-19 (with a long info line or large text "von 800 g" moved to its own line on the left; the tester persona could not find the package size at a fixed place); User 2026-12-17, "A: ganz zeigen" (number and unit never split).
