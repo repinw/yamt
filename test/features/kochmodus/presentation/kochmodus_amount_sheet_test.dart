@@ -8,6 +8,7 @@ import 'package:yamt/features/recipes/application/template_ingredient_parser.dar
 import 'package:yamt/features/recipes/domain/cook_run_line.dart';
 import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
 
+import '../../../helpers/look_text_checks.dart';
 import '../../recipes/cook_run_fixtures.dart';
 import '../kochmodus_fixtures.dart';
 import 'kochmodus_sheet_pump.dart';
@@ -469,7 +470,7 @@ void main() {
       final l10n = sheetL10n(tester);
 
       expect(
-        find.text(l10n.kochmodusAmountPresetAvailable('500 g')),
+        paragraphOf(l10n.kochmodusAmountPresetAvailable('500 g')),
         findsOneWidget,
       );
       // The line already has the recipe amount, so "Rezept" would change
@@ -574,11 +575,13 @@ void main() {
       final l10n = sheetL10n(tester);
 
       expect(
-        find.text(l10n.kochmodusAmountPresetRecipe('${line.parsed!.amount} g')),
+        paragraphOf(
+          l10n.kochmodusAmountPresetRecipe('${line.parsed!.amount} g'),
+        ),
         findsOneWidget,
       );
       expect(
-        find.text(l10n.kochmodusAmountPresetAvailable('500 g')),
+        paragraphOf(l10n.kochmodusAmountPresetAvailable('500 g')),
         findsOneWidget,
       );
     });
