@@ -219,6 +219,14 @@ Exception: the functional gradients (colour wheel, colour sliders, scanner
 beam) and the holo budget card keep their gradient. The guard lists them as
 a fixed exception, not as baseline entries (user, 2026-12-05: "ja das sind
 ausnahmen").
+Exception (changed 2026-12-19): the baseline of the rule
+`look-name-ellipsis` may hold in-scope files. That rule came after the plan
+(orchestrator 2026-12-17 on #1062, user decision 2026-12-17 "A: ganz
+zeigen") and counts the cut-off texts that already exist; its counts only
+go down, and a count goes up only with the user's yes noted beside it
+(guard, `architecture/widgets-and-ui.md`, section "Look"; user 2026-12-19
+"Max. 3 Zeilen" for the Vorlage name in the cookbook row "Ohne Rezept").
+Every other `look-*` rule stays empty for in-scope files.
 
 ### M2 – No emoji, sparkle, glow or gradient in scope
 Source: plan, phase 4; guard `look-emoji`, `look-glow-gradient`.
