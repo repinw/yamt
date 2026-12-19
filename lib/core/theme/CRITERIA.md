@@ -195,6 +195,18 @@ Source: user decision 2026-12-17, "A: ganz zeigen" (phone test #323, finding:
 Rule: the macro line wraps only between its " · " groups. Each of "120 kcal",
 "≈ 120 kcal", "E 3", "K 12" and "F 4" stays whole on one line.
 Must not happen: "120 / kcal", "K / 12", or "· K" at the end of a line.
+Changed 2026-12-19 (phone test 2026-12-19: on recipe cards a line ended with
+a lone "·", "≈ 560 kcal · E 33,5 ·" / "K 83 · F 8,7", and at text size 2.0 a
+line started with "· E 27,9 ·"): no line starts or ends with the separator
+"·". Where the line wraps between two groups, the separator at that break
+does not show.
+| Line fits in      | Shows                                     |
+| ----------------- | ----------------------------------------- |
+| one line          | "≈ 560 kcal · E 33,5 · K 83 · F 8,7"       |
+| two lines         | "≈ 560 kcal · E 33,5" / "K 83 · F 8,7"     |
+| four lines (2.0)  | "≈ 560 kcal" / "E 27,9" / "K 83" / "F 8,7" |
+Must not happen: "E 33,5 ·" at the end of a line, "· E 27,9" at the start
+of a line, or a line holding only "·".
 
 ## Moving the areas
 

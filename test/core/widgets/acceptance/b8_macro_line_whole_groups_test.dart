@@ -51,7 +51,73 @@ Future<void> _pump(
   );
 }
 
+/// The lines of [paragraph] as they show, each trimmed.
+List<String> _shownLines(WidgetTester tester, Finder paragraph) {
+  final render = tester.renderObject<RenderParagraph>(paragraph);
+  final text = render.text.toPlainText();
+  final lines = <int, StringBuffer>{};
+  for (var i = 0; i < text.length; i++) {
+    final boxes = render.getBoxesForSelection(
+      TextSelection(baseOffset: i, extentOffset: i + 1),
+    );
+    if (boxes.isEmpty) continue;
+    lines.putIfAbsent(boxes.first.top.round(), StringBuffer.new).write(text[i]);
+  }
+  final tops = lines.keys.toList()..sort();
+  return [for (final top in tops) plainWords(lines[top].toString()).trim()];
+}
+
 void main() {
+  // The change of 2026-12-19 (phone test): no line starts or ends with the
+  // separator "·"; where the line wraps between two groups, the separator at
+  // that break does not show.
+  for (final scale in [1.0, 1.3, 2.0]) {
+    for (final kcalText in [null, '≈ 560 kcal']) {
+      testWidgets('B8: no line starts or ends with "·" with '
+          '"${kcalText ?? '120 kcal'}" at text scale $scale', (tester) async {
+        var wrapped = false;
+        for (var width = 60.0; width <= 560; width += 5) {
+          await _pump(tester, width: width, scale: scale, kcalText: kcalText);
+          final line = find.descendant(
+            of: find.byType(AppMacroLine),
+            matching: find.byType(RichText),
+          );
+          final lines = _shownLines(tester, line);
+          // A group wider than the box breaks inside itself; that is B8's
+          // other rule, not this one, so such a width is skipped.
+          final groups = macroGroups(
+            plainWords(tester.widget<RichText>(line).text.toPlainText()),
+          );
+          if (groups.any(
+            (group) => !lines.any((shown) => shown.contains(group.trim())),
+          )) {
+            continue;
+          }
+          wrapped |= lines.length > 1;
+          for (final shown in lines) {
+            expect(
+              shown,
+              isNot(anyOf(startsWith('·'), endsWith('·'))),
+              reason: 'at width $width a line reads "$shown" in $lines',
+            );
+          }
+        }
+        expect(wrapped, isTrue, reason: 'the sweep reaches a wrapping width');
+      });
+    }
+  }
+
+  testWidgets('B8: on one line the groups stay joined by "·"', (tester) async {
+    await _pump(tester, width: 560, scale: 1, kcalText: '≈ 560 kcal');
+    final line = find.descendant(
+      of: find.byType(AppMacroLine),
+      matching: find.byType(RichText),
+    );
+    final lines = _shownLines(tester, line);
+    expect(lines, hasLength(1));
+    expect(lines.single, matches(RegExp(r'^≈ 560 kcal · E .* · K .* · F .*$')));
+  });
+
   for (final scale in [1.0, 1.3, 2.0]) {
     for (final kcalText in [null, '≈ 120 kcal']) {
       final shown = kcalText ?? '120 kcal';

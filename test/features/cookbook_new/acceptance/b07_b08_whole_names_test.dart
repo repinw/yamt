@@ -1,7 +1,9 @@
 // B7 (Look) and B8 (Look) of lib/features/cookbook_new/CRITERIA.md (user
 // 2026-12-17, "A: ganz zeigen"):
-// - B7: a recipe card and a Vorlage tile show the whole name of the recipe,
-//   with no "...", and their macro line wraps only between its groups.
+// - B7: a recipe card shows the whole name of the recipe, with no "...", and
+//   the macro line under it and under a Vorlage tile wraps only between its
+//   groups. (The Vorlage name is cut after 3 lines since 2026-12-19: B9, see
+//   b09_template_name_three_lines_test.dart.)
 // - B8: a card in "Läuft" shows the whole name, its line "du · seit 24. Nov."
 //   is cut by no "...", and its date never splits across two lines.
 //
@@ -132,13 +134,6 @@ void main() {
         ),
         scale: scale,
       );
-
-      expectShownInFull(tester, paragraphOf(_name));
-    });
-
-    testWidgets('B7: a Vorlage tile shows the whole name at text scale '
-        '$scale', (tester) async {
-      await _pumpTemplate(tester, scale: scale);
 
       expectShownInFull(tester, paragraphOf(_name));
     });

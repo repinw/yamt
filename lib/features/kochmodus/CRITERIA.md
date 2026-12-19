@@ -460,3 +460,14 @@ was already filled in, and no second cooking of "Linsensuppe" is started.
 
 ### K19 (Look) – The title of "Zuweisen" shows the whole recipe name
 K19 (Look): The top bar of "Zuweisen" shows the name of the recipe in full, wrapping at word boundaries over as many lines as it needs, with no "…". Source: User 2026-12-17, "A: ganz zeigen" (phone test #1063, finding: the recipe name in the title is cut).
+
+### K20 (Look) – In the cards of "Zuweisen" a number and its unit never split
+K20 (Look): In the ingredient cards of "Zuweisen", every label and button that holds an amount keeps the number and its unit on one line, at any text size (also 1.3 and 2.0). The text around the amount may wrap at word boundaries; the amount itself, such as "250 g", never splits. This covers "Nur … nehmen", "… kaufen", "Es fehlen …", "… da", "nur … da", "Nur …" and the line "<Name> · … da".
+| Text in the card       | Allowed break                       | Must not                     |
+| ---------------------- | ----------------------------------- | ---------------------------- |
+| Nur 250 g nehmen       | "Nur 250 g" / "nehmen"              | "Nur 250" / "g" / "nehmen"   |
+| 150 g kaufen           | "150 g" / "kaufen"                  | "150" / "g kaufen"           |
+| Es fehlen 1,5 kg       | "Es fehlen" / "1,5 kg"              | "Es fehlen 1,5" / "kg"       |
+| 400 ml da              | none needed, or "400 ml" / "da"     | "400" / "ml da"              |
+| Haferflocken · 500 g da | "Haferflocken ·" / "500 g da"      | "… 500" / "g da"             |
+Source: User 2026-12-17, "A: ganz zeigen" (rule: number and unit never split); phone test 2026-12-19 (at text size 2.0 the button broke as "Nur 250 / g / nehmen").
