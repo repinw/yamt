@@ -1098,4 +1098,9 @@ Then: the pill shows its whole day and meal text, with no "…". The pill may wr
 The date format is not fixed, as in K40. The close button and "Planen" with its arrow stay whole and can be tapped.
 Must not: "…" in the pill; the top row overflowing.
 Decided layout (orchestrator 2026-12-19): the pill and "Planen" stay in one row when they fit; when they do not, "Planen" moves right-aligned under the pill.
+Decided after review (session decision 2026-12-19, confirmed by the orchestrator's layout decision 2026-12-19):
+- The close button lines up with the pill's first row.
+- When "Planen" goes away because I change the amount (diary entry details page: my first amount change) or because the pot weight is too light (cooked meal page), the content under the top row stays where it was; it does not jump up. The hidden "Planen" is not shown, cannot be tapped, cannot get focus, and screen readers do not read it.
+- Not covered: when I pick a later day on the eat page, the pill text itself changes; then the top row may change its height once. No space is kept for a hidden "Planen" there.
+- At text size 1.0 the top row stays one row when "Planen" goes away.
 Note for building: the look baseline count of the day and meal pill for "look-name-ellipsis" goes down from 1 to 0 (the entry goes).
