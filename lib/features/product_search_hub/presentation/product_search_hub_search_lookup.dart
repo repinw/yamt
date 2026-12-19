@@ -1,5 +1,5 @@
 import 'package:yamt/features/inventory/data/'
-    'global_food_item_repository_contract.dart';
+    'global_food_item_repository.dart';
 import 'package:yamt/features/inventory/data/'
     'off_product_search_repository.dart';
 import 'package:yamt/features/product_search_hub/application/'

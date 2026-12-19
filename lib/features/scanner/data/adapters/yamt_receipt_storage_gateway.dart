@@ -1,6 +1,6 @@
 import 'package:yamt/features/inventory/application/'
     'manual_product_catalog_service.dart';
-import 'package:yamt/features/inventory/data/global_food_receipt_alias_repository_contract.dart';
+import 'package:yamt/features/inventory/data/global_food_receipt_alias_repository.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository_contract.dart';
 import 'package:yamt/features/inventory/domain/food_sharing.dart';
 import 'package:yamt/features/inventory/domain/global_food_item.dart';
