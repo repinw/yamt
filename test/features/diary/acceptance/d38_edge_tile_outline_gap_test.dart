@@ -80,6 +80,24 @@ List<(String, Rect)> _content(WidgetTester tester, String id) {
     }
     content.add(('"$text"', lettersRect(paragraph)));
   }
+  final foodImages = find.descendant(
+    of: tileSlot(id),
+    matching: find.byWidgetPredicate((w) {
+      final key = w.key;
+      if (key is! ValueKey<String>) return false;
+      final value = key.value;
+      return value.startsWith('diary-meal-image-') &&
+          !value.contains('-row-') &&
+          !value.contains('-more-') &&
+          !value.contains('-frame-');
+    }),
+  );
+  for (var i = 0; i < foodImages.evaluate().length; i += 1) {
+    content.add((
+      'an image of the food list',
+      tester.getRect(foodImages.at(i)),
+    ));
+  }
   for (final type in [Icon, Image]) {
     for (final element
         in find
@@ -138,29 +156,38 @@ void _expectGapAndOnScreen(WidgetTester tester, String id) {
 }
 
 void main() {
-  testWidgets('D38: Essensliste in edit mode, not selected: 8 dp between its '
-      'content and the outline, left and right', (tester) async {
-    await _pump(
-      tester,
-      tiles: [place(DiaryTileIds.week), place(DiaryTileIds.entries)],
-      hold: DiaryTileIds.week,
-    );
-    expect(frameIn(DiaryTileIds.entries), findsNothing);
+  for (final view in [FoodListView.list, FoodListView.bars]) {
+    testWidgets('D38: Essensliste, view "${view.label}", in edit mode, not '
+        'selected: 8 dp between its content and the outline, left and '
+        'right', (tester) async {
+      await _pump(
+        tester,
+        tiles: [
+          place(DiaryTileIds.week),
+          place(DiaryTileIds.entries, mode: view.id),
+        ],
+        hold: DiaryTileIds.week,
+      );
+      expect(frameIn(DiaryTileIds.entries), findsNothing);
 
-    _expectGapAndOnScreen(tester, DiaryTileIds.entries);
-  });
+      _expectGapAndOnScreen(tester, DiaryTileIds.entries);
+    });
 
-  testWidgets('D38: Essensliste selected: the same gap, outline and frame on '
-      'screen', (tester) async {
-    await _pump(
-      tester,
-      tiles: [place(DiaryTileIds.week), place(DiaryTileIds.entries)],
-      hold: DiaryTileIds.entries,
-    );
-    expect(frameIn(DiaryTileIds.entries), findsOneWidget);
+    testWidgets('D38: Essensliste, view "${view.label}", selected: the same '
+        'gap, outline and frame on screen', (tester) async {
+      await _pump(
+        tester,
+        tiles: [
+          place(DiaryTileIds.week),
+          place(DiaryTileIds.entries, mode: view.id),
+        ],
+        hold: DiaryTileIds.entries,
+      );
+      expect(frameIn(DiaryTileIds.entries), findsOneWidget);
 
-    _expectGapAndOnScreen(tester, DiaryTileIds.entries);
-  });
+      _expectGapAndOnScreen(tester, DiaryTileIds.entries);
+    });
+  }
 
   testWidgets('D38: the week tile without background: the same gap', (
     tester,

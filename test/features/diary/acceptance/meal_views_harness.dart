@@ -1,0 +1,193 @@
+// Shared setup of the acceptance tests for the views of "Essensliste" and the
+// meal page (#1015 step 2, M1 ff. in lib/features/diary/CRITERIA.md). The
+// expectations live in the test files. Everything here drives the app through
+// its repositories, its saved layout and its screen; the seams the builder
+// has to give are in acceptance_contract.dart (FoodListView, MealBarKeys,
+// MealPageKeys).
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:yamt/core/domain/meal_type.dart';
+import 'package:yamt/features/calories/domain/calorie_entry.dart';
+import 'package:yamt/features/diary/domain/diary_dashboard_tiles.dart';
+import 'package:yamt/features/diary/presentation/controllers/diary_quick_entry_controller.dart';
+import 'package:yamt/features/diary/presentation/diary_quick_eat_flow.dart';
+import 'package:yamt/features/diary/presentation/diary_quick_entry_page.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_card_keys.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_meals_section_keys.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_quick_entry_label.dart';
+
+import 'acceptance_harness.dart';
+import 'entry_macro_line_harness.dart' show germanLinesIn;
+import 'tile_edit_harness.dart';
+
+/// The kcal target of "Mittagessen" in these tests: a day goal of 1.460 kcal
+/// split 20 / 50 / 20 / 10 over the meal times gives 730 for lunch, as the
+/// criteria's examples say.
+const lunchTarget = 730;
+
+/// The saved split of the day over the meal times (`DiaryMealShares`).
+const _sharesKey = 'diary_meal_shares_v1';
+
+/// The switch that turns the meal targets on (`DiaryPaceMarkerController`).
+const _paceMarkerKey = 'diary_pace_marker_v1';
+
+/// A food entry of Thursday (the day of the test) with exactly these totals.
+CalorieEntry food(
+  String id,
+  String name,
+  MealType meal, {
+  double kcal = 100,
+  double protein = 0,
+  double carbs = 0,
+  double fat = 0,
+  int hour = 12,
+  int dayOffset = 3,
+}) {
+  final day = runDay(dayOffset);
+  final at = DateTime(day.year, day.month, day.day, hour);
+  return CalorieEntry.create(
+    id: id,
+    userId: 'user-1',
+    name: name,
+    mealType: meal,
+    consumedAmount: 100,
+    consumedUnit: ConsumedUnit.grams,
+    per100Kcal: kcal,
+    per100Protein: protein,
+    per100Carbs: carbs,
+    per100Fat: fat,
+    loggedAt: at,
+    createdAt: at,
+    updatedAt: at,
+  );
+}
+
+/// A harness for Thursday 10:00 with the day goal that gives [lunchTarget],
+/// the meal targets on, the given eaten entries and open plans of the day,
+/// and, when [view] (or the raw [storedMode]) is given, a saved layout that
+/// shows "Essensliste" in that view (a user who chose it, M3). Without both
+/// no layout is saved: a new install.
+Future<DiaryAcceptanceHarness> mealDay({
+  List<CalorieEntry> eaten = const [],
+  List<CalorieEntry> planned = const [],
+  FoodListView? view,
+  String? storedMode,
+}) async {
+  final harness = DiaryAcceptanceHarness(
+    now: morningOf(runDay(3)),
+    goalKcal: 1460,
+    eaten: {runDay(0): 1000, runDay(1): 1000, runDay(2): 1000},
+  );
+  await harness.preferences.setString(_sharesKey, '20,50,20,10');
+  await harness.preferences.setInt(_paceMarkerKey, 1);
+  for (final entry in eaten) {
+    await harness.log.saveEntry(entry);
+  }
+  harness.plans.plans.addAll(planned);
+  final mode = storedMode ?? view?.id;
+  if (mode != null) {
+    await saveLayout(harness, tiles: [place(DiaryTileIds.entries, mode: mode)]);
+  }
+  return harness;
+}
+
+/// The rectangle of the widget with [key], or null when it is absent.
+Rect? rectOf(WidgetTester tester, Key key) {
+  final finder = find.byKey(key);
+  return finder.evaluate().isEmpty ? null : tester.getRect(finder.first);
+}
+
+/// Whether the keyed arrow points down (not turned by half a turn), read from
+/// the render transform.
+bool keyedArrowPointsDown(WidgetTester tester, Key key) {
+  final object = tester.renderObject(find.byKey(key).first);
+  return object.getTransformTo(null).entry(1, 1) > 0;
+}
+
+/// The numbers of the macro line of [meal], in the order E, K, F, or an
+/// empty list when the line is absent or does not read E, K, F.
+List<int> macroNumbers(WidgetTester tester, String meal) {
+  final line = find.byKey(MealBarKeys.macroLine(meal));
+  if (line.evaluate().isEmpty) return const [];
+  final lines = germanLinesIn(tester, line);
+  return lines.isEmpty ? const [] : lines.first.values;
+}
+
+/// Taps the image row of [meal].
+Future<void> tapImageRow(WidgetTester tester, String meal) async {
+  await tester.tap(find.byKey(MealBarKeys.imageRow(meal)));
+  await settle(tester);
+}
+
+/// Turns "Nach Plan" off through its button in the budget card.
+Future<void> turnAfterPlanOff(WidgetTester tester) async {
+  await tester.ensureVisible(find.byKey(DiaryBudgetCardKeys.afterPlanChip));
+  await tester.tap(find.byKey(DiaryBudgetCardKeys.afterPlanChip));
+  await settle(tester);
+}
+
+/// The names of the meal times that have a block, top to bottom.
+List<String> blockOrder(WidgetTester tester) {
+  final found = <(String, double)>[
+    for (final meal in MealType.sectionOrder)
+      if (find.byKey(MealBarKeys.block(meal.name)).evaluate().isNotEmpty)
+        (
+          meal.name,
+          tester.getTopLeft(find.byKey(MealBarKeys.block(meal.name))).dy,
+        ),
+  ]..sort((a, b) => a.$2.compareTo(b.$2));
+  return [for (final (name, _) in found) name];
+}
+
+/// Holds "Essensliste", taps "Ansicht", and returns the view choice.
+Future<Finder> openViewChoice(WidgetTester tester) async {
+  await holdTile(tester, DiaryTileIds.entries);
+  await tapMenuAction(tester, TileMenuAction.view);
+  final sheet = find.byKey(TileEditKeys.viewSheet);
+  expect(sheet, findsOneWidget, reason: 'the view choice is open');
+  return sheet;
+}
+
+/// Taps the view named [label] in the view choice [sheet].
+Future<void> tapView(WidgetTester tester, Finder sheet, String label) async {
+  await tester.tap(find.descendant(of: sheet, matching: find.text(label)));
+  await settle(tester);
+}
+
+/// Taps "Fertig" in the view choice [sheet].
+Future<void> tapViewDone(WidgetTester tester, Finder sheet) async {
+  await tester.tap(find.descendant(of: sheet, matching: find.text('Fertig')));
+  await settle(tester);
+}
+
+/// Whether the food list shows the view "Balken": a meal block stands on the
+/// page (the view "Liste" has none).
+bool showsBars() => find
+    .byWidgetPredicate(
+      (widget) =>
+          widget.key is ValueKey<String> &&
+          (widget.key! as ValueKey<String>).value.startsWith(
+            'diary-meal-block-',
+          ),
+    )
+    .evaluate()
+    .isNotEmpty;
+
+/// With the side menu for adding food open, logs "Skyr" (120 kcal) through
+/// the quick entry and lets the flow end.
+Future<void> addSkyrByQuickEntry(WidgetTester tester) async {
+  final source = find.byKey(
+    DiaryMealsSectionKeys.quickEatSource(DiaryQuickEatSource.quickEntry),
+  );
+  expect(source, findsOneWidget, reason: 'the side menu is open');
+  await tester.tap(source);
+  await settle(tester);
+  await tester.enterText(find.byKey(DiaryQuickEntryPage.nameKey), 'Skyr');
+  await tester.enterText(
+    find.byKey(DiaryQuickEntryLabel.valueKey(DiaryQuickEntryValue.kcal)),
+    '120',
+  );
+  await tester.pump();
+  await tester.tap(find.byKey(DiaryQuickEntryPage.confirmKey));
+  await settle(tester);
+}

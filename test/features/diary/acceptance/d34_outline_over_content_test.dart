@@ -93,8 +93,16 @@ void _expectOutlineClear(
   }
 }
 
-Future<void> _pumpEditMode(WidgetTester tester) async {
-  await dashboardDay().pumpDiary(tester);
+Future<void> _pumpEditMode(
+  WidgetTester tester, {
+  FoodListView view = FoodListView.list,
+}) async {
+  final harness = dashboardDay();
+  await saveLayout(
+    harness,
+    tiles: [place(DiaryTileIds.entries, mode: view.id)],
+  );
+  await harness.pumpDiary(tester);
   await holdTile(tester, DiaryTileIds.week);
   expect(inEditMode(), isTrue);
 }
@@ -112,12 +120,33 @@ void main() {
     );
   });
 
-  testWidgets('D34: Essensliste in edit mode: no text of an entry touches '
-      'the outline', (tester) async {
-    await _pumpEditMode(tester);
+  for (final view in [FoodListView.list, FoodListView.bars]) {
+    testWidgets('D34: Essensliste, view "${view.label}", in edit mode: no '
+        'text, icon or image touches the outline', (tester) async {
+      await _pumpEditMode(tester, view: view);
 
-    _expectOutlineClear(tester, DiaryTileIds.entries);
-  });
+      _expectOutlineClear(tester, DiaryTileIds.entries);
+      final outline = _outlineOf(tester, DiaryTileIds.entries).deflate(_stroke);
+      final images = find.descendant(
+        of: tileSlot(DiaryTileIds.entries),
+        matching: find.byWidgetPredicate(
+          (w) =>
+              w.key is ValueKey<String> &&
+              (w.key! as ValueKey<String>).value.startsWith(
+                'diary-meal-image-',
+              ),
+        ),
+      );
+      for (var i = 0; i < images.evaluate().length; i += 1) {
+        final rect = tester.getRect(images.at(i));
+        expect(
+          rect.left >= outline.left && rect.right <= outline.right,
+          isTrue,
+          reason: 'the image box $rect stays inside the outline $outline',
+        );
+      }
+    });
+  }
 
   testWidgets('D34: every tile of the default dashboard keeps its text, '
       'numbers and symbols inside its outline', (tester) async {
