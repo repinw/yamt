@@ -3642,7 +3642,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get progressToday => 'heute';
 
   @override
-  String get progressTdeeKicker => 'Berechneter Verbrauch · täglich';
+  String get progressTdeeKicker => 'Berechneter Verbrauch · täglich';
 
   @override
   String progressTdeeChange(String kcal) {
@@ -6077,7 +6077,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get diaryCheckInReviewTitle => 'Woche geschafft';
+  String get diaryCheckInReviewTitle => 'Abschnitt geschafft';
 
   @override
   String get diaryCheckInBlockedTitle => 'Rückblick braucht Daten';
@@ -7144,7 +7144,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get diaryBudgetCarbsLabel => 'Kohlenhydrate';
+  String get diaryBudgetCarbsLabel => 'Kohlenh.';
 
   @override
   String get diaryBudgetViewLeft => 'Übrig';
