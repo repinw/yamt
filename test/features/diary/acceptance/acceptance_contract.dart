@@ -415,7 +415,8 @@ abstract final class MealPageKeys {
   /// The page; the root of everything on it.
   static const page = ValueKey<String>('diary-meal-page');
 
-  /// The title "Mittagessen" (a `Text`).
+  /// The title "Mittagessen" (a widget around the text; the text is its
+  /// descendant).
   static const title = ValueKey<String>('diary-meal-page-title');
 
   /// One of the three macro tiles (M20, M23): protein, carbs, fat. The

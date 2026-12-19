@@ -245,21 +245,35 @@ void main() {
       expect(_entryRow('d1'), findsOneWidget);
     });
 
-    testWidgets('M14: in edit mode a tap on these parts only selects the '
-        'tile', (tester) async {
-      final harness = await mealDay(eaten: lunch, view: FoodListView.bars);
-      await harness.pumpHome(tester);
-      await holdTile(tester, DiaryTileIds.week);
+    for (final (part, key) in [
+      ('heading', MealBarKeys.heading('lunch')),
+      ('bar', MealBarKeys.bar('lunch')),
+      ('image row', MealBarKeys.imageRow('lunch')),
+    ]) {
+      testWidgets('M14: in edit mode a tap on the $part only selects the '
+          'tile', (tester) async {
+        final harness = await mealDay(eaten: lunch, view: FoodListView.bars);
+        await harness.pumpHome(tester);
+        await holdTile(tester, DiaryTileIds.week);
 
-      await tester.tap(find.byKey(MealBarKeys.heading('lunch')));
-      await settle(tester);
-      await tester.tap(find.byKey(MealBarKeys.imageRow('lunch')));
-      await settle(tester);
+        await tester.ensureVisible(find.byKey(key));
+        await settle(tester);
+        await tester.tap(find.byKey(key));
+        await settle(tester);
 
-      expect(find.byKey(MealPageKeys.page), findsNothing);
-      expect(_entryRow('l1'), findsNothing, reason: 'nothing opened in place');
-      expect(menuTitled(tester, 'Essensliste'), isTrue);
-    });
+        expect(find.byKey(MealPageKeys.page), findsNothing);
+        expect(
+          _entryRow('l1'),
+          findsNothing,
+          reason: 'nothing opened in place',
+        );
+        expect(
+          menuTitled(tester, 'Essensliste'),
+          isTrue,
+          reason: 'the tile is selected and its menu opens (D12)',
+        );
+      });
+    }
   });
 
   group('M15', () {

@@ -79,8 +79,8 @@ import 'package:yamt/l10n/app_localizations.dart';
 import '../../test/features/calories/support/fake_calories_repositories.dart';
 import '../../test/features/calories/support/fake_planned_entry_repository.dart';
 import '../../test/helpers/auth_user_data_key_session.dart';
+import '../../test/helpers/diary_food_list_preferences.dart';
 import '../../test/helpers/inventory_item_whole_list_writes.dart';
-import '../../test/helpers/memory_app_preferences.dart';
 import '../../test/helpers/rueckfrage_confirm_dialog_utils.dart';
 import '../../test/helpers/sheet_launcher.dart';
 
@@ -204,7 +204,7 @@ _DiaryInventoryQuickEatHarness _buildHarness({
 
   final container = ProviderContainer(
     overrides: [
-      appPreferencesProvider.overrideWithValue(MemoryAppPreferences()),
+      appPreferencesProvider.overrideWithValue(preferencesWithFoodListView()),
       authStateChangesProvider.overrideWith((ref) => Stream<User?>.value(user)),
       userDataKeySessionProvider.overrideWith(AuthUserDataKeySession.new),
       firebaseAuthProvider.overrideWithValue(auth),

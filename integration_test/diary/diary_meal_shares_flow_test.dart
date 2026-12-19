@@ -45,6 +45,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 import '../../test/features/calories/support/fake_calories_repositories.dart';
 import '../../test/features/calories/support/fake_planned_entry_repository.dart';
 import '../../test/helpers/auth_user_data_key_session.dart';
+import '../../test/helpers/diary_food_list_preferences.dart';
 import '../../test/helpers/fake_local_notifications.dart';
 import '../../test/helpers/look_text_checks.dart' show plainWords;
 import '../../test/helpers/memory_app_preferences.dart';
@@ -292,7 +293,7 @@ void main() {
       ),
     );
     final log = FakeCalorieLogRepository(initialEntries: [_oats]);
-    final preferences = MemoryAppPreferences();
+    final preferences = preferencesWithFoodListView();
     final notifications = FakeLocalNotifications();
     addTearDown(settings.dispose);
     addTearDown(log.dispose);

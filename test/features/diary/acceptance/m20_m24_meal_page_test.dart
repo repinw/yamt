@@ -113,7 +113,7 @@ void main() {
       expect(find.byKey(MealPageKeys.plannedHeading), findsNothing);
       expect(find.byKey(MealPageKeys.eatenHeading), findsOneWidget);
 
-      await tester.pageBack();
+      await tester.tap(find.byTooltip('Zurück'));
       await settle(tester);
       await tester.tap(find.byKey(MealBarKeys.heading('dinner')));
       await settle(tester);
@@ -164,7 +164,7 @@ void main() {
       final dayBefore = dayLabelLines(tester);
 
       await _openLunchPage(tester);
-      await tester.pageBack();
+      await tester.tap(find.byTooltip('Zurück'));
       await settle(tester);
       expect(_page, findsNothing);
       expect(dayLabelLines(tester), dayBefore);
@@ -225,7 +225,7 @@ void main() {
 
       await expectSelected(tester, MealPageKeys.switchEaten);
       expect(textUnder(tester, find.byType(EatLabelTable)), isNot(withPlans));
-      await tester.pageBack();
+      await tester.tap(find.byTooltip('Zurück'));
       await settle(tester);
       expect(macroNumbers(tester, 'lunch'), diaryNumbers);
     });

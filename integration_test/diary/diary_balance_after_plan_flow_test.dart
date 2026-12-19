@@ -38,7 +38,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 import '../../test/features/calories/support/fake_calories_repositories.dart';
 import '../../test/features/calories/support/fake_planned_entry_repository.dart';
 import '../../test/helpers/auth_user_data_key_session.dart';
-import '../../test/helpers/memory_app_preferences.dart';
+import '../../test/helpers/diary_food_list_preferences.dart';
 
 // The goal starts today, so no earlier day of the run moves its target.
 final _today = DateTime(2026, 5, 13);
@@ -109,7 +109,7 @@ Future<void> _pumpDiary(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        appPreferencesProvider.overrideWithValue(MemoryAppPreferences()),
+        appPreferencesProvider.overrideWithValue(preferencesWithFoodListView()),
         clockProvider.overrideWithValue(
           () => _today.add(const Duration(hours: 12)),
         ),

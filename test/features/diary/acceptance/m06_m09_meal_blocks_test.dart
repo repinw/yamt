@@ -85,13 +85,14 @@ void main() {
         );
         await harness.pumpHome(tester);
 
-        await tester.tap(
-          find.byKey(
-            part == 'heading'
-                ? MealBarKeys.heading('breakfast')
-                : MealBarKeys.bar('breakfast'),
-          ),
+        final target = find.byKey(
+          part == 'heading'
+              ? MealBarKeys.heading('breakfast')
+              : MealBarKeys.bar('breakfast'),
         );
+        await tester.ensureVisible(target);
+        await settle(tester);
+        await tester.tap(target);
         await settle(tester);
 
         expect(find.byKey(MealPageKeys.page), findsOneWidget);
