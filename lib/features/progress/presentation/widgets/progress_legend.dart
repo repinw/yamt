@@ -53,7 +53,7 @@ class ProgressLegend extends StatelessWidget {
             children: [
               item.swatch,
               const SizedBox(width: AppSpacing.xs),
-              Text(item.label, style: style),
+              Flexible(child: Text(item.label, style: style)),
             ],
           ),
         if (note != null) Text(note, style: style),

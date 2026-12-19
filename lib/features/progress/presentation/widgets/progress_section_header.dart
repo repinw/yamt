@@ -11,8 +11,8 @@ TextStyle? progressKickerStyle(BuildContext context) {
       ?.copyWith(color: FoodLabelColors.of(context).muted);
 }
 
-/// Head of a Fortschritt section: a kicker, a large number with its unit on
-/// the left, and up to three short lines on the right.
+/// Head of a Fortschritt section: a kicker on its own line, then a large number
+/// with its unit on the left and up to three short lines on the right.
 class ProgressSectionHeader extends StatelessWidget {
   /// Creates a section head.
   const new({
@@ -53,57 +53,66 @@ class ProgressSectionHeader extends StatelessWidget {
           isMain ? textTheme.displayMedium : textTheme.headlineLarge,
         )
         ?.copyWith(color: valueColor, height: AppGraphit.displayLineHeight);
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(kicker, style: progressKickerStyle(context)),
-              const SizedBox(height: AppSpacing.xs),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(text: value, style: valueStyle),
+        Text(kicker, style: progressKickerStyle(context)),
+        const SizedBox(height: AppSpacing.xs),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text.rich(
                       TextSpan(
-                        text: ' $unit',
-                        style: textTheme.bodyMedium?.copyWith(
-                          color: valueColor,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              if (caption case final caption?)
-                Text(
-                  caption,
-                  style: textTheme.labelSmall?.copyWith(color: colors.muted),
-                ),
-            ],
-          ),
-        ),
-        const SizedBox(width: AppSpacing.md),
-        Flexible(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              for (final (index, line) in lines.indexed)
-                Text(
-                  line,
-                  textAlign: TextAlign.end,
-                  style:
-                      (index == 0 ? textTheme.labelMedium : textTheme.bodySmall)
-                          ?.copyWith(
-                            color: index == 0 ? colors.ink : colors.muted,
+                        children: [
+                          TextSpan(text: value, style: valueStyle),
+                          TextSpan(
+                            text: ' $unit',
+                            style: textTheme.bodyMedium?.copyWith(
+                              color: valueColor,
+                            ),
                           ),
-                ),
-            ],
-          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  if (caption case final caption?)
+                    Text(
+                      caption,
+                      style: textTheme.labelSmall?.copyWith(
+                        color: colors.muted,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(width: AppSpacing.md),
+            Flexible(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  for (final (index, line) in lines.indexed)
+                    Text(
+                      line,
+                      textAlign: TextAlign.end,
+                      style:
+                          (index == 0
+                                  ? textTheme.labelMedium
+                                  : textTheme.bodySmall)
+                              ?.copyWith(
+                                color: index == 0 ? colors.ink : colors.muted,
+                              ),
+                    ),
+                ],
+              ),
+            ),
+          ],
         ),
       ],
     );
