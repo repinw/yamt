@@ -144,12 +144,14 @@ class EatPageScaffold extends StatelessWidget {
                     icon: Icon(Icons.close_rounded, color: colors.ink),
                   ),
                   Flexible(
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
+                    // A long day and meal wraps to its own line instead of
+                    // overflowing.
+                    child: Wrap(
+                      alignment: WrapAlignment.end,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       spacing: AppSpacing.xs,
                       children: [
-                        // A long day and meal shrinks instead of overflowing.
-                        Flexible(child: whenControl),
+                        whenControl,
                         if (onPlan case final plan?)
                           EatPagePlanButton(
                             onPlan: planEnabled ? plan : null,

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/utils/no_break_space.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_image_tile.dart';
 
 /// Head of the eat page: a tilted image tile, the brand, the name and a
@@ -87,9 +88,7 @@ class EatPageHeader extends StatelessWidget {
                   style: textTheme.labelSmall?.copyWith(color: colors.muted),
                 ),
               Text(
-                title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
+                keepNumbersWithUnits(title),
                 style: textTheme.displaySmall?.copyWith(
                   color: colors.ink,
                   height: 1,
