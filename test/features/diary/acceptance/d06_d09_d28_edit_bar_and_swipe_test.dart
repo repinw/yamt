@@ -89,6 +89,7 @@ void main() {
       await holdTile(tester, DiaryTileIds.budget);
 
       await tapReset(tester);
+      await confirmReset(tester);
 
       expect(inEditMode(), isTrue);
       expect(shownSlotIds(tester), [
