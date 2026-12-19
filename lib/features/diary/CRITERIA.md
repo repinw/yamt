@@ -2780,11 +2780,11 @@ And (Proposal 2026-12-19, user may object): the chosen view is kept with the lay
 The order of the four views is not fixed by any source.
 
 #### M3 – Which view a user sees first
-Source: User 2026-12-16 ("2a ist unsere standardansicht wenn der nutzer die app installiert"); open question M-Q1 (asked 2026-12-19).
+Source: User 2026-12-16 ("2a ist unsere standardansicht wenn der nutzer die app installiert"); User 2026-12-19 ("balken für alle, liste optional"; answers M-Q1).
 | User                                                   | View of "Essensliste" |
 | ------------------------------------------------------ | --------------------- |
 | installs the app new (a never changed dashboard, D2)   | "Balken"              |
-| had the app before this step (layout saved or not)     | OPEN (M-Q1)           |
+| had the app before this step (layout saved or not)     | "Balken"; "Liste" stays selectable through "Ansicht" (M2) |
 | chose a view himself (M2)                              | the chosen view       |
 Not: choosing a view changes the layout, a stack, a background switch or another tile's view.
 
@@ -3052,14 +3052,14 @@ Then: the hint about open plans shows in "Essensliste" in the view "Balken" at t
 
 Open questions for the user (#1015, step 2):
 
-- **M-Q1** (M3): Was sehen bestehende Nutzer nach dem Update in der
-  Essensliste: weiter „Liste“ oder neu „Balken“? Asked 2026-12-19, answer
-  pending.
 - **M-Q2** (M6, R9): Sollen auch in der Ansicht „Liste“ alle Tageszeiten
   immer dastehen, auch leere? Until answered, "Liste" stays as today (R9).
 
 Answered questions:
 
+- **M-Q1** (M3), answered 2026-12-19 by the user ("balken für alle, liste
+  optional"): existing users also get "Balken" after the update; "Liste"
+  stays selectable through "Ansicht".
 - **M-Q3** (M6), closed 2026-12-19 by the accepted prototype: an empty meal
   time shows only heading and empty bar, no image row, no down arrow.
 - **M-Q4** (M10, M11), closed 2026-12-19 by the accepted prototype: the
