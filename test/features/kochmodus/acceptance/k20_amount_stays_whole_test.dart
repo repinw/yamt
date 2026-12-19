@@ -16,6 +16,7 @@ import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_assign_step.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_card_answers.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
+import 'package:yamt/features/recipes/domain/cook_run_line.dart';
 import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
 
 import '../../../helpers/look_text_checks.dart';
@@ -33,10 +34,10 @@ final _breakableAmount = RegExp(r'\d (?:g|kg|ml|l)(?![\wäöü])');
 InventoryItem _named(String id, String name, int amount) =>
     stockItem(id, amount).copyWith(name: name);
 
-CookRun _run(List lines) => buildCookRun(
+CookRun _run(List<CookRunLine> lines) => buildCookRun(
   pots: CookPotsChosen(pots: const [cookPotA], inCans: false),
   steps: const [],
-  lines: List.of(lines.cast()),
+  lines: lines,
 );
 
 void main() {

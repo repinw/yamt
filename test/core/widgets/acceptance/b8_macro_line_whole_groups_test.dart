@@ -13,7 +13,7 @@ import 'package:yamt/core/theme/app_theme.dart';
 import 'package:yamt/core/widgets/app_macro_line.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-import '../../../helpers/look_text_checks.dart';
+import '../../../helpers/look_text_checks.dart' hide macroGroups;
 
 Future<void> _pump(
   WidgetTester tester, {
@@ -67,6 +67,10 @@ List<String> _shownLines(WidgetTester tester, Finder paragraph) {
   return [for (final top in tops) plainWords(lines[top].toString()).trim()];
 }
 
+/// The groups of the plain text of a macro line. Between two groups the text
+/// holds " · " (same line) or a line break (where the line wraps).
+List<String> _groups(String words) => words.split(RegExp(r' · |\n'));
+
 void main() {
   // The change of 2026-12-19 (phone test): no line starts or ends with the
   // separator "·"; where the line wraps between two groups, the separator at
@@ -85,7 +89,7 @@ void main() {
           final lines = _shownLines(tester, line);
           // A group wider than the box breaks inside itself; that is B8's
           // other rule, not this one, so such a width is skipped.
-          final groups = macroGroups(
+          final groups = _groups(
             plainWords(tester.widget<RichText>(line).text.toPlainText()),
           );
           if (groups.any(
@@ -134,9 +138,9 @@ void main() {
           final words = plainWords(
             tester.widget<RichText>(line).text.toPlainText(),
           );
-          expect(macroGroups(words), hasLength(4));
-          expect(macroGroups(words).first, shown);
-          checked += expectPartsOnOneLine(tester, line, macroGroups(words));
+          expect(_groups(words), hasLength(4));
+          expect(_groups(words).first, shown);
+          checked += expectPartsOnOneLine(tester, line, _groups(words));
           final render = tester.renderObject<RenderParagraph>(line);
           final tops = render
               .getBoxesForSelection(
