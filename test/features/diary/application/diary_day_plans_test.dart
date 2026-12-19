@@ -139,4 +139,38 @@ void main() {
       isFalse,
     );
   });
+
+  group('startsMealPageWithPlans', () {
+    test('follows "Nach Plan" where it is offered', () {
+      expect(
+        _plans(status: DiaryDayStatus.today).startsMealPageWithPlans,
+        isTrue,
+      );
+      expect(
+        _plans(
+          status: DiaryDayStatus.today,
+          userCounts: false,
+        ).startsMealPageWithPlans,
+        isFalse,
+      );
+    });
+
+    test('is on where "Nach Plan" is not shown', () {
+      expect(
+        _plans(status: DiaryDayStatus.past).startsMealPageWithPlans,
+        isTrue,
+      );
+      expect(
+        _plans(status: DiaryDayStatus.planned).startsMealPageWithPlans,
+        isTrue,
+      );
+      expect(
+        _plans(
+          status: DiaryDayStatus.today,
+          plans: const [],
+        ).startsMealPageWithPlans,
+        isTrue,
+      );
+    });
+  });
 }

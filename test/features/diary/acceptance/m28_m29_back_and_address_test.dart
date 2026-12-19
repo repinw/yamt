@@ -3,6 +3,7 @@
 // address of the page. M29 runs through the real home shell route.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/constants/app_routes.dart';
+import 'package:yamt/core/widgets/app_snack_bar_view.dart';
 import 'package:yamt/core/widgets/home_bottom_nav_bar.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_day_navigator.dart';
 import 'package:yamt/features/home/presentation/widgets/home_action_panel.dart';
@@ -65,6 +66,11 @@ void main() {
         expect(skyr.loggedAt.day, 19, reason: 'Thursday');
         expect(_page, findsOneWidget, reason: 'the page shows again');
 
+        // The success message covers the back arrow while it shows.
+        for (var i = 0; i < 10; i += 1) {
+          if (find.byType(AppSnackBarView).evaluate().isEmpty) break;
+          await tester.pump(const Duration(seconds: 1));
+        }
         await _back(tester, arrow: arrow);
 
         expect(_page, findsNothing, reason: 'the second back closes the page');
