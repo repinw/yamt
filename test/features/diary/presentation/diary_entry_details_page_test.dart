@@ -351,7 +351,7 @@ void main() {
     expect(find.text('200 g'), findsOneWidget);
     final field = tester.widget<TextField>(find.byKey(EatAmountRuler.fieldKey));
     expect(field.controller?.text, '200');
-    expect(find.text('Feb 25 · Breakfast'), findsOneWidget);
+    expect(find.text('Feb\u00A025 · Breakfast'), findsOneWidget);
     expect(find.text('200 kcal'), findsOneWidget);
     // "Nochmal" leads, delete and plan sit beside it.
     expect(
@@ -596,13 +596,13 @@ void main() {
     expect(repository.entries.single.mealType, MealType.snack);
     expect(repository.entries.single.updatedAt, _now);
     expect(_isPageOpen(), isTrue);
-    expect(find.text('Feb 25 · Snack'), findsOneWidget);
+    expect(find.text('Feb\u00A025 · Snack'), findsOneWidget);
     expect(find.text('Entry updated'), findsWidgets);
 
     await _tapUndo(tester);
 
     expect(repository.entries.single.mealType, MealType.breakfast);
-    expect(find.text('Feb 25 · Breakfast'), findsOneWidget);
+    expect(find.text('Feb\u00A025 · Breakfast'), findsOneWidget);
   });
 
   testWidgets('keeps the stored meal when the move fails', (tester) async {
@@ -612,7 +612,7 @@ void main() {
     await _pickMeal(tester, 'Snack');
 
     expect(repository.entries.single.mealType, MealType.breakfast);
-    expect(find.text('Feb 25 · Breakfast'), findsOneWidget);
+    expect(find.text('Feb\u00A025 · Breakfast'), findsOneWidget);
     expect(find.text('Could not save entry.'), findsWidgets);
   });
 
