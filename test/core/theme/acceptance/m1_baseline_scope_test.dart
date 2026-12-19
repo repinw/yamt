@@ -12,6 +12,10 @@ bool _stillExcluded(String path) {
   return RegExp('^lib/features/(scanner|onboarding)/').hasMatch(path);
 }
 
+/// The one rule whose baseline may hold in-scope files (CRITERIA.md M1,
+/// exception changed 2026-12-19). Every other look-* rule stays empty.
+const _ruleWithScopeExceptions = 'look-name-ellipsis';
+
 /// The lines of an ARB file that hold an emoji, as the ARB key of the line.
 List<String> _emojiKeys(String path) {
   return [
@@ -26,7 +30,10 @@ void main() {
     final left = <String>[
       for (final MapEntry(key: rule, value: files) in lookBaseline.entries)
         for (final path in files.keys)
-          if (!path.endsWith('.arb') && !_stillExcluded(path)) '$rule $path',
+          if (rule != _ruleWithScopeExceptions &&
+              !path.endsWith('.arb') &&
+              !_stillExcluded(path))
+            '$rule $path',
     ];
     expect(left, isEmpty);
   });
