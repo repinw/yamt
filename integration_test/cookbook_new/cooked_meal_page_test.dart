@@ -45,6 +45,16 @@ import '../../test/helpers/soft_keyboard_test_utils.dart';
 
 const _startKey = ValueKey<String>('start-cooked-meal');
 
+/// Taps [finder] once it stands still and in view, so that a keyboard or a
+/// scroll that is still moving the page does not make the tap miss.
+Future<void> _tapSteady(WidgetTester tester, Finder finder) async {
+  await tester.pumpAndSettle();
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -68,16 +78,19 @@ void main() {
     await tester.pumpAndSettle();
     // A weight without the pot cannot be saved.
     await tester.enterText(find.byKey(CookedMealPotSection.grossKey), '1300');
+    // The keyboard closes first: while it opens or closes it moves what the
+    // next tap aims at.
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await waitForKeyboardClosed(tester);
     await tester.pumpAndSettle();
     expect(_saveButton(tester).onPressed, isNull);
 
-    await tester.tap(find.byKey(CookedMealPotSection.morePortionsKey));
-    await tester.tap(find.byKey(CookedMealPotSection.utensilKey));
-    await tester.pumpAndSettle();
-    await tester.tap(
+    await _tapSteady(tester, find.byKey(CookedMealPotSection.morePortionsKey));
+    await _tapSteady(tester, find.byKey(CookedMealPotSection.utensilKey));
+    await _tapSteady(
+      tester,
       find.byKey(CookedMealPotSection.utensilOptionKey('pot')).last,
     );
-    await tester.pumpAndSettle();
     await tester.tap(find.byKey(CookedMealSaveBar.saveKey));
     await tester.pumpAndSettle();
 
@@ -160,8 +173,10 @@ void main() {
     expect(find.byKey(CookedMealPotSection.utensilKey), findsNothing);
     expect(find.byKey(CookedMealPotSection.grossKey), findsNothing);
     for (var i = 0; i < 5; i++) {
-      await tester.tap(find.byKey(CookedMealPotSection.morePortionsKey));
-      await tester.pump();
+      await _tapSteady(
+        tester,
+        find.byKey(CookedMealPotSection.morePortionsKey),
+      );
     }
     await tester.tap(find.byKey(CookedMealSaveBar.saveKey));
     await tester.pumpAndSettle();
@@ -186,8 +201,7 @@ void main() {
     expect(find.byKey(CookedMealPotSection.weighKey), findsOneWidget);
     expect(find.byKey(CookedMealPotSection.utensilKey), findsNothing);
     expect(find.byKey(CookedMealPotSection.grossKey), findsNothing);
-    await tester.tap(find.byKey(CookedMealPotSection.morePortionsKey));
-    await tester.pumpAndSettle();
+    await _tapSteady(tester, find.byKey(CookedMealPotSection.morePortionsKey));
     await tester.tap(find.byKey(CookedMealSaveBar.saveKey));
     await tester.pumpAndSettle();
 
