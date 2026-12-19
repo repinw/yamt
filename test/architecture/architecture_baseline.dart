@@ -124,10 +124,8 @@ const architectureBaseline = <String, Map<String, int>>{
     'lib/features/inventory/data/global_barcode_candidate_repository_contract.dart':
         1,
     'lib/features/inventory/data/global_food_item_repository_contract.dart': 1,
-    'lib/features/inventory/data/global_food_item_store.dart': 1,
     'lib/features/inventory/data/global_food_receipt_alias_repository_contract.dart':
         1,
-    'lib/features/inventory/data/global_food_receipt_alias_store.dart': 1,
     'lib/features/inventory/data/inventory_calorie_entry_commit_store.dart': 1,
     'lib/features/inventory/data/inventory_item_repository_contract.dart': 1,
     'lib/features/inventory/data/inventory_item_store.dart': 1,
@@ -189,8 +187,6 @@ const architectureBaseline = <String, Map<String, int>>{
   'sdk-instance': {
     'lib/features/auth/data/auth_service.dart': 1,
     'lib/features/auth/data/google_sign_in_provider.dart': 1,
-    'lib/features/inventory/data/global_food_item_repository.dart': 1,
-    'lib/features/inventory/data/global_food_receipt_alias_repository.dart': 1,
   },
   'theme-values': {
     'lib/features/product_search_hub/presentation/widgets/product_search_barcode_scanner_page/product_search_barcode_scanner_resolving_indicator.dart':
@@ -226,8 +222,8 @@ const architectureBaseline = <String, Map<String, int>>{
     'lib/features/diary/presentation/controllers/diary_day_dashboard_controller.dart':
         1,
     'lib/features/inventory/data/global_barcode_candidate_repository.dart': 1,
-    'lib/features/inventory/data/global_food_item_repository.dart': 3,
-    'lib/features/inventory/data/global_food_receipt_alias_repository.dart': 3,
+    'lib/features/inventory/data/global_food_item_repository.dart': 2,
+    'lib/features/inventory/data/global_food_receipt_alias_repository.dart': 2,
     'lib/features/inventory/data/global_food_serving_suggestion_repository.dart':
         1,
     'lib/features/inventory/data/inventory_item_repository.dart': 3,

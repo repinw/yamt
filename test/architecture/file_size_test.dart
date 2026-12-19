@@ -70,7 +70,6 @@ const _legacyLargeFilesAllowlist = <String>{
   'lib/features/diary/presentation/diary_inventory_food_picker.dart',
   'lib/features/diary/presentation/widgets/diary_weekly_checkin_section/diary_weekly_checkin_section.dart',
   'lib/features/inventory/data/firestore_global_food_serving_suggestion_repository.dart',
-  'lib/features/inventory/data/global_food_item_store.dart',
   'lib/features/inventory/data/inventory_calorie_entry_commit_store.dart',
   'lib/features/inventory/data/prepared_meal_image_picker.dart',
   'lib/features/inventory/data/prepared_meal_recipe_html_parser.dart',

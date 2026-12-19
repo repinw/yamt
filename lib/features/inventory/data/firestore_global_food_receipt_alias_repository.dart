@@ -1,9 +1,12 @@
 import 'dart:developer' show log;
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:yamt/core/utils/store_name_normalizer.dart';
 import 'package:yamt/features/inventory/data/global_catalog_created_by_field.dart';
+import 'package:yamt/features/inventory/data/global_food_receipt_alias_firestore_values.dart';
 import 'package:yamt/features/inventory/data/global_food_receipt_alias_repository_contract.dart';
-import 'package:yamt/features/inventory/data/global_food_receipt_alias_store.dart';
+import 'package:yamt/features/inventory/data/global_food_receipt_alias_vote_writer.dart';
+import 'package:yamt/features/inventory/data/read_documents_by_id.dart';
 import 'package:yamt/features/inventory/domain/global_food_receipt_alias.dart';
 
 const String _repositoryLogName = 'FirestoreGlobalFoodReceiptAliasRepository';
@@ -11,10 +14,13 @@ const String _repositoryLogName = 'FirestoreGlobalFoodReceiptAliasRepository';
 /// Defines firestore global food receipt alias repository.
 class FirestoreGlobalFoodReceiptAliasRepository
     implements GlobalFoodReceiptAliasRepository {
-  /// Creates an instance.
-  new({required this._store});
+  /// Creates an instance. Without [_firestore] nothing is found or saved.
+  new({required this._firestore, required this._currentUserId});
 
-  final GlobalFoodReceiptAliasStore _store;
+  final FirebaseFirestore? _firestore;
+
+  /// The signed-in user, if any.
+  final String? _currentUserId;
   Future<void> _writeBarrier = Future<void>.value();
 
   @override
@@ -23,7 +29,9 @@ class FirestoreGlobalFoodReceiptAliasRepository
     required String normalizedReceiptName,
     int limit = 5,
   }) async {
-    if (normalizedStoreName.trim().isEmpty ||
+    final firestore = _firestore;
+    if (firestore == null ||
+        normalizedStoreName.trim().isEmpty ||
         normalizedReceiptName.trim().isEmpty) {
       return const <GlobalFoodReceiptAlias>[];
     }
@@ -36,7 +44,8 @@ class FirestoreGlobalFoodReceiptAliasRepository
         normalizedStoreName: normalizedStoreName,
         normalizedReceiptName: normalizedReceiptName,
       );
-      final documentsFuture = _store.searchCandidates(
+      final documentsFuture = _queryCandidates(
+        firestore,
         normalizedStoreName: normalizedStoreName,
         lookupKey: lookupKey,
         compactReceiptName: compactGlobalFoodReceiptAliasText(
@@ -45,7 +54,10 @@ class FirestoreGlobalFoodReceiptAliasRepository
         receiptSearchTokens: receiptSearchTokens,
         limit: limit,
       );
-      final ownAliasIds = await _store.readOwnAliasIds(lookupKey: lookupKey);
+      final ownAliasIds = await _readOwnAliasIds(
+        firestore,
+        lookupKey: lookupKey,
+      );
       return _decodeDocuments(await documentsFuture, ownAliasIds);
     } on Object catch (error, stackTrace) {
       log(
@@ -64,28 +76,123 @@ class FirestoreGlobalFoodReceiptAliasRepository
       return Future<bool>.value(true);
     }
 
-    return _runExclusiveWrite(() {
+    return _runExclusiveWrite(() async {
       final documentsById = <String, Map<String, dynamic>>{
         for (final alias in aliases) alias.id: _normalizeAlias(alias).toJson(),
       };
-      return _store.upsertAll(documentsById: documentsById);
+      final firestore = _firestore;
+      if (firestore == null) {
+        return false;
+      }
+      try {
+        await saveReceiptAliasVotes(
+          firestore,
+          currentUserId: _currentUserId,
+          documentsById: documentsById,
+        );
+        return true;
+      } on Object catch (error, stackTrace) {
+        log(
+          'Failed to upsert global food receipt aliases.',
+          name: _repositoryLogName,
+          error: error,
+          stackTrace: stackTrace,
+        );
+        return false;
+      }
     });
   }
 
+  Future<Map<String, Map<String, dynamic>>> _queryCandidates(
+    FirebaseFirestore firestore, {
+    required String normalizedStoreName,
+    required String lookupKey,
+    required String compactReceiptName,
+    required List<String> receiptSearchTokens,
+    required int limit,
+  }) {
+    final safeStoreName = normalizedStoreName.trim();
+    final safeLookupKey = lookupKey.trim();
+    final safeCompactReceiptName = compactReceiptName.trim();
+    final safeReceiptSearchTokens = normalizeReceiptAliasQueryTokens(
+      receiptSearchTokens,
+    );
+    if (safeStoreName.isEmpty ||
+        (safeLookupKey.isEmpty &&
+            safeCompactReceiptName.isEmpty &&
+            safeReceiptSearchTokens.isEmpty)) {
+      return Future.value(const <String, Map<String, dynamic>>{});
+    }
+
+    final safeLimit = limit < 1 ? 1 : limit;
+    final collection = receiptAliasCollection(firestore);
+    final queries = <Future<QuerySnapshot<Map<String, dynamic>>>>[
+      if (safeLookupKey.isNotEmpty)
+        collection
+            .where('lookup_key', isEqualTo: safeLookupKey)
+            .limit(safeLimit)
+            .get(),
+      if (safeCompactReceiptName.isNotEmpty)
+        collection
+            .where('normalized_store_name', isEqualTo: safeStoreName)
+            .where('compact_receipt_name', isEqualTo: safeCompactReceiptName)
+            .limit(safeLimit)
+            .get(),
+      if (safeReceiptSearchTokens.isNotEmpty)
+        collection
+            .where('normalized_store_name', isEqualTo: safeStoreName)
+            .where(
+              'receipt_search_tokens',
+              arrayContainsAny: safeReceiptSearchTokens,
+            )
+            .limit(safeLimit)
+            .get(),
+    ];
+    return readDocumentsById(queries);
+  }
+
+  /// Ids of the aliases with [lookupKey] that the current user saved before.
+  Future<Set<String>> _readOwnAliasIds(
+    FirebaseFirestore firestore, {
+    required String lookupKey,
+  }) async {
+    final userId = _currentUserId?.trim();
+    final safeLookupKey = lookupKey.trim();
+    if (userId == null || userId.isEmpty || safeLookupKey.isEmpty) {
+      return const <String>{};
+    }
+    try {
+      final snapshot = await receiptAliasVoteCollection(
+        firestore,
+        userId,
+      ).where('lookup_key', isEqualTo: safeLookupKey).get();
+      return snapshot.docs.map((document) => document.id).toSet();
+    } on Object catch (error, stackTrace) {
+      log(
+        'Failed to read own receipt alias votes.',
+        name: _repositoryLogName,
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return const <String>{};
+    }
+  }
+
   List<GlobalFoodReceiptAlias> _decodeDocuments(
-    List<GlobalFoodReceiptAliasDocument> documents,
+    Map<String, Map<String, dynamic>> dataById,
     Set<String> ownAliasIds,
   ) {
-    final currentUserId = _store.currentUserId;
+    final currentUserId = _currentUserId;
     final aliases = <GlobalFoodReceiptAlias>[];
-    for (var index = 0; index < documents.length; index++) {
-      final json = Map<String, dynamic>.from(documents[index].data);
+    var index = 0;
+    for (final entry in dataById.entries) {
+      final json = Map<String, dynamic>.from(entry.value);
       if ((json['id'] as String?)?.trim().isEmpty ?? true) {
-        json['id'] = documents[index].id;
+        json['id'] = entry.key;
       }
       // Aliases from before the votes know their author only.
       final isOwnChoice =
-          ownAliasIds.contains(documents[index].id) ||
+          ownAliasIds.contains(entry.key) ||
           (currentUserId != null &&
               json[globalCatalogCreatedByField] == currentUserId);
       try {
@@ -101,6 +208,7 @@ class FirestoreGlobalFoodReceiptAliasRepository
           stackTrace: stackTrace,
         );
       }
+      index++;
     }
 
     aliases.sort((left, right) {

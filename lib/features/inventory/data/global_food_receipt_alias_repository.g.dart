@@ -62,4 +62,4 @@ final class GlobalFoodReceiptAliasRepositoryProvider
 }
 
 String _$globalFoodReceiptAliasRepositoryHash() =>
-    r'b5e53ee189fe0c0484876e51cfb189be29b40316';
+    r'1a31c5955c32f2c0d7fea45000f968caeb704c81';
