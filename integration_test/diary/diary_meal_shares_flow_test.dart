@@ -32,6 +32,8 @@ import 'package:yamt/features/diary/presentation/widgets/'
     'diary_budget_card/diary_budget_line.dart';
 import 'package:yamt/features/diary/presentation/widgets/'
     'diary_budget_card/diary_meal_shares_editor.dart';
+import 'package:yamt/features/diary/presentation/widgets/'
+    'diary_dashboard/diary_dashboard_keys.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meals_section_keys.dart';
 import 'package:yamt/features/health/data/health_connection_service_provider.dart';
 import 'package:yamt/features/health/data/health_weight_service_provider.dart';
@@ -44,7 +46,6 @@ import '../../test/features/calories/support/fake_calories_repositories.dart';
 import '../../test/features/calories/support/fake_planned_entry_repository.dart';
 import '../../test/helpers/auth_user_data_key_session.dart';
 import '../../test/helpers/fake_local_notifications.dart';
-import '../../test/helpers/long_press_test_utils.dart';
 import '../../test/helpers/memory_app_preferences.dart';
 import '../../test/helpers/time_picker_test_utils.dart';
 
@@ -233,7 +234,11 @@ Future<void> _drag(WidgetTester tester, int from, int to) async {
 Future<void> _openMenu(WidgetTester tester) async {
   await tester.ensureVisible(_card);
   await tester.pumpAndSettle();
-  await longPressOpeningRoute(tester, _card);
+  // D4: the hold starts edit mode and opens the tile menu; D27: its
+  // "Einstellungen" opens the budget card's settings.
+  await tester.longPress(_card);
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(DiaryTileEditKeys.menuSettings));
   await tester.pumpAndSettle();
   expect(find.byKey(DiaryBudgetCardKeys.menu), findsOneWidget);
 }
@@ -242,6 +247,11 @@ Future<void> _closeMenu(WidgetTester tester) async {
   await tester.binding.handlePopRoute();
   await tester.pumpAndSettle();
   expect(find.byKey(DiaryBudgetCardKeys.menu), findsNothing);
+  // Back to normal mode: "Fertig" ends the edit mode the hold started.
+  await tester.ensureVisible(find.byKey(DiaryDashboardKeys.done));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(DiaryDashboardKeys.done));
+  await tester.pumpAndSettle();
 }
 
 /// Taps [key] in the menu, which scrolls its content to it first.
@@ -267,10 +277,9 @@ void _useTallView(WidgetTester tester) {
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('a long press on the budget card turns on the pace marker, '
-      'whose parts of the day and times move it, and resets them (#928)', (
-    tester,
-  ) async {
+  testWidgets('a long press on the budget card and "Einstellungen" turn on '
+      'the pace marker, whose parts of the day and times move it, and resets '
+      'them (#928)', (tester) async {
     final settings = FakeCalorieSettingsRepository(
       initialSettings: CalorieGoalSettings.single(
         dailyKcalGoal: 2000,

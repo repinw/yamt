@@ -28,7 +28,8 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets(
-    'the steps switch shows the steps card, its menu sets a goal and hides it',
+    'the steps switch shows the steps card, a tap on it opens nothing and the '
+    'switch hides it',
     (tester) async {
       final settingsRepository = FakeCalorieSettingsRepository();
       addTearDown(settingsRepository.dispose);
@@ -105,16 +106,16 @@ void main() {
           .toPlainText();
       expect(cardText(), '8.432 Schritte');
 
-      // A tap on the card opens its menu; a goal names itself on the card.
+      // D5: a tap on the card opens nothing. The goal and the other steps
+      // settings open from the dashboard's tile menu (D27), which
+      // diary_steps_flow_test drives.
       await tester.tap(find.byKey(DiaryStepsCard.cardKey));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(DiaryStepsCardMenu.presetKey(10000)));
-      await tester.pumpAndSettle();
-      expect(cardText(), '8.432 / 10.000');
-      expect(find.byKey(DiaryStepsCard.goalLineKey), findsOneWidget);
+      expect(find.byKey(DiaryStepsCardMenu.menuKey), findsNothing);
+      expect(find.byKey(DiaryStepsCard.cardKey), findsOneWidget);
 
-      // The menu's switch takes the steps out again, here and in the settings.
-      await tester.tap(find.byKey(DiaryStepsCardMenu.showSwitchKey));
+      // The settings switch takes the steps out again.
+      await tester.tap(find.byKey(SettingsPageKeys.stepsTile));
       await tester.pumpAndSettle();
 
       expect(find.byKey(DiaryStepsCard.cardKey), findsNothing);
