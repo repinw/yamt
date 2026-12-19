@@ -13,6 +13,7 @@ import 'package:yamt/features/recipes/domain/cook_run_line.dart';
 import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
 import 'package:yamt/features/recipes/domain/template_ingredient_requirement.dart';
 
+import '../../../helpers/look_text_checks.dart';
 import '../../recipes/cook_run_fixtures.dart';
 import '../kochmodus_fixtures.dart';
 import 'kochmodus_cooking_harness.dart';
@@ -135,7 +136,7 @@ void main() {
       );
 
       final chip = find.byKey(KochmodusPortionLine.potKey('l-flour'));
-      final text = find.text('200 g Mehl');
+      final text = paragraphOf('200 g Mehl');
       expect(
         tester.getTopLeft(chip).dy,
         greaterThan(tester.getTopLeft(text).dy),
@@ -174,7 +175,7 @@ void main() {
       );
       final l10n = harness.l10n(tester);
 
-      expect(find.text(l10n.cookAmountOf('300 ml', 'Milch')), findsOneWidget);
+      expect(paragraphOf(l10n.cookAmountOf('300 ml', 'Milch')), findsOneWidget);
       expect(find.text(l10n.kochmodusAssignItems('Item milk', 0)), findsOne);
     });
 
@@ -230,7 +231,7 @@ void main() {
       );
       final l10n = harness.l10n(tester);
 
-      expect(find.text(l10n.cookAmountOf('375 g', 'Zucchini')), findsOne);
+      expect(paragraphOf(l10n.cookAmountOf('375 g', 'Zucchini')), findsOne);
       expect(find.text(l10n.kochmodusAssignItems('Zucchini', 0)), findsNothing);
       expect(
         find.text(l10n.kochmodusAssignItems('knoblauch', 0)),
@@ -257,7 +258,7 @@ void main() {
       );
       final l10n = harness.l10n(tester);
 
-      expect(find.text(l10n.cookAmountOf('375 g', 'Zucchini')), findsOne);
+      expect(paragraphOf(l10n.cookAmountOf('375 g', 'Zucchini')), findsOne);
       expect(find.text(l10n.kochmodusAssignItems('Gemüsemix', 0)), findsOne);
     });
 
@@ -265,7 +266,7 @@ void main() {
       await openRows(tester, [_onion(weighed: 80, take: 80)]);
       final l10n = harness.l10n(tester);
 
-      expect(find.text(l10n.cookAmountOf('80 g', 'Zwiebel')), findsOneWidget);
+      expect(paragraphOf(l10n.cookAmountOf('80 g', 'Zwiebel')), findsOneWidget);
     });
 
     testWidgets('a rough need reads "≈"', (tester) async {
@@ -283,7 +284,7 @@ void main() {
       final l10n = harness.l10n(tester);
 
       expect(
-        find.text(
+        paragraphOf(
           l10n.cookAmountOf(l10n.eatPageApprox('20 g'), 'Butter zum Braten'),
         ),
         findsOneWidget,
@@ -598,7 +599,7 @@ void main() {
       await open(tester, _run([_onion(weighed: 80, take: 80), _flour()]));
       final weighedTitle = harness.l10n(tester).cookAmountOf('80 g', 'Zwiebel');
       expect(
-        tester.getTopLeft(find.text(weighedTitle)).dy,
+        tester.getTopLeft(paragraphOf(weighedTitle)).dy,
         lessThan(tester.getTopLeft(find.text('Mehl')).dy),
       );
 
@@ -718,7 +719,7 @@ void main() {
       expect(run.lines.map((line) => line.id), ['l-flour', 'new-1', 'l-onion']);
       expect(run.lineOf('new-1'), cooked);
       expect(run.droppedItemIds, isEmpty);
-      expect(find.text('50 g Reis'), findsOneWidget);
+      expect(paragraphOf('50 g Reis'), findsOneWidget);
     });
   });
 

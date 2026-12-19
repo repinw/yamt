@@ -4,6 +4,7 @@ import 'package:yamt/features/recipes/domain/cook_run_line.dart';
 import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
 import 'package:yamt/features/recipes/domain/template_ingredient_requirement.dart';
 
+import '../../../helpers/look_text_checks.dart';
 import '../../recipes/cook_run_fixtures.dart';
 import '../kochmodus_fixtures.dart';
 import 'kochmodus_cooking_harness.dart';
@@ -50,7 +51,7 @@ void main() {
 
     await harness.pumpRun(tester, run.id);
 
-    expect(find.text('≈ 3 g Zucker'), findsOneWidget);
+    expect(paragraphOf('≈ 3 g Zucker'), findsOneWidget);
     expect(find.textContaining('etwas'), findsNothing);
   });
 }

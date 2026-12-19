@@ -10,6 +10,7 @@ import 'package:yamt/features/kochmodus/presentation/models/kochmodus_picker_row
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_item_picker_sheet.dart';
 import 'package:yamt/features/recipes/domain/template_ingredient_requirement.dart';
 
+import '../../../helpers/look_text_checks.dart';
 import '../../../helpers/memory_app_preferences.dart';
 import '../kochmodus_fixtures.dart';
 import 'kochmodus_sheet_pump.dart';
@@ -111,7 +112,7 @@ void main() {
         ),
       );
       // The line is the kicker, the question the title.
-      expect(find.text('750 g Hack'), findsOneWidget);
+      expect(paragraphOf('750 g Hack'), findsOneWidget);
       expect(find.text(sheetL10n(tester).kochmodusPickerTitle), findsOne);
       expect(find.text(sheetL10n(tester).cookPickerHint), findsOneWidget);
 
@@ -278,15 +279,15 @@ void main() {
       expect(results, isEmpty);
       expect(find.byKey(KochmodusItemPickerSheet.missingKey), findsOneWidget);
       expect(
-        find.text(sheetL10n(tester).kochmodusPickerStillMissing('450 g')),
+        paragraphOf(sheetL10n(tester).kochmodusPickerStillMissing('450 g')),
         findsOneWidget,
       );
       expect(
-        find.text(sheetL10n(tester).kochmodusAmountTakeOnly('300 g')),
+        paragraphOf(sheetL10n(tester).kochmodusAmountTakeOnly('300 g')),
         findsOneWidget,
       );
       expect(
-        find.text(sheetL10n(tester).kochmodusAmountBuyRest('450 g')),
+        paragraphOf(sheetL10n(tester).kochmodusAmountBuyRest('450 g')),
         findsOneWidget,
       );
       expect(find.byKey(KochmodusItemPickerSheet.keepKey), findsNothing);

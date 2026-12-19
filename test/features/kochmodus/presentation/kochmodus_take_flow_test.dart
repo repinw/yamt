@@ -16,6 +16,7 @@ import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_line.dart';
 import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
 
+import '../../../helpers/look_text_checks.dart';
 import '../../recipes/cook_run_fixtures.dart';
 import '../kochmodus_fixtures.dart';
 import 'kochmodus_cooking_harness.dart';
@@ -256,7 +257,7 @@ void main() {
 
       expect(find.byKey(KochmodusItemPickerSheet.missingKey), findsOneWidget);
       expect(
-        find.text(l10n.kochmodusPickerStillMissing('200 g')),
+        paragraphOf(l10n.kochmodusPickerStillMissing('200 g')),
         findsOneWidget,
       );
       expect((await lineA(tester)).settlement, isA<LineOpen>());

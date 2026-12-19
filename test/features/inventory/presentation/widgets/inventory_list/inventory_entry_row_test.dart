@@ -19,6 +19,8 @@ import 'package:yamt/features/inventory/presentation/widgets/inventory_list/'
     'inventory_quick_filter_chips.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
+import '../../../../../helpers/look_text_checks.dart';
+
 InventoryItem _food({required int left, int packs = 1, int full = 500}) {
   return InventoryItem.create(
     id: 'quark',
@@ -82,7 +84,7 @@ void main() {
     );
 
     expect(find.text('Magerquark'), findsOneWidget);
-    expect(find.text('von 1000 g'), findsOneWidget);
+    expect(paragraphOf('von 1000 g'), findsOneWidget);
     expect(find.textContaining('Milsani'), findsOneWidget);
     final bar = tester.widget<GraphitStockBar>(find.byType(GraphitStockBar));
     expect(bar.segments, 2);
@@ -131,7 +133,7 @@ void main() {
     expect(find.text('Kombiniert · 3 von 4 Portionen'), findsOneWidget);
     expect(find.text('Aus Rezept · 3 von 4 Portionen'), findsOneWidget);
     expect(find.text('2 Zutaten fehlen'), findsOneWidget);
-    expect(find.text('von 4 Port.'), findsNWidgets(3));
+    expect(paragraphOf('von 4 Port.'), findsNWidgets(3));
   });
 
   testWidgets('chips show their counts and report the tapped one', (
@@ -190,8 +192,8 @@ void main() {
       ),
     );
 
-    expect(find.text('100 fehlen'), findsOneWidget);
-    expect(find.text('400 verplant'), findsNothing);
+    expect(paragraphOf('100 fehlen'), findsOneWidget);
+    expect(paragraphOf('400 verplant'), findsNothing);
   });
 
   testWidgets('a cooked meal that plans take names the planned portions', (
@@ -206,7 +208,7 @@ void main() {
       ),
     );
 
-    expect(find.text('2 Port. verplant'), findsOneWidget);
+    expect(paragraphOf('2 Port. verplant'), findsOneWidget);
     final bar = tester.widget<GraphitStockBar>(find.byType(GraphitStockBar));
     expect(bar.share, 0.75);
     expect(bar.plannedShare, 0.5);
@@ -238,8 +240,8 @@ void main() {
       ),
     );
 
-    expect(find.text('250 verplant'), findsOneWidget);
-    expect(find.text('von 500 g'), findsNothing);
+    expect(paragraphOf('250 verplant'), findsOneWidget);
+    expect(paragraphOf('von 500 g'), findsNothing);
     final bar = tester.widget<GraphitStockBar>(find.byType(GraphitStockBar));
     expect(bar.share, 0.8);
     expect(bar.plannedShare, 0.5);
