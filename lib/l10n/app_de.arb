@@ -1935,7 +1935,7 @@
   "progressWeightLegendTrend": "Trend",
   "progressWeightEmpty": "Keine Messung in den letzten vier Wochen.",
   "progressToday": "heute",
-  "progressTdeeKicker": "Berechneter Verbrauch · täglich",
+  "progressTdeeKicker": "Berechneter Verbrauch ·\u00a0täglich",
   "progressTdeeChange": "{kcal} seit gestern",
   "@progressTdeeChange": {
     "placeholders": {
@@ -3014,7 +3014,7 @@
   "diaryQuickEatSearchDescription": "Lebensmittel nach Name oder Marke finden",
   "diaryCheckInRunKicker": "Abschnitt {run} · {range}",
   "diaryCheckInRangeKicker": "{range}",
-  "diaryCheckInReviewTitle": "Woche geschafft",
+  "diaryCheckInReviewTitle": "Abschnitt geschafft",
   "diaryCheckInBlockedTitle": "Rückblick braucht Daten",
   "diaryCheckInGoalSince": "Ziel {weight} kg · seit {date}",
   "diaryCheckInSince": "Seit {date}",
@@ -3395,7 +3395,7 @@
   "diaryBudgetPausePlanned": "+ {kcal} geplant",
   "diaryBudgetMacroLeft": "{grams} g",
   "diaryBudgetMacroOver": "+{grams} g",
-  "diaryBudgetCarbsLabel": "Kohlenhydrate",
+  "diaryBudgetCarbsLabel": "Kohlenh.",
   "diaryBudgetViewLeft": "Übrig",
   "diaryBudgetViewEaten": "Gegessen",
   "diaryBudgetKcalEatenOf": "kcal gegessen\nvon {target}",
