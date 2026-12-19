@@ -13,6 +13,9 @@ import 'package:yamt/core/widgets/measure_only.dart';
 /// it stays level with the control when that wraps to several lines. With
 /// `planHidden` the plan button keeps its place but is neither shown nor
 /// tapped, so the row keeps its height.
+///
+/// Intrinsic sizes are not provided, because the parent never asks for them.
+/// The layout runs left to right only, which is enough for German and English.
 class EatTopRowLayout extends MultiChildRenderObjectWidget {
   /// Creates the top row.
   new({
