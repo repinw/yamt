@@ -254,6 +254,7 @@ void main() {
       expect(_backgroundIn(DiaryTileIds.week), findsNothing);
 
       await tapReset(tester);
+      await confirmReset(tester);
 
       expect(_backgroundIn(DiaryTileIds.week), findsOneWidget);
     });
