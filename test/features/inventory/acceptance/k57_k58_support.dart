@@ -51,8 +51,8 @@ final Finder closeButton = find.byIcon(Icons.close_rounded);
 class _MockUser extends Mock implements User;
 
 /// Sets a phone-sized screen and the text size of the criteria.
-void useScreen(WidgetTester tester, double scale) {
-  tester.view.physicalSize = const Size(360, 800);
+void useScreen(WidgetTester tester, double scale, {double width = 360}) {
+  tester.view.physicalSize = Size(width, 800);
   tester.view.devicePixelRatio = 1;
   tester.platformDispatcher.textScaleFactorTestValue = scale;
   addTearDown(tester.view.reset);
@@ -69,8 +69,13 @@ Future<void> openVorratEatPage(WidgetTester tester, double scale) async {
 }
 
 /// The diary entry details page of [k57Name] eaten today at lunch.
-Future<void> openDetailsPage(WidgetTester tester, double scale) async {
-  useScreen(tester, scale);
+Future<void> openDetailsPage(
+  WidgetTester tester,
+  double scale, {
+  double width = 360,
+  ThemeData? theme,
+}) async {
+  useScreen(tester, scale, width: width);
   final loggedAt = DateTime(2026, 12, 12, 12);
   final entry = CalorieEntry.create(
     id: 'entry-1',
@@ -125,6 +130,7 @@ Future<void> openDetailsPage(WidgetTester tester, double scale) async {
       container: container,
       child: MaterialApp.router(
         locale: const Locale('de'),
+        theme: theme,
         routerConfig: router,
         localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,

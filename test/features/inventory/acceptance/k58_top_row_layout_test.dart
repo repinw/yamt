@@ -1,0 +1,132 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/domain/meal_type.dart';
+import 'package:yamt/core/l10n/app_localizations_delegates.dart';
+import 'package:yamt/core/theme/app_theme.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
+    'eat_amount_ruler.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
+    'eat_when_menu.dart';
+import 'package:yamt/l10n/app_localizations.dart';
+
+import '../../../helpers/app_font_test_utils.dart';
+import '../../../helpers/look_text_checks.dart';
+import 'acceptance_harness.dart' show settle;
+import 'k57_k58_support.dart';
+import 'k58_when_pill_whole_test.dart' show expectPillWhole;
+import 'plan_days_support.dart';
+
+// Source: K58 in lib/features/inventory/CRITERIA.md (#1062). Review findings
+// of the wrapped top row: "Planen" goes right-aligned under the pill when it
+// does not fit (decided).
+
+void main() {
+  // Real glyph widths (Geist) instead of Ahem, for the phone-size tests at
+  // text size 1.0.
+  setUpAll(loadAppFonts);
+
+  testWidgets('K58: the first amount change does not move the content below '
+      'the top row (Plan is hidden, its row stays)', (tester) async {
+    await openDetailsPage(tester, 2);
+    expect(planPart, findsOneWidget, reason: 'Plan shows before a change');
+    expect(
+      tester.getTopLeft(planPart).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(whenPill).dy - 0.5),
+      reason: 'precondition: Plan wrapped under the pill',
+    );
+    // The scrolling content starts under the top row; typing may scroll the
+    // content itself, so the top of its viewport is measured.
+    final content = find.byType(SingleChildScrollView).first;
+    final before = tester.getTopLeft(content).dy;
+
+    await tester.enterText(find.byKey(EatAmountRuler.fieldKey), '150');
+    await settle(tester);
+
+    expect(planPart, findsNothing, reason: 'a change hides Plan');
+    expect(
+      tester.getTopLeft(content).dy,
+      closeTo(before, 0.5),
+      reason: 'the content under the top row keeps its y position',
+    );
+  });
+
+  testWidgets('K58: the close X lines up with the pill row, not the middle '
+      'of the two rows', (tester) async {
+    await openDetailsPage(tester, 2);
+    expect(
+      tester.getTopLeft(planPart).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(whenPill).dy - 0.5),
+      reason: 'precondition: Plan wrapped under the pill',
+    );
+
+    expect(
+      tester.getCenter(closeButton).dy,
+      closeTo(tester.getCenter(whenPill).dy, 1),
+      reason: 'the X sits in the pill row',
+    );
+  });
+
+  for (final width in [411.0, 360.0]) {
+    testWidgets('K58: text size 1.0 on $width dp: "Heute · Mittagessen" and '
+        'Plan share one row', (tester) async {
+      await openDetailsPage(tester, 1, width: width, theme: AppTheme.light());
+
+      final pill = tester.getRect(whenPill);
+      final plan = tester.getRect(planPart);
+      // ignore: avoid_print
+      print('MEASURED width=$width pill=$pill plan=$plan');
+      expect(
+        plan.top,
+        lessThan(pill.bottom - 0.5),
+        reason: 'Plan is not under the pill (pill $pill, plan $plan)',
+      );
+      expectPillWhole(tester, 'Heute · Mittagessen', ['Heute']);
+    });
+  }
+
+  testWidgets('K58: English "Dec 15 · Breakfast" never splits between '
+      '"Dec" and "15"', (tester) async {
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: Align(
+            alignment: Alignment.topRight,
+            child: SizedBox(
+              // Too narrow for the whole text on one line.
+              width: 110,
+              child: EatWhenMenu(
+                loggedAt: DateTime(2026, 12, 15, 8),
+                today: DateTime(2026, 12, 20),
+                mealType: MealType.breakfast,
+                onMealTypeChanged: (_) {},
+                onDayPicked: (_) {},
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    // A date never splits (K58). With the date first, greedy line breaking
+    // keeps it whole while it fits a line, so the join itself is checked:
+    // the month and the day are not separated by a plain, breakable space.
+    final pill = paragraphOf('Dec 15 · Breakfast', within: whenPill);
+    expect(pill, findsOneWidget);
+    final raw = tester.widget<RichText>(pill).text.toPlainText();
+    expect(raw, startsWith('Dec'));
+    expect(
+      raw.substring(0, raw.indexOf('15')).endsWith('Dec '),
+      isFalse,
+      reason: '"Dec" and "15" are joined by a plain space: "$raw"',
+    );
+    expect(tester.takeException(), isNull);
+  });
+}
