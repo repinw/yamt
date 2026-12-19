@@ -36,9 +36,8 @@ typedef _Answer = ({
 /// hold too little (`KochmodusLineView.shortBy`) gets "N kaufen", "Zweite
 /// Packung" and "Nur N nehmen" (only while something is there) instead; a
 /// guessed spoon above what is left (`kochmodusGuessedTakeOnly`) gets "Nur N
-/// nehmen" first, without "Kaufen".
-/// [onAnswered] follows each answer that was stored, with the food it brought
-/// (`KochmodusNewFood`), if any.
+/// nehmen" first, without "Kaufen". [onAnswered] follows each answer that was
+/// stored, with the food it brought (`KochmodusNewFood`), if any.
 class KochmodusCardAnswers extends StatelessWidget {
   /// Creates the answers of [line] of the cooking of [target].
   const new({
