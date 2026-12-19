@@ -7,6 +7,16 @@ import 'package:material_ui/material_ui.dart';
 bool isLargeText(BuildContext context) =>
     MediaQuery.textScalerOf(context).scale(1) > 1;
 
+/// The style that `Text` and `Text.rich` put at the root of their paragraph:
+/// the default text style of [context], bold when the Bold Text setting is
+/// on.
+TextStyle rootTextStyle(BuildContext context) {
+  final base = DefaultTextStyle.of(context).style;
+  return MediaQuery.boldTextOf(context)
+      ? base.copyWith(fontWeight: FontWeight.bold)
+      : base;
+}
+
 /// Width of [span] set on one line as `Text.rich` sets it, at the text scale
 /// of [context] and in the default text style it would inherit there.
 ///
@@ -103,15 +113,8 @@ TextPainter _painter(
   InlineSpan span, {
   required int maxLines,
 }) {
-  // As `Text` does: the Bold Text setting makes the style bold.
-  final boldText = MediaQuery.boldTextOf(context);
-  final base = DefaultTextStyle.of(context).style;
-  final styled = TextSpan(
-    style: boldText ? base.copyWith(fontWeight: FontWeight.bold) : base,
-    children: [span],
-  );
   return TextPainter(
-    text: styled,
+    text: TextSpan(style: rootTextStyle(context), children: [span]),
     textDirection: Directionality.of(context),
     textScaler: MediaQuery.textScalerOf(context),
     maxLines: maxLines,
