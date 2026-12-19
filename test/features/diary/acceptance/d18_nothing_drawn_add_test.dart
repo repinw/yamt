@@ -12,7 +12,11 @@ void main() {
     testWidgets('D18: only the week tile in mode "Aus": the big "Kachel '
         'hinzufügen" stands and a tap starts edit mode', (tester) async {
       final harness = dashboardDay();
-      await saveLayout(harness, tiles: [place(DiaryTileIds.week)]);
+      await saveLayout(
+        harness,
+        tiles: [place(DiaryTileIds.week)],
+        hidden: [DiaryTileIds.budget, DiaryTileIds.steps, DiaryTileIds.entries],
+      );
       await harness.pumpDiary(tester);
       await chooseModeInDiary(tester, WeekBalanceMode.off);
 
@@ -29,7 +33,11 @@ void main() {
     testWidgets('D18: only the steps tile on a coming day: the big "Kachel '
         'hinzufügen" stands and a tap starts edit mode', (tester) async {
       final harness = dashboardDay();
-      await saveLayout(harness, tiles: [place(DiaryTileIds.steps)]);
+      await saveLayout(
+        harness,
+        tiles: [place(DiaryTileIds.steps)],
+        hidden: [DiaryTileIds.budget, DiaryTileIds.week, DiaryTileIds.entries],
+      );
       await harness.pumpDiary(tester);
       await nextDay(tester);
 
