@@ -110,6 +110,8 @@ class _DiaryQuickEntryPageState extends ConsumerState<DiaryQuickEntryPage> {
       // A later day plans with the main button already. The page has no arrow
       // that plans several days.
       onPlan: state.isPlan ? null : _plan,
+      // Its place stays unseen, so the top row keeps its height.
+      planHidden: state.isPlan,
       planEnabled: state.canSave,
       confirmHint: state.kcal == null ? l10n.diaryQuickEntryKcalMissing : null,
       cancelButtonKey: DiaryQuickEntryPage.closeKey,
