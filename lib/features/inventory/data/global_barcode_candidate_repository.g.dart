@@ -62,4 +62,4 @@ final class GlobalBarcodeCandidateRepositoryProvider
 }
 
 String _$globalBarcodeCandidateRepositoryHash() =>
-    r'a8b87bd3e4cc576a9c160d39d76adcb944015fc4';
+    r'8e8fddf9bbc56aeee3996aa4768178838844ec0e';

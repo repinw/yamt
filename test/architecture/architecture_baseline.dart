@@ -121,11 +121,6 @@ const architectureBaseline = <String, Map<String, int>>{
         1,
     'lib/features/inventory/data/firestore_inventory_calorie_entry_commit_store.dart':
         1,
-    'lib/features/inventory/data/global_barcode_candidate_repository_contract.dart':
-        1,
-    'lib/features/inventory/data/global_food_item_repository_contract.dart': 1,
-    'lib/features/inventory/data/global_food_receipt_alias_repository_contract.dart':
-        1,
     'lib/features/inventory/data/inventory_calorie_entry_commit_store.dart': 1,
     'lib/features/inventory/data/inventory_item_repository_contract.dart': 1,
     'lib/features/inventory/data/inventory_item_store.dart': 1,
@@ -221,9 +216,6 @@ const architectureBaseline = <String, Map<String, int>>{
     'lib/core/widgets/text_voice_search_bar/text_voice_search_bar.dart': 1,
     'lib/features/diary/presentation/controllers/diary_day_dashboard_controller.dart':
         1,
-    'lib/features/inventory/data/global_barcode_candidate_repository.dart': 1,
-    'lib/features/inventory/data/global_food_item_repository.dart': 2,
-    'lib/features/inventory/data/global_food_receipt_alias_repository.dart': 2,
     'lib/features/inventory/data/global_food_serving_suggestion_repository.dart':
         1,
     'lib/features/inventory/data/inventory_item_repository.dart': 3,
