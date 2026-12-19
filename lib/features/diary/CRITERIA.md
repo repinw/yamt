@@ -2786,7 +2786,8 @@ Source: User 2026-12-16 ("2a ist unsere standardansicht wenn der nutzer die app 
 | installs the app new (a never changed dashboard, D2)   | "Balken"              |
 | had the app before this step (layout saved or not)     | "Balken"; "Liste" stays selectable through "Ansicht" (M2) |
 | chose a view himself (M2)                              | the chosen view       |
-Not: choosing a view changes the layout, a stack, a background switch or another tile's view.
+Not: choosing a view changes the layout, a stack, a background switch or another tile's view. The one exception is the switch "Soll-Strich" (M36, M38).
+Changed 2026-12-19: "Balken" comes with the switch "Soll-Strich" on, for new and for existing users (M36, M37). Source: User 2026-12-19 ("mach den soll strich pflicht"; "Ja, einschalten").
 
 #### M4 – The preview in "Ansicht" stands on an opaque background
 Source: User 2026-12-16, phone finding on the prototype (the preview lay see-through over the darkened page, "alles erscheint doppelt").
@@ -2849,7 +2850,8 @@ Then: it lands in the meal time the app picks by the time of day, as before this
 
 #### M10 – The bar shows eaten, and planned only with "Nach Plan"
 Source: User 2026-12-16 ("planen soll in der planenfarbe gekennzeinet sein"; "außer man hat "nach plan" nicht eingeschaltet"); the reading of the two: Session decision 2026-12-19, not yet confirmed by the user; Prototype, seen.
-Holds for a meal time with a kcal target. What the bar shows without a target (pace marker off, a pause day, a meal time whose share is 0) is open (M-Q5).
+Holds for a meal time with a kcal target. "Balken" always has "Soll-Strich" on (M36), so a meal time has no target only on a pause day or with a share of 0; then M40 holds.
+Changed 2026-12-19: M-Q5 answered (M36–M40).
 Given: view "Balken", "Mittagessen" with a target of 730 kcal, 300 kcal eaten and 200 kcal planned.
 | "Nach Plan" | Bar of "Mittagessen"                                                                   |
 | ----------- | -------------------------------------------------------------------------------------- |
@@ -2874,7 +2876,8 @@ Changed 2026-12-19: M-Q4 closed by the prototype the user accepted.
 
 #### M11 – The number in the bar never stands over a border between two colours
 Source: User 2026-12-19 ("lass wie es ist", on the proposal to keep the number always on the left); the rule: Prototype, seen.
-Holds for a meal time with a kcal target; without a target it is open (M-Q5).
+Holds for a meal time with a kcal target; without a target the number stands as in M40.
+Changed 2026-12-19: M-Q5 answered (M40).
 Given: view "Balken"; a meal time with its bar and its number.
 Then: the number stands wholly inside one part of the bar or wholly on its empty part; no border between two colours of the bar runs through it.
 | Meal time                                                | The number stands …                       |
@@ -3046,6 +3049,7 @@ Changes D7.
 Given: edit mode, "Essensliste" in the view "Liste".
 When: I tap "Zurücksetzen".
 Then: "Essensliste" shows the view a new install shows: "Balken".
+And (Session decision 2026-12-19, not yet confirmed by the user): "Soll-Strich" is on afterwards too, also when it was off (M36).
 
 #### M27 – The hint about open plans stays in the food list
 Source: Proposal 2026-12-19, user may object (D1: the hint about open plans belongs to "Essensliste"; no source moves or removes it).
@@ -3121,18 +3125,67 @@ When: I add a food there, or tick off a planned entry, and the app shows a snack
 Then: "Hinzufügen" stays fully visible and can be tapped while the message shows.
 Phone only: if no test can place the message; then the phone test checks it.
 
+**Group: "Balken" and the switch "Soll-Strich" (M-Q5)**
+
+The switch "Soll-Strich" stands in the menu "Tagesbudget" (the budget tile's "Einstellungen", D27); it is the only place to switch it. While it is on, each meal time has its kcal target (its share of the day's goal) and today's kcal line shows the marker (features.md, #928).
+Sources: **User 2026-12-19** ("mach den soll strich pflicht. und wenn er aus geht, dann wird eine andere ansicht genommen für die mahlzeiten"; on "Bestehende Nutzer mit ausgeschaltetem Soll-Strich: einschalten und Balken zeigen?": "Ja, einschalten"). Where the quotes do not say a detail: Session decision 2026-12-19, not yet confirmed by the user.
+
+#### M36 – "Balken" only with "Soll-Strich" on; a new install has it on
+Source: User 2026-12-19 ("mach den soll strich pflicht"); the new default: Session decision 2026-12-19, not yet confirmed by the user.
+| State                         | "Soll-Strich" | View of "Essensliste" |
+| ----------------------------- | ------------- | --------------------- |
+| new install                   | on            | "Balken" (M3)         |
+| "Soll-Strich" on              | on            | "Balken" or "Liste", as chosen |
+| "Soll-Strich" off             | off           | "Liste" only          |
+Not: "Balken" shown while "Soll-Strich" is off.
+Changes features.md ("off by default"), to be updated by docs.
+
+#### M37 – The update turns "Soll-Strich" on once for existing users
+Source: User 2026-12-19 ("Ja, einschalten"); "once, whatever it was": Session decision 2026-12-19, not yet confirmed by the user.
+| Before the update            | After the update                          |
+| ---------------------------- | ----------------------------------------- |
+| "Soll-Strich" off            | "Soll-Strich" on, "Essensliste" in "Balken" |
+| "Soll-Strich" on             | "Soll-Strich" on, "Essensliste" in "Balken" |
+When: I turn "Soll-Strich" off after the update and restart the app.
+Then: it stays off; the update does not turn it on a second time.
+The switch is saved on the device (features.md), so this holds per phone.
+
+#### M38 – Turning "Soll-Strich" off switches the food list to "Liste"
+Source: User 2026-12-19 ("wenn er aus geht, dann wird eine andere ansicht genommen für die mahlzeiten"); that the other view is "Liste": Session decision 2026-12-19, not yet confirmed by the user.
+Given: "Essensliste" in "Balken", "Soll-Strich" on.
+When: I turn "Soll-Strich" off in the menu "Tagesbudget".
+Then: "Essensliste" shows the view "Liste" at once, and still after a restart.
+When: I turn "Soll-Strich" on again.
+Then (Session decision 2026-12-19, not yet confirmed by the user): "Essensliste" stays in "Liste"; I choose "Balken" in "Ansicht" when I want it.
+
+#### M39 – Choosing "Balken" turns "Soll-Strich" on
+Source: Session decision 2026-12-19, not yet confirmed by the user (follows from M36).
+Given: "Soll-Strich" off, "Essensliste" in "Liste".
+When: I choose "Balken" in "Ansicht" (M2).
+Then: "Essensliste" shows "Balken", and the switch "Soll-Strich" in the menu "Tagesbudget" is on, with its effects (meal targets, the marker on today's kcal line).
+"Balken" stays selectable in "Ansicht" while "Soll-Strich" is off; it is not greyed out.
+
+#### M40 – A meal time without a target shows only the eaten number
+Source: Session decision 2026-12-19, not yet confirmed by the user (proposed to the user 2026-12-19, no objection).
+Given: view "Balken", "Soll-Strich" on.
+| Meal time                              | Number in the bar | Filled part | Planned "+N" |
+| -------------------------------------- | ----------------- | ----------- | ------------ |
+| on a pause day, 400 eaten, 200 planned | "400", no "/ …"   | none        | none         |
+| share 0 % ("Aus"), 150 eaten           | "150", no "/ …"   | none        | none         |
+| share 0 %, nothing eaten               | "0", no "/ …"     | none        | none         |
+And: the number stands on the empty bar as in M11's row "0 kcal".
+Not: a target invented from the day's goal; "/ 0".
+
 Open questions for the user (#1015, step 2):
 
 - **M-Q2** (M6, R9): Sollen auch in der Ansicht „Liste“ alle Tageszeiten
   immer dastehen, auch leere? Until answered, "Liste" stays as today (R9).
-- **M-Q5** (M10, M11): Was zeigt der Balken einer Tageszeit ohne kcal-Ziel?
-  Ein Ziel gibt es heute nur bei eingeschaltetem Tempo-Strich (aus als
-  Standard), nie an einem Pausentag oder bei einem Anteil von 0. Gebaut: der
-  Balken bleibt leer und zeigt nur die gegessene Zahl. Asked 2026-12-19,
-  answer pending.
 
 Answered questions:
 
+- **M-Q5** (M10, M11), answered 2026-12-19 by the user ("mach den soll
+  strich pflicht …"; "Ja, einschalten"): "Balken" needs "Soll-Strich" on;
+  see M36–M40.
 - **M-Q1** (M3), answered 2026-12-19 by the user ("balken für alle, liste
   optional"): existing users also get "Balken" after the update; "Liste"
   stays selectable through "Ansicht".
