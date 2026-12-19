@@ -13,6 +13,12 @@ part of 'diary_dashboard_layout_controller.dart';
 ///
 /// The actions that save return false when the layout was not saved; the
 /// layout on screen keeps the change, except for [setBackground].
+///
+/// The view "Balken" of the food list belongs to the pace marker: the layout
+/// never shows it while the marker is off, turning the marker off switches
+/// the view to "Liste", and choosing "Balken" or resetting the layout turns
+/// the marker on. This controller keeps the rule, so it lives while the diary
+/// page does, as the marker's switch does.
 
 @ProviderFor(DiaryDashboardLayoutController)
 final diaryDashboardLayoutControllerProvider =
@@ -23,6 +29,12 @@ final diaryDashboardLayoutControllerProvider =
 ///
 /// The actions that save return false when the layout was not saved; the
 /// layout on screen keeps the change, except for [setBackground].
+///
+/// The view "Balken" of the food list belongs to the pace marker: the layout
+/// never shows it while the marker is off, turning the marker off switches
+/// the view to "Liste", and choosing "Balken" or resetting the layout turns
+/// the marker on. This controller keeps the rule, so it lives while the diary
+/// page does, as the marker's switch does.
 final class DiaryDashboardLayoutControllerProvider
     extends
         $NotifierProvider<
@@ -34,6 +46,12 @@ final class DiaryDashboardLayoutControllerProvider
   ///
   /// The actions that save return false when the layout was not saved; the
   /// layout on screen keeps the change, except for [setBackground].
+  ///
+  /// The view "Balken" of the food list belongs to the pace marker: the layout
+  /// never shows it while the marker is off, turning the marker off switches
+  /// the view to "Liste", and choosing "Balken" or resetting the layout turns
+  /// the marker on. This controller keeps the rule, so it lives while the diary
+  /// page does, as the marker's switch does.
   DiaryDashboardLayoutControllerProvider._()
     : super(
         from: null,
@@ -62,13 +80,19 @@ final class DiaryDashboardLayoutControllerProvider
 }
 
 String _$diaryDashboardLayoutControllerHash() =>
-    r'52fd82d764e13fbee360a6b90b04183dc6197077';
+    r'4b10c297aee4564179c08cd36b8f2d9420ce5798';
 
 /// The diary dashboard layout of the signed-in user, resolved against
 /// [diaryDashboardTileSpecs]. Drags change it live; [save] stores it.
 ///
 /// The actions that save return false when the layout was not saved; the
 /// layout on screen keeps the change, except for [setBackground].
+///
+/// The view "Balken" of the food list belongs to the pace marker: the layout
+/// never shows it while the marker is off, turning the marker off switches
+/// the view to "Liste", and choosing "Balken" or resetting the layout turns
+/// the marker on. This controller keeps the rule, so it lives while the diary
+/// page does, as the marker's switch does.
 
 abstract class _$DiaryDashboardLayoutController
     extends $Notifier<DiaryDashboardLayout> {
