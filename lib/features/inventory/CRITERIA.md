@@ -1097,5 +1097,5 @@ Then: the pill shows its whole day and meal text, with no "…". The pill may wr
 | eat page "Aus Vorrat essen", a later day picked | "<date> · Abendessen", date e.g. "Di., 15. Dez." | the date on one line, "Abendessen" whole, no "…" |
 The date format is not fixed, as in K40. The close button and "Planen" with its arrow stay whole and can be tapped.
 Must not: "…" in the pill; the top row overflowing.
-Not decided: how the pill grows beside "Planen" when its text does not fit on one line (open question 2026-12-19). Until then a test checks only the text, the missing "…", and that the close button and "Planen" can be tapped.
+Decided layout (orchestrator 2026-12-19): the pill and "Planen" stay in one row when they fit; when they do not, "Planen" moves right-aligned under the pill.
 Note for building: the look baseline count of the day and meal pill for "look-name-ellipsis" goes down from 1 to 0 (the entry goes).

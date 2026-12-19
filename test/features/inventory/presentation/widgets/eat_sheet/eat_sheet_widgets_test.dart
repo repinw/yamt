@@ -292,6 +292,7 @@ void main() {
   ) async {
     var planned = 0;
     Widget page({VoidCallback? onPlan}) => _TestApp(
+      width: 600,
       child: EatPageScaffold(
         whenControl: const Text('TODAY · SNACK'),
         kcal: null,
@@ -325,6 +326,37 @@ void main() {
       lessThan(tester.getTopLeft(find.text('Body')).dy),
     );
 
+    await tester.tap(plan);
+    expect(planned, 1);
+  });
+
+  testWidgets('page scaffold puts Plan under the pill when it does not fit', (
+    tester,
+  ) async {
+    var planned = 0;
+    const longPill = 'TODAY · SNACK · A MEAL WITH A LONG NAME';
+    await tester.pumpWidget(
+      _TestApp(
+        child: EatPageScaffold(
+          whenControl: const Text(longPill),
+          kcal: null,
+          confirmButtonKey: const Key('confirm'),
+          onConfirm: () {},
+          cancelButtonKey: const Key('close'),
+          onPlan: () => planned += 1,
+          children: const [Text('Body')],
+        ),
+      ),
+    );
+    final plan = find.byKey(EatPageScaffold.planButtonKey);
+    expect(
+      tester.getTopLeft(plan).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(find.text(longPill)).dy),
+    );
+    expect(
+      tester.getCenter(plan).dy,
+      lessThan(tester.getTopLeft(find.text('Body')).dy),
+    );
     await tester.tap(plan);
     expect(planned, 1);
   });
@@ -474,9 +506,10 @@ Uint8List _pngBytes() {
 }
 
 class _TestApp extends StatelessWidget {
-  const new({required this.child});
+  const new({required this.child, this.width = 360});
 
   final Widget child;
+  final double width;
 
   @override
   Widget build(BuildContext context) {
@@ -485,7 +518,9 @@ class _TestApp extends StatelessWidget {
       localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
-        body: Center(child: SizedBox(width: 360, child: child)),
+        body: Center(
+          child: SizedBox(width: width, child: child),
+        ),
       ),
     );
   }

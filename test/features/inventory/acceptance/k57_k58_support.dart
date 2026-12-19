@@ -1,5 +1,6 @@
+import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -47,7 +48,7 @@ final Finder eatHeader = find.byType(EatPageHeader);
 /// The close button of the top row.
 final Finder closeButton = find.byIcon(Icons.close_rounded);
 
-class _MockUser extends Mock implements User {}
+class _MockUser extends Mock implements User;
 
 /// Sets a phone-sized screen and the text size of the criteria.
 void useScreen(WidgetTester tester, double scale) {
@@ -147,7 +148,9 @@ class _OpenDetailsState extends State<_OpenDetails> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
-        context.push<void>(AppRoutes.homeCaloriesEntryDetailsPath('entry-1'));
+        unawaited(
+          context.push<void>(AppRoutes.homeCaloriesEntryDetailsPath('entry-1')),
+        );
       }
     });
   }
