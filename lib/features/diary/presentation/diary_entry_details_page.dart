@@ -118,6 +118,8 @@ class _DiaryEntryDetailsPageState extends ConsumerState<DiaryEntryDetailsPage> {
       onPlan: isChanged || !canRepeat
           ? null
           : () => unawaited(_planAgain(state)),
+      // A change hides Plan; its place stays so the top row keeps its height.
+      planHidden: isChanged && canRepeat,
       cancelButtonKey: DiaryEntryDetailsPage.closeButtonKey,
       children: [
         DiaryEntryLabelSection(entry: state.preview),

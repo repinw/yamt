@@ -3,6 +3,7 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_confirm_button.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_plan_button.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_top_row_layout.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// Full-screen frame of the eat page: a top bar with close, time, and plan,
@@ -24,6 +25,7 @@ class EatPageScaffold extends StatelessWidget {
     this.onPlan,
     this.onPlanDays,
     this.planEnabled = true,
+    this.planHidden = false,
     this.onStore,
     this.onDiary,
     this.onDelete,
@@ -83,6 +85,12 @@ class EatPageScaffold extends StatelessWidget {
   /// cannot plan yet, such as without calories, sets it to false.
   final bool planEnabled;
 
+  /// Whether the page hides a plan button that it shows at other times, such
+  /// as after a change. The button then keeps its place unseen, so the top row
+  /// keeps its height and the content below does not jump. Has no effect
+  /// while [onPlan] is set.
+  final bool planHidden;
+
   /// Key of the plan button.
   static const Key planButtonKey = EatPagePlanButton.planKey;
 
@@ -116,6 +124,13 @@ class EatPageScaffold extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final secondary = secondaryLabel;
     final kcalValue = kcal;
+    final plan = onPlan;
+    final planButton = plan == null && !planHidden
+        ? null
+        : EatPagePlanButton(
+            onPlan: planEnabled ? plan : null,
+            onPlanDays: onPlanDays,
+          );
 
     return Scaffold(
       backgroundColor: colors.paper,
@@ -131,36 +146,18 @@ class EatPageScaffold extends StatelessWidget {
                 AppSpacing.md,
                 0,
               ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  IconButton(
-                    key: cancelButtonKey,
-                    tooltip: MaterialLocalizations.of(context)
-                        .closeButtonTooltip,
-                    // maybePop lets a PopScope of the page, such as one
-                    // that holds the page while it saves, keep it open.
-                    onPressed: () => Navigator.of(context).maybePop(),
-                    icon: Icon(Icons.close_rounded, color: colors.ink),
-                  ),
-                  Flexible(
-                    // A long day and meal wraps to its own line instead of
-                    // overflowing.
-                    child: Wrap(
-                      alignment: WrapAlignment.end,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: AppSpacing.xs,
-                      children: [
-                        whenControl,
-                        if (onPlan case final plan?)
-                          EatPagePlanButton(
-                            onPlan: planEnabled ? plan : null,
-                            onPlanDays: onPlanDays,
-                          ),
-                      ],
-                    ),
-                  ),
-                ],
+              child: EatTopRowLayout(
+                close: IconButton(
+                  key: cancelButtonKey,
+                  tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                  // maybePop lets a PopScope of the page, such as one
+                  // that holds the page while it saves, keep it open.
+                  onPressed: () => Navigator.of(context).maybePop(),
+                  icon: Icon(Icons.close_rounded, color: colors.ink),
+                ),
+                when: whenControl,
+                plan: planButton,
+                planHidden: plan == null,
               ),
             ),
             Expanded(
