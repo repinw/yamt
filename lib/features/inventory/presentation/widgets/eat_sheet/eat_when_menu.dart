@@ -7,6 +7,7 @@ import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/l10n/meal_type_l10n.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/utils/date_utils.dart';
+import 'package:yamt/core/utils/no_break_space.dart';
 import 'package:yamt/features/calories/domain/diary_day_window.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -68,7 +69,9 @@ class EatWhenMenu extends StatelessWidget {
     final colors = FoodLabelColors.of(context);
     final day = isSameCalendarDay(loggedAt, today)
         ? l10n.caloriesTodayAction
-        : MaterialLocalizations.of(context).formatShortMonthDay(loggedAt);
+        : keepNumbersWithUnits(
+            MaterialLocalizations.of(context).formatShortMonthDay(loggedAt),
+          );
     final label = l10n.eatPageWhen(day, mealType.localizedName(l10n));
 
     return PopupMenuButton<Object>(
@@ -122,8 +125,6 @@ class EatWhenMenu extends StatelessWidget {
                     Flexible(
                       child: Text(
                         label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
                           fontWeight: FontWeight.w500,
                           color: colors.ink,
