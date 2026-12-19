@@ -75,6 +75,48 @@ void main() {
     expect(find.bySemanticsLabel('Planen'), findsNothing);
     handle.dispose();
   });
+
+  testWidgets('is not focusable and skipped in focus traversal', (
+    tester,
+  ) async {
+    final node = FocusNode();
+    final other = FocusNode();
+    addTearDown(node.dispose);
+    addTearDown(other.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Align(
+          alignment: Alignment.topLeft,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              MeasureOnly(
+                child: Focus(
+                  focusNode: node,
+                  child: const SizedBox(width: 70, height: 30),
+                ),
+              ),
+              Focus(
+                focusNode: other,
+                child: const SizedBox(width: 70, height: 30),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    other.requestFocus();
+    await tester.pump();
+    // Tab order: the hidden child is skipped, whichever way focus moves.
+    other.previousFocus();
+    await tester.pump();
+    expect(node.hasFocus, isFalse, reason: 'traversal skips a hidden child');
+    node.requestFocus();
+    await tester.pump();
+
+    expect(node.hasFocus, isFalse, reason: 'a hidden child gets no focus');
+  });
 }
 
 class _CountingPainter extends CustomPainter {

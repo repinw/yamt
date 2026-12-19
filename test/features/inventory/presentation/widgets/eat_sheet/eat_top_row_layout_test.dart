@@ -7,18 +7,27 @@ const _closeKey = Key('close');
 const _whenKey = Key('when');
 const _planKey = Key('plan');
 
-Widget _box(Key key, double width, double height, {VoidCallback? onTap}) =>
-    GestureDetector(
-      key: key,
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: SizedBox(width: width, height: height),
-    );
+Widget _box(
+  Key key,
+  double width,
+  double height, {
+  VoidCallback? onTap,
+  String? label,
+}) => GestureDetector(
+  key: key,
+  onTap: onTap,
+  behavior: HitTestBehavior.opaque,
+  child: Semantics(
+    label: label,
+    child: SizedBox(width: width, height: height),
+  ),
+);
 
 Future<void> _pump(
   WidgetTester tester, {
   required double whenWidth,
   double whenHeight = 40,
+  double planHeight = 48,
   bool withPlan = true,
   bool planHidden = false,
   VoidCallback? onPlanTap,
@@ -33,7 +42,15 @@ Future<void> _pump(
           key: const Key('row'),
           close: _box(_closeKey, 48, 48),
           when: _box(_whenKey, whenWidth, whenHeight),
-          plan: withPlan ? _box(_planKey, 80, 48, onTap: onPlanTap) : null,
+          plan: withPlan
+              ? _box(
+                  _planKey,
+                  80,
+                  planHeight,
+                  onTap: onPlanTap,
+                  label: 'plan label',
+                )
+              : null,
           planHidden: planHidden,
         ),
       ),
@@ -101,13 +118,25 @@ void main() {
     testWidgets('a hidden plan beside the control keeps the row height', (
       tester,
     ) async {
-      // The plan is 48 high, taller than the 30 high control.
-      await _pump(tester, whenWidth: 100, whenHeight: 30, withPlan: false);
-      final without = _rowSize(tester).height;
-      await _pump(tester, whenWidth: 100, whenHeight: 30, planHidden: true);
-
-      expect(_rowSize(tester).height, greaterThanOrEqualTo(without));
+      // The plan (70 high) is taller than the close button (48) and the
+      // 30 high control, so only the hidden plan can set the row height.
+      await _pump(
+        tester,
+        whenWidth: 100,
+        whenHeight: 30,
+        planHeight: 70,
+        withPlan: false,
+      );
       expect(_rowSize(tester).height, 48);
+      await _pump(
+        tester,
+        whenWidth: 100,
+        whenHeight: 30,
+        planHeight: 70,
+        planHidden: true,
+      );
+
+      expect(_rowSize(tester).height, 70);
     });
 
     testWidgets('without a plan the row is as high as the first row', (
@@ -134,6 +163,7 @@ void main() {
       expect(find.byKey(_planKey), findsNothing);
       await tester.tapAt(const Offset(250, 70));
       expect(taps, 0);
+      expect(find.bySemanticsLabel('plan label'), findsNothing);
       handle.dispose();
     });
 

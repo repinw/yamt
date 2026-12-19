@@ -6,12 +6,17 @@ import 'package:yamt/core/theme/app_theme.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_amount_ruler.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
+    'eat_pot_weighing_section.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
+    'eat_top_row_layout.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_when_menu.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../../helpers/app_font_test_utils.dart';
 import '../../../helpers/look_text_checks.dart';
-import 'acceptance_harness.dart' show settle;
+import '../../../support/prepared_meal_test_data.dart';
+import 'acceptance_harness.dart' show openMealEatPage, pack, pumpVorrat, settle;
 import 'k57_k58_support.dart';
 import 'k58_when_pill_whole_test.dart' show expectPillWhole;
 import 'plan_days_support.dart';
@@ -43,6 +48,72 @@ void main() {
     await settle(tester);
 
     expect(planPart, findsNothing, reason: 'a change hides Plan');
+    expect(
+      tester.getTopLeft(content).dy,
+      closeTo(before, 0.5),
+      reason: 'the content under the top row keeps its y position',
+    );
+  });
+
+  testWidgets('K58: a pot weight too light hides Plan and the content under '
+      'the top row keeps its y position (cooked meal page)', (tester) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final meal = preparedMealTestData(
+      name: 'Linsencurry',
+    ).copyWith(finalNetWeight: 800, potTareWeight: 1180);
+    await pumpVorrat(
+      tester,
+      items: [pack('long-1', 500, name: k57Name)],
+      openItemId: 'long-1',
+      now: k57Now,
+      preparedMeals: [meal],
+      openMealId: meal.id,
+    );
+    await openMealEatPage(tester);
+    expect(planPart, findsOneWidget, reason: 'Plan shows before a change');
+    expect(
+      tester.getTopLeft(planPart).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(whenPill).dy - 0.5),
+      reason: 'precondition: Plan wrapped under the pill',
+    );
+    final content = find.byType(SingleChildScrollView).first;
+    final before = tester.getTopLeft(content).dy;
+
+    final gross = find.byKey(EatPotWeighingSection.grossKey);
+    await tester.ensureVisible(gross);
+    // The empty pot weighs 1180 g, so 1000 g on the scale is too light.
+    await tester.enterText(gross, '1000');
+    await settle(tester);
+
+    expect(planPart, findsNothing, reason: 'a too light pot hides Plan');
+    expect(
+      tester.getTopLeft(content).dy,
+      closeTo(before, 0.5),
+      reason: 'the content under the top row keeps its y position',
+    );
+  });
+
+  testWidgets('K58: text size 1.0: the first amount change keeps the top row '
+      'one row, no blank band', (tester) async {
+    await openDetailsPage(tester, 1, theme: AppTheme.light());
+    expect(planPart, findsOneWidget, reason: 'Plan shows before a change');
+    final content = find.byType(SingleChildScrollView).first;
+    final before = tester.getTopLeft(content).dy;
+    final row = find.byType(EatTopRowLayout);
+
+    await tester.enterText(find.byKey(EatAmountRuler.fieldKey), '150');
+    await settle(tester);
+
+    expect(planPart, findsNothing, reason: 'a change hides Plan');
+    expect(
+      tester.getSize(row).height,
+      lessThanOrEqualTo(48.5),
+      reason: 'the top row is still one row (the close button is 48 high)',
+    );
     expect(
       tester.getTopLeft(content).dy,
       closeTo(before, 0.5),
