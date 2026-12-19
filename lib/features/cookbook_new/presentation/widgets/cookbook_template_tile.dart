@@ -14,6 +14,9 @@ import 'package:yamt/features/cookbook_new/presentation/widgets/'
 /// Most letter tiles on a Vorlage tile.
 const int _maxLetterTiles = 3;
 
+/// Most lines of the name; a longer name ends with "…" (B9).
+const int _maxNameLines = 3;
+
 /// Card of a Vorlage: calm letter tiles for its foods, its name, the energy
 /// and macros of one portion, and the stock line.
 class CookbookTemplateTile extends StatelessWidget {
@@ -67,6 +70,8 @@ class CookbookTemplateTile extends StatelessWidget {
               ),
               Text(
                 meal.name,
+                maxLines: _maxNameLines,
+                overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.titleSmall
                     ?.copyWith(color: colors.ink),
               ),
