@@ -381,7 +381,7 @@ void main() {
       final plus = tester.widget<Icon>(
         find.descendant(of: icon, matching: find.byType(Icon), matchRoot: true),
       );
-      expect(plus.icon, Icons.add, reason: 'a plus');
+      expect(plus.icon, Icons.add_rounded, reason: 'a plus');
     });
   });
 
