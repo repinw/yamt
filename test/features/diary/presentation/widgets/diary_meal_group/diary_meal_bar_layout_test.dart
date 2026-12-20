@@ -192,5 +192,86 @@ void main() {
         expect(layout.numberSlot, DiaryMealBarSlot.tail);
       },
     );
+
+    // M50: the minimum width of a tiny eaten part does not push the parts
+    // that follow; they still end where their kcal end.
+    test('the minimum width of 5 eaten does not push the planned part: 600 '
+        'planned end where 605 kcal end', () {
+      final layout = _layout(
+        width: 330,
+        eaten: 5,
+        planned: 600,
+        target: 730,
+        minEatenWidth: 12,
+        gap: 1.25,
+      );
+
+      expect(
+        layout.plannedStart + layout.plannedWidth,
+        closeTo(330 * 605 / 730, 0.5),
+      );
+    });
+
+    test('725 planned after 5 eaten end at the end of the bar, nothing past '
+        'it', () {
+      final layout = _layout(
+        width: 330,
+        eaten: 5,
+        planned: 725,
+        target: 730,
+        minEatenWidth: 12,
+        gap: 1.25,
+      );
+
+      expect(layout.plannedStart + layout.plannedWidth, closeTo(330, 0.5));
+      expect(
+        layout.plannedStart + layout.plannedWidth,
+        lessThanOrEqualTo(330 + 1e-9),
+      );
+    });
+
+    test('a tiny eaten part over the target does not push the "drüber" part '
+        'past its end', () {
+      final layout = _layout(
+        width: 330,
+        eaten: 740,
+        target: 730,
+        minEatenWidth: 12,
+        gap: 1.25,
+      );
+
+      expect(layout.overStart + layout.overWidth, closeTo(330, 0.5));
+      expect(
+        layout.overStart + layout.overWidth,
+        lessThanOrEqualTo(330 + 1e-9),
+      );
+    });
+
+    test('no part runs past the end of the bar whatever the minimum width', () {
+      for (final (eaten, planned, target) in [
+        (5, 725, 730),
+        (5, 600, 730),
+        (740, 0, 730),
+        (730, 40, 730),
+        (1, 1000, 730),
+      ]) {
+        final layout = _layout(
+          width: 330,
+          eaten: eaten,
+          planned: planned,
+          target: target,
+          minEatenWidth: 12,
+          gap: 1.25,
+        );
+
+        final end = [
+          layout.eatenWidth,
+          layout.overStart + layout.overWidth,
+          layout.plannedStart + layout.plannedWidth,
+          layout.tailStart + layout.tailWidth,
+        ].reduce((a, b) => a > b ? a : b);
+        expect(end, lessThanOrEqualTo(330 + 1e-9), reason: '$eaten/$planned');
+      }
+    });
   });
 }

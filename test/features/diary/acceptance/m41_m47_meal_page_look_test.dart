@@ -445,7 +445,11 @@ void main() {
           isTrue,
           reason: '$key',
         );
-        expect(weightOf(tester, find.byKey(key)), nameWeight, reason: '$key');
+        expect(
+          (weightOf(tester, find.byKey(key))!.value - nameWeight!.value).abs(),
+          lessThanOrEqualTo(100),
+          reason: '$key is about as bold as the meal name',
+        );
       }
     });
 

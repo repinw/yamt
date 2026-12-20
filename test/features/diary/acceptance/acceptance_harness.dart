@@ -436,7 +436,11 @@ class DiaryAcceptanceHarness {
       final settings = await ref.watch(calorieGoalControllerProvider.future);
       return GoalTdeeOffsets(settings: settings, byDay: const {});
     }),
+    ...extraOverrides,
   ];
+
+  /// More overrides that a test adds before it pumps the page.
+  final List<Override> extraOverrides = <Override>[];
 
   /// The health app's weight service; it records what the diary saves there.
   final RecordingHealthWeightService healthWeight =

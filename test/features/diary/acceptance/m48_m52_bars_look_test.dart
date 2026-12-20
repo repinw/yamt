@@ -8,6 +8,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/domain/meal_type.dart';
+import 'package:yamt/core/utils/initial_of.dart';
+import 'package:yamt/core/widgets/app_image_placeholder.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_keys.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_home_shell_top_chrome.dart';
@@ -37,13 +39,14 @@ void main() {
         MealType.dinner,
         kcal: 100,
         hour: 19,
-        imageUrl: 'https://example.test/skyr.jpg',
+        imageAssetId: 'skyr-picture',
       ),
       food('p2', 'Quark', MealType.dinner, kcal: 100, hour: 19),
     ];
 
     Future<void> pump(WidgetTester tester) async {
       final harness = await mealDay(planned: planned, view: FoodListView.bars);
+      givePictures(harness, ['skyr-picture']);
       await harness.pumpHome(tester);
     }
 
@@ -119,6 +122,105 @@ void main() {
       );
       expect(planColour, isNotNull, reason: 'setup: the planned part');
       expect(_rgb(paragraph.text.style!.color!), _rgb(planColour!));
+    });
+  });
+
+  group('M48 letter and failed pictures', () {
+    Future<void> pumpPlan(
+      WidgetTester tester,
+      CalorieEntry plan, {
+      Iterable<String> pictures = const [],
+    }) async {
+      final harness = await mealDay(planned: [plan], view: FoodListView.bars);
+      givePictures(harness, pictures);
+      await harness.pumpHome(tester);
+    }
+
+    String letterOf(WidgetTester tester, String id) {
+      final letter = find.byKey(MealBarKeys.imageLetter(id));
+      expect(letter, findsOneWidget, reason: 'a letter for $id');
+      return tester
+          .widget<Text>(
+            find.descendant(
+              of: letter,
+              matching: find.byType(Text),
+              matchRoot: true,
+            ),
+          )
+          .data!;
+    }
+
+    void expectNoGreyPlaceholder(WidgetTester tester, String id) {
+      expect(
+        find.descendant(
+          of: find.byKey(MealBarKeys.imageFrame(id)),
+          matching: find.byType(AppImagePlaceholder),
+        ),
+        findsNothing,
+        reason: 'no grey placeholder in the frame of a plan',
+      );
+    }
+
+    testWidgets('M48: the letter is the capital first letter ("skyr" → "S")', (
+      tester,
+    ) async {
+      await pumpPlan(
+        tester,
+        food('p1', 'skyr', MealType.dinner, kcal: 100, hour: 19),
+      );
+
+      expect(letterOf(tester, 'p1'), 'S');
+    });
+
+    testWidgets('M48: a name that starts with a space gives the letter the '
+        'app gives it ("  quark" → "Q")', (tester) async {
+      await pumpPlan(
+        tester,
+        food('p1', '  quark', MealType.dinner, kcal: 100, hour: 19),
+      );
+
+      expect(letterOf(tester, 'p1'), initialOf('  quark'));
+      expect(letterOf(tester, 'p1'), 'Q');
+    });
+
+    testWidgets('M48: a picture that is stored on another phone (an asset id '
+        'without bytes here) shows the letter, not a grey placeholder', (
+      tester,
+    ) async {
+      await pumpPlan(
+        tester,
+        food(
+          'p1',
+          'skyr',
+          MealType.dinner,
+          kcal: 100,
+          hour: 19,
+          imageAssetId: 'only-on-another-phone',
+        ),
+      );
+
+      expect(letterOf(tester, 'p1'), 'S');
+      expectNoGreyPlaceholder(tester, 'p1');
+    });
+
+    testWidgets('M48: a picture that fails to load shows the letter, not '
+        'a grey placeholder', (tester) async {
+      await pumpPlan(
+        tester,
+        food(
+          'p1',
+          'skyr',
+          MealType.dinner,
+          kcal: 100,
+          hour: 19,
+          imageUrl: 'https://example.test/missing.jpg',
+        ),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      await settle(tester);
+
+      expect(letterOf(tester, 'p1'), 'S');
+      expectNoGreyPlaceholder(tester, 'p1');
     });
   });
 

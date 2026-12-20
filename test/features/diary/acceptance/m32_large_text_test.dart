@@ -4,6 +4,7 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 
 import 'acceptance_harness.dart';
@@ -82,4 +83,51 @@ void main() {
       }
     });
   }
+
+  testWidgets('M32: on the meal page at text scale 2.0 and 360 dp the kcal '
+      'line and the switch show without overflow or cut text', (tester) async {
+    final harness = await mealDay(
+      eaten: [food('e1', 'Essen', MealType.lunch, kcal: 1208)],
+      planned: [food('p1', 'Geplant', MealType.lunch, kcal: 500)],
+      view: FoodListView.bars,
+      shares: '0,100,0,0',
+    );
+    await harness.pumpHome(
+      tester,
+      location: AppRoutes.homeDiaryMealPath('lunch'),
+    );
+    final errors = <String>[];
+    final previous = FlutterError.onError;
+    FlutterError.onError = (details) => errors.add(details.exceptionAsString());
+    tester.view.physicalSize = const Size(900, 4000);
+    setTextScale(tester, 2);
+    await settle(tester);
+    FlutterError.onError = previous;
+
+    expect(
+      errors.where((e) => e.contains('overflowed')),
+      isEmpty,
+      reason: 'a RenderFlex overflows on the meal page',
+    );
+    final page = tester.getRect(find.byKey(MealPageKeys.page));
+    for (final (key, what) in [
+      (MealPageKeys.kcalNumber, 'the number'),
+      (MealPageKeys.kcalTarget, '"/ target kcal"'),
+      (MealPageKeys.kcalPlanned, '"+N geplant"'),
+    ]) {
+      expect(find.byKey(key), findsOneWidget, reason: what);
+      _expectInFull(tester, key, what);
+      final rect = tester.getRect(find.byKey(key));
+      expect(rect.left, greaterThanOrEqualTo(page.left - 0.5), reason: what);
+      expect(rect.right, lessThanOrEqualTo(page.right + 0.5), reason: what);
+    }
+    final control = tester.getRect(find.byKey(MealPageKeys.switchControl));
+    expect(
+      control.height,
+      greaterThanOrEqualTo(47.5),
+      reason: 'a 48 dp target',
+    );
+    expect(control.right, lessThanOrEqualTo(page.right + 0.5));
+    expect(control.left, greaterThanOrEqualTo(page.left - 0.5));
+  });
 }

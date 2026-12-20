@@ -4,8 +4,14 @@
 // its repositories, its saved layout and its screen; the seams the builder
 // has to give are in acceptance_contract.dart (FoodListView, MealBarKeys,
 // MealPageKeys).
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yamt/core/data/local_image_asset_ref.dart';
+import 'package:yamt/core/data/local_image_store.dart';
+import 'package:yamt/core/data/local_image_store_provider.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/widgets/app_switch_list_tile.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
@@ -45,6 +51,7 @@ CalorieEntry food(
   int hour = 12,
   int dayOffset = 3,
   String? imageUrl,
+  String? imageAssetId,
 }) {
   final day = runDay(dayOffset);
   final at = DateTime(day.year, day.month, day.day, hour);
@@ -60,6 +67,7 @@ CalorieEntry food(
     per100Carbs: carbs,
     per100Fat: fat,
     imageUrl: imageUrl,
+    imageAssetId: imageAssetId,
     loggedAt: at,
     createdAt: at,
     updatedAt: at,
@@ -275,3 +283,50 @@ FontWeight? weightOf(WidgetTester tester, Finder finder) {
 /// Whether [weight] is bolder than the normal weight.
 bool isBold(FontWeight? weight) =>
     weight != null && weight.value >= FontWeight.w600.value;
+
+/// A local image store that holds the pictures of the given asset ids; every
+/// other asset has no bytes on this phone.
+class MemoryImageStore implements LocalImageStore {
+  /// Creates a store that has a 1 x 1 picture for each of [assetIds].
+  new(Iterable<String> assetIds)
+    : _bytes = {
+        for (final id in assetIds) localImageAssetRef(id): _onePixelPng,
+      };
+
+  final Map<LocalImageRef, Uint8List> _bytes;
+
+  static final Uint8List _onePixelPng = base64Decode(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChw'
+    'GA60e6kgAAAABJRU5ErkJggg==',
+  );
+
+  @override
+  Future<Uint8List?> readBytes(LocalImageRef imageRef) async =>
+      _bytes[imageRef];
+
+  @override
+  Future<void> saveBytes({
+    required LocalImageRef imageRef,
+    required Uint8List bytes,
+  }) async => _bytes[imageRef] = bytes;
+
+  @override
+  Future<void> deleteImage(LocalImageRef imageRef) async =>
+      _bytes.remove(imageRef);
+
+  @override
+  Future<void> copyImage({
+    required LocalImageRef sourceRef,
+    required LocalImageRef targetRef,
+  }) async {
+    final bytes = _bytes[sourceRef];
+    if (bytes != null) _bytes[targetRef] = bytes;
+  }
+}
+
+/// Gives the pictures of [assetIds] to [harness]'s phone.
+void givePictures(DiaryAcceptanceHarness harness, Iterable<String> assetIds) {
+  harness.extraOverrides.add(
+    localImageStoreProvider.overrideWithValue(MemoryImageStore(assetIds)),
+  );
+}
