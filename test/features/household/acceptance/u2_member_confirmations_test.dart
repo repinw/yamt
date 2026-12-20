@@ -162,16 +162,22 @@ void main() {
     );
     expect(paintedColor(tester, deed), scheme.error);
     expect(find.text('Abbrechen'), findsNothing);
-    // One sentence of what happens stands below the title.
-    final dialogTexts = find.descendant(
+    // One sentence of what happens (it names Anna) stands below the title.
+    final title = find.descendant(
       of: questionDialog,
-      matching: find.byType(Text),
+      matching: find.text('Mitglied entfernen?'),
     );
+    final sentence = find.descendant(
+      of: questionDialog,
+      matching: find.textContaining('Anna'),
+    );
+    expect(sentence, findsOneWidget, reason: 'one sentence about Anna');
     expect(
-      dialogTexts.evaluate().length,
-      greaterThanOrEqualTo(4),
-      reason: 'title, sentence and two buttons',
+      tester.getRect(sentence).top,
+      greaterThanOrEqualTo(tester.getRect(title).bottom - 1),
+      reason: 'the sentence stands below the title',
     );
+    expectDeedButtonGrey(tester);
   });
 
   testWidgets('U2: the deed button "Entfernen" runs the action', (
@@ -242,6 +248,7 @@ void main() {
       reason: 'the right button reads "Nicht jetzt"',
     );
     expect(paintedColor(tester, deed), scheme.onSurface);
+    expectDeedButtonGrey(tester);
   });
 
   testWidgets('U2: the deed button "Zum Admin machen" runs the action', (

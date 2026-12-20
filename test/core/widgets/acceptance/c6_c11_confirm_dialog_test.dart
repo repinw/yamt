@@ -337,4 +337,75 @@ void main() {
       expect(left.height, closeTo(right.height, 1), reason: 'same height');
     });
   });
+
+  group('the dialog stays usable', () {
+    testWidgets('at text scale 2.0 on 320x640 nothing overflows and both '
+        'buttons stay visible', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await _ask(
+        tester,
+        title: 'Eier von der Liste nehmen?',
+        deed: 'Von der Liste nehmen',
+        sentence:
+            'Wir löschen den Eintrag von der Einkaufsliste und alles, was '
+            'du dazu notiert hast.',
+        size: const Size(320, 640),
+      );
+
+      expect(safeLabel, findsOneWidget, reason: 'a confirm dialog is open');
+      expect(tester.takeException(), isNull, reason: 'no overflow');
+      const screen = Rect.fromLTWH(0, 0, 320, 640);
+      for (final button in questionButtons()) {
+        final rect = tester.getRect(button);
+        expect(rect.isEmpty, isFalse);
+        expect(screen.contains(rect.topLeft), isTrue);
+        expect(screen.contains(rect.bottomRight), isTrue);
+      }
+      await leaveQuestionBy(tester, QuestionWayOut.safeButton);
+      expect(_outcome.value, isFalse);
+    });
+
+    testWidgets('on a wide screen the dialog is at most 560 wide', (
+      tester,
+    ) async {
+      await _ask(tester, size: const Size(1200, 800));
+
+      expect(safeLabel, findsOneWidget, reason: 'a confirm dialog is open');
+      expect(_surface(tester).width, lessThanOrEqualTo(560));
+      expect(_surface(tester).center.dx, closeTo(600, 2));
+    });
+
+    testWidgets('the dialog names itself with the title for a screen reader', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await _ask(tester);
+      expect(safeLabel, findsOneWidget, reason: 'a confirm dialog is open');
+
+      final named = <SemanticsNode>[];
+      void walk(SemanticsNode node) {
+        final data = node.getSemanticsData();
+        if (data.flagsCollection.scopesRoute && data.label.contains(_title)) {
+          named.add(node);
+        }
+        node.visitChildren((child) {
+          walk(child);
+          return true;
+        });
+      }
+
+      walk(
+        tester
+            .binding
+            .renderViews
+            .first
+            .owner!
+            .semanticsOwner!
+            .rootSemanticsNode!,
+      );
+      expect(named, isNotEmpty, reason: 'a route node with the title as name');
+      semantics.dispose();
+    });
+  });
 }

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yamt/features/household/presentation/widgets/household_confirm_sheet.dart';
+import 'package:yamt/features/household/presentation/widgets/household_confirm_dialog.dart';
 
 import '../../../../core/widgets/acceptance/acceptance_harness.dart';
 import '../../../../helpers/rueckfrage_confirm_dialog_utils.dart';
@@ -10,7 +10,7 @@ Future<Outcome<bool>> _open(WidgetTester tester) async {
   await pumpOpener(
     tester,
     onOpen: (context) => outcome.track(
-      showHouseholdConfirmSheet(
+      showHouseholdConfirmDialog(
         context,
         title: 'Mitglied entfernen?',
         message: 'Die Person verliert den Zugriff.',

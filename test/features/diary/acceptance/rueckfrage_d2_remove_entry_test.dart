@@ -13,7 +13,7 @@ import 'rueckfrage_harness_a.dart';
 const _row = 'Eintrag entfernen';
 const _sentence = 'Wir löschen den Eintrag aus dem Tagebuch.';
 
-Future<void> _expectChoiceSheetFor(
+Future<void> _expectConfirmDialogFor(
   WidgetTester tester,
   CalorieEntry entry,
 ) async {
@@ -31,9 +31,9 @@ Future<void> _expectChoiceSheetFor(
   expect(detailsPageIsOpen(), isTrue);
 }
 
-/// Today's stock question shows, not the choice sheet.
+/// Today's stock question shows, not the confirm dialog.
 void _expectStockQuestion({String? title}) {
-  expect(questionIsOpen(), isFalse, reason: 'no choice sheet');
+  expect(questionIsOpen(), isFalse, reason: 'no confirm dialog');
   expect(find.byType(AlertDialog), findsOneWidget);
   if (title != null) {
     expect(find.text(title), findsWidgets);
@@ -41,27 +41,27 @@ void _expectStockQuestion({String? title}) {
 }
 
 void main() {
-  group('D2: entries without stock get the choice sheet', () {
+  group('D2: entries without stock get the confirm dialog', () {
     testWidgets('D2: Schnelleintrag "Kuchen" asks "Kuchen entfernen?"', (
       tester,
     ) async {
-      await _expectChoiceSheetFor(tester, quickCake());
+      await _expectConfirmDialogFor(tester, quickCake());
     });
 
     testWidgets('D2: a product eaten into the diary asks with its name', (
       tester,
     ) async {
-      await _expectChoiceSheetFor(tester, oatsEntry());
+      await _expectConfirmDialogFor(tester, oatsEntry());
     });
 
     testWidgets('D2: a KI estimate asks with its name', (tester) async {
-      await _expectChoiceSheetFor(tester, estimatedPasta());
+      await _expectConfirmDialogFor(tester, estimatedPasta());
     });
 
     testWidgets('D2: a several-food entry without stock asks with its name', (
       tester,
     ) async {
-      await _expectChoiceSheetFor(tester, riceBowl());
+      await _expectConfirmDialogFor(tester, riceBowl());
     });
   });
 
@@ -111,31 +111,32 @@ void main() {
     });
   });
 
-  group('D2/RA2/RA3: what the choice sheet does', () {
-    testWidgets('D2: the row removes the entry, closes the page, undo works', (
-      tester,
-    ) async {
-      final log = await openEntryDetails(tester, [oatsEntry()]);
-      await tapRemoveEntry(tester);
-      expectQuestion(
-        tester,
-        title: 'Haferflocken entfernen?',
-        deed: _row,
-        sentence: _sentence,
-        safe: safeKeep,
-      );
+  group('D2/RA2/RA3: what the confirm dialog does', () {
+    testWidgets(
+      'D2: the deed button removes the entry, closes the page, undo works',
+      (tester) async {
+        final log = await openEntryDetails(tester, [oatsEntry()]);
+        await tapRemoveEntry(tester);
+        expectQuestion(
+          tester,
+          title: 'Haferflocken entfernen?',
+          deed: _row,
+          sentence: _sentence,
+          safe: safeKeep,
+        );
 
-      await tapDeed(tester);
+        await tapDeed(tester);
 
-      expect(log.entries, isEmpty);
-      expect(detailsPageIsOpen(), isFalse);
-      expect(find.text('Eintrag entfernt'), findsWidgets);
-      expect(find.text('Rückgängig'), findsWidgets);
+        expect(log.entries, isEmpty);
+        expect(detailsPageIsOpen(), isFalse);
+        expect(find.text('Eintrag entfernt'), findsWidgets);
+        expect(find.text('Rückgängig'), findsWidgets);
 
-      await tester.tap(find.text('Rückgängig').last);
-      await tester.pumpAndSettle();
-      expect(log.entries.single.id, detailsEntryId);
-    });
+        await tester.tap(find.text('Rückgängig').last);
+        await tester.pumpAndSettle();
+        expect(log.entries.single.id, detailsEntryId);
+      },
+    );
 
     for (final way in QuestionWayOut.values) {
       testWidgets('D2: ${way.name} leaves the entry and the page', (

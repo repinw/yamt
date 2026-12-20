@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -174,4 +176,21 @@ Future<void> leaveQuestionBy(WidgetTester tester, QuestionWayOut way) async {
       await tester.binding.handlePopRoute();
   }
   await settleQuestion(tester);
+}
+
+/// Expects the deed button of the open question to have the tonal grey
+/// background of C8: a light grey without an accent tint.
+void expectDeedButtonGrey(WidgetTester tester) {
+  final deed = find.byKey(AppConfirmDialog.deedKey);
+  expect(deed, findsOneWidget, reason: 'the deed button');
+  final color = tester
+      .widget<Material>(
+        find.descendant(of: deed, matching: find.byType(Material)).first,
+      )
+      .color!;
+  final channels = [color.r, color.g, color.b];
+  final spread = channels.reduce(math.max) - channels.reduce(math.min);
+  expect(spread, lessThan(0.05), reason: 'a grey: no accent tint');
+  expect(color.r, greaterThan(0.6), reason: 'a light tonal grey');
+  expect(color.r, lessThan(0.97), reason: 'not the white of the dialog');
 }
