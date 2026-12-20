@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/widgets/arranged_render_box_mixin.dart';
 import 'package:yamt/core/widgets/measure_only.dart';
 
 /// Lays out the top row of the eat page: the close button at the left, the
@@ -37,8 +38,6 @@ class EatTopRowLayout extends MultiChildRenderObjectWidget {
   RenderBox createRenderObject(BuildContext context) => _RenderEatTopRow();
 }
 
-typedef _Measure = Size Function(RenderBox child, BoxConstraints constraints);
-
 class _Arrangement {
   const new({
     required this.size,
@@ -62,30 +61,15 @@ class _RenderEatTopRow extends RenderBox
         RenderBoxContainerDefaultsMixin<
           RenderBox,
           ContainerBoxParentData<RenderBox>
-        > {
+        >,
+        ArrangedRenderBoxMixin {
   RenderBox get _close => firstChild!;
   RenderBox get _when => childAfter(_close)!;
   RenderBox? get _plan => childAfter(_when);
 
   @override
-  void setupParentData(RenderBox child) {
-    if (child.parentData is! ContainerBoxParentData<RenderBox>) {
-      child.parentData = MultiChildLayoutParentData();
-    }
-  }
-
-  @override
-  Size computeDryLayout(BoxConstraints constraints) =>
-      _arrange(constraints, ChildLayoutHelper.dryLayoutChild).size;
-
-  @override
-  double? computeDryBaseline(
-    BoxConstraints constraints,
-    TextBaseline baseline,
-  ) => null;
-
-  @override
-  double? computeDistanceToActualBaseline(TextBaseline baseline) => null;
+  Size arrangedSize(BoxConstraints constraints, ChildLayouter layoutChild) =>
+      _arrange(constraints, layoutChild).size;
 
   @override
   void performLayout() {
@@ -101,7 +85,7 @@ class _RenderEatTopRow extends RenderBox
   ContainerBoxParentData<RenderBox> _dataOf(RenderBox child) =>
       child.parentData! as ContainerBoxParentData<RenderBox>;
 
-  _Arrangement _arrange(BoxConstraints constraints, _Measure measure) {
+  _Arrangement _arrange(BoxConstraints constraints, ChildLayouter measure) {
     final width = constraints.maxWidth;
     final close = measure(_close, const BoxConstraints());
     final free = BoxConstraints(maxWidth: math.max(0, width - close.width));
@@ -131,12 +115,4 @@ class _RenderEatTopRow extends RenderBox
       ),
     );
   }
-
-  @override
-  void paint(PaintingContext context, Offset offset) =>
-      defaultPaint(context, offset);
-
-  @override
-  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
-      defaultHitTestChildren(result, position: position);
 }

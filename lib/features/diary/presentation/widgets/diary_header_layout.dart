@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/widgets/arranged_render_box_mixin.dart';
 import 'package:yamt/core/widgets/measure_only.dart';
 
 /// Lays out the diary header: the leading tools, the trailing tools and the
@@ -44,8 +45,6 @@ class DiaryHeaderLayout extends MultiChildRenderObjectWidget {
   }
 }
 
-typedef _Measure = Size Function(RenderBox child, BoxConstraints constraints);
-
 class _Arrangement {
   const new({
     required this.size,
@@ -69,7 +68,8 @@ class _RenderDiaryHeader extends RenderBox
         RenderBoxContainerDefaultsMixin<
           RenderBox,
           ContainerBoxParentData<RenderBox>
-        > {
+        >,
+        ArrangedRenderBoxMixin {
   new(this._dayWidth);
 
   double _dayWidth;
@@ -88,24 +88,8 @@ class _RenderDiaryHeader extends RenderBox
   RenderBox get _day => childAfter(_trailing)!;
 
   @override
-  void setupParentData(RenderBox child) {
-    if (child.parentData is! ContainerBoxParentData<RenderBox>) {
-      child.parentData = MultiChildLayoutParentData();
-    }
-  }
-
-  @override
-  Size computeDryLayout(BoxConstraints constraints) =>
-      _arrange(constraints, ChildLayoutHelper.dryLayoutChild).size;
-
-  @override
-  double? computeDryBaseline(
-    BoxConstraints constraints,
-    TextBaseline baseline,
-  ) => null;
-
-  @override
-  double? computeDistanceToActualBaseline(TextBaseline baseline) => null;
+  Size arrangedSize(BoxConstraints constraints, ChildLayouter layoutChild) =>
+      _arrange(constraints, layoutChild).size;
 
   @override
   double computeMinIntrinsicWidth(double height) {
@@ -147,7 +131,7 @@ class _RenderDiaryHeader extends RenderBox
   /// The sizes of the two tool groups and the widest side and tallest tool
   /// row over them and the reference children.
   ({Size leading, Size trailing, double width, double height}) _sides(
-    _Measure measure,
+    ChildLayouter measure,
   ) {
     const natural = BoxConstraints();
     final leading = measure(_leading, natural);
@@ -166,7 +150,7 @@ class _RenderDiaryHeader extends RenderBox
     return (leading: leading, trailing: trailing, width: width, height: height);
   }
 
-  _Arrangement _arrange(BoxConstraints constraints, _Measure measure) {
+  _Arrangement _arrange(BoxConstraints constraints, ChildLayouter measure) {
     final sides = _sides(measure);
     final side = sides.width;
     final width = constraints.hasBoundedWidth
@@ -191,12 +175,4 @@ class _RenderDiaryHeader extends RenderBox
           : Offset(0, sides.height),
     );
   }
-
-  @override
-  void paint(PaintingContext context, Offset offset) =>
-      defaultPaint(context, offset);
-
-  @override
-  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
-      defaultHitTestChildren(result, position: position);
 }
