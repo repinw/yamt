@@ -41,10 +41,10 @@ void main() {
       (DiaryBudgetMacroKind.fat, 'Fett', '10'),
     ]) {
       final tile = find.byKey(MealPageKeys.macroTile(kind));
-      final label = tester.getSemantics(tile).label;
-      expect(label, contains(name), reason: 'the tile reads its name');
-      expect(label, contains(value), reason: '$name reads its value');
-      expect(label, contains('g'), reason: '$name reads its unit');
+      final node = tester.getSemantics(tile);
+      expect(node.label, contains(name), reason: 'the tile reads its name');
+      expect(node.value, contains(value), reason: '$name reads its value');
+      expect(node.value, contains('g'), reason: '$name reads its unit');
     }
     semantics.dispose();
   });

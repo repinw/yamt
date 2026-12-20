@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
+import 'package:yamt/features/diary/data/diary_dashboard_layout_repository.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_layout.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_tiles.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_dashboard_layout_controller.dart';
@@ -59,6 +60,19 @@ String? _savedEntriesMode(MemoryAppPreferences preferences) {
       .tiles
       .firstWhere((t) => t.id == DiaryTileIds.entries)
       .mode;
+}
+
+/// A repository that counts the saves it is asked for.
+class _CountingRepository extends DiaryDashboardLayoutRepository {
+  new(super._preferences, super._uid);
+
+  int saves = 0;
+
+  @override
+  Future<void> saveLayout(DiaryDashboardLayout layout) {
+    saves++;
+    return super.saveLayout(layout);
+  }
 }
 
 DiaryDashboardLayoutController _layout(ProviderContainer container) =>
@@ -216,4 +230,31 @@ void main() {
       );
     },
   );
+
+  test('M38: nobody signed in and the marker off: "Liste" shows and no save '
+      'is tried', () async {
+    final preferences = MemoryAppPreferences(initialInts: {_markerKey: 0});
+    final repository = _CountingRepository(preferences, null);
+    final container = ProviderContainer(
+      overrides: [
+        appPreferencesProvider.overrideWithValue(preferences),
+        authStateChangesProvider.overrideWithValue(const AsyncData(null)),
+        diaryDashboardLayoutRepositoryProvider.overrideWithValue(repository),
+      ],
+    );
+    addTearDown(container.dispose);
+    final subscription = container.listen(
+      diaryDashboardLayoutControllerProvider,
+      (_, _) {},
+    );
+    addTearDown(subscription.close);
+
+    await Future<void>.delayed(Duration.zero);
+    await _marker(container).show(visible: true);
+    await _marker(container).show(visible: false);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(_entriesMode(container), DiaryTileModes.list);
+    expect(repository.saves, 0, reason: 'no save is tried without a user');
+  });
 }
