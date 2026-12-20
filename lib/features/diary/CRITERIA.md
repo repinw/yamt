@@ -2990,13 +2990,15 @@ Then: a page opens that shows, from top to bottom:
 | Part                       | Shows                                                          |
 | -------------------------- | -------------------------------------------------------------- |
 | title                      | "Mittagessen"                                                  |
-| three macro tiles          | E, K and F of this meal time (M23)                             |
+| kcal line and thin bar     | eaten kcal, target, "+N geplant" and the bar (M41)             |
+| three macro tiles          | Eiweiß, Kohlenh. and Fett of this meal time (M23, M42)         |
 | "Gegessen"                 | "Putenbrust", "Reis, gekocht"                                  |
 | "Geplant"                  | "Skyr"                                                         |
 | switch and nutrition table | "Gegessen \| Mit Geplantem" and the nutrition table (M21, M22) |
 | at the bottom, fixed       | the button "Hinzufügen" (M24)                                  |
 And (Proposal 2026-12-19, user may object): the entries on the page look and behave like the rows of the view "Liste" (as M16).
-And (Proposal 2026-12-19, user may object): a meal time without planned entries shows no heading "Geplant"; one without eaten entries no heading "Gegessen".
+And (Proposal 2026-12-19, user may object): a meal time without planned entries shows no heading "Geplant"; one without eaten entries no heading "Gegessen". A meal time with neither shows "Noch nichts eingetragen" in their place (M46).
+Changed 2026-12-20: the kcal line and thin bar above the macro tiles, the macro words in place of E K F, and the empty text (M41, M42, M46). Source: Prototype, seen on the phone 2026-12-16, accepted 2026-12-19; lost in the build, found by comparison 2026-12-20.
 And (Proposal 2026-12-19, user may object): the back arrow and the phone's back key close the page; the diary stands as before, on the same day.
 
 #### M21 – The nutrition table is the app-wide one
@@ -3018,10 +3020,12 @@ And (Proposal 2026-12-19, user may object): the switch on the page does not chan
 #### M23 – The three macro tiles follow the switch
 Source: Session decision 2026-12-19, not yet confirmed by the user.
 Given: the meal page of "Mittagessen", eaten 30 / 40 / 10 g protein / carbs / fat, planned 20 / 10 / 5 g.
-| Switch          | Macro tiles E / K / F |
-| --------------- | --------------------- |
-| "Mit Geplantem" | 50 / 50 / 15          |
-| "Gegessen"      | 30 / 40 / 10          |
+| Switch          | Macro tiles Eiweiß / Kohlenh. / Fett |
+| --------------- | ------------------------------------ |
+| "Mit Geplantem" | 50 g / 50 g / 15 g                   |
+| "Gegessen"      | 30 g / 40 g / 10 g                   |
+How each tile looks: M42. The kcal line above them shows eaten kcal only, whatever the switch (M41).
+Changed 2026-12-20: the tiles carry the words, not the letters E K F (M42).
 
 #### M24 – No bottom bar on the meal page; "Hinzufügen" adds to this meal time and day
 Source: User 2026-12-16 ("die neue ansicht öffnet ohne das menü unten und bekommt hinzufügen als festen button ganz unten. der button fügt dann zu der tageszeit hinzu"; "behalte das menü was seitlich aufgeht … das menü zeiht weiterhin die hauptansicht nach links").
@@ -3175,6 +3179,97 @@ Given: view "Balken", "Soll-Strich" on.
 | share 0 %, nothing eaten               | "0", no "/ …"     | none        | none         |
 And: the number stands on the empty bar as in M11's row "0 kcal".
 Not: a target invented from the day's goal; "/ 0".
+
+**Group: the accepted prototype look (2026-12-20)**
+
+Source of M41–M52 unless a line says otherwise: Prototype, seen on the phone 2026-12-16, accepted 2026-12-19 ("ja fang an zu bauen"); lost in the build, found by comparison 2026-12-20. The accepted prototype look is the end result.
+
+#### M41 – The meal page has a kcal line and a thin bar above the macro tiles
+Given: the meal page of "Mittagessen", target 730 kcal, 300 kcal eaten, 200 kcal planned and open.
+Then: above the macro tiles stands one line: on the left "300" as a big number, then "/ 730 kcal" in muted text; on the right "+200 geplant" in the plan colour.
+And: under that line stands a thin bar (about 10 dp high, no numbers in it) with the same parts as the bar of "Mittagessen" in the diary (M10): eaten, "drüber", planned.
+And: the big number shows eaten kcal only, also with the switch on "Mit Geplantem" (as the bar's number, M10).
+| Meal time                                  | Left side                          | Right side       |
+| ------------------------------------------ | ---------------------------------- | ---------------- |
+| 300 eaten, target 730, 200 planned (open)  | "300" "/ 730 kcal"                 | "+200 geplant"   |
+| 300 eaten, target 730, nothing planned     | "300" "/ 730 kcal"                 | nothing          |
+| 900 eaten, target 730                      | "900" in the "drüber" colour, "/ 730 kcal" | as above |
+| no target (pause day, share 0 %, M40), 400 eaten | "400" "kcal"                  | as above         |
+With no target the thin bar has no filled part, as in M40.
+Phone only, in part: size and weight of the big number, how thin the bar looks.
+
+#### M42 – A macro tile: value on top, the macro's word below
+Given: the meal page with 12 g protein, 40,4 g carbs and an unknown fat value.
+| Tile    | Top line, centred, bold, macro colour | Below, centred (German / English) |
+| ------- | ------------------------------------- | --------------------------------- |
+| protein | "12 g"                                | "Eiweiß" / "Protein"              |
+| carbs   | "40 g"                                | "Kohlenh." / "Carbs"              |
+| fat     | "–" (M31)                             | "Fett" / "Fat"                    |
+Not: the single letters E, K, F (P, C, F) on the tiles.
+The English words are the ones the budget card uses for its macro labels.
+Rounding of the value: whole grams, as L1 (proposal 2026-12-20, user may object).
+Phone only, in part: size and weight.
+
+#### M43 – The switch is one segmented control, right-aligned
+Given: the meal page.
+Then: "Gegessen | Mit Geplantem" is one segmented control with two segments, standing right-aligned above the nutrition table; the chosen segment is marked.
+Not: two separate chips.
+
+#### M44 – "Alle essen" is a text button in the "Geplant" heading
+Given: the meal page with two planned entries that can be eaten.
+Then: the heading "Geplant" carries a text button with the words "Alle essen".
+Given: one planned entry.
+Then: no "Alle essen" (one plan is ticked off on its own row).
+Not: an icon without words.
+
+#### M45 – The fixed button reads "Hinzufügen" with a plus before it
+Given: the meal page.
+Then: the fixed button at the bottom (M24) shows a plus icon followed by the word "Hinzufügen".
+
+#### M46 – An empty meal time says "Noch nichts eingetragen"
+Given: the meal page of "Frühstück" with no eaten and no planned entry.
+Then: in place of "Gegessen" and "Geplant" stands the muted text "Noch nichts eingetragen".
+The kcal line (M41), the tiles and the table still show, with 0.
+
+#### M47 – "Gegessen" and "Geplant" are bold, with air below "Gegessen"
+Given: the meal page with eaten and planned entries.
+Then: the headings "Gegessen" and "Geplant" are bold, as bold as the meal names in the diary's "Balken" (M51).
+And: between "Gegessen" and its first row stand 8 dp.
+Phone only, in part: whether the weights look alike.
+
+#### M48 – Planned images: smaller in the dashed frame, slightly pale; no picture → first letter
+Given: view "Balken", "Abendessen" with a planned "Skyr" with a picture and a planned "Quark" without one.
+Then: the picture of "Skyr" stands smaller inside its dashed frame in the plan colour (about 24 dp inside a 32 dp frame) and slightly pale.
+And: "Quark" shows its first letter "Q" in the plan colour inside the dashed frame.
+Not: a grey placeholder for a planned entry without a picture.
+Sharpens M13. Phone only, in part: how pale.
+
+#### M49 – After unfolding: one row of air at the bottom, a little air at the top
+Sharpens M17.
+| The open meal time …          | After the scroll                                                                            |
+| ----------------------------- | ------------------------------------------------------------------------------------------- |
+| fits once scrolled            | below its last row stands the room of M18 (the shared room above the bottom bar plus one entry row), also when it is not the last meal time; not flush on the bar |
+| is taller than the visible part | its heading stands about 12 dp below the top of the visible part, not flush on it         |
+An open meal time that already fits with that room does not scroll (M17).
+
+#### M50 – The bar's parts: a rounded eaten end, a minimum width, thin gaps
+Given: view "Balken".
+| Meal time                     | Bar                                                                        |
+| ----------------------------- | -------------------------------------------------------------------------- |
+| 300 of 730 eaten              | the eaten part ends round on its right                                     |
+| 5 of 730 eaten                | the eaten part is still seen as a small pill (a minimum width), not a hairline |
+| 300 eaten, 200 planned, "Nach Plan" on | eaten and planned parts stand apart by a thin gap through which the page shows |
+| 900 of 730 eaten              | eaten and "drüber" parts stand apart by a thin gap                         |
+M11 still holds: the number never stands over a gap or border.
+Phone only, in part: the size of the round end and the gap.
+
+#### M51 – The meal name in the heading is bold
+Given: view "Balken".
+Then: the meal name ("Mittagessen") is set heavier than the macro line beside it.
+
+#### M52 – The chosen view's name is bold in the view choice
+Given: the view choice of "Essensliste" (M1, M2), "Balken" chosen.
+Then: the name "Balken" under its preview is bold; "Liste", "Mit Bildern" and "Tabelle" are not.
 
 Open questions for the user (#1015, step 2):
 
