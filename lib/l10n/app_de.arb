@@ -1760,6 +1760,34 @@
   "@diaryMealPageAdd": {
     "description": "Feste Schaltfläche unten auf der Seite der Mahlzeit; fügt dieser Mahlzeit Essen hinzu. Kurz, es ist ein Button."
   },
+  "diaryMealPageKcalPlanned": "+{kcal} geplant",
+  "@diaryMealPageKcalPlanned": {
+    "description": "Planned kcal on the right end of the kcal line of the meal-time page; shows the planned amount still to eat.",
+    "placeholders": {
+      "kcal": {
+        "type": "String",
+        "description": "Already formatted number of kcal."
+      }
+    }
+  },
+  "diaryMealPageEatAll": "Alle essen",
+  "@diaryMealPageEatAll": {
+    "description": "Text button in the Geplant heading of the meal-time page; eats all planned food of this meal time. Short, it is a text button."
+  },
+  "diaryMealPageEmpty": "Noch nichts eingetragen",
+  "@diaryMealPageEmpty": {
+    "description": "Muted text on the page of a meal time that has no entries yet."
+  },
+  "diaryMealPageKcalTarget": "/ {kcal} kcal",
+  "@diaryMealPageKcalTarget": {
+    "description": "Stands after the big eaten number on the meal-time page, e.g. / 730 kcal; the target of the meal time.",
+    "placeholders": {
+      "kcal": {
+        "type": "String",
+        "description": "Already formatted number of kcal."
+      }
+    }
+  },
   "diaryMacroEatenOfTarget": "{eaten} / {target} g",
   "diaryMealEntryCount": "{count, plural, =1{1 Eintrag} other{{count} Einträge}}",
   "@diaryMealEntryCount": {

@@ -3542,6 +3542,22 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diaryMealPageAdd => 'Hinzufügen';
 
   @override
+  String diaryMealPageKcalPlanned(String kcal) {
+    return '+$kcal geplant';
+  }
+
+  @override
+  String get diaryMealPageEatAll => 'Alle essen';
+
+  @override
+  String get diaryMealPageEmpty => 'Noch nichts eingetragen';
+
+  @override
+  String diaryMealPageKcalTarget(String kcal) {
+    return '/ $kcal kcal';
+  }
+
+  @override
   String diaryMacroEatenOfTarget(String eaten, String target) {
     return '$eaten / $target g';
   }

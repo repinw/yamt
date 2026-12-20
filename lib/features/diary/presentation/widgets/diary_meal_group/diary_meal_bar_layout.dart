@@ -27,9 +27,14 @@ enum DiaryMealBarSlot {
 /// the target, then the planned part, then the empty rest. The full bar
 /// stands for the larger of eaten plus planned and the target. Without a
 /// target the bar draws no part.
+///
+/// A bar with a "drüber" or a planned part is segmented: a gap of `gap` dp
+/// stands before each part that follows another one, and takes its width
+/// from that part, so every part still ends where its kcal end.
 class DiaryMealBarLayout {
   /// Lays out the bar of [eaten] and [planned] kcal against [target], with a
-  /// number of [numberWidth] and a "+N" label of [plannedLabelWidth].
+  /// number of [numberWidth] and a "+N" label of [plannedLabelWidth]. A
+  /// filled eaten part is at least [minEatenWidth] wide.
   factory of({
     required double width,
     required int eaten,
@@ -37,18 +42,37 @@ class DiaryMealBarLayout {
     required int? target,
     required double numberWidth,
     required double plannedLabelWidth,
+    double gap = 0,
+    double minEatenWidth = 0,
   }) {
     final hasTarget = target != null && target > 0;
     final goal = hasTarget ? target : 0;
     final plan = hasTarget ? planned : 0;
     final isOver = hasTarget && eaten > goal;
+    final segmented = isOver || plan > 0;
     final scale = math.max(eaten + plan, goal).toDouble();
     double dp(num kcal) => scale <= 0 ? 0 : width * kcal / scale;
-    final eatenWidth = hasTarget ? dp(math.min(eaten, goal)) : 0.0;
-    final overWidth = isOver ? dp(eaten - goal) : 0.0;
-    final plannedWidth = dp(plan);
-    final tailStart = eatenWidth + overWidth + plannedWidth;
-    final tailWidth = math.max(0, width - tailStart).toDouble();
+    final eatenWidth = hasTarget && eaten > 0
+        ? math.min(width, math.max(dp(math.min(eaten, goal)), minEatenWidth))
+        : 0.0;
+    // Every part ends where its kcal end; only the eaten part may be wider
+    // than its kcal, and then it takes room from the gap and the next part.
+    final overEnd = isOver ? math.max(eatenWidth, dp(eaten)) : eatenWidth;
+    final plannedEnd = plan > 0 ? math.max(overEnd, dp(eaten + plan)) : overEnd;
+    final tailEnd = math.max(width, plannedEnd);
+    // The gap before a part that follows another one; none in a bar that is
+    // only eaten.
+    double gapBefore(double start) => segmented && start > 0 ? gap : 0;
+    final overStart = math.min(eatenWidth + gapBefore(eatenWidth), overEnd);
+    final plannedStart = math.min(overEnd + gapBefore(overEnd), plannedEnd);
+    final tailStart = math.min(plannedEnd + gapBefore(plannedEnd), tailEnd);
+    final overWidth = isOver
+        ? math.max(0, overEnd - overStart).toDouble()
+        : 0.0;
+    final plannedWidth = plan > 0
+        ? math.max(0, plannedEnd - plannedStart).toDouble()
+        : 0.0;
+    final tailWidth = math.max(0, tailEnd - tailStart).toDouble();
 
     // The first part that holds the number whole. Over the target the number
     // stays where the eating is; otherwise it stands in the filled part when
@@ -78,8 +102,8 @@ class DiaryMealBarLayout {
     };
     final partStart = {
       DiaryMealBarSlot.eaten: 0.0,
-      DiaryMealBarSlot.over: eatenWidth,
-      DiaryMealBarSlot.planned: eatenWidth + overWidth,
+      DiaryMealBarSlot.over: overStart,
+      DiaryMealBarSlot.planned: plannedStart,
       DiaryMealBarSlot.tail: tailStart,
     };
     final slot = order.firstWhere(
@@ -93,10 +117,9 @@ class DiaryMealBarLayout {
       final room = partWidth[slot]!;
       final pad = math.min(AppMealView.barTextPad, (room - numberWidth) / 2);
       numberLeft = slot == DiaryMealBarSlot.tail
-          ? width - pad - numberWidth
+          ? tailStart + tailWidth - pad - numberWidth
           : partStart[slot]! + pad;
     }
-    final plannedStart = partStart[DiaryMealBarSlot.planned]!;
     final labelLeft =
         plannedStart +
         plannedWidth -
@@ -110,9 +133,13 @@ class DiaryMealBarLayout {
         (slot != DiaryMealBarSlot.end ||
             labelLeft + plannedLabelWidth <= numberLeft);
     return DiaryMealBarLayout._(
+      segmented: segmented,
       eatenWidth: eatenWidth,
+      overStart: overStart,
       overWidth: overWidth,
+      plannedStart: plannedStart,
       plannedWidth: plannedWidth,
+      tailStart: tailStart,
       tailWidth: tailWidth,
       numberSlot: slot,
       numberLeft: numberLeft,
@@ -121,23 +148,40 @@ class DiaryMealBarLayout {
   }
 
   const new _({
+    required this.segmented,
     required this.eatenWidth,
+    required this.overStart,
     required this.overWidth,
+    required this.plannedStart,
     required this.plannedWidth,
+    required this.tailStart,
     required this.tailWidth,
     required this.numberSlot,
     required this.numberLeft,
     required this.showsPlannedLabel,
   });
 
-  /// Width of the eaten part, up to the target.
+  /// Whether the bar has a "drüber" or a planned part, so its parts stand
+  /// apart by a gap.
+  final bool segmented;
+
+  /// Width of the eaten part, up to the target; it starts at the left end.
   final double eatenWidth;
+
+  /// Distance of the part above the target from the left end of the bar.
+  final double overStart;
 
   /// Width of the part above the target.
   final double overWidth;
 
+  /// Distance of the planned part from the left end of the bar.
+  final double plannedStart;
+
   /// Width of the planned part.
   final double plannedWidth;
+
+  /// Distance of the empty rest from the left end of the bar.
+  final double tailStart;
 
   /// Width of the empty rest.
   final double tailWidth;

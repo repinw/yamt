@@ -116,7 +116,7 @@ class _DiaryMealBarsState extends State<DiaryMealBars>
                 ),
                 const SizedBox(height: AppSpacing.tight),
                 DiaryMealKcalBar(
-                  meal: meal,
+                  keys: DiaryMealKcalBarKeys.ofMeal(meal),
                   eaten: kcal.eaten.round(),
                   planned: kcal.planned.round(),
                   target: group.targetKcal?.round(),

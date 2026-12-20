@@ -11,6 +11,10 @@ abstract final class DiaryMealBarKeys {
   static ValueKey<String> heading(MealType meal) =>
       ValueKey<String>('diary-meal-heading-${meal.name}');
 
+  /// The text of the meal's name in the heading.
+  static ValueKey<String> headingName(MealType meal) =>
+      ValueKey<String>('diary-meal-heading-name-${meal.name}');
+
   /// The small arrow after the name.
   static ValueKey<String> headingArrow(MealType meal) =>
       ValueKey<String>('diary-meal-heading-arrow-${meal.name}');
@@ -50,6 +54,16 @@ abstract final class DiaryMealBarKeys {
   /// The image box of the row of the entry or plan [entryId].
   static ValueKey<String> image(String entryId) =>
       ValueKey<String>('diary-meal-image-$entryId');
+
+  /// The picture of the plan [entryId] inside its dashed frame; absent for a
+  /// plan without a picture.
+  static ValueKey<String> imagePicture(String entryId) =>
+      ValueKey<String>('diary-meal-image-picture-$entryId');
+
+  /// The first letter of the plan [entryId] without a picture, inside its
+  /// dashed frame.
+  static ValueKey<String> imageLetter(String entryId) =>
+      ValueKey<String>('diary-meal-image-letter-$entryId');
 
   /// The dashed frame around the image of the plan [entryId].
   static ValueKey<String> imageFrame(String entryId) =>

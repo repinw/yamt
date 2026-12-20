@@ -8,17 +8,72 @@ import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_bar_keys.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_bar_layout.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_meal_page/diary_meal_page_keys.dart';
 
-/// The thick kcal bar of a meal: what was eaten up to the meal's target,
-/// what is above it in the warning colour, the planned kcal after it in the
-/// plan colour, and the number "eaten / target" in one part of it.
+/// The keys of the parts of a [DiaryMealKcalBar]. The bar with a [number]
+/// is the thick one of the view "Balken"; without one it is the thin bar of
+/// the meal page, which has no text.
+class DiaryMealKcalBarKeys {
+  /// Creates the keys of a bar.
+  const new({
+    required this.bar,
+    required this.eaten,
+    required this.over,
+    required this.planned,
+    this.number,
+    this.plannedLabel,
+  });
+
+  /// The keys of the thick bar of [meal] in the view "Balken".
+  new ofMeal(MealType meal)
+    : bar = DiaryMealBarKeys.bar(meal),
+      eaten = DiaryMealBarKeys.barEaten(meal),
+      over = DiaryMealBarKeys.barOver(meal),
+      planned = DiaryMealBarKeys.barPlanned(meal),
+      number = DiaryMealBarKeys.barNumber(meal),
+      plannedLabel = DiaryMealBarKeys.barPlannedLabel(meal);
+
+  /// The keys of the thin bar of the meal page.
+  const new page()
+    : bar = DiaryMealPageKeys.kcalBar,
+      eaten = DiaryMealPageKeys.kcalBarEaten,
+      over = DiaryMealPageKeys.kcalBarOver,
+      planned = DiaryMealPageKeys.kcalBarPlanned,
+      number = null,
+      plannedLabel = null;
+
+  /// The track of the bar.
+  final Key bar;
+
+  /// The eaten part.
+  final Key eaten;
+
+  /// The part above the target.
+  final Key over;
+
+  /// The planned part.
+  final Key planned;
+
+  /// The number "eaten / target"; null for a bar without text.
+  final Key? number;
+
+  /// The "+N" label of the planned part; null for a bar without text.
+  final Key? plannedLabel;
+}
+
+/// The kcal bar of a meal: what was eaten up to the meal's target, what is
+/// above it in the warning colour, the planned kcal after it in the plan
+/// colour, and with [DiaryMealKcalBarKeys.number] the number "eaten /
+/// target" in one part of it.
 ///
 /// The full bar stands for the larger of eaten plus planned and the target.
 /// The number shows the eaten kcal only; the planned part has its own "+N".
+/// A bar with only eaten kcal is one pill on its track; with a "drüber" or
+/// a planned part the parts stand apart by a thin gap.
 class DiaryMealKcalBar extends StatelessWidget {
-  /// Creates the bar of [meal].
+  /// Creates a bar with the parts [keys] names.
   const new({
-    required this.meal,
+    required this.keys,
     required this.eaten,
     required this.planned,
     required this.target,
@@ -26,8 +81,8 @@ class DiaryMealKcalBar extends StatelessWidget {
     super.key,
   });
 
-  /// The meal time the bar belongs to.
-  final MealType meal;
+  /// The keys of the parts.
+  final DiaryMealKcalBarKeys keys;
 
   /// Eaten kcal.
   final int eaten;
@@ -43,9 +98,8 @@ class DiaryMealKcalBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final label = FoodLabelColors.of(context);
     final target = this.target;
+    final hasNumber = keys.number != null;
     final number = target == null || target <= 0
         ? format(eaten)
         : '${format(eaten)} / ${format(target)}';
@@ -65,16 +119,13 @@ class DiaryMealKcalBar extends StatelessWidget {
       return size;
     }
 
-    final numberSize = sizeOf(number);
-    final numberWidth = numberSize.width;
-    final plannedLabelWidth = sizeOf(plannedLabel).width;
-    // The bar grows with the text, so a large text size is never cut.
-    final barHeight = math.max(
-      AppMealView.barHeight,
-      numberSize.height + AppSpacing.tight,
-    );
+    final numberSize = hasNumber ? sizeOf(number) : Size.zero;
+    // The thick bar grows with its text, so a large text size is never cut.
+    final barHeight = hasNumber
+        ? math.max(AppMealView.barHeight, numberSize.height + AppSpacing.tight)
+        : AppMealView.pageBarHeight;
     return SizedBox(
-      key: DiaryMealBarKeys.bar(meal),
+      key: keys.bar,
       height: barHeight,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(barHeight / 2),
@@ -85,104 +136,126 @@ class DiaryMealKcalBar extends StatelessWidget {
               eaten: eaten,
               planned: planned,
               target: target,
-              numberWidth: numberWidth,
-              plannedLabelWidth: plannedLabelWidth,
+              numberWidth: numberSize.width,
+              plannedLabelWidth: hasNumber ? sizeOf(plannedLabel).width : 0,
+              gap: AppMealView.segmentGap,
+              minEatenWidth: barHeight,
             );
-            var left = 0.0;
-            Widget part(Key key, double width, Color color, {Widget? child}) {
-              final placed = Positioned(
-                left: left,
-                width: width,
-                top: 0,
-                bottom: 0,
-                child: ColoredBox(key: key, color: color, child: child),
-              );
-              left += width;
-              return placed;
-            }
-
-            // A divider stands on the border of two neighbouring parts, so
-            // the parts themselves meet without a gap.
-            Widget divider(double at) => Positioned(
-              left: at - AppMealView.barDivider / 2,
-              width: AppMealView.barDivider,
-              top: 0,
-              bottom: 0,
-              child: ColoredBox(color: colors.surfaceContainerHighest),
-            );
-            final eatenEnd = layout.eatenWidth;
-            final overEnd = eatenEnd + layout.overWidth;
-            final plannedEnd = overEnd + layout.plannedWidth;
-            final overParts = layout.overWidth > 0 && layout.plannedWidth > 0;
-            final numberOnPart =
-                layout.numberSlot != DiaryMealBarSlot.tail &&
-                (layout.numberSlot != DiaryMealBarSlot.end ||
-                    layout.tailWidth <= 0);
-            return Stack(
-              children: [
-                Positioned.fill(
-                  child: ColoredBox(color: colors.surfaceContainerHighest),
-                ),
-                if (layout.eatenWidth > 0)
-                  part(
-                    DiaryMealBarKeys.barEaten(meal),
-                    layout.eatenWidth,
-                    colors.primary,
-                  ),
-                if (layout.overWidth > 0)
-                  part(
-                    DiaryMealBarKeys.barOver(meal),
-                    layout.overWidth,
-                    label.over,
-                  ),
-                if (layout.plannedWidth > 0)
-                  part(
-                    DiaryMealBarKeys.barPlanned(meal),
-                    layout.plannedWidth,
-                    label.plan,
-                    child: layout.showsPlannedLabel
-                        ? Align(
-                            alignment: Alignment.centerRight,
-                            child: Padding(
-                              padding: const EdgeInsets.only(
-                                right: AppMealView.barTextPad,
-                              ),
-                              child: Text(
-                                plannedLabel,
-                                key: DiaryMealBarKeys.barPlannedLabel(meal),
-                                maxLines: 1,
-                                style: textStyle?.copyWith(
-                                  color: colors.onPrimary,
-                                ),
-                              ),
-                            ),
-                          )
-                        : null,
-                  ),
-                if (eatenEnd > 0 && plannedEnd > eatenEnd) divider(eatenEnd),
-                if (overParts) divider(overEnd),
-                Positioned(
-                  left: layout.numberLeft,
-                  top: 0,
-                  bottom: 0,
-                  child: Center(
-                    child: Text(
-                      number,
-                      key: DiaryMealBarKeys.barNumber(meal),
-                      maxLines: 1,
-                      style: textStyle?.copyWith(
-                        color: numberOnPart
-                            ? colors.onPrimary
-                            : colors.onSurface,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+            return _parts(
+              context,
+              layout,
+              barHeight: barHeight,
+              number: number,
+              plannedLabel: plannedLabel,
+              textStyle: textStyle,
             );
           },
         ),
       ),
+    );
+  }
+
+  Widget _parts(
+    BuildContext context,
+    DiaryMealBarLayout layout, {
+    required double barHeight,
+    required String number,
+    required String plannedLabel,
+    required TextStyle? textStyle,
+  }) {
+    final colors = Theme.of(context).colorScheme;
+    final label = FoodLabelColors.of(context);
+    Widget part(
+      Key key,
+      double left,
+      double width,
+      Color color, {
+      Widget? child,
+      BorderRadius? radius,
+    }) => Positioned(
+      left: left,
+      width: width,
+      top: 0,
+      bottom: 0,
+      child: DecoratedBox(
+        key: key,
+        decoration: BoxDecoration(color: color, borderRadius: radius),
+        child: child,
+      ),
+    );
+
+    final numberKey = keys.number;
+    final numberOnPart =
+        layout.numberSlot != DiaryMealBarSlot.tail &&
+        (layout.numberSlot != DiaryMealBarSlot.end || layout.tailWidth <= 0);
+    return Stack(
+      children: [
+        // A bar with only eaten kcal is a pill on its whole track; a
+        // segmented bar draws its rest as a part of its own.
+        if (!layout.segmented)
+          Positioned.fill(
+            child: ColoredBox(color: colors.surfaceContainerHighest),
+          )
+        else if (layout.tailWidth > 0)
+          Positioned(
+            left: layout.tailStart,
+            width: layout.tailWidth,
+            top: 0,
+            bottom: 0,
+            child: ColoredBox(color: colors.surfaceContainerHighest),
+          ),
+        if (layout.eatenWidth > 0)
+          part(
+            keys.eaten,
+            0,
+            layout.eatenWidth,
+            colors.primary,
+            radius: layout.segmented
+                ? null
+                : BorderRadius.circular(barHeight / 2),
+          ),
+        if (layout.overWidth > 0)
+          part(keys.over, layout.overStart, layout.overWidth, label.over),
+        if (layout.plannedWidth > 0)
+          part(
+            keys.planned,
+            layout.plannedStart,
+            layout.plannedWidth,
+            label.plan,
+            child: layout.showsPlannedLabel && keys.plannedLabel != null
+                ? Align(
+                    alignment: Alignment.centerRight,
+                    child: Padding(
+                      padding: const EdgeInsets.only(
+                        right: AppMealView.barTextPad,
+                      ),
+                      child: Text(
+                        plannedLabel,
+                        key: keys.plannedLabel,
+                        maxLines: 1,
+                        style: textStyle?.copyWith(color: colors.onPrimary),
+                      ),
+                    ),
+                  )
+                : null,
+          ),
+        if (numberKey != null)
+          Positioned(
+            left: layout.numberLeft,
+            top: 0,
+            bottom: 0,
+            child: Center(
+              child: Text(
+                number,
+                key: numberKey,
+                maxLines: 1,
+                style: textStyle?.copyWith(
+                  color: numberOnPart ? colors.onPrimary : colors.onSurface,
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

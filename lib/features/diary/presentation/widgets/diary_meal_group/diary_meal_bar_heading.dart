@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_meal_view_constants.dart';
 import 'package:yamt/core/domain/meal_type.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_macro_summary.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_bar_keys.dart';
 
@@ -40,12 +41,15 @@ class DiaryMealBarHeading extends StatelessWidget {
           child: Row(
             children: [
               Flexible(
-                child: Text(
-                  name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    color: theme.colorScheme.onSurface,
+                child: KeyedSubtree(
+                  key: DiaryMealBarKeys.headingName(meal),
+                  child: Text(
+                    name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context
+                        .graphitNameOn(theme.textTheme.titleSmall)
+                        ?.copyWith(color: theme.colorScheme.onSurface),
                   ),
                 ),
               ),

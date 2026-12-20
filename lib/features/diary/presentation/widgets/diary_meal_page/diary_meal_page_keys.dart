@@ -38,4 +38,50 @@ abstract final class DiaryMealPageKeys {
 
   /// The fixed button that adds food to the meal.
   static const addButton = ValueKey<String>('diary-meal-page-add');
+
+  /// The plus icon before the word "Hinzufügen". Inside [addButton].
+  static const addIcon = ValueKey<String>('diary-meal-page-add-icon');
+
+  /// The kcal line above the macro tiles: number, target and "+N geplant".
+  static const kcalLine = ValueKey<String>('diary-meal-page-kcal-line');
+
+  /// The big eaten number of the kcal line.
+  static const kcalNumber = ValueKey<String>('diary-meal-page-kcal-number');
+
+  /// The muted text after the big number: "/ 730 kcal", or "kcal".
+  static const kcalTarget = ValueKey<String>('diary-meal-page-kcal-target');
+
+  /// The text "+200 geplant" at the right end of the kcal line.
+  static const kcalPlanned = ValueKey<String>('diary-meal-page-kcal-planned');
+
+  /// The track of the thin bar under the kcal line.
+  static const kcalBar = ValueKey<String>('diary-meal-page-kcal-bar');
+
+  /// The eaten part of the thin bar.
+  static const kcalBarEaten = ValueKey<String>('diary-meal-page-kcal-eaten');
+
+  /// The planned part of the thin bar.
+  static const kcalBarPlanned = ValueKey<String>(
+    'diary-meal-page-kcal-planned-part',
+  );
+
+  /// The part of the thin bar above the target.
+  static const kcalBarOver = ValueKey<String>('diary-meal-page-kcal-over');
+
+  /// The value on top of a macro tile.
+  static ValueKey<String> macroValue(DiaryBudgetMacroKind kind) =>
+      ValueKey<String>('diary-meal-page-macro-value-${kind.name}');
+
+  /// The word below the value of a macro tile.
+  static ValueKey<String> macroWord(DiaryBudgetMacroKind kind) =>
+      ValueKey<String>('diary-meal-page-macro-word-${kind.name}');
+
+  /// The one segmented control with both sides of the switch.
+  static const switchControl = ValueKey<String>('diary-meal-page-switch');
+
+  /// The text button "Alle essen" in the heading of the planned entries.
+  static const eatAll = ValueKey<String>('diary-meal-page-eat-all');
+
+  /// The text of a meal time without entries or plans.
+  static const emptyText = ValueKey<String>('diary-meal-page-empty');
 }

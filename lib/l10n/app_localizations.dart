@@ -5830,6 +5830,30 @@ abstract class AppLocalizations {
   /// **'Add'**
   String get diaryMealPageAdd;
 
+  /// Planned kcal on the right end of the kcal line of the meal-time page; shows the planned amount still to eat.
+  ///
+  /// In en, this message translates to:
+  /// **'+{kcal} planned'**
+  String diaryMealPageKcalPlanned(String kcal);
+
+  /// Text button in the Geplant heading of the meal-time page; eats all planned food of this meal time. Short, it is a text button.
+  ///
+  /// In en, this message translates to:
+  /// **'Eat all'**
+  String get diaryMealPageEatAll;
+
+  /// Muted text on the page of a meal time that has no entries yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing logged yet'**
+  String get diaryMealPageEmpty;
+
+  /// Stands after the big eaten number on the meal-time page, e.g. / 730 kcal; the target of the meal time.
+  ///
+  /// In en, this message translates to:
+  /// **'/ {kcal} kcal'**
+  String diaryMealPageKcalTarget(String kcal);
+
   /// No description provided for @diaryMacroEatenOfTarget.
   ///
   /// In en, this message translates to:

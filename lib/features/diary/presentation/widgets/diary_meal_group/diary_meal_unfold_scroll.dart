@@ -1,7 +1,10 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_meal_view_constants.dart';
+import 'package:yamt/core/constants/app_sizes.dart';
+import 'package:yamt/core/widgets/app_responsive_viewport.dart';
 
 /// Scrolls the diary so that a meal time that opens in place is wholly in
 /// the visible part: the part of the scrolling page that the home bar does
@@ -39,16 +42,20 @@ class DiaryMealUnfoldScroll {
       return;
     }
     final position = scrollable.position;
-    // The page's bottom padding is the measured home bar and its fade.
+    // The page's bottom padding is the measured home bar and its fade; one
+    // row of air stays free below the last row, as it does at the end of the
+    // diary.
     final visible =
-        position.viewportDimension - MediaQuery.paddingOf(context).bottom;
+        position.viewportDimension -
+        homeShellPageBottomPadding(context) -
+        AppSizes.minTapTarget;
     // The offset that puts the block's top at the top of the viewport.
     final top = viewport.getOffsetToReveal(box, 0).offset;
     // A block that fits scrolls as little as it takes; a taller one puts its
-    // heading at the top.
+    // heading a little below the top.
     final target = finalHeight <= visible
         ? position.pixels.clamp(top + finalHeight - visible, top)
-        : top;
+        : top - AppSpacing.md;
     if (target == position.pixels) {
       return;
     }

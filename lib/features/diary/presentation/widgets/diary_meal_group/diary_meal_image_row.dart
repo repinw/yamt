@@ -1,16 +1,14 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_meal_view_constants.dart';
 import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/core/domain/meal_type.dart';
-import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/features/diary/domain/diary_meal_section.dart';
-import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_dashed_frame_painter.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_bar_keys.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_plan_image.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_thumb.dart';
 
 /// The images of a meal's foods, as many as fit, then "+N" for the rest, and
@@ -170,7 +168,7 @@ class _Images extends StatelessWidget {
               SizedBox(width: eatenShown > 0 ? AppSpacing.xs : 0),
               for (final (index, plan) in plansShown.indexed) ...[
                 if (index > 0) const SizedBox(width: AppSpacing.tight),
-                _PlanImage(plan: plan),
+                DiaryMealPlanImage(key: ValueKey(plan.id), plan: plan),
               ],
             ],
             if (count < total) ...[
@@ -221,38 +219,6 @@ class _EatenImage extends StatelessWidget {
           ),
         ),
         child: MealThumb(entry: entry, compact: true),
-      ),
-    );
-  }
-}
-
-class _PlanImage extends StatelessWidget {
-  const new({required this.plan});
-
-  final DiaryMealEntry plan;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox.square(
-      key: DiaryMealBarKeys.image(plan.id),
-      dimension: AppMealView.thumbSize,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          Opacity(
-            opacity: AppGraphit.pendingRowOpacity,
-            child: MealThumb(entry: plan, compact: true),
-          ),
-          IgnorePointer(
-            child: CustomPaint(
-              key: DiaryMealBarKeys.imageFrame(plan.id),
-              painter: DiaryDashedFramePainter(
-                color: FoodLabelColors.of(context).plan,
-                radius: AppRadius.sm,
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }
