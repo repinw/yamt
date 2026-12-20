@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../helpers/rueckfrage_confirm_dialog_utils.dart';
 import 'rueckfrage_harness_ki.dart';
 
-// Source: K7 in lib/features/product_search_hub/CRITERIA.md, section
+// Source: K8 in lib/features/product_search_hub/CRITERIA.md, section
 // "Rückfrage vor Datenverlust" (Decision Eingabe; diary RA4). The KI search
 // is a full page: its ways out are the X and system back.
 //
@@ -38,9 +38,9 @@ Finder get _shownPhotos => find.byWidgetPredicate(
 );
 
 void main() {
-  group('K7: no question', () {
+  group('K8: no question', () {
     for (final way in _ways) {
-      testWidgets('K7: ${way.name} with nothing done closes the page', (
+      testWidgets('K8: ${way.name} with nothing done closes the page', (
         tester,
       ) async {
         final app = await pumpKiSearch(tester);
@@ -51,7 +51,7 @@ void main() {
         expect(app.closed, isTrue);
       });
 
-      testWidgets('K7: ${way.name} after "Teller" typed and deleted again '
+      testWidgets('K8: ${way.name} after "Teller" typed and deleted again '
           'closes the page', (tester) async {
         final app = await pumpKiSearch(tester);
         await typeDescription(tester, 'Teller');
@@ -63,7 +63,7 @@ void main() {
         expect(app.closed, isTrue);
       });
 
-      testWidgets('K7: ${way.name} on a saved KI food estimated again, '
+      testWidgets('K8: ${way.name} on a saved KI food estimated again, '
           'nothing changed, closes the page', (tester) async {
         final app = await pumpKiSearch(tester, reestimates: true);
         expect(descriptionText(tester), 'Teller Nudeln mit Pesto');
@@ -75,7 +75,7 @@ void main() {
         expect(app.closed, isTrue);
       });
 
-      testWidgets('K7: ${way.name} on a page opened with the search text '
+      testWidgets('K8: ${way.name} on a page opened with the search text '
           '"Nudeln", nothing changed, closes the page', (tester) async {
         final app = await pumpKiSearch(tester, initialPrompt: 'Nudeln');
         expect(descriptionText(tester), 'Nudeln');
@@ -88,9 +88,9 @@ void main() {
     }
   });
 
-  group('K7: asks "KI-Suche verwerfen?"', () {
+  group('K8: asks "KI-Suche verwerfen?"', () {
     for (final way in _ways) {
-      testWidgets('K7: ${way.name} after one photo', (tester) async {
+      testWidgets('K8: ${way.name} after one photo', (tester) async {
         final app = await pumpKiSearch(tester);
         await takePhoto(tester);
 
@@ -100,7 +100,7 @@ void main() {
         expect(app.closed, isFalse);
       });
 
-      testWidgets('K7: ${way.name} after "Teller Nudeln mit Pesto" typed', (
+      testWidgets('K8: ${way.name} after "Teller Nudeln mit Pesto" typed', (
         tester,
       ) async {
         final app = await pumpKiSearch(tester);
@@ -112,7 +112,7 @@ void main() {
         expect(app.closed, isFalse);
       });
 
-      testWidgets('K7: ${way.name} after only the chip "Große Portion"', (
+      testWidgets('K8: ${way.name} after only the chip "Große Portion"', (
         tester,
       ) async {
         final app = await pumpKiSearch(tester);
@@ -125,7 +125,7 @@ void main() {
         expect(app.closed, isFalse);
       });
 
-      testWidgets('K7: ${way.name} after the text of a saved KI food is '
+      testWidgets('K8: ${way.name} after the text of a saved KI food is '
           'changed', (tester) async {
         final app = await pumpKiSearch(tester, reestimates: true);
         await typeDescription(tester, 'Teller Nudeln mit Käse');
@@ -136,7 +136,7 @@ void main() {
         expect(app.closed, isFalse);
       });
 
-      testWidgets('K7: ${way.name} after text is added to the opened '
+      testWidgets('K8: ${way.name} after text is added to the opened '
           'search text "Nudeln"', (tester) async {
         final app = await pumpKiSearch(tester, initialPrompt: 'Nudeln');
         await typeDescription(tester, 'Nudeln mit Pesto');
@@ -149,7 +149,7 @@ void main() {
     }
   });
 
-  group('K7: what I do on the question', () {
+  group('K8: what I do on the question', () {
     Future<KiApp> asked(WidgetTester tester) async {
       final app = await pumpKiSearch(tester);
       await takePhoto(tester);
@@ -159,7 +159,7 @@ void main() {
       return app;
     }
 
-    testWidgets('K7: tap "Verwerfen": the page closes, nothing is sent', (
+    testWidgets('K8: tap "Verwerfen": the page closes, nothing is sent', (
       tester,
     ) async {
       final app = await asked(tester);
@@ -172,7 +172,7 @@ void main() {
     });
 
     for (final way in QuestionWayOut.values) {
-      testWidgets('K7: ${way.name} on the question keeps the page open '
+      testWidgets('K8: ${way.name} on the question keeps the page open '
           'with my photo and text', (tester) async {
         final app = await asked(tester);
 

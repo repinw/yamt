@@ -7,7 +7,7 @@ import 'acceptance_harness.dart' show settle;
 import 'meal_edit_harness.dart';
 import 'rueckfrage_harness.dart';
 
-// Source: K52 in lib/features/inventory/CRITERIA.md, section "Rückfrage vor
+// Source: K60 in lib/features/inventory/CRITERIA.md, section "Rückfrage vor
 // Datenverlust" (Decision A; diary RA1, RA2, RA3).
 
 const _unbundleKey = Key('eat_meal_action_unbundle');
@@ -31,7 +31,7 @@ void _expectQuestion(WidgetTester tester) => expectQuestion(
 );
 
 void main() {
-  testWidgets('K52: "Auflösen" opens the confirm dialog and the meal is still '
+  testWidgets('K60: "Auflösen" opens the confirm dialog and the meal is still '
       'there while it is open', (tester) async {
     final app = await pumpLinsensuppe(tester);
 
@@ -48,7 +48,7 @@ void main() {
     expect(app.stock('karotten'), 400);
   });
 
-  testWidgets('K52: tap "Auflösen": the meal is gone, the ingredients are '
+  testWidgets('K60: tap "Auflösen": the meal is gone, the ingredients are '
       'back in the Vorrat, no "Rückgängig"', (tester) async {
     final app = await pumpLinsensuppe(tester);
     await _tapUnbundle(tester);
@@ -63,7 +63,7 @@ void main() {
   });
 
   for (final way in QuestionWayOut.values) {
-    testWidgets('K52: ${way.name} leaves the meal with 4 portions, the '
+    testWidgets('K60: ${way.name} leaves the meal with 4 portions, the '
         'ingredients as they were and its page open', (tester) async {
       final app = await pumpLinsensuppe(tester);
       await _tapUnbundle(tester);

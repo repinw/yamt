@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../helpers/rueckfrage_confirm_dialog_utils.dart';
 import 'acceptance_harness.dart';
 
-// Source: K95 in lib/features/shoppinglist/CRITERIA.md, section "Rückfrage
+// Source: K96 in lib/features/shoppinglist/CRITERIA.md, section "Rückfrage
 // vor Datenverlust" (Decision A; diary RA1, RA2, RA3) and K12 (changed
 // 2026-12-17). Not tested (phone only): how the question looks above the
 // details sheet.
@@ -29,7 +29,7 @@ Future<int?> _storedQuantity(ShoppingAcceptance app) async {
 }
 
 void main() {
-  testWidgets('K95: "Von der Liste nehmen" opens the question above the '
+  testWidgets('K96: "Von der Liste nehmen" opens the question above the '
       'details sheet; "Eier" is still on the list', (tester) async {
     final app = await _openDetails(tester);
 
@@ -46,7 +46,7 @@ void main() {
     expect(tileOf('Eier'), findsOneWidget);
   });
 
-  testWidgets('K95/K12: the row takes "Eier" off the list, both sheets '
+  testWidgets('K96/K12: the row takes "Eier" off the list, both sheets '
       'close, no "Rückgängig"', (tester) async {
     final app = await _openDetails(tester);
     await _tapRemove(tester);
@@ -63,7 +63,7 @@ void main() {
   });
 
   for (final way in QuestionWayOut.values) {
-    testWidgets('K95: ${way.name} closes only the question; the details '
+    testWidgets('K96: ${way.name} closes only the question; the details '
         'sheet of "Eier" stays open, "Eier" stays with 10', (tester) async {
       final app = await _openDetails(tester);
       await _tapRemove(tester);

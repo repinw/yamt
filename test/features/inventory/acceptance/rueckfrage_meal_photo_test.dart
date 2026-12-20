@@ -12,7 +12,7 @@ import 'acceptance_harness.dart' show settle;
 import 'meal_edit_harness.dart';
 import 'rueckfrage_harness.dart';
 
-// K53: a photo that is added and removed again leaves the editor as it was; a
+// K61: a photo that is added and removed again leaves the editor as it was; a
 // stored photo that is cleared is a change.
 
 class _OnePhotoPicker implements PreparedMealImagePicker {
@@ -54,7 +54,7 @@ Future<MealEditApp> _open(WidgetTester tester, {String? imageUrl}) async {
 }
 
 void main() {
-  testWidgets('K53: a photo added and removed again closes the editor, no '
+  testWidgets('K61: a photo added and removed again closes the editor, no '
       'question', (tester) async {
     await _open(tester);
     await _picture(tester, 'file');
@@ -67,7 +67,7 @@ void main() {
     expect(find.byType(PreparedMealEditPage), findsNothing);
   });
 
-  testWidgets('K53: a stored photo that is cleared asks "Änderungen '
+  testWidgets('K61: a stored photo that is cleared asks "Änderungen '
       'verwerfen?"', (tester) async {
     await _open(tester, imageUrl: 'https://example.com/linsensuppe.jpg');
     await _picture(tester, 'remove');

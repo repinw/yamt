@@ -11,7 +11,7 @@ import 'meal_edit_harness.dart';
 
 export 'meal_edit_harness.dart' show MealEditApp;
 
-/// The kitchen of K52 and K53: the meal "Linsensuppe" with 4 portions, made
+/// The kitchen of K60 and K61: the meal "Linsensuppe" with 4 portions, made
 /// of 200 g "Linsen" and 100 g "Karotten"; each Vorrat pack held 500 g.
 Future<MealEditApp> pumpLinsensuppe(
   WidgetTester tester, {

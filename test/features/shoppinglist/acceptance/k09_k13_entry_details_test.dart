@@ -104,7 +104,7 @@ void main() {
 
     await tester.tap(find.text('Von der Liste nehmen'));
     await settle(tester);
-    // Changed 2026-12-17 (K12, K95): the question comes first; its row
+    // Changed 2026-12-17 (K12, K96): the question comes first; its row
     // takes the entry off the list.
     await tapDeed(tester);
     await settle(tester);
