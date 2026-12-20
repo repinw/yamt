@@ -2,7 +2,11 @@
 // reads on the macro tiles of the meal page and in the view choice. The
 // spoken words come from the platform; the tests check name, value, button
 // role, selected and enabled states.
+import 'dart:ui' show Tristate;
+
+import 'package:flutter/semantics.dart' show SemanticsNode;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/features/diary/presentation/models/diary_budget_card_data.dart'
     show DiaryBudgetMacroKind;
@@ -81,4 +85,71 @@ void main() {
     }
     semantics.dispose();
   });
+
+  testWidgets('M33: each side of the switch on the meal page reads only its '
+      'own word and whether it is selected', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final harness = await mealDay(
+      eaten: [food('e1', 'Putenbrust', MealType.lunch, kcal: 200)],
+      planned: [food('p1', 'Skyr', MealType.lunch, kcal: 100)],
+      view: FoodListView.bars,
+    );
+    await harness.pumpHome(
+      tester,
+      location: AppRoutes.homeDiaryMealPath('lunch'),
+    );
+
+    void expectOwnWordOnly() {
+      final nodes = _nodesUnder(
+        tester.getSemantics(find.byKey(MealPageKeys.switchControl)),
+      );
+      final labels = [for (final node in nodes) node.label.trim()]
+        ..removeWhere((label) => label.isEmpty);
+      for (final label in labels) {
+        expect(
+          label.contains('Gegessen') && label.contains('Mit Geplantem'),
+          isFalse,
+          reason: 'a side reads "$label", both words',
+        );
+      }
+      expect(labels.where((l) => l == 'Gegessen'), hasLength(1));
+      expect(labels.where((l) => l == 'Mit Geplantem'), hasLength(1));
+    }
+
+    String selectedWord() {
+      final nodes = _nodesUnder(
+        tester.getSemantics(find.byKey(MealPageKeys.switchControl)),
+      );
+      final selected = [
+        for (final node in nodes)
+          if (node.getSemanticsData().flagsCollection.isSelected ==
+              Tristate.isTrue)
+            node,
+      ];
+      expect(selected, hasLength(1), reason: 'one side is selected');
+      return _nodesUnder(selected.single)
+          .map((node) => node.label.trim())
+          .firstWhere((label) => label.isNotEmpty, orElse: () => '');
+    }
+
+    expectOwnWordOnly();
+    expect(selectedWord(), 'Mit Geplantem');
+
+    await tester.tap(find.byKey(MealPageKeys.switchEaten));
+    await settle(tester);
+
+    expectOwnWordOnly();
+    expect(selectedWord(), 'Gegessen');
+    semantics.dispose();
+  });
+}
+
+/// [node] and every semantics node below it.
+List<SemanticsNode> _nodesUnder(SemanticsNode node) {
+  final found = <SemanticsNode>[node];
+  node.visitChildren((child) {
+    found.addAll(_nodesUnder(child));
+    return true;
+  });
+  return found;
 }
