@@ -1,6 +1,8 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/constants/app_meal_view_constants.dart';
+import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/theme/metric_accent_colors.dart';
 import 'package:yamt/features/diary/presentation/models/diary_budget_card_data.dart'
@@ -9,7 +11,7 @@ import 'package:yamt/features/diary/presentation/widgets/diary_meal_page/diary_m
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// The protein, carbs and fat of the meal in three tiles side by side, each
-/// with its letter and its grams in its fixed macro colour.
+/// with its grams on top in its fixed macro colour and its word below.
 class DiaryMealMacroTiles extends StatelessWidget {
   /// Creates the tiles for the given grams.
   const new({
@@ -32,28 +34,29 @@ class DiaryMealMacroTiles extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final accents = MetricAccentColors.of(context);
-    final grams = NumberFormat(
-      '#,##0.#',
+    final grams = NumberFormat.decimalPattern(
       Localizations.localeOf(context).toLanguageTag(),
     );
+    // The word below the value, the full name a screen reader says, the
+    // grams and the colour of each tile.
     final tiles = [
       (
         DiaryBudgetMacroKind.protein,
-        l10n.diaryDashboardMacroProteinShort,
+        l10n.caloriesProteinLabel,
         l10n.caloriesProteinLabel,
         protein,
         accents.protein,
       ),
       (
         DiaryBudgetMacroKind.carbs,
-        l10n.diaryDashboardMacroCarbsShort,
+        l10n.diaryBudgetCarbsLabel,
         l10n.caloriesCarbsLabel,
         carbs,
         accents.carbs,
       ),
       (
         DiaryBudgetMacroKind.fat,
-        l10n.diaryDashboardMacroFatShort,
+        l10n.caloriesFatLabel,
         l10n.caloriesFatLabel,
         fat,
         accents.fat,
@@ -62,15 +65,15 @@ class DiaryMealMacroTiles extends StatelessWidget {
     return Row(
       spacing: AppSpacing.xs,
       children: [
-        for (final (kind, letter, label, value, color) in tiles)
+        for (final (kind, word, name, value, color) in tiles)
           Expanded(
             child: _MacroTile(
-              key: DiaryMealPageKeys.macroTile(kind),
-              letter: letter,
-              label: label,
+              kind: kind,
+              word: word,
+              name: name,
               value: value == null
                   ? l10n.eatPageMealUnknownValue
-                  : '${grams.format(value)} ${l10n.caloriesUnitGram}',
+                  : l10n.progressGrams(grams.format(value.round())),
               color: color,
             ),
           ),
@@ -81,15 +84,16 @@ class DiaryMealMacroTiles extends StatelessWidget {
 
 class _MacroTile extends StatelessWidget {
   const new({
-    required this.letter,
-    required this.label,
+    required this.kind,
+    required this.word,
+    required this.name,
     required this.value,
     required this.color,
-    super.key,
   });
 
-  final String letter;
-  final String label;
+  final DiaryBudgetMacroKind kind;
+  final String word;
+  final String name;
   final String value;
   final Color color;
 
@@ -98,37 +102,37 @@ class _MacroTile extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     return Semantics(
-      label: label,
+      key: DiaryMealPageKeys.macroTile(kind),
+      label: name,
       value: value,
       excludeSemantics: true,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: colors.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(AppRadius.md),
+          color: colors.surfaceContainerLow,
+          borderRadius: BorderRadius.circular(AppMealView.macroTileRadius),
         ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.md,
-          ),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                letter,
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
-              ),
               FittedBox(
                 fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
                 child: Text(
                   value,
+                  key: DiaryMealPageKeys.macroValue(kind),
                   maxLines: 1,
                   style: context
                       .graphitNumberOn(theme.textTheme.titleMedium)
                       ?.copyWith(color: color),
+                ),
+              ),
+              Text(
+                word,
+                key: DiaryMealPageKeys.macroWord(kind),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: colors.onSurfaceVariant,
                 ),
               ),
             ],
@@ -140,7 +144,7 @@ class _MacroTile extends StatelessWidget {
 }
 
 /// The switch of the page: the table counts the eaten entries only, or the
-/// planned ones too.
+/// planned ones too. One segmented control, right-aligned.
 class DiaryMealPlansSwitch extends StatelessWidget {
   /// Creates the switch; [withPlanned] is the picked side.
   const new({required this.withPlanned, required this.onChanged, super.key});
@@ -154,36 +158,91 @@ class DiaryMealPlansSwitch extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    Widget side(Key key, String label, {required bool plans}) {
+    // The segments are equally wide, so each side holds the other's words
+    // out of sight: its key then covers its whole segment.
+    ButtonSegment<bool> side(
+      Key key,
+      String label,
+      String other, {
+      required bool plans,
+    }) {
       final picked = withPlanned == plans;
-      return ChoiceChip(
-        key: key,
-        avatar: picked
-            ? Icon(
-                Icons.check_rounded,
-                key: DiaryMealPageKeys.switchSelected,
-                color: Theme.of(context).colorScheme.surface,
-              )
-            : null,
-        showCheckmark: false,
-        label: Text(label),
-        selected: picked,
-        onSelected: (_) => onChanged(plans),
+      return ButtonSegment(
+        value: plans,
+        label: KeyedSubtree(
+          key: key,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                ExcludeSemantics(
+                  child: Visibility.maintain(
+                    visible: false,
+                    child: _SwitchSide(label: other, picked: false),
+                  ),
+                ),
+                _SwitchSide(label: label, picked: picked),
+              ],
+            ),
+          ),
+        ),
       );
     }
 
-    return Wrap(
-      spacing: AppSpacing.xs,
-      children: [
-        side(
-          DiaryMealPageKeys.switchEaten,
-          l10n.diaryBalanceEatenLabel,
-          plans: false,
+    return Align(
+      alignment: Alignment.centerRight,
+      child: SegmentedButton<bool>(
+        key: DiaryMealPageKeys.switchControl,
+        showSelectedIcon: false,
+        style: SegmentedButton.styleFrom(
+          minimumSize: const Size(0, AppSizes.minTapTarget),
+          padding: EdgeInsets.zero,
         ),
-        side(
-          DiaryMealPageKeys.switchWithPlanned,
-          l10n.diaryMealPageWithPlanned,
-          plans: true,
+        segments: [
+          side(
+            DiaryMealPageKeys.switchEaten,
+            l10n.diaryBalanceEatenLabel,
+            l10n.diaryMealPageWithPlanned,
+            plans: false,
+          ),
+          side(
+            DiaryMealPageKeys.switchWithPlanned,
+            l10n.diaryMealPageWithPlanned,
+            l10n.diaryBalanceEatenLabel,
+            plans: true,
+          ),
+        ],
+        selected: {withPlanned},
+        onSelectionChanged: (picked) => onChanged(picked.first),
+      ),
+    );
+  }
+}
+
+class _SwitchSide extends StatelessWidget {
+  const new({required this.label, required this.picked});
+
+  final String label;
+  final bool picked;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: AppSpacing.tight,
+      children: [
+        // The mark takes its room on both sides, so the sides stay alike.
+        Visibility.maintain(
+          visible: picked,
+          child: Icon(
+            Icons.check_rounded,
+            key: picked ? DiaryMealPageKeys.switchSelected : null,
+            size: AppMealView.switchMark,
+          ),
+        ),
+        Flexible(
+          child: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis),
         ),
       ],
     );
@@ -209,9 +268,9 @@ class DiaryMealPageHeading extends StatelessWidget {
         Expanded(
           child: Text(
             label,
-            style: theme.textTheme.titleSmall?.copyWith(
-              color: theme.colorScheme.onSurface,
-            ),
+            style: context
+                .graphitNameOn(theme.textTheme.titleSmall)
+                ?.copyWith(color: theme.colorScheme.onSurface),
           ),
         ),
         ?action,

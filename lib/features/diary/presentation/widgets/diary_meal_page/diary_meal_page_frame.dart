@@ -61,12 +61,23 @@ class DiaryMealPageFrame extends StatelessWidget {
           ),
           body: body,
           bottomNavigationBar: SafeArea(
+            top: false,
             child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.xl),
-              child: FilledButton(
-                key: DiaryMealPageKeys.addButton,
-                onPressed: scope?.openActions,
-                child: Text(l10n.diaryMealPageAdd),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.xl,
+                vertical: AppSpacing.xs,
+              ),
+              child: SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  key: DiaryMealPageKeys.addButton,
+                  onPressed: scope?.openActions,
+                  icon: const Icon(
+                    Icons.add_rounded,
+                    key: DiaryMealPageKeys.addIcon,
+                  ),
+                  label: Text(l10n.diaryMealPageAdd),
+                ),
               ),
             ),
           ),

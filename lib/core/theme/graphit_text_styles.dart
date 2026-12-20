@@ -48,6 +48,12 @@ extension GraphitTextStyles on BuildContext {
     fontFeatures: const [FontFeature.tabularFigures()],
   );
 
+  /// [base] as a name or a heading that stands out from the text around it:
+  /// the title weight (w600) whatever weight [base] has in the theme. Keeps
+  /// the size and color of [base].
+  TextStyle? graphitNameOn(TextStyle? base) =>
+      base?.copyWith(fontWeight: FontWeight.w600);
+
   /// Display style for names and numbers, built on [base].
   TextStyle? graphitDisplayStyle(TextStyle? base, {Color? color}) {
     final colors = FoodLabelColors.of(this);

@@ -10,10 +10,10 @@ import 'package:yamt/features/diary/presentation/controllers/diary_day_dashboard
 import 'package:yamt/features/diary/presentation/diary_calendar_controller.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_group.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_group_scope.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_meal_page/diary_meal_kcal_line.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_page/diary_meal_page_frame.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_page/diary_meal_page_keys.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_page/diary_meal_page_parts.dart';
-import 'package:yamt/features/diary/presentation/widgets/diary_meals_section_keys.dart';
 import 'package:yamt/features/inventory/domain/eat_meal_nutrition.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_label_table.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -106,25 +106,43 @@ class _MealBody extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final section = group.section;
     final total = nutrition.total;
+    final barKcal = section.barKcal(withOpenPlans: group.countsOpenPlans);
     return ListView(
-      padding: const EdgeInsets.all(AppSpacing.xl),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.xl,
+        AppSpacing.xs,
+        AppSpacing.xl,
+        AppSpacing.xl,
+      ),
       children: [
+        DiaryMealKcalLine(
+          eaten: barKcal.eaten.round(),
+          barPlanned: barKcal.planned.round(),
+          openPlanned: section.barKcal(withOpenPlans: true).planned.round(),
+          target: group.targetKcal?.round(),
+        ),
         DiaryMealMacroTiles(
           protein: total.protein,
           carbs: total.carbs,
           fat: total.fat,
         ),
         const SizedBox(height: AppSpacing.xxl),
-        if (section.entries.isEmpty && section.plannedEntries.isEmpty)
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
-            child: Text(l10n.diaryMealsEmptyTitle),
+        if (section.entries.isEmpty && section.plannedEntries.isEmpty) ...[
+          Text(
+            l10n.diaryMealPageEmpty,
+            key: DiaryMealPageKeys.emptyText,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
+          const SizedBox(height: AppSpacing.xxl),
+        ],
         if (section.entries.isNotEmpty) ...[
           DiaryMealPageHeading(
             key: DiaryMealPageKeys.eatenHeading,
             label: l10n.diaryBalanceEatenLabel,
           ),
+          const SizedBox(height: AppSpacing.xs),
           ...group.eatenRows(),
           const SizedBox(height: AppSpacing.xxl),
         ],
@@ -133,13 +151,10 @@ class _MealBody extends StatelessWidget {
             key: DiaryMealPageKeys.plannedHeading,
             label: l10n.diaryBalancePlannedLabel,
             action: group.onAcceptAllPlans != null && group.hasSeveralPlansToEat
-                ? IconButton(
-                    key: DiaryMealsSectionKeys.planAcceptAllButton(
-                      section.mealType,
-                    ),
-                    tooltip: l10n.diaryPlanAcceptAllAction,
+                ? TextButton(
+                    key: DiaryMealPageKeys.eatAll,
                     onPressed: group.onAcceptAllPlans,
-                    icon: const Icon(Icons.done_all_rounded),
+                    child: Text(l10n.diaryMealPageEatAll),
                   )
                 : null,
           ),
@@ -147,7 +162,7 @@ class _MealBody extends StatelessWidget {
           const SizedBox(height: AppSpacing.xxl),
         ],
         DiaryMealPlansSwitch(withPlanned: withPlanned, onChanged: onSwitch),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.xs),
         EatLabelTable(
           rows: nutritionFactsRows(
             context,

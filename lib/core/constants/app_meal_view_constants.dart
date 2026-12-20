@@ -7,8 +7,27 @@ abstract final class AppMealView {
   /// Padding between the edge of the bar and its number.
   static const double barTextPad = 10;
 
-  /// Width of the divider that sets two parts of the bar apart.
-  static const double barDivider = 2;
+  /// Width of the gap, through which the page shows, that sets two parts of
+  /// the bar apart.
+  static const double segmentGap = 1.25;
+
+  /// Height of the thin kcal bar of the meal page.
+  static const double pageBarHeight = 10;
+
+  /// Size of the big eaten number of the meal page.
+  static const double pageKcalSize = 32;
+
+  /// Corner radius of a macro tile of the meal page.
+  static const double macroTileRadius = 14;
+
+  /// Size of the check mark on the picked side of the meal page's switch.
+  static const double switchMark = 16;
+
+  /// Edge of the picture of a plan inside its dashed frame.
+  static const double planPictureSize = 24;
+
+  /// Opacity of the picture of a plan.
+  static const double planPictureOpacity = 0.7;
 
   /// Share of the bar that the eaten part must fill for the number to stand
   /// inside it.
