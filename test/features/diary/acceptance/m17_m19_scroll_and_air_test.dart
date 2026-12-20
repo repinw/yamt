@@ -101,14 +101,16 @@ void main() {
   group('M17', () {
     testWidgets('M17: a meal time that already fits does not scroll the '
         'diary', (tester) async {
-      await _pump(tester);
+      // One entry only, so that the open meal time is short enough to have
+      // the room of M49 below it when it stands at the top.
+      await _pump(tester, lunchEntries: 1);
       final visible = _visible(tester);
       await _placeBlockTop(tester, 'lunch', visible.top + 10);
       final before = _page(tester).pixels;
 
       await tapImageRow(tester, 'lunch');
 
-      final block = _openBlock(tester, 'lunch', _ids('l', 3));
+      final block = _openBlock(tester, 'lunch', _ids('l', 1));
       expect(block.top, greaterThanOrEqualTo(visible.top));
       expect(block.bottom, lessThanOrEqualTo(visible.bottom), reason: 'setup');
       expect(_page(tester).pixels, closeTo(before, 0.5));

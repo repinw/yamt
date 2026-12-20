@@ -8,6 +8,8 @@ DiaryMealBarLayout _layout({
   int planned = 0,
   double numberWidth = 60,
   double labelWidth = 30,
+  double gap = 0,
+  double minEatenWidth = 0,
 }) => DiaryMealBarLayout.of(
   width: width,
   eaten: eaten,
@@ -15,6 +17,8 @@ DiaryMealBarLayout _layout({
   target: target,
   numberWidth: numberWidth,
   plannedLabelWidth: labelWidth,
+  gap: gap,
+  minEatenWidth: minEatenWidth,
 );
 
 double _sum(DiaryMealBarLayout l) =>
@@ -110,5 +114,83 @@ void main() {
       expect(layout.numberLeft, 10);
       expect(layout.showsPlannedLabel, isFalse);
     });
+
+    test('a small eaten part is at least the minimum wide', () {
+      final layout = _layout(eaten: 5, target: 800, minEatenWidth: 10);
+
+      expect(layout.eatenWidth, 10);
+      expect(_sum(layout), closeTo(300, 1e-9));
+    });
+
+    test('no eaten kcal draw no eaten part, whatever the minimum', () {
+      final layout = _layout(eaten: 0, target: 800, minEatenWidth: 10);
+
+      expect(layout.eatenWidth, 0);
+    });
+
+    test('the minimum never makes the part wider than the bar', () {
+      final layout = _layout(eaten: 5, target: 800, minEatenWidth: 500);
+
+      expect(layout.eatenWidth, 300);
+    });
+
+    test('a bar that is only eaten has no gap', () {
+      final layout = _layout(eaten: 300, target: 800, gap: 4);
+
+      expect(layout.segmented, isFalse);
+      expect(layout.eatenWidth, 112.5);
+      expect(layout.tailStart, 112.5);
+      expect(layout.tailWidth, 187.5);
+    });
+
+    test('a planned part stands apart by the gap, taken from that part', () {
+      final layout = _layout(eaten: 300, planned: 200, target: 800, gap: 4);
+
+      expect(layout.segmented, isTrue);
+      expect(layout.eatenWidth, 112.5);
+      expect(layout.plannedStart, 116.5);
+      expect(layout.plannedWidth, 71);
+      expect(layout.plannedStart + layout.plannedWidth, closeTo(187.5, 1e-9));
+    });
+
+    test('a part above the target stands apart by the gap', () {
+      final layout = _layout(eaten: 1000, target: 800, gap: 4);
+
+      expect(layout.eatenWidth, 240);
+      expect(layout.overStart, 244);
+      expect(layout.overWidth, 56);
+      expect(layout.overStart + layout.overWidth, closeTo(300, 1e-9));
+    });
+
+    test('the number never stands over a gap: it keeps to one part', () {
+      final layout = _layout(
+        eaten: 300,
+        planned: 200,
+        target: 800,
+        gap: 4,
+        numberWidth: 60,
+      );
+
+      expect(layout.numberSlot, DiaryMealBarSlot.tail);
+      expect(layout.numberLeft, greaterThanOrEqualTo(layout.tailStart));
+      expect(
+        layout.numberLeft + 60,
+        lessThanOrEqualTo(layout.tailStart + layout.tailWidth + 1e-9),
+      );
+    });
+
+    test(
+      'a minimum width that stays narrow leaves the number to the empty rest',
+      () {
+        final layout = _layout(
+          eaten: 5,
+          target: 800,
+          numberWidth: 40,
+          minEatenWidth: 50,
+        );
+
+        expect(layout.numberSlot, DiaryMealBarSlot.tail);
+      },
+    );
   });
 }

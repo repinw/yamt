@@ -470,7 +470,8 @@ abstract final class MealPageKeys {
   /// The fixed button "Hinzufügen" at the bottom (M24).
   static const addButton = ValueKey<String>('diary-meal-page-add');
 
-  /// The plus icon before the word "Hinzufügen" (M45). Inside [addButton].
+  /// The plus icon (`Icons.add_rounded`, as the look rules allow) before the
+  /// word "Hinzufügen" (M45). Inside [addButton].
   static const addIcon = ValueKey<String>('diary-meal-page-add-icon');
 
   /// The kcal line above the macro tiles (M41): number, target and
