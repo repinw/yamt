@@ -34,8 +34,7 @@ class DiaryDashboardMenuTitle extends StatelessWidget {
             ),
             child: Text(
               title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.titleSmall
                   ?.copyWith(color: ink),
             ),
@@ -43,7 +42,6 @@ class DiaryDashboardMenuTitle extends StatelessWidget {
           PositionedDirectional(
             end: 0,
             top: 0,
-            bottom: 0,
             child: Semantics(
               key: DiaryTileEditKeys.menuClose,
               button: true,
