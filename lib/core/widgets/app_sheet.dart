@@ -33,7 +33,7 @@ Future<T?> showAppSheet<T>(
 /// content that scrolls inside, and an optional fixed [footer].
 ///
 /// Open it with [showAppSheet], which takes the frame from its builder; the
-/// blocks that build on it are the choice sheet and the input sheet.
+/// block that builds on it is the input sheet.
 class AppSheet extends StatelessWidget {
   /// Creates the frame around [child].
   const new({
