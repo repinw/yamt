@@ -128,7 +128,7 @@ void main() {
     expect(arrow.center.dy, greaterThan(first.bottom));
   });
 
-  testWidgets('L11: a long name shown in full (K52) keeps the arrow right '
+  testWidgets('L11: a long name shown in full (K59) keeps the arrow right '
       'after its last word', (tester) async {
     await pumpMeals(tester, [
       meal(MealType.lunch, entries: [_several('c', _long)]),

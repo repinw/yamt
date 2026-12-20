@@ -1,4 +1,4 @@
-// K52 to K54 (look, user 2026-12-17, "A: ganz zeigen"): long names in the
+// K59 to K61 (look, user 2026-12-17, "A: ganz zeigen"): long names in the
 // diary's entry rows, the "Aus Vorrat essen" tiles and the meal heading show
 // in full, and the kcal and amounts stay whole.
 import 'package:flutter/rendering.dart';
@@ -37,7 +37,7 @@ Widget _meals(List<DiaryMealSection> sections) {
 
 void main() {
   for (final scale in nameInFullScales) {
-    testWidgets('K52: a long entry name shows in full, kcal whole '
+    testWidgets('K59: a long entry name shows in full, kcal whole '
         '(text size $scale)', (tester) async {
       await pumpPhone(
         tester,
@@ -71,7 +71,7 @@ void main() {
       );
     });
 
-    testWidgets('K52: a long name of a several-food entry shows in full '
+    testWidgets('K59: a long name of a several-food entry shows in full '
         '(text size $scale)', (tester) async {
       await pumpPhone(
         tester,
@@ -113,7 +113,7 @@ void main() {
       );
     });
 
-    testWidgets('K53: a long title and subtitle show in full '
+    testWidgets('K60: a long title and subtitle show in full '
         '(text size $scale)', (tester) async {
       await pumpPhone(
         tester,
@@ -128,7 +128,7 @@ void main() {
       expectShownInFull(tester, find.text(_subtitle), 'the subtitle');
     });
 
-    testWidgets('K54: the meal heading shows in full, its kcal whole '
+    testWidgets('K61: the meal heading shows in full, its kcal whole '
         '(text size $scale)', (tester) async {
       await pumpPhone(
         tester,
