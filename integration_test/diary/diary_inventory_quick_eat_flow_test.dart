@@ -14,7 +14,6 @@ import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/l10n/meal_type_l10n.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
-import 'package:yamt/core/widgets/app_choice_sheet.dart';
 import 'package:yamt/core/widgets/app_snack_bar_view.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/auth/data/user_data_key_session.dart';
@@ -82,6 +81,7 @@ import '../../test/features/calories/support/fake_planned_entry_repository.dart'
 import '../../test/helpers/auth_user_data_key_session.dart';
 import '../../test/helpers/inventory_item_whole_list_writes.dart';
 import '../../test/helpers/memory_app_preferences.dart';
+import '../../test/helpers/rueckfrage_confirm_dialog_utils.dart';
 import '../../test/helpers/sheet_launcher.dart';
 
 final _selectedDay = DateTime(2026, 5, 13);
@@ -1120,14 +1120,13 @@ void main() {
       await tester.ensureVisible(remove);
       await tester.pumpAndSettle();
       await tester.tap(remove);
-      final confirm = find.byKey(AppChoiceSheet.choiceKey(0));
       await _pumpUntilFound(
         tester,
-        confirm.hitTestable(),
+        safeLabel.hitTestable(),
         description: 'the question',
       );
       await tester.pumpAndSettle();
-      await tester.tap(confirm);
+      await tapDeed(tester);
       await _pumpUntil(
         tester,
         // The diary is offstage until the details page has closed.

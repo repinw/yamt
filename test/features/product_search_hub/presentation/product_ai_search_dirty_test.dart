@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'food_estimate_photo_input.dart';
 
-import '../../../helpers/rueckfrage_choice_question_utils.dart';
+import '../../../helpers/rueckfrage_confirm_dialog_utils.dart';
 import '../acceptance/rueckfrage_harness_ki.dart';
 
 // The dirty rule of the KI search page: it asks before leaving only when the

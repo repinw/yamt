@@ -6,13 +6,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
-import 'package:yamt/core/widgets/app_choice_sheet.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_meal_shares_controller.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_meal_times_controller.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_meal_shares_editor.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../../helpers/memory_app_preferences.dart';
+import '../../../helpers/rueckfrage_confirm_dialog_utils.dart';
 import 'rueckfrage_harness_b.dart';
 
 const _sharesKey = 'diary_meal_shares_v1';
@@ -68,12 +68,14 @@ void main() {
     await settleSheet(tester);
   }
 
-  void expectQuestion() => expectChoiceSheet(
+  void expectResetQuestion(WidgetTester tester) => expectQuestion(
+    tester,
     title: 'Mahlzeiten zurücksetzen?',
-    row: 'Zurücksetzen',
+    deed: 'Zurücksetzen',
     sentence:
         'Wir setzen Anteile und Uhrzeiten aller Mahlzeiten auf den '
         'Standard zurück.',
+    safe: safeKeep,
   );
 
   final owns = <String, ({String? shares, String? times})>{
@@ -92,36 +94,37 @@ void main() {
 
       await tapReset(tester);
 
-      expectQuestion();
+      expectResetQuestion(tester);
       expect(shares(), sharesBefore);
       expect(times(), timesBefore);
     });
 
-    testWidgets('D4: the row "Zurücksetzen" with $key brings the standard', (
-      tester,
-    ) async {
-      await pumpEditor(tester, shares: value.shares, times: value.times);
-      await tapReset(tester);
-      expect(find.byKey(AppChoiceSheet.choiceKey(0)), findsOneWidget);
+    testWidgets(
+      'D4: the deed button "Zurücksetzen" with $key brings the standard',
+      (tester) async {
+        await pumpEditor(tester, shares: value.shares, times: value.times);
+        await tapReset(tester);
+        expect(questionIsOpen(), isTrue, reason: 'the confirm dialog is open');
 
-      await tapChoiceRow(tester);
+        await tapDeed(tester);
 
-      expect(shares(), _standardShares);
-      expect(times(), _standardTimes);
-    });
+        expect(shares(), _standardShares);
+        expect(times(), _standardTimes);
+      },
+    );
 
-    for (final way in SheetWayOut.values) {
-      testWidgets('D4: leaving the question by ${way.label} with $key keeps '
+    for (final way in QuestionWayOut.values) {
+      testWidgets('D4: leaving the question by ${way.name} with $key keeps '
           'my shares and times', (tester) async {
         await pumpEditor(tester, shares: value.shares, times: value.times);
         final sharesBefore = shares();
         final timesBefore = times();
         await tapReset(tester);
-        expect(find.byKey(AppChoiceSheet.choiceKey(0)), findsOneWidget);
+        expect(questionIsOpen(), isTrue, reason: 'the confirm dialog is open');
 
-        await leaveSheet(tester, way);
+        await leaveQuestionBy(tester, way);
 
-        expect(find.byKey(AppChoiceSheet.choiceKey(0)), findsNothing);
+        expect(questionIsOpen(), isFalse, reason: 'no question');
         expect(find.byKey(DiaryMealSharesEditor.resetKey), findsOneWidget);
         expect(shares(), sharesBefore);
         expect(times(), timesBefore);
@@ -134,9 +137,9 @@ void main() {
     await pumpEditor(tester, times: '420,600,840,1140,1320');
 
     await tapReset(tester);
-    expectQuestion();
+    expectResetQuestion(tester);
     expect(times(), '420,600,840,1140,1320');
-    await tapChoiceRow(tester);
+    await tapDeed(tester);
 
     expect(times(), _standardTimes);
   });
@@ -147,7 +150,7 @@ void main() {
 
     await tapReset(tester);
 
-    expect(find.byKey(AppChoiceSheet.choiceKey(0)), findsNothing);
+    expect(questionIsOpen(), isFalse, reason: 'no question');
     expect(shares(), _standardShares);
     expect(times(), _standardTimes);
   });

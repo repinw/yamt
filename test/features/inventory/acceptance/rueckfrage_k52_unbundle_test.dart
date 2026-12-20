@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/inventory/presentation/prepared_meal_edit_page.dart';
 
-import '../../../helpers/rueckfrage_choice_question_utils.dart';
+import '../../../helpers/rueckfrage_confirm_dialog_utils.dart';
 import 'acceptance_harness.dart' show settle;
 import 'meal_edit_harness.dart';
 import 'rueckfrage_harness.dart';
@@ -23,10 +23,11 @@ Future<void> _tapUnbundle(WidgetTester tester) async {
 void _expectQuestion(WidgetTester tester) => expectQuestion(
   tester,
   title: 'Linsensuppe auflösen?',
-  row: 'Auflösen',
+  deed: 'Auflösen',
   sentence:
       'Wir legen die übrigen Zutaten zurück in den Vorrat und löschen die '
       'Mahlzeit.',
+  safe: safeKeep,
 );
 
 void main() {
@@ -48,7 +49,7 @@ void main() {
     final app = await pumpLinsensuppe(tester);
     await _tapUnbundle(tester);
 
-    await tapQuestionRow(tester);
+    await tapDeed(tester);
     await settle(tester);
 
     expect(app.meals.meals, isEmpty);

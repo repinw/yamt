@@ -3,11 +3,11 @@
 // the KI page, and never asks D5's question on the way.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yamt/core/widgets/app_choice_sheet.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_quick_entry_controller.dart';
 import 'package:yamt/features/diary/presentation/diary_quick_entry_page.dart';
 import 'package:yamt/features/product_search_hub/presentation/product_ai_search_page.dart';
 
+import '../../../helpers/rueckfrage_confirm_dialog_utils.dart';
 import 'rueckfrage_harness_b.dart';
 
 typedef _Input = Future<void> Function(WidgetTester tester);
@@ -30,7 +30,7 @@ void main() {
     await input(tester);
     await tester.tap(find.byKey(DiaryQuickEntryPage.aiButtonKey));
     await settleSheet(tester);
-    expect(find.byKey(AppChoiceSheet.choiceKey(0)), findsNothing);
+    expect(questionIsOpen(), isFalse, reason: 'no question');
     expect(find.text('Schnelleintrag verwerfen?'), findsNothing);
     expect(find.byType(DiaryQuickEntryPage), findsNothing);
     expect(find.text('Was isst du?'), findsOneWidget);

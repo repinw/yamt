@@ -3,10 +3,10 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yamt/core/widgets/app_choice_sheet.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_quick_entry_controller.dart';
 import 'package:yamt/features/diary/presentation/diary_quick_entry_page.dart';
 
+import '../../../helpers/rueckfrage_confirm_dialog_utils.dart';
 import 'rueckfrage_harness_b.dart';
 
 void main() {
@@ -21,7 +21,7 @@ void main() {
 
     await systemBack(tester);
 
-    expect(find.byKey(AppChoiceSheet.choiceKey(0)), findsNothing);
+    expect(questionIsOpen(), isFalse, reason: 'no question');
     expect(find.byType(DiaryQuickEntryPage), findsOneWidget);
 
     gate.complete();

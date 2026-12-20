@@ -1,9 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yamt/core/widgets/app_choice_sheet.dart';
-import 'package:yamt/core/widgets/app_sheet.dart';
 import 'package:yamt/features/household/presentation/widgets/household_confirm_sheet.dart';
 
 import '../../../../core/widgets/acceptance/acceptance_harness.dart';
+import '../../../../helpers/rueckfrage_confirm_dialog_utils.dart';
 
 Future<Outcome<bool>> _open(WidgetTester tester) async {
   final outcome = Outcome<bool>();
@@ -25,30 +24,25 @@ Future<Outcome<bool>> _open(WidgetTester tester) async {
 }
 
 void main() {
-  for (final way in [WayOut.closeButton, WayOut.scrim, WayOut.back]) {
-    testWidgets('returns false on $way', (tester) async {
+  for (final way in QuestionWayOut.values) {
+    testWidgets('returns false on ${way.name}', (tester) async {
       final outcome = await _open(tester);
+      expect(questionIsOpen(), isTrue, reason: 'the confirm dialog is open');
 
-      await leaveBy(
-        tester,
-        way,
-        closeKey: AppSheet.closeKey,
-        handleKey: AppSheet.handleKey,
-      );
+      await leaveQuestionBy(tester, way);
 
       expect(outcome.done, isTrue);
       expect(outcome.value, isFalse);
     });
   }
 
-  testWidgets('returns true on the row tap', (tester) async {
+  testWidgets('returns true on the deed button', (tester) async {
     final outcome = await _open(tester);
 
+    expect(questionIsOpen(), isTrue, reason: 'the confirm dialog is open');
     expect(find.text('Entfernen'), findsOneWidget);
     expect(find.text('Die Person verliert den Zugriff.'), findsOneWidget);
-    await tester.tap(find.byKey(AppChoiceSheet.choiceKey(0)));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 600));
+    await tapDeed(tester);
 
     expect(outcome.value, isTrue);
   });

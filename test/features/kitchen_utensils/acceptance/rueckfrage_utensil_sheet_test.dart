@@ -1,8 +1,8 @@
 // D2: leaving the utensil sheet with input asks first.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/widgets/app_choice_sheet.dart';
 
+import '../../../helpers/rueckfrage_confirm_dialog_utils.dart';
 import 'acceptance_harness.dart';
 import 'rueckfrage_harness.dart';
 
@@ -46,15 +46,17 @@ Future<void> _weight(WidgetTester tester, String grams) async {
 void _expectAddQuestion(WidgetTester tester) => expectQuestion(
   tester,
   title: 'Utensil verwerfen?',
-  row: 'Verwerfen',
+  deed: 'Verwerfen',
   sentence: 'Wir speichern das Utensil nicht.',
+  safe: safeContinue,
 );
 
 void _expectEditQuestion(WidgetTester tester) => expectQuestion(
   tester,
   title: 'Änderungen verwerfen?',
-  row: 'Verwerfen',
+  deed: 'Verwerfen',
   sentence: 'Das Utensil bleibt, wie es war.',
+  safe: safeContinue,
 );
 
 /// Leaves the sheet by [way] and expects it closed with no question.
@@ -65,7 +67,7 @@ Future<void> _closesWithoutQuestion(
 ) async {
   if (!await leaveBy(tester, way)) return; // no X on this sheet
   expect(find.text(title), findsNothing, reason: 'the sheet stayed open');
-  expect(find.byKey(AppChoiceSheet.choiceKey(0)), findsNothing);
+  expect(questionIsOpen(), isFalse, reason: 'no question');
 }
 
 /// Leaves by [way] and expects the question [expectQuestionOf] to show.
@@ -131,7 +133,7 @@ void main() {
     });
   }
 
-  for (final way in Way.values) {
+  for (final way in QuestionWayOut.values) {
     testWidgets('D2: ${way.name} on the question keeps the sheet and my '
         'input', (tester) async {
       final setup = await _openAdd(tester);
@@ -143,7 +145,7 @@ void main() {
       await settle(tester, seconds: 1);
       _expectAddQuestion(tester);
 
-      expect(await leaveBy(tester, way), isTrue);
+      await leaveQuestionBy(tester, way);
 
       expect(find.text('Utensil verwerfen?'), findsNothing);
       expect(find.text(_addTitle), findsOneWidget);
@@ -160,7 +162,7 @@ void main() {
     await settle(tester, seconds: 1);
     _expectAddQuestion(tester);
 
-    await tester.tap(find.byKey(AppChoiceSheet.choiceKey(0)));
+    await tapDeed(tester);
     await settle(tester, seconds: 1);
 
     expect(find.text('Utensil verwerfen?'), findsNothing);
@@ -176,7 +178,7 @@ void main() {
     await settle(tester, seconds: 1);
     _expectEditQuestion(tester);
 
-    await tester.tap(find.byKey(AppChoiceSheet.choiceKey(0)));
+    await tapDeed(tester);
     await settle(tester, seconds: 1);
 
     expect(find.text('Änderungen verwerfen?'), findsNothing);

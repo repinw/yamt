@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/progress/presentation/widgets/'
     'progress_weighing_edit_sheet.dart';
 
-import '../../../helpers/rueckfrage_choice_question_utils.dart';
+import '../../../helpers/rueckfrage_confirm_dialog_utils.dart';
 import 'rueckfrage_harness.dart';
 
 // Source: D1 in lib/features/progress/CRITERIA.md, section "Rückfrage vor
@@ -24,8 +24,9 @@ void main() {
     expectQuestion(
       tester,
       title: 'Gewicht löschen?',
-      row: 'Löschen',
+      deed: 'Löschen',
       sentence: 'Wir löschen dieses Gewicht.',
+      safe: safeKeep,
     );
     expect(app.stored, isNotNull);
     expect(app.fakes.manual.deletedEntries, isEmpty);
@@ -36,7 +37,7 @@ void main() {
   ) async {
     final app = await _askToDelete(tester);
 
-    await tapQuestionRow(tester);
+    await tapDeed(tester);
     await tester.pumpAndSettle();
 
     expect(app.stored, isNull);

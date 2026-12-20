@@ -3,8 +3,6 @@
 // files.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/widgets/app_choice_sheet.dart';
-import 'package:yamt/core/widgets/app_sheet.dart';
 import 'package:yamt/features/kochmodus/presentation/kochmodus_assign_page.dart';
 import 'package:yamt/features/kochmodus/presentation/kochmodus_page.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_discard_menu.dart';
@@ -12,6 +10,7 @@ import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
 
+import '../../../helpers/rueckfrage_confirm_dialog_utils.dart';
 import '../../recipes/cook_run_fixtures.dart';
 import '../kochmodus_fixtures.dart';
 import '../presentation/kochmodus_cooking_harness.dart';
@@ -24,9 +23,6 @@ const runId = 'recipe-t1';
 const discardSentence =
     'Wir löschen dieses Kochen; was du nur dafür neu in den Vorrat '
     'gelegt hast, löschen wir mit.';
-
-/// The ways out of a sheet.
-enum Way { close, scrim, back, drag }
 
 /// The two places "Verwerfen" lives in.
 enum Place { vorbereiten, step }
@@ -87,49 +83,22 @@ Finder pageOf(Place place) => find.byType(
   place == Place.vorbereiten ? KochmodusAssignPage : KochmodusPage,
 );
 
-/// Leaves the top sheet by [way].
+/// Leaves the open question by [way] and lets the cooking page settle.
 Future<void> leaveBy(
   WidgetTester tester,
   KochmodusCookingHarness harness,
-  Way way,
+  QuestionWayOut way,
 ) async {
-  switch (way) {
-    case Way.close:
-      await tester.tap(find.byKey(AppSheet.closeKey).last);
-    case Way.scrim:
-      await tester.tapAt(const Offset(5, 5));
-    case Way.back:
-      await tester.binding.handlePopRoute();
-    case Way.drag:
-      await tester.flingFrom(
-        tester.getCenter(find.byKey(AppSheet.handleKey).last),
-        const Offset(0, 800),
-        2000,
-      );
-  }
+  await leaveQuestionBy(tester, way);
   await harness.idle(tester);
 }
 
-/// Expects the open sheet to be "Kochen verwerfen?" with one red row.
-void expectDiscardQuestion(WidgetTester tester) {
-  expect(find.text('Kochen verwerfen?'), findsOneWidget);
-  final first = find.byKey(AppChoiceSheet.choiceKey(0));
-  expect(first, findsOneWidget);
-  expect(find.byKey(AppChoiceSheet.choiceKey(1)), findsNothing);
-  final label = find.descendant(of: first, matching: find.text('Verwerfen'));
-  expect(label, findsOneWidget, reason: 'no row "Verwerfen"');
-  expect(
-    find.descendant(of: first, matching: find.text(discardSentence)),
-    findsOneWidget,
-    reason: 'no sentence',
-  );
-  expect(
-    tester.widget<Text>(label).style?.color,
-    Theme.of(tester.element(first)).colorScheme.error,
-  );
-  for (final wrong in ['Abbrechen', 'OK', 'Ja']) {
-    expect(find.text(wrong), findsNothing);
-  }
-  expect(find.byType(AlertDialog), findsNothing);
-  expect(find.byType(Dialog), findsNothing);
-}
+/// Expects the open confirm dialog to be "Kochen verwerfen?": deed button
+/// "Verwerfen" on the left, safe button "Behalten" on the right.
+void expectDiscardQuestion(WidgetTester tester) => expectQuestion(
+  tester,
+  title: 'Kochen verwerfen?',
+  deed: 'Verwerfen',
+  sentence: discardSentence,
+  safe: safeKeep,
+);

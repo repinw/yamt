@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
-import 'package:yamt/core/widgets/app_choice_sheet.dart';
 import 'package:yamt/core/widgets/keyboard_back_scope.dart';
 import 'package:yamt/features/diary/presentation/controllers/'
     'diary_quick_entry_controller.dart';
@@ -27,6 +26,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 import '../../test/features/calories/support/fake_calories_repositories.dart';
 import '../../test/features/calories/support/fake_planned_entry_repository.dart';
 import '../../test/features/diary/support/diary_quick_entry_test_support.dart';
+import '../../test/helpers/rueckfrage_confirm_dialog_utils.dart';
 import '../../test/helpers/sheet_launcher.dart';
 import '../../test/helpers/system_back_test_utils.dart';
 
@@ -151,7 +151,7 @@ void main() {
     await swipeSystemBack(tester);
     // Typed calories are input, so leaving asks first.
     expect(find.byType(DiaryQuickEntryPage), findsOneWidget);
-    await tester.tap(find.byKey(AppChoiceSheet.choiceKey(0)));
+    await tapDeed(tester);
     await tester.pumpAndSettle();
 
     expect(find.byType(DiaryQuickEntryPage), findsNothing);

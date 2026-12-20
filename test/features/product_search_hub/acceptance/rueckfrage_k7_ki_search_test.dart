@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../helpers/rueckfrage_choice_question_utils.dart';
+import '../../../helpers/rueckfrage_confirm_dialog_utils.dart';
 import 'rueckfrage_harness_ki.dart';
 
 // Source: K7 in lib/features/product_search_hub/CRITERIA.md, section
@@ -11,13 +11,13 @@ import 'rueckfrage_harness_ki.dart';
 // The criterion names the chip "Große Portion"; the app's chip reads
 // "große Portion" (lower case), so the chip is found without regard to case.
 
-const List<QuestionWayOut> _ways = [
-  QuestionWayOut.closeButton,
-  QuestionWayOut.back,
-];
+/// The ways out of the editor: its X and system back.
+enum _Editor { closeButton, back }
 
-Future<void> _leave(WidgetTester tester, QuestionWayOut way) async {
-  if (way == QuestionWayOut.closeButton) {
+const List<_Editor> _ways = [_Editor.closeButton, _Editor.back];
+
+Future<void> _leave(WidgetTester tester, _Editor way) async {
+  if (way == _Editor.closeButton) {
     await tester.tap(find.byKey(kiCloseKey));
   } else {
     await tester.binding.handlePopRoute();
@@ -28,8 +28,9 @@ Future<void> _leave(WidgetTester tester, QuestionWayOut way) async {
 void _expectQuestion(WidgetTester tester) => expectQuestion(
   tester,
   title: 'KI-Suche verwerfen?',
-  row: 'Verwerfen',
+  deed: 'Verwerfen',
   sentence: 'Wir speichern deine Fotos und deine Beschreibung nicht.',
+  safe: safeContinue,
 );
 
 Finder get _shownPhotos => find.byWidgetPredicate(
@@ -153,7 +154,7 @@ void main() {
       final app = await pumpKiSearch(tester);
       await takePhoto(tester);
       await typeDescription(tester, 'Teller Nudeln mit Pesto');
-      await _leave(tester, QuestionWayOut.closeButton);
+      await _leave(tester, _Editor.closeButton);
       expect(questionIsOpen(), isTrue, reason: 'the question opened');
       return app;
     }
@@ -163,7 +164,7 @@ void main() {
     ) async {
       final app = await asked(tester);
 
-      await tapQuestionRow(tester);
+      await tapDeed(tester);
       await tester.pumpAndSettle();
 
       expect(app.closed, isTrue);

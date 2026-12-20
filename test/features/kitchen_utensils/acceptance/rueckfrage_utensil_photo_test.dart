@@ -1,8 +1,8 @@
 // D2: a photo that is added and removed again leaves the sheet as it was; a
 // stored photo that is cleared is a change.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yamt/core/widgets/app_choice_sheet.dart';
 
+import '../../../helpers/rueckfrage_confirm_dialog_utils.dart';
 import 'acceptance_harness.dart';
 import 'rueckfrage_harness.dart';
 
@@ -29,7 +29,7 @@ void main() {
 
     await leaveBy(tester, Way.close);
 
-    expect(find.byKey(AppChoiceSheet.choiceKey(0)), findsNothing);
+    expect(questionIsOpen(), isFalse, reason: 'no question');
     expect(find.text('Utensil hinzufügen'), findsNothing);
   });
 
@@ -44,7 +44,7 @@ void main() {
 
     await leaveBy(tester, Way.close);
 
-    expect(find.byKey(AppChoiceSheet.choiceKey(0)), findsNothing);
+    expect(questionIsOpen(), isFalse, reason: 'no question');
     expect(find.text('Utensil bearbeiten'), findsNothing);
   });
 
@@ -63,8 +63,9 @@ void main() {
     expectQuestion(
       tester,
       title: 'Änderungen verwerfen?',
-      row: 'Verwerfen',
+      deed: 'Verwerfen',
       sentence: 'Das Utensil bleibt, wie es war.',
+      safe: safeContinue,
     );
   });
 }

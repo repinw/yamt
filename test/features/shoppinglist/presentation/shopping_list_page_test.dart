@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_shopping_constants.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
-import 'package:yamt/core/widgets/app_choice_sheet.dart';
 import 'package:yamt/core/widgets/app_snack_bar_view.dart';
 import 'package:yamt/features/shoppinglist/data/shopping_list_repository.dart';
 import 'package:yamt/features/shoppinglist/data/shopping_shelf_choice_repository.dart';
@@ -19,6 +18,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 import '../../../helpers/fake_shopping_shelf_choice_repository.dart';
 import '../../../helpers/look_text_checks.dart';
 import '../../../helpers/memory_app_preferences.dart';
+import '../../../helpers/rueckfrage_confirm_dialog_utils.dart';
 import '../acceptance/acceptance_harness.dart';
 import '../support/fake_shopping_list_repository.dart';
 
@@ -488,7 +488,7 @@ void main() {
         tester,
         find.byKey(ShoppingListPageKeys.sheetRemoveButton),
       );
-      await tapAndSettle(tester, find.byKey(AppChoiceSheet.choiceKey(0)));
+      await tapDeed(tester);
 
       expect(find.byKey(ShoppingListPageKeys.sheetRemoveButton), findsNothing);
       expect(app.repository.savedItems.map((item) => item.id), ['eggs']);

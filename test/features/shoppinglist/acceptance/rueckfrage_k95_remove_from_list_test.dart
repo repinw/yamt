@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../helpers/rueckfrage_choice_question_utils.dart';
+import '../../../helpers/rueckfrage_confirm_dialog_utils.dart';
 import 'acceptance_harness.dart';
 
 // Source: K95 in lib/features/shoppinglist/CRITERIA.md, section "Rückfrage
@@ -38,8 +38,9 @@ void main() {
     expectQuestion(
       tester,
       title: 'Eier von der Liste nehmen?',
-      row: 'Von der Liste nehmen',
+      deed: 'Von der Liste nehmen',
       sentence: 'Wir löschen den Eintrag von der Einkaufsliste.',
+      safe: safeKeep,
     );
     expect(await _storedQuantity(app), 10);
     expect(tileOf('Eier'), findsOneWidget);
@@ -50,7 +51,7 @@ void main() {
     final app = await _openDetails(tester);
     await _tapRemove(tester);
 
-    await tapQuestionRow(tester);
+    await tapDeed(tester);
     await settle(tester);
 
     expect(questionIsOpen(), isFalse);

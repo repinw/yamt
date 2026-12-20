@@ -1,17 +1,16 @@
-import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/theme/app_theme.dart';
+import 'package:yamt/core/widgets/app_sheet.dart';
 import 'package:yamt/features/household/application/household_scope_provider.dart';
 import 'package:yamt/features/household/domain/household_member.dart';
 import 'package:yamt/features/household/presentation/household_membership_flow.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-import '../../../core/widgets/acceptance/acceptance_harness.dart'
-    show closeButtonBySemantics;
 import '../../../helpers/fake_household.dart';
+import '../../../helpers/rueckfrage_confirm_dialog_utils.dart';
 
 /// Lets the real repositories and streams run between frames.
 Future<void> _runBetweenFrames(WidgetTester tester) async {
@@ -124,80 +123,93 @@ void main() {
     return doc?['role'] as String?;
   }
 
-  // The row name is the only text widget with this exact label inside the
-  // sheet; the page button above has a longer label.
-  testWidgets('U2: removing shows a sheet "Mitglied entfernen?", no dialog', (
+  // U2 (Decision Dialog 2026-12-19): both household questions are the
+  // confirm dialog of #1040 (C6-C10): the deed left, the safe button right.
+  testWidgets('U2: removing asks "Mitglied entfernen?" in the confirm dialog', (
     tester,
   ) async {
     await open(tester, _removeKey);
 
     expect(find.text('Mitglied entfernen?'), findsOneWidget);
-    expect(find.byType(Dialog), findsNothing);
-    expect(find.byType(AlertDialog), findsNothing);
-    final sheetTop = tester.getRect(find.text('Mitglied entfernen?')).top;
-    expect(sheetTop, greaterThan(800 * 0.15));
-  });
-
-  testWidgets('U2: the row "Entfernen" is red with one muted sentence below', (
-    tester,
-  ) async {
-    await open(tester, _removeKey);
-
-    final name = find.text('Entfernen');
-    expect(name, findsOneWidget);
-    final paragraph = tester.renderObject<RenderParagraph>(
-      find.descendant(of: name, matching: find.byType(RichText)).first,
+    expect(
+      questionIsOpen(),
+      isTrue,
+      reason: 'a dialog with the safe button "Behalten" is open',
     );
-    expect(paragraph.text.style?.color, scheme.error);
-    final nameRect = tester.getRect(name);
-    final sentences = find.byWidgetPredicate((w) {
-      if (w is! RichText) return false;
-      final s = w.text.style;
-      return s?.color == scheme.onSurfaceVariant;
-    });
-    final below = sentences.evaluate().where((e) {
-      final r = tester.getRect(find.byElementPredicate((x) => x == e));
-      return r.top >= nameRect.bottom - 1 && r.top < nameRect.bottom + 40;
-    });
-    expect(below, isNotEmpty);
+    expect(find.byKey(AppSheet.handleKey), findsNothing, reason: 'no sheet');
+    final box = tester.getRect(questionDialog.first);
+    expect(box.center.dx, closeTo(200, 2), reason: 'in the middle');
+    expect(box.center.dy, closeTo(400, 60), reason: 'in the middle');
   });
 
-  testWidgets('U2: tapping the row "Entfernen" runs the action', (
+  testWidgets('U2: "Entfernen" left in red, "Behalten" right', (tester) async {
+    await open(tester, _removeKey);
+
+    expect(safeLabel, findsOneWidget, reason: 'the safe button "Behalten"');
+    final buttons = questionButtons();
+    expect(buttons, hasLength(2));
+    expect(
+      find.descendant(of: buttons.first, matching: find.text('Entfernen')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: buttons.last, matching: find.text(safeKeep)),
+      findsOneWidget,
+    );
+    final deed = find.descendant(
+      of: buttons.first,
+      matching: find.text('Entfernen'),
+    );
+    expect(paintedColor(tester, deed), scheme.error);
+    expect(find.text('Abbrechen'), findsNothing);
+    // One sentence of what happens stands below the title.
+    final dialogTexts = find.descendant(
+      of: questionDialog,
+      matching: find.byType(Text),
+    );
+    expect(
+      dialogTexts.evaluate().length,
+      greaterThanOrEqualTo(4),
+      reason: 'title, sentence and two buttons',
+    );
+  });
+
+  testWidgets('U2: the deed button "Entfernen" runs the action', (
     tester,
   ) async {
     await open(tester, _removeKey);
 
-    await tester.tap(find.text('Entfernen'));
+    await tapDeed(tester);
     await settle(tester);
 
     expect(await roleOf(tester, 'anna'), isNull);
     expect(find.text('Mitglied entfernen?'), findsNothing);
   });
 
-  testWidgets('U2: the X, the scrim and back leave Anna as she is', (
+  for (final way in QuestionWayOut.values) {
+    testWidgets('U2: ${way.name} leaves Anna as she is', (tester) async {
+      await open(tester, _removeKey);
+      expect(questionIsOpen(), isTrue);
+
+      await leaveQuestionBy(tester, way);
+      await settle(tester);
+
+      expect(find.text('Mitglied entfernen?'), findsNothing);
+      expect(await roleOf(tester, 'anna'), 'member');
+    });
+  }
+
+  testWidgets('U2: no X and no "Abbrechen" on the removal dialog', (
     tester,
   ) async {
-    final semantics = tester.ensureSemantics();
-    for (final way in ['x', 'scrim', 'back']) {
-      await open(tester, _removeKey);
-      switch (way) {
-        case 'x':
-          await tester.tap(closeButtonBySemantics(tester));
-        case 'scrim':
-          await tester.tapAt(const Offset(200, 20));
-        default:
-          await tester.binding.handlePopRoute();
-      }
-      await settle(tester);
-      expect(find.text('Mitglied entfernen?'), findsNothing, reason: way);
-      expect(await roleOf(tester, 'anna'), 'member', reason: way);
-    }
-    semantics.dispose();
-  });
-
-  testWidgets('U2: no "Abbrechen" button on the removal sheet', (tester) async {
     await open(tester, _removeKey);
 
+    expect(safeLabel, findsOneWidget, reason: 'the confirm dialog is open');
+    expect(
+      find.descendant(of: questionDialog, matching: find.byType(IconButton)),
+      findsNothing,
+    );
+    expect(find.byKey(AppSheet.closeKey), findsNothing);
     expect(find.text('Abbrechen'), findsNothing);
   });
 
@@ -207,41 +219,54 @@ void main() {
     await open(tester, _adminKey);
 
     expect(find.text('Anna zum Admin machen?'), findsOneWidget);
-    expect(find.byType(Dialog), findsNothing);
+    expect(questionIsOpen(), isTrue, reason: 'the confirm dialog is open');
+    expect(find.byKey(AppSheet.handleKey), findsNothing, reason: 'no sheet');
     expect(find.text('Abbrechen'), findsNothing);
   });
 
-  testWidgets('U2: the row "Zum Admin machen" is in the text colour', (
+  testWidgets('U2/E12: "Zum Admin machen" is in the text colour, safe is '
+      '"Nicht jetzt"', (tester) async {
+    await open(tester, _adminKey);
+
+    expect(safeLabel, findsOneWidget, reason: 'the safe button "Nicht jetzt"');
+    final buttons = questionButtons();
+    expect(buttons, hasLength(2));
+    final deed = find.descendant(
+      of: buttons.first,
+      matching: find.text('Zum Admin machen'),
+    );
+    expect(deed, findsOneWidget, reason: 'the left button');
+    expect(
+      find.descendant(of: buttons.last, matching: find.text(safeNotNow)),
+      findsOneWidget,
+      reason: 'the right button reads "Nicht jetzt"',
+    );
+    expect(paintedColor(tester, deed), scheme.onSurface);
+  });
+
+  testWidgets('U2: the deed button "Zum Admin machen" runs the action', (
     tester,
   ) async {
     await open(tester, _adminKey);
 
-    final name = find.text('Zum Admin machen');
-    expect(name, findsOneWidget);
-    final paragraph = tester.renderObject<RenderParagraph>(
-      find.descendant(of: name, matching: find.byType(RichText)).first,
-    );
-    expect(paragraph.text.style?.color, scheme.onSurface);
-  });
-
-  testWidgets('U2: tapping "Zum Admin machen" runs the action', (tester) async {
-    await open(tester, _adminKey);
-
-    await tester.tap(find.text('Zum Admin machen'));
+    await tapDeed(tester);
     await settle(tester);
 
     expect(await roleOf(tester, 'anna'), 'admin');
   });
 
-  testWidgets('U2: leaving the admin sheet by the scrim does nothing', (
-    tester,
-  ) async {
-    await open(tester, _adminKey);
+  for (final way in QuestionWayOut.values) {
+    testWidgets('U2: ${way.name} on the admin question changes nothing', (
+      tester,
+    ) async {
+      await open(tester, _adminKey);
+      expect(questionIsOpen(), isTrue);
 
-    await tester.tapAt(const Offset(200, 20));
-    await settle(tester);
+      await leaveQuestionBy(tester, way);
+      await settle(tester);
 
-    expect(find.text('Anna zum Admin machen?'), findsNothing);
-    expect(await roleOf(tester, 'anna'), 'member');
-  });
+      expect(find.text('Anna zum Admin machen?'), findsNothing);
+      expect(await roleOf(tester, 'anna'), 'member');
+    });
+  }
 }

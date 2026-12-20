@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show TextField;
-import 'package:yamt/core/widgets/app_choice_sheet.dart';
 import 'package:yamt/features/health/domain/health_weight_sample.dart';
 import 'package:yamt/features/health/domain/manual_health_weight_entry.dart';
 import 'package:yamt/features/progress/presentation/widgets/progress_weighing_edit_sheet.dart';
@@ -9,6 +8,7 @@ import 'package:yamt/l10n/app_localizations_en.dart';
 
 import '../../../helpers/progress_source_overrides.dart';
 import '../../../helpers/progress_weighing_harness.dart';
+import '../../../helpers/rueckfrage_confirm_dialog_utils.dart';
 import '../../calories/support/fake_calories_repositories.dart';
 
 final _l10n = AppLocalizationsEn();
@@ -125,7 +125,7 @@ void main() {
         find.byKey(progressWeighingRowKey(entry: progressManualWeighing)),
       );
       await _tap(tester, find.byKey(ProgressWeighingEditSheet.deleteKey));
-      await _tap(tester, find.byKey(AppChoiceSheet.choiceKey(0)));
+      await tapDeed(tester);
 
       expect(fakes.manual.entries.any((e) => e.id == 'morning'), isFalse);
       expect(
@@ -145,7 +145,7 @@ void main() {
         find.byKey(progressWeighingRowKey(entry: progressManualWeighing)),
       );
       await _tap(tester, find.byKey(ProgressWeighingEditSheet.deleteKey));
-      await _tap(tester, find.byKey(AppChoiceSheet.choiceKey(0)));
+      await tapDeed(tester);
 
       expect(find.text(_l10n.progressWeighingDeleteFailed), findsOneWidget);
       expect(
@@ -227,7 +227,7 @@ void main() {
       );
       expect(find.byKey(ProgressWeighingEditSheet.saveKey), findsOneWidget);
       await _tap(tester, find.byKey(ProgressWeighingEditSheet.deleteKey));
-      await _tap(tester, find.byKey(AppChoiceSheet.choiceKey(0)));
+      await tapDeed(tester);
 
       expect(fakes.health.deletedSamples.single.uuid, 'health-1');
       expect(fakes.cloud.samples, isEmpty);

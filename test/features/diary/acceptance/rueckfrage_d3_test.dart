@@ -1,13 +1,13 @@
 // Acceptance tests of D3 (Rückfrage vor Datenverlust): the tiles
 // "Zurücksetzen" asks first when an own layout is saved.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yamt/core/widgets/app_choice_sheet.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_tiles.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_dashboard_edit_controller.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_dashboard_layout_controller.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_keys.dart';
 import 'package:yamt/features/health/domain/manual_health_weight_entry.dart';
 
+import '../../../helpers/rueckfrage_confirm_dialog_utils.dart';
 import 'acceptance_harness.dart';
 import 'rueckfrage_harness_b.dart';
 
@@ -47,7 +47,7 @@ void main() {
     await settleSheet(tester);
   }
 
-  testWidgets('D3: reset with an own layout asks with the choice sheet', (
+  testWidgets('D3: reset with an own layout asks with the confirm dialog', (
     tester,
   ) async {
     await editTiles(tester, ownLayout: true);
@@ -55,25 +55,27 @@ void main() {
 
     await tapReset(tester);
 
-    expectChoiceSheet(
+    expectQuestion(
+      tester,
       title: 'Kachel-Anordnung zurücksetzen?',
-      row: 'Zurücksetzen',
+      deed: 'Zurücksetzen',
       sentence:
           'Wir löschen deine Anordnung und zeigen die Kacheln wie am Anfang.',
+      safe: safeKeep,
     );
     // Must not: the layout is gone before the row is tapped.
     expect(addedTile, findsOneWidget);
   });
 
-  testWidgets('D3: tapping the row "Zurücksetzen" shows the tiles as at the '
+  testWidgets('D3: the deed button "Zurücksetzen" shows the tiles as at the '
       'start', (tester) async {
     await editTiles(tester, ownLayout: true);
     await tapReset(tester);
-    expect(find.byKey(AppChoiceSheet.choiceKey(0)), findsOneWidget);
+    expect(questionIsOpen(), isTrue, reason: 'the confirm dialog is open');
 
-    await tapChoiceRow(tester);
+    await tapDeed(tester);
 
-    expect(find.byKey(AppChoiceSheet.choiceKey(0)), findsNothing);
+    expect(questionIsOpen(), isFalse, reason: 'no question');
     expect(addedTile, findsNothing);
     expect(
       find.byKey(DiaryDashboardKeys.tile(DiaryTileIds.budget)),
@@ -81,16 +83,16 @@ void main() {
     );
   });
 
-  for (final way in SheetWayOut.values) {
-    testWidgets('D3: leaving the question by ${way.label} keeps my layout and '
+  for (final way in QuestionWayOut.values) {
+    testWidgets('D3: leaving the question by ${way.name} keeps my layout and '
         'edit mode', (tester) async {
       await editTiles(tester, ownLayout: true);
       await tapReset(tester);
-      expect(find.byKey(AppChoiceSheet.choiceKey(0)), findsOneWidget);
+      expect(questionIsOpen(), isTrue, reason: 'the confirm dialog is open');
 
-      await leaveSheet(tester, way);
+      await leaveQuestionBy(tester, way);
 
-      expect(find.byKey(AppChoiceSheet.choiceKey(0)), findsNothing);
+      expect(questionIsOpen(), isFalse, reason: 'no question');
       expect(addedTile, findsOneWidget);
       expect(find.byKey(DiaryDashboardKeys.done), findsOneWidget);
     });
@@ -102,7 +104,7 @@ void main() {
 
     await tapReset(tester);
 
-    expect(find.byKey(AppChoiceSheet.choiceKey(0)), findsNothing);
+    expect(questionIsOpen(), isFalse, reason: 'no question');
     expect(find.byKey(DiaryDashboardKeys.done), findsOneWidget);
     expect(addedTile, findsNothing);
   });

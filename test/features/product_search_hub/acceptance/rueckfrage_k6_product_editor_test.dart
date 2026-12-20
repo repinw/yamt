@@ -7,7 +7,7 @@ import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'manual_product_search_form/manual_product_photo_section.dart';
 
 import '../../../helpers/fake_mobile_scanner_platform.dart';
-import '../../../helpers/rueckfrage_choice_question_utils.dart';
+import '../../../helpers/rueckfrage_confirm_dialog_utils.dart';
 import 'rueckfrage_harness_editor.dart';
 
 // Source: K6 in lib/features/product_search_hub/CRITERIA.md, section
@@ -18,13 +18,13 @@ import 'rueckfrage_harness_editor.dart';
 // as from the search (an item with a name); the receipt pages are not part
 // of this criterion (E24).
 
-const List<QuestionWayOut> _ways = [
-  QuestionWayOut.closeButton,
-  QuestionWayOut.back,
-];
+/// The ways out of the editor: its X and system back.
+enum _Editor { closeButton, back }
 
-Future<void> _leave(WidgetTester tester, QuestionWayOut way) async {
-  if (way == QuestionWayOut.closeButton) {
+const List<_Editor> _ways = [_Editor.closeButton, _Editor.back];
+
+Future<void> _leave(WidgetTester tester, _Editor way) async {
+  if (way == _Editor.closeButton) {
     await tester.tap(find.byKey(editorCloseKey));
   } else {
     await tester.binding.handlePopRoute();
@@ -35,15 +35,17 @@ Future<void> _leave(WidgetTester tester, QuestionWayOut way) async {
 void _expectNewProductQuestion(WidgetTester tester) => expectQuestion(
   tester,
   title: 'Produkt verwerfen?',
-  row: 'Verwerfen',
+  deed: 'Verwerfen',
   sentence: 'Wir speichern das Produkt nicht.',
+  safe: safeContinue,
 );
 
 void _expectSavedProductQuestion(WidgetTester tester) => expectQuestion(
   tester,
   title: 'Änderungen verwerfen?',
-  row: 'Verwerfen',
+  deed: 'Verwerfen',
   sentence: 'Das Produkt bleibt, wie es war.',
+  safe: safeContinue,
 );
 
 void main() {
@@ -239,7 +241,7 @@ void main() {
       await typeInField(tester, ManualProductFormField.name, 'Dinkelbrot');
       await typeInField(tester, ManualProductFormField.kcal, '240');
       await takeFrontPhoto(tester);
-      await _leave(tester, QuestionWayOut.closeButton);
+      await _leave(tester, _Editor.closeButton);
       expect(questionIsOpen(), isTrue, reason: 'the question opened');
       return app;
     }
@@ -249,7 +251,7 @@ void main() {
     ) async {
       final app = await asked(tester);
 
-      await tapQuestionRow(tester);
+      await tapDeed(tester);
       await tester.pumpAndSettle();
 
       expect(app.closed, isTrue);

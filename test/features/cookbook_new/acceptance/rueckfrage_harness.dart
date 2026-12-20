@@ -2,15 +2,10 @@
 // (lib/features/cookbook_new/CRITERIA.md, D1). Expectations live in the test
 // files.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/widgets/app_choice_sheet.dart';
-import 'package:yamt/core/widgets/app_sheet.dart';
 
+import '../../../helpers/rueckfrage_confirm_dialog_utils.dart';
 import '../../../support/prepared_meal_test_data.dart';
 import 'acceptance_harness.dart';
-
-/// The ways out of a sheet.
-enum Way { close, scrim, back, drag }
 
 /// The Kochbuch of D1: the recipe "Linsensuppe" and the Vorlage "Müsli-Bowl".
 Future<CookbookAcceptance> openKochbuch(WidgetTester tester) async {
@@ -43,56 +38,32 @@ Future<void> removeByTrash(WidgetTester tester, CookbookAcceptance app) async {
   await app.tapLabel(tester, 'Entfernen');
 }
 
-/// Leaves the top sheet by [way].
+/// Leaves the open question by [way] and lets the Kochbuch settle.
 Future<void> leaveBy(
   WidgetTester tester,
   CookbookAcceptance app,
-  Way way,
+  QuestionWayOut way,
 ) async {
-  switch (way) {
-    case Way.close:
-      await tester.tap(find.byKey(AppSheet.closeKey).last);
-    case Way.scrim:
-      await tester.tapAt(const Offset(5, 5));
-    case Way.back:
-      await tester.binding.handlePopRoute();
-    case Way.drag:
-      await tester.flingFrom(
-        tester.getCenter(find.byKey(AppSheet.handleKey).last),
-        const Offset(0, 800),
-        2000,
-      );
-  }
+  expect(questionIsOpen(), isTrue, reason: 'the confirm dialog is open');
+  await leaveQuestionBy(tester, way);
   await app.settle(tester);
 }
 
-/// Expects the open choice sheet to be the question [title] with one red row
-/// "Entfernen" and [sentence] below it.
+/// Expects the open confirm dialog to be the question [title] with the deed
+/// button "Entfernen" on the left, [sentence] below the title and the safe
+/// button "Behalten" on the right.
 void expectRemoveQuestion(
   WidgetTester tester, {
   required String title,
   required String sentence,
 }) {
-  expect(find.text(title), findsOneWidget, reason: 'no question "$title"');
-  final first = find.byKey(AppChoiceSheet.choiceKey(0));
-  expect(first, findsOneWidget);
-  expect(find.byKey(AppChoiceSheet.choiceKey(1)), findsNothing);
-  final label = find.descendant(of: first, matching: find.text('Entfernen'));
-  expect(label, findsOneWidget, reason: 'no row "Entfernen"');
-  expect(
-    find.descendant(of: first, matching: find.text(sentence)),
-    findsOneWidget,
-    reason: 'no sentence "$sentence"',
+  expectQuestion(
+    tester,
+    title: title,
+    deed: 'Entfernen',
+    sentence: sentence,
+    safe: safeKeep,
   );
-  expect(
-    tester.widget<Text>(label).style?.color,
-    Theme.of(tester.element(first)).colorScheme.error,
-  );
-  for (final wrong in ['Abbrechen', 'OK', 'Ja']) {
-    expect(find.text(wrong), findsNothing);
-  }
-  expect(find.byType(AlertDialog), findsNothing);
-  expect(find.byType(Dialog), findsNothing);
 }
 
 /// The sentence for a recipe.
@@ -101,8 +72,8 @@ const recipeSentence = 'Wir löschen das Rezept aus dem Kochbuch.';
 /// The sentence for a Vorlage.
 const vorlageSentence = 'Wir löschen die Vorlage aus dem Kochbuch.';
 
-/// Taps the one row of the question.
+/// Taps the deed button of the question.
 Future<void> tapRow(WidgetTester tester, CookbookAcceptance app) async {
-  await tester.tap(find.byKey(AppChoiceSheet.choiceKey(0)));
+  await tapDeed(tester);
   await app.settle(tester);
 }

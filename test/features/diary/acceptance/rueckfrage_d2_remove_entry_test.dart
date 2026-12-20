@@ -4,7 +4,7 @@ import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/diary/presentation/widgets/'
     'diary_entry_delete_dialogs.dart';
 
-import '../../../helpers/rueckfrage_choice_question_utils.dart';
+import '../../../helpers/rueckfrage_confirm_dialog_utils.dart';
 import 'rueckfrage_harness_a.dart';
 
 // Source: D2 and RA1-RA3 in lib/features/diary/CRITERIA.md (Rückfrage vor
@@ -23,12 +23,12 @@ Future<void> _expectChoiceSheetFor(
   expectQuestion(
     tester,
     title: '${entry.name} entfernen?',
-    row: _row,
+    deed: _row,
     sentence: _sentence,
+    safe: safeKeep,
   );
   expect(log.entries, hasLength(1), reason: 'nothing is deleted yet');
   expect(detailsPageIsOpen(), isTrue);
-  expect(find.byType(AlertDialog), findsNothing);
 }
 
 /// Today's stock question shows, not the choice sheet.
@@ -120,11 +120,12 @@ void main() {
       expectQuestion(
         tester,
         title: 'Haferflocken entfernen?',
-        row: _row,
+        deed: _row,
         sentence: _sentence,
+        safe: safeKeep,
       );
 
-      await tapQuestionRow(tester);
+      await tapDeed(tester);
 
       expect(log.entries, isEmpty);
       expect(detailsPageIsOpen(), isFalse);

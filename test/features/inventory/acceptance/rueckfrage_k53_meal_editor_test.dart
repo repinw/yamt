@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/inventory/presentation/prepared_meal_edit_page.dart';
 
-import '../../../helpers/rueckfrage_choice_question_utils.dart';
+import '../../../helpers/rueckfrage_confirm_dialog_utils.dart';
 import 'acceptance_harness.dart' show settle;
 import 'meal_edit_harness.dart';
 import 'rueckfrage_harness.dart';
@@ -35,8 +35,11 @@ Future<void> _to250AndBack(WidgetTester tester) async {
   await setRuler(tester, 200);
 }
 
-Future<void> _leave(WidgetTester tester, QuestionWayOut way) async {
-  if (way == QuestionWayOut.closeButton) {
+/// The ways out of the editor: its X and system back.
+enum _Editor { closeButton, back }
+
+Future<void> _leave(WidgetTester tester, _Editor way) async {
+  if (way == _Editor.closeButton) {
     await tester.tap(find.byKey(_closeKey));
     await settle(tester);
   } else {
@@ -48,14 +51,12 @@ Future<void> _leave(WidgetTester tester, QuestionWayOut way) async {
 void _expectQuestion(WidgetTester tester) => expectQuestion(
   tester,
   title: 'Änderungen verwerfen?',
-  row: 'Verwerfen',
+  deed: 'Verwerfen',
   sentence: 'Die Mahlzeit bleibt, wie sie war.',
+  safe: safeContinue,
 );
 
-const List<QuestionWayOut> _ways = [
-  QuestionWayOut.closeButton,
-  QuestionWayOut.back,
-];
+const List<_Editor> _ways = [_Editor.closeButton, _Editor.back];
 
 void main() {
   final asks = <String, _Change>{
@@ -109,9 +110,9 @@ void main() {
     await openEditor(tester);
     await _rename(tester);
     await _to250(tester);
-    await _leave(tester, QuestionWayOut.closeButton);
+    await _leave(tester, _Editor.closeButton);
 
-    await tapQuestionRow(tester);
+    await tapDeed(tester);
     await settle(tester);
 
     expect(find.byType(PreparedMealEditPage), findsNothing);
@@ -128,7 +129,7 @@ void main() {
       await openEditor(tester);
       await _rename(tester);
       await _to250(tester);
-      await _leave(tester, QuestionWayOut.closeButton);
+      await _leave(tester, _Editor.closeButton);
       expect(questionIsOpen(), isTrue);
 
       await leaveQuestionBy(tester, way);

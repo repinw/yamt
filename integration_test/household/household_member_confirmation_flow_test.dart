@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
-import 'package:yamt/core/widgets/app_choice_sheet.dart';
 import 'package:yamt/core/widgets/app_sheet.dart';
 import 'package:yamt/features/household/presentation/household_page.dart';
 import 'package:yamt/features/household/presentation/widgets/'
@@ -11,6 +10,7 @@ import 'package:yamt/features/household/presentation/widgets/'
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../test/helpers/fake_household.dart';
+import '../../test/helpers/rueckfrage_confirm_dialog_utils.dart';
 
 Future<void> _pumpVisibleStep(WidgetTester tester) async {
   for (var i = 0; i < 6; i++) {
@@ -62,15 +62,15 @@ void main() {
     final menu = find.byKey(HouseholdMembersSection.menuKey('member'));
     expect(menu, findsOneWidget);
 
-    // The X closes the sheet and removes nobody.
+    // "Behalten" closes the dialog and removes nobody.
     await tester.tap(menu);
     await _pumpVisibleStep(tester);
     await tester.tap(find.byKey(HouseholdMembersSection.removeKey));
     await _pumpVisibleStep(tester);
     expect(find.text('Mitglied entfernen?'), findsOneWidget);
-    expect(find.byKey(AppSheet.closeKey), findsOneWidget);
-    expect(find.byType(AlertDialog), findsNothing);
-    await tester.tap(find.byKey(AppSheet.closeKey));
+    expect(questionIsOpen(), isTrue, reason: 'the confirm dialog is open');
+    expect(find.byKey(AppSheet.closeKey), findsNothing, reason: 'no X');
+    await leaveQuestionBy(tester, QuestionWayOut.safeButton);
     await _pumpVisibleStep(tester);
     expect(find.text('Mitglied entfernen?'), findsNothing);
     expect(menu, findsOneWidget);
@@ -79,12 +79,12 @@ void main() {
       'member',
     );
 
-    // The row removes him.
+    // The deed button removes him.
     await tester.tap(menu);
     await _pumpVisibleStep(tester);
     await tester.tap(find.byKey(HouseholdMembersSection.removeKey));
     await _pumpVisibleStep(tester);
-    await tester.tap(find.byKey(AppChoiceSheet.choiceKey(0)));
+    await tapDeed(tester);
     await _pumpVisibleStep(tester);
     await _pumpVisibleStep(tester);
     expect(find.text('Mitglied entfernen?'), findsNothing);

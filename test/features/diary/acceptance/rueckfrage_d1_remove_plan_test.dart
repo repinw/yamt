@@ -17,7 +17,7 @@ import 'package:yamt/features/inventory/data/prepared_meal_repository.dart';
 import '../../../helpers/fake_inventory_item_repository.dart';
 import '../../../helpers/fake_prepared_meal_repository.dart';
 import '../../../helpers/prepared_meal_service_fakes.dart';
-import '../../../helpers/rueckfrage_choice_question_utils.dart';
+import '../../../helpers/rueckfrage_confirm_dialog_utils.dart';
 import 'acceptance_harness.dart';
 
 // Source: D1, RA1-RA3, E33 in lib/features/diary/CRITERIA.md (Rückfrage vor
@@ -132,7 +132,13 @@ void main() {
       ) async {
         final account = await open(tester);
 
-        expectQuestion(tester, title: _title, row: _row, sentence: _sentence);
+        expectQuestion(
+          tester,
+          title: _title,
+          deed: _row,
+          sentence: _sentence,
+          safe: safeKeep,
+        );
         expect(account.plans.plans, hasLength(1), reason: 'not deleted yet');
         expect(find.text('Plan gelöscht'), findsNothing);
       });
@@ -142,7 +148,7 @@ void main() {
       ) async {
         final account = await open(tester);
 
-        await tapQuestionRow(tester);
+        await tapDeed(tester);
         await settle(tester);
 
         expect(account.plans.plans, isEmpty);

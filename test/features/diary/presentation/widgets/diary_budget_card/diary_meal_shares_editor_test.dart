@@ -6,11 +6,11 @@ import 'package:yamt/core/constants/app_budget_card_constants.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
-import 'package:yamt/core/widgets/app_choice_sheet.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_meal_shares_editor.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../../../../helpers/memory_app_preferences.dart';
+import '../../../../../helpers/rueckfrage_confirm_dialog_utils.dart';
 import '../../../../../helpers/time_picker_test_utils.dart';
 
 const _sharesKey = 'diary_meal_shares_v1';
@@ -93,7 +93,7 @@ Future<void> _pick(WidgetTester tester, Key key, TimeOfDay time) async {
 Future<void> _confirmReset(WidgetTester tester) async {
   await tester.tap(find.byKey(DiaryMealSharesEditor.resetKey));
   await tester.pumpAndSettle();
-  await tester.tap(find.byKey(AppChoiceSheet.choiceKey(0)));
+  await tapDeed(tester);
   await tester.pumpAndSettle();
 }
 

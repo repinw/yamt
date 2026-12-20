@@ -1,8 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yamt/core/widgets/app_choice_sheet.dart';
 import 'package:yamt/core/widgets/app_confirm_question.dart';
-import 'package:yamt/core/widgets/app_sheet.dart';
 
+import '../../helpers/rueckfrage_confirm_dialog_utils.dart';
 import 'acceptance/acceptance_harness.dart';
 
 Future<Outcome<bool>> _open(WidgetTester tester) async {
@@ -23,43 +22,40 @@ Future<Outcome<bool>> _open(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('shows the question, one row and its sentence', (tester) async {
+  testWidgets('shows the question, the deed, its sentence and "Behalten"', (
+    tester,
+  ) async {
     final outcome = await _open(tester);
 
-    expect(find.text('Eintrag löschen?'), findsOneWidget);
-    expect(find.byKey(AppChoiceSheet.choiceKey(0)), findsOneWidget);
-    expect(find.byKey(AppChoiceSheet.choiceKey(1)), findsNothing);
-    expect(find.text('Löschen'), findsOneWidget);
-    expect(find.text('Der Eintrag ist dann weg.'), findsOneWidget);
+    expectQuestion(
+      tester,
+      title: 'Eintrag löschen?',
+      deed: 'Löschen',
+      sentence: 'Der Eintrag ist dann weg.',
+      safe: safeKeep,
+    );
     expect(outcome.done, isFalse);
   });
 
-  testWidgets('the row returns true', (tester) async {
+  testWidgets('the deed button returns true', (tester) async {
     final outcome = await _open(tester);
 
-    await tester.tap(find.byKey(AppChoiceSheet.choiceKey(0)));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 600));
+    await tapDeed(tester);
 
     expect(outcome.done, isTrue);
     expect(outcome.value, isTrue);
-    expect(find.byKey(AppChoiceSheet.choiceKey(0)), findsNothing);
+    expect(questionIsOpen(), isFalse);
   });
 
-  for (final way in WayOut.values) {
+  for (final way in QuestionWayOut.values) {
     testWidgets('leaving by ${way.name} returns false', (tester) async {
       final outcome = await _open(tester);
 
-      await leaveBy(
-        tester,
-        way,
-        closeKey: AppSheet.closeKey,
-        handleKey: AppSheet.handleKey,
-      );
+      await leaveQuestionBy(tester, way);
 
       expect(outcome.done, isTrue);
       expect(outcome.value, isFalse);
-      expect(find.byKey(AppChoiceSheet.choiceKey(0)), findsNothing);
+      expect(questionIsOpen(), isFalse);
     });
   }
 }
