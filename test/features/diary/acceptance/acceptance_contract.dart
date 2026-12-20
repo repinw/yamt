@@ -390,6 +390,23 @@ abstract final class MealBarKeys {
   static ValueKey<String> imageFrame(String entryId) =>
       ValueKey<String>('diary-meal-image-frame-$entryId');
 
+  /// The picture of the food of [entryId] inside its [image] (M48): a sized
+  /// box that holds the picture (or its loading or error stand-in); present
+  /// only for an entry with a picture. Inside [imageFrame] for a plan.
+  static ValueKey<String> imagePicture(String entryId) =>
+      ValueKey<String>('diary-meal-image-picture-$entryId');
+
+  /// The first letter of the food name inside the image of a plan without a
+  /// picture (M48), in the plan colour. One `Text` inside [imageFrame];
+  /// absent when the plan has a picture.
+  static ValueKey<String> imageLetter(String entryId) =>
+      ValueKey<String>('diary-meal-image-letter-$entryId');
+
+  /// The text of the meal name in the heading (M51). One `Text` inside
+  /// [heading], not the macro line.
+  static ValueKey<String> headingName(String meal) =>
+      ValueKey<String>('diary-meal-heading-name-$meal');
+
   /// The text "+N" after the images (M12). Inside [imageRow]; absent without
   /// hidden rows. One `Text`.
   static ValueKey<String> imageMore(String meal) =>
@@ -452,6 +469,62 @@ abstract final class MealPageKeys {
 
   /// The fixed button "Hinzufügen" at the bottom (M24).
   static const addButton = ValueKey<String>('diary-meal-page-add');
+
+  /// The plus icon before the word "Hinzufügen" (M45). Inside [addButton].
+  static const addIcon = ValueKey<String>('diary-meal-page-add-icon');
+
+  /// The kcal line above the macro tiles (M41): number, target and
+  /// "+N geplant" in one row. Above the tiles, under the title.
+  static const kcalLine = ValueKey<String>('diary-meal-page-kcal-line');
+
+  /// The big number of the kcal line (M41): eaten kcal only, as a bare
+  /// number ("300"). One `Text`, inside [kcalLine], left of [kcalTarget].
+  static const kcalNumber = ValueKey<String>('diary-meal-page-kcal-number');
+
+  /// The muted text after the big number (M41): "/ 730 kcal", or "kcal"
+  /// without a target. One `Text`, inside [kcalLine].
+  static const kcalTarget = ValueKey<String>('diary-meal-page-kcal-target');
+
+  /// The text "+200 geplant" at the right end of [kcalLine] (M41). One
+  /// `Text`; absent without open plans.
+  static const kcalPlanned = ValueKey<String>('diary-meal-page-kcal-planned');
+
+  /// The track of the thin bar under [kcalLine], as wide as the line (M41).
+  static const kcalBar = ValueKey<String>('diary-meal-page-kcal-bar');
+
+  /// The eaten part of [kcalBar]; absent, or zero wide, with no filled part.
+  static const kcalBarEaten = ValueKey<String>('diary-meal-page-kcal-eaten');
+
+  /// The planned part of [kcalBar]; absent when the bar shows none.
+  static const kcalBarPlanned = ValueKey<String>(
+    'diary-meal-page-kcal-planned-part',
+  );
+
+  /// The "drüber" part of [kcalBar]; absent when the meal time is not over.
+  static const kcalBarOver = ValueKey<String>('diary-meal-page-kcal-over');
+
+  /// The value on top of a macro tile (M42): "12 g" or "–". One `Text`
+  /// inside the tile `macroTile(kind)`.
+  static ValueKey<String> macroValue(DiaryBudgetMacroKind kind) =>
+      ValueKey<String>('diary-meal-page-macro-value-${kind.name}');
+
+  /// The word below the value of a macro tile (M42): "Eiweiß", "Kohlenh.",
+  /// "Fett". One `Text` inside the tile `macroTile(kind)`.
+  static ValueKey<String> macroWord(DiaryBudgetMacroKind kind) =>
+      ValueKey<String>('diary-meal-page-macro-word-${kind.name}');
+
+  /// The one segmented control with the sides [switchEaten] and
+  /// [switchWithPlanned] (M43): both sides are its descendants.
+  static const switchControl = ValueKey<String>('diary-meal-page-switch');
+
+  /// The text button "Alle essen" in the heading "Geplant" (M44). Inside
+  /// [plannedHeading]'s row; absent with fewer than two plans that can be
+  /// eaten.
+  static const eatAll = ValueKey<String>('diary-meal-page-eat-all');
+
+  /// The muted text "Noch nichts eingetragen" in place of the two headings
+  /// (M46). One `Text`; absent when there is any entry or plan.
+  static const emptyText = ValueKey<String>('diary-meal-page-empty');
 }
 
 /// Keys of the view choice of "Essensliste" (M1, M4, M5), the sheet with the

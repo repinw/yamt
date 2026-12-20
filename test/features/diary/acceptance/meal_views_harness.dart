@@ -44,6 +44,7 @@ CalorieEntry food(
   double fat = 0,
   int hour = 12,
   int dayOffset = 3,
+  String? imageUrl,
 }) {
   final day = runDay(dayOffset);
   final at = DateTime(day.year, day.month, day.day, hour);
@@ -58,6 +59,7 @@ CalorieEntry food(
     per100Protein: protein,
     per100Carbs: carbs,
     per100Fat: fat,
+    imageUrl: imageUrl,
     loggedAt: at,
     createdAt: at,
     updatedAt: at,
@@ -256,3 +258,20 @@ Future<bool> readSollStrich(WidgetTester tester) async {
   await closeSollStrichMenu(tester);
   return on;
 }
+
+/// The font weight of the text [finder] draws (the merged style that the
+/// `Text` hands to its paragraph).
+FontWeight? weightOf(WidgetTester tester, Finder finder) {
+  final paragraph = find.descendant(
+    of: finder,
+    matching: find.byType(RichText),
+  );
+  final target = paragraph.evaluate().isNotEmpty
+      ? paragraph.evaluate().first.widget as RichText
+      : tester.widget<RichText>(finder);
+  return target.text.style?.fontWeight;
+}
+
+/// Whether [weight] is bolder than the normal weight.
+bool isBold(FontWeight? weight) =>
+    weight != null && weight.value >= FontWeight.w600.value;
