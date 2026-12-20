@@ -63,8 +63,8 @@ Map<String, int> _addMilch(List<ShoppingListItem> items, {String? brand}) => {
 
 void main() {
   group('mergeAddedItems', () {
-    ShoppingListAddInput input(String name, int quantity) => _addition
-        .parseAddItemInput(
+    ShoppingListAddInput input(String name, int quantity) =>
+        _addition.parseAddItemInput(
           name: name,
           quantity: quantity,
           estimatedUnitPrice: 0,
@@ -81,10 +81,10 @@ void main() {
     });
 
     test('gives every new entry its own id', () {
-      final result = _addition.mergeAddedItems(
-        const [],
-        [input('Bread', 1), input('Eggs', 2)],
-      );
+      final result = _addition.mergeAddedItems(const [], [
+        input('Bread', 1),
+        input('Eggs', 2),
+      ]);
 
       expect(result.map((i) => i.name), ['Bread', 'Eggs']);
       expect(result.map((i) => i.id).toSet(), hasLength(2));

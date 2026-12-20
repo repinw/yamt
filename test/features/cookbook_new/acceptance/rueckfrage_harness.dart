@@ -74,6 +74,6 @@ const vorlageSentence = 'Wir löschen die Vorlage aus dem Kochbuch.';
 
 /// Taps the deed button of the question.
 Future<void> tapRow(WidgetTester tester, CookbookAcceptance app) async {
-  await tapDeed(tester);
+  await tapDeed(tester, settle: false);
   await app.settle(tester);
 }

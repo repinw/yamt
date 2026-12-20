@@ -85,8 +85,7 @@ Future<void> _pump(
             child: SizedBox(
               width:
                   _metrics.width(size.columns) - 2 * AppDashboard.tilePadding,
-              height:
-                  _metrics.heightOf(size) - 2 * AppDashboard.tilePadding,
+              height: _metrics.heightOf(size) - 2 * AppDashboard.tilePadding,
               child: diaryOverdueTile.builder(
                 DiaryTileArgs(day: _today, size: size, mode: mode),
               ),

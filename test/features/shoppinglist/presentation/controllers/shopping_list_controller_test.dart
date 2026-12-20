@@ -557,9 +557,7 @@ void main() {
 
     test('a failing save is logged and keeps the state', () async {
       final repository =
-          FakeShoppingListRepository(
-              initialItems: [tied('a', 'x', 'old')],
-            )
+          FakeShoppingListRepository(initialItems: [tied('a', 'x', 'old')])
             ..saveAllShouldThrow = true
             ..emitRealtimeOnSave = false;
       final container = await _createContainer(repository);

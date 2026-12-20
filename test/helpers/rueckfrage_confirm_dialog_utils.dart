@@ -1,6 +1,7 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/widgets/app_confirm_dialog.dart';
 import 'package:yamt/core/widgets/app_sheet.dart';
 
 /// The safe buttons of the confirm dialog (C10 in
@@ -13,19 +14,12 @@ const safeNotNow = 'Nicht jetzt';
 /// back. The dialog has no X and cannot be dragged away.
 enum QuestionWayOut { safeButton, scrim, back }
 
-bool _isSafeLabel(Widget widget) =>
-    widget is Text &&
-    (widget.data == safeKeep ||
-        widget.data == safeContinue ||
-        widget.data == safeNotNow);
-
-/// The text of the safe button of the open question, found by its German
-/// label (C10) inside a dialog. It is the one mark of "a confirm dialog is
-/// open": the stock questions of the diary are dialogs too, but have none of
-/// the three safe labels.
+/// The text of the safe button of the open question, found by its key. It is
+/// the one mark of "a confirm dialog is open", in every language: the stock
+/// questions of the diary are dialogs too, but have no such button.
 Finder get safeLabel => find.descendant(
-  of: find.byType(Dialog),
-  matching: find.byWidgetPredicate(_isSafeLabel),
+  of: find.byKey(AppConfirmDialog.safeKey),
+  matching: find.byType(Text),
 );
 
 /// The dialog that holds the question; the page or sheet below it is not part
@@ -147,7 +141,11 @@ void expectQuestion(
     findsNothing,
     reason: 'no X in the dialog',
   );
-  expect(find.byKey(AppSheet.handleKey), findsNothing, reason: 'no handle');
+  expect(
+    find.descendant(of: dialog, matching: find.byKey(AppSheet.handleKey)),
+    findsNothing,
+    reason: 'no handle in the dialog',
+  );
   for (final word in ['OK', 'Ja', 'Nein', 'Abbrechen']) {
     expect(
       find.descendant(of: dialog, matching: find.text(word)),
@@ -157,17 +155,19 @@ void expectQuestion(
   }
 }
 
-/// Taps the deed button (the left one) of the open question.
-Future<void> tapDeed(WidgetTester tester) async {
-  await tester.tap(questionButtons().first);
-  await settleQuestion(tester);
+/// Taps the deed button (the left one) of the open question. With [settle]
+/// false the caller settles itself, e.g. to see a snack bar that goes away
+/// after a few seconds.
+Future<void> tapDeed(WidgetTester tester, {bool settle = true}) async {
+  await tester.tap(find.byKey(AppConfirmDialog.deedKey));
+  if (settle) await settleQuestion(tester);
 }
 
 /// Leaves the open question by [way] without the deed.
 Future<void> leaveQuestionBy(WidgetTester tester, QuestionWayOut way) async {
   switch (way) {
     case QuestionWayOut.safeButton:
-      await tester.tap(questionButtons().last);
+      await tester.tap(find.byKey(AppConfirmDialog.safeKey));
     case QuestionWayOut.scrim:
       await tester.tapAt(const Offset(5, 5));
     case QuestionWayOut.back:

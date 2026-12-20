@@ -1,6 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/widgets/app_confirm_dialog.dart';
 import 'package:yamt/core/widgets/app_confirm_question.dart';
 import 'package:yamt/core/widgets/app_leave_guard.dart';
 import 'package:yamt/core/widgets/app_sheet.dart';
@@ -176,6 +179,23 @@ void main() {
         matching: find.text('Entfernen'),
       );
       expect(paintedColor(tester, deed), scheme.error);
+    });
+
+    testWidgets('C8: the deed button has a grey background', (tester) async {
+      await _ask(tester);
+
+      final deed = find.byKey(AppConfirmDialog.deedKey);
+      expect(deed, findsOneWidget);
+      final material = tester.widget<Material>(
+        find.descendant(of: deed, matching: find.byType(Material)).first,
+      );
+      final color = material.color!;
+      final channels = [color.r, color.g, color.b];
+      final spread = channels.reduce(math.max) - channels.reduce(math.min);
+      expect(spread, lessThan(0.05), reason: 'a grey: no accent tint');
+      expect(color.a, 1);
+      expect(color.r, greaterThan(0.6), reason: 'a light tonal grey');
+      expect(color.r, lessThan(0.97), reason: 'not the white of the dialog');
     });
 
     testWidgets('C8: the safe button is filled, the deed button is not', (
