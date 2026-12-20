@@ -3108,6 +3108,7 @@ Not: a sum shown as exact when one entry lacks the value.
 Given: view "Balken"; system text size at the largest the app allows; a meal time "1.208 / 274" with a planned part "+200".
 Then: the number in the bar and "+N" show in full, not cut off and not running out of the bar; the bar grows in height or the text shrinks to fit (builder's choice).
 And: M11 still holds: the number crosses no border; "+N" is left out rather than cut (M10).
+And (Review 2026-12-20, session decision, user may object): on the meal page at the same text size, the kcal line of M41 (big number, "/ target kcal", "+N geplant") and the switch of M43 show without overflow or cut text. The line may wrap, or "+N geplant" may move to its own line; a switch label may shorten with "…" or wrap. The switch stays at least 48 dp high.
 Phone only: whether it still reads well.
 
 #### M33 – Screen reader: macro tiles and the view choice
@@ -3117,6 +3118,7 @@ Given: a screen reader is on.
 | each macro tile on the meal page (M20)       | its name and its value, e.g. "Eiweiß, 50 g"               |
 | "Balken" and "Liste" in the view choice (M2) | a button with its name, and "ausgewählt" for the chosen one |
 | "Mit Bildern" and "Tabelle"                  | a button with its name, not available (disabled)          |
+| each side of the switch on the meal page (M43) | only its own word, "Gegessen" or "Mit Geplantem", and whether it is selected; never both words (Review 2026-12-20, session decision, user may object) |
 The exact spoken words come from the platform; the tests check name, value, button role, selected and enabled states.
 
 #### M34 – The image row is at least 48 dp high
@@ -3235,6 +3237,7 @@ The kcal line (M41), the tiles and the table still show, with 0.
 Given: the meal page with eaten and planned entries.
 Then: the headings "Gegessen" and "Geplant" are bold, as bold as the meal names in the diary's "Balken" (M51).
 And: between "Gegessen" and its first row stand 8 dp.
+"Bold" here, in M51 and in M52 means what the user sees: bolder than the neighbouring text. The weight comes from the app's heading style, not a weight set once for this spot (Review 2026-12-20, session decision, user may object).
 Phone only, in part: whether the weights look alike.
 
 #### M48 – Planned images: smaller in the dashed frame, slightly pale; no picture → first letter
@@ -3242,6 +3245,8 @@ Given: view "Balken", "Abendessen" with a planned "Skyr" with a picture and a pl
 Then: the picture of "Skyr" stands smaller inside its dashed frame in the plan colour (about 24 dp inside a 32 dp frame) and slightly pale.
 And: "Quark" shows its first letter "Q" in the plan colour inside the dashed frame.
 Not: a grey placeholder for a planned entry without a picture.
+And (Review 2026-12-20, session decision, user may object): the letter is the capital first letter, as everywhere else in the app ("skyr" → "S").
+And (Review 2026-12-20, session decision, user may object): a planned entry whose picture cannot be shown on this phone (stored on another device, or it failed to load) also shows the plan-colour letter, never a grey placeholder.
 Sharpens M13. Phone only, in part: how pale.
 
 #### M49 – After unfolding: one row of air at the bottom, a little air at the top
@@ -3261,15 +3266,16 @@ Given: view "Balken".
 | 300 eaten, 200 planned, "Nach Plan" on | eaten and planned parts stand apart by a thin gap through which the page shows |
 | 900 of 730 eaten              | eaten and "drüber" parts stand apart by a thin gap                         |
 M11 still holds: the number never stands over a gap or border.
+And (Review 2026-12-20, session decision, user may object): the minimum width of a tiny eaten part does not push the other parts. The planned and "drüber" parts still end where their kcal end, and no part runs past the end of the bar. Example: target 730, 5 eaten, 725 planned, "Nach Plan" on → the planned part ends at the bar's end.
 Phone only, in part: the size of the round end and the gap.
 
 #### M51 – The meal name in the heading is bold
 Given: view "Balken".
-Then: the meal name ("Mittagessen") is set heavier than the macro line beside it.
+Then: the meal name ("Mittagessen") is set heavier than the macro line beside it; the weight comes from the app's heading style (see M47).
 
 #### M52 – The chosen view's name is bold in the view choice
 Given: the view choice of "Essensliste" (M1, M2), "Balken" chosen.
-Then: the name "Balken" under its preview is bold; "Liste", "Mit Bildern" and "Tabelle" are not.
+Then: the name "Balken" under its preview is bolder than the other view names; "Liste", "Mit Bildern" and "Tabelle" are not. The weight comes from the app's heading style (see M47).
 
 Open questions for the user (#1015, step 2):
 
