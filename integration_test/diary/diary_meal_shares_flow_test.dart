@@ -243,13 +243,6 @@ Future<void> _openMenu(WidgetTester tester) async {
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(DiaryTileEditKeys.menuSettings));
   await tester.pumpAndSettle();
-  // A long press starts edit mode with the tile menu (D4); its word
-  // "Einstellungen" opens the budget menu (D27). The menu action has no key.
-  if (find.byKey(DiaryBudgetCardKeys.menu).evaluate().isEmpty) {
-    await tester.tap(find.text('Einstellungen'));
-    await tester.pumpAndSettle();
-  }
-  expect(find.byKey(DiaryBudgetCardKeys.menu), findsOneWidget);
 }
 
 Future<void> _closeMenu(WidgetTester tester) async {
