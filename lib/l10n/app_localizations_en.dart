@@ -4659,6 +4659,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get confirmPasswordLabel => 'Confirm password';
 
   @override
+  String get confirmKeep => 'Keep';
+
+  @override
+  String get confirmKeepEditing => 'Keep editing';
+
+  @override
+  String get confirmNotNow => 'Not now';
+
+  @override
   String get validationPasswordsDoNotMatch => 'Passwords do not match';
 
   @override

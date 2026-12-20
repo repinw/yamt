@@ -7759,6 +7759,24 @@ abstract class AppLocalizations {
   /// **'Confirm password'**
   String get confirmPasswordLabel;
 
+  /// Safe button of the app-wide confirm dialog when the user keeps the data (for example a saved draft or an existing item) instead of deleting or discarding it.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep'**
+  String get confirmKeep;
+
+  /// Safe button of the app-wide confirm dialog when the user stays in the current edit instead of leaving it and losing changes.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get confirmKeepEditing;
+
+  /// Safe button of the app-wide confirm dialog when the user declines the suggested action for now.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get confirmNotNow;
+
   /// No description provided for @validationPasswordsDoNotMatch.
   ///
   /// In en, this message translates to:

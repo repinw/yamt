@@ -3047,6 +3047,18 @@
   "emailLabel": "Email",
   "passwordLabel": "Password",
   "confirmPasswordLabel": "Confirm password",
+  "confirmKeep": "Keep",
+  "@confirmKeep": {
+    "description": "Safe button of the app-wide confirm dialog when the user keeps the data (for example a saved draft or an existing item) instead of deleting or discarding it."
+  },
+  "confirmKeepEditing": "Keep editing",
+  "@confirmKeepEditing": {
+    "description": "Safe button of the app-wide confirm dialog when the user stays in the current edit instead of leaving it and losing changes."
+  },
+  "confirmNotNow": "Not now",
+  "@confirmNotNow": {
+    "description": "Safe button of the app-wide confirm dialog when the user declines the suggested action for now."
+  },
   "validationPasswordsDoNotMatch": "Passwords do not match",
   "authFailed": "Authentication failed",
   "authErrorInvalidEmail": "The email address is not valid.",
