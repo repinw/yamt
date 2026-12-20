@@ -7,7 +7,7 @@ import 'acceptance_harness.dart' show settle;
 import 'meal_edit_harness.dart';
 import 'rueckfrage_harness.dart';
 
-// Source: K53 in lib/features/inventory/CRITERIA.md, section "Rückfrage vor
+// Source: K61 in lib/features/inventory/CRITERIA.md, section "Rückfrage vor
 // Datenverlust" (Decision Eingabe; diary RA4, RA5). The editor is a full
 // page: its ways out are the X and system back.
 
@@ -66,7 +66,7 @@ void main() {
   };
 
   for (final way in _ways) {
-    testWidgets('K53: ${way.name} with nothing changed closes the editor, '
+    testWidgets('K61: ${way.name} with nothing changed closes the editor, '
         'no question', (tester) async {
       await pumpLinsensuppe(tester);
       await openEditor(tester);
@@ -77,7 +77,7 @@ void main() {
       expect(find.byType(PreparedMealEditPage), findsNothing);
     });
 
-    testWidgets('K53: ${way.name} after 250 g and back to 200 g closes the '
+    testWidgets('K61: ${way.name} after 250 g and back to 200 g closes the '
         'editor, no question', (tester) async {
       await pumpLinsensuppe(tester);
       await openEditor(tester);
@@ -90,7 +90,7 @@ void main() {
     });
 
     for (final MapEntry(key: what, value: change) in asks.entries) {
-      testWidgets('K53: ${way.name} after "$what" asks '
+      testWidgets('K61: ${way.name} after "$what" asks '
           '"Änderungen verwerfen?"', (tester) async {
         await pumpLinsensuppe(tester);
         await openEditor(tester);
@@ -104,7 +104,7 @@ void main() {
     }
   }
 
-  testWidgets('K53: tap "Verwerfen": the editor closes, the meal and the '
+  testWidgets('K61: tap "Verwerfen": the editor closes, the meal and the '
       'Vorrat stay as before', (tester) async {
     final app = await pumpLinsensuppe(tester);
     await openEditor(tester);
@@ -123,7 +123,7 @@ void main() {
   });
 
   for (final way in QuestionWayOut.values) {
-    testWidgets('K53: ${way.name} on the question keeps the editor open '
+    testWidgets('K61: ${way.name} on the question keeps the editor open '
         'with my changes', (tester) async {
       await pumpLinsensuppe(tester);
       await openEditor(tester);
@@ -141,7 +141,7 @@ void main() {
     });
   }
 
-  testWidgets('K53: saving closes the editor without a question', (
+  testWidgets('K61: saving closes the editor without a question', (
     tester,
   ) async {
     await pumpLinsensuppe(tester);
@@ -154,7 +154,7 @@ void main() {
     expect(find.byType(PreparedMealEditPage), findsNothing);
   });
 
-  testWidgets('K53: the x of an ingredient acts at once, no question', (
+  testWidgets('K61: the x of an ingredient acts at once, no question', (
     tester,
   ) async {
     await pumpLinsensuppe(tester);

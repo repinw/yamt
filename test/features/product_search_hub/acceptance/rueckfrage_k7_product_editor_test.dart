@@ -10,7 +10,7 @@ import '../../../helpers/fake_mobile_scanner_platform.dart';
 import '../../../helpers/rueckfrage_confirm_dialog_utils.dart';
 import 'rueckfrage_harness_editor.dart';
 
-// Source: K6 in lib/features/product_search_hub/CRITERIA.md, section
+// Source: K7 in lib/features/product_search_hub/CRITERIA.md, section
 // "Rückfrage vor Datenverlust" (Decision Eingabe; diary RA4, RA5). The editor
 // is a full page: its ways out are the X and system back.
 //
@@ -49,9 +49,9 @@ void _expectSavedProductQuestion(WidgetTester tester) => expectQuestion(
 );
 
 void main() {
-  group('K6: no question', () {
+  group('K7: no question', () {
     for (final way in _ways) {
-      testWidgets('K6: ${way.name} on "Produkt erstellen" with nothing '
+      testWidgets('K7: ${way.name} on "Produkt erstellen" with nothing '
           'typed closes the editor', (tester) async {
         final app = await pumpProductEditor(tester, item: searchItem());
 
@@ -61,7 +61,7 @@ void main() {
         expect(app.closed, isTrue);
       });
 
-      testWidgets('K6: ${way.name} after "Dinkelbrot" typed and deleted '
+      testWidgets('K7: ${way.name} after "Dinkelbrot" typed and deleted '
           'again closes the editor', (tester) async {
         final app = await pumpProductEditor(tester, item: searchItem());
         await typeInField(tester, ManualProductFormField.name, 'Dinkelbrot');
@@ -73,7 +73,7 @@ void main() {
         expect(app.closed, isTrue);
       });
 
-      testWidgets('K6: ${way.name} on an editor opened with the typed '
+      testWidgets('K7: ${way.name} on an editor opened with the typed '
           'search text "Dinkelbrot", nothing changed, closes it', (
         tester,
       ) async {
@@ -89,7 +89,7 @@ void main() {
         expect(app.closed, isTrue);
       });
 
-      testWidgets('K6: ${way.name} on an editor opened after an unknown '
+      testWidgets('K7: ${way.name} on an editor opened after an unknown '
           'barcode, nothing changed, closes it', (tester) async {
         final app = await pumpProductEditor(
           tester,
@@ -102,7 +102,7 @@ void main() {
         expect(app.closed, isTrue);
       });
 
-      testWidgets('K6: ${way.name} on an editor filled from a recent item, '
+      testWidgets('K7: ${way.name} on an editor filled from a recent item, '
           'nothing changed, closes it', (tester) async {
         final app = await pumpProductEditor(
           tester,
@@ -117,7 +117,7 @@ void main() {
         expect(app.closed, isTrue);
       });
 
-      testWidgets('K6: ${way.name} on the editor of the saved Vorrat item '
+      testWidgets('K7: ${way.name} on the editor of the saved Vorrat item '
           '"Dinkelbrot", nothing changed, closes it', (tester) async {
         final app = await pumpProductEditor(
           tester,
@@ -133,9 +133,9 @@ void main() {
     }
   });
 
-  group('K6: asks "Produkt verwerfen?"', () {
+  group('K7: asks "Produkt verwerfen?"', () {
     for (final way in _ways) {
-      testWidgets('K6: ${way.name} after name "Dinkelbrot" and 240 kcal '
+      testWidgets('K7: ${way.name} after name "Dinkelbrot" and 240 kcal '
           'on "Produkt erstellen"', (tester) async {
         final app = await pumpProductEditor(tester, item: searchItem());
         await typeInField(tester, ManualProductFormField.name, 'Dinkelbrot');
@@ -147,7 +147,7 @@ void main() {
         expect(app.closed, isFalse);
       });
 
-      testWidgets('K6: ${way.name} after only a photo of the front', (
+      testWidgets('K7: ${way.name} after only a photo of the front', (
         tester,
       ) async {
         final app = await pumpProductEditor(tester, item: searchItem());
@@ -159,7 +159,7 @@ void main() {
         expect(app.closed, isFalse);
       });
 
-      testWidgets('K6: ${way.name} after only a scanned barcode', (
+      testWidgets('K7: ${way.name} after only a scanned barcode', (
         tester,
       ) async {
         final scanner = FakeMobileScannerPlatform.install();
@@ -187,7 +187,7 @@ void main() {
         expect(app.closed, isFalse);
       });
 
-      testWidgets('K6: ${way.name} after kcal changed in an editor opened '
+      testWidgets('K7: ${way.name} after kcal changed in an editor opened '
           'filled in with the typed search text', (tester) async {
         final app = await pumpProductEditor(
           tester,
@@ -201,7 +201,7 @@ void main() {
         expect(app.closed, isFalse);
       });
 
-      testWidgets('K6: ${way.name} after kcal changed in an editor filled '
+      testWidgets('K7: ${way.name} after kcal changed in an editor filled '
           'from a recent item', (tester) async {
         final app = await pumpProductEditor(
           tester,
@@ -218,7 +218,7 @@ void main() {
     }
 
     for (final way in _ways) {
-      testWidgets('K6: ${way.name} after kcal 240 to 250 in the saved '
+      testWidgets('K7: ${way.name} after kcal 240 to 250 in the saved '
           'Vorrat item asks "Änderungen verwerfen?"', (tester) async {
         final app = await pumpProductEditor(
           tester,
@@ -235,7 +235,7 @@ void main() {
     }
   });
 
-  group('K6: what I do on the question', () {
+  group('K7: what I do on the question', () {
     Future<EditorApp> asked(WidgetTester tester) async {
       final app = await pumpProductEditor(tester, item: searchItem());
       await typeInField(tester, ManualProductFormField.name, 'Dinkelbrot');
@@ -246,7 +246,7 @@ void main() {
       return app;
     }
 
-    testWidgets('K6: tap "Verwerfen": the editor closes, nothing is saved', (
+    testWidgets('K7: tap "Verwerfen": the editor closes, nothing is saved', (
       tester,
     ) async {
       final app = await asked(tester);
@@ -260,7 +260,7 @@ void main() {
     });
 
     for (final way in QuestionWayOut.values) {
-      testWidgets('K6: ${way.name} on the question keeps the editor open '
+      testWidgets('K7: ${way.name} on the question keeps the editor open '
           'with name, photo and nutrition', (tester) async {
         final app = await asked(tester);
 
