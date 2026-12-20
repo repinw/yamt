@@ -213,13 +213,17 @@ void main() {
           MealType.dinner,
           kcal: 100,
           hour: 19,
-          imageUrl: 'https://example.test/missing.jpg',
+          // A real download cannot run in a widget test: the cache manager
+          // needs the sqflite plugin and starts a timer. An address that
+          // cannot load takes the same way through the error builder.
+          imageUrl: ' ',
         ),
       );
       await tester.pump(const Duration(seconds: 1));
       await settle(tester);
 
       expect(letterOf(tester, 'p1'), 'S');
+      expect(find.byKey(MealBarKeys.imagePicture('p1')), findsNothing);
       expectNoGreyPlaceholder(tester, 'p1');
     });
   });
