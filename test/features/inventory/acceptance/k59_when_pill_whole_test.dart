@@ -6,12 +6,12 @@ import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
 
 import '../../../helpers/look_text_checks.dart';
 import 'acceptance_harness.dart' show settle;
-import 'k57_k58_support.dart';
+import 'k58_k59_support.dart';
 import 'plan_days_support.dart';
 
-// Source: K58 in lib/features/inventory/CRITERIA.md (#1062). The text size
+// Source: K59 in lib/features/inventory/CRITERIA.md (#1062). The text size
 // is 2.0. The pill shows whole; when it does not fit beside "Planen", "Planen"
-// goes right-aligned under it (decided, see k58_top_row_layout_test.dart).
+// goes right-aligned under it (decided, see k59_top_row_layout_test.dart).
 const _scale = 2.0;
 
 void expectPillWhole(WidgetTester tester, String words, List<String> parts) {
@@ -52,7 +52,7 @@ Future<void> pickMealAndDay(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('K58: diary entry details page: "Heute · Mittagessen" shows '
+  testWidgets('K59: diary entry details page: "Heute · Mittagessen" shows '
       'whole, no "…"', (tester) async {
     await openDetailsPage(tester, _scale);
 
@@ -60,7 +60,7 @@ void main() {
     expectTopRowReachable(tester);
   });
 
-  testWidgets('K58: eat page "Aus Vorrat essen": "Heute · Mittagessen" '
+  testWidgets('K59: eat page "Aus Vorrat essen": "Heute · Mittagessen" '
       'shows whole, no "…"', (tester) async {
     await openVorratEatPage(tester, _scale);
     await tester.tap(whenPill);
@@ -75,7 +75,7 @@ void main() {
     expect(planSheetTitle, findsOneWidget, reason: '"Planen" arrow taps');
   });
 
-  testWidgets('K58: eat page "Aus Vorrat essen", a later day: the date on '
+  testWidgets('K59: eat page "Aus Vorrat essen", a later day: the date on '
       'one line, "Abendessen" whole, no "…"', (tester) async {
     await openVorratEatPage(tester, _scale);
     await pickMealAndDay(tester);
@@ -96,7 +96,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('K58: the close button closes the page at text size 2.0', (
+  testWidgets('K59: the close button closes the page at text size 2.0', (
     tester,
   ) async {
     await openDetailsPage(tester, _scale);

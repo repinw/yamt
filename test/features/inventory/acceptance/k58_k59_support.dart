@@ -26,11 +26,11 @@ import 'package:yamt/l10n/app_localizations.dart';
 import '../../calories/support/fake_calories_repositories.dart';
 import 'acceptance_harness.dart';
 
-/// The food of K57 and K58.
+/// The food of K58 and K59.
 const k57Name =
     'Test Eiweissbrot Proteinkorn mit Leinsamen und Sonnenblumenkernen';
 
-/// The brand of the food of K57 and K58.
+/// The brand of the food of K58 and K59.
 const k57Brand = 'Alnatura';
 
 /// The three text sizes of the criteria.

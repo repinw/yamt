@@ -1,4 +1,4 @@
-// K56 (Look) of lib/features/inventory/CRITERIA.md (phone test 2026-12-19;
+// K57 (Look) of lib/features/inventory/CRITERIA.md (phone test 2026-12-19;
 // user 2026-12-17, "A: ganz zeigen"): in a Vorrat list row the package size
 // "von 800 g" always stands right-aligned directly under the amount, in every
 // row and at any text size. When the info line "Marke · 363 kcal/100 g" and
@@ -89,7 +89,7 @@ void main() {
       ('a short brand', 'Kölln'),
       ('a long brand', _longBrand),
     ]) {
-      testWidgets('K56: "von 800 g" stands right-aligned under the amount '
+      testWidgets('K57: "von 800 g" stands right-aligned under the amount '
           'with $label (text scale $scale)', (tester) async {
         await _pump(tester, scale: scale, brand: brand);
 
