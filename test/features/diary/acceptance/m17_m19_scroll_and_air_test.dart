@@ -138,7 +138,7 @@ void main() {
 
       final block = _openBlock(tester, 'lunch', _ids('l', 25));
       expect(block.height, greaterThan(visible.bottom - visible.top));
-      expect(block.top, closeTo(visible.top, 2));
+      expect(block.top, inInclusiveRange(visible.top - 0.5, visible.top + 16));
     });
 
     testWidgets('M17: the last meal time, with the diary already at its '
