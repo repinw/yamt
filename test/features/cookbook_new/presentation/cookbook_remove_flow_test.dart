@@ -105,7 +105,7 @@ Widget _app({
 
 /// Answers the question before removing with its one row.
 Future<void> _confirmRemove(WidgetTester tester) async {
-  await tapDeed(tester);
+  await tapDeed(tester, settle: false);
   await tester.pumpAndSettle();
 }
 
@@ -254,7 +254,7 @@ void main() {
     await tester.tap(find.byKey(RecipeHero.removeKey));
     await tester.pumpAndSettle();
     expect(templates.templates, [_recipe], reason: 'asked first');
-    await tapDeed(tester);
+    await tapDeed(tester, settle: false);
     await tester.pump();
     // A second tap while the page slides out removes nothing more, and the
     // page keeps its recipe until it is gone.
