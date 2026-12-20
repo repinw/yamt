@@ -1,4 +1,4 @@
-// Shared setup of the look tests "long names show in full" (K52 to K54): a
+// Shared setup of the look tests "long names show in full" (K59 to K61): a
 // phone 360 wide, a chosen text size, and the check that a text shows whole.
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';

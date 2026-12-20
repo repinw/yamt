@@ -1528,7 +1528,7 @@ between the name and the kcal column.
   that line.
 - Name in two lines ("Schnelles Ägyptisches" / "Koshari"): the arrow
   follows "Koshari" in the second line; the first line has no arrow.
-- Long name (changed 2026-12-17 because of K52, which shows names in full
+- Long name (changed 2026-12-17 because of K59, which shows names in full
   with no "…"): the name is shown in full over as many lines as it needs,
   and the arrow stands right after its last word.
 And (proposal 2026-12-12, user may object; as built before the phone
@@ -2235,19 +2235,19 @@ K58 (Look): The title of the 7-day review step reads "Abschnitt geschafft" (not 
 
 ## Lange Namen ganz zeigen (#1061, #1062, look fixes)
 
-K52 (Look): In the diary's list of entries (eaten, planned, merged and the
+K59 (Look): In the diary's list of entries (eaten, planned, merged and the
 foods of a combined entry), a long food name shows in full over as many lines
 as it needs, wrapping between words, with no "…". The kcal and the amount on
 the right stay whole, each on one line. When space is short, the name gives
 way, not the kcal. This holds at text size 100 %, 130 % and 200 % on a
 phone 360 wide. Source: User 2026-12-17, "A: ganz zeigen".
 
-K53 (Look): In "Aus Vorrat essen", the title of a food and its subtitle (the
+K60 (Look): In "Aus Vorrat essen", the title of a food and its subtitle (the
 brand, or "x von y Portionen") show in full over as many lines as they need,
 with no "…". This holds at text size 100 %, 130 % and 200 % on a phone 360
 wide. Source: User 2026-12-17, "A: ganz zeigen".
 
-K54 (Look): The meal heading in the diary ("Frühstück" and the others) shows
+K61 (Look): The meal heading in the diary ("Frühstück" and the others) shows
 in full over as many lines as it needs, with no "…"; the kcal on the right of
 the heading stay whole on one line. This holds at text size 100 %, 130 % and
 200 % on a phone 360 wide. Source: User 2026-12-17, "A: ganz zeigen".
