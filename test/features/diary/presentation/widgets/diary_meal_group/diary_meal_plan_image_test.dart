@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -93,4 +96,44 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.byKey(DiaryMealBarKeys.imageLetter('p1')), findsOneWidget);
   });
+
+  testWidgets(
+    'when a plan whose picture failed gives its place to a plan with a '
+    'network picture, the new plan shows its picture box, not the letter',
+    (tester) async {
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('plugins.flutter.io/path_provider'),
+        (call) async => Directory.systemTemp.path,
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          const MethodChannel('plugins.flutter.io/path_provider'),
+          null,
+        ),
+      );
+
+      // Plan A fails to load; it shows its letter.
+      await _pump(tester, _plan(imageUrl: ' '), assetsWithBytes: ['pic']);
+      expect(find.byKey(DiaryMealBarKeys.imageLetter('p1')), findsOneWidget);
+
+      // A is gone, B (a picture to load) stands in the same place.
+      const b = DiaryMealEntry(
+        id: 'p2',
+        mealType: MealType.dinner,
+        name: 'quark',
+        totalKcal: 100,
+        totalProtein: 0,
+        totalCarbs: 0,
+        totalFat: 0,
+        imageUrl: 'https://example.test/quark.jpg',
+      );
+      await _pump(tester, b, assetsWithBytes: ['pic']);
+
+      expect(find.byKey(DiaryMealBarKeys.imagePicture('p2')), findsOneWidget);
+      expect(find.byKey(DiaryMealBarKeys.imageLetter('p2')), findsNothing);
+      // Take the picture down before the cache manager of the network image
+      // leaves a timer behind.
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
 }
