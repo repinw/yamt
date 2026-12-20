@@ -1,7 +1,6 @@
 // Shared helpers of the acceptance tests of "Rückfrage vor Datenverlust"
 // (diary D3, D4, D5, D7). The expectations live in the test files; this file
-// finds the choice sheet, leaves it the four ways out of C1-C5, and opens
-// the Schnelleintrag the way the diary does.
+// opens the Schnelleintrag the way the diary does.
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';

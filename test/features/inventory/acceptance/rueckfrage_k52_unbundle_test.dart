@@ -31,14 +31,18 @@ void _expectQuestion(WidgetTester tester) => expectQuestion(
 );
 
 void main() {
-  testWidgets('K52: "Auflösen" opens the choice sheet and the meal is still '
+  testWidgets('K52: "Auflösen" opens the confirm dialog and the meal is still '
       'there while it is open', (tester) async {
     final app = await pumpLinsensuppe(tester);
 
     await _tapUnbundle(tester);
 
     _expectQuestion(tester);
-    expect(app.meals.meals, hasLength(1), reason: 'not gone before the row');
+    expect(
+      app.meals.meals,
+      hasLength(1),
+      reason: 'not gone before the deed button',
+    );
     expect(app.meal.remainingPortions, 4);
     expect(app.stock('linsen'), 300);
     expect(app.stock('karotten'), 400);

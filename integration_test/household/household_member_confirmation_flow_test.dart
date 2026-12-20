@@ -24,8 +24,8 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized().framePolicy =
       LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
 
-  testWidgets('removing a member asks in a choice sheet: the X leaves Eli '
-      'in, the row removes him', (tester) async {
+  testWidgets('removing a member asks in a confirm dialog: "Behalten" leaves '
+      'Eli in, the deed button removes him', (tester) async {
     final backend = FakeHousehold.create();
     await backend.addMember(
       'shared',
