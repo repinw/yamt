@@ -2,16 +2,17 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_sheet_constants.dart';
-import 'package:yamt/core/widgets/app_confirm_question.dart';
+import 'package:yamt/core/widgets/app_confirm_dialog.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// Asks before a page or sheet closes while it holds input that is not saved.
 ///
 /// While [isDirty] is true, every way out asks first with the question
-/// [title] and one red row "Verwerfen" with [consequence]: system back, a
-/// close button that calls `Navigator.maybePop`, the X of an `AppSheet`, and
-/// for a sheet also the scrim and a drag down. The row closes the page or
-/// sheet without a result; any other way out of the question keeps it open.
+/// [title] in a confirm dialog with a red button "Verwerfen" and the safe
+/// button "Weiter bearbeiten": system back, a close button that calls
+/// `Navigator.maybePop`, the X of an `AppSheet`, and for a sheet also the
+/// scrim and a drag down. The deed button closes the page or sheet without a
+/// result; any other way out of the question keeps it open.
 /// While [isDirty] is false nothing changes.
 ///
 /// [isDirty] is "differs from what the page showed when it opened"; the
@@ -40,11 +41,13 @@ class AppLeaveGuard extends StatelessWidget {
   final Widget child;
 
   Future<void> _ask(BuildContext context) async {
-    final discard = await askConfirmation(
+    final l10n = AppLocalizations.of(context)!;
+    final discard = await showAppConfirmDialog(
       context,
       title: title,
-      deed: AppLocalizations.of(context)!.commonDiscardAction,
+      deed: l10n.commonDiscardAction,
       consequence: consequence,
+      safe: l10n.confirmKeepEditing,
     );
     if (discard && context.mounted) Navigator.of(context).pop();
   }
