@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/widgets/app_choice_sheet.dart';
 import 'package:yamt/core/widgets/app_leave_guard.dart';
 import 'package:yamt/core/widgets/app_sheet.dart';
 
+import '../../helpers/rueckfrage_confirm_dialog_utils.dart';
 import 'acceptance/acceptance_harness.dart';
 
 const _pageCloseKey = Key('guarded_page_close');
@@ -60,8 +60,7 @@ Future<void> _openPage(WidgetTester tester, {required bool dirty}) async {
   await tapOpen(tester);
 }
 
-bool _questionOpen() =>
-    find.byKey(AppChoiceSheet.choiceKey(0)).evaluate().isNotEmpty;
+bool _questionOpen() => questionIsOpen();
 
 bool _sheetOpen() => find.byKey(AppSheet.handleKey).evaluate().isNotEmpty;
 
@@ -110,7 +109,8 @@ void main() {
         expect(find.text('Änderungen verwerfen?'), findsOneWidget);
         expect(find.text('Verwerfen'), findsOneWidget);
         expect(find.text('Das Produkt bleibt, wie es war.'), findsOneWidget);
-        expect(find.byKey(AppChoiceSheet.choiceKey(1)), findsNothing);
+        expect(_questionOpen(), isTrue, reason: '"Weiter bearbeiten" shows');
+        expect(find.text(safeContinue), findsOneWidget);
         expect(find.text('Bearbeiten'), findsOneWidget);
       });
     }
@@ -121,20 +121,42 @@ void main() {
       await _settle(tester);
       expect(_questionOpen(), isTrue);
 
-      await tester.tapAt(const Offset(200, 20));
-      await _settle(tester);
+      await leaveQuestionBy(tester, QuestionWayOut.scrim);
 
       expect(_questionOpen(), isFalse);
       expect(find.text('Bearbeiten'), findsOneWidget);
     });
 
-    testWidgets('the row closes the sheet', (tester) async {
+    testWidgets('"Weiter bearbeiten" keeps the sheet', (tester) async {
+      await _openSheet(tester, dirty: true);
+      await tester.binding.handlePopRoute();
+      await _settle(tester);
+      expect(_questionOpen(), isTrue);
+
+      await leaveQuestionBy(tester, QuestionWayOut.safeButton);
+
+      expect(_questionOpen(), isFalse);
+      expect(find.text('Bearbeiten'), findsOneWidget);
+    });
+
+    testWidgets('back on the question keeps the sheet', (tester) async {
+      await _openSheet(tester, dirty: true);
+      await tester.binding.handlePopRoute();
+      await _settle(tester);
+      expect(_questionOpen(), isTrue);
+
+      await leaveQuestionBy(tester, QuestionWayOut.back);
+
+      expect(_questionOpen(), isFalse);
+      expect(find.text('Bearbeiten'), findsOneWidget);
+    });
+
+    testWidgets('the deed button closes the sheet', (tester) async {
       await _openSheet(tester, dirty: true);
       await tester.tap(find.byKey(AppSheet.closeKey));
       await _settle(tester);
 
-      await tester.tap(find.byKey(AppChoiceSheet.choiceKey(0)));
-      await _settle(tester);
+      await tapDeed(tester);
 
       expect(_questionOpen(), isFalse);
       expect(find.text('Bearbeiten'), findsNothing);
@@ -267,8 +289,7 @@ void main() {
       await tester.tap(find.byKey(_pageCloseKey));
       await _settle(tester);
       expect(find.text('Änderungen verwerfen?'), findsOneWidget);
-      await tester.tapAt(const Offset(200, 20));
-      await _settle(tester);
+      await leaveQuestionBy(tester, QuestionWayOut.scrim);
       expect(find.byKey(_pageCloseKey), findsOneWidget);
 
       await tester.binding.handlePopRoute();
@@ -277,13 +298,12 @@ void main() {
       expect(find.byKey(_pageCloseKey), findsOneWidget);
     });
 
-    testWidgets('dirty: the row pops the page', (tester) async {
+    testWidgets('dirty: the deed button pops the page', (tester) async {
       await _openPage(tester, dirty: true);
       await tester.binding.handlePopRoute();
       await _settle(tester);
 
-      await tester.tap(find.byKey(AppChoiceSheet.choiceKey(0)));
-      await _settle(tester);
+      await tapDeed(tester);
 
       expect(find.byKey(_pageCloseKey), findsNothing);
       expect(find.byKey(openKey), findsOneWidget);

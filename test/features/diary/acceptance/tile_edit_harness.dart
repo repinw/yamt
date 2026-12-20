@@ -15,7 +15,6 @@ import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/router/app_route_observer.dart';
 import 'package:yamt/core/router/home_shell_routes.dart';
-import 'package:yamt/core/widgets/app_choice_sheet.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_layout.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_tiles.dart';
@@ -31,6 +30,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 import '../../../helpers/fake_accelerometer.dart';
 import '../../../helpers/fake_inventory_item_repository.dart';
 import '../../../helpers/fake_prepared_meal_repository.dart';
+import '../../../helpers/rueckfrage_confirm_dialog_utils.dart';
 import '../../scanner/fakes/fake_receipt_ai_repository.dart';
 import '../../scanner/fakes/fake_receipt_product_resolver.dart';
 import '../../scanner/fakes/in_memory_draft_repository.dart';
@@ -195,7 +195,7 @@ Future<void> tapReset(WidgetTester tester) async {
 /// Answers the open question of "Zurücksetzen" (an own layout asks first,
 /// D3) with its one row.
 Future<void> confirmReset(WidgetTester tester) async {
-  await tester.tap(find.byKey(AppChoiceSheet.choiceKey(0)));
+  await tapDeed(tester);
   await settle(tester);
 }
 

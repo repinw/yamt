@@ -4,6 +4,7 @@ import 'package:yamt/features/cookbook_new/presentation/cookbook_page.dart';
 import 'package:yamt/features/cookbook_new/presentation/cookbook_remove_flow.dart';
 import 'package:yamt/features/cookbook_new/presentation/recipe_page.dart';
 
+import '../../../helpers/rueckfrage_confirm_dialog_utils.dart';
 import 'rueckfrage_harness.dart';
 
 void main() {
@@ -121,7 +122,7 @@ void main() {
     });
   });
 
-  for (final way in Way.values) {
+  for (final way in QuestionWayOut.values) {
     group('D1 ${way.name} on the question', () {
       testWidgets('D1: long press way changes nothing', (tester) async {
         final app = await openKochbuch(tester);

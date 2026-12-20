@@ -13,7 +13,6 @@ import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/core/provider/firebase_firestore_provider.dart';
 import 'package:yamt/core/router/hero_sheet_page.dart';
-import 'package:yamt/core/widgets/app_choice_sheet.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/calories/data/calorie_log_repository.dart';
 import 'package:yamt/features/calories/data/calorie_log_repository_contract.dart';
@@ -41,6 +40,7 @@ import 'package:yamt/features/inventory/presentation/widgets/'
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../../helpers/inventory_item_whole_list_writes.dart';
+import '../../../helpers/rueckfrage_confirm_dialog_utils.dart';
 import '../../calories/support/fake_calories_repositories.dart';
 import '../../calories/support/fake_planned_entry_repository.dart';
 
@@ -540,7 +540,7 @@ void main() {
       isNotEmpty,
       reason: 'nothing goes before the answer',
     );
-    await tester.tap(find.byKey(AppChoiceSheet.choiceKey(0)));
+    await tapDeed(tester);
     await tester.pumpAndSettle();
 
     expect(repository.entries, isEmpty);

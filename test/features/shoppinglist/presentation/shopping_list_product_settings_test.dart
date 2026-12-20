@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/widgets/app_choice_sheet.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_page_keys.dart';
 
+import '../../../helpers/rueckfrage_confirm_dialog_utils.dart';
 import '../acceptance/acceptance_harness.dart';
 
 Future<ShoppingAcceptance> _pump(WidgetTester tester) =>
@@ -28,7 +28,7 @@ void main() {
       tester,
       find.byKey(ShoppingListPageKeys.sheetRemoveButton),
     );
-    await tapAndSettle(tester, find.byKey(AppChoiceSheet.choiceKey(0)));
+    await tapDeed(tester);
     expect(_milk(app).isArchived, isTrue);
     expect(tileOf('Milk'), findsNothing);
 

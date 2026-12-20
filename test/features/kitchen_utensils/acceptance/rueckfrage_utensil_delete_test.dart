@@ -1,7 +1,7 @@
 // D1: "Utensil löschen" asks first.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yamt/core/widgets/app_choice_sheet.dart';
 
+import '../../../helpers/rueckfrage_confirm_dialog_utils.dart';
 import 'acceptance_harness.dart';
 import 'rueckfrage_harness.dart';
 
@@ -17,8 +17,9 @@ Future<Setup> _open(WidgetTester tester) async {
 void expectDeleteQuestion(WidgetTester tester) => expectQuestion(
   tester,
   title: 'Topf 24 cm löschen?',
-  row: 'Utensil löschen',
+  deed: 'Utensil löschen',
   sentence: 'Wir löschen das Utensil.',
+  safe: safeKeep,
 );
 
 void main() {
@@ -34,12 +35,12 @@ void main() {
     expect(find.text('Utensil gelöscht.'), findsNothing);
   });
 
-  testWidgets('D1: tapping the row deletes; "Rückgängig" brings it back '
+  testWidgets('D1: the deed button deletes; "Rückgängig" brings it back '
       'with its photo', (tester) async {
     final setup = await _open(tester);
     await cardMenu(tester, 'Utensil löschen');
 
-    await tester.tap(find.byKey(AppChoiceSheet.choiceKey(0)));
+    await tapDeed(tester);
     await settle(tester, seconds: 1);
 
     expect(await stored(tester, setup), isEmpty);
@@ -55,14 +56,14 @@ void main() {
     expect(find.text(potName), findsOneWidget);
   });
 
-  for (final way in Way.values) {
+  for (final way in QuestionWayOut.values) {
     testWidgets('D1: ${way.name} on the question keeps "Topf 24 cm" '
         'with its photo', (tester) async {
       final setup = await _open(tester);
       await cardMenu(tester, 'Utensil löschen');
       expectDeleteQuestion(tester);
 
-      expect(await leaveBy(tester, way), isTrue);
+      await leaveQuestionBy(tester, way);
 
       expect(find.text('Topf 24 cm löschen?'), findsNothing);
       expect(find.text('Utensil gelöscht.'), findsNothing);

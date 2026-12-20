@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
-import 'package:yamt/core/widgets/app_choice_sheet.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/cookbook_new/data/recipe_assignment_repository.dart';
 import 'package:yamt/features/cookbook_new/presentation/cookbook_page.dart';
@@ -36,6 +35,7 @@ import '../../../helpers/fake_prepared_meal_repository.dart';
 import '../../../helpers/fake_prepared_meal_template_repository.dart';
 import '../../../helpers/fake_recipe_assignment_client.dart';
 import '../../../helpers/fake_signed_in_user.dart';
+import '../../../helpers/rueckfrage_confirm_dialog_utils.dart';
 import '../../../support/prepared_meal_test_data.dart';
 
 final PreparedMeal _recipe =
@@ -105,7 +105,7 @@ Widget _app({
 
 /// Answers the question before removing with its one row.
 Future<void> _confirmRemove(WidgetTester tester) async {
-  await tester.tap(find.byKey(AppChoiceSheet.choiceKey(0)));
+  await tapDeed(tester);
   await tester.pumpAndSettle();
 }
 
@@ -254,7 +254,7 @@ void main() {
     await tester.tap(find.byKey(RecipeHero.removeKey));
     await tester.pumpAndSettle();
     expect(templates.templates, [_recipe], reason: 'asked first');
-    await tester.tap(find.byKey(AppChoiceSheet.choiceKey(0)));
+    await tapDeed(tester);
     await tester.pump();
     // A second tap while the page slides out removes nothing more, and the
     // page keeps its recipe until it is gone.

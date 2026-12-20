@@ -7,7 +7,6 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
-import 'package:yamt/core/widgets/app_choice_sheet.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/cookbook_new/presentation/cookbook_page.dart';
 import 'package:yamt/features/household/application/household_scope_provider.dart';
@@ -36,6 +35,7 @@ import '../../../helpers/fake_cook_run_repository.dart';
 import '../../../helpers/fake_kitchen_utensil_photo_repository.dart';
 import '../../../helpers/fake_vorrat_lists.dart';
 import '../../../helpers/root_navigator_test_utils.dart';
+import '../../../helpers/rueckfrage_confirm_dialog_utils.dart';
 import '../../../support/fake_prepared_meal_image_picker.dart';
 
 class _FakeKitchenUtensilRepository implements KitchenUtensilRepository {
@@ -314,7 +314,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Delete utensil'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(AppChoiceSheet.choiceKey(0)));
+    await tapDeed(tester);
     await tester.pumpAndSettle();
 
     expect(find.text('Pot'), findsNothing);

@@ -2,11 +2,11 @@
 // Schnelleintrag with input asks first, by X and by system back.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yamt/core/widgets/app_choice_sheet.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_quick_entry_controller.dart';
 import 'package:yamt/features/diary/presentation/diary_quick_entry_page.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_quick_entry_label.dart';
 
+import '../../../helpers/rueckfrage_confirm_dialog_utils.dart';
 import 'rueckfrage_harness_b.dart';
 
 /// The two ways to leave the page.
@@ -73,43 +73,48 @@ void main() {
 
         if (value.asks) {
           expect(page, findsOneWidget);
-          expectChoiceSheet(
+          expectQuestion(
+            tester,
             title: 'Schnelleintrag verwerfen?',
-            row: 'Verwerfen',
+            deed: 'Verwerfen',
             sentence: 'Wir speichern den Eintrag nicht.',
+            safe: safeContinue,
           );
         } else {
-          expect(find.byKey(AppChoiceSheet.choiceKey(0)), findsNothing);
+          expect(questionIsOpen(), isFalse, reason: 'no question');
           expect(page, findsNothing);
         }
         expect(log.entries, isEmpty);
       });
     }
 
-    testWidgets('D5: leaving by ${way.name}, then the row "Verwerfen" closes '
-        'the page and saves nothing', (tester) async {
-      final log = await pumpQuickEntryFlow(tester);
-      await _nameAndKcal(tester);
-      await _leave(tester, way);
-      expect(find.byKey(AppChoiceSheet.choiceKey(0)), findsOneWidget);
+    testWidgets(
+      'D5: leaving by ${way.name}, then the deed button "Verwerfen" closes '
+      'the page and saves nothing',
+      (tester) async {
+        final log = await pumpQuickEntryFlow(tester);
+        await _nameAndKcal(tester);
+        await _leave(tester, way);
+        expect(questionIsOpen(), isTrue, reason: 'the confirm dialog is open');
 
-      await tapChoiceRow(tester);
+        await tapDeed(tester);
 
-      expect(page, findsNothing);
-      expect(log.entries, isEmpty);
-    });
+        expect(page, findsNothing);
+        expect(log.entries, isEmpty);
+      },
+    );
 
-    for (final out in SheetWayOut.values) {
-      testWidgets('D5: leaving by ${way.name}, then ${out.label} on the '
+    for (final out in QuestionWayOut.values) {
+      testWidgets('D5: leaving by ${way.name}, then ${out.name} on the '
           'question keeps the page with Kuchen and 100 kcal', (tester) async {
         final log = await pumpQuickEntryFlow(tester);
         await _nameAndKcal(tester);
         await _leave(tester, way);
-        expect(find.byKey(AppChoiceSheet.choiceKey(0)), findsOneWidget);
+        expect(questionIsOpen(), isTrue, reason: 'the confirm dialog is open');
 
-        await leaveSheet(tester, out);
+        await leaveQuestionBy(tester, out);
 
-        expect(find.byKey(AppChoiceSheet.choiceKey(0)), findsNothing);
+        expect(questionIsOpen(), isFalse, reason: 'no question');
         expect(page, findsOneWidget);
         expect(_text(tester, DiaryQuickEntryPage.nameKey), 'Kuchen');
         expect(
@@ -131,7 +136,7 @@ void main() {
     await tester.tap(find.byKey(DiaryQuickEntryPage.confirmKey));
     await settleSheet(tester);
 
-    expect(find.byKey(AppChoiceSheet.choiceKey(0)), findsNothing);
+    expect(questionIsOpen(), isFalse, reason: 'no question');
     expect(page, findsNothing);
     expect(log.entries, hasLength(1));
   });

@@ -5,7 +5,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/widgets/app_choice_sheet.dart';
 import 'package:yamt/core/widgets/app_sheet.dart';
 import 'package:yamt/features/kitchen_utensils/data/kitchen_utensil_store.dart';
 
@@ -85,34 +84,6 @@ Future<bool> leaveBy(WidgetTester tester, Way way) async {
   }
   await settle(tester, seconds: 1);
   return true;
-}
-
-/// Expects the open choice sheet to be the question with [title], one red
-/// row [row], and [sentence] below it.
-void expectQuestion(
-  WidgetTester tester, {
-  required String title,
-  required String row,
-  required String sentence,
-}) {
-  expect(find.text(title), findsOneWidget, reason: 'no question "$title"');
-  final first = find.byKey(AppChoiceSheet.choiceKey(0));
-  expect(first, findsOneWidget);
-  expect(find.byKey(AppChoiceSheet.choiceKey(1)), findsNothing);
-  final label = find.descendant(of: first, matching: find.text(row));
-  expect(label, findsOneWidget, reason: 'no row "$row"');
-  expect(
-    find.descendant(of: first, matching: find.text(sentence)),
-    findsOneWidget,
-    reason: 'no sentence "$sentence"',
-  );
-  final color = tester.widget<Text>(label).style?.color;
-  expect(color, Theme.of(tester.element(first)).colorScheme.error);
-  for (final wrong in ['Abbrechen', 'OK', 'Ja']) {
-    expect(find.text(wrong), findsNothing);
-  }
-  expect(find.byType(AlertDialog), findsNothing);
-  expect(find.byType(Dialog), findsNothing);
 }
 
 /// A red JPEG for the photo-only case.

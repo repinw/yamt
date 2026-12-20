@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/features/diary/presentation/diary_entry_details_page.dart';
 
-import '../../../helpers/rueckfrage_choice_question_utils.dart';
+import '../../../helpers/rueckfrage_confirm_dialog_utils.dart';
 import 'rueckfrage_harness_a.dart';
 
 // Source: D6, RA2 and RA4 in lib/features/diary/CRITERIA.md (Rückfrage vor
@@ -19,8 +19,9 @@ void _expectDiscardQuestion(WidgetTester tester) {
   expectQuestion(
     tester,
     title: 'Änderungen verwerfen?',
-    row: 'Verwerfen',
+    deed: 'Verwerfen',
     sentence: 'Der Eintrag bleibt, wie er war.',
+    safe: safeContinue,
   );
   expect(detailsPageIsOpen(), isTrue, reason: 'the page waits below');
 }
@@ -96,7 +97,7 @@ void main() {
       await tapDetailsClose(tester);
       _expectDiscardQuestion(tester);
 
-      await tapQuestionRow(tester);
+      await tapDeed(tester);
 
       expect(questionIsOpen(), isFalse);
       expect(detailsPageIsOpen(), isFalse);

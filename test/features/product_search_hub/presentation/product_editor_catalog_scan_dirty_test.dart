@@ -17,7 +17,7 @@ import 'package:yamt/features/product_search_hub/presentation/widgets/'
 
 import '../../../helpers/fake_barcode_sources.dart';
 import '../../../helpers/fake_mobile_scanner_platform.dart';
-import '../../../helpers/rueckfrage_choice_question_utils.dart';
+import '../../../helpers/rueckfrage_confirm_dialog_utils.dart';
 import '../acceptance/rueckfrage_harness_editor.dart';
 import '../support/fake_product_search_sources.dart';
 
@@ -118,8 +118,9 @@ void main() {
     expectQuestion(
       tester,
       title: 'Änderungen verwerfen?',
-      row: 'Verwerfen',
+      deed: 'Verwerfen',
       sentence: 'Das Produkt bleibt, wie es war.',
+      safe: safeContinue,
     );
     expect(app.closed, isFalse);
   });
@@ -141,8 +142,9 @@ void main() {
     expectQuestion(
       tester,
       title: 'Produkt verwerfen?',
-      row: 'Verwerfen',
+      deed: 'Verwerfen',
       sentence: 'Wir speichern das Produkt nicht.',
+      safe: safeContinue,
     );
     expect(app.closed, isFalse);
   });

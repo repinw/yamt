@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:yamt/core/data/recovery_key.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
-import 'package:yamt/core/widgets/app_choice_sheet.dart';
 import 'package:yamt/features/household/data/household_key_repository.dart';
 import 'package:yamt/features/household/domain/household_invite.dart';
 import 'package:yamt/features/household/presentation/widgets/'
@@ -26,6 +25,7 @@ import 'package:yamt/features/household/presentation/widgets/'
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../../../helpers/fake_household.dart';
+import '../../../../helpers/rueckfrage_confirm_dialog_utils.dart';
 
 class _MockUser extends Mock implements User;
 
@@ -228,7 +228,7 @@ void main() {
     await tester.tap(find.byKey(HouseholdMembersSection.makeAdminKey));
     await tester.pumpAndSettle();
     expect(find.text('Make Eli admin?'), findsOneWidget);
-    await tester.tap(find.byKey(AppChoiceSheet.choiceKey(0)));
+    await tapDeed(tester);
     await settle(tester);
 
     expect(find.text('Eli is now the admin.'), findsOneWidget);
@@ -254,7 +254,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(HouseholdMembersSection.removeKey));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(AppChoiceSheet.choiceKey(0)));
+    await tapDeed(tester);
     await settle(tester);
 
     expect(find.text('Member removed.'), findsOneWidget);
@@ -275,6 +275,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Who leads the household after you?'), findsOneWidget);
+    expect(
+      questionIsOpen(),
+      isFalse,
+      reason: 'RA6: leaving stays its own dialog, not the confirm dialog',
+    );
     final proposed = tester.widget<RadioGroup<String>>(
       find.byType(RadioGroup<String>),
     );

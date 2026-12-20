@@ -9,7 +9,6 @@ import 'package:yamt/core/preferences/app_preferences.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/utils/date_utils.dart';
-import 'package:yamt/core/widgets/app_choice_sheet.dart';
 import 'package:yamt/features/calories/data/planned_entry_repository.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/domain/calorie_entry_bundle_component.dart';
@@ -42,6 +41,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 import '../../../../helpers/fake_vorrat_lists.dart';
 import '../../../../helpers/look_text_checks.dart' show paragraphOf, plainWords;
 import '../../../../helpers/memory_app_preferences.dart';
+import '../../../../helpers/rueckfrage_confirm_dialog_utils.dart';
 import '../../../calories/support/fake_planned_entry_repository.dart';
 import '../../support/diary_dashboard_test_support.dart';
 
@@ -135,7 +135,7 @@ void main() {
     await tester.tap(find.byKey(DiaryPlanDetailsPage.removeKey));
     await tester.pumpAndSettle();
     expect(repository.plans, [plan], reason: 'nothing goes before the answer');
-    await tester.tap(find.byKey(AppChoiceSheet.choiceKey(0)));
+    await tapDeed(tester);
     await tester.pumpAndSettle();
     expect(repository.plans, isEmpty);
     expect(find.text('Plan deleted'), findsOneWidget);

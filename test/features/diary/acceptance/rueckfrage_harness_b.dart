@@ -12,8 +12,6 @@ import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/device/voice_search_service.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
-import 'package:yamt/core/widgets/app_choice_sheet.dart';
-import 'package:yamt/core/widgets/app_sheet.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_quick_entry_controller.dart';
 import 'package:yamt/features/diary/presentation/diary_quick_eat_flow.dart';
 import 'package:yamt/features/diary/presentation/diary_quick_entry_page.dart';
@@ -27,83 +25,9 @@ import '../../../helpers/fake_voice_search_service.dart';
 import '../../calories/support/fake_calories_repositories.dart';
 import '../support/diary_quick_entry_test_support.dart';
 
-/// The ways out of a choice sheet that must change nothing (C1-C5).
-enum SheetWayOut {
-  /// The X in the header.
-  closeX('X'),
-
-  /// A tap on the scrim above the sheet.
-  scrim('scrim'),
-
-  /// System back.
-  back('back'),
-
-  /// A drag down on the handle.
-  dragDown('drag down');
-
-  new(this.label);
-
-  /// The words in a test name.
-  final String label;
-}
-
 /// Pumps frames until motions are done.
 Future<void> settleSheet(WidgetTester tester) async {
   await tester.pumpAndSettle();
-}
-
-/// Whether a choice sheet is open.
-bool choiceSheetIsOpen() =>
-    find.byKey(AppChoiceSheet.choiceKey(0)).evaluate().isNotEmpty;
-
-/// Expects an open choice sheet with [title], one row [row] with [sentence]
-/// below it, and no other row and no "Abbrechen".
-void expectChoiceSheet({
-  required String title,
-  required String row,
-  required String sentence,
-}) {
-  expect(find.byKey(AppChoiceSheet.choiceKey(0)), findsOneWidget);
-  expect(find.byKey(AppChoiceSheet.choiceKey(1)), findsNothing);
-  expect(find.text(title), findsOneWidget);
-  expect(
-    find.descendant(
-      of: find.byKey(AppChoiceSheet.choiceKey(0)),
-      matching: find.text(row),
-    ),
-    findsOneWidget,
-  );
-  expect(
-    find.descendant(
-      of: find.byKey(AppChoiceSheet.choiceKey(0)),
-      matching: find.text(sentence),
-    ),
-    findsOneWidget,
-  );
-  expect(find.text('Abbrechen'), findsNothing);
-  expect(find.text('OK'), findsNothing);
-  expect(find.text('Ja'), findsNothing);
-}
-
-/// Taps the one row of the open choice sheet.
-Future<void> tapChoiceRow(WidgetTester tester) async {
-  await tester.tap(find.byKey(AppChoiceSheet.choiceKey(0)));
-  await settleSheet(tester);
-}
-
-/// Leaves the open choice sheet the way [way].
-Future<void> leaveSheet(WidgetTester tester, SheetWayOut way) async {
-  switch (way) {
-    case SheetWayOut.closeX:
-      await tester.tap(find.byKey(AppSheet.closeKey));
-    case SheetWayOut.scrim:
-      await tester.tapAt(const Offset(20, 20));
-    case SheetWayOut.back:
-      await tester.binding.handlePopRoute();
-    case SheetWayOut.dragDown:
-      await tester.drag(find.byKey(AppSheet.handleKey), const Offset(0, 900));
-  }
-  await settleSheet(tester);
 }
 
 /// System back, as the Android back button sends it.

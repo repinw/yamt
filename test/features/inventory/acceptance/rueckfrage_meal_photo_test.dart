@@ -7,7 +7,7 @@ import 'package:yamt/features/inventory/presentation/prepared_meal_edit_page.dar
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'prepared_meal_edit_header.dart';
 
-import '../../../helpers/rueckfrage_choice_question_utils.dart';
+import '../../../helpers/rueckfrage_confirm_dialog_utils.dart';
 import 'acceptance_harness.dart' show settle;
 import 'meal_edit_harness.dart';
 import 'rueckfrage_harness.dart';
@@ -78,8 +78,9 @@ void main() {
     expectQuestion(
       tester,
       title: 'Änderungen verwerfen?',
-      row: 'Verwerfen',
+      deed: 'Verwerfen',
       sentence: 'Die Mahlzeit bleibt, wie sie war.',
+      safe: safeContinue,
     );
     expect(find.byType(PreparedMealEditPage), findsOneWidget);
   });

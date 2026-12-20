@@ -3,7 +3,7 @@ import 'package:yamt/core/widgets/app_sheet.dart';
 import 'package:yamt/features/progress/presentation/widgets/'
     'progress_weighing_edit_sheet.dart';
 
-import '../../../helpers/rueckfrage_choice_question_utils.dart';
+import '../../../helpers/rueckfrage_confirm_dialog_utils.dart';
 import 'rueckfrage_harness.dart';
 
 // Source: D2 in lib/features/progress/CRITERIA.md, section "Rückfrage vor
@@ -38,8 +38,9 @@ bool _editSheetOpen(WidgetTester tester) =>
 void _expectQuestion(WidgetTester tester) => expectQuestion(
   tester,
   title: 'Änderungen verwerfen?',
-  row: 'Verwerfen',
+  deed: 'Verwerfen',
   sentence: 'Das Gewicht bleibt, wie es war.',
+  safe: safeContinue,
 );
 
 typedef _Change = Future<void> Function(WidgetTester tester);
@@ -96,7 +97,7 @@ void main() {
     await _leave(tester, _Way.back);
     expect(questionIsOpen(), isTrue, reason: 'the question opened');
 
-    await tapQuestionRow(tester);
+    await tapDeed(tester);
     await tester.pumpAndSettle();
 
     expect(questionIsOpen(), isFalse);
