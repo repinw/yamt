@@ -47,6 +47,33 @@ diary-facing Burn Week and weekly check-in composition.
   that took stock gives it back to the Vorrat. Both use
   `DiaryEntryChangeController`. Bundles (prepared meals and combined foods) show their foods
   instead of the ruler.
+- `presentation/widgets/diary_meal_group/` and
+  `presentation/widgets/diary_meals_section.dart` draw the food list tile in
+  its views (#1015): "Liste" (meal headings and rows) and "Balken" (the
+  default). "Mit Bildern" and "Tabelle" show greyed in the view choice
+  (`diary_entries_view_picker.dart`) and cannot be chosen. In "Balken" all
+  meal times stand in one card; an empty one is a single line, any other has
+  a heading with a macro line, a kcal bar and an image row, which opened is
+  replaced by the rows ("Gegessen", "Geplant", "Alle essen", "Mahlzeit
+  kopieren"). They read
+  `DiaryMealSection.barKcal`, `headingMacros` and `DiaryMealSection.empty`;
+  sizes live in `core/constants/app_meal_view_constants.dart`.
+- `presentation/diary_meal_page.dart` (`DiaryMealPage`, routed at
+  `AppRoutes.homeDiaryMealPath`, a child of the diary route in the home shell)
+  is the page of one meal time of the selected day: macro tiles, eaten and
+  planned entries, the Inventory `EatLabelTable` (only with entries) and the switch "Gegessen |
+  Mit Geplantem" (only with planned entries;
+  `DiaryDayDashboardData.mealNutrition`), the day under the title when it is
+  not today, and a fixed
+  "Hinzufügen" that adds to this meal time and day through the side add menu.
+  It has no bottom bar. It closes the side panel through
+  `HomeShellMenuScope.isMenuOpen` and `closeMenu` of `core`.
+- `presentation/controllers/diary_dashboard_layout_controller.dart` keeps the
+  rule between the view "Balken" and the pace marker: the layout never shows
+  "Balken" while the marker is off, turning the marker off switches the food
+  list to "Liste", and choosing "Balken" or resetting the layout turns the
+  marker on. The marker is on by default (key `diary_pace_marker_v2`; the old
+  `diary_pace_marker_v1` is no longer read).
 - `presentation/widgets/diary_steps_card/diary_steps_card.dart` is the
   tile "Schritte" and shows the steps of the day, with one slot per day of the run week that fills
   day by day. With a steps goal it names the goal and a line fills up to
@@ -274,7 +301,8 @@ Main application adapters and mappers:
   `health_connection_actions.dart`.
 - `features/inventory` for repository-backed quick-eat data, the public
   Inventory presentation flows used to complete inventory and manual-product
-  entries, and the public eat page widgets of the entry details page.
+  entries, and the public eat page widgets of the entry details page and the
+  nutrition table (`EatLabelTable`) of the meal page.
 - `core/widgets` for optional shell chrome when the diary page is embedded.
 
 Keep these dependencies at page, application adapter, or complete-section

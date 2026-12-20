@@ -239,7 +239,9 @@ and feature description docs. This is product-facing; architecture rules stay in
   plans count here even when "Nach Plan" is off. Never on a pause day or a
   day that does not count; Reduce Motion keeps the card still. The tile
   menu's "Einstellungen" opens its menu "Tagesbudget" (#928) with the switch
-  "Soll-Strich" (off by default, saved on the device). While it is on,
+  "Soll-Strich" (on by default, saved on the device; the release that made it
+  the default turned it on once for everyone). A line under the switch says
+  that, off, the food list shows the list instead of the bars. While it is on,
   today's kcal line gets a small triangle with a thin stroke where the day
   should be by now, and each meal heading shows its
   counted kcal against its part of the day's goal ("420 / 500 kcal"); a
@@ -363,6 +365,26 @@ and feature description docs. This is product-facing; architecture rules stay in
   more than one plan has a button in its heading that eats all of them at
   once, with one undo; its snackbar says when not all of them came from
   the Vorrat.
+- Food list views (#1015): "Ansicht" in the food list's tile menu offers
+  "Balken" (the default for everyone) and "Liste" (the meal headings with
+  their rows); "Mit Bildern" and "Tabelle" show greyed and cannot be chosen
+  yet. In "Balken" all meal times stand in one card, set apart by thin lines. A
+  meal time with nothing eaten and nothing planned is a single line: name,
+  arrow and "0 / 677". Any other shows a heading with the name, an arrow and
+  the protein, carbs and fat of the meal, a thick kcal bar (what was eaten,
+  the planned part in the plan colour with "Nach Plan", and "drüber" past the
+  meal's part of the day), and a row of food images. A tap on the image row
+  opens the meal time: the rows take the place of the images, under the
+  words "Gegessen" and "Geplant" (with "Alle essen"), and "Mahlzeit kopieren"
+  ends them; a tap on "Gegessen" closes it again. A tap on the heading or
+  the bar opens the page of the meal time: macro tiles, "Gegessen",
+  "Geplant", the nutrition table, and a fixed button "Hinzufügen" that adds
+  food to this meal time and day through the side add menu. The switch
+  "Gegessen | Mit Geplantem" shows only with planned entries, the table only
+  with entries; on another day than today the date stands under the title.
+  That page has no bottom bar. "Balken" needs the "Soll-Strich": turning the Soll-Strich off switches
+  the food list to "Liste", and choosing "Balken" or "Zurücksetzen" turns it
+  on.
 - Each meal heading has a copy icon. It opens "Als Plan kopieren" with that
   meal ticked; other meals of the day can be ticked too, so a whole day can
   be copied. The two-week calendar picks the days, and the button plans every
