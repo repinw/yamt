@@ -17,11 +17,11 @@ import '../../../helpers/app_font_test_utils.dart';
 import '../../../helpers/look_text_checks.dart';
 import '../../../support/prepared_meal_test_data.dart';
 import 'acceptance_harness.dart' show openMealEatPage, pack, pumpVorrat, settle;
-import 'k57_k58_support.dart';
-import 'k58_when_pill_whole_test.dart' show expectPillWhole;
+import 'k58_k59_support.dart';
+import 'k59_when_pill_whole_test.dart' show expectPillWhole;
 import 'plan_days_support.dart';
 
-// Source: K58 in lib/features/inventory/CRITERIA.md (#1062). Review findings
+// Source: K59 in lib/features/inventory/CRITERIA.md (#1062). Review findings
 // of the wrapped top row: "Planen" goes right-aligned under the pill when it
 // does not fit (decided).
 
@@ -30,7 +30,7 @@ void main() {
   // text size 1.0.
   setUpAll(loadAppFonts);
 
-  testWidgets('K58: the first amount change does not move the content below '
+  testWidgets('K59: the first amount change does not move the content below '
       'the top row (Plan is hidden, its row stays)', (tester) async {
     await openDetailsPage(tester, 2);
     expect(planPart, findsOneWidget, reason: 'Plan shows before a change');
@@ -55,7 +55,7 @@ void main() {
     );
   });
 
-  testWidgets('K58: a pot weight too light hides Plan and the content under '
+  testWidgets('K59: a pot weight too light hides Plan and the content under '
       'the top row keeps its y position (cooked meal page)', (tester) async {
     tester.view.physicalSize = const Size(360, 800);
     tester.view.devicePixelRatio = 1;
@@ -97,7 +97,7 @@ void main() {
     );
   });
 
-  testWidgets('K58: text size 1.0: the first amount change keeps the top row '
+  testWidgets('K59: text size 1.0: the first amount change keeps the top row '
       'one row, no blank band', (tester) async {
     await openDetailsPage(tester, 1, theme: AppTheme.light());
     expect(planPart, findsOneWidget, reason: 'Plan shows before a change');
@@ -121,7 +121,7 @@ void main() {
     );
   });
 
-  testWidgets('K58: the close X lines up with the pill row, not the middle '
+  testWidgets('K59: the close X lines up with the pill row, not the middle '
       'of the two rows', (tester) async {
     await openDetailsPage(tester, 2);
     expect(
@@ -138,7 +138,7 @@ void main() {
   });
 
   for (final width in [411.0, 360.0]) {
-    testWidgets('K58: text size 1.0 on $width dp: "Heute · Mittagessen" and '
+    testWidgets('K59: text size 1.0 on $width dp: "Heute · Mittagessen" and '
         'Plan share one row', (tester) async {
       await openDetailsPage(tester, 1, width: width, theme: AppTheme.light());
 
@@ -153,7 +153,7 @@ void main() {
     });
   }
 
-  testWidgets('K58: English "Dec 15 · Breakfast" never splits between '
+  testWidgets('K59: English "Dec 15 · Breakfast" never splits between '
       '"Dec" and "15"', (tester) async {
     tester.view.physicalSize = const Size(400, 800);
     tester.view.devicePixelRatio = 1;
@@ -183,7 +183,7 @@ void main() {
     );
     await tester.pump();
 
-    // A date never splits (K58). With the date first, greedy line breaking
+    // A date never splits (K59). With the date first, greedy line breaking
     // keeps it whole while it fits a line, so the join itself is checked:
     // the month and the day are not separated by a plain, breakable space.
     final pill = paragraphOf('Dec 15 · Breakfast', within: whenPill);

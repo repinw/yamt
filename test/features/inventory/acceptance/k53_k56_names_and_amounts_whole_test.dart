@@ -96,7 +96,7 @@ RenderParagraph _paragraphOf(WidgetTester tester, Finder text) {
 
 void main() {
   for (final scale in _scales) {
-    testWidgets('K52: a long name in the Vorrat row shows in full, no "…" '
+    testWidgets('K53: a long name in the Vorrat row shows in full, no "…" '
         '(text scale $scale)', (tester) async {
       await _pump(
         tester,
@@ -113,7 +113,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('K53: the kcal "363 kcal/100 g" is never cut, a long brand '
+    testWidgets('K54: the kcal "363 kcal/100 g" is never cut, a long brand '
         'gives way (text scale $scale)', (tester) async {
       await _pump(
         tester,
@@ -146,7 +146,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('K54: a long name on the Vorrat tile shows in full, no "…" '
+    testWidgets('K55: a long name on the Vorrat tile shows in full, no "…" '
         '(text scale $scale)', (tester) async {
       await _pump(
         tester,
@@ -181,7 +181,7 @@ void main() {
       expect(_paragraphOf(tester, name).didExceedMaxLines, isFalse);
     });
 
-    testWidgets('K55: "500 g" in the Verlauf stays together, no break '
+    testWidgets('K56: "500 g" in the Verlauf stays together, no break '
         'between number and unit (text scale $scale)', (tester) async {
       await _pump(
         tester,

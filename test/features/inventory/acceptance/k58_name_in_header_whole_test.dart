@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/look_text_checks.dart';
-import 'k57_k58_support.dart';
+import 'k58_k59_support.dart';
 
-// Source: K57 in lib/features/inventory/CRITERIA.md (#1062).
+// Source: K58 in lib/features/inventory/CRITERIA.md (#1062).
 void expectNameWhole(WidgetTester tester) {
   final name = paragraphOf(k57Name, within: eatHeader);
   expect(name, findsOneWidget, reason: 'the large name stands in the header');
@@ -14,13 +14,13 @@ void expectNameWhole(WidgetTester tester) {
 
 void main() {
   for (final scale in k57Scales) {
-    testWidgets('K57: the name on the diary entry details page shows in '
+    testWidgets('K58: the name on the diary entry details page shows in '
         'full, no "…" (text scale $scale)', (tester) async {
       await openDetailsPage(tester, scale);
       expectNameWhole(tester);
     });
 
-    testWidgets('K57: the name on the eat page "Aus Vorrat essen" shows in '
+    testWidgets('K58: the name on the eat page "Aus Vorrat essen" shows in '
         'full, no "…" (text scale $scale)', (tester) async {
       await openVorratEatPage(tester, scale);
       expectNameWhole(tester);
