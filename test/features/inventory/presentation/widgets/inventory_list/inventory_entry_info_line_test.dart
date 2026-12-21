@@ -77,4 +77,42 @@ void main() {
     expect(rect.right, closeTo(300, 0.5));
     expect(rect.height, lessThan(40));
   });
+
+  testWidgets('with a brand, the end of the line is " · 120 kcal", joined by '
+      'no-break spaces', (tester) async {
+    await _pump(
+      tester,
+      width: 360,
+      scale: 1,
+      ofFull: 'von 800 g',
+      infoEnd: '120 kcal',
+    );
+
+    final texts = tester
+        .widgetList<RichText>(find.byType(RichText))
+        .map((text) => text.text.toPlainText())
+        .toList();
+    expect(texts, contains('\u00A0·\u00A0120\u00A0kcal'));
+    expect(texts, contains('Milsani'));
+  });
+
+  testWidgets('without a brand, only the kcal stand there, with no dot', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      width: 360,
+      scale: 1,
+      ofFull: 'von 800 g',
+      info: '',
+      infoEnd: '120 kcal',
+    );
+
+    final texts = tester
+        .widgetList<RichText>(find.byType(RichText))
+        .map((text) => text.text.toPlainText())
+        .toList();
+    expect(texts, contains('120\u00A0kcal'));
+    expect(texts.where((text) => text.contains('·')), isEmpty);
+  });
 }

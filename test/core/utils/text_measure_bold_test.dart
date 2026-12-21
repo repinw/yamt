@@ -234,4 +234,19 @@ void main() {
       expect(fits, isTrue);
     });
   });
+
+  group('rootTextStyle', () {
+    testWidgets('is the default style, bold only with Bold Text on', (
+      tester,
+    ) async {
+      final regular = await _inContext(tester, body: rootTextStyle);
+      final bold = await _inContext(tester, bold: true, body: rootTextStyle);
+
+      expect(regular.fontWeight, FontWeight.w400);
+      expect(regular.fontSize, 16);
+      expect(bold.fontWeight, FontWeight.bold);
+      expect(bold.fontSize, 16);
+      expect(bold.fontFamily, AppFonts.geist);
+    });
+  });
 }
