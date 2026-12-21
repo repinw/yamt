@@ -80,7 +80,9 @@ void expectLastAboveFade(WidgetTester tester, {String? reason}) {
 /// Scrolls the page of the tab to its very end by dragging it, as a finger
 /// does, until the vertical scrollable with the most to scroll cannot move.
 Future<void> scrollToEnd(WidgetTester tester) async {
-  for (var i = 0; i < 40; i += 1) {
+  // Generous cap: names are shown in full and wrap, so a page at a large
+  // font can be many thousand pixels tall.
+  for (var i = 0; i < 400; i += 1) {
     ScrollPosition? longest;
     for (final state in tester.stateList<ScrollableState>(
       find.byType(Scrollable),
@@ -97,6 +99,7 @@ Future<void> scrollToEnd(WidgetTester tester) async {
     }
     await scrollBy(tester, 300);
   }
+  fail('the end of the page was not reached after 400 drags of 300 px');
 }
 
 /// Scrolls the page under the finger by [delta] pixels, towards the end.
@@ -128,7 +131,12 @@ double lastTextBottom(WidgetTester tester) {
       continue;
     }
     final rect = tester.getRect(finder);
-    if (rect.top >= height || rect.height == 0 || rect.height > 300) {
+    // Boxes taller than 300 px are page-wide backgrounds; a text or an icon
+    // is always an element of the page, however tall its wrapped name is.
+    final isContent = text.widget is Text || text.widget is Icon;
+    if (rect.top >= height ||
+        rect.height == 0 ||
+        (!isContent && rect.height > 300)) {
       continue;
     }
     if (rect.bottom > bottom) {
