@@ -666,7 +666,8 @@ Source: issue #1002; user decision 2026-11-19.
 Given: a day with entries only at "Mittagessen" and "Abendessen".
 When: I look at the diary for that day.
 Then: no header shows for the meal times without entries, e.g. no "Frühstück".
-Changed 2026-12-19: this holds for the view "Liste" of "Essensliste" only; the view "Balken" shows every meal time, also an empty one (M6). Whether "Liste" follows is open (M-Q2); until then R9 stays for "Liste". Source: User 2026-12-16 ("es sollen alle standardmäßig anzeigt werden, auch wenn da noch nichts ist"); #1015 step 2.
+Changed 2026-12-19: this holds for the view "Liste" of "Essensliste" only; the view "Balken" shows every meal time, also an empty one (M6). Source: User 2026-12-16 ("es sollen alle standardmäßig anzeigt werden, auch wenn da noch nichts ist"); #1015 step 2.
+Changed 2026-12-22: R9 stays for "Liste" (M-Q2 answered: "ja, lass die liste so", User 2026-12-22).
 
 ### Schritte
 
@@ -1940,7 +1941,7 @@ Given: edit mode is on.
 | Tile                             | Its outline and, when selected, its frame … |
 | -------------------------------- | ------------------------------------------- |
 | Essensliste, view "Liste", with entries | lie outside its kcal numbers and units |
-| Essensliste, view "Balken", with entries | lie outside its macro lines, bar numbers, images and arrows |
+| Essensliste, view "Balken", with entries | lie on the box of its card (M53), outside its macro lines, bar numbers, images and arrows |
 | any other tile, any view and size | lie outside its text, numbers and symbols  |
 | a tile without background (D31)  | lie outside its content                     |
 Not: the outline or frame drawn over a letter, a number, a unit or a symbol of the tile, or cutting it.
@@ -2167,7 +2168,7 @@ And: after "Fertig" and after a restart of the app the week tile is still withou
 | Schritte                           | yes                           | on      |
 | Gewicht, Kalorien, Nährwerte, …    | yes                           | on      |
 | Tagesbudget                        | yes; the gold card keeps its gold without background | on |
-| Essensliste                        | no (it has no background)     | –       |
+| Essensliste                        | no (in "Liste" it has no background; in "Balken" its card always shows, M53) | –       |
 Every tile keeps its own switch; in a layout saved before this feature every tile has its background.
 Stacks: given a stack "Schritte" + "Wochenzielbalance", "Wochenzielbalance" in front and selected.
 When: I switch its "Hintergrund" off.
@@ -2177,10 +2178,12 @@ Gold card: when "Tagesbudget" reaches its goal and turns into the gold card (hol
 Edit mode: a tile without background still has the thin outline of D10, and when selected the frame, so I can find, tap and hold it. The outline never covers or cuts content (D34):
 | Tile                                                        | Edit-mode outline                       |
 | ----------------------------------------------------------- | --------------------------------------- |
-| content runs to its edge (background off, or "Essensliste") | drawn a little outside the tile's box   |
+| content runs to its edge (background off, or "Essensliste" in "Liste") | drawn a little outside the tile's box   |
+| "Essensliste" in "Balken" (its card, M53)                   | on the tile's box, as for a tile with a card |
 | any other tile                                              | on the tile's box                       |
 The selection frame always stays outside the outline.
 Changed 2026-12-16: before, outline and frame kept the tile's box also when the content ran to its edges, which went against D34. Source: Session decision 2026-12-16 to settle D31 against D34, not yet confirmed by the user.
+Changed 2026-12-22: "Essensliste" in "Balken" now stands in a card (M53), so its outline lies on the tile's box; only "Essensliste" in "Liste" runs to its edge. It still has no switch "Hintergrund". Source: User 2026-12-22, mock E ("e gefällt mir."); Session decision 2026-12-22, not yet confirmed by the user.
 A tile with nothing to show (D27) in edit mode shows its symbol and name without background when its switch is off.
 When: I tap "Zurücksetzen" (D7).
 Then: every tile has its background again.
@@ -2236,7 +2239,7 @@ Open questions for the user (#1061):
 D37 (Look): the tile edit bar is opaque like the home bar: the whole box of the bar (beside the card and below it down to the screen edge) is filled with the page's paper colour so no tile shows beside or below it, and above the bar the page fades softly over the same height as above the home bar (home K20 and K21 apply to the edit bar too). Source: proposal 2026-12-17 by the orchestrator, user may object; follows the user's choice of 2026-12-17 for the home bar ("deckend lassen wie jetzt").
 
 D38 (Look): in edit mode the content of an edge-to-edge tile (a tile whose content runs to its edge: "Essensliste", or a tile with "Hintergrund" off, D31) keeps a clear gap to the inner edge of its outline on the left and on the right: at least 8 dp, so no letter, number, unit or image touches or looks cut by it; the outline stays fully on screen (the page margin is about 16 dp); the same holds for the thicker selection outline of a selected tile and for a stack of such tiles; a tile with a card keeps its outline as it is. This sharpens the row "drawn a little outside the tile's box" of D31 and D34. Source: User 2026-12-19, phone finding ("hä, die zahlen ragen doch drüber?", then "es ist kosmetisch, also direkt beheben"); the 8 dp are a proposal 2026-12-19, user may object.
-Changed 2026-12-19: this holds in every view of "Essensliste", the view "Balken" included (M25). Source: #1015 step 2.
+Changed 2026-12-22: "Essensliste" is an edge-to-edge tile only in the view "Liste"; in "Balken" it has a card (M53) and keeps its outline like a tile with a card (M25). This replaces the line of 2026-12-19 that said D38 holds in every view of "Essensliste". Source: User 2026-12-22, mock E; Session decision 2026-12-22, not yet confirmed by the user.
 
 K52 (Look): The button on the weight card that asks for today's weight reads "Jetzt eintragen" (not "JETZT TRACKEN"). Source: proposal 2026-12-17 (pattern "Gewicht eintragen"), user may object.
 K53 (Look): The budget card names the carbs "Kohlenh." (the short form stays; the same label shows in the settings colour strip and preview). Source: proposal 2026-12-17; changed by User 2026-12-19, "ja lass die abkürzung".
@@ -2710,6 +2713,10 @@ Not in this step (no criteria here): a section "Geplant" outside the meal
 times; moving entries into another meal time (#1083); a tappable week strip;
 category images in place of letters; the personalisation menu (#1082); the
 views "Mit Bildern" and "Tabelle" beyond being shown greyed out (M2).
+Also not in this step: macro lines (E | K | F) that grow with the system text
+size (phone finding F24, 2026-12-22); L3 stays, so the macro line does not
+grow above text size 1.0 (Session decision 2026-12-22, not yet confirmed by
+the user).
 
 Sources used below:
 
@@ -2811,12 +2818,9 @@ Given: view "Balken"; a day with entries only at "Mittagessen" and "Abendessen";
 Then: the food list shows the meal blocks "Frühstück", "Mittagessen", "Abendessen" and "Snack", in the order of the day.
 Given: a day without any entry.
 Then: all four meal blocks still show.
-Whether the view "Liste" also shows empty meal times is open (M-Q2); until then "Liste" keeps R9.
-Given: "Frühstück" has no eaten and no planned entry.
-Then: its meal block shows only the heading and the bar (empty bar); there is no image row, no down arrow and nothing to open in place.
-When: I tap its heading or its bar.
-Then: the meal page of "Frühstück" opens (M14, M20).
-Source of this part: Prototype, seen 2026-12-16, accepted 2026-12-19 ("ja fang an zu bauen"). Changed 2026-12-19: M-Q3 closed.
+The view "Liste" keeps leaving out empty meal times (R9). Source: User 2026-12-22 ("ja, lass die liste so"; answers M-Q2).
+How an empty meal time looks in "Balken": M54.
+Changed 2026-12-22: before, an empty meal time showed its heading and an empty bar (M-Q3, 2026-12-19); now it is one line (M54). M-Q2 answered. Source: User 2026-12-22, mock E ("e gefällt mir."); User 2026-12-22 ("ja, lass die liste so").
 
 #### M7 – A meal block: heading with arrow and macros, bar, image row
 Source: User 2026-12-16 ("mach noch pfeile neben die namen der tageszeit damit man weiß dass man sie aufmachen kann"; "die makros bis ende vom balken nur"); Prototype, seen; mock "Planen a".
@@ -2830,6 +2834,9 @@ Then: its meal block shows, from top to bottom:
 And: the right end of the macro line stands at the same horizontal position as the right end of the bar, whatever the length of the name.
 Not: a "+" in or beside the meal block (M9).
 And (Proposal 2026-12-19, user may object): the macro line has the look of the entries' macro line: grey letters E, K, F (P, C, F in English), whole numbers in the macro colours (L1, L2, L13).
+And: K61 holds in "Balken" too: the meal name shows in full, over as many lines as it needs, with no "…" (Source: K61, User 2026-12-17).
+All meal blocks stand together in one card (M53). A meal time with nothing eaten and nothing planned is one line (M54). Opened, the rows replace the image row (M56).
+Changed 2026-12-22: the card, the one-line empty meal time and the opened layout. Source: User 2026-12-22, mock E ("e gefällt mir.").
 Phone only: size and shade of the arrows.
 
 #### M8 – The macro line of a meal follows "Nach Plan"
@@ -2902,6 +2909,7 @@ Given: "Snack" with 3 entries.
 Then: all 3 images show and no "+N".
 Not: a fixed limit on the number of images; an image cut off at the arrow or by "+N".
 And (Proposal 2026-12-19, user may object): the image row holds one image per row of the view "Liste": a merged row (L5) or a several-food entry (L10) is one image, and N counts such rows.
+How the images stand and in which order: M55.
 
 #### M13 – Planned entries show in the image row with a dashed frame
 Source: User 2026-12-16 ("die symbole von geplanten items sollen auch in der liste auftauchen"); the dashed frame: Session decision 2026-12-19, not yet confirmed by the user; Prototype, seen.
@@ -2930,25 +2938,23 @@ Given: view "Balken", edit mode off, "Mittagessen" closed with 3 entries.
 | ------------------------------------------ | ------------------------------------------------------------------------ |
 | the heading (name, arrow, macro line)      | the meal page of "Mittagessen" opens (M20)                               |
 | the bar                                    | the meal page of "Mittagessen" opens                                     |
-| the image row (an image, "+N", the arrow)  | the 3 entries show under the image row, in place; no page or sheet opens |
-| the image row again                        | the entries are hidden again                                             |
-And: the arrow at the right end of the image row points down while closed and up while open; the arrow after the name keeps pointing right.
+| the image row (an image, "+N", the arrow)  | the 3 entries show in place of the image row (M56); no page or sheet opens |
+| the line "Gegessen" (or "Geplant") with the up arrow (M56) | the entries are hidden and the image row is back           |
+And: the arrow at the right end of the image row points down; once open, the up arrow stands at the right end of the first line of the opened rows (M56); the arrow after the name keeps pointing right.
+Changed 2026-12-22: before, the entries showed under the image row and a second tap on the image row closed them. Source: User 2026-12-22, mock E ("e gefällt mir.").
 And (Proposal 2026-12-19, user may object; in the prototype "Mittagessen" and "Snack" were open at once, log of 2026-12-16): opening one meal time does not close another; several can be open at once.
 In edit mode a tap on any of these parts only selects the tile (D13).
 
 #### M15 – Open, the image row is pale and the arrow stays fully visible
-Source: User 2026-12-16 ("mach mal das 1. blass machen rein"); about 35 %: Prototype, seen.
-Given: view "Balken", "Mittagessen" open.
-Then: the images and "+N" of its image row are pale (about 35 % opacity); the up arrow at its end is fully visible, not pale.
-When: I close it again.
-Then: the images are fully visible again.
-Phone only: whether the pale row looks right.
+Retired 2026-12-22: opened, the rows replace the image row, so there is no pale image row any more (M56). Source: User 2026-12-22, mock E ("e gefällt mir.").
 
 #### M16 – The opened entries behave like the rows of the view "Liste"
 Source: Session decision 2026-12-19, not yet confirmed by the user (End state 2026-12-19, 2.15).
 Given: view "Balken", "Abendessen" open, with an eaten entry, a merged row, a several-food entry and a planned entry.
-Then: the opened rows look and behave like the rows of "Abendessen" in the view "Liste": macro line (L1–L4, L9), badge and arrow (L5, L10, L11), a tap opens a merged row (L7), planned rows with dashed frame and check button (L16, L17); a tap and a swipe on a row do what they do in "Liste".
-And: the actions the view "Liste" offers for the meal time (copying it; eating all its planned entries) are reachable on the opened meal time. Their exact place is the builder's choice (Proposal 2026-12-19, user may object; shown in the phone test).
+Then: the opened rows look and behave like the rows of "Abendessen" in the view "Liste": macro line (L1–L4, L9), badge and arrow (L5, L10, L11), a tap opens a merged row (L7), planned rows with their check button (L16); a tap and a swipe on a row do what they do in "Liste". Removing an entry or a plan from there asks first as in D1 and D2 of the section "Rückfrage vor Datenverlust (Issue: #1091)"; the same holds for the rows on the meal page (M20).
+And: planned rows opened in "Balken" have no dashed frame (M57); the view "Liste" keeps it (L17).
+And: the actions of the meal time (copying it; eating all its planned entries) stand where M56 puts them, with words.
+Changed 2026-12-22: before, planned rows kept their dashed frame and the place of the actions was the builder's choice. Source: User 2026-12-22, mock E ("e gefällt mir."); F5.
 
 #### M17 – Opening scrolls the whole meal time into view
 Source: User 2026-12-16 ("kannst du es so machen, dass wenn man die icons drückt, dass die tageszeit perfekt in den bildschirm passt? also auch nach oben scrollen? aber ganz entspannte animation"; "das scrollen gefällt mir").
@@ -2962,6 +2968,7 @@ Given: view "Balken"; I tap the image row of a meal time so it opens.
 And: the same holds for the last meal time ("Snack"), also when the diary already stands at its end before the tap; its entries do not stay behind the bottom bar.
 And: the heading never ends up hidden behind what stands fixed at the top.
 And (Prototype, seen): the scroll is soft and takes about half a second; it does not jump.
+"Last entry" in this criterion, M18 and M49 means the last line of the opened meal time, which can be "Mahlzeit kopieren" (M56). Source: Session decision 2026-12-22, not yet confirmed by the user.
 Phone only: whether the scroll feels calm ("ganz entspannte animation").
 
 #### M18 – One entry row of free room above the bottom bar
@@ -2970,14 +2977,15 @@ Given: view "Balken", "Essensliste" is the last tile, the diary scrolled to its 
 | Last meal time | Free room between it and the bottom bar                                          |
 | -------------- | -------------------------------------------------------------------------------- |
 | open           | below its last entry: the room every home page keeps above the bottom bar, plus the height of one entry row |
-| closed         | below its image row: the same (Proposal 2026-12-19, user may object)             |
+| closed         | below its last line (its image row, or the one line of an empty meal time, M54): the same (Proposal 2026-12-19, user may object) |
 Not: a fixed bar height of its own; the room follows the measured bottom bar as on every home page.
 
 #### M19 – More air above the food list than between other tiles
 Source: User 2026-12-16 ("ich brauche etwas platz oben von den kacheln damit man direkt sehen kann "aha hier geht die essensliste los""); amount (24 dp more in the prototype) and place: Session decision 2026-12-19, not yet confirmed by the user.
 Given: view "Balken"; layout "Tagesbudget", "Schritte", "Essensliste".
-Then: the gap between "Schritte" and the first meal block of "Essensliste" is larger than the gap between "Tagesbudget" and "Schritte".
-In the view "Liste" the gap stays as it is today (Session decision 2026-12-19, not yet confirmed by the user: "Liste" stays unchanged until M-Q2 is answered).
+Then: the gap between "Schritte" and the card of "Essensliste" (M53) is larger than the gap between "Tagesbudget" and "Schritte".
+In the view "Liste" the gap stays as it is today (User 2026-12-22, "ja, lass die liste so"; M-Q2 answered).
+Changed 2026-12-22: "first meal block" became "the card" (M53); the "Liste" line no longer waits for M-Q2.
 Phone only: whether the start of the food list is seen at a glance ("clearly more air").
 
 **Group: the meal page**
@@ -2989,12 +2997,12 @@ When: I tap the heading of "Mittagessen" (M14).
 Then: a page opens that shows, from top to bottom:
 | Part                       | Shows                                                          |
 | -------------------------- | -------------------------------------------------------------- |
-| title                      | "Mittagessen"                                                  |
+| title                      | "Mittagessen"; on any day but today the day under it (M61)    |
 | kcal line and thin bar     | eaten kcal, target, "+N geplant" and the bar (M41)             |
 | three macro tiles          | Eiweiß, Kohlenh. and Fett of this meal time (M23, M42)         |
 | "Gegessen"                 | "Putenbrust", "Reis, gekocht"                                  |
 | "Geplant"                  | "Skyr"                                                         |
-| switch and nutrition table | "Gegessen \| Mit Geplantem" and the nutrition table (M21, M22) |
+| switch and nutrition table | "Gegessen \| Mit Geplantem" and the nutrition table (M21, M22); when they show: M63 |
 | at the bottom, fixed       | the button "Hinzufügen" (M24)                                  |
 And (Proposal 2026-12-19, user may object): the entries on the page look and behave like the rows of the view "Liste" (as M16).
 And (Proposal 2026-12-19, user may object): a meal time without planned entries shows no heading "Geplant"; one without eaten entries no heading "Gegessen". A meal time with neither shows "Noch nichts eingetragen" in their place (M46).
@@ -3005,9 +3013,12 @@ And (Proposal 2026-12-19, user may object): the back arrow and the phone's back 
 Source: User 2026-12-16 ("es gibt bereits eine nährwerttabelle die für die ganze app gillt").
 Given: the meal page of "Mittagessen" is open.
 Then: its nutrition table is the same table, in the same look and with the same rows, that the eat page of a Vorrat item shows; there is no second kind of nutrition table.
+One exception on this page: the head of the table carries no second text "Mit Geplantem" or "Gegessen", because the switch above it says it (M63).
+Changed 2026-12-22: the exception. Source: F13; Session decision 2026-12-22, not yet confirmed by the user.
 
 #### M22 – The switch starts as "Nach Plan" stands in the diary
 Source: User 2026-12-16 ("in der tageszeit info soll das vorausgewählt sein, was im tagebuch ausgewählt ist was plan angeht. hat der nutzer "mit plan" getoggelt dann geht die neue tagsansicht auf mit "mit geplantem" in nährwerttabelle").
+Holds for a meal time with eaten and planned entries; without planned entries there is no switch and the table counts what was eaten, and with only planned entries the switch starts on "Mit Geplantem" (M63). Changed 2026-12-22, source F25; Session decision 2026-12-22, not yet confirmed by the user.
 | "Nach Plan" in the diary (B12) | The switch on the meal page starts on | The table counts          |
 | ------------------------------ | ------------------------------------- | ------------------------- |
 | on                             | "Mit Geplantem"                       | eaten and planned entries |
@@ -3040,12 +3051,13 @@ And (Proposal 2026-12-19, user may object): afterwards the meal page of "Frühst
 
 **Group: the tile in edit mode**
 
-#### M25 – In edit mode the view "Balken" is dimmed and outlined like "Liste"
+#### M25 – In edit mode the view "Balken" is dimmed like every tile and outlined like a tile with a card
 Source: D11, D34, D38 (they hold for every view of a tile).
 Changes D11, D34, D38.
 Given: edit mode, view "Balken".
 Then: while another tile's menu is open, "Essensliste" is dimmed to the same degree as the other tiles over its whole visible height, headings, bars, numbers and images included (D11).
-And: its outline and frame lie outside its macro lines, bar numbers, images and arrows, with the gap of D38 (D34).
+And: its outline and frame lie on the box of its card (M53), like those of a tile with a card; they cover none of its macro lines, bar numbers, images and arrows (D34).
+Changed 2026-12-22: before, the outline lay outside the content with the gap of D38, because the content ran to the tile's edge; in "Balken" the content now stands in a card. Source: User 2026-12-22, mock E; Session decision 2026-12-22, not yet confirmed by the user.
 
 #### M26 – "Zurücksetzen" brings back the view a new install shows
 Source: Proposal 2026-12-19, user may object (D7 goes back to the default layout; a new install shows "Balken", M3).
@@ -3053,12 +3065,14 @@ Changes D7.
 Given: edit mode, "Essensliste" in the view "Liste".
 When: I tap "Zurücksetzen".
 Then: "Essensliste" shows the view a new install shows: "Balken".
+The question before "Zurücksetzen": D3 of the section "Rückfrage vor Datenverlust (Issue: #1091)"; this criterion describes what happens after the deed button.
 And (Session decision 2026-12-19, not yet confirmed by the user): "Soll-Strich" is on afterwards too, also when it was off (M36).
 
 #### M27 – The hint about open plans stays in the food list
 Source: Proposal 2026-12-19, user may object (D1: the hint about open plans belongs to "Essensliste"; no source moves or removes it).
 Given: there are open plans of earlier days.
 Then: the hint about open plans shows in "Essensliste" in the view "Balken" at the same place as in the view "Liste".
+And: in "Balken" it stands above the card of the meal times (M53), not inside it. Changed 2026-12-22; Session decision 2026-12-22, not yet confirmed by the user.
 
 **Group: after the review (2026-12-19)**
 
@@ -3108,7 +3122,8 @@ Not: a sum shown as exact when one entry lacks the value.
 Given: view "Balken"; system text size at the largest the app allows; a meal time "1.208 / 274" with a planned part "+200".
 Then: the number in the bar and "+N" show in full, not cut off and not running out of the bar; the bar grows in height or the text shrinks to fit (builder's choice).
 And: M11 still holds: the number crosses no border; "+N" is left out rather than cut (M10).
-And (Review 2026-12-20, session decision, user may object): on the meal page at the same text size, the kcal line of M41 (big number, "/ target kcal", "+N geplant") and the switch of M43 show without overflow or cut text. The line may wrap, or "+N geplant" may move to its own line; a switch label may shorten with "…" or wrap. The switch stays at least 48 dp high.
+And (Review 2026-12-20, session decision, user may object): on the meal page at the same text size, the kcal line of M41 (big number, "/ target kcal", "+N geplant") and the switch of M43 show without overflow or cut text. The line may wrap, or "+N geplant" may move to its own line. The switch labels follow M62 (both fully visible, nothing cut, no "…"). The switch stays at least 48 dp high.
+Changed 2026-12-22: before, a switch label could shorten with "…". Source: F23; Session decision 2026-12-22, not yet confirmed by the user.
 Phone only: whether it still reads well.
 
 #### M33 – Screen reader: macro tiles and the view choice
@@ -3198,6 +3213,7 @@ And: the big number shows eaten kcal only, also with the switch on "Mit Geplante
 | 900 eaten, target 730                      | "900" in the "drüber" colour, "/ 730 kcal" | as above |
 | no target (pause day, share 0 %, M40), 400 eaten | "400" "kcal"                  | as above         |
 With no target the thin bar has no filled part, as in M40.
+The big number, "/ … kcal" and "+N geplant" stand on one baseline (M58).
 Phone only, in part: size and weight of the big number, how thin the bar looks.
 
 #### M42 – A macro tile: value on top, the macro's word below
@@ -3216,6 +3232,7 @@ Phone only, in part: size and weight.
 Given: the meal page.
 Then: "Gegessen | Mit Geplantem" is one segmented control with two segments, standing right-aligned above the nutrition table; the chosen segment is marked.
 Not: two separate chips.
+When it shows: M63. Its labels: M62.
 
 #### M44 – "Alle essen" is a text button in the "Geplant" heading
 Given: the meal page with two planned entries that can be eaten.
@@ -3223,6 +3240,7 @@ Then: the heading "Geplant" carries a text button with the words "Alle essen".
 Given: one planned entry.
 Then: no "Alle essen" (one plan is ticked off on its own row).
 Not: an icon without words.
+And: "Alle essen" ends at the right edge of the content, as everything else on the page (M59). The same rule holds for "Alle essen" in the opened meal time in "Balken" (M56).
 
 #### M45 – The fixed button reads "Hinzufügen" with a plus before it
 Given: the meal page.
@@ -3231,7 +3249,8 @@ Then: the fixed button at the bottom (M24) shows a plus icon followed by the wor
 #### M46 – An empty meal time says "Noch nichts eingetragen"
 Given: the meal page of "Frühstück" with no eaten and no planned entry.
 Then: in place of "Gegessen" and "Geplant" stands the muted text "Noch nichts eingetragen".
-The kcal line (M41), the tiles and the table still show, with 0.
+The kcal line (M41) and the tiles still show, with 0; the switch and the nutrition table do not (M63).
+Changed 2026-12-22: before, the table showed too, full of zeros. Source: F15; Session decision 2026-12-22, not yet confirmed by the user.
 
 #### M47 – "Gegessen" and "Geplant" are bold, with air below "Gegessen"
 Given: the meal page with eaten and planned entries.
@@ -3263,7 +3282,7 @@ Given: view "Balken".
 | ----------------------------- | -------------------------------------------------------------------------- |
 | 300 of 730 eaten              | the eaten part ends round on its right                                     |
 | 5 of 730 eaten                | the eaten part is still seen as a small pill (a minimum width), not a hairline |
-| 300 eaten, 200 planned, "Nach Plan" on | eaten and planned parts stand apart by a thin gap through which the page shows |
+| 300 eaten, 200 planned, "Nach Plan" on | eaten and planned parts stand apart by a thin gap through which the background behind the bar (the card, M53) shows |
 | 900 of 730 eaten              | eaten and "drüber" parts stand apart by a thin gap                         |
 M11 still holds: the number never stands over a gap or border.
 And (Review 2026-12-20, session decision, user may object): the minimum width of a tiny eaten part does not push the other parts. The planned and "drüber" parts still end where their kcal end, and no part runs past the end of the bar. Example: target 730, 5 eaten, 725 planned, "Nach Plan" on → the planned part ends at the bar's end.
@@ -3277,12 +3296,164 @@ Then: the meal name ("Mittagessen") is set heavier than the macro line beside it
 Given: the view choice of "Essensliste" (M1, M2), "Balken" chosen.
 Then: the name "Balken" under its preview is bolder than the other view names; "Liste", "Mit Bildern" and "Tabelle" are not. The weight comes from the app's heading style (see M47).
 
+**Group: second round, a calmer "Balken" (2026-12-22)**
+
+Sources used below:
+- **User 2026-12-22** = the user in the phone test, step 18: „aber wenn du dir den bildschirm anschaust wirkt es zusammengewürfelt. es wirkt unruhig und das gehirn muss verstehen was zu was gehört“; „zeig mir mocks“; on mock B „kombiniere b und c“; on mock E „e gefällt mir.“
+- **Mock E** = canvas RaPuzXBHTUYmi7vRCRfzPB, artboards "E · B und C zusammen" (closed) and "E · aufgeklappt" (opened), chosen by the user 2026-12-22.
+- **F1–F26** = the findings of the phone test 2026-12-21/22 in the session notes "tagebuch-1015-ansichten-handytest-funde.md".
+- **Session decision 2026-12-22, not yet confirmed by the user** = what the session decided where the user's words and mock E do not say it.
+
+#### M53 – All meal times stand in one card
+Source: User 2026-12-22; mock E; card colour, radius and padding: Session decision 2026-12-22, not yet confirmed by the user.
+Given: view "Balken", a day with "Frühstück" empty and "Mittagessen", "Abendessen" with entries.
+Then: all meal times stand together in one card, with the card colour, corner radius and side padding of the budget card ("Tagesbudget").
+And: a thin line separates each meal time from the next; no line above the first and none below the last.
+And: the hint about open plans (M27) stands above the card, not inside it (Session decision 2026-12-22, not yet confirmed by the user).
+And: heading, macro line, thick bar with its number, arrows and tap areas stay as in M7, M8, M10, M11, M14, M50 and M51.
+Not: meal blocks standing loose on the page; a card per meal time.
+Phone only, in part: whether the list now reads calm ("was zu was gehört").
+
+#### M54 – An empty meal time is one line
+Source: User 2026-12-22; mock E; 48 dp and the line without a target: Session decision 2026-12-22, not yet confirmed by the user.
+Changes M6 (the empty meal time) and M-Q3.
+Given: view "Balken"; "Frühstück" with no eaten and no planned entry, target 677 kcal.
+Then: "Frühstück" is one line: the name, the arrow pointing right, and on the right "0 / 677".
+Not: a bar, an image row or a down arrow.
+And: the line is at least 48 dp high.
+When: I tap anywhere on the line.
+Then: the meal page of "Frühstück" opens (M20).
+| Meal time                                  | Shows                                        |
+| ------------------------------------------ | -------------------------------------------- |
+| nothing eaten, nothing planned, target 677 | one line, "0 / 677" on the right             |
+| nothing eaten, nothing planned, no target (pause day, share 0 %) | one line, "0" on the right, no "/ …" (as M40) |
+| nothing eaten, 2 planned                   | not empty: heading, bar and image row (M7)   |
+| 1 eaten                                    | not empty: heading, bar and image row (M7)   |
+
+#### M55 – Images stand side by side, in the order of the rows
+Source: F1, F4, F22; mock E; Session decision 2026-12-22, not yet confirmed by the user.
+Given: view "Balken", "Mittagessen" with the rows "Pfanni Kartoffeln" (no picture), "Frische Eier", "Sonnenblumenöl", in this order when opened.
+Then: the image row shows "P", then the picture of "Frische Eier", then the picture of "Sonnenblumenöl", from left to right, each whole; no image covers another, also a letter in place of a picture.
+And: the order is the order of the rows when the meal time is opened (M56).
+"+N" when they do not all fit: M12.
+Not: images overlapping; the reverse order.
+
+#### M56 – Opened, the rows replace the image row
+Source: User 2026-12-22; mock E ("E · aufgeklappt"); F5; the conditions and the line with only plans: Session decision 2026-12-22, not yet confirmed by the user.
+Changes M14, M15 (retired) and M16.
+Given: view "Balken", "Mittagessen" with 3 eaten and 3 planned entries, closed.
+When: I tap its image row.
+Then: the image row is gone, and in its place stand, from top to bottom:
+| Line                     | Shows                                                                 |
+| ------------------------ | --------------------------------------------------------------------- |
+| "Gegessen"               | the word, and at its right end the up arrow                           |
+| eaten rows               | the 3 eaten rows (M16)                                                 |
+| "Geplant"                | the word, and at its right end the text button "Alle essen"           |
+| planned rows             | the 3 planned rows (M16, M57)                                          |
+| "Mahlzeit kopieren"      | the copy icon followed by the words "Mahlzeit kopieren"                |
+When: I tap the line "Gegessen".
+Then: the rows are hidden and the image row is back.
+Given: "Abendessen" with only planned entries, opened.
+Then: the first line is "Geplant" with "Alle essen" and the up arrow at its right end; a tap on that line (outside "Alle essen") closes it.
+Given: "Frühstück" with only eaten entries, opened.
+Then: "Gegessen" with the up arrow, the eaten rows, "Mahlzeit kopieren"; no line "Geplant" and no "Alle essen".
+And: "Alle essen" and "Mahlzeit kopieren" each show under the same conditions as in the view "Liste" today; "Alle essen" acts only on the button, not on the whole line.
+And: "Mahlzeit kopieren" does the same as the copy icon in the view "Liste": it copies the meal time's eaten and planned entries (Session decision 2026-12-22, not yet confirmed by the user).
+Not: a row of two icons without words (F5).
+Phone only, in part: whether the opened meal time reads calm.
+
+#### M57 – Opened in "Balken", planned rows have no dashed frame
+Source: Mock E; Session decision 2026-12-22, not yet confirmed by the user.
+Given: view "Balken", "Mittagessen" opened, with the planned entry "Speisequark Magerstufe".
+Then: its row has no dashed frame; it stays pale, with its check button, under "Geplant" (M56).
+And: the dashed frame of planned images in the image row stays (M13, M48).
+And: in the view "Liste" and on the meal page the planned rows keep their look (L16, L17).
+
+#### M58 – The meal page's kcal line stands on one baseline
+Source: F7; Session decision 2026-12-22, not yet confirmed by the user.
+Given: the meal page of "Mittagessen", 549 eaten, target 788, 473 planned.
+Then: "549", "/ 788 kcal" and "+473 geplant" stand on one text baseline.
+Not: the big number standing higher than the small texts.
+
+#### M59 – "Alle essen" ends at the content's right edge
+Source: F9; Session decision 2026-12-22, not yet confirmed by the user.
+Given: the meal page with two planned entries; and view "Balken" with a meal time opened that has two planned entries.
+Then: the right end of the text "Alle essen" lines up with the right end of the other content (the kcal of the rows, the switch).
+Not: "Alle essen" ending about 11 dp short of the edge.
+
+#### M60 – The meal page fades out softly above "Hinzufügen"
+Source: F10; Session decision 2026-12-22, not yet confirmed by the user.
+Given: the meal page, scrolled so that content stands behind the fixed button.
+Then: the content fades out softly above "Hinzufügen", over the same height as the diary fades above the bottom bar (home K20, K21).
+Not: a hard edge that cuts the content.
+Phone only, in part: how soft the fade looks.
+
+#### M61 – On another day the meal page names the day
+Source: F11; Session decision 2026-12-22, not yet confirmed by the user.
+| Day of the meal page | Under the title "Mittagessen" |
+| -------------------- | ----------------------------- |
+| today                | nothing                       |
+| Sunday 20 December, seen on 22 December | "So, 20. Dez." (the date format of the diary header, R1) |
+| tomorrow             | the date in the same format   |
+
+#### M62 – The switch labels: centred, and whole at large text
+Source: F12, F23; Session decision 2026-12-22, not yet confirmed by the user.
+Sharpens M32 and M43.
+Given: the meal page with planned entries.
+Then: in each half its whole content stands centred: in the chosen half the check mark plus the label, in the other half the label alone. This holds whichever half is chosen.
+Not: empty room kept in a half for a check mark that is not there.
+Given: text size 200 % on a phone 360 dp wide.
+Then: both labels are fully visible: no letter cut at the top, the bottom or the round ends, no "…"; the switch grows in height if a label needs two lines.
+
+#### M63 – The switch and the table show only when they say something
+Source: F13, F15, F25; Session decision 2026-12-22, not yet confirmed by the user.
+| Meal time                          | Switch | Nutrition table              |
+| ---------------------------------- | ------ | ---------------------------- |
+| eaten and planned entries          | shows (M22) | shows, counts as the switch says |
+| only eaten entries                 | none   | shows, counts what was eaten |
+| only planned entries               | shows, starts on "Mit Geplantem" whatever "Nach Plan" says | shows, counts as the switch says |
+| nothing eaten, nothing planned     | none   | none (M46)                   |
+And: the head of the table carries no second text "Mit Geplantem" or "Gegessen" on this page (M21).
+
+#### M64 – The copy icon on the meal page shows only with something to copy
+Source: F16; Session decision 2026-12-22, not yet confirmed by the user.
+| Meal time                      | Copy icon on the meal page |
+| ------------------------------ | -------------------------- |
+| at least one eaten or planned entry | shows                 |
+| nothing eaten, nothing planned | none                       |
+
+#### M65 – In a planned row, kcal and amount keep 8 dp to the check button
+Source: F6; Session decision 2026-12-22, not yet confirmed by the user.
+Given: a planned row with its check button, in "Liste", opened in "Balken" or on the meal page.
+Then: between the right end of its kcal and of its amount and the check button as it is drawn stand at least 8 dp. The 8 dp are measured to the drawn button, not to its larger, invisible tap area (48 dp).
+And: the E, K and F columns of the planned row stand at the same horizontal positions as those of an eaten row of the same meal time, also in "Liste" and on a phone 360 dp wide (L3).
+Changed 2026-12-22: the gap is measured to the drawn button, and the columns stay in line. Source: Session decision 2026-12-22, not yet confirmed by the user (measured on the build: with the gap counted to the tap area, the planned row's macro line shrank and its columns moved by 1 dp).
+Sharpens L16.
+
+#### M66 – In the view choice, the large tile in "Liste" shows the dashed frames whole
+Source: F19; Session decision 2026-12-22, not yet confirmed by the user.
+Given: the view choice of "Essensliste" is open (M1), "Liste" is chosen, and the day has planned entries.
+Then: in the tile "Essensliste" shown large above the views (M1, M4, M5), each planned row's dashed frame shows whole, left and right included, as in the diary.
+And: the small preview drawings under it, one per view (M2), stay as they are; they need no dashed frame.
+Not: in the large tile, a planned row's frame cut at the left and right, so that only its top and bottom lines show.
+
+#### M67 – The "Soll-Strich" switch says what happens to the food list
+Source: F21; asked for by the orchestrator 2026-12-22; Session decision 2026-12-22, not yet confirmed by the user.
+Given: the menu "Tagesbudget" (M36).
+Then: under the switch "Soll-Strich" stands, in German, „Aus: Die Essensliste zeigt die Liste statt der Balken.“; in English "Off: the food list shows the list instead of the bars."
+And: the text stands there with the switch on and with it off.
+
 Open questions for the user (#1015, step 2):
 
-- **M-Q2** (M6, R9): Sollen auch in der Ansicht „Liste“ alle Tageszeiten
-  immer dastehen, auch leere? Until answered, "Liste" stays as today (R9).
+- **M-Q6** (M10, F2): Wenn Gegessenes und Geplantes zusammen über dem Ziel
+  liegen (549 gegessen + 473 geplant, Ziel 788, „Nach Plan“ an): Soll der
+  Teil über dem Ziel orange werden? Asked in chat 2026-12-22, answer
+  pending; M10 stays as it is until then.
 
 Answered questions:
+
+- **M-Q2** (M6, M19, R9), answered 2026-12-22 by the user ("ja, lass die
+  liste so"): "Liste" keeps leaving out empty meal times (R9).
 
 - **M-Q5** (M10, M11), answered 2026-12-19 by the user ("mach den soll
   strich pflicht …"; "Ja, einschalten"): "Balken" needs "Soll-Strich" on;
@@ -3292,6 +3463,7 @@ Answered questions:
   stays selectable through "Ansicht".
 - **M-Q3** (M6), closed 2026-12-19 by the accepted prototype: an empty meal
   time shows only heading and empty bar, no image row, no down arrow.
+  Replaced 2026-12-22 by M54 (one line, no bar; User 2026-12-22, mock E).
 - **M-Q4** (M10, M11), closed 2026-12-19 by the accepted prototype: the
   number stays eaten / target; the planned part has its own "+N"; only the
   eaten part counts for the 45 % rule.
