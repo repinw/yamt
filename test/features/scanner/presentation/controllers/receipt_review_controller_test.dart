@@ -404,6 +404,47 @@ void main() {
       });
     });
 
+    test('saveReceipt meldet die Zeile eines allgemeinen Lebensmittels nicht, '
+        'die eines Produkts mit Barcode im selben Beleg schon', () async {
+      const plainFood = ProductCandidate(
+        id: 'p-reis',
+        name: 'Reis, roh',
+        source: CandidateSource.plainFood,
+        iconName: 'reis',
+      );
+      const receipt = ScannedReceipt(
+        id: 'receipt-plain',
+        storeName: 'Netto',
+        items: [
+          ReceiptLineItem(
+            id: 'item-1',
+            rawName: 'REIS 1KG',
+            totalPrice: 1.99,
+            status: ReceiptItemStatus.confirmed,
+            matchedProduct: plainFood,
+            candidates: [plainFood],
+          ),
+          ReceiptLineItem(
+            id: 'item-2',
+            rawName: 'HARRY VOLLKORN',
+            totalPrice: 2.50,
+            status: ReceiptItemStatus.suggested,
+            candidates: [testBrotCandidate],
+          ),
+        ],
+      );
+      final container = createContainer(receipt: receipt);
+      final controller = container.read(
+        receiptReviewControllerProvider(receipt).notifier,
+      )..selectCandidate('item-2', testBrotCandidate);
+
+      expect(await controller.saveReceipt(), isTrue);
+
+      expect(fakeFeedback.reported.map((entry) => entry.receiptLine), [
+        'HARRY VOLLKORN',
+      ]);
+    });
+
     test('saveReceipt meldet nichts, wenn das Speichern scheitert', () async {
       final container = createContainer();
       fakeGateway.errorToThrowOnSave = Exception('Firestore offline');
