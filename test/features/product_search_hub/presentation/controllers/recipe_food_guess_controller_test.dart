@@ -1,55 +1,35 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yamt/features/inventory/domain/food_estimate.dart';
-import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
+import 'package:yamt/features/inventory/data/generic_food_repository.dart';
+import 'package:yamt/features/inventory/domain/generic_food_item.dart';
+import 'package:yamt/features/inventory/domain/inventory_amount_parser.dart';
 import 'package:yamt/features/product_search_hub/data/'
     'food_estimate_repository.dart';
-import 'package:yamt/features/product_search_hub/domain/food_estimate.dart';
-import 'package:yamt/features/product_search_hub/domain/'
-    'product_search_hub_exceptions.dart';
+import 'package:yamt/features/product_search_hub/domain/recipe_guess_item.dart';
 import 'package:yamt/features/product_search_hub/presentation/controllers/'
     'recipe_food_guess_controller.dart';
 
-const _estimate = FoodEstimate(
-  name: 'Flour',
-  portionGrams: 50,
-  kcalLean: 170,
-  kcalRich: 190,
-  per100: GlobalFoodNutrition(
-    qualityStatus: GlobalFoodNutritionQualityStatus.unverified,
-    per100Kcal: 350,
-  ),
-  ingredients: [],
-);
+import '../../acceptance/recipe_plain_food_harness.dart';
 
-class _FakeEstimates implements FoodEstimateRepository {
-  new(this.result);
+typedef _Rig = ({
+  ProviderContainer container,
+  List<AsyncValue<void>> states,
+  FakeGenericFoods foods,
+  FakeEstimates estimates,
+});
 
-  final Completer<FoodEstimate> result;
-  final descriptions = <String>[];
-  final photoCounts = <int>[];
-
-  @override
-  Future<FoodEstimate> loadEstimate({
-    required String description,
-    required List<FoodEstimatePhoto> photos,
-  }) {
-    descriptions.add(description);
-    photoCounts.add(photos.length);
-    return result.future;
-  }
-
-  @override
-  Object? noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-({ProviderContainer container, List<AsyncValue<void>> states}) _setUp(
-  _FakeEstimates estimates,
-) {
+_Rig _setUp(ServerWord server, {double? portionGrams}) {
+  final foods = FakeGenericFoods(server);
+  final estimates = FakeEstimates(
+    portionGrams == null
+        ? null
+        : aiEstimate('Pandanblatt', portionGrams: portionGrams),
+  );
   final container = ProviderContainer(
-    overrides: [foodEstimateRepositoryProvider.overrideWithValue(estimates)],
+    overrides: [
+      genericFoodRepositoryProvider.overrideWithValue(foods),
+      foodEstimateRepositoryProvider.overrideWithValue(estimates),
+    ],
   );
   addTearDown(container.dispose);
   final states = <AsyncValue<void>>[];
@@ -57,53 +37,147 @@ class _FakeEstimates implements FoodEstimateRepository {
     recipeFoodGuessControllerProvider,
     (_, next) => states.add(next),
   );
-  return (container: container, states: states);
+  return (
+    container: container,
+    states: states,
+    foods: foods,
+    estimates: estimates,
+  );
 }
 
+Future<RecipeFoodGuess?> _guess(
+  _Rig rig,
+  String ingredient, {
+  required String food,
+  required InventoryAmountUnit unit,
+  required int need,
+  int? pieceWeight,
+}) => rig.container
+    .read(recipeFoodGuessControllerProvider.notifier)
+    .guess(
+      food: food,
+      description: food,
+      ingredient: ingredient,
+      unit: unit,
+      need: need,
+      pieceWeight: pieceWeight,
+    );
+
 void main() {
-  test('asks the estimate with the food name, loading then data', () async {
-    final estimates = _FakeEstimates(Completer());
-    final (:container, :states) = _setUp(estimates);
+  test('a plain food with a weight from the line: the AI is not asked, '
+      'loading then data', () async {
+    final rig = _setUp(const ServerWord.knows({'Reis': serverReisRoh}));
 
-    final future = container
-        .read(recipeFoodGuessControllerProvider.notifier)
-        .guess('Mehl');
-    expect(container.read(recipeFoodGuessControllerProvider).isLoading, isTrue);
-    estimates.result.complete(_estimate);
+    final guess = await _guess(
+      rig,
+      '240 g Reis',
+      food: 'Reis',
+      unit: InventoryAmountUnit.gram,
+      need: 240,
+    );
 
-    expect(await future, _estimate);
-    expect(estimates.descriptions, ['Mehl']);
-    expect(estimates.photoCounts, [0]);
-    expect(states.map((state) => state.isLoading), [true, false]);
-    expect(container.read(recipeFoodGuessControllerProvider).hasError, isFalse);
+    expect(guess, isA<RecipePlainFoodGuess>());
+    final plain = guess! as RecipePlainFoodGuess;
+    expect(plain.food.id, 'reis_roh');
+    expect((plain.amount as GenericFoodMeasure).value, 240);
+    expect(rig.estimates.descriptions, isEmpty);
+    expect(rig.foods.requests, hasLength(1));
+    expect(rig.states.map((state) => state.isLoading), [true, false]);
   });
 
-  test('a failed estimate ends in an error and returns null', () async {
-    final estimates = _FakeEstimates(Completer());
-    final (:container, :states) = _setUp(estimates);
+  test('a plain food in pieces without a weight: the AI only gives the '
+      'weight of one piece', () async {
+    final rig = _setUp(
+      const ServerWord.knows({'Knoblauch': serverKnoblauch}),
+      portionGrams: 4,
+    );
 
-    final future = container
-        .read(recipeFoodGuessControllerProvider.notifier)
-        .guess('Mehl');
-    estimates.result.completeError(const FoodEstimateUnclearException());
+    final guess = await _guess(
+      rig,
+      '3 Zehen Knoblauch',
+      food: 'Knoblauch',
+      unit: InventoryAmountUnit.piece,
+      need: 3,
+    );
 
-    expect(await future, isNull);
-    final state = container.read(recipeFoodGuessControllerProvider);
-    expect(state.hasError, isTrue);
-    expect(state.error, isA<FoodEstimateUnclearException>());
+    final plain = guess! as RecipePlainFoodGuess;
+    expect(plain.food.id, 'knoblauch');
+    final amount = plain.amount as GenericFoodPieces;
+    expect(amount.count, 3);
+    expect(amount.pieceWeight, 4);
+    expect(rig.estimates.descriptions, hasLength(1));
+    expect(rig.states.map((state) => state.isLoading), [true, false]);
   });
 
-  test('a second guess while one runs is ignored', () async {
-    final estimates = _FakeEstimates(Completer());
-    final (:container, states: _) = _setUp(estimates);
-    final notifier = container.read(recipeFoodGuessControllerProvider.notifier);
+  test('a food that is not in the list: the AI estimate', () async {
+    final rig = _setUp(const ServerWord.knowsNothing(), portionGrams: 20);
 
-    final first = notifier.guess('Mehl');
-    final second = await notifier.guess('Zucker');
-    estimates.result.complete(_estimate);
+    final guess = await _guess(
+      rig,
+      '1 Pandanblatt',
+      food: 'Pandanblatt',
+      unit: InventoryAmountUnit.piece,
+      need: 1,
+    );
+
+    expect(guess, isA<RecipeEstimatedFoodGuess>());
+    expect(rig.estimates.descriptions, hasLength(1));
+  });
+
+  test('a lookup that throws: the AI estimate, no error', () async {
+    final rig = _setUp(const ServerWord.fails(), portionGrams: 150);
+
+    final guess = await _guess(
+      rig,
+      '240 g Reis',
+      food: 'Reis',
+      unit: InventoryAmountUnit.gram,
+      need: 240,
+    );
+
+    expect(guess, isA<RecipeEstimatedFoodGuess>());
+    expect(rig.states.last.hasError, isFalse);
+    expect(rig.states.map((state) => state.isLoading), [true, false]);
+  });
+
+  test('a failed AI ends in an error and returns null', () async {
+    final rig = _setUp(const ServerWord.knowsNothing());
+
+    final guess = await _guess(
+      rig,
+      '1 Pandanblatt',
+      food: 'Pandanblatt',
+      unit: InventoryAmountUnit.piece,
+      need: 1,
+    );
+
+    expect(guess, isNull);
+    expect(
+      rig.container.read(recipeFoodGuessControllerProvider).hasError,
+      true,
+    );
+  });
+
+  test('a double tap makes one request: the second guess is ignored', () async {
+    final rig = _setUp(const ServerWord.knows({'Reis': serverReisRoh}));
+
+    final first = _guess(
+      rig,
+      '240 g Reis',
+      food: 'Reis',
+      unit: InventoryAmountUnit.gram,
+      need: 240,
+    );
+    final second = await _guess(
+      rig,
+      '240 g Reis',
+      food: 'Reis',
+      unit: InventoryAmountUnit.gram,
+      need: 240,
+    );
     await first;
 
     expect(second, isNull);
-    expect(estimates.descriptions, ['Mehl']);
+    expect(rig.foods.requests, hasLength(1));
   });
 }

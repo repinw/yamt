@@ -53,20 +53,23 @@ Uri buildOffProductSearchUri(
 
 /// The address of the barcode lookup beside the search endpoint [searchUri].
 Uri buildOffBarcodeUri(Uri searchUri, {required String barcode}) {
-  final pathSegments = searchUri.pathSegments.toList(growable: true);
-  if (pathSegments.isEmpty) {
-    pathSegments.add('barcode');
-  } else if (pathSegments.last == 'search') {
-    pathSegments[pathSegments.length - 1] = 'barcode';
-  } else {
-    pathSegments.add('barcode');
-  }
-
-  return searchUri.replace(
-    pathSegments: pathSegments,
+  return _besideSearch(searchUri, 'barcode').replace(
     queryParameters: <String, String>{
       ...searchUri.queryParameters,
       'code': barcode,
     },
   );
+}
+
+/// The address of the plain-food lookup beside the search endpoint
+/// [searchUri] (#967).
+Uri buildOffGenericFoodsUri(Uri searchUri) =>
+    _besideSearch(searchUri, 'generic-foods');
+
+Uri _besideSearch(Uri searchUri, String endpoint) {
+  final pathSegments = searchUri.pathSegments.toList(growable: true);
+  if (pathSegments.isNotEmpty && pathSegments.last == 'search') {
+    pathSegments.removeLast();
+  }
+  return searchUri.replace(pathSegments: pathSegments..add(endpoint));
 }

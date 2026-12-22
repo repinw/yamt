@@ -8,20 +8,23 @@ part of 'recipe_food_guess_controller.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Estimates a food by its name for a recipe line whose cook does not want
-/// to pick one ("Egal, irgendeins"). The state is loading while the AI
+/// Finds a food for a recipe line whose cook does not want to pick one
+/// ("Egal, irgendeins"): the plain food of the search server's list, and
+/// the AI only for what the list does not know. The state is loading while it
 /// works and holds the error of a failed estimate.
 
 @ProviderFor(RecipeFoodGuessController)
 final recipeFoodGuessControllerProvider = RecipeFoodGuessControllerProvider._();
 
-/// Estimates a food by its name for a recipe line whose cook does not want
-/// to pick one ("Egal, irgendeins"). The state is loading while the AI
+/// Finds a food for a recipe line whose cook does not want to pick one
+/// ("Egal, irgendeins"): the plain food of the search server's list, and
+/// the AI only for what the list does not know. The state is loading while it
 /// works and holds the error of a failed estimate.
 final class RecipeFoodGuessControllerProvider
     extends $NotifierProvider<RecipeFoodGuessController, AsyncValue<void>> {
-  /// Estimates a food by its name for a recipe line whose cook does not want
-  /// to pick one ("Egal, irgendeins"). The state is loading while the AI
+  /// Finds a food for a recipe line whose cook does not want to pick one
+  /// ("Egal, irgendeins"): the plain food of the search server's list, and
+  /// the AI only for what the list does not know. The state is loading while it
   /// works and holds the error of a failed estimate.
   RecipeFoodGuessControllerProvider._()
     : super(
@@ -51,10 +54,11 @@ final class RecipeFoodGuessControllerProvider
 }
 
 String _$recipeFoodGuessControllerHash() =>
-    r'cc5b73f14ba0d7fe71542f91dd5df459a40953f4';
+    r'3636526a70db3681a6f0e4ade4cfdbbeae5b6708';
 
-/// Estimates a food by its name for a recipe line whose cook does not want
-/// to pick one ("Egal, irgendeins"). The state is loading while the AI
+/// Finds a food for a recipe line whose cook does not want to pick one
+/// ("Egal, irgendeins"): the plain food of the search server's list, and
+/// the AI only for what the list does not know. The state is loading while it
 /// works and holds the error of a failed estimate.
 
 abstract class _$RecipeFoodGuessController extends $Notifier<AsyncValue<void>> {

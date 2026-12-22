@@ -8281,7 +8281,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get recipeFoodGuessWorking => 'Wir schätzen die Werte …';
+  String get recipeFoodGuessWorking => 'Wir suchen typische Werte …';
 
   @override
   String get recipeLineNutritionTitle => 'Nährwerte je Zutat';
@@ -9639,7 +9639,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get recipeFoodGuess => 'Egal, irgendeins';
 
   @override
-  String get recipeFoodGuessLine => 'Wir schätzen die Werte für dich.';
+  String get recipeFoodGuessLine => 'Wir nehmen typische Werte für dich.';
 
   @override
   String get recipeFoodStockSheetTitle => 'Was nimmst du aus dem Vorrat?';

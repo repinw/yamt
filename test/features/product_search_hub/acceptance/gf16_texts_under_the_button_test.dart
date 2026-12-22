@@ -9,8 +9,8 @@ const _working = 'Wir suchen typische Werte …';
 
 void main() {
   for (final (label, server) in const [
-    ('a plain food', ServerWord.answers(serverReisRoh)),
-    ('the AI estimate', ServerWord.notInList()),
+    ('a plain food', ServerWord.knows({'Reis': serverReisRoh})),
+    ('the AI estimate', ServerWord.knowsNothing()),
   ]) {
     testWidgets('GF16: under "Egal, irgendeins" ($label): "$_before" before '
         'the tap, "$_working" while it works', (tester) async {
@@ -43,7 +43,7 @@ void main() {
     await openRecipePick(
       tester,
       args: recipeLineArgs('240 g Reis'),
-      server: const ServerWord.answers(serverReisRoh),
+      server: const ServerWord.knows({'Reis': serverReisRoh}),
     );
 
     expect(find.text('Egal, irgendeins'), findsOneWidget);
