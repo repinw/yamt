@@ -28,6 +28,7 @@ import 'package:yamt/features/inventory/domain/inventory_item_eat_request.dart';
 import 'package:yamt/features/inventory/domain/'
     'inventory_receipt_manual_product_models.dart';
 import 'package:yamt/features/inventory/presentation/inventory_item_hub_flow.dart';
+import 'package:yamt/features/inventory/presentation/models/inventory_manual_product_search_request.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'manual_product_form_field.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
@@ -272,6 +273,16 @@ class HubRig {
   /// What the stub search page hands over when its button is tapped.
   InventoryReceiptManualProductResult? handOver;
 
+  /// What the stub search page hands over, made from the request it got.
+  /// It wins over [handOver].
+  InventoryReceiptManualProductResult Function(
+    InventoryManualProductSearchRequest request,
+  )?
+  handOverFrom;
+
+  /// The request that the stub search page was opened with.
+  InventoryManualProductSearchRequest? request;
+
   /// The key of the stub's button.
   static const handOverKey = Key('gf_hub_stub_hand_over');
 
@@ -316,7 +327,7 @@ class HubRig {
   /// Barcode scannen", then the search page hands over [result].
   Future<void> swapTo(
     WidgetTester tester,
-    InventoryReceiptManualProductResult result,
+    InventoryReceiptManualProductResult? result,
   ) async {
     handOver = result;
     await openItem(tester);
@@ -379,13 +390,20 @@ Future<HubRig> pumpVorratWithHub(
       ),
       GoRoute(
         path: AppRoutes.homeProductSearchHub,
-        builder: (context, _) => Scaffold(
-          body: FilledButton(
-            key: HubRig.handOverKey,
-            onPressed: () => context.pop(rig.handOver),
-            child: const Text('hand over'),
-          ),
-        ),
+        builder: (context, state) {
+          rig.request = state.extra as InventoryManualProductSearchRequest?;
+          return Scaffold(
+            body: FilledButton(
+              key: HubRig.handOverKey,
+              onPressed: () =>
+                  context.pop(switch ((rig.handOverFrom, rig.request)) {
+                    (final make?, final request?) => make(request),
+                    _ => rig.handOver,
+                  }),
+              child: const Text('hand over'),
+            ),
+          );
+        },
       ),
       GoRoute(
         path: AppRoutes.homeInventoryItemEdit,
