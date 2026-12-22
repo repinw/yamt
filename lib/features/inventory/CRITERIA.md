@@ -1776,7 +1776,7 @@ comes.
 | the Kochmodus, a recipe line, "Egal, irgendeins" (into the Vorrat and used up by the cooking) |
 | "Produkt wechseln" on a Vorrat item, then "Produkt suchen oder Barcode scannen", the plain food picked |
 | "Beleg prüfen", "Bon-Zeile suchen" for a line, the receipt saved                            |
-| picked again from "Zuletzt"                                                                 |
+| picked again from "Zuletzt", in every place that offers it, also "Bon-Zeile suchen" and "Produkt wechseln", where the product editor opens first |
 | eaten later from the Vorrat                                                                 |
 A member of my household sees the item in our Vorrat as "Apfel" with its
 drawn icon and portions; nobody outside the household gets anything.
@@ -1843,6 +1843,12 @@ any swap today.
 And: swapping it back to a plain food ("Produkt suchen oder Barcode
 scannen", GF6) makes it the
 plain food again, private.
+And (proposal 2026-12-22, coordinator, user may object; as an AI estimate
+behaves today): the same holds when I pick another product for it in
+"Bearbeiten", for example by scanning a barcode in the editor. The item is
+then that product, without the portions, the icon and the privacy of the
+plain food, like any product; its icon follows core widgets G15. Only a
+changed name or changed values keep it a plain food (GF8).
 
 ### GF10 – A food keeps the values it was saved with
 Source: #967 plan, proposal ("Fehler im Eintrag: in der Liste auf dem Server
