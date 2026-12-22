@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:yamt/core/domain/item_icon.dart';
 import 'package:yamt/features/inventory/domain/food_fingerprint.dart';
 import 'package:yamt/features/inventory/domain/generic_food.dart';
@@ -97,5 +98,44 @@ InventoryReceiptManualProductResult genericFoodResult({
     requiresGlobalPersistence: false,
     skipMissingBarcodePrompt: true,
     eatRequest: eatRequest,
+  );
+}
+
+/// A package size and the weight of one piece of it, as a receipt line gets
+/// them.
+typedef ReceiptLineSize = ({
+  String? packageSize,
+  double? servingQuantity,
+  String? servingQuantityUnit,
+});
+
+/// The size of a receipt line that holds the plain [food] (GF17).
+///
+/// The food has no package, so the amount of the pick plays no part.
+/// [lineWeight], what the line says, wins. Without a weight the line counts in
+/// pieces of the portion "medium", else of the smallest counted one, and
+/// without a counted portion it has no size. A size in pieces brings the
+/// weight of one piece.
+ReceiptLineSize genericFoodReceiptSize({
+  required SavedGenericFood food,
+  required String? lineWeight,
+}) {
+  final counted = food.portions.where((portion) => portion.counted);
+  final piece =
+      counted.firstWhereOrNull((portion) => portion.id == 'medium') ??
+      counted.firstOrNull;
+  final said = const InventoryAmountParser().tryParse(
+    rawWeight: lineWeight,
+    quantity: 1,
+  );
+  final countsPieces = said == null
+      ? piece != null
+      : said.unit == InventoryAmountUnit.piece;
+  return (
+    packageSize: said == null && piece != null
+        ? '1 ${InventoryAmountUnit.piece.code}'
+        : lineWeight,
+    servingQuantity: countsPieces ? piece?.amount : null,
+    servingQuantityUnit: countsPieces && piece != null ? food.unit.code : null,
   );
 }

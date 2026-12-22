@@ -29,6 +29,10 @@ _ProductCandidate _$ProductCandidateFromJson(Map<String, dynamic> json) {
     servingSize: json['servingSize'] as String?,
     servingQuantity: (json['servingQuantity'] as num?)?.toDouble(),
     servingQuantityUnit: json['servingQuantityUnit'] as String?,
+    genericFood: _genericFoodFromJson(
+      json['genericFood'] as Map<String, dynamic>?,
+    ),
+    iconName: json['iconName'] as String?,
   );
 }
 
@@ -48,6 +52,8 @@ Map<String, dynamic> _$ProductCandidateToJson(_ProductCandidate instance) =>
       'servingSize': instance.servingSize,
       'servingQuantity': instance.servingQuantity,
       'servingQuantityUnit': instance.servingQuantityUnit,
+      'genericFood': _genericFoodToJson(instance.genericFood),
+      'iconName': instance.iconName,
     };
 
 const _$CandidateSourceEnumMap = {
@@ -58,4 +64,5 @@ const _$CandidateSourceEnumMap = {
   CandidateSource.manualSearch: 'manualSearch',
   CandidateSource.created: 'created',
   CandidateSource.aiEstimate: 'aiEstimate',
+  CandidateSource.plainFood: 'plainFood',
 };

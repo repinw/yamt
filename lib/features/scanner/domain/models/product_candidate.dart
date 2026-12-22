@@ -1,4 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:yamt/features/inventory/domain/generic_food.dart';
+import 'package:yamt/features/inventory/domain/generic_food_item.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 
 part 'product_candidate.freezed.dart';
@@ -28,6 +30,10 @@ enum CandidateSource {
 
   /// Eine KI-Schätzung. Sie bleibt privat und wird nie geteilt.
   aiEstimate,
+
+  /// Ein Grundlebensmittel ohne Marke aus der Liste des Suchservers (#967).
+  /// Es bleibt privat und wird nie geteilt.
+  plainFood,
 }
 
 /// Repräsentiert ein konkretes Produkt aus dem Katalog, das einer Belegzeile
@@ -86,6 +92,14 @@ abstract class ProductCandidate with _$ProductCandidate {
 
     /// Unit code of [servingQuantity], for example "g".
     String? servingQuantityUnit,
+
+    /// What the Vorrat item keeps of its plain food (#967); null for every
+    /// other product. A plain food has no package size, see [sizeFor].
+    @JsonKey(fromJson: _genericFoodFromJson, toJson: _genericFoodToJson)
+    SavedGenericFood? genericFood,
+
+    /// The name of the drawn icon of the plain food.
+    String? iconName,
   }) = _ProductCandidate;
 
   const new _();
@@ -93,6 +107,25 @@ abstract class ProductCandidate with _$ProductCandidate {
   /// Reads a candidate from the JSON that [toJson] wrote.
   factory fromJson(Map<String, dynamic> json) =>
       _$ProductCandidateFromJson(json);
+
+  /// Whether the product is the cook's own and reaches nothing that other
+  /// users read: an AI estimate or a plain food.
+  bool get staysPrivate =>
+      source == CandidateSource.aiEstimate ||
+      source == CandidateSource.plainFood;
+
+  /// The package size of a receipt line with this product, and the weight of
+  /// one piece. [lineWeight] is what the line says.
+  ReceiptLineSize sizeFor(String? lineWeight) {
+    if (genericFood case final food?) {
+      return genericFoodReceiptSize(food: food, lineWeight: lineWeight);
+    }
+    return (
+      packageSize: lineWeight ?? packageSize,
+      servingQuantity: servingQuantity,
+      servingQuantityUnit: servingQuantityUnit,
+    );
+  }
 
   /// Energy in kcal per 100g/ml if available.
   double? get kcal => nutrition?.per100Kcal;
@@ -128,3 +161,9 @@ GlobalFoodNutrition? _nutritionFromJson(Map<String, dynamic>? json) =>
 
 Map<String, dynamic>? _nutritionToJson(GlobalFoodNutrition? nutrition) =>
     nutrition?.toJson();
+
+SavedGenericFood? _genericFoodFromJson(Map<String, dynamic>? json) =>
+    json == null ? null : SavedGenericFood.fromJson(json);
+
+Map<String, dynamic>? _genericFoodToJson(SavedGenericFood? food) =>
+    food?.toJson();

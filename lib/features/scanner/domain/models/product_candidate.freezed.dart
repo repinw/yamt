@@ -32,7 +32,10 @@ mixin _$ProductCandidate {
  String? get servingSize;/// Amount of one serving in [servingQuantityUnit]. For a product counted
 /// in pieces it is the weight of one piece.
  double? get servingQuantity;/// Unit code of [servingQuantity], for example "g".
- String? get servingQuantityUnit;
+ String? get servingQuantityUnit;/// What the Vorrat item keeps of its plain food (#967); null for every
+/// other product. A plain food has no package size, see [sizeFor].
+@JsonKey(fromJson: _genericFoodFromJson, toJson: _genericFoodToJson) SavedGenericFood? get genericFood;/// The name of the drawn icon of the plain food.
+ String? get iconName;
 /// Create a copy of ProductCandidate
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -46,20 +49,20 @@ $ProductCandidateCopyWith<ProductCandidate> get copyWith => _$ProductCandidateCo
 @override
 bool operator ==(Object other) {
   final _this = this as ProductCandidate;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProductCandidate&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.brand, _this.brand) || other.brand == _this.brand)&&(identical(other.category, _this.category) || other.category == _this.category)&&(identical(other.barcode, _this.barcode) || other.barcode == _this.barcode)&&(identical(other.imageUrl, _this.imageUrl) || other.imageUrl == _this.imageUrl)&&(identical(other.packageSize, _this.packageSize) || other.packageSize == _this.packageSize)&&(identical(other.confidence, _this.confidence) || other.confidence == _this.confidence)&&(identical(other.source, _this.source) || other.source == _this.source)&&(identical(other.requiresPersistence, _this.requiresPersistence) || other.requiresPersistence == _this.requiresPersistence)&&(identical(other.nutrition, _this.nutrition) || other.nutrition == _this.nutrition)&&(identical(other.servingSize, _this.servingSize) || other.servingSize == _this.servingSize)&&(identical(other.servingQuantity, _this.servingQuantity) || other.servingQuantity == _this.servingQuantity)&&(identical(other.servingQuantityUnit, _this.servingQuantityUnit) || other.servingQuantityUnit == _this.servingQuantityUnit));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProductCandidate&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.brand, _this.brand) || other.brand == _this.brand)&&(identical(other.category, _this.category) || other.category == _this.category)&&(identical(other.barcode, _this.barcode) || other.barcode == _this.barcode)&&(identical(other.imageUrl, _this.imageUrl) || other.imageUrl == _this.imageUrl)&&(identical(other.packageSize, _this.packageSize) || other.packageSize == _this.packageSize)&&(identical(other.confidence, _this.confidence) || other.confidence == _this.confidence)&&(identical(other.source, _this.source) || other.source == _this.source)&&(identical(other.requiresPersistence, _this.requiresPersistence) || other.requiresPersistence == _this.requiresPersistence)&&(identical(other.nutrition, _this.nutrition) || other.nutrition == _this.nutrition)&&(identical(other.servingSize, _this.servingSize) || other.servingSize == _this.servingSize)&&(identical(other.servingQuantity, _this.servingQuantity) || other.servingQuantity == _this.servingQuantity)&&(identical(other.servingQuantityUnit, _this.servingQuantityUnit) || other.servingQuantityUnit == _this.servingQuantityUnit)&&(identical(other.genericFood, _this.genericFood) || other.genericFood == _this.genericFood)&&(identical(other.iconName, _this.iconName) || other.iconName == _this.iconName));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ProductCandidate;
-  return Object.hash(runtimeType,_this.id,_this.name,_this.brand,_this.category,_this.barcode,_this.imageUrl,_this.packageSize,_this.confidence,_this.source,_this.requiresPersistence,_this.nutrition,_this.servingSize,_this.servingQuantity,_this.servingQuantityUnit);
+  return Object.hash(runtimeType,_this.id,_this.name,_this.brand,_this.category,_this.barcode,_this.imageUrl,_this.packageSize,_this.confidence,_this.source,_this.requiresPersistence,_this.nutrition,_this.servingSize,_this.servingQuantity,_this.servingQuantityUnit,_this.genericFood,_this.iconName);
 }
 
 @override
 String toString() {
   final _this = this as ProductCandidate;
-  return 'ProductCandidate(id: ${_this.id}, name: ${_this.name}, brand: ${_this.brand}, category: ${_this.category}, barcode: ${_this.barcode}, imageUrl: ${_this.imageUrl}, packageSize: ${_this.packageSize}, confidence: ${_this.confidence}, source: ${_this.source}, requiresPersistence: ${_this.requiresPersistence}, nutrition: ${_this.nutrition}, servingSize: ${_this.servingSize}, servingQuantity: ${_this.servingQuantity}, servingQuantityUnit: ${_this.servingQuantityUnit})';
+  return 'ProductCandidate(id: ${_this.id}, name: ${_this.name}, brand: ${_this.brand}, category: ${_this.category}, barcode: ${_this.barcode}, imageUrl: ${_this.imageUrl}, packageSize: ${_this.packageSize}, confidence: ${_this.confidence}, source: ${_this.source}, requiresPersistence: ${_this.requiresPersistence}, nutrition: ${_this.nutrition}, servingSize: ${_this.servingSize}, servingQuantity: ${_this.servingQuantity}, servingQuantityUnit: ${_this.servingQuantityUnit}, genericFood: ${_this.genericFood}, iconName: ${_this.iconName})';
 }
 
 
@@ -70,7 +73,7 @@ abstract mixin class $ProductCandidateCopyWith<$Res>  {
   factory $ProductCandidateCopyWith(ProductCandidate value, $Res Function(ProductCandidate) _then) = _$ProductCandidateCopyWithImpl;
 @useResult
 $Res call({
- String id, String name, String? brand, String? category, String? barcode, String? imageUrl, String? packageSize,@JsonKey(required: true, disallowNullValue: true) double confidence,@JsonKey(required: true, disallowNullValue: true) CandidateSource source,@JsonKey(required: true, disallowNullValue: true) bool requiresPersistence,@JsonKey(fromJson: _nutritionFromJson, toJson: _nutritionToJson) GlobalFoodNutrition? nutrition, String? servingSize, double? servingQuantity, String? servingQuantityUnit
+ String id, String name, String? brand, String? category, String? barcode, String? imageUrl, String? packageSize,@JsonKey(required: true, disallowNullValue: true) double confidence,@JsonKey(required: true, disallowNullValue: true) CandidateSource source,@JsonKey(required: true, disallowNullValue: true) bool requiresPersistence,@JsonKey(fromJson: _nutritionFromJson, toJson: _nutritionToJson) GlobalFoodNutrition? nutrition, String? servingSize, double? servingQuantity, String? servingQuantityUnit,@JsonKey(fromJson: _genericFoodFromJson, toJson: _genericFoodToJson) SavedGenericFood? genericFood, String? iconName
 });
 
 
@@ -87,7 +90,7 @@ class _$ProductCandidateCopyWithImpl<$Res>
 
 /// Create a copy of ProductCandidate
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? brand = freezed,Object? category = freezed,Object? barcode = freezed,Object? imageUrl = freezed,Object? packageSize = freezed,Object? confidence = null,Object? source = null,Object? requiresPersistence = null,Object? nutrition = freezed,Object? servingSize = freezed,Object? servingQuantity = freezed,Object? servingQuantityUnit = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? brand = freezed,Object? category = freezed,Object? barcode = freezed,Object? imageUrl = freezed,Object? packageSize = freezed,Object? confidence = null,Object? source = null,Object? requiresPersistence = null,Object? nutrition = freezed,Object? servingSize = freezed,Object? servingQuantity = freezed,Object? servingQuantityUnit = freezed,Object? genericFood = freezed,Object? iconName = freezed,}) {
   return _then(ProductCandidate(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -103,6 +106,8 @@ as bool,nutrition: freezed == nutrition ? _self.nutrition : nutrition // ignore:
 as GlobalFoodNutrition?,servingSize: freezed == servingSize ? _self.servingSize : servingSize // ignore: cast_nullable_to_non_nullable
 as String?,servingQuantity: freezed == servingQuantity ? _self.servingQuantity : servingQuantity // ignore: cast_nullable_to_non_nullable
 as double?,servingQuantityUnit: freezed == servingQuantityUnit ? _self.servingQuantityUnit : servingQuantityUnit // ignore: cast_nullable_to_non_nullable
+as String?,genericFood: freezed == genericFood ? _self.genericFood : genericFood // ignore: cast_nullable_to_non_nullable
+as SavedGenericFood?,iconName: freezed == iconName ? _self.iconName : iconName // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -200,10 +205,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String? brand,  String? category,  String? barcode,  String? imageUrl,  String? packageSize, @JsonKey(required: true, disallowNullValue: true)  double confidence, @JsonKey(required: true, disallowNullValue: true)  CandidateSource source, @JsonKey(required: true, disallowNullValue: true)  bool requiresPersistence, @JsonKey(fromJson: _nutritionFromJson, toJson: _nutritionToJson)  GlobalFoodNutrition? nutrition,  String? servingSize,  double? servingQuantity,  String? servingQuantityUnit)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String? brand,  String? category,  String? barcode,  String? imageUrl,  String? packageSize, @JsonKey(required: true, disallowNullValue: true)  double confidence, @JsonKey(required: true, disallowNullValue: true)  CandidateSource source, @JsonKey(required: true, disallowNullValue: true)  bool requiresPersistence, @JsonKey(fromJson: _nutritionFromJson, toJson: _nutritionToJson)  GlobalFoodNutrition? nutrition,  String? servingSize,  double? servingQuantity,  String? servingQuantityUnit, @JsonKey(fromJson: _genericFoodFromJson, toJson: _genericFoodToJson)  SavedGenericFood? genericFood,  String? iconName)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ProductCandidate() when $default != null:
-return $default(_that.id,_that.name,_that.brand,_that.category,_that.barcode,_that.imageUrl,_that.packageSize,_that.confidence,_that.source,_that.requiresPersistence,_that.nutrition,_that.servingSize,_that.servingQuantity,_that.servingQuantityUnit);case _:
+return $default(_that.id,_that.name,_that.brand,_that.category,_that.barcode,_that.imageUrl,_that.packageSize,_that.confidence,_that.source,_that.requiresPersistence,_that.nutrition,_that.servingSize,_that.servingQuantity,_that.servingQuantityUnit,_that.genericFood,_that.iconName);case _:
   return orElse();
 
 }
@@ -221,10 +226,10 @@ return $default(_that.id,_that.name,_that.brand,_that.category,_that.barcode,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String? brand,  String? category,  String? barcode,  String? imageUrl,  String? packageSize, @JsonKey(required: true, disallowNullValue: true)  double confidence, @JsonKey(required: true, disallowNullValue: true)  CandidateSource source, @JsonKey(required: true, disallowNullValue: true)  bool requiresPersistence, @JsonKey(fromJson: _nutritionFromJson, toJson: _nutritionToJson)  GlobalFoodNutrition? nutrition,  String? servingSize,  double? servingQuantity,  String? servingQuantityUnit)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String? brand,  String? category,  String? barcode,  String? imageUrl,  String? packageSize, @JsonKey(required: true, disallowNullValue: true)  double confidence, @JsonKey(required: true, disallowNullValue: true)  CandidateSource source, @JsonKey(required: true, disallowNullValue: true)  bool requiresPersistence, @JsonKey(fromJson: _nutritionFromJson, toJson: _nutritionToJson)  GlobalFoodNutrition? nutrition,  String? servingSize,  double? servingQuantity,  String? servingQuantityUnit, @JsonKey(fromJson: _genericFoodFromJson, toJson: _genericFoodToJson)  SavedGenericFood? genericFood,  String? iconName)  $default,) {final _that = this;
 switch (_that) {
 case _ProductCandidate():
-return $default(_that.id,_that.name,_that.brand,_that.category,_that.barcode,_that.imageUrl,_that.packageSize,_that.confidence,_that.source,_that.requiresPersistence,_that.nutrition,_that.servingSize,_that.servingQuantity,_that.servingQuantityUnit);case _:
+return $default(_that.id,_that.name,_that.brand,_that.category,_that.barcode,_that.imageUrl,_that.packageSize,_that.confidence,_that.source,_that.requiresPersistence,_that.nutrition,_that.servingSize,_that.servingQuantity,_that.servingQuantityUnit,_that.genericFood,_that.iconName);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -241,10 +246,10 @@ return $default(_that.id,_that.name,_that.brand,_that.category,_that.barcode,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String? brand,  String? category,  String? barcode,  String? imageUrl,  String? packageSize, @JsonKey(required: true, disallowNullValue: true)  double confidence, @JsonKey(required: true, disallowNullValue: true)  CandidateSource source, @JsonKey(required: true, disallowNullValue: true)  bool requiresPersistence, @JsonKey(fromJson: _nutritionFromJson, toJson: _nutritionToJson)  GlobalFoodNutrition? nutrition,  String? servingSize,  double? servingQuantity,  String? servingQuantityUnit)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String? brand,  String? category,  String? barcode,  String? imageUrl,  String? packageSize, @JsonKey(required: true, disallowNullValue: true)  double confidence, @JsonKey(required: true, disallowNullValue: true)  CandidateSource source, @JsonKey(required: true, disallowNullValue: true)  bool requiresPersistence, @JsonKey(fromJson: _nutritionFromJson, toJson: _nutritionToJson)  GlobalFoodNutrition? nutrition,  String? servingSize,  double? servingQuantity,  String? servingQuantityUnit, @JsonKey(fromJson: _genericFoodFromJson, toJson: _genericFoodToJson)  SavedGenericFood? genericFood,  String? iconName)?  $default,) {final _that = this;
 switch (_that) {
 case _ProductCandidate() when $default != null:
-return $default(_that.id,_that.name,_that.brand,_that.category,_that.barcode,_that.imageUrl,_that.packageSize,_that.confidence,_that.source,_that.requiresPersistence,_that.nutrition,_that.servingSize,_that.servingQuantity,_that.servingQuantityUnit);case _:
+return $default(_that.id,_that.name,_that.brand,_that.category,_that.barcode,_that.imageUrl,_that.packageSize,_that.confidence,_that.source,_that.requiresPersistence,_that.nutrition,_that.servingSize,_that.servingQuantity,_that.servingQuantityUnit,_that.genericFood,_that.iconName);case _:
   return null;
 
 }
@@ -256,7 +261,7 @@ return $default(_that.id,_that.name,_that.brand,_that.category,_that.barcode,_th
 @JsonSerializable()
 
 class _ProductCandidate extends ProductCandidate {
-  const _ProductCandidate({required this.id, required this.name, this.brand, this.category, this.barcode, this.imageUrl, this.packageSize, @JsonKey(required: true, disallowNullValue: true) this.confidence = 1.0, @JsonKey(required: true, disallowNullValue: true) this.source = CandidateSource.catalogFuzzy, @JsonKey(required: true, disallowNullValue: true) this.requiresPersistence = false, @JsonKey(fromJson: _nutritionFromJson, toJson: _nutritionToJson) this.nutrition, this.servingSize, this.servingQuantity, this.servingQuantityUnit}): super._();
+  const _ProductCandidate({required this.id, required this.name, this.brand, this.category, this.barcode, this.imageUrl, this.packageSize, @JsonKey(required: true, disallowNullValue: true) this.confidence = 1.0, @JsonKey(required: true, disallowNullValue: true) this.source = CandidateSource.catalogFuzzy, @JsonKey(required: true, disallowNullValue: true) this.requiresPersistence = false, @JsonKey(fromJson: _nutritionFromJson, toJson: _nutritionToJson) this.nutrition, this.servingSize, this.servingQuantity, this.servingQuantityUnit, @JsonKey(fromJson: _genericFoodFromJson, toJson: _genericFoodToJson) this.genericFood, this.iconName}): super._();
   factory _ProductCandidate.fromJson(Map<String, dynamic> json) => _$ProductCandidateFromJson(json);
 
 /// Eindeutige ID im Katalog (z. B. GlobalFoodItem-ID oder Barcode).
@@ -289,6 +294,11 @@ class _ProductCandidate extends ProductCandidate {
 @override final  double? servingQuantity;
 /// Unit code of [servingQuantity], for example "g".
 @override final  String? servingQuantityUnit;
+/// What the Vorrat item keeps of its plain food (#967); null for every
+/// other product. A plain food has no package size, see [sizeFor].
+@override@JsonKey(fromJson: _genericFoodFromJson, toJson: _genericFoodToJson) final  SavedGenericFood? genericFood;
+/// The name of the drawn icon of the plain food.
+@override final  String? iconName;
 
 /// Create a copy of ProductCandidate
 /// with the given fields replaced by the non-null parameter values.
@@ -303,18 +313,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProductCandidate&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.brand, brand) || other.brand == brand)&&(identical(other.category, category) || other.category == category)&&(identical(other.barcode, barcode) || other.barcode == barcode)&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl)&&(identical(other.packageSize, packageSize) || other.packageSize == packageSize)&&(identical(other.confidence, confidence) || other.confidence == confidence)&&(identical(other.source, source) || other.source == source)&&(identical(other.requiresPersistence, requiresPersistence) || other.requiresPersistence == requiresPersistence)&&(identical(other.nutrition, nutrition) || other.nutrition == nutrition)&&(identical(other.servingSize, servingSize) || other.servingSize == servingSize)&&(identical(other.servingQuantity, servingQuantity) || other.servingQuantity == servingQuantity)&&(identical(other.servingQuantityUnit, servingQuantityUnit) || other.servingQuantityUnit == servingQuantityUnit));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProductCandidate&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.brand, brand) || other.brand == brand)&&(identical(other.category, category) || other.category == category)&&(identical(other.barcode, barcode) || other.barcode == barcode)&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl)&&(identical(other.packageSize, packageSize) || other.packageSize == packageSize)&&(identical(other.confidence, confidence) || other.confidence == confidence)&&(identical(other.source, source) || other.source == source)&&(identical(other.requiresPersistence, requiresPersistence) || other.requiresPersistence == requiresPersistence)&&(identical(other.nutrition, nutrition) || other.nutrition == nutrition)&&(identical(other.servingSize, servingSize) || other.servingSize == servingSize)&&(identical(other.servingQuantity, servingQuantity) || other.servingQuantity == servingQuantity)&&(identical(other.servingQuantityUnit, servingQuantityUnit) || other.servingQuantityUnit == servingQuantityUnit)&&(identical(other.genericFood, genericFood) || other.genericFood == genericFood)&&(identical(other.iconName, iconName) || other.iconName == iconName));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,name,brand,category,barcode,imageUrl,packageSize,confidence,source,requiresPersistence,nutrition,servingSize,servingQuantity,servingQuantityUnit);
+    return Object.hash(runtimeType,id,name,brand,category,barcode,imageUrl,packageSize,confidence,source,requiresPersistence,nutrition,servingSize,servingQuantity,servingQuantityUnit,genericFood,iconName);
 }
 
 @override
 String toString() {
-    return 'ProductCandidate(id: $id, name: $name, brand: $brand, category: $category, barcode: $barcode, imageUrl: $imageUrl, packageSize: $packageSize, confidence: $confidence, source: $source, requiresPersistence: $requiresPersistence, nutrition: $nutrition, servingSize: $servingSize, servingQuantity: $servingQuantity, servingQuantityUnit: $servingQuantityUnit)';
+    return 'ProductCandidate(id: $id, name: $name, brand: $brand, category: $category, barcode: $barcode, imageUrl: $imageUrl, packageSize: $packageSize, confidence: $confidence, source: $source, requiresPersistence: $requiresPersistence, nutrition: $nutrition, servingSize: $servingSize, servingQuantity: $servingQuantity, servingQuantityUnit: $servingQuantityUnit, genericFood: $genericFood, iconName: $iconName)';
 }
 
 
@@ -325,7 +335,7 @@ abstract mixin class _$ProductCandidateCopyWith<$Res> implements $ProductCandida
   factory _$ProductCandidateCopyWith(_ProductCandidate value, $Res Function(_ProductCandidate) _then) = __$ProductCandidateCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String name, String? brand, String? category, String? barcode, String? imageUrl, String? packageSize,@JsonKey(required: true, disallowNullValue: true) double confidence,@JsonKey(required: true, disallowNullValue: true) CandidateSource source,@JsonKey(required: true, disallowNullValue: true) bool requiresPersistence,@JsonKey(fromJson: _nutritionFromJson, toJson: _nutritionToJson) GlobalFoodNutrition? nutrition, String? servingSize, double? servingQuantity, String? servingQuantityUnit
+ String id, String name, String? brand, String? category, String? barcode, String? imageUrl, String? packageSize,@JsonKey(required: true, disallowNullValue: true) double confidence,@JsonKey(required: true, disallowNullValue: true) CandidateSource source,@JsonKey(required: true, disallowNullValue: true) bool requiresPersistence,@JsonKey(fromJson: _nutritionFromJson, toJson: _nutritionToJson) GlobalFoodNutrition? nutrition, String? servingSize, double? servingQuantity, String? servingQuantityUnit,@JsonKey(fromJson: _genericFoodFromJson, toJson: _genericFoodToJson) SavedGenericFood? genericFood, String? iconName
 });
 
 
@@ -342,7 +352,7 @@ class __$ProductCandidateCopyWithImpl<$Res>
 
 /// Create a copy of ProductCandidate
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? brand = freezed,Object? category = freezed,Object? barcode = freezed,Object? imageUrl = freezed,Object? packageSize = freezed,Object? confidence = null,Object? source = null,Object? requiresPersistence = null,Object? nutrition = freezed,Object? servingSize = freezed,Object? servingQuantity = freezed,Object? servingQuantityUnit = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? brand = freezed,Object? category = freezed,Object? barcode = freezed,Object? imageUrl = freezed,Object? packageSize = freezed,Object? confidence = null,Object? source = null,Object? requiresPersistence = null,Object? nutrition = freezed,Object? servingSize = freezed,Object? servingQuantity = freezed,Object? servingQuantityUnit = freezed,Object? genericFood = freezed,Object? iconName = freezed,}) {
   return _then(_ProductCandidate(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -358,6 +368,8 @@ as bool,nutrition: freezed == nutrition ? _self.nutrition : nutrition // ignore:
 as GlobalFoodNutrition?,servingSize: freezed == servingSize ? _self.servingSize : servingSize // ignore: cast_nullable_to_non_nullable
 as String?,servingQuantity: freezed == servingQuantity ? _self.servingQuantity : servingQuantity // ignore: cast_nullable_to_non_nullable
 as double?,servingQuantityUnit: freezed == servingQuantityUnit ? _self.servingQuantityUnit : servingQuantityUnit // ignore: cast_nullable_to_non_nullable
+as String?,genericFood: freezed == genericFood ? _self.genericFood : genericFood // ignore: cast_nullable_to_non_nullable
+as SavedGenericFood?,iconName: freezed == iconName ? _self.iconName : iconName // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
