@@ -170,4 +170,38 @@ void main() {
       ));
     });
   });
+
+  group('DiaryMealSection.isEmpty', () {
+    const entry = DiaryMealEntry(
+      id: 'e1',
+      mealType: MealType.lunch,
+      name: 'Nudeln',
+      totalKcal: 300,
+      totalProtein: 0,
+      totalCarbs: 0,
+      totalFat: 0,
+    );
+    DiaryMealSection section({
+      List<DiaryMealEntry> entries = const [],
+      List<DiaryMealEntry> planned = const [],
+    }) => DiaryMealSection(
+      mealType: MealType.lunch,
+      totalKcal: 0,
+      entries: entries,
+      plannedEntries: planned,
+      countsPlans: false,
+    );
+
+    test('is true with nothing eaten and nothing planned', () {
+      expect(section().isEmpty, isTrue);
+    });
+
+    test('is false with one eaten entry', () {
+      expect(section(entries: [entry]).isEmpty, isFalse);
+    });
+
+    test('is false with only a planned entry', () {
+      expect(section(planned: [entry]).isEmpty, isFalse);
+    });
+  });
 }

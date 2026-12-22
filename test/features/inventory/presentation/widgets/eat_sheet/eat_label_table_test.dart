@@ -240,4 +240,22 @@ void main() {
       );
     }
   });
+
+  testWidgets('without an eaten header the table shows its rows and no '
+      'header text', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        locale: Locale('de'),
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: EatLabelTable(rows: _rows)),
+      ),
+    );
+
+    expect(find.text(_eatenHeader), findsNothing);
+    expect(find.text('Energie'), findsOneWidget);
+    expect(find.text('250 kcal'), findsOneWidget);
+    expect(find.text('3 g'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }
