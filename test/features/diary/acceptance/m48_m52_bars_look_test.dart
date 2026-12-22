@@ -13,7 +13,6 @@ import 'package:yamt/core/widgets/app_image_placeholder.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_keys.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_home_shell_top_chrome.dart';
-import 'package:yamt/features/diary/presentation/widgets/diary_meals_section_keys.dart';
 
 import '../../home/acceptance/bar_geometry.dart' show barTop;
 import 'acceptance_harness.dart';
@@ -288,16 +287,13 @@ void main() {
           : tester.getRect(chrome.first).bottom;
     }
 
+    /// The last line of the opened meal time: the lower of its last entry
+    /// row and "Mahlzeit kopieren" (M56).
     double lastRowBottom(WidgetTester tester, String prefix, int count) {
-      var bottom = 0.0;
-      for (var i = 0; i < count; i += 1) {
-        final row = find.byKey(DiaryMealsSectionKeys.entryTile('$prefix$i'));
-        if (row.evaluate().isNotEmpty) {
-          final rect = tester.getRect(row.first);
-          if (rect.bottom > bottom) bottom = rect.bottom;
-        }
-      }
-      return bottom;
+      final meal = prefix == 'l' ? 'lunch' : 'snack';
+      return openedBottom(tester, meal, [
+        for (var i = 0; i < count; i += 1) '$prefix$i',
+      ]);
     }
 
     testWidgets('M49: an open meal time that is not the last one keeps the '

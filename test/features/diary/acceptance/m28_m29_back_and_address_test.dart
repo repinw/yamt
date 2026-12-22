@@ -36,11 +36,9 @@ void main() {
         final harness = await mealDay(view: FoodListView.bars);
         harness.now = DateTime(2026, 11, 19, 19);
         await harness.pumpHome(tester, signedIn: true);
-        await tester.ensureVisible(
-          find.byKey(MealBarKeys.heading('breakfast')),
-        );
+        await tester.ensureVisible(mealPageTarget('breakfast'));
         await settle(tester);
-        await tester.tap(find.byKey(MealBarKeys.heading('breakfast')));
+        await tester.tap(mealPageTarget('breakfast'));
         await settle(tester);
         final left = tester.getRect(_page).left;
         await tester.tap(find.byKey(MealPageKeys.addButton));
@@ -74,7 +72,7 @@ void main() {
         await _back(tester, arrow: arrow);
 
         expect(_page, findsNothing, reason: 'the second back closes the page');
-        expect(find.byKey(MealBarKeys.heading('breakfast')), findsOneWidget);
+        expect(mealPageTarget('breakfast'), findsOneWidget);
         expect(find.byKey(DiaryDayNavigatorKeys.previous), findsOneWidget);
         expect(find.byKey(HomeBottomNavBar.actionKey), findsOneWidget);
       });
@@ -93,7 +91,7 @@ void main() {
 
         expect(tester.takeException(), isNull);
         expect(_page, findsNothing);
-        expect(find.byKey(MealBarKeys.heading('lunch')), findsOneWidget);
+        expect(find.byKey(MealBarKeys.block('lunch')), findsOneWidget);
         expect(find.byKey(HomeBottomNavBar.actionKey), findsOneWidget);
       });
     }

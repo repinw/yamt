@@ -16,6 +16,7 @@ import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/diary/presentation/models/diary_budget_card_data.dart'
     show DiaryBudgetMacroKind;
 import 'package:yamt/features/diary/presentation/widgets/diary_meals_section_keys.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_label_table.dart';
 
 import 'acceptance_harness.dart';
 import 'meal_views_harness.dart';
@@ -401,6 +402,13 @@ void main() {
       for (final kind in DiaryBudgetMacroKind.values) {
         expect(_tile(kind), findsOneWidget);
       }
+      // Since 2026-12-22 the switch and the table say nothing here (M63).
+      expect(
+        find.byKey(MealPageKeys.switchControl),
+        findsNothing,
+        reason: 'no switch for an empty meal time',
+      );
+      expect(find.byType(EatLabelTable), findsNothing, reason: 'no table');
     });
 
     testWidgets('M46: a meal time with an entry has no empty text', (

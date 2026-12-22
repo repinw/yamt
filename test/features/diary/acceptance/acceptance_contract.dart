@@ -325,7 +325,7 @@ enum FoodListView {
 /// gives these exact keys to the widgets named here.
 abstract final class MealBarKeys {
   /// One whole meal block: heading, bar, image row and, while open, its
-  /// entries. Present for every meal time, also an empty one (M6).
+  /// entries. Present for every meal time, also an empty one (M54).
   static ValueKey<String> block(String meal) =>
       ValueKey<String>('diary-meal-block-$meal');
 
@@ -374,7 +374,8 @@ abstract final class MealBarKeys {
       ValueKey<String>('diary-meal-bar-planned-label-$meal');
 
   /// The image row with the down arrow at its right end (M7, M12, M14). One
-  /// tap area. Absent for a meal time without any row (M6).
+  /// tap area. Absent for a meal time without any row (M54) and while the
+  /// meal time is open (M56).
   static ValueKey<String> imageRow(String meal) =>
       ValueKey<String>('diary-meal-image-row-$meal');
 
@@ -412,19 +413,54 @@ abstract final class MealBarKeys {
   static ValueKey<String> imageMore(String meal) =>
       ValueKey<String>('diary-meal-image-more-$meal');
 
-  /// The arrow at the right end of the image row (M7, M14, M15): always the
-  /// same down-pointing icon, turned by half a turn while the meal time is
-  /// open. The tests read the turn from the render transform of the keyed
-  /// widget (as for `BudgetCardKeys.detailsArrow`), so the key sits on the
-  /// turned widget or on a widget inside it.
+  /// The down arrow at the right end of the image row (M7, M14). It stands
+  /// only while the meal time is closed: opened, the image row is gone and
+  /// [upArrow] stands in the first line of the rows (M56). The tests read
+  /// the direction from the render transform of the keyed widget (as for
+  /// `BudgetCardKeys.detailsArrow`).
   static ValueKey<String> rowArrow(String meal) =>
       ValueKey<String>('diary-meal-row-arrow-$meal');
 
-  /// The pale layer over the images and "+N" of an open image row (M15): a
-  /// widget (an `Opacity`, `AnimatedOpacity` or `FadeTransition`) around the
-  /// images and "+N" but not around the arrow. Present only while open.
-  static ValueKey<String> paleImages(String meal) =>
-      ValueKey<String>('diary-meal-pale-images-$meal');
+  /// The one card that holds all meal times of the view "Balken" (M53): a
+  /// box with the card colour, the corner radius and the side padding of the
+  /// budget card. Every [block] stands inside it; the hint about open plans
+  /// (M27) does not.
+  static const card = ValueKey<String>('diary-meal-card');
+
+  /// The thin line below the block of [meal], between it and the next shown
+  /// meal time (M53). Absent below the last meal time; there is none above
+  /// the first.
+  static ValueKey<String> divider(String meal) =>
+      ValueKey<String>('diary-meal-divider-$meal');
+
+  /// The one line of a meal time with nothing eaten and nothing planned
+  /// (M54): the whole tap area, at least 48 dp high, inside [block]. It
+  /// holds [headingName], [headingArrow] and, at its right end,
+  /// [barNumber] ("0 / 677", or "0" without a target). Absent for a meal
+  /// time with any entry. For an empty meal time none of [bar], [imageRow]
+  /// and [rowArrow] stands.
+  static ValueKey<String> emptyLine(String meal) =>
+      ValueKey<String>('diary-meal-empty-line-$meal');
+
+  /// The first line "Gegessen" of an opened meal time (M56): the word and
+  /// [upArrow] at its right end; a tap on it closes the meal time. Present
+  /// only while open and with eaten entries.
+  static ValueKey<String> openedEaten(String meal) =>
+      ValueKey<String>('diary-meal-opened-eaten-$meal');
+
+  /// The line "Geplant" of an opened meal time (M56): the word and, at its
+  /// right end, the text button "Alle essen" (key `planAcceptAllButton`).
+  /// With no eaten entries it is the first line and holds [upArrow] too; a
+  /// tap on it outside "Alle essen" closes the meal time. Present only
+  /// while open and with planned entries.
+  static ValueKey<String> openedPlanned(String meal) =>
+      ValueKey<String>('diary-meal-opened-planned-$meal');
+
+  /// The up arrow at the right end of the first line of an opened meal time
+  /// (M14, M56): inside [openedEaten], or inside [openedPlanned] when
+  /// nothing was eaten. Absent while the meal time is closed.
+  static ValueKey<String> upArrow(String meal) =>
+      ValueKey<String>('diary-meal-up-arrow-$meal');
 }
 
 /// Keys of the meal page (M20 ff.).

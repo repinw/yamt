@@ -59,18 +59,16 @@ Future<void> _placeBlockTop(WidgetTester tester, String meal, double y) async {
   );
 }
 
-/// The block [meal] from its heading to its last entry row, while open.
+/// The block [meal] from its heading to its last line, while open: the lower
+/// of its last entry row and "Mahlzeit kopieren" (M56, M17).
 Rect _openBlock(WidgetTester tester, String meal, List<String> ids) {
   final heading = tester.getRect(find.byKey(MealBarKeys.heading(meal)));
-  var bottom = heading.bottom;
-  for (final id in ids) {
-    final row = find.byKey(DiaryMealsSectionKeys.entryTile(id));
-    if (row.evaluate().isNotEmpty) {
-      final rect = tester.getRect(row.first);
-      if (rect.bottom > bottom) bottom = rect.bottom;
-    }
-  }
-  return Rect.fromLTRB(heading.left, heading.top, heading.right, bottom);
+  return Rect.fromLTRB(
+    heading.left,
+    heading.top,
+    heading.right,
+    openedBottom(tester, meal, ids),
+  );
 }
 
 Future<DiaryAcceptanceHarness> _pump(
@@ -185,7 +183,10 @@ void main() {
       if (open) await tapImageRow(tester, 'snack');
       await _jumpTo(tester, 100000);
       final lastRow = find.byKey(DiaryMealsSectionKeys.entryTile('s2'));
-      final bottom = open || view == FoodListView.list
+      // Opened, the last line is "Mahlzeit kopieren" (M56).
+      final bottom = open
+          ? openedBottom(tester, 'snack', ['s0', 's1', 's2'])
+          : view == FoodListView.list
           ? tester.getRect(lastRow).bottom
           : tester.getRect(find.byKey(MealBarKeys.imageRow('snack'))).bottom;
       return barTop(tester) - bottom;
@@ -216,8 +217,8 @@ void main() {
   });
 
   group('M19', () {
-    testWidgets('M19: more air between "Schritte" and the first meal block '
-        'than between "Tagesbudget" and "Schritte"', (tester) async {
+    testWidgets('M19: more air between "Schritte" and the card of the meal '
+        'times than between "Tagesbudget" and "Schritte"', (tester) async {
       final harness = await mealDay(
         eaten: [food('l1', 'Nudeln', MealType.lunch)],
       );
@@ -234,11 +235,9 @@ void main() {
 
       final budget = slotRect(tester, DiaryTileIds.budget);
       final steps = slotRect(tester, DiaryTileIds.steps);
-      final firstBlock = tester.getRect(
-        find.byKey(MealBarKeys.block('breakfast')),
-      );
+      final card = tester.getRect(find.byKey(MealBarKeys.card));
       expect(
-        firstBlock.top - steps.bottom,
+        card.top - steps.bottom,
         greaterThan(steps.top - budget.bottom + 1),
       );
     });

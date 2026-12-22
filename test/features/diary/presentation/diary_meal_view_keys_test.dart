@@ -33,7 +33,6 @@ void main() {
       expect(DiaryMealBarKeys.imageRow(meal), MealBarKeys.imageRow(name));
       expect(DiaryMealBarKeys.imageMore(meal), MealBarKeys.imageMore(name));
       expect(DiaryMealBarKeys.rowArrow(meal), MealBarKeys.rowArrow(name));
-      expect(DiaryMealBarKeys.paleImages(meal), MealBarKeys.paleImages(name));
       expect(DiaryMealBarKeys.headingName(meal), MealBarKeys.headingName(name));
     }
     expect(DiaryMealBarKeys.image('e1'), MealBarKeys.image('e1'));

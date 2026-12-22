@@ -226,6 +226,7 @@ void main() {
       await holdTile(tester, DiaryTileIds.budget);
 
       await tapReset(tester);
+      await confirmReset(tester);
       await tapDone(tester);
 
       expect(_barsShown(), isTrue);
@@ -298,7 +299,20 @@ void main() {
       );
       await harness.pumpHome(tester);
 
-      expectOnlyNumber(tester, '0');
+      // An empty meal time is one line since M54: "0" on its right, no
+      // bar, no "/ ...".
+      expect(find.byKey(MealBarKeys.emptyLine('lunch')), findsOneWidget);
+      expect(find.byKey(MealBarKeys.bar('lunch')), findsNothing);
+      final text = tester
+          .widget<Text>(find.byKey(MealBarKeys.barNumber('lunch')))
+          .data!
+          .replaceAll(' kcal', '');
+      expect(text, '0', reason: 'the number alone, no "/ ..."');
+      expect(
+        find.byKey(MealBarKeys.barPlannedLabel('lunch')),
+        findsNothing,
+        reason: 'no "+N"',
+      );
     });
   });
 }
