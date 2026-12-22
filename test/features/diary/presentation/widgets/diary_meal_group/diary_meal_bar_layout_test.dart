@@ -7,6 +7,7 @@ DiaryMealBarLayout _layout({
   double width = 300,
   int planned = 0,
   double numberWidth = 60,
+  double? numberWidth100,
   double labelWidth = 30,
   double gap = 0,
   double minEatenWidth = 0,
@@ -16,6 +17,7 @@ DiaryMealBarLayout _layout({
   planned: planned,
   target: target,
   numberWidth: numberWidth,
+  numberWidth100: numberWidth100,
   plannedLabelWidth: labelWidth,
   gap: gap,
   minEatenWidth: minEatenWidth,
@@ -102,19 +104,74 @@ void main() {
       }
     });
 
-    test('a number that fits no part is right-aligned and hides a "+N" it '
-        'would cover', () {
+    test('a number that fits no part at full size stands in the widest part, '
+        'shrunk until it fits with its side padding, and hides a "+N" it '
+        'would cover (M11 d)', () {
       final layout = _layout(
         width: 100,
-        eaten: 450,
-        planned: 450,
+        eaten: 400,
+        planned: 500,
         target: 1000,
         numberWidth: 80,
       );
 
-      expect(layout.numberSlot, DiaryMealBarSlot.end);
-      expect(layout.numberLeft, 10);
+      expect(layout.numberSlot, DiaryMealBarSlot.planned, reason: 'widest');
+      expect(layout.numberScale, closeTo((50 - 20) / 80, 1e-9));
+      expect(layout.numberLeft, layout.plannedStart + 10);
+      expect(
+        layout.numberLeft + 80 * layout.numberScale,
+        lessThanOrEqualTo(layout.plannedStart + layout.plannedWidth - 10),
+        reason: 'the shrunk number keeps its side padding',
+      );
       expect(layout.showsPlannedLabel, isFalse);
+    });
+
+    test('M11 a: a number that fits the eaten part stands there at its full '
+        'size', () {
+      final layout = _layout(eaten: 400, target: 800);
+
+      expect(layout.numberSlot, DiaryMealBarSlot.eaten);
+      expect(layout.numberScale, 1);
+    });
+
+    test('M11 b: a number that fits the eaten part only shrunk stands there, '
+        'not below its width at 100 %, and "+N" keeps its room', () {
+      final layout = _layout(
+        eaten: 300,
+        planned: 400,
+        target: 800,
+        numberWidth: 120,
+        numberWidth100: 60,
+      );
+
+      expect(layout.numberSlot, DiaryMealBarSlot.eaten);
+      expect(layout.numberScale, lessThan(1));
+      expect(layout.numberScale * 120, greaterThanOrEqualTo(60));
+      expect(layout.numberScale * 120, closeTo(layout.eatenWidth - 20, 1e-9));
+      expect(layout.showsPlannedLabel, isTrue, reason: 'the room is there');
+    });
+
+    test('M11 c: a number that does not fit the eaten part even at its width '
+        'at 100 % stands at full size in the next part with room', () {
+      final layout = _layout(
+        eaten: 100,
+        planned: 600,
+        target: 800,
+        numberWidth: 60,
+        numberWidth100: 60,
+      );
+
+      expect(layout.numberSlot, DiaryMealBarSlot.planned);
+      expect(layout.numberScale, 1);
+      expect(layout.numberLeft, layout.plannedStart + 10);
+    });
+
+    test('M11: the empty bar without a target shows the number at full '
+        'size', () {
+      final layout = _layout(eaten: 0, target: null);
+
+      expect(layout.numberSlot, DiaryMealBarSlot.tail);
+      expect(layout.numberScale, 1);
     });
 
     test('a small eaten part is at least the minimum wide', () {
