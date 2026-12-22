@@ -84,6 +84,22 @@ class _DiaryMealBarsState extends State<DiaryMealBars>
     );
   }
 
+  /// Lets [child] change its height softly, unless the system asks for less
+  /// motion: then it only carries the key that [_reveal] measures, because an
+  /// animation without a duration would end inside its own layout.
+  Widget _sized(BuildContext context, Widget child) {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      return KeyedSubtree(key: _sizeKey, child: child);
+    }
+    return AnimatedSize(
+      key: _sizeKey,
+      duration: AppMealView.unfold,
+      curve: Curves.easeInOutCubic,
+      alignment: Alignment.topCenter,
+      child: child,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final group = widget.group;
@@ -112,9 +128,6 @@ class _DiaryMealBarsState extends State<DiaryMealBars>
     );
     final kcal = section.barKcal(withOpenPlans: group.countsOpenPlans);
     final macros = section.headingMacros(withOpenPlans: group.countsOpenPlans);
-    final duration = MediaQuery.disableAnimationsOf(context)
-        ? Duration.zero
-        : AppMealView.unfold;
 
     return Column(
       key: DiaryMealBarKeys.block(meal),
@@ -156,12 +169,9 @@ class _DiaryMealBarsState extends State<DiaryMealBars>
             ),
           ),
         ),
-        AnimatedSize(
-          key: _sizeKey,
-          duration: duration,
-          curve: Curves.easeInOutCubic,
-          alignment: Alignment.topCenter,
-          child: _open
+        _sized(
+          context,
+          _open
               ? KeyedSubtree(
                   key: _rowsKey,
                   child: DiaryMealOpened(group: group, onClose: _toggle),
