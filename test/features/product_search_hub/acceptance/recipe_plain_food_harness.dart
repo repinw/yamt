@@ -74,7 +74,7 @@ class FakeGenericFoods implements GenericFoodRepository {
   final requests = <List<String>>[];
 
   @override
-  Future<GenericFood?> lookup(List<String> names) async {
+  Future<GenericFood?> loadFood(List<String> names) async {
     requests.add([...names]);
     // A real answer takes a turn.
     await Future<void>.delayed(Duration.zero);
