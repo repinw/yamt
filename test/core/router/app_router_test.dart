@@ -1147,7 +1147,7 @@ void main() {
     await _pumpRouterTransition(tester);
 
     expect(find.byType(ProductSearchHubPage), findsOneWidget);
-    expect(find.text('Add to inventory'), findsOneWidget);
+    expect(find.text('What goes into stock?'), findsOneWidget);
     expect(
       find.byKey(const Key('product_search_hub_search_field')),
       findsOneWidget,
@@ -1291,7 +1291,7 @@ void main() {
       const FoodPickRouteArgs(source: PreparedMealFoodSource.barcode),
     );
     expect(barcode.initialIntent, ProductSearchHubInitialIntent.barcode);
-    expect(barcode.autofocusSearchField, isTrue);
+    expect(barcode.autofocusSearchField, isFalse);
     expect(barcode.isRecipe, isFalse);
 
     final ai = await open(
@@ -1302,7 +1302,7 @@ void main() {
     final search = await open(const FoodPickRouteArgs(query: 'Reis'));
     expect(search.initialIntent, ProductSearchHubInitialIntent.search);
     expect(search.initialQuery, 'Reis');
-    expect(search.autofocusSearchField, isTrue);
+    expect(search.autofocusSearchField, isFalse);
 
     final recipe = await open(
       const FoodPickRouteArgs(query: 'Reis', ingredient: '500 g Reis'),

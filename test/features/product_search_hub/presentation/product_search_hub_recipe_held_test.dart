@@ -48,7 +48,6 @@ ProductSearchHubRouteArgs _args({
   ingredientUnit: InventoryAmountUnit.gram,
   ingredientNeed: 250,
   takesFromStock: true,
-  autofocusSearchField: false,
   heldItemIds: held,
 );
 

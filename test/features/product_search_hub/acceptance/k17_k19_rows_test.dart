@@ -72,6 +72,18 @@ void main() {
     });
   }
 
+  searchTest('K17: a drink shows its size and "je 100 ml" at the right', (
+    tester,
+  ) async {
+    await _search(tester, 'Saft', [
+      hit('Apfelsaft', brand: 'Rio', size: '0.2 l', nutrition: label(kcal: 46)),
+    ]);
+    expect(
+      rowText(tester, rowOf('Apfelsaft Rio')),
+      contains('0,2 l · je 100 ml'),
+    );
+  });
+
   final nutrition = label(kcal: 241, fat: 2.7, carbs: 45, protein: 7.5);
   searchTest('K17: identical brand hits show once', (tester) async {
     await _search(tester, 'Haferflocken', [

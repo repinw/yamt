@@ -95,7 +95,7 @@ void main() {
       ways['Essen']!,
       vorrat: [
         vorratFood('Haferflocken', left: 450, manual: true),
-        vorratFood('Reis', left: 0, manual: true),
+        vorratFood('Reis', left: 0, initial: 500, manual: true),
       ],
     );
     expect(rowText(tester, rowOf('Haferflocken')), contains('450 g da'));

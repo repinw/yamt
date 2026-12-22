@@ -1,0 +1,15 @@
+/// Sizes of the product search page.
+abstract final class AppProductSearch {
+  /// Edge of the picture at the left of a food row.
+  static const double pictureSize = 40;
+
+  /// Diameter of the plus of a food row; its tap area is larger.
+  static const double plusSize = 44;
+
+  /// Least height of a food row.
+  static const double rowMinHeight = 56;
+
+  /// Above this text scale the scan button drops its word, so the search
+  /// field keeps room, and the two bottom actions stack icon over label.
+  static const double largeTextScale = 1.3;
+}

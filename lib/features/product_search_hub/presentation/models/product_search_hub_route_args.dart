@@ -1,4 +1,5 @@
 import 'package:yamt/core/domain/meal_type.dart';
+import 'package:yamt/features/inventory/domain/cook_line_food.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/'
     'inventory_receipt_manual_product_models.dart';
@@ -12,7 +13,8 @@ enum ProductSearchHubInitialIntent {
   /// Open the search without the keyboard.
   launcher,
 
-  /// Open the search with the keyboard.
+  /// Open the search, with the keyboard where
+  /// [ProductSearchHubRouteArgs.autofocusSearchField] asks for it.
   search,
 
   /// Open AI product creation.
@@ -37,7 +39,7 @@ class ProductSearchHubRouteArgs {
     this.includeWeightInSearch = true,
     this.preselectedMealType,
     this.preselectedLoggedAt,
-    this.autofocusSearchField = true,
+    this.autofocusSearchField = false,
     this.offersEatInstead = false,
     this.reestimates = false,
     this.replacesPlainFood = false,
@@ -58,7 +60,7 @@ class ProductSearchHubRouteArgs {
     String? initialQuery,
     bool includeStoreInSearch = true,
     bool includeWeightInSearch = true,
-    bool autofocusSearchField = true,
+    bool autofocusSearchField = false,
     bool offersEatInstead = false,
   }) : this(
          mode: ProductSearchHubMode.inventory,
@@ -81,7 +83,7 @@ class ProductSearchHubRouteArgs {
     bool includeWeightInSearch = true,
     MealType? preselectedMealType,
     DateTime? preselectedLoggedAt,
-    bool autofocusSearchField = true,
+    bool autofocusSearchField = false,
   }) : this(
          mode: ProductSearchHubMode.diary,
          initialIntent: initialIntent,
@@ -102,7 +104,7 @@ class ProductSearchHubRouteArgs {
     String? initialQuery,
     bool includeStoreInSearch = true,
     bool includeWeightInSearch = true,
-    bool autofocusSearchField = true,
+    bool autofocusSearchField = false,
     bool reestimates = false,
     bool replacesPlainFood = false,
   }) : this(
@@ -141,7 +143,8 @@ class ProductSearchHubRouteArgs {
   /// Preselected diary logged-at date.
   final DateTime? preselectedLoggedAt;
 
-  /// Whether the search intent opens the keyboard.
+  /// Whether the search intent opens the keyboard. The search starts with the
+  /// keyboard closed; a tap on the field opens it.
   final bool autofocusSearchField;
 
   /// Whether the Vorrat page after a pick also offers to eat or plan the
@@ -212,13 +215,31 @@ class ProductSearchHubRouteArgs {
           InventoryReceiptManualProductAction.eatNow,
       };
 
-  /// Localized route title.
-  String title(AppLocalizations l10n) {
+  /// Whether the rows have a plus that collects (K28): in the diary and the
+  /// Vorrat. Elsewhere the cook looks for exactly one food.
+  bool get offersPlus =>
+      mode == ProductSearchHubMode.diary ||
+      mode == ProductSearchHubMode.inventory;
+
+  /// The hint of the empty search field, which names the way in (K9).
+  String searchHint(AppLocalizations l10n) {
+    final ingredient = this.ingredient;
+    if (isRecipe && ingredient != null) {
+      final food = initialQuery?.trim() ?? '';
+      return l10n.productSearchHintRecipeLine(
+        food.isEmpty ? cookLineFoodName(ingredient) : food,
+      );
+    }
+    final line = (item?.ocrName ?? item?.name ?? '').trim();
     return switch (mode) {
-      ProductSearchHubMode.inventory => l10n.productSearchHubInventoryTitle,
-      ProductSearchHubMode.diary => l10n.productSearchHubDiaryTitle,
-      ProductSearchHubMode.selection ||
-      ProductSearchHubMode.mealFood => l10n.productSearchHubTitle,
+      ProductSearchHubMode.inventory => l10n.productSearchHintInventory,
+      ProductSearchHubMode.diary => l10n.productSearchHintEat,
+      ProductSearchHubMode.mealFood => l10n.productSearchHintCombine,
+      // A new line without a name has nothing to ask about.
+      ProductSearchHubMode.selection =>
+        line.isEmpty
+            ? l10n.productSearchHubSearchHint
+            : l10n.productSearchHintReceiptLine(line),
     };
   }
 }

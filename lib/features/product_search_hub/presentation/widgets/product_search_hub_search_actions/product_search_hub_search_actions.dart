@@ -1,31 +1,24 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
-import 'package:yamt/core/widgets/barcode_icon.dart';
+import 'package:yamt/core/constants/app_product_search_constants.dart';
+import 'package:yamt/core/constants/app_sizes.dart';
+import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/widgets/ki_icon.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-const _productSearchHubSearchActionMinHeight = 58.0;
-const _productSearchHubSearchActionLabelMaxLines = 2;
-const _productSearchHubSearchActionLabelGap = 1.0;
-const _productSearchHubSearchActionIconSize = 18.0;
-
-/// Quick actions shown below the focused product search field.
+/// "Mit KI schätzen" and "Selbst eintragen" side by side (K13).
 class ProductSearchHubSearchActions extends StatelessWidget {
-  /// Creates focused search quick actions.
+  /// Creates the two actions.
   const new({
-    required this.onBarcodePressed,
     required this.onAiPressed,
     required this.onCreateOwnPressed,
     super.key,
   });
 
-  /// Barcode action callback.
-  final VoidCallback onBarcodePressed;
-
   /// AI action callback.
   final VoidCallback onAiPressed;
 
-  /// Create-own-product action callback.
+  /// Own entry callback.
   final VoidCallback onCreateOwnPressed;
 
   @override
@@ -35,44 +28,43 @@ class ProductSearchHubSearchActions extends StatelessWidget {
     return Focus(
       canRequestFocus: false,
       descendantsAreFocusable: false,
-      child: Table(
-        columnWidths: const {
-          1: FixedColumnWidth(AppSpacing.xs),
-          3: FixedColumnWidth(AppSpacing.xs),
-        },
-        defaultVerticalAlignment: TableCellVerticalAlignment.intrinsicHeight,
-        children: [
-          TableRow(
-            children: [
-              _ProductSearchHubSearchActionButton(
-                key: const Key('product_search_hub_search_ai_action'),
-                icon: const KiIcon(),
-                label: l10n.productSearchHubAiAction,
-                onPressed: onAiPressed,
+      // Both buttons are as tall as the one with the longer label.
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          // The gap is padding inside each half, so a very narrow page does
+          // not overflow.
+          children: [
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(right: AppSpacing.tight),
+                child: _ActionButton(
+                  key: const Key('product_search_hub_search_ai_action'),
+                  icon: const KiIcon(),
+                  label: l10n.productSearchHubAiAction,
+                  onPressed: onAiPressed,
+                ),
               ),
-              const SizedBox.shrink(),
-              _ProductSearchHubSearchActionButton(
-                key: const Key('product_search_hub_search_create_own_action'),
-                icon: const Icon(Icons.edit_note_rounded),
-                label: l10n.productSearchHubCreateOwnAction,
-                onPressed: onCreateOwnPressed,
+            ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(left: AppSpacing.tight),
+                child: _ActionButton(
+                  key: const Key('product_search_hub_search_create_own_action'),
+                  icon: const Icon(Icons.edit_note_rounded),
+                  label: l10n.recipeFoodOwnEntry,
+                  onPressed: onCreateOwnPressed,
+                ),
               ),
-              const SizedBox.shrink(),
-              _ProductSearchHubSearchActionButton(
-                key: const Key('product_search_hub_search_barcode_action'),
-                icon: const BarcodeIcon(),
-                label: l10n.productSearchHubBarcodeAction,
-                onPressed: onBarcodePressed,
-              ),
-            ],
-          ),
-        ],
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
-class _ProductSearchHubSearchActionButton extends StatelessWidget {
+class _ActionButton extends StatelessWidget {
   const new({
     required this.icon,
     required this.label,
@@ -86,36 +78,38 @@ class _ProductSearchHubSearchActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return OutlinedButton(
-      style: OutlinedButton.styleFrom(
-        minimumSize: const Size(0, _productSearchHubSearchActionMinHeight),
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.xs,
-          vertical: AppSpacing.xs,
-        ),
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    final colors = FoodLabelColors.of(context);
+    final isLargeText =
+        MediaQuery.textScalerOf(context).scale(1) >
+        AppProductSearch.largeTextScale;
+    final sizedIcon = IconTheme.merge(
+      data: const IconThemeData(size: AppSizes.iconSmall),
+      child: icon,
+    );
+    final text = Text(label, textAlign: TextAlign.center);
+
+    return FilledButton(
+      style: FilledButton.styleFrom(
+        backgroundColor: colors.tile,
+        foregroundColor: colors.ink,
+        minimumSize: const Size(0, AppSizes.minTapTarget),
+        padding: const EdgeInsets.all(AppSpacing.xs),
       ),
       onPressed: onPressed,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          IconTheme.merge(
-            data: const IconThemeData(
-              size: _productSearchHubSearchActionIconSize,
+      // Large text stacks icon over label, so a long word keeps its line.
+      child: isLargeText
+          ? Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [sizedIcon, text],
+            )
+          : Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                sizedIcon,
+                const SizedBox(width: AppSpacing.xs),
+                Flexible(child: text),
+              ],
             ),
-            child: icon,
-          ),
-          const SizedBox(height: _productSearchHubSearchActionLabelGap),
-          Text(
-            label,
-            maxLines: _productSearchHubSearchActionLabelMaxLines,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.labelSmall,
-          ),
-        ],
-      ),
     );
   }
 }

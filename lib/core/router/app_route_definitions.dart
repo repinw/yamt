@@ -236,9 +236,9 @@ List<RouteBase> buildAppRoutes(Ref ref) {
   ];
 }
 
-// The hub of the food pick [args]. With a recipe ingredient already in the
-// search field the keyboard stays closed, so the results show; a tap into
-// the field opens it.
+// The hub of the food pick [args]. The keyboard stays closed, so the foods
+// show; a tap into the field opens it. Only a recipe line without a food name
+// opens it, since there is nothing to show.
 ProductSearchHubRouteArgs _foodPickArgs(FoodPickRouteArgs args) =>
     ProductSearchHubRouteArgs(
       mode: ProductSearchHubMode.mealFood,
@@ -249,7 +249,7 @@ ProductSearchHubRouteArgs _foodPickArgs(FoodPickRouteArgs args) =>
       },
       initialQuery: args.query,
       autofocusSearchField:
-          args.ingredient == null || (args.query ?? '').trim().isEmpty,
+          args.ingredient != null && (args.query ?? '').trim().isEmpty,
       ingredient: args.ingredient,
       pieceWeight: args.pieceWeight,
       pieceWeightEstimated: args.pieceWeightEstimated,

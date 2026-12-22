@@ -1,55 +1,69 @@
+import 'dart:developer' show log;
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/device/voice_search_service.dart';
 import 'package:yamt/core/widgets/text_voice_search_bar/text_voice_search_bar.dart';
-import 'package:yamt/features/inventory/data/'
-    'off_product_search_repository.dart';
-import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/inventory/application/inventory_items.dart';
+import 'package:yamt/features/product_search_hub/application/'
+    'product_search_rows.dart';
+import 'package:yamt/features/product_search_hub/presentation/controllers/'
+    'product_search_hub_recent_items.dart';
+import 'package:yamt/features/product_search_hub/presentation/controllers/'
+    'product_search_hub_rows.dart';
+import 'package:yamt/features/product_search_hub/presentation/models/'
+    'product_search_hub_route_args.dart';
+import 'package:yamt/features/product_search_hub/presentation/'
+    'product_search_hub_search_coordinator.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
-    'product_search_hub_search_bar/product_search_hub_search_bar.dart';
+    'product_search_hub_recently_selected_tab/'
+    'product_search_hub_recently_selected_tab.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
-    'product_search_hub_search_page_content/'
-    'product_search_hub_search_page_sections.dart';
+    'product_search_hub_search_actions/product_search_hub_search_actions.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'product_search_hub_search_results/product_search_hub_search_results.dart';
+import 'package:yamt/features/product_search_hub/presentation/widgets/'
+    'product_search_hub_top_bar.dart';
+import 'package:yamt/features/product_search_hub/presentation/widgets/'
+    'product_search_row_tile.dart';
+import 'package:yamt/l10n/app_localizations.dart';
 
-/// Visual shell for the product search hub page.
-class ProductSearchHubSearchPageContent extends StatelessWidget {
-  /// Creates search page content.
+const _logName = 'ProductSearchHubSearchPageContent';
+
+/// The search page: the top bar, "Zuletzt" or the hits, and the two actions
+/// at the bottom.
+class ProductSearchHubSearchPageContent extends ConsumerWidget {
+  /// Creates the page.
   const new({
-    required this.title,
+    required this.args,
+    required this.search,
     required this.searchController,
     required this.searchFocusNode,
-    required this.isSearching,
     required this.voiceSearchService,
     required this.voiceSearchController,
-    required this.hasSearchQuery,
-    required this.searchResults,
-    required this.hasSearchFailed,
     required this.isOffline,
     required this.onBackPressed,
-    required this.onSearchChanged,
     required this.onClear,
-    required this.onBarcodePressed,
+    required this.onScanPressed,
     required this.onAiPressed,
     required this.onCreateOwnPressed,
-    required this.onRetry,
-    required this.onResultSelected,
-    required this.onRecentItemPressed,
+    required this.onRowSelected,
+    required this.onRowPlus,
     super.key,
   });
 
-  /// Page title.
-  final String title;
+  /// Route args.
+  final ProductSearchHubRouteArgs args;
+
+  /// The running search.
+  final ProductSearchHubSearchCoordinator search;
 
   /// Search text controller.
   final TextEditingController searchController;
 
-  /// Search focus node.
+  /// Search field focus node.
   final FocusNode searchFocusNode;
-
-  /// Whether search is running.
-  final bool isSearching;
 
   /// Voice search service.
   final VoiceSearchService voiceSearchService;
@@ -57,93 +71,128 @@ class ProductSearchHubSearchPageContent extends StatelessWidget {
   /// Voice search controller.
   final TextVoiceSearchController voiceSearchController;
 
-  /// Whether enough query text exists.
-  final bool hasSearchQuery;
-
-  /// Search results.
-  final List<OffProductSearchResult> searchResults;
-
-  /// Whether search failed.
-  final bool hasSearchFailed;
-
   /// Whether the device is offline.
   final bool isOffline;
 
-  /// Back callback.
+  /// Leaves the search.
   final VoidCallback onBackPressed;
 
-  /// Search text callback.
-  final ValueChanged<String> onSearchChanged;
-
-  /// Clear callback.
+  /// Empties the search field.
   final VoidCallback onClear;
 
-  /// Barcode callback.
-  final VoidCallback onBarcodePressed;
+  /// Opens the barcode scan.
+  final VoidCallback onScanPressed;
 
-  /// AI callback.
+  /// Opens the AI estimate.
   final VoidCallback onAiPressed;
 
-  /// Create own callback.
+  /// Opens the own entry.
   final VoidCallback onCreateOwnPressed;
 
-  /// Retry callback.
-  final VoidCallback onRetry;
+  /// Opens the food of a row.
+  final ValueChanged<ProductSearchRow> onRowSelected;
 
-  /// Result selected callback.
-  final ValueChanged<OffProductSearchResult> onResultSelected;
-
-  /// Recent product selected callback.
-  final ValueChanged<InventoryItem> onRecentItemPressed;
+  /// Called for the plus of a row.
+  final ValueChanged<ProductSearchRow> onRowPlus;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    void logFailure(String message, AsyncValue<Object?> value) {
+      if (value case AsyncError(:final error, :final stackTrace)) {
+        log(message, name: _logName, error: error, stackTrace: stackTrace);
+      }
+    }
+
+    ref
+      ..listen(
+        inventoryItemsProvider,
+        (_, next) => logFailure('Failed to load the Vorrat.', next),
+      )
+      // Listened to for the whole visit, so "Zuletzt" stands there at once
+      // when the field is emptied.
+      ..listen(
+        productSearchHubRecentItemsProvider,
+        (_, next) => logFailure('Failed to load the recent foods.', next),
+      );
+    // The scaffold takes the keyboard's inset away from its body.
+    final isKeyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final ownRows = search.hasSearchQuery
+        ? ref.watch(productSearchHubOwnRowsProvider(search.query.trim()))
+        : const <ProductSearchRow>[];
+    final actions = ProductSearchHubSearchActions(
+      onAiPressed: onAiPressed,
+      onCreateOwnPressed: onCreateOwnPressed,
+    );
+    // "Nothing found" shows the actions itself, with or without keyboard.
+    final showsNothingFound =
+        search.hasSearchQuery &&
+        ProductSearchHubSearchResults.showsNothingFound(
+          hasRows: ownRows.isNotEmpty || search.brandRows.isNotEmpty,
+          isSearching: search.isSearching,
+          hasFailed: search.hasFailed,
+          isOffline: isOffline,
+        );
+
     return Scaffold(
-      appBar: AppBar(
-        leading: BackButton(onPressed: onBackPressed),
-        title: Text(title),
-      ),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.xl),
-          child: Column(
-            children: [
-              ProductSearchHubSearchBar(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.xl,
+                AppSpacing.xs,
+                AppSpacing.xl,
+                AppSpacing.xs,
+              ),
+              child: ProductSearchHubTopBar(
+                hint: args.searchHint(l10n),
                 controller: searchController,
                 focusNode: searchFocusNode,
-                isSearching: isSearching,
                 voiceSearchService: voiceSearchService,
                 voiceSearchController: voiceSearchController,
-                onChanged: onSearchChanged,
+                onChanged: search.handleSearchChanged,
                 onClear: onClear,
+                onBackPressed: onBackPressed,
+                onScanPressed: onScanPressed,
               ),
-              ProductSearchHubSearchActionSection(
-                onBarcodePressed: onBarcodePressed,
-                onAiPressed: onAiPressed,
-                onCreateOwnPressed: onCreateOwnPressed,
+            ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+                child: search.hasSearchQuery
+                    ? ProductSearchHubSearchResults(
+                        ownRows: ownRows,
+                        brandRows: search.brandRows,
+                        isSearching: search.isSearching,
+                        hasFailed: search.hasFailed,
+                        isOffline: isOffline,
+                        onRetry: search.retrySearch,
+                        nothingFoundActions: actions,
+                        rowBuilder: _row,
+                      )
+                    : ProductSearchHubRecentlySelectedTab(rowBuilder: _row),
               ),
-              Expanded(child: _buildContent()),
-            ],
-          ),
+            ),
+            if (!isKeyboardOpen && !showsNothingFound)
+              Padding(
+                key: const Key('product_search_hub_search_actions_section'),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.xl,
+                  vertical: AppSpacing.md,
+                ),
+                child: actions,
+              ),
+          ],
         ),
       ),
     );
   }
 
-  Widget _buildContent() {
-    if (!hasSearchQuery) {
-      return ProductSearchHubSearchRecentSection(
-        onProductPressed: onRecentItemPressed,
-      );
-    }
-    return ProductSearchHubSearchResults(
-      results: searchResults,
-      isSearching: isSearching,
-      hasFailed: hasSearchFailed,
-      isOffline: isOffline,
-      onCreateOwnPressed: onCreateOwnPressed,
-      onRetry: onRetry,
-      onResultSelected: onResultSelected,
-    );
-  }
+  Widget _row(ProductSearchRow row) => ProductSearchRowTile(
+    row: row,
+    onTap: () => onRowSelected(row),
+    // No plus where the cook looks for one food, or without kcal (K28).
+    onPlus: args.offersPlus && row.kcal != null ? () => onRowPlus(row) : null,
+  );
 }

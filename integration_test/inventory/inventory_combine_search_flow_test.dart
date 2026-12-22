@@ -40,7 +40,7 @@ import '../../test/helpers/soft_keyboard_test_utils.dart';
 const _openKey = Key('open_combine_pick');
 const _amountFieldKey = Key('eat_page_amount_field');
 const _addKey = Key('inventory_item_amount_dialog_confirm_button');
-const _resultKey = Key('product_search_hub_search_result_4006381333931');
+const _resultKey = Key('search_row_hit_4006381333931');
 
 const _milk = OffProductSearchResult(
   code: '4006381333931',

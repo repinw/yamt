@@ -3,10 +3,11 @@ import 'package:yamt/core/device/voice_search_service.dart';
 import 'package:yamt/core/widgets/text_voice_search_bar/text_voice_search_bar.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// Product search input of the product search hub.
+/// Search input of the recipe food pick.
 class ProductSearchHubSearchBar extends StatelessWidget {
-  /// Creates product search hub search bar.
+  /// Creates the search bar.
   const new({
+    required this.hint,
     required this.controller,
     required this.focusNode,
     required this.isSearching,
@@ -16,6 +17,9 @@ class ProductSearchHubSearchBar extends StatelessWidget {
     required this.onClear,
     super.key,
   });
+
+  /// Hint of the empty field.
+  final String hint;
 
   /// Search text controller.
   final TextEditingController controller;
@@ -44,7 +48,7 @@ class ProductSearchHubSearchBar extends StatelessWidget {
 
     return TextVoiceSearchBar(
       controller: controller,
-      label: l10n.productSearchHubSearchHint,
+      label: hint,
       fieldKey: const Key('product_search_hub_search_field'),
       voiceButtonKey: const Key('product_search_hub_voice_search_button'),
       clearButtonKey: const Key('product_search_hub_search_clear_button'),
@@ -54,7 +58,7 @@ class ProductSearchHubSearchBar extends StatelessWidget {
       onClearPressed: onClear,
       voiceSearchService: voiceSearchService,
       voiceSearchController: voiceSearchController,
-      hintText: l10n.productSearchHubSearchHint,
+      hintText: hint,
       clearTooltip: l10n.productSearchHubClearSearchAction,
       useCompactSurface: true,
     );

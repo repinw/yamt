@@ -46,7 +46,6 @@ class YamtReceiptManualProductPicker implements ReceiptManualProductPicker {
         item: tempItem,
         initialQuery: initialQuery,
         initialIntent: ProductSearchHubInitialIntent.search,
-        autofocusSearchField: barcode == null,
       ),
     );
 

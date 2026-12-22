@@ -192,7 +192,18 @@ void main() {
       // view, which K13 does not cover.
       if (way != 'Lebensmittel wählen') {
         expect(find.text('Selbst eintragen'), findsOneWidget);
+        expect(find.text('Mit KI schätzen'), findsOneWidget);
         expect(find.text('Erstellen'), findsNothing);
+        // They stand under the text, also while the keyboard is open.
+        tester.view.viewInsets = const FakeViewPadding(bottom: 300 * 3);
+        addTearDown(tester.view.resetViewInsets);
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(find.text('Selbst eintragen'), findsOneWidget);
+        expect(find.text('Mit KI schätzen'), findsOneWidget);
+        expect(
+          tester.getCenter(find.text('Selbst eintragen')).dy,
+          greaterThan(tester.getCenter(find.text(_empty)).dy),
+        );
       }
     });
   }

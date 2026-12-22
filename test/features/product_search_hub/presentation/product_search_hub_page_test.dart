@@ -303,7 +303,7 @@ void main() {
   ) async {
     await _pumpHarness(tester);
 
-    expect(find.text('Add to inventory'), findsOneWidget);
+    expect(find.text('What goes into stock?'), findsOneWidget);
     expect(find.byKey(_searchFieldKey), findsOneWidget);
     expect(
       find.byKey(const Key('product_search_hub_search_barcode_action')),
@@ -317,20 +317,20 @@ void main() {
       find.byKey(const Key('product_search_hub_search_create_own_action')),
       findsOneWidget,
     );
-    expect(find.text('Recently selected'), findsOneWidget);
+    expect(find.text('Recent'), findsOneWidget);
     expect(
       find.byKey(const Key('product_search_hub_recently_selected_empty_state')),
       findsOneWidget,
     );
   });
 
-  testWidgets('diary mode renders diary title', (tester) async {
+  testWidgets('the diary field asks what was eaten', (tester) async {
     await _pumpHarness(tester, args: const ProductSearchHubRouteArgs.diary());
 
-    expect(find.text('Eat food'), findsOneWidget);
+    expect(find.text('What did you eat?'), findsOneWidget);
   });
 
-  testWidgets('selection mode renders generic title', (tester) async {
+  testWidgets('the field of a picked line asks what it is', (tester) async {
     await _pumpHarness(
       tester,
       args: ProductSearchHubRouteArgs.selection(
@@ -338,7 +338,7 @@ void main() {
       ),
     );
 
-    expect(find.text('Add product'), findsOneWidget);
+    expect(find.text('What is Milk?'), findsOneWidget);
   });
 
   testWidgets('renders recently selected products', (tester) async {
@@ -355,20 +355,30 @@ void main() {
     );
 
     expect(
-      find.byKey(
-        const Key('product_search_hub_recently_selected_item_recent-yogurt'),
-      ),
+      find.byKey(const Key('search_row_recent_recent-yogurt')),
       findsOneWidget,
     );
     expect(find.text('Greek yogurt'), findsOneWidget);
-    expect(find.text('Dairy Co'), findsOneWidget);
   });
 
-  testWidgets('search intent focuses the search field', (tester) async {
+  testWidgets('search intent leaves the keyboard closed', (tester) async {
     await _pumpHarness(
       tester,
       args: const ProductSearchHubRouteArgs.inventory(
         initialIntent: ProductSearchHubInitialIntent.search,
+      ),
+    );
+
+    expect(_searchFieldHasFocus(tester), isFalse);
+  });
+
+  testWidgets('search intent focuses the search field when the route asks for '
+      'it', (tester) async {
+    await _pumpHarness(
+      tester,
+      args: const ProductSearchHubRouteArgs.inventory(
+        initialIntent: ProductSearchHubInitialIntent.search,
+        autofocusSearchField: true,
       ),
     );
 
@@ -386,7 +396,7 @@ void main() {
   ) async {
     await _pumpRouteHarness(tester, args: _diaryArgs());
 
-    await tester.tap(find.byType(BackButton));
+    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
     await tester.pumpAndSettle();
 
     expect(find.text('caller'), findsOneWidget);
@@ -408,9 +418,7 @@ void main() {
     );
 
     await _searchFor(tester, 'Milk');
-    await tester.tap(
-      find.byKey(const Key('product_search_hub_search_result_4006381333931')),
-    );
+    await tester.tap(find.byKey(const Key('search_row_hit_4006381333931')));
     await tester.pumpAndSettle();
 
     expect(childArgs, isNull);
@@ -438,9 +446,7 @@ void main() {
     );
 
     await _searchFor(tester, 'Milk');
-    await tester.tap(
-      find.byKey(const Key('product_search_hub_search_result_4006381333931')),
-    );
+    await tester.tap(find.byKey(const Key('search_row_hit_4006381333931')));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.byKey(productSearchHubEatPageEditKey));
     await tester.tap(find.byKey(productSearchHubEatPageEditKey));
@@ -573,9 +579,7 @@ void main() {
     );
 
     await _searchFor(tester, 'Milk');
-    await tester.tap(
-      find.byKey(const Key('product_search_hub_search_result_4006381333931')),
-    );
+    await tester.tap(find.byKey(const Key('search_row_hit_4006381333931')));
     await tester.pumpAndSettle();
 
     // One food per pick (#519): the eat page has no "+ Mehr".
@@ -610,9 +614,7 @@ void main() {
     );
 
     await _searchFor(tester, 'Milk');
-    await tester.tap(
-      find.byKey(const Key('product_search_hub_search_result_4006381333931')),
-    );
+    await tester.tap(find.byKey(const Key('search_row_hit_4006381333931')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('return_child_result')));
     await tester.pumpAndSettle();
@@ -636,9 +638,7 @@ void main() {
     );
 
     await _searchFor(tester, 'Milk');
-    await tester.tap(
-      find.byKey(const Key('product_search_hub_search_result_4006381333931')),
-    );
+    await tester.tap(find.byKey(const Key('search_row_hit_4006381333931')));
     await tester.pumpAndSettle();
 
     expect(find.byType(InventoryStockAddPage), findsOneWidget);
@@ -675,9 +675,7 @@ void main() {
     );
 
     await _searchFor(tester, 'Milk');
-    await tester.tap(
-      find.byKey(const Key('product_search_hub_search_result_4006381333931')),
-    );
+    await tester.tap(find.byKey(const Key('search_row_hit_4006381333931')));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.byKey(InventoryStockAddPage.confirmKey));
     await tester.tap(find.byKey(InventoryStockAddPage.confirmKey));
@@ -701,9 +699,7 @@ void main() {
     );
 
     await _searchFor(tester, 'Milk');
-    await tester.tap(
-      find.byKey(const Key('product_search_hub_search_result_4006381333931')),
-    );
+    await tester.tap(find.byKey(const Key('search_row_hit_4006381333931')));
     await tester.pumpAndSettle();
     expect(find.byKey(EatPageScaffold.planButtonKey), findsOneWidget);
 
@@ -738,9 +734,7 @@ void main() {
     );
 
     await _searchFor(tester, 'Milk');
-    await tester.tap(
-      find.byKey(const Key('product_search_hub_search_result_4006381333931')),
-    );
+    await tester.tap(find.byKey(const Key('search_row_hit_4006381333931')));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.byKey(InventoryStockAddPage.increaseKey));
     await tester.tap(find.byKey(InventoryStockAddPage.increaseKey));
@@ -797,9 +791,7 @@ void main() {
     );
 
     await _searchFor(tester, 'Milk');
-    await tester.tap(
-      find.byKey(const Key('product_search_hub_search_result_4006381333931')),
-    );
+    await tester.tap(find.byKey(const Key('search_row_hit_4006381333931')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(EatPageScaffold.planButtonKey));
     await tester.pumpAndSettle();
@@ -838,9 +830,7 @@ void main() {
     );
 
     await _searchFor(tester, 'Milk');
-    await tester.tap(
-      find.byKey(const Key('product_search_hub_search_result_4006381333931')),
-    );
+    await tester.tap(find.byKey(const Key('search_row_hit_4006381333931')));
     await tester.pumpAndSettle();
 
     expect(
@@ -871,9 +861,7 @@ void main() {
     );
 
     await _searchFor(tester, 'Milk');
-    await tester.tap(
-      find.byKey(const Key('product_search_hub_search_result_4006381333931')),
-    );
+    await tester.tap(find.byKey(const Key('search_row_hit_4006381333931')));
     await tester.pumpAndSettle();
 
     expect(childArgs, isNull);
@@ -913,11 +901,7 @@ void main() {
       onPagePopped: (result) => poppedResult = result,
     );
 
-    await tester.tap(
-      find.byKey(
-        const Key('product_search_hub_recently_selected_item_stock-quark'),
-      ),
-    );
+    await tester.tap(find.byKey(const Key('search_row_recent_stock-quark')));
     await tester.pumpAndSettle();
     await tester.tap(
       find.byKey(const Key('inventory_item_amount_dialog_confirm_button')),
@@ -966,11 +950,7 @@ void main() {
         recentItems: [item ?? eggs()],
         onPagePopped: (result) => poppedResult = result,
       );
-      await tester.tap(
-        find.byKey(
-          const Key('product_search_hub_recently_selected_item_stock-eggs'),
-        ),
-      );
+      await tester.tap(find.byKey(const Key('search_row_recent_stock-eggs')));
       // The count wheel of the page never settles.
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
@@ -1016,9 +996,7 @@ void main() {
     );
 
     await _searchFor(tester, 'Milk');
-    await tester.tap(
-      find.byKey(const Key('product_search_hub_search_result_4006381333931')),
-    );
+    await tester.tap(find.byKey(const Key('search_row_hit_4006381333931')));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.byKey(productSearchHubEatPageEditKey));
     await tester.tap(find.byKey(productSearchHubEatPageEditKey));
@@ -1227,9 +1205,7 @@ void main() {
     );
 
     await _searchFor(tester, 'Milk');
-    await tester.tap(
-      find.byKey(const Key('product_search_hub_search_result_4006381333931')),
-    );
+    await tester.tap(find.byKey(const Key('search_row_hit_4006381333931')));
     await tester.pumpAndSettle();
     await _planOnDays(tester, [14, 15]);
 
@@ -1300,11 +1276,7 @@ void main() {
       onChildRouteArgs: (args) => childArgs = args,
     );
 
-    await tester.tap(
-      find.byKey(
-        const Key('product_search_hub_recently_selected_item_recent-yogurt'),
-      ),
-    );
+    await tester.tap(find.byKey(const Key('search_row_recent_recent-yogurt')));
     await tester.pumpAndSettle();
 
     // Without nutrition the recent item opens its editor, not a copy.
@@ -1337,7 +1309,7 @@ void main() {
     expect(childArgs?.selectedProduct, isNull);
   });
 
-  testWidgets('empty results create button opens an empty editor form', (
+  testWidgets('create action under empty results opens an empty editor form', (
     tester,
   ) async {
     ManualProductSearchRouteArgs? childArgs;
@@ -1352,7 +1324,7 @@ void main() {
 
     await _searchFor(tester, 'Custom Skyr');
     await tester.tap(
-      find.byKey(const Key('product_search_hub_search_create_product_button')),
+      find.byKey(const Key('product_search_hub_search_create_own_action')),
     );
     await tester.pumpAndSettle();
 
@@ -1392,9 +1364,7 @@ void main() {
     );
 
     expect(
-      find.byKey(
-        const Key('product_search_hub_recently_selected_item_recent-yogurt'),
-      ),
+      find.byKey(const Key('search_row_recent_recent-yogurt')),
       findsOneWidget,
     );
     expect(find.byIcon(Icons.content_copy_rounded), findsNothing);
@@ -1402,7 +1372,7 @@ void main() {
     await _searchFor(tester, 'Milk');
 
     expect(
-      find.byKey(const Key('product_search_hub_search_result_4006381333931')),
+      find.byKey(const Key('search_row_hit_4006381333931')),
       findsOneWidget,
     );
     expect(find.byIcon(Icons.content_copy_rounded), findsNothing);

@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:yamt/features/inventory/data/'
     'off_product_search_repository.dart';
+import 'package:yamt/features/product_search_hub/application/'
+    'product_search_rows.dart';
 import 'package:yamt/features/product_search_hub/domain/'
     'manual_product_search_value_utils.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
@@ -13,7 +15,11 @@ import 'package:yamt/features/product_search_hub/presentation/'
 /// Coordinates debounce, request lifecycle, and execution for hub search.
 class ProductSearchHubSearchCoordinator {
   /// Creates a search coordinator.
-  new({required this.onStateChanged, required this.searchLookup});
+  new({
+    required this.onStateChanged,
+    required this.searchLookup,
+    required this.buildRows,
+  });
 
   /// Callback to notify host widget of state changes.
   final VoidCallback onStateChanged;
@@ -21,10 +27,18 @@ class ProductSearchHubSearchCoordinator {
   /// Underlying search lookup implementation.
   final ProductSearchHubSearchLookup searchLookup;
 
+  /// Builds the rows of the hits for the query they belong to.
+  final List<ProductSearchRow> Function(
+    List<OffProductSearchResult> results,
+    String query,
+  )
+  buildRows;
+
   Timer? _searchDebounce;
   int _activeRequestId = 0;
   String _query = '';
   List<OffProductSearchResult> _results = const [];
+  List<ProductSearchRow> _brandRows = const [];
   bool _isSearching = false;
   bool _hasFailed = false;
   bool _isDisposed = false;
@@ -34,6 +48,9 @@ class ProductSearchHubSearchCoordinator {
 
   /// Visible product search results.
   List<OffProductSearchResult> get results => _results;
+
+  /// The rows of [results].
+  List<ProductSearchRow> get brandRows => _brandRows;
 
   /// Whether a search request is currently running.
   bool get isSearching => _isSearching;
@@ -71,6 +88,7 @@ class ProductSearchHubSearchCoordinator {
       _isSearching = false;
       _hasFailed = false;
       _results = const [];
+      _brandRows = const [];
       onStateChanged();
       return;
     }
@@ -114,6 +132,7 @@ class ProductSearchHubSearchCoordinator {
     _isSearching = false;
     _hasFailed = false;
     _results = const [];
+    _brandRows = const [];
     onStateChanged();
   }
 
@@ -137,6 +156,7 @@ class ProductSearchHubSearchCoordinator {
     _isSearching = false;
     _hasFailed = lookupResult.hasFailed;
     _results = lookupResult.results;
+    _brandRows = buildRows(_results, query);
     onStateChanged();
   }
 

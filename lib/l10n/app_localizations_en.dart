@@ -346,6 +346,253 @@ class AppLocalizationsEn extends AppLocalizations {
       'No recently selected products yet.';
 
   @override
+  String get productSearchHintEat => 'What did you eat?';
+
+  @override
+  String get productSearchHintInventory => 'What goes into stock?';
+
+  @override
+  String get productSearchHintCombine => 'What goes with it?';
+
+  @override
+  String productSearchHintReceiptLine(String line) {
+    return 'What is $line?';
+  }
+
+  @override
+  String productSearchHintRecipeLine(String food) {
+    return 'Which $food do you have?';
+  }
+
+  @override
+  String get productSearchHintMore => 'Anything else?';
+
+  @override
+  String get productSearchScanAction => 'Scan';
+
+  @override
+  String get productSearchRecent => 'Recent';
+
+  @override
+  String get productSearchPer100g => 'per 100 g';
+
+  @override
+  String get productSearchPer100ml => 'per 100 ml';
+
+  @override
+  String productSearchSizePer100ml(String size) {
+    return '$size · per 100 ml';
+  }
+
+  @override
+  String get productSearchBrandHeading => 'Specific brand';
+
+  @override
+  String get productSearchNoBrand => 'No brand';
+
+  @override
+  String productSearchMacroFat(String value) {
+    return 'F $value';
+  }
+
+  @override
+  String productSearchMacroCarbs(String value) {
+    return 'C $value';
+  }
+
+  @override
+  String productSearchMacroProtein(String value) {
+    return 'P $value';
+  }
+
+  @override
+  String get productSearchNoValue => '–';
+
+  @override
+  String get productSearchKcalMissing => '– kcal';
+
+  @override
+  String productSearchKcal(String kcal) {
+    return '$kcal kcal';
+  }
+
+  @override
+  String productSearchStock(String amount) {
+    return '$amount in stock';
+  }
+
+  @override
+  String productSearchBarItem(String name, String amount) {
+    return '$name, $amount';
+  }
+
+  @override
+  String productSearchBarTotal(String kcal) {
+    return 'total $kcal kcal';
+  }
+
+  @override
+  String get productSearchSaveDiary => 'To diary';
+
+  @override
+  String get productSearchSaveStock => 'To stock';
+
+  @override
+  String productSearchBarPackage(int count, String size) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count packs, $size',
+      one: '1 pack, $size',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String productSearchBarPieces(int count, String size) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pieces, $size',
+      one: '1 piece, $size',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String productSearchListSaveDiaryKcal(String kcal) {
+    return 'To diary $kcal kcal';
+  }
+
+  @override
+  String get productSearchTotal => 'Total';
+
+  @override
+  String get productSearchMoreRow => 'Add more';
+
+  @override
+  String productSearchListPackages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count packs',
+      one: '1 pack',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String productSearchListPerAmount(String amount) {
+    return 'per $amount';
+  }
+
+  @override
+  String productSearchListPieces(int count) {
+    return '$count pieces';
+  }
+
+  @override
+  String productSearchOnlyLeft(String amount) {
+    return 'Only $amount left';
+  }
+
+  @override
+  String productSearchAmountTitle(String food) {
+    return 'How much $food?';
+  }
+
+  @override
+  String get productSearchAddAction => 'Add';
+
+  @override
+  String get productSearchApplyAction => 'Apply';
+
+  @override
+  String get productSearchUnitPieces => 'Pieces';
+
+  @override
+  String get productSearchUnitGrams => 'Grams';
+
+  @override
+  String productSearchSheetTotal(String amount) {
+    return 'total $amount';
+  }
+
+  @override
+  String productSearchSheetApprox(int count) {
+    return 'about $count pieces';
+  }
+
+  @override
+  String get productSearchDiscardTitle => 'Discard what you collected?';
+
+  @override
+  String productSearchDiscardDiary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'We won\'t log the $count foods.',
+      one: 'We won\'t log the food.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String productSearchDiscardStock(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'We won\'t put the $count foods into stock.',
+      one: 'We won\'t put the food into stock.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get productSearchSaveDiaryFailed =>
+      'We could not log the foods in your diary. What is still missing stays collected.';
+
+  @override
+  String get productSearchSaveStockFailed =>
+      'We could not put the foods into stock. What is still missing stays collected.';
+
+  @override
+  String productSearchLabelAdd(String food) {
+    return 'Add $food';
+  }
+
+  @override
+  String productSearchLabelInCollection(String food) {
+    return '$food is added';
+  }
+
+  @override
+  String productSearchLabelOpenList(int count) {
+    return 'Open list, $count collected';
+  }
+
+  @override
+  String productSearchLabelChangeAmount(String food) {
+    return 'Change amount of $food';
+  }
+
+  @override
+  String productSearchLabelChangeCount(String food) {
+    return 'Change number of $food';
+  }
+
+  @override
+  String productSearchLabelRemove(String food) {
+    return 'Remove $food';
+  }
+
+  @override
+  String get productSearchLabelBackToSearch => 'Back to search';
+
+  @override
+  String get productSearchLabelBack => 'Back';
+
+  @override
   String get inventoryPageTitle => 'Inventory';
 
   @override

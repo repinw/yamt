@@ -85,12 +85,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pumpAndSettle();
 
-    expect(
-      find.byKey(const Key('product_search_hub_search_result_search-milk')),
-      findsOneWidget,
-    );
-    expect(find.text('Whole milk'), findsOneWidget);
-    expect(find.text('Dairy Co'), findsOneWidget);
+    expect(find.byKey(const Key('search_row_hit_search-milk')), findsOneWidget);
+    expect(find.text('Whole milk Dairy Co'), findsOneWidget);
   });
 
   testWidgets('search passes route search context to lookup', (tester) async {
@@ -168,7 +164,7 @@ void main() {
 
     expect(capturedQuery, 'Whole milk Dairy Co Aldi Nord');
     expect(
-      find.byKey(const Key('product_search_hub_search_result_initial-milk')),
+      find.byKey(const Key('search_row_hit_initial-milk')),
       findsOneWidget,
     );
   });
@@ -222,14 +218,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(queries, const <String>['Milk', 'Bread']);
-    expect(
-      find.byKey(const Key('product_search_hub_search_result_bread')),
-      findsOneWidget,
-    );
-    expect(
-      find.byKey(const Key('product_search_hub_search_result_milk')),
-      findsNothing,
-    );
+    expect(find.byKey(const Key('search_row_hit_bread')), findsOneWidget);
+    expect(find.byKey(const Key('search_row_hit_milk')), findsNothing);
   });
 
   testWidgets('search field can be edited and cleared', (tester) async {
@@ -256,7 +246,7 @@ void main() {
     expect(field.controller?.text, isEmpty);
   });
 
-  testWidgets('search renders barcode, AI, and create actions', (tester) async {
+  testWidgets('search renders scan, AI, and own entry', (tester) async {
     await tester.pumpWidget(_buildHarness());
     await tester.pumpAndSettle();
     await _pumpFocusedSearchReady(tester);
@@ -273,15 +263,15 @@ void main() {
       find.byKey(const Key('product_search_hub_search_create_own_action')),
       findsOneWidget,
     );
-    _expectOutlinedActionEnabled(
+    _expectActionEnabled(
       tester,
       const Key('product_search_hub_search_barcode_action'),
     );
-    _expectOutlinedActionEnabled(
+    _expectActionEnabled(
       tester,
       const Key('product_search_hub_search_ai_action'),
     );
-    _expectOutlinedActionEnabled(
+    _expectActionEnabled(
       tester,
       const Key('product_search_hub_search_create_own_action'),
     );
@@ -294,7 +284,6 @@ void main() {
         _buildHarness(
           args: const ProductSearchHubRouteArgs.inventory(
             initialQuery: '4008400404127',
-            autofocusSearchField: false,
           ),
           searchResults: const [
             OffProductSearchResult(
@@ -318,7 +307,7 @@ void main() {
     },
   );
 
-  testWidgets('empty search create button invokes create action', (
+  testWidgets('nothing found shows the given actions under its text', (
     tester,
   ) async {
     var didCreate = false;
@@ -329,22 +318,24 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: ProductSearchHubSearchResults(
-            results: const <OffProductSearchResult>[],
+            ownRows: const [],
+            brandRows: const [],
             isSearching: false,
             hasFailed: false,
             isOffline: false,
             onRetry: () {},
-            onCreateOwnPressed: () {
-              didCreate = true;
-            },
+            nothingFoundActions: TextButton(
+              onPressed: () => didCreate = true,
+              child: const Text('create'),
+            ),
+            rowBuilder: (_) => const SizedBox.shrink(),
           ),
         ),
       ),
     );
 
-    await tester.tap(
-      find.byKey(const Key('product_search_hub_search_create_product_button')),
-    );
+    expect(find.byKey(_emptyStateKey), findsOneWidget);
+    await tester.tap(find.text('create'));
 
     expect(didCreate, isTrue);
   });
@@ -397,7 +388,7 @@ void main() {
     );
     expect(find.byKey(_emptyStateKey), findsNothing);
     expect(
-      find.byKey(const Key('product_search_hub_search_create_product_button')),
+      find.byKey(const Key('product_search_hub_search_create_own_action')),
       findsOneWidget,
     );
 
@@ -407,10 +398,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(queries, ['4008400404127', '4008400404127']);
-    expect(
-      find.byKey(const Key('product_search_hub_search_result_search-milk')),
-      findsOneWidget,
-    );
+    expect(find.byKey(const Key('search_row_hit_search-milk')), findsOneWidget);
     expect(
       find.byKey(ProductSearchHubSearchResults.offlineStateKey),
       findsNothing,
@@ -484,11 +472,9 @@ void main() {
     await _pumpFocusedSearchReady(tester);
     await tester.pumpAndSettle();
 
-    expect(find.text('Recently selected'), findsOneWidget);
+    expect(find.text('Recent'), findsOneWidget);
     expect(
-      find.byKey(
-        const Key('product_search_hub_recently_selected_item_recent-yogurt'),
-      ),
+      find.byKey(const Key('search_row_recent_recent-yogurt')),
       findsOneWidget,
     );
 
@@ -499,7 +485,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pumpAndSettle();
 
-    expect(find.text('Recently selected'), findsNothing);
+    expect(find.text('Recent'), findsNothing);
   });
 }
 
@@ -526,13 +512,14 @@ Future<void> _pumpFocusedSearchReady(WidgetTester tester) async {
   await tester.pump();
 }
 
-void _expectOutlinedActionEnabled(WidgetTester tester, Key actionKey) {
+void _expectActionEnabled(WidgetTester tester, Key actionKey) {
   final buttonFinder = find.descendant(
     of: find.byKey(actionKey),
-    matching: find.byType(OutlinedButton),
+    matching: find.byType(FilledButton),
+    matchRoot: true,
   );
   expect(buttonFinder, findsOneWidget);
-  final button = tester.widget<OutlinedButton>(buttonFinder);
+  final button = tester.widget<FilledButton>(buttonFinder);
   expect(button.onPressed, isNotNull);
 }
 

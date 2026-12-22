@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import '../support/fake_product_search_sources.dart';
 import '../support/fake_search_vorrat.dart';
+import 'search_hub_harness.dart';
 import 'search_hub_scenario.dart';
 
 const _failed = 'Produktsuche fehlgeschlagen.';
@@ -60,5 +62,27 @@ void main() {
     expect(rowText(tester, rowOf('Bauernbrot')), contains('320 g da'));
     expect(find.text(_empty), findsNothing);
     expect(find.text(_failed), findsNothing);
+    expect(
+      find.text('Bestimmte Marke'),
+      findsNothing,
+      reason: 'the heading needs at least one brand hit',
+    );
+  });
+
+  searchTest('K21: our own catalog found a brand: the page shows it, no '
+      'error', (tester) async {
+    await openSearchHub(
+      tester,
+      ways['Essen']!,
+      catalog: FakeGlobalFoodItemRepository(
+        results: [catalogFood(id: 'c1', name: 'Roggenbrot')],
+      ),
+      off: FakeOffProductSearchRepository(fails: true),
+    );
+    await typeSearch(tester, 'Brot');
+    expect(find.text('Bestimmte Marke'), findsOneWidget);
+    expect(rowOf('Roggenbrot'), findsOneWidget);
+    expect(find.text(_failed), findsNothing);
+    expect(find.text(_empty), findsNothing);
   });
 }

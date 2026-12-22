@@ -35,8 +35,6 @@ const architectureBaseline = <String, Map<String, int>>{
         1,
     'lib/features/product_search_hub/presentation/widgets/product_search_barcode_candidate_picker_sheet.dart':
         1,
-    'lib/features/product_search_hub/presentation/widgets/product_search_hub_search_results/product_search_hub_search_results.dart':
-        1,
     'lib/features/settings/presentation/controllers/account_controller.dart': 1,
     'lib/features/settings/presentation/pages/account_page.dart': 1,
     'lib/features/settings/presentation/widgets/link_email_password_dialog/link_email_password_dialog.dart':
