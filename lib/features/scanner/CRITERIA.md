@@ -112,8 +112,11 @@ a suggestion or pick a product myself.
 When: I save the receipt.
 Then: the learned alias is stored for the printed line "Bananen Lose MT", not
 for the readable name, so the next receipt with "Bananen Lose MT" from the
-same store is pre-filled (B2). The selection feedback for the line sends the
-printed line "Bananen Lose MT" as `raw`.
+same store is pre-filled (B2). The selection feedback for the line is sent
+only when the line's product has a barcode; it sends the printed line
+"Bananen Lose MT" as `raw`. For a product without a barcode no feedback is
+sent, not even the printed line (changed 2026-12-22: coordinator 2026-12-22,
+proposal, user may object).
 Changed 2026-12-22: exception for a plain food (inventory GF6; coordinator
 2026-12-22, proposal, user may object).
 Except: a plain food (inventory, section "Plain foods") picked for a line
@@ -124,6 +127,16 @@ Given: at REWE I picked the plain food "Reis, roh" for the line "REIS 1KG"
 and saved.
 When: my next REWE receipt has the line "REIS 1KG".
 Then: the line is not pre-filled with "Reis, roh" (B2); I pick it again.
+No suggestion offers it either: the automatic suggestions of a line never
+contain plain foods (product_search_hub GF12), so I find it with "Bon-Zeile
+suchen".
+And: a plain food has no barcode, so no selection feedback is sent for that
+line, not even the printed line.
+Given (coordinator 2026-12-22, proposal, user may object): I already have my
+own alias "REIS 1KG" → "Langkornreis" at REWE, and on a new REWE receipt I
+replace it on that line with the plain food "Reis, roh" and save.
+Then: the alias stays "REIS 1KG" → "Langkornreis"; my next REWE receipt with
+that line is pre-filled with "Langkornreis" (B2), and I change it again.
 
 ### B8 – Candidates come in a fixed order of kinds
 Source: decision 2026-11-25 (own alias first, source no longer wins by
