@@ -99,7 +99,7 @@
   "productSearchHubRecentlySelectedLoading": "Letzte Produkte werden geladen",
   "productSearchHubRecentlySelectedLoadFailed": "Zuletzt ausgewählte Produkte konnten nicht geladen werden.",
   "productSearchHubRecentlySelectedRetryAction": "Erneut versuchen",
-  "productSearchHubRecentlySelectedEmptyState": "Noch keine zuletzt ausgewählten Produkte.",
+  "productSearchHubRecentlySelectedEmptyState": "Hier erscheinen später deine letzten Lebensmittel.",
   "productSearchHintEat": "Was hast du gegessen?",
   "productSearchHintInventory": "Was kommt in den Vorrat?",
   "productSearchHintCombine": "Was kommt dazu?",

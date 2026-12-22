@@ -169,7 +169,7 @@
   "productSearchHubRecentlySelectedLoading": "Loading recent products",
   "productSearchHubRecentlySelectedLoadFailed": "Could not load recent products.",
   "productSearchHubRecentlySelectedRetryAction": "Retry",
-  "productSearchHubRecentlySelectedEmptyState": "No recently selected products yet.",
+  "productSearchHubRecentlySelectedEmptyState": "Your latest foods will show up here.",
   "productSearchHintEat": "What did you eat?",
   "@productSearchHintEat": {
     "description": "Hint in the empty search field when the cook searches in the diary (Essen)."

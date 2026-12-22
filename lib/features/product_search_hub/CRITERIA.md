@@ -1526,4 +1526,42 @@ the cook chose this food, so the app asks the cook.
 Must not: the app choosing a generic food for the line by itself; an AI
 request after a tap on a generic row; a plus on a generic row.
 
+### K45 (Look) – A collected food shows a green check mark
+Source: mock 940 M2 (`bilder/sammeln-essen.png`), the chosen design.
+The check mark of a collected food is a circle filled with the accent colour
+and a dark check in it. A plus that collects nothing yet keeps its grey
+circle.
+
+### K46 (Look) – While something is collected, only the save button is green
+Source: mock 940 M2 (`bilder/sammeln-essen.png`), the chosen design.
+| State                                    | Scan button                        |
+| ---------------------------------------- | ---------------------------------- |
+| nothing collected, field empty or typed  | green (accent)                     |
+| at least one food collected              | neutral, on the search field's surface |
+While something is collected, "Ins Tagebuch" or "In den Vorrat" is the only
+green button at the bottom and top of the page.
+
+### K47 (Look) – At large text the kcal stand below the name
+Source: Session 2026-12-22, S49, user may object.
+Above text size 1.3, the kcal of every row of the search page stand below the
+name, also beside a short name such as "Brot". This settles the "may" of K38
+and K41.
+
+### K48 (Look) – An empty "Zuletzt" is one quiet line
+Source: Session 2026-12-22, S48, user may object.
+Given: the field is empty and "Zuletzt" has no food. The heading "Zuletzt"
+and "je 100 g" do not show (K12 shows them above foods).
+| State                  | In place of the list                                     |
+| ---------------------- | -------------------------------------------------------- |
+| nothing collected      | only "Hier erscheinen später deine letzten Lebensmittel." |
+| something is collected | nothing at all                                           |
+The line is quiet (muted text). In English: "Your latest foods will show up
+here."
+
+### K49 (Look) – The hint "Was hast du gegessen?" stands on one line
+Source: Session 2026-12-22, pictures of the built page, user may object.
+At text size 1.0 on a phone 411 dp wide, the hint stands on one line. The
+word "Scannen", the microphone, the tap targets of 48 by 48 and the text size
+stay. On 360 dp the hint may wrap.
+
 Not covered: the favourites of #754 do not belong to #940 (S16).
