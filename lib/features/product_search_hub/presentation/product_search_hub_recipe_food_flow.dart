@@ -117,7 +117,7 @@ RecipeFoodPick productSearchHubRecipeGuessPick({
           unit: unit,
           need: need,
           pieceWeight: args.pieceWeight,
-        ).item,
+        ),
         action: args.initialManualProductAction,
         // An estimate is the cook's own food, not a product to buy (#655).
         requiresGlobalPersistence: false,
