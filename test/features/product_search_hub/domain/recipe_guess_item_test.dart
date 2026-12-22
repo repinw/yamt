@@ -48,7 +48,7 @@ void main() {
     final guessed = _guess(InventoryAmountUnit.gram, 250);
 
     expect(guessed.initialAmount, 250);
-    expect(guessed.initialAmountUnit, InventoryAmountUnit.gram);
+    expect(guessed.amountUnit, InventoryAmountUnit.gram);
     expect(guessed.initialAmount, 250);
     expect(guessed.currentAmount, 250);
   });
@@ -57,7 +57,7 @@ void main() {
     final guessed = _guess(InventoryAmountUnit.milliliter, 200);
 
     expect(guessed.initialAmount, 200);
-    expect(guessed.initialAmountUnit, InventoryAmountUnit.milliliter);
+    expect(guessed.amountUnit, InventoryAmountUnit.milliliter);
     expect(guessed.currentAmount, 200);
   });
 
@@ -65,8 +65,8 @@ void main() {
     final guessed = _guess(InventoryAmountUnit.piece, 3, pieceWeight: 60);
 
     expect(guessed.initialAmount, 3 * inventoryPieceAmountScale);
-    expect(guessed.initialAmountUnit, InventoryAmountUnit.piece);
-    expect(guessed.initialAmountScale, inventoryPieceAmountScale);
+    expect(guessed.amountUnit, InventoryAmountUnit.piece);
+    expect(guessed.amountScale, inventoryPieceAmountScale);
     expect(guessed.currentAmount, 3 * inventoryPieceAmountScale);
     expect(guessed.servingQuantity, 60);
     expect(guessed.servingQuantityUnit, 'g');

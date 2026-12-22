@@ -3,9 +3,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/domain/item_icon.dart';
 import 'package:yamt/features/inventory/application/'
     'global_food_item_matcher.dart';
+import 'package:yamt/features/inventory/application/manual_product_recent_items_service.dart';
 import 'package:yamt/features/inventory/data/off_product_search_repository.dart';
 import 'package:yamt/features/inventory/domain/food_estimate.dart';
 import 'package:yamt/features/inventory/domain/generic_food_item.dart';
+import 'package:yamt/features/inventory/domain/global_food_item.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/'
@@ -13,6 +15,7 @@ import 'package:yamt/features/inventory/domain/'
     hide InventoryReceiptManualProductAction;
 import 'package:yamt/features/inventory/presentation/widgets/inventory_list/'
     'inventory_item_row/inventory_item_candidate_swap_flow.dart';
+import 'package:yamt/features/product_search_hub/domain/food_estimate_item.dart';
 import 'package:yamt/features/product_search_hub/presentation/controllers/'
     'manual_product_search_controller.dart';
 import 'package:yamt/features/product_search_hub/presentation/controllers/'
@@ -303,6 +306,131 @@ void main() {
       expect(payload.item.aiEstimated, isFalse);
       expect(payload.item.productSnapshot.aiEstimate, isNull);
       expect(payload.requiresGlobalPersistence, isFalse);
+    });
+  });
+
+  group(
+    'the piece weight of a plain food is not the one of a picked product',
+    () {
+      Future<InventoryItem> apfelInPieces() async => (await plainFoodResult(
+        serverApfel,
+        name: 'Apfel',
+        amount: const GenericFoodPieces(6, 125),
+      )).item;
+
+      OffProductSearchResult withServing(double grams) =>
+          OffProductSearchResult(
+            code: _langkornreis.code,
+            name: _langkornreis.name,
+            score: 1,
+            brand: _langkornreis.brand,
+            packageWeight: _langkornreis.packageWeight,
+            nutrition: _langkornreis.nutrition,
+            servingSize: '${grams.round()} g',
+            servingQuantity: grams,
+            servingQuantityUnit: 'g',
+          );
+
+      InventoryReceiptManualProductSavePayload viaEditor(
+        InventoryItem item,
+        OffProductSearchResult product,
+      ) => (_controller(
+        _container(),
+        item,
+      )..applyScannedProduct(product)).buildSavePayload()!;
+
+      InventoryReceiptManualProductSavePayload viaDirect(
+        InventoryItem item,
+        OffProductSearchResult product,
+      ) => _controller(_container(), item).buildDirectSearchResultPayload(
+        product: product,
+        action: InventoryReceiptManualProductAction.addToInventory,
+      )!;
+
+      final ways =
+          <
+            (
+              String,
+              InventoryReceiptManualProductSavePayload Function(
+                InventoryItem,
+                OffProductSearchResult,
+              ),
+            )
+          >[('editor', viaEditor), ('direct search result', viaDirect)];
+
+      for (final (way, build) in ways) {
+        test('a product without a serving gets no 125 g ($way)', () async {
+          final payload = build(await apfelInPieces(), _langkornreis);
+
+          expect(payload.item.servingQuantity, isNot(125));
+        });
+
+        test('a serving of the picked product stays ($way)', () async {
+          final payload = build(await apfelInPieces(), withServing(30));
+
+          expect(payload.item.servingQuantity, 30);
+        });
+
+        test('the serving of an ordinary item stays as today ($way)', () {
+          final ordinary = _blank().copyWith(
+            servingSize: '40 g',
+            servingQuantity: 40,
+            servingQuantityUnit: 'g',
+          );
+
+          final payload = build(ordinary, _langkornreis);
+
+          expect(payload.item.servingQuantity, 40);
+        });
+      }
+    },
+  );
+
+  group('other builders of an item end a plain food', () {
+    test(
+      'buildFoodEstimateItem on a plain food leaves no plain food',
+      () async {
+        const estimate = FoodEstimate(
+          name: 'Teller Nudeln',
+          portionGrams: 400,
+          kcalLean: 500,
+          kcalRich: 900,
+          per100: GlobalFoodNutrition(
+            qualityStatus: GlobalFoodNutritionQualityStatus.unverified,
+            per100Kcal: 160,
+          ),
+          ingredients: [],
+        );
+
+        final item = buildFoodEstimateItem(
+          baseItem: await _plain(serverApfel, 'Apfel'),
+          estimate: estimate,
+          level: FoodEstimateLevel.normal,
+          grams: 200,
+          description: '',
+        );
+
+        _expectNoPlainFood(item);
+        expect(item.aiEstimated, isTrue);
+      },
+    );
+
+    test('inventoryItemFromBarcodeCandidate on a plain food leaves no plain '
+        'food', () async {
+      final item = inventoryItemFromBarcodeCandidate(
+        baseItem: await _plain(serverApfel, 'Apfel'),
+        globalFoodItem: GlobalFoodItem.create(
+          id: 'g-1',
+          name: 'Langkornreis',
+          now: DateTime.utc(2026, 12, 22),
+          brand: 'Ja!',
+        ),
+        barcode: '4000000000024',
+      );
+
+      _expectNoPlainFood(item);
+      expect(item.name, 'Langkornreis');
+      expect(item.staysPrivate, isFalse);
     });
   });
 }
