@@ -2,7 +2,6 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_meal_view_constants.dart';
-import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/theme/metric_accent_colors.dart';
 import 'package:yamt/features/diary/presentation/models/diary_budget_card_data.dart'
@@ -138,97 +137,6 @@ class _MacroTile extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-/// The switch of the page: the table counts the eaten entries only, or the
-/// planned ones too. One segmented control, right-aligned; where its words
-/// need more room than the page has, it takes the page's width and they wrap.
-class DiaryMealPlansSwitch extends StatelessWidget {
-  /// Creates the switch; [withPlanned] is the picked side.
-  const new({required this.withPlanned, required this.onChanged, super.key});
-
-  /// Whether the planned entries count.
-  final bool withPlanned;
-
-  /// Called with the side the user picks.
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    // The segments are equally wide; the content of each stands in the middle
-    // of its segment, so a side without the mark has no room kept for it.
-    ButtonSegment<bool> side(Key key, String label, {required bool plans}) {
-      return ButtonSegment(
-        value: plans,
-        label: KeyedSubtree(
-          key: key,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.xs,
-              vertical: AppSpacing.tight,
-            ),
-            // Fills the segment, so the key covers it whole.
-            child: Align(
-              child: _SwitchSide(label: label, picked: withPlanned == plans),
-            ),
-          ),
-        ),
-      );
-    }
-
-    return Align(
-      alignment: Alignment.centerRight,
-      child: SegmentedButton<bool>(
-        key: DiaryMealPageKeys.switchControl,
-        showSelectedIcon: false,
-        style: SegmentedButton.styleFrom(
-          minimumSize: const Size(0, AppSizes.minTapTarget),
-          padding: EdgeInsets.zero,
-        ),
-        segments: [
-          side(
-            DiaryMealPageKeys.switchEaten,
-            l10n.diaryBalanceEatenLabel,
-            plans: false,
-          ),
-          side(
-            DiaryMealPageKeys.switchWithPlanned,
-            l10n.diaryMealPageWithPlanned,
-            plans: true,
-          ),
-        ],
-        selected: {withPlanned},
-        onSelectionChanged: (picked) => onChanged(picked.first),
-      ),
-    );
-  }
-}
-
-class _SwitchSide extends StatelessWidget {
-  const new({required this.label, required this.picked});
-
-  final String label;
-  final bool picked;
-
-  @override
-  Widget build(BuildContext context) {
-    // The mark stands left of the words on one line; at a large text the
-    // words wrap beside it and are never cut.
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      spacing: AppSpacing.tight,
-      children: [
-        if (picked)
-          const Icon(
-            Icons.check_rounded,
-            key: DiaryMealPageKeys.switchSelected,
-            size: AppMealView.switchMark,
-          ),
-        Flexible(child: Text(label, textAlign: TextAlign.center)),
-      ],
     );
   }
 }

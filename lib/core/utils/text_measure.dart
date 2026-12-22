@@ -67,12 +67,18 @@ double measureTextAscent(BuildContext context, String text, TextStyle? style) {
 }
 
 /// Height of one line of [text] in [style] as `Text(text, style: style)` sets
-/// it, at the text scale of [context].
-double measureTextHeight(BuildContext context, String text, TextStyle? style) {
+/// it, at the text scale of [context] or of [textScaler].
+double measureTextHeight(
+  BuildContext context,
+  String text,
+  TextStyle? style, {
+  TextScaler? textScaler,
+}) {
   final painter = _painter(
     context,
     _plainSpan(context, text, style),
     maxLines: 1,
+    textScaler: textScaler,
   )..layout();
   try {
     return painter.height;
@@ -85,7 +91,8 @@ double measureTextHeight(BuildContext context, String text, TextStyle? style) {
 /// [maxLines] lines without breaking inside a word.
 ///
 /// A word wider than [maxWidth] fails, which `maxLines` and an ellipsis
-/// alone cannot prevent: the text breaks it across lines.
+/// alone cannot prevent: the text breaks it across lines. [textScaler]
+/// replaces the scaler of [context].
 bool textFitsWholeWords(
   BuildContext context,
   String text,
@@ -93,18 +100,23 @@ bool textFitsWholeWords(
   required double maxWidth,
   double maxHeight = double.infinity,
   int maxLines = 1,
+  TextScaler? textScaler,
 }) {
   final whole = _painter(
     context,
     _plainSpan(context, text, style),
     maxLines: maxLines,
+    textScaler: textScaler,
   )..layout(maxWidth: maxWidth);
   try {
     if (whole.didExceedMaxLines || whole.height > maxHeight) return false;
     // A word that does not fit [maxWidth] breaks across lines, which the
     // line count above does not show when lines are left over.
     for (final word in text.split(' ')) {
-      if (measureTextWidth(context, word, style) > maxWidth) return false;
+      if (measureTextWidth(context, word, style, textScaler: textScaler) >
+          maxWidth) {
+        return false;
+      }
     }
     return true;
   } finally {
