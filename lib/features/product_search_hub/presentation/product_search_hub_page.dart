@@ -38,6 +38,8 @@ import 'package:yamt/features/product_search_hub/presentation/'
 import 'package:yamt/features/product_search_hub/presentation/'
     'product_search_hub_result_flow.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
+    'product_search_hub_row_flow.dart';
+import 'package:yamt/features/product_search_hub/presentation/'
     'product_search_hub_search_lookup.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'product_search_collection_guard.dart';
@@ -161,31 +163,17 @@ class _ProductSearchHubPageState extends ConsumerState<ProductSearchHubPage> {
     }
   }
 
-  /// Opens the page for the one food of [row] (K29). An own pack in the diary
-  /// is eaten from the Vorrat; elsewhere it starts from one new package, as a
-  /// recent food does. While collecting, every food of the Vorrat with
-  /// something left is taken from there in the diary.
-  void _openRow(ProductSearchRow row) {
-    if (widget.args.isDiary && !_collection.isEmpty && row.packs.isNotEmpty) {
-      return _runWhenIdle(
-        () => collectProductSearchStockPage(
-          context: context,
-          args: widget.args,
-          packs: row.packs,
-        ),
-      );
-    }
-    switch (row.source) {
-      case ProductSearchHitSource(:final hit):
-        _openProduct(hit);
-      case ProductSearchRecentSource(:final item):
-        _openRecentItem(item);
-      case ProductSearchOwnPackSource(:final packs) when widget.args.isDiary:
-        _eatOwnPack(packs.first);
-      case ProductSearchOwnPackSource(:final packs):
-        _openRecentItem(packs.first);
-    }
-  }
+  void _openRow(ProductSearchRow row) => _runWhenIdle(() async {
+    final saved = await openProductSearchRow(
+      context: context,
+      args: widget.args,
+      row: row,
+      isCollecting: !_collection.isEmpty,
+      isSourceBlocked: _isSourceBlocked,
+      completeResult: _completeEditedResult,
+    );
+    if (saved && mounted) _closeHub(true);
+  });
 
   void _plus(
     ProductSearchRow row,
@@ -204,30 +192,11 @@ class _ProductSearchHubPageState extends ConsumerState<ProductSearchHubPage> {
     }),
   );
 
-  void _eatOwnPack(InventoryItem pack) => _runWhenIdle(() async {
-    final saved = await eatProductSearchHubOwnPack(
-      context: context,
-      args: widget.args,
-      pack: pack,
-    );
-    if (saved && mounted) _closeHub(true);
-  });
-
   void _openProduct(OffProductSearchResult product) => _runWhenIdle(
     () => editAndSaveProductSearchHubProduct(
       context: context,
       args: widget.args,
       product: product,
-      isSourceBlocked: _isSourceBlocked,
-      completeResult: _completeEditedResult,
-    ),
-  );
-
-  void _openRecentItem(InventoryItem item) => _runWhenIdle(
-    () => editAndSaveProductSearchHubRecentItem(
-      context: context,
-      args: widget.args,
-      item: item,
       isSourceBlocked: _isSourceBlocked,
       completeResult: _completeEditedResult,
     ),
