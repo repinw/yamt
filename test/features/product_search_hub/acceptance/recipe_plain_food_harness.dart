@@ -158,7 +158,6 @@ ProductSearchHubRouteArgs recipeLineArgs(
     ingredientNeed: pick.need?.amount,
     pieceWeight: pick.pieceWeight,
     takesFromStock: takesFromStock,
-    autofocusSearchField: false,
   );
 }
 

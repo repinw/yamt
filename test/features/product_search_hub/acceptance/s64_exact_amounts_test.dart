@@ -4,9 +4,12 @@
 // ("2 Stück") keeps its count and its label on the diary entry.
 import 'package:flutter/widgets.dart' show ValueKey;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/features/inventory/data/off_product_search_repository.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_count_wheel.dart';
+import 'package:yamt/features/product_search_hub/presentation/models/'
+    'product_search_hub_route_args.dart';
 
 import 'collect_scenario.dart';
 import 'search_hub_scenario.dart';
@@ -160,5 +163,39 @@ void main() {
     expect(entry.portionAmount, 25, reason: 'one portion is 25 g');
     expect(entry.consumedAmount / entry.portionAmount!, 2, reason: '2 Stück');
     expect(entry.portionLabel, 'Stück', reason: 'the label stays');
+  });
+
+  searchTest('S64: "12,5" typed, planned for a later day: the plan holds '
+      '12.5 g and its kcal', (tester) async {
+    final app = await openCollecting(
+      tester,
+      ProductSearchHubRouteArgs.diary(
+        preselectedMealType: MealType.lunch,
+        preselectedLoggedAt: DateTime(2026, 12, 24, 12),
+      ),
+      hits: [
+        hit(
+          'Skyr',
+          brand: 'Milbona',
+          size: '500 g',
+          serving: 37.5,
+          nutrition: fullLabel(400),
+        ),
+      ],
+    );
+    await typeSearch(tester, 'Skyr');
+    await collect(tester, 'Milbona');
+    await openList(tester, 1);
+    await tester.tap(find.bySemanticsLabel('Menge Skyr ändern'));
+    await settle(tester);
+    await typeInSheet(tester, '12,5');
+    await tester.tap(find.text('Übernehmen'));
+    await settle(tester);
+    await _save(tester);
+
+    expect(app.diary.entries, isEmpty, reason: 'planned, not eaten');
+    final plan = app.planned.plans.single;
+    expect(plan.consumedAmount, 12.5, reason: 'not rounded');
+    expect(plan.totalKcal, closeTo(50, 0.01), reason: '400 kcal per 100 g');
   });
 }
