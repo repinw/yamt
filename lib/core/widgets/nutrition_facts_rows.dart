@@ -50,7 +50,7 @@ List<NutritionFactsRow> nutritionFactsRows(
 }) {
   final l10n = AppLocalizations.of(context)!;
   final locale = Localizations.localeOf(context).toLanguageTag();
-  final grams = NumberFormat.decimalPattern(locale)..maximumFractionDigits = 2;
+  final grams = NumberFormat.decimalPattern(locale)..maximumFractionDigits = 1;
   final whole = NumberFormat.decimalPattern(locale);
   final macroColors = MetricAccentColors.of(context);
 

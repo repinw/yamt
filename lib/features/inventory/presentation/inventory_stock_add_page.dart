@@ -146,8 +146,9 @@ class _InventoryStockAddPageState extends ConsumerState<InventoryStockAddPage> {
                 ),
                 per100Header: l10n.caloriesEntryPer100Label(_unit(l10n, item)),
                 eatenHeader: switch (nutrition.amount) {
-                  final amount? => l10n.inventoryEatSheetAmountWithUnit(
-                    formatInventoryNutritionValue(amount),
+                  final amount? => formatNutritionHeaderAmount(
+                    l10n,
+                    amount,
                     _unit(l10n, item),
                   ),
                   null => l10n.eatPageAmountUnknown,

@@ -81,8 +81,9 @@ class InventoryItemEatLabelSection extends StatelessWidget {
               state.nutritionUnit(l10n),
             ),
             eatenHeader: switch (nutrition.amount) {
-              final amount? => l10n.inventoryEatSheetAmountWithUnit(
-                formatInventoryNutritionValue(amount),
+              final amount? => formatNutritionHeaderAmount(
+                l10n,
+                amount,
                 state.nutritionUnit(l10n),
               ),
               null => l10n.eatPageAmountUnknown,
