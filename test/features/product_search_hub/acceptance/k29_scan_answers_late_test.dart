@@ -68,11 +68,18 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Scannen').first);
     await settle(tester);
     expect(source.asked.last, _code, reason: 'the scan asks for the code');
+    await tester.tap(find.byKey(searchFieldKey));
+    await tester.pump(const Duration(milliseconds: 10));
     await tester.enterText(find.byKey(searchFieldKey), '${_code}1');
     await tester.pump(const Duration(milliseconds: 10));
     source.release.complete();
     await settle(tester);
 
+    expect(
+      source.asked,
+      contains('${_code}1'),
+      reason: 'the newer search was really asked',
+    );
     expect(barOf(1), findsWidgets, reason: 'only Apfel stays collected');
     expect(find.textContaining('Skyr, '), findsNothing, reason: 'no Skyr');
   });

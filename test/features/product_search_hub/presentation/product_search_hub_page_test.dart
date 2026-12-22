@@ -330,15 +330,30 @@ void main() {
     expect(find.text('What did you eat?'), findsOneWidget);
   });
 
-  testWidgets('the field of a picked line asks what it is', (tester) async {
+  testWidgets('the field of a receipt line asks what it is', (tester) async {
     await _pumpHarness(
       tester,
       args: ProductSearchHubRouteArgs.selection(
-        item: _item(id: 'item-1', name: 'Milk'),
+        item: _item(id: 'item-1', name: 'Milk', ocrName: 'MILK 1L'),
       ),
     );
 
-    expect(find.text('What is Milk?'), findsOneWidget);
+    expect(find.text('What is MILK 1L?'), findsOneWidget);
+  });
+
+  testWidgets('the field of "Produkt wechseln" asks which product it is', (
+    tester,
+  ) async {
+    await _pumpHarness(
+      tester,
+      args: ProductSearchHubRouteArgs.selection(
+        item: _item(id: 'item-1', name: 'Milk', ocrName: 'MILK 1L'),
+        replacesProduct: true,
+      ),
+    );
+
+    expect(find.text('Which product is it?'), findsOneWidget);
+    expect(find.text('What is MILK 1L?'), findsNothing);
   });
 
   testWidgets('renders recently selected products', (tester) async {
@@ -1496,10 +1511,12 @@ InventoryItem _item({
   required String name,
   String? brand,
   String? weight,
+  String? ocrName,
 }) {
   return InventoryItem.create(
     id: id,
     name: name,
+    ocrName: ocrName,
     brand: brand,
     weight: weight,
     entryDate: DateTime.utc(2026),
