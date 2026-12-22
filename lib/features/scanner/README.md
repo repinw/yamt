@@ -64,8 +64,9 @@ on first use.
    in `shared_products.json` (`markProductsShared`), then writes the item (`saved_lines.json`) and its
    alias (`alias_lines.json`); a retry skips marked work and never overwrites
    the item of a line that is already in the Vorrat. A product the cook created
-   with a barcode goes into the shared catalog; one without a barcode, or an AI
-   estimate (`CandidateSource.created`, `aiEstimate`), stays private. `removeSavedLines` throws when the Vorrat refuses.
+   with a barcode goes into the shared catalog; one without a barcode, an AI
+   estimate, or a plain food (`CandidateSource.created`, `aiEstimate`,
+   `plainFood`), stays private. `removeSavedLines` throws when the Vorrat refuses.
    A temporary migration (`_withPickerProductsCreated` in
    `receipt_draft_directory.dart`, added in 3.12.0, removed in 3.15.0) reads
    picker products of old drafts as `created`.
@@ -163,6 +164,7 @@ Other features may consume these scanner entry points:
 
 - Only a line the cook assigned before (own exact alias, same store) is pre-filled (`ReceiptLineItem.isPrefilled`). Every other line shows its first candidate as a suggestion (`ReceiptItemSuggestionTile`) that the cook taps to accept. There is no bulk "accept all" action.
 - Candidates come in four groups: own exact alias, others' exact alias, server hits in server order, own and catalog hits. There is no shared score across the groups.
+- A plain food (`CandidateSource.plainFood`, #967) stays private: it writes no catalog product, no barcode record, and no alias. Its size comes from the line or from a counted portion of the food, never from the pick (`ProductCandidate.sizeFor`).
 - A suggestion the cook did not touch writes no alias and sends no selection feedback. A pre-filled line the cook did not touch writes no alias again.
 - The receipt search sends the printed line as `raw` and the AI's readable name as `name`, when it differs.
 - A line that got no suggestion because the catalog or the product search failed shows the hint "Vorschläge konnten nicht geladen werden." (B10). The scan flow sets `ReceiptLineItem.suggestionsUnavailable` from `ReceiptProductResolver.resolveBatch` (`unavailableItemIds`), and the draft keeps it.
