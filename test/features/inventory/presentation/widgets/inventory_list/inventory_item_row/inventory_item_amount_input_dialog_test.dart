@@ -18,6 +18,7 @@ class _AmountDialogHarness extends StatelessWidget {
       cancelLabel: 'Cancel',
       fieldLabel: 'Amount',
       invalidAmountMessage: 'Invalid amount',
+      aboveMaxMessage: 'Too much',
       maxAmount: 5,
       quickFillLabel: 'All',
       suffixText: 'pcs',
@@ -88,7 +89,8 @@ void main() {
     await tester.enterText(field, '6');
     await tester.tap(confirmButton);
     await tester.pump();
-    expect(find.text('Invalid amount'), findsOneWidget);
+    expect(find.text('Too much'), findsOneWidget);
+    expect(find.text('Invalid amount'), findsNothing);
     expect(result, isNull);
   });
 
@@ -133,6 +135,7 @@ void main() {
             cancelLabel: 'Cancel',
             fieldLabel: 'Amount',
             invalidAmountMessage: 'Invalid amount',
+            aboveMaxMessage: 'Too much',
             maxAmount: 1500,
             quickFillLabel: 'All',
             suffixText: 'pieces',

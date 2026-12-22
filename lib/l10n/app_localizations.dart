@@ -1094,12 +1094,6 @@ abstract class AppLocalizations {
   /// **'Quantity'**
   String get inventoryReceiptReviewFieldQuantity;
 
-  /// No description provided for @inventoryReceiptReviewFieldWeight.
-  ///
-  /// In en, this message translates to:
-  /// **'Weight'**
-  String get inventoryReceiptReviewFieldWeight;
-
   /// No description provided for @inventoryReceiptReviewFieldWeightUnit.
   ///
   /// In en, this message translates to:
@@ -1474,17 +1468,35 @@ abstract class AppLocalizations {
   /// **'items'**
   String get inventoryReceiptGroupItems;
 
-  /// No description provided for @inventoryItemDeletedMessage.
+  /// SnackBar after an inventory item is removed without a reason and the whole item is gone. name is the item name.
   ///
   /// In en, this message translates to:
-  /// **'Item deleted.'**
-  String get inventoryItemDeletedMessage;
+  /// **'{name} removed.'**
+  String inventoryItemRemovedMessage(String name);
 
-  /// No description provided for @inventoryItemRemovedMessage.
+  /// SnackBar after part of an inventory item is removed. amount is the ready-formatted amount with unit, name is the item name.
   ///
   /// In en, this message translates to:
-  /// **'Item removed.'**
-  String get inventoryItemRemovedMessage;
+  /// **'{amount} {name} removed.'**
+  String inventoryPartRemovedMessage(String amount, String name);
+
+  /// Error under the amount field when more is entered than the item holds. amount is the ready-formatted amount with unit.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {amount} left.'**
+  String inventoryAmountAboveStockMessage(String amount);
+
+  /// Error under the amount field of an item counted in pieces, which may be fractions such as 0.5 pieces, when it is empty, 0 or not a number. Use inventoryAmountInvalidWholeMessage for grams and millilitres.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter an amount above 0.'**
+  String get inventoryAmountInvalidMessage;
+
+  /// Error under the amount field of an item measured in grams or millilitres, which are stored as whole numbers, when it is empty, 0 or not a whole number above 0. Use inventoryAmountInvalidMessage for pieces, which may be fractions.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a whole number above 0.'**
+  String get inventoryAmountInvalidWholeMessage;
 
   /// No description provided for @inventoryAmountDialogAllRemainingAction.
   ///
@@ -2674,11 +2686,37 @@ abstract class AppLocalizations {
   /// **'We delete the meal from the inventory.'**
   String get preparedMealThrowAwayConsequence;
 
-  /// No description provided for @preparedMealPortionsToUseLabel.
+  /// SnackBar after portions of a prepared meal are thrown away. count is the plain number for the plural choice, portions is the ready-formatted count, name is the meal name.
   ///
   /// In en, this message translates to:
-  /// **'Portions to use'**
-  String get preparedMealPortionsToUseLabel;
+  /// **'{count, plural, =1{1 portion of {name} thrown away.} other{{portions} portions of {name} thrown away.}}'**
+  String preparedMealPortionsThrownAwayMessage(
+    num count,
+    String portions,
+    String name,
+  );
+
+  /// SnackBar after pieces of a prepared meal are thrown away. count is the plain number for the plural choice, pieces is the ready-formatted count, name is the meal name.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 piece of {name} thrown away.} other{{pieces} pieces of {name} thrown away.}}'**
+  String preparedMealPiecesThrownAwayMessage(
+    num count,
+    String pieces,
+    String name,
+  );
+
+  /// SnackBar after a whole prepared meal is thrown away. name is the meal name.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} thrown away.'**
+  String preparedMealThrownAwayMessage(String name);
+
+  /// Field label of the count of pieces in the prepared meal portions dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Pieces'**
+  String get preparedMealPiecesLabel;
 
   /// No description provided for @inventoryDiscardReasonTitle.
   ///

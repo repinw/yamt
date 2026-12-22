@@ -1,7 +1,9 @@
 import 'dart:developer' as developer;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/utils/no_break_space.dart';
 import 'package:yamt/core/widgets/app_confirm_question.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
@@ -93,8 +95,9 @@ abstract final class InventoryItemRemoveFlow {
       hubMessenger,
       messenger,
       failure: l10n.inventoryItemActionFailed,
-      succeeded: deleted ?? false,
-      message: l10n.inventoryItemDeletedMessage,
+      message: (deleted ?? false)
+          ? l10n.inventoryItemRemovedMessage(item.name)
+          : null,
       onUndo: controller.undoLastDeletedItem,
     );
   }
@@ -116,24 +119,28 @@ abstract final class InventoryItemRemoveFlow {
       hubMessenger,
       messenger,
       failure: l10n.inventoryItemActionFailed,
-      succeeded: result != null,
-      message: l10n.inventoryItemRemovedMessage,
+      message: result == null
+          ? null
+          : l10n.inventoryPartRemovedMessage(
+              _amountText(l10n, item, result.removedAmount),
+              item.name,
+            ),
       onUndo: () =>
           controller.restoreConsumedItems({item.id: result!.removedAmount}),
     );
   }
 
-  /// Shows [message] with its undo on [messenger] after a change, or
-  /// [failure] on [hubMessenger], whose page stays open. Returns [succeeded].
+  /// Shows [message] with its undo on [messenger] after a change. Without a
+  /// [message], nothing changed: shows [failure] on [hubMessenger], whose page
+  /// stays open. Returns whether the item changed.
   static bool _report(
     ScaffoldMessengerState hubMessenger,
     ScaffoldMessengerState messenger, {
-    required bool succeeded,
-    required String message,
+    required String? message,
     required String failure,
     required Future<bool> Function() onUndo,
   }) {
-    if (!succeeded) {
+    if (message == null) {
       return _fail(hubMessenger, failure);
     }
     if (messenger.mounted) {
@@ -157,21 +164,57 @@ abstract final class InventoryItemRemoveFlow {
   ) {
     final l10n = AppLocalizations.of(context)!;
     final unit = item.usesAmountProgress ? item.amountUnit : null;
+    final aboveMaxMessage = l10n.inventoryAmountAboveStockMessage(
+      _amountText(l10n, item, maxAmount),
+    );
+    final takesFractions =
+        unit != null &&
+        inventoryAmountAllowsFractionalInput(
+          unit: unit,
+          scale: item.amountScale,
+        );
     return showDialog<int>(
       context: context,
       builder: (context) => InventoryItemAmountInputDialog(
         title: l10n.inventoryItemRemoveAction,
         confirmLabel: l10n.inventoryItemRemoveAction,
         cancelLabel: l10n.inventoryReceiptReviewCancelAction,
-        fieldLabel: unit == null
-            ? l10n.inventoryReceiptReviewFieldQuantity
-            : l10n.inventoryReceiptReviewFieldWeight,
-        invalidAmountMessage: l10n.inventoryReceiptReviewInvalidNumber,
+        fieldLabel: l10n.inventoryReceiptReviewFieldQuantity,
+        invalidAmountMessage: takesFractions
+            ? l10n.inventoryAmountInvalidMessage
+            : l10n.inventoryAmountInvalidWholeMessage,
+        aboveMaxMessage: aboveMaxMessage,
         maxAmount: maxAmount,
         quickFillLabel: l10n.inventoryAmountDialogAllRemainingAction,
         suffixText: unit?.localizedName(l10n),
         amountUnit: unit,
         amountScale: unit == null ? 1 : item.amountScale,
+      ),
+    );
+  }
+
+  /// [amount] of [item]'s stored unit with the unit, such as "12 g", on one
+  /// line.
+  static String _amountText(
+    AppLocalizations l10n,
+    InventoryItem item,
+    int amount,
+  ) {
+    final unit = item.usesAmountProgress ? item.amountUnit : null;
+    final number = unit == null
+        ? '$amount'
+        : formatInventoryAmountValue(
+            amount: amount,
+            unit: unit,
+            scale: item.amountScale,
+          ).replaceAll(
+            '.',
+            NumberFormat.decimalPattern(l10n.localeName).symbols.DECIMAL_SEP,
+          );
+    return keepTogether(
+      l10n.inventoryEatSheetAmountWithUnit(
+        number,
+        unit?.localizedName(l10n) ?? l10n.inventoryUnitPiece,
       ),
     );
   }

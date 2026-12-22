@@ -75,7 +75,9 @@ class _PreparedMealPortionDialogState
         controller: _controller,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         decoration: InputDecoration(
-          labelText: l10n.preparedMealPortionsToUseLabel,
+          labelText: widget.meal.isServedInPieces
+              ? l10n.preparedMealPiecesLabel
+              : l10n.eatPageMealPortions,
           helperText:
               (widget.meal.isServedInPieces
               ? l10n.preparedMealPiecesRemaining

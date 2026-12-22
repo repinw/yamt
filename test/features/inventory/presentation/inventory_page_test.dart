@@ -863,7 +863,7 @@ void main() {
     await _tapVisible(tester, find.text('Remove').last);
 
     expect(find.byKey(_usedUpShoppingListButton), findsNothing);
-    expect(find.text('Item deleted.'), findsOneWidget);
+    expect(find.text('Milk removed.'), findsOneWidget);
     expect(find.text('Milk'), findsNothing);
   });
 
@@ -1128,7 +1128,7 @@ void main() {
     await _tapVisible(tester, find.text('Milk'));
     await _removeEverything(tester, 'Milk');
 
-    expect(find.text('Item deleted.'), findsOneWidget);
+    expect(find.text('Milk removed.'), findsOneWidget);
     expect(find.text('Undo'), findsOneWidget);
     expect(find.text('Milk'), findsNothing);
     expect(find.text('Bread'), findsOneWidget);
@@ -1136,7 +1136,7 @@ void main() {
     await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Item deleted.'), findsNothing);
+    expect(find.text('Milk removed.'), findsNothing);
     expect(find.text('Undo'), findsNothing);
     expect(find.text('Milk'), findsOneWidget);
     expect(find.text('Bread'), findsOneWidget);
@@ -1156,13 +1156,13 @@ void main() {
     await _tapVisible(tester, find.text('Milk'));
     await _removeEverything(tester, 'Milk');
 
-    expect(find.text('Item deleted.'), findsOneWidget);
+    expect(find.text('Milk removed.'), findsOneWidget);
     expect(find.text('Undo'), findsOneWidget);
 
     await tester.pump(const Duration(seconds: 6));
     await tester.pumpAndSettle();
 
-    expect(find.text('Item deleted.'), findsNothing);
+    expect(find.text('Milk removed.'), findsNothing);
     expect(find.text('Undo'), findsNothing);
   });
 
@@ -2374,7 +2374,7 @@ void main() {
     expect(find.text('Remove Milk?'), findsOneWidget);
     await _tapVisible(tester, find.text('Remove').last);
 
-    expect(find.text('Item deleted.'), findsOneWidget);
+    expect(find.text('Milk removed.'), findsOneWidget);
     expect(find.text('Undo'), findsOneWidget);
     expect(await repository.readAll(), isEmpty);
   });

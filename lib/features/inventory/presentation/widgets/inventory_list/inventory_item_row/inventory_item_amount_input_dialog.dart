@@ -11,6 +11,7 @@ class InventoryItemAmountInputDialog extends StatefulWidget {
     required this.cancelLabel,
     required this.fieldLabel,
     required this.invalidAmountMessage,
+    required this.aboveMaxMessage,
     required this.maxAmount,
     super.key,
     this.quickFillLabel,
@@ -31,8 +32,11 @@ class InventoryItemAmountInputDialog extends StatefulWidget {
   /// The field label.
   final String fieldLabel;
 
-  /// The invalid amount message.
+  /// Error for an empty field, 0 or no number.
   final String invalidAmountMessage;
+
+  /// Error for more than [maxAmount].
+  final String aboveMaxMessage;
 
   /// The max amount.
   final int maxAmount;
@@ -151,14 +155,11 @@ class _InventoryItemAmountInputDialogState
 
   String? _validateAmount(String? value) {
     final parsed = _parseAmount(value ?? '');
-    if (parsed == null) {
-      return widget.invalidAmountMessage;
-    }
-    if (parsed < 1) {
+    if (parsed == null || parsed < 1) {
       return widget.invalidAmountMessage;
     }
     if (parsed > widget.maxAmount) {
-      return widget.invalidAmountMessage;
+      return widget.aboveMaxMessage;
     }
     return null;
   }

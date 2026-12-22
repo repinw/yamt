@@ -13,6 +13,8 @@ import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_rules.dart';
 import 'package:yamt/features/inventory/presentation/controllers/'
     'prepared_meals_controller.dart';
+import 'package:yamt/features/inventory/presentation/controllers/'
+    'thrown_away_meals_controller.dart';
 import 'package:yamt/features/inventory/presentation/models/'
     'prepared_meal_actions.dart';
 import 'package:yamt/features/inventory/presentation/'
@@ -145,15 +147,26 @@ class _EatMealDetailSectionsState extends ConsumerState<EatMealDetailSections> {
   }
 
   Future<void> _throwAway(PreparedMeal meal) async {
-    final portions = await PreparedMealThrowAwayFlow.askPortions(
+    final choice = await PreparedMealThrowAwayFlow.askPortions(
       context: context,
       ref: ref,
       meal: meal,
     );
-    if (!mounted || portions == null) {
+    if (!mounted || choice == null) {
       return;
     }
-    await _run(() => widget.actions.throwAway(meal.id, portions));
+    // The page closes when the whole meal goes; it must not call it gone.
+    final thrownAway = ref.read(thrownAwayMealsControllerProvider.notifier);
+    if (choice.takesEverything) {
+      thrownAway.add(meal.id);
+    }
+    final success = await _run(
+      () => widget.actions.throwAway(meal.id, choice.portions),
+      successMessage: choice.message,
+    );
+    if (!success) {
+      thrownAway.remove(meal.id);
+    }
   }
 
   Future<void> _fill(PreparedMeal meal, String ingredient) async {
