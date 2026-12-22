@@ -157,12 +157,17 @@ void main() {
     ]) {
       expect(find.byKey(key), findsOneWidget);
     }
+    // K20: the hit whose name is the typed word stands first, then the
+    // others in the order of the search; other users' meals stay last (#655).
+    expect(_top(tester, _eggsKey), lessThan(_top(tester, _ownMealKey)));
     expect(
       _top(tester, _ownMealKey),
       lessThan(_top(tester, _freeRangeEggsKey)),
     );
-    expect(_top(tester, _freeRangeEggsKey), lessThan(_top(tester, _eggsKey)));
-    expect(_top(tester, _eggsKey), lessThan(_top(tester, _otherUsersMealKey)));
+    expect(
+      _top(tester, _freeRangeEggsKey),
+      lessThan(_top(tester, _otherUsersMealKey)),
+    );
     expect(tester.takeException(), isNull);
   });
 }

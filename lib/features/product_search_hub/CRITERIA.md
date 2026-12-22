@@ -653,7 +653,7 @@ Sources of this section (folder
 - **U1 … U12** = the user's decisions of 2026-12-22 in `entscheidungen.md`,
   also in the comments of issue #940 (U8, U9 also in #967; U12 relayed by
   the orchestrator).
-- **S1 … S36** = small points the #940 session decided on 2026-12-22
+- **S1 … S45** = small points the #940 session decided on 2026-12-22
   (`entscheidungen.md`): proposal 2026-12-22, user may object. Not the
   user's decisions.
 - **Proposal 2026-12-22 (criteria)** = small points the criteria agent
@@ -713,7 +713,8 @@ Must not: a page title such as "Lebensmittel essen" or "Zum Vorrat
 hinzufügen" above the field.
 Note: the mocks show only the top of the recipe way in. K10 to K21 do not
 cover the recipe search (it has its own view, whose look stays); only this
-hint, K28 and the order of the product hits (K20, S35) hold there. K2's row
+hint, K28, the order of the product hits (K20, S35) and the generic foods
+(K44) hold there. K2's row
 for the recipe search stays.
 
 ### K10 – The back arrow leaves the search
@@ -810,6 +811,8 @@ Order per way in (#967 session, proposal 2026-12-22, user may object):
 | the open line of a meal                                        | Reis, roh; Reis, gekocht   |
 | "Produkt wechseln" (a second look for an existing food)        | Reis, roh; Reis, gekocht   |
 | a scanned or typed barcode                                     | no generic foods           |
+Note on the row "the search for a recipe line": how the recipe search shows
+these generic foods and what a tap does stands in K44.
 Must not: a label "Meine Packung" or any other heading over the card (the
 mocks show none; "Meine Packung" was the user's answer about the order).
 
@@ -1061,9 +1064,13 @@ amount I ate before is not a portion of the food.
 | a product with a serving of 5 g                 | 5 g                  | 5 g        |
 | a product without a serving, per 100 g          | none                 | 100 g      |
 | a drink without a serving, per 100 ml (K12, S28) | none                | 100 ml     |
+| "Milch, 3,5 % Fett" (generic drink, 62 kcal per 100 ml; S41) | 150 ml  | 150 ml (93 kcal) |
 | an own pack "Skyr", serving 150 g, 500 g left   | 150 g                | 150 g      |
 | an own pack "Skyr", serving 150 g, 100 g left   | 150 g                | 100 g      |
 | an own pack, no serving, per 100 g, 60 g left   | none                 | 60 g       |
+A generic drink takes its smallest portion like every generic food (S41,
+proposal 2026-12-22, user may object); the 100 ml row holds only for a drink
+without a portion. A portion under 5 g or 5 ml still does not count.
 The plus never asks anything in the diary. For an own pack it takes at most
 what is left in the Vorrat (S19).
 A hit that lacks kcal, fat, carbs or protein has no plus; only the tap on
@@ -1078,6 +1085,10 @@ With several packs it takes an opened one first.
 | brand hit "Skyr", serving 150 g                        | one pack, 100 g left                      | 100 g                          |
 | brand hit "Skyr", serving 150 g                        | an opened pack 100 g left, a closed 500 g | 100 g, from the opened pack    |
 | brand hit "Skyr", serving 150 g                        | nothing                                   | 150 g, not from the Vorrat     |
+| brand hit "Skyr", serving 150 g, all values known      | one pack, 500 g left, without a fat value | 150 g, as a new product, not from the Vorrat (S42) |
+A Vorrat pack that lacks kcal, fat, carbs or protein does not count for S37
+(S42, proposal 2026-12-22, user may object): the hit is collected as a new
+product.
 
 ### K24 – The bar counts, names the last food, and sums up
 Source: U1; U2; U4; mock 940 M2, M4, M5, V1; proposal 2026-12-22
@@ -1168,6 +1179,14 @@ collection.
 | ------------------------- | ------------------------- | --------------------------------------- |
 | Apfel 90 g                | Reis, gekocht, 200 g      | Apfel 90 g, Reis, gekocht 200 g (count 2) |
 | Apfel 90 g                | Apfel, 150 g              | Apfel 150 g (count 1)                   |
+In Essen, a tap on the row of a brand hit whose barcode lies in the Vorrat
+with something left opens the own pack's page; the amount chosen there joins
+as the own pack and is taken off the Vorrat when saving (S39, as S37;
+proposal 2026-12-22, user may object). A Vorrat pack with a missing value
+does not count (S42).
+| Collected before | Row tapped, amount chosen                               | Collected after              | After "Ins Tagebuch"                      |
+| ---------------- | ------------------------------------------------------- | ---------------------------- | ----------------------------------------- |
+| Apfel 90 g       | brand hit "Skyr", its barcode in the Vorrat with 500 g left; 150 g | Apfel 90 g, own pack Skyr 150 g (count 2) | Vorrat: "350 g da"; one Skyr in the Vorrat, no second Skyr |
 Scan while something is collected (S11): the scanned product joins the
 collection with the amount the plus would take (K23 in Essen, K33 and K36
 in the Vorrat), and the search stays. In Essen, a scanned product whose
@@ -1199,7 +1218,9 @@ from the Vorrat today (S19).
 | brand hit "Skyr", its barcode not in the Vorrat, 150 g | diary: Skyr 150 g; Vorrat unchanged |
 A brand hit or scanned product counts as the own pack when its barcode lies
 in the Vorrat with something left (S37, proposal 2026-12-22, user may
-object). In the Vorrat way in the plus still adds a new pack (K33).
+object). In the Vorrat way in the plus still adds a new pack (K33). A Vorrat
+pack that lacks kcal, fat, carbs or protein does not count (S42): the hit is
+saved as a new product and the Vorrat stays unchanged.
 After "Ins Tagebuch" with a collection, no question follows: neither "Rest
 in den Vorrat?" nor "Vorrat ist bald leer, auf Einkaufsliste setzen?" (S25).
 A single food opened by a tap on its row while nothing is collected, and
@@ -1349,9 +1370,10 @@ tapped while the field is empty or 0.
 | close the sheet         | nothing       |
 For a food per 100 ml the field is in ml and the choices are "500 ml" and
 "1 l".
-For a brand hit the question names the product name, not the brand: the
-row "Aurora" for the product "Weizenmehl" asks "Wie viel Weizenmehl?"
-(S29).
+The question names the food as its row shows it (S40, proposal 2026-12-22,
+user may object): "Wie viel Reis, gekocht?", "Wie viel Brot?". For a brand
+hit the question still names the product name, not the brand: the row
+"Aurora" for the product "Weizenmehl" asks "Wie viel Weizenmehl?" (S29).
 In the way in Essen the plus never asks (K23).
 
 ### K37 – "In den Vorrat" puts everything collected into the Vorrat
@@ -1436,5 +1458,39 @@ Source: Session 2026-12-22, pictures of the built page, user may object.
 At text size 2.0, the text I type into the search field stays on one line and
 scrolls inside the field; a word such as "Haferflocken" never breaks in two.
 The hint in the empty field may still wrap to two lines.
+
+### K44 – The search for a recipe line shows typed generic foods
+Source: S43; S44 (suggested by the #967 session); both proposal 2026-12-22,
+user may object; GF14 for the amount of a line in pieces; GF12, K14 for the
+order (raw first); K28 (no plus in Rezept).
+Given: in the Kochmodus I search for a recipe line ("Welche … hast du?",
+then the search) and type a word with generic foods on the server.
+Then: the generic foods stand as rows below my own Vorrat foods and above the
+products, raw first, at most three, without a plus. The rows there look as
+the recipe search's rows look today.
+| Typed  | Generic foods shown          |
+| ------ | ---------------------------- |
+| "Reis" | Reis, roh; Reis, gekocht     |
+When: I tap a generic food.
+Then: it fills the recipe line with the amount the line needs, under the
+name the row showed (K17, S23). The amount of a line in pieces follows
+GF14's rule: medium size when the food has one, else its smallest counted
+portion; a weight the recipe gives for one piece wins.
+| Recipe line                                    | Tap on            | The line gets                                   |
+| ---------------------------------------------- | ----------------- | ----------------------------------------------- |
+| 200 g Reis                                     | "Reis, roh"       | 200 g Reis, roh                                 |
+| 200 g Reis                                     | "Reis, gekocht"   | 200 g Reis, gekocht                             |
+| 2 Äpfel                                        | "Apfel"           | 2 Stück of 125 g (the medium size), 250 g Apfel |
+| 2 Scheiben Baguette, the recipe gives one 30 g | "Baguette"        | 60 g Baguette                                   |
+| 2 Scheiben Baguette, no weight for one known   | "Baguette"        | nothing yet: the page that asks how much opens, as for a product without a package size |
+| 2 Scheiben Baguette, no weight for one known; I close that page | "Baguette" | nothing changes; the line stays as before |
+After the tap the food behaves as one taken by "Egal, irgendeins" (GF14): it
+goes into the Vorrat as a new food and the cooking uses it up (S45, proposal
+2026-12-22, user may object).
+"Egal, irgendeins" stays as GF14 and GF15 say, the AI weight of one piece
+included (S44). The difference for an unknown piece weight is intended: here
+the cook chose this food, so the app asks the cook.
+Must not: the app choosing a generic food for the line by itself; an AI
+request after a tap on a generic row; a plus on a generic row.
 
 Not covered: the favourites of #754 do not belong to #940 (S16).

@@ -180,6 +180,7 @@ Future<CollectApp> openCollecting(
   FlakyDiary? diaryOverride,
   FlakyVorrat? vorratOverride,
   bool offline = false,
+  FakeOffProductSearchRepository? off,
 }) async {
   final diary = diaryOverride ?? FlakyDiary(failAtEntry: failDiaryAt);
   final stock = vorratOverride ?? FlakyVorrat(vorrat, failAtFood: failVorratAt);
@@ -193,7 +194,7 @@ Future<CollectApp> openCollecting(
     tester,
     args,
     catalog: FakeGlobalFoodItemRepository(),
-    off: FakeOffProductSearchRepository(results: hits),
+    off: off ?? FakeOffProductSearchRepository(results: hits),
     theme: theme,
     width: width,
     textScale: textScale,

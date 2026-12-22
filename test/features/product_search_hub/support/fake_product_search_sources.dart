@@ -12,7 +12,15 @@ class FakeOffProductSearchRepository implements OffProductSearchRepository {
     this.barcodeResults = const <OffProductSearchResult>[],
     this.fails = false,
     this.barcodeFails = false,
+    this.genericFoods = const <GenericFoodOrder, List<GenericFood>>{},
   });
+
+  /// The plain foods the server answers, per order asked for (#967). An
+  /// order without an entry answers none.
+  final Map<GenericFoodOrder, List<GenericFood>> genericFoods;
+
+  /// The order of every search that asked for plain foods, in order.
+  final askedOrders = <GenericFoodOrder>[];
 
   /// Whether the barcode endpoint throws, like a server that answers with an
   /// error.
@@ -58,16 +66,20 @@ class FakeOffProductSearchRepository implements OffProductSearchRepository {
     String? brand,
     String? weight,
     int limit = 15,
-  }) async => (
-    products: await search(
+  }) async {
+    askedOrders.add(order);
+    final products = await search(
       query: query,
       store: store,
       brand: brand,
       weight: weight,
       limit: limit,
-    ),
-    genericFoods: const <GenericFood>[],
-  );
+    );
+    return (
+      products: products,
+      genericFoods: genericFoods[order] ?? const <GenericFood>[],
+    );
+  }
 
   @override
   Future<List<OffProductSearchResult>> lookupCandidatesByBarcode({

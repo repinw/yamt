@@ -131,12 +131,13 @@ Future<void> openSearch(
   double textScale = 1,
   PushedRoutes? routes,
   bool pushed = false,
+  FakeOffProductSearchRepository? off,
 }) {
   return openSearchHub(
     tester,
     args,
     catalog: FakeGlobalFoodItemRepository(),
-    off: FakeOffProductSearchRepository(results: hits),
+    off: off ?? FakeOffProductSearchRepository(results: hits),
     vorrat: vorrat,
     theme: theme,
     width: width,
