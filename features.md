@@ -980,10 +980,33 @@ and feature description docs. This is product-facing; architecture rules stay in
 ## Product Search And Manual Add
 
 - One product search page with barcode, AI, and own-product actions, and the product editor.
-- Adding to the Vorrat takes one food per add, from the Vorrat's add button:
-  one confirmation stores it, and the page closes back to the Vorrat.
-  Several foods at once come from the receipt scan. The diary search works
-  the same way: no "+ Mehr", one food per pick.
+  The page has no title; the hint in the search field names the way in
+  (eat, add to the Vorrat, combine, replace a product, a receipt or recipe
+  line). Empty, it lists "Zuletzt" with kcal and macros. Typed, it shows
+  your own packs from the Vorrat first, then up to three plain foods
+  ("Apfel", "Reis, gekocht"), then brands under "Bestimmte Marke". Brand hits
+  show kcal, fat, carbs, and protein; a missing value shows "–". Without a
+  connection or without the plain-food list the page still finds products.
+  When the Vorrat cannot be read, one quiet line says so and the hits can
+  still be added as new foods.
+- In the diary search and the Vorrat's add search every row has a plus. It
+  collects the food and the search stays open ("Noch etwas?"); a tap on the
+  check mark takes it out again. In the diary the plus takes the smallest
+  portion of the food; in the Vorrat it takes the whole pack or one piece.
+  For a loose food without pack or piece, the plus asks "Wie viel …?". A bar
+  above the keyboard counts what is collected and names the last food; a tap
+  opens the list with amounts, macros, and the sum, where each amount can be
+  changed or removed. "Ins Tagebuch" or "In den Vorrat" saves everything at
+  once. If saving fails, what was saved leaves the list and the rest stays
+  for another try. Leaving with something collected asks first. A tap on a
+  row outside the plus opens the page of that one food. Receipt lines,
+  recipe lines, and "Kombinieren" take exactly one food and have no plus.
+- Plain foods come in the order the way in needs: eaten form first for the
+  diary and "Kombinieren", raw first for the Vorrat, receipts, and recipe
+  lines. The recipe line search shows them below your own Vorrat foods; when
+  the weight of one piece is unknown, it asks how much.
+- Adding a plain food to the Vorrat that is counted in pieces asks for pieces,
+  not packages. Several foods at once also come from the receipt scan.
 - Barcode scan lookup with multiple-candidate picker and not-found handling.
 - Offline an empty search result, also after a barcode scan into the search,
   says "Ohne Verbindung keine Suche" instead of "Keine passenden Produkte

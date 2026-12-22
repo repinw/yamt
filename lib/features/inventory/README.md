@@ -367,6 +367,22 @@ already documented as a reusable presentation surface.
   storing it (#946).
   `undoPlans` deletes the plans of one save for an undo, and `failureMessage` names what failed
   for an eat failure.
+- `presentation/inventory_collected_eat_flow.dart`: `eatCollectedProduct`
+  eats or plans a found product, `eatCollectedStock` a food from a Vorrat
+  pack, both for one of several foods collected in the product search (#940).
+  They ask nothing and show no message; they return whether the food was
+  saved, so the search can keep the rest.
+- `presentation/widgets/eat_sheet/eat_sheet.dart`:
+  `showInventoryItemEatSheet` opens the eat sheet for an item and returns the
+  entered `InventoryItemEatRequest`, with the day and meal and a
+  `plansOnly` mode. The product search uses it for the page of one collected
+  food.
+- `presentation/models/food_pick_route_args.dart` (`FoodPickRouteArgs`):
+  `genericFoodOrder` says whether the food pick asks for plain foods as
+  eaten (for "Kombinieren") or as bought (for an open line of a meal).
+- `presentation/inventory_stock_add_page.dart`: for a plain food counted in
+  pieces (`isPlainFoodInPieces`) the page shows one piece and counts pieces
+  instead of packages (#940).
 - `presentation/inventory_combined_eat_flow.dart`: `InventoryCombinedEatFlow.eat`
   logs a stock item together with other stock items as one combined calorie
   entry, written in one batch with every stock change.
