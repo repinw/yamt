@@ -50,6 +50,12 @@ class InventoryReceiptManualProductController
 
     final barcode =
         config.item.normalizedBarcode ?? config.selectedProduct?.code ?? '';
+    final picked = config.selectedProduct == null
+        ? null
+        : InventoryReceiptManualProductSelection.fromSearchResult(
+            config.selectedProduct!,
+          );
+    final source = _sourceItem(picked);
     final opened = InventoryReceiptManualProductState(
       nameText: config.selectedProduct?.name ?? config.item.name,
       brandText: config.selectedProduct?.brand ?? config.item.brand ?? '',
@@ -62,18 +68,10 @@ class InventoryReceiptManualProductController
       // The same order as the save, which compares the input with it.
       pieceWeightText: manualProductPieceWeightText((
         size: null,
-        quantity:
-            config.selectedProduct?.servingQuantity ??
-            config.item.servingQuantity,
-        quantityUnit:
-            config.selectedProduct?.servingQuantityUnit ??
-            config.item.servingQuantityUnit,
+        quantity: picked?.servingQuantity ?? source.servingQuantity,
+        quantityUnit: picked?.servingQuantityUnit ?? source.servingQuantityUnit,
       )),
-      selectedProduct: config.selectedProduct == null
-          ? null
-          : InventoryReceiptManualProductSelection.fromSearchResult(
-              config.selectedProduct!,
-            ),
+      selectedProduct: picked,
     ).withNutrition(nutrition);
     return opened.copyWith(initial: opened);
   }
@@ -350,6 +348,7 @@ class InventoryReceiptManualProductController
     final inventoryWeight = resolvedWeightInput.normalizedWeight;
     final packageUnit =
         resolvedWeightInput.parsedAmount?.unit ?? state.selectedWeightUnit;
+    final source = _sourceItem(selectedProduct);
     final serving = resolveManualProductServing(
       packageUnit: packageUnit,
       pieceWeightText: state.pieceWeightText,
@@ -363,19 +362,18 @@ class InventoryReceiptManualProductController
             size:
                 matchedProduct?.servingSize ??
                 state.ocrDraft?.servingSizeLabel ??
-                config.item.servingSize,
-            quantity:
-                matchedProduct?.servingQuantity ?? config.item.servingQuantity,
+                source.servingSize,
+            quantity: matchedProduct?.servingQuantity ?? source.servingQuantity,
             quantityUnit:
                 matchedProduct?.servingQuantityUnit ??
-                config.item.servingQuantityUnit,
+                source.servingQuantityUnit,
           ),
     );
     // The picked food decides: a real product chosen for an AI item is no
     // AI estimate, and an AI food picked from the recent items stays one.
     final aiEstimated =
         state.selectedProduct?.aiEstimated ?? config.item.aiEstimated;
-    final updatedItem = _sourceItem(selectedProduct)
+    final updatedItem = source
         .withPackageWeight(
           weight: inventoryWeight,
           package: resolvedWeightInput.parsedAmount,
@@ -415,13 +413,21 @@ class InventoryReceiptManualProductController
     );
   }
 
-  /// The item that the payload starts from. A picked product alone decides
-  /// the AI estimate, plain food and icon; without a pick they stay.
+  /// The item that the form and the payload start from. A picked product
+  /// alone decides the AI estimate, plain food and icon; without a pick they
+  /// stay. The piece of a plain food is its own, so a picked product does not
+  /// inherit that serving either.
   InventoryItem _sourceItem(InventoryReceiptManualProductSelection? picked) {
     if (picked == null) return config.item;
-    return config.item.asOtherFood(
+    final item = config.item.asOtherFood(
       genericFood: picked.genericFood,
       icon: picked.icon,
+    );
+    if (config.item.genericFood == null) return item;
+    return item.copyWith(
+      servingSize: null,
+      servingQuantity: null,
+      servingQuantityUnit: null,
     );
   }
 
@@ -515,7 +521,8 @@ class InventoryReceiptManualProductController
     final barcode = normalizeManualProductText(selection.barcode);
     if (barcode == null) return null;
 
-    final updatedItem = _sourceItem(selection)
+    final source = _sourceItem(selection);
+    final updatedItem = source
         .copyWith(
           name: selection.name,
           brand: selection.brand,
@@ -524,11 +531,10 @@ class InventoryReceiptManualProductController
           // A search result is a real product.
           aiEstimated: false,
           weight: inventoryWeight,
-          servingSize: selection.servingSize ?? config.item.servingSize,
-          servingQuantity:
-              selection.servingQuantity ?? config.item.servingQuantity,
+          servingSize: selection.servingSize ?? source.servingSize,
+          servingQuantity: selection.servingQuantity ?? source.servingQuantity,
           servingQuantityUnit:
-              selection.servingQuantityUnit ?? config.item.servingQuantityUnit,
+              selection.servingQuantityUnit ?? source.servingQuantityUnit,
           nutrition: nutrition,
         )
         .withResolvedAmount(

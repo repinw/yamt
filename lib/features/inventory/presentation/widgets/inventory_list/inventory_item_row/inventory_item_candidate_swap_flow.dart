@@ -145,7 +145,8 @@ Future<InventoryItemCandidateSwapRequest?> _manualEntryRequest({
   final result = await context.push<InventoryReceiptManualProductResult>(
     AppRoutes.homeProductSearchHub,
     extra: InventoryManualProductSearchRequest(
-      item: item,
+      // Whatever the page returns is another food, also a typed one.
+      item: item.asOtherFood().copyWith(aiEstimated: false),
       includeStoreInSearch: false,
       includeWeightInSearch: false,
     ),
