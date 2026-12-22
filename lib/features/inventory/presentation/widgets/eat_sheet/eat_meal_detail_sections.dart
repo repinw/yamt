@@ -19,18 +19,16 @@ import 'package:yamt/features/inventory/presentation/'
     'prepared_meal_edit_page.dart';
 import 'package:yamt/features/inventory/presentation/'
     'prepared_meal_pending_food_flow.dart';
+import 'package:yamt/features/inventory/presentation/'
+    'prepared_meal_throw_away_flow.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_meal_actions_card.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_meal_ingredients_box.dart';
-import 'package:yamt/features/inventory/presentation/widgets/'
-    'inventory_discard_reason_dialog.dart';
 import 'package:yamt/features/inventory/presentation/widgets/prepared_meals/'
     'prepared_meal_pending_fill_sheet.dart';
 import 'package:yamt/features/inventory/presentation/widgets/prepared_meals/'
     'prepared_meal_pending_ingredient_sheet.dart';
-import 'package:yamt/features/inventory/presentation/widgets/prepared_meals/'
-    'prepared_meal_portion_dialog.dart';
 import 'package:yamt/features/inventory/presentation/widgets/prepared_meals/'
     'prepared_meal_weight_dialog.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -147,25 +145,15 @@ class _EatMealDetailSectionsState extends ConsumerState<EatMealDetailSections> {
   }
 
   Future<void> _throwAway(PreparedMeal meal) async {
-    final l10n = AppLocalizations.of(context)!;
-    final reason = await showInventoryDiscardReasonDialog(context);
-    if (!mounted || reason == null) {
-      return;
-    }
-    // Lets the reason dialog finish closing before the next one opens.
-    await WidgetsBinding.instance.endOfFrame;
-    if (!mounted) {
-      return;
-    }
-    final portions = await showPreparedMealPortionDialog(
+    final portions = await PreparedMealThrowAwayFlow.askPortions(
       context: context,
+      ref: ref,
       meal: meal,
-      title: l10n.preparedMealThrowAwayTitle,
     );
     if (!mounted || portions == null) {
       return;
     }
-    await _run(() => widget.actions.throwAway(meal.id, portions, reason));
+    await _run(() => widget.actions.throwAway(meal.id, portions));
   }
 
   Future<void> _fill(PreparedMeal meal, String ingredient) async {

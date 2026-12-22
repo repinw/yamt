@@ -172,7 +172,6 @@ const architectureBaseline = <String, Map<String, int>>{
     'lib/features/inventory/domain/global_food_receipt_alias.dart': 2,
     'lib/features/inventory/domain/global_food_serving_suggestion.dart': 1,
     'lib/features/inventory/domain/inventory_activity_event.dart': 2,
-    'lib/features/inventory/domain/inventory_discard_event.dart': 2,
     'lib/features/inventory/domain/inventory_item.dart': 1,
     'lib/features/inventory/domain/prepared_meal.dart': 1,
     'lib/features/kitchen_utensils/application/kitchen_utensil_mutation_service.dart':

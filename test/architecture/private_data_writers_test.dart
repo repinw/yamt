@@ -42,7 +42,6 @@ const _allowedFiles = <String>{
   'lib/features/household/data/household_key_repository.dart',
   'lib/features/inventory/data/cooked_meal_repository.dart',
   'lib/features/inventory/data/inventory_activity_event_repository.dart',
-  'lib/features/inventory/data/inventory_discard_event_repository.dart',
   'lib/features/inventory/data/inventory_item_store.dart',
   'lib/features/inventory/data/prepared_meal_store.dart',
   'lib/features/inventory/data/rest_to_stock_question_repository.dart',

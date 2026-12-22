@@ -7,7 +7,6 @@ import 'package:yamt/features/inventory/application/prepared_meal_mutation_model
 import 'package:yamt/features/inventory/application/prepared_meal_mutation_service.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_reminder_plan_service.dart';
 import 'package:yamt/features/inventory/application/prepared_meals.dart';
-import 'package:yamt/features/inventory/domain/inventory_discard_event.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_component.dart';
@@ -164,16 +163,14 @@ class PreparedMealsController extends _$PreparedMealsController {
     ),
   );
 
-  /// Throws away [discardedPortions] of a meal and records why.
+  /// Throws away [discardedPortions] of a meal.
   Future<bool> throwAwayPreparedMeal({
     required String mealId,
     required num discardedPortions,
-    required InventoryDiscardReason reason,
   }) => _keptAlive(
     (service) => service.throwAwayPreparedMeal(
       mealId: mealId,
       discardedPortions: discardedPortions,
-      reason: reason,
     ),
     failed: false,
   );

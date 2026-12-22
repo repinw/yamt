@@ -10,8 +10,6 @@ import 'package:yamt/features/diary/presentation/diary_plan_details_page.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meals_section_keys.dart';
 import 'package:yamt/features/inventory/data/'
     'inventory_activity_event_repository.dart';
-import 'package:yamt/features/inventory/data/'
-    'inventory_discard_event_repository.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_repository.dart';
 
@@ -57,9 +55,6 @@ class _PlanHarness extends DiaryAcceptanceHarness {
       FakePreparedMealRepository(),
     ),
     firebaseAuthProvider.overrideWithValue(_signedInAuth()),
-    inventoryDiscardEventRepositoryProvider.overrideWithValue(
-      NoDiscardEvents(),
-    ),
     inventoryActivityEventRepositoryProvider.overrideWithValue(
       NoActivityEvents(),
     ),

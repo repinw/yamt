@@ -1159,6 +1159,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inventoryItemRemoveAction => 'Remove';
 
   @override
+  String inventoryItemRemoveQuestion(String name) {
+    return 'Remove $name?';
+  }
+
+  @override
+  String get inventoryItemRemoveConsequence =>
+      'We delete the item from the inventory.';
+
+  @override
   String get inventoryItemRemoveDialogTitle => 'Remove item';
 
   @override
@@ -1542,10 +1551,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get preparedMealThrowAwayTitle => 'Throw away portions';
 
   @override
-  String get preparedMealPortionsToUseLabel => 'Portions to use';
+  String preparedMealThrowAwayQuestion(String name) {
+    return 'Throw away $name?';
+  }
 
   @override
-  String get preparedMealConfirmAction => 'Confirm';
+  String get preparedMealThrowAwayConsequence =>
+      'We delete the meal from the inventory.';
+
+  @override
+  String get preparedMealPortionsToUseLabel => 'Portions to use';
 
   @override
   String get inventoryDiscardReasonTitle => 'Why are you throwing this away?';

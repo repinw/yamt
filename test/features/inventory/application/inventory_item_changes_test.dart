@@ -6,10 +6,7 @@ import 'package:yamt/features/inventory/application/inventory_item_changes.dart'
 import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/data/'
     'inventory_activity_event_repository.dart';
-import 'package:yamt/features/inventory/data/'
-    'inventory_discard_event_repository.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
-import 'package:yamt/features/inventory/domain/inventory_discard_event.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 
 import '../../../helpers/fake_inventory_item_repository.dart';
@@ -59,9 +56,6 @@ InventoryItem _item(String id, {int quantity = 5}) => InventoryItem.create(
       inventoryActivityEventRepositoryProvider.overrideWithValue(
         NoActivityEvents(),
       ),
-      inventoryDiscardEventRepositoryProvider.overrideWithValue(
-        NoDiscardEvents(),
-      ),
     ],
   );
   addTearDown(container.dispose);
@@ -80,17 +74,13 @@ int _quantityShown(ProviderContainer container) =>
 
 void main() {
   group('guards before the queue', () {
-    test('eat and throwAway below 1 give null without a read', () async {
+    test('throwAway below 1 gives null without a read', () async {
       final repository = _CountingRepository([_item('a')]);
       final (:container, :changes) = _setup(repository);
       await container.listen(inventoryItemsProvider.future, (_, _) {}).read();
 
-      expect(await changes.eat('a', 0), isNull);
-      expect(await changes.eat('a', -1), isNull);
-      expect(
-        await changes.throwAway('a', 0, InventoryDiscardReason.other),
-        isNull,
-      );
+      expect(await changes.throwAway('a', 0), isNull);
+      expect(await changes.throwAway('a', -1), isNull);
 
       expect(repository.reads, 0);
       expect(repository.writes, 0);
@@ -107,33 +97,6 @@ void main() {
       expect(repository.reads, 0);
       expect(repository.writes, 0);
     });
-
-    test('undoThrowAway with amount below 1 or a blank event id gives '
-        'false', () async {
-      final repository = _CountingRepository([_item('a')]);
-      final (:container, :changes) = _setup(repository);
-      await container.listen(inventoryItemsProvider.future, (_, _) {}).read();
-
-      expect(
-        await changes.undoThrowAway(
-          itemId: 'a',
-          amount: 0,
-          discardEventId: 'e',
-        ),
-        isFalse,
-      );
-      expect(
-        await changes.undoThrowAway(
-          itemId: 'a',
-          amount: 1,
-          discardEventId: ' ',
-        ),
-        isFalse,
-      );
-
-      expect(repository.reads, 0);
-      expect(repository.writes, 0);
-    });
   });
 
   test('two changes started together run one after the other', () async {
@@ -142,8 +105,8 @@ void main() {
     final (:container, :changes) = _setup(repository);
     await container.listen(inventoryItemsProvider.future, (_, _) {}).read();
 
-    final first = changes.eat('a', 2);
-    final second = changes.eat('a', 2);
+    final first = changes.throwAway('a', 2);
+    final second = changes.throwAway('a', 2);
     await pumpEventQueue();
 
     expect(repository.reads, 1, reason: 'the second waits for the first');
@@ -162,7 +125,7 @@ void main() {
       final (:container, :changes) = _setup(repository);
       await container.listen(inventoryItemsProvider.future, (_, _) {}).read();
 
-      final result = await changes.eat('a', 2);
+      final result = await changes.throwAway('a', 2);
 
       expect(result?.removedAmount, 2);
       expect(_quantityShown(container), 3);
@@ -174,11 +137,11 @@ void main() {
       final (:container, :changes) = _setup(repository);
       await container.listen(inventoryItemsProvider.future, (_, _) {}).read();
 
-      final eating = changes.eat('a', 2);
+      final removing = changes.throwAway('a', 2);
       await pumpEventQueue();
       await container.read(inventoryItemsProvider.notifier).refresh();
       repository.hold!.complete();
-      final result = await eating;
+      final result = await removing;
 
       expect(result?.removedAmount, 2, reason: 'the write itself happened');
       expect(repository.items.single.quantity, 3);
@@ -192,7 +155,7 @@ void main() {
     await container.listen(inventoryItemsProvider.future, (_, _) {}).read();
     container.dispose();
 
-    expect(await changes.eat('a', 1), isNull);
+    expect(await changes.throwAway('a', 1), isNull);
     expect(await changes.restore({'a': 1}), isFalse);
     expect(await changes.add(_item('b')), isFalse);
     expect(repository.writes, 0);

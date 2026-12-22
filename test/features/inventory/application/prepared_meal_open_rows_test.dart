@@ -363,7 +363,6 @@ class _World {
     queue: SerializedMutationQueue(),
     meals: _meals,
     inventory: _items,
-    discardEvents: NoDiscardEvents(),
     activity: NoActivityEvents(),
     actor: null,
     ingredientParser: const TemplateIngredientParser(),

@@ -26,9 +26,6 @@ const inventoryItemPlaintextFields = <String>[
   'is_discount',
 ];
 
-/// Field of a discard event that stays readable for ordering.
-const inventoryDiscardEventPlaintextFields = <String>['discarded_at'];
-
 /// Field of an activity event that stays readable for ordering.
 const inventoryActivityEventPlaintextFields = <String>['happened_at'];
 

@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/features/inventory/domain/inventory_discard_event.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_component.dart';
 import 'package:yamt/features/inventory/presentation/models/'
@@ -9,7 +8,6 @@ import 'package:yamt/features/inventory/presentation/models/'
 typedef PreparedMealDiscardCallback = Future<bool> Function(
   String mealId,
   num portions,
-  InventoryDiscardReason reason,
 );
 
 /// Fills a missing recipe ingredient from Vorrat foods.

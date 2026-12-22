@@ -104,10 +104,14 @@ class _PreparedMealPortionDialogState
         ),
         TextButton(
           onPressed: () {
-            final portions = parsePreparedMealAmountInput(_controller.text);
-            if (portions == null ||
-                portions <= 0 ||
-                portions > widget.meal.remainingPortions) {
+            // The field rounds, so an amount within the rounding of the rest
+            // comes back as the rest itself.
+            final portions = PreparedMealEatCalculator(widget.meal)
+                .validPortions(
+                  parsePreparedMealAmountInput(_controller.text),
+                  PreparedMealEatAmountMode.portions,
+                );
+            if (portions == null) {
               log(
                 'showPreparedMealPortionDialog(): invalid portions '
                 '"${_controller.text}" for meal ${widget.meal.id}',
@@ -127,7 +131,7 @@ class _PreparedMealPortionDialogState
             );
             Navigator.of(context).pop(portions);
           },
-          child: Text(l10n.preparedMealConfirmAction),
+          child: Text(l10n.inventoryItemThrowAwayAction),
         ),
       ],
     );

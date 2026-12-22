@@ -24,13 +24,12 @@ class InventoryItemMutationService {
   final InventoryItemWriter _writer;
   final DateTime Function() _clock;
 
-  /// Eats [amount] of the item, capped at its stock.
-  Future<InventoryItemChange<InventoryItemReductionResult?>> eat(
+  /// Throws [amount] of the item away, capped at its stock.
+  Future<InventoryItemChange<InventoryItemReductionResult?>> throwAway(
     List<InventoryItem> items,
     String itemId,
-    int amount, {
-    DateTime? consumedAt,
-  }) async {
+    int amount,
+  ) async {
     final before = findInventoryItem(items, itemId);
     final removed = clampedRemovalAmount(before, amount);
     if (removed == null) {
@@ -40,18 +39,17 @@ class InventoryItemMutationService {
       currentItems: items,
       itemId: itemId,
       amount: removed,
-      consumedAt: consumedAt ?? _clock(),
+      consumedAt: _clock(),
     );
     if (next == null || !await _writer.save(items, next)) {
       return (result: null, written: null);
     }
     await _writer.record(
-      InventoryActivityEventType.itemConsumed,
+      InventoryActivityEventType.itemDiscarded,
       before,
       before: before,
       after: findInventoryItem(next, itemId),
       amount: removed,
-      happenedAt: consumedAt,
     );
     return (result: (removedAmount: removed), written: next);
   }

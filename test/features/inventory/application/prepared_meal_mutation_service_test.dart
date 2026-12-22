@@ -8,12 +8,9 @@ import 'package:yamt/features/inventory/application/'
 import 'package:yamt/features/inventory/application/prepared_meal_writer.dart';
 import 'package:yamt/features/inventory/data/'
     'inventory_activity_event_repository.dart';
-import 'package:yamt/features/inventory/data/'
-    'inventory_discard_event_repository.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_activity_event.dart';
-import 'package:yamt/features/inventory/domain/inventory_discard_event.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_component.dart';
@@ -617,16 +614,8 @@ void main() {
       expect(harness.meals.meals.single.pendingRecipeIngredients, isEmpty);
     });
     test(
-      'throwAwayPreparedMeal saves reduced meal and discard event',
+      'throwAwayPreparedMeal takes the portions out and keeps the meal',
       () async {
-        final sourceItem = _measuredItem(
-          id: 'rice',
-          name: 'Rice',
-          currentAmount: 400,
-          initialAmount: 400,
-          initialQuantity: 1,
-          unitPrice: 4,
-        );
         final harness = _WorkflowHarness(
           meals: <PreparedMeal>[
             _meal(
@@ -634,43 +623,23 @@ void main() {
               name: 'Rice Bowl',
               totalPortions: 4,
               remainingPortions: 4,
-              components: <PreparedMealComponent>[
-                _component(item: sourceItem, usedAmount: 400, totalKcal: 400),
-              ],
+              components: const <PreparedMealComponent>[],
             ),
           ],
         );
-        final discardRepository = _FakeDiscardEventRepository();
 
-        final saved = await harness
-            .mutations(discardEvents: discardRepository)
-            .throwAwayPreparedMeal(
-              mealId: 'meal-1',
-              discardedPortions: 1,
-              reason: InventoryDiscardReason.spoiled,
-            );
+        final saved = await harness.mutations().throwAwayPreparedMeal(
+          mealId: 'meal-1',
+          discardedPortions: 1,
+        );
 
         expect(saved, isTrue);
         expect(harness.meals.writeCount, 1);
         expect(harness.meals.meals.single.remainingPortions, 3);
-        expect(discardRepository.saveCount, 1);
-        expect(discardRepository.lastSavedEvent?.sourceId, 'meal-1');
-        expect(
-          discardRepository.lastSavedEvent?.reason,
-          InventoryDiscardReason.spoiled,
-        );
       },
     );
 
     test('throwAwayPreparedMeal supports fractional portions', () async {
-      final sourceItem = _measuredItem(
-        id: 'rice',
-        name: 'Rice',
-        currentAmount: 400,
-        initialAmount: 400,
-        initialQuantity: 1,
-        unitPrice: 4,
-      );
       final harness = _WorkflowHarness(
         meals: <PreparedMeal>[
           _meal(
@@ -678,82 +647,78 @@ void main() {
             name: 'Rice Bowl',
             totalPortions: 4,
             remainingPortions: 2,
-            components: <PreparedMealComponent>[
-              _component(item: sourceItem, usedAmount: 400, totalKcal: 400),
-            ],
+            components: const <PreparedMealComponent>[],
           ),
         ],
       );
-      final discardRepository = _FakeDiscardEventRepository();
 
-      final saved = await harness
-          .mutations(discardEvents: discardRepository)
-          .throwAwayPreparedMeal(
-            mealId: 'meal-1',
-            discardedPortions: 0.5,
-            reason: InventoryDiscardReason.spoiled,
-          );
+      final saved = await harness.mutations().throwAwayPreparedMeal(
+        mealId: 'meal-1',
+        discardedPortions: 0.5,
+      );
 
       expect(saved, isTrue);
       expect(harness.meals.meals.single.remainingPortions, 1.5);
-      expect(discardRepository.lastSavedEvent?.discardedAmount, 0.5);
-      expect(discardRepository.lastSavedEvent?.discardedValue, 0.5);
     });
 
-    test('throwAwayPreparedMeal returns false for invalid portions', () async {
-      final harness = _WorkflowHarness();
-      final discardRepository = _FakeDiscardEventRepository();
-
-      final saved = await harness
-          .mutations(discardEvents: discardRepository)
-          .throwAwayPreparedMeal(
-            mealId: 'meal-1',
-            discardedPortions: 0,
-            reason: InventoryDiscardReason.spoiled,
-          );
-
-      expect(saved, isFalse);
-      expect(discardRepository.saveCount, 0);
-      expect(harness.meals.readCount, 0);
-    });
-
-    test('throwAwayPreparedMeal restores previous meal state '
-        'when event save fails', () async {
-      final sourceItem = _measuredItem(
-        id: 'rice',
-        name: 'Rice',
-        currentAmount: 400,
-        initialAmount: 400,
-        initialQuantity: 1,
-        unitPrice: 4,
-      );
+    test('throwAwayPreparedMeal deletes the meal at 0 portions', () async {
       final harness = _WorkflowHarness(
         meals: <PreparedMeal>[
           _meal(
             id: 'meal-1',
             name: 'Rice Bowl',
             totalPortions: 4,
-            remainingPortions: 4,
-            components: <PreparedMealComponent>[
-              _component(item: sourceItem, usedAmount: 400, totalKcal: 400),
-            ],
+            remainingPortions: 2,
+            components: const <PreparedMealComponent>[],
           ),
         ],
       );
-      final discardRepository = _FakeDiscardEventRepository(shouldSave: false);
 
-      final saved = await harness
-          .mutations(discardEvents: discardRepository)
-          .throwAwayPreparedMeal(
-            mealId: 'meal-1',
-            discardedPortions: 1,
-            reason: InventoryDiscardReason.spoiled,
-          );
+      final saved = await harness.mutations().throwAwayPreparedMeal(
+        mealId: 'meal-1',
+        discardedPortions: 2,
+      );
+
+      expect(saved, isTrue);
+      expect(harness.meals.meals, isEmpty);
+    });
+
+    test(
+      'throwAwayPreparedMeal gives false when the save is refused',
+      () async {
+        final harness = _WorkflowHarness(
+          meals: <PreparedMeal>[
+            _meal(
+              id: 'meal-1',
+              name: 'Rice Bowl',
+              totalPortions: 4,
+              remainingPortions: 4,
+              components: const <PreparedMealComponent>[],
+            ),
+          ],
+          saveMealsResults: const <bool>[false],
+        );
+
+        final saved = await harness.mutations().throwAwayPreparedMeal(
+          mealId: 'meal-1',
+          discardedPortions: 4,
+        );
+
+        expect(saved, isFalse);
+        expect(harness.meals.meals.single.remainingPortions, 4);
+      },
+    );
+
+    test('throwAwayPreparedMeal returns false for invalid portions', () async {
+      final harness = _WorkflowHarness();
+
+      final saved = await harness.mutations().throwAwayPreparedMeal(
+        mealId: 'meal-1',
+        discardedPortions: 0,
+      );
 
       expect(saved, isFalse);
-      expect(discardRepository.saveCount, 1);
-      expect(harness.meals.writeCount, 2);
-      expect(harness.meals.meals.single.remainingPortions, 4);
+      expect(harness.meals.readCount, 0);
     });
 
     test('unbundlePreparedMeal restores inventory and removes meal', () async {
@@ -993,15 +958,11 @@ class _WorkflowHarness {
     ),
   );
 
-  PreparedMealMutationService mutations({
-    InventoryItemRepository? inventory,
-    InventoryDiscardEventRepository? discardEvents,
-  }) {
+  PreparedMealMutationService mutations({InventoryItemRepository? inventory}) {
     return PreparedMealMutationService(
       queue: SerializedMutationQueue(),
       meals: meals,
       inventory: inventory ?? _FakeInventoryItemRepository(),
-      discardEvents: discardEvents ?? _FakeDiscardEventRepository(),
       activity: _FakeActivityRepository(),
       actor: null,
       ingredientParser: const TemplateIngredientParser(),
@@ -1067,31 +1028,6 @@ class _FakeActivityRepository implements InventoryActivityEventRepository {
 
   @override
   Future<bool> appendAll(List<InventoryActivityEvent> events) async => true;
-}
-
-class _FakeDiscardEventRepository implements InventoryDiscardEventRepository {
-  new({this.shouldSave = true});
-
-  final bool shouldSave;
-  int saveCount = 0;
-  InventoryDiscardEvent? lastSavedEvent;
-
-  @override
-  Future<List<InventoryDiscardEvent>> readAll() async {
-    return const <InventoryDiscardEvent>[];
-  }
-
-  @override
-  Future<bool> saveEvent(InventoryDiscardEvent event) async {
-    saveCount += 1;
-    lastSavedEvent = event;
-    return shouldSave;
-  }
-
-  @override
-  Future<bool> deleteEvent(String eventId) async {
-    return true;
-  }
 }
 
 PreparedMeal _meal({

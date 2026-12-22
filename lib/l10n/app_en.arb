@@ -825,6 +825,19 @@
   "inventoryItemAddToShoppingListAction": "Add to shopping list",
   "inventoryItemBuyAgainSucceeded": "Item added to shopping list.",
   "inventoryItemRemoveAction": "Remove",
+  "inventoryItemRemoveQuestion": "Remove {name}?",
+  "@inventoryItemRemoveQuestion": {
+    "description": "Title of the question before an inventory item is removed without a reason. name is the item name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "inventoryItemRemoveConsequence": "We delete the item from the inventory.",
+  "@inventoryItemRemoveConsequence": {
+    "description": "Body of the question before an inventory item is removed without a reason."
+  },
   "inventoryItemRemoveDialogTitle": "Remove item",
   "inventoryItemRemoveDialogMessage": "Why do you want to remove {name}?",
   "@inventoryItemRemoveDialogMessage": {
@@ -1007,8 +1020,20 @@
   "preparedMealWeightInvalid": "Enter a weight in grams.",
   "preparedMealWeightFailed": "The weight could not be saved.",
   "preparedMealThrowAwayTitle": "Throw away portions",
+  "preparedMealThrowAwayQuestion": "Throw away {name}?",
+  "@preparedMealThrowAwayQuestion": {
+    "description": "Title of the question before a prepared meal is thrown away. name is the meal name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "preparedMealThrowAwayConsequence": "We delete the meal from the inventory.",
+  "@preparedMealThrowAwayConsequence": {
+    "description": "Body of the question before a prepared meal is thrown away."
+  },
   "preparedMealPortionsToUseLabel": "Portions to use",
-  "preparedMealConfirmAction": "Confirm",
   "inventoryDiscardReasonTitle": "Why are you throwing this away?",
   "inventoryDiscardReasonExpired": "Expired",
   "inventoryDiscardReasonSpoiled": "Spoiled",

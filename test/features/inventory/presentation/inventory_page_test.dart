@@ -20,14 +20,11 @@ import 'package:yamt/features/inventory/application/'
 import 'package:yamt/features/inventory/data/global_food_item_repository.dart';
 import 'package:yamt/features/inventory/data/'
     'inventory_calorie_entry_commit_store.dart';
-import 'package:yamt/features/inventory/data/'
-    'inventory_discard_event_repository.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/data/off_product_search_repository.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_repository.dart';
 import 'package:yamt/features/inventory/domain/global_food_item.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
-import 'package:yamt/features/inventory/domain/inventory_discard_event.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_eat_request.dart';
@@ -64,28 +61,6 @@ import '../../shoppinglist/support/fake_shopping_list_repository.dart';
 class _MockFirebaseAuth extends Mock implements FirebaseAuth;
 
 class _MockUser extends Mock implements User;
-
-class _FakeInventoryDiscardEventRepository
-    implements InventoryDiscardEventRepository {
-  final List<InventoryDiscardEvent> savedEvents = <InventoryDiscardEvent>[];
-
-  @override
-  Future<List<InventoryDiscardEvent>> readAll() async {
-    return List<InventoryDiscardEvent>.from(savedEvents);
-  }
-
-  @override
-  Future<bool> saveEvent(InventoryDiscardEvent event) async {
-    savedEvents.add(event);
-    return true;
-  }
-
-  @override
-  Future<bool> deleteEvent(String eventId) async {
-    savedEvents.removeWhere((event) => event.id == eventId);
-    return true;
-  }
-}
 
 class _FakeFridgeItemRepository with InventoryItemWholeListWrites {
   new({required this.onReadAll});
@@ -413,7 +388,6 @@ Future<void> _pumpTestApp(
   List<Override> overrides = const <Override>[],
   GoRoute? calorieEntryRoute,
   List<GoRoute> extraRoutes = const <GoRoute>[],
-  InventoryDiscardEventRepository? discardEventRepository,
   bool includeHomeShellChrome = false,
   Widget Function(Widget child)? shellBuilder,
   ValueListenable<String?>? openMealId,
@@ -451,9 +425,6 @@ Future<void> _pumpTestApp(
   final container = ProviderContainer(
     overrides: <Override>[
       inventoryItemRepositoryProvider.overrideWithValue(repository),
-      inventoryDiscardEventRepositoryProvider.overrideWithValue(
-        discardEventRepository ?? _FakeInventoryDiscardEventRepository(),
-      ),
       ...overrides,
     ],
   );
@@ -502,6 +473,19 @@ Future<void> _tapInventoryRowAction(WidgetTester tester, String action) async {
 /// Taps the hub's trash button, which removes the item ("Aussortieren").
 Future<void> _tapRemoveButton(WidgetTester tester) async {
   await _tapVisible(tester, find.byKey(EatPageScaffold.deleteButtonKey));
+}
+
+/// Sorts everything out: fills "All/Rest", confirms the amount and the
+/// question "Remove NAME?".
+Future<void> _removeEverything(WidgetTester tester, String name) async {
+  await _tapRemoveButton(tester);
+  await _tapVisible(
+    tester,
+    find.byKey(const Key('inventory_item_amount_dialog_fill_button')),
+  );
+  await _tapAmountDialogConfirm(tester);
+  expect(find.text('Remove $name?'), findsOneWidget);
+  await _tapVisible(tester, find.text('Remove').last);
 }
 
 Future<void> _openItemHub(WidgetTester tester) async {
@@ -794,7 +778,9 @@ void main() {
     );
   });
 
-  testWidgets('remove sheets open over the item hub', (tester) async {
+  testWidgets('the trash opens the amount dialog over the item hub', (
+    tester,
+  ) async {
     final repository = _FakeFridgeItemRepository(
       onReadAll: () async => <InventoryItem>[_item('a', quantity: 3)],
     );
@@ -805,10 +791,13 @@ void main() {
 
     await _tapVisible(tester, find.text('Milk'));
     await _tapRemoveButton(tester);
-    expect(find.text('Remove item'), findsOneWidget);
-
-    await _tapVisible(tester, find.text('Thrown away'));
-    expect(find.text('Why are you throwing this away?'), findsOneWidget);
+    expect(
+      find.byKey(const Key('inventory_item_amount_dialog_field')),
+      findsOneWidget,
+    );
+    expect(find.text('Remove item'), findsNothing);
+    expect(find.text('Thrown away'), findsNothing);
+    expect(find.text('Why are you throwing this away?'), findsNothing);
     expect(find.byType(EatItemActionsCard), findsOneWidget);
   });
 
@@ -840,8 +829,11 @@ void main() {
     );
 
     await _tapRemoveButton(tester);
-    expect(find.text('Remove item'), findsOneWidget);
-    expect(find.text('Thrown away'), findsOneWidget);
+    expect(
+      find.byKey(const Key('inventory_item_amount_dialog_field')),
+      findsOneWidget,
+    );
+    expect(find.text('Thrown away'), findsNothing);
   });
 
   testWidgets('a used-up item hub deletes its item from the trash button', (
@@ -862,9 +854,13 @@ void main() {
     expect(find.byKey(_usedUpShoppingListButton), findsOneWidget);
     expect(find.byKey(const Key('eat_item_action_remove')), findsNothing);
     await _tapRemoveButton(tester);
-    // Nothing is left to throw away or eat, so only deleting remains.
-    expect(find.text('Thrown away'), findsNothing);
-    await _tapVisible(tester, find.text('Delete completely'));
+    // Nothing is left to take out, so the question comes at once.
+    expect(
+      find.byKey(const Key('inventory_item_amount_dialog_field')),
+      findsNothing,
+    );
+    expect(find.text('Remove Milk?'), findsOneWidget);
+    await _tapVisible(tester, find.text('Remove').last);
 
     expect(find.byKey(_usedUpShoppingListButton), findsNothing);
     expect(find.text('Item deleted.'), findsOneWidget);
@@ -1130,8 +1126,7 @@ void main() {
     await _toggleFullyConsumedFilter(tester);
 
     await _tapVisible(tester, find.text('Milk'));
-    await _tapRemoveButton(tester);
-    await _tapVisible(tester, find.text('Delete completely'));
+    await _removeEverything(tester, 'Milk');
 
     expect(find.text('Item deleted.'), findsOneWidget);
     expect(find.text('Undo'), findsOneWidget);
@@ -1159,8 +1154,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await _tapVisible(tester, find.text('Milk'));
-    await _tapRemoveButton(tester);
-    await _tapVisible(tester, find.text('Delete completely'));
+    await _removeEverything(tester, 'Milk');
 
     expect(find.text('Item deleted.'), findsOneWidget);
     expect(find.text('Undo'), findsOneWidget);
@@ -2307,85 +2301,47 @@ void main() {
     expect(_stockLabel('300 g'), findsOneWidget);
   });
 
-  testWidgets('remove flow can mark item as thrown away and update stock', (
-    tester,
-  ) async {
-    final repository = _FakeFridgeItemRepository(
-      onReadAll: () async => <InventoryItem>[
-        _item('a', quantity: 3, initialQuantity: 3),
-      ],
-    );
-    addTearDown(repository.dispose);
+  testWidgets(
+    'remove flow takes a part out of the stock, and undo gives it back',
+    (tester) async {
+      final repository = _FakeFridgeItemRepository(
+        onReadAll: () async => <InventoryItem>[
+          _item('a', quantity: 3, initialQuantity: 3),
+        ],
+      );
+      addTearDown(repository.dispose);
 
-    await _pumpTestApp(tester, repository);
-    await tester.pumpAndSettle();
+      await _pumpTestApp(tester, repository);
+      await tester.pumpAndSettle();
 
-    await _tapVisible(tester, find.text('Milk'));
+      await _tapVisible(tester, find.text('Milk'));
 
-    await _tapRemoveButton(tester);
-    await _tapVisible(tester, find.text('Thrown away'));
-    await _tapVisible(tester, find.text('Expired'));
+      await _tapRemoveButton(tester);
 
-    final amountField = find.byKey(
-      const Key('inventory_item_amount_dialog_field'),
-    );
-    expect(amountField, findsOneWidget);
-    await tester.enterText(amountField, '1');
+      final amountField = find.byKey(
+        const Key('inventory_item_amount_dialog_field'),
+      );
+      expect(amountField, findsOneWidget);
+      await tester.enterText(amountField, '1');
 
-    await _tapAmountDialogConfirm(tester);
-    await tester.pumpAndSettle();
+      await _tapAmountDialogConfirm(tester);
+      await tester.pumpAndSettle();
 
-    expect(
-      find.byKey(const Key('inventory_item_amount_dialog_field')),
-      findsNothing,
-    );
-    expect(find.text('Undo'), findsOneWidget);
-    expect(_stockLabel('2 pc'), findsOneWidget);
+      expect(
+        find.byKey(const Key('inventory_item_amount_dialog_field')),
+        findsNothing,
+      );
+      expect(find.text('Undo'), findsOneWidget);
+      expect(_stockLabel('2 pc'), findsOneWidget);
 
-    await tester.tap(find.text('Undo'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle();
 
-    expect(_stockLabel('3 pc'), findsOneWidget);
-  });
+      expect(_stockLabel('3 pc'), findsOneWidget);
+    },
+  );
 
-  testWidgets('throw-away undo also removes the discard event', (tester) async {
-    final repository = _FakeFridgeItemRepository(
-      onReadAll: () async => <InventoryItem>[
-        _item('a', quantity: 3, initialQuantity: 3),
-      ],
-    );
-    final discardEventRepository = _FakeInventoryDiscardEventRepository();
-    addTearDown(repository.dispose);
-
-    await _pumpTestApp(
-      tester,
-      repository,
-      discardEventRepository: discardEventRepository,
-    );
-    await tester.pumpAndSettle();
-
-    await _tapVisible(tester, find.text('Milk'));
-    await _tapRemoveButton(tester);
-    await _tapVisible(tester, find.text('Thrown away'));
-    await _tapVisible(tester, find.text('Expired'));
-
-    await tester.enterText(
-      find.byKey(const Key('inventory_item_amount_dialog_field')),
-      '1',
-    );
-    await _tapAmountDialogConfirm(tester);
-    await tester.pumpAndSettle();
-
-    expect(discardEventRepository.savedEvents, hasLength(1));
-
-    await tester.tap(find.text('Undo'));
-    await tester.pumpAndSettle();
-
-    expect(discardEventRepository.savedEvents, isEmpty);
-    expect(_stockLabel('3 pc'), findsOneWidget);
-  });
-
-  testWidgets('throw-away amount dialog can fill all remaining stock', (
+  testWidgets('amount dialog can fill all remaining stock, which then asks', (
     tester,
   ) async {
     final repository = _FakeFridgeItemRepository(
@@ -2400,8 +2356,6 @@ void main() {
 
     await _tapVisible(tester, find.text('Milk'));
     await _tapRemoveButton(tester);
-    await _tapVisible(tester, find.text('Thrown away'));
-    await _tapVisible(tester, find.text('Expired'));
 
     final amountField = find.byKey(
       const Key('inventory_item_amount_dialog_field'),
@@ -2417,47 +2371,12 @@ void main() {
     expect(field.controller?.text, '3');
 
     await _tapAmountDialogConfirm(tester);
-    await tester.pumpAndSettle();
+    expect(find.text('Remove Milk?'), findsOneWidget);
+    await _tapVisible(tester, find.text('Remove').last);
 
+    expect(find.text('Item deleted.'), findsOneWidget);
     expect(find.text('Undo'), findsOneWidget);
-    expect((await repository.readAll()).single.quantity, 0);
-  });
-
-  testWidgets('consume-elsewhere amount dialog can fill all remaining stock', (
-    tester,
-  ) async {
-    final repository = _FakeFridgeItemRepository(
-      onReadAll: () async => <InventoryItem>[
-        _item('a', quantity: 3, initialQuantity: 3),
-      ],
-    );
-    addTearDown(repository.dispose);
-
-    await _pumpTestApp(tester, repository);
-    await tester.pumpAndSettle();
-
-    await _tapVisible(tester, find.text('Milk'));
-    await _tapRemoveButton(tester);
-    await _tapVisible(tester, find.text('Consumed elsewhere'));
-
-    final amountField = find.byKey(
-      const Key('inventory_item_amount_dialog_field'),
-    );
-    expect(amountField, findsOneWidget);
-
-    await tester.tap(
-      find.byKey(const Key('inventory_item_amount_dialog_fill_button')),
-    );
-    await tester.pump();
-
-    final field = tester.widget<TextFormField>(amountField);
-    expect(field.controller?.text, '3');
-
-    await _tapAmountDialogConfirm(tester);
-    await tester.pumpAndSettle();
-
-    expect(find.text('Undo'), findsOneWidget);
-    expect((await repository.readAll()).single.quantity, 0);
+    expect(await repository.readAll(), isEmpty);
   });
 
   testWidgets(
@@ -2476,28 +2395,28 @@ void main() {
 
       await _tapVisible(tester, find.text('Milk'));
       await _tapRemoveButton(tester);
-      await _tapVisible(tester, find.text('Consumed elsewhere'));
 
       await repository.replaceItems(<InventoryItem>[
-        _item('a', quantity: 1, initialQuantity: 3),
+        _item('a', initialQuantity: 3),
       ]);
       await tester.pumpAndSettle();
 
       await tester.enterText(
         find.byKey(const Key('inventory_item_amount_dialog_field')),
-        '3',
+        '1',
       );
       await _tapAmountDialogConfirm(tester);
       await tester.pumpAndSettle();
 
-      expect(_stockLabel('0 pc'), findsOneWidget);
+      expect(_stockLabel('1 pc'), findsOneWidget);
 
       await tester.tap(find.text('Undo'));
       await tester.pumpAndSettle();
 
-      expect(_stockLabel('1 pc'), findsOneWidget);
+      expect(_stockLabel('2 pc'), findsOneWidget);
     },
   );
+
   testWidgets('meal editor adds a stock food and saves the portions', (
     tester,
   ) async {

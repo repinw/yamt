@@ -56,7 +56,6 @@ class InventoryActivityEvent {
     this.itemBrand,
     this.itemImageUrl,
     this.itemAmountUnit,
-    this.reason,
   });
 
   /// Creates an event from stock before/after snapshots.
@@ -71,7 +70,6 @@ class InventoryActivityEvent {
     required int? beforeCurrentAmount,
     required int? afterCurrentAmount,
     DateTime? happenedAt,
-    String? reason,
   }) {
     return InventoryActivityEvent(
       id: id,
@@ -90,7 +88,6 @@ class InventoryActivityEvent {
       afterQuantity: afterQuantity,
       beforeCurrentAmount: beforeCurrentAmount,
       afterCurrentAmount: afterCurrentAmount,
-      reason: reason,
     );
   }
 
@@ -113,7 +110,6 @@ class InventoryActivityEvent {
       afterQuantity: _readNullableInt(json['after_quantity']),
       beforeCurrentAmount: _readNullableInt(json['before_current_amount']),
       afterCurrentAmount: _readNullableInt(json['after_current_amount']),
-      reason: _readNullableString(json['reason']),
     );
   }
 
@@ -165,9 +161,6 @@ class InventoryActivityEvent {
   /// Current amount after change.
   final int? afterCurrentAmount;
 
-  /// Optional reason/context.
-  final String? reason;
-
   /// To JSON.
   Map<String, dynamic> toJson() {
     return <String, dynamic>{
@@ -187,7 +180,6 @@ class InventoryActivityEvent {
       'after_quantity': afterQuantity,
       'before_current_amount': beforeCurrentAmount,
       'after_current_amount': afterCurrentAmount,
-      'reason': reason,
     };
   }
 

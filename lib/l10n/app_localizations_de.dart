@@ -1170,6 +1170,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get inventoryItemRemoveAction => 'Aussortieren';
 
   @override
+  String inventoryItemRemoveQuestion(String name) {
+    return '$name aussortieren?';
+  }
+
+  @override
+  String get inventoryItemRemoveConsequence =>
+      'Wir löschen den Artikel aus dem Vorrat.';
+
+  @override
   String get inventoryItemRemoveDialogTitle => 'Artikel aussortieren';
 
   @override
@@ -1564,10 +1573,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get preparedMealThrowAwayTitle => 'Portionen wegwerfen';
 
   @override
-  String get preparedMealPortionsToUseLabel => 'Portionen verwenden';
+  String preparedMealThrowAwayQuestion(String name) {
+    return '$name wegwerfen?';
+  }
 
   @override
-  String get preparedMealConfirmAction => 'Bestätigen';
+  String get preparedMealThrowAwayConsequence =>
+      'Wir löschen die Mahlzeit aus dem Vorrat.';
+
+  @override
+  String get preparedMealPortionsToUseLabel => 'Portionen verwenden';
 
   @override
   String get inventoryDiscardReasonTitle => 'Warum wirfst du das weg?';

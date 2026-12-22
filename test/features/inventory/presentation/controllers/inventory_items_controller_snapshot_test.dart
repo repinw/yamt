@@ -19,7 +19,7 @@ InventoryItem _milk({int quantity = 3}) => InventoryItem.create(
 
 void main() {
   test(
-    'an eat shows through the item stream of the local Firestore cache',
+    'a throw-away shows through the item stream of the local Firestore cache',
     () async {
       final firestore = FakeFirebaseFirestore();
       final repository = FirestoreInventoryItemRepository(
@@ -48,12 +48,12 @@ void main() {
       );
       await container.read(inventoryItemsProvider.future);
 
-      final eaten = await container
+      final removed = await container
           .read(inventoryItemsControllerProvider.notifier)
-          .eatItemDetailed('milk', 1);
+          .throwAwayItemDetailed('milk', 1);
       await pumpEventQueue();
 
-      expect(eaten, isNotNull);
+      expect(removed, isNotNull);
       expect(container.read(inventoryItemsProvider).value?.single.quantity, 2);
       expect((await repository.readAll()).single.quantity, 2);
     },

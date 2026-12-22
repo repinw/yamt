@@ -17,8 +17,6 @@ import 'package:yamt/features/inventory/application/prepared_meal_from_vorlage.d
 import 'package:yamt/features/inventory/application/prepared_meals.dart';
 import 'package:yamt/features/inventory/data/'
     'inventory_activity_event_repository.dart';
-import 'package:yamt/features/inventory/data/'
-    'inventory_discard_event_repository.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
@@ -138,9 +136,6 @@ Future<MealEditApp> pumpMealEdit(
       firebaseAuthProvider.overrideWithValue(auth),
       inventoryItemRepositoryProvider.overrideWithValue(vorrat),
       preparedMealRepositoryProvider.overrideWithValue(meals),
-      inventoryDiscardEventRepositoryProvider.overrideWithValue(
-        NoDiscardEvents(),
-      ),
       inventoryActivityEventRepositoryProvider.overrideWithValue(
         NoActivityEvents(),
       ),

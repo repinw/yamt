@@ -5,10 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/application/inventory_pending_consumption_store.dart';
-import 'package:yamt/features/inventory/data/'
-    'inventory_discard_event_repository.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
-import 'package:yamt/features/inventory/domain/inventory_discard_event.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/presentation/controllers/inventory_items_controller.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
@@ -157,36 +154,6 @@ class _RecordingShoppingListController extends ShoppingListController {
       estimatedUnitPrice: estimatedUnitPrice,
     );
     return const <String, ShoppingListItem?>{};
-  }
-}
-
-class _FakeInventoryDiscardEventRepository
-    implements InventoryDiscardEventRepository {
-  bool saveShouldFail = false;
-  bool deleteShouldFail = false;
-  final List<InventoryDiscardEvent> savedEvents = <InventoryDiscardEvent>[];
-
-  @override
-  Future<List<InventoryDiscardEvent>> readAll() async {
-    return List<InventoryDiscardEvent>.from(savedEvents);
-  }
-
-  @override
-  Future<bool> saveEvent(InventoryDiscardEvent event) async {
-    if (saveShouldFail) {
-      return false;
-    }
-    savedEvents.add(event);
-    return true;
-  }
-
-  @override
-  Future<bool> deleteEvent(String eventId) async {
-    if (deleteShouldFail) {
-      return false;
-    }
-    savedEvents.removeWhere((event) => event.id == eventId);
-    return true;
   }
 }
 
@@ -714,36 +681,39 @@ void main() {
     },
   );
 
-  test('eatItem reduces quantity and keeps item if quantity remains', () async {
-    final repository = _FakeFridgeItemRepository(
-      onReadAll: () async => <InventoryItem>[_item('a').copyWith(quantity: 3)],
-    );
-    addTearDown(repository.dispose);
-    final container = ProviderContainer(
-      overrides: [
-        inventoryItemRepositoryProvider.overrideWithValue(repository),
-      ],
-    );
-    addTearDown(container.dispose);
-    final controllerSubscription = _keepControllerAlive(container);
-    addTearDown(controllerSubscription.close);
+  test(
+    'throwAwayItem reduces quantity and keeps item if quantity remains',
+    () async {
+      final repository = _FakeFridgeItemRepository(
+        onReadAll: () async => <InventoryItem>[
+          _item('a').copyWith(quantity: 3),
+        ],
+      );
+      addTearDown(repository.dispose);
+      final container = ProviderContainer(
+        overrides: [
+          inventoryItemRepositoryProvider.overrideWithValue(repository),
+        ],
+      );
+      addTearDown(container.dispose);
+      final controllerSubscription = _keepControllerAlive(container);
+      addTearDown(controllerSubscription.close);
 
-    await container.read(inventoryItemsProvider.future);
-    final consumedAt = DateTime.parse('2026-02-20T12:00:00Z');
-    final updated = await container
-        .read(inventoryItemsControllerProvider.notifier)
-        .eatItemDetailed('a', 2, consumedAt: consumedAt);
-    await _waitForItems(
-      container,
-      (items) => items.length == 1 && items.single.quantity == 1,
-    );
+      await container.read(inventoryItemsProvider.future);
+      final updated = await container
+          .read(inventoryItemsControllerProvider.notifier)
+          .throwAwayItemDetailed('a', 2);
+      await _waitForItems(
+        container,
+        (items) => items.length == 1 && items.single.quantity == 1,
+      );
 
-    expect(updated, isNotNull);
-    expect(repository.savedItems, hasLength(1));
-    expect(repository.savedItems.single.quantity, 1);
-    expect(repository.savedItems.single.lastConsumedAt, consumedAt);
-    expect(container.read(inventoryItemsProvider).value, hasLength(1));
-  });
+      expect(updated, isNotNull);
+      expect(repository.savedItems, hasLength(1));
+      expect(repository.savedItems.single.quantity, 1);
+      expect(container.read(inventoryItemsProvider).value, hasLength(1));
+    },
+  );
 
   test('a finalized eat shows its new stock without a save', () async {
     final repository = _FakeFridgeItemRepository(
@@ -780,7 +750,7 @@ void main() {
     expect(repository.savedItems, isEmpty);
   });
 
-  test('an eat that throws leaves the quantity unchanged', () async {
+  test('a throw-away that throws leaves the quantity unchanged', () async {
     final repository =
         _FakeFridgeItemRepository(
             onReadAll: () async => <InventoryItem>[
@@ -802,11 +772,11 @@ void main() {
     addTearDown(controllerSubscription.close);
 
     await container.read(inventoryItemsProvider.future);
-    final eatFuture = container
+    final removal = container
         .read(inventoryItemsControllerProvider.notifier)
-        .eatItemDetailed('a', 1);
+        .throwAwayItemDetailed('a', 1);
 
-    final updated = await eatFuture;
+    final updated = await removal;
     expect(updated, isNull);
 
     final itemsAfter = container.read(inventoryItemsProvider).value;
@@ -815,7 +785,7 @@ void main() {
     expect(itemsAfter?.single.quantity, 3);
   });
 
-  test('an eat that throws leaves the item in stock', () async {
+  test('a throw-away that throws leaves the item in stock', () async {
     final repository =
         _FakeFridgeItemRepository(
             onReadAll: () async => <InventoryItem>[
@@ -837,11 +807,11 @@ void main() {
     addTearDown(controllerSubscription.close);
 
     await container.read(inventoryItemsProvider.future);
-    final eatFuture = container
+    final removal = container
         .read(inventoryItemsControllerProvider.notifier)
-        .eatItemDetailed('a', 1);
+        .throwAwayItemDetailed('a', 1);
 
-    final updated = await eatFuture;
+    final updated = await removal;
     expect(updated, isNull);
 
     final itemsAfter = container.read(inventoryItemsProvider).value;
@@ -852,7 +822,7 @@ void main() {
   });
 
   test(
-    'eatItem clips amount and keeps quantity-based item at zero stock',
+    'throwAwayItem clips amount and keeps quantity-based item at zero stock',
     () async {
       final repository = _FakeFridgeItemRepository(
         onReadAll: () async => <InventoryItem>[
@@ -872,7 +842,7 @@ void main() {
       await container.read(inventoryItemsProvider.future);
       final updated = await container
           .read(inventoryItemsControllerProvider.notifier)
-          .eatItemDetailed('a', 99);
+          .throwAwayItemDetailed('a', 99);
 
       expect(updated, isNotNull);
       expect(repository.savedItems, hasLength(1));
@@ -886,14 +856,10 @@ void main() {
     final repository = _FakeFridgeItemRepository(
       onReadAll: () async => <InventoryItem>[_amountItem('a')],
     );
-    final discardEventRepository = _FakeInventoryDiscardEventRepository();
     addTearDown(repository.dispose);
     final container = ProviderContainer(
       overrides: [
         inventoryItemRepositoryProvider.overrideWithValue(repository),
-        inventoryDiscardEventRepositoryProvider.overrideWithValue(
-          discardEventRepository,
-        ),
       ],
     );
     addTearDown(container.dispose);
@@ -903,121 +869,10 @@ void main() {
     await container.read(inventoryItemsProvider.future);
     final result = await container
         .read(inventoryItemsControllerProvider.notifier)
-        .throwAwayItemDetailed('a', 9999, InventoryDiscardReason.other);
+        .throwAwayItemDetailed('a', 9999);
 
     expect(result, isNotNull);
     expect(result?.removedAmount, 600);
-    expect(discardEventRepository.savedEvents, hasLength(1));
-    expect(
-      discardEventRepository.savedEvents.single.id,
-      result?.discardEventId,
-    );
-  });
-
-  test('undoThrowAwayItem restores stock and removes discard event', () async {
-    final repository = _FakeFridgeItemRepository(
-      onReadAll: () async => <InventoryItem>[_item('a')],
-    );
-    final discardEventRepository = _FakeInventoryDiscardEventRepository();
-    addTearDown(repository.dispose);
-    final container = ProviderContainer(
-      overrides: [
-        inventoryItemRepositoryProvider.overrideWithValue(repository),
-        inventoryDiscardEventRepositoryProvider.overrideWithValue(
-          discardEventRepository,
-        ),
-      ],
-    );
-    addTearDown(container.dispose);
-    final controllerSubscription = _keepControllerAlive(container);
-    addTearDown(controllerSubscription.close);
-
-    await container.read(inventoryItemsProvider.future);
-    final discardResult = await container
-        .read(inventoryItemsControllerProvider.notifier)
-        .throwAwayItemDetailed('a', 1, InventoryDiscardReason.other);
-    expect(discardResult, isNotNull);
-
-    final restored = await container
-        .read(inventoryItemsControllerProvider.notifier)
-        .undoThrowAwayItem(
-          itemId: 'a',
-          amount: discardResult!.removedAmount,
-          discardEventId: discardResult.discardEventId,
-        );
-
-    expect(restored, isTrue);
-    expect(repository.savedItems.single.quantity, 1);
-    expect(discardEventRepository.savedEvents, isEmpty);
-  });
-
-  test(
-    'undoThrowAwayItem rolls stock back when deleting discard event fails',
-    () async {
-      final repository = _FakeFridgeItemRepository(
-        onReadAll: () async => <InventoryItem>[_item('a')],
-      );
-      final discardEventRepository = _FakeInventoryDiscardEventRepository()
-        ..deleteShouldFail = true;
-      addTearDown(repository.dispose);
-      final container = ProviderContainer(
-        overrides: [
-          inventoryItemRepositoryProvider.overrideWithValue(repository),
-          inventoryDiscardEventRepositoryProvider.overrideWithValue(
-            discardEventRepository,
-          ),
-        ],
-      );
-      addTearDown(container.dispose);
-      final controllerSubscription = _keepControllerAlive(container);
-      addTearDown(controllerSubscription.close);
-
-      await container.read(inventoryItemsProvider.future);
-      final discardResult = await container
-          .read(inventoryItemsControllerProvider.notifier)
-          .throwAwayItemDetailed('a', 1, InventoryDiscardReason.other);
-      expect(discardResult, isNotNull);
-
-      final restored = await container
-          .read(inventoryItemsControllerProvider.notifier)
-          .undoThrowAwayItem(
-            itemId: 'a',
-            amount: discardResult!.removedAmount,
-            discardEventId: discardResult.discardEventId,
-          );
-
-      expect(restored, isFalse);
-      expect(repository.savedItems.single.quantity, 0);
-      expect(container.read(inventoryItemsProvider).value?.single.quantity, 0);
-      expect(discardEventRepository.savedEvents, hasLength(1));
-    },
-  );
-
-  test('undoThrowAwayItem rejects invalid undo arguments', () async {
-    final repository = _FakeFridgeItemRepository(
-      onReadAll: () async => <InventoryItem>[_item('a')],
-    );
-    final discardEventRepository = _FakeInventoryDiscardEventRepository();
-    addTearDown(repository.dispose);
-    final container = ProviderContainer(
-      overrides: [
-        inventoryItemRepositoryProvider.overrideWithValue(repository),
-        inventoryDiscardEventRepositoryProvider.overrideWithValue(
-          discardEventRepository,
-        ),
-      ],
-    );
-    addTearDown(container.dispose);
-    final controllerSubscription = _keepControllerAlive(container);
-    addTearDown(controllerSubscription.close);
-
-    await container.read(inventoryItemsProvider.future);
-    final restored = await container
-        .read(inventoryItemsControllerProvider.notifier)
-        .undoThrowAwayItem(itemId: 'a', amount: 0, discardEventId: '   ');
-
-    expect(restored, isFalse);
-    expect(repository.savedItems, isEmpty);
   });
 
   test('restoreConsumedItems increases quantity-based stock again', () async {
@@ -1119,10 +974,10 @@ void main() {
     container.dispose();
 
     expect(await controller.addItem(_item('b')), isFalse);
-    expect(await controller.eatItemDetailed('a', 1), isNull);
+    expect(await controller.throwAwayItemDetailed('a', 1), isNull);
   });
 
-  test('two quick eats keep both when the stream sends an older list '
+  test('two quick throw-aways keep both when the stream sends an older list '
       'meanwhile (#309)', () async {
     final repository = _FakeFridgeItemRepository(
       onReadAll: () async => <InventoryItem>[_item('a', quantity: 3)],
@@ -1152,8 +1007,8 @@ void main() {
     );
 
     await Future.wait([
-      controller.eatItemDetailed('a', 1),
-      controller.eatItemDetailed('a', 1),
+      controller.throwAwayItemDetailed('a', 1),
+      controller.throwAwayItemDetailed('a', 1),
     ]);
 
     expect(repository.savedItems.firstWhere((i) => i.id == 'a').quantity, 1);
@@ -1163,7 +1018,7 @@ void main() {
     ]);
   });
 
-  test('a quick eat after an older list arrived late keeps the first eat '
+  test('a quick throw-away after an older list arrived late keeps the first '
       '(#309)', () async {
     final repository = _FakeFridgeItemRepository(
       onReadAll: () async => <InventoryItem>[_item('a', quantity: 3)],
@@ -1182,10 +1037,10 @@ void main() {
       inventoryItemsControllerProvider.notifier,
     );
 
-    await controller.eatItemDetailed('a', 1);
+    await controller.throwAwayItemDetailed('a', 1);
     repository.emitWatchItems(<InventoryItem>[_item('a', quantity: 3)]);
     await pumpEventQueue();
-    await controller.eatItemDetailed('a', 1);
+    await controller.throwAwayItemDetailed('a', 1);
 
     expect(repository.savedItems.single.quantity, 1);
   });

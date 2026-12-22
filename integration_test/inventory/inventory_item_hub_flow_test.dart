@@ -6,6 +6,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/provider/firebase_firestore_provider.dart';
+import 'package:yamt/core/widgets/app_confirm_dialog.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/auth/data/user_data_key_session.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
@@ -38,8 +39,8 @@ import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_page_scaffold.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_ruler.dart';
-import 'package:yamt/features/inventory/presentation/widgets/'
-    'inventory_action_picker_sheet.dart';
+import 'package:yamt/features/inventory/presentation/widgets/inventory_list/'
+    'inventory_item_row/inventory_item_amount_input_dialog.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../test/helpers/auth_user_data_key_session.dart';
@@ -428,8 +429,8 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the trash button opens the remove sheet over the hub, and '
-      'closing it returns to the hub', (tester) async {
+  testWidgets('the trash button opens the amount dialog over the hub, and '
+      'cancelling returns to the hub', (tester) async {
     await tester.pumpWidget(_buildHarness(open: _openFlow));
     await _pumpVisibleStep(tester);
 
@@ -438,17 +439,77 @@ void main() {
 
     await tester.tap(find.byKey(EatPageScaffold.deleteButtonKey));
     await _pumpVisibleStep(tester);
-    final sheet = find.byType(InventoryActionPickerSheet);
-    expect(sheet, findsOneWidget);
+    final dialog = find.byType(InventoryItemAmountInputDialog);
+    expect(dialog, findsOneWidget);
     expect(find.byType(InventoryItemHubPage), findsOneWidget);
 
+    // The hub's own button shares the key, so the dialog's is the last.
     await tester.tap(
-      find.descendant(of: sheet, matching: find.byType(IconButton)),
+      find.byKey(const Key('inventory_item_amount_dialog_cancel_button')).last,
     );
     await _pumpVisibleStep(tester);
 
-    expect(sheet, findsNothing);
+    expect(dialog, findsNothing);
     expect(find.byType(InventoryItemHubPage), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  /// The key is shared with the hub's own buttons, so the dialog's is last.
+  Finder inAmountDialog(String key) => find.byKey(Key(key)).last;
+
+  testWidgets('the trash takes a part of the stock at once, without a '
+      'question', (tester) async {
+    final items = FakeInventoryItemRepository([_eggs]);
+    await tester.pumpWidget(_buildHarness(open: _openFlow, items: items));
+    await _pumpVisibleStep(tester);
+    await tester.tap(find.byKey(_openKey));
+    await _pumpVisibleStep(tester);
+    await tester.tap(find.byKey(EatPageScaffold.deleteButtonKey));
+    await _pumpVisibleStep(tester);
+
+    await tester.enterText(
+      inAmountDialog('inventory_item_amount_dialog_field'),
+      '3',
+    );
+    await tester.tap(
+      inAmountDialog('inventory_item_amount_dialog_confirm_button'),
+    );
+    await _pumpVisibleStep(tester);
+
+    expect(find.byKey(AppConfirmDialog.deedKey), findsNothing);
+    // Pieces count in thousandths: 7 of the 10 eggs are left.
+    expect(items.items.single.currentAmount, 7000);
+    expect(find.byType(InventoryItemHubPage), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the trash asks once before it removes everything, and the '
+      'deed deletes the item', (tester) async {
+    final items = FakeInventoryItemRepository([_eggs]);
+    await tester.pumpWidget(_buildHarness(open: _openFlow, items: items));
+    await _pumpVisibleStep(tester);
+    await tester.tap(find.byKey(_openKey));
+    await _pumpVisibleStep(tester);
+    await tester.tap(find.byKey(EatPageScaffold.deleteButtonKey));
+    await _pumpVisibleStep(tester);
+
+    await tester.tap(
+      inAmountDialog('inventory_item_amount_dialog_fill_button'),
+    );
+    await _pumpVisibleStep(tester);
+    await tester.tap(
+      inAmountDialog('inventory_item_amount_dialog_confirm_button'),
+    );
+    await _pumpVisibleStep(tester);
+
+    expect(find.byKey(AppConfirmDialog.deedKey), findsOneWidget);
+    expect(items.items, hasLength(1), reason: 'not gone before the deed');
+
+    await tester.tap(find.byKey(AppConfirmDialog.deedKey));
+    await _pumpVisibleStep(tester);
+
+    expect(items.items, isEmpty);
+    expect(find.byType(InventoryItemHubPage), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

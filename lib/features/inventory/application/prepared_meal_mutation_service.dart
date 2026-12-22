@@ -10,11 +10,9 @@ import 'package:yamt/features/inventory/application/prepared_meal_pending_item_f
 import 'package:yamt/features/inventory/application/prepared_meal_weighing.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_writer.dart';
 import 'package:yamt/features/inventory/data/inventory_activity_event_repository.dart';
-import 'package:yamt/features/inventory/data/inventory_discard_event_repository.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_activity_event.dart';
-import 'package:yamt/features/inventory/domain/inventory_discard_event.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_component.dart';
 import 'package:yamt/features/recipes/application/template_ingredient_parser.dart';
@@ -36,7 +34,6 @@ PreparedMealMutationService preparedMealMutationService(Ref ref) {
     queue: ref.watch(preparedMealMutationQueueProvider),
     meals: ref.watch(preparedMealRepositoryProvider),
     inventory: ref.watch(inventoryItemRepositoryProvider),
-    discardEvents: ref.watch(inventoryDiscardEventRepositoryProvider),
     activity: ref.watch(inventoryActivityEventRepositoryProvider),
     actor: ref.watch(inventoryActivityActorProvider),
     ingredientParser: ref.watch(templateIngredientParserProvider),
@@ -57,7 +54,6 @@ class PreparedMealMutationService {
     required this._queue,
     required PreparedMealRepository meals,
     required this._inventory,
-    required this._discardEvents,
     required this._activity,
     required this._actor,
     required this._ingredientParser,
@@ -78,7 +74,6 @@ class PreparedMealMutationService {
        );
 
   final InventoryItemRepository _inventory;
-  final InventoryDiscardEventRepository _discardEvents;
   final InventoryActivityEventRepository _activity;
   final InventoryActivityActor? _actor;
   final TemplateIngredientParser _ingredientParser;
@@ -210,17 +205,14 @@ class PreparedMealMutationService {
         ),
   );
 
-  /// Throws away [discardedPortions] of a meal and records why.
+  /// Throws away [discardedPortions] of a meal.
   Future<bool> throwAwayPreparedMeal({
     required String mealId,
     required num discardedPortions,
-    required InventoryDiscardReason reason,
   }) => _run(
     () => PreparedMealDiscard(writer: _writer).throwAwayPreparedMeal(
       mealId: mealId,
       discardedPortions: discardedPortions,
-      reason: reason,
-      discardEventRepository: _discardEvents,
     ),
   );
 
