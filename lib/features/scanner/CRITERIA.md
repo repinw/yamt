@@ -114,6 +114,16 @@ Then: the learned alias is stored for the printed line "Bananen Lose MT", not
 for the readable name, so the next receipt with "Bananen Lose MT" from the
 same store is pre-filled (B2). The selection feedback for the line sends the
 printed line "Bananen Lose MT" as `raw`.
+Changed 2026-12-22: exception for a plain food (inventory GF6; coordinator
+2026-12-22, proposal, user may object).
+Except: a plain food (inventory, section "Plain foods") picked for a line
+with "Bon-Zeile suchen" is not learned. A learned alias is stored where all
+users read it, and nothing of a plain food reaches other users (inventory
+GF6), so no alias is written for that line.
+Given: at REWE I picked the plain food "Reis, roh" for the line "REIS 1KG"
+and saved.
+When: my next REWE receipt has the line "REIS 1KG".
+Then: the line is not pre-filled with "Reis, roh" (B2); I pick it again.
 
 ### B8 – Candidates come in a fixed order of kinds
 Source: decision 2026-11-25 (own alias first, source no longer wins by
@@ -752,9 +762,12 @@ When: I save the receipt and the save succeeds.
 | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ------ |
 | typed myself ("Erstellen"), with barcode 4260123456789 | a catalog product "Booster Mate-Mango" with my name, size and nutrition values exists; 4260123456789 is recorded for it; my Vorrat item points at it | User 2026-12-17 (a); rule 5 |
 | typed myself, no barcode                              | no catalog product, nothing recorded for a barcode; only my Vorrat item has the product                           | rule 5; User 2026-12-17 (a) |
-| a hit from the search server                          | a new catalog product with the hit's data; its barcode is recorded for it; my Vorrat item points at it           | rule 4; proposal 2026-12-17 (receipt path) |
+| a product hit from the search server (not a plain food, see the last row) | a new catalog product with the hit's data; its barcode is recorded for it; my Vorrat item points at it           | rule 4; proposal 2026-12-17 (receipt path) |
 | a catalog product, picked unchanged                    | no new catalog product; my Vorrat item points at the picked one; its barcode is recorded for it                  | rule 2; proposal 2026-12-17 (receipt path) |
 | an AI estimate ("KI")                                  | no catalog product, nothing recorded for a barcode; only my Vorrat item has it                                    | rule 1; proposal 2026-12-17 (receipt path) |
+| a plain food from the search ("Bon-Zeile suchen")      | no catalog product, nothing recorded for a barcode; only my Vorrat item has it; no learned alias (B7, B14); its amount as in inventory GF17 | inventory GF6, GF17; coordinator 2026-12-22 (alias), proposal, user may object |
+Changed 2026-12-22: row "a plain food" added, row "a hit from the search
+server" narrowed to product hits (inventory GF6).
 Must not: my Vorrat item points at a catalog product that does not exist.
 Not decided / not covered by the fix of 2026-12-17, separate issue: a later
 receipt line pre-filled from the learned alias of a private product (typed
@@ -826,6 +839,14 @@ of a private product is learned for me alone (then my own next receipt with
 the same line is pre-filled with it, B2) or not learned at all. Open question
 for the user: "Soll die Zuordnung einer Belegzeile zu einem privaten Produkt
 nur für mich gelernt werden, oder gar nicht?"
+This open part covers a product typed without a barcode and an AI estimate
+only. A plain food is decided (changed 2026-12-22; inventory GF6;
+coordinator 2026-12-22, proposal, user may object):
+Given: I picked the plain food "Reis, roh" for the line "REIS 1KG" at REWE
+(B11, last row) and saved.
+Then: no learned alias is stored for that line, neither for me nor for all
+users (B7). Another user's REWE receipt with "REIS 1KG" gets nothing of
+mine for that line; my own next one is not pre-filled.
 Phone only: what the other user sees on their own receipt.
 
 ### B15 – A new product for a line does not take the old product's barcode

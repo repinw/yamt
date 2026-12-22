@@ -1783,9 +1783,12 @@ drawn icon and portions; nobody outside the household gets anything.
 Must not: a plain food in another user's search as a catalog product; a
 barcode record pointing at it; the dialog "Barcode – scannen oder „Hat
 keinen“" after picking it.
-Not decided: the learned assignment of a receipt line to a plain food (for
-example "REIS 1KG" at REWE) is stored where all users read it, as for any
-private product. That follows the open question of scanner B14.
+Changed 2026-12-22 (coordinator 2026-12-22, proposal, user may object): a
+receipt line saved with a plain food (for example "REIS 1KG" at REWE) gets
+no learned assignment at all, neither for me nor for other users; on my next
+receipt with that line I pick it again (scanner B7, B14). The open question
+of scanner B14 stays only for a product typed without a barcode and for an
+AI estimate.
 Phone only: what a second account sees (a test checks the catalog and the
 barcode records).
 
