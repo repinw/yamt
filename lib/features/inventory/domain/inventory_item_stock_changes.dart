@@ -1,4 +1,6 @@
+import 'package:yamt/core/domain/item_icon.dart';
 import 'package:yamt/features/inventory/domain/food_estimate.dart';
+import 'package:yamt/features/inventory/domain/generic_food.dart';
 import 'package:yamt/features/inventory/domain/global_food_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
@@ -93,8 +95,12 @@ InventoryItem buildInventoryItemEditSaveItem({
   );
 }
 
+/// What only a plain food brings into a swap (#967).
+typedef SwappedPlainFood = ({SavedGenericFood saved, ItemIcon? icon});
+
 /// Points [sourceItem] at [resolvedProduct], or at its pending id when the
-/// product is not in the catalog.
+/// product is not in the catalog. A [plainFood] comes with what the item keeps
+/// of it; any other product ends a plain food.
 InventoryItem buildSwappedItem({
   required InventoryItem sourceItem,
   required GlobalFoodItem resolvedProduct,
@@ -102,13 +108,16 @@ InventoryItem buildSwappedItem({
   required bool canReferenceGlobalItem,
   bool aiEstimated = false,
   SavedFoodEstimate? aiEstimate,
+  SwappedPlainFood? plainFood,
 }) {
   final updatedItem = sourceItem.copyWith(
-    // The old estimate and drawn icon described the replaced food; only a new
-    // AI food brings its own estimate (#763), and the icon is asked anew.
+    // The old estimate, plain food and drawn icon described the replaced
+    // food; only a new AI food brings its own estimate (#763) and only a new
+    // plain food its icon, any other icon is asked anew.
     productSnapshot: sourceItem.productSnapshot.copyWith(
       aiEstimate: aiEstimated ? aiEstimate : null,
-      icon: null,
+      genericFood: plainFood?.saved,
+      icon: plainFood?.icon,
     ),
     aiEstimated: aiEstimated,
     globalFoodItemId: canReferenceGlobalItem

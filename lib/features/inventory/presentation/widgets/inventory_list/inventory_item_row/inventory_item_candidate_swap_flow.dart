@@ -11,6 +11,7 @@ import 'package:yamt/features/inventory/domain/food_sharing.dart';
 import 'package:yamt/features/inventory/domain/global_food_item.dart';
 import 'package:yamt/features/inventory/domain/global_food_match_candidate.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/inventory/domain/inventory_item_stock_changes.dart';
 import 'package:yamt/features/inventory/domain/'
     'inventory_receipt_manual_product_models.dart';
 import 'package:yamt/features/inventory/domain/'
@@ -30,6 +31,7 @@ class InventoryItemCandidateSwapRequest {
     required this.weight,
     this.aiEstimated = false,
     this.aiEstimate,
+    this.plainFood,
   });
 
   /// The resolved product.
@@ -47,6 +49,10 @@ class InventoryItemCandidateSwapRequest {
 
   /// The estimate of an [aiEstimated] product, which the item keeps (#763).
   final SavedFoodEstimate? aiEstimate;
+
+  /// What the item keeps of a plain food, which stays private (#967); null
+  /// for every other product.
+  final SwappedPlainFood? plainFood;
 }
 
 /// Runs the inventory candidate swap picker and returns the chosen product.
@@ -205,6 +211,10 @@ buildInventoryItemCandidateSwapRequestFromManualResult({
     weight: result.item.weight,
     aiEstimated: result.item.aiEstimated,
     aiEstimate: result.item.productSnapshot.aiEstimate,
+    plainFood: switch (result.item.genericFood) {
+      final saved? => (saved: saved, icon: result.item.icon),
+      null => null,
+    },
   );
 }
 
