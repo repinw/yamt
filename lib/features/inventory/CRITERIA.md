@@ -241,6 +241,9 @@ from the existing theme.
 | light | each the app offers     | at least 3:1               |
 | dark  | each the app offers     | at least 3:1               |
 Must not: lime text on a light lime tile (the reported defect).
+Note 2026-12-21 (#1041): the app no longer opens the sheets "Aussortieren"
+and "Weggeworfen" (K70, K75); they stay in the code as a draft for later.
+K14 holds for these draft sheets only.
 
 Not covered (orchestrator 2026-12-10): the filter chips half under the search
 row (Atlas finding 1, second half) are a scroll artifact of the atlas run, not
@@ -1129,6 +1132,10 @@ input and does not ask (E29). The shared rule is RA1–RA6 in
 `lib/features/diary/CRITERIA.md` (section „Rückfrage vor Datenverlust
 (gemeinsame Regel)“), the session decisions E21–E33 there. Titles
 and sentences are a proposal of 2026-12-17 (E30, E31); the user may object.
+Changed 2026-12-21 (#1041): "Aussortieren" no longer keeps its old
+question; the reason sheet is gone, and taking out everything asks with the
+confirm dialog (K72, K73); a part goes without a question (K71). The same
+holds for "Wegwerfen" on a prepared meal (K75, K76).
 
 ### K60 – "Auflösen" asks before a meal goes back into its ingredients
 Source: Decision A; Funde (#1062); proposal 2026-12-17 for title and
@@ -1193,3 +1200,241 @@ Then:
 - An amount in the column header follows the same rule ("178,48 g" shows as "178,5 g").
 - kJ and kcal stay whole numbers ("1.849 kJ", "442 kcal").
 - Only the display changes: stored and calculated values and the amount field stay exact.
+
+## Aussortieren ohne Gründe (Issue: #1041)
+
+Sources:
+
+- **Issue #1041** (user decision, phone test 2026-12-10): for now the app
+  asks no reason when something leaves the Vorrat; the reason sheets stay as
+  a draft for later, when waste and money are evaluated again.
+- **User 2026-12-21** („menge weiter wählen, ohne grund. optional ganz“,
+  answering whether the trash always removes everything): the amount stays
+  selectable, without a reason; taking out everything is one of the
+  choices. It holds for Vorrat items (g, ml, Stück) and for prepared meals
+  (portions). Where it differs from "only delete" in the issue, it wins.
+- **Decision Dialog** and the shared rule RA1–RA6 (section „Rückfrage vor
+  Datenverlust (gemeinsame Regel)“ in `lib/features/diary/CRITERIA.md`) with
+  the confirm dialog (`lib/core/widgets/CRITERIA.md` C6–C11).
+- **Proposal 2026-12-21**: the session's decisions of 2026-12-21 and the
+  small gaps settled in this criteria run (user rule 2026-12-10); the user
+  may object. They are: the amount dialog opens at once and its button is
+  named after the deed; a part goes without a question; everything removes
+  the item or meal and asks first; an item with nothing left asks at once;
+  the snackbars; the history line; an item sorted out completely is no
+  longer suggested as "Aufgebraucht" (K72); no new waste records (collection
+  `inventory_discard_events`), old ones kept, no rules change; the reason
+  sheets stay in the code, unreachable (note at K14). Titles and sentences
+  of the questions follow E30 and the app voice „wir“.
+
+Ways in, one row per place that takes something out of the Vorrat this way:
+| Way in                                                                                  | Criteria               |
+| --------------------------------------------------------------------------------------- | ---------------------- |
+| the trash "Aussortieren" on the page of a Vorrat item with stock                        | K70–K72, K74, K77, K78, K80 |
+| the trash on the page of a Vorrat item with nothing left                                | K73, K77               |
+| "Wegwerfen" in the card "Mahlzeit" of a prepared meal, also one cooked in the Kochmodus | K75–K77, K80           |
+K79 holds for all rows. Not a way in: "Mahlzeit verwerfen?" on the
+Kochbuch "Gekocht" step; it keeps its question as today (diary RA6,
+changed 2026-12-22).
+
+### K70 – The trash "Aussortieren" opens the amount at once, without a reason
+Source: issue #1041; user 2026-12-21; proposal 2026-12-21 (the dialog
+opens at once; its title and button).
+Given: the Vorrat holds "Skyr" with 500 g left; I open its page.
+When: I tap the trash "Aussortieren".
+Then: the amount dialog opens at once, titled "Aussortieren", with the
+quick fill "Alles/Rest" and the button "Aussortieren".
+| Item                  | Unit in the amount dialog |
+| --------------------- | ------------------------- |
+| "Skyr", 500 g left    | g                         |
+| "Milch", 1000 ml left | ml                        |
+| "Eier", 10 Stück left | Stk                       |
+Changed 2026-12-22 (session decision 2026-12-22, review of #1041): the unit
+for pieces is the app's existing "Stk", not "Stück".
+When: I tap "Abbrechen" in the amount dialog.
+Then: nothing changes; the item page stays open as it was.
+Must not: a sheet "Artikel aussortieren" or "Warum möchtest du Skyr
+aussortieren?"; a choice "Weggeworfen", "Anderweitig verbraucht" or
+"Komplett löschen"; a reason "Abgelaufen", "Verdorben", "Zu viel gekocht"
+or "Sonstiges".
+
+### K71 – A part goes at once; the item stays with the rest
+Source: user 2026-12-21; proposal 2026-12-21 (no second question; the
+snackbar; the page closing).
+Given: the amount dialog of K70.
+| Item                  | I enter, then tap "Aussortieren" | The item afterwards  |
+| --------------------- | -------------------------------- | -------------------- |
+| "Skyr", 500 g left    | 100 g                            | "Skyr", 400 g left   |
+| "Skyr", 500 g left    | 499 g                            | "Skyr", 1 g left     |
+| "Milch", 1000 ml left | 250 ml                           | "Milch", 750 ml left |
+| "Eier", 10 Stück left | 3                                | "Eier", 7 Stück left |
+Then: no confirm dialog shows; the amount goes at once. The item page
+closes and the Vorrat shows the snackbar "Artikel aussortiert." with
+"Rückgängig".
+When: I tap "Rückgängig".
+Then: "Skyr" has 500 g left again.
+Must not: a question after the button "Aussortieren"; the question "Auf die
+Liste" of K1 (K2: only eating asks).
+
+### K72 – Everything asks first, then the item is gone
+Source: user 2026-12-21 („optional ganz“); RA1, RA2; proposal 2026-12-21
+(the item is removed; the snackbar; title and sentence; where I land after
+"Behalten").
+Given: the amount dialog of K70.
+| Item and what I do in the amount dialog             | After "Aussortieren"                     |
+| --------------------------------------------------- | ---------------------------------------- |
+| "Skyr", 500 g left: tap "Alles/Rest" (fills 500 g)  | the confirm dialog "Skyr aussortieren?"  |
+| "Skyr", 500 g left: type 500 g                      | the confirm dialog "Skyr aussortieren?"  |
+| "Skyr", 500 g left: type 100 g                      | no question (K71)                        |
+| "Eier", 1 Stück left: tap "Alles/Rest"              | the confirm dialog "Eier aussortieren?"  |
+Then: the confirm dialog has the sentence "Wir löschen den Artikel aus dem
+Vorrat.", the deed button "Aussortieren" and the safe button "Behalten".
+| What I do on the question          | Expected                                                                                              |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| tap "Aussortieren"                 | "Skyr" is gone from the Vorrat; the item page closes; the snackbar "Artikel gelöscht." with "Rückgängig" |
+| tap "Behalten", the scrim, or back | "Skyr" stays with 500 g; the amount dialog is closed; the item page stays open as it was               |
+When: after "Aussortieren" I tap "Rückgängig".
+Then: "Skyr" is back in the Vorrat as it was, with 500 g left.
+Must not: an empty "Skyr" with 0 g stays in the Vorrat; the item is gone
+before the deed button is tapped; an X; a button "OK", "Ja" or "Abbrechen"
+on the question; the question "Auf die Liste" of K1.
+And (proposal 2026-12-21, user may object): "Skyr" sorted out completely
+is not suggested as "Aufgebraucht" in the shopping list's "Vorschläge"
+(shoppinglist K31), because the item is gone, as with "Komplett löschen"
+before. After "Rückgängig" everything is as before. The way to have a food
+suggested stays eating it up.
+
+### K73 – An item with nothing left asks at once
+Source: proposal 2026-12-21 (no amount to choose; the snackbar); RA1, RA2.
+Given: "Skyr" is used up (nothing left) but still stands in the Vorrat; I
+open its page.
+When: I tap the trash.
+Then: no amount dialog; the confirm dialog "Skyr aussortieren?" opens at
+once, with the sentence "Wir löschen den Artikel aus dem Vorrat.", the
+deed button "Aussortieren" and the safe button "Behalten".
+| What I do on the question          | Expected                                                               |
+| ---------------------------------- | ---------------------------------------------------------------------- |
+| tap "Aussortieren"                 | "Skyr" is gone; the page closes; "Artikel gelöscht." with "Rückgängig" |
+| tap "Behalten", the scrim, or back | "Skyr" stays, used up; its page stays open as it was                   |
+When: after "Aussortieren" I tap "Rückgängig".
+Then: "Skyr" is back in the Vorrat, used up, as it was.
+Must not: a reason sheet; a choice "Komplett löschen".
+
+### K74 – The amount dialog takes only what is there
+Source: proposal 2026-12-21 (an amount that is not there cannot go).
+Given: the amount dialog of K70 for "Skyr" with 500 g left.
+| I enter, then tap "Aussortieren" | Expected                                             |
+| -------------------------------- | ---------------------------------------------------- |
+| nothing (empty field)            | not accepted; the dialog stays open; nothing changes |
+| 0 g                              | not accepted; the dialog stays open; nothing changes |
+| 600 g                            | not accepted; the dialog stays open; nothing changes |
+Must not: a question or a change for an amount that is not accepted.
+
+### K75 – "Wegwerfen" on a meal opens the portions at once; a part goes at once
+Source: issue #1041; user 2026-12-21; proposal 2026-12-21 (the dialog
+opens at once; its button; no second question; no "Rückgängig").
+Given: the Vorrat holds the meal "Linsensuppe" with 4 portions left; I
+open its page.
+When: I tap "Wegwerfen" in the card "Mahlzeit".
+Then: the portions dialog "Portionen wegwerfen" opens at once, with the
+quick fill "Alles/Rest" and the button "Wegwerfen".
+| I choose, then tap "Wegwerfen" | "Linsensuppe" afterwards |
+| ------------------------------ | ------------------------ |
+| 1 portion                      | 3 portions left          |
+| 3 portions                     | 1 portion left           |
+Then: no confirm dialog; the portions go at once; no snackbar with
+"Rückgängig", as today (RA3).
+When: I cancel the portions dialog instead.
+Then: "Linsensuppe" keeps 4 portions; its page stays open as it was.
+Must not: the sheet "Warum wirfst du das weg?"; a reason "Abgelaufen",
+"Verdorben", "Zu viel gekocht" or "Sonstiges"; a button "Bestätigen" in
+the portions dialog; the ingredients go back into the Vorrat (that is
+"Auflösen", K60).
+
+### K76 – Throwing away all portions asks first, then the meal is gone
+Source: user 2026-12-21 („optional ganz“); RA1, RA2; proposal 2026-12-21
+(the meal is removed; title and sentence; where I land after "Behalten").
+Given: the portions dialog of K75 for "Linsensuppe" with 4 portions left.
+When: I tap "Alles/Rest" (or choose 4 portions), then "Wegwerfen".
+Then: the confirm dialog "Linsensuppe wegwerfen?" with the sentence "Wir
+löschen die Mahlzeit aus dem Vorrat.", the deed button "Wegwerfen" and the
+safe button "Behalten".
+| What I do on the question          | Expected                                                                                      |
+| ---------------------------------- | --------------------------------------------------------------------------------------------- |
+| tap "Wegwerfen"                    | "Linsensuppe" is gone from the Vorrat; its page closes; no "Rückgängig"                       |
+| tap "Behalten", the scrim, or back | "Linsensuppe" keeps 4 portions; the portions dialog is closed; its page stays open as it was  |
+Must not: a meal with 0 portions stays in the Vorrat; the meal is gone
+before the deed button is tapped; its ingredients go back into the Vorrat;
+an X; a button "OK", "Ja" or "Abbrechen" on the question.
+Not covered: a meal whose portions were all eaten (its "Wegwerfen" is not
+part of this issue).
+
+### K77 – When saving fails, nothing changes and an error shows
+Source: proposal 2026-12-21 (the error texts these pages show today for a
+failed action).
+Given: saving is refused or fails with an error.
+| What I did                                             | Expected                                                                                                   |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| "Skyr" (500 g): 100 g, "Aussortieren"                  | "Skyr" keeps 500 g; the item page stays open; the error "Aktion fehlgeschlagen. Bitte erneut versuchen."   |
+| "Skyr" (500 g): everything, deed button "Aussortieren" | "Skyr" keeps 500 g; the item page stays open; the same error                                               |
+| "Skyr" used up: deed button "Aussortieren"             | "Skyr" stays, used up; its page stays open; the same error                                                 |
+| "Linsensuppe" (4): 1 portion, "Wegwerfen"              | 4 portions stay; its page stays open; the error "Mahlzeit-Aktion fehlgeschlagen. Bitte versuche es erneut." |
+| "Linsensuppe" (4): everything, deed button "Wegwerfen" | 4 portions stay; its page stays open; the same error                                                       |
+Must not: a snackbar "Artikel aussortiert." or "Artikel gelöscht." after a
+failure.
+
+### K78 – The household history still shows what was sorted out, without a reason
+Source: proposal 2026-12-21 (the history line; the line for everything).
+Given: "Anna" shares the household with me; "Skyr" has 500 g left.
+| What Anna did                          | Line in the Vorrat history                                                          |
+| -------------------------------------- | ----------------------------------------------------------------------------------- |
+| sorted out 100 g of "Skyr" (K71)       | "Anna hat 100 g Skyr aussortiert."                                                  |
+| sorted out everything of "Skyr" (K72)  | a line that Anna deleted "Skyr" ("Anna hat … Skyr gelöscht."), as for any deleted item |
+And: lines written before this change ("Anna hat 100 g Skyr aussortiert.")
+stay readable as they were.
+Must not: a reason in the line.
+Phone only: the history as the second account sees it.
+
+### K79 – No waste record is stored any more; old ones stay
+Source: issue #1041 ("Check whether discard events are still written. If
+nothing reads them, stop writing them"); proposal 2026-12-21 (old records
+kept, no rules change).
+| What I do                                                | Waste records afterwards          |
+| -------------------------------------------------------- | --------------------------------- |
+| sort out 100 g of "Skyr" (K71)                           | none new                          |
+| sort out everything of "Skyr" (K72, K73)                 | none new                          |
+| throw away 1 or all portions of "Linsensuppe" (K75, K76) | none new                          |
+| tap "Rückgängig" after any of the above                  | none new; none changed or deleted |
+And: waste records stored before this change are neither changed nor
+deleted.
+Must not: the Vorrat stops working for a household whose old waste
+records are still stored.
+
+### K80 – What counts is what is left when I confirm
+Source: session decision 2026-12-22 (review of #1041), derived from K72,
+K74 and K76; the gone meal: user decision in #461 (built 2026-10-07).
+Given: "Anna" shares the household with me and eats from the same item or
+meal while my page or dialog is open.
+| What is open, what Anna does, what I do                                                                             | Expected                                                                                                                        |
+| ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| "Skyr" 500 g, its page open; Anna eats 100 g (400 g left); I tap the trash, then "Alles/Rest"                       | "Alles/Rest" fills 400 g; "Aussortieren" brings the question "Skyr aussortieren?" (K72)                                           |
+| the same; I tap the trash and enter 450 g                                                                           | not accepted, as in K74; the dialog stays open; nothing changes                                                                  |
+| "Skyr" 500 g, the amount dialog open; Anna eats 100 g; I enter 450 g, 500 g or 400 g and tap "Aussortieren"        | everything left would go, so the question "Skyr aussortieren?" shows; after "Aussortieren" "Skyr" is gone from the Vorrat (K72) |
+| the same; I enter 100 g and tap "Aussortieren"                                                                      | it goes at once, as in K71; "Skyr" has 300 g left                                                                                |
+| "Linsensuppe" 4 portions, the portions dialog open; Anna eats 1 (3 left); I choose 3, or "Alles/Rest" (4), then "Wegwerfen" | the question "Linsensuppe wegwerfen?" shows; after "Wegwerfen" "Linsensuppe" is gone from the Vorrat (K76); no error            |
+| the same; I choose 1 and tap "Wegwerfen"                                                                            | it goes at once, as in K75; "Linsensuppe" has 2 portions left                                                                    |
+And: "Behalten" on these questions keeps what is left at that moment
+("Skyr" 400 g, "Linsensuppe" 3 portions), as in K72 and K76.
+When: the item or meal is gone altogether (Anna ate it up or deleted it)
+before I confirm.
+Then: nothing is deleted and nothing is brought back.
+| Gone while open | Expected                                                                                                                                       |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| a prepared meal | as today when a meal leaves the Vorrat while its page is open (#461): its page closes together with the dialog on it, and "Mahlzeit nicht mehr im Vorrat" shows |
+| a Vorrat item   | no snackbar "Artikel aussortiert." or "Artikel gelöscht."; the app does not crash                                                             |
+Must not: an empty "Skyr" with 0 g or a "Linsensuppe" with 0 portions
+stays in the Vorrat; more is taken out than was left; an error for taking
+out what was left; a gone item or meal comes back; a success snackbar for
+a gone item.
+Testable: every row, with the stock changing under the open page or dialog.
+Phone only: the same with a real second account on a second phone.

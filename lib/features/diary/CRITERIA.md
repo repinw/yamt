@@ -2354,6 +2354,8 @@ Sources and their short names:
 | Utensilien: utensil sheet, leaving with input         | kitchen_utensils   | D2        | "Weiter bearbeiten"           |
 | Vorrat: meal "Auflösen"                               | inventory          | K60       | "Behalten"                    |
 | Vorrat: meal editor, leaving with input               | inventory          | K61       | "Weiter bearbeiten"           |
+| Vorrat: "Aussortieren", everything (added 2026-12-21, #1041) | inventory   | K72, K73  | "Behalten"                    |
+| Vorrat: meal "Wegwerfen", all portions (added 2026-12-21, #1041) | inventory | K76     | "Behalten"                    |
 | Einkauf: "Von der Liste nehmen"                       | shoppinglist       | K96       | "Behalten"                    |
 | Produkteditor, leaving with input                     | product_search_hub | K7        | "Weiter bearbeiten"           |
 | KI-Produktsuche, leaving with input                   | product_search_hub | K8        | "Weiter bearbeiten"           |
@@ -2457,6 +2459,25 @@ diary entry that took stock (its stock question, D2 in the next section);
 leaving the recipe editors (new and guided) with changes.
 Must not: one of them shows the confirm dialog in addition to its
 question, or loses its question.
+Changed 2026-12-21 (#1041; user 2026-12-21, „menge weiter wählen, ohne
+grund. optional ganz“): "Aussortieren" on a Vorrat item and "Wegwerfen" on
+a prepared meal in the Vorrat (card "Mahlzeit" of its page) leave this
+list. Their reason sheet is gone; the amount or portions dialog opens at
+once. Taking out everything asks with the confirm dialog (inventory K72,
+K73, K76; RA1, RA2). A part goes without a question, as an exception to
+RA1 (inventory K71, K75); for a meal no "Rückgängig" shows, as before; the
+item snackbars are inventory K71–K73, not RA3.
+Changed 2026-12-22 (session decision 2026-12-22, review of #1041): the
+words "discarding a cooked meal" in the list above do not say which of two
+places they mean, and the history of this list does not either. Read them
+as the Kochbuch place: discarding a meal in the pot from its "Gekocht"
+step, with the question "Mahlzeit verwerfen?" (its ingredients go back
+into the Vorrat). That place stays on this list and keeps its question as
+today; #1041 does not change it. Only the Vorrat "Wegwerfen" above left
+the list.
+Must not: "Mahlzeit verwerfen?" on the "Gekocht" step goes without its
+question, shows the portions dialog, or shows the confirm dialog of
+inventory K76.
 
 ### Von der Session entschieden (Rückfrage vor Datenverlust)
 
@@ -2470,6 +2491,11 @@ question, or loses its question.
   Dialog, core U2). Changed 2026-12-20: the other sites stay as they are
   in #1091 (user, „später als issue“); "Haushalt verlassen?" stays too
   (orchestrator decision 2026-12-20, a choice, not a yes-no question).
+  Changed 2026-12-21 (#1041): Vorrat "Aussortieren" and the Vorrat meal's
+  "Wegwerfen" no longer keep their question; see RA6 and inventory
+  K70–K80. Changed 2026-12-22 (session decision, review of #1041): "cooked
+  meal discard" means "Mahlzeit verwerfen?" on the Kochbuch "Gekocht"
+  step; it keeps its question as today.
 - E22 (RA5) Small draft-only removals inside an open editor (chip X, a row
   of a draft, a photo of a draft, favourite toggle, Kochmodus in-run line
   or chip remove) do not ask: session 2026-12-17.
