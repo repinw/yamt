@@ -3,6 +3,7 @@ import 'package:yamt/core/utils/product_image_url.dart';
 import 'package:yamt/features/inventory/data/off_product_search_repository.dart';
 import 'package:yamt/features/inventory/domain/food_estimate.dart';
 import 'package:yamt/features/inventory/domain/food_sharing.dart';
+import 'package:yamt/features/inventory/domain/generic_food.dart';
 import 'package:yamt/features/inventory/domain/global_food_item.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
@@ -91,6 +92,7 @@ InventoryItem buildInventoryManualAddSavedItem({
   bool aiEstimated = false,
   SavedFoodEstimate? aiEstimate,
   ItemIcon? icon,
+  SavedGenericFood? genericFood,
 }) {
   final item = InventoryItem.create(
     id: id,
@@ -120,6 +122,7 @@ InventoryItem buildInventoryManualAddSavedItem({
           aiEstimate: aiEstimated ? aiEstimate : null,
           // A rest of a food that has one keeps it (#967).
           icon: icon,
+          genericFood: genericFood,
         ),
       )
       .withDerivedAmount(weight: inventoryWeight, quantity: 1);

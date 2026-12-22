@@ -110,6 +110,7 @@ class ManualProductSaveController extends _$ManualProductSaveController {
         aiEstimated: item.aiEstimated,
         aiEstimate: item.productSnapshot.aiEstimate,
         icon: item.icon,
+        genericFood: item.genericFood,
         inCatalog: sharing.catalogIdAtOnce,
       );
       final savedItem = adjustItem?.call(builtItem) ?? builtItem;

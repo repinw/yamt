@@ -2,6 +2,7 @@ import 'package:meta/meta.dart';
 import 'package:yamt/core/domain/item_icon.dart';
 import 'package:yamt/features/inventory/domain/food_estimate.dart';
 import 'package:yamt/features/inventory/domain/food_fingerprint.dart';
+import 'package:yamt/features/inventory/domain/generic_food.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 
 /// Defines inventory item product snapshot.
@@ -21,6 +22,7 @@ class InventoryItemProductSnapshot {
     this.nutrition,
     this.aiEstimate,
     this.icon,
+    this.genericFood,
   });
 
   /// Creates a [InventoryItemProductSnapshot] for from json.
@@ -49,6 +51,12 @@ class InventoryItemProductSnapshot {
         ),
       },
       icon: ItemIcon.fromNullableJson(json['icon']),
+      genericFood: switch (json['generic_food']) {
+        null => null,
+        final Object value => SavedGenericFood.fromJson(
+          Map<String, dynamic>.from(value as Map),
+        ),
+      },
     );
   }
 
@@ -89,6 +97,10 @@ class InventoryItemProductSnapshot {
   /// The drawn icon of the food; null when it was never asked.
   final ItemIcon? icon;
 
+  /// What the food keeps of its plain food; null for every other food
+  /// (#967).
+  final SavedGenericFood? genericFood;
+
   /// To json.
   Map<String, dynamic> toJson() {
     return <String, dynamic>{
@@ -104,6 +116,7 @@ class InventoryItemProductSnapshot {
       'nutrition': nutrition?.toJson(),
       'ai_estimate': aiEstimate?.toJson(),
       if (icon != null) 'icon': icon!.toJson(),
+      if (genericFood != null) 'generic_food': genericFood!.toJson(),
     };
   }
 
@@ -121,6 +134,7 @@ class InventoryItemProductSnapshot {
     Object? nutrition = _keepValue,
     Object? aiEstimate = _keepValue,
     Object? icon = _keepValue,
+    Object? genericFood = _keepValue,
   }) {
     return InventoryItemProductSnapshot(
       name: name ?? this.name,
@@ -147,6 +161,9 @@ class InventoryItemProductSnapshot {
           ? this.aiEstimate
           : aiEstimate as SavedFoodEstimate?,
       icon: icon == _keepValue ? this.icon : icon as ItemIcon?,
+      genericFood: genericFood == _keepValue
+          ? this.genericFood
+          : genericFood as SavedGenericFood?,
     );
   }
 
@@ -183,7 +200,8 @@ class InventoryItemProductSnapshot {
             other.servingQuantityUnit == servingQuantityUnit &&
             other.nutrition == nutrition &&
             other.aiEstimate == aiEstimate &&
-            other.icon == icon;
+            other.icon == icon &&
+            other.genericFood == genericFood;
   }
 
   @override
@@ -201,6 +219,7 @@ class InventoryItemProductSnapshot {
       nutrition,
       aiEstimate,
       icon,
+      genericFood,
     );
   }
 }

@@ -233,6 +233,30 @@ void main() {
       expect(answer.genericFoods.map((f) => f.id), isNot(contains('kaputt')));
     });
 
+    test('GF12: one broken and one good plain food entry give the good one '
+        'and the products', () async {
+      final server = _Server(
+        (_) => _ok(
+          searchAnswerBody(
+            products: [serverVollmilch],
+            genericFoods: [
+              {'id': 'kaputt'},
+              serverApfel,
+            ],
+          ),
+        ),
+      );
+
+      final answer = await _repository(server).searchWithGenericFoods(
+        query: 'Apfel',
+        order: GenericFoodOrder.eaten,
+        limit: 15,
+      );
+
+      expect(answer.products.map((p) => p.name), ['Vollmilch']);
+      expect(answer.genericFoods.map((f) => f.id), ['apfel']);
+    });
+
     test('GF12: a generic_foods field that is no list leaves the products as '
         'they are', () async {
       final server = _Server(

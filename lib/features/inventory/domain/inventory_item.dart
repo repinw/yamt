@@ -2,6 +2,7 @@ import 'package:collection/collection.dart';
 import 'package:meta/meta.dart';
 import 'package:yamt/core/domain/item_icon.dart';
 import 'package:yamt/core/utils/currency_format.dart';
+import 'package:yamt/features/inventory/domain/generic_food.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_amount_parser.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_product_snapshot.dart';
@@ -243,6 +244,26 @@ class InventoryItem {
   /// The drawn icon of the food; null when it was never asked.
   ItemIcon? get icon => productSnapshot.icon;
 
+  /// What the item keeps of its plain food; null for every other food
+  /// (#967).
+  SavedGenericFood? get genericFood => productSnapshot.genericFood;
+
+  /// The plain food again, from what the item stores, so it can be taken
+  /// without asking the server; null for every other food.
+  GenericFood? get asGenericFood =>
+      switch ((genericFood, icon?.name, nutrition)) {
+        (final saved?, final iconName?, final values?) => GenericFood(
+          id: saved.id,
+          name: name,
+          note: null,
+          icon: iconName,
+          unit: saved.unit,
+          nutrition: values,
+          portions: saved.portions,
+        ),
+        _ => null,
+      };
+
   /// The entry date.
   final DateTime entryDate;
 
@@ -314,9 +335,10 @@ class InventoryItem {
 
   /// Whether the food is the user's own and never reaches anything that
   /// other users read: the shared catalog, the barcode candidates, and the
-  /// shared serving suggestions (#655, #701). `FoodSharing` builds on it for
-  /// the catalog and the barcodes; the serving suggestions ask it directly.
-  bool get staysPrivate => aiEstimated;
+  /// shared serving suggestions (#655, #701): an AI estimate or a plain food
+  /// (#967). `FoodSharing` builds on it for the catalog and the barcodes; the
+  /// serving suggestions ask it directly.
+  bool get staysPrivate => aiEstimated || genericFood != null;
 
   /// To json.
   Map<String, dynamic> toJson() {
