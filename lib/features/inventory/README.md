@@ -336,7 +336,10 @@ already documented as a reusable presentation surface.
 - `presentation/prepared_meal_gone_flow.dart`:
   `PreparedMealGoneFlow.closeWhenGone` closes a meal page with "Mahlzeit nicht
   mehr im Vorrat" when its meal leaves the Vorrat; every meal page, including
-  the Kochbuch's "Gekocht" page, uses it. `closeWhenOutOfPot` closes a meal
+  the Kochbuch's "Gekocht" page, uses it. A meal in
+  `thrownAwayMealsControllerProvider`, which this device throws away whole,
+  closes it without that message, because the throw-away shows its own; the
+  mark ends once a page has closed on it. `closeWhenOutOfPot` closes a meal
   page with the caller's message and snack bar key when its meal leaves the
   pot while the page is open, unless the page saves it itself; the "Gekocht"
   page uses it for a meal cooked on another device. `close` takes an

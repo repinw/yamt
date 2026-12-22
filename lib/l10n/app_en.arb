@@ -402,7 +402,6 @@
   "inventoryReceiptReviewEditAction": "Edit",
   "inventoryReceiptReviewFieldName": "Name",
   "inventoryReceiptReviewFieldQuantity": "Quantity",
-  "inventoryReceiptReviewFieldWeight": "Weight",
   "inventoryReceiptReviewFieldWeightUnit": "Unit",
   "inventoryReceiptReviewWeightUnitPiece": "Piece",
   "inventoryUnitGram": "g",
@@ -560,8 +559,44 @@
   "inventoryReceiptGroupTitle": "Receipt",
   "inventoryReceiptGroupNoReceipt": "No receipt",
   "inventoryReceiptGroupItems": "items",
-  "inventoryItemDeletedMessage": "Item deleted.",
-  "inventoryItemRemovedMessage": "Item removed.",
+  "inventoryItemRemovedMessage": "{name} removed.",
+  "@inventoryItemRemovedMessage": {
+    "description": "SnackBar after an inventory item is removed without a reason and the whole item is gone. name is the item name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "inventoryPartRemovedMessage": "{amount} {name} removed.",
+  "@inventoryPartRemovedMessage": {
+    "description": "SnackBar after part of an inventory item is removed. amount is the ready-formatted amount with unit, name is the item name.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "inventoryAmountAboveStockMessage": "Only {amount} left.",
+  "@inventoryAmountAboveStockMessage": {
+    "description": "Error under the amount field when more is entered than the item holds. amount is the ready-formatted amount with unit.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "inventoryAmountInvalidMessage": "Please enter an amount above 0.",
+  "@inventoryAmountInvalidMessage": {
+    "description": "Error under the amount field of an item counted in pieces, which may be fractions such as 0.5 pieces, when it is empty, 0 or not a number. Use inventoryAmountInvalidWholeMessage for grams and millilitres."
+  },
+  "inventoryAmountInvalidWholeMessage": "Please enter a whole number above 0.",
+  "@inventoryAmountInvalidWholeMessage": {
+    "description": "Error under the amount field of an item measured in grams or millilitres, which are stored as whole numbers, when it is empty, 0 or not a whole number above 0. Use inventoryAmountInvalidMessage for pieces, which may be fractions."
+  },
   "inventoryAmountDialogAllRemainingAction": "All/Rest",
   "inventoryItemEatSheetDecreasePortionCountAction": "Decrease portions",
   "inventoryItemEatSheetIncreasePortionCountAction": "Increase portions",
@@ -1033,7 +1068,49 @@
   "@preparedMealThrowAwayConsequence": {
     "description": "Body of the question before a prepared meal is thrown away."
   },
-  "preparedMealPortionsToUseLabel": "Portions to use",
+  "preparedMealPortionsThrownAwayMessage": "{count, plural, =1{1\u00a0portion of {name} thrown away.} other{{portions}\u00a0portions of {name} thrown away.}}",
+  "@preparedMealPortionsThrownAwayMessage": {
+    "description": "SnackBar after portions of a prepared meal are thrown away. count is the plain number for the plural choice, portions is the ready-formatted count, name is the meal name.",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "portions": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "preparedMealPiecesThrownAwayMessage": "{count, plural, =1{1\u00a0piece of {name} thrown away.} other{{pieces}\u00a0pieces of {name} thrown away.}}",
+  "@preparedMealPiecesThrownAwayMessage": {
+    "description": "SnackBar after pieces of a prepared meal are thrown away. count is the plain number for the plural choice, pieces is the ready-formatted count, name is the meal name.",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "pieces": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "preparedMealThrownAwayMessage": "{name} thrown away.",
+  "@preparedMealThrownAwayMessage": {
+    "description": "SnackBar after a whole prepared meal is thrown away. name is the meal name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "preparedMealPiecesLabel": "Pieces",
+  "@preparedMealPiecesLabel": {
+    "description": "Field label of the count of pieces in the prepared meal portions dialog."
+  },
   "inventoryDiscardReasonTitle": "Why are you throwing this away?",
   "inventoryDiscardReasonExpired": "Expired",
   "inventoryDiscardReasonSpoiled": "Spoiled",

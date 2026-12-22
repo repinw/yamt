@@ -602,9 +602,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inventoryReceiptReviewFieldQuantity => 'Quantity';
 
   @override
-  String get inventoryReceiptReviewFieldWeight => 'Weight';
-
-  @override
   String get inventoryReceiptReviewFieldWeightUnit => 'Unit';
 
   @override
@@ -836,10 +833,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inventoryReceiptGroupItems => 'items';
 
   @override
-  String get inventoryItemDeletedMessage => 'Item deleted.';
+  String inventoryItemRemovedMessage(String name) {
+    return '$name removed.';
+  }
 
   @override
-  String get inventoryItemRemovedMessage => 'Item removed.';
+  String inventoryPartRemovedMessage(String amount, String name) {
+    return '$amount $name removed.';
+  }
+
+  @override
+  String inventoryAmountAboveStockMessage(String amount) {
+    return 'Only $amount left.';
+  }
+
+  @override
+  String get inventoryAmountInvalidMessage => 'Please enter an amount above 0.';
+
+  @override
+  String get inventoryAmountInvalidWholeMessage =>
+      'Please enter a whole number above 0.';
 
   @override
   String get inventoryAmountDialogAllRemainingAction => 'All/Rest';
@@ -1560,7 +1573,42 @@ class AppLocalizationsEn extends AppLocalizations {
       'We delete the meal from the inventory.';
 
   @override
-  String get preparedMealPortionsToUseLabel => 'Portions to use';
+  String preparedMealPortionsThrownAwayMessage(
+    num count,
+    String portions,
+    String name,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$portions portions of $name thrown away.',
+      one: '1 portion of $name thrown away.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String preparedMealPiecesThrownAwayMessage(
+    num count,
+    String pieces,
+    String name,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$pieces pieces of $name thrown away.',
+      one: '1 piece of $name thrown away.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String preparedMealThrownAwayMessage(String name) {
+    return '$name thrown away.';
+  }
+
+  @override
+  String get preparedMealPiecesLabel => 'Pieces';
 
   @override
   String get inventoryDiscardReasonTitle => 'Why are you throwing this away?';
