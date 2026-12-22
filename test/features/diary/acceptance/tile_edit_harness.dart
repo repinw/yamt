@@ -439,6 +439,7 @@ extension HomeShellDiary on DiaryAcceptanceHarness {
     WidgetTester tester, {
     bool signedIn = false,
     String location = AppRoutes.homeDiary,
+    ThemeData? theme,
   }) async {
     tester.view
       ..physicalSize = const Size(1400, 4000)
@@ -481,6 +482,7 @@ extension HomeShellDiary on DiaryAcceptanceHarness {
       UncontrolledProviderScope(
         container: container,
         child: MaterialApp.router(
+          theme: theme,
           locale: const Locale('de'),
           routerConfig: router,
           localizationsDelegates: appLocalizationsDelegates,
