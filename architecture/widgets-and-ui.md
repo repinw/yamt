@@ -93,7 +93,13 @@ Building blocks for the look (spec: `lib/core/theme/CRITERIA.md`):
 
 - Cards are `AppCard` (radius 16, hairline, no shadow, padding 16). Section
   headings are `AppSectionHeader` (sentence case, no count). A missing
-  picture is `AppImagePlaceholder` (calm surface, muted initial). kcal of a
+  picture is `AppImagePlaceholder` (calm surface, muted initial). The picture
+  of an item (photo, else drawn icon, else initial) is `AppItemPicture`. It only
+  draws and never asks the server. A page takes the icon name from its
+  feature's one function (`shoppingItemIcon`, `inventoryItemIcon`, or
+  `RecipeLinePicture` for recipe lines) and watches the feature's icon
+  controller (`ShoppingItemIconsController`, `InventoryItemIconsController`,
+  `recipeLineIconsProvider`); without that watch nothing is asked. kcal of a
   food, meal or day shows through `AppMacroLine` with E, K and F in the macro
   colours on the numbers.
 - Words take their weight from the theme; NEVER set a local `FontWeight` for
