@@ -3177,6 +3177,8 @@ Given: a screen reader is on.
 | "Balken" and "Liste" in the view choice (M2) | a button with its name, and "ausgewählt" for the chosen one |
 | "Mit Bildern" and "Tabelle"                  | a button with its name, not available (disabled)          |
 | each side of the switch on the meal page (M43) | only its own word, "Gegessen" or "Mit Geplantem", and whether it is selected; never both words (Review 2026-12-20, session decision, user may object) |
+| the name of a meal time in "Balken", with entries (heading, bar, image row) or empty (one line, M54) | the name once, e.g. "Mittagessen" once, not twice; its macros and its numbers ("300 / 730", "+N") stay audible as before |
+Changed 2026-12-22: the row for the meal time name in "Balken". Source: PR review 2026-12-22, follows from M33 and M56.
 The exact spoken words come from the platform; the tests check name, value, button role, selected and enabled states.
 
 #### M34 – The image row is at least 48 dp high
@@ -3202,6 +3204,14 @@ Source: User 2026-12-19 ("mach den soll strich pflicht"); the new default: Sessi
 | "Soll-Strich" on              | on            | "Balken" or "Liste", as chosen |
 | "Soll-Strich" off             | off           | "Liste" only          |
 Not: "Balken" shown while "Soll-Strich" is off.
+And: this holds for the way back in as well. With "Soll-Strich" off, a hidden "Essensliste" that I add again through "Kachel hinzufügen", or lay on the stack of another tile, shows "Liste", at once and after a restart of the app.
+| Order of steps                                              | "Essensliste" when it comes back                |
+| ----------------------------------------------------------- | ----------------------------------------------- |
+| hide "Essensliste", then "Soll-Strich" off, then add it again | "Liste", at once and after a restart          |
+| "Soll-Strich" off, then hide "Essensliste", then add it again | "Liste", at once and after a restart          |
+| "Soll-Strich" off, hidden "Essensliste" laid on the stack of another tile | "Liste", at once and after a restart |
+| "Soll-Strich" on, hide "Essensliste", then add it again      | its default view "Balken" (as before)           |
+Changed 2026-12-22: the way back in is named. Source: PR review 2026-12-22, follows from the "Not" line above.
 Changes features.md ("off by default"), to be updated by docs.
 
 #### M37 – The update turns "Soll-Strich" on once for existing users
