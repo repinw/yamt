@@ -28,7 +28,7 @@ const _rows = [
 Future<void> _pump(
   WidgetTester tester, {
   String? per100Header,
-  String eatenHeader = _eatenHeader,
+  String? eatenHeader = _eatenHeader,
   List<NutritionFactsRow> rows = _rows,
   double textScale = 1,
   bool boldText = false,
@@ -258,4 +258,24 @@ void main() {
     expect(find.text('3 g'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  for (final width in [360.0, 411.0]) {
+    testWidgets('without an eaten header at 200 % on ${width.toInt()} dp the '
+        'rows stand whole, stacked if needed, no number is broken', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        eatenHeader: null,
+        rows: _longRows,
+        textScale: 2,
+        width: width,
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Energie'), findsOneWidget);
+      expect(find.byType(EatLabelTable), findsOneWidget);
+      expect(_expectNumbersWhole(tester), greaterThan(0));
+    });
+  }
 }

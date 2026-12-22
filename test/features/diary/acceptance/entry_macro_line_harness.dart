@@ -392,3 +392,17 @@ class CalorieEntryBundleComponentLike {
     totalFat: fat,
   );
 }
+
+/// The height of the letter E of the first macro line under [row] as painted,
+/// with every scale between its paragraph and the screen counted.
+double paintedMacroLetterHeight(WidgetTester tester, Finder row) {
+  final letter = germanLinesIn(tester, row).first.firstLetter;
+  for (final element
+      in find.descendant(of: row, matching: find.byType(RichText)).evaluate()) {
+    final paragraph = element.renderObject;
+    if (paragraph is! RenderParagraph) continue;
+    if (paragraph.text.toPlainText() != letter.wholeText) continue;
+    return letter.rect.height * paragraph.getTransformTo(null).entry(1, 1);
+  }
+  fail('the paragraph of the macro line was not found');
+}

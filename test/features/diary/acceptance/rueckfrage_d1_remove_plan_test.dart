@@ -5,6 +5,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
+import 'package:yamt/features/diary/domain/diary_dashboard_tiles.dart';
 import 'package:yamt/features/diary/presentation/diary_plan_details_page.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meals_section_keys.dart';
 import 'package:yamt/features/inventory/data/'
@@ -19,6 +20,7 @@ import '../../../helpers/fake_prepared_meal_repository.dart';
 import '../../../helpers/prepared_meal_service_fakes.dart';
 import '../../../helpers/rueckfrage_confirm_dialog_utils.dart';
 import 'acceptance_harness.dart';
+import 'tile_edit_harness.dart' show place, saveLayout;
 
 // Source: D1, RA1-RA3, E33 in lib/features/diary/CRITERIA.md (Rückfrage vor
 // Datenverlust). "Haferflocken" is planned for Frühstück. German texts.
@@ -91,9 +93,17 @@ class _PlanHarness extends DiaryAcceptanceHarness {
   }
 }
 
+/// The food list in "Liste": its rows carry the plan keys these flows tap (a
+/// new install shows "Balken", whose rows open in place).
+Future<void> _showList(DiaryAcceptanceHarness account) => saveLayout(
+  account,
+  tiles: [place(DiaryTileIds.entries, mode: FoodListView.list.id)],
+);
+
 /// Opens the diary on tomorrow, taps the plan and its "Aus Plan entfernen".
 Future<_PlanHarness> _fromDetails(WidgetTester tester) async {
   final account = _PlanHarness()..planOats(daysAhead: 1);
+  await _showList(account);
   await account.pumpDiary(tester);
   await nextDay(tester);
   await tester.tap(find.byKey(DiaryMealsSectionKeys.plannedEntryTile(_planId)));
@@ -110,6 +120,7 @@ Future<_PlanHarness> _fromDetails(WidgetTester tester) async {
 /// snack bar.
 Future<_PlanHarness> _fromErrorSnackBar(WidgetTester tester) async {
   final account = _PlanHarness()..planOats(daysAhead: 0);
+  await _showList(account);
   await account.pumpDiary(tester);
   await tester.tap(find.byKey(DiaryMealsSectionKeys.planAcceptButton(_planId)));
   await settle(tester);
