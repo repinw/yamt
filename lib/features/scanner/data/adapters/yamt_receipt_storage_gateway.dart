@@ -123,7 +123,7 @@ class YamtReceiptStorageGateway implements ReceiptStorageGateway {
     final isNew = product?.requiresPersistence ?? false;
     final isTyped = product?.source == CandidateSource.created;
     return FoodSharing.forNewItem(
-      staysPrivate: product?.source == CandidateSource.aiEstimate,
+      staysPrivate: product?.staysPrivate ?? false,
       requiresGlobalPersistence: isNew,
       picksCatalogProduct: !isNew && !isTyped,
       picksExternalProduct: isNew && !isTyped,
@@ -189,10 +189,12 @@ class YamtReceiptStorageGateway implements ReceiptStorageGateway {
     final product = line.matchedProduct;
     // A line pre-filled from the cook's own exact alias and not picked
     // again is no new evidence: counting it would let one choice
-    // reinforce itself.
+    // reinforce itself. An alias is read by all users, and nothing of a
+    // plain food reaches them (#967).
     if (storeName == null ||
         storeName.isEmpty ||
         product == null ||
+        product.source == CandidateSource.plainFood ||
         line.isPrefilled) {
       return null;
     }

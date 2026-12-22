@@ -1,7 +1,7 @@
+import 'package:yamt/core/domain/item_icon.dart';
 import 'package:yamt/core/utils/product_image_url.dart';
 import 'package:yamt/features/inventory/domain/food_sharing.dart';
 import 'package:yamt/features/inventory/domain/global_food_item.dart';
-import 'package:yamt/features/inventory/domain/inventory_amount_unit_aliases.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/scanner/domain/models/product_candidate.dart';
 import 'package:yamt/features/scanner/domain/models/receipt_line_item.dart';
@@ -21,11 +21,14 @@ InventoryItem buildReceiptInventoryItem(
 ) {
   final product = item.matchedProduct;
   final amount = _resolveInventoryAmount(item, product);
+  // A plain food has its own rule for a line without a weight (GF17).
+  final size = product?.sizeFor(amount.weight);
+  final weight = size?.packageSize ?? amount.weight;
   final unitPrice =
       item.unitPrice ??
       (item.quantity > 0 ? (item.totalPrice / item.quantity) : item.totalPrice);
 
-  return InventoryItem.create(
+  final inventoryItem = InventoryItem.create(
     id: id,
     name: item.displayName,
     storeName: receipt.storeName ?? '',
@@ -36,15 +39,15 @@ InventoryItem buildReceiptInventoryItem(
     initialQuantity: amount.quantity,
     unitPrice: unitPrice,
     currencyCode: receipt.currency,
-    weight: amount.weight,
+    weight: weight,
     barcode: product?.barcode,
     brand: product?.brand,
     category: product?.category,
     imageUrl: product?.imageUrl,
     nutrition: product?.nutrition,
     servingSize: product?.servingSize,
-    servingQuantity: product?.servingQuantity,
-    servingQuantityUnit: product?.servingQuantityUnit,
+    servingQuantity: size?.servingQuantity,
+    servingQuantityUnit: size?.servingQuantityUnit,
     ocrName: item.rawName,
     receiptId: receipt.id,
     receiptDate: receipt.dateTime,
@@ -52,7 +55,16 @@ InventoryItem buildReceiptInventoryItem(
     globalFoodItemId: sharing.catalogProduct || sharing.catalogIdAtOnce
         ? product?.id
         : null,
-  ).withDerivedAmount(weight: amount.weight, quantity: amount.quantity);
+  ).withDerivedAmount(weight: weight, quantity: amount.quantity);
+  return inventoryItem.copyWith(
+    productSnapshot: inventoryItem.productSnapshot.copyWith(
+      genericFood: product?.genericFood,
+      icon: switch (product?.iconName) {
+        final name? => ItemIcon.given(name),
+        null => null,
+      },
+    ),
+  );
 }
 
 /// Builds the catalog product, and the product of the alias, that the cook's
@@ -103,10 +115,8 @@ String? _packageSize(ReceiptLineItem item, ProductCandidate? product) {
   ReceiptLineItem item,
   ProductCandidate? product,
 ) {
-  final unit = item.unit?.trim();
-  final conversion = resolveInventoryAmountUnitAlias(unit);
-  if (conversion != null && conversion.base != InventoryAmountUnit.piece) {
-    return (quantity: 1, weight: '${item.quantity}$unit');
+  if (item.soldWeight case final weight?) {
+    return (quantity: 1, weight: weight);
   }
 
   return (

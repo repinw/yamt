@@ -72,29 +72,35 @@ class YamtReceiptManualProductPicker implements ReceiptManualProductPicker {
   ///
   /// The candidate keeps what the save needs to share the product like a new
   /// Vorrat item: its id, whether the catalog must get it, and whether the
-  /// cook typed it or took an AI estimate.
+  /// cook typed it, took an AI estimate, or picked a plain food. A plain food
+  /// keeps what makes it one, and nothing of the amount of the pick (GF17).
   static ProductCandidate mapResultToCandidate(
     InventoryReceiptManualProductResult result,
   ) {
     final item = result.item;
+    final food = item.genericFood;
+    final isPlain = food != null;
     return ProductCandidate(
       id: _productId(result),
       name: item.name,
       brand: item.brand,
       barcode: item.barcode,
       imageUrl: item.imageUrl,
-      packageSize: item.weight,
+      packageSize: isPlain ? null : item.weight,
       source: _sourceOf(result),
       requiresPersistence: result.requiresGlobalPersistence,
       nutrition: item.nutrition,
       // Carries "Gramm pro Stück" of a product counted in pieces.
       servingSize: item.servingSize,
-      servingQuantity: item.servingQuantity,
-      servingQuantityUnit: item.servingQuantityUnit,
+      servingQuantity: isPlain ? null : item.servingQuantity,
+      servingQuantityUnit: isPlain ? null : item.servingQuantityUnit,
+      genericFood: food,
+      iconName: isPlain ? item.icon?.name : null,
     );
   }
 
   static CandidateSource _sourceOf(InventoryReceiptManualProductResult result) {
+    if (result.item.genericFood != null) return CandidateSource.plainFood;
     if (result.item.staysPrivate) return CandidateSource.aiEstimate;
     if (result.selectedProduct == null &&
         result.selectedGlobalFoodItemId == null) {

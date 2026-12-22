@@ -1,4 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:yamt/features/inventory/domain/inventory_amount_parser.dart';
+import 'package:yamt/features/inventory/domain/inventory_amount_unit_aliases.dart';
 import 'package:yamt/features/scanner/domain/models/product_candidate.dart';
 
 part 'receipt_line_item.freezed.dart';
@@ -126,6 +128,16 @@ abstract class ReceiptLineItem with _$ReceiptLineItem {
       return totalPrice.abs();
     }
     return discount;
+  }
+
+  /// The amount of a line sold by weight or volume, such as "0.754kg"; null
+  /// for every other line.
+  String? get soldWeight {
+    final trimmed = unit?.trim();
+    final conversion = resolveInventoryAmountUnitAlias(trimmed);
+    return conversion == null || conversion.base == InventoryAmountUnit.piece
+        ? null
+        : '$quantity$trimmed';
   }
 
   /// Display name in the UI: matched product, readable name, or raw text.
