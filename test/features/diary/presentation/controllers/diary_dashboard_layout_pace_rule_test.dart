@@ -257,4 +257,106 @@ void main() {
     expect(_entriesMode(container), DiaryTileModes.list);
     expect(repository.saves, 0, reason: 'no save is tried without a user');
   });
+
+  // M36: a hidden "Essensliste" that comes back never shows "Balken" while
+  // the marker is off, whichever way it comes back.
+  ProviderContainer watched(MemoryAppPreferences preferences) {
+    final container = _container(preferences);
+    final subscription = container.listen(
+      diaryDashboardLayoutControllerProvider,
+      (_, _) {},
+    );
+    addTearDown(subscription.close);
+    return container;
+  }
+
+  test('M36: marker off, "Essensliste" hidden and shown again: "Liste" in '
+      'the state and in the saved layout', () async {
+    final preferences = _preferences(markerOn: false);
+    final container = watched(preferences);
+
+    await _layout(container).hide(DiaryTileIds.entries);
+    await _layout(container).show(DiaryTileIds.entries);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(_entriesMode(container), DiaryTileModes.list);
+    expect(_savedEntriesMode(preferences), DiaryTileModes.list);
+  });
+
+  test('M36: "Essensliste" hidden first, then the marker off, then shown: '
+      '"Liste" in the state and in the saved layout', () async {
+    final preferences = _preferences(markerOn: true);
+    final container = watched(preferences);
+
+    await _layout(container).hide(DiaryTileIds.entries);
+    await _marker(container).show(visible: false);
+    await Future<void>.delayed(Duration.zero);
+    await _layout(container).show(DiaryTileIds.entries);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(_entriesMode(container), DiaryTileModes.list);
+    expect(_savedEntriesMode(preferences), DiaryTileModes.list);
+  });
+
+  test('M36: marker off, "Essensliste" hidden and laid on the stack of '
+      'another tile: "Liste" in the state and in the saved layout', () async {
+    final preferences = _preferences(markerOn: false);
+    final container = watched(preferences);
+    final host = DiaryDashboardLayout.initial(diaryDashboardTileSpecs).tiles
+        .firstWhere((t) => t.id != DiaryTileIds.entries)
+        .id;
+
+    await _layout(container).hide(DiaryTileIds.entries);
+    await _layout(container).stackOn(host, DiaryTileIds.entries);
+    await Future<void>.delayed(Duration.zero);
+
+    String? stackedMode(DiaryDashboardLayout layout) => layout.tiles
+        .firstWhere((t) => t.id == host)
+        .stackModes[DiaryTileIds.entries];
+    final state = container.read(diaryDashboardLayoutControllerProvider);
+    expect(
+      state.tiles.firstWhere((t) => t.id == host).stack,
+      contains(DiaryTileIds.entries),
+      reason: 'setup: it lies on the stack',
+    );
+    expect(stackedMode(state), DiaryTileModes.list);
+    final saved = DiaryDashboardLayout.fromJson(
+      jsonDecode(preferences.getStringSync(_layoutKey)!)
+          as Map<String, dynamic>,
+    );
+    expect(stackedMode(saved), DiaryTileModes.list);
+  });
+
+  test('M36 guard: marker on, "Essensliste" hidden and shown again: '
+      '"Balken"', () async {
+    final preferences = _preferences(markerOn: true);
+    final container = watched(preferences);
+
+    await _layout(container).hide(DiaryTileIds.entries);
+    await _layout(container).show(DiaryTileIds.entries);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(_entriesMode(container), DiaryTileModes.bars);
+    expect(_savedEntriesMode(preferences), DiaryTileModes.bars);
+  });
+
+  test('M36 guard: marker off, another tile hidden and shown again: its '
+      'default view as before', () async {
+    final container = watched(_preferences(markerOn: false));
+    final other = diaryDashboardTileSpecs.firstWhere(
+      (s) => s.id != DiaryTileIds.entries,
+    );
+
+    await _layout(container).hide(other.id);
+    await _layout(container).show(other.id);
+
+    expect(
+      container
+          .read(diaryDashboardLayoutControllerProvider)
+          .tiles
+          .firstWhere((t) => t.id == other.id)
+          .mode,
+      other.defaultMode,
+    );
+  });
 }

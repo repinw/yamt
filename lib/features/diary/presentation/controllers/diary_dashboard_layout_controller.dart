@@ -35,18 +35,16 @@ class DiaryDashboardLayoutController extends _$DiaryDashboardLayoutController {
 
   @override
   DiaryDashboardLayout build() {
-    final marker = ref.listen(diaryPaceMarkerControllerProvider, (_, on) {
+    ref.listen(diaryPaceMarkerControllerProvider, (_, on) {
       if (!on) {
-        state = state.withMode(DiaryTileIds.entries, DiaryTileModes.list);
+        state = _paceRuled(state);
         unawaited(_saveForcedList());
       } else if (_forcedListUnsaved) {
         unawaited(_saveForcedList());
       }
     });
     final stored = _stored();
-    final layout = marker.read()
-        ? stored
-        : stored.withMode(DiaryTileIds.entries, DiaryTileModes.list);
+    final layout = _paceRuled(stored);
     _forcedListUnsaved = layout != stored;
     if (_forcedListUnsaved) {
       // A save is no change of this provider's state, but it waits until the
@@ -59,6 +57,14 @@ class DiaryDashboardLayoutController extends _$DiaryDashboardLayoutController {
     }
     return layout;
   }
+
+  /// [layout] as the pace rule allows it: while the marker is off, the food
+  /// list is in "Liste", shown or stacked. Every way a layout comes in or a
+  /// tile comes back goes through here.
+  DiaryDashboardLayout _paceRuled(DiaryDashboardLayout layout) =>
+      ref.read(diaryPaceMarkerControllerProvider)
+      ? layout
+      : layout.withMode(DiaryTileIds.entries, DiaryTileModes.list);
 
   Future<void> _saveForcedList() async {
     // Nobody signed in has no layout to save; the next sign-in builds again.
@@ -150,7 +156,9 @@ class DiaryDashboardLayoutController extends _$DiaryDashboardLayoutController {
   Future<bool> stackOn(String host, String id) {
     final spec = diaryDashboardTileSpecs.where((s) => s.id == id).firstOrNull;
     if (spec != null) {
-      state = state.stackOn(host, id, _placement(id)?.mode ?? spec.defaultMode);
+      state = _paceRuled(
+        state.stackOn(host, id, _placement(id)?.mode ?? spec.defaultMode),
+      );
     }
     return save();
   }
@@ -164,7 +172,7 @@ class DiaryDashboardLayoutController extends _$DiaryDashboardLayoutController {
   /// Shows the hidden tile [id] at the end and saves.
   Future<bool> show(String id) {
     final spec = diaryDashboardTileSpecs.where((s) => s.id == id).firstOrNull;
-    if (spec != null) state = state.show(spec);
+    if (spec != null) state = _paceRuled(state.show(spec));
     return save();
   }
 

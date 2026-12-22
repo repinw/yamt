@@ -10,6 +10,10 @@ import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_
 /// whatever the name's length. The name shows whole, never broken inside a
 /// word; [trailing] stands under it, at the left, when both do not fit in one
 /// line.
+///
+/// The name's text is left out of the semantics, because both callers wrap
+/// the heading in a `Semantics` node whose label is the name; the macros and
+/// the numbers of [trailing] stay audible.
 class DiaryMealBarHeading extends StatelessWidget {
   /// Creates the heading of [meal].
   const new({required this.meal, required this.name, this.trailing, super.key});
@@ -43,11 +47,13 @@ class DiaryMealBarHeading extends StatelessWidget {
             Flexible(
               child: KeyedSubtree(
                 key: DiaryMealBarKeys.headingName(meal),
-                child: Text(
-                  name,
-                  style: context
-                      .graphitNameOn(theme.textTheme.titleSmall)
-                      ?.copyWith(color: theme.colorScheme.onSurface),
+                child: ExcludeSemantics(
+                  child: Text(
+                    name,
+                    style: context
+                        .graphitNameOn(theme.textTheme.titleSmall)
+                        ?.copyWith(color: theme.colorScheme.onSurface),
+                  ),
                 ),
               ),
             ),

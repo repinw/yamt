@@ -142,6 +142,52 @@ void main() {
     expect(selectedWord(), 'Gegessen');
     semantics.dispose();
   });
+
+  for (final (empty, key, name, number) in [
+    (false, MealBarKeys.heading('lunch'), 'Mittagessen', '300 / 730'),
+    (true, MealBarKeys.emptyLine('breakfast'), 'Frühstück', '0 / 292'),
+  ]) {
+    testWidgets('M33: ${empty ? 'an empty' : 'a filled'} meal time reads '
+        'its name once, as one button that opens the page, with its '
+        'figures', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final harness = await mealDay(
+        eaten: [
+          food(
+            'e1',
+            'Putenbrust',
+            MealType.lunch,
+            kcal: 300,
+            protein: 50,
+            carbs: 40,
+            fat: 10,
+          ),
+        ],
+        view: FoodListView.bars,
+      );
+      await harness.pumpHome(tester);
+
+      final node = tester.getSemantics(find.byKey(key));
+      final label = node.label.replaceAll('\u00A0', ' ');
+      expect(
+        name.allMatches(label).length,
+        1,
+        reason: 'the label reads "$label"',
+      );
+      expect(
+        node,
+        isSemantics(isButton: true, hasTapAction: true),
+        reason: 'one button with a tap action: "$label"',
+      );
+      expect(label, contains(number), reason: 'the label reads "$label"');
+      if (!empty) {
+        for (final value in ['50', '40', '10']) {
+          expect(label, contains(value), reason: 'the label reads "$label"');
+        }
+      }
+      semantics.dispose();
+    });
+  }
 }
 
 /// [node] and every semantics node below it.
