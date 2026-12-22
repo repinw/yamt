@@ -1428,8 +1428,14 @@ phone test):
 - The columns line up only while the macro line fits the width of the row's
   name column. If it does not fit (large system text, or a planned row with
   its check button and a long amount text on a narrow phone, L9), that row's
-  macro line shrinks on its own and its columns stand elsewhere than in the
-  other rows. The line never overflows.
+  macro line takes the full width of the row under the kcal, and its columns
+  stand elsewhere than in the other rows. The line never overflows.
+- At any system text size above 1.0 (e.g. 200 %), the macro line of any row
+  is never smaller than at 100 %.
+Changed 2026-12-22: before, a macro line that did not fit shrank on its own;
+at 200 % it became smaller than at 100 % (phone finding 37, 2026-12-22). Now
+it keeps at least its 100 % size and may take the full width under the kcal.
+Source: Session decision 2026-12-22, not yet confirmed by the user.
 
 #### L4 – Fine vertical lines separate the columns
 Source: EKF 2026-12-06 ("feine Tabellenlinie zwischen den Spalten"); scope 2026-12-06; mock O1.
@@ -2801,6 +2807,9 @@ Source: User 2026-12-16, phone finding on the prototype (the preview lay see-thr
 Given: the view choice of "Essensliste" is open, the day has entries.
 Then: the tile shown on the darkened page stands on an opaque background; nothing of the darkened page or of the tiles behind it shows through its content.
 Not: texts or images of the dashboard behind it visible through the tile.
+And: with "Balken" chosen, the large tile shows one card (M53), not a card inside a card, with equal room above and below it.
+And: in edit mode the selection frame of "Essensliste" in "Balken" follows the card (M25), without extra air above or below it.
+Changed 2026-12-22, source: phone finding 38 (a card inside a card, about 36 against 60 dp of empty room; the frame enclosed that room in edit mode); Session decision 2026-12-22, not yet confirmed by the user.
 Phone only: whether nothing looks doubled.
 
 #### M5 – A long food list does not run over the buttons in "Ansicht"
@@ -2869,37 +2878,52 @@ Then: the bar shows the kcal above the target as their own part ("drüber"), set
 And (Prototype, seen; the log of 2026-12-16 records the border between the eaten part and the orange "drüber" part on the phone): the "drüber" part is in the orange warning colour, as the eaten number in R6.
 And (Prototype, seen; the log of 2026-12-16 records "3.837 / 821" and "1.208 / 274" in the bar): the bar carries a number of the form eaten / target without "kcal", e.g. "300 / 730".
 And (Prototype, seen 2026-12-16, accepted 2026-12-19): the number always reads eaten / target, also with "Nach Plan" on; planned kcal are never added to it. The macro line still adds them (M8).
-And (Prototype, seen 2026-12-16, accepted 2026-12-19): the planned part carries its own label "+N", N = the planned kcal, inside the planned part. The label is left out when the planned part is too narrow for it, or when the eaten number needs the end of the bar (M11).
+And (Prototype, seen 2026-12-16, accepted 2026-12-19): the planned part carries its own label "+N", N = all planned kcal of the meal time (also those above the target).
+And (User 2026-12-22, finding 31, "Ja, ins Grüne"): "+N" stands wholly in the planned part up to the target, in one colour, beside whatever else stands there (the number, M11). If it does not fit there, it is left out; it never moves into the orange part and never stands over a border.
+Changed 2026-12-22: before, "+N" was also left out when the eaten number needed the end of the bar. Source: User 2026-12-22 ("Ja, ins Grüne").
 And (Prototype, seen 2026-12-16, accepted 2026-12-19): the full bar stands for the larger of eaten + planned and the target.
+And (User 2026-12-22, M-Q6, "ja, mach den teil orange"): when plans count (with "Nach Plan" on, or on a coming planned day), everything above the target is orange, also when it is only planned. The eaten kcal are green up to the target, the planned kcal are in the plan colour up to the target, and the rest of the bar up to eaten + planned is orange.
+And (Proposal 2026-12-22, user may object): the orange kcal form one orange part, whether they are eaten or planned; there is no gap inside it. The gaps of M50 stand only between parts of different colours.
+| Target | Eaten | Planned | Plans count | Green (eaten) | Plan colour | Orange | Full bar stands for | "+N" |
+| ------ | ----- | ------- | ----------- | ------------- | ----------- | ------ | ------------------- | ---- |
+| 780    | 400   | 700     | yes         | 0–400         | 400–780     | 780–1.100 | 1.100            | "+700" in the plan-colour part if it fits there, else left out |
+| 730    | 900   | 200     | yes         | 0–730         | none        | 730–1.100 | 1.100            | left out (no plan-colour part) |
+| 730    | 500   | 230     | yes         | 0–500         | 500–730     | none   | 730                 | "+230" in the plan-colour part if it fits |
+| 730    | 300   | 700     | no ("Nach Plan" off) | 0–300 | none       | none   | 730                 | none |
+| 730    | 900   | 200     | no ("Nach Plan" off) | 0–730 | none       | 730–900 | 900                | none |
+| none (pause day, share 0 %) | 400 | 700 | yes | as M40   |             |        |                     |      |
+Changed 2026-12-22: M-Q6 answered; before, a planned part above the target kept the plan colour. Source: User 2026-12-22 ("ja, mach den teil orange", asked at 400 eaten + 700 planned, target 780).
 And (Prototype, seen 2026-12-16, accepted 2026-12-19): on a day where "Nach Plan" is not shown because the plans are the day itself (B12, a coming planned day), the bar counts the plans as with "Nach Plan" on: planned part visible, with "+N".
 | Target | Eaten | Planned | "Nach Plan"            | Number in the bar | Planned part              | Full bar stands for |
 | ------ | ----- | ------- | ---------------------- | ----------------- | ------------------------- | ------------------- |
 | 730    | 300   | 200     | on                     | "300 / 730"       | shows, "+200" inside      | 730                 |
 | 730    | 300   | 200     | off                    | "300 / 730"       | none                      | 730                 |
-| 730    | 600   | 400     | on                     | "600 / 730"       | shows, "+400" if it fits  | 1.000               |
+| 730    | 600   | 400     | on                     | "600 / 730"       | shows up to 730 (130 kcal), the 270 kcal above in orange; "+400" in the plan-colour part if it fits there | 1.000 |
 | 730    | 300   | 10      | on                     | "300 / 730"       | shows, no "+10" (too narrow) | 730              |
 | 730    | 0     | 500     | not shown (coming planned day) | "0 / 730" | shows, "+500" inside      | 730                 |
 Changed 2026-12-19: M-Q4 closed by the prototype the user accepted.
 
 #### M11 – The number in the bar never stands over a border between two colours
-Source: User 2026-12-19 ("lass wie es ist", on the proposal to keep the number always on the left); the rule: Prototype, seen.
+Source: User 2026-12-22, finding 31 ("Ja, ins Grüne", asked whether "400 / 780" should stand in the green part when it fits there), for a bar with a planned part; the same rule for a bar without a planned part: Session decision 2026-12-22, not yet confirmed by the user (one rule, so the number does not jump when something gets planned); no border through the number: Prototype, seen, and User 2026-12-19 ("lass wie es ist").
 Holds for a meal time with a kcal target; without a target the number stands as in M40.
 Changed 2026-12-19: M-Q5 answered (M40).
+Changed 2026-12-22: the 45 % rule is gone. The number stands in the eaten (green) part whenever it fits there. This replaces "lass wie es ist" of 2026-12-19 for the cases where the eaten part is under 45 % of the bar but the number fits in it. Source: User 2026-12-22 ("Ja, ins Grüne"); for bars without plans Session decision 2026-12-22, not yet confirmed by the user.
 Given: view "Balken"; a meal time with its bar and its number.
-Then: the number stands wholly inside one part of the bar or wholly on its empty part; no border between two colours of the bar runs through it.
-| Meal time                                                | The number stands …                       |
-| -------------------------------------------------------- | ----------------------------------------- |
-| not over, bar filled 45 % or more                        | inside the filled part                    |
-| not over, bar filled less than 45 %                      | right of the filled part, on the empty part |
-| not over, 0 kcal                                         | on the empty bar                          |
-| over, the number fits in the eaten part up to the target | wholly in that part                       |
-| over, it does not fit there but in the "drüber" part     | wholly in the "drüber" part               |
-| over, it fits in neither                                 | right-aligned in the bar                  |
-Examples, target 730 kcal: 365 eaten (50 %) → inside the filled part; 292 eaten (40 %) → right of it; 730 eaten (100 %) → inside the filled part.
-Example, over: target 821 kcal, 3.837 eaten, bar 330 dp wide → "3.837 / 821" stands wholly in the "drüber" part.
-With a planned part in the bar the number still crosses no border (eaten, planned, "drüber"). For the 45 % rule only the eaten part counts as filled, measured on the bar's scale (M10). Source: Prototype, seen 2026-12-16, accepted 2026-12-19.
-Example: target 730, 292 eaten, 300 planned, "Nach Plan" on → eaten fills 40 %, so "292 / 730" stands right of the eaten part; it does not stand over the border to the planned part, and "+300" is left out when the number needs that room.
-Changed 2026-12-19: M-Q4 closed.
+Then: the number stands wholly inside one part of the bar or wholly on its empty part; no border between two colours of the bar ever runs through it.
+And: it stands wholly in the eaten (green) part, up to the target, whenever it fits there with its usual side padding, whatever share of the bar that part fills.
+And: only when it does not fit there, it stands right of the eaten part, wholly inside the next part that has room for it (the empty part, the planned part or the orange part, in this order from left to right as they stand in the bar). If no part has room, it stands right-aligned in the bar.
+| Meal time                                                    | The number stands …                          |
+| ------------------------------------------------------------ | -------------------------------------------- |
+| the number fits in the eaten part                            | wholly in the eaten part                     |
+| it does not fit there; the next part with room is the empty part | right of the eaten part, on the empty part |
+| it does not fit there; the next part with room is the planned part | wholly in the planned part             |
+| it does not fit there; the next part with room is the orange part | wholly in the orange part               |
+| 0 kcal eaten                                                 | on the empty bar or, with plans, in the first part that has room |
+| it fits in no part                                           | right-aligned in the bar                     |
+Examples, target 730 kcal, no plans, bar 316 dp wide: 292 eaten (40 %) → "292 / 730" wholly in the eaten part (before: right of it); 365 eaten → in the eaten part; 730 eaten → in the eaten part; 15 eaten → the eaten part is too narrow, so "15 / 730" stands right of it on the empty part.
+Example, with plans: target 780, 400 eaten, 700 planned, "Nach Plan" on, bar 316 dp wide → "400 / 780" stands in the green part, and "+700" in the planned part up to the target (M10).
+Example, with plans and a narrow eaten part: target 730, 15 eaten, 300 planned, "Nach Plan" on → "15 / 730" does not fit in the eaten part, so it stands wholly in the planned part; "+300" stands there too only if both fit side by side, else "+300" is left out (M10).
+Example, over: target 821 kcal, 3.837 eaten, bar 330 dp wide → "3.837 / 821" does not fit in the eaten part up to the target, so it stands wholly in the orange "drüber" part.
 
 #### M12 – The image row: as many images as fit, "+N" for the rest
 Source: User 2026-12-16 ("lass die bilder ruhig bis ganz nach rechts wandern").
@@ -3119,9 +3143,11 @@ And: with the switch on "Mit Geplantem" (M22) the planned entries count by the s
 Not: a sum shown as exact when one entry lacks the value.
 
 #### M32 – Large text: the bar's number and "+N" stay readable
-Given: view "Balken"; system text size at the largest the app allows; a meal time "1.208 / 274" with a planned part "+200".
+Given: view "Balken"; system text size at the largest the app allows; a meal time "1.208 / 274" over its target, and a meal time "300 / 730" with a planned part "+200" ("Nach Plan" on).
 Then: the number in the bar and "+N" show in full, not cut off and not running out of the bar; the bar grows in height or the text shrinks to fit (builder's choice).
-And: M11 still holds: the number crosses no border; "+N" is left out rather than cut (M10).
+And: M11 still holds: the number crosses no border and stands in the eaten part when it fits there, else in the next part with room; "+N" stands only in the planned part up to the target and is left out rather than cut or moved (M10).
+Changed 2026-12-22: the example "1.208 / 274" with "+200" no longer fits M10 (eaten above the target leaves no plan-colour part, so "+200" is left out); a second meal time with a visible "+200" was added, and the 45 % rule is gone (M11). Source: User 2026-12-22 ("Ja, ins Grüne"; "ja, mach den teil orange").
+And: at 200 % the name of a meal time in the card of "Balken" never breaks inside a word. When the name and its macro line do not fit side by side, the macro line goes to its own line under the name. Changed 2026-12-22, source: phone finding 34 (at 200 % "Mittagessen" broke after "Mittagesse"; the macros took the room); Session decision 2026-12-22, not yet confirmed by the user.
 And (Review 2026-12-20, session decision, user may object): on the meal page at the same text size, the kcal line of M41 (big number, "/ target kcal", "+N geplant") and the switch of M43 show without overflow or cut text. The line may wrap, or "+N geplant" may move to its own line. The switch labels follow M62 (both fully visible, nothing cut, no "…"). The switch stays at least 48 dp high.
 Changed 2026-12-22: before, a switch label could shorten with "…". Source: F23; Session decision 2026-12-22, not yet confirmed by the user.
 Phone only: whether it still reads well.
@@ -3284,6 +3310,9 @@ Given: view "Balken".
 | 5 of 730 eaten                | the eaten part is still seen as a small pill (a minimum width), not a hairline |
 | 300 eaten, 200 planned, "Nach Plan" on | eaten and planned parts stand apart by a thin gap through which the background behind the bar (the card, M53) shows |
 | 900 of 730 eaten              | eaten and "drüber" parts stand apart by a thin gap                         |
+| 400 eaten, 700 planned, target 780, "Nach Plan" on | green up to 400, plan colour up to 780, orange up to 1.100 (M10); a thin gap between green and plan colour and between plan colour and orange |
+| 900 eaten, 200 planned, target 730, "Nach Plan" on | green up to 730, then one orange part up to 1.100 for the eaten and planned kcal above the target (M10); a thin gap only between green and orange |
+Changed 2026-12-22: the two rows with planned kcal above the target. Source: User 2026-12-22 ("ja, mach den teil orange"); one orange part without an inner gap: Proposal 2026-12-22, user may object.
 M11 still holds: the number never stands over a gap or border.
 And (Review 2026-12-20, session decision, user may object): the minimum width of a tiny eaten part does not push the other parts. The planned and "drüber" parts still end where their kcal end, and no part runs past the end of the bar. Example: target 730, 5 eaten, 725 planned, "Nach Plan" on → the planned part ends at the bar's end.
 Phone only, in part: the size of the round end and the gap.
@@ -3320,7 +3349,10 @@ Changes M6 (the empty meal time) and M-Q3.
 Given: view "Balken"; "Frühstück" with no eaten and no planned entry, target 677 kcal.
 Then: "Frühstück" is one line: the name, the arrow pointing right, and on the right "0 / 677".
 Not: a bar, an image row or a down arrow.
-And: the line is at least 48 dp high.
+And: at normal text size the line is exactly 48 dp high between its two dividers; it grows only with larger text.
+And: the name, the arrow and "0 / 677" stand vertically centred in that line.
+And: as the first or last line of the card, it keeps the card's own padding outside the 48 dp.
+Changed 2026-12-22: before, the line was "at least 48 dp" with no rule for where the name stands in it. Source: phone finding 27 (about 33 against 19 dp from the divider to the middle of the name, an empty line looked airy); Session decision 2026-12-22 after finding 27, not yet confirmed by the user.
 When: I tap anywhere on the line.
 Then: the meal page of "Frühstück" opens (M20).
 | Meal time                                  | Shows                                        |
@@ -3366,6 +3398,9 @@ Phone only, in part: whether the opened meal time reads calm.
 Source: Mock E; Session decision 2026-12-22, not yet confirmed by the user.
 Given: view "Balken", "Mittagessen" opened, with the planned entry "Speisequark Magerstufe".
 Then: its row has no dashed frame; it stays pale, with its check button, under "Geplant" (M56).
+And: the room from "Geplant" to its first row equals the room from "Gegessen" to its first row, and the room between two planned rows equals the room between two eaten rows. No room is kept for a dashed frame.
+And: only where the 48 dp tap area of a check button needs it, the planned rows stand further apart, and then only so far that the 48 dp tap areas of two neighbouring check buttons do not overlap and none reaches into the line "Geplant". That is the smallest allowed gap; any room beyond it is a fail.
+Changed 2026-12-22, source: phone finding 33 (about 34 against 20 dp under the words, 24 against 4 dp between the rows' images); Session decision 2026-12-22, not yet confirmed by the user.
 And: the dashed frame of planned images in the image row stays (M13, M48).
 And: in the view "Liste" and on the meal page the planned rows keep their look (L16, L17).
 
@@ -3401,9 +3436,13 @@ Source: F12, F23; Session decision 2026-12-22, not yet confirmed by the user.
 Sharpens M32 and M43.
 Given: the meal page with planned entries.
 Then: in each half its whole content stands centred: in the chosen half the check mark plus the label, in the other half the label alone. This holds whichever half is chosen.
-Not: empty room kept in a half for a check mark that is not there.
+And: in the chosen half the check mark stands to the left of the label, on the same line; both labels stand on the same line height, at normal text size on phones 360 dp and 384 dp wide.
+And: for that the switch may take the full width of the content (this overrides "right-aligned" in M43 where needed).
+Not: empty room kept in a half for a check mark that is not there; the check mark above the label.
 Given: text size 200 % on a phone 360 dp wide.
-Then: both labels are fully visible: no letter cut at the top, the bottom or the round ends, no "…"; the switch grows in height if a label needs two lines.
+Then: both labels are fully visible: no letter cut at the top, the bottom or the round ends, no "…"; a label may wrap, and the switch grows in height if it does.
+And: the check mark does not touch the switch's outline, and no letter comes closer than 4 dp to the outline.
+Changed 2026-12-22: the check mark beside the label, the full width, the 4 dp at 200 %. Source: phone findings 30 and 35 (2026-12-22: the check mark stood above "Mit Geplantem" and pushed it about 8 dp lower than "Gegessen"; at 200 % the check mark touched the top edge); Session decision 2026-12-22, not yet confirmed by the user.
 
 #### M63 – The switch and the table show only when they say something
 Source: F13, F15, F25; Session decision 2026-12-22, not yet confirmed by the user.
@@ -3427,6 +3466,7 @@ Source: F6; Session decision 2026-12-22, not yet confirmed by the user.
 Given: a planned row with its check button, in "Liste", opened in "Balken" or on the meal page.
 Then: between the right end of its kcal and of its amount and the check button as it is drawn stand at least 8 dp. The 8 dp are measured to the drawn button, not to its larger, invisible tap area (48 dp).
 And: the E, K and F columns of the planned row stand at the same horizontal positions as those of an eaten row of the same meal time, also in "Liste" and on a phone 360 dp wide (L3).
+And: the same holds in the rows opened in "Balken", which are narrower than in "Liste" because of the card's padding (M53): E, K and F of eaten and planned rows stand at the same x, whether the kcal of the planned row has 1, 2, 3 or 4 digits (e.g. "5 kcal", "60 kcal", "600 kcal", "1.200 kcal"). Changed 2026-12-22, source: phone finding 32 (in "Balken", a planned row with "600 kcal" had K and F 2–3 dp further left); Session decision 2026-12-22, not yet confirmed by the user.
 Changed 2026-12-22: the gap is measured to the drawn button, and the columns stay in line. Source: Session decision 2026-12-22, not yet confirmed by the user (measured on the build: with the gap counted to the tap area, the planned row's macro line shrank and its columns moved by 1 dp).
 Sharpens L16.
 
@@ -3445,12 +3485,17 @@ And: the text stands there with the switch on and with it off.
 
 Open questions for the user (#1015, step 2):
 
-- **M-Q6** (M10, F2): Wenn Gegessenes und Geplantes zusammen über dem Ziel
-  liegen (549 gegessen + 473 geplant, Ziel 788, „Nach Plan“ an): Soll der
-  Teil über dem Ziel orange werden? Asked in chat 2026-12-22, answer
-  pending; M10 stays as it is until then.
+None open.
 
 Answered questions:
+
+- **M-Q6** (M10, F2), answered 2026-12-22 by the user ("ja, mach den teil
+  orange", asked at 400 eaten + 700 planned, target 780): with plans
+  counted, everything above the target is orange, also when only planned;
+  see M10.
+- **Finding 31** (M11), answered 2026-12-22 by the user ("Ja, ins Grüne"):
+  the number stands in the green part whenever it fits there; the 45 %
+  rule is gone; see M11.
 
 - **M-Q2** (M6, M19, R9), answered 2026-12-22 by the user ("ja, lass die
   liste so"): "Liste" keeps leaving out empty meal times (R9).
@@ -3466,4 +3511,5 @@ Answered questions:
   Replaced 2026-12-22 by M54 (one line, no bar; User 2026-12-22, mock E).
 - **M-Q4** (M10, M11), closed 2026-12-19 by the accepted prototype: the
   number stays eaten / target; the planned part has its own "+N"; only the
-  eaten part counts for the 45 % rule.
+  eaten part counts for the 45 % rule. The 45 % rule is gone since
+  2026-12-22 (finding 31, M11).
