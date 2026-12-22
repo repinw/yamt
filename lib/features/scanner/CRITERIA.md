@@ -857,3 +857,32 @@ Then: the barcode field starts empty here too; I scan or type it again if it
 is the same package.
 Must not: the new product is created with, shared under, or recorded for
 4015637019086, the barcode of the product the line had before.
+
+## Gezeichnete Icons im Beleg (#967)
+
+Numbered **I1 ff.**, because B, E and K are taken. Sources: the #967
+comment of 2026-12-22 (user decisions of 2026-12-21 and 2026-12-22, "So
+funktioniert es", step 5 "Beleg"); proposals 2026-12-22, user may object.
+The shared rules are G1–G15 in `lib/core/widgets/CRITERIA.md`; tests use a
+fake server.
+
+### I1 – A candidate without a picture shows a known icon, else the letter
+Source: proposal 2026-12-22, user may object (core widgets E51); core
+widgets G13.
+Given: the review of a receipt; the line "H-MILCH 3,5%" offers the
+candidates "H-Milch 3,5 %" and "Milchreis", both without a picture; the
+Vorrat holds "H-Milch 3,5 %" with the icon `milch`.
+Then: in the line's candidates and in the product picker, "H-Milch 3,5 %"
+shows `milch` and "Milchreis" shows "M", in place of today's box sign.
+And: neither a candidate nor the printed line is sent to the server.
+And: a candidate with a picture keeps it.
+
+### I2 – A saved line asks only with its product's name
+Source: decision 2026-12-22 (names from the Vorrat may go to the server);
+core widgets G3, G15; inventory K99.
+Given: the line "HAEHN.BRUST 400G" is saved as the product "Hähnchenbrust"
+without a picture, and nothing in the household is named so.
+Then: the new Vorrat item is asked with "Hähnchenbrust"; "HAEHN.BRUST 400G"
+never goes out.
+And (proposal 2026-12-22, user may object; core widgets E55): the receipt
+line in the review keeps the status sign it shows today.

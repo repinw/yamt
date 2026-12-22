@@ -1,3 +1,5 @@
+import 'package:yamt/core/domain/item_icon.dart';
+import 'package:yamt/core/domain/known_item_icons.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/domain/calorie_entry_bundle_component.dart';
@@ -16,6 +18,7 @@ class DiaryMealEntry {
     required this.totalFat,
     this.imageUrl,
     this.imageAssetId,
+    this.icon,
     this.consumedAmount,
     this.consumedUnit,
     this.bundleConsumedPortions,
@@ -41,6 +44,9 @@ class DiaryMealEntry {
 
   /// Local image asset id.
   final String? imageAssetId;
+
+  /// The drawn icon the entry stores, shown without an image.
+  final ItemIcon? icon;
 
   /// Total kcal.
   final double totalKcal;
@@ -86,6 +92,45 @@ class DiaryMealEntry {
   /// Whether the entry is portions of a prepared meal.
   bool get isPreparedMeal =>
       combinedFoods == null && (bundleTotalPortions ?? 0) > 0;
+
+  /// This row, with the icon that [known] holds for its name, and for the
+  /// name of each food, where none is stored; the user's own choice for a
+  /// name goes before the stored one.
+  DiaryMealEntry withKnownIcons(KnownItemIcons known) => DiaryMealEntry(
+    id: id,
+    mealType: mealType,
+    name: name,
+    imageUrl: imageUrl,
+    imageAssetId: imageAssetId,
+    icon: _shownIcon(known, name, icon),
+    totalKcal: totalKcal,
+    totalProtein: totalProtein,
+    totalCarbs: totalCarbs,
+    totalFat: totalFat,
+    consumedAmount: consumedAmount,
+    consumedUnit: consumedUnit,
+    bundleConsumedPortions: bundleConsumedPortions,
+    bundleTotalPortions: bundleTotalPortions,
+    combinedFoods: combinedFoods == null
+        ? null
+        : [
+            for (final food in combinedFoods!)
+              food.withIcon(_shownIcon(known, food.name, food.icon)),
+          ],
+    portionAmount: portionAmount,
+    portionLabel: portionLabel,
+    nutritionPending: nutritionPending,
+    nutritionEstimated: nutritionEstimated,
+  );
+
+  static ItemIcon? _shownIcon(
+    KnownItemIcons known,
+    String name,
+    ItemIcon? stored,
+  ) {
+    if (known.choiceFor(name) case final choice?) return ItemIcon.given(choice);
+    return stored?.name == null ? known.ofName(name) ?? stored : stored;
+  }
 }
 
 /// Diary meal section with entries and kcal total.
@@ -106,6 +151,18 @@ class DiaryMealSection {
     plannedEntries: const [],
     countsPlans: false,
     totalKcal: 0,
+  );
+
+  /// This section with the known icons on its rows, see
+  /// [DiaryMealEntry.withKnownIcons].
+  DiaryMealSection withKnownIcons(KnownItemIcons known) => DiaryMealSection(
+    mealType: mealType,
+    entries: [for (final entry in entries) entry.withKnownIcons(known)],
+    plannedEntries: [
+      for (final plan in plannedEntries) plan.withKnownIcons(known),
+    ],
+    countsPlans: countsPlans,
+    totalKcal: totalKcal,
   );
 
   /// Meal type.

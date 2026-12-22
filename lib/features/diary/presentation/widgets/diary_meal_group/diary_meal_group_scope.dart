@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_routes.dart';
+import 'package:yamt/core/provider/item_icons.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/diary/application/diary_day_dashboard_data.dart';
 import 'package:yamt/features/diary/domain/diary_meal_section.dart';
@@ -23,7 +24,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 /// callback the diary wires to a meal time. The view "Liste", the view
 /// "Balken" and the meal page all build their meal from it, so a tap does the
 /// same in each of them. With [opensPage] a tap on the meal's heading opens
-/// its page.
+/// its page. A row without a stored icon shows that of a same-named item.
 class DiaryMealGroupScope extends ConsumerWidget {
   /// Creates the scope of [section] on [day].
   const new({
@@ -59,7 +60,7 @@ class DiaryMealGroupScope extends ConsumerWidget {
       diaryCalendarControllerProvider.select((state) => state.isFutureDay(day)),
     );
     return DiaryMealGroup(
-      section: section,
+      section: section.withKnownIcons(ref.watch(itemIconsProvider)),
       shortPlanIds:
           ref
               .watch(openPlanDemandProvider)

@@ -4,17 +4,26 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/utils/product_image_url.dart';
 import 'package:yamt/core/widgets/app_cached_network_image.dart';
-import 'package:yamt/core/widgets/app_image_placeholder.dart';
+import 'package:yamt/core/widgets/app_item_picture.dart';
 
-/// An inventory or prepared-meal image, with the calm placeholder as fallback.
+/// An inventory or prepared-meal image, else its drawn icon, else its initial.
 class DiaryInventoryFoodImage extends StatelessWidget {
   /// Creates an inventory food image.
-  const new({required this.name, this.imageUrl, this.imageBytes, super.key});
+  const new({
+    required this.name,
+    this.icon,
+    this.imageUrl,
+    this.imageBytes,
+    super.key,
+  });
 
   static const double _size = 44;
 
-  /// Name whose initial shows when no image is available.
+  /// Name whose initial shows without an image and an icon.
   final String name;
+
+  /// Name of the drawn icon of the food.
+  final String? icon;
 
   /// Optional remote image URL.
   final String? imageUrl;
@@ -24,7 +33,7 @@ class DiaryInventoryFoodImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fallback = AppImagePlaceholder(name: name);
+    final fallback = AppItemPicture(name: name, icon: icon);
     final normalizedImageUrl = normalizeProductImageUrl(imageUrl);
     final pixelRatio = MediaQuery.devicePixelRatioOf(context);
 

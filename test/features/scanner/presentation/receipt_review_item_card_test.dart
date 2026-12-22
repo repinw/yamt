@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
@@ -13,16 +14,18 @@ Future<void> pumpCard(
   VoidCallback? onConfirmSuggestion,
 }) {
   return tester.pumpWidget(
-    MaterialApp(
-      locale: const Locale('de'),
-      localizationsDelegates: appLocalizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: Scaffold(
-        body: ReceiptReviewItemCard(
-          item: item,
-          currencyCode: 'EUR',
-          onTap: () {},
-          onConfirmSuggestion: onConfirmSuggestion,
+    ProviderScope(
+      child: MaterialApp(
+        locale: const Locale('de'),
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: ReceiptReviewItemCard(
+            item: item,
+            currencyCode: 'EUR',
+            onTap: () {},
+            onConfirmSuggestion: onConfirmSuggestion,
+          ),
         ),
       ),
     ),
@@ -49,15 +52,17 @@ void main() {
         );
 
         await tester.pumpWidget(
-          MaterialApp(
-            locale: const Locale('de'),
-            localizationsDelegates: appLocalizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: Scaffold(
-              body: ReceiptReviewItemCard(
-                item: item,
-                currencyCode: 'EUR',
-                onTap: () {},
+          ProviderScope(
+            child: MaterialApp(
+              locale: const Locale('de'),
+              localizationsDelegates: appLocalizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: Scaffold(
+                body: ReceiptReviewItemCard(
+                  item: item,
+                  currencyCode: 'EUR',
+                  onTap: () {},
+                ),
               ),
             ),
           ),
@@ -139,15 +144,17 @@ void main() {
       );
 
       await tester.pumpWidget(
-        MaterialApp(
-          locale: const Locale('de'),
-          localizationsDelegates: appLocalizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: ReceiptReviewItemCard(
-              item: item,
-              currencyCode: 'EUR',
-              onTap: () {},
+        ProviderScope(
+          child: MaterialApp(
+            locale: const Locale('de'),
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: ReceiptReviewItemCard(
+                item: item,
+                currencyCode: 'EUR',
+                onTap: () {},
+              ),
             ),
           ),
         ),
@@ -166,15 +173,17 @@ void main() {
       );
 
       await tester.pumpWidget(
-        MaterialApp(
-          locale: const Locale('de'),
-          localizationsDelegates: appLocalizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: ReceiptReviewItemCard(
-              item: item,
-              currencyCode: 'EUR',
-              onTap: () {},
+        ProviderScope(
+          child: MaterialApp(
+            locale: const Locale('de'),
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: ReceiptReviewItemCard(
+                item: item,
+                currencyCode: 'EUR',
+                onTap: () {},
+              ),
             ),
           ),
         ),
@@ -206,15 +215,17 @@ void main() {
       );
 
       await tester.pumpWidget(
-        MaterialApp(
-          locale: const Locale('de'),
-          localizationsDelegates: appLocalizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: ReceiptReviewItemCard(
-              item: item,
-              currencyCode: 'EUR',
-              onTap: () {},
+        ProviderScope(
+          child: MaterialApp(
+            locale: const Locale('de'),
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: ReceiptReviewItemCard(
+                item: item,
+                currencyCode: 'EUR',
+                onTap: () {},
+              ),
             ),
           ),
         ),
@@ -260,15 +271,17 @@ void main() {
       );
 
       await tester.pumpWidget(
-        MaterialApp(
-          locale: const Locale('de'),
-          localizationsDelegates: appLocalizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: ReceiptReviewItemCard(
-              item: item,
-              currencyCode: 'EUR',
-              onTap: () {},
+        ProviderScope(
+          child: MaterialApp(
+            locale: const Locale('de'),
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: ReceiptReviewItemCard(
+                item: item,
+                currencyCode: 'EUR',
+                onTap: () {},
+              ),
             ),
           ),
         ),

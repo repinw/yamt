@@ -3,18 +3,21 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_meal_view_constants.dart';
+import 'package:yamt/core/data/item_icon_repository.dart';
 import 'package:yamt/core/data/local_image_asset_ref.dart';
 import 'package:yamt/core/data/local_image_store_provider.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/utils/initial_of.dart';
 import 'package:yamt/core/widgets/app_cached_network_image.dart';
+import 'package:yamt/core/widgets/app_item_picture.dart';
 import 'package:yamt/features/diary/domain/diary_meal_section.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_dashed_frame_painter.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_bar_keys.dart';
 
 /// A plan in the image row: a small pale picture inside a dashed frame in the
-/// plan colour, or the first letter of its name in the plan colour when no
-/// picture can be shown (none, stored on another phone, or failed to load).
+/// plan colour. When no photo can be shown (none, stored on another phone, or
+/// failed to load), its drawn icon stands there, else the first letter of its
+/// name in the plan colour.
 class DiaryMealPlanImage extends ConsumerStatefulWidget {
   /// Creates the image of [plan].
   const new({required this.plan, super.key});
@@ -60,7 +63,7 @@ class _DiaryMealPlanImageState extends ConsumerState<DiaryMealPlanImage> {
       return Image.memory(bytes, fit: BoxFit.cover);
     }
     if (imageUrl == null || _failed) {
-      return null;
+      return _drawing();
     }
     return AppCachedNetworkImage(
       imageUrl: imageUrl,
@@ -70,6 +73,22 @@ class _DiaryMealPlanImageState extends ConsumerState<DiaryMealPlanImage> {
         return const SizedBox.shrink();
       },
     );
+  }
+
+  /// The drawn icon once its drawing is there, else null: until then the
+  /// letter stands in the plan colour, never a grey one.
+  Widget? _drawing() {
+    final plan = widget.plan;
+    final icon = plan.icon?.name;
+    if (icon == null) return null;
+    final isThere = ref.watch(
+      itemIconDrawingsProvider.select(
+        (drawings) => drawings.value?.containsKey(icon) ?? false,
+      ),
+    );
+    return isThere
+        ? AppItemPicture(name: plan.name, icon: icon, iconRadius: AppRadius.sm)
+        : null;
   }
 
   @override
