@@ -734,7 +734,7 @@ and feature description docs. This is product-facing; architecture rules stay in
   with "Auf die Liste" and "Nicht jetzt". It asks once until the food is
   restocked, and not when the food is on the shopping list already.
 - Each row shows a tilted, framed picture (photo, ingredient photos of a
-  meal, or the first letter), the name, the amount left and the full amount,
+  meal, or its drawn icon, else the first letter), the name, the amount left and the full amount,
   brand and kcal per 100 g (for a meal its portions or its missing
   ingredients; "Aus Rezept" or "Kombiniert" names where a meal comes from), and a stock bar with one segment per pack, or per portion for
   a meal. Under a quarter left the amount and the bar turn orange with "fast
@@ -1279,16 +1279,29 @@ and feature description docs. This is product-facing; architecture rules stay in
   says what is still needed ("Noch nötig: Name und eine Zutat", "Noch nötig:
   Name", or "Noch nötig: eine Zutat"). The field that adds a line stays in view
   as the list grows. Closing the editor with changes asks first ("Rezept verwerfen?").
-- Every saved recipe and Vorlage gets, from the AI, a symbol for each ingredient
-  and the ingredients each step uses, in the background after saving (typed,
+- Every saved recipe and Vorlage with steps gets, from the AI, the ingredients
+  each step uses, in the background after saving (typed,
   scanned, pasted, from a link, a recipe idea, "Ins Kochbuch", or a Vorlage), and
   once for the recipes from before. It is asked once per recipe, and again after
   an edit only when a line or a step changed, not for the name, the portions, or
   the photo. When the AI does not answer for a recipe that was just saved, the
-  recipe is saved all the same and a message says so; its ingredients show the
-  general symbol and its cooking steps show no ingredient tiles until a later
-  try gets an answer. A symbol this app version does not know shows the general
-  symbol.
+  recipe is saved all the same and a message says so; its cooking steps show no
+  ingredient tiles until a later try gets an answer. A recipe without steps is
+  not sent to the AI.
+- An item without a product picture shows a drawn icon for its food, else the
+  first letter of its name. The app asks a server for the icon of a food name
+  in the background, keeps the answer on the item, and shows it on the shopping
+  list, in the Vorrat, in the diary and in the recipe lines. New drawings reach
+  the app without an update. A recipe line is asked without its numbers.
+- "Icon ändern": a tap on the picture of an item without a photo opens a sheet
+  with all drawn icons, opened at the item's current icon, on the Vorrat page
+  of the item and in the details of a shopping list entry. The header shows
+  the pick at once. Opening the sheet asks the server once per app start for
+  new drawings, without sending a name. "Fertig" saves the pick; closing the sheet keeps the
+  icon, and a failed save keeps the sheet open with a message. The choice
+  holds for every item of that name in the household, also for ones added
+  later, and wins over the server's icon. An item with a photo keeps its
+  photo. A choice on an entry of the private list stays private.
 - Link intake: "Aus Link" reads a recipe page, shows its review, and opens the
   saved recipe. A page the app cannot read, or one without ingredient lines,
   opens the editor with the link as the recipe's source and with the name and
@@ -1415,7 +1428,7 @@ and feature description docs. This is product-facing; architecture rules stay in
   over it, the portions (stepper, "Original für N"), the ingredients sized
   for those portions, and the steps. Each ingredient is its picture, its amount
   in bold, and its text, muted when the recipe ignores it. The picture is the
-  symbol the AI gave the ingredient. Only when the cook chose a Vorrat item for
+  drawn icon of its food. Only when the cook chose a Vorrat item for
   the line in "Vorbereiten" does the row show that item's product photo and
   "Aus deinem Vorrat gewählt"; the app never picks an item itself, and a row
   without such a choice says nothing about the Vorrat ("da", "fehlt"). Amounts
@@ -1514,8 +1527,8 @@ and feature description docs. This is product-facing; architecture rules stay in
   ingredient at a time on a card: the amount very large, the food under it, and
   "Hab ich", "Kaufen", or "Weglassen". After an answer the next ingredient
   takes the card. Under the card, "Alle Zutaten" lists every ingredient with
-  its symbol (the photo of the Vorrat item once the cook chose one for it, never
-  one picked by the app; the symbols do not grow with the text size), a badge (check, cart, or minus) and its state in a word; a tap on
+  its picture (the photo of the Vorrat item once the cook chose one for it, never
+  one picked by the app, else its drawn icon; the pictures do not grow with the text size), a badge (check, cart, or minus) and its state in a word; a tap on
   a row puts that ingredient on the card again. "+" at the top adds an
   ingredient. The portions come from the recipe page. The top of the page says
   "N von M geklärt" with a thin bar. Once every ingredient is settled the card
@@ -1709,7 +1722,7 @@ and feature description docs. This is product-facing; architecture rules stay in
   amounts of this cooking stand on the tiles under it. When other portions are
   cooked than the recipe is written for, a hint above the sentence says the
   amounts in the text are for the recipe's portions.
-  Under the sentence stands one tile per assigned ingredient with its symbol
+  Under the sentence stands one tile per assigned ingredient with its picture
   and, as its title and its strongest text, the amount of this cooking with the
   food's name ("4 EL Öl"). Under the title stand its weight and state small:
   "≈ 80 g" and "wiegen" while the weight is a guess, "statt 2 EL" when the cook

@@ -181,7 +181,10 @@ Other features may consume these public Inventory entry points:
   `cookbook_new` writes it.
 - Drawn icons (#967) for items without a picture: `inventoryItemIcon`
   (domain) names the icon an item shows: the user's own choice for its name,
-  else the stored one, else that of a same-named item. `InventoryItemIconsController` gives the items without a
+  else the stored one, else that of a same-named item. `mayAskInventoryItemIcon` (domain) decides
+  whose name goes to the server: never that of an AI-estimated food, and an
+  item called like its printed receipt line only as a known product.
+  `InventoryItemIconsController` gives the items without a
   picture their icon while the Vorrat page or the item writer watches it and
   stores it through `InventoryItemChanges.storeIcons`, which changes only the
   icon of those items in a transaction, with no history event, no undo step,
@@ -189,9 +192,10 @@ Other features may consume these public Inventory entry points:
   Vorrat that have no icon yet and stores it on them with `updateEntryIcon`
   of the calorie log. The picture of an item without a photo opens "Icon
   ändern" (`AppItemIconButton` from `lib/core/widgets`) on the item's page,
-  also when it is used up. `updateStored`, `updateStoredItem`, and
-  `InventoryItemStoredUpdateStore` stay when the temporary migration goes in
-  3.14.0: the icons are stored with them.
+  also when it is used up. Only `updateStoredEach` and its interface,
+  `InventoryItemStoredUpdateStore`, stay when the temporary migration goes in
+  3.14.0: the icons are stored with them. `updateStored` and
+  `updateStoredItem` go with the migration.
 - `application/prepared_meal_reminder_plan_service.dart`: keeps a meal's
   plans in step with its rows (reminders while a row is open, the meal's values once
   none is). The meals controller runs it after every change of the rows
