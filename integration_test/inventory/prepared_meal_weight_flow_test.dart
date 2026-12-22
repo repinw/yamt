@@ -182,8 +182,17 @@ String? _energyPer100(WidgetTester tester) =>
     tester.widget<EatLabelTable>(find.byKey(_tableKey)).rows.first.per100;
 
 /// The nutrition table's text [text].
-Finder _inTable(String text) =>
-    find.descendant(of: find.byKey(_tableKey), matching: find.text(text));
+///
+/// The table shows its eaten header with a no-break space after each number,
+/// so the texts are compared with every no-break space read as a space.
+Finder _inTable(String text) => find.descendant(
+  of: find.byKey(_tableKey),
+  matching: find.byWidgetPredicate(
+    (widget) =>
+        widget is Text && widget.data?.replaceAll('\u00A0', ' ') == text,
+    description: 'a text "$text"',
+  ),
+);
 
 Future<void> _pumpUntilFound(WidgetTester tester, Finder finder) async {
   final end = tester.binding.clock.fromNowBy(const Duration(seconds: 8));

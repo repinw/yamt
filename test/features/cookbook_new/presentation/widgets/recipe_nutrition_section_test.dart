@@ -11,6 +11,7 @@ import 'package:yamt/features/inventory/domain/recipe_estimate.dart';
 import 'package:yamt/features/recipes/application/template_ingredient_parser.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
+import '../../../../helpers/look_text_checks.dart';
 import '../../../../support/prepared_meal_test_data.dart';
 
 const _lines = ['200 g Pasta', '100 g Tomaten'];
@@ -94,7 +95,7 @@ void main() {
     await tester.tap(toggle);
     await tester.pump();
     expect(label, findsOneWidget);
-    expect(find.text('1 Portion · geschätzt'), findsOneWidget);
+    expect(paragraphOf('1 Portion · geschätzt'), findsOneWidget);
 
     await tester.tap(toggle);
     await tester.pump();

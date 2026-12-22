@@ -74,25 +74,28 @@ Future<void> openDetailsPage(
   double scale, {
   double width = 360,
   ThemeData? theme,
+  CalorieEntry? entryOverride,
 }) async {
   useScreen(tester, scale, width: width);
   final loggedAt = DateTime(2026, 12, 12, 12);
-  final entry = CalorieEntry.create(
-    id: 'entry-1',
-    userId: 'user-1',
-    name: k57Name,
-    brand: k57Brand,
-    mealType: MealType.lunch,
-    consumedAmount: 200,
-    consumedUnit: ConsumedUnit.grams,
-    per100Kcal: 100,
-    per100Protein: 10,
-    per100Carbs: 5,
-    per100Fat: 1,
-    loggedAt: loggedAt,
-    createdAt: loggedAt,
-    updatedAt: loggedAt,
-  );
+  final entry =
+      entryOverride ??
+      CalorieEntry.create(
+        id: 'entry-1',
+        userId: 'user-1',
+        name: k57Name,
+        brand: k57Brand,
+        mealType: MealType.lunch,
+        consumedAmount: 200,
+        consumedUnit: ConsumedUnit.grams,
+        per100Kcal: 100,
+        per100Protein: 10,
+        per100Carbs: 5,
+        per100Fat: 1,
+        loggedAt: loggedAt,
+        createdAt: loggedAt,
+        updatedAt: loggedAt,
+      );
   final log = FakeCalorieLogRepository(initialEntries: [entry]);
   final settings = FakeCalorieSettingsRepository();
   addTearDown(log.dispose);
