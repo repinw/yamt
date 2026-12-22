@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/domain/item_icon.dart';
 import 'package:yamt/features/inventory/domain/food_sharing.dart';
-import 'package:yamt/features/inventory/domain/generic_food.dart';
 import 'package:yamt/features/inventory/domain/generic_food_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/'

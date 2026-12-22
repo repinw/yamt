@@ -281,6 +281,55 @@ void main() {
           pieceWeight: 120,
         );
       });
+
+      test('GF17: "BANANEN", 1 ×, no weight, Banane picked with 500 g: '
+          '1 Stück of 120 g, not 500 g', () async {
+        final line = _line(
+          'BANANEN',
+          await _picked(
+            serverBanane,
+            name: 'Banane',
+            amount: const GenericFoodMeasure(500),
+          ),
+        );
+
+        final rig = await _save(line, reopened: way.reopened);
+
+        _expectSaved(
+          rig,
+          name: 'Banane',
+          kcal: 79,
+          icon: 'banane',
+          unit: InventoryAmountUnit.piece,
+          amount: 1,
+          pieceWeight: 120,
+        );
+      });
+
+      test('GF17: "APFEL", 2 ×, no weight, Apfel picked with 90 g: '
+          '2 Stück of 125 g ("1 Stück, mittel")', () async {
+        final line = _line(
+          'APFEL',
+          await _picked(
+            serverApfel,
+            name: 'Apfel',
+            amount: const GenericFoodMeasure(90),
+          ),
+          quantity: 2,
+        );
+
+        final rig = await _save(line, reopened: way.reopened);
+
+        _expectSaved(
+          rig,
+          name: 'Apfel',
+          kcal: 58,
+          icon: 'apfel',
+          unit: InventoryAmountUnit.piece,
+          amount: 2,
+          pieceWeight: 125,
+        );
+      });
     });
   }
 
