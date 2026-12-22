@@ -150,6 +150,56 @@ Future<void> tapImageRow(WidgetTester tester, String meal) async {
   await settle(tester);
 }
 
+/// What a tap opens the meal page of [meal] with: the one line of an empty
+/// meal time (M54), else the heading of the meal block (M14).
+Finder mealPageTarget(String meal) {
+  final line = find.byKey(MealBarKeys.emptyLine(meal));
+  return line.evaluate().isNotEmpty
+      ? line
+      : find.byKey(MealBarKeys.heading(meal));
+}
+
+/// Closes the opened meal time [meal] with a tap on the left end of its
+/// first line (the word "Gegessen", or "Geplant" when nothing was eaten), so
+/// that no button on that line is hit (M56).
+Future<void> closeOpened(WidgetTester tester, String meal) async {
+  final eaten = find.byKey(MealBarKeys.openedEaten(meal));
+  final line = eaten.evaluate().isNotEmpty
+      ? eaten
+      : find.byKey(MealBarKeys.openedPlanned(meal));
+  expect(line, findsOneWidget, reason: 'the first line of the open $meal');
+  final rect = tester.getRect(line);
+  await tester.tapAt(Offset(rect.left + 16, rect.center.dy));
+  await settle(tester);
+}
+
+/// The bottom of the opened meal time [meal]: the lower of its last entry
+/// row and its last line "Mahlzeit kopieren" (M56, M49).
+double openedBottom(WidgetTester tester, String meal, List<String> rowIds) {
+  var bottom = tester.getRect(find.byKey(MealBarKeys.heading(meal))).bottom;
+  for (final id in rowIds) {
+    for (final key in [
+      DiaryMealsSectionKeys.entryTile(id),
+      DiaryMealsSectionKeys.plannedEntryTile(id),
+    ]) {
+      final row = find.byKey(key);
+      if (row.evaluate().isNotEmpty) {
+        bottom = bottom > tester.getRect(row.first).bottom
+            ? bottom
+            : tester.getRect(row.first).bottom;
+      }
+    }
+  }
+  final copy = find.byKey(
+    DiaryMealsSectionKeys.mealCopyButton(MealType.values.byName(meal)),
+  );
+  if (copy.evaluate().isNotEmpty) {
+    final copyBottom = tester.getRect(copy.first).bottom;
+    bottom = bottom > copyBottom ? bottom : copyBottom;
+  }
+  return bottom;
+}
+
 /// Turns "Nach Plan" off through its button in the budget card.
 Future<void> turnAfterPlanOff(WidgetTester tester) async {
   await tester.ensureVisible(find.byKey(DiaryBudgetCardKeys.afterPlanChip));

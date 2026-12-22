@@ -1,6 +1,7 @@
 // M12 to M16 of lib/features/diary/CRITERIA.md (#1015 step 2): the image row
-// of a meal block, planned entries in it, the two tap areas, the pale row
-// while open, and the opened rows.
+// of a meal block, planned entries in it, the two tap areas and the opened
+// rows. M15 (the pale image row) is retired (2026-12-22); how the opened
+// meal time looks is M56 in m53_m57_calm_bars_test.dart.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show BottomSheet;
@@ -36,17 +37,6 @@ Finder get _frames => find.byWidgetPredicate((widget) {
 });
 
 int _count(Finder finder) => finder.evaluate().length;
-
-/// The opacity the keyed widget applies to what lies under it.
-double _opacityOf(WidgetTester tester, Key key) {
-  final widget = tester.widget(find.byKey(key));
-  return switch (widget) {
-    Opacity(:final opacity) => opacity,
-    AnimatedOpacity(:final opacity) => opacity,
-    FadeTransition(:final opacity) => opacity.value,
-    _ => throw StateError('$key is no opacity widget: ${widget.runtimeType}'),
-  };
-}
 
 Finder _entryRow(String id) => find.byKey(DiaryMealsSectionKeys.entryTile(id));
 
@@ -162,6 +152,7 @@ void main() {
         find.byKey(DiaryMealsSectionKeys.planAcceptButton('p1')),
       );
       await settle(tester);
+      await closeOpened(tester, 'dinner');
 
       expect(_count(_imagesOf('dinner')), 2);
       expect(_count(_frames), 0);
@@ -194,8 +185,8 @@ void main() {
       });
     }
 
-    testWidgets('M14: a tap on the image row opens the 3 entries in place '
-        'and again hides them; the arrow turns, the other stays', (
+    testWidgets('M14: a tap on the image row opens the 3 entries in place of '
+        'the image row; the line "Gegessen" closes it again (M56)', (
       tester,
     ) async {
       final harness = await mealDay(eaten: lunch, view: FoodListView.bars);
@@ -214,18 +205,28 @@ void main() {
         expect(_entryRow(id), findsOneWidget, reason: 'the entry $id');
       }
       expect(
-        keyedArrowPointsDown(tester, MealBarKeys.rowArrow('lunch')),
+        find.byKey(MealBarKeys.imageRow('lunch')),
+        findsNothing,
+        reason: 'the rows replace the image row',
+      );
+      expect(find.byKey(MealBarKeys.rowArrow('lunch')), findsNothing);
+      expect(find.byKey(MealBarKeys.upArrow('lunch')), findsOneWidget);
+      expect(
+        keyedArrowPointsDown(tester, MealBarKeys.upArrow('lunch')),
         isFalse,
+        reason: 'the arrow of the first line points up',
       );
       expect(arrowPointsRightOf(tester, 'lunch'), isTrue);
 
-      await tapImageRow(tester, 'lunch');
+      await closeOpened(tester, 'lunch');
 
       expect(_entryRow('l1'), findsNothing);
+      expect(find.byKey(MealBarKeys.imageRow('lunch')), findsOneWidget);
       expect(
         keyedArrowPointsDown(tester, MealBarKeys.rowArrow('lunch')),
         isTrue,
       );
+      expect(find.byKey(MealBarKeys.upArrow('lunch')), findsNothing);
     });
 
     testWidgets('M14: several meal times can be open at once', (tester) async {
@@ -274,36 +275,6 @@ void main() {
         );
       });
     }
-  });
-
-  group('M15', () {
-    final lunch = [food('l1', 'Nudeln', MealType.lunch, kcal: 100)];
-
-    testWidgets('M15: open, the images are pale (about 35 %) and the arrow '
-        'is not; closed again, they are fully visible', (tester) async {
-      final harness = await mealDay(eaten: lunch, view: FoodListView.bars);
-      await harness.pumpDiary(tester);
-
-      await tapImageRow(tester, 'lunch');
-
-      final pale = MealBarKeys.paleImages('lunch');
-      expect(_opacityOf(tester, pale), inInclusiveRange(0.25, 0.45));
-      expect(
-        find.descendant(
-          of: find.byKey(pale),
-          matching: find.byKey(MealBarKeys.rowArrow('lunch')),
-        ),
-        findsNothing,
-        reason: 'the arrow stays outside the pale layer',
-      );
-
-      await tapImageRow(tester, 'lunch');
-
-      expect(
-        find.byKey(pale).evaluate().isEmpty || _opacityOf(tester, pale) == 1,
-        isTrue,
-      );
-    });
   });
 
   group('M16', () {
@@ -399,7 +370,7 @@ void main() {
     });
 
     testWidgets('M16: copying the meal time and eating all its plans are '
-        'reachable on the opened meal time', (tester) async {
+        'reachable on the opened meal time, with words (M56)', (tester) async {
       final harness = await mealDay(
         eaten: eaten,
         planned: planned,
@@ -408,11 +379,22 @@ void main() {
       await harness.pumpDiary(tester);
       await tapImageRow(tester, 'dinner');
 
-      for (final key in [
-        DiaryMealsSectionKeys.mealCopyButton(MealType.dinner),
-        DiaryMealsSectionKeys.planAcceptAllButton(MealType.dinner),
+      for (final (key, words) in [
+        (
+          DiaryMealsSectionKeys.mealCopyButton(MealType.dinner),
+          'Mahlzeit kopieren',
+        ),
+        (
+          DiaryMealsSectionKeys.planAcceptAllButton(MealType.dinner),
+          'Alle essen',
+        ),
       ]) {
         expect(find.byKey(key).hitTestable(), findsOneWidget, reason: '$key');
+        expect(
+          find.descendant(of: find.byKey(key), matching: find.text(words)),
+          findsOneWidget,
+          reason: 'the words "$words", not an icon alone',
+        );
       }
     });
   });

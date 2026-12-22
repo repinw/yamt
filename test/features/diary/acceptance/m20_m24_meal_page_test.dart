@@ -347,7 +347,7 @@ void main() {
         final harness = await mealDay(view: FoodListView.bars);
         harness.now = DateTime(2026, 11, 19, 19);
         await harness.pumpHome(tester, signedIn: true);
-        await tester.tap(find.byKey(MealBarKeys.heading(meal)));
+        await tester.tap(mealPageTarget(meal));
         await settle(tester);
         await tester.tap(find.byKey(MealPageKeys.addButton));
         await settle(tester);
@@ -369,7 +369,7 @@ void main() {
       await harness.pumpHome(tester, signedIn: true);
       await tester.tap(find.byKey(DiaryDayNavigatorKeys.previous));
       await settle(tester);
-      await tester.tap(find.byKey(MealBarKeys.heading('breakfast')));
+      await tester.tap(mealPageTarget('breakfast'));
       await settle(tester);
       await tester.tap(find.byKey(MealPageKeys.addButton));
       await settle(tester);

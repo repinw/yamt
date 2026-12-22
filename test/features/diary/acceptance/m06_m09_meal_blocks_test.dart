@@ -1,6 +1,7 @@
 // M6 to M9 of lib/features/diary/CRITERIA.md (#1015 step 2): the meal blocks
 // of the view "Balken": every meal time shows, heading with arrow and macro
-// line, the macro line follows "Nach Plan", and no "+" per meal time.
+// line, the macro line follows "Nach Plan", and no "+" per meal time. How an
+// empty meal time looks (one line) is M54 in m53_m57_calm_bars_test.dart.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show Icons;
@@ -47,64 +48,6 @@ void main() {
 
       expect(blockOrder(tester), _meals);
     });
-
-    testWidgets('M6: an empty meal time shows heading and bar only', (
-      tester,
-    ) async {
-      final harness = await mealDay(
-        eaten: _lunchAndDinner,
-        view: FoodListView.bars,
-      );
-      await harness.pumpDiary(tester);
-
-      final block = find.byKey(MealBarKeys.block('breakfast'));
-      expect(
-        find.descendant(
-          of: block,
-          matching: find.byKey(MealBarKeys.heading('breakfast')),
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(
-          of: block,
-          matching: find.byKey(MealBarKeys.bar('breakfast')),
-        ),
-        findsOneWidget,
-      );
-      expect(find.byKey(MealBarKeys.imageRow('breakfast')), findsNothing);
-      expect(find.byKey(MealBarKeys.rowArrow('breakfast')), findsNothing);
-    });
-
-    for (final part in ['heading', 'bar']) {
-      testWidgets('M6: a tap on the $part of an empty meal time opens its '
-          'meal page', (tester) async {
-        final harness = await mealDay(
-          eaten: _lunchAndDinner,
-          view: FoodListView.bars,
-        );
-        await harness.pumpHome(tester);
-
-        final target = find.byKey(
-          part == 'heading'
-              ? MealBarKeys.heading('breakfast')
-              : MealBarKeys.bar('breakfast'),
-        );
-        await tester.ensureVisible(target);
-        await settle(tester);
-        await tester.tap(target);
-        await settle(tester);
-
-        expect(find.byKey(MealPageKeys.page), findsOneWidget);
-        expect(
-          find.descendant(
-            of: find.byKey(MealPageKeys.title),
-            matching: find.text('Frühstück'),
-          ),
-          findsOneWidget,
-        );
-      });
-    }
   });
 
   group('M7', () {

@@ -33,7 +33,7 @@ void main() {
     });
 
     testWidgets('M34: a tap at the top and at the bottom edge of the row '
-        'opens it, and the row closes again', (tester) async {
+        'opens it, and its first line closes it again', (tester) async {
       final harness = await mealDay(
         eaten: [food('e1', 'Putenbrust', MealType.lunch, kcal: 200)],
         view: FoodListView.bars,
@@ -48,8 +48,8 @@ void main() {
         await tester.tapAt(Offset(row.center.dx, y));
         await settle(tester);
         expect(entry, findsOneWidget, reason: 'a tap at $y opens the row');
-        await tester.tapAt(Offset(row.center.dx, y));
-        await settle(tester);
+        // The image row is gone now; the first line closes it (M56).
+        await closeOpened(tester, 'lunch');
         expect(entry, findsNothing, reason: 'and closes it again');
       }
     });

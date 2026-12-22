@@ -1,7 +1,7 @@
 // M25 to M27 of lib/features/diary/CRITERIA.md (#1015 step 2): the view
-// "Balken" in edit mode (dimmed like the other tiles; outline and frame keep
-// their gap, see also D34 and D38 in their own files), "Zurücksetzen" brings
-// back "Balken", and the hint about open plans stays in the food list.
+// "Balken" in edit mode (dimmed like the other tiles; outline and frame lie on
+// the box of its card, see also D34 and D38 in their own files), "Zurücksetzen"
+// brings back "Balken", and the hint about open plans stays in the food list.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/domain/meal_type.dart';
@@ -105,8 +105,8 @@ void main() {
     });
 
     testWidgets('M25: in edit mode the outline and the frame of '
-        '"Essensliste" in "Balken" keep 8 dp from macro lines, bar numbers, '
-        'images and arrows', (tester) async {
+        '"Essensliste" in "Balken" lie on the box of its card (M53) and '
+        'cover no macro line, bar number, image or arrow', (tester) async {
       final harness = await mealDay(
         eaten: [
           food('l1', 'Nudeln', MealType.lunch, kcal: 500, carbs: 80),
@@ -145,16 +145,27 @@ void main() {
         if (rect != null) parts['image $id'] = rect;
       }
       expect(parts.length, greaterThan(8), reason: 'the setup shows them');
+      final card = tester.getRect(find.byKey(MealBarKeys.card));
+      expect(
+        outline.left,
+        closeTo(card.left, 2),
+        reason: 'the outline $outline lies on the left of the card $card',
+      );
+      expect(
+        outline.right,
+        closeTo(card.right, 2),
+        reason: 'the outline $outline lies on the right of the card $card',
+      );
       for (final MapEntry(key: name, value: rect) in parts.entries) {
         expect(
-          rect.left - inner.left,
-          greaterThanOrEqualTo(8),
-          reason: '$name $rect: 8 dp from the left of the outline $outline',
+          rect.left,
+          greaterThanOrEqualTo(inner.left),
+          reason: '$name $rect is covered by the left of the outline $outline',
         );
         expect(
-          inner.right - rect.right,
-          greaterThanOrEqualTo(8),
-          reason: '$name $rect: 8 dp from the right of the outline $outline',
+          rect.right,
+          lessThanOrEqualTo(inner.right),
+          reason: '$name $rect is covered by the right of the outline $outline',
         );
         expect(frame.contains(rect.topLeft), isTrue);
       }
@@ -178,6 +189,7 @@ void main() {
       await holdTile(tester, DiaryTileIds.budget);
 
       await tapReset(tester);
+      await confirmReset(tester);
 
       expect(inEditMode(), isTrue);
       expect(find.byKey(MealBarKeys.block('lunch')), findsOneWidget);

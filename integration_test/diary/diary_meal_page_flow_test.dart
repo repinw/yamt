@@ -26,6 +26,7 @@ import 'package:yamt/features/diary/presentation/models/diary_budget_card_data.d
     show DiaryBudgetMacroKind;
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_bar_keys.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_page/diary_meal_page_keys.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_meals_section_keys.dart';
 import 'package:yamt/features/health/data/health_connection_service_provider.dart';
 import 'package:yamt/features/health/data/health_weight_service_provider.dart';
 import 'package:yamt/features/health/data/manual_health_weight_repository_provider.dart';
@@ -34,6 +35,8 @@ import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../test/features/calories/support/fake_calories_repositories.dart';
 import '../../test/features/calories/support/fake_planned_entry_repository.dart';
+import '../../test/features/diary/acceptance/acceptance_contract.dart'
+    show MealBarKeys;
 import '../../test/helpers/auth_user_data_key_session.dart';
 import '../../test/helpers/memory_app_preferences.dart';
 
@@ -198,20 +201,55 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the bar of an empty meal time opens its page without entries', (
-    tester,
-  ) async {
+  testWidgets('the one line of an empty meal time opens its page without '
+      'entries (M54)', (tester) async {
     await _pumpDiary(tester);
 
     await _tapVisible(
       tester,
-      find.byKey(DiaryMealBarKeys.bar(MealType.dinner)),
+      find.byKey(MealBarKeys.emptyLine(MealType.dinner.name)),
     );
 
     expect(find.byType(DiaryMealPage), findsOneWidget);
     expect(find.byKey(DiaryMealPageKeys.page), findsOneWidget);
     expect(find.byKey(DiaryMealPageKeys.eatenHeading), findsNothing);
     expect(find.byKey(DiaryMealPageKeys.plannedHeading), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the image row opens the rows in place, the line "Gegessen" '
+      'closes them again (M56)', (tester) async {
+    await _pumpDiary(tester);
+    final imageRow = find.byKey(DiaryMealBarKeys.imageRow(MealType.lunch));
+    expect(imageRow, findsOneWidget);
+
+    await _tapVisible(tester, imageRow);
+
+    expect(imageRow, findsNothing, reason: 'the rows replace the image row');
+    expect(find.byKey(DiaryMealPageKeys.page), findsNothing);
+    final opened = find.byKey(DiaryMealBarKeys.block(MealType.lunch));
+    for (final key in [
+      MealBarKeys.openedEaten(MealType.lunch.name),
+      MealBarKeys.openedPlanned(MealType.lunch.name),
+      DiaryMealsSectionKeys.mealCopyButton(MealType.lunch),
+    ]) {
+      expect(
+        find.descendant(of: opened, matching: find.byKey(key)),
+        findsOneWidget,
+        reason: '$key',
+      );
+    }
+
+    await _tapVisible(
+      tester,
+      find.byKey(MealBarKeys.openedEaten(MealType.lunch.name)),
+    );
+
+    expect(
+      find.byKey(MealBarKeys.openedPlanned(MealType.lunch.name)),
+      findsNothing,
+    );
+    expect(imageRow, findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

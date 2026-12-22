@@ -1,7 +1,8 @@
 // D38 (Look) of lib/features/diary/CRITERIA.md (#1061): in edit mode the
 // content of an edge-to-edge tile keeps a clear gap of at least 8 dp to the
 // inner edge of its outline, left and right; the outline stays on screen;
-// the same when selected and in a stack. A tile with a card keeps its outline.
+// the same when selected and in a stack. A tile with a card keeps its outline
+// on its box; the food list in "Balken" is such a tile since 2026-12-22.
 import 'dart:convert';
 
 import 'package:flutter/rendering.dart';
@@ -156,7 +157,36 @@ void _expectGapAndOnScreen(WidgetTester tester, String id) {
 }
 
 void main() {
-  for (final view in [FoodListView.list, FoodListView.bars]) {
+  // Since 2026-12-22 only the view "Liste" is an edge-to-edge tile; "Balken"
+  // stands in a card and keeps its outline on its box (M53, below).
+  for (final selected in [false, true]) {
+    testWidgets('D38: Essensliste, view "Balken", in edit mode'
+        '${selected ? ', selected' : ''}: the outline lies on the box of its '
+        'card, like a tile with a card (M53)', (tester) async {
+      await _pump(
+        tester,
+        tiles: [
+          place(DiaryTileIds.week),
+          place(DiaryTileIds.entries, mode: FoodListView.bars.id),
+        ],
+        hold: selected ? DiaryTileIds.entries : DiaryTileIds.week,
+      );
+
+      final outline = tester.getRect(_outlineIn(DiaryTileIds.entries).first);
+      final card = tester.getRect(find.byKey(MealBarKeys.card));
+      expect(outline.left, closeTo(card.left, 2), reason: 'left');
+      expect(outline.right, closeTo(card.right, 2), reason: 'right');
+      expect(outline.top, lessThanOrEqualTo(card.top + 0.5));
+      expect(outline.bottom, greaterThanOrEqualTo(card.bottom - 0.5));
+      final screen =
+          Offset.zero &
+          (tester.view.physicalSize / tester.view.devicePixelRatio);
+      expect(screen.contains(outline.topLeft), isTrue);
+      expect(screen.contains(outline.bottomRight), isTrue);
+    });
+  }
+
+  for (final view in [FoodListView.list]) {
     testWidgets('D38: Essensliste, view "${view.label}", in edit mode, not '
         'selected: 8 dp between its content and the outline, left and '
         'right', (tester) async {

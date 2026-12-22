@@ -235,10 +235,13 @@ void main() {
       _expectNoBorderThrough(tester, _lunch);
     });
 
-    testWidgets('M11: 0 kcal: the number stands on the empty bar', (
-      tester,
-    ) async {
-      await _pump(tester, eaten: 0);
+    testWidgets('M11: one entry of 0 kcal (not an empty meal time, M54): the '
+        'number stands on the empty bar', (tester) async {
+      final harness = await mealDay(
+        eaten: [food('e1', 'Wasser', MealType.lunch, kcal: 0)],
+        view: FoodListView.bars,
+      );
+      await harness.pumpDiary(tester);
 
       expect(_part(tester, MealBarKeys.barEaten(_lunch)), isNull);
       expect(_numberText(tester, _lunch), '0 / 730');
