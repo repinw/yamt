@@ -8,6 +8,7 @@ import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
+import 'package:yamt/core/utils/no_break_space.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/auth/data/user_data_key_session.dart';
 import 'package:yamt/features/auth/domain/user_profile.dart';
@@ -288,7 +289,7 @@ void main() {
     await tester.pumpAndSettle();
     final lunchTotal = find.descendant(
       of: find.byKey(DiaryMealsSectionKeys.mealGroup(MealType.lunch)),
-      matching: find.text('1.300 kcal'),
+      matching: find.text(keepTogether('1.300 kcal')),
     );
     await tester.ensureVisible(
       find.byKey(DiaryMealsSectionKeys.mealGroup(MealType.lunch)),
