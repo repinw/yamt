@@ -125,4 +125,33 @@ void main() {
       expect(amount, isNull);
     });
   });
+
+  group('recipePieceDescription', () {
+    test('asks for one piece of the measure: "1 Scheiben Baguette"', () {
+      final line = parseIngredientExactly(
+        const TemplateIngredientParser(),
+        '2 Scheiben Baguette',
+      );
+
+      expect(recipePieceDescription(line!), '1 Scheiben Baguette');
+    });
+
+    test('"3 Zehen Knoblauch" asks for "1 Zehen Knoblauch"', () {
+      final line = parseIngredientExactly(
+        const TemplateIngredientParser(),
+        '3 Zehen Knoblauch',
+      );
+
+      expect(recipePieceDescription(line!), '1 Zehen Knoblauch');
+    });
+
+    test('a line without a measure asks for one of the food', () {
+      final line = parseIngredientExactly(
+        const TemplateIngredientParser(),
+        '1 Knoblauch',
+      );
+
+      expect(recipePieceDescription(line!), '1 Knoblauch');
+    });
+  });
 }

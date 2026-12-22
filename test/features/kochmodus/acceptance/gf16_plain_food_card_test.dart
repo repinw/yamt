@@ -175,6 +175,36 @@ void main() {
     expect(find.textContaining('≈'), findsNothing);
   });
 
+  testWidgets('GF16: the line "240 g Reis, gekocht" reaches the list with '
+      'its comma: the cooked rice, 240 g, 280,8 kcal for 4 portions', (
+    tester,
+  ) async {
+    await _egalIrgendeins(
+      tester,
+      harness,
+      '240 g Reis, gekocht',
+      server: const ServerWord.knows({
+        'Reis, gekocht': serverReisGekocht,
+        'Reis': serverReisRoh,
+      }),
+      onlyLine: true,
+    );
+
+    expect(
+      inCard(find.text('240\u00A0g eingetragen. Wir nehmen alles.')),
+      findsOneWidget,
+    );
+    // 280,8 kcal over the 4 portions: 70 per portion, not the 211 of raw rice.
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Text &&
+            RegExp(r'^Pro Portion · 70 kcal$').hasMatch(widget.data ?? ''),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('GF16: "2 Eier" taken from the list: no "Werte geschätzt"', (
     tester,
   ) async {

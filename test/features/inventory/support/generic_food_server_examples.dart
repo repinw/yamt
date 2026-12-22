@@ -356,7 +356,7 @@ const serverLinsenRot = <String, Object?>{
 };
 
 /// Linsen, getrocknet: 323 kcal, the wrong neighbour of "rote Linsen".
-const serverLinsenBraun = <String, Object?>{
+const serverLinsen = <String, Object?>{
   'id': 'linsen',
   'name': 'Linsen',
   'note': 'getrocknet',

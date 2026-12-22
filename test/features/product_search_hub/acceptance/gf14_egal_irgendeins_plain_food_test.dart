@@ -251,7 +251,7 @@ const List<_Row> _rows = [
   ),
   (
     line: '100 g rote Linsen',
-    server: {'rote Linsen': serverLinsenRot, 'Linsen': serverLinsenBraun},
+    server: {'rote Linsen': serverLinsenRot, 'Linsen': serverLinsen},
     recipeGrams: null,
     food: serverLinsenRot,
     measure: null,
