@@ -14,7 +14,8 @@ part of 'prepared_meals.dart';
 ///
 /// It watches the active household and starts the
 /// old meal snapshots migration with the first list. `PreparedMealsController`
-/// writes; the stream brings what it wrote.
+/// writes; the stream brings what it wrote. It stays loading while the
+/// household key loads.
 
 @ProviderFor(PreparedMeals)
 final preparedMealsProvider = PreparedMealsProvider._();
@@ -25,7 +26,8 @@ final preparedMealsProvider = PreparedMealsProvider._();
 ///
 /// It watches the active household and starts the
 /// old meal snapshots migration with the first list. `PreparedMealsController`
-/// writes; the stream brings what it wrote.
+/// writes; the stream brings what it wrote. It stays loading while the
+/// household key loads.
 final class PreparedMealsProvider
     extends $AsyncNotifierProvider<PreparedMeals, List<PreparedMeal>> {
   /// The one live list of the Vorrat meals of the household. Every reader of
@@ -34,7 +36,8 @@ final class PreparedMealsProvider
   ///
   /// It watches the active household and starts the
   /// old meal snapshots migration with the first list. `PreparedMealsController`
-  /// writes; the stream brings what it wrote.
+  /// writes; the stream brings what it wrote. It stays loading while the
+  /// household key loads.
   PreparedMealsProvider._()
     : super(
         from: null,
@@ -54,7 +57,7 @@ final class PreparedMealsProvider
   PreparedMeals create() => PreparedMeals();
 }
 
-String _$preparedMealsHash() => r'b4b90f72e19b0f2db0d7812343b13c7ffb492c85';
+String _$preparedMealsHash() => r'f7bde03e3691d72a042c790d0864827767719fb2';
 
 /// The one live list of the Vorrat meals of the household. Every reader of
 /// the list, in the Vorrat and in other features, reads this provider; one
@@ -62,7 +65,8 @@ String _$preparedMealsHash() => r'b4b90f72e19b0f2db0d7812343b13c7ffb492c85';
 ///
 /// It watches the active household and starts the
 /// old meal snapshots migration with the first list. `PreparedMealsController`
-/// writes; the stream brings what it wrote.
+/// writes; the stream brings what it wrote. It stays loading while the
+/// household key loads.
 
 abstract class _$PreparedMeals extends $AsyncNotifier<List<PreparedMeal>> {
   FutureOr<List<PreparedMeal>> build();

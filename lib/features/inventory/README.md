@@ -76,11 +76,14 @@ Other features may consume these public Inventory entry points:
   this queue.
 - `application/prepared_meals.dart`: `preparedMealsProvider`, the one live
   list of the Vorrat meals, the same way: every reader reads it, a retry is
-  one `ref.invalidate` of it, and `PreparedMealsController` only writes.
+  one `ref.invalidate` of it, and `PreparedMealsController` only writes. It
+  stays loading while the household key loads, never an empty list meanwhile.
 - `application/inventory_quick_eat_data_providers.dart` for quick-eat
   inventory data (items and meals together) used by integrating features, and
   `livePreparedMealProvider`, the one live source of a Vorrat meal by id: the
-  stored meal, which every meal page reads.
+  stored meal, which every meal page reads. While the list of the same
+  household is read again, a meal it had stays readable; across a household
+  change it is never kept.
 - `application/inventory_eat_service.dart`: eats a Vorrat item into the
   diary. `InventoryEatService.eat({item, request, stock})` reserves the stock
   itself (capped at `stock ?? item`) and saves the entry with it, or returns
