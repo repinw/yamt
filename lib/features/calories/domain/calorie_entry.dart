@@ -1,4 +1,5 @@
 import 'package:json_annotation/json_annotation.dart';
+import 'package:yamt/core/domain/item_icon.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/features/calories/domain/calorie_entry_bundle_component.dart';
 import 'package:yamt/features/calories/domain/calorie_nutrient_details.dart';
@@ -59,6 +60,7 @@ class CalorieEntry {
     this.brand,
     this.imageUrl,
     this.imageAssetId,
+    this.icon,
     this.sourceInventoryItemId,
     this.sourceInventoryAmountToRestore,
     this.bundleSourcePreparedMealId,
@@ -247,6 +249,10 @@ class CalorieEntry {
   /// The image asset id.
   final String? imageAssetId;
 
+  /// The drawn icon of the entry; null when it was never asked.
+  @JsonKey(includeIfNull: false)
+  final ItemIcon? icon;
+
   /// The source inventory item id.
   final String? sourceInventoryItemId;
 
@@ -434,6 +440,7 @@ class CalorieEntry {
     String? brand,
     String? imageUrl,
     Object? imageAssetId = _keepValue,
+    ItemIcon? icon,
     Object? sourceInventoryItemId = _keepValue,
     Object? sourceInventoryAmountToRestore = _keepValue,
     Object? bundleSourcePreparedMealId = _keepValue,
@@ -471,6 +478,7 @@ class CalorieEntry {
       imageAssetId: imageAssetId == _keepValue
           ? this.imageAssetId
           : imageAssetId as String?,
+      icon: icon ?? this.icon,
       sourceInventoryItemId: sourceInventoryItemId == _keepValue
           ? this.sourceInventoryItemId
           : sourceInventoryItemId as String?,

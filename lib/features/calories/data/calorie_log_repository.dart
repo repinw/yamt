@@ -5,6 +5,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/data/firestore_offline_writes.dart';
 import 'package:yamt/core/data/payload_cipher.dart';
+import 'package:yamt/core/domain/known_item_icons.dart';
 import 'package:yamt/core/domain/local_day_window.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/core/provider/firebase_firestore_provider.dart';
@@ -106,52 +107,23 @@ class FirestoreCalorieLogRepository implements CalorieLogRepositoryContract {
       return const <CalorieEntry>[];
     }
 
-    try {
-      final snapshot = await _collection(userId)
+    return await readCalorieEntryQuery(
+      _collection(userId)
           .where('logged_at', isGreaterThanOrEqualTo: startInclusive)
           .where('logged_at', isLessThan: endExclusive)
-          .orderBy('logged_at')
-          .get();
-      return _cache.rememberAll(
-        await decodeCalorieEntrySnapshot(snapshot, cipher: _cipher),
-      );
-    } on Object catch (error, stackTrace) {
-      log(
-        'Failed to read calorie range for user $userId',
-        name: _repositoryLogName,
-        error: error,
-        stackTrace: stackTrace,
-      );
-      rethrow;
-    }
+          .orderBy('logged_at'),
+      userId: userId,
+      cipher: _cipher,
+      cache: _cache,
+    );
   }
 
   @override
   Future<DateTime?> readFirstEntryDate() async {
     final userId = _currentUserId();
-    if (userId == null) {
-      return null;
-    }
-
-    try {
-      final snapshot = await _collection(userId)
-          .orderBy('logged_at')
-          .limit(1)
-          .get();
-      if (snapshot.docs.isEmpty) {
-        return null;
-      }
-      final loggedAt = snapshot.docs.first.data()[calorieEntryLoggedAtField];
-      return (loggedAt as Timestamp).toDate();
-    } on Object catch (error, stackTrace) {
-      log(
-        'Failed to read first calorie entry date for user $userId',
-        name: _repositoryLogName,
-        error: error,
-        stackTrace: stackTrace,
-      );
-      rethrow;
-    }
+    return userId == null
+        ? null
+        : await readFirstCalorieEntryDate(_collection(userId), userId: userId);
   }
 
   @override
@@ -178,6 +150,30 @@ class FirestoreCalorieLogRepository implements CalorieLogRepositoryContract {
       );
       rethrow;
     }
+  }
+
+  @override
+  Future<bool> updateEntryIcon(String entryId, ItemIconToStore icon) async {
+    final userId = _currentUserId();
+    if (userId == null) {
+      throw StateError('Entry icons are not available while signed out.');
+    }
+    final isThere = await updateCalorieEntryIcon(
+      _collection(userId),
+      entryId,
+      icon,
+      cipher: _cipher,
+    );
+    if (!isThere) return false;
+    // Only the icon: the cached copy may hold a change whose write is still
+    // pending. One deleted meanwhile is not cached any more and stays so.
+    final cached = _cache.get(entryId);
+    if (cached != null &&
+        cached.name == icon.name &&
+        replacesIcon(cached.icon, icon.icon)) {
+      _cache.put(cached.copyWith(icon: icon.icon));
+    }
+    return true;
   }
 
   @override

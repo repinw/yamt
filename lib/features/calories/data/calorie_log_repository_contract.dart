@@ -1,3 +1,4 @@
+import 'package:yamt/core/domain/known_item_icons.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 
 /// Defines calorie log repository contract.
@@ -36,6 +37,14 @@ abstract interface class CalorieLogRepositoryContract {
   /// Gets the entry, or `null` when it does not exist or no user is signed
   /// in. A failed read throws.
   Future<CalorieEntry?> getById(String entryId);
+
+  /// Stores the drawn icon [icon] on the entry [entryId] while it is still
+  /// called like that and has no named icon. Saving an icon is no change of
+  /// the user: nothing else changes, also not the time of the last update.
+  /// It reads the entry again on the server, so false means the server does
+  /// not have it (yet). Throws when that fails, as it does offline, and while
+  /// signed out.
+  Future<bool> updateEntryIcon(String entryId, ItemIconToStore icon);
 
   /// Last known copy of an entry that this repository read or wrote, or
   /// `null`. Never reaches the backend, so screens can open without waiting.
