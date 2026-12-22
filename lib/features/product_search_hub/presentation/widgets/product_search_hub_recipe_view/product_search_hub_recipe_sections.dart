@@ -81,6 +81,7 @@ class RecipeCatalogHits extends StatelessWidget {
   const new({
     required this.search,
     required this.isOffline,
+    required this.hasRowsAbove,
     required this.onResultSelected,
     super.key,
   });
@@ -94,6 +95,9 @@ class RecipeCatalogHits extends StatelessWidget {
 
   /// Whether the device is offline.
   final bool isOffline;
+
+  /// Whether Vorrat or plain foods stand above the catalog's.
+  final bool hasRowsAbove;
 
   /// Picks a catalog food.
   final ValueChanged<OffProductSearchResult> onResultSelected;
@@ -118,6 +122,8 @@ class RecipeCatalogHits extends StatelessWidget {
       return const SliverToBoxAdapter(child: LinearProgressIndicator());
     }
     if (results.isEmpty) {
+      // "Nothing found" only when nothing at all was (S52).
+      if (hasRowsAbove && !isOffline) return const SliverToBoxAdapter();
       return SliverToBoxAdapter(
         child: RecipeListNote(
           text: isOffline

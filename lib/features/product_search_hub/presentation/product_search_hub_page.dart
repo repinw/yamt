@@ -118,6 +118,7 @@ class _ProductSearchHubPageState extends ConsumerState<ProductSearchHubPage> {
     return ProductSearchCollectionGuard(
       count: collection.foods.length,
       isDiary: widget.args.isDiary,
+      isSaving: collection.isSaving,
       child: ProductSearchHubSearchView(
         args: widget.args,
         isBusy: _isSaving || collection.isSaving,
@@ -147,9 +148,11 @@ class _ProductSearchHubPageState extends ConsumerState<ProductSearchHubPage> {
       ? ref.read(productSearchCollectionControllerProvider)
       : const ProductSearchCollection();
 
-  // Back never waits for a save: an offline write may not finish. With
-  // something collected it asks first (K31).
+  // Back never waits for the save of a single pick: an offline write may not
+  // finish. With something collected it asks first (K31); while that is
+  // saved, it does nothing (S63).
   void _leave() {
+    if (_collection.isSaving) return;
     if (_collection.isEmpty) {
       popProductSearchHubRoute(context: context, isBlocked: false);
     } else {

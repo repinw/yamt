@@ -16,7 +16,7 @@ void main() {
     'Vorrat': (ways['Vorrat']!, 'Was kommt in den Vorrat?'),
     'Kombinieren': (ways['Kombinieren']!, 'Was kommt dazu?'),
     'Beleg': (beleg('HAFERFL ZART'), 'Was ist HAFERFL ZART?'),
-    'Rezept': (rezept('250 g Haferflocken'), 'Welche Haferflocken hast du?'),
+    'Rezept': (rezept('250 g Haferflocken'), 'Lebensmittel suchen'),
   };
   for (final entry in hints.entries) {
     searchTest('K9: the field names the way in, no title ("${entry.key}")', (

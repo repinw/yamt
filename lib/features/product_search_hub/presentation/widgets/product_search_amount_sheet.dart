@@ -168,7 +168,11 @@ class _AmountFormState extends State<_AmountForm> {
     final value = _parse(text) ?? 0;
     final piece = _piece;
     Navigator.of(context).pop(switch (widget.amount) {
-      CollectedPacks(:final size) => CollectedPacks(value.round(), size: size),
+      CollectedPacks(:final size, :final pieces) => CollectedPacks(
+        value.round(),
+        size: size,
+        pieces: pieces,
+      ),
       _ when _inPieces => CollectedPieces(
         value.round(),
         piece!.weight,
@@ -250,9 +254,8 @@ class _AmountFormState extends State<_AmountForm> {
           ),
         ],
         // Only the sheet of a new food offers amounts; it counts g or ml.
-        if (widget.amount case CollectedMeasure(
-          :final unit,
-        ) when widget.choices.isNotEmpty) ...[
+        if (widget.amount case CollectedMeasure(:final unit)
+            when widget.choices.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.md),
           Row(
             spacing: AppSpacing.xs,

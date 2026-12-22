@@ -53,6 +53,14 @@ String productSearchBarAmountText(
     count,
     productSearchSizeText(l10n, size),
   ),
+  CollectedPacks(:final count, :final pieces?) => l10n.productSearchBarPackage(
+    count,
+    productSearchMeasureText(
+      l10n,
+      pieces.toDouble(),
+      InventoryAmountUnit.piece,
+    ),
+  ),
   CollectedPacks(:final count) => l10n.productSearchListPackages(count),
   CollectedPieces(:final count, :final pieceWeight, :final unit) =>
     l10n.productSearchBarPieces(

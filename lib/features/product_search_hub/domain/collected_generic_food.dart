@@ -113,7 +113,7 @@ CollectedAmount collectedPageAmount(
   InventoryItem item,
   ProductSearchPackageSize? size,
 ) {
-  final packs = CollectedPacks(item.quantity, size: size);
+  final packs = collectedPacksOf(item, item.quantity, size: size);
   if (item.genericFood == null) return packs;
   final unit = item.amountUnit;
   if (unit == null || item.initialAmount <= 0) return packs;

@@ -4,6 +4,7 @@ import 'package:yamt/core/constants/app_product_search_constants.dart';
 import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/theme/graphit_text_styles.dart';
+import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/product_search_hub/domain/collected_amount.dart';
 import 'package:yamt/features/product_search_hub/domain/collected_food.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
@@ -230,12 +231,20 @@ class _Amount extends StatelessWidget {
       return kcal == null ? null : l10n.productSearchKcal('${kcal.round()}');
     }
     return switch (food.amount) {
-      CollectedPacks(:final count, :final size?) =>
-        count == 1
-            ? productSearchSizeText(l10n, size)
-            : l10n.productSearchListPerAmount(
-                productSearchSizeText(l10n, size),
-              ),
+      CollectedPacks(:final count, :final size?) => _perPack(
+        l10n,
+        count,
+        productSearchSizeText(l10n, size),
+      ),
+      CollectedPacks(:final count, :final pieces?) => _perPack(
+        l10n,
+        count,
+        productSearchMeasureText(
+          l10n,
+          pieces.toDouble(),
+          InventoryAmountUnit.piece,
+        ),
+      ),
       CollectedPieces(:final pieceWeight, :final unit) =>
         l10n.productSearchListPerAmount(
           productSearchMeasureText(l10n, pieceWeight, unit),
@@ -243,4 +252,8 @@ class _Amount extends StatelessWidget {
       CollectedPacks() || CollectedMeasure() => null,
     };
   }
+
+  /// [size] of one of [count] packs: "500 g", or "je 500 g" for several.
+  String _perPack(AppLocalizations l10n, int count, String size) =>
+      count == 1 ? size : l10n.productSearchListPerAmount(size);
 }

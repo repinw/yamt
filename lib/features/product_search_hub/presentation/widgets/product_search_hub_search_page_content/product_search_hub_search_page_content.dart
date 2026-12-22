@@ -29,6 +29,8 @@ import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'product_search_hub_top_bar.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'product_search_row_tile.dart';
+import 'package:yamt/features/product_search_hub/presentation/widgets/'
+    'product_search_stock_note.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 const _logName = 'ProductSearchHubSearchPageContent';
@@ -130,6 +132,9 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
     final collection = args.offersPlus
         ? ref.watch(productSearchCollectionControllerProvider)
         : const ProductSearchCollection();
+    final vorratFailed = ref.watch(
+      inventoryItemsProvider.select((v) => v.hasError && !v.hasValue),
+    );
     // The scaffold takes the keyboard's inset away from its body.
     final isKeyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
     final cardRows = search.cardRows;
@@ -174,6 +179,11 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
                 onScanPressed: onScanPressed,
               ),
             ),
+            if (vorratFailed || collection.isStockUnread)
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+                child: ProductSearchStockNote(),
+              ),
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
@@ -202,6 +212,7 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
                 ),
                 child: ProductSearchCollectionBar(
                   foods: collection.foods,
+                  latest: collection.latest!,
                   isDiary: args.isDiary,
                   onOpenList: onOpenList,
                   onSave: collection.canSave ? onSaveCollection : null,

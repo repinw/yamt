@@ -29,6 +29,8 @@ import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'product_search_hub_recipe_view/product_search_hub_stock_sheet.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'product_search_hub_search_bar/product_search_hub_search_bar.dart';
+import 'package:yamt/features/product_search_hub/presentation/widgets/'
+    'product_search_stock_note.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// "Welches Mehl hast du?": the food pick for a recipe line. Scanning the
@@ -124,13 +126,10 @@ class ProductSearchHubRecipeView extends ConsumerWidget {
         ? ref.watch(productSearchHubStockFoodsProvider(query, held)).value ??
               const <InventoryItem>[]
         : const <InventoryItem>[];
-    final hasStock =
-        args.takesFromStock &&
-        (ref
-                .watch(productSearchHubStockFoodsProvider('', held))
-                .value
-                ?.isNotEmpty ??
-            false);
+    final stock = args.takesFromStock
+        ? ref.watch(productSearchHubStockFoodsProvider('', held))
+        : const AsyncData(<InventoryItem>[]);
+    final hasStock = stock.value?.isNotEmpty ?? false;
     return Scaffold(
       backgroundColor: colors.paper,
       bottomNavigationBar: RecipeGuessButton(args: args, onGuessed: onGuessed),
@@ -173,6 +172,8 @@ class ProductSearchHubRecipeView extends ConsumerWidget {
                             onClear: onClear,
                           ),
                           const SizedBox(height: AppSpacing.xs),
+                          if (stock.hasError && !stock.hasValue)
+                            const ProductSearchStockNote(),
                           if (hasStock)
                             RecipeFoodRow(
                               key: stockRowKey,
@@ -206,6 +207,8 @@ class ProductSearchHubRecipeView extends ConsumerWidget {
                       sliver: RecipeCatalogHits(
                         search: search,
                         isOffline: isOffline,
+                        hasRowsAbove:
+                            hits.isNotEmpty || search.cardRows.isNotEmpty,
                         onResultSelected: onResultSelected,
                       ),
                     ),

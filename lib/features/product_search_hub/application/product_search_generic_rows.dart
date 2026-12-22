@@ -13,8 +13,12 @@ const _genericRowLimit = 3;
 
 /// The rows of the plain [foods] of one answer (#967), below the own packs,
 /// in the order of the server. A name takes its addition only when two foods
-/// of the answer share it (S23).
-List<ProductSearchRow> productSearchGenericRows(List<GenericFood> foods) {
+/// of the answer share it (S23). The foods with an id in [without] are left
+/// out.
+List<ProductSearchRow> productSearchGenericRows(
+  List<GenericFood> foods, {
+  Set<String> without = const {},
+}) {
   final named = foods.groupListsBy((food) => food.name);
   String rowName(GenericFood food) {
     final note = food.note;
@@ -24,7 +28,11 @@ List<ProductSearchRow> productSearchGenericRows(List<GenericFood> foods) {
   }
 
   return [
-    for (final (index, food) in foods.take(_genericRowLimit).indexed)
+    for (final (index, food)
+        in foods
+            .whereNot((food) => without.contains(food.id))
+            .take(_genericRowLimit)
+            .indexed)
       ProductSearchRow(
         id: 'generic_${food.id}',
         foodKey: productSearchGenericFoodKey(food.id, rowName(food)),
@@ -51,8 +59,8 @@ typedef ProductSearchShownRows = ({
 });
 
 /// What a search for [query] shows: on top the own packs of [vorrat] and
-/// below them the plain [genericFoods], then the [brandRows] without those
-/// that stand on top already (K17).
+/// below them the plain [genericFoods], then the [brandRows]. What stands on
+/// top already does not come again (K17, S54).
 ProductSearchShownRows productSearchShownRows({
   required List<InventoryItem> vorrat,
   required String query,
@@ -60,8 +68,12 @@ ProductSearchShownRows productSearchShownRows({
   required List<GenericFood> genericFoods,
 }) {
   final ownRows = productSearchOwnRows(vorrat, query);
+  final stockedFoods = {for (final row in ownRows) ?row.genericFood?.id};
   return (
-    cards: [...ownRows, ...productSearchGenericRows(genericFoods)],
+    cards: [
+      ...ownRows,
+      ...productSearchGenericRows(genericFoods, without: stockedFoods),
+    ],
     brands: productSearchWithoutOwnPacks(brandRows, ownRows),
   );
 }
