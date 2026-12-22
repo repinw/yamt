@@ -8,27 +8,29 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/cookbook_new/presentation/cookbook_page.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_idea_sheet.dart';
-import 'package:yamt/features/shoppinglist/domain/shopping_shelf.dart';
-import 'package:yamt/features/shoppinglist/presentation/widgets/shelf/shopping_item_disc.dart';
 
+import '../../../helpers/fake_item_icon_server.dart';
+import '../../../helpers/item_icon_finders.dart';
 import 'assignment_harness.dart';
 
 void main() {
-  void expectGeneralSymbol(WidgetTester tester, int index) {
-    final row = find.byKey(ValueKey<String>('recipe-ingredient-$index'));
-    final disc = find.descendant(
-      of: row,
-      matching: find.byType(ShoppingItemDisc),
-    );
-    expect(disc, findsOneWidget, reason: 'Row $index shows a symbol.');
-    expect(tester.widget<ShoppingItemDisc>(disc).icon, ShoppingItemIcon.other);
-  }
+  Finder row(int index) =>
+      find.byKey(ValueKey<String>('recipe-ingredient-$index'));
 
   testWidgets(
     'Z6: Selbst tippen, the AI fails at saving: the recipe is saved, a notice '
-    'shows, every line shows the general symbol',
+    'shows, every line shows its drawn icon as with an AI answer',
     (tester) async {
+      // Z6 "Changed 2026-12-22": the lines no longer show "the general
+      // symbol"; each shows its drawn icon or its letter.
+      final server = FakeItemIconServer(
+        answers: {'Nudeln': 'reis', 'Mais': 'gericht'},
+      );
       final z = await AssignmentAcceptance.open();
+      z.app.extraOverrides = [
+        ...z.app.extraOverrides,
+        iconServerOverride(server),
+      ];
       z.ai.failure = Exception('offline');
       await z.app.start(tester);
       await z.app.typeWholeRecipe(tester, steps: ['Nudeln kochen']);
@@ -45,8 +47,37 @@ void main() {
         findsOneWidget,
         reason: 'The notice that the AI did not answer.',
       );
-      expectGeneralSymbol(tester, 0);
-      expectGeneralSymbol(tester, 1);
+      await z.app.openRecipe(tester, recipe.id);
+      await z.app.settle(tester);
+      expect(iconIn(row(0), 'reis'), findsOneWidget);
+      expect(iconIn(row(1), 'gericht'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Z6: the AI fails and the icon server cannot be reached: every line shows '
+    'its letter and no general symbol',
+    (tester) async {
+      final server = FakeItemIconServer()
+        ..postFault = IconServerFault.unreachable;
+      final z = await AssignmentAcceptance.open();
+      z.app.extraOverrides = [
+        ...z.app.extraOverrides,
+        iconServerOverride(server),
+      ];
+      z.ai.failure = Exception('offline');
+      await z.app.start(tester);
+      await z.app.typeWholeRecipe(tester, steps: ['Nudeln kochen']);
+
+      await z.app.tapText(tester, 'Rezept speichern');
+
+      final recipe = z.app.saved('Nudelsalat')!;
+      await z.app.openRecipe(tester, recipe.id);
+      await z.app.settle(tester);
+      expect(letterIn(row(0), 'N'), findsOneWidget);
+      expect(letterIn(row(1), 'M'), findsOneWidget);
+      expect(anyIconIn(row(0)), findsNothing);
+      expect(anyIconIn(row(1)), findsNothing);
     },
   );
 
@@ -57,10 +88,7 @@ void main() {
       const steps = ['Nudeln kochen'];
       final z = await AssignmentAcceptance.open(
         recipes: [
-          savedRecipe(
-            steps: steps,
-            assignment: assignmentOf(lines, steps, symbols: ['pasta', 'can']),
-          ),
+          savedRecipe(steps: steps, assignment: assignmentOf(lines, steps)),
         ],
       );
       z.ai.failure = Exception('offline');
@@ -88,7 +116,10 @@ void main() {
       await z.app.start(tester);
       RecipeIdeaSheet.show(
         tester.element(find.byType(CookbookPage)),
-        idea: (recipe: savedRecipe(id: 'idea'), imagePrompt: 'Ein Nudelsalat'),
+        idea: (
+          recipe: savedRecipe(id: 'idea', steps: ['Nudeln kochen']),
+          imagePrompt: 'Ein Nudelsalat',
+        ),
         onSaving: (_) {},
       ).ignore();
       await z.app.settle(tester);
@@ -107,8 +138,8 @@ void main() {
       final z = await AssignmentAcceptance.open();
       z.ai.failure = Exception('offline');
       await z.app.start(tester);
-      await z.app.typeWholeRecipe(tester);
-      await z.app.tapText(tester, 'Ohne Anleitung speichern');
+      await z.app.typeWholeRecipe(tester, steps: ['Nudeln kochen']);
+      await z.app.tapText(tester, 'Rezept speichern');
       expect(z.app.saved('Nudelsalat')!.recipeAiAssignment, isNull);
       final callsAfterFailure = z.ai.calls;
 
@@ -119,7 +150,6 @@ void main() {
 
       final assignment = z.app.saved('Nudelsalat')!.recipeAiAssignment;
       expect(assignment, isNotNull, reason: 'The later try fills it in.');
-      expect(assignment!.symbolOf(0), ShoppingItemIcon.pasta);
       expect(z.ai.calls, callsAfterFailure + 1);
 
       await z.app.start(tester);

@@ -8,16 +8,18 @@ part of 'cook_recipe_source.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// The Kochbuch recipe `recipeId` as stored today, read only, or `null`
-/// when it is gone or a Vorlage. Until the recipes move to their own
-/// collection, the Kochmodus reads them from the cookbook templates.
+/// The Kochbuch recipe `recipeId` as stored today, or `null` when it is gone
+/// or a Vorlage. Until the recipes move to their own collection, the
+/// Kochmodus reads them from the cookbook templates. It changes nothing of the
+/// recipe itself; while it is read, its lines get their drawn icons.
 
 @ProviderFor(cookRecipeTemplate)
 final cookRecipeTemplateProvider = CookRecipeTemplateFamily._();
 
-/// The Kochbuch recipe `recipeId` as stored today, read only, or `null`
-/// when it is gone or a Vorlage. Until the recipes move to their own
-/// collection, the Kochmodus reads them from the cookbook templates.
+/// The Kochbuch recipe `recipeId` as stored today, or `null` when it is gone
+/// or a Vorlage. Until the recipes move to their own collection, the
+/// Kochmodus reads them from the cookbook templates. It changes nothing of the
+/// recipe itself; while it is read, its lines get their drawn icons.
 
 final class CookRecipeTemplateProvider
     extends
@@ -27,9 +29,10 @@ final class CookRecipeTemplateProvider
           FutureOr<PreparedMeal?>
         >
     with $FutureModifier<PreparedMeal?>, $FutureProvider<PreparedMeal?> {
-  /// The Kochbuch recipe `recipeId` as stored today, read only, or `null`
-  /// when it is gone or a Vorlage. Until the recipes move to their own
-  /// collection, the Kochmodus reads them from the cookbook templates.
+  /// The Kochbuch recipe `recipeId` as stored today, or `null` when it is gone
+  /// or a Vorlage. Until the recipes move to their own collection, the
+  /// Kochmodus reads them from the cookbook templates. It changes nothing of the
+  /// recipe itself; while it is read, its lines get their drawn icons.
   CookRecipeTemplateProvider._({
     required CookRecipeTemplateFamily super.from,
     required String super.argument,
@@ -75,11 +78,12 @@ final class CookRecipeTemplateProvider
 }
 
 String _$cookRecipeTemplateHash() =>
-    r'5d68ff33559287177e444fbe8b380a1fbeea01ec';
+    r'fc4f72b9f7ae91e15925400c381b733ae7b8135a';
 
-/// The Kochbuch recipe `recipeId` as stored today, read only, or `null`
-/// when it is gone or a Vorlage. Until the recipes move to their own
-/// collection, the Kochmodus reads them from the cookbook templates.
+/// The Kochbuch recipe `recipeId` as stored today, or `null` when it is gone
+/// or a Vorlage. Until the recipes move to their own collection, the
+/// Kochmodus reads them from the cookbook templates. It changes nothing of the
+/// recipe itself; while it is read, its lines get their drawn icons.
 
 final class CookRecipeTemplateFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<PreparedMeal?>, String> {
@@ -92,9 +96,10 @@ final class CookRecipeTemplateFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// The Kochbuch recipe `recipeId` as stored today, read only, or `null`
-  /// when it is gone or a Vorlage. Until the recipes move to their own
-  /// collection, the Kochmodus reads them from the cookbook templates.
+  /// The Kochbuch recipe `recipeId` as stored today, or `null` when it is gone
+  /// or a Vorlage. Until the recipes move to their own collection, the
+  /// Kochmodus reads them from the cookbook templates. It changes nothing of the
+  /// recipe itself; while it is read, its lines get their drawn icons.
 
   CookRecipeTemplateProvider call(String recipeId) =>
       CookRecipeTemplateProvider._(argument: recipeId, from: this);

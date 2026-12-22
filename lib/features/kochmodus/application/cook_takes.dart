@@ -256,3 +256,17 @@ bool cookTakeGuessed(
         cookKeptByWeight(item) &&
         !cookLineNotCounted(line.text) &&
         cookLineAmountKind(line) == CookLineAmountKind.other);
+
+/// What the runs of [runs] other than [runId] take of each item, by item id.
+Map<String, int> cookOtherReservations(List<CookRun> runs, String runId) =>
+    reservationsOf(runs.where((run) => run.id != runId));
+
+/// The name of a run of [runs] other than [runId] that takes something of
+/// each item, by item id: the first such run with a name. Free cooking has
+/// none until it is portioned.
+Map<String, String> kochmodusItemHolders(List<CookRun> runs, String runId) => {
+  for (final run in runs.reversed)
+    if (run.id != runId && run.name.trim().isNotEmpty)
+      for (final MapEntry(:key, :value) in run.reservations.entries)
+        if (value > 0) key: run.name,
+};

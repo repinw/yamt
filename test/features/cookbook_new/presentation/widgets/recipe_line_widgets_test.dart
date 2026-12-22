@@ -1,11 +1,13 @@
 import 'dart:io';
 
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/widgets/app_cached_network_image.dart';
+import 'package:yamt/core/widgets/app_item_picture.dart';
 import 'package:yamt/core/widgets/macro_grams.dart';
 import 'package:yamt/features/cookbook_new/domain/recipe_ingredient_row.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/recipe_line_states.dart';
@@ -16,26 +18,22 @@ import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_ingredien
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_line_status_card.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/recipes/domain/template_ingredient_requirement.dart';
-import 'package:yamt/features/shoppinglist/domain/shopping_shelf.dart';
-import 'package:yamt/features/shoppinglist/presentation/widgets/shelf/shopping_item_disc.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../../../support/prepared_meal_test_data.dart';
 
-Widget _host(Widget child) => MaterialApp(
-  locale: const Locale('en'),
-  localizationsDelegates: appLocalizationsDelegates,
-  supportedLocales: AppLocalizations.supportedLocales,
-  home: Scaffold(body: ListView(children: [child])),
+Widget _host(Widget child) => ProviderScope(
+  child: MaterialApp(
+    locale: const Locale('en'),
+    localizationsDelegates: appLocalizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    home: Scaffold(body: ListView(children: [child])),
+  ),
 );
 
-RecipeIngredientLine _line({
-  bool ignored = false,
-  ShoppingItemIcon symbol = ShoppingItemIcon.other,
-}) => RecipeIngredientLine(
+RecipeIngredientLine _line({bool ignored = false}) => RecipeIngredientLine(
   ingredient: '200 g Flour',
   isIgnored: ignored,
-  symbol: symbol,
   row: const RecipeIngredientRow(
     text: '200 g Flour',
     requirement: TemplateIngredientRequirement(
@@ -46,8 +44,8 @@ RecipeIngredientLine _line({
   ),
 );
 
-Finder _discIn(Finder scope) =>
-    find.descendant(of: scope, matching: find.byType(ShoppingItemDisc));
+Finder _pictureIn(Finder scope) =>
+    find.descendant(of: scope, matching: find.byType(AppItemPicture));
 
 Finder get _tile => find.byKey(RecipeIngredientTile.tileKey(0));
 
@@ -131,15 +129,11 @@ void main() {
   });
 
   group('RecipeIngredientTile', () {
-    testWidgets('without a state it starts with the symbol and has no state '
+    testWidgets('without a state it starts with the picture and has no state '
         'text', (tester) async {
       await _pumpTile(tester, null);
 
-      expect(_discIn(_tile), findsOneWidget);
-      expect(
-        tester.widget<ShoppingItemDisc>(_discIn(_tile)).icon,
-        ShoppingItemIcon.other,
-      );
+      expect(_pictureIn(_tile), findsOneWidget);
       expect(_inTile('open'), findsNothing);
       expect(_inTile('200 g '), findsNothing);
       expect(find.textContaining('Flour', findRichText: true), findsOneWidget);
@@ -156,7 +150,7 @@ void main() {
         )),
       );
 
-      expect(_discIn(_tile), findsOneWidget);
+      expect(_pictureIn(_tile), findsOneWidget);
       expect(find.textContaining('750'), findsOneWidget);
     });
 
@@ -194,27 +188,7 @@ void main() {
       expect(_inTile('open'), findsOneWidget);
     });
 
-    testWidgets('the symbol of the line is the symbol the AI gave it', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _host(
-          KeyedSubtree(
-            key: RecipeIngredientTile.tileKey(0),
-            child: RecipeIngredientTile(
-              line: _line(symbol: ShoppingItemIcon.grain),
-            ),
-          ),
-        ),
-      );
-
-      expect(
-        tester.widget<ShoppingItemDisc>(_discIn(_tile)).icon,
-        ShoppingItemIcon.grain,
-      );
-    });
-
-    testWidgets('the photo of the chosen item replaces the symbol', (
+    testWidgets('the picture of the chosen item shows its photo', (
       tester,
     ) async {
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
@@ -223,10 +197,17 @@ void main() {
       );
       await _pumpTile(
         tester,
-        const RecipeLineAssigned(
+        RecipeLineAssigned(
           '200 g Flour',
           null,
-          imageUrl: 'https://example.test/flour.jpg',
+          item: InventoryItem.create(
+            id: 'flour',
+            name: 'Flour',
+            entryDate: DateTime.utc(2026, 10),
+            storeName: 'Store',
+            quantity: 1,
+            imageUrl: 'https://example.test/flour.jpg',
+          ),
         ),
       );
 
@@ -237,15 +218,14 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(_discIn(_tile), findsNothing);
       // The image cache's cleanup timer must not outlive the test.
       await tester.pump(const Duration(seconds: 11));
     });
 
-    testWidgets('a state without a photo keeps the symbol', (tester) async {
+    testWidgets('a state without a photo keeps the picture', (tester) async {
       await _pumpTile(tester, const RecipeLineAssigned('200 g Flour', null));
 
-      expect(_discIn(_tile), findsOneWidget);
+      expect(_pictureIn(_tile), findsOneWidget);
       expect(find.byType(AppCachedNetworkImage), findsNothing);
     });
 
@@ -261,7 +241,7 @@ void main() {
         ),
       );
 
-      expect(_discIn(_tile), findsNothing);
+      expect(_pictureIn(_tile), findsNothing);
     });
 
     testWidgets("the cook's own amount replaces the recipe amount", (

@@ -20,7 +20,7 @@ void main() {
     final recipe = assignedRecipe(
       ingredients: lines,
       steps: ['Zwiebel würfeln.', 'Mayonnaise unterrühren.'],
-      symbols: [for (final _ in lines) noodleSymbols.first],
+
       stepLines: [
         [(0, 'Zwiebel')],
         [(1, 'Mayonnaise')],

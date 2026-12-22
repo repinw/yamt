@@ -1,4 +1,5 @@
 import 'package:collection/collection.dart';
+import 'package:yamt/core/domain/item_icon.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/recipe_ai_assignment.dart';
@@ -27,12 +28,11 @@ import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
 
 /// The cooking page of [run] with the Vorrat [items], what the household's
 /// other runs take from them ([otherReservations]) and their names
-/// ([holders], see [kochmodusItemHolders]), and the [utensils]. [tab] is the
+/// ([holders], see `kochmodusItemHolders`), and the [utensils]. [tab] is the
 /// tab the cook opened, `null` to follow the run's step. [assignment] is the
-/// AI assignment stored on the recipe the run cooks; it gives the lines their
-/// symbols and the guide steps their tiles while it fits the run
-/// ([cookAssignmentOf]). [recipeWeights] are the recipe's rough weights by
-/// line text.
+/// AI assignment stored on the recipe the run cooks; it gives the guide steps
+/// their tiles while it fits the run ([cookAssignmentOf]). [recipeWeights]
+/// are the recipe's rough weights by line text, [recipeIcons] its drawn icons.
 KochmodusView buildKochmodusView({
   required CookRun run,
   required bool saved,
@@ -49,6 +49,7 @@ KochmodusView buildKochmodusView({
   int rejected = 0,
   RecipeAiAssignment? assignment,
   Map<String, RecipeLineWeight> recipeWeights = const {},
+  Map<String, ItemIcon> recipeIcons = const {},
 }) {
   // Read only while it was made for the lines and steps this run holds.
   final usable = cookAssignmentOf(run, assignment);
@@ -69,7 +70,7 @@ KochmodusView buildKochmodusView({
         blocks,
         potOf[line.id],
         otherReservations,
-        symbol: cookLineSymbol(usable, line.id),
+        recipeIcons: recipeIcons,
         recipeWeight: recipeWeights[line.text],
       ),
   ];
@@ -218,16 +219,6 @@ KochmodusPortionNutrition? _perServing(PreparedMeal meal) {
     fat: (meal.totalFat / count).round(),
   );
 }
-
-/// The name of a run of [runs] other than [runId] that takes something of
-/// each item, by item id: the first such run with a name. Free cooking has
-/// none until it is portioned.
-Map<String, String> kochmodusItemHolders(List<CookRun> runs, String runId) => {
-  for (final run in runs.reversed)
-    if (run.id != runId && run.name.trim().isNotEmpty)
-      for (final MapEntry(:key, :value) in run.reservations.entries)
-        if (value > 0) key: run.name,
-};
 
 /// [run] with the line [lineId] taking from the Vorrat [items] with
 /// [itemIds] in that order, as much as this cooking needs or the cook

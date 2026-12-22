@@ -11,10 +11,10 @@ import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 
 part 'recipe_assignments_controller.g.dart';
 
-/// Asks the AI for the symbols and the step assignment of every saved recipe
-/// and Vorlage that lacks them: those saved by any flow, those from before
-/// the assignment existed, and those the AI did not answer for earlier. One
-/// ask runs at a time.
+/// Asks the AI for the step assignment of every saved recipe and Vorlage with
+/// steps that lacks it: those saved by any flow, those from before the
+/// assignment existed, and those the AI did not answer for earlier. One ask
+/// runs at a time.
 ///
 /// Each recipe and its lines and steps are tried once while this controller
 /// lives, which is until the next app start. The first failure that is not

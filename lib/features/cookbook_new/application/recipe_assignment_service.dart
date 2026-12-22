@@ -39,8 +39,9 @@ class RecipeAssignmentRuns {
 
 /// What the AI assigns of a saved recipe or Vorlage.
 extension RecipeAssignmentSubject on PreparedMeal {
-  /// The ingredient lines the AI gives a symbol: the recipe's own, or one
-  /// per food of a Vorlage as its page shows them.
+  /// The ingredient lines, which the AI assigns to the steps and whose foods
+  /// get drawn icons: the recipe's own, or one per food of a Vorlage as its
+  /// page shows them.
   List<String> get assignmentLines => recipeIngredients.isNotEmpty
       ? recipeIngredients
       : [
@@ -51,11 +52,13 @@ extension RecipeAssignmentSubject on PreparedMeal {
             line,
         ];
 
-  /// Whether the recipe has ingredient lines without an [recipeAiAssignment]
-  /// made from them and its steps.
+  /// Whether the recipe has ingredient lines and steps without an
+  /// [recipeAiAssignment] made from them. A recipe without steps is never
+  /// sent to the AI.
   bool get needsRecipeAssignment {
     final lines = assignmentLines;
     return lines.isNotEmpty &&
+        recipeInstructions.isNotEmpty &&
         recipeAiAssignment?.isFor(lines, recipeInstructions) != true;
   }
 
@@ -65,8 +68,8 @@ extension RecipeAssignmentSubject on PreparedMeal {
       '$id|${recipeAssignmentKey(assignmentLines, recipeInstructions)}';
 }
 
-/// Gives a saved recipe or Vorlage the AI's symbol for each ingredient line
-/// and the ingredient lines each step uses.
+/// Gives a saved recipe or Vorlage the AI's assignment of the ingredient lines
+/// that each step uses.
 class RecipeAssignmentService {
   /// Creates the service.
   const new({
@@ -92,10 +95,10 @@ class RecipeAssignmentService {
   /// assignment came first.
   ///
   /// Returns whether the saved recipe holds an assignment that fits it, or
-  /// has no ingredient lines to assign: one that was there, came first, or
-  /// was saved now. It is `false` when the recipe is gone, its lines or
-  /// steps changed meanwhile, or the AI's answer for them could not be used.
-  /// Throws when reading, asking, or saving fails.
+  /// has no ingredient lines or no steps to assign: one that was there, came
+  /// first, or was saved now. It is `false` when the recipe is gone, its lines
+  /// or steps changed meanwhile, or the AI's answer for them could not be
+  /// used. Throws when reading, asking, or saving fails.
   Future<bool> assign(String recipeId) async {
     final recipe = (await _templates.readAll()).firstWhereOrNull(
       (t) => t.id == recipeId,

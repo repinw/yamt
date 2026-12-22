@@ -61,6 +61,13 @@ decision: amount and name are the strongest text on the tile (K10).
 Which lines a step uses and each line's symbol come from the recipe's AI
 assignment (cookbook_new Z1–Z5). The voice feedback line "Gehört: …" stays
 as it is (user decision 2026-11-25) and has no criterion here.
+Changed 2026-12-22 (#967; correction of the #967 session 2026-12-22: no
+released app reads the AI's symbols): which lines a step uses still comes
+from the AI (cookbook_new Z1–Z4). A line's "symbol" in this file now means
+the drawn icon of its food, else the letter, as on the recipe page
+(cookbook_new I1; core widgets G1); a line with a chosen Vorrat item shows
+that item's photo, else that item's icon (core widgets G15). The general
+symbol is gone.
 
 ### K10 – A step shows one tile per line it uses
 Source: user decisions 2026-11-25 and 2026-12-04; mock G-E.
@@ -79,6 +86,11 @@ And: below the tiles reads "Tipp auf eine Zutat oder sag, was du nimmst.
 Ohne Wiegen schätzen wir das Gewicht."
 And: a step to which the AI assigned no line shows no tile.
 Phone only: that two similar symbols stay apart by the text under them.
+Changed 2026-12-22 (#967, see the section note): "each tile shows a
+symbol" means the line's drawn icon, else its letter. Given the fake server
+answers `zwiebel` for "Zwiebel" and nothing fits for "Thunfisch", the tile
+of "1 Zwiebel" shows `zwiebel` and the tile of "1 Dose Thunfisch" shows
+"T". Source: mock C "Rezept"; core widgets G1.
 
 Amount and name on the tile:
 Source: user decision 2026-12-22 ("ja, bau es so um" to the sketch
@@ -283,6 +295,10 @@ And: every step shows its sentence unchanged (K11) and no tile.
 And: with other portions than the recipe's, such a step shows the hint as
 any step without tiles does (K29).
 And: cooking works to the end as with any other recipe.
+Changed 2026-12-22 (#967, see the section note): without an AI answer the
+rows and the card no longer show "the general symbol"; each line shows its
+drawn icon or its letter (cookbook_new I1), as with an AI answer. Only the
+tiles in the steps wait for the AI.
 
 ### K17 – A line in cans or packs shows the recipe's estimated weight
 Source: user decision 2026-12-05 (question: "Soll eine Kachel wie „1 Dose
@@ -449,6 +465,11 @@ When: I tap "Vorbereiten" and "Hast du das da?" asks for "1 Dose Mais".
 Then: the card shows the symbol of "Mais" large, with "1 Dose" and "Mais",
 and the answers "Hab ich", "Kaufen", "Weglassen".
 And: every row under "Alle Zutaten" shows its line's symbol, no letter tile.
+Changed 2026-12-22 (#967; Order 967: the letter is the last step, also
+while no answer has come; mock C "Rezept"): the symbol is the line's drawn
+icon (the AI no longer gives one), and a line without an icon shows its
+letter; "no letter tile" no longer holds. Given the fake server answers
+`mais` for "Mais", the card shows `mais` large with "1 Dose" and "Mais".
 
 ### V2 – Only my own choice puts a product photo on a row
 Source: user decision 2026-11-25; user decision 2026-11-13 (the app never
@@ -464,6 +485,24 @@ Then:
 | 1 Dose Mais       | "Kaufen"                                                | the symbol                    |
 | 1 Zwiebel         | "Weglassen"                                             | the symbol                    |
 | 2 EL Mayonnaise   | not answered yet, although the Vorrat has "Mayonnaise"  | the symbol, no photo          |
+Changed 2026-12-22 (#967, see the section note): "the symbol" in the rows
+means the line's drawn icon, else its letter. A same-named Vorrat item may
+give its icon (core widgets G1, step 3), never its photo. Added row (core
+widgets G15; #967 comment 2026-12-22, note for #987): a line for which I
+chose a Vorrat item without a product photo shows that item's drawn icon,
+else its letter.
+| Line              | What I did                                                                      | Row in "Alle Zutaten" |
+| ----------------- | ------------------------------------------------------------------------------- | --------------------- |
+| 1 Zwiebel         | "Hab ich", chose the Vorrat item "Rote Zwiebeln" without photo, icon `zwiebel`  | `zwiebel`             |
+
+## Drawn icons when the cooking mode puts lines on the list (#967)
+
+### K21 – A line put on the shopping list takes its icon along
+Source: core widgets G15; proposal 2026-12-22, user may object.
+Given: the line "1 Dose Mais" shows `mais`.
+When: I answer "Kaufen" and the line goes on the shopping list.
+Then: its entry on the list shows `mais` at once; "Mais" is not sent to the
+server again.
 
 ## Erlaubnis für genaue Wecker beim Kochstart
 

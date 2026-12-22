@@ -1,4 +1,8 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yamt/core/domain/item_icon.dart';
+import 'package:yamt/core/provider/item_icons.dart';
+import 'package:yamt/features/inventory/domain/recipe_line_icon.dart';
 import 'package:yamt/features/kochmodus/application/cook_run_shopping_service.dart';
 import 'package:yamt/features/recipes/application/template_ingredient_parser.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
@@ -24,10 +28,16 @@ void main() {
     harness = await CookHarness.open();
     list = FakeShoppingListRepository();
     addTearDown(list.dispose);
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
     service = CookRunShoppingService(
       runs: harness.runs,
-      shopping: ShoppingListNamesService(list, ShoppingListWriter(list)),
+      shopping: ShoppingListNamesService(
+        list,
+        ShoppingListWriter(list, iconOfItem: (_) => null),
+      ),
       parser: const TemplateIngredientParser(),
+      icons: container.read(itemIconsProvider.notifier),
     );
   });
 
@@ -296,6 +306,82 @@ void main() {
 
     final names = (await list.readAll()).map(_shown).join(' ');
     expect(names, contains('Salz'));
+  });
+
+  group('the drawn icon a line takes to the list (#967)', () {
+    const stored = ItemIcon(name: 'reis', generation: 1);
+    const known = ItemIcon(name: 'hack', generation: 1);
+
+    /// The service with the icons of [container], and the run with "Reis"
+    /// to buy of the recipe "t1".
+    Future<ItemIcon?> riceIcon(void Function(ItemIcons icons) report) async {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      final icons = container.read(itemIconsProvider.notifier);
+      report(icons);
+      final withIcons = CookRunShoppingService(
+        runs: harness.runs,
+        shopping: ShoppingListNamesService(
+          list,
+          ShoppingListWriter(list, iconOfItem: (_) => null),
+        ),
+        parser: const TemplateIngredientParser(),
+        icons: icons,
+      );
+      await harness.start(run());
+
+      await withIcons.pause('recipe-t1');
+      await harness.settle();
+
+      final items = await list.readAll();
+      expect(items.map((item) => item.name), contains('Reis'));
+      return items.firstWhere((item) => item.name == 'Reis').icon;
+    }
+
+    test('the icon stored on the recipe goes first', () async {
+      final icon = await riceIcon(
+        (icons) => icons
+          ..report('vorrat', [(itemId: 'v1', name: 'Reis', icon: known)])
+          ..report('recipes', [
+            (
+              itemId: recipeLineIconId('t1', '200 g Reis'),
+              name: 'reis',
+              icon: stored,
+            ),
+          ]),
+      );
+
+      expect(icon, stored);
+    });
+
+    test('else a known icon of that food', () async {
+      final icon = await riceIcon(
+        (icons) =>
+            icons.report('vorrat', [(itemId: 'v1', name: 'reis', icon: known)]),
+      );
+
+      expect(icon, known);
+    });
+
+    test('else none', () async {
+      final icon = await riceIcon((icons) {});
+
+      expect(icon, isNull);
+    });
+
+    test('a known "nothing fits" is no icon', () async {
+      final icon = await riceIcon(
+        (icons) => icons.report('vorrat', [
+          (
+            itemId: 'v1',
+            name: 'Reis',
+            icon: const ItemIcon(name: null, generation: 1),
+          ),
+        ]),
+      );
+
+      expect(icon, isNull);
+    });
   });
 
   test('a run that is gone throws and writes no list', () async {

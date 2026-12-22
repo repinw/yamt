@@ -37,7 +37,7 @@ sealed class RecipeLineState {
 /// list ("300 ml da · 200 ml im Einkauf").
 final class RecipeLineAssigned extends RecipeLineState {
   /// Creates the state of the line [text] with what the Vorrat food holds.
-  const new(super.text, this.stock, {super.own, this.rest, this.imageUrl});
+  const new(super.text, this.stock, {super.own, this.rest, this.item});
 
   /// How much the Vorrat food has left for this cooking, such as 750 g, or
   /// `null` while its items are not loaded or gone.
@@ -47,9 +47,9 @@ final class RecipeLineAssigned extends RecipeLineState {
   /// shopping list, such as 200 ml; `null` when nothing waits there.
   final ({int amount, InventoryAmountUnit unit})? rest;
 
-  /// The product photo of the first Vorrat item the line takes; `null` when
-  /// it has none or the item is gone.
-  final String? imageUrl;
+  /// The first Vorrat item the line takes, which its picture shows; `null`
+  /// when it is gone.
+  final InventoryItem? item;
 }
 
 /// The line waits on the shopping list ("im Einkauf").
@@ -171,7 +171,7 @@ RecipeLineAssigned _assigned(
     rest: rest == null
         ? null
         : (amount: rest.amount, unit: rest.unit.toInventoryAmountUnit()),
-    imageUrl: stockItems.firstOrNull?.imageUrl,
+    item: stockItems.firstOrNull,
   );
 }
 

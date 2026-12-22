@@ -16,6 +16,7 @@ import 'package:yamt/features/kochmodus/application/cook_run_discard_service.dar
 import 'package:yamt/features/kochmodus/application/cook_run_finish_service.dart';
 import 'package:yamt/features/kochmodus/application/cook_run_shopping_service.dart';
 import 'package:yamt/features/kochmodus/application/cook_run_start_service.dart';
+import 'package:yamt/features/kochmodus/application/cook_takes.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_run_edits.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_said_controller.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_view_builder.dart';
@@ -151,7 +152,7 @@ class KochmodusController extends _$KochmodusController {
     lineId,
     itemIds,
     items: _items,
-    otherReservations: _others(run.id),
+    otherReservations: cookOtherReservations(_runs, run.id),
     parser: _parser,
     found: found,
   );
@@ -285,15 +286,13 @@ class KochmodusController extends _$KochmodusController {
       finished: _finished,
       tab: _tab,
       items: _items,
-      otherReservations: _others(run.id),
+      otherReservations: cookOtherReservations(_runs, run.id),
       holders: kochmodusItemHolders(_runs, run.id),
       utensils: _utensils,
       parser: _parser,
       assignment: _recipe?.recipeAiAssignment,
       recipeWeights: _recipe?.recipeLineWeights ?? const {},
+      recipeIcons: _recipe?.recipeLineIcons ?? const {},
     );
   }
-
-  Map<String, int> _others(String runId) =>
-      reservationsOf(_runs.where((run) => run.id != runId));
 }

@@ -7,7 +7,6 @@ import 'package:yamt/features/recipes/application/template_ingredient_parser.dar
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_changes.dart';
 import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
-import 'package:yamt/features/shoppinglist/domain/shopping_shelf.dart';
 
 import '../../../recipes/cook_run_fixtures.dart';
 import '../../kochmodus_fixtures.dart';
@@ -20,11 +19,6 @@ RecipeAiAssignment _assignment({
   List<String> steps = _steps,
 }) => RecipeAiAssignment(
   key: recipeAssignmentKey(lines, steps),
-  lines: const [
-    RecipeLineSymbol(symbol: 'pasta'),
-    RecipeLineSymbol(symbol: 'vegetable'),
-    RecipeLineSymbol(symbol: 'spice'),
-  ],
   steps: const [
     RecipeStepAssignment(lines: []),
     RecipeStepAssignment(
@@ -64,50 +58,6 @@ KochmodusView _view(CookRun run, {RecipeAiAssignment? assignment}) =>
     );
 
 void main() {
-  group('the symbols of the lines', () {
-    test('come from a usable assignment', () {
-      final view = _view(_run(), assignment: _assignment());
-
-      expect(view.lines.map((line) => line.symbol), [
-        ShoppingItemIcon.pasta,
-        ShoppingItemIcon.vegetable,
-        ShoppingItemIcon.spice,
-      ]);
-    });
-
-    test('are the general symbol without an assignment', () {
-      final view = _view(_run());
-
-      expect(
-        view.lines.map((line) => line.symbol),
-        everyElement(ShoppingItemIcon.other),
-      );
-    });
-
-    test('are the general symbol when the run holds other lines than the '
-        'assignment was made for', () {
-      final run = _run(lines: ['250 g Nudeln', _lines[1], _lines[2]]);
-
-      final view = _view(run, assignment: _assignment());
-
-      expect(
-        view.lines.map((line) => line.symbol),
-        everyElement(ShoppingItemIcon.other),
-      );
-    });
-
-    test('a line that is no recipe line has the general symbol', () {
-      final run = _run().addLine(textLine('added-1', '1 Dose Mais'));
-
-      final view = _view(run, assignment: _assignment());
-
-      expect(
-        view.lines.firstWhere((line) => line.id == 'added-1').symbol,
-        ShoppingItemIcon.other,
-      );
-    });
-  });
-
   group('the lines of a guide step', () {
     test('are those the assignment gives it, once each, in its order', () {
       final view = _view(_run(), assignment: _assignment());

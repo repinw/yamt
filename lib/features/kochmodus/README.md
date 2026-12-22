@@ -8,8 +8,7 @@ or a meal without a recipe.
 ## Owns
 
 - Domain: cook durations, voice commands, the pot split, the meal name, the
-  reading of
-  the recipe's AI assignment for a run (`cookAssignmentOf`, `cookLineSymbol`),
+  reading of the recipe's AI assignment for a run (`cookAssignmentOf`),
   whether a name is a food (`cookNameIsFood`, `cookFoodWords`), and the fill
   order over Vorrat items (`fillInOrder`). Three readings of a line's text live
   elsewhere, because other features read them too: `cookLineNotCounted` and
@@ -48,8 +47,9 @@ or a meal without a recipe.
   tiles (`KochmodusStepTiles`) of the lines the recipe's AI assignment gave the
   step, each line once, and, under its times, the hint why a timer may not ring
   as it should (`KochmodusTimerHint`). One tile
-  per assigned line shows its symbol and, as its title, the line's amount in
-  this cooking with the food's name ("4 EL Öl"). Under the title stand its
+  per assigned line shows the drawn icon of its food, else its letter, and, as
+  its title, the line's amount in this cooking with the food's name ("4 EL
+  Öl"). Under the title stand its
   weight and state small: "wiegen" and "≈" while the weight is a guess,
   "statt 2 EL" when the cook said another amount than the recipe's. A weight
   that repeats the amount is left out. A tile widens so that no word on it is
@@ -61,9 +61,9 @@ or a meal without a recipe.
   lines that have a tile in it.
 - The picture of a line (`KochmodusLinePicture`, built on `cookbook_new`'s
   `RecipeLinePicture`) is the photo of the Vorrat item the cook chose for it,
-  else the symbol the AI gave the line, the general symbol without one. It
-  shows on the cards, the lists, and the Portion rows and replaces the old
-  letter tile. A symbol does not grow with the text size.
+  else the drawn icon stored for the line's food in `PreparedMeal.recipeLineIcons`,
+  else the letter. It shows on the cards, the lists, and the Portion rows.
+  The picture does not grow with the text size.
 - The step Töpfe: a pot the cook adds there is chosen at once; one that is gone
   again after the undo of adding it is not.
 - The amount sheet of a line (typed amount, "Vorhandenes" and "Rezept"

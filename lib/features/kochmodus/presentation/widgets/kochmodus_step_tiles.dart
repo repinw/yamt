@@ -8,23 +8,23 @@ import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/utils/text_measure.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
+import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_line_picture.dart';
 import 'package:yamt/features/kochmodus/domain/cook_line_weight.dart';
 import 'package:yamt/features/kochmodus/presentation/kochmodus_action_flow.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_line_view.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_target.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_tile_texts.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_timer_bar.dart';
-import 'package:yamt/features/shoppinglist/presentation/widgets/shelf/shopping_item_disc.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// The tiles under a step of the guide, one per line the AI assigned to it:
-/// the line's symbol, its amount in this cooking with its food's name ("4 EL
-/// Öl", the strongest text), its weight ("≈ 80 g" while it is estimated, none
-/// where the amount says it already) and its state ("wiegen" while the weight
-/// is only a guess, "statt 2 EL" when the cook said another amount than the
-/// recipe's), and under them the tip that a tap or a said amount sets what the
-/// cook takes. A tap opens "Wiegen" of the line, unless nothing can be weighed
-/// on it.
+/// the drawn icon of the line's food, else its letter, its amount in this
+/// cooking with its food's name ("4 EL Öl", the strongest text), its weight
+/// ("≈ 80 g" while it is estimated, none where the amount says it already) and
+/// its state ("wiegen" while the weight is only a guess, "statt 2 EL" when the
+/// cook said another amount than the recipe's), and under them the tip that a
+/// tap or a said amount sets what the cook takes. A tap opens "Wiegen" of the
+/// line, unless nothing can be weighed on it.
 class KochmodusStepTiles extends StatelessWidget {
   /// Creates the tiles of [lines] for the cooking of [target].
   const new({required this.target, required this.lines, super.key});
@@ -116,8 +116,9 @@ class _Tile extends StatelessWidget {
         child: Column(
           spacing: AppSpacing.xxs,
           children: [
-            ShoppingItemDisc(
-              icon: line.symbol,
+            RecipeLinePicture(
+              line: line.line.text,
+              icon: line.icon,
               size: AppGraphit.stepTileSymbol,
             ),
             _TileColumn(
@@ -162,7 +163,7 @@ double _widestPart(
       measureTextWidth(context, part, style).ceilToDouble(),
 ].reduce(math.max);
 
-// The texts of a tile under its symbol.
+// The texts of a tile under its picture.
 class _TileColumn extends StatelessWidget {
   const new({
     required this.texts,

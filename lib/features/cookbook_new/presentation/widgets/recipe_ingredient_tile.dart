@@ -16,8 +16,8 @@ import 'package:yamt/l10n/app_localizations.dart';
 /// the food, and, while the recipe has a cook run, where the line stands in
 /// it: "Aus deinem Vorrat gewählt" and how much its Vorrat food holds, "im
 /// Einkauf", "weggelassen" (muted) or "zählt nicht mit", or "offen". The
-/// picture is the symbol the AI gave the line, or the photo of the Vorrat
-/// item the cook chose for it. The amount is what the run takes when the cook
+/// picture is the drawn icon of its food, or the picture of the Vorrat item
+/// the cook chose for it. The amount is what the run takes when the cook
 /// changed it. Without a cook run, the line claims nothing about the Vorrat.
 class RecipeIngredientTile extends StatelessWidget {
   /// Creates the tile for [line] with its cook session [state]; a tap calls
@@ -89,9 +89,10 @@ class RecipeIngredientTile extends StatelessWidget {
               children: [
                 if (showPicture)
                   RecipeLinePicture(
-                    symbol: line.symbol,
-                    imageUrl: switch (assigned) {
-                      RecipeLineAssigned(:final imageUrl) => imageUrl,
+                    line: line.ingredient,
+                    icon: line.icon,
+                    chosen: switch (assigned) {
+                      RecipeLineAssigned(:final item) => item,
                       _ => null,
                     },
                   ),

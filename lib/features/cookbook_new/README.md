@@ -11,8 +11,8 @@ run. It replaces the meal templates list.
 - The Kochbuch page and its sections. The strip "Ohne Rezept" starts with
   the tile "Frei kochen" and the tile "Neue Vorlage", then the saved Vorlagen.
   The header has no "Neu" tool, and no section heading carries a count. A
-  recipe card (`AppCard`) shows the picture (`AppImagePlaceholder` without
-  one), the name, and the macro line `AppMacroLine`, and claims nothing about
+  recipe card (`AppCard`) shows the picture (`AppItemPicture`: photo, else
+  drawn icon, else letter), the name, and the macro line `AppMacroLine`, and claims nothing about
   the Vorrat: no "Alles da", no "N fehlen". A Kochbuch without a recipe shows "Rezept hinzufügen", which opens
   the menu "Neues Rezept".
 - The menu "Neues Rezept" (`cookbookRecipeActions`), which the lime button
@@ -61,8 +61,7 @@ run. It replaces the meal templates list.
   (`restoreLine`). A line whose text changed drops its saved weight; the next
   estimate fills it (`RecipeEditorLine.keptWeight`).
 - The AI assignment of a recipe or Vorlage (`RecipeAiAssignment`, stored on the
-  template by `inventory`): a symbol for each ingredient line and the ingredient
-  lines each step uses. `RecipeAssignmentRepository` calls the Firebase AI
+  template by `inventory`): the ingredient lines each step uses. `RecipeAssignmentRepository` calls the Firebase AI
   template `recipe-assignment-template` and reads the answer strictly.
   `RecipeAssignmentService` asks for one saved recipe and saves the answer onto
   it, unless the recipe changed meanwhile. The marker is a key over the lines
@@ -72,12 +71,16 @@ run. It replaces the meal templates list.
   fitting assignment, one ask at a time and each key once per app run, and
   asks at once for a recipe that was just saved. `RecipeAssignmentListener`
   shows a notice when the AI did not answer for a recipe that was just saved.
-  A recipe is saved without an answer; it shows the general symbol until a
-  later try gets one.
+  A recipe is saved without an answer; its steps show no ingredient tiles
+  until a later try gets one. A recipe without steps is never sent to the AI.
+- The drawn icons of the ingredient lines (`recipeLineIconsProvider`): while the
+  recipe page watches it, the food of each line, without its numbers, gets its
+  icon and `inventory` stores it in `PreparedMeal.recipeLineIcons`. The AI plays
+  no part in it.
 - The recipe page (`RecipePage`): a recipe sized for the chosen portions, the
   state of each ingredient line, a status card, the estimate line, and the
   entry into its cooking. Each ingredient row shows its picture
-  (`RecipeLinePicture`): the symbol the AI gave the line, or, after the cook
+  (`RecipeLinePicture`): the drawn icon of the line's food, or, after the cook
   chose a Vorrat item for the line in "Vorbereiten", the photo of that item
   with "Aus deinem Vorrat gewählt". A row without such a choice claims nothing
   about the Vorrat. A tap on a row opens "Vorbereiten" at that line
@@ -176,7 +179,7 @@ run. It replaces the meal templates list.
 - `presentation/widgets/cookbook_recipe_actions.dart`
   (`cookbookRecipeActions`): the menu "Neues Rezept" that the home shell shows
   in its action panel on the Kochbuch tab.
-- `RecipeLinePicture`: the picture of an ingredient line, a symbol or the
+- `RecipeLinePicture`: the picture of an ingredient line, a drawn icon or the
   photo of the Vorrat item the cook chose. `kochmodus` uses it too.
 
 ## Rules

@@ -1,6 +1,7 @@
 import 'dart:math' show max;
 
 import 'package:meta/meta.dart';
+import 'package:yamt/core/domain/item_icon.dart';
 import 'package:yamt/core/domain/nutrition_facts.dart';
 import 'package:yamt/features/cookbook_new/domain/recipe_ingredient_lines.dart';
 import 'package:yamt/features/cookbook_new/domain/recipe_ingredient_row.dart';
@@ -8,7 +9,6 @@ import 'package:yamt/features/inventory/domain/cook_line_food.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/recipe_estimate.dart';
-import 'package:yamt/features/shoppinglist/domain/shopping_shelf.dart';
 
 /// One ingredient of a recipe, sized for the chosen portions.
 @immutable
@@ -19,7 +19,7 @@ class RecipeIngredientLine {
     required this.row,
     required this.isIgnored,
     this.items = const <InventoryItem>[],
-    this.symbol = ShoppingItemIcon.other,
+    this.icon,
   });
 
   /// The saved ingredient, written for the recipe's own portions; the key of
@@ -35,9 +35,8 @@ class RecipeIngredientLine {
   /// The Vorrat items that supply it this time, in the order they are used.
   final List<InventoryItem> items;
 
-  /// The symbol the AI gave the line; the general symbol without a usable
-  /// assignment.
-  final ShoppingItemIcon symbol;
+  /// The drawn icon the recipe stores for the food of the line.
+  final ItemIcon? icon;
 }
 
 /// A recipe as the recipe page shows it.

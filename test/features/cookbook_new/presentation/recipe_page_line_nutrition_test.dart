@@ -237,15 +237,15 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    // The letter of the picture is a Text too; the line is the rich one.
     String amountOf(int index) => tester
-        .widget<Text>(
-          find
-              .descendant(
-                of: find.byKey(RecipeIngredientTile.tileKey(index)),
-                matching: find.byType(Text),
-              )
-              .first,
+        .widgetList<Text>(
+          find.descendant(
+            of: find.byKey(RecipeIngredientTile.tileKey(index)),
+            matching: find.byType(Text),
+          ),
         )
+        .firstWhere((text) => text.textSpan != null)
         .textSpan!
         .toPlainText();
 

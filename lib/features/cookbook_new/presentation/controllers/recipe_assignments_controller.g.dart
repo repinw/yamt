@@ -8,10 +8,10 @@ part of 'recipe_assignments_controller.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Asks the AI for the symbols and the step assignment of every saved recipe
-/// and Vorlage that lacks them: those saved by any flow, those from before
-/// the assignment existed, and those the AI did not answer for earlier. One
-/// ask runs at a time.
+/// Asks the AI for the step assignment of every saved recipe and Vorlage with
+/// steps that lacks it: those saved by any flow, those from before the
+/// assignment existed, and those the AI did not answer for earlier. One ask
+/// runs at a time.
 ///
 /// Each recipe and its lines and steps are tried once while this controller
 /// lives, which is until the next app start. The first failure that is not
@@ -29,10 +29,10 @@ part of 'recipe_assignments_controller.dart';
 final recipeAssignmentsControllerProvider =
     RecipeAssignmentsControllerProvider._();
 
-/// Asks the AI for the symbols and the step assignment of every saved recipe
-/// and Vorlage that lacks them: those saved by any flow, those from before
-/// the assignment existed, and those the AI did not answer for earlier. One
-/// ask runs at a time.
+/// Asks the AI for the step assignment of every saved recipe and Vorlage with
+/// steps that lacks it: those saved by any flow, those from before the
+/// assignment existed, and those the AI did not answer for earlier. One ask
+/// runs at a time.
 ///
 /// Each recipe and its lines and steps are tried once while this controller
 /// lives, which is until the next app start. The first failure that is not
@@ -47,10 +47,10 @@ final recipeAssignmentsControllerProvider =
 /// assign, in the order it happened; the listener tells the cook.
 final class RecipeAssignmentsControllerProvider
     extends $NotifierProvider<RecipeAssignmentsController, List<String>> {
-  /// Asks the AI for the symbols and the step assignment of every saved recipe
-  /// and Vorlage that lacks them: those saved by any flow, those from before
-  /// the assignment existed, and those the AI did not answer for earlier. One
-  /// ask runs at a time.
+  /// Asks the AI for the step assignment of every saved recipe and Vorlage with
+  /// steps that lacks it: those saved by any flow, those from before the
+  /// assignment existed, and those the AI did not answer for earlier. One ask
+  /// runs at a time.
   ///
   /// Each recipe and its lines and steps are tried once while this controller
   /// lives, which is until the next app start. The first failure that is not
@@ -93,10 +93,10 @@ final class RecipeAssignmentsControllerProvider
 String _$recipeAssignmentsControllerHash() =>
     r'a3c8535d521992e8f88d341bebaea83f7cbdda8b';
 
-/// Asks the AI for the symbols and the step assignment of every saved recipe
-/// and Vorlage that lacks them: those saved by any flow, those from before
-/// the assignment existed, and those the AI did not answer for earlier. One
-/// ask runs at a time.
+/// Asks the AI for the step assignment of every saved recipe and Vorlage with
+/// steps that lacks it: those saved by any flow, those from before the
+/// assignment existed, and those the AI did not answer for earlier. One ask
+/// runs at a time.
 ///
 /// Each recipe and its lines and steps are tried once while this controller
 /// lives, which is until the next app start. The first failure that is not

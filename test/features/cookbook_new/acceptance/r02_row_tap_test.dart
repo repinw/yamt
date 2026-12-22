@@ -21,11 +21,7 @@ void main() {
     name: 'Kartoffelsuppe',
     portions: 4,
     lines: _lines,
-    assignment: assignmentOf(
-      _lines,
-      const [],
-      symbols: const ['vegetable', 'can', 'herb'],
-    ),
+    assignment: assignmentOf(_lines, const []),
   );
 
   Finder broth() => find.descendant(

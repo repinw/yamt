@@ -6,6 +6,7 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
+import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_line_picture.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_actions.dart';
 import 'package:yamt/features/kochmodus/presentation/kochmodus_action_flow.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_line_view.dart';
@@ -16,7 +17,6 @@ import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_card_answ
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_card_texts.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_timer_bar.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
-import 'package:yamt/features/shoppinglist/presentation/widgets/shelf/shopping_item_disc.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 // An empty text one line high.
@@ -97,9 +97,10 @@ class KochmodusIngredientCard extends StatelessWidget {
       height: AppGraphit.displayLineHeight,
     );
     final amount = title.amount;
-    // A picture, not text: large text does not make it larger.
-    final symbol = MediaQuery.withNoTextScaling(
-      child: ShoppingItemDisc(icon: line.symbol, size: AppGraphit.cardSymbol),
+    final picture = RecipeLinePicture(
+      line: line.line.text,
+      icon: line.icon,
+      size: AppGraphit.cardSymbol,
     );
     final texts = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -172,13 +173,13 @@ class KochmodusIngredientCard extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: AppSpacing.md,
-            children: [symbol, texts],
+            children: [picture, texts],
           )
         else
           Row(
             spacing: AppSpacing.md,
             children: [
-              symbol,
+              picture,
               Expanded(child: texts),
             ],
           ),

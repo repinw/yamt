@@ -7,12 +7,29 @@
 // assignment) and the "no" rows guard against asking needlessly.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/features/shoppinglist/domain/shopping_shelf.dart';
 
 import 'assignment_harness.dart';
 
 const _lines = ['200 g Nudeln', '1 Dose Mais'];
 const _steps = ['Nudeln kochen'];
+
+/// The AI's answer when it is asked anew: the first step uses line 0. (The
+/// AI no longer gives symbols; the `symbols` here are only what the type
+/// still takes.)
+Map<String, Object?> Function(Map<String, Object?>) get _newAnswer =>
+    (inputs) => {
+      'lines': [
+        for (final _ in inputs['lines']! as List) {'symbol': 'fish'},
+      ],
+      'steps': [
+        for (final (i, _) in (inputs['steps']! as List).indexed)
+          {
+            'lines': [
+              if (i == 0) {'line': 0, 'mention': 'Nudeln'},
+            ],
+          },
+      ],
+    };
 
 /// Puts [oldText] (a line or a step on the edit page) into [newText].
 Future<void> _editText(
@@ -46,9 +63,10 @@ void main() {
           assignment: assignmentOf(
             _lines,
             _steps,
-            symbols: ['pasta', 'can'],
+            // The stored step uses line 1; the answer of an asking anew
+            // (_newAnswer) uses line 0, so the two tell apart.
             stepLines: [
-              [(0, 'Nudeln')],
+              [(1, 'Mais')],
             ],
           ),
         ),
@@ -69,8 +87,9 @@ void main() {
     expect(z.ai.calls, 0, reason: 'The AI is not asked anew.');
     final assignment = z.assignment('recipe-1');
     expect(assignment, isNotNull);
-    expect(assignment!.symbolOf(0), ShoppingItemIcon.pasta);
-    expect(assignment.symbolOf(1), ShoppingItemIcon.can);
+    expect(assignment!.linesOfStep(0).map((use) => use.line), [
+      1,
+    ], reason: 'It keeps the step assignment it had.');
   }
 
   void expectAskedAnew({
@@ -88,7 +107,11 @@ void main() {
       isTrue,
       reason: 'The new assignment belongs to the new lines and steps.',
     );
-    expect(assignment.symbolOf(0), ShoppingItemIcon.fish);
+    if (steps.isNotEmpty) {
+      expect(assignment.linesOfStep(0).map((use) => use.line), [
+        0,
+      ], reason: 'The recipe shows the new step assignment.');
+    }
   }
 
   testWidgets('Z7: only the name: the AI is not asked', (tester) async {
@@ -138,7 +161,7 @@ void main() {
     tester,
   ) async {
     await openEdit(tester);
-    z.ai.answer = allSymbols('fish');
+    z.ai.answer = _newAnswer;
     await _editText(tester, app, '1 Dose Mais', '2 Dosen Mais');
 
     await save(tester);
@@ -148,7 +171,7 @@ void main() {
 
   testWidgets('Z7: a line added: the AI is asked anew', (tester) async {
     await openEdit(tester);
-    z.ai.answer = allSymbols('fish');
+    z.ai.answer = _newAnswer;
     await app.typeInto(tester, 'Nächste Zutat, z. B. 1 Zwiebel', '1 Zwiebel');
     await app.tapLabel(tester, 'Zutat hinzufügen');
 
@@ -159,7 +182,7 @@ void main() {
 
   testWidgets('Z7: a line removed: the AI is asked anew', (tester) async {
     await openEdit(tester);
-    z.ai.answer = allSymbols('fish');
+    z.ai.answer = _newAnswer;
     // The first "Entfernen" on the page belongs to the first line.
     await tester.tap(labelled('Entfernen').first);
     await app.settle(tester);
@@ -171,7 +194,7 @@ void main() {
 
   testWidgets('Z7: a step text changed: the AI is asked anew', (tester) async {
     await openEdit(tester);
-    z.ai.answer = allSymbols('fish');
+    z.ai.answer = _newAnswer;
     await _editText(tester, app, 'Nudeln kochen', 'Nudeln 10 Minuten kochen');
 
     await save(tester);
@@ -181,7 +204,7 @@ void main() {
 
   testWidgets('Z7: a step added: the AI is asked anew', (tester) async {
     await openEdit(tester);
-    z.ai.answer = allSymbols('fish');
+    z.ai.answer = _newAnswer;
     final step = emptyFieldBelow(tester, 'Wie machst du es?');
     await tester.enterText(step, 'Alles verrühren');
     await tester.pump();
@@ -192,9 +215,10 @@ void main() {
     expectAskedAnew(lines: _lines, steps: [..._steps, 'Alles verrühren']);
   });
 
-  testWidgets('Z7: a step removed: the AI is asked anew', (tester) async {
+  testWidgets('Z7: the last step removed: the AI is not asked, no step '
+      'assignment is left', (tester) async {
     await openEdit(tester);
-    z.ai.answer = allSymbols('fish');
+    z.ai.answer = _newAnswer;
     // The step is the lowest row with a remove button on the page.
     final removes = labelled('Entfernen').evaluate().toList()
       ..sort((a, b) {
@@ -207,14 +231,56 @@ void main() {
 
     await save(tester);
 
-    expectAskedAnew(lines: _lines, steps: const []);
+    final recipe = z.recipe('recipe-1');
+    expect(recipe.recipeInstructions, isEmpty);
+    expect(z.ai.calls, 0, reason: 'A recipe without steps is not asked.');
+    expect(
+      recipe.recipeAiAssignment,
+      isNull,
+      reason: 'No step assignment is left.',
+    );
+  });
+
+  testWidgets('Z7: a first step added to a recipe without steps: the AI is '
+      'asked', (tester) async {
+    z = await AssignmentAcceptance.open(recipes: [savedRecipe()]);
+    app = z.app;
+    await app.start(tester);
+    expect(z.ai.calls, 0);
+    await openEditPage(tester, app, 'recipe-1');
+    z.ai.answer = _newAnswer;
+    final step = emptyFieldBelow(tester, 'Wie machst du es?');
+    await tester.enterText(step, 'Nudeln kochen');
+    await tester.pump();
+    await app.tapLabel(tester, 'Schritt hinzufügen');
+
+    await save(tester);
+
+    expectAskedAnew(lines: _lines, steps: ['Nudeln kochen']);
+  });
+
+  testWidgets('Z7: a line changed in a recipe without steps: the AI is not '
+      'asked', (tester) async {
+    z = await AssignmentAcceptance.open(recipes: [savedRecipe()]);
+    app = z.app;
+    await app.start(tester);
+    await openEditPage(tester, app, 'recipe-1');
+    await _editText(tester, app, '1 Dose Mais', '2 Dosen Mais');
+
+    await save(tester);
+
+    expect(z.recipe('recipe-1').recipeIngredients, [
+      '200 g Nudeln',
+      '2 Dosen Mais',
+    ]);
+    expect(z.ai.calls, 0);
   });
 
   testWidgets('Z7: the name and one line changed: the AI is asked anew', (
     tester,
   ) async {
     await openEdit(tester);
-    z.ai.answer = allSymbols('fish');
+    z.ai.answer = _newAnswer;
     await tester.enterText(
       find.widgetWithText(TextField, 'Nudelsalat'),
       'Nudelsalat mit Mais',

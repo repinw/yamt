@@ -87,7 +87,7 @@ void main() {
     final recipe = assignedRecipe(
       ingredients: lines,
       steps: steps,
-      symbols: [for (final _ in lines) noodleSymbols.first],
+
       stepLines: stepLines,
       lineWeights: const {},
     );

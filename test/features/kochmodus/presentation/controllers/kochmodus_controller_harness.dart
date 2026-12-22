@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
+import 'package:yamt/core/provider/item_icons.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/inventory/data/cooked_meal_repository.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
@@ -120,14 +121,15 @@ class KochmodusHarness {
         ),
         appPreferencesProvider.overrideWithValue(preferences),
         clockProvider.overrideWithValue(() => kochmodusNow),
-        cookRunShoppingServiceProvider.overrideWithValue(
-          CookRunShoppingService(
+        cookRunShoppingServiceProvider.overrideWith(
+          (ref) => CookRunShoppingService(
             runs: cook.runs,
             shopping: ShoppingListNamesService(
               shoppingList,
-              ShoppingListWriter(shoppingList),
+              ShoppingListWriter(shoppingList, iconOfItem: (_) => null),
             ),
             parser: const TemplateIngredientParser(),
+            icons: ref.watch(itemIconsProvider.notifier),
           ),
         ),
       ],

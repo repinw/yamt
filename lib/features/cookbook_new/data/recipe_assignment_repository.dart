@@ -8,8 +8,8 @@ import 'package:yamt/features/inventory/domain/recipe_ai_assignment.dart';
 
 part 'recipe_assignment_repository.g.dart';
 
-/// Firebase AI server prompt template that gives each ingredient line of a
-/// recipe a symbol and tells which ingredient lines each step uses.
+/// Firebase AI server prompt template that tells which ingredient lines each
+/// step of a recipe uses.
 ///
 /// The prompt, model, and output schema live on the server, so they can
 /// change without an app release.
@@ -43,8 +43,7 @@ RecipeAssignmentRepository recipeAssignmentRepository(Ref ref) =>
       templateClient: ref.watch(recipeAssignmentTemplateClientProvider),
     );
 
-/// Asks Firebase AI for the symbol of each ingredient line of a recipe and
-/// the ingredient lines each of its steps uses.
+/// Asks Firebase AI for the ingredient lines each step of a recipe uses.
 class RecipeAssignmentRepository {
   /// Creates the repository.
   new({required this._templateClient});
@@ -55,7 +54,7 @@ class RecipeAssignmentRepository {
   /// The result carries the [recipeAssignmentKey] of [lines] and [steps].
   /// Throws when the request fails; a [FormatException] says the answer
   /// cannot be used, as when it has another shape, does not give one entry
-  /// per line and step, or names a line twice in one step.
+  /// per step, or names a line twice in one step.
   Future<RecipeAiAssignment> loadAssignment({
     required String name,
     required List<String> lines,
@@ -79,10 +78,8 @@ class RecipeAssignmentRepository {
       final Map<String, dynamic> map => map,
       final other => throw FormatException('Bad recipe assignment: $other'),
     };
-    final answeredLines = _list(json['lines'], 'lines');
     final answeredSteps = _list(json['steps'], 'steps');
-    if (answeredLines.length != lines.length ||
-        answeredSteps.length != steps.length) {
+    if (answeredSteps.length != steps.length) {
       throw const FormatException(
         'Recipe assignment does not match the recipe',
       );
@@ -90,7 +87,6 @@ class RecipeAssignmentRepository {
 
     return RecipeAiAssignment(
       key: recipeAssignmentKey(lines, steps),
-      lines: [for (final line in answeredLines) _symbol(line)],
       steps: [for (final step in answeredSteps) _step(step, lines.length)],
     );
   }
@@ -98,12 +94,6 @@ class RecipeAssignmentRepository {
   static List<dynamic> _list(Object? value, String what) => switch (value) {
     final List<dynamic> list => list,
     final other => throw FormatException('Bad recipe assignment $what: $other'),
-  };
-
-  static RecipeLineSymbol _symbol(Object? json) => switch (json) {
-    {'symbol': final String symbol} when symbol.trim().isNotEmpty =>
-      RecipeLineSymbol(symbol: symbol),
-    _ => throw FormatException('Bad recipe assignment symbol: $json'),
   };
 
   static RecipeStepAssignment _step(Object? json, int lineCount) {

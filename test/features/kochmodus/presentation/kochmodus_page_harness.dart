@@ -126,6 +126,7 @@ Future<void> openPage(
         ),
       ),
       appRouterProvider.overrideWith((ref) => router),
+      ...harness.extraOverrides,
       ...overrides,
     ],
   );
