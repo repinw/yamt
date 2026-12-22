@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/app.dart';
 import 'package:yamt/core/data/payload_cipher.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
+import 'package:yamt/core/provider/firebase_firestore_provider.dart';
 import 'package:yamt/core/provider/network_connectivity.dart';
 import 'package:yamt/core/router/app_router.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
@@ -159,7 +160,9 @@ class K16App {
 
   /// Pumps the app with [page] as its only screen. With
   /// [endSeenOnlyInOfflineCopy] the membership signal sees an ended
-  /// membership only in the device's offline copy. [more] come last.
+  /// membership only in the device's offline copy. With [sealedMeals] the
+  /// meals come through the real household key chain over the fake
+  /// Firestore instead of the in-memory fakes. [more] come last.
   static Future<K16App> pump(
     WidgetTester tester,
     Widget page, {
@@ -167,6 +170,7 @@ class K16App {
     bool mealInPot = false,
     bool skyrAlmostEmpty = false,
     bool endSeenOnlyInOfflineCopy = false,
+    bool sealedMeals = false,
     AppPreferences? preferences,
     List<Override> more = const [],
     Widget Function(BuildContext)? otherScreen,
@@ -311,11 +315,16 @@ class K16App {
               ? ownItems
               : sharedItems,
         ),
-        preparedMealRepositoryProvider.overrideWith(
-          (ref) => ref.watch(activeHouseholdIdProvider) == ownHouseholdId
-              ? ownMeals
-              : sharedMeals,
-        ),
+        if (sealedMeals)
+          // The production meals repository, from the household key to the
+          // data: only its data source is the fake Firestore.
+          firebaseFirestoreProvider.overrideWithValue(firestore)
+        else
+          preparedMealRepositoryProvider.overrideWith(
+            (ref) => ref.watch(activeHouseholdIdProvider) == ownHouseholdId
+                ? ownMeals
+                : sharedMeals,
+          ),
         ...more,
       ],
     );
