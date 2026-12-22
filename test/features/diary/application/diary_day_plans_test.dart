@@ -3,6 +3,7 @@ import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/domain/diary_day_status.dart';
 import 'package:yamt/features/diary/application/diary_day_plans.dart';
+import 'package:yamt/features/diary/domain/diary_meal_section.dart';
 
 import '../support/diary_dashboard_test_support.dart';
 
@@ -170,6 +171,70 @@ void main() {
           plans: const [],
         ).startsMealPageWithPlans,
         isTrue,
+      );
+    });
+  });
+
+  group('startsMealPageWithPlansOf', () {
+    const entry = DiaryMealEntry(
+      id: 'e1',
+      mealType: MealType.lunch,
+      name: 'Nudeln',
+      totalKcal: 300,
+      totalProtein: 0,
+      totalCarbs: 0,
+      totalFat: 0,
+    );
+    DiaryMealSection section({
+      List<DiaryMealEntry> entries = const [],
+      List<DiaryMealEntry> planned = const [],
+    }) => DiaryMealSection(
+      mealType: MealType.lunch,
+      totalKcal: 0,
+      entries: entries,
+      plannedEntries: planned,
+      countsPlans: false,
+    );
+
+    test('never without plans in the meal time, loaded or not', () {
+      final counted = _plans(status: DiaryDayStatus.today);
+      final none = section(entries: [entry]);
+
+      expect(counted.startsMealPageWithPlansOf(none), isFalse);
+      expect(null.startsMealPageWithPlansOf(none), isFalse);
+      expect(counted.startsMealPageWithPlansOf(section()), isFalse);
+    });
+
+    test('always with only plans, whatever the day says', () {
+      final notCounted = _plans(
+        status: DiaryDayStatus.today,
+        userCounts: false,
+      );
+      final onlyPlans = section(planned: [entry]);
+
+      expect(notCounted.counted, isFalse, reason: 'setup');
+      expect(notCounted.startsMealPageWithPlansOf(onlyPlans), isTrue);
+      expect(null.startsMealPageWithPlansOf(onlyPlans), isTrue);
+    });
+
+    test('with eaten and planned entries as the day says', () {
+      final both = section(entries: [entry], planned: [entry]);
+
+      expect(
+        _plans(status: DiaryDayStatus.today).startsMealPageWithPlansOf(both),
+        isTrue,
+      );
+      expect(
+        _plans(
+          status: DiaryDayStatus.today,
+          userCounts: false,
+        ).startsMealPageWithPlansOf(both),
+        isFalse,
+      );
+      expect(
+        _plans(status: DiaryDayStatus.past).startsMealPageWithPlansOf(both),
+        isTrue,
+        reason: 'plans are not offered on a past day, so they count',
       );
     });
   });
