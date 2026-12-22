@@ -8,7 +8,6 @@ import 'package:yamt/features/product_search_hub/presentation/models/'
 
 import 'search_hub_harness.dart';
 
-const _barcodeAction = Key('product_search_hub_search_barcode_action');
 const _recipeScan = Key('product_search_hub_recipe_scan_button');
 
 /// Icons of a QR code (a square of dots).
@@ -37,12 +36,18 @@ void _expectBarcode(Finder where) {
 }
 
 void main() {
-  testWidgets('K2: the quick action "Barcode" shows a barcode, not a QR code', (
+  testWidgets('K2: the scan button "Scannen" shows a barcode, not a QR code', (
     tester,
   ) async {
+    final handle = tester.ensureSemantics();
     await openSearchHub(tester, const ProductSearchHubRouteArgs.inventory());
-    expect(find.text('Barcode'), findsWidgets);
-    _expectBarcode(find.byKey(_barcodeAction));
+    expect(find.bySemanticsLabel('Scannen'), findsWidgets);
+    expect(find.byType(BarcodeIcon), findsOneWidget);
+    final icons = iconsIn(find.byType(Scaffold));
+    for (final qr in _qrIcons) {
+      expect(icons, isNot(contains(qr)), reason: 'no QR code icon ($qr)');
+    }
+    handle.dispose();
   });
 
   testWidgets('K2: the barcode row of the recipe search shows a barcode', (

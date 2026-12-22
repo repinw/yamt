@@ -18,9 +18,23 @@ import 'package:yamt/features/product_search_hub/presentation/'
     'product_search_hub_page.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-import '../../../helpers/fake_inventory_item_repository.dart';
 import '../../../helpers/fake_voice_search_service.dart';
 import '../support/fake_product_search_sources.dart';
+import '../support/fake_search_vorrat.dart';
+
+/// Records the routes that the page pushes on top of itself.
+class PushedRoutes extends NavigatorObserver {
+  /// The routes pushed so far, the first being the page itself.
+  final pushed = <Route<dynamic>>[];
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    pushed.add(route);
+  }
+}
+
+/// Key of the button that opens the page in a pushed harness.
+const openPageButtonKey = ValueKey<String>('open_search_page');
 
 /// The shared key of the KI icon, wherever the app shows it. The builder
 /// puts `ValueKey('ki_icon')` on the icon widget itself.
@@ -53,11 +67,27 @@ Future<void> openSearchHub(
   FakeOffProductSearchRepository? off,
   bool offline = false,
   ThemeData? theme,
+  List<InventoryItem> vorrat = const <InventoryItem>[],
+  double width = 411,
+  double textScale = 1,
+  bool pushed = false,
+  PushedRoutes? routes,
 }) async {
   final realSources = catalog != null || off != null;
-  tester.view.physicalSize = const Size(411 * 3, 900 * 3);
+  final page = ProductSearchHubPage(
+    args: args,
+    lookupProducts: realSources
+        ? null
+        : ({required query, required limit, store, brand, weight}) async =>
+              ProductSearchHubSearchLookupResult.success(const []),
+  );
+  tester.view.physicalSize = Size(width * 3, 900 * 3);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
+  if (textScale != 1) {
+    tester.platformDispatcher.textScaleFactorTestValue = textScale;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+  }
   TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
       .setMockMethodCallHandler(SystemChannels.textInput, (_) async => null);
   await tester.pumpWidget(
@@ -75,30 +105,33 @@ Future<void> openSearchHub(
           authStateChangesProvider.overrideWith((ref) => Stream.value(null)),
         ],
         inventoryItemRepositoryProvider.overrideWithValue(
-          FakeInventoryItemRepository(const <InventoryItem>[]),
+          FakeSearchVorrat(vorrat),
         ),
       ],
       child: MaterialApp(
         theme: theme,
+        navigatorObservers: [?routes],
         locale: const Locale('de'),
         localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: ProductSearchHubPage(
-          args: args,
-          lookupProducts: realSources
-              ? null
-              : ({
-                  required query,
-                  required limit,
-                  store,
-                  brand,
-                  weight,
-                }) async =>
-                    ProductSearchHubSearchLookupResult.success(const []),
-        ),
+        home: pushed
+            ? Builder(
+                builder: (context) => Scaffold(
+                  body: TextButton(
+                    key: openPageButtonKey,
+                    onPressed: () => Navigator.of(context)
+                        .push(MaterialPageRoute<void>(builder: (_) => page)),
+                    child: const Text('open'),
+                  ),
+                ),
+              )
+            : page,
       ),
     ),
   );
+  if (pushed) {
+    await tester.tap(find.byKey(openPageButtonKey));
+  }
   for (var i = 0; i < 5; i++) {
     await tester.pump(const Duration(milliseconds: 300));
   }

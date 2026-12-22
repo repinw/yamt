@@ -9,10 +9,12 @@ import '../../../helpers/app_font_test_utils.dart';
 import '../../../helpers/plain_words_layout.dart';
 import 'search_hub_harness.dart';
 
+// Changed by #940 (K13, K11): the two actions at the bottom are "Mit KI
+// schätzen" and "Selbst eintragen"; the barcode action is the scan button
+// beside the search field.
 const _actionKeys = [
   Key('product_search_hub_search_ai_action'),
   Key('product_search_hub_search_create_own_action'),
-  Key('product_search_hub_search_barcode_action'),
 ];
 
 Future<void> _open(WidgetTester tester, double scale) async {
@@ -53,10 +55,11 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
 
       expectTextWhole(tester, find.text('Mit KI schätzen'));
+      expectTextWhole(tester, find.text('Selbst eintragen'));
     });
   }
 
-  testWidgets('K6: the three actions have equal height at text size 1.3', (
+  testWidgets('K6: the two actions have equal height at text size 1.3', (
     tester,
   ) async {
     await _open(tester, 1.3);
@@ -64,8 +67,11 @@ void main() {
     final heights = [
       for (final key in _actionKeys) tester.getSize(find.byKey(key)).height,
     ];
-    expect(heights[1], heights[0], reason: 'Erstellen as tall as Mit KI');
-    expect(heights[2], heights[0], reason: 'Barcode as tall as Mit KI');
+    expect(
+      heights[1],
+      heights[0],
+      reason: 'Selbst eintragen as tall as Mit KI',
+    );
   });
 
   testWidgets('K6: at text size 1.0 one-line labels do not make the actions '
@@ -83,13 +89,12 @@ void main() {
       for (final key in _actionKeys) tester.getSize(find.byKey(key)).height,
     ];
     expect(heights[1], heights[0]);
-    expect(heights[2], heights[0]);
 
     tester.view.physicalSize = const Size(900 * 3, 800 * 3);
     await tester.pump(const Duration(milliseconds: 300));
     final wideHeights = [
       for (final key in _actionKeys) tester.getSize(find.byKey(key)).height,
     ];
-    expect(wideHeights, [heights[0], heights[0], heights[0]]);
+    expect(wideHeights, [heights[0], heights[0]]);
   });
 }
