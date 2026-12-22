@@ -552,6 +552,41 @@ diary entry typed by hand or estimated by the AI, for the title of a meal
 or a recipe, for a printed receipt line, or for text typed into a search.
 Such an item shows its stored icon or the icon of a same-named item in the
 household (G1), else the letter.
+Changed 2026-12-23 (phone test 2026-12-23, session decision, user may
+object; E70): a Vorrat item that is a known product is asked with its
+name also when that name equals its printed receipt line. Its name is
+then the product's name, not the printed text. "Known product" means: it
+points at a product of the shared catalog, or it has a barcode. The
+"Must not" above still holds for every other item called like its
+printed line, because its name can be the printed text itself; question
+Q1 stays open for those.
+Vorrat item saved from a receipt line (E70). "Called like its printed
+line" means the same text exactly, apart from spaces at the start and
+end; upper and lower case count, as built today.
+| Item saved from the receipt line                                                        | Sent to the server           |
+| --------------------------------------------------------------------------------------- | ---------------------------- |
+| printed "Rispentomaten", saved as the catalog product "Rispentomaten", no picture        | "Rispentomaten"              |
+| printed "Rispentomaten", saved as a product "Rispentomaten" with a barcode, no picture   | "Rispentomaten"; never the barcode |
+| printed "Rispentomaten", saved as my own product "Rispentomaten", no catalog product, no barcode | nothing; it shows a same-named icon or "R" |
+| printed "RISPENTOMATEN", saved as my own product "Rispentomaten", no catalog product, no barcode | "Rispentomaten", as today: someone gave it a readable name |
+| printed "Rispentomaten", saved as a catalog product "Rispentomaten" with a product picture | nothing; it shows the picture |
+| an item the AI estimated, called like its printed line, also with a barcode               | nothing, as before (question Q1) |
+| printed "HAEHN.BRUST 400G", saved as "Hähnchenbrust", known or my own                     | "Hähnchenbrust", never "HAEHN.BRUST 400G" |
+| an item from a receipt line, then "Produkt wechseln" to a product named like that line    | the rows above, for the new product |
+And: only the name goes out, as in every row of this criterion.
+And for the food of a Vorlage (review 2026-12-23, session decision, user
+may object; E70): the rule of the table holds there too. A Vorlage food
+whose Vorrat item may not be asked (called like its printed line and no
+known product, or estimated by the AI) is not asked from the Vorlage
+either; it shows the stored icon, the icon of a same-named item, or the
+letter. Several packs of the same food count as one line; when one of
+its items may not be asked, the line is not asked.
+| Vorlage food, from the Vorrat item                                                       | Sent when I open the Vorlage |
+| ---------------------------------------------------------------------------------------- | ---------------------------- |
+| "GURKEN", saved as my own product "GURKEN" from the line "GURKEN", no catalog product, no barcode | nothing; it shows a same-named icon or "G" |
+| "GURKEN", saved as the catalog product "GURKEN" from the line "GURKEN", no picture        | "GURKEN"                     |
+| "Mozzarella 125 g", a piece food estimated by the AI                                      | nothing; it shows a same-named icon or "M" |
+| two packs "GURKEN": one the catalog product, one my own product as above                  | nothing for that line        |
 Must not (until question Q4 of #967 is answered; coordinator 2026-12-22,
 can be taken back): a name goes out for an entry on my private shopping
 list. It shows its stored icon or the icon of a same-named item, else the
@@ -570,7 +605,7 @@ Source: Order 967 (the letter shows while no answer has come); proposal
 | 120 items with 120 different names, without picture and icon, come to exist or are shown | 3 requests: 50, 50 and 20 names   |
 | "Milch" is on the shopping list and in the Vorrat, neither has an icon     | "Milch" is sent once                            |
 | I type "M", "Mi", "Mil", "Milch" in the add line, then add "Milch"         | only "Milch", after it is added                 |
-| hits in a search list or the add line, receipt candidates                  | none (G13)                                      |
+| hits in a search list or the add line, "Zuletzt ausgewählt", the suggestions of the add line, receipt candidates | none (G13)  |
 | a name of 100 characters                                                   | sent                                            |
 | a name of 101 characters, or a name that is empty                          | never sent; the item shows the letter           |
 | an item with a product picture                                             | not sent                                        |
@@ -658,6 +693,40 @@ fetches nothing; a fetched drawing of an icon the app already carried
 takes the place of the carried one.
 Must not: a message or a wait while drawings are fetched.
 
+"Icon ändern" brings the newest drawings. Source: phone test 2026-12-23,
+session decision, user may object (E71).
+Changed 2026-12-23: besides the checks above, opening "Icon ändern" (G11)
+checks the state of the drawings. This is a named exception to G7 and
+E43: a failed check of this kind may run again at the next opening, not
+only at the next start.
+Given: the app carries the drawings of state "A"; the server has state
+"B", which adds the icons `tabak`, `gemuesemix` (place 38 in the
+server's order) and `tomatenmark` (place 86, in front of `oel`) and
+redraws `milch`; no answer has named "B" yet in this start, because no
+new name was asked.
+Rule (session decision 2026-12-23, user may object; E71): while the sheet
+is open, every tile keeps its place, and icons that arrive stand at the
+end of the grid; the next time the sheet opens, the grid has the
+server's order. A redrawn icon changes its drawing in place.
+| Situation                                                                                   | Expected                                                    |
+| ------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| I open "Icon ändern"                                                                        | the sheet opens at once with the drawings of "A"; the app asks the server for its state and fetches "B" |
+| the drawings of "B" arrive while the sheet is open                                          | `tabak`, `gemuesemix` and `tomatenmark` stand at the end of the grid to pick; every other tile keeps its place, `oel` included; the frame, my pick and the visible part of the grid stay where they were |
+| the drawings of "B" arrive while the sheet is open and `milch` is visible                   | the `milch` tile shows its new drawing in the same place     |
+| I close the sheet and open it again                                                           | the grid has the server's order: `gemuesemix` at place 38, `tomatenmark` at place 86 |
+| the check of the state                                                                       | no name, no item and nothing of the household goes out      |
+| the check succeeded and "B" is fetched; I close the sheet and open it again in the same start | no new check; `tabak` is there                              |
+| the check or the fetch of "B" failed, or the phone is offline                               | no message; the grid shows the drawings of "A"; the next opening checks again |
+| this start already learned the state, by an answer that named it or by the start check of E53, and its drawings are on the phone | opening the sheet does not check again        |
+| the app starts again                                                                         | the next opening may check again                            |
+| an item that shows `milch`, once "B" is fetched                                              | the new drawing of `milch`, also outside the sheet (G8)     |
+| an item with the icon `tabak` that showed its letter, once "B" is fetched                    | `tabak`                                                     |
+| the sheet is open for an item that shows its letter because its stored icon is only in "B"  | once "B" is fetched, that icon shows in the grid framed, and in the header unless I already picked; the grid does not move (E73) |
+Must not: the sheet waits for the check, or shows a spinner or a message
+for it.
+Phone only: that nothing jumps when new drawings arrive on a real
+connection.
+
 ### G10 – An older app in the household does not cost the icon for good
 Source: proposal 2026-12-22 (E47; an older app drops fields it does not
 know when it saves an item).
@@ -683,17 +752,38 @@ Given: the sheet "Icon ändern" is open for the item "Olivenöl", which
 shows `oel`.
 Then: the header shows the item's current icon, the name "Olivenöl" and
 the line "Welches Icon passt?".
+Changed 2026-12-23 (phone test 2026-12-23, session decision, user may
+object; E74): the header shows the current icon only until I tap a tile;
+from then on it shows my pick (see the table below).
 And: below stand the drawn icons as tiles in a grid, in the order the
 server delivers them, all of the set; the grid scrolls inside the sheet
-(S3); the current icon `oel` is framed.
+(S3); the current icon `oel` is framed. Changed 2026-12-23 (G9, E71):
+the server's order holds when the sheet opens; icons that arrive while
+it is open stand at the end of the grid until it opens again.
 And: at the bottom stands the button "Fertig".
 And: the sheet has handle and X like every sheet (S1).
 | What I do                                      | Expected                                                   |
 | ---------------------------------------------- | ---------------------------------------------------------- |
-| tap `tomate`                                   | the frame moves to `tomate`; nothing is saved yet          |
+| tap `tomate`                                   | the frame moves to `tomate` and the header shows `tomate` at once; nothing is saved yet; "Olivenöl" still shows `oel` outside the sheet |
+| tap `tomate`, then `ei`                         | frame and header show `ei`                                 |
 | tap `tomate`, then "Fertig"                    | the sheet closes; every item named "Olivenöl" shows `tomate` (G12) |
-| tap `tomate`, then X, the scrim or back        | the sheet closes; "Olivenöl" still shows `oel` (S2)        |
+| tap `tomate`, then X, the scrim or back        | the sheet closes; "Olivenöl" still shows `oel` (S2); opened again, the header shows `oel` |
 | tap "Fertig" without changing                  | the sheet closes; nothing changes                          |
+| the sheet is open for an item that shows only its letter, and I tap `tomate` | the header shows `tomate` in place of the letter; nothing is saved yet |
+Changed 2026-12-23 (E74): the first row added "the header shows
+`tomate`"; before, only the frame moved.
+
+Where the grid opens. Source: phone test 2026-12-23, session decision,
+user may object (E75). "The first visible part" is the part of the grid
+that stands on the screen without scrolling when the sheet opens.
+| When the sheet opens                                                         | The grid                                                      |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| the current icon stands below the first visible part, e.g. `oel` (place 87 of 131) | opens scrolled so that the framed `oel` tile stands fully visible inside the grid, not cut and not under "Fertig" |
+| the current icon stands in the first visible part, e.g. `banane` (place 2)  | opens at the top                                             |
+| the item shows only its letter: no icon, or an icon the app cannot draw yet (G9) | opens at the top; nothing is framed                         |
+| after it opened: I tap a tile, new drawings arrive (G9), or a save fails      | the grid stays where it is; only I scroll it                  |
+Changed 2026-12-23: before, the grid always opened at the top, and the
+framed icon could stand about two screens below.
 Where it opens. Source: user 2026-12-22, "Ja" (to: a tap on the picture
 opens "Icon ändern", for items without a photo, on the Vorrat page of the
 item and in the details sheet of the shopping list); proposal 2026-12-22
@@ -710,7 +800,8 @@ for the rows marked P (E61).
 And: where the tap opens the sheet, the picture has the screen reader name
 "Icon ändern" and a touch area of at least 48 × 48 dp.
 And: for an item that shows only its letter, the sheet opens with the
-letter in its header and no icon framed in the grid.
+letter in its header and no icon framed in the grid. Changed 2026-12-23
+(E74): after the first tap the header shows the picked icon.
 Offline or on a failed save. Source: coordinator 2026-12-22 (as other
 choices of the household behave: the shelf choice of the shopping list
 fails with a message); S8; proposal 2026-12-22 (E62).
@@ -718,11 +809,14 @@ Given: the sheet is open for "Olivenöl", I tap `tomate`, and the phone is
 offline or the save fails.
 When: I tap "Fertig".
 Then: the choice is not saved; an error line shows inside the sheet (S8),
-the sheet stays open with `tomate` framed, and "Olivenöl" still shows
-`oel`.
+the sheet stays open with `tomate` framed and `tomate` in the header,
+and "Olivenöl" still shows `oel` outside the sheet. Changed 2026-12-23
+(E74): the header keeps my pick after a failed save.
 Must not: the error shows only behind the sheet; the choice is queued and
 applied later without me.
-Phone only: how the grid looks and scrolls, light and dark.
+Phone only: how the grid looks and scrolls, light and dark; that the
+header changes without a flicker and the grid opens without a visible
+jump.
 
 ### G12 – My own choice wins and holds in the household
 Source: Order 967 (own choice valid in the household, always first);
@@ -750,10 +844,16 @@ the rows marked P (E63–E67).
 Given: I chose `oel` for "Olivenöl" (G11); "same-named" as in G1.
 | Situation                                                                                    | Shows                                                    |
 | -------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| any item named "olivenöl" or " Olivenöl " without a photo: shopping list, Vorrat, a recipe line with the food "Olivenöl", the cooking mode, a diary entry, a receipt candidate, a search hit | `oel`, also where that item had another stored icon |
+| any item named "olivenöl" or " Olivenöl " without a photo: shopping list, Vorrat, a recipe line with the food "Olivenöl", the cooking mode, a diary entry, a receipt candidate | `oel`, also where that item had another stored icon |
 | any item named "Olivenöl" with a product photo                                               | the photo                                                |
 | an "Olivenöl" bought next month (P, E63)                                                    | `oel` at once; "Olivenöl" is not sent to the server       |
 | "Natives Olivenöl extra"                                                                     | untouched: its own icon or letter                        |
+Changed 2026-12-23 (user 2026-12-23, "erst mit der neuen suche"; G13):
+"a search hit" left the first row: hits of the product search,
+"Zuletzt ausgewählt" and the suggestions of the add line show drawn
+icons only with #940 and #1068. Rows that already show drawn icons stay
+as built, among them the rows of the recipe food pick (G13); nothing is
+taken out.
 | I rename my "Olivenöl" to "Rapsöl" (P, E64)                                                  | the other "Olivenöl" keep `oel`; "Rapsöl" follows the rules for its own name and keeps what it had stored (G8) |
 | another member later chooses `essig` for "Olivenöl" (P, E65)                                 | `essig` for everyone: the later choice wins              |
 | I choose `oel` for "Olivenöl" while another member chooses `butter` for "Butter" (P, E65)    | both choices stay                                        |
@@ -767,16 +867,38 @@ Phone only: what a second account sees; two members choosing at the same
 time.
 
 ### G13 – Receipt candidates only show what is already known
-Source: proposal 2026-12-22 (E51).
+Source: proposal 2026-12-22 (E51); user 2026-12-23 for what is out of
+this work.
 Given: the candidates for a receipt line; the candidate "Milch" has no
 picture.
 | The household holds                       | The hit "Milch" shows |
 | ----------------------------------------- | --------------------- |
 | a Vorrat item "Milch" with icon `milch`   | `milch`               |
 | nothing named "Milch"                     | the letter "M"        |
+| nothing named "Milch", but an own choice `joghurt` for "Milch" (G12) | `joghurt`        |
+| a Vorrat item "Milch" with icon `milch`, and the candidate has a picture after all | the picture |
+Rule for receipt candidates, and later for search hits and suggestions:
+a picture, else the icon the household already knows for that name (an
+own choice, else a same-named item's icon), else the letter.
 Must not: a candidate's name is sent to the server; a hit of a search or
-of the add line is sent to the server (G4). What search hits show is
-written with the search (#940), not here.
+of the add line is sent to the server (G4).
+Changed 2026-12-23 (user 2026-12-23, "erst mit der neuen suche", asked
+whether search hits and the suggestions of the shopping list's add line
+should show drawn icons already now; E51): everything this work already
+shows with drawn icons stays as built; nothing is taken out. Only the
+places that still show the old white symbols wait: hits of the product
+search and "Zuletzt ausgewählt" get drawn icons with #940, the
+suggestions of the shopping list's add line with #1068; until then they
+look as today. The rule above and the "Must not" hold for them then too.
+Already built and staying (source: coordinator 2026-12-23, as built;
+user may object):
+| Place                                                                                       | A row "Milch" without a picture shows |
+| ------------------------------------------------------------------------------------------- | ------------------------------------- |
+| a receipt line's candidates and the receipt's candidate picker                              | the rule above                        |
+| the food pick for a recipe line ("Welches … hast du?"): its Vorrat hits, its search hits and the rows of its Vorrat sheet | the rule above: `milch` when the household knows it, else "M" |
+| the diary's entries and its Vorrat picker (diary I1, I2)                                     | as written there                      |
+Must not: a name from any of these rows is sent to the server. No other
+criterion covered the rows of the recipe food pick before 2026-12-23.
 
 ### G14 – The app has no list of names for icons
 Source: decision 2026-12-21 ("am besten ohne feste Liste in der App");
@@ -809,7 +931,7 @@ and then the name is not asked (E63).
 | shopping list: adding a name that is already open (K87)                                  | the open entry keeps its icon                        |
 | Vorrat: a product created or picked by hand, without picture                             | asks                                                 |
 | Vorrat: a barcode scan                                                                   | the product picture; without one it asks             |
-| Vorrat: a receipt line saved as a Vorrat item                                            | asks with the product's name, never the printed line |
+| Vorrat: a receipt line saved as a Vorrat item                                            | asks with the product's name, never the printed line; a name equal to the printed line is asked only for a known product (G3, E70; changed 2026-12-23) |
 | Vorrat: a cooked meal, a Vorlage, a meal estimated by the AI                              | does not ask (G3, question Q1); shows a same-named icon or the letter |
 | Vorrat: a rest put back after eating (rest question)                                      | takes along from the item it came from (P)           |
 | Vorrat: a deleted item restored, or an undo                                              | keeps its icon (P)                                   |
@@ -931,14 +1053,24 @@ object to each.
   (coordinator 2026-12-22).
 - E48 (G11) The sheet "Icon ändern" has handle and X (S1) and shows all
   icons in the server's order in a scrolling grid: every sheet has them
-  (decision X); the mock shows a cut of 20.
+  (decision X); the mock shows a cut of 20. Changed 2026-12-23 (E71):
+  icons that arrive while the sheet is open stand at the end until it
+  opens again.
 - E49 (G11) A tap only moves the frame; "Fertig" saves; X, scrim and back
   save nothing: the mock has "Fertig", and S2 says a way out does nothing.
+  Changed 2026-12-23 (E74): a tap moves the frame and changes the header
+  to my pick; it still saves nothing.
 - E50 (G12) An own choice on my private shopping list stays private (#967
   session).
 - E51 (G13) Search hits and receipt candidates show an icon only when the
   household already knows it, else the letter; they are never asked (#967
-  session).
+  session). Changed 2026-12-23 (user 2026-12-23, "erst mit der neuen
+  suche"): what this work already shows with drawn icons stays as built
+  (receipt candidates, the rows of the recipe food pick, the diary;
+  G13); nothing is taken out. Only what still shows the old white
+  symbols waits: hits of the product search and "Zuletzt ausgewählt"
+  follow with #940, the suggestions of the add line with #1068, by the
+  same rule and never asked.
 - E52 (G15) Favorites, restored items, recipe lines put on the list,
   "Kaufen" in the cooking mode, plans and copied diary entries take their
   icon along; "Produkt wechseln" takes the new product's: they are the same
@@ -948,6 +1080,8 @@ object to each.
 - E53 (G9) With an icon it cannot draw, the app checks the state of the
   drawings once per start even with nothing to ask: else a phone that only
   receives icons from others would never learn of new drawings.
+  Changed 2026-12-23 (E71): opening "Icon ändern" also checks, once per
+  start; a successful start check counts for it.
 - E54 (G12) In this release an own choice stays in the household and does
   not go to the server: the #967 comment leaves that point open.
 - E55 (inventory K98, scanner I2) The Vorrat Verlauf keeps its action signs
@@ -972,13 +1106,21 @@ object to each.
 - E60 (G3, G15) A list entry that came from a Vorrat item is never asked by
   itself; it takes its Vorrat item's icon, also a later one: so a Vorrat
   item named only as its receipt line is printed is not sent through the
-  list either.
+  list either. Changed 2026-12-23 (E70): this holds for a Vorrat item
+  called like its printed line that is no known product; a known product
+  is asked through the Vorrat, and the list entry takes its icon along.
+  Known limit (session decision 2026-12-23, user informed, may object):
+  when a food runs short while a Vorlage is cooked, the meal keeps an
+  open row; if I put that row on the shopping list myself, it is a list
+  entry like any other and its name is asked, also when it is the
+  printed text of my own product.
 - E61 (G11) An item whose photo fails to load acts like an item with a
   photo: a tap does nothing. The rule stays "has a photo or not", and a
   photo that loads later would hide the chosen icon anyway.
 - E62 (G11) A failed or offline "Fertig" keeps the sheet open with my pick
   framed and shows the error inside it; nothing is queued: like the shelf
-  choice, and the user can try again at once.
+  choice, and the user can try again at once. Changed 2026-12-23 (E74):
+  the header keeps my pick too.
 - E63 (G12) A new item whose name has an own choice is not sent to the
   server: the answer would never show.
 - E64 (G12) Renaming an item does not move or drop the choice of its old
@@ -998,6 +1140,55 @@ object to each.
   its icon is stored stays removed, and a diary amount changed meanwhile
   stays everywhere: the G16 rule, made explicit after a review of the
   storing code.
+- E70 (G3, G15; phone test 2026-12-23, session decision, user may object)
+  A Vorrat item called like its printed receipt line is asked when it is
+  a known product (a product of the shared catalog, or a barcode);
+  otherwise it stays unasked, and an item the AI estimated stays unasked
+  in any case; the same holds for that item as the food of a Vorlage
+  (review 2026-12-23, session decision, user may object), and a Vorlage
+  line with several packs is not asked when one of them may not be.
+  Only the name goes out, never the barcode. "Called like"
+  is the exact comparison built today, apart from spaces at the ends;
+  this change makes the rule less strict, never stricter. Reason:
+  "Rispentomaten" kept its letter on the phone, presumably for this
+  reason (its data could not be read there); the rule was too strict in
+  any case, because a receipt line can only be saved with a chosen
+  product.
+- E71 (G9; phone test 2026-12-23, session decision, user may object)
+  Opening "Icon ändern" checks the state of the drawings once per start
+  and fetches another state; it sends no name and never makes the sheet
+  wait. A failed or offline check may run again at the next opening.
+  Proposal 2026-12-23: the start counts as checked once an answer of
+  this start named the state, or the start check of E53 succeeded, and
+  the drawings of that state are on the phone; a check whose drawings
+  fail to arrive counts as failed. Reason: one check per start is enough,
+  and a failed one must not cost the new drawings until the next start.
+  The answer to this check carries only the state of the drawings and the
+  drawings, no generation, so it never makes a "nothing fits" outdated;
+  such names are asked again only as G5 says, when an answer to a name
+  question names a newer generation. While the sheet is open, every tile
+  keeps its place and icons that arrive stand at the end of the grid; the
+  next opening shows the server's order; a redrawn icon changes in place
+  (session decision 2026-12-23, user may object). Reason: the new state
+  puts `gemuesemix` at place 38 and `tomatenmark` at place 86, in front
+  of `oel`, so the tiles would shift under my finger even with the same
+  scroll offset.
+- E73 (G9, G11; proposal 2026-12-23) When the sheet is open for an item
+  whose stored icon the app could not draw yet and that drawing arrives,
+  that tile is framed and shows in the header, unless I already picked
+  one; the grid does not scroll to it. Reason: the frame shows the
+  current icon, and the visible part must not jump (decision 4 of the
+  phone test).
+- E74 (G11; phone test 2026-12-23, session decision, user may object) The
+  header of "Icon ändern" shows my pick at once, also after a failed save
+  and for an item that showed its letter; nothing is saved before
+  "Fertig". Reason: on the phone the header kept the old icon while the
+  frame moved.
+- E75 (G11, G17; phone test 2026-12-23, session decision, user may
+  object) "Icon ändern" opens with the framed tile fully visible when it
+  stands below the first visible part; else at the top; after that only
+  I scroll. Reason: the grid opened at the fruit, and the framed icon
+  stood about two screens below.
 
 ## Offene Fragen
 
@@ -1012,6 +1203,9 @@ Cited in the #967 criteria as "question Q1/Q2/Q3/Q4 of #967".
   von Hand getippte Tagebuch-Einträge ("Cappuccino"), Titel von Mahlzeiten
   und Rezepten ("Hähnchen mit Reis") und Belegzeilen ("HAEHN.BRUST 400G")?
   Bis zur Antwort geht keiner davon hinaus (G3).
+  Narrowed 2026-12-23 (E70): a Vorrat item that is a known product is
+  asked with its name even when that name equals its printed line; Q1
+  stays open for every other printed line.
 - Q2 answered by the user 2026-12-22 ("Ja"): a tap on the picture opens
   "Icon ändern" on the Vorrat page and in the details sheet; see G11.
 - Q3 answered by the user 2026-12-22 ("für alle gleichnamigen"): an own
@@ -1019,6 +1213,6 @@ Cited in the #967 criteria as "question Q1/Q2/Q3/Q4 of #967".
 - Q4 Dürfen auch Namen von deiner privaten Einkaufsliste an den
   Icon-Server? Bis zur Antwort geht keiner hinaus (G3).
 
-G17 (Look): in "Icon ändern" (G11) the scrolled grid never touches the picture at the top left: a fixed gap stays visible between that picture and the top edge of the scrolling grid, and likewise above "Fertig"; before I scroll, the first row stands no farther from the picture than that gap. Source: User 2026-12-23, phone test ("das steckt im anderen drin"); the gap of about 12 dp is a proposal 2026-12-23, user may object.
+G17 (Look): in "Icon ändern" (G11) the scrolled grid never touches the picture at the top left: a fixed gap stays visible between that picture and the top edge of the scrolling grid, and likewise above "Fertig"; before I scroll, the first row stands no farther from the picture than that gap. Source: User 2026-12-23, phone test ("das steckt im anderen drin"); the gap of about 12 dp is a proposal 2026-12-23, user may object. Changed 2026-12-23 (G11, E75): "before I scroll" now means when the grid opens at the top; when it opens scrolled to the framed tile, only the gaps hold.
 
 G18 (Look): when the save of "Icon ändern" fails (G11), the error line reads "Das Icon konnte nicht gespeichert werden. Prüfe deine Verbindung und versuche es noch einmal." and in English "Could not save the icon. Check your connection and try again." Source: session, phone test 2026-12-23, user may object (offline, trying again alone does not help).

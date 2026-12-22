@@ -7,6 +7,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:yamt/core/constants/app_routes.dart';
+import 'package:yamt/core/domain/known_item_icons.dart';
 import 'package:yamt/core/domain/local_day_window.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
@@ -165,6 +166,10 @@ class _FakeCalorieLogRepository implements CalorieLogRepositoryContract {
     _entries.removeWhere((entry) => entry.id == entryId);
     return true;
   }
+
+  @override
+  Future<bool> updateEntryIcon(String entryId, ItemIconToStore icon) async =>
+      true;
 
   @override
   CalorieEntry? cachedById(String entryId) => null;
