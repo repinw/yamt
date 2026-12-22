@@ -4,10 +4,10 @@ import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/router/hero_sheet_page.dart';
 import 'package:yamt/core/router/home_shell_routes.dart';
 import 'package:yamt/core/router/route_page_helpers.dart';
+import 'package:yamt/core/router/settings_routes.dart';
 import 'package:yamt/features/app_update/presentation/update_required_page.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/auth/presentation/data_key_page.dart';
-import 'package:yamt/features/auth/presentation/recovery_key_page.dart';
 import 'package:yamt/features/auth/presentation/welcome_page.dart';
 import 'package:yamt/features/cookbook_new/presentation/cooked_meal_page.dart';
 import 'package:yamt/features/cookbook_new/presentation/models/recipe_editor_route_args.dart';
@@ -16,7 +16,6 @@ import 'package:yamt/features/cookbook_new/presentation/recipe_guided_page.dart'
 import 'package:yamt/features/cookbook_new/presentation/recipe_page.dart';
 import 'package:yamt/features/data_export/presentation/data_export_page.dart';
 import 'package:yamt/features/diary/presentation/diary_entry_details_page.dart';
-import 'package:yamt/features/household/presentation/household_page.dart';
 import 'package:yamt/features/inventory/presentation/inventory_shopping_list_page.dart';
 import 'package:yamt/features/inventory/presentation/models/food_pick_route_args.dart';
 import 'package:yamt/features/inventory/presentation/models/prepared_meal_food_source.dart';
@@ -46,11 +45,6 @@ import 'package:yamt/features/progress/presentation/progress_photos_page.dart';
 import 'package:yamt/features/progress/presentation/progress_weights_page.dart';
 import 'package:yamt/features/scanner/domain/models/scanned_receipt.dart';
 import 'package:yamt/features/scanner/presentation/receipt_review_page.dart';
-import 'package:yamt/features/settings/presentation/pages/account_page.dart';
-import 'package:yamt/features/settings/presentation/pages/settings_page.dart';
-import 'package:yamt/features/settings/presentation/profile_page.dart';
-import 'package:yamt/features/settings/presentation/settings_custom_colors_page.dart';
-import 'package:yamt/features/settings/presentation/settings_sources_page.dart';
 
 /// Builds the complete route tree for `GoRouter`.
 List<RouteBase> buildAppRoutes(Ref ref) {
@@ -114,42 +108,7 @@ List<RouteBase> buildAppRoutes(Ref ref) {
         ),
       ),
     ),
-    GoRoute(
-      path: AppRoutes.homeSettings,
-      builder: (context, state) => SettingsPage(
-        revealAppearance:
-            state.uri.queryParameters[AppRoutes.homeSettingsSectionParam] ==
-            AppRoutes.homeSettingsSectionAppearance,
-      ),
-    ),
-    GoRoute(
-      path: AppRoutes.homeProfile,
-      builder: (context, state) => const ProfilePage(),
-    ),
-    GoRoute(
-      path: AppRoutes.homeSettingsAccount,
-      builder: (context, state) => const AccountPage(),
-    ),
-    GoRoute(
-      path: AppRoutes.homeSettingsRecoveryKey,
-      builder: (context, state) => const RecoveryKeyPage(),
-    ),
-    GoRoute(
-      path: AppRoutes.homeSettingsCustomColors,
-      builder: (context, state) => const SettingsCustomColorsPage(),
-    ),
-    GoRoute(
-      path: AppRoutes.homeSettingsSources,
-      builder: (context, state) => const SettingsSourcesPage(),
-    ),
-    GoRoute(
-      path: AppRoutes.homeSettingsHousehold,
-      builder: (context, state) => const HouseholdPage(),
-    ),
-    GoRoute(
-      path: AppRoutes.householdJoinLink,
-      redirect: (context, state) => AppRoutes.homeSettingsHousehold,
-    ),
+    ...buildSettingsRoutes(),
     GoRoute(
       path: AppRoutes.homeCaloriesEntryDetails,
       pageBuilder: (context, state) => HeroSheetPage<void>(
