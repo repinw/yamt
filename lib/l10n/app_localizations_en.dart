@@ -342,9 +342,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String productSearchHintRecipeLine(String food) {
-    return 'Which $food do you have?';
-  }
+  String get productSearchHintRecipe => 'Search foods';
+
+  @override
+  String get productSearchHintReplace => 'Which product is it?';
 
   @override
   String get productSearchHintMore => 'Anything else?';
@@ -404,6 +405,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String productSearchStock(String amount) {
     return '$amount in stock';
+  }
+
+  @override
+  String get productSearchStockLoadFailed => 'We couldn\'t load your stock.';
+
+  @override
+  String productSearchPackageCount(int count, String size) {
+    return '$count × $size';
   }
 
   @override
@@ -497,6 +506,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get productSearchUnitGrams => 'Grams';
+
+  @override
+  String get productSearchUnitKilogram => 'kg';
+
+  @override
+  String get productSearchUnitLiter => 'l';
 
   @override
   String productSearchSheetTotal(String amount) {

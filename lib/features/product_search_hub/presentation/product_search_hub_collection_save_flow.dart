@@ -1,17 +1,14 @@
-import 'dart:math';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
-import 'package:yamt/features/inventory/domain/inventory_item_eat_request.dart';
 import 'package:yamt/features/inventory/presentation/'
     'inventory_collected_eat_flow.dart';
 import 'package:yamt/features/inventory/presentation/'
     'inventory_manual_product_save_flow.dart';
 import 'package:yamt/features/inventory/presentation/models/inventory_manual_product_save_outcome.dart';
-import 'package:yamt/features/product_search_hub/domain/collected_amount.dart';
+import 'package:yamt/features/product_search_hub/domain/collected_eat.dart';
 import 'package:yamt/features/product_search_hub/domain/collected_food.dart';
 import 'package:yamt/features/product_search_hub/domain/'
     'collected_generic_food.dart';
@@ -99,69 +96,21 @@ Future<bool> _saveFood(
     return outcome.status == InventoryManualProductSaveStatus.saved;
   }
 
-  final measure = food.amount;
-  if (measure is! CollectedMeasure) {
-    throw StateError('The diary takes only weighed amounts: ${food.key}.');
-  }
-  final value = measure.value;
-  // What the cook entered on the food's page, while the amount still is that.
-  final entered = food.isAmountChanged ? null : food.request;
-  switch (source) {
-    case CollectedStockFood(:final packs) when entered != null:
-      return await eatCollectedStock(
-        container: container,
-        pack: packs.first,
-        request: _request(when, entered.inventoryAmount, entered: entered),
-      );
-    case CollectedStockFood(:final packs):
-      final pack = collectedStockPack(packs, value);
+  switch (collectedEat(food, when: when)) {
+    case CollectedPackEat(:final pack, :final request):
       return await eatCollectedStock(
         container: container,
         pack: pack,
-        request: collectedStockRequest(
-          pack,
-          value,
-          base: _request(when, 1, chosen: food.request),
-          packAmount: food.request?.inventoryAmount ?? 1,
-        ),
+        request: request,
       );
-    case CollectedNewFood(:final result):
-      final amount = max(1, value.round());
+    case CollectedProductEat(:final result, :final request, :final unit):
       return await eatCollectedProduct(
         context: context,
         container: container,
         l10n: l10n,
-        result: collectedResultToSave(result, measure),
-        request: _request(
-          when,
-          amount,
-          chosen: food.request,
-          entered: entered?.calorieAmount == null ? entered : null,
-        ),
-        unit: measure.unit,
+        result: result,
+        request: request,
+        unit: unit,
       );
   }
-}
-
-/// The eat request on [when]: the plan of [chosen] stays a plan, and
-/// [entered] keeps its own calorie amount and portion.
-InventoryItemEatRequest _request(
-  ({DateTime loggedAt, MealType mealType}) when,
-  int inventoryAmount, {
-  InventoryItemEatRequest? chosen,
-  InventoryItemEatRequest? entered,
-}) {
-  final plan = chosen ?? entered;
-  return InventoryItemEatRequest(
-    inventoryAmount: inventoryAmount,
-    loggedAt: when.loggedAt,
-    mealType: when.mealType,
-    calorieAmount: entered?.calorieAmount,
-    calorieUnit: entered?.calorieUnit,
-    portionBaseAmount: entered?.portionBaseAmount,
-    portionBaseUnit: entered?.portionBaseUnit,
-    portionCount: entered?.portionCount,
-    portionLabel: entered?.portionLabel,
-    isPlan: plan?.isPlan ?? false,
-  ).withCarriedDays(plan?.planDays ?? const []);
 }

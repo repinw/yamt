@@ -185,14 +185,13 @@
       }
     }
   },
-  "productSearchHintRecipeLine": "Which {food} do you have?",
-  "@productSearchHintRecipeLine": {
-    "description": "Hint in the empty search field for a recipe line; {food} is the food the line needs, e.g. Haferflocken.",
-    "placeholders": {
-      "food": {
-        "type": "String"
-      }
-    }
+  "productSearchHintRecipe": "Search foods",
+  "@productSearchHintRecipe": {
+    "description": "Hint in the empty search field for a recipe line; the line already names the food it needs, so the hint only asks to search."
+  },
+  "productSearchHintReplace": "Which product is it?",
+  "@productSearchHintReplace": {
+    "description": "Hint in the empty search field when a wrong product of a Vorrat item is replaced by another product."
   },
   "productSearchHintMore": "Anything else?",
   "@productSearchHintMore": {
@@ -284,6 +283,22 @@
     "description": "Stock text of a food that lies in the Vorrat with something left, in the accent colour; {amount} is the amount left, e.g. 500 g or 6 Stück.",
     "placeholders": {
       "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "productSearchStockLoadFailed": "We couldn't load your stock.",
+  "@productSearchStockLoadFailed": {
+    "description": "Shown in the product search when the Vorrat failed to load."
+  },
+  "productSearchPackageCount": "{count} × {size}",
+  "@productSearchPackageCount": {
+    "description": "Package of a food in the search, e.g. 6 × 1,5 l; {count} is the number of packages, {size} the size of one package.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
         "type": "String"
       }
     }
@@ -418,6 +433,14 @@
   "productSearchUnitGrams": "Grams",
   "@productSearchUnitGrams": {
     "description": "Segment of the unit switch in the amount sheet of a food for the Vorrat: counts in grams."
+  },
+  "productSearchUnitKilogram": "kg",
+  "@productSearchUnitKilogram": {
+    "description": "Choice button in the amount sheet of a food for the Vorrat: one kilogram, shown as 1 kg. Food weight, not body weight."
+  },
+  "productSearchUnitLiter": "l",
+  "@productSearchUnitLiter": {
+    "description": "Choice button in the amount sheet of a food for the Vorrat: one liter, shown as 1 l. Food volume."
   },
   "productSearchSheetTotal": "total {amount}",
   "@productSearchSheetTotal": {

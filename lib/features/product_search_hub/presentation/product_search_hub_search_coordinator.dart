@@ -6,6 +6,7 @@ import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/data/'
     'off_product_search_repository.dart';
 import 'package:yamt/features/inventory/domain/generic_food.dart';
+import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/product_search_hub/application/'
     'product_search_generic_rows.dart';
 import 'package:yamt/features/product_search_hub/application/'
@@ -31,6 +32,7 @@ class ProductSearchHubSearchCoordinator {
     required this.searchLookup,
     required this.orderHits,
     required this.buildRows,
+    required this.arrangeRows,
   });
 
   /// Callback to notify host widget of state changes.
@@ -55,12 +57,24 @@ class ProductSearchHubSearchCoordinator {
   )
   buildRows;
 
+  /// Puts the rows of a search together: what stands on top, and the brand
+  /// hits below.
+  final ProductSearchShownRows Function(
+    String query,
+    List<ProductSearchRow> brandRows,
+    List<GenericFood> genericFoods,
+  )
+  arrangeRows;
+
+  static const ProductSearchShownRows _nothingShown = (cards: [], brands: []);
+
   Timer? _searchDebounce;
   int _activeRequestId = 0;
   String _query = '';
   List<OffProductSearchResult> _results = const [];
   List<ProductSearchRow> _brandRows = const [];
   List<GenericFood> _genericFoods = const [];
+  ProductSearchShownRows _shown = _nothingShown;
   bool _isSearching = false;
   bool _hasFailed = false;
   bool _isDisposed = false;
@@ -74,8 +88,11 @@ class ProductSearchHubSearchCoordinator {
   /// The rows of [results].
   List<ProductSearchRow> get brandRows => _brandRows;
 
-  /// The plain foods of the search (#967).
-  List<GenericFood> get genericFoods => _genericFoods;
+  /// The rows on top of the hits: the own packs and the plain foods (K14).
+  List<ProductSearchRow> get cardRows => _shown.cards;
+
+  /// The [brandRows] that stand below [cardRows].
+  List<ProductSearchRow> get shownBrandRows => _shown.brands;
 
   /// Whether a search request is currently running.
   bool get isSearching => _isSearching;
@@ -96,6 +113,7 @@ class ProductSearchHubSearchCoordinator {
       return;
     }
     _isSearching = true;
+    _arrange();
     final requestId = ++_activeRequestId;
     _searchDebounce = Timer(productSearchHubSearchDebounceDuration, () {
       unawaited(_executeSearch(normalized, requestId));
@@ -115,14 +133,14 @@ class ProductSearchHubSearchCoordinator {
       _results = const [];
       _brandRows = const [];
       _genericFoods = const [];
-      onStateChanged();
+      _publish();
       return;
     }
 
     final requestId = ++_activeRequestId;
     _isSearching = true;
     _hasFailed = false;
-    onStateChanged();
+    _publish();
 
     _searchDebounce = Timer(productSearchHubSearchDebounceDuration, () {
       unawaited(_executeSearch(normalized, requestId));
@@ -160,7 +178,7 @@ class ProductSearchHubSearchCoordinator {
     _results = const [];
     _brandRows = const [];
     _genericFoods = const [];
-    onStateChanged();
+    _publish();
   }
 
   Future<void> _executeSearch(String query, int requestId) async {
@@ -169,7 +187,7 @@ class ProductSearchHubSearchCoordinator {
     }
     _isSearching = true;
     _hasFailed = false;
-    onStateChanged();
+    _publish();
 
     final lookupResult = await searchLookup(
       query: query,
@@ -185,7 +203,21 @@ class ProductSearchHubSearchCoordinator {
     _genericFoods = lookupResult.genericFoods;
     _results = orderHits(lookupResult.results, query, _genericFoods);
     _brandRows = buildRows(_results, query);
+    _publish();
+  }
+
+  /// Puts the rows together again, after the Vorrat changed.
+  void refreshRows() => _publish();
+
+  void _publish() {
+    _arrange();
     onStateChanged();
+  }
+
+  void _arrange() {
+    _shown = hasSearchQuery
+        ? arrangeRows(_query.trim(), _brandRows, _genericFoods)
+        : _nothingShown;
   }
 
   bool _isCurrentRequest(int requestId) {
@@ -209,9 +241,9 @@ ProductSearchHubSearchCoordinator productSearchHubSearchCoordinator({
   required ProductSearchHubSearchLookup? Function() lookupProducts,
   required VoidCallback onStateChanged,
 }) {
-  Set<String> milliliterFoods() => productSearchMilliliterFoods(
-    ref.read(inventoryItemsProvider).value ?? const [],
-  );
+  List<InventoryItem> vorrat() =>
+      ref.read(inventoryItemsProvider).value ?? const [];
+  Set<String> milliliterFoods() => productSearchMilliliterFoods(vorrat());
   return ProductSearchHubSearchCoordinator(
     onStateChanged: onStateChanged,
     searchLookup: ({required query, required limit, store, brand, weight}) {
@@ -237,5 +269,12 @@ ProductSearchHubSearchCoordinator productSearchHubSearchCoordinator({
             query: query,
             milliliterFoods: milliliterFoods(),
           ),
+    arrangeRows: (query, brandRows, genericFoods) => productSearchShownRows(
+      // The recipe view draws the Vorrat's foods itself.
+      vorrat: args().isRecipe ? const [] : vorrat(),
+      query: query,
+      brandRows: brandRows,
+      genericFoods: genericFoods,
+    ),
   );
 }
