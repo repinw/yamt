@@ -88,6 +88,7 @@ DiaryMealEntry _mealEntryFrom(CalorieEntry entry) {
     name: entry.name,
     imageUrl: entry.imageUrl,
     imageAssetId: entry.imageAssetId,
+    icon: entry.icon,
     totalKcal: entry.totalKcal,
     totalProtein: entry.totalProtein,
     totalCarbs: entry.totalCarbs,

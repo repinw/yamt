@@ -35,6 +35,7 @@ class DiaryMealEntryGroup {
       name: first.name,
       imageUrl: first.imageUrl,
       imageAssetId: first.imageAssetId,
+      icon: entries.map((entry) => entry.icon).nonNulls.firstOrNull,
       totalKcal: sum((entry) => entry.totalKcal),
       totalProtein: sum((entry) => entry.totalProtein),
       totalCarbs: sum((entry) => entry.totalCarbs),

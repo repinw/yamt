@@ -5,9 +5,11 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/hero_tags.dart';
 import 'package:yamt/core/data/local_image_asset_ref.dart';
 import 'package:yamt/core/data/local_image_store_provider.dart';
+import 'package:yamt/core/provider/item_icons.dart';
 import 'package:yamt/core/widgets/nutrition_facts_rows.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/domain/calorie_entry_nutrition_facts.dart';
+import 'package:yamt/features/inventory/presentation/models/inventory_list_entry.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_label_table.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_header.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet_l10n.dart';
@@ -52,6 +54,12 @@ class DiaryEntryLabelSection extends ConsumerWidget {
           brand: _brandLine(l10n, entry),
           imageUrl: entry.imageUrl,
           imageBytes: imageBytes,
+          fallbackLetter: inventoryPictureLetter(entry.name),
+          icon: ref.watch(
+            itemIconsProvider.select(
+              (known) => known.shownIcon(entry.name, entry.icon),
+            ),
+          ),
           collageImageUrls: [
             for (final food in entry.bundleComponents) food.imageUrl,
           ],

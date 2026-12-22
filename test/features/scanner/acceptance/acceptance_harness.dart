@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
@@ -11,6 +12,7 @@ import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/router/app_router.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
+import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/data/global_food_item_repository.dart';
 import 'package:yamt/features/inventory/data/global_food_receipt_alias_repository.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
@@ -18,6 +20,7 @@ import 'package:yamt/features/inventory/data/off_product_search_repository.dart'
 import 'package:yamt/features/inventory/data/off_selection_feedback_repository.dart';
 import 'package:yamt/features/inventory/domain/global_food_item.dart';
 import 'package:yamt/features/inventory/domain/global_food_receipt_alias.dart';
+import 'package:yamt/features/inventory/presentation/controllers/inventory_items_controller.dart';
 import 'package:yamt/features/scanner/data/receipt_ai_repository.dart';
 import 'package:yamt/features/scanner/data/receipt_draft_repository.dart';
 import 'package:yamt/features/scanner/domain/models/receipt_line_item.dart';
@@ -57,6 +60,22 @@ typedef AiLine = ({String id, String raw, String? name});
 
 /// In-memory alias store that answers like the real one for an exact line:
 /// same store, same normalized line. Aliases the cook saves become own aliases.
+/// Keeps the Vorrat providers warm the way `lib/app.dart` does, so that the
+/// icons of the Vorrat are known to the pages and to the writer.
+class _InventoryWarmup extends ConsumerWidget {
+  const new({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref
+      ..watch(inventoryItemsProvider)
+      ..watch(inventoryItemsControllerProvider);
+    return child;
+  }
+}
+
 class InMemoryAliasRepository implements GlobalFoodReceiptAliasRepository {
   final List<GlobalFoodReceiptAlias> stored = <GlobalFoodReceiptAlias>[];
 
@@ -182,6 +201,10 @@ class AcceptanceHarness {
   /// Every search request the app sent to the server.
   final List<Uri> searchRequests = <Uri>[];
 
+  /// Overrides that a test adds last, such as the fake icon server of #967.
+  /// Set it before [pump].
+  List<Override> extraOverrides = const [];
+
   /// Every selection feedback body the app sent to the server.
   final List<Map<String, dynamic>> feedbackBodies = <Map<String, dynamic>>[];
 
@@ -266,6 +289,7 @@ class AcceptanceHarness {
           globalFoodReceiptAliasRepositoryProvider.overrideWithValue(aliases),
           globalFoodItemRepositoryProvider.overrideWithValue(catalog),
           inventoryItemRepositoryProvider.overrideWithValue(inventory),
+          ...extraOverrides,
         ],
         child: MaterialApp.router(
           locale: const Locale('de'),
@@ -273,8 +297,9 @@ class AcceptanceHarness {
           supportedLocales: AppLocalizations.supportedLocales,
           routerConfig: router,
           // The same place and pattern as in lib/app.dart.
-          builder: (context, child) =>
-              ReceiptAnalysisBar(child: child ?? const SizedBox.shrink()),
+          builder: (context, child) => _InventoryWarmup(
+            child: ReceiptAnalysisBar(child: child ?? const SizedBox.shrink()),
+          ),
         ),
       ),
     );

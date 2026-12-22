@@ -1,7 +1,9 @@
 import 'package:flutter/rendering.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
+import 'package:yamt/core/widgets/app_image_placeholder.dart';
 import 'package:yamt/core/widgets/macro_grams.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/scanner/domain/models/product_candidate.dart';
@@ -38,22 +40,24 @@ void main() {
     double? width,
   }) {
     return tester.pumpWidget(
-      MaterialApp(
-        locale: const Locale('de'),
-        localizationsDelegates: appLocalizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
-          body: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(
-                width: width,
-                child: ReceiptItemSuggestionTile(
-                  suggestion: suggestion,
-                  onAccept: onAccept,
+      ProviderScope(
+        child: MaterialApp(
+          locale: const Locale('de'),
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  width: width,
+                  child: ReceiptItemSuggestionTile(
+                    suggestion: suggestion,
+                    onAccept: onAccept,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -215,12 +219,23 @@ void main() {
     ) async {
       await pumpTile(tester, suggestion: product(packageSize: '  '));
 
-      final column = find.descendant(
+      // The letter of the picture is a Text too; the lines are the others.
+      final lines = find.descendant(
         of: find.byType(ReceiptItemSuggestionTile),
-        matching: find.byType(Text),
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is Text &&
+              find
+                  .ancestor(
+                    of: find.byWidget(widget),
+                    matching: find.byType(AppImagePlaceholder),
+                  )
+                  .evaluate()
+                  .isEmpty,
+        ),
       );
       // Only the name and the accept text remain.
-      expect(column, findsNWidgets(2));
+      expect(lines, findsNWidgets(2));
     });
 
     for (final size in <String?>[null, '', '   ']) {

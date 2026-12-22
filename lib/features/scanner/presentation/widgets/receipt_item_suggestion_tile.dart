@@ -47,7 +47,10 @@ class ReceiptItemSuggestionTile extends StatelessWidget {
             child: Row(
               spacing: AppSpacing.xs,
               children: [
-                ProductCandidateThumbnail(imageUrl: suggestion.imageUrl),
+                ProductCandidateThumbnail(
+                  name: suggestion.name,
+                  imageUrl: suggestion.imageUrl,
+                ),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

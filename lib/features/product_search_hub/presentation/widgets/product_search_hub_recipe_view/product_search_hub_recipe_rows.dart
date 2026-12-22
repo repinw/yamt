@@ -1,11 +1,14 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_food_label_constants.dart';
 import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/provider/item_icons.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/utils/initial_of.dart';
 import 'package:yamt/core/widgets/app_cached_network_image.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
+import 'package:yamt/core/widgets/app_item_picture.dart';
 import 'package:yamt/core/widgets/barcode_icon.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -90,7 +93,8 @@ class RecipeFoodRow extends StatelessWidget {
   /// Brand, pack size, or what the Vorrat holds.
   final String? subtitle;
 
-  /// The food's picture; without it the first letter of [title].
+  /// The food's picture; without it, or when it fails to load, the known drawn
+  /// icon of [title], else its first letter.
   final String? imageUrl;
 
   /// An icon instead of a picture, for a row that is an action.
@@ -218,7 +222,7 @@ class RecipeListNote extends StatelessWidget {
   }
 }
 
-class _FoodPicture extends StatelessWidget {
+class _FoodPicture extends ConsumerWidget {
   const new({required this.title, this.imageUrl, this.icon});
 
   final String title;
@@ -226,10 +230,21 @@ class _FoodPicture extends StatelessWidget {
   final IconData? icon;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final colors = FoodLabelColors.of(context);
     final imageUrl = this.imageUrl;
     final icon = this.icon;
+    final drawn = icon == null
+        ? ref.watch(
+            itemIconsProvider.select((known) => known.shownIcon(title, null)),
+          )
+        : null;
+    if (imageUrl == null && drawn != null) {
+      return SizedBox.square(
+        dimension: AppGraphit.rowTile,
+        child: AppItemPicture(name: title, icon: drawn),
+      );
+    }
     final letter = Center(
       child: icon != null
           ? Icon(icon, color: colors.ink)
@@ -250,7 +265,9 @@ class _FoodPicture extends StatelessWidget {
               : AppCachedNetworkImage(
                   imageUrl: imageUrl,
                   fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => letter,
+                  errorBuilder: (_, _, _) => icon == null
+                      ? AppItemPicture(name: title, icon: drawn)
+                      : letter,
                 ),
         ),
       ),

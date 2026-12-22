@@ -5,14 +5,15 @@ import 'package:yamt/core/constants/app_meal_view_constants.dart';
 import 'package:yamt/core/constants/hero_tags.dart';
 import 'package:yamt/core/data/local_image_asset_ref.dart';
 import 'package:yamt/core/data/local_image_store_provider.dart';
+import 'package:yamt/core/domain/item_icon.dart';
 import 'package:yamt/core/widgets/app_cached_network_image.dart';
-import 'package:yamt/core/widgets/app_image_placeholder.dart';
+import 'package:yamt/core/widgets/app_item_picture.dart';
 import 'package:yamt/features/calories/domain/calorie_entry_bundle_component.dart';
 import 'package:yamt/features/diary/domain/diary_meal_section.dart';
 
 const _thumbSize = 44.0;
 
-/// Entry image, or the entry's initial when no image loads.
+/// Entry image, else the food's drawn icon, else its initial.
 class MealThumb extends ConsumerWidget {
   /// Creates a meal thumbnail for [entry].
   ///
@@ -28,6 +29,7 @@ class MealThumb extends ConsumerWidget {
   }) : name = entry.name,
        imageUrl = entry.imageUrl,
        imageAssetId = entry.imageAssetId,
+       icon = entry.icon,
        heroEntryId = heroEnabled ? entry.id : null;
 
   /// Creates a thumbnail for one food of a combined entry.
@@ -36,13 +38,17 @@ class MealThumb extends ConsumerWidget {
       name = food.name,
       imageUrl = food.imageUrl,
       imageAssetId = null,
+      icon = food.icon,
       heroEntryId = null;
 
   /// Whether the thumbnail is the small one of the image row.
   final bool compact;
 
-  /// Name whose initial shows without an image.
+  /// Name of the food; its initial shows without an image and an icon.
   final String name;
+
+  /// The drawn icon of the entry or food.
+  final ItemIcon? icon;
 
   /// Image address.
   final String? imageUrl;
@@ -60,7 +66,7 @@ class MealThumb extends ConsumerWidget {
         ? null
         : ref.watch(localImageBytesProvider(imageRef)).asData?.value;
     final imageUrl = this.imageUrl;
-    final fallback = AppImagePlaceholder(name: name);
+    final fallback = AppItemPicture(name: name, icon: icon?.name);
     final thumb = ClipRRect(
       borderRadius: BorderRadius.circular(
         compact ? AppRadius.sm : AppRadius.md,

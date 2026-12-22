@@ -3346,6 +3346,7 @@ Not: a grey placeholder for a planned entry without a picture.
 And (Review 2026-12-20, session decision, user may object): the letter is the capital first letter, as everywhere else in the app ("skyr" → "S").
 And (Review 2026-12-20, session decision, user may object): a planned entry whose picture cannot be shown on this phone (stored on another device, or it failed to load) also shows the plan-colour letter, never a grey placeholder.
 Sharpens M13. Phone only, in part: how pale.
+A drawn icon stands in place of the letter where an entry has one (I1).
 
 #### M49 – After unfolding: one row of air at the bottom, a little air at the top
 Sharpens M17.
@@ -3422,6 +3423,7 @@ Then: the image row shows "P", then the picture of "Frische Eier", then the pict
 And: the order is the order of the rows when the meal time is opened (M56).
 "+N" when they do not all fit: M12.
 Not: images overlapping; the reverse order.
+A drawn icon stands in place of the letter where an entry has one (I1).
 
 #### M56 – Opened, the rows replace the image row
 Source: User 2026-12-22; mock E ("E · aufgeklappt"); F5; the conditions and the line with only plans: Session decision 2026-12-22, not yet confirmed by the user.
@@ -3580,3 +3582,52 @@ Answered questions:
   number stays eaten / target; the planned part has its own "+N"; only the
   eaten part counts for the 45 % rule. The 45 % rule is gone since
   2026-12-22 (finding 31, M11).
+
+## Gezeichnete Icons an Einträgen (#967)
+
+Numbered **I1 ff.**, because K, R, W, T, P, B, L, D, E and RA are taken.
+Sources: the #967 comment of 2026-12-22 (user decisions of 2026-12-21 and
+2026-12-22, "So funktioniert es"); mock C "Tagebuch"
+(https://claude.ai/artifact/RBFesxRWDqogPRMY3HZCbj, column C only);
+proposals 2026-12-22, user may object. The shared rules are G1–G15 in
+`lib/core/widgets/CRITERIA.md`; tests use a fake server.
+
+Mock C "Tagebuch" also shows icons on "Haferflocken mit Skyr", "Cappuccino"
+and "Hähnchen mit Reis", which look like meals or entries typed by hand.
+The user allowed only names from the shopping list, the Vorrat and recipe
+lines to go to the server, so these entries are not asked until question Q1
+of #967 is answered (core widgets G3).
+
+#### I1 – An entry takes the icon of what it came from
+Source: decision 2026-12-21 (icon set C); mock C "Tagebuch"; core widgets
+G1, G15; proposal 2026-12-22 for planning and copying.
+Given: the Vorrat item "Banane" has no picture and the icon `banane`.
+| How the entry came to be                                              | The entry shows | Sent to the server |
+| --------------------------------------------------------------------- | --------------- | ------------------ |
+| I eat "Banane" from the Vorrat                                        | `banane`        | nothing            |
+| I pick a product "Bananen" without picture in the search and eat it straight into the diary (it lies in the Vorrat as used up); the fake server answers `banane` | "B", then `banane` | "Bananen", as a Vorrat item (core widgets G15) |
+| I plan "Banane" for tomorrow, then eat the plan                       | `banane`, also on the plan row | nothing |
+| I copy the entry "Banane" to another day                              | `banane`        | nothing            |
+| "Banane" is one food of a combined meal entry                         | `banane` on its row when the entry opens | nothing |
+| "Banane" is offered in the Vorrat picker of the diary                 | `banane`        | nothing            |
+And: an entry whose food has a picture keeps the picture, as today.
+And (core widgets G1; added 2026-12-22 with the views of #1015): this holds
+in every view of the "Essensliste", wherever an entry shows its picture or
+its first letter: the rows of "Liste", the image row of "Balken" (M12, M13,
+M55), the rows opened in place (M56) and the page of a meal time. A planned
+entry keeps the dashed frame and plan look of M48, with `banane` inside in
+place of the letter.
+Phone only: how the drawing looks in the entry row, light and dark.
+
+#### I2 – An entry typed by hand is not asked
+Source: decision 2026-12-22 (only names from the shopping list, the Vorrat
+and recipe lines); core widgets G3; question Q1 of #967.
+Given: the fake server would answer for every name.
+| Entry                                                               | The household holds                         | The entry shows | Sent |
+| ------------------------------------------------------------------- | ------------------------------------------- | --------------- | ---- |
+| "Cappuccino" typed by hand                                          | nothing named "Cappuccino"                  | "C"             | nothing |
+| "Banane" typed by hand                                              | the Vorrat item "Banane" with `banane`      | `banane`        | nothing |
+| "Hähnchen mit Reis" estimated by the AI ("Mit KI schätzen")          | nothing named so                            | "H"             | nothing |
+| a recipe "Hähnchen mit Reis" eaten                                  | nothing named so                            | the recipe's photo, else "H" | nothing |
+
+M69 (Look): in the view "Balken", the grey surface behind the drawn icon of a planned entry is a rounded square that follows the dashed frame (M48, I1), like the icon surfaces everywhere else, never a circle; size, paleness, the first letter of M48 and a planned entry with a photo stay as they are. Source: session, phone test 2026-12-23, user may object (the circle inside the dashed square looks untidy).

@@ -5,6 +5,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart' show addTearDown;
+import 'package:yamt/core/domain/known_item_icons.dart';
 import 'package:yamt/features/inventory/data/global_food_item_repository.dart';
 import 'package:yamt/features/inventory/data/global_food_receipt_alias_repository.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
@@ -80,6 +81,10 @@ class FlakyInventory implements InventoryItemRepository {
 
   @override
   Future<bool> save(InventoryItem item) => _write([item]);
+
+  @override
+  Future<Set<String>> updateIcons(Map<String, ItemIconToStore> icons) async =>
+      const <String>{};
 
   /// Deleting fails (returns false) while true.
   bool failDelete = false;

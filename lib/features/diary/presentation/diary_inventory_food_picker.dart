@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/data/local_image_asset_ref.dart';
 import 'package:yamt/core/data/local_image_store_provider.dart';
+import 'package:yamt/core/provider/item_icons.dart';
 import 'package:yamt/features/diary/application/'
     'diary_quick_eat_inventory_provider.dart';
 import 'package:yamt/features/diary/presentation/widgets/'
@@ -12,6 +13,7 @@ import 'package:yamt/features/diary/presentation/widgets/'
 import 'package:yamt/features/diary/presentation/widgets/'
     'diary_inventory_food_picker/diary_inventory_food_tile.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/inventory/domain/inventory_item_icon.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_portions.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -194,6 +196,7 @@ class _DiaryInventoryFoodPickerContent extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
+    final icons = ref.watch(itemIconsProvider);
     final mealCount = items.length + meals.length;
     final visibleCount = mealCount + openMeals.length;
 
@@ -214,6 +217,7 @@ class _DiaryInventoryFoodPickerContent extends ConsumerWidget {
           return DiaryInventoryFoodTile(
             key: DiaryInventoryFoodPicker.itemKey(item.id),
             imageUrl: item.imageUrl,
+            icon: inventoryItemIcon(item, icons),
             title: item.name,
             subtitle: item.brand,
             onTap: () =>
@@ -227,6 +231,7 @@ class _DiaryInventoryFoodPickerContent extends ConsumerWidget {
           return DiaryInventoryFoodTile(
             key: DiaryInventoryFoodPicker.mealKey(meal.id),
             imageUrl: meal.imageUrl,
+            icon: icons.shownIcon(meal.name, null),
             imageBytes: _storedMealImageBytes(ref, meal),
             title: meal.name,
             // The pot comes first, as in the Vorrat list and on the tap.
@@ -243,6 +248,7 @@ class _DiaryInventoryFoodPickerContent extends ConsumerWidget {
         return DiaryInventoryFoodTile(
           key: DiaryInventoryFoodPicker.mealKey(meal.id),
           imageUrl: meal.imageUrl,
+          icon: icons.shownIcon(meal.name, null),
           imageBytes: _storedMealImageBytes(ref, meal),
           title: meal.name,
           subtitle:

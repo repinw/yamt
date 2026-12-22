@@ -12,6 +12,7 @@ class DiaryInventoryFoodTile extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.onTap,
+    this.icon,
     this.imageUrl,
     this.imageBytes,
     this.isMuted = false,
@@ -26,6 +27,9 @@ class DiaryInventoryFoodTile extends StatelessWidget {
 
   /// Selection callback.
   final VoidCallback onTap;
+
+  /// Name of the drawn icon of the food.
+  final String? icon;
 
   /// Optional remote image URL.
   final String? imageUrl;
@@ -51,6 +55,7 @@ class DiaryInventoryFoodTile extends StatelessWidget {
           opacity: isMuted ? AppGraphit.pendingRowOpacity : 1,
           child: DiaryInventoryFoodImage(
             name: title,
+            icon: icon,
             imageUrl: imageUrl,
             imageBytes: imageBytes,
           ),
