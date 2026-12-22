@@ -164,7 +164,7 @@ Other features may consume these scanner entry points:
 
 - Only a line the cook assigned before (own exact alias, same store) is pre-filled (`ReceiptLineItem.isPrefilled`). Every other line shows its first candidate as a suggestion (`ReceiptItemSuggestionTile`) that the cook taps to accept. There is no bulk "accept all" action.
 - Candidates come in four groups: own exact alias, others' exact alias, server hits in server order, own and catalog hits. There is no shared score across the groups.
-- A plain food (`CandidateSource.plainFood`, #967) stays private: it writes no catalog product, no barcode record, and no alias. Its size comes from the line or from a counted portion of the food, never from the pick (`ProductCandidate.sizeFor`).
+- A plain food (`CandidateSource.plainFood`, #967) stays private: it writes no catalog product, no barcode record, and no alias. Its size comes from the line or from a counted portion of the food, never from the pick (`ReceiptLineItem.productSize`, used by the save and the hint).
 - A suggestion the cook did not touch writes no alias and sends no selection feedback. A pre-filled line the cook did not touch writes no alias again.
 - The receipt search sends the printed line as `raw` and the AI's readable name as `name`, when it differs.
 - A line that got no suggestion because the catalog or the product search failed shows the hint "Vorschläge konnten nicht geladen werden." (B10). The scan flow sets `ReceiptLineItem.suggestionsUnavailable` from `ReceiptProductResolver.resolveBatch` (`unavailableItemIds`), and the draft keeps it.

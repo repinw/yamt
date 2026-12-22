@@ -22,9 +22,11 @@ and inventory-backed calorie handoff context.
   request. It stays private like an AI estimate (`InventoryItem.staysPrivate`)
   but is not called an estimate: its values come from the list. The recently
   used foods hold one row per id and name. A swap sets it for a plain food and
-  drops it for any other product (`SwappedPlainFood`). The product search
+  drops it for any other product (`SwappedPlainFood`); when an item becomes
+  another food, `InventoryItem.asOtherFood` decides what goes (AI estimate,
+  plain food, icon). The product search
   repository asks for plain foods with `searchWithGenericFoods`.
-  `GenericFoodRepository.lookup(names)` (`POST /generic-foods`) finds the plain
+  `GenericFoodRepository.loadFood(names)` (`POST /generic-foods`) finds the plain
   food of a recipe line; the names go only in the body and are never logged.
   `cookLineFoodReadings` gives the names to ask for.
 - Household inventory activity events and timeline UI for shared stock changes.
