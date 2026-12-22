@@ -36,10 +36,6 @@
   "aiChefSaveSuccess": "Saved to the cookbook.",
   "aiChefSaveError": "Failed to save recipe.",
   "homeQuickActionTooltip": "Quick action",
-  "productSearchHubTitle": "Add product",
-  "productSearchHubInventoryTitle": "Add to inventory",
-  "productSearchHubDiaryTitle": "Eat food",
-  "productSearchHubBarcodeAction": "Barcode",
   "productSearchHubAiAction": "AI",
   "productSearchHubCreateOwnAction": "Create",
   "productSearchHubSearchHint": "Name, brand…",
@@ -140,7 +136,6 @@
   "productEditorPhotoLost": "The photo didn't reach us. Please take it again.",
   "photoUploadQueued": "Photos will be uploaded later.",
   "productEditorTakeNutritionTablePhoto": "Photograph the nutrition table",
-  "productSearchHubCreateProductAction": "Create product",
   "productSearchHubStoredInVorrat": "{name} is in stock",
   "inventoryRestToStockNo": "No",
   "inventoryRestToStockYes": "To stock",
@@ -165,7 +160,6 @@
       }
     }
   },
-  "productSearchHubRecentlySelectedTab": "Recently selected",
   "productSearchHubRecentlySelectedLoading": "Loading recent products",
   "productSearchHubRecentlySelectedLoadFailed": "Could not load recent products.",
   "productSearchHubRecentlySelectedRetryAction": "Retry",

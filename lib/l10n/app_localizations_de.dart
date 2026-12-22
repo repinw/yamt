@@ -125,18 +125,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get homeQuickActionTooltip => 'Schnellaktion';
 
   @override
-  String get productSearchHubTitle => 'Produkt hinzufügen';
-
-  @override
-  String get productSearchHubInventoryTitle => 'Zum Vorrat hinzufügen';
-
-  @override
-  String get productSearchHubDiaryTitle => 'Lebensmittel essen';
-
-  @override
-  String get productSearchHubBarcodeAction => 'Barcode';
-
-  @override
   String get productSearchHubAiAction => 'Mit KI schätzen';
 
   @override
@@ -303,9 +291,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Nährwerttabelle fotografieren';
 
   @override
-  String get productSearchHubCreateProductAction => 'Produkt erstellen';
-
-  @override
   String productSearchHubStoredInVorrat(String name) {
     return '$name ist im Vorrat';
   }
@@ -331,9 +316,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get inventoryPackChoiceSkip => 'Nicht abziehen';
-
-  @override
-  String get productSearchHubRecentlySelectedTab => 'Zuletzt ausgewählt';
 
   @override
   String get productSearchHubRecentlySelectedLoading =>
