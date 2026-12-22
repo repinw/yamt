@@ -3,6 +3,8 @@ import 'dart:developer' show log;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:yamt/core/data/encrypted_payload.dart';
 import 'package:yamt/core/data/payload_cipher.dart';
+import 'package:yamt/core/data/sealed_collection.dart';
+import 'package:yamt/core/domain/known_item_icons.dart';
 import 'package:yamt/features/calories/data/calorie_product_image_url.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 
@@ -80,6 +82,29 @@ Future<List<CalorieEntry>> decodeCalorieEntrySnapshot(
     ),
   );
   return entries.nonNulls.toList();
+}
+
+/// Gives the entry [entryId] of [entries] the drawn icon [icon] in a
+/// transaction, while it takes it (see [storedWithIcon]); nothing else of it
+/// changes. Returns whether the entry is there, as the attempt that committed
+/// saw it. Throws when the transaction fails, as it does offline.
+Future<bool> updateCalorieEntryIcon(
+  CollectionReference<Map<String, dynamic>> entries,
+  String entryId,
+  ItemIconToStore icon, {
+  required PayloadCipher cipher,
+}) {
+  final collection = SealedCollection(entries, cipher: cipher);
+  return entries.firestore.runTransaction((transaction) async {
+    final document = entries.doc(entryId);
+    final stored = await collection.open(await transaction.get(document));
+    if (stored == null) return false;
+    if (storedWithIcon(stored, icon) case final next?) {
+      // Not a set, which would drop the plaintext date.
+      transaction.update(document, await collection.seal(entryId, next));
+    }
+    return true;
+  });
 }
 
 /// Adds the write of [entry] to [batch] as the encrypted [document] and

@@ -1,3 +1,4 @@
+import 'package:yamt/core/domain/known_item_icons.dart';
 import 'package:yamt/features/calories/data/calorie_log_repository_contract.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 
@@ -39,6 +40,11 @@ class UnavailableCalorieLogRepository implements CalorieLogRepositoryContract {
 
   @override
   Future<void> saveEntryForCurrentUser(CalorieEntry entry) async {
+    throw StateError('The calorie log is unavailable and stores nothing.');
+  }
+
+  @override
+  Future<bool> updateEntryIcon(String entryId, ItemIconToStore icon) async {
     throw StateError('The calorie log is unavailable and stores nothing.');
   }
 

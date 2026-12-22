@@ -12,6 +12,8 @@ changes.
   Burn Week run state, stored by the repositories in `data/`.
 - Calorie entries, goals, calculator inputs, weekly check-ins, learned TDEE,
   and Burn Week rules in `domain/`.
+- The drawn icon of an entry without an image: `updateEntryIcon` saves it on
+  the entry in a transaction and changes nothing else. `inventory` asks for it.
 - The session-wide calorie state in `application/`: goal settings, macro
   settings, the Burn Week run, the visible week window, resolved daily goals,
   the week overview, learned TDEE per day, weekly check-in data and actions,

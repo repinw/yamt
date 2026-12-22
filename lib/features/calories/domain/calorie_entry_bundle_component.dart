@@ -1,4 +1,5 @@
 import 'package:json_annotation/json_annotation.dart';
+import 'package:yamt/core/domain/item_icon.dart';
 import 'package:yamt/features/calories/domain/calories_json_converters.dart';
 
 part 'calorie_entry_bundle_component.g.dart';
@@ -8,7 +9,7 @@ part 'calorie_entry_bundle_component.g.dart';
 // migration has re-saved the stored data in the strict shape.
 
 /// Defines calorie entry bundle component.
-@JsonSerializable(fieldRename: FieldRename.snake)
+@JsonSerializable(fieldRename: FieldRename.snake, explicitToJson: true)
 class CalorieEntryBundleComponent {
   /// The calorie entry bundle component.
   const new({
@@ -20,6 +21,7 @@ class CalorieEntryBundleComponent {
     required this.totalFat,
     this.brand,
     this.imageUrl,
+    this.icon,
     this.sourceInventoryItemId,
     this.sourceInventoryAmountToRestore,
   });
@@ -40,6 +42,10 @@ class CalorieEntryBundleComponent {
 
   /// The image url.
   final String? imageUrl;
+
+  /// The drawn icon of the food; null when it was never asked.
+  @JsonKey(includeIfNull: false)
+  final ItemIcon? icon;
 
   /// Stock item the component was eaten from, in a combined entry.
   final String? sourceInventoryItemId;
@@ -73,6 +79,23 @@ class CalorieEntryBundleComponent {
   /// To json.
   Map<String, dynamic> toJson() => _$CalorieEntryBundleComponentToJson(this);
 
+  /// The same food with the drawn icon [drawn].
+  CalorieEntryBundleComponent withIcon(ItemIcon? drawn) {
+    return CalorieEntryBundleComponent(
+      name: name,
+      amountLabel: amountLabel,
+      brand: brand,
+      imageUrl: imageUrl,
+      icon: drawn,
+      totalKcal: totalKcal,
+      totalProtein: totalProtein,
+      totalCarbs: totalCarbs,
+      totalFat: totalFat,
+      sourceInventoryItemId: sourceInventoryItemId,
+      sourceInventoryAmountToRestore: sourceInventoryAmountToRestore,
+    );
+  }
+
   /// The same food without the stock item it was eaten from.
   CalorieEntryBundleComponent withoutStockSource() {
     return CalorieEntryBundleComponent(
@@ -80,6 +103,7 @@ class CalorieEntryBundleComponent {
       amountLabel: amountLabel,
       brand: brand,
       imageUrl: imageUrl,
+      icon: icon,
       totalKcal: totalKcal,
       totalProtein: totalProtein,
       totalCarbs: totalCarbs,

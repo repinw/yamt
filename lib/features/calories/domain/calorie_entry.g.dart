@@ -44,6 +44,9 @@ CalorieEntry _$CalorieEntryFromJson(Map<String, dynamic> json) => CalorieEntry(
   brand: json['brand'] as String?,
   imageUrl: json['image_url'] as String?,
   imageAssetId: json['image_asset_id'] as String?,
+  icon: json['icon'] == null
+      ? null
+      : ItemIcon.fromJson(json['icon'] as Map<String, dynamic>),
   sourceInventoryItemId: json['source_inventory_item_id'] as String?,
   sourceInventoryAmountToRestore:
       (json['source_inventory_amount_to_restore'] as num?)?.toInt(),
@@ -77,6 +80,7 @@ Map<String, dynamic> _$CalorieEntryToJson(
   'brand': instance.brand,
   'image_url': instance.imageUrl,
   'image_asset_id': instance.imageAssetId,
+  'icon': ?instance.icon?.toJson(),
   'source_inventory_item_id': instance.sourceInventoryItemId,
   'source_inventory_amount_to_restore': instance.sourceInventoryAmountToRestore,
   'bundle_source_prepared_meal_id': instance.bundleSourcePreparedMealId,

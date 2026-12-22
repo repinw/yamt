@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:yamt/core/domain/known_item_icons.dart';
 import 'package:yamt/features/calories/data/burn_week_run_state_repository.dart';
 import 'package:yamt/features/calories/data/calorie_log_repository_contract.dart';
 import 'package:yamt/features/calories/data/'
@@ -192,6 +193,15 @@ class FakeCalorieLogRepository implements CalorieLogRepositoryContract {
 
   @override
   CalorieEntry? cachedById(String entryId) => null;
+
+  @override
+  Future<bool> updateEntryIcon(String entryId, ItemIconToStore icon) async {
+    final entry = await getById(entryId);
+    if (entry == null) return false;
+    final next = storedWithIcon(entry.toJson(), icon);
+    if (next != null) await saveEntry(CalorieEntry.fromJson(next));
+    return true;
+  }
 
   @override
   Future<CalorieEntry?> getById(String entryId) async {
