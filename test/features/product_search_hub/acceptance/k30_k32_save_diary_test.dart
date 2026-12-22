@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/domain/meal_type.dart';
+import 'package:yamt/core/widgets/app_snack_bar_view.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
 
-import '../support/fake_search_vorrat.dart';
 import 'collect_scenario.dart';
 import 'search_hub_harness.dart';
 import 'search_hub_scenario.dart';
@@ -108,7 +108,7 @@ void main() {
           brand: 'Milbona',
           size: '500 g',
           serving: 150,
-          nutrition: label(kcal: 63),
+          nutrition: fullLabel(63),
         ),
       ],
     );
@@ -118,7 +118,11 @@ void main() {
     await settle(tester);
     expect(app.diary.entries, hasLength(1));
     _expectNoQuestion();
-    expect(app.vorrat.items, isEmpty, reason: 'no rest kept');
+    expect(
+      app.vorrat.items.where((item) => item.currentAmount > 0),
+      isEmpty,
+      reason: 'no rest kept (K16: nothing left, no own pack)',
+    );
   });
 
   searchTest('K30: an own pack that falls below "Fast leer": no shopping '
@@ -149,9 +153,9 @@ void main() {
       essen,
       failDiaryAt: 2,
       hits: [
-        hit('Apfel', brand: 'Vergro', nutrition: label(kcal: 58)),
-        hit('Reis', brand: 'Uncle', nutrition: label(kcal: 117)),
-        hit('Brot', brand: 'Lieken', nutrition: label(kcal: 207)),
+        hit('Apfel', brand: 'Vergro', nutrition: fullLabel(58)),
+        hit('Reis', brand: 'Uncle', nutrition: fullLabel(117)),
+        hit('Brot', brand: 'Lieken', nutrition: fullLabel(207)),
       ],
     );
     for (final entry in [
@@ -167,7 +171,11 @@ void main() {
     await tester.tap(find.text('Ins Tagebuch'));
     await settle(tester);
 
-    expect(find.byType(SnackBar), findsOneWidget, reason: 'a message shows');
+    expect(
+      find.byType(AppSnackBarView),
+      findsOneWidget,
+      reason: 'a message shows',
+    );
     expect(find.textContaining('StateError'), findsNothing);
     expect(find.byKey(searchFieldKey), findsOneWidget, reason: 'stays open');
     final saved = app.diary.entries.length;
@@ -192,30 +200,15 @@ void main() {
       ways['Vorrat']!,
       failVorratAt: 2,
       hits: [
-        hit(
-          'Skyr',
-          brand: 'Milbona',
-          size: '500 g',
-          nutrition: label(kcal: 63),
-        ),
-        hit(
-          'Quark',
-          brand: 'Milbona',
-          size: '250 g',
-          nutrition: label(kcal: 67),
-        ),
-        hit(
-          'Kefir',
-          brand: 'Milbona',
-          size: '500 g',
-          nutrition: label(kcal: 50),
-        ),
+        hit('Skyr', brand: 'Milbona', size: '500 g', nutrition: fullLabel(63)),
+        hit('Quark', brand: 'Milbona', size: '250 g', nutrition: fullLabel(67)),
+        hit('Kefir', brand: 'Milbona', size: '500 g', nutrition: fullLabel(50)),
       ],
     );
     for (final (word, brand) in [
       ('Skyr', 'Milbona'),
-      ('Quark', 'Elinas'),
-      ('Kefir', 'Bauer'),
+      ('Quark', 'Milbona'),
+      ('Kefir', 'Milbona'),
     ]) {
       await typeSearch(tester, word);
       await collect(tester, brand);
@@ -223,7 +216,7 @@ void main() {
     await tester.tap(find.text('In den Vorrat'));
     await settle(tester);
 
-    expect(find.byType(SnackBar), findsOneWidget);
+    expect(find.byType(AppSnackBarView), findsOneWidget);
     expect(find.byKey(searchFieldKey), findsOneWidget);
     final saved = app.vorrat.items.length;
     expect(saved, lessThan(3));

@@ -943,8 +943,18 @@ missing values visible); proposal 2026-12-22 (criteria) for "– kcal".
 | no fat value   | "F –"        |
 | no kcal value  | "– kcal"     |
 Must not: "0" for a value the food does not have.
-A row with "– kcal" has no plus (S13), so the bar and the sums (K24, K26)
-never hold a food without kcal.
+A row that lacks kcal, fat, carbs or protein has no plus (S38, proposal
+2026-12-22, user may object; replaces S13, which named kcal only), so the bar
+and the sums (K24, K26) never hold a food with a missing value, and no 0 is
+saved for it. A tap on the row still opens the page for that one food
+(K29), where I can fill in the value.
+| The hit has                        | Plus on the row |
+| ---------------------------------- | --------------- |
+| kcal, fat, carbs, protein all known | yes            |
+| no fat value                       | no              |
+| fat 0 g, the rest known            | yes             |
+| no kcal value                      | no              |
+| no protein value                   | no              |
 
 ### K20 – Order of the brand hits
 Source: S8 ("stark abweichend" last, "fast gleich" without brand away; no
@@ -1029,6 +1039,9 @@ When: I tap the check mark on "Apfel" (S10).
 Then: Apfel is taken out again, with the same result as removing it in the
 list (K27): the count and the sum go down, and Apfel shows its plus again.
 Source of this part: S10.
+In Essen, a brand hit whose barcode lies in the Vorrat with something left is
+collected as the own pack (S37, proposal 2026-12-22, user may object; K23,
+K30). In the Vorrat way in its plus adds a new pack, as always (K33).
 
 ### K23 – How much the plus takes in the diary
 Source: U3 ("die kleinste portion vom produkt"); S1; S3 ("Beim Essen fragt
@@ -1053,7 +1066,18 @@ amount I ate before is not a portion of the food.
 | an own pack, no serving, per 100 g, 60 g left   | none                 | 60 g       |
 The plus never asks anything in the diary. For an own pack it takes at most
 what is left in the Vorrat (S19).
-A hit without kcal has no plus; only the tap on the row works (S13).
+A hit that lacks kcal, fat, carbs or protein has no plus; only the tap on
+the row works (S38, K19).
+A brand hit or a scanned product whose barcode lies in the Vorrat with
+something left counts as the own pack (S37, proposal 2026-12-22, user may
+object): the plus takes what it takes for the own pack, at most what is left.
+With several packs it takes an opened one first.
+| In Essen, the plus on                                  | Vorrat holds (same barcode)               | Plus takes                     |
+| ------------------------------------------------------ | ----------------------------------------- | ------------------------------ |
+| brand hit "Skyr", serving 150 g                        | one pack, 500 g left                      | 150 g, from that pack          |
+| brand hit "Skyr", serving 150 g                        | one pack, 100 g left                      | 100 g                          |
+| brand hit "Skyr", serving 150 g                        | an opened pack 100 g left, a closed 500 g | 100 g, from the opened pack    |
+| brand hit "Skyr", serving 150 g                        | nothing                                   | 150 g, not from the Vorrat     |
 
 ### K24 – The bar counts, names the last food, and sums up
 Source: U1; U2; U4; mock 940 M2, M4, M5, V1; proposal 2026-12-22
@@ -1124,7 +1148,8 @@ Source: U11; U5; S5; S13; S15; mock 940 "Einstiege".
 | Beleg       | no, the cook looks for exactly one food  |
 | Rezept      | no, the cook looks for exactly one food  |
 | Kombinieren | no, for now (S15)                        |
-In every way in, a hit without kcal has no plus (S13).
+In every way in, a hit that lacks kcal, fat, carbs or protein has no plus
+(S38, K19).
 
 ### K29 – A tap on a row opens the page for that one food
 Source: S9; U12; S11; S12.
@@ -1145,7 +1170,9 @@ collection.
 | Apfel 90 g                | Apfel, 150 g              | Apfel 150 g (count 1)                   |
 Scan while something is collected (S11): the scanned product joins the
 collection with the amount the plus would take (K23 in Essen, K33 and K36
-in the Vorrat), and the search stays.
+in the Vorrat), and the search stays. In Essen, a scanned product whose
+barcode lies in the Vorrat with something left joins as the own pack (S37,
+K23); in the Vorrat way in it joins as a new pack, as the plus does (K33).
 Phone only: the scan itself needs the camera; a test can start after it.
 
 ### K30 – "Ins Tagebuch" saves everything collected at once
@@ -1167,6 +1194,12 @@ from the Vorrat today (S19).
 | own pack "Skyr", 100 g left, 100 g (K23)    | diary: Skyr 100 g; Vorrat: nothing left    |
 | Apfel (generic, not in the Vorrat), 90 g    | diary: Apfel 90 g; Vorrat unchanged        |
 | own pack "Skyr", 100 g left, raised to 150 g in the list (K26) | nothing saved: "Ins Tagebuch" cannot be tapped (S21) |
+| brand hit "Skyr", its barcode in the Vorrat, 500 g left, 150 g (S37) | diary: Skyr 150 g; Vorrat: "350 g da"; no question |
+| scanned "Skyr", its barcode in the Vorrat as an opened pack 100 g left and a closed 500 g, 100 g (S37) | diary: Skyr 100 g; the opened pack is used up, the closed one stays: "500 g da" |
+| brand hit "Skyr", its barcode not in the Vorrat, 150 g | diary: Skyr 150 g; Vorrat unchanged |
+A brand hit or scanned product counts as the own pack when its barcode lies
+in the Vorrat with something left (S37, proposal 2026-12-22, user may
+object). In the Vorrat way in the plus still adds a new pack (K33).
 After "Ins Tagebuch" with a collection, no question follows: neither "Rest
 in den Vorrat?" nor "Vorrat ist bald leer, auf Einkaufsliste setzen?" (S25).
 A single food opened by a tap on its row while nothing is collected, and

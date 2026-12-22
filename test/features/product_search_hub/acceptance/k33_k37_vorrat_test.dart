@@ -4,7 +4,6 @@ import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
 
-import '../support/fake_search_vorrat.dart';
 import 'collect_scenario.dart';
 import 'search_hub_harness.dart';
 import 'search_hub_scenario.dart';
@@ -29,12 +28,7 @@ void main() {
       tester,
       _vorrat,
       hits: [
-        hit(
-          'Skyr',
-          brand: 'Milbona',
-          size: '500 g',
-          nutrition: label(kcal: 63),
-        ),
+        hit('Skyr', brand: 'Milbona', size: '500 g', nutrition: fullLabel(63)),
       ],
     );
     await typeSearch(tester, 'Skyr');
@@ -62,7 +56,7 @@ void main() {
     await openCollecting(
       tester,
       _vorrat,
-      hits: [hit('Weizenmehl', nutrition: label(kcal: 340))],
+      hits: [hit('Weizenmehl', nutrition: fullLabel(340))],
     );
     await typeSearch(tester, 'Mehl');
     await collect(tester, 'Weizenmehl');
@@ -81,7 +75,7 @@ void main() {
       await openCollecting(
         tester,
         _vorrat,
-        hits: [hit('Weizenmehl', nutrition: label(kcal: 340))],
+        hits: [hit('Weizenmehl', nutrition: fullLabel(340))],
       );
       await typeSearch(tester, 'Mehl');
       await collect(tester, 'Weizenmehl');
@@ -103,7 +97,7 @@ void main() {
     await openCollecting(
       tester,
       _vorrat,
-      hits: [hit('Weizenmehl', nutrition: label(kcal: 340))],
+      hits: [hit('Weizenmehl', nutrition: fullLabel(340))],
     );
     await typeSearch(tester, 'Mehl');
     await collect(tester, 'Weizenmehl');
@@ -117,7 +111,7 @@ void main() {
     await openCollecting(
       tester,
       essen,
-      hits: [hit('Weizenmehl', nutrition: label(kcal: 340))],
+      hits: [hit('Weizenmehl', nutrition: fullLabel(340))],
     );
     await typeSearch(tester, 'Mehl');
     await collect(tester, 'Weizenmehl');
@@ -135,7 +129,7 @@ void main() {
           'Magerquark',
           brand: 'Milbona',
           size: '250 g',
-          nutrition: label(kcal: 67),
+          nutrition: fullLabel(67),
         ),
       ],
     );
@@ -162,7 +156,7 @@ void main() {
     await openCollecting(
       tester,
       _vorrat,
-      hits: [hit('Reis', brand: 'Uncle', nutrition: label(kcal: 350))],
+      hits: [hit('Reis', brand: 'Uncle', nutrition: fullLabel(350))],
     );
     await typeSearch(tester, 'Reis');
     await collect(tester, 'Uncle');
@@ -185,9 +179,9 @@ void main() {
           'Magerquark',
           brand: 'Milbona',
           size: '250 g',
-          nutrition: label(kcal: 67),
+          nutrition: fullLabel(67),
         ),
-        hit('Weizenmehl', nutrition: label(kcal: 340)),
+        hit('Weizenmehl', nutrition: fullLabel(340)),
       ],
     );
     await typeSearch(tester, 'Skyr');

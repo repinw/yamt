@@ -136,6 +136,8 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
     final ownRows = search.hasSearchQuery
         ? ref.watch(productSearchHubOwnRowsProvider(search.query.trim()))
         : const <ProductSearchRow>[];
+    // An own pack on top is not listed again among the brands (K17).
+    final brandRows = productSearchWithoutOwnPacks(search.brandRows, ownRows);
     final actions = ProductSearchHubSearchActions(
       onAiPressed: onAiPressed,
       onCreateOwnPressed: onCreateOwnPressed,
@@ -144,7 +146,7 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
     final showsNothingFound =
         search.hasSearchQuery &&
         ProductSearchHubSearchResults.showsNothingFound(
-          hasRows: ownRows.isNotEmpty || search.brandRows.isNotEmpty,
+          hasRows: ownRows.isNotEmpty || brandRows.isNotEmpty,
           isSearching: search.isSearching,
           hasFailed: search.hasFailed,
           isOffline: isOffline,
@@ -182,7 +184,7 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
                 child: search.hasSearchQuery
                     ? ProductSearchHubSearchResults(
                         ownRows: ownRows,
-                        brandRows: search.brandRows,
+                        brandRows: brandRows,
                         isSearching: search.isSearching,
                         hasFailed: search.hasFailed,
                         isOffline: isOffline,
@@ -226,10 +228,10 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
   Widget _row(ProductSearchRow row, ProductSearchCollection collection) =>
       ProductSearchRowTile(
         row: row,
-        isCollected: collection.contains(row.foodKey),
+        isCollected: collection.keyOf(row) != null,
         onTap: () => onRowSelected(row),
-        // No plus where the cook looks for one food, or without kcal (K28).
-        onPlus: args.offersPlus && row.kcal != null
+        // No plus where the cook looks for one food, or a value lacks (K28).
+        onPlus: args.offersPlus && row.hasPlusValues
             ? () => onRowPlus(row)
             : null,
       );

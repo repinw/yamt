@@ -19,6 +19,8 @@ import 'package:yamt/features/product_search_hub/domain/'
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
+    'product_search_hub_barcode_scanner.dart';
+import 'package:yamt/features/product_search_hub/presentation/'
     'product_search_hub_page.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -80,10 +82,12 @@ Future<void> openSearchHub(
   List<Override> extraOverrides = const <Override>[],
   bool router = false,
   bool signedOut = true,
+  ProductSearchHubBarcodeScan? scanBarcode,
 }) async {
   final realSources = catalog != null || off != null;
   final page = ProductSearchHubPage(
     args: args,
+    scanBarcode: scanBarcode ?? openProductSearchHubBarcodeScanner,
     lookupProducts: realSources
         ? null
         : ({required query, required limit, store, brand, weight}) async =>

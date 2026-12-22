@@ -6,6 +6,8 @@ import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/data/'
     'off_product_search_repository.dart';
 import 'package:yamt/features/product_search_hub/application/'
+    'product_search_hit_order.dart';
+import 'package:yamt/features/product_search_hub/application/'
     'product_search_rows.dart';
 import 'package:yamt/features/product_search_hub/application/'
     'product_search_service.dart';
@@ -24,6 +26,7 @@ class ProductSearchHubSearchCoordinator {
   new({
     required this.onStateChanged,
     required this.searchLookup,
+    required this.orderHits,
     required this.buildRows,
   });
 
@@ -32,6 +35,13 @@ class ProductSearchHubSearchCoordinator {
 
   /// Underlying search lookup implementation.
   final ProductSearchHubSearchLookup searchLookup;
+
+  /// Orders the hits of the query they belong to (K20).
+  final List<OffProductSearchResult> Function(
+    List<OffProductSearchResult> results,
+    String query,
+  )
+  orderHits;
 
   /// Builds the rows of the hits for the query they belong to.
   final List<ProductSearchRow> Function(
@@ -161,7 +171,7 @@ class ProductSearchHubSearchCoordinator {
 
     _isSearching = false;
     _hasFailed = lookupResult.hasFailed;
-    _results = lookupResult.results;
+    _results = orderHits(lookupResult.results, query);
     _brandRows = buildRows(_results, query);
     onStateChanged();
   }
@@ -178,32 +188,41 @@ class ProductSearchHubSearchCoordinator {
   }
 }
 
-/// The search of one search page: the lookup of its way in, and the rows of
-/// its brand hits. [args] and [lookupProducts] are read at each search.
+/// The search of one search page: the lookup of its way in, the order of the
+/// hits, and the rows of its brand hits. [args] and [lookupProducts] are read
+/// at each search.
 ProductSearchHubSearchCoordinator productSearchHubSearchCoordinator({
   required WidgetRef ref,
   required ProductSearchHubRouteArgs Function() args,
   required ProductSearchHubSearchLookup? Function() lookupProducts,
   required VoidCallback onStateChanged,
-}) => ProductSearchHubSearchCoordinator(
-  onStateChanged: onStateChanged,
-  searchLookup: ({required query, required limit, store, brand, weight}) {
-    return lookupProductSearchHubRouteProducts(
-      service: ref.read(productSearchServiceProvider),
-      lookupProducts: lookupProducts(),
-      args: args(),
+}) {
+  Set<String> milliliterFoods() => productSearchMilliliterFoods(
+    ref.read(inventoryItemsProvider).value ?? const [],
+  );
+  return ProductSearchHubSearchCoordinator(
+    onStateChanged: onStateChanged,
+    searchLookup: ({required query, required limit, store, brand, weight}) {
+      return lookupProductSearchHubRouteProducts(
+        service: ref.read(productSearchServiceProvider),
+        lookupProducts: lookupProducts(),
+        args: args(),
+        query: query,
+        limit: limit,
+      );
+    },
+    orderHits: (results, query) => productSearchOrderHits(
+      results,
       query: query,
-      limit: limit,
-    );
-  },
-  // The recipe view draws its own rows.
-  buildRows: (results, query) => args().isRecipe
-      ? const []
-      : productSearchBrandRows(
-          results,
-          query: query,
-          milliliterFoods: productSearchMilliliterFoods(
-            ref.read(inventoryItemsProvider).value ?? const [],
+      milliliterFoods: milliliterFoods(),
+    ),
+    // The recipe view draws its own rows.
+    buildRows: (results, query) => args().isRecipe
+        ? const []
+        : productSearchBrandRows(
+            results,
+            query: query,
+            milliliterFoods: milliliterFoods(),
           ),
-        ),
-);
+  );
+}

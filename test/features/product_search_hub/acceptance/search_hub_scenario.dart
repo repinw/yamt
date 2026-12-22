@@ -60,12 +60,14 @@ InventoryItem vorratFood(
   GlobalFoodNutrition? nutrition,
   String? id,
   double? serving,
+  String? barcode,
 }) {
   final scale = unit == InventoryAmountUnit.piece ? 1000 : 1;
   return InventoryItem.create(
     id: id ?? 'vorrat-$name-${brand ?? ''}-$left',
     name: name,
     brand: brand,
+    barcode: barcode,
     entryDate: DateTime.utc(2026, 12, 20),
     storeName: 'Aldi',
     quantity: quantity,
@@ -85,6 +87,11 @@ InventoryItem vorratFood(
     nutrition: nutrition ?? label(kcal: 60, fat: 1, carbs: 10, protein: 5),
   ).copyWith(neverStocked: neverStocked);
 }
+
+/// A label with all four values the plus needs (S38): [kcal] and made-up
+/// fat, carbs and protein.
+GlobalFoodNutrition fullLabel(double kcal) =>
+    label(kcal: kcal, fat: 1, carbs: 2, protein: 3);
 
 var _hitCount = 0;
 

@@ -71,13 +71,12 @@ class InventoryItemEatRequest {
   InventoryItemEatRequest copyWith({
     int? inventoryAmount,
     DateTime? loggedAt,
-    MealType? mealType,
     List<DateTime>? planDays,
   }) {
     return InventoryItemEatRequest(
       inventoryAmount: inventoryAmount ?? this.inventoryAmount,
       loggedAt: loggedAt ?? this.loggedAt,
-      mealType: mealType ?? this.mealType,
+      mealType: mealType,
       calorieAmount: calorieAmount,
       calorieUnit: calorieUnit,
       portionBaseAmount: portionBaseAmount,
