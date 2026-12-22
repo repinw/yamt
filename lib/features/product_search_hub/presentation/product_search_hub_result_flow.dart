@@ -215,13 +215,20 @@ _directInventoryRecentItemResult({
   if (!args.opensItemPageFirst || !hasRequiredEatNowNutrition(item.nutrition)) {
     return null;
   }
-  return productSearchHubDirectInventoryItemResult(
-    item: _onePackage(item),
-    action: inventory_models.InventoryReceiptManualProductAction.addToInventory,
-    selectedGlobalFoodItemId: manualProductRecentItemGlobalFoodItemId(item),
-    globalPackageWeight: item.weight,
-  );
+  return productSearchHubOnePackResult(item);
 }
+
+/// One new package of [item], a recent food or a food of the Vorrat, for the
+/// Vorrat.
+inventory_models.InventoryReceiptManualProductResult
+productSearchHubOnePackResult(InventoryItem item) =>
+    productSearchHubDirectInventoryItemResult(
+      item: _onePackage(item),
+      action:
+          inventory_models.InventoryReceiptManualProductAction.addToInventory,
+      selectedGlobalFoodItemId: manualProductRecentItemGlobalFoodItemId(item),
+      globalPackageWeight: item.weight,
+    );
 
 inventory_models.InventoryReceiptManualProductResult?
 _directDiaryRecentItemResult({

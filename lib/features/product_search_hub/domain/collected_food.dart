@@ -1,0 +1,142 @@
+import 'package:collection/collection.dart';
+import 'package:meta/meta.dart';
+import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
+import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/inventory/domain/inventory_item_eat_request.dart';
+import 'package:yamt/features/inventory/domain/'
+    'inventory_receipt_manual_product_models.dart';
+import 'package:yamt/features/product_search_hub/domain/collected_amount.dart';
+import 'package:yamt/features/product_search_hub/domain/collected_stock.dart';
+
+/// What saving a collected food writes.
+sealed class CollectedSource {
+  const new();
+}
+
+/// A food that is saved as a new product, as a single pick of it is.
+///
+/// Generic foods (#967) build their [result] from the amount when saved.
+final class CollectedNewFood extends CollectedSource {
+  /// Creates the source of [result].
+  const new(this.result);
+
+  /// The product to save.
+  final InventoryReceiptManualProductResult result;
+}
+
+/// A food of the Vorrat that is eaten from one of its [packs] (S19).
+final class CollectedStockFood extends CollectedSource {
+  /// Creates the source of [packs], the one to eat from first.
+  const new(this.packs);
+
+  /// The stocked packs of the food.
+  final List<InventoryItem> packs;
+}
+
+/// One food of the collection.
+@immutable
+class CollectedFood {
+  /// Creates a collected food.
+  const new({
+    required this.key,
+    required this.name,
+    required this.amount,
+    required this.source,
+    this.brand,
+    this.imageUrl,
+    this.nutrition,
+    this.request,
+    this.isAmountChanged = false,
+  });
+
+  /// The food; the collection holds each key once.
+  final String key;
+
+  /// The product name, or the row name of a generic food (S29).
+  final String name;
+
+  /// The brand, if the food has one.
+  final String? brand;
+
+  /// The product picture.
+  final String? imageUrl;
+
+  /// The values per 100 g or ml.
+  final GlobalFoodNutrition? nutrition;
+
+  /// How much of it.
+  final CollectedAmount amount;
+
+  /// What saving writes.
+  final CollectedSource source;
+
+  /// The eat request the cook entered on the page of this food, if any.
+  final InventoryItemEatRequest? request;
+
+  /// Whether the cook changed the amount afterwards, so [request] no longer
+  /// says how much.
+  final bool isAmountChanged;
+
+  /// The same food with [next] as its amount.
+  CollectedFood withAmount(CollectedAmount next) => CollectedFood(
+    key: key,
+    name: name,
+    brand: brand,
+    imageUrl: imageUrl,
+    nutrition: nutrition,
+    amount: next,
+    source: source,
+    request: request,
+    isAmountChanged: true,
+  );
+
+  /// The g or ml this food adds to the diary; null for packs and pieces.
+  double? get measure => switch (amount) {
+    CollectedMeasure(:final value) => value,
+    _ => null,
+  };
+
+  /// The kcal of the amount, unrounded.
+  double? get kcal => _ofAmount(nutrition?.per100Kcal);
+
+  /// The fat of the amount.
+  double? get fat => _ofAmount(nutrition?.per100Fat);
+
+  /// The carbs of the amount.
+  double? get carbs => _ofAmount(nutrition?.per100Carbs);
+
+  /// The protein of the amount.
+  double? get protein => _ofAmount(nutrition?.per100Protein);
+
+  double? _ofAmount(double? per100) {
+    final value = measure;
+    return per100 == null || value == null ? null : per100 * value / 100;
+  }
+
+  /// The most the Vorrat gives of this food, in g or ml; null without a
+  /// limit.
+  double? get stockLimit => switch (source) {
+    CollectedStockFood(:final packs) => collectedStockLimit(packs),
+    CollectedNewFood() => null,
+  };
+
+  /// Whether the amount is more than the Vorrat holds (S21).
+  bool get isOverStock {
+    final limit = stockLimit;
+    final value = measure;
+    return limit != null && value != null && value > limit;
+  }
+
+  /// Whether the food can be saved.
+  bool get isReady => !amount.isEmpty && !isOverStock;
+}
+
+/// The sum of [value] over [foods], from the exact values; null when no food
+/// has one.
+double? collectedSum(
+  Iterable<CollectedFood> foods,
+  double? Function(CollectedFood food) value,
+) {
+  final values = foods.map(value).nonNulls;
+  return values.isEmpty ? null : values.sum;
+}

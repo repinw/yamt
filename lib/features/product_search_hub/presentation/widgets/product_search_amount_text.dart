@@ -1,0 +1,64 @@
+import 'package:intl/intl.dart';
+import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/product_search_hub/domain/collected_amount.dart';
+import 'package:yamt/features/product_search_hub/domain/'
+    'product_search_rules.dart';
+import 'package:yamt/l10n/app_localizations.dart';
+
+/// A number without grouping, so "1000 g" stays "1000 g".
+String productSearchNumber(AppLocalizations l10n, double value) =>
+    NumberFormat('0.###', l10n.localeName).format(value);
+
+/// The word of [unit]: "g", "ml", or "Stück". A food the Vorrat counts
+/// without a unit counts in pieces, as on the Vorrat page.
+String productSearchUnitText(
+  AppLocalizations l10n,
+  InventoryAmountUnit? unit,
+) => switch (unit) {
+  InventoryAmountUnit.gram => l10n.inventoryUnitGram,
+  InventoryAmountUnit.milliliter => l10n.inventoryUnitMilliliter,
+  InventoryAmountUnit.piece || null => l10n.productSearchUnitPieces,
+};
+
+/// [value] with its unit: "450 g", "600 ml", "6 Stück".
+String productSearchMeasureText(
+  AppLocalizations l10n,
+  double value,
+  InventoryAmountUnit? unit,
+) => l10n.inventoryEatSheetAmountWithUnit(
+  productSearchNumber(l10n, value),
+  productSearchUnitText(l10n, unit),
+);
+
+/// A package size: "500 g", "0,2 l", "6 × 1,5 l".
+String productSearchSizeText(
+  AppLocalizations l10n,
+  ProductSearchPackageSize size,
+) {
+  final value = productSearchNumber(l10n, size.value);
+  final count = size.count;
+  return l10n.inventoryEatSheetAmountWithUnit(
+    count == null ? value : '$count × $value',
+    size.symbol,
+  );
+}
+
+/// An amount as the bar says it below a name: "1 Packung, 500 g",
+/// "1 Stück, 125 g", "1000 g".
+String productSearchBarAmountText(
+  AppLocalizations l10n,
+  CollectedAmount amount,
+) => switch (amount) {
+  CollectedPacks(:final count, :final size?) => l10n.productSearchBarPackage(
+    count,
+    productSearchSizeText(l10n, size),
+  ),
+  CollectedPacks(:final count) => l10n.productSearchListPackages(count),
+  CollectedPieces(:final count, :final pieceWeight, :final unit) =>
+    l10n.productSearchBarPieces(
+      count,
+      productSearchMeasureText(l10n, pieceWeight, unit),
+    ),
+  CollectedMeasure(:final value, :final unit) =>
+    amount.isEmpty ? '' : productSearchMeasureText(l10n, value, unit),
+};

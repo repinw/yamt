@@ -215,6 +215,20 @@ class ProductSearchHubRouteArgs {
           InventoryReceiptManualProductAction.eatNow,
       };
 
+  /// The same way in, without the offer to eat a food instead of putting it
+  /// into the Vorrat: while foods are collected, every food joins them.
+  ProductSearchHubRouteArgs withoutEatInstead() => ProductSearchHubRouteArgs(
+    mode: mode,
+    initialIntent: initialIntent,
+    item: item,
+    initialQuery: initialQuery,
+    includeStoreInSearch: includeStoreInSearch,
+    includeWeightInSearch: includeWeightInSearch,
+    preselectedMealType: preselectedMealType,
+    preselectedLoggedAt: preselectedLoggedAt,
+    autofocusSearchField: autofocusSearchField,
+  );
+
   /// Whether the rows have a plus that collects (K28): in the diary and the
   /// Vorrat. Elsewhere the cook looks for exactly one food.
   bool get offersPlus =>

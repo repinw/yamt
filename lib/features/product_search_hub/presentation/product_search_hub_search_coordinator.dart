@@ -1,12 +1,18 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/data/'
     'off_product_search_repository.dart';
 import 'package:yamt/features/product_search_hub/application/'
     'product_search_rows.dart';
+import 'package:yamt/features/product_search_hub/application/'
+    'product_search_service.dart';
 import 'package:yamt/features/product_search_hub/domain/'
     'manual_product_search_value_utils.dart';
+import 'package:yamt/features/product_search_hub/presentation/models/'
+    'product_search_hub_route_args.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
     'product_search_hub_search_config.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
@@ -171,3 +177,33 @@ class ProductSearchHubSearchCoordinator {
     _searchDebounce?.cancel();
   }
 }
+
+/// The search of one search page: the lookup of its way in, and the rows of
+/// its brand hits. [args] and [lookupProducts] are read at each search.
+ProductSearchHubSearchCoordinator productSearchHubSearchCoordinator({
+  required WidgetRef ref,
+  required ProductSearchHubRouteArgs Function() args,
+  required ProductSearchHubSearchLookup? Function() lookupProducts,
+  required VoidCallback onStateChanged,
+}) => ProductSearchHubSearchCoordinator(
+  onStateChanged: onStateChanged,
+  searchLookup: ({required query, required limit, store, brand, weight}) {
+    return lookupProductSearchHubRouteProducts(
+      service: ref.read(productSearchServiceProvider),
+      lookupProducts: lookupProducts(),
+      args: args(),
+      query: query,
+      limit: limit,
+    );
+  },
+  // The recipe view draws its own rows.
+  buildRows: (results, query) => args().isRecipe
+      ? const []
+      : productSearchBrandRows(
+          results,
+          query: query,
+          milliliterFoods: productSearchMilliliterFoods(
+            ref.read(inventoryItemsProvider).value ?? const [],
+          ),
+        ),
+);

@@ -3,6 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/widgets/barcode_scanner/app_barcode_scanner_page.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
+/// Scans a barcode; null when the cook leaves without one.
+typedef ProductSearchHubBarcodeScan = Future<String?> Function({
+  required BuildContext context,
+});
+
 /// Opens hub barcode scanner and returns the scanned barcode string.
 Future<String?> openProductSearchHubBarcodeScanner({
   required BuildContext context,

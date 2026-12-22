@@ -56,8 +56,9 @@ pickProductSearchHubMealFood({
 /// pick (#519). When the user closes the page, `closed` is true and the
 /// result holds the last edit. `toStock` is true when the user puts the food
 /// into the Vorrat instead of eating it, which [canStore] offers. [loggedAt]
-/// replaces the route's preselected day. With [plans], the page's button says
-/// "Einplanen" and the food is planned for its day, also for today.
+/// replaces the route's preselected day, and [mealType] its meal. With
+/// [plans], the page's button says "Einplanen" and the food is planned for its
+/// day, also for today.
 Future<
   ({InventoryReceiptManualProductResult result, bool closed, bool toStock})
 >
@@ -66,6 +67,7 @@ eatProductSearchHubDiaryFood({
   required ProductSearchHubRouteArgs args,
   required InventoryReceiptManualProductResult result,
   DateTime? loggedAt,
+  MealType? mealType,
   bool canStore = true,
   bool plans = false,
 }) async {
@@ -76,7 +78,7 @@ eatProductSearchHubDiaryFood({
     page: (item) => _EditableEatPage(
       item: item,
       initialLoggedAt: loggedAt ?? args.preselectedLoggedAt,
-      initialMealType: args.preselectedMealType,
+      initialMealType: mealType ?? args.preselectedMealType,
       canStore: canStore,
       plansOnly: plans,
     ),
