@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_meal_view_constants.dart';
 import 'package:yamt/core/data/local_image_asset_ref.dart';
@@ -96,12 +97,18 @@ class _DiaryMealPlanImageState extends ConsumerState<DiaryMealPlanImage> {
                     ),
                   ),
                 )
-              : KeyedSubtree(
+              // Where large text does not fit inside the dashes, the letter
+              // gets smaller.
+              : Padding(
                   key: DiaryMealBarKeys.imageLetter(plan.id),
-                  child: Text(
-                    initialOf(plan.name),
-                    style: Theme.of(context).textTheme.titleSmall
-                        ?.copyWith(color: color),
+                  padding: const EdgeInsets.all(AppGraphit.dashedFrameWidth),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      initialOf(plan.name),
+                      style: Theme.of(context).textTheme.titleSmall
+                          ?.copyWith(color: color),
+                    ),
                   ),
                 ),
         ),
