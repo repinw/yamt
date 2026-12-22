@@ -95,6 +95,24 @@ InventoryItem buildInventoryItemEditSaveItem({
   );
 }
 
+/// Points an item at another food.
+extension InventoryItemOtherFood on InventoryItem {
+  /// The item for another food than its own. That food alone decides what
+  /// describes only one food: its AI estimate (#763), its plain food and
+  /// that food's drawn icon (#967). What is not given is gone.
+  InventoryItem asOtherFood({
+    SavedFoodEstimate? aiEstimate,
+    SavedGenericFood? genericFood,
+    ItemIcon? icon,
+  }) => copyWith(
+    productSnapshot: productSnapshot.copyWith(
+      aiEstimate: aiEstimate,
+      genericFood: genericFood,
+      icon: icon,
+    ),
+  );
+}
+
 /// What only a plain food brings into a swap (#967).
 typedef SwappedPlainFood = ({SavedGenericFood saved, ItemIcon? icon});
 
@@ -110,15 +128,14 @@ InventoryItem buildSwappedItem({
   SavedFoodEstimate? aiEstimate,
   SwappedPlainFood? plainFood,
 }) {
-  final updatedItem = sourceItem.copyWith(
-    // The old estimate, plain food and drawn icon described the replaced
-    // food; only a new AI food brings its own estimate (#763) and only a new
-    // plain food its icon, any other icon is asked anew.
-    productSnapshot: sourceItem.productSnapshot.copyWith(
-      aiEstimate: aiEstimated ? aiEstimate : null,
-      genericFood: plainFood?.saved,
-      icon: plainFood?.icon,
-    ),
+  // Only a new AI food brings an estimate (#763) and only a new plain food
+  // an icon; any other icon is asked anew.
+  final otherFood = sourceItem.asOtherFood(
+    aiEstimate: aiEstimated ? aiEstimate : null,
+    genericFood: plainFood?.saved,
+    icon: plainFood?.icon,
+  );
+  final updatedItem = otherFood.copyWith(
     aiEstimated: aiEstimated,
     globalFoodItemId: canReferenceGlobalItem
         ? resolvedProduct.id

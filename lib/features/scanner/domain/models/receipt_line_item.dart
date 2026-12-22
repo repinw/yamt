@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:yamt/features/inventory/domain/generic_food_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_amount_parser.dart';
 import 'package:yamt/features/inventory/domain/inventory_amount_unit_aliases.dart';
 import 'package:yamt/features/scanner/domain/models/product_candidate.dart';
@@ -138,6 +139,24 @@ abstract class ReceiptLineItem with _$ReceiptLineItem {
     return conversion == null || conversion.base == InventoryAmountUnit.piece
         ? null
         : '$quantity$trimmed';
+  }
+
+  /// The package size of this line with its matched product, and the weight
+  /// of one piece. Only a plain food takes the weight of a line sold by
+  /// weight and has a rule of its own for a line without a weight (GF17).
+  ReceiptLineSize get productSize {
+    final printed = packageWeight?.trim();
+    final lineWeight = printed == null || printed.isEmpty ? null : printed;
+    final product = matchedProduct;
+    if (product == null) {
+      return (
+        packageSize: lineWeight,
+        servingQuantity: null,
+        servingQuantityUnit: null,
+      );
+    }
+    final sold = product.genericFood == null ? null : soldWeight;
+    return product.sizeFor(sold ?? lineWeight);
   }
 
   /// Display name in the UI: matched product, readable name, or raw text.

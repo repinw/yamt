@@ -6,9 +6,10 @@ import 'package:yamt/features/inventory/domain/'
     'global_food_item_edit_policy.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/inventory/domain/'
+    'inventory_item_stock_changes.dart';
 import 'package:yamt/features/product_nutrition/domain/'
     'nutrition_label_ocr_models.dart';
-import 'package:yamt/features/product_search_hub/domain/food_estimate_item.dart';
 import 'package:yamt/features/product_search_hub/domain/'
     'manual_product_eat_now_nutrition.dart';
 import 'package:yamt/features/product_search_hub/domain/'
@@ -374,10 +375,7 @@ class InventoryReceiptManualProductController
     // AI estimate, and an AI food picked from the recent items stays one.
     final aiEstimated =
         state.selectedProduct?.aiEstimated ?? config.item.aiEstimated;
-    final source = selectedProduct == null
-        ? config.item
-        : config.item.withoutAiEstimate;
-    final updatedItem = source
+    final updatedItem = _sourceItem(selectedProduct)
         .withPackageWeight(
           weight: inventoryWeight,
           package: resolvedWeightInput.parsedAmount,
@@ -410,25 +408,49 @@ class InventoryReceiptManualProductController
           ),
         )
         .withWeightUnitWithoutPackage(state.selectedWeightUnit);
-    final selectedEditKind = _selectedProductEditKind(
-      selection: state.selectedProduct,
+    return _payload(
       item: updatedItem,
+      selection: selectedProduct,
       globalPackageWeight: globalPackageWeight,
     );
-    final effectiveSelectedProduct =
-        selectedProduct == null ||
-            selectedEditKind == GlobalFoodItemEditKind.createNewCandidate
+  }
+
+  /// The item that the payload starts from. A picked product alone decides
+  /// the AI estimate, plain food and icon; without a pick they stay.
+  InventoryItem _sourceItem(InventoryReceiptManualProductSelection? picked) {
+    if (picked == null) return config.item;
+    return config.item.asOtherFood(
+      genericFood: picked.genericFood,
+      icon: picked.icon,
+    );
+  }
+
+  InventoryReceiptManualProductSavePayload _payload({
+    required InventoryItem item,
+    required InventoryReceiptManualProductSelection? selection,
+    required String? globalPackageWeight,
+  }) {
+    final editKind = _selectedProductEditKind(
+      selection: selection,
+      item: item,
+      globalPackageWeight: globalPackageWeight,
+    );
+    final effectiveSelection =
+        editKind == GlobalFoodItemEditKind.createNewCandidate
         ? null
-        : selectedProduct;
+        : selection;
     return (
-      item: updatedItem,
-      selectedProduct: effectiveSelectedProduct?.externalProduct,
-      selectedGlobalFoodItemId: effectiveSelectedProduct?.globalFoodItemId,
-      requiresGlobalPersistence: manualProductRequiresGlobalPersistence(
-        selection: effectiveSelectedProduct,
-        editKind: selectedEditKind,
-        aiEstimated: aiEstimated,
-      ),
+      item: item,
+      selectedProduct: effectiveSelection?.externalProduct,
+      selectedGlobalFoodItemId: effectiveSelection?.globalFoodItemId,
+      // What stays private, such as a plain food, never asks for the catalog.
+      requiresGlobalPersistence:
+          !item.staysPrivate &&
+          manualProductRequiresGlobalPersistence(
+            selection: effectiveSelection,
+            editKind: editKind,
+            aiEstimated: item.aiEstimated,
+          ),
       globalPackageWeight: globalPackageWeight,
     );
   }
@@ -493,7 +515,7 @@ class InventoryReceiptManualProductController
     final barcode = normalizeManualProductText(selection.barcode);
     if (barcode == null) return null;
 
-    final updatedItem = config.item
+    final updatedItem = _sourceItem(selection)
         .copyWith(
           name: selection.name,
           brand: selection.brand,
@@ -514,29 +536,13 @@ class InventoryReceiptManualProductController
           parsedAmount: weightInput.parsedAmount,
           quantity: config.item.quantity,
         );
-    final globalPackageWeight = _resolvedGlobalPackageWeightForSelection(
-      action: action,
-      selection: selection,
-    );
-    final selectedEditKind = _selectedProductEditKind(
-      selection: selection,
+    return _payload(
       item: updatedItem,
-      globalPackageWeight: globalPackageWeight,
-    );
-    final effectiveSelectedProduct =
-        selectedEditKind == GlobalFoodItemEditKind.createNewCandidate
-        ? null
-        : selection;
-    return (
-      item: updatedItem,
-      selectedProduct: effectiveSelectedProduct?.externalProduct,
-      selectedGlobalFoodItemId: effectiveSelectedProduct?.globalFoodItemId,
-      requiresGlobalPersistence: manualProductRequiresGlobalPersistence(
-        selection: effectiveSelectedProduct,
-        editKind: selectedEditKind,
-        aiEstimated: false,
+      selection: selection,
+      globalPackageWeight: _resolvedGlobalPackageWeightForSelection(
+        action: action,
+        selection: selection,
       ),
-      globalPackageWeight: globalPackageWeight,
     );
   }
 
