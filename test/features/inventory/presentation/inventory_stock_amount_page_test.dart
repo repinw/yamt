@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
@@ -40,24 +41,26 @@ class _Run {
     int? pieceWeight,
   }) async {
     await tester.pumpWidget(
-      MaterialApp(
-        locale: const Locale('en'),
-        localizationsDelegates: appLocalizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Builder(
-          builder: (context) => TextButton(
-            key: _openKey,
-            onPressed: () async {
-              counted = await countInventoryStockForRecipe(
-                context,
-                item: item,
-                lineUnit: lineUnit,
-                need: need,
-                pieceWeight: pieceWeight,
-              );
-              closed = true;
-            },
-            child: const Text('open'),
+      ProviderScope(
+        child: MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Builder(
+            builder: (context) => TextButton(
+              key: _openKey,
+              onPressed: () async {
+                counted = await countInventoryStockForRecipe(
+                  context,
+                  item: item,
+                  lineUnit: lineUnit,
+                  need: need,
+                  pieceWeight: pieceWeight,
+                );
+                closed = true;
+              },
+              child: const Text('open'),
+            ),
           ),
         ),
       ),

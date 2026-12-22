@@ -1,9 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/provider/item_icons.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/features/inventory/application/inventory_plan_demand_provider.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/inventory/domain/inventory_item_icon.dart';
 import 'package:yamt/features/inventory/domain/inventory_plan_demand.dart';
 import 'package:yamt/features/inventory/presentation/models/'
     'inventory_list_entry.dart';
@@ -68,6 +70,7 @@ class _PackChoiceSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final demand = ref.watch(openPlanDemandProvider).value;
+    final known = ref.watch(itemIconsProvider);
     final l10n = AppLocalizations.of(context)!;
     final colors = FoodLabelColors.of(context);
     return Padding(
@@ -96,6 +99,7 @@ class _PackChoiceSheet extends ConsumerWidget {
                     InventoryEntryRow(
                       key: inventoryPackChoiceRowKey(pack.id),
                       entry: InventoryFoodEntry(pack),
+                      icon: inventoryItemIcon(pack, known),
                       tiltLeft: index.isEven,
                       planned: demand?.plannedOrReservedOf(pack.id) ?? 0,
                       missing: demand?.missingByItemId[pack.id] ?? 0,

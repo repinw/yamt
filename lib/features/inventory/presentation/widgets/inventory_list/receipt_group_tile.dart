@@ -1,9 +1,12 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/provider/item_icons.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/core/widgets/app_section_header.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/inventory/domain/inventory_item_icon.dart';
 import 'package:yamt/features/inventory/presentation/models/'
     'inventory_list_entry.dart';
 import 'package:yamt/features/inventory/presentation/widgets/'
@@ -38,7 +41,7 @@ class ReceiptGroupSelectionOptions {
 }
 
 /// Defines receipt group tile.
-class ReceiptGroupTile extends StatefulWidget {
+class ReceiptGroupTile extends ConsumerStatefulWidget {
   /// The receipt group tile.
   const new({
     required this.group,
@@ -61,10 +64,10 @@ class ReceiptGroupTile extends StatefulWidget {
   final ValueChanged<InventoryItem> onOpenItem;
 
   @override
-  State<ReceiptGroupTile> createState() => _ReceiptGroupTileState();
+  ConsumerState<ReceiptGroupTile> createState() => _ReceiptGroupTileState();
 }
 
-class _ReceiptGroupTileState extends State<ReceiptGroupTile> {
+class _ReceiptGroupTileState extends ConsumerState<ReceiptGroupTile> {
   var _isExpanded = true;
   var _didRestoreExpansionState = false;
 
@@ -87,6 +90,7 @@ class _ReceiptGroupTileState extends State<ReceiptGroupTile> {
 
   @override
   Widget build(BuildContext context) {
+    final known = ref.watch(itemIconsProvider);
     final l10n = AppLocalizations.of(context)!;
     final colors = Theme.of(context).colorScheme;
     final title = widget.group.title(l10n: l10n, dateFormat: widget.dateFormat);
@@ -135,6 +139,7 @@ class _ReceiptGroupTileState extends State<ReceiptGroupTile> {
                           return InventoryEntryRow(
                             key: ValueKey('receipt_item_row_${item.id}'),
                             entry: InventoryFoodEntry(item),
+                            icon: inventoryItemIcon(item, known),
                             tiltLeft: index.isEven,
                             isSelectionMode: selection.isSelectionMode,
                             isSelected: selection.selectedItemIds.contains(

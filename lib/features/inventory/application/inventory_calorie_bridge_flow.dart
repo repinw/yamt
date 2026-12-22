@@ -1,3 +1,4 @@
+import 'package:yamt/core/domain/item_icon.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/domain/'
     'calorie_inventory_create_context.dart';
@@ -99,7 +100,8 @@ class InventoryCalorieBridgeFlow {
   /// Builds the diary entry for [request] from [profile] and
   /// [inventoryContext].
   ///
-  /// A plan keeps the stock amount it takes once it is accepted. A food that
+  /// The entry takes the drawn [icon] of its food along. A plan keeps the
+  /// stock amount it takes once it is accepted. A food that
   /// is not in the Vorrat sets [inVorrat] to false and names no Vorrat item
   /// and no amount.
   static CalorieEntry buildCalorieEntry({
@@ -110,6 +112,7 @@ class InventoryCalorieBridgeFlow {
     required InventoryItemEatRequest request,
     required DateTime now,
     bool inVorrat = true,
+    ItemIcon? icon,
   }) {
     final entry = CalorieEntry.create(
       id: id,
@@ -133,7 +136,7 @@ class InventoryCalorieBridgeFlow {
       createdAt: now,
       updatedAt: now,
     );
-    return withCountedPortion(entry, inventoryContext);
+    return withCountedPortion(entry.copyWith(icon: icon), inventoryContext);
   }
 
   /// [entry] with the named portion of [inventoryContext] when its amount is

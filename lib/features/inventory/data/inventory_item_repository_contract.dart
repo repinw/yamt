@@ -1,3 +1,4 @@
+import 'package:yamt/core/domain/known_item_icons.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 
 /// Persists user-specific inventory items.
@@ -23,6 +24,14 @@ abstract interface class InventoryItemRepository {
 
   /// Append all.
   Future<bool> appendAll(List<InventoryItem> items);
+
+  /// Stores the drawn [icons] (by item id) on the items (#967), in one
+  /// transaction. Only the icon is written, onto the item as the server holds
+  /// it; one that is gone, renamed or has a named icon by then is left as it
+  /// is. The user's saves do not wait for it. Returns the ids written. Throws
+  /// when the transaction fails, as it does offline, and while signed out or
+  /// when the store cannot update items; nothing is queued then.
+  Future<Set<String>> updateIcons(Map<String, ItemIconToStore> icons);
 }
 
 /// Writes a list change one item at a time.
@@ -66,8 +75,9 @@ typedef InventoryItemStoredChange = Map<String, dynamic>? Function(
   Map<String, dynamic> stored,
 );
 
-/// Temporary migration, added in 3.11.1: removed in 3.14.0. Repairs stored
-/// items from before `never_stocked` one by one.
+/// Changes stored items one by one, in a transaction.
+///
+/// Temporary migration, added in 3.11.1: removed in 3.14.0.
 abstract interface class InventoryItemStoredUpdater {
   /// The ids of the items that the last full read held without
   /// `never_stocked`.

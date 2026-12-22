@@ -104,10 +104,11 @@ InventoryItem buildSwappedItem({
   SavedFoodEstimate? aiEstimate,
 }) {
   final updatedItem = sourceItem.copyWith(
-    // The old estimate described the replaced food; only a new AI food
-    // brings its own (#763).
+    // The old estimate and drawn icon described the replaced food; only a new
+    // AI food brings its own estimate (#763), and the icon is asked anew.
     productSnapshot: sourceItem.productSnapshot.copyWith(
       aiEstimate: aiEstimated ? aiEstimate : null,
+      icon: null,
     ),
     aiEstimated: aiEstimated,
     globalFoodItemId: canReferenceGlobalItem

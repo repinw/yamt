@@ -62,4 +62,4 @@ final class PreparedMealTemplatesProvider
 }
 
 String _$preparedMealTemplatesHash() =>
-    r'801cbcbf68aee3cf4c48dfadb908bfdd01a0550d';
+    r'355ca68579ee45845fcdb9bcb6530f1d27258539';

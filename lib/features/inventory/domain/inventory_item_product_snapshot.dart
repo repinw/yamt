@@ -1,4 +1,5 @@
 import 'package:meta/meta.dart';
+import 'package:yamt/core/domain/item_icon.dart';
 import 'package:yamt/features/inventory/domain/food_estimate.dart';
 import 'package:yamt/features/inventory/domain/food_fingerprint.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
@@ -19,6 +20,7 @@ class InventoryItemProductSnapshot {
     this.servingQuantityUnit,
     this.nutrition,
     this.aiEstimate,
+    this.icon,
   });
 
   /// Creates a [InventoryItemProductSnapshot] for from json.
@@ -46,6 +48,7 @@ class InventoryItemProductSnapshot {
           Map<String, dynamic>.from(value as Map),
         ),
       },
+      icon: ItemIcon.fromNullableJson(json['icon']),
     );
   }
 
@@ -83,6 +86,9 @@ class InventoryItemProductSnapshot {
   /// for AI foods from before #763.
   final SavedFoodEstimate? aiEstimate;
 
+  /// The drawn icon of the food; null when it was never asked.
+  final ItemIcon? icon;
+
   /// To json.
   Map<String, dynamic> toJson() {
     return <String, dynamic>{
@@ -97,6 +103,7 @@ class InventoryItemProductSnapshot {
       'serving_quantity_unit': servingQuantityUnit,
       'nutrition': nutrition?.toJson(),
       'ai_estimate': aiEstimate?.toJson(),
+      if (icon != null) 'icon': icon!.toJson(),
     };
   }
 
@@ -113,6 +120,7 @@ class InventoryItemProductSnapshot {
     Object? servingQuantityUnit = _keepValue,
     Object? nutrition = _keepValue,
     Object? aiEstimate = _keepValue,
+    Object? icon = _keepValue,
   }) {
     return InventoryItemProductSnapshot(
       name: name ?? this.name,
@@ -138,6 +146,7 @@ class InventoryItemProductSnapshot {
       aiEstimate: aiEstimate == _keepValue
           ? this.aiEstimate
           : aiEstimate as SavedFoodEstimate?,
+      icon: icon == _keepValue ? this.icon : icon as ItemIcon?,
     );
   }
 
@@ -173,7 +182,8 @@ class InventoryItemProductSnapshot {
             other.servingQuantity == servingQuantity &&
             other.servingQuantityUnit == servingQuantityUnit &&
             other.nutrition == nutrition &&
-            other.aiEstimate == aiEstimate;
+            other.aiEstimate == aiEstimate &&
+            other.icon == icon;
   }
 
   @override
@@ -190,6 +200,7 @@ class InventoryItemProductSnapshot {
       servingQuantityUnit,
       nutrition,
       aiEstimate,
+      icon,
     );
   }
 }

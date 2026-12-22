@@ -93,6 +93,11 @@ PreparedMeal _$PreparedMealFromJson(Map<String, dynamic> json) => PreparedMeal(
       : RecipeAiAssignment.fromJson(
           json['recipe_ai_assignment'] as Map<String, dynamic>,
         ),
+  recipeLineIcons:
+      (json['recipe_line_icons'] as Map<String, dynamic>?)?.map(
+        (k, e) => MapEntry(k, ItemIcon.fromJson(e as Map<String, dynamic>)),
+      ) ??
+      {},
   recipeLineWeights:
       (json['recipe_line_weights'] as Map<String, dynamic>?)?.map(
         (k, e) =>
@@ -133,6 +138,7 @@ Map<String, dynamic> _$PreparedMealToJson(PreparedMeal instance) =>
       ),
       'recipe_estimate': ?instance.recipeEstimate?.toJson(),
       'recipe_ai_assignment': ?instance.recipeAiAssignment?.toJson(),
+      'recipe_line_icons': ?_writeIconsOrNothing(instance.recipeLineIcons),
       'recipe_line_weights': instance.recipeLineWeights.map(
         (k, e) => MapEntry(k, e.toJson()),
       ),

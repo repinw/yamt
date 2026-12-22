@@ -13,6 +13,7 @@
 // Red for the right reason today: when the info line leaves no room, the
 // package size wraps onto a line of its own at the LEFT, under the info
 // line, so its right edge is not the right edge of the amount.
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
@@ -61,20 +62,22 @@ Future<void> _pump(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
-      locale: const Locale('de'),
-      localizationsDelegates: appLocalizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      theme: ThemeData(extensions: const [FoodLabelColors.dark]),
-      builder: (context, app) => MediaQuery(
-        data: MediaQuery.of(context)
-            .copyWith(textScaler: TextScaler.linear(scale)),
-        child: app!,
-      ),
-      home: Scaffold(
-        body: InventoryEntryRow(
-          entry: InventoryFoodEntry(_food(brand: brand)),
-          tiltLeft: true,
+    ProviderScope(
+      child: MaterialApp(
+        locale: const Locale('de'),
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: ThemeData(extensions: const [FoodLabelColors.dark]),
+        builder: (context, app) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(scale)),
+          child: app!,
+        ),
+        home: Scaffold(
+          body: InventoryEntryRow(
+            entry: InventoryFoodEntry(_food(brand: brand)),
+            tiltLeft: true,
+          ),
         ),
       ),
     ),

@@ -89,6 +89,7 @@ class InventoryPlanService {
           request: onDay,
           now: now,
           inVorrat: inVorrat,
+          icon: item.icon,
         ),
     ];
     if (request.planDays.isEmpty) {

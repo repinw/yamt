@@ -38,6 +38,22 @@ class _RecordingStore
   /// Runs before a transaction starts: the world changes under the pass.
   Future<void> Function(String id)? beforeUpdate;
 
+  // The migration writes item by item, never all at once.
+  @override
+  Future<Set<String>> updateStoredEach({
+    required String householdId,
+    required Iterable<String> ids,
+    required Map<String, dynamic>? Function(
+      String id,
+      Map<String, dynamic> stored,
+    )
+    change,
+  }) => _inner.updateStoredEach(
+    householdId: householdId,
+    ids: ids,
+    change: change,
+  );
+
   @override
   Future<bool> updateStored({
     required String householdId,

@@ -1,6 +1,8 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/provider/item_icons.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
@@ -159,7 +161,7 @@ class _Ruled extends StatelessWidget {
   }
 }
 
-class _IngredientRow extends StatelessWidget {
+class _IngredientRow extends ConsumerWidget {
   const new({
     required this.name,
     required this.amount,
@@ -184,11 +186,17 @@ class _IngredientRow extends StatelessWidget {
   final VoidCallback? onRemove;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final colors = FoodLabelColors.of(context);
     final textTheme = Theme.of(context).textTheme;
     final onRemove = this.onRemove;
+    // The icon of the Vorrat item it comes from, else of a same-named one.
+    final icon = ref.watch(
+      itemIconsProvider.select(
+        (known) => known.shownIcon(name, known.ofItem(itemId)),
+      ),
+    );
     return Row(
       spacing: AppSpacing.md,
       children: [
@@ -197,6 +205,7 @@ class _IngredientRow extends StatelessWidget {
           size: AppGraphit.rowTile,
           angle: tiltLeft ? -AppGraphit.pictureTilt : AppGraphit.pictureTilt,
           fallbackLetter: inventoryPictureLetter(name),
+          icon: icon,
         ),
         Expanded(
           child: Column(

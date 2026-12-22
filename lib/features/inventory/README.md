@@ -172,11 +172,26 @@ Other features may consume these public Inventory entry points:
   stored inside the encrypted template.
 - `PreparedMeal.recipeAiAssignment` (`RecipeAiAssignment`,
   `domain/recipe_ai_assignment.dart`): what the AI made of a template's
-  ingredient lines and steps, a symbol for each line and the ingredient lines
-  each step uses. It carries the key over the lines and steps it was made
-  from (`recipeAssignmentKey`) and is read only while that key fits. An unknown
-  symbol name reads as `ShoppingItemIcon.other`. `cookbook_new` writes it;
-  `kochmodus` reads it.
+  ingredient lines and steps: the ingredient lines each step uses. It carries
+  the key over the lines and steps it was made from (`recipeAssignmentKey`)
+  and is read only while that key fits. `cookbook_new` writes it; `kochmodus`
+  reads it.
+- `PreparedMeal.recipeLineIcons` (`domain/recipe_line_icon.dart`): the drawn
+  icon of each ingredient line's food, stored inside the template.
+  `cookbook_new` writes it.
+- Drawn icons (#967) for items without a picture: `inventoryItemIcon`
+  (domain) names the icon an item shows: the user's own choice for its name,
+  else the stored one, else that of a same-named item. `InventoryItemIconsController` gives the items without a
+  picture their icon while the Vorrat page or the item writer watches it and
+  stores it through `InventoryItemChanges.storeIcons`, which changes only the
+  icon of those items in a transaction, with no history event, no undo step,
+  and no message. `EatenEntryIcons` follows the diary entries eaten from the
+  Vorrat that have no icon yet and stores it on them with `updateEntryIcon`
+  of the calorie log. The picture of an item without a photo opens "Icon
+  ändern" (`AppItemIconButton` from `lib/core/widgets`) on the item's page,
+  also when it is used up. `updateStored`, `updateStoredItem`, and
+  `InventoryItemStoredUpdateStore` stay when the temporary migration goes in
+  3.14.0: the icons are stored with them.
 - `application/prepared_meal_reminder_plan_service.dart`: keeps a meal's
   plans in step with its rows (reminders while a row is open, the meal's values once
   none is). The meals controller runs it after every change of the rows

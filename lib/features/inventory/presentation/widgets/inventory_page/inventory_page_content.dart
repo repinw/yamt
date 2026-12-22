@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/application/prepared_meals.dart';
 import 'package:yamt/features/inventory/presentation/controllers/'
+    'inventory_item_icons_controller.dart';
+import 'package:yamt/features/inventory/presentation/controllers/'
     'prepared_meal_selection_controller.dart';
 import 'package:yamt/features/inventory/presentation/prepared_meal_detail_flow.dart';
 import 'package:yamt/features/inventory/presentation/widgets/'
@@ -46,7 +48,9 @@ class InventoryPageContent extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // The items shown here get their drawn icons.
     ref
+      ..watch(inventoryItemIconsControllerProvider)
       ..listen(inventoryItemsProvider, logInventoryPageLoadError)
       ..listen(
         preparedMealSelectionControllerProvider.select(

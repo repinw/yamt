@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/data/local_image_asset_ref.dart';
 import 'package:yamt/core/data/local_image_store_provider.dart';
+import 'package:yamt/core/provider/item_icons.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/widgets/app_leave_guard.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
@@ -176,6 +177,11 @@ class _PreparedMealEditPageState extends ConsumerState<PreparedMealEditPage>
             imageBytes: imageBytes,
             collageImageUrls: [for (final row in _rows) row.imageUrl],
             fallbackLetter: inventoryPictureLetter(_name.text),
+            icon: ref.watch(
+              itemIconsProvider.select(
+                (known) => known.shownIcon(_name.text, null),
+              ),
+            ),
             hasPicture:
                 imageBytes != null ||
                 (!_imageChanged && _meal.imageUrl != null),

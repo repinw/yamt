@@ -3,6 +3,7 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/utils/product_image_url.dart';
 import 'package:yamt/core/widgets/app_cached_network_image.dart';
+import 'package:yamt/core/widgets/app_item_picture.dart';
 import 'package:yamt/core/widgets/app_macro_line.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -66,6 +67,8 @@ class InventoryReceiptSelectionThumbnail extends StatelessWidget {
   const new({
     required this.imageUrl,
     super.key,
+    this.name,
+    this.drawnIcon,
     this.icon = Icons.inventory_2_rounded,
     this.backgroundColor,
     this.foregroundColor,
@@ -74,6 +77,13 @@ class InventoryReceiptSelectionThumbnail extends StatelessWidget {
 
   /// The image url.
   final String? imageUrl;
+
+  /// With a name, a product without an image, or whose image fails to load,
+  /// shows [drawnIcon], else the initial of the name, in place of [icon].
+  final String? name;
+
+  /// Name of the drawn icon of the product.
+  final String? drawnIcon;
 
   /// The icon.
   final IconData icon;
@@ -97,6 +107,14 @@ class InventoryReceiptSelectionThumbnail extends StatelessWidget {
         backgroundColor ?? colors.surfaceContainerHighest;
     final effectiveForeground = foregroundColor ?? colors.onSurfaceVariant;
 
+    final name = this.name;
+    if (!hasImage && name != null) {
+      return SizedBox.square(
+        dimension: dimension,
+        child: AppItemPicture(name: name, icon: drawnIcon),
+      );
+    }
+
     return ClipRRect(
       borderRadius: BorderRadius.circular(AppRadius.md),
       child: SizedBox.square(
@@ -106,6 +124,9 @@ class InventoryReceiptSelectionThumbnail extends StatelessWidget {
                 imageUrl: normalizedImageUrl,
                 fit: BoxFit.cover,
                 errorBuilder: (_, error, stackTrace) {
+                  if (name != null) {
+                    return AppItemPicture(name: name, icon: drawnIcon);
+                  }
                   return ColoredBox(
                     color: effectiveBackground,
                     child: Icon(

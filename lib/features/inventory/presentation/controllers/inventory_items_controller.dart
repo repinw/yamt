@@ -1,4 +1,5 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:yamt/features/inventory/application/eaten_entry_icons.dart';
 import 'package:yamt/features/inventory/application/inventory_item_changes.dart';
 import 'package:yamt/features/inventory/application/inventory_item_edit_service.dart';
 import 'package:yamt/features/inventory/application/inventory_item_mutation_service.dart';
@@ -8,6 +9,8 @@ import 'package:yamt/features/inventory/domain/food_sharing.dart';
 import 'package:yamt/features/inventory/domain/global_food_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_plan_shopping.dart';
+import 'package:yamt/features/inventory/presentation/controllers/'
+    'inventory_item_icons_controller.dart';
 import 'package:yamt/features/shoppinglist/application/'
     'shopping_list_operations.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_revert.dart';
@@ -28,6 +31,11 @@ class InventoryItemsController extends _$InventoryItemsController {
     // Kept so the list outlives a single write and the undo state below
     // stays in step with it; the list's changes need no rebuild here.
     ref.listen(inventoryItemsProvider, (_, _) {});
+    // The app keeps this controller alive, so items get their drawn icons
+    // and eaten entries take them, whichever page is open (#967).
+    ref
+      ..listen(inventoryItemIconsControllerProvider, (_, _) {})
+      ..listen(eatenEntryIconSweepProvider, (_, _) {});
     // Watched, so the changes and their write queue live as long as this
     // controller; a call after it is disposed fails inside the queue.
     _changes = ref.watch(inventoryItemChangesProvider.notifier);

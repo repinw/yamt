@@ -9,6 +9,7 @@ import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/domain/'
     'calorie_inventory_create_context.dart';
 import 'package:yamt/features/calories/domain/calorie_product_lookup_models.dart';
+import 'package:yamt/features/inventory/application/eaten_entry_icons.dart';
 import 'package:yamt/features/inventory/application/'
     'inventory_calorie_bridge_flow.dart';
 import 'package:yamt/features/inventory/application/'
@@ -36,6 +37,7 @@ InventoryEatService inventoryEatService(Ref ref) {
     planner: ref.watch(inventoryPlanServiceProvider),
     servings: ref.watch(inventoryServingSuggestionServiceProvider),
     userId: ref.watch(firebaseAuthProvider).currentUser?.uid,
+    followIcon: ref.watch(eatenEntryIconsProvider.notifier).follow,
     clock: ref.watch(clockProvider),
   );
 }
@@ -51,6 +53,7 @@ class InventoryEatService {
     required this._planner,
     required this._servings,
     required this._userId,
+    required this._followIcon,
     required this._clock,
   });
 
@@ -62,6 +65,7 @@ class InventoryEatService {
   final InventoryPlanService _planner;
   final InventoryServingSuggestionService _servings;
   final String? _userId;
+  final void Function(CalorieEntry entry) _followIcon;
   final DateTime Function() _clock;
 
   /// Saves [entry] and the stock of [pendings] in one write, then finalizes
@@ -188,7 +192,7 @@ class InventoryEatService {
         profile: profile,
         inventoryContext: inventoryContext,
         confirm: (edited) => _logEdited(
-          entry: edited,
+          entry: edited.copyWith(icon: item.icon),
           pending: pending,
           inventoryContext: inventoryContext,
           scannedSourceRef: scannedSourceRef,
@@ -210,6 +214,7 @@ class InventoryEatService {
       inventoryContext: inventoryContext,
       request: request,
       now: _clock(),
+      icon: item.icon,
     );
     return await _save(
       entry,
@@ -233,6 +238,7 @@ class InventoryEatService {
     if (!saved) {
       return const InventoryEatFailed(InventoryEatFailure.notSaved);
     }
+    _followIcon(entry);
     _recordServing(entry, inventoryContext);
     return InventoryEatLogged(entry, takenAmount: pending.amount);
   }

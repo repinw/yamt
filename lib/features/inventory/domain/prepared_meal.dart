@@ -2,6 +2,7 @@ import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:json_annotation/json_annotation.dart';
 import 'package:meta/meta.dart';
+import 'package:yamt/core/domain/item_icon.dart';
 import 'package:yamt/core/utils/currency_format.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_component.dart';
@@ -91,6 +92,7 @@ class PreparedMeal {
     this.ignoredPendingRecipeIngredients = const <String>[],
     this.recipeEstimate,
     this.recipeAiAssignment,
+    this.recipeLineIcons = const <String, ItemIcon>{},
     this.recipeLineWeights = const <String, RecipeLineWeight>{},
     this.finalNetWeight,
     this.inPot,
@@ -171,6 +173,16 @@ class PreparedMeal {
   /// ([RecipeAiAssignment.isFor]).
   @JsonKey(includeIfNull: false)
   final RecipeAiAssignment? recipeAiAssignment;
+
+  /// The drawn icon of the food of each ingredient line (#967), by
+  /// `recipeLineIconKey`; a food without one was never asked. Absent when
+  /// none was.
+  @JsonKey(
+    defaultValue: <String, ItemIcon>{},
+    includeIfNull: false,
+    toJson: _writeIconsOrNothing,
+  )
+  final Map<String, ItemIcon> recipeLineIcons;
 
   /// The rough weight of each ingredient line of a recipe, by line text.
   @JsonKey(defaultValue: <String, RecipeLineWeight>{})
@@ -281,6 +293,7 @@ class PreparedMeal {
     List<String>? ignoredPendingRecipeIngredients,
     Object? recipeEstimate = _keepValue,
     Object? recipeAiAssignment = _keepValue,
+    Map<String, ItemIcon>? recipeLineIcons,
     Map<String, RecipeLineWeight>? recipeLineWeights,
     Object? finalNetWeight = _keepValue,
     Object? inPot = _keepValue,
@@ -328,6 +341,7 @@ class PreparedMeal {
       recipeAiAssignment: recipeAiAssignment == _keepValue
           ? this.recipeAiAssignment
           : recipeAiAssignment as RecipeAiAssignment?,
+      recipeLineIcons: recipeLineIcons ?? this.recipeLineIcons,
       recipeLineWeights: recipeLineWeights ?? this.recipeLineWeights,
       finalNetWeight: finalNetWeight == _keepValue
           ? this.finalNetWeight
@@ -436,6 +450,7 @@ class PreparedMeal {
     ignoredPendingRecipeIngredients,
     recipeEstimate,
     recipeAiAssignment,
+    recipeLineIcons,
     recipeLineWeights,
     finalNetWeight,
     inPot,
@@ -482,5 +497,11 @@ DateTime _readDateTimeOrNow(Object? value) {
 /// The stored [rows], or nothing when there are none.
 List<String>? _writeRowsOrNothing(List<String> rows) =>
     rows.isEmpty ? null : rows;
+
+/// The stored [icons], or nothing when there are none.
+Map<String, dynamic>? _writeIconsOrNothing(Map<String, ItemIcon> icons) =>
+    icons.isEmpty
+    ? null
+    : {for (final MapEntry(:key, :value) in icons.entries) key: value.toJson()};
 
 const Object _keepValue = Object();

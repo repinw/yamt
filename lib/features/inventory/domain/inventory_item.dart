@@ -1,5 +1,6 @@
 import 'package:collection/collection.dart';
 import 'package:meta/meta.dart';
+import 'package:yamt/core/domain/item_icon.dart';
 import 'package:yamt/core/utils/currency_format.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_amount_parser.dart';
@@ -238,6 +239,9 @@ class InventoryItem {
 
   /// The product snapshot.
   final InventoryItemProductSnapshot productSnapshot;
+
+  /// The drawn icon of the food; null when it was never asked.
+  ItemIcon? get icon => productSnapshot.icon;
 
   /// The entry date.
   final DateTime entryDate;

@@ -1,45 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/recipe_ai_assignment.dart';
-import 'package:yamt/features/shoppinglist/domain/shopping_shelf.dart';
-
-/// The symbol names the server's template knows, from the build plan.
-const _serverSymbols = [
-  'fruit',
-  'vegetable',
-  'herb',
-  'bread',
-  'pastry',
-  'cake',
-  'meat',
-  'fish',
-  'milk',
-  'egg',
-  'dairy',
-  'frozen',
-  'iceCream',
-  'pizza',
-  'pasta',
-  'grain',
-  'can',
-  'spice',
-  'coffee',
-  'tea',
-  'water',
-  'juice',
-  'beer',
-  'wine',
-  'sweets',
-  'snack',
-  'care',
-  'medicine',
-  'baby',
-  'cleaning',
-  'laundry',
-  'pet',
-  'flower',
-  'other',
-];
 
 const _lines = ['1 Zwiebel', '200 g Mehl'];
 const _steps = ['Die Zwiebel schneiden.', 'Alles mischen.'];
@@ -47,10 +8,8 @@ const _steps = ['Die Zwiebel schneiden.', 'Alles mischen.'];
 RecipeAiAssignment _assignment({
   List<String> lines = _lines,
   List<String> steps = _steps,
-  List<String> symbols = const ['vegetable', 'grain'],
 }) => RecipeAiAssignment(
   key: recipeAssignmentKey(lines, steps),
-  lines: [for (final symbol in symbols) RecipeLineSymbol(symbol: symbol)],
   steps: const [
     RecipeStepAssignment(lines: [RecipeStepLine(line: 0, mention: 'Zwiebel')]),
     RecipeStepAssignment(
@@ -93,10 +52,6 @@ void main() {
     test('writes the plan shape', () {
       expect(_assignment().toJson(), {
         'key': recipeAssignmentKey(_lines, _steps),
-        'lines': [
-          {'symbol': 'vegetable'},
-          {'symbol': 'grain'},
-        ],
         'steps': [
           {
             'lines': [
@@ -168,22 +123,6 @@ void main() {
       });
     });
 
-    group('symbolOf', () {
-      test('gives the symbol of the line', () {
-        final assignment = _assignment();
-
-        expect(assignment.symbolOf(0), ShoppingItemIcon.vegetable);
-        expect(assignment.symbolOf(1), ShoppingItemIcon.grain);
-      });
-
-      test('falls back to other for a name that is no symbol', () {
-        final assignment = _assignment(symbols: ['spaceship', '']);
-
-        expect(assignment.symbolOf(0), ShoppingItemIcon.other);
-        expect(assignment.symbolOf(1), ShoppingItemIcon.other);
-      });
-    });
-
     test('linesOfStep gives the lines of that step', () {
       final assignment = _assignment();
 
@@ -191,15 +130,6 @@ void main() {
         const RecipeStepLine(line: 0, mention: 'Zwiebel'),
       ]);
       expect(assignment.linesOfStep(1), hasLength(2));
-    });
-
-    test('the symbol names of the server template are exactly the '
-        'ShoppingItemIcon values', () {
-      expect(_serverSymbols, hasLength(34));
-      expect(
-        ShoppingItemIcon.values.map((icon) => icon.name).toList(),
-        _serverSymbols,
-      );
     });
   });
 }

@@ -9,9 +9,6 @@ part of 'recipe_ai_assignment.dart';
 RecipeAiAssignment _$RecipeAiAssignmentFromJson(Map<String, dynamic> json) =>
     RecipeAiAssignment(
       key: json['key'] as String,
-      lines: (json['lines'] as List<dynamic>)
-          .map((e) => RecipeLineSymbol.fromJson(e as Map<String, dynamic>))
-          .toList(),
       steps: (json['steps'] as List<dynamic>)
           .map((e) => RecipeStepAssignment.fromJson(e as Map<String, dynamic>))
           .toList(),
@@ -20,15 +17,8 @@ RecipeAiAssignment _$RecipeAiAssignmentFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$RecipeAiAssignmentToJson(RecipeAiAssignment instance) =>
     <String, dynamic>{
       'key': instance.key,
-      'lines': instance.lines.map((e) => e.toJson()).toList(),
       'steps': instance.steps.map((e) => e.toJson()).toList(),
     };
-
-RecipeLineSymbol _$RecipeLineSymbolFromJson(Map<String, dynamic> json) =>
-    RecipeLineSymbol(symbol: json['symbol'] as String);
-
-Map<String, dynamic> _$RecipeLineSymbolToJson(RecipeLineSymbol instance) =>
-    <String, dynamic>{'symbol': instance.symbol};
 
 RecipeStepAssignment _$RecipeStepAssignmentFromJson(
   Map<String, dynamic> json,

@@ -1,18 +1,22 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/provider/item_icons.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/widgets/nutrition_facts_rows.dart';
 import 'package:yamt/features/inventory/domain/eat_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/inventory/domain/inventory_item_icon.dart';
 import 'package:yamt/features/inventory/domain/inventory_stock_count.dart';
+import 'package:yamt/features/inventory/presentation/models/inventory_list_entry.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_label_table.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_header.dart';
 import 'package:yamt/features/inventory/presentation/widgets/stock_amount_text.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// Head of the amount page: picture, brand, name and the package size.
-class StockAmountHeader extends StatelessWidget {
+class StockAmountHeader extends ConsumerWidget {
   /// Creates the head.
   const new({required this.item, super.key});
 
@@ -20,13 +24,17 @@ class StockAmountHeader extends StatelessWidget {
   final InventoryItem item;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final unit = item.amountUnit;
     return EatPageHeader(
       title: item.name,
       brand: item.brand,
       imageUrl: item.imageUrl,
+      fallbackLetter: inventoryPictureLetter(item.name),
+      icon: ref.watch(
+        itemIconsProvider.select((known) => inventoryItemIcon(item, known)),
+      ),
       caption: unit == null || !item.usesAmountProgress
           ? null
           : l10n.stockAmountPack(

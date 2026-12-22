@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:collection/collection.dart';
 import 'package:json_annotation/json_annotation.dart';
 import 'package:meta/meta.dart';
-import 'package:yamt/features/shoppinglist/domain/shopping_shelf.dart';
 
 part 'recipe_ai_assignment.g.dart';
 
@@ -13,15 +12,14 @@ part 'recipe_ai_assignment.g.dart';
 String recipeAssignmentKey(List<String> lines, List<String> steps) =>
     jsonEncode([lines, steps]);
 
-/// What the AI made of a recipe's ingredient lines and steps: a symbol for
-/// each ingredient line and the ingredient lines each step uses.
+/// What the AI made of a recipe's ingredient lines and steps: the ingredient
+/// lines each step uses.
 @immutable
 @JsonSerializable(fieldRename: FieldRename.snake, explicitToJson: true)
 class RecipeAiAssignment {
   /// Creates the assignment made for the recipe with the
-  /// [recipeAssignmentKey] [key]; [lines] holds one entry per ingredient
-  /// line and [steps] one per step.
-  const new({required this.key, required this.lines, required this.steps});
+  /// [recipeAssignmentKey] [key]; [steps] holds one entry per step.
+  const new({required this.key, required this.steps});
 
   /// Creates a [RecipeAiAssignment] from json.
   factory fromJson(Map<String, dynamic> json) =>
@@ -30,9 +28,6 @@ class RecipeAiAssignment {
   /// The [recipeAssignmentKey] of the lines and steps it was made from.
   final String key;
 
-  /// The symbol of each ingredient line, in the order of the lines.
-  final List<RecipeLineSymbol> lines;
-
   /// The ingredient lines each step uses, in the order of the steps.
   final List<RecipeStepAssignment> steps;
 
@@ -40,12 +35,6 @@ class RecipeAiAssignment {
   /// [steps]. Read it only while this is true.
   bool isFor(List<String> lines, List<String> steps) =>
       key == recipeAssignmentKey(lines, steps);
-
-  /// The symbol of ingredient line [line]; [ShoppingItemIcon.other] when the
-  /// stored name is no longer a symbol.
-  ShoppingItemIcon symbolOf(int line) =>
-      ShoppingItemIcon.values.asNameMap()[lines[line].symbol] ??
-      ShoppingItemIcon.other;
 
   /// The ingredient lines step [step] uses.
   List<RecipeStepLine> linesOfStep(int step) => steps[step].lines;
@@ -58,41 +47,11 @@ class RecipeAiAssignment {
       identical(this, other) ||
       other is RecipeAiAssignment &&
           other.key == key &&
-          const ListEquality<RecipeLineSymbol>().equals(other.lines, lines) &&
           const ListEquality<RecipeStepAssignment>().equals(other.steps, steps);
 
   @override
-  int get hashCode => Object.hash(
-    key,
-    const ListEquality<RecipeLineSymbol>().hash(lines),
-    const ListEquality<RecipeStepAssignment>().hash(steps),
-  );
-}
-
-/// The symbol the AI chose for one ingredient line.
-@immutable
-@JsonSerializable(fieldRename: FieldRename.snake)
-class RecipeLineSymbol {
-  /// Creates the symbol with the name [symbol] of a [ShoppingItemIcon].
-  const new({required this.symbol});
-
-  /// Creates a [RecipeLineSymbol] from json.
-  factory fromJson(Map<String, dynamic> json) =>
-      _$RecipeLineSymbolFromJson(json);
-
-  /// The name of the symbol, as the server names it.
-  final String symbol;
-
-  /// To json.
-  Map<String, dynamic> toJson() => _$RecipeLineSymbolToJson(this);
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is RecipeLineSymbol && other.symbol == symbol;
-
-  @override
-  int get hashCode => symbol.hashCode;
+  int get hashCode =>
+      Object.hash(key, const ListEquality<RecipeStepAssignment>().hash(steps));
 }
 
 /// The ingredient lines one step of a recipe uses.

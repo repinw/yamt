@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yamt/core/domain/item_icon.dart';
 import 'package:yamt/core/provider/session_shutdown_controller.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
@@ -249,6 +250,43 @@ void main() {
       expect(store.readSources, ['server', 'cache', 'server']);
     },
   );
+
+  test('updateIcons throws a StateError without a household', () async {
+    final repository = FirestoreInventoryItemRepository(
+      household: null,
+      sessionShutdownSignal: SessionShutdownSignal(),
+    );
+
+    await expectLater(
+      repository.updateIcons({
+        'a': (
+          name: 'Milch',
+          icon: const ItemIcon(name: 'milch', generation: 1),
+        ),
+      }),
+      throwsStateError,
+    );
+  });
+
+  test('updateIcons throws a StateError when the store cannot update '
+      'items', () async {
+    final store = _FakeInventoryItemStore();
+    addTearDown(store.dispose);
+    final repository = FirestoreInventoryItemRepository(
+      household: (householdId: 'household-1', store: store),
+      sessionShutdownSignal: SessionShutdownSignal(),
+    );
+
+    await expectLater(
+      repository.updateIcons({
+        'a': (
+          name: 'Milch',
+          icon: const ItemIcon(name: 'milch', generation: 1),
+        ),
+      }),
+      throwsStateError,
+    );
+  });
 
   test('readAll returns empty list without a household', () async {
     final store = _FakeInventoryItemStore();

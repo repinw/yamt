@@ -25,6 +25,7 @@ class InventoryEntryTile extends StatelessWidget {
     this.onLongPress,
     this.isSelected = false,
     this.planned = 0,
+    this.icon,
     super.key,
   });
 
@@ -46,6 +47,9 @@ class InventoryEntryTile extends StatelessWidget {
   /// What open plans take: stock of a food in its stored unit, or
   /// portions of a meal.
   final num planned;
+
+  /// Name of the drawn icon of the entry, see [InventoryEntryPicture.icon].
+  final String? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -80,6 +84,7 @@ class InventoryEntryTile extends StatelessWidget {
                   entry: entry,
                   size: AppGraphit.stockTilePicture,
                   tiltLeft: tiltLeft,
+                  icon: icon,
                 ),
               ),
               Text(

@@ -18,6 +18,7 @@ class PreparedMealEditHeader extends StatelessWidget {
     required this.imageBytes,
     required this.collageImageUrls,
     required this.fallbackLetter,
+    required this.icon,
     required this.hasPicture,
     required this.supportsCamera,
     required this.onPickImage,
@@ -43,8 +44,11 @@ class PreparedMealEditHeader extends StatelessWidget {
   /// Ingredient pictures, shown as a collage without a meal picture.
   final List<String?> collageImageUrls;
 
-  /// Letter shown without any picture.
+  /// Letter shown without any picture and icon.
   final String? fallbackLetter;
+
+  /// Name of the drawn icon, shown in place of the letter.
+  final String? icon;
 
   /// Whether the meal has its own picture that can be removed.
   final bool hasPicture;
@@ -79,6 +83,7 @@ class PreparedMealEditHeader extends StatelessWidget {
               imageBytes: imageBytes,
               collageImageUrls: collageImageUrls,
               fallbackLetter: fallbackLetter,
+              icon: icon,
             ),
           ),
         ),

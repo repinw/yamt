@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/utils/no_break_space.dart';
+import 'package:yamt/core/widgets/app_item_icon_button.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_image_tile.dart';
 
 /// Head of the eat page: a tilted image tile, the brand, the name and a
@@ -21,8 +22,14 @@ class EatPageHeader extends StatelessWidget {
     this.fallbackKey,
     this.heroTag,
     this.fallbackLetter,
+    this.icon,
+    this.canChangeIcon = false,
     super.key,
   });
+
+  /// Whether a tap on a picture without a photo opens "Icon ändern" for
+  /// [title].
+  final bool canChangeIcon;
 
   /// Food name.
   final String title;
@@ -56,6 +63,10 @@ class EatPageHeader extends StatelessWidget {
   /// rows show the same letter, so a hero flight does not switch it.
   final String? fallbackLetter;
 
+  /// Name of the drawn icon, shown in place of the letter; the Vorrat rows
+  /// show the same one.
+  final String? icon;
+
   @override
   Widget build(BuildContext context) {
     final colors = FoodLabelColors.of(context);
@@ -69,12 +80,25 @@ class EatPageHeader extends StatelessWidget {
       collageImageUrls: collageImageUrls,
       fallbackKey: fallbackKey,
       fallbackLetter: fallbackLetter,
+      icon: icon,
     );
+    var picture = switch (heroTag) {
+      final tag? => Hero(tag: tag, child: tile),
+      null => tile,
+    };
+    if (canChangeIcon && imageBytes == null) {
+      picture = AppItemIconButton(
+        name: title,
+        icon: icon,
+        imageUrl: imageUrl,
+        child: picture,
+      );
+    }
 
     return Row(
       spacing: AppSpacing.xl,
       children: [
-        if (heroTag case final tag?) Hero(tag: tag, child: tile) else tile,
+        picture,
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

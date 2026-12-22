@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:developer' show log;
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:yamt/core/provider/item_icons.dart';
 import 'package:yamt/features/inventory/application/pending_ingredient_stock.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_mutation_models.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_mutation_service.dart';
@@ -10,6 +11,7 @@ import 'package:yamt/features/inventory/application/prepared_meals.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_component.dart';
+import 'package:yamt/features/inventory/domain/recipe_line_icon.dart';
 import 'package:yamt/features/recipes/application/template_ingredient_parser.dart';
 import 'package:yamt/features/shoppinglist/application/shopping_list_names_service.dart';
 
@@ -199,7 +201,12 @@ class PreparedMealsController extends _$PreparedMealsController {
     final link = ref.keepAlive();
     final shopping = ref.listen(shoppingListNamesServiceProvider, (_, _) {});
     try {
-      await shopping.read().addMissing([row], source: '$mealId/$row');
+      final icon = shownRecipeLineIcon(row, null, ref.read(itemIconsProvider));
+      await shopping.read().addMissing(
+        [row],
+        source: '$mealId/$row',
+        icons: {row: ?icon},
+      );
       return true;
     } on Object catch (error, stackTrace) {
       log('Row stayed off the list.', error: error, stackTrace: stackTrace);
