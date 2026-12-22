@@ -6,7 +6,12 @@ import 'package:yamt/core/theme/food_label_colors.dart';
 /// Title of a food label box, with the heavy rule under it.
 class EatLabelTitle extends StatelessWidget {
   /// Creates the title.
-  const new({required this.text, this.trailing = const <Widget>[], super.key});
+  const new({
+    required this.text,
+    this.trailing = const <Widget>[],
+    this.below,
+    super.key,
+  });
 
   /// Title text.
   final String text;
@@ -14,9 +19,24 @@ class EatLabelTitle extends StatelessWidget {
   /// Widgets at the end of the title line, such as column headers.
   final List<Widget> trailing;
 
+  /// Line under the title, above the rule.
+  final Widget? below;
+
+  /// The text style of the title.
+  static TextStyle? styleOf(BuildContext context) =>
+      Theme.of(context).textTheme.titleLarge
+          ?.copyWith(color: FoodLabelColors.of(context).ink, height: 1);
+
   @override
   Widget build(BuildContext context) {
     final colors = FoodLabelColors.of(context);
+    final line = Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Expanded(child: Text(text, style: styleOf(context))),
+        ...trailing,
+      ],
+    );
     return DecoratedBox(
       decoration: BoxDecoration(
         border: Border(
@@ -28,19 +48,13 @@ class EatLabelTitle extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Expanded(
-              child: Text(
-                text,
-                style: Theme.of(context).textTheme.titleLarge
-                    ?.copyWith(color: colors.ink, height: 1),
-              ),
-            ),
-            ...trailing,
-          ],
-        ),
+        child: switch (below) {
+          null => line,
+          final below => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [line, below],
+          ),
+        },
       ),
     );
   }
