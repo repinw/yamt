@@ -10,10 +10,10 @@ const double settingsMaxWidth = AppSizes.narrowContentMaxWidth;
 /// Section wrapper for grouped settings rows.
 class SettingsSection extends StatelessWidget {
   /// Creates a settings section.
-  const new({required this.title, required this.children, super.key});
+  const new({required this.children, this.title, super.key});
 
-  /// Section title.
-  final String title;
+  /// Section title, or `null` for a group without a heading.
+  final String? title;
 
   /// Row widgets inside this section.
   final List<Widget> children;
@@ -26,13 +26,14 @@ class SettingsSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.only(
-              left: AppSpacing.xs,
-              bottom: AppSpacing.xs,
+          if (title case final title?)
+            Padding(
+              padding: const EdgeInsets.only(
+                left: AppSpacing.xs,
+                bottom: AppSpacing.xs,
+              ),
+              child: AppSectionHeader(title: title),
             ),
-            child: AppSectionHeader(title: title),
-          ),
           SettingsCard(
             child: Column(
               children: [
@@ -135,7 +136,10 @@ class SettingsTile extends StatelessWidget {
         onTap: effectiveOnTap,
         child: Opacity(
           opacity: opacity,
-          child: Padding(
+          child: Container(
+            constraints: onTap == null
+                ? null
+                : const BoxConstraints(minHeight: AppSizes.minTapTarget),
             padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.md,
               vertical: AppSpacing.xs,
@@ -151,16 +155,12 @@ class SettingsTile extends StatelessWidget {
                     children: [
                       Text(
                         title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.titleSmall,
                       ),
                       if (subtitle case final subtitle?) ...[
                         const SizedBox(height: AppSpacing.xxs),
                         Text(
                           subtitle,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
                           style: Theme.of(context).textTheme.bodySmall
                               ?.copyWith(color: colors.onSurfaceVariant),
                         ),

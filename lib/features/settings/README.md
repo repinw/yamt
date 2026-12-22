@@ -34,6 +34,11 @@ settings.
   the design live in `lib/core/theme/` (`AppCustomColorsController`,
   `AppDesignController`); the editor draws its preview with the diary's
   `DiaryBudgetLine`, `DiaryBudgetViewSwitch` and `DiaryBudgetDayTypeButtons`.
+- `presentation/settings_sources_page.dart` is the static page "Quellen" at
+  `AppRoutes.homeSettingsSources`, opened from the row "Quellen" directly
+  above "Über die App". It names where our product data and photos come from
+  (Open Food Facts) and their licences, with four links that open in the
+  browser. It has no provider. Criteria: `CRITERIA.md` (Q1 to Q11).
 - `presentation/profile_page.dart` is the profile page. It is a pushed page
   with its own app bar, opened from the Home side menu at
   `AppRoutes.homeProfile`. It shows who the user is, the weight (trend
@@ -58,6 +63,8 @@ settings.
   the steps switch. It shows the mode as its subtitle, and a tap opens the
   Calories menu `showWeekBalanceMenu`. Calories owns the menu and the choice.
 - Reusable settings tile components under `presentation/widgets/settings_tiles/`.
+  `SettingsSection` works without a title; titles and subtitles of
+  `SettingsTile` wrap, and a row with an `onTap` is at least 48 high.
 
 Other features should compose the page or complete settings widgets instead of
 wiring Settings provider internals directly.

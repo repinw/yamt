@@ -75,6 +75,9 @@ abstract final class SettingsPageKeys {
   /// Tile that opens the data export.
   static const dataExportTile = ValueKey<String>('settings-data-export-tile');
 
+  /// Row that opens the sources page.
+  static const sourcesTile = ValueKey<String>('settings-sources-tile');
+
   /// About row.
   static const aboutTile = ValueKey<String>('settings-about-tile');
 
