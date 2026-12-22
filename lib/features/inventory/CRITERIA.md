@@ -1808,15 +1808,21 @@ An AI estimate keeps all of these as today.
 Source: #967 plan, proposal ("Bearbeiten: ergibt einen eigenen, privaten
 Artikel, wie heute bei allem ohne Barcode. Der allgemeine Eintrag bleibt für
 alle gleich."); K52 (without a barcode it stays private); proposal
-2026-12-22 (criteria) for the amount and for what it keeps.
+2026-12-22 (criteria) for the diary amount and for what it keeps;
+coordinator 2026-12-22 (proposal, user may object) for the Vorrat amount and
+for the list entry.
 Given: the plain food "Apfel" lies in my Vorrat, 6 Stück of 125 g.
 | I edit                       | Afterwards                                                               |
 | ---------------------------- | ------------------------------------------------------------------------ |
-| only the amount, to 4 Stück  | still the plain food "Apfel", 4 Stück                                    |
 | the name, to "Boskop"        | my own food "Boskop", private, with the values, portions and icon it had |
 | the kcal, to 52              | my own food "Apfel", private, 52 kcal per 100 g                          |
+In every row the food keeps its list entry: its portions and its icon stay,
+and it stays private. It differs from the plain food only in what I see: the
+name or the values I changed.
 In every row nothing is shared (GF6), and a new search for "Apfel" still
 shows the plain food with 58 kcal.
+The amount of a Vorrat item alone is not edited anywhere in the app; eating
+and adding stock change it as in GF5.
 A diary entry of a plain food whose amount I change keeps its name and its
 values per 100 g: Apfel 90 g changed to 180 g shows 104,4 kcal.
 Not covered: a barcode I add later by editing (as in K52).
@@ -1859,22 +1865,34 @@ Must not: an old food turns into a plain food because of its name.
 
 ### GF17 – A plain food picked for a receipt line gets the receipt's amount and stays a plain food
 Source: Coordinator 2026-12-22 (c) = the coordinator's message of
-2026-12-22: a plain food on a receipt line gets its amount as any product
-without a package size does there today, and keeps what GF3 to GF5 and GF7
-say, also through a closed and reopened draft (proposal, user may object);
+2026-12-22: a plain food on a receipt line gets its amount from the line,
+never from the pick (the rules below, second message of 2026-12-22), and
+keeps what GF3 to GF5 and GF7 say, also through a closed and reopened draft (proposal, user may object);
 scanner E1, E5 (every change in the review step is kept in the draft); User
 2026-12-22 (#967: "Ja, nachfragen") for the open row.
 Given: on "Beleg prüfen" I tap "Bon-Zeile suchen" for a line and pick a
 plain food; then I save the receipt.
-How the amount is filled today for a product without a package size, and so
-for a plain food:
+A plain food has no package, so the amount the pick carried (for example
+500 g or 100 g from the search) never becomes a package size on the line
+(proposal 2026-12-22, coordinator, user may object). The amount comes from
+the line:
+- a weight on the line wins;
+- else, with a counted portion, the line counts in pieces of the portion
+  "mittel", else of the smallest counted portion;
+- else the line stays without a weight, as for any product without a
+  package size today.
 | Receipt line                                    | What the line says          | The Vorrat holds after the save         |
 | ----------------------------------------------- | --------------------------- | --------------------------------------- |
 | "REIS 1KG", 1 ×, Reis, roh picked                | a pack weight, 1 kg         | "Reis, roh", 1000 g                     |
 | "BANANEN LOSE", 0,754 kg, Banane picked          | a weight sold by the kg     | "Banane", 754 g                         |
-| "BANANEN", 3 ×, no weight, Banane picked         | a count                     | "Banane", 3 Stück of 120 g (GF5); the line shows no hint "Noch offen: Packungsgröße", because the weight of one piece is known |
-| "2 × REIS 1KG", Reis, roh picked                 | a count and a pack weight   | "Reis, roh", 2 × 1 kg, 2000 g together, as today |
-| "REIS", 1 ×, no weight, Reis, roh picked         | neither                     | as for any product today: the line shows the quiet hint "Noch offen: Packungsgröße"; saving works without an answer, and the Vorrat holds 1 without a weight |
+| "2 × REIS 1KG", Reis, roh picked                 | a count and a pack weight   | "Reis, roh", 2000 g                     |
+| "BANANEN", 3 ×, no weight, Banane picked         | a count                     | "Banane", 3 Stück of 120 g (GF5)        |
+| "BANANEN", 1 ×, no weight, Banane picked with 500 g | a count                  | "Banane", 1 Stück of 120 g, not 500 g   |
+| "APFEL", 2 ×, no weight, Apfel picked with 90 g  | a count                     | "Apfel", 2 Stück of 125 g ("1 Stück, mittel") |
+| "REIS", 1 ×, no weight, Reis, roh picked         | neither                     | 1 without a weight; the line shows the quiet hint "Noch offen: Packungsgröße", and saving works without an answer |
+| "REIS", 1 ×, no weight, Reis, roh picked with 100 g | neither                  | the same: 1 without a weight, the hint "Noch offen: Packungsgröße", not 100 g |
+A line counted in pieces shows no hint "Noch offen: Packungsgröße", because
+the weight of one piece is known.
 In every row the item is the plain food: its name, values, portions, icon
 and counting as in GF2 to GF5, nothing shared (GF6), and nothing calls it an
 estimate (GF7): not "KI-Schätzung" on its eat page, not a KI food on the
@@ -1883,7 +1901,7 @@ When: I close the receipt before saving and open the draft again
 ("Fortsetzen"), then save.
 Then: the line still has the plain food, and the Vorrat item is the same as
 above.
-Source of the last row: proposal 2026-12-22 (coordinator), user may object;
+Source of the last two rows: proposal 2026-12-22 (coordinator), user may object;
 "Ja, nachfragen" was the user's answer for the plus in the Vorrat search,
 and the receipt line already names what is missing.
 Must not: a new question for the amount in the review step.
