@@ -229,9 +229,10 @@ class _AmountFormState extends State<_AmountForm> {
           controller: controller,
           actionLabel: widget.actionLabel,
           keyboardType: TextInputType.numberWithOptions(decimal: !_countsWhole),
+          // The switch below says "Stück" already.
           suffixText: switch (widget.amount) {
             CollectedPacks() => null,
-            _ when _inPieces => l10n.productSearchUnitPieces,
+            _ when _inPieces => null,
             CollectedMeasure(:final unit) ||
             CollectedPieces(:final unit) => productSearchUnitText(l10n, unit),
           },

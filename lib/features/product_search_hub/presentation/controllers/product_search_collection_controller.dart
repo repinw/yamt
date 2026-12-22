@@ -12,6 +12,8 @@ import 'package:yamt/features/product_search_hub/application/'
     'product_search_rows.dart';
 import 'package:yamt/features/product_search_hub/domain/collected_amount.dart';
 import 'package:yamt/features/product_search_hub/domain/collected_food.dart';
+import 'package:yamt/features/product_search_hub/domain/'
+    'product_search_rules.dart';
 
 part 'product_search_collection_controller.g.dart';
 
@@ -106,15 +108,20 @@ class ProductSearchCollectionController
 
   /// The Vorrat packs the food of [row] is taken from in the diary, the one to
   /// eat from first: those of the row, or for a brand hit those with its
-  /// barcode (S37). A Vorrat that cannot be read holds none of the hit.
+  /// barcode (S37) that have all the values the plus needs (S42). A Vorrat
+  /// that cannot be read holds none of the hit.
   Future<List<InventoryItem>> stockPacks(ProductSearchRow row) async {
     final source = row.source;
     if (source is! ProductSearchHitSource) return row.packs;
     try {
-      return await ref.whileAlive(
+      final packs = await ref.whileAlive(
         inventorySameFoodServiceProvider,
         (service) => service.loadPacksWithBarcode(source.hit.code),
       );
+      return [
+        for (final pack in packs)
+          if (hasProductSearchPlusValues(pack.nutrition)) pack,
+      ];
     } on Object catch (error, stackTrace) {
       log(
         'Failed to read the Vorrat packs of ${source.hit.code}.',

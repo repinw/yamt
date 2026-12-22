@@ -101,6 +101,7 @@ class _Kcal extends StatelessWidget {
 
 /// The right of the second line (K12, K17): an own pack or a food in stock
 /// says what is left, else the package size; per 100 ml is named on the row.
+/// A plain food says the basis on the first one only.
 class _Amounts extends StatelessWidget {
   const new({required this.row});
 
@@ -116,6 +117,14 @@ class _Amounts extends StatelessWidget {
       null => null,
       final size => productSearchSizeText(l10n, size),
     };
+
+    if (row.source case ProductSearchGenericSource(:final namesBasis)) {
+      if (!namesBasis) return const SizedBox.shrink();
+      return Text(
+        row.per100Ml ? l10n.productSearchPer100ml : l10n.productSearchPer100g,
+        style: muted,
+      );
+    }
 
     // A brand hit says size and basis in one.
     if (row.source is ProductSearchHitSource) {

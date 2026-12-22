@@ -1,5 +1,6 @@
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/features/inventory/domain/cook_line_food.dart';
+import 'package:yamt/features/inventory/domain/generic_food.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/'
     'inventory_receipt_manual_product_models.dart';
@@ -234,6 +235,16 @@ class ProductSearchHubRouteArgs {
   bool get offersPlus =>
       mode == ProductSearchHubMode.diary ||
       mode == ProductSearchHubMode.inventory;
+
+  /// The order of the plain foods the search asks for (K14, #967): as eaten
+  /// for the diary and for a meal, as bought everywhere else.
+  GenericFoodOrder get genericFoodOrder => switch (mode) {
+    ProductSearchHubMode.diary => GenericFoodOrder.eaten,
+    ProductSearchHubMode.mealFood when !isRecipe => GenericFoodOrder.eaten,
+    ProductSearchHubMode.mealFood ||
+    ProductSearchHubMode.inventory ||
+    ProductSearchHubMode.selection => GenericFoodOrder.raw,
+  };
 
   /// The hint of the empty search field, which names the way in (K9).
   String searchHint(AppLocalizations l10n) {

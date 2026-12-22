@@ -1,25 +1,52 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_product_search_constants.dart';
-import 'package:yamt/features/inventory/presentation/widgets/'
-    'inventory_receipt_product_selection_widgets.dart';
+import 'package:yamt/core/domain/item_icon.dart';
+import 'package:yamt/core/provider/item_icons.dart';
+import 'package:yamt/core/widgets/app_item_picture.dart';
+import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/inventory/domain/inventory_item_icon.dart';
 
 /// The picture at the left of a food row. The one place that chooses how a
 /// food looks there.
-class ProductSearchRowPicture extends StatelessWidget {
-  /// Creates the picture of the product image at [imageUrl].
-  const new({required this.imageUrl, super.key});
+class ProductSearchRowPicture extends ConsumerWidget {
+  /// Creates the picture of the food called [name].
+  const new({
+    required this.name,
+    this.imageUrl,
+    this.item,
+    this.icon,
+    super.key,
+  });
+
+  /// The name of the food.
+  final String name;
 
   /// The product image, if the food has one.
   final String? imageUrl;
 
+  /// The item of the food, which decides its drawn icon.
+  final InventoryItem? item;
+
+  /// The drawn icon that a food without an [item] brings.
+  final ItemIcon? icon;
+
   // The box is fixed, so whatever draws the food fills it and never asks for
   // an intrinsic size.
   @override
-  Widget build(BuildContext context) => SizedBox.square(
-    dimension: AppProductSearch.pictureSize,
-    child: InventoryReceiptSelectionThumbnail(
-      imageUrl: imageUrl,
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Only reads what is known: a search never asks the server for icons.
+    final shown = ref.watch(
+      itemIconsProvider.select(
+        (known) => switch (item) {
+          final item? => inventoryItemIcon(item, known),
+          null => known.shownIcon(name, icon),
+        },
+      ),
+    );
+    return SizedBox.square(
       dimension: AppProductSearch.pictureSize,
-    ),
-  );
+      child: AppItemPicture(name: name, icon: shown, imageUrl: imageUrl),
+    );
+  }
 }

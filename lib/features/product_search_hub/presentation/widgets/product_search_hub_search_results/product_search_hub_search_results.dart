@@ -7,12 +7,13 @@ import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'product_search_section_heading.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// The hits of a typed search (K14): the own packs in a card on top, then
-/// the brand hits under "Bestimmte Marke", then why there are none.
+/// The hits of a typed search (K14): the own packs and plain foods in a card
+/// on top, then the brand hits under "Bestimmte Marke", then why there are
+/// none.
 class ProductSearchHubSearchResults extends StatelessWidget {
   /// Creates the hits.
   const new({
-    required this.ownRows,
+    required this.cardRows,
     required this.brandRows,
     required this.isSearching,
     required this.hasFailed,
@@ -29,8 +30,8 @@ class ProductSearchHubSearchResults extends StatelessWidget {
   /// Key of the text shown instead of an empty result while offline.
   static const offlineStateKey = Key('product_search_hub_search_offline_state');
 
-  /// The own packs.
-  final List<ProductSearchRow> ownRows;
+  /// The own packs, then the plain foods.
+  final List<ProductSearchRow> cardRows;
 
   /// The brand hits.
   final List<ProductSearchRow> brandRows;
@@ -71,10 +72,9 @@ class ProductSearchHubSearchResults extends StatelessWidget {
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           physics: const ClampingScrollPhysics(),
           slivers: [
-            // Generic foods (#967) join the own packs in this card.
-            if (ownRows.isNotEmpty)
+            if (cardRows.isNotEmpty)
               SliverToBoxAdapter(
-                child: _OwnCard(rows: ownRows, rowBuilder: rowBuilder),
+                child: _TopCard(rows: cardRows, rowBuilder: rowBuilder),
               ),
             if (brandRows.isNotEmpty) ...[
               SliverToBoxAdapter(
@@ -132,10 +132,10 @@ class ProductSearchHubSearchResults extends StatelessWidget {
       return _SearchNote(
         message: l10n.productSearchHubSearchOfflineState,
         messageKey: offlineStateKey,
-        below: ownRows.isEmpty ? nothingFoundActions : null,
+        below: cardRows.isEmpty ? nothingFoundActions : null,
       );
     }
-    if (ownRows.isNotEmpty) return const SizedBox.shrink();
+    if (cardRows.isNotEmpty) return const SizedBox.shrink();
     return _SearchNote(
       message: l10n.productSearchHubSearchEmptyState,
       messageKey: emptyStateKey,
@@ -144,7 +144,7 @@ class ProductSearchHubSearchResults extends StatelessWidget {
   }
 }
 
-class _OwnCard extends StatelessWidget {
+class _TopCard extends StatelessWidget {
   const new({required this.rows, required this.rowBuilder});
 
   final List<ProductSearchRow> rows;
