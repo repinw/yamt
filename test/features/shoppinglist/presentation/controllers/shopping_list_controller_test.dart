@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/data/app_version_config_repository.dart';
 import 'package:yamt/core/domain/app_update_status.dart';
+import 'package:yamt/core/domain/known_item_icons.dart';
 import 'package:yamt/features/shoppinglist/data/shopping_list_repository.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_list_controller.dart';
@@ -578,6 +579,12 @@ void main() {
 }
 
 class _EmptyStreamShoppingListRepository implements ShoppingListRepository {
+  @override
+  Future<void> updateIcons(
+    Map<String, ItemIconToStore> icons, {
+    required Set<String> privateIds,
+  }) async {}
+
   @override
   bool holdsUnmigratedItems = false;
 

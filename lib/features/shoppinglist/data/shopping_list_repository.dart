@@ -2,15 +2,16 @@ import 'dart:async';
 import 'dart:developer' show log;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:collection/collection.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:yamt/core/data/firestore_atomic_replace_service.dart';
 import 'package:yamt/core/data/sealed_collection.dart';
+import 'package:yamt/core/domain/known_item_icons.dart';
 import 'package:yamt/core/provider/firebase_firestore_provider.dart';
 import 'package:yamt/core/utils/combine_latest_pair.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/auth/data/user_data_key_session.dart';
 import 'package:yamt/features/household/application/household_key_session.dart';
-import 'package:yamt/features/shoppinglist/data/shopping_list_item_migration.dart';
+import 'package:yamt/features/shoppinglist/data/shopping_list_documents.dart';
 import 'package:yamt/features/shoppinglist/data/shopping_private_list_state.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 
@@ -165,18 +166,49 @@ class ShoppingListRepository {
     final write = _writeBarrier.then((_) async {
       final sharedNext = shoppingListSignature(shared);
       if (sharedNext != _sharedStored || _holdsUnmigratedItems) {
-        if (!await _replaceAll(collection, shared)) return false;
+        if (!await replaceShoppingListDocuments(collection, shared)) {
+          return false;
+        }
         _sharedStored = sharedNext;
         _holdsUnmigratedItems = false;
       }
       // A save that may not write the private list leaves it alone.
       if (!writesPrivate || !_privateState.differs(own)) return true;
-      if (!await _replaceAll(private, own)) return false;
+      if (!await replaceShoppingListDocuments(private, own)) {
+        return false;
+      }
       _privateState.recordWrite(own);
       return true;
     });
     _writeBarrier = write.then<void>((_) {}, onError: (Object _) {});
     return write;
+  }
+
+  /// Stores the drawn [icons] (by item id) on their entries (#967), those of
+  /// [privateIds] on the private list. Each list takes one transaction (see
+  /// [SealedCollection.updateEach]) that reads those entries again: one that
+  /// is gone, renamed or has a named icon by then is left as it is. Not
+  /// behind the write barrier: a save must not wait for the server. Throws
+  /// while signed out.
+  Future<void> updateIcons(
+    Map<String, ItemIconToStore> icons, {
+    required Set<String> privateIds,
+  }) async {
+    Map<String, dynamic>? withIcon(String id, Map<String, dynamic> stored) =>
+        storedWithIcon(stored, icons[id]);
+    final private = icons.keys.where(privateIds.contains);
+    final collection = _collection;
+    final privateCollection = _privateCollection;
+    if (collection == null || private.isNotEmpty && privateCollection == null) {
+      throw StateError(
+        'Shopping list icons are not available while signed out.',
+      );
+    }
+    await collection.updateEach(
+      icons.keys.whereNot(privateIds.contains),
+      withIcon,
+    );
+    await privateCollection?.updateEach(private, withIcon);
   }
 
   Stream<List<ShoppingListItem>> _watch(
@@ -211,33 +243,6 @@ class ShoppingListRepository {
     }
   }
 
-  Future<bool> _replaceAll(
-    SealedCollection collection,
-    List<ShoppingListItem> items,
-  ) async {
-    try {
-      await collection.ensureAllSealed();
-      final replace = FirestoreAtomicReplaceService(
-        firestore: collection.reference.firestore,
-      );
-      await replace.replaceAll(
-        collection: collection.reference,
-        documentsById: await collection.sealAll(<String, Map<String, dynamic>>{
-          for (final item in items) item.id: item.toJson(),
-        }),
-      );
-      return true;
-    } on Object catch (error, stackTrace) {
-      log(
-        'Failed to replace shopping list items.',
-        name: _logName,
-        error: error,
-        stackTrace: stackTrace,
-      );
-      return false;
-    }
-  }
-
   /// An unreadable private list counts as empty; saves leave it alone.
   void _privateUnreadable(Object error, StackTrace stackTrace) {
     _privateState.markUnreadable();
@@ -256,32 +261,13 @@ class ShoppingListRepository {
     required bool isPrivate,
     bool tracksPrivate = true,
   }) {
-    final items = <ShoppingListItem>[];
-    if (!isPrivate) {
-      _holdsUnmigratedItems = documents.any(
-        (document) => !document.data.containsKey('is_done'),
-      );
-    }
-    for (final document in documents) {
-      try {
-        items.add(
-          ShoppingListItem.fromJson(
-            migrateStoredShoppingListItem(document.data),
-            isPrivate: isPrivate,
-          ),
-        );
-      } on Object catch (error, stackTrace) {
-        log(
-          'Skipping corrupted shopping list item ${document.id}.',
-          name: _logName,
-          error: error,
-          stackTrace: stackTrace,
-        );
-      }
-    }
+    final items = decodeShoppingListDocuments(documents, isPrivate: isPrivate);
     if (isPrivate) {
       _privateState.recordRead(items, fromWatch: tracksPrivate);
     } else {
+      _holdsUnmigratedItems = documents.any(
+        (document) => !document.data.containsKey('is_done'),
+      );
       _sharedStored = shoppingListSignature(items);
     }
     return items;

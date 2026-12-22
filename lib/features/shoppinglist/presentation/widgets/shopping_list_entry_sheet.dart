@@ -25,7 +25,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 /// cross at the top, and a tap beside the sheet, close it. Completes when the
 /// sheet is closed, with whether the entry was saved as a favorite in it. An
 /// entry tied to a Vorrat item shows its image from [stockImages] (by item
-/// id) in place of its shelf icon, as its tile does, also when the images
+/// id) in place of its drawn icon, as its tile does, also when the images
 /// change while the sheet is open.
 Future<bool> showShoppingListEntrySheet(
   BuildContext context,
@@ -98,15 +98,14 @@ class _EntrySheet extends ConsumerWidget {
           ValueListenableBuilder(
             valueListenable: stockImages,
             builder: (_, images, _) => ShoppingSheetHeader(
-              name: item.name,
-              brand: item.brand,
+              item: item,
               note: shoppingEntryNoteText(
                 context,
                 item,
                 now: ref.watch(clockProvider)(),
               ),
-              placement: placement,
               imageUrl: shoppingItemImage(item, images),
+              canChangeIcon: true,
               quantity: item.quantity,
               onDecrease: item.quantity > 1
                   ? () => ShoppingListEntryFlow.run(

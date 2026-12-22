@@ -64,9 +64,19 @@ favorites, and products that come back on a schedule.
   A badge shows the count of open entries on both lists, "99+" from 100.
   With `onlyWithOpenEntries` it hides while nothing is open.
 - `showShoppingListImport` opens the list import.
-- `ShoppingItemDisc` (presentation/widgets/shelf) draws the symbol of an entry
-  on a small rounded square. `cookbook_new` and `kochmodus` use it for the
-  symbol the AI gives a recipe line.
+- `shoppingItemIcon` (domain) names the drawn icon an entry shows: the user's
+  own choice for its name, else the stored one, else that of a same-named
+  item. `ShoppingEntryPicture`
+  (presentation/widgets) shows an entry's product image, else that icon, else
+  its initial, on the tile and in the details sheet.
+  `ShoppingItemIconsController` gives the entries without an image their icon
+  while the list page watches it and stores it on the entry, without a
+  message, in a transaction that changes only the icon. An entry taken from
+  the Vorrat takes the icon of its item. The picture of an entry without an
+  image opens "Icon ändern" (`AppItemIconButton` from `lib/core/widgets`) in
+  the details sheet; a choice for an entry of the private list stays private.
+- `ShoppingItemDisc` (presentation/widgets/shelf) draws the shelf sign of an
+  entry on a small rounded square.
 - `ShoppingPlanNeedsFlow.offer` asks whether a plan's missing foods go on
   the list, each one tickable, and adds the ticked ones; cookbook calls it
   after planning a recipe. With `offerNeverAsk` it adds a "Nicht mehr fragen"

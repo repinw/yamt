@@ -6,6 +6,7 @@ import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/data/payload_cipher.dart';
 import 'package:yamt/core/data/sealed_collection.dart';
+import 'package:yamt/core/domain/item_icon.dart';
 import 'package:yamt/features/auth/data/user_data_key_session.dart';
 import 'package:yamt/features/household/application/household_key_session.dart';
 import 'package:yamt/features/shoppinglist/data/shopping_list_repository.dart';
@@ -564,5 +565,22 @@ void main() {
 
       await expectLater(target.saveAll([private('p')]), throwsStateError);
     });
+  });
+
+  test('updateIcons throws a StateError while signed out', () async {
+    final repository = ShoppingListRepository(
+      firestore: null,
+      householdCipher: null,
+    );
+
+    await expectLater(
+      repository.updateIcons({
+        'a': (
+          name: 'Milch',
+          icon: const ItemIcon(name: 'milch', generation: 1),
+        ),
+      }, privateIds: const {}),
+      throwsStateError,
+    );
   });
 }

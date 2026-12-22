@@ -59,4 +59,4 @@ final class ShoppingListWriterProvider
 }
 
 String _$shoppingListWriterHash() =>
-    r'4a6d1ad74ecc117300393f3142874b406d75370f';
+    r'0b3955dc6b61e208a6dfe26e7b97828172b22243';

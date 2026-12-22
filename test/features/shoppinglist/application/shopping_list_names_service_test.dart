@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yamt/core/domain/item_icon.dart';
 import 'package:yamt/features/shoppinglist/application/shopping_list_names_service.dart';
 import 'package:yamt/features/shoppinglist/application/shopping_list_writer.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
@@ -43,7 +44,7 @@ void main() {
 
     await ShoppingListNamesService(
       repository,
-      ShoppingListWriter(repository),
+      ShoppingListWriter(repository, iconOfItem: (_) => null),
     ).addMissing(['1 mittlere Zwiebel', '200 g Karotten', '2 Zwiebeln', ' ']);
 
     expect(saved(repository), [
@@ -60,7 +61,7 @@ void main() {
 
     await ShoppingListNamesService(
       repository,
-      ShoppingListWriter(repository),
+      ShoppingListWriter(repository, iconOfItem: (_) => null),
     ).addMissing(['200 g Mehl']);
 
     expect(saved(repository), [('Mehl', '200 g', 2)]);
@@ -82,7 +83,7 @@ void main() {
     addTearDown(repository.dispose);
     final service = ShoppingListNamesService(
       repository,
-      ShoppingListWriter(repository),
+      ShoppingListWriter(repository, iconOfItem: (_) => null),
     );
 
     await service.addMissingLines([(text: 'Milch', pieces: null)], source: 'r');
@@ -102,7 +103,7 @@ void main() {
 
     await ShoppingListNamesService(
       repository,
-      ShoppingListWriter(repository),
+      ShoppingListWriter(repository, iconOfItem: (_) => null),
     ).addMissing(['1 mittlere Zwiebel']);
 
     expect(saved(repository), [('Zwiebeln', '1 mittlere', 3)]);
@@ -116,7 +117,7 @@ void main() {
 
       await ShoppingListNamesService(
         repository,
-        ShoppingListWriter(repository),
+        ShoppingListWriter(repository, iconOfItem: (_) => null),
       ).addMissing(['1 mittlere Zwiebel', '1 kleine Zwiebel']);
 
       expect(saved(repository), [('Zwiebeln', '1 mittlere, 1 kleine', 2)]);
@@ -128,7 +129,7 @@ void main() {
     addTearDown(repository.dispose);
     final service = ShoppingListNamesService(
       repository,
-      ShoppingListWriter(repository),
+      ShoppingListWriter(repository, iconOfItem: (_) => null),
     );
 
     await service.addMissing([
@@ -148,7 +149,7 @@ void main() {
     addTearDown(repository.dispose);
     final service = ShoppingListNamesService(
       repository,
-      ShoppingListWriter(repository),
+      ShoppingListWriter(repository, iconOfItem: (_) => null),
     );
 
     await service.addMissing(['200 g Karotten'], source: 'run-1');
@@ -165,7 +166,7 @@ void main() {
 
     await ShoppingListNamesService(
       repository,
-      ShoppingListWriter(repository),
+      ShoppingListWriter(repository, iconOfItem: (_) => null),
     ).addMissing(['2 Zwiebeln']);
 
     final item = repository.savedItems.single;
@@ -182,7 +183,7 @@ void main() {
 
       await ShoppingListNamesService(
         repository,
-        ShoppingListWriter(repository),
+        ShoppingListWriter(repository, iconOfItem: (_) => null),
       ).addMissing(['Zwiebeln']);
 
       expect(repository.savedItems.map((item) => (item.name, item.isPrivate)), [
@@ -204,7 +205,7 @@ void main() {
 
     await ShoppingListNamesService(
       repository,
-      ShoppingListWriter(repository),
+      ShoppingListWriter(repository, iconOfItem: (_) => null),
     ).addMissing(['mehl'], source: 'run-1');
   });
 
@@ -218,7 +219,7 @@ void main() {
 
       await ShoppingListNamesService(
         repository,
-        ShoppingListWriter(repository),
+        ShoppingListWriter(repository, iconOfItem: (_) => null),
       ).addMissing(['2 Mehl'], source: 'run-1');
 
       final item = repository.savedItems.single;
@@ -234,7 +235,7 @@ void main() {
       addTearDown(repository.dispose);
       final service = ShoppingListNamesService(
         repository,
-        ShoppingListWriter(repository),
+        ShoppingListWriter(repository, iconOfItem: (_) => null),
       );
 
       await service.addMissing(['Mehl']);
@@ -254,7 +255,7 @@ void main() {
     await expectLater(
       ShoppingListNamesService(
         repository,
-        ShoppingListWriter(repository),
+        ShoppingListWriter(repository, iconOfItem: (_) => null),
       ).addMissing(['Milch']),
       throwsStateError,
     );
@@ -268,7 +269,7 @@ void main() {
     await expectLater(
       ShoppingListNamesService(
         repository,
-        ShoppingListWriter(repository),
+        ShoppingListWriter(repository, iconOfItem: (_) => null),
       ).addMissing(['Mehl']),
       throwsStateError,
     );
@@ -279,7 +280,7 @@ void main() {
     addTearDown(repository.dispose);
     final service = ShoppingListNamesService(
       repository,
-      ShoppingListWriter(repository),
+      ShoppingListWriter(repository, iconOfItem: (_) => null),
     );
 
     await service.addMissing(['600 g Karotten'], source: 'run-1');
@@ -294,7 +295,7 @@ void main() {
     addTearDown(repository.dispose);
     final service = ShoppingListNamesService(
       repository,
-      ShoppingListWriter(repository),
+      ShoppingListWriter(repository, iconOfItem: (_) => null),
     );
 
     await service.addMissing(['600 g Karotten']);
@@ -310,7 +311,7 @@ void main() {
       addTearDown(repository.dispose);
       final service = ShoppingListNamesService(
         repository,
-        ShoppingListWriter(repository),
+        ShoppingListWriter(repository, iconOfItem: (_) => null),
       );
       await service.addMissing(['600 g Karotten'], source: 'run-1');
       await repository.saveAll([
@@ -329,7 +330,10 @@ void main() {
     const link = (itemId: 'v1', imageUrl: 'https://x.test/m.jpg');
 
     ShoppingListNamesService serviceOn(FakeShoppingListRepository repository) =>
-        ShoppingListNamesService(repository, ShoppingListWriter(repository));
+        ShoppingListNamesService(
+          repository,
+          ShoppingListWriter(repository, iconOfItem: (_) => null),
+        );
 
     test('add stores the link on a new entry', () async {
       final repository = FakeShoppingListRepository();
@@ -373,5 +377,108 @@ void main() {
 
       expect(repository.savedItems.single.stock, kept);
     });
+  });
+
+  group('the drawn icon a line takes along (#967)', () {
+    const milchIcon = ItemIcon(name: 'milch', generation: 1);
+    const butterIcon = ItemIcon(name: 'butter', generation: 1);
+
+    ShoppingListItem withIcon(String name, ItemIcon icon) => ShoppingListItem(
+      id: name,
+      name: name,
+      normalizedName: name.toLowerCase(),
+      normalizedBrand: '',
+      quantity: 1,
+      estimatedUnitPrice: 0,
+      icon: icon,
+    );
+
+    Future<FakeShoppingListRepository> run(
+      List<ShoppingListItem> initial,
+      Iterable<String> names,
+      Map<String, ItemIcon> icons,
+    ) async {
+      final repository = FakeShoppingListRepository(initialItems: initial);
+      addTearDown(repository.dispose);
+      await ShoppingListNamesService(
+        repository,
+        ShoppingListWriter(repository, iconOfItem: (_) => null),
+      ).addMissing(names, icons: icons);
+      return repository;
+    }
+
+    test('a new entry takes the icon given for its text', () async {
+      final repository = await run(
+        const [],
+        ['200 g Karotten', 'Salz'],
+        {'200 g Karotten': milchIcon},
+      );
+
+      expect(
+        {for (final item in repository.savedItems) item.name: item.icon},
+        {'Karotten': milchIcon, 'Salz': null},
+      );
+    });
+
+    test('an open entry that has a named icon keeps it', () async {
+      final repository = await run(
+        [withIcon('Mehl', milchIcon)],
+        ['200 g Mehl'],
+        {'200 g Mehl': butterIcon},
+      );
+
+      expect(repository.savedItems.single.icon, milchIcon);
+      expect(repository.savedItems.single.quantity, 2);
+    });
+
+    test('an open entry with "nothing fits" takes the new icon', () async {
+      final repository = await run(
+        [withIcon('Mehl', const ItemIcon(name: null, generation: 1))],
+        ['200 g Mehl'],
+        {'200 g Mehl': butterIcon},
+      );
+
+      expect(repository.savedItems.single.icon, butterIcon);
+    });
+
+    test('an open entry without an icon takes the new icon', () async {
+      final repository = await run([_flour], ['200 g Mehl'], {
+        '200 g Mehl': butterIcon,
+      });
+
+      expect(repository.savedItems.single.icon, butterIcon);
+    });
+
+    test(
+      'an entry with a named icon keeps it when the line brings none',
+      () async {
+        final repository = await run(
+          [withIcon('Mehl', milchIcon)],
+          ['200 g Mehl'],
+          const {},
+        );
+
+        expect(repository.savedItems.single.icon, milchIcon);
+      },
+    );
+
+    test(
+      'addMissingLines: a line with pieces takes its icon by its text',
+      () async {
+        final repository = FakeShoppingListRepository();
+        addTearDown(repository.dispose);
+
+        await ShoppingListNamesService(
+          repository,
+          ShoppingListWriter(repository, iconOfItem: (_) => null),
+        ).addMissingLines(
+          [(text: '1 mittlere Zwiebel', pieces: 1)],
+          icons: {'1 mittlere Zwiebel': milchIcon},
+        );
+
+        expect(repository.savedItems.single.name, 'Zwiebeln');
+        expect(repository.savedItems.single.icon, milchIcon);
+      },
+    );
   });
 }

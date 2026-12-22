@@ -1,4 +1,5 @@
 import 'package:uuid/uuid.dart';
+import 'package:yamt/core/domain/item_icon.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_match.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_planned_meal.dart';
@@ -20,6 +21,7 @@ class ShoppingListAddition {
     ShoppingPlannedMeal? plannedFor,
     ShoppingStockLink? stock,
     String? source,
+    ItemIcon? icon,
     bool isPrivate = false,
   }) {
     final trimmedName = name.trim();
@@ -33,6 +35,7 @@ class ShoppingListAddition {
       plannedFor: plannedFor,
       stock: stock,
       source: source,
+      icon: icon,
       quantity: quantity < 1 ? 1 : quantity,
       estimatedUnitPrice: estimatedUnitPrice.isFinite && estimatedUnitPrice > 0
           ? estimatedUnitPrice
@@ -40,6 +43,23 @@ class ShoppingListAddition {
       isPrivate: isPrivate,
     );
   }
+
+  /// The inputs for several products, as an import adds them; entries without
+  /// a name are left out.
+  List<ShoppingListAddInput> parseImportedInputs(
+    List<({String name, String? brand, String? note, int quantity})> entries, {
+    required bool isPrivate,
+  }) => [
+    for (final entry in entries)
+      ?parseAddItemInput(
+        name: entry.name,
+        brand: entry.brand,
+        note: entry.note,
+        quantity: entry.quantity,
+        estimatedUnitPrice: 0,
+        isPrivate: isPrivate,
+      ),
+  ];
 
   /// Merges by normalized name within the same list, household or private.
   /// An entry of the name that is still to buy is raised whatever its brand,
@@ -112,6 +132,7 @@ class ShoppingListAddition {
     plannedFor: input.plannedFor,
     clearPlannedFor: !current.isOpen && input.plannedFor == null,
     stock: current.stock?.imageUrl == null ? input.stock : null,
+    icon: current.icon?.name == null ? input.icon : null,
     sources: [if (current.isOpen) ...current.sources, ?input.source],
     // A raised entry of another brand keeps its own price.
     estimatedUnitPrice:
@@ -149,6 +170,7 @@ class ShoppingListAddInput {
     this.plannedFor,
     this.stock,
     this.source,
+    this.icon,
     this.isPrivate = false,
   });
 
@@ -173,6 +195,9 @@ class ShoppingListAddInput {
   /// The cook run or meal whose recipe line this is, if it is one.
   final String? source;
 
+  /// The drawn icon the entry takes along, if it brings one.
+  final ItemIcon? icon;
+
   /// Nonnegative price.
   final double estimatedUnitPrice;
 
@@ -193,6 +218,7 @@ class ShoppingListAddInput {
     note: note,
     plannedFor: plannedFor,
     stock: stock,
+    icon: icon,
     sources: [?source],
     normalizedName: normalizedName,
     normalizedBrand: normalizedBrand,

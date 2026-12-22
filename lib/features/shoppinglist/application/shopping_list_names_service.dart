@@ -1,5 +1,6 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:uuid/uuid.dart';
+import 'package:yamt/core/domain/item_icon.dart';
 import 'package:yamt/features/shoppinglist/application/shopping_list_operations.dart';
 import 'package:yamt/features/shoppinglist/application/shopping_list_writer.dart';
 import 'package:yamt/features/shoppinglist/application/shopping_suggestions.dart';
@@ -64,10 +65,15 @@ class ShoppingListNamesService {
   }
 
   /// Adds the [names], lines of plain text, as [addMissingLines] does.
-  Future<void> addMissing(Iterable<String> names, {String? source}) =>
-      addMissingLines([
-        for (final name in names) (text: name, pieces: null),
-      ], source: source);
+  Future<void> addMissing(
+    Iterable<String> names, {
+    String? source,
+    Map<String, ItemIcon> icons = const {},
+  }) => addMissingLines(
+    [for (final name in names) (text: name, pieces: null)],
+    source: source,
+    icons: icons,
+  );
 
   /// Adds the [lines] in one write for [source], the cook run or meal that
   /// asks (none: nothing counts as asked before), each as the catalog calls
@@ -80,18 +86,22 @@ class ShoppingListNamesService {
   /// on top and its note grows, so two recipes add up. A line is left out
   /// when [source] put it on the list already, so asking twice does not
   /// double it; a line without a note raises the quantity of a listed entry
-  /// as any other does. Throws when the list cannot be read or written, so a
-  /// failed read never replaces the list.
+  /// as any other does. A line takes its drawn icon in [icons], by its text,
+  /// along (#967); an entry that has one keeps it. Throws when the list cannot
+  /// be read or written, so a failed read never replaces the list.
   Future<void> addMissingLines(
     Iterable<ShoppingRecipeLine> lines, {
     String? source,
+    Map<String, ItemIcon> icons = const {},
   }) async {
     await _writer.edit((items) {
       final open = [
         for (final item in items)
           if (item.isOpen && !item.isPrivate) item,
       ];
-      final inputs = [for (final line in lines) ?_input(line, open, source)];
+      final inputs = [
+        for (final line in lines) ?_input(line, open, source, icons[line.text]),
+      ];
       if (inputs.isEmpty) return null;
       return _addition.mergeAddedItems(items, inputs);
     });
@@ -101,6 +111,7 @@ class ShoppingListNamesService {
     ShoppingRecipeLine recipeLine,
     List<ShoppingListItem> open,
     String? source,
+    ItemIcon? icon,
   ) {
     final line = splitShoppingLine(recipeLine.text);
     final name = shoppingCatalogNameOf(line.name);
@@ -119,6 +130,7 @@ class ShoppingListNamesService {
       quantity: recipeLine.pieces ?? line.quantity,
       estimatedUnitPrice: 0,
       source: source,
+      icon: icon,
     );
   }
 }

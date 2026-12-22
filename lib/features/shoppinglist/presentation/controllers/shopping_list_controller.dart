@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
+import 'package:yamt/core/provider/item_icon_sweep.dart';
 import 'package:yamt/features/shoppinglist/application/shopping_list_writer.dart';
 import 'package:yamt/features/shoppinglist/data/shopping_list_repository.dart';
 import 'package:yamt/features/shoppinglist/data/shopping_list_subscription.dart';
+import 'package:yamt/features/shoppinglist/domain/shopping_item_icon.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_addition.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_revert.dart';
@@ -33,6 +35,7 @@ class ShoppingListController extends _$ShoppingListController {
   Future<List<ShoppingListItem>> build() async {
     final repository = ref.watch(shoppingListRepositoryProvider);
     final writer = _writer = ref.watch(shoppingListWriterProvider);
+    listenSelf(reportItemIcons(ref, 'shoppinglist', shoppingKnownIcons));
     _rewriteGate.listen(ref, () => unawaited(processDue()));
     final now = ref.watch(clockProvider);
     _renewal.start(ref, now: now, onMayBeDue: () => unawaited(processDue()));
@@ -88,9 +91,8 @@ class ShoppingListController extends _$ShoppingListController {
     return revert != null;
   }
 
-  /// Adds or merges a product and returns the change for [revert], or null
-  /// when the input is invalid or the save fails. It goes on the household
-  /// list unless [isPrivate].
+  /// Adds or merges a product and returns the change for [revert], or null on
+  /// invalid input or a failed save. On the household list unless [isPrivate].
   Future<ShoppingListRevert?> addItemWithRevert({
     required String name,
     String? brand,
@@ -124,25 +126,14 @@ class ShoppingListController extends _$ShoppingListController {
     List<({String name, String? brand, String? note, int quantity})> entries, {
     bool isPrivate = false,
   }) {
-    final inputs = [
-      for (final entry in entries)
-        ?_addition.parseAddItemInput(
-          name: entry.name,
-          brand: entry.brand,
-          note: entry.note,
-          quantity: entry.quantity,
-          estimatedUnitPrice: 0,
-          isPrivate: isPrivate,
-        ),
-    ];
+    final inputs = _addition.parseImportedInputs(entries, isPrivate: isPrivate);
     if (inputs.isEmpty) return Future.value();
     return _mutateWithRevert(
       (items) => _addition.mergeAddedItems(items, inputs),
     );
   }
 
-  /// Sets the kept image of each entry tied to a Vorrat item to that item's
-  /// current one in [stockImages] (by item id).
+  /// Keeps the current image of each entry's Vorrat item from [stockImages].
   Future<bool> keepStockImages(Map<String, String> stockImages) =>
       _mutate((items) => shoppingItemsWithStockImages(items, stockImages));
 
