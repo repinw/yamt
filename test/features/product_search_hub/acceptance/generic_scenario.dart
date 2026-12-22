@@ -152,9 +152,11 @@ Future<FakeOffProductSearchRepository> serverWith({
   List<Map<String, Object?>>? raw,
   List<OffProductSearchResult> hits = const [],
   bool fails = false,
+  bool perWord = false,
 }) async => FakeOffProductSearchRepository(
   results: hits,
   fails: fails,
+  genericPerWord: perWord,
   genericFoods: {
     GenericFoodOrder.eaten: await foodsOf(eaten),
     GenericFoodOrder.raw: await foodsOf(raw ?? eaten),

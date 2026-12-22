@@ -13,7 +13,13 @@ class FakeOffProductSearchRepository implements OffProductSearchRepository {
     this.fails = false,
     this.barcodeFails = false,
     this.genericFoods = const <GenericFoodOrder, List<GenericFood>>{},
+    this.genericPerWord = false,
   });
+
+  /// Whether the plain foods are filtered by the typed word: only foods whose
+  /// name contains the query come back ("Brot" gives Brot and Toastbrot). Off,
+  /// every query gets the whole list.
+  final bool genericPerWord;
 
   /// The plain foods the server answers, per order asked for (#967). An
   /// order without an entry answers none.
@@ -77,7 +83,12 @@ class FakeOffProductSearchRepository implements OffProductSearchRepository {
     );
     return (
       products: products,
-      genericFoods: genericFoods[order] ?? const <GenericFood>[],
+      genericFoods: [
+        for (final food in genericFoods[order] ?? const <GenericFood>[])
+          if (!genericPerWord ||
+              food.name.toLowerCase().contains(query.trim().toLowerCase()))
+            food,
+      ],
     );
   }
 

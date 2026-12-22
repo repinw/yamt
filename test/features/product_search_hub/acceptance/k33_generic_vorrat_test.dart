@@ -21,7 +21,7 @@ Future<CollectApp> openVorrat(WidgetTester tester) async {
   return await openCollecting(
     tester,
     ways['Vorrat']!,
-    off: await serverWith(eaten: foods, raw: foods),
+    off: await serverWith(eaten: foods, raw: foods, perWord: true),
   );
 }
 

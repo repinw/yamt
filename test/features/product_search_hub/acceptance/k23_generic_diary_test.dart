@@ -28,6 +28,7 @@ Future<CollectApp> openEssen(WidgetTester tester) async {
         serverMilchFettarm,
         serverZimt,
       ],
+      perWord: true,
     ),
   );
 }
