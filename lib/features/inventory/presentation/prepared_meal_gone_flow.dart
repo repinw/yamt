@@ -17,7 +17,7 @@ abstract final class PreparedMealGoneFlow {
   ) {
     ref.listen(livePreparedMealProvider(mealId), (previous, next) {
       if (previous?.value != null && next.hasValue && next.value == null) {
-        close(context);
+        _closeAfterFrame(context);
       }
     });
   }
@@ -38,9 +38,25 @@ abstract final class PreparedMealGoneFlow {
       if ((previous?.value?.isInPot ?? false) &&
           next.value?.isInPot == false &&
           !unless()) {
-        close(context, message: message, key: key);
+        _closeAfterFrame(context, message: message, key: key);
       }
     });
+  }
+
+  /// [close]s after the frame. Riverpod can notify while the widget tree
+  /// builds, and the snack bar cannot be shown then.
+  static void _closeAfterFrame(
+    BuildContext context, {
+    String? message,
+    Key? key,
+  }) {
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) {
+        if (context.mounted) {
+          close(context, message: message, key: key);
+        }
+      })
+      ..ensureVisualUpdate();
   }
 
   /// Closes the page of a meal that is gone, together with every sheet or
