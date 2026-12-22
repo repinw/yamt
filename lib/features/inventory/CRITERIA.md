@@ -206,6 +206,11 @@ reader).
 Given: "Skyr" has a picture and "Haferflocken" has none (it shows the
 placeholder with its initial "H"); both are in the Vorrat; I am in the
 selection for combining, reached either way above.
+Changed 2026-12-22 (#967, core widgets G1, G2): a food without a picture
+now shows its drawn icon on the placeholder when it has one, else the
+initial. The rows below hold the same for "Haferflocken" with the icon
+`muesli`: the circle or check mark sits on the lower right corner of the
+drawn icon, and the drawing stays visible.
 | Row            | State        | Lower right corner of the picture or placeholder |
 | -------------- | ------------ | ------------------------------------------------ |
 | "Skyr"         | not selected | a small empty circle                             |
@@ -1541,3 +1546,56 @@ And: the item messages carry "Rückgängig"; the meal messages do not.
 And: English texts follow the German ones (l10n).
 Must not: "Artikel aussortiert." or "Artikel gelöscht." for these ways
 in; a message without the full stop.
+
+## Drawn icons in the Vorrat (#967)
+
+Sources: the #967 comment of 2026-12-22 (user decisions of 2026-12-21 and
+2026-12-22, "So funktioniert es", step 4); mock C "Main"
+(https://claude.ai/artifact/RBFesxRWDqogPRMY3HZCbj, column C only);
+proposals 2026-12-22, user may object. The shared rules are G1–G15 in
+`lib/core/widgets/CRITERIA.md`; tests use a fake server, and the answers
+below are part of the Given.
+
+### K98 – A Vorrat item without a picture shows the drawn icon of its food
+Source: decision 2026-12-21 (icon set C); decision 2026-12-22 (names from
+the Vorrat may go to the server); mock C "Main"; core widgets G1, G2.
+Given: the Vorrat holds "Basmatireis", "Eier Freiland" and "Frischkäse",
+none with a picture; the fake server answers `reis`, `ei` and
+`frischkaese`.
+Then: each shows its drawn icon in the place of today's letter, in each of
+these places:
+| Place                                                    | "Basmatireis" shows |
+| -------------------------------------------------------- | ------------------- |
+| its row in the list                                      | `reis`              |
+| its tile in the Kacheln view                             | `reis`              |
+| the header of its eat page                               | `reis`              |
+| its row among the ingredients of a combined meal         | `reis`              |
+And: an item with a product picture keeps the picture in all of them.
+And: an item without a name keeps today's cutlery sign.
+And (proposal 2026-12-22, user may object; core widgets E55): a row in the
+Verlauf without a picture keeps the action sign it shows today.
+Phone only: how the drawings look in rows and tiles, light and dark.
+
+### K99 – How a new Vorrat item gets its icon
+Source: core widgets G3, G15; decision 2026-12-22; proposals 2026-12-22,
+user may object (rows marked P).
+Given: the fake server answers `joghurt` for "Joghurt 3,5 %" and
+`haehnchen` for "Hähnchenbrust".
+| How the item comes into the Vorrat                                                 | It shows                                     | Sent to the server        |
+| ---------------------------------------------------------------------------------- | -------------------------------------------- | ------------------------- |
+| a product "Joghurt 3,5 %" created by hand, without photo                           | "J", then `joghurt`                          | "Joghurt 3,5 %"           |
+| a barcode scan of a product with a picture                                         | the picture                                  | nothing                   |
+| a barcode scan of "Hähnchenbrust" without a picture                                | "H", then `haehnchen`                        | "Hähnchenbrust"           |
+| a receipt line "HAEHN.BRUST 400G" saved as the product "Hähnchenbrust"             | "H", then `haehnchen`                        | "Hähnchenbrust", never "HAEHN.BRUST 400G" |
+| a second "Hähnchenbrust" while the first one shows `haehnchen`                     | `haehnchen` at once                          | nothing                   |
+| a deleted "Joghurt 3,5 %" with `joghurt` brought back by "Rückgängig" (P)          | `joghurt`                                    | nothing                   |
+| "Produkt wechseln" from "Joghurt 3,5 %" to a product "Hähnchenbrust" without picture (P) | "H", then `haehnchen`                  | "Hähnchenbrust"           |
+| a cooked meal "Lasagne", a Vorlage, or a meal estimated by the AI                  | a same-named item's icon, else "L"           | nothing (question Q1 of #967) |
+| the rest of "Joghurt 3,5 %" with `joghurt` put back after eating (rest question) (P) | `joghurt`                                  | nothing                   |
+
+### K100 – An icon is never asked while I type
+Source: core widgets G4, G13; proposal 2026-12-22, user may object.
+Given: I type "Joghurt" in the name field of a new product, or in a search
+of the Vorrat.
+Then: nothing is sent to the server while I type; the name is sent at the
+earliest once the item is saved.

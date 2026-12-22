@@ -68,7 +68,9 @@ abstract interface class InventoryItemRecentManualStore {
   });
 }
 
-/// Changes one stored item in a transaction.
+/// Changes stored items in a transaction. [updateStored] serves the temporary
+/// migration of the items without `never_stocked` and goes with it; the drawn
+/// icons are stored with [updateStoredEach] (#967).
 abstract interface class InventoryItemStoredUpdateStore {
   /// Reads the item [id] from the server, calls [change] with its stored
   /// content and writes the content it returns, all in one transaction.
@@ -78,6 +80,18 @@ abstract interface class InventoryItemStoredUpdateStore {
     required String householdId,
     required String id,
     required Map<String, dynamic>? Function(Map<String, dynamic> stored) change,
+  });
+
+  /// Like [updateStored] for all the items [ids] in one transaction, see
+  /// [SealedCollection.updateEach].
+  Future<Set<String>> updateStoredEach({
+    required String householdId,
+    required Iterable<String> ids,
+    required Map<String, dynamic>? Function(
+      String id,
+      Map<String, dynamic> stored,
+    )
+    change,
   });
 }
 
@@ -165,6 +179,17 @@ class FirestoreInventoryItemStore
       return true;
     });
   }
+
+  @override
+  Future<Set<String>> updateStoredEach({
+    required String householdId,
+    required Iterable<String> ids,
+    required Map<String, dynamic>? Function(
+      String id,
+      Map<String, dynamic> stored,
+    )
+    change,
+  }) => householdCollection(householdId).updateEach(ids, change);
 
   @override
   String get writeLogName => _storeLogName;

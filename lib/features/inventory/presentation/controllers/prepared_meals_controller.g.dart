@@ -45,7 +45,7 @@ final class PreparedMealsControllerProvider
 }
 
 String _$preparedMealsControllerHash() =>
-    r'2cf1ec7e24d943add0ff9fe457d405123b9a784d';
+    r'4340693616f257d258cfe96be7ff7db1c49921d4';
 
 /// Writes the Vorrat meals. The list itself is [PreparedMeals].
 

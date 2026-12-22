@@ -2,13 +2,16 @@ import 'dart:developer' show log;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:yamt/core/data/delivered_watches.dart';
+import 'package:yamt/core/domain/known_item_icons.dart';
 import 'package:yamt/core/provider/session_shutdown_controller.dart';
 import 'package:yamt/features/household/application/household_data_scope.dart';
+import 'package:yamt/features/inventory/data/inventory_item_documents.dart';
 import 'package:yamt/features/inventory/data/inventory_item_migration.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository_contract.dart';
 import 'package:yamt/features/inventory/data/inventory_item_store.dart';
 import 'package:yamt/features/inventory/data/inventory_item_write_queue.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/inventory/domain/inventory_item_icon.dart';
 
 const String _repositoryLogName = 'FirestoreInventoryItemRepository';
 
@@ -73,7 +76,7 @@ class FirestoreInventoryItemRepository
       () => _store.save(
         householdId: householdId,
         id: item.id,
-        data: _normalizeItem(item).toJson(),
+        data: normalizedInventoryItem(item).toJson(),
       ),
     );
   }
@@ -84,6 +87,25 @@ class FirestoreInventoryItemRepository
     return householdId == null
         ? Future<bool>.value(false)
         : updateStoredItem(_store, householdId, id, change);
+  }
+
+  // Not through runExclusiveWrite: the transaction waits for the server,
+  // which a local save must not do.
+  @override
+  Future<Set<String>> updateIcons(Map<String, ItemIconToStore> icons) async {
+    final householdId = _currentHouseholdId();
+    if (householdId == null) {
+      throw StateError('Item icons are not available while signed out.');
+    }
+    final store = _store;
+    if (store is! InventoryItemStoredUpdateStore) {
+      throw StateError('Item icons are not available with this store.');
+    }
+    return await (store as InventoryItemStoredUpdateStore).updateStoredEach(
+      householdId: householdId,
+      ids: icons.keys,
+      change: (id, stored) => inventoryStoredWithIcon(stored, icons[id]),
+    );
   }
 
   @override
@@ -123,7 +145,7 @@ class FirestoreInventoryItemRepository
     final shutdownEpoch = _sessionShutdownSignal.epoch;
     try {
       await for (final documents in _store.watchAll(householdId: householdId)) {
-        yield _decodeDocuments(noteUnmigrated(documents));
+        yield decodeInventoryItemDocuments(noteUnmigrated(documents));
       }
     } on FirebaseException catch (error, stackTrace) {
       if (_isShutdownRelatedPermissionDenied(
@@ -171,7 +193,7 @@ class FirestoreInventoryItemRepository
       final documents = localFirst
           ? await _store.readAllLocal(householdId: householdId)
           : await _store.readAll(householdId: householdId);
-      return _decodeDocuments(noteUnmigrated(documents));
+      return decodeInventoryItemDocuments(noteUnmigrated(documents));
     } on FirebaseException catch (error, stackTrace) {
       log(
         _isPermissionDenied(error)
@@ -209,7 +231,7 @@ class FirestoreInventoryItemRepository
           householdId: householdId,
           limit: limit,
         );
-        return _decodeDocuments(documents);
+        return decodeInventoryItemDocuments(documents);
       }
 
       throw StateError(
@@ -247,38 +269,11 @@ class FirestoreInventoryItemRepository
       return Future<bool>.value(true);
     }
     final documentsById = <String, Map<String, dynamic>>{
-      for (final item in items) item.id: _normalizeItem(item).toJson(),
+      for (final item in items) item.id: normalizedInventoryItem(item).toJson(),
     };
     return _store.upsertAll(
       householdId: householdId,
       documentsById: documentsById,
-    );
-  }
-
-  List<InventoryItem> _decodeDocuments(List<InventoryItemDocument> documents) {
-    final items = <InventoryItem>[];
-    for (var index = 0; index < documents.length; index++) {
-      try {
-        final InventoryItemDocument(:id, :data) = documents[index];
-        items.add(_normalizeItem(readStoredInventoryItem(id, data)));
-      } on Object catch (error, stackTrace) {
-        log(
-          'Skipping corrupted inventory item at index $index.',
-          name: _repositoryLogName,
-          error: error,
-          stackTrace: stackTrace,
-        );
-      }
-    }
-    return items;
-  }
-
-  InventoryItem _normalizeItem(InventoryItem item) {
-    final barcode = item.normalizedBarcode;
-    return item.copyWith(
-      globalFoodItemId: item.globalFoodItemId.trim(),
-      barcode: barcode,
-      foodFingerprint: item.resolvedFoodFingerprint,
     );
   }
 

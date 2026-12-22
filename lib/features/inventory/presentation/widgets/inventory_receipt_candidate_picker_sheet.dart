@@ -1,6 +1,8 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/provider/item_icons.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/features/inventory/domain/global_food_match_candidate.dart';
 import 'package:yamt/features/inventory/domain/'
@@ -185,7 +187,7 @@ class _CandidatePickerHeader extends StatelessWidget {
   }
 }
 
-class _CandidatePickerTile extends StatelessWidget {
+class _CandidatePickerTile extends ConsumerWidget {
   const new({
     required this.candidate,
     required this.isSelected,
@@ -197,7 +199,7 @@ class _CandidatePickerTile extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final colors = Theme.of(context).colorScheme;
     final borderColor = isSelected ? colors.primary : colors.outlineVariant;
     final background = isSelected
@@ -222,6 +224,12 @@ class _CandidatePickerTile extends StatelessWidget {
             children: [
               InventoryReceiptSelectionThumbnail(
                 imageUrl: item.imageUrl,
+                name: item.name,
+                drawnIcon: ref.watch(
+                  itemIconsProvider.select(
+                    (known) => known.shownIcon(item.name, null),
+                  ),
+                ),
                 dimension: 44,
               ),
               const SizedBox(width: AppSpacing.md),

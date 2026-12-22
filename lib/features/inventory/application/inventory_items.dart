@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:yamt/core/provider/item_icon_sweep.dart';
 import 'package:yamt/features/household/application/household_scope_provider.dart';
 import 'package:yamt/features/household/application/household_scoped_list_feed.dart';
 import 'package:yamt/features/inventory/application/inventory_old_rows_migration.dart';
@@ -8,6 +9,7 @@ import 'package:yamt/features/inventory/application/'
     'inventory_pending_consumption_store.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/inventory/domain/inventory_item_icon.dart';
 
 part 'inventory_items.g.dart';
 
@@ -29,6 +31,7 @@ class InventoryItems extends _$InventoryItems {
 
   @override
   FutureOr<List<InventoryItem>> build() async {
+    listenSelf(reportItemIcons(ref, 'inventory', inventoryKnownIcons));
     final finalizations = ref
         .watch(inventoryPendingConsumptionStoreProvider)
         .finalizations

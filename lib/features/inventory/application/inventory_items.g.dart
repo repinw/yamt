@@ -57,7 +57,7 @@ final class InventoryItemsProvider
   InventoryItems create() => InventoryItems();
 }
 
-String _$inventoryItemsHash() => r'7cc240c557ecddc052f03b00e6de57edef885847';
+String _$inventoryItemsHash() => r'8fc565b66b19c7a8ef4778d625de56c883bb3628';
 
 /// The one live list of the Vorrat items of the household. Every reader of
 /// the list, in the Vorrat and in other features, reads this provider; one

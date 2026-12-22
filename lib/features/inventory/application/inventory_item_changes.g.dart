@@ -66,7 +66,7 @@ final class InventoryItemChangesProvider
 }
 
 String _$inventoryItemChangesHash() =>
-    r'd7b4cbb836aaf39d495f0cfb5574541f74117430';
+    r'b7cc2e371ba8e40b81e669ffe2bb583e3ae0edb2';
 
 /// The item changes of `InventoryItemsController`. Each change runs on a
 /// queue, so it starts from the list the one before wrote, and lays what it

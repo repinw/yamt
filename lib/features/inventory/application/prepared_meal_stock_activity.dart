@@ -1,5 +1,6 @@
 import 'dart:developer' show log;
 
+import 'package:yamt/core/domain/known_item_icons.dart';
 import 'package:yamt/features/inventory/data/'
     'inventory_activity_event_repository.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
@@ -54,6 +55,10 @@ class PreparedMealStockTrackingRepository implements InventoryItemRepository {
     }
     return saved;
   }
+
+  @override
+  Future<Set<String>> updateIcons(Map<String, ItemIconToStore> icons) =>
+      _delegate.updateIcons(icons);
 
   @override
   Future<bool> appendAll(List<InventoryItem> items) async {

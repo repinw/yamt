@@ -59,4 +59,4 @@ final class InventoryEatServiceProvider
 }
 
 String _$inventoryEatServiceHash() =>
-    r'f440b756075fe6de8aac89094dc374c53649d267';
+    r'0c34175891790d010396a448341fa2da735aa649';

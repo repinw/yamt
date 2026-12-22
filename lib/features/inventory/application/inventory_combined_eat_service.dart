@@ -173,6 +173,7 @@ class InventoryCombinedEatService {
         name: item.name,
         brand: item.brand,
         imageUrl: item.imageUrl,
+        icon: item.icon,
         amountLabel:
             '${_formatAmount(amount)} ${context.consumedUnit.jsonValue}',
         totalKcal: profile.per100Kcal * factor,

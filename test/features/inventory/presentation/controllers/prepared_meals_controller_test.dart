@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yamt/core/domain/item_icon.dart';
+import 'package:yamt/core/provider/item_icons.dart';
 import 'package:yamt/features/calories/data/calorie_log_repository.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_reminder_plan_service.dart';
 import 'package:yamt/features/inventory/application/prepared_meals.dart';
@@ -1093,6 +1095,8 @@ void main() {
   );
 
   group('putPendingIngredientOnShoppingList', () {
+    late ProviderContainer startedContainer;
+
     Future<
       ({PreparedMealsController controller, FakeShoppingListRepository list})
     >
@@ -1122,6 +1126,7 @@ void main() {
       final subscription = _keepControllerAlive(container);
       addTearDown(subscription.close);
       await container.read(preparedMealsProvider.future);
+      startedContainer = container;
       return (
         controller: container.read(preparedMealsControllerProvider.notifier),
         list: list,
@@ -1172,6 +1177,51 @@ void main() {
         await controller.putPendingIngredientOnShoppingList('meal-1', 'Salz'),
         isFalse,
       );
+    });
+
+    // #967: a row takes along the drawn icon of its food that is known.
+    for (final (label, row, food, known, expected)
+        in <(String, String, String, ItemIcon, String?)>[
+          (
+            'a known icon of the food',
+            'Salz',
+            'Salz',
+            const ItemIcon(name: 'gewuerz', generation: 1),
+            'gewuerz',
+          ),
+          (
+            'the food of a line with an amount',
+            '2 EL Olivenöl',
+            'Olivenöl',
+            const ItemIcon(name: 'oel', generation: 1),
+            'oel',
+          ),
+          (
+            'a known "nothing fits"',
+            'Salz',
+            'Salz',
+            const ItemIcon(name: null, generation: 1),
+            null,
+          ),
+        ]) {
+      test('the row takes along $label', () async {
+        final (:controller, :list) = await start();
+        startedContainer.read(itemIconsProvider.notifier).report('vorrat', [
+          (itemId: 'v1', name: food, icon: known),
+        ]);
+
+        await controller.putPendingIngredientOnShoppingList('meal-1', row);
+
+        expect(list.savedItems.single.icon?.name, expected);
+      });
+    }
+
+    test('a row of a food without a known icon goes on without one', () async {
+      final (:controller, :list) = await start();
+
+      await controller.putPendingIngredientOnShoppingList('meal-1', 'Salz');
+
+      expect(list.savedItems.single.icon, isNull);
     });
 
     test('returns false when the list write throws', () async {

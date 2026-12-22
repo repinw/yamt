@@ -92,6 +92,7 @@ class _EatFoodEstimateHeaderState extends ConsumerState<EatFoodEstimateHeader> {
     final item = widget.item;
     final current = item.productSnapshot.aiEstimate?.level;
     return InventoryItemEatLabelSection(
+      canChangeIcon: true,
       item: item,
       state: ref.watch(inventoryItemEatSheetControllerProvider(item: item)),
       brand: l10n.foodEstimateOverline,

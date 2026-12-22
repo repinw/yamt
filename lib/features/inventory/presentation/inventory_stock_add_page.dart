@@ -3,16 +3,19 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
+import 'package:yamt/core/provider/item_icons.dart';
 import 'package:yamt/core/utils/date_utils.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/core/widgets/nutrition_facts_rows.dart';
 import 'package:yamt/features/inventory/domain/eat_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
+import 'package:yamt/features/inventory/domain/inventory_item_icon.dart';
 import 'package:yamt/features/inventory/domain/product_missing_values.dart';
 import 'package:yamt/features/inventory/presentation/controllers/inventory_items_controller.dart';
 import 'package:yamt/features/inventory/presentation/formatters/inventory_nutrition_format.dart';
 import 'package:yamt/features/inventory/presentation/models/inventory_item_hub_action.dart';
+import 'package:yamt/features/inventory/presentation/models/inventory_list_entry.dart';
 import 'package:yamt/features/inventory/presentation/models/inventory_stock_add_result.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_count_row.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_item_actions_card.dart';
@@ -129,6 +132,12 @@ class _InventoryStockAddPageState extends ConsumerState<InventoryStockAddPage> {
                   ? null
                   : l10n.receiptReviewPackageSize(weight),
               imageUrl: item.imageUrl,
+              fallbackLetter: inventoryPictureLetter(item.name),
+              icon: ref.watch(
+                itemIconsProvider.select(
+                  (known) => inventoryItemIcon(item, known),
+                ),
+              ),
             ),
             if (missingItemValues(item, checkPackageSize: true)
                 case final missing when missing.isNotEmpty)

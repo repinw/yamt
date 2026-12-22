@@ -1,6 +1,7 @@
 import 'dart:developer' show log;
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:yamt/core/domain/known_item_icons.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/core/utils/serialized_mutation_queue.dart';
 import 'package:yamt/features/inventory/application/inventory_item_edit_service.dart';
@@ -118,6 +119,12 @@ class InventoryItemChanges extends _$InventoryItemChanges {
   /// flows can reference it before the item stream catches up.
   Future<bool> add(InventoryItem item) =>
       _mutate(false, (items) => _mutations.add(items, item));
+
+  /// Stores the drawn [icons] (by item id) on the items (#967), beside the
+  /// queue of the changes. It records no history: the user changed nothing.
+  /// Returns the ids written.
+  Future<Set<String>> storeIcons(Map<String, ItemIconToStore> icons) =>
+      ref.read(inventoryItemRepositoryProvider).updateIcons(icons);
 
   /// Deletes the item; returns it with its place for [restoreDeleted], or
   /// null when nothing was deleted.

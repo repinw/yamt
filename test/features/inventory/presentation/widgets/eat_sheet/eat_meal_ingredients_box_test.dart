@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
@@ -38,18 +39,20 @@ PreparedMeal _meal() {
 
 Future<void> _pump(WidgetTester tester, {Locale locale = const Locale('en')}) {
   return tester.pumpWidget(
-    MaterialApp(
-      locale: locale,
-      localizationsDelegates: appLocalizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: Scaffold(
-        body: SingleChildScrollView(
-          child: EatMealIngredientsBox(
-            meal: _meal(),
-            onFill: (_) {},
-            onIgnore: (_) {},
-            onUnignore: (_) {},
-            onUnassign: (_) {},
+    ProviderScope(
+      child: MaterialApp(
+        locale: locale,
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: EatMealIngredientsBox(
+              meal: _meal(),
+              onFill: (_) {},
+              onIgnore: (_) {},
+              onUnignore: (_) {},
+              onUnassign: (_) {},
+            ),
           ),
         ),
       ),

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:yamt/core/domain/item_icon.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/features/calories/application/calorie_entry_saver.dart';
 import 'package:yamt/features/calories/data/planned_entry_repository.dart';
@@ -827,5 +828,20 @@ void main() {
     );
 
     expect(result.missedStock, isTrue);
+  });
+
+  // Source: G15 / E52 (lib/core/widgets/CRITERIA.md): a plan keeps its icon
+  // when it is accepted.
+  test('G15: an accepted plan keeps its icon when the stock is gone', () async {
+    const banane = ItemIcon(name: 'banane', generation: 1);
+
+    final result = await service.accept(
+      _itemPlan().copyWith(icon: banane),
+      items: [_oats(id: 'other', currentAmount: 0)],
+      meals: const [],
+    );
+
+    expect(result.entry.icon, banane);
+    expect(saved.single.icon, banane);
   });
 }

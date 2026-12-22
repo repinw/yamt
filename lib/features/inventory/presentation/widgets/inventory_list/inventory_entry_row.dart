@@ -31,6 +31,7 @@ class InventoryEntryRow extends StatelessWidget {
     this.planned = 0,
     this.missing = 0,
     this.status,
+    this.icon,
     super.key,
   });
 
@@ -62,6 +63,9 @@ class InventoryEntryRow extends StatelessWidget {
   /// A plain word in place of the full amount, such as "für Pfannkuchen
   /// verplant"; `null` for the amount texts.
   final String? status;
+
+  /// Name of the drawn icon of the entry, see [InventoryEntryPicture.icon].
+  final String? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -104,6 +108,7 @@ class InventoryEntryRow extends StatelessWidget {
                         entry: entry,
                         size: AppGraphit.stockRowPicture,
                         tiltLeft: tiltLeft,
+                        icon: icon,
                       ),
                       if (selecting)
                         Positioned(

@@ -162,6 +162,7 @@ class _InventoryItemHubPageState extends ConsumerState<InventoryItemHubPage> {
       // A new item starts a new eat page, see [_takeItem].
       key: ValueKey(_item),
       item: _item,
+      canChangeIcon: true,
       // A meal goes into the stock first; logging it is the second choice.
       confirmIntent: picks.isEmpty
           ? InventoryItemEatSheetIntent.logOnly
@@ -175,9 +176,9 @@ class _InventoryItemHubPageState extends ConsumerState<InventoryItemHubPage> {
                 if (includesHub) _item.name,
                 for (final pick in picks) pick.item.name,
               ]),
-              imageUrls: [
-                if (includesHub) _item.imageUrl,
-                for (final pick in picks) pick.item.imageUrl,
+              foods: [
+                if (includesHub) _item,
+                for (final pick in picks) pick.item,
               ],
             )
           : _item.productSnapshot.aiEstimate == null

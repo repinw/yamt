@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:yamt/core/domain/item_icon.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
@@ -145,6 +146,7 @@ _Harness _harness({bool fails = false, bool throws = false}) {
     planner: container.read(inventoryPlanServiceProvider),
     servings: container.read(inventoryServingSuggestionServiceProvider),
     userId: 'user-1',
+    followIcon: (_) {},
     clock: () => _now,
   );
   return (
@@ -295,5 +297,34 @@ void main() {
 
     expect(InventoryCombinedEatService.canCombine(withNutrition), isTrue);
     expect(InventoryCombinedEatService.canCombine(withoutNutrition), isFalse);
+  });
+
+  // Source: G15 / E52 (lib/core/widgets/CRITERIA.md).
+  test('G15: each food of the entry has the icon of its own item', () async {
+    const banane = ItemIcon(name: 'banane', generation: 1);
+    const nothingFits = ItemIcon(name: null, generation: 1);
+    InventoryItem withIcon(InventoryItem item, ItemIcon? icon) => item.copyWith(
+      productSnapshot: item.productSnapshot.copyWith(icon: icon),
+    );
+    final harness = _harness();
+
+    final eaten = await harness.service.save(
+      foods: [
+        _food(withIcon(_item('banana', 'Banana', 90), banane), 100),
+        _food(_item('bread', 'Bread', 250), 80),
+        _food(withIcon(_item('salt', 'Salt', 1), nothingFits), 5),
+      ],
+      loggedAt: _now,
+      mealType: MealType.lunch,
+    );
+
+    final components = eaten!.entry.bundleComponents;
+    expect(components.map((c) => c.name), ['Banana', 'Bread', 'Salt']);
+    expect(components.map((c) => c.icon), [banane, null, nothingFits]);
+    expect(harness.commitStore.entry?.bundleComponents.map((c) => c.icon), [
+      banane,
+      null,
+      nothingFits,
+    ]);
   });
 }

@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/provider/item_icons.dart';
 import 'package:yamt/core/widgets/app_responsive_viewport.dart';
 import 'package:yamt/features/inventory/application/inventory_plan_demand_provider.dart';
+import 'package:yamt/features/inventory/domain/inventory_item_icon.dart';
 import 'package:yamt/features/inventory/domain/inventory_plan_demand.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/presentation/inventory_item_hub_flow.dart';
@@ -93,6 +95,12 @@ class InventoryEntriesSliver extends ConsumerWidget {
         : null;
 
     final demand = ref.watch(openPlanDemandProvider).value;
+    final known = ref.watch(itemIconsProvider);
+    // A meal is never asked; it shows the icon of a same-named item.
+    String? icon(InventoryListEntry entry) => switch (entry) {
+      InventoryFoodEntry(:final item) => inventoryItemIcon(item, known),
+      InventoryMealEntry(:final meal) => known.shownIcon(meal.name, null),
+    };
     num planned(InventoryListEntry entry) => switch (entry) {
       InventoryFoodEntry() => demand?.plannedOrReservedOf(entry.id) ?? 0,
       InventoryMealEntry() => demand?.plannedPortionsByMealId[entry.id] ?? 0,
@@ -132,6 +140,7 @@ class InventoryEntriesSliver extends ConsumerWidget {
                                 onTap: onTap(entries[index]),
                                 onLongPress: onLongPress(entries[index]),
                                 planned: planned(entries[index]),
+                                icon: icon(entries[index]),
                               )
                             : const SizedBox.shrink(),
                       ),
@@ -160,6 +169,7 @@ class InventoryEntriesSliver extends ConsumerWidget {
             onLongPress: onLongPress(entry),
             planned: planned(entry),
             missing: demand?.missingByItemId[entry.id] ?? 0,
+            icon: icon(entry),
           );
         },
       ),

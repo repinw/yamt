@@ -36,6 +36,38 @@ String cookLineFoodName(String text) {
   }
 }
 
+/// The food a line names, as the cook reads it: [cookLineFoodPhrase], empty
+/// when nothing but an amount and measure words is left ("200 g"). A recipe
+/// line shows its drawn icon or letter for it (#967): "rote Paprika" for "1
+/// rote Paprika".
+String cookLineShownFood(String text) {
+  final words = _withoutMeasure(_foodPart(text));
+  if (words.every(_measureWord)) return '';
+  final phrase = words.join(' ');
+  // An amount the measure words do not cover, as in "ca. 500 g Hack" or "1-2
+  // Zwiebeln", stays in front of the food; the short name drops it.
+  return _digit.hasMatch(phrase) ? cookLineFoodName(text) : phrase;
+}
+
+/// The food of a recipe line as the icon server is asked for it, so that no
+/// amount leaves the phone (#967): [cookLineFoodPhrase] without every number
+/// and without a unit directly after a number. "Weizenmehl Type" for "500 g
+/// Weizenmehl Type 405", "ca. Hackfleisch" for "ca. 500 g Hackfleisch"; empty
+/// when no food is left.
+String cookLineAskedFood(String text) {
+  final kept = <String>[];
+  var afterNumber = false;
+  for (final word in cookLineFoodPhrase(text).split(' ')) {
+    if (_digit.hasMatch(word)) {
+      afterNumber = true;
+      continue;
+    }
+    if (!(afterNumber && _unit(word))) kept.add(word);
+    afterNumber = false;
+  }
+  return kept.every(_measureWord) ? '' : kept.join(' ');
+}
+
 /// The words of the food a line names, as they stand: [text] without
 /// additions in brackets, up to its first comma (an amount or how it is cut,
 /// "Öl, 30 g", "Zwiebel, fein gewürfelt"), without an amount at its end
@@ -67,6 +99,7 @@ List<String> _withoutMeasure(String name) =>
         .toList();
 
 final _brackets = RegExp(r'\([^)]*\)');
+final _digit = RegExp(r'[\d¼½¾⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]');
 
 // An amount at the end of a name, also per pack ("Tomaten à 400 g"), but no
 // type number ("Weizenmehl Type 405").
@@ -85,6 +118,12 @@ bool _of(String word) => word.toLowerCase() == 'of';
 // Whether [word] names only an amount or a measure, such as "g" or "Prise".
 bool _measureWord(String word) => fallbackIngredientMatchLexicon.prefixTokens
     .contains(normalizeIngredientMatchText(word).replaceAll(' ', ''));
+
+// Also a sign such as "%", which holds no letter.
+bool _unit(String word) =>
+    !_letter.hasMatch(word) ||
+    _measureWord(word) ||
+    cookTextStartsWithMeasure(word);
 
 bool _capitalized(String word) =>
     word.isNotEmpty && word[0] != word[0].toLowerCase();

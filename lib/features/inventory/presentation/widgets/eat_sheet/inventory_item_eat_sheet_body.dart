@@ -51,6 +51,7 @@ class InventoryItemEatSheetBody extends ConsumerStatefulWidget {
     this.showsInedibleLink = true,
     this.onCompleteValues,
     this.onRemove,
+    this.canChangeIcon = false,
     super.key,
   });
 
@@ -125,6 +126,9 @@ class InventoryItemEatSheetBody extends ConsumerStatefulWidget {
 
   /// Head in place of the item's header and nutrition label.
   final Widget? header;
+
+  /// Whether the item's picture opens "Icon ändern", as on the Vorrat page.
+  final bool canChangeIcon;
 
   /// Whether the page shows its amount ruler.
   final bool showAmount;
@@ -226,6 +230,7 @@ class _InventoryItemEatSheetBodyState
               brand: widget.headerBrand,
               caption: widget.headerCaption,
               imageBytes: widget.headerImageBytes,
+              canChangeIcon: widget.canChangeIcon,
             ),
         if (_missingValues.isNotEmpty)
           EatMissingValuesHint(

@@ -2,7 +2,9 @@ import 'dart:async';
 import 'dart:collection';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yamt/core/data/app_version_config_repository.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/application/inventory_pending_consumption_store.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
@@ -14,6 +16,13 @@ import 'package:yamt/features/shoppinglist/domain/shopping_planned_meal.dart';
 import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_list_controller.dart';
 
 import '../../../../helpers/inventory_item_whole_list_writes.dart';
+
+// The controller asks for the update status, which reads the app version from
+// the platform. A test without a binding, or one that disposes at once, has
+// none to read.
+final Override _noUpdateStatus = appUpdateStatusProvider.overrideWith(
+  (ref) => const Stream.empty(),
+);
 
 class _FakeFridgeItemRepository with InventoryItemWholeListWrites {
   new({required this.onReadAll});
@@ -483,6 +492,7 @@ void main() {
       final container = ProviderContainer(
         overrides: [
           inventoryItemRepositoryProvider.overrideWithValue(repository),
+          _noUpdateStatus,
           shoppingListControllerProvider.overrideWith(
             () => shoppingListController,
           ),
@@ -966,6 +976,7 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         inventoryItemRepositoryProvider.overrideWithValue(repository),
+        _noUpdateStatus,
       ],
     );
     final controller = container.read(

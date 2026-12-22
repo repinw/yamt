@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:riverpod/src/framework.dart' show Override;
+import 'package:yamt/core/domain/item_icon.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
@@ -219,6 +220,7 @@ _Harness _harness(
   _RecordingServings? servings,
   bool signedIn = true,
   List<Override> overrides = const <Override>[],
+  void Function(CalorieEntry entry)? followIcon,
 }) {
   final learned = servings ?? _RecordingServings();
   final auth = _MockFirebaseAuth();
@@ -249,6 +251,7 @@ _Harness _harness(
     planner: container.read(inventoryPlanServiceProvider),
     servings: container.read(inventoryServingSuggestionServiceProvider),
     userId: signedIn ? 'user-1' : null,
+    followIcon: followIcon ?? (_) {},
     clock: () => _now,
   );
   return (
@@ -841,6 +844,114 @@ void main() {
       expect(outcome, isA<InventoryEatLogged>());
       expect(harness.servings.calls, isEmpty);
       recording.complete();
+    });
+  });
+
+  // Source: G15 / E52 (lib/core/widgets/CRITERIA.md): an entry takes the icon
+  // of its Vorrat item along; a plan too.
+  group('G15: the entry takes the icon of its item', () {
+    const banane = ItemIcon(name: 'banane', generation: 1);
+    const nothingFits = ItemIcon(name: null, generation: 1);
+
+    InventoryItem withIcon(ItemIcon? icon) => _gramItem().copyWith(
+      productSnapshot: _gramItem().productSnapshot.copyWith(icon: icon),
+    );
+
+    test('G15: an eaten item saves its entry with the icon', () async {
+      final commitStore = _RecordingCommitStore();
+      final harness = _harness(commitStore);
+
+      final outcome = await harness.service.eat(
+        item: withIcon(banane),
+        request: _request(250),
+      );
+
+      expect((outcome as InventoryEatLogged).entry.icon, banane);
+      expect(commitStore.entry?.icon, banane);
+    });
+
+    test('G15: an entry edited in the editor keeps the icon', () async {
+      final commitStore = _RecordingCommitStore();
+      final harness = _harness(commitStore);
+
+      final outcome = await harness.service.eat(
+        item: withIcon(banane),
+        request: _editorRequest(250),
+      );
+      final saved = await (outcome as InventoryEatNeedsEditor).confirm(
+        _entry().copyWith(
+          consumedUnit: ConsumedUnit.milliliters,
+          consumedAmount: 200,
+        ),
+      );
+
+      expect((saved as InventoryEatLogged).entry.icon, banane);
+      expect(commitStore.entry?.icon, banane);
+    });
+
+    test('G15: a plan has the icon of the item', () async {
+      final plans = FakePlannedEntryRepository();
+      final harness = _harness(
+        _RecordingCommitStore(),
+        overrides: [plannedEntryRepositoryProvider.overrideWithValue(plans)],
+      );
+
+      final outcome = await harness.service.eat(
+        item: withIcon(banane),
+        request: InventoryItemEatRequest(
+          inventoryAmount: 250,
+          loggedAt: _now.add(const Duration(days: 1)),
+          mealType: MealType.dinner,
+        ),
+      );
+
+      expect((outcome as InventoryEatPlanned).entries.single.icon, banane);
+      expect(plans.plans.single.icon, banane);
+    });
+
+    test('G15: an item without an icon gives an entry without one and the '
+        'saved entry goes to followIcon once', () async {
+      final commitStore = _RecordingCommitStore();
+      final followed = <CalorieEntry>[];
+      final harness = _harness(commitStore, followIcon: followed.add);
+
+      final outcome = await harness.service.eat(
+        item: withIcon(null),
+        request: _request(250),
+      );
+
+      final entry = (outcome as InventoryEatLogged).entry;
+      expect(entry.icon, isNull);
+      expect(commitStore.entry?.icon, isNull);
+      expect(followed.map((e) => e.id), [entry.id]);
+    });
+
+    test('G15: nothing fits is stored as it is and does no harm', () async {
+      final commitStore = _RecordingCommitStore();
+      final followed = <CalorieEntry>[];
+      final harness = _harness(commitStore, followIcon: followed.add);
+
+      final outcome = await harness.service.eat(
+        item: withIcon(nothingFits),
+        request: _request(250),
+      );
+
+      final entry = (outcome as InventoryEatLogged).entry;
+      expect(entry.icon, nothingFits);
+      expect(commitStore.entry?.icon, nothingFits);
+      expect(followed.map((e) => e.id), [entry.id]);
+    });
+
+    test('G15: a failed save hands nothing to followIcon', () async {
+      final followed = <CalorieEntry>[];
+      final harness = _harness(
+        _RecordingCommitStore(fails: true),
+        followIcon: followed.add,
+      );
+
+      await harness.service.eat(item: withIcon(null), request: _request(250));
+
+      expect(followed, isEmpty);
     });
   });
 }

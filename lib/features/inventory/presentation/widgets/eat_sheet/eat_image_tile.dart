@@ -4,14 +4,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_food_label_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/utils/product_image_url.dart';
-import 'package:yamt/core/widgets/app_image_placeholder.dart';
+import 'package:yamt/core/widgets/app_item_picture.dart';
 import 'package:yamt/core/widgets/product_image_collage.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet_hero_image.dart';
 
 /// Tilted, framed food image of the food label pages. Without an own image
 /// it shows the product images of the foods in [collageImageUrls], and
-/// without those the calm placeholder with the letter [fallbackLetter], or a
-/// fallback icon without a letter.
+/// without those the drawn [icon], else the calm placeholder with the letter
+/// [fallbackLetter], or a fallback icon without a letter.
 class EatImageTile extends StatelessWidget {
   /// Creates the tile.
   const new({
@@ -22,6 +22,7 @@ class EatImageTile extends StatelessWidget {
     this.angle = AppFoodLabel.imageTilt,
     this.fallbackKey,
     this.fallbackLetter,
+    this.icon,
     super.key,
   });
 
@@ -47,6 +48,9 @@ class EatImageTile extends StatelessWidget {
   /// fallback icon, such as the first letter of the food's name.
   final String? fallbackLetter;
 
+  /// Name of the drawn icon of the food, shown in place of the letter.
+  final String? icon;
+
   @override
   Widget build(BuildContext context) {
     final colors = FoodLabelColors.of(context);
@@ -61,7 +65,7 @@ class EatImageTile extends StatelessWidget {
       return SizedBox.square(
         key: fallbackKey,
         dimension: size,
-        child: AppImagePlaceholder(name: letter),
+        child: AppItemPicture(name: letter, icon: icon),
       );
     }
     return Transform.rotate(
@@ -85,19 +89,19 @@ class EatImageTile extends StatelessWidget {
                         key: const Key('eat_image_tile_collage'),
                         imageUrls: collage,
                       )
-                    : Center(
-                        child: letter == null
-                            ? Icon(
-                                Icons.restaurant_rounded,
-                                key: fallbackKey,
-                                color: colors.onTile,
-                                size:
-                                    size * AppFoodLabel.imageFallbackIconShare,
-                              )
-                            : AppImagePlaceholder(
-                                key: fallbackKey,
-                                name: letter,
-                              ),
+                    : letter == null
+                    ? Center(
+                        child: Icon(
+                          Icons.restaurant_rounded,
+                          key: fallbackKey,
+                          color: colors.onTile,
+                          size: size * AppFoodLabel.imageFallbackIconShare,
+                        ),
+                      )
+                    : AppItemPicture(
+                        key: fallbackKey,
+                        name: letter,
+                        icon: icon,
                       ),
               ),
             ),

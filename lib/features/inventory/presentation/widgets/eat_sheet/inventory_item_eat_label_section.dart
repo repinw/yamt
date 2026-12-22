@@ -1,10 +1,13 @@
 import 'dart:typed_data';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/hero_tags.dart';
+import 'package:yamt/core/provider/item_icons.dart';
 import 'package:yamt/core/widgets/nutrition_facts_rows.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/inventory/domain/inventory_item_icon.dart';
 import 'package:yamt/features/inventory/presentation/controllers/inventory_item_eat_sheet_state.dart';
 import 'package:yamt/features/inventory/presentation/formatters/inventory_nutrition_format.dart';
 import 'package:yamt/features/inventory/presentation/models/inventory_list_entry.dart';
@@ -14,7 +17,7 @@ import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// Head of the item eat page: the item header and its nutrition label.
-class InventoryItemEatLabelSection extends StatelessWidget {
+class InventoryItemEatLabelSection extends ConsumerWidget {
   /// Creates the section for [item] in [state].
   const new({
     required this.item,
@@ -23,8 +26,12 @@ class InventoryItemEatLabelSection extends StatelessWidget {
     this.caption,
     this.imageBytes,
     this.belowHeader,
+    this.canChangeIcon = false,
     super.key,
   });
+
+  /// Whether a tap on the picture opens "Icon ändern", as on the Vorrat page.
+  final bool canChangeIcon;
 
   /// The eaten item.
   final InventoryItem item;
@@ -45,7 +52,7 @@ class InventoryItemEatLabelSection extends StatelessWidget {
   final Widget? belowHeader;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final calculator = state.calculator;
     final nutrition = state.nutrition;
@@ -54,6 +61,7 @@ class InventoryItemEatLabelSection extends StatelessWidget {
       spacing: AppSpacing.xxl,
       children: [
         EatPageHeader(
+          canChangeIcon: canChangeIcon,
           title: item.name,
           brand: brand ?? item.brand,
           caption:
@@ -66,6 +74,9 @@ class InventoryItemEatLabelSection extends StatelessWidget {
           fallbackKey: const Key('inventory_item_eat_sheet_hero_fallback'),
           heroTag: HeroTags.stockItemImage(item.id),
           fallbackLetter: inventoryPictureLetter(item.name),
+          icon: ref.watch(
+            itemIconsProvider.select((known) => inventoryItemIcon(item, known)),
+          ),
         ),
         ?belowHeader,
         if (nutrition != null)

@@ -1,3 +1,4 @@
+import 'package:yamt/core/domain/item_icon.dart';
 import 'package:yamt/core/utils/product_image_url.dart';
 import 'package:yamt/features/inventory/data/off_product_search_repository.dart';
 import 'package:yamt/features/inventory/domain/food_estimate.dart';
@@ -89,6 +90,7 @@ InventoryItem buildInventoryManualAddSavedItem({
   String? imageUrl,
   bool aiEstimated = false,
   SavedFoodEstimate? aiEstimate,
+  ItemIcon? icon,
 }) {
   final item = InventoryItem.create(
     id: id,
@@ -116,6 +118,8 @@ InventoryItem buildInventoryManualAddSavedItem({
         // Only an AI food keeps an estimate (#763).
         productSnapshot: item.productSnapshot.copyWith(
           aiEstimate: aiEstimated ? aiEstimate : null,
+          // A rest of a food that has one keeps it (#967).
+          icon: icon,
         ),
       )
       .withDerivedAmount(weight: inventoryWeight, quantity: 1);

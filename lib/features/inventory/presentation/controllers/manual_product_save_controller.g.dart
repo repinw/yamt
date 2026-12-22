@@ -41,7 +41,7 @@ final class ManualProductSaveControllerProvider
 }
 
 String _$manualProductSaveControllerHash() =>
-    r'0702b73ea1b02141b27882da64e212db864484cf';
+    r'6fa07577a1520f090b71bdae060384ad8cfeb386';
 
 /// Saves a product that the cook picked or made, with its barcode settled:
 /// the Vorrat item, and the shared catalog product in the background.

@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:yamt/core/domain/item_icon.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
@@ -239,5 +240,43 @@ void main() {
     await harness.service.unplan(fresh);
 
     expect(plans.plans, older);
+  });
+
+  // Source: G15 / E52 (lib/core/widgets/CRITERIA.md).
+  group('G15: the plan takes the icon of the item', () {
+    const banane = ItemIcon(name: 'banane', generation: 1);
+
+    InventoryItem withIcon(ItemIcon? icon) => _oats().copyWith(
+      productSnapshot: _oats().productSnapshot.copyWith(icon: icon),
+    );
+
+    test('G15: each planned day has the icon, also stored', () async {
+      final plans = FakePlannedEntryRepository();
+      final harness = _harness(plans);
+
+      final outcome = await harness.service.plan(
+        item: withIcon(banane),
+        request: _request(planDays: days),
+      );
+
+      final entries = (outcome as InventoryEatPlanned).entries;
+      expect(entries, hasLength(3));
+      expect([for (final e in entries) e.icon], everyElement(banane));
+      expect([for (final e in plans.plans) e.icon], everyElement(banane));
+    });
+
+    test('G15: an item without an icon plans without one', () async {
+      final plans = FakePlannedEntryRepository();
+      final harness = _harness(plans);
+
+      final outcome = await harness.service.plan(
+        item: withIcon(null),
+        request: _request(planDays: days),
+      );
+
+      expect([
+        for (final e in (outcome as InventoryEatPlanned).entries) e.icon,
+      ], everyElement(isNull));
+    });
   });
 }
