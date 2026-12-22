@@ -2026,54 +2026,6 @@ abstract class AppLocalizations {
   /// **'We delete the item from the inventory.'**
   String get inventoryItemRemoveConsequence;
 
-  /// No description provided for @inventoryItemRemoveDialogTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove item'**
-  String get inventoryItemRemoveDialogTitle;
-
-  /// No description provided for @inventoryItemRemoveDialogMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Why do you want to remove {name}?'**
-  String inventoryItemRemoveDialogMessage(String name);
-
-  /// No description provided for @inventoryItemRemoveDiscardAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Thrown away'**
-  String get inventoryItemRemoveDiscardAction;
-
-  /// No description provided for @inventoryItemRemoveDiscardSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Expired or spoiled'**
-  String get inventoryItemRemoveDiscardSubtitle;
-
-  /// No description provided for @inventoryItemRemoveConsumeElsewhereAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Consumed elsewhere'**
-  String get inventoryItemRemoveConsumeElsewhereAction;
-
-  /// No description provided for @inventoryItemRemoveConsumeElsewhereSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Donated, shared or gifted'**
-  String get inventoryItemRemoveConsumeElsewhereSubtitle;
-
-  /// No description provided for @inventoryItemRemoveDeleteAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete completely'**
-  String get inventoryItemRemoveDeleteAction;
-
-  /// No description provided for @inventoryItemRemoveDeleteSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Input mistake, do not count in statistics'**
-  String get inventoryItemRemoveDeleteSubtitle;
-
   /// No description provided for @inventoryItemThrowAwayAction.
   ///
   /// In en, this message translates to:
@@ -2717,36 +2669,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pieces'**
   String get preparedMealPiecesLabel;
-
-  /// No description provided for @inventoryDiscardReasonTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Why are you throwing this away?'**
-  String get inventoryDiscardReasonTitle;
-
-  /// No description provided for @inventoryDiscardReasonExpired.
-  ///
-  /// In en, this message translates to:
-  /// **'Expired'**
-  String get inventoryDiscardReasonExpired;
-
-  /// No description provided for @inventoryDiscardReasonSpoiled.
-  ///
-  /// In en, this message translates to:
-  /// **'Spoiled'**
-  String get inventoryDiscardReasonSpoiled;
-
-  /// No description provided for @inventoryDiscardReasonCookedTooMuch.
-  ///
-  /// In en, this message translates to:
-  /// **'Cooked too much'**
-  String get inventoryDiscardReasonCookedTooMuch;
-
-  /// No description provided for @inventoryDiscardReasonOther.
-  ///
-  /// In en, this message translates to:
-  /// **'Other'**
-  String get inventoryDiscardReasonOther;
 
   /// No description provided for @preparedMealSaveTemplateAction.
   ///

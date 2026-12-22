@@ -1181,34 +1181,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'We delete the item from the inventory.';
 
   @override
-  String get inventoryItemRemoveDialogTitle => 'Remove item';
-
-  @override
-  String inventoryItemRemoveDialogMessage(String name) {
-    return 'Why do you want to remove $name?';
-  }
-
-  @override
-  String get inventoryItemRemoveDiscardAction => 'Thrown away';
-
-  @override
-  String get inventoryItemRemoveDiscardSubtitle => 'Expired or spoiled';
-
-  @override
-  String get inventoryItemRemoveConsumeElsewhereAction => 'Consumed elsewhere';
-
-  @override
-  String get inventoryItemRemoveConsumeElsewhereSubtitle =>
-      'Donated, shared or gifted';
-
-  @override
-  String get inventoryItemRemoveDeleteAction => 'Delete completely';
-
-  @override
-  String get inventoryItemRemoveDeleteSubtitle =>
-      'Input mistake, do not count in statistics';
-
-  @override
   String get inventoryItemThrowAwayAction => 'Throw away';
 
   @override
@@ -1609,21 +1581,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get preparedMealPiecesLabel => 'Pieces';
-
-  @override
-  String get inventoryDiscardReasonTitle => 'Why are you throwing this away?';
-
-  @override
-  String get inventoryDiscardReasonExpired => 'Expired';
-
-  @override
-  String get inventoryDiscardReasonSpoiled => 'Spoiled';
-
-  @override
-  String get inventoryDiscardReasonCookedTooMuch => 'Cooked too much';
-
-  @override
-  String get inventoryDiscardReasonOther => 'Other';
 
   @override
   String get preparedMealSaveTemplateAction => 'Save as template';

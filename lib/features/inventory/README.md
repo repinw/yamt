@@ -464,17 +464,6 @@ already documented as a reusable presentation surface.
   leave) and appear in the Verplant filter. They change nothing that is
   missing: no shopping suggestion, no reminder.
 
-## Kept drafts
-
-The two reason sheets stay in the code for later (#1041). Nothing reaches
-them from `main.dart`: `presentation/widgets/inventory_item_remove_dialog.dart`,
-`presentation/widgets/inventory_discard_reason_dialog.dart`,
-`presentation/widgets/inventory_action_picker_sheet.dart`,
-`presentation/widgets/inventory_discard_reason_l10n.dart`, and
-`domain/inventory_discard_reason.dart`. The dead-code check lists them on
-purpose. If the idea is dropped, delete them together with their tests and
-strings.
-
 ## Providers
 
 - Repository providers live in `data/`.
