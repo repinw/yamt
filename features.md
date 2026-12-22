@@ -942,7 +942,7 @@ and feature description docs. This is product-facing; architecture rules stay in
 - Save reviewed receipt items into inventory.
 - A product the cook creates on a receipt with a barcode goes into the shared
   catalog and its barcode is recorded, like a product created in the Vorrat.
-  Without a barcode, or as an AI estimate, it stays private.
+  Without a barcode, as an AI estimate, or as a plain food, it stays private.
 - Every receipt is saved as a draft on the phone before the analysis starts,
   whether it comes from the camera, a file, or a share. The draft keeps the
   photos or PDF, the analysis result, and every change in the review. Nothing
@@ -1596,8 +1596,11 @@ and feature description docs. This is product-facing; architecture rules stay in
   With an empty Vorrat "Hab ich" opens the question "Welches Mehl hast
   du?": a large scan button first, "oder aussuchen" with the search (the
   ingredient's food already in it), "Aus dem Vorrat nehmen" as the first row,
-  and at the foot "Egal, irgendeins", which estimates the values for the cook
-  (with the line's addition in brackets, "Frischkäse (Doppelrahmstufe)");
+  and at the foot "Egal, irgendeins", which takes the plain food of that name
+  from the list with exactly the line's amount, and asks the AI only for a
+  food the list does not know (with the line's addition in brackets,
+  "Frischkäse (Doppelrahmstufe)") or for the weight of one piece it does not
+  know;
   while it works, the page takes no other tap except the back arrow, and
   leaving then saves nothing. A food that is planned for
   something else is not offered there; a scan of it goes in as a new pack.
