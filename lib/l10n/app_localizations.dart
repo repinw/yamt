@@ -296,30 +296,6 @@ abstract class AppLocalizations {
   /// **'Quick action'**
   String get homeQuickActionTooltip;
 
-  /// No description provided for @productSearchHubTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Add product'**
-  String get productSearchHubTitle;
-
-  /// No description provided for @productSearchHubInventoryTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Add to inventory'**
-  String get productSearchHubInventoryTitle;
-
-  /// No description provided for @productSearchHubDiaryTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Eat food'**
-  String get productSearchHubDiaryTitle;
-
-  /// No description provided for @productSearchHubBarcodeAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Barcode'**
-  String get productSearchHubBarcodeAction;
-
   /// No description provided for @productSearchHubAiAction.
   ///
   /// In en, this message translates to:
@@ -596,12 +572,6 @@ abstract class AppLocalizations {
   /// **'Photograph the nutrition table'**
   String get productEditorTakeNutritionTablePhoto;
 
-  /// No description provided for @productSearchHubCreateProductAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Create product'**
-  String get productSearchHubCreateProductAction;
-
   /// No description provided for @productSearchHubStoredInVorrat.
   ///
   /// In en, this message translates to:
@@ -649,12 +619,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Don\'t take'**
   String get inventoryPackChoiceSkip;
-
-  /// No description provided for @productSearchHubRecentlySelectedTab.
-  ///
-  /// In en, this message translates to:
-  /// **'Recently selected'**
-  String get productSearchHubRecentlySelectedTab;
 
   /// No description provided for @productSearchHubRecentlySelectedLoading.
   ///

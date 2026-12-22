@@ -123,18 +123,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeQuickActionTooltip => 'Quick action';
 
   @override
-  String get productSearchHubTitle => 'Add product';
-
-  @override
-  String get productSearchHubInventoryTitle => 'Add to inventory';
-
-  @override
-  String get productSearchHubDiaryTitle => 'Eat food';
-
-  @override
-  String get productSearchHubBarcodeAction => 'Barcode';
-
-  @override
   String get productSearchHubAiAction => 'AI';
 
   @override
@@ -298,9 +286,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Photograph the nutrition table';
 
   @override
-  String get productSearchHubCreateProductAction => 'Create product';
-
-  @override
   String productSearchHubStoredInVorrat(String name) {
     return '$name is in stock';
   }
@@ -326,9 +311,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inventoryPackChoiceSkip => 'Don\'t take';
-
-  @override
-  String get productSearchHubRecentlySelectedTab => 'Recently selected';
 
   @override
   String get productSearchHubRecentlySelectedLoading =>
