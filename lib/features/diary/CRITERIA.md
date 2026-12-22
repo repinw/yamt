@@ -2263,6 +2263,10 @@ as it needs, wrapping between words, with no "…". The kcal and the amount on
 the right stay whole, each on one line. When space is short, the name gives
 way, not the kcal. This holds at text size 100 %, 130 % and 200 % on a
 phone 360 wide. Source: User 2026-12-17, "A: ganz zeigen".
+Only an amount that is wider than the whole row is the exception to "on one line":
+it wraps between its words, with number and unit always together, and it is
+never cut. Changed 2026-12-22, source: Session decision 2026-12-22, not yet
+confirmed by the user (review round 9).
 
 K60 (Look): In "Aus Vorrat essen", the title of a food and its subtitle (the
 brand, or "x von y Portionen") show in full over as many lines as they need,
@@ -2911,15 +2915,27 @@ Changed 2026-12-22: the 45 % rule is gone. The number stands in the eaten (green
 Given: view "Balken"; a meal time with its bar and its number.
 Then: the number stands wholly inside one part of the bar or wholly on its empty part; no border between two colours of the bar ever runs through it.
 And: it stands wholly in the eaten (green) part, up to the target, whenever it fits there with its usual side padding, whatever share of the bar that part fills.
-And: only when it does not fit there, it stands right of the eaten part, wholly inside the next part that has room for it (the empty part, the planned part or the orange part, in this order from left to right as they stand in the bar). If no part has room, it stands right-aligned in the bar.
+And: where it stands is found in this order; the first step that works wins:
+| Step | The number stands …                                                                 |
+| ---- | ----------------------------------------------------------------------------------- |
+| a    | wholly in the eaten (green) part, at the full text size                             |
+| b    | wholly in the eaten part, shrunk just as far as needed, but never smaller than its size at text size 100 % |
+| c    | right of the eaten part, wholly inside the next part with room for it at the full text size: the empty part, the planned part or the orange part, in this order from left to right as they stand in the bar |
+| d    | wholly in the widest part of the bar, shrunk until it fits                          |
+Not: the number right-aligned over a border; at no text size does a border run through it.
+And: "+N" is not part of this order; it stands only in the planned part up to the target and is left out when it does not fit there (M10).
+Changed 2026-12-22: steps b and d are new, and "if no part has room, right-aligned in the bar" is gone, because it let a border run through the number. Source: phone finding 39 (at 200 % "400 / 669" stood right-aligned over the border between plan colour and orange; "562 / 223" jumped from the green part into the orange part); Session decision 2026-12-22, not yet confirmed by the user, following "Ja, ins Grüne" (User 2026-12-22).
 | Meal time                                                    | The number stands …                          |
 | ------------------------------------------------------------ | -------------------------------------------- |
-| the number fits in the eaten part                            | wholly in the eaten part                     |
-| it does not fit there; the next part with room is the empty part | right of the eaten part, on the empty part |
-| it does not fit there; the next part with room is the planned part | wholly in the planned part             |
-| it does not fit there; the next part with room is the orange part | wholly in the orange part               |
-| 0 kcal eaten                                                 | on the empty bar or, with plans, in the first part that has room |
-| it fits in no part                                           | right-aligned in the bar                     |
+| the number fits in the eaten part                            | wholly in the eaten part (a)                 |
+| it fits there only a little smaller, not below its 100 % size | wholly in the eaten part, shrunk (b)        |
+| it does not fit there; the next part with room is the empty part | right of the eaten part, on the empty part (c) |
+| it does not fit there; the next part with room is the planned part | wholly in the planned part (c)         |
+| it does not fit there; the next part with room is the orange part | wholly in the orange part (c)           |
+| 0 kcal eaten                                                 | on the empty bar or, with plans, in the first part that has room (c) |
+| it fits in no part at full size                              | wholly in the widest part, shrunk (d)        |
+Example, text size 200 %: "562 / 223" (eaten above the target) fits in the green part at its 100 % size, so it stays in the green part, shrunk (b); it does not jump into the orange part.
+Example, text size 200 %: "400 / 669" with plans fits in no part at the full text size → it stands in the green part shrunk (b) if it fits there at its 100 % size, else in the widest part, shrunk until it fits (d); never over the border between plan colour and orange.
 Examples, target 730 kcal, no plans, bar 316 dp wide: 292 eaten (40 %) → "292 / 730" wholly in the eaten part (before: right of it); 365 eaten → in the eaten part; 730 eaten → in the eaten part; 15 eaten → the eaten part is too narrow, so "15 / 730" stands right of it on the empty part.
 Example, with plans: target 780, 400 eaten, 700 planned, "Nach Plan" on, bar 316 dp wide → "400 / 780" stands in the green part, and "+700" in the planned part up to the target (M10).
 Example, with plans and a narrow eaten part: target 730, 15 eaten, 300 planned, "Nach Plan" on → "15 / 730" does not fit in the eaten part, so it stands wholly in the planned part; "+300" stands there too only if both fit side by side, else "+300" is left out (M10).
@@ -3145,7 +3161,8 @@ Not: a sum shown as exact when one entry lacks the value.
 #### M32 – Large text: the bar's number and "+N" stay readable
 Given: view "Balken"; system text size at the largest the app allows; a meal time "1.208 / 274" over its target, and a meal time "300 / 730" with a planned part "+200" ("Nach Plan" on).
 Then: the number in the bar and "+N" show in full, not cut off and not running out of the bar; the bar grows in height or the text shrinks to fit (builder's choice).
-And: M11 still holds: the number crosses no border and stands in the eaten part when it fits there, else in the next part with room; "+N" stands only in the planned part up to the target and is left out rather than cut or moved (M10).
+And: M11 still holds: the number crosses no border, at any text size, and its place and size follow the order a–d of M11 (green at full size, green shrunk not below its 100 % size, next part with room at full size, widest part shrunk); "+N" stands only in the planned part up to the target and is left out rather than cut or moved (M10).
+Changed 2026-12-22: the order a–d and no border at any text size. Source: phone finding 39; Session decision 2026-12-22, not yet confirmed by the user.
 Changed 2026-12-22: the example "1.208 / 274" with "+200" no longer fits M10 (eaten above the target leaves no plan-colour part, so "+200" is left out); a second meal time with a visible "+200" was added, and the 45 % rule is gone (M11). Source: User 2026-12-22 ("Ja, ins Grüne"; "ja, mach den teil orange").
 And: at 200 % the name of a meal time in the card of "Balken" never breaks inside a word. When the name and its macro line do not fit side by side, the macro line goes to its own line under the name. Changed 2026-12-22, source: phone finding 34 (at 200 % "Mittagessen" broke after "Mittagesse"; the macros took the room); Session decision 2026-12-22, not yet confirmed by the user.
 And (Review 2026-12-20, session decision, user may object): on the meal page at the same text size, the kcal line of M41 (big number, "/ target kcal", "+N geplant") and the switch of M43 show without overflow or cut text. The line may wrap, or "+N geplant" may move to its own line. The switch labels follow M62 (both fully visible, nothing cut, no "…"). The switch stays at least 48 dp high.
@@ -3442,6 +3459,9 @@ Not: empty room kept in a half for a check mark that is not there; the check mar
 Given: text size 200 % on a phone 360 dp wide.
 Then: both labels are fully visible: no letter cut at the top, the bottom or the round ends, no "…"; a label may wrap, and the switch grows in height if it does.
 And: the check mark does not touch the switch's outline, and no letter comes closer than 4 dp to the outline.
+And: the 4 dp are measured from every drawn letter and from the check mark to the outline as it is really drawn, the round ends included, at widths 360, 384 and 411 dp and at text sizes 130 %, 160 % and 200 %.
+And: if the words do not fit that way, the label may shrink, but never below its size at text size 100 %.
+Changed 2026-12-22: how the 4 dp are measured, and the shrinking with its lower limit. Source: phone finding 40 (at 200 % the last letter of "Mit Geplantem" touched the round end); Session decision 2026-12-22, not yet confirmed by the user.
 Changed 2026-12-22: the check mark beside the label, the full width, the 4 dp at 200 %. Source: phone findings 30 and 35 (2026-12-22: the check mark stood above "Mit Geplantem" and pushed it about 8 dp lower than "Gegessen"; at 200 % the check mark touched the top edge); Session decision 2026-12-22, not yet confirmed by the user.
 
 #### M63 – The switch and the table show only when they say something
