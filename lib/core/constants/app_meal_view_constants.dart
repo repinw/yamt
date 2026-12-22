@@ -29,10 +29,6 @@ abstract final class AppMealView {
   /// Opacity of the picture of a plan.
   static const double planPictureOpacity = 0.7;
 
-  /// Share of the bar that the eaten part must fill for the number to stand
-  /// inside it.
-  static const double numberInsideShare = 0.45;
-
   /// Smallest share of the bar that the planned part needs to carry its
   /// "+N".
   static const double plannedLabelShare = 0.14;

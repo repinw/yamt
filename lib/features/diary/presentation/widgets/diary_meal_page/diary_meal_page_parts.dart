@@ -143,7 +143,8 @@ class _MacroTile extends StatelessWidget {
 }
 
 /// The switch of the page: the table counts the eaten entries only, or the
-/// planned ones too. One segmented control, right-aligned.
+/// planned ones too. One segmented control, right-aligned; where its words
+/// need more room than the page has, it takes the page's width and they wrap.
 class DiaryMealPlansSwitch extends StatelessWidget {
   /// Creates the switch; [withPlanned] is the picked side.
   const new({required this.withPlanned, required this.onChanged, super.key});
@@ -214,13 +215,10 @@ class _SwitchSide extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // The mark and the words stand side by side, the mark above the words
-    // when a large text leaves no room for both; the words wrap and are
-    // never cut.
-    return Wrap(
-      alignment: WrapAlignment.center,
-      runAlignment: WrapAlignment.center,
-      crossAxisAlignment: WrapCrossAlignment.center,
+    // The mark stands left of the words on one line; at a large text the
+    // words wrap beside it and are never cut.
+    return Row(
+      mainAxisSize: MainAxisSize.min,
       spacing: AppSpacing.tight,
       children: [
         if (picked)
@@ -229,7 +227,7 @@ class _SwitchSide extends StatelessWidget {
             key: DiaryMealPageKeys.switchSelected,
             size: AppMealView.switchMark,
           ),
-        Text(label, textAlign: TextAlign.center),
+        Flexible(child: Text(label, textAlign: TextAlign.center)),
       ],
     );
   }

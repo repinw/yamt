@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_tiles.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -117,6 +119,16 @@ class DiaryDashboardTile {
   /// that its content stays inside the card: the food list in "Balken".
   bool drawsCard(String mode) =>
       id == DiaryTileIds.entries && mode == DiaryTileModes.bars;
+
+  /// The air outside the box of the tile at the display mode [mode]: the food
+  /// list as a card has more of it above and one entry row of room below, so
+  /// that its selection frame follows the card.
+  EdgeInsets airAround(String mode) => drawsCard(mode)
+      ? const EdgeInsets.only(
+          top: AppSpacing.xxxl,
+          bottom: AppSizes.minTapTarget,
+        )
+      : EdgeInsets.zero;
 
   /// Sizes the tile offers, smallest first.
   List<DiaryTileSize> get sizes => spec.sizes;

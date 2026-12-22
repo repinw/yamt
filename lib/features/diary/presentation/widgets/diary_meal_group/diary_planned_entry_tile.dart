@@ -54,9 +54,10 @@ class DiaryPlannedEntryTile extends StatelessWidget {
       children: [
         Padding(
           // The row has some air to its image already; this adds the rest,
-          // so the frame stands one small step from the image.
-          padding: const EdgeInsets.symmetric(
-            vertical: AppSpacing.xs - AppSpacing.xxs,
+          // so the frame stands one small step from the image. Without a
+          // frame the row stands as close as an eaten one.
+          padding: EdgeInsets.symmetric(
+            vertical: framed ? AppSpacing.xs - AppSpacing.xxs : 0,
           ),
           child: Row(
             children: [

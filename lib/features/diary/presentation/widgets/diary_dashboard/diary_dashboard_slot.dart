@@ -125,10 +125,13 @@ class DiaryDashboardSlot extends StatelessWidget {
       (p) => p.id == front,
       orElse: () => tile,
     );
+    final frontMode = frontTile.id == tile.id
+        ? placement.mode
+        : placement.stackModes[frontTile.id] ?? frontTile.spec.defaultMode;
     // The detector stays while the tile is lifted: it carries the drag. It
     // takes the whole tile, also where the ignored body leaves gaps in edit
     // mode.
-    return CompositedTransformTarget(
+    final slot = CompositedTransformTarget(
       link: link,
       child: RawGestureDetector(
         key: DiaryDashboardKeys.tile(tile.id),
@@ -156,10 +159,7 @@ class DiaryDashboardSlot extends StatelessWidget {
           (false, true) => _EditChrome(
             wide: placement.size.isWide,
             tile: frontTile,
-            mode: frontTile.id == tile.id
-                ? placement.mode
-                : placement.stackModes[frontTile.id] ??
-                      frontTile.spec.defaultMode,
+            mode: frontMode,
             selected: selected,
             dimmed: dimmed,
             resizable: placement.stackSizes.length > 1,
@@ -168,6 +168,7 @@ class DiaryDashboardSlot extends StatelessWidget {
         },
       ),
     );
+    return Padding(padding: frontTile.airAround(frontMode), child: slot);
   }
 
   GestureRecognizerFactoryWithHandlers<T>

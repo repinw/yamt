@@ -85,7 +85,7 @@ class DiaryMealGroup extends StatelessWidget {
   List<Widget> planRows({bool framed = true}) => [
     for (final plan in section.plannedEntries)
       Padding(
-        padding: const EdgeInsets.only(top: AppSpacing.xs),
+        padding: EdgeInsets.only(top: framed ? AppSpacing.xs : 0),
         child: DiaryPlannedEntryTile(
           plan: plan,
           isShort: shortPlanIds.contains(plan.id),
