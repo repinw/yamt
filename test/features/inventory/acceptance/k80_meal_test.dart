@@ -36,6 +36,13 @@ void main() {
       expect(world.meals.meals, isEmpty, reason: 'no meal with 0 portions');
       expect(mealPage, findsNothing, reason: 'the page closes');
       expect(find.text(_mealError), findsNothing);
+      expect(find.text('Linsensuppe weggeworfen.'), findsOneWidget);
+      expect(
+        find.text('${withUnit('3', 'Portionen')} Linsensuppe weggeworfen.'),
+        findsNothing,
+        reason: 'no amount: what I chose turned into everything',
+      );
+      expect(find.text('Mahlzeit nicht mehr im Vorrat'), findsNothing);
     });
   }
 
@@ -67,6 +74,10 @@ void main() {
     expect(questionIsOpen(), isFalse, reason: 'no question');
     expect(world.meals.meals.single.remainingPortions, 2);
     expect(find.text(_mealError), findsNothing);
+    expect(
+      find.text('${withUnit('1', 'Portion')} Linsensuppe weggeworfen.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('K80: the meal is gone while the dialog is open: the page '
@@ -80,6 +91,7 @@ void main() {
     expect(portionsDialog, findsNothing, reason: 'the dialog closes too');
     expect(mealPage, findsNothing, reason: 'the page closes');
     expect(find.text('Mahlzeit nicht mehr im Vorrat'), findsOneWidget);
+    expect(find.text('Linsensuppe weggeworfen.'), findsNothing);
     expect(world.meals.meals, isEmpty, reason: 'nothing comes back');
     expect(tester.takeException(), isNull);
   });

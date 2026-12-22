@@ -13,6 +13,14 @@ const _fillMeal = Key('prepared_meal_portion_dialog_fill_button');
 void _expectNoSuccessMessage() {
   expect(find.text('Artikel aussortiert.'), findsNothing);
   expect(find.text('Artikel gelöscht.'), findsNothing);
+  for (final text in [
+    '100\u00A0g Skyr aussortiert.',
+    'Skyr aussortiert.',
+    '1\u00A0Portion Linsensuppe weggeworfen.',
+    'Linsensuppe weggeworfen.',
+  ]) {
+    expect(find.text(text), findsNothing, reason: 'no "$text" after a failure');
+  }
 }
 
 void main() {
@@ -73,6 +81,7 @@ void main() {
     expect(world.meals.meals.single.remainingPortions, 4);
     expect(mealPage, findsOneWidget, reason: 'the page stays open');
     expect(find.text(_mealError), findsOneWidget);
+    _expectNoSuccessMessage();
   });
 
   testWidgets('K77: "Linsensuppe" (4): everything fails: 4 stay, the page '
@@ -88,5 +97,6 @@ void main() {
     expect(world.meals.meals.single.remainingPortions, 4);
     expect(mealPage, findsOneWidget, reason: 'the page stays open');
     expect(find.text(_mealError), findsOneWidget);
+    _expectNoSuccessMessage();
   });
 }

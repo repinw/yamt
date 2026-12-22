@@ -62,9 +62,8 @@ void main() {
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    final meal = preparedMealTestData(
-      name: 'Linsencurry',
-    ).copyWith(finalNetWeight: 800, potTareWeight: 1180);
+    final meal = preparedMealTestData(name: 'Linsencurry')
+        .copyWith(finalNetWeight: 800, potTareWeight: 1180);
     await pumpVorrat(
       tester,
       items: [pack('long-1', 500, name: k57Name)],

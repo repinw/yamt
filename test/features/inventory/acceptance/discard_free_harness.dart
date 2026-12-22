@@ -81,7 +81,9 @@ InventoryItem milch(int ml) => pack('milch', ml, name: 'Milch').copyWith(
 /// A pack of "Eier", 10 pieces, with [pieces] left.
 InventoryItem eier(int pieces) => pack('eier', pieces, name: 'Eier').copyWith(
   amountUnit: InventoryAmountUnit.piece,
-  initialAmount: 10,
+  amountScale: inventoryPieceAmountScale,
+  initialAmount: 10 * inventoryPieceAmountScale,
+  currentAmount: pieces * inventoryPieceAmountScale,
   weight: '10 Stk',
 );
 
@@ -100,13 +102,22 @@ PreparedMeal linsensuppe({int portions = 4}) => PreparedMeal(
   components: const [],
 );
 
+/// The meal "Pizza" counted in pieces, with [pieces] of 8 left.
+PreparedMeal pizza({int pieces = 8}) =>
+    linsensuppe(portions: pieces)
+        .copyWith(name: 'Pizza', totalPortions: 8, servedInPieces: true);
+
 /// What a test looks at after the app ran.
 class DiscardWorld {
   const new _({
+    required this.container,
     required this.vorrat,
     required this.meals,
     required this.firestore,
   });
+
+  /// The providers of the app.
+  final ProviderContainer container;
 
   /// The fake Vorrat.
   final FakeInventoryItemRepository vorrat;
@@ -148,6 +159,28 @@ class StreamingMeals extends FakePreparedMealRepository {
   /// Whether the writes are refused.
   bool refuses = false;
 
+  /// Whether the writes throw.
+  bool throwsOnWrite = false;
+
+  /// While set, a write waits for it before it is stored.
+  Completer<void>? holdBeforeWrite;
+
+  /// While set, a write waits for it after it is stored and reported, so the
+  /// app hears the change before the write returns.
+  Completer<void>? holdAfterWrite;
+
+  /// Someone else deletes [mealId]: stored and reported at once, not held.
+  Future<void> deleteOutside(String mealId) async {
+    await super.delete(mealId);
+    _changes.add(List.of(meals));
+  }
+
+  Future<bool> _beforeWrite() async {
+    await holdBeforeWrite?.future;
+    if (throwsOnWrite) throw StateError('the write failed');
+    return !refuses;
+  }
+
   final _changes = StreamController<List<PreparedMeal>>.broadcast();
 
   @override
@@ -158,17 +191,19 @@ class StreamingMeals extends FakePreparedMealRepository {
 
   @override
   Future<bool> save(PreparedMeal meal) async {
-    if (refuses) return false;
+    if (!await _beforeWrite()) return false;
     final saved = await super.save(meal);
     _changes.add(List.of(meals));
+    await holdAfterWrite?.future;
     return saved;
   }
 
   @override
   Future<bool> delete(String mealId) async {
-    if (refuses) return false;
+    if (!await _beforeWrite()) return false;
     final deleted = await super.delete(mealId);
     _changes.add(List.of(meals));
+    await holdAfterWrite?.future;
     return deleted;
   }
 }
@@ -290,6 +325,7 @@ Future<DiscardWorld> pumpDiscardFree(
     await tester.pumpWidget(const SizedBox.shrink());
   });
   return DiscardWorld._(
+    container: container,
     vorrat: vorrat,
     meals: storedMeals,
     firestore: firestore,
