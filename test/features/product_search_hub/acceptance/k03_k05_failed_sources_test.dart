@@ -187,6 +187,13 @@ void main() {
       await _search(tester, 'xyzqq');
       expect(find.text(_empty), findsOneWidget);
       expect(find.text(_failed), findsNothing);
+      // Changed by #940 (K13): the create action is "Selbst eintragen" at
+      // the bottom. The recipe search ("Lebensmittel wählen") has its own
+      // view, which K13 does not cover.
+      if (way != 'Lebensmittel wählen') {
+        expect(find.text('Selbst eintragen'), findsOneWidget);
+        expect(find.text('Erstellen'), findsNothing);
+      }
     });
   }
 }

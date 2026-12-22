@@ -11,21 +11,26 @@ import 'search_hub_harness.dart';
 const _aiKey = Key('product_search_hub_search_ai_action');
 const _createKey = Key('product_search_hub_search_create_own_action');
 
+/// Changed by #940 (K13): "Erstellen" is now "Selbst eintragen".
 void _expectKiAndCreate() {
   expect(
     find.text('Mit KI schätzen'),
     findsOneWidget,
     reason: 'the action "Mit KI schätzen" shows',
   );
-  expect(find.text('Erstellen'), findsOneWidget);
+  expect(find.text('Selbst eintragen'), findsOneWidget);
   expectKiIcon(find.byKey(_aiKey), mustNot: [Icons.edit_note_rounded]);
   final create = find.byKey(_createKey);
   expect(
     find.descendant(of: create, matching: find.byKey(kiIconKey)),
     findsNothing,
-    reason: '"Erstellen" shows a different icon than "KI"',
+    reason: '"Selbst eintragen" shows a different icon than "Mit KI schätzen"',
   );
-  expect(iconsIn(create), isNotEmpty, reason: '"Erstellen" shows an icon');
+  expect(
+    iconsIn(create),
+    isNotEmpty,
+    reason: '"Selbst eintragen" shows an icon',
+  );
 }
 
 void main() {
