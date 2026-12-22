@@ -15,6 +15,7 @@ import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
 
+import '../../../helpers/rueckfrage_confirm_dialog_utils.dart';
 import '../../recipes/cook_run_fixtures.dart';
 import '../kochmodus_fixtures.dart';
 import 'kochmodus_cooking_harness.dart';
@@ -184,6 +185,11 @@ void main() {
       await harness.idle(tester);
       await tester.tap(find.byKey(KochmodusDiscardMenu.discardKey));
       await harness.idle(tester);
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(questionIsOpen(), isTrue);
+      await tapDeed(tester, settle: false);
+      await harness.idle(tester);
+      await tester.pump(const Duration(milliseconds: 400));
 
       expect(find.byKey(homeKey), findsOneWidget);
       expect(find.byKey(KochmodusActionFlow.discardedKey), findsOneWidget);
