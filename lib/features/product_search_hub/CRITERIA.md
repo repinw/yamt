@@ -490,6 +490,8 @@ read today; the app never matches the measure to a portion name such as
 "1 Zehe" (No word lists).
 The food name of the line goes in the body of the request, not in its
 address.
+The request carries the language of the device, as the search does today
+(proposal 2026-12-22, user may object).
 Must not: "240 g Reis" counted as cooked rice (phone test #1093: 130 kcal
 per 100 g, about 132 kcal per portion instead of about 272); "2 Eier" as Ei,
 gekocht; "2 Scheiben Baguette" as 2 × 300 g; a Vorrat item taken for the
@@ -533,7 +535,9 @@ Then:
   GF2);
 - its card reads "240 g eingetragen. Wir nehmen alles.", the text of a new
   food that the line takes whole;
-- "Alles bereit" counts 842,4 kcal for the line.
+- when "240 g Reis" is the only line of a recipe for 4 portions, the line
+  counts 842,4 kcal and "Alles bereit" reads "Pro Portion · 211 kcal"
+  (210,6 rounded to a whole number, as the page rounds today), without "≈".
 | "Egal, irgendeins" took | Card reads                                |
 | ----------------------- | ----------------------------------------- |
 | Reis, roh, 240 g        | "240 g eingetragen. Wir nehmen alles."    |
