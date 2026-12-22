@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_food_label_constants.dart';
@@ -6,7 +7,19 @@ import 'package:yamt/core/widgets/nutrition_facts_rows.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_label_table.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
+import '../../../../../helpers/app_font_test_utils.dart';
+import '../../../../../helpers/look_text_checks.dart';
+
 const _eatenHeader = '1 Portion · geschätzt';
+
+/// The text [words] of a Text, with every no-break space read as a space:
+/// the table shows its eaten header with a no-break space after a number.
+Finder _text(String words) => find.byWidgetPredicate(
+  (widget) =>
+      widget is Text && plainWords(widget.data ?? '') == plainWords(words),
+  description: 'a text "$words"',
+);
+
 const _rows = [
   NutritionFactsRow(label: 'Energie', per100: '100 kcal', eaten: '250 kcal'),
   NutritionFactsRow(label: 'Fett', per100: '1 g', eaten: '3 g'),
@@ -15,35 +28,91 @@ const _rows = [
 Future<void> _pump(
   WidgetTester tester, {
   String? per100Header,
+  String eatenHeader = _eatenHeader,
+  List<NutritionFactsRow> rows = _rows,
   double textScale = 1,
+  bool boldText = false,
+  double width = 411,
 }) => tester.pumpWidget(
   MaterialApp(
     locale: const Locale('de'),
     localizationsDelegates: appLocalizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: MediaQuery(
-      data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
+      data: MediaQueryData(
+        size: Size(width, 900),
+        textScaler: TextScaler.linear(textScale),
+        boldText: boldText,
+      ),
       child: Scaffold(
-        body: EatLabelTable(
-          rows: _rows,
-          eatenHeader: _eatenHeader,
-          per100Header: per100Header,
+        body: SingleChildScrollView(
+          child: EatLabelTable(
+            rows: rows,
+            eatenHeader: eatenHeader,
+            per100Header: per100Header,
+          ),
         ),
       ),
     ),
   ),
 );
 
+const _longRows = [
+  NutritionFactsRow(
+    label: 'Energie',
+    per100: '1.849 kJ\n442 kcal',
+    eaten: '1.849 kJ\n442 kcal',
+  ),
+  NutritionFactsRow(
+    label: 'Kohlenhydrate',
+    per100: '14,2 g',
+    eaten: '178,48 g',
+  ),
+  NutritionFactsRow(
+    label: 'davon mehrfach ungesättigte Fettsäuren',
+    per100: '3,5 g',
+    eaten: '1.250,5 g',
+    isPart: true,
+  ),
+];
+
+/// Fails when a number with its unit stands on more than one line in any
+/// text of the table. Returns how many such parts it checked.
+int _expectNumbersWhole(WidgetTester tester) {
+  final number = RegExp(r'\d[\d.,]*(?:[ \u00A0](?:kJ|kcal|g|ml))?');
+  var checked = 0;
+  for (final element
+      in find
+          .descendant(
+            of: find.byType(EatLabelTable),
+            matching: find.byType(RichText),
+          )
+          .evaluate()) {
+    final render = element.renderObject! as RenderParagraph;
+    final text = render.text.toPlainText();
+    for (final match in number.allMatches(text)) {
+      final lines = render
+          .getBoxesForSelection(
+            TextSelection(baseOffset: match.start, extentOffset: match.end),
+          )
+          .map((box) => ((box.top + box.bottom) / 2).round())
+          .toSet();
+      expect(lines.length, 1, reason: '"${match[0]}" in "$text" is broken');
+      checked++;
+    }
+  }
+  return checked;
+}
+
 void main() {
+  setUpAll(loadAppFonts);
+
   testWidgets('with a per-100 header the eaten header has its own width', (
     tester,
   ) async {
     await _pump(tester, per100Header: 'pro 100 g');
 
-    expect(
-      tester.getSize(find.text(_eatenHeader)).width,
-      AppFoodLabel.eatenColumn,
-    );
+    expect(tester.getSize(_text(_eatenHeader)).width, AppFoodLabel.eatenColumn);
     expect(
       tester.getSize(find.text('pro 100 g')).width,
       AppFoodLabel.per100Column,
@@ -59,7 +128,7 @@ void main() {
         AppFoodLabel.labelColumnGap +
         AppFoodLabel.eatenColumn;
 
-    expect(tester.getSize(find.text(_eatenHeader)).width, whole);
+    expect(tester.getSize(_text(_eatenHeader)).width, whole);
     for (final value in ['250 kcal', '3 g']) {
       expect(tester.getSize(find.text(value)).width, whole);
     }
@@ -70,9 +139,10 @@ void main() {
       'words', (tester) async {
     await _pump(tester, textScale: 1.3);
 
-    final header = find.text(_eatenHeader);
+    final header = _text(_eatenHeader);
     final box = tester.getSize(header);
     final text = tester.widget<Text>(header);
+    final shown = text.data!;
     final style = DefaultTextStyle.of(tester.element(header)).style
         .merge(text.style);
     TextPainter painter(String value, {double maxWidth = double.infinity}) =>
@@ -83,17 +153,95 @@ void main() {
         )..layout(maxWidth: maxWidth);
 
     // Every word fits the column whole, so a line can only end between words.
-    for (final word in _eatenHeader.split(' ')) {
+    for (final word in shown.split(' ')) {
       expect(painter(word).width, lessThanOrEqualTo(box.width), reason: word);
     }
     // Laid out at the column's width, each line ends at a space or the end.
-    final wrapped = painter(_eatenHeader, maxWidth: box.width);
+    final wrapped = painter(shown, maxWidth: box.width);
     final lines = wrapped.computeLineMetrics();
     expect(box.height, closeTo(wrapped.height, 0.5));
     var offset = 0;
     for (var line = 0; line < lines.length - 1; line++) {
       offset = wrapped.getLineBoundary(TextPosition(offset: offset)).end;
-      expect(_eatenHeader[offset - 1], ' ', reason: 'line ${line + 1}');
+      expect(shown[offset - 1], ' ', reason: 'line ${line + 1}');
+    }
+  });
+
+  for (final scale in [1.0, 2.0]) {
+    testWidgets('a minimum value keeps its number with the unit at $scale', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        per100Header: 'Je 100 g',
+        eatenHeader: 'mind. 178,48 g',
+        rows: _longRows,
+        textScale: scale,
+        width: 360,
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(_expectNumbersWhole(tester), greaterThan(5));
+    });
+
+    testWidgets('an eaten header with number and unit stays whole at $scale', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        per100Header: 'Je 100 g',
+        eatenHeader: 'Portion · 1.250 g',
+        rows: _longRows,
+        textScale: scale,
+        width: 360,
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(_expectNumbersWhole(tester), greaterThan(5));
+    });
+
+    testWidgets('bold text at $scale breaks no number', (tester) async {
+      await _pump(
+        tester,
+        per100Header: 'Je 100 g',
+        eatenHeader: 'mind. 178,48 g',
+        rows: _longRows,
+        textScale: scale,
+        boldText: true,
+        width: 360,
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(_expectNumbersWhole(tester), greaterThan(5));
+    });
+  }
+
+  testWidgets('very large text at 320 wide does not overflow or break a '
+      'number', (tester) async {
+    await _pump(
+      tester,
+      per100Header: 'Je 100 g',
+      eatenHeader: 'Portion · 1.250 g',
+      rows: _longRows,
+      textScale: 3,
+      width: 320,
+    );
+
+    expect(tester.takeException(), isNull);
+    expect(_expectNumbersWhole(tester), greaterThan(5));
+    // All lines of a stacked table use one scale: in every row, the
+    // "davon" row included, the per-100 values end where the header ends.
+    final header = tester.getRect(_text('Je 100 g')).right;
+    for (final value in [
+      _text('1.849 kJ\n442 kcal').first,
+      _text('14,2 g'),
+      _text('3,5 g'),
+    ]) {
+      expect(
+        tester.getRect(value).right,
+        closeTo(header, 0.5),
+        reason: 'the per-100 value ends at the same x as its header',
+      );
     }
   });
 }

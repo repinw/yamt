@@ -40,6 +40,7 @@ import 'package:yamt/features/inventory/presentation/widgets/'
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../../helpers/inventory_item_whole_list_writes.dart';
+import '../../../helpers/look_text_checks.dart';
 import '../../../helpers/rueckfrage_confirm_dialog_utils.dart';
 import '../../calories/support/fake_calories_repositories.dart';
 import '../../calories/support/fake_planned_entry_repository.dart';
@@ -349,7 +350,7 @@ void main() {
     expect(find.text('Milbona'), findsOneWidget);
     expect(find.byKey(DiaryEntryLabelSection.labelKey), findsOneWidget);
     expect(find.text('Per 100 g'), findsOneWidget);
-    expect(find.text('200 g'), findsOneWidget);
+    expect(paragraphOf('200 g'), findsOneWidget);
     final field = tester.widget<TextField>(find.byKey(EatAmountRuler.fieldKey));
     expect(field.controller?.text, '200');
     expect(find.text('Feb\u00A025 · Breakfast'), findsOneWidget);
@@ -455,7 +456,7 @@ void main() {
     await tester.pump();
 
     expect(find.text('150 kcal'), findsOneWidget);
-    expect(find.text('150 g'), findsOneWidget);
+    expect(paragraphOf('150 g'), findsOneWidget);
     expect(repository.entries.single.consumedAmount, 200);
 
     await tester.tap(_saveButton);
@@ -714,7 +715,7 @@ void main() {
 
     expect(find.text('Chili'), findsOneWidget);
     expect(find.text('Mahlzeiten'), findsOneWidget);
-    expect(find.text('0,5/4 Portionen'), findsOneWidget);
+    expect(paragraphOf('0,5/4 Portionen'), findsOneWidget);
     expect(find.textContaining('Je 100'), findsNothing);
     expect(find.byKey(EatAmountRuler.fieldKey), findsNothing);
     expect(find.text('Beans'), findsOneWidget);

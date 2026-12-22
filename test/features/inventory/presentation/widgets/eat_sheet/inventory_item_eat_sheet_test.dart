@@ -35,6 +35,7 @@ import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'inventory_item_eat_sheet_body.dart';
 import 'package:yamt/l10n/app_localizations.dart';
+import '../../../../../helpers/look_text_checks.dart';
 
 final _now = DateTime(2026, 5, 13, 12, 30);
 
@@ -1039,7 +1040,7 @@ void main() {
     );
 
     expect(_amountText(tester), '135');
-    expect(find.text('135 g'), findsWidgets);
+    expect(paragraphOf('135 g'), findsWidgets);
   });
 
   testWidgets('the inedible part keeps the stock and lowers the calories', (
