@@ -16,8 +16,11 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp, Scaffold;
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/domain/meal_type.dart';
+import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/theme/app_theme.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_kcal_bar.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_meal_page/diary_meal_plans_switch.dart';
+import 'package:yamt/l10n/app_localizations.dart';
 
 import 'acceptance_harness.dart';
 import 'meal_views_harness.dart';
@@ -215,6 +218,31 @@ Future<double> _numberHeight100(WidgetTester tester) async {
   ).height;
 }
 
+/// Non-linear text scaling as on Android 14 and later: small font sizes grow
+/// more than large ones (2.0 up to 12 sp, 1.2 from 24 sp, in between
+/// linear).
+class _NonLinearScaler extends TextScaler {
+  const new();
+
+  static double _factor(double fontSize) {
+    if (fontSize <= 12) return 2;
+    if (fontSize >= 24) return 1.2;
+    return 2 + (fontSize - 12) * (1.2 - 2) / 12;
+  }
+
+  @override
+  double scale(double fontSize) => fontSize * _factor(fontSize);
+
+  @override
+  double get textScaleFactor => _factor(14);
+
+  @override
+  bool operator ==(Object other) => other is _NonLinearScaler;
+
+  @override
+  int get hashCode => 7;
+}
+
 void main() {
   setUpAll(loadRealFonts);
 
@@ -337,6 +365,113 @@ void main() {
         box.bottomCenter,
       ];
       return points.map((p) => inside(p, outline)).reduce(math.min);
+    }
+
+    Future<void> pumpSwitch(
+      WidgetTester tester, {
+      required double width,
+      required TextScaler scaler,
+      required bool withPlanned,
+    }) => tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        locale: const Locale('de'),
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        builder: (context, app) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(textScaler: scaler),
+          child: app!,
+        ),
+        home: Scaffold(
+          body: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: width - 32,
+              child: DiaryMealPlansSwitch(
+                withPlanned: withPlanned,
+                onChanged: (_) {},
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    for (final width in [360.0, 384.0, 411.0]) {
+      testWidgets('M62: ${width.toInt()} dp with non-linear text scaling '
+          '(Android 14): the label is never larger than the page sets it '
+          'and never smaller than at 100 %, and keeps 4 dp to the outline', (
+        tester,
+      ) async {
+        const scaler = _NonLinearScaler();
+        final faults = <String>[];
+        for (final withPlanned in [false, true]) {
+          await pumpSwitch(
+            tester,
+            width: width,
+            scaler: TextScaler.noScaling,
+            withPlanned: withPlanned,
+          );
+          final height100 = {
+            for (final half in [
+              MealPageKeys.switchEaten,
+              MealPageKeys.switchWithPlanned,
+            ])
+              half: _paintedText(
+                _paragraphIn(tester, find.byKey(half)),
+                tight: true,
+              ).height,
+          };
+          await pumpSwitch(
+            tester,
+            width: width,
+            scaler: scaler,
+            withPlanned: withPlanned,
+          );
+          final outline = tester.getRect(
+            find.byKey(MealPageKeys.switchControl),
+          );
+          // The font size of the labels is 14 sp: what the page would set.
+          final pageRatio = scaler.scale(14) / 14;
+          for (final half in [
+            MealPageKeys.switchEaten,
+            MealPageKeys.switchWithPlanned,
+          ]) {
+            final label = _paintedText(
+              _paragraphIn(tester, find.byKey(half)),
+              tight: true,
+            );
+            if (label.height > height100[half]! * pageRatio + 0.5) {
+              faults.add(
+                '$half: ${label.height} is larger than the page sets it '
+                '(${height100[half]! * pageRatio})',
+              );
+            }
+            if (label.height < height100[half]! - 0.3) {
+              faults.add(
+                '$half: ${label.height} is smaller than at 100 % '
+                '(${height100[half]})',
+              );
+            }
+            final gap = nearest(label, outline);
+            if (gap < 3.9) {
+              faults.add('$half: ${gap.toStringAsFixed(1)} dp to the outline');
+            }
+          }
+          final mark = find.byKey(MealPageKeys.switchSelected);
+          if (mark.evaluate().isNotEmpty) {
+            final gap = nearest(tester.getRect(mark), outline);
+            if (gap < 3.9) {
+              faults.add(
+                'the check mark is ${gap.toStringAsFixed(1)} dp '
+                'from the outline',
+              );
+            }
+          }
+          expect(tester.takeException(), isNull);
+        }
+        expect(faults, isEmpty, reason: faults.join('\n'));
+      });
     }
 
     for (final width in [360.0, 384.0, 411.0]) {
