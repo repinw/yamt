@@ -15,7 +15,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 /// F, KH and E, and at the right the stock text or else the size.
 ///
 /// Everything shows whole: a long name wraps beside the kcal; with large text
-/// the kcal move below it.
+/// the kcal stand below it.
 class ProductSearchRowValues extends StatelessWidget {
   /// Creates the values of [row].
   const new({required this.row, super.key});
@@ -39,14 +39,10 @@ class ProductSearchRowValues extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (isLargeText)
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: AppSpacing.xs,
-            children: [name, kcal],
-          )
-        else
+        if (isLargeText) ...[
+          name,
+          kcal,
+        ] else
           Row(
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,

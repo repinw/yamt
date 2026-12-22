@@ -343,7 +343,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get productSearchHubRecentlySelectedEmptyState =>
-      'No recently selected products yet.';
+      'Your latest foods will show up here.';
 
   @override
   String get productSearchHintEat => 'What did you eat?';

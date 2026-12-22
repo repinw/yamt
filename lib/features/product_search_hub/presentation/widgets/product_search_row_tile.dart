@@ -120,8 +120,8 @@ class _PlusButton extends StatelessWidget {
       key: ProductSearchRowTile.plusKey(row.id),
       onPressed: onPressed,
       style: IconButton.styleFrom(
-        backgroundColor: colors.track,
-        foregroundColor: colors.ink,
+        backgroundColor: isCollected ? colors.accent : colors.track,
+        foregroundColor: isCollected ? colors.onAccent : colors.ink,
         fixedSize: const Size.square(AppProductSearch.plusSize),
         shape: const CircleBorder(),
         tapTargetSize: MaterialTapTargetSize.padded,

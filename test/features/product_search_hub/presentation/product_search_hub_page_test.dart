@@ -298,7 +298,7 @@ _MockFirebaseAuth _signedInAuth() {
 }
 
 void main() {
-  testWidgets('renders search page with actions and recent products', (
+  testWidgets('an empty start shows the quiet line without a heading', (
     tester,
   ) async {
     await _pumpHarness(tester);
@@ -317,7 +317,7 @@ void main() {
       find.byKey(const Key('product_search_hub_search_create_own_action')),
       findsOneWidget,
     );
-    expect(find.text('Recent'), findsOneWidget);
+    expect(find.text('Recent'), findsNothing);
     expect(
       find.byKey(const Key('product_search_hub_recently_selected_empty_state')),
       findsOneWidget,

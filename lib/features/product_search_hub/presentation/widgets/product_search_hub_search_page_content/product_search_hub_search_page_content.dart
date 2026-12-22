@@ -201,6 +201,7 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
                         rowBuilder: (row) => _row(row, collection),
                       )
                     : ProductSearchHubRecentlySelectedTab(
+                        isCollecting: !collection.isEmpty,
                         rowBuilder: (row) => _row(row, collection),
                       ),
               ),

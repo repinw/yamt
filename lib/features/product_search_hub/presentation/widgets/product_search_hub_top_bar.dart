@@ -54,7 +54,8 @@ class ProductSearchHubTopBar extends StatelessWidget {
   /// Opens the barcode scan.
   final VoidCallback onScanPressed;
 
-  /// Whether foods are collected, so the scan button drops its word (K11).
+  /// Whether foods are collected, so the scan button drops its word (K11)
+  /// and its accent colour, which the save button then has alone (K46).
   final bool isCollecting;
 
   @override
@@ -113,6 +114,7 @@ class ProductSearchHubTopBar extends StatelessWidget {
         ValueListenableBuilder(
           valueListenable: controller,
           builder: (context, value, _) => _ScanButton(
+            isCollecting: isCollecting,
             showsText:
                 !isCollecting &&
                 value.text.isEmpty &&
@@ -127,10 +129,16 @@ class ProductSearchHubTopBar extends StatelessWidget {
 }
 
 /// The scan button: barcode and "Scannen" at the start, the barcode alone
-/// while the cook types or collects.
+/// while the cook types or collects. While foods are collected it takes the
+/// surface of the search field.
 class _ScanButton extends StatelessWidget {
-  const new({required this.showsText, required this.onPressed});
+  const new({
+    required this.isCollecting,
+    required this.showsText,
+    required this.onPressed,
+  });
 
+  final bool isCollecting;
   final bool showsText;
   final VoidCallback onPressed;
 
@@ -142,10 +150,10 @@ class _ScanButton extends StatelessWidget {
     return FilledButton(
       key: const Key('product_search_hub_search_barcode_action'),
       style: FilledButton.styleFrom(
-        backgroundColor: colors.accent,
-        foregroundColor: colors.onAccent,
+        backgroundColor: isCollecting ? colors.tile : colors.accent,
+        foregroundColor: isCollecting ? colors.ink : colors.onAccent,
         minimumSize: const Size.square(AppSizes.compactSearchControlHeight),
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.lg),
         ),

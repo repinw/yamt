@@ -677,7 +677,7 @@ abstract class AppLocalizations {
   /// No description provided for @productSearchHubRecentlySelectedEmptyState.
   ///
   /// In en, this message translates to:
-  /// **'No recently selected products yet.'**
+  /// **'Your latest foods will show up here.'**
   String get productSearchHubRecentlySelectedEmptyState;
 
   /// Hint in the empty search field when the cook searches in the diary (Essen).

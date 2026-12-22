@@ -13,10 +13,14 @@ import 'package:yamt/features/product_search_hub/presentation/widgets/'
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// "Zuletzt": the recently picked foods, shown while the search field is
-/// empty (K12).
+/// empty (K12). Without any, one quiet line stands there without the heading,
+/// and nothing while foods are collected (K48).
 class ProductSearchHubRecentlySelectedTab extends ConsumerWidget {
   /// Creates the list.
-  const new({required this.rowBuilder, super.key});
+  const new({required this.isCollecting, required this.rowBuilder, super.key});
+
+  /// Whether foods are collected.
+  final bool isCollecting;
 
   /// Builds the row of a food.
   final Widget Function(ProductSearchRow row) rowBuilder;
@@ -24,35 +28,55 @@ class ProductSearchHubRecentlySelectedTab extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
+    return ref
+        .watch(productSearchHubRecentRowsProvider)
+        .when(
+          loading: () => _ProductSearchHubRecentlySelectedSection(
+            child: _ProductSearchHubRecentlySelectedLoading(
+              label: l10n.productSearchHubRecentlySelectedLoading,
+            ),
+          ),
+          error: (error, stackTrace) =>
+              _ProductSearchHubRecentlySelectedSection(
+                child: _ProductSearchHubRecentlySelectedError(
+                  message: l10n.productSearchHubRecentlySelectedLoadFailed,
+                  retryLabel: l10n.productSearchHubRecentlySelectedRetryAction,
+                  onRetry: () =>
+                      ref.invalidate(productSearchHubRecentItemsProvider),
+                ),
+              ),
+          data: (rows) {
+            if (rows.isNotEmpty) {
+              return _ProductSearchHubRecentlySelectedSection(
+                child: _ProductSearchHubRecentlySelectedList(
+                  rows: rows,
+                  rowBuilder: rowBuilder,
+                ),
+              );
+            }
+            if (isCollecting) return const SizedBox.shrink();
+            return _ProductSearchHubRecentlySelectedEmpty(
+              message: l10n.productSearchHubRecentlySelectedEmptyState,
+            );
+          },
+        );
+  }
+}
+
+/// The heading "Zuletzt" over [child].
+class _ProductSearchHubRecentlySelectedSection extends StatelessWidget {
+  const new({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
     return Column(
       children: [
-        ProductSearchSectionHeading(title: l10n.productSearchRecent),
-        Expanded(
-          child: ref
-              .watch(productSearchHubRecentRowsProvider)
-              .when(
-                loading: () => _ProductSearchHubRecentlySelectedLoading(
-                  label: l10n.productSearchHubRecentlySelectedLoading,
-                ),
-                error: (error, stackTrace) =>
-                    _ProductSearchHubRecentlySelectedError(
-                      message: l10n.productSearchHubRecentlySelectedLoadFailed,
-                      retryLabel:
-                          l10n.productSearchHubRecentlySelectedRetryAction,
-                      onRetry: () =>
-                          ref.invalidate(productSearchHubRecentItemsProvider),
-                    ),
-                data: (rows) => rows.isEmpty
-                    ? _ProductSearchHubRecentlySelectedEmpty(
-                        message:
-                            l10n.productSearchHubRecentlySelectedEmptyState,
-                      )
-                    : _ProductSearchHubRecentlySelectedList(
-                        rows: rows,
-                        rowBuilder: rowBuilder,
-                      ),
-              ),
+        ProductSearchSectionHeading(
+          title: AppLocalizations.of(context)!.productSearchRecent,
         ),
+        Expanded(child: child),
       ],
     );
   }
@@ -124,7 +148,8 @@ class _ProductSearchHubRecentlySelectedEmpty extends StatelessWidget {
         message,
         key: const Key('product_search_hub_recently_selected_empty_state'),
         textAlign: TextAlign.center,
-        style: Theme.of(context).textTheme.bodyLarge,
+        style: Theme.of(context).textTheme.bodyMedium
+            ?.copyWith(color: FoodLabelColors.of(context).muted),
       ),
     );
   }
