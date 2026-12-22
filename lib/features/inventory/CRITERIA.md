@@ -1599,3 +1599,291 @@ Given: I type "Joghurt" in the name field of a new product, or in a search
 of the Vorrat.
 Then: nothing is sent to the server while I type; the name is sent at the
 earliest once the item is saved.
+
+## Plain foods (Grundlebensmittel, issue #967)
+
+Typing "Apfel" or "Reis" in the search finds a plain food without a brand.
+This section says what the app keeps of such a food once I eat it, put it
+into the Vorrat or use it in a recipe, and that it never reaches other
+users. How the search page shows it belongs to #940 (product_search_hub,
+section "Die neue Suche (#940)"). Getting plain foods and the recipe line
+"Egal, irgendeins" stand in product_search_hub, GF12 to GF16. GF17
+(receipt lines) follows GF11 here.
+
+Sources of this section (notes folder
+`side-session-notes/local_1944b9ec-9af2-4ff2-83a8-86f1f94a1ba3/`):
+
+- **User 2026-12-22 (#967)** = the table "Entscheidungen des Users" in the
+  comment on issue #967 "Allgemeine Lebensmittel in der Suche"
+  (`generic-foods-967/kommentar-967.md`). Only this table holds user
+  decisions.
+- **#967 plan, proposal** = the parts "So soll es funktionieren", "Nach dem
+  Tippen" and "Selbst entschieden" of the same comment: proposals of the
+  #967 session that the user did not decide one by one (proposal
+  2026-12-22, user may object).
+- **App plan 2026-12-22** = `generic-foods-967/plan-app.md`, the
+  coordinator's plan for the app part, with its "Nachtrag nach dem
+  Gegenlesen" (proposal 2026-12-22, user may object).
+- **Coordinator 2026-12-22** = the four points the coordinator agreed with
+  the #940 session on 2026-12-22: what a kept plain food keeps (its id, per
+  100 g or 100 ml, its portions with the mark "counted"), pieces in the
+  Vorrat, the name of the row, the icon. Proposal 2026-12-22, user may
+  object.
+- **#940, "<title>"** = a criterion of the section "Die neue Suche (#940)" in
+  product_search_hub/CRITERIA.md on branch feat/940-search-hub-ui, cited by
+  its title because its numbers may still change.
+- **Server data** = `generic_foods.json` of the search server (live since
+  2026-12-22). The values and portions in the examples are real.
+- **Proposal 2026-12-22 (criteria)** = a small point this criteria run
+  settled itself (user rule 2026-12-10): user may object.
+
+Words used below:
+- *plain food*: a food from the server's list of plain foods (#967), such
+  as "Apfel" or "Reis, roh". It has no brand, no barcode and no package.
+- *counted portion*: a portion the server marks as one that can be counted
+  in the Vorrat (whole pieces such as "1 Stück"). A plain food without one
+  (Reis, Mehl, Brot) is kept by weight or volume.
+
+Example foods (server data; values per 100 g, Milch per 100 ml):
+| Plain food    | kcal | F    | KH    | E     | Portions (counted ones marked *)                                          |
+| ------------- | ---- | ---- | ----- | ----- | ------------------------------------------------------------------------- |
+| Apfel         | 58   | 0,5  | 11,7  | 0,42  | "1 Stück, klein" 90 g*, "1 Stück, mittel" 125 g*, "1 Stück, groß" 165 g*  |
+| Banane        | 79   | 0,4  | 15,89 | 1,32  | "1 Stück" 120 g*                                                          |
+| Reis, roh     | 351  | 0,62 | 77,1  | 7,93  | "1 Portion" 55 g                                                          |
+| Reis, gekocht | 117  | 0,35 | 24,8  | 3,3   | "1 Portion" 160 g                                                         |
+| Milch         | 62   | 3,49 | 4,03  | 3,55  | "1 Glas, klein" 150 ml, "1 Glas" 200 ml                                   |
+| Mehl          | 348  | 0,93 | 71,77 | 10,46 | "1 EL" 9 g, "1 Tasse (200 ml)" 110 g                                      |
+Values in the tables below are exact; the app rounds only for display.
+
+### GF1 – Eaten into the diary, a plain food keeps its name, values and amount
+Source: User 2026-12-22 (#967: "bekommt allgemeines brot in der suche
+angezeigt statt produkte von irgendwelchen marken"); #967 plan, proposal
+("Bearbeiten", "Teilen": a plain food has no brand and no barcode);
+Coordinator 2026-12-22 (unit, name); #940, "The plus collects a food, and
+the search stays open" and "'Ins Tagebuch' saves everything collected at
+once" for how I get there.
+Given: I search in the way in Essen and enter a plain food, by the plus or
+on the page of that one food.
+Then the diary entry is:
+| Entered                    | Name            | Amount | kcal  | F     | KH     | E     |
+| -------------------------- | --------------- | ------ | ----- | ----- | ------ | ----- |
+| Apfel, 90 g                | "Apfel"         | 90 g   | 52,2  | 0,45  | 10,53  | 0,378 |
+| Apfel, "1 Stück, groß"     | "Apfel"         | 165 g  | 95,7  | 0,825 | 19,305 | 0,693 |
+| Reis, gekocht, 160 g       | "Reis, gekocht" | 160 g  | 187,2 | 0,56  | 39,68  | 5,28  |
+| Milch, 3,5 % Fett, 200 ml  | "Milch, 3,5 % Fett" | 200 ml | 124 | 6,98 | 8,06  | 7,1   |
+The entry and its details show no brand, no barcode and no package photo;
+they show the drawn icon of the hit (GF3).
+Must not: a brand line or "Ohne Marke"; a barcode; a package size; 100 g in
+place of the amount I chose; a drink counted in g.
+
+### GF2 – The kept food has the name its search row showed
+Source: Coordinator 2026-12-22 (point 3); #940, "A hit row shows kcal, F,
+KH, E and its size" (when the addition stands in the name).
+The name the row showed is the name in the diary, in the Vorrat and in
+"Zuletzt", wherever I put the food.
+| Search  | Plain foods in the answer                  | I pick   | Name kept           |
+| ------- | ------------------------------------------ | -------- | ------------------- |
+| "Apfel" | Apfel (addition "roh")                     | Apfel    | "Apfel"             |
+| "Brot"  | Brot ("Mischbrot"), Toastbrot              | Brot     | "Brot"              |
+| "Reis"  | Reis ("gekocht"), Reis ("roh")             | the raw  | "Reis, roh"         |
+| "Milch" | Milch ("3,5 % Fett"), Milch ("fettarm, 1,5 % Fett") | the first | "Milch, 3,5 % Fett" |
+Must not: "Apfel, roh" or "Brot, Mischbrot".
+
+### GF3 – The kept food shows the drawn icon of its hit
+Source: Coordinator 2026-12-22 (point 4: the name of the hit's icon is handed
+over when saving); #940, "A hit row shows kcal, F, KH, E and its size" (a
+plain food shows its drawn icon); core widgets G1 (a stored icon comes
+before the server), G8 (an icon stays with its item), G15 (a shopping list
+entry from a Vorrat item takes its icon along).
+Given: I put the plain food "Apfel" into the diary or the Vorrat, by any way
+of GF6; its search row showed the icon `apfel`.
+Then: the diary entry, the Vorrat item and its row in "Zuletzt" show
+`apfel` at once, without the letter first, also offline; from then on it is
+their stored icon (G8).
+And: the server is never asked for an icon for them, not when they are
+saved and not later.
+And: a shopping list entry made from the Vorrat item "Apfel" shows `apfel`
+at once (G15).
+And: when another product replaces it (GF9), the item gets that product's
+picture or icon as G15 says for "Produkt wechseln".
+Must not: a product photo in place of the icon; "Apfel" sent to the server.
+Phone only: how the drawn icon looks.
+
+### GF4 – "Zuletzt" offers a plain food again with its portions, also offline
+Source: Coordinator 2026-12-22 (point 1: id, per 100 g or 100 ml, and the
+portions with "counted" are kept, so the plus takes the same again without a
+connection); #967 plan, proposal ("Zuletzt": like any other food, and only
+once); #940, "How much the plus takes in the diary", "In the Vorrat the plus
+takes the whole pack or one piece" and "The plus asks for the amount of a
+food without pack or piece".
+Given: I ate Apfel 90 g, Milch 200 ml and Reis, roh 100 g from the search;
+then I close the app and open it again without a connection.
+| Way in | I tap the plus on this row of "Zuletzt" | Collected                                   |
+| ------ | --------------------------------------- | ------------------------------------------- |
+| Essen  | "Apfel"                                 | Apfel, 90 g                                 |
+| Vorrat | "Apfel"                                 | Apfel, 1 Stück, 125 g                       |
+| Essen  | "Milch, 3,5 % Fett"                     | Milch, 3,5 % Fett, 150 ml (its smallest portion, not the 200 ml I ate) |
+| Vorrat | "Reis, roh"                             | the question for the amount                 |
+On the page of that one food the plain food's portions are offered again by
+their names ("1 Stück, klein", "1 Stück, mittel", "1 Stück, groß"), as a
+product's own servings are today.
+| I ate "Apfel" from the search  | Rows "Apfel" in "Zuletzt" |
+| ------------------------------ | ------------------------- |
+| once                           | 1                         |
+| three times, on two days       | 1                         |
+Must not: 100 g taken because the portions were lost; the plus waiting for
+the server.
+
+### GF5 – In the Vorrat a plain food stays counted in pieces or by weight
+Source: User 2026-12-22 (#967: "Ja, nachfragen" for a plain food without a
+piece; "beides wechselbar" for loose foods); Coordinator 2026-12-22 (point
+2); #940, "Loose food: pieces and grams can be switched" and "'In den
+Vorrat' puts everything collected into the Vorrat"; proposal 2026-12-22
+(criteria) for eating from it later.
+| Put into the Vorrat                   | Vorrat shows, also after a restart | Then                | Diary entry                  | Vorrat afterwards |
+| ------------------------------------- | ---------------------------------- | ------------------- | ---------------------------- | ----------------- |
+| Apfel, 6 Stück of 125 g               | "Apfel", 6 Stück                   | I eat 1 Stück       | "Apfel", 125 g, 72,5 kcal    | 5 Stück           |
+| Apfel, 750 g (switched to "Gramm")    | "Apfel", 750 g                     | I eat 150 g         | "Apfel", 150 g, 87 kcal      | 600 g             |
+| Banane, 1 Stück                       | "Banane", 1 Stück                  | I eat 1 Stück       | "Banane", 120 g, 94,8 kcal   | nothing left      |
+| Mehl, 1000 g (after the question)     | "Mehl", 1000 g                     | a recipe takes 250 g | –                           | 750 g             |
+| Milch, 3,5 % Fett, 1000 ml (after the question) | "Milch, 3,5 % Fett", 1000 ml | I eat 200 ml | "Milch, 3,5 % Fett", 200 ml, 124 kcal | 800 ml |
+Eaten from the Vorrat, the entry has the name, values and drawn icon of the
+plain food, and no brand, barcode or photo (as GF1).
+Must not: 6 Stück turning into 750 g or "6 g" after a restart.
+
+### GF6 – Nothing of a plain food reaches other users
+Source: #967 plan, proposal ("Teilen": a plain food is never copied into the
+shared catalog; this differs from the rule of 2026-11-02 under which a search
+hit goes into the catalog); K52 for the list of places where I get a food;
+rule 1 of 2026-11-02 (an AI estimate shares nothing) for the same treatment;
+proposal 2026-12-22 (criteria) for the household.
+Given: I get the plain food "Apfel" (or "Reis, roh") in each place below and
+finish that place's step.
+Then, in every row: no product is written to the shared catalog, no barcode
+candidate is recorded, the amount I took is not offered to other users as a
+serving (my own "Zuletzt" still has it, GF4), and no question for a barcode
+comes.
+| Where I get the plain food                                                                  |
+| ------------------------------------------------------------------------------------------- |
+| the diary search, collected with the plus, "Ins Tagebuch"                                   |
+| the diary search, the page of that one food, eaten at once                                  |
+| the diary search, the page of that one food, planned ("Planen"), the plan later accepted    |
+| the Vorrat, "Lebensmittel hinzufügen", collected with the plus, "In den Vorrat"             |
+| the Vorrat, "Lebensmittel hinzufügen", the page of that one food                            |
+| "Kombinieren", the meal eaten at once (the food goes into the Vorrat and is used up in the same step) |
+| the eat page of a meal, filling an open row                                                 |
+| the Kochmodus, a recipe line, picked in the search                                          |
+| the Kochmodus, a recipe line, "Egal, irgendeins" (into the Vorrat and used up by the cooking) |
+| "Produkt wechseln" on a Vorrat item, then "Produkt suchen oder Barcode scannen", the plain food picked |
+| "Beleg prüfen", "Bon-Zeile suchen" for a line, the receipt saved                            |
+| picked again from "Zuletzt"                                                                 |
+| eaten later from the Vorrat                                                                 |
+A member of my household sees the item in our Vorrat as "Apfel" with its
+drawn icon and portions; nobody outside the household gets anything.
+Must not: a plain food in another user's search as a catalog product; a
+barcode record pointing at it; the dialog "Barcode – scannen oder „Hat
+keinen“" after picking it.
+Not decided: the learned assignment of a receipt line to a plain food (for
+example "REIS 1KG" at REWE) is stored where all users read it, as for any
+private product. That follows the open question of scanner B14.
+Phone only: what a second account sees (a test checks the catalog and the
+barcode records).
+
+### GF7 – Nothing calls a plain food an estimate
+Source: #967 plan (the values come from the Bundeslebensmittelschlüssel, not
+from the AI); User 2026-12-22 (#967: the AI estimates only what is not in
+the list); proposal 2026-12-22 (criteria) for the list of places.
+Given: the plain food "Reis, roh" in the diary or the Vorrat, got by any way
+of GF6.
+| Place                                     | For a plain food                                               |
+| ----------------------------------------- | -------------------------------------------------------------- |
+| the eat page header                       | no "KI-Schätzung", no choice "mager", "normal", "reichhaltig"  |
+| the actions of the eat page               | no "Neu analysieren"                                           |
+| the diary entry                           | no "≈ Nährwerte geschätzt"                                     |
+| the data export                           | "Reis, roh", not "Reis, roh · Nährwerte geschätzt"             |
+| the Kochmodus card of its recipe line     | no "Werte geschätzt" (product_search_hub GF16)                 |
+An AI estimate keeps all of these as today.
+
+### GF8 – Editing a plain food
+Source: #967 plan, proposal ("Bearbeiten: ergibt einen eigenen, privaten
+Artikel, wie heute bei allem ohne Barcode. Der allgemeine Eintrag bleibt für
+alle gleich."); K52 (without a barcode it stays private); proposal
+2026-12-22 (criteria) for the amount and for what it keeps.
+Given: the plain food "Apfel" lies in my Vorrat, 6 Stück of 125 g.
+| I edit                       | Afterwards                                                               |
+| ---------------------------- | ------------------------------------------------------------------------ |
+| only the amount, to 4 Stück  | still the plain food "Apfel", 4 Stück                                    |
+| the name, to "Boskop"        | my own food "Boskop", private, with the values, portions and icon it had |
+| the kcal, to 52              | my own food "Apfel", private, 52 kcal per 100 g                          |
+In every row nothing is shared (GF6), and a new search for "Apfel" still
+shows the plain food with 58 kcal.
+A diary entry of a plain food whose amount I change keeps its name and its
+values per 100 g: Apfel 90 g changed to 180 g shows 104,4 kcal.
+Not covered: a barcode I add later by editing (as in K52).
+
+### GF9 – Another product replaces a plain food in the Vorrat
+Source: K15 and rules 6/7 of 2026-11-02 ("Produkt wechseln"); proposal
+2026-12-22 (criteria).
+Given: the plain food "Reis, roh", 1000 g, lies in my Vorrat.
+When: I tap "Produkt wechseln" and pick the product "Langkornreis", brand
+"Ja!", 349 kcal per 100 g.
+Then: the item is that product, with its name, brand, values and photo, and
+it is shared as any product picked there is; it is no longer a plain food
+and no longer shows the drawn icon of Reis. The amount stays 1000 g, as for
+any swap today.
+And: swapping it back to a plain food ("Produkt suchen oder Barcode
+scannen", GF6) makes it the
+plain food again, private.
+
+### GF10 – A food keeps the values it was saved with
+Source: #967 plan, proposal ("Fehler im Eintrag: in der Liste auf dem Server
+ändern. Schon gegessene Einträge behalten ihre Werte."); Coordinator
+2026-12-22 (point 1) and proposal 2026-12-22 (criteria) for the Vorrat item.
+The #967 plan also says "Der Artikel merkt sich nur die Kennung"; the
+Vorrat half of this criterion follows point 1 instead.
+Given: I ate Apfel 90 g (52,2 kcal) and put Apfel, 6 Stück, into the Vorrat;
+later the server list changes Apfel to 60 kcal per 100 g.
+Then: the diary entry keeps 52,2 kcal and the Vorrat item keeps 58 kcal per
+100 g. A new pick of "Apfel" in the search takes 60 kcal.
+
+### GF11 – Foods saved before stay as they are
+Source: #967 plan (no app version asked for plain foods before); proposal
+2026-12-22 (criteria).
+| Saved before this version                              | After the update                                             |
+| ------------------------------------------------------ | ------------------------------------------------------------ |
+| a search hit "Apfel", brand "Vergro", in the Vorrat     | unchanged: brand, values, photo and sharing as before        |
+| a search hit "Apfel" without a brand, in the diary      | unchanged; it does not become the plain food "Apfel"         |
+| an AI estimate "Teller Nudeln" in the Vorrat            | still a KI food: "KI-Schätzung" and "Neu analysieren" as today |
+| "Zuletzt" with those foods                              | the same rows as before, beside new plain foods              |
+Must not: an old food turns into a plain food because of its name.
+
+### GF17 – A plain food picked for a receipt line gets the receipt's amount and stays a plain food
+Source: Coordinator 2026-12-22 (c) = the coordinator's message of
+2026-12-22: a plain food on a receipt line gets its amount as any product
+without a package size does there today, and keeps what GF3 to GF5 and GF7
+say, also through a closed and reopened draft (proposal, user may object);
+scanner E1, E5 (every change in the review step is kept in the draft); User
+2026-12-22 (#967: "Ja, nachfragen") for the open row.
+Given: on "Beleg prüfen" I tap "Bon-Zeile suchen" for a line and pick a
+plain food; then I save the receipt.
+How the amount is filled today for a product without a package size, and so
+for a plain food:
+| Receipt line                                    | What the line says          | The Vorrat holds after the save         |
+| ----------------------------------------------- | --------------------------- | --------------------------------------- |
+| "REIS 1KG", 1 ×, Reis, roh picked                | a pack weight, 1 kg         | "Reis, roh", 1000 g                     |
+| "BANANEN LOSE", 0,754 kg, Banane picked          | a weight sold by the kg     | "Banane", 754 g                         |
+| "BANANEN", 3 ×, no weight, Banane picked         | a count                     | "Banane", 3 Stück of 120 g (GF5); the line shows no hint "Noch offen: Packungsgröße", because the weight of one piece is known |
+| "2 × REIS 1KG", Reis, roh picked                 | a count and a pack weight   | "Reis, roh", 2 × 1 kg, 2000 g together, as today |
+| "REIS", 1 ×, no weight, Reis, roh picked         | neither                     | as for any product today: the line shows the quiet hint "Noch offen: Packungsgröße"; saving works without an answer, and the Vorrat holds 1 without a weight |
+In every row the item is the plain food: its name, values, portions, icon
+and counting as in GF2 to GF5, nothing shared (GF6), and nothing calls it an
+estimate (GF7): not "KI-Schätzung" on its eat page, not a KI food on the
+receipt line.
+When: I close the receipt before saving and open the draft again
+("Fortsetzen"), then save.
+Then: the line still has the plain food, and the Vorrat item is the same as
+above.
+Source of the last row: proposal 2026-12-22 (coordinator), user may object;
+"Ja, nachfragen" was the user's answer for the plus in the Vorrat search,
+and the receipt line already names what is missing.
+Must not: a new question for the amount in the review step.
