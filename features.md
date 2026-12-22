@@ -753,11 +753,14 @@ and feature description docs. This is product-facing; architecture rules stay in
   list sorts by last eaten, newest first. It also holds "Verbrauchte
   ausblenden" and "Nach Beleg". Changes apply at once and survive a restart.
 - Add items from receipts, barcode search, manual search, or AI suggestion.
-- Inventory item edit, consumption, discard, and delete flows.
+- Inventory item edit, consumption, sort-out, and delete flows.
 - Tapping an item row opens the item hub: the food label eat page plus an
   "Item" card with add to shopping list, edit, and replace product. A trash
   icon beside the main button ("Aussortieren", as on the diary entry page)
-  removes the item: thrown away, eaten elsewhere, or deleted, with undo.
+  asks for the amount only, no reason. A part goes at once and the item
+  keeps the rest; everything, or an item with nothing left, asks once with
+  the confirm dialog and then removes the item, with undo. The app writes no
+  waste record of it.
   The rarer eat actions sit at the top of that card instead of on the page:
   "Nicht essbaren Anteil abziehen" (foods in g or ml) opens the inedible
   field on the page, which stays there while it is open or holds a value,
@@ -818,7 +821,7 @@ and feature description docs. This is product-facing; architecture rules stay in
 - Receipt grouping ("Nach Beleg" in the Sortieren sheet).
 - Household inventory activity timeline for stock changes. A row shows the
   picture the food had at the time, framed like a Vorrat row, with the action
-  (added, eaten, thrown away, ...) as a small round badge at its lower right;
+  (added, eaten, sorted out, ...) as a small round badge at its lower right;
   a food without a picture keeps the action icon alone. The row's sentence
   names the action for screen readers.
 - Add-to-shopping-list and buy-again actions.
@@ -833,8 +836,10 @@ and feature description docs. This is product-facing; architecture rules stay in
   ignorieren"; ignored ones greyed and struck through, "Ignoriert – zählt
   nicht mit", with "Zutat ergänzen" and "Nicht mehr ignorieren") and a
   "Mahlzeit" card with edit, save as recipe, "Gewicht ändern", unbundle and
-  throw away. A meal with missing ingredients can be logged once they are
-  filled or ignored; ignored rows stay on the meal and count for nothing.
+  "Wegwerfen". "Wegwerfen" asks for the number of portions only, no reason; a
+  part goes at once, all portions ask once with the confirm dialog and then
+  remove the meal, without undo. A meal with missing ingredients can be
+  logged once they are filled or ignored; ignored rows stay on the meal and count for nothing.
 - Each ingredient has an x ("Zuordnung entfernen") while no portion is gone:
   it takes the food out of the meal again, the reverse of filling its row.
   Its row is open again (the recipe row it filled, its share of the row
@@ -1977,8 +1982,9 @@ and feature description docs. This is product-facing; architecture rules stay in
 
 - Household page from settings.
 - Household data (inventory, shopping list, prepared meals, recipes, kitchen
-  utensils, discard and activity events, and their images) belongs to the
-  household, not to one person. Every user always has an own household.
+  utensils, activity events, older waste records, and their images) belongs
+  to the household, not to one person. The app writes no new waste records.
+  Every user always has an own household.
 - Exactly one admin per household. The admin invites and removes members and
   hands the lead to another member ("Make admin"). The members list shows the
   admin badge and marks the current user.

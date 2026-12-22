@@ -1,11 +1,12 @@
 # Inventory Feature
 
 Inventory owns food stock, prepared meals, global food matching, receipt aliases,
-discard events, and inventory-backed calorie handoff context.
+and inventory-backed calorie handoff context.
 
 ## Owns
 
-- Inventory item domain models, amount parsing, consumption, discard events.
+- Inventory item domain models, amount parsing, consumption. The app writes no
+  discard (waste) records any more (#1041); stored ones stay untouched.
 - The AI food estimate (`domain/food_estimate.dart`). An item made from an
   estimate keeps it in its product snapshot (`SavedFoodEstimate`: the
   estimate, the chosen level, the description, the photo addresses). A swap
@@ -375,7 +376,7 @@ already documented as a reusable presentation surface.
 - `PreparedMealCover` and the receipt review sheets listed above.
 - `presentation/widgets/eat_sheet/`: `InventoryItemEatSheetBody` (the eat
   page for one item, with header overrides, a custom second action, an
-  optional trash button ("Aussortieren"), and a selection callback),
+  optional trash button ("Aussortieren": the amount only, no reason), and a selection callback),
   `EatPageScaffold` (the day and meal control is optional; `onPlan` plans at once for that day and meal, `onPlanDays` adds an arrow that opens the days sheet, `planHidden` keeps the hidden plan button's place so the top row keeps its height), `EatPageHeader`, `EatLabelTable` (the diary's meal page uses it too; `EatLabelColumns`, eat_label_columns.dart, same folder, measures its columns, so numbers with their units and words stay whole at large text, labels move above the values when they no longer fit beside them, and the table keeps its arrangement while the amount changes),
   `EatAmountRuler` with `EatRulerMark`, `EatSheetTextField`, `EatWhenMenu`
   with `showEatPlanDayPicker` (a date picker from today on; the diary's plan
@@ -459,6 +460,17 @@ already documented as a reusable presentation surface.
   (`InventoryPlanDemand.runReservedByItemId`, capped at the stock the plans
   leave) and appear in the Verplant filter. They change nothing that is
   missing: no shopping suggestion, no reminder.
+
+## Kept drafts
+
+The two reason sheets stay in the code for later (#1041). Nothing reaches
+them from `main.dart`: `presentation/widgets/inventory_item_remove_dialog.dart`,
+`presentation/widgets/inventory_discard_reason_dialog.dart`,
+`presentation/widgets/inventory_action_picker_sheet.dart`,
+`presentation/widgets/inventory_discard_reason_l10n.dart`, and
+`domain/inventory_discard_reason.dart`. The dead-code check lists them on
+purpose. If the idea is dropped, delete them together with their tests and
+strings.
 
 ## Providers
 
