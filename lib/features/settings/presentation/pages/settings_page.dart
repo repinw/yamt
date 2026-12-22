@@ -102,6 +102,15 @@ class SettingsPage extends ConsumerWidget {
                               ),
                             ),
                             const SettingsHomeWidgetTile(),
+                            SettingsTile(
+                              key: SettingsPageKeys.sourcesTile,
+                              icon: Icons.menu_book_rounded,
+                              title: l10n.settingsSourcesTitle,
+                              subtitle: l10n.settingsSourcesSubtitle,
+                              onTap: () => unawaited(
+                                context.push(AppRoutes.homeSettingsSources),
+                              ),
+                            ),
                             const _AboutTile(),
                           ],
                         ),

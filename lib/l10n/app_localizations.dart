@@ -7651,6 +7651,84 @@ abstract class AppLocalizations {
   /// **'App version and information'**
   String get settingsAboutSubtitle;
 
+  /// Title of the page Quellen in Settings. Also the label of the row Quellen directly above the row About the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Sources'**
+  String get settingsSourcesTitle;
+
+  /// Second line of the row Sources in Settings, below the title.
+  ///
+  /// In en, this message translates to:
+  /// **'Where our product data comes from'**
+  String get settingsSourcesSubtitle;
+
+  /// Sentence on the Sources page saying what the app uses Open Food Facts for. Names no app.
+  ///
+  /// In en, this message translates to:
+  /// **'Many product details and product photos come from Open Food Facts, a free database that anyone can contribute to.'**
+  String get settingsSourcesUse;
+
+  /// Required ODbL notice on the Sources page, shown below the sentence about Open Food Facts.
+  ///
+  /// In en, this message translates to:
+  /// **'Contains information from Open Food Facts, which is made available here under the Open Database License (ODbL).'**
+  String get settingsSourcesNotice;
+
+  /// Row title on the Sources page. Tapping it opens openfoodfacts.org in the browser. Proper name.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Food Facts'**
+  String get settingsSourcesOpenFoodFacts;
+
+  /// Label of the database licence row on the Sources page. Tapping it opens the ODbL page in the browser.
+  ///
+  /// In en, this message translates to:
+  /// **'Database license'**
+  String get settingsSourcesDatabase;
+
+  /// Licence name shown in the database row on the Sources page. Proper name.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Database License (ODbL) 1.0'**
+  String get settingsSourcesDatabaseLicense;
+
+  /// Label of the contents licence row on the Sources page. Tapping it opens the DbCL page in the browser.
+  ///
+  /// In en, this message translates to:
+  /// **'Contents license'**
+  String get settingsSourcesContents;
+
+  /// Licence name shown in the contents row on the Sources page. Proper name.
+  ///
+  /// In en, this message translates to:
+  /// **'Database Contents License (DbCL) 1.0'**
+  String get settingsSourcesContentsLicense;
+
+  /// Label of the photo licence row on the Sources page. Tapping it opens the CC BY-SA 3.0 page in the browser.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo license'**
+  String get settingsSourcesPhotos;
+
+  /// Licence name shown in the photo row on the Sources page. Proper name.
+  ///
+  /// In en, this message translates to:
+  /// **'Creative Commons Attribution-ShareAlike 3.0 (CC BY-SA 3.0)'**
+  String get settingsSourcesPhotosLicense;
+
+  /// Error message on the Sources page when a row's link cannot be opened. The page stays open.
+  ///
+  /// In en, this message translates to:
+  /// **'The link could not be opened.'**
+  String get settingsSourcesLinkFailed;
+
+  /// Screen reader label of the icon at the end of each row on the Sources page. It is not shown on screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens in the browser'**
+  String get settingsSourcesOpensInBrowser;
+
   /// No description provided for @settingsHomeWidgetVerboseModeTitle.
   ///
   /// In en, this message translates to:

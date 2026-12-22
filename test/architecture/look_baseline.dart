@@ -138,7 +138,7 @@ const lookBaseline = <String, Map<String, int>>{
     'lib/features/settings/presentation/widgets/settings_profile_card/settings_profile_card.dart':
         2,
     'lib/features/settings/presentation/widgets/settings_tiles/settings_tiles.dart':
-        3,
+        1,
     'lib/features/shoppinglist/presentation/widgets/shopping_add_hit_rows.dart':
         1,
     'lib/features/shoppinglist/presentation/widgets/shopping_list_cart_section.dart':

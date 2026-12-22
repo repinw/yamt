@@ -4600,6 +4600,50 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsAboutSubtitle => 'App version and information';
 
   @override
+  String get settingsSourcesTitle => 'Sources';
+
+  @override
+  String get settingsSourcesSubtitle => 'Where our product data comes from';
+
+  @override
+  String get settingsSourcesUse =>
+      'Many product details and product photos come from Open Food Facts, a free database that anyone can contribute to.';
+
+  @override
+  String get settingsSourcesNotice =>
+      'Contains information from Open Food Facts, which is made available here under the Open Database License (ODbL).';
+
+  @override
+  String get settingsSourcesOpenFoodFacts => 'Open Food Facts';
+
+  @override
+  String get settingsSourcesDatabase => 'Database license';
+
+  @override
+  String get settingsSourcesDatabaseLicense =>
+      'Open Database License (ODbL) 1.0';
+
+  @override
+  String get settingsSourcesContents => 'Contents license';
+
+  @override
+  String get settingsSourcesContentsLicense =>
+      'Database Contents License (DbCL) 1.0';
+
+  @override
+  String get settingsSourcesPhotos => 'Photo license';
+
+  @override
+  String get settingsSourcesPhotosLicense =>
+      'Creative Commons Attribution-ShareAlike 3.0 (CC BY-SA 3.0)';
+
+  @override
+  String get settingsSourcesLinkFailed => 'The link could not be opened.';
+
+  @override
+  String get settingsSourcesOpensInBrowser => 'Opens in the browser';
+
+  @override
   String get settingsHomeWidgetVerboseModeTitle =>
       'Detailed home screen widget';
 

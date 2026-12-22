@@ -177,6 +177,9 @@ abstract final class AppRoutes {
   /// Color editor of the design "Individuell", opened from the settings.
   static const homeSettingsCustomColors = '/home/settings/colors';
 
+  /// Sources of the product data and photos, opened from the settings.
+  static const homeSettingsSources = '/home/settings/sources';
+
   /// Household settings route.
   static const homeSettingsHousehold = '/home/settings/household';
 

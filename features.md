@@ -2052,6 +2052,9 @@ and feature description docs. This is product-facing; architecture rules stay in
   the user comes back to the app. Turning the switch on asks for the
   permission again.
 - Privacy placeholder.
+- "Quellen" row directly above "Über die App": a page that names where our
+  product data and photos come from (Open Food Facts) and the licences, with
+  four links that open in the browser.
 - About/app version tile.
 
 ## Recipes Support

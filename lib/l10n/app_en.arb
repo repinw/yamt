@@ -3026,6 +3026,58 @@
   },
   "settingsAboutTitle": "About",
   "settingsAboutSubtitle": "App version and information",
+  "settingsSourcesTitle": "Sources",
+  "@settingsSourcesTitle": {
+    "description": "Title of the page Quellen in Settings. Also the label of the row Quellen directly above the row About the app."
+  },
+  "settingsSourcesSubtitle": "Where our product data comes from",
+  "@settingsSourcesSubtitle": {
+    "description": "Second line of the row Sources in Settings, below the title."
+  },
+  "settingsSourcesUse": "Many product details and product photos come from Open Food Facts, a free database that anyone can contribute to.",
+  "@settingsSourcesUse": {
+    "description": "Sentence on the Sources page saying what the app uses Open Food Facts for. Names no app."
+  },
+  "settingsSourcesNotice": "Contains information from Open Food Facts, which is made available here under the Open Database License (ODbL).",
+  "@settingsSourcesNotice": {
+    "description": "Required ODbL notice on the Sources page, shown below the sentence about Open Food Facts."
+  },
+  "settingsSourcesOpenFoodFacts": "Open Food Facts",
+  "@settingsSourcesOpenFoodFacts": {
+    "description": "Row title on the Sources page. Tapping it opens openfoodfacts.org in the browser. Proper name."
+  },
+  "settingsSourcesDatabase": "Database license",
+  "@settingsSourcesDatabase": {
+    "description": "Label of the database licence row on the Sources page. Tapping it opens the ODbL page in the browser."
+  },
+  "settingsSourcesDatabaseLicense": "Open Database License (ODbL) 1.0",
+  "@settingsSourcesDatabaseLicense": {
+    "description": "Licence name shown in the database row on the Sources page. Proper name."
+  },
+  "settingsSourcesContents": "Contents license",
+  "@settingsSourcesContents": {
+    "description": "Label of the contents licence row on the Sources page. Tapping it opens the DbCL page in the browser."
+  },
+  "settingsSourcesContentsLicense": "Database Contents License (DbCL) 1.0",
+  "@settingsSourcesContentsLicense": {
+    "description": "Licence name shown in the contents row on the Sources page. Proper name."
+  },
+  "settingsSourcesPhotos": "Photo license",
+  "@settingsSourcesPhotos": {
+    "description": "Label of the photo licence row on the Sources page. Tapping it opens the CC BY-SA 3.0 page in the browser."
+  },
+  "settingsSourcesPhotosLicense": "Creative Commons Attribution-ShareAlike 3.0 (CC BY-SA 3.0)",
+  "@settingsSourcesPhotosLicense": {
+    "description": "Licence name shown in the photo row on the Sources page. Proper name."
+  },
+  "settingsSourcesLinkFailed": "The link could not be opened.",
+  "@settingsSourcesLinkFailed": {
+    "description": "Error message on the Sources page when a row's link cannot be opened. The page stays open."
+  },
+  "settingsSourcesOpensInBrowser": "Opens in the browser",
+  "@settingsSourcesOpensInBrowser": {
+    "description": "Screen reader label of the icon at the end of each row on the Sources page. It is not shown on screen."
+  },
   "settingsHomeWidgetVerboseModeTitle": "Detailed home screen widget",
   "settingsHomeWidgetVerboseModeSubtitle": "Show meals and macros, not just kcal left",
   "settingsPlanShortageReminderTitle": "Reminder for missing ingredients",
