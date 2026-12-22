@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/constants/app_product_search_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/features/product_search_hub/application/'
@@ -13,7 +14,8 @@ import 'package:yamt/l10n/app_localizations.dart';
 /// The name and values of a food row: kcal at the top right, below the name
 /// F, KH and E, and at the right the stock text or else the size.
 ///
-/// Everything shows whole: what does not fit beside another moves below it.
+/// Everything shows whole: a long name wraps beside the kcal; with large text
+/// the kcal move below it.
 class ProductSearchRowValues extends StatelessWidget {
   /// Creates the values of [row].
   const new({required this.row, super.key});
@@ -26,21 +28,34 @@ class ProductSearchRowValues extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final textTheme = Theme.of(context).textTheme;
     final colors = FoodLabelColors.of(context);
+    final isLargeText =
+        MediaQuery.textScalerOf(context).scale(1) >
+        AppProductSearch.largeTextScale;
+    final name = Text(
+      row.name ?? l10n.productSearchNoBrand,
+      style: textTheme.titleSmall?.copyWith(color: colors.ink),
+    );
+    final kcal = _Kcal(kcal: row.kcal);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: AppSpacing.xs,
-          children: [
-            Text(
-              row.name ?? l10n.productSearchNoBrand,
-              style: textTheme.titleSmall?.copyWith(color: colors.ink),
-            ),
-            _Kcal(kcal: row.kcal),
-          ],
-        ),
+        if (isLargeText)
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: AppSpacing.xs,
+            children: [name, kcal],
+          )
+        else
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Expanded(child: name),
+              const SizedBox(width: AppSpacing.xs),
+              kcal,
+            ],
+          ),
         const SizedBox(height: AppSpacing.tight),
         Wrap(
           alignment: WrapAlignment.spaceBetween,
@@ -115,7 +130,8 @@ class _Amounts extends StatelessWidget {
 
     final stock = row.stock;
     return Wrap(
-      spacing: AppSpacing.xs,
+      // Around the dot, about as wide as the space in a brand hit's text.
+      spacing: AppSpacing.tight,
       children: [
         if (stock != null)
           Text(
@@ -128,7 +144,11 @@ class _Amounts extends StatelessWidget {
           )
         else if (size != null)
           Text(size, style: muted),
-        if (row.per100Ml) Text(l10n.productSearchPer100ml, style: muted),
+        if (row.per100Ml) ...[
+          if (stock != null || size != null)
+            Text(l10n.productSearchPartsSeparator, style: muted),
+          Text(l10n.productSearchPer100ml, style: muted),
+        ],
       ],
     );
   }

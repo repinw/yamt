@@ -124,6 +124,11 @@ class TextVoiceSearchField extends StatelessWidget {
               )
             : null;
 
+        // Bare: typed text stays on one line and scrolls; only the hint wraps.
+        final maxLines = useBareSurface && value.text.isNotEmpty
+            ? 1
+            : _textVoiceSearchMaxLines;
+
         final field = TextField(
           key: fieldKey,
           controller: controller,
@@ -133,7 +138,7 @@ class TextVoiceSearchField extends StatelessWidget {
           autofocus: autofocus,
           enabled: enabled,
           minLines: 1,
-          maxLines: _textVoiceSearchMaxLines,
+          maxLines: maxLines,
           inputFormatters: _textVoiceSearchInputFormatters,
           onTap: onTap,
           onChanged: onChanged,
@@ -157,7 +162,7 @@ class TextVoiceSearchField extends StatelessWidget {
                   hintText: hintText,
                   // The hidden hint sizes the field: one line under typed
                   // text, so that text stands in the middle of the surface.
-                  hintMaxLines: hasText ? 1 : _textVoiceSearchMaxLines,
+                  hintMaxLines: maxLines,
                   clearButtonKey: clearButtonKey,
                   clearTooltip: clearTooltip,
                   onClearPressed: enabled ? onClearPressed : null,

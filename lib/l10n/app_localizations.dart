@@ -746,6 +746,12 @@ abstract class AppLocalizations {
   /// **'{size} · per 100 ml'**
   String productSearchSizePer100ml(String size);
 
+  /// Dot between the stock or package size of a drink and its basis per 100 ml on a food row.
+  ///
+  /// In en, this message translates to:
+  /// **'·'**
+  String get productSearchPartsSeparator;
+
   /// Heading above the brand hits of a typed product search, shown only when a brand hit stands below it.
   ///
   /// In en, this message translates to:

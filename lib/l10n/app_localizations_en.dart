@@ -385,6 +385,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get productSearchPartsSeparator => '·';
+
+  @override
   String get productSearchBrandHeading => 'Specific brand';
 
   @override

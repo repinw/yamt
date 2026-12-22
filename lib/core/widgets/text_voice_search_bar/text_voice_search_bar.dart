@@ -102,8 +102,8 @@ class TextVoiceSearchBar extends StatefulWidget {
   final bool useCompactSurface;
 
   /// Whether the caller draws the surface around the field: no border, fill
-  /// or search icon, the hint wraps, and while there is text only the clear
-  /// button shows, without a progress indicator.
+  /// or search icon, the hint wraps, typed text stays on one line, and while
+  /// there is text only the clear button shows, without a progress indicator.
   final bool useBareSurface;
 
   @override

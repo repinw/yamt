@@ -1413,4 +1413,28 @@ stay named by the row ("Vergro dazunehmen", "Vergro ist dabei") (S29).
 The plus label names the food as its row shows it ("Bauernbrot dazunehmen",
 "Vergro dazunehmen").
 
+### K41 (Look) – A long name wraps, the kcal stay at the top right
+Source: Session 2026-12-22, pictures of the built page, user may object.
+At text size 1.0, a row with a long name, such as "Zarte Haferflocken
+Kleinblatt Bio", wraps the name to a second line. Its kcal stay at the top
+right, on the first line of the name, aligned with the kcal of the other rows.
+At large text (2.0) the kcal may stand below the name, as in mock C-Gross
+(K38).
+
+### K42 (Look) – A drink says size or stock, a dot, "je 100 ml"
+Source: Session 2026-12-22, pictures of the built page, user may object.
+In "Zuletzt" and as own pack, a drink's second line reads at the right like a
+brand hit's (K17):
+| The drink                  | Reads                   |
+| -------------------------- | ----------------------- |
+| not in stock, size "1.5 l" | "1,5 l · je 100 ml"     |
+| 600 ml in the Vorrat       | "600 ml da · je 100 ml" |
+The stock part keeps the accent colour (K16); the dot and "je 100 ml" do not.
+
+### K43 (Look) – Typed search text stays on one line
+Source: Session 2026-12-22, pictures of the built page, user may object.
+At text size 2.0, the text I type into the search field stays on one line and
+scrolls inside the field; a word such as "Haferflocken" never breaks in two.
+The hint in the empty field may still wrap to two lines.
+
 Not covered: the favourites of #754 do not belong to #940 (S16).
