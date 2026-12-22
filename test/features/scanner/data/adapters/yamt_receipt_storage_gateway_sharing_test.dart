@@ -5,6 +5,7 @@ import 'package:yamt/features/inventory/data/'
     'global_barcode_candidate_repository.dart';
 import 'package:yamt/features/inventory/data/global_food_item_repository.dart';
 import 'package:yamt/features/inventory/data/global_food_receipt_alias_repository.dart';
+import 'package:yamt/features/inventory/domain/generic_food.dart';
 import 'package:yamt/features/inventory/domain/global_barcode_candidate.dart';
 import 'package:yamt/features/inventory/domain/global_food_item.dart';
 import 'package:yamt/features/inventory/domain/global_food_receipt_alias.dart';
@@ -45,8 +46,13 @@ class _Inventory with InventoryItemWholeListWrites {
 }
 
 class _Aliases implements GlobalFoodReceiptAliasRepository {
+  final List<GlobalFoodReceiptAlias> appended = [];
+
   @override
-  Future<bool> appendAll(List<GlobalFoodReceiptAlias> aliases) async => true;
+  Future<bool> appendAll(List<GlobalFoodReceiptAlias> aliases) async {
+    appended.addAll(aliases);
+    return true;
+  }
 
   @override
   Future<List<GlobalFoodReceiptAlias>> searchCandidates({
@@ -100,6 +106,7 @@ void main() {
   late _Inventory inventory;
   late _Catalog catalog;
   late _Barcodes barcodes;
+  late _Aliases aliases;
   late InMemoryDraftStore drafts;
   late YamtReceiptStorageGateway gateway;
 
@@ -107,6 +114,7 @@ void main() {
     inventory = _Inventory();
     catalog = _Catalog();
     barcodes = _Barcodes();
+    aliases = _Aliases();
     drafts = InMemoryDraftStore()
       ..seed(
         ReceiptDraft(
@@ -121,7 +129,7 @@ void main() {
         globalFoods: catalog,
         barcodeCandidates: barcodes,
       ),
-      globalFoodReceiptAliasRepository: _Aliases(),
+      globalFoodReceiptAliasRepository: aliases,
       draftRepository: drafts,
       now: () => DateTime(2026, 12, 17, 9),
     );
@@ -158,6 +166,32 @@ void main() {
     source: CandidateSource.created,
     requiresPersistence: true,
   );
+
+  test('a plain food line writes no alias', () async {
+    const plain = ProductCandidate(
+      id: 'p_reis',
+      name: 'Reis, roh',
+      source: CandidateSource.plainFood,
+      iconName: 'reis',
+      genericFood: SavedGenericFood(
+        id: 'reis_roh',
+        unit: InventoryAmountUnit.gram,
+        portions: [],
+      ),
+    );
+
+    await save(receiptWith(plain));
+    expect(inventory.items, hasLength(1), reason: 'the line is saved');
+    expect(aliases.appended, isEmpty);
+    expect(catalog.appended, isEmpty);
+    expect(barcodes.recorded, isEmpty);
+  });
+
+  test('control: a typed product line writes its alias', () async {
+    await save(receiptWith(typed));
+
+    expect(aliases.appended, isNotEmpty);
+  });
 
   test(
     'a pre-filled line that the cook did not touch shares nothing',

@@ -58,6 +58,17 @@ class GenericFoodPortion {
   int get hashCode => Object.hash(id, name, amount, counted);
 }
 
+/// The portion that a count of pieces of a plain food takes ("2 Eier"): the
+/// medium counted one, else the smallest counted one, of [portions], smallest
+/// first. Null without a counted portion.
+GenericFoodPortion? genericFoodCountedPiece(
+  Iterable<GenericFoodPortion> portions,
+) {
+  final counted = portions.where((portion) => portion.counted);
+  return counted.firstWhereOrNull((portion) => portion.id == 'medium') ??
+      counted.firstOrNull;
+}
+
 /// A plain food without a brand from the search server's list (#967).
 @immutable
 @JsonSerializable(createToJson: false)
