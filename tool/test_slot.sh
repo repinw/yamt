@@ -13,6 +13,12 @@
 # Slot 3 is only for `flutter test` runs (the analyzer needs too much memory),
 # and only while slots 1 and 2 are busy and at least 10 GB of memory and 8 GB
 # of swap are free.
+#
+# A command that does nothing for five minutes is ended with all its
+# processes, and the script exits with 124: a hung test would block the slot
+# for every session. Nothing means that no process starts or ends and all of
+# them together use less than five seconds of CPU time (a hung test run still
+# uses about two). Waiting for a slot does not count.
 set -uo pipefail
 
 if (($# == 0)); then
@@ -26,6 +32,10 @@ third_slot="$lock_dir/yamt-flutter-test-3.lock"
 min_available_kb=$((10 * 1024 * 1024))
 min_swap_free_kb=$((8 * 1024 * 1024))
 meminfo=/proc/meminfo
+check_seconds=10
+max_idle_checks=30
+min_cpu_ticks=500 # Linux counts 100 ticks per second.
+grace_seconds=5
 mkdir -p "$lock_dir"
 
 # The lock stays on this shell's descriptor. The command runs without it
@@ -77,6 +87,53 @@ take_third_slot() {
   return 1
 }
 
+# Sets `tree` to the CPU ticks that the given processes and all their
+# descendants used, ended children included, followed by the ids of those that
+# still run.
+read_tree() {
+  read -ra tree < <(cat /proc/[0-9]*/stat 2>/dev/null | awk -v roots="$*" '
+    BEGIN { split(roots, list, " "); for (i in list) wanted[list[i]] }
+    {
+      pid = $1
+      sub(/.*\) /, "") # The name may contain spaces. Now $1 is the state.
+      if ($1 == "Z") next
+      pids[++count] = pid
+      parent[pid] = $2
+      ticks[pid] = $12 + $13 + $14 + $15
+    }
+    END {
+      do {
+        grown = 0
+        for (pid in parent)
+          if (!(pid in wanted) && parent[pid] in wanted) { wanted[pid]; grown = 1 }
+      } while (grown)
+      for (i = 1; i <= count; i++)
+        if (pids[i] in wanted) { sum += ticks[pids[i]]; running = running " " pids[i] }
+      print sum + 0 running
+    }')
+}
+
+# Ends the processes in `tree`. The command itself gets its signal last, so a
+# wrapper such as rtk can still print the output of the hung run. The ids come
+# from before the first signal, because orphans leave the tree.
+end_tree() {
+  local step pid second
+  for step in descendants all kill; do
+    for pid in "${tree[@]:1}"; do
+      case $step in
+        descendants) [[ $pid == "$child" ]] || kill -TERM "$pid" 2>/dev/null ;;
+        all) kill -TERM "$pid" 2>/dev/null ;;
+        kill) kill -KILL "$pid" 2>/dev/null ;;
+      esac
+    done
+    for ((second = 0; second < grace_seconds; second++)); do
+      read_tree "${tree[@]:1}"
+      ((${#tree[@]} > 1)) || return
+      sleep 1 {lock_fd}>&-
+    done
+  done
+}
+
 waiting_message="both test slots are busy, waiting…"
 third_allowed=
 if is_flutter_test "$@"; then
@@ -101,12 +158,30 @@ trap '[[ -n $child ]] && kill -TERM "$child" 2>/dev/null' TERM INT HUP
 "$@" <&0 {lock_fd}>&- &
 child=$!
 
-# `wait` returns early when a trapped signal arrives; wait again for the
-# command's own exit code.
-wait "$child"
-status=$?
+# A round ends with the command, a trapped signal, or the timer, and only the
+# timer leads to a check. Checks are counted instead of time, so a suspended
+# PC does not look like an idle command.
+tree=()
+seen_pids=
+seen_ticks=0
+idle_checks=0
 while kill -0 "$child" 2>/dev/null; do
-  wait "$child"
-  status=$?
+  sleep "$check_seconds" {lock_fd}>&- >/dev/null 2>&1 &
+  timer=$!
+  wait -n "$child" "$timer"
+  kill "$timer" 2>/dev/null && continue
+
+  read_tree "$child"
+  if [[ ${tree[*]:1} != "$seen_pids" ]] ||
+    ((${tree[0]:-0} - seen_ticks >= min_cpu_ticks)); then
+    seen_pids=${tree[*]:1}
+    seen_ticks=${tree[0]:-0}
+    idle_checks=0
+  elif ((++idle_checks >= max_idle_checks)); then
+    echo "test_slot: idle for $((idle_checks * check_seconds)) s, ending: $*" >&2
+    end_tree
+    exit 124
+  fi
 done
-exit "$status"
+wait "$child"
+exit "$?"
