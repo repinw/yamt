@@ -288,7 +288,7 @@ void main() {
         unit: InventoryAmountUnit.milliliter,
         need: pick().ingredientNeed!,
       );
-      answer = () => newFood(guessed.item, amount: guessed.amount);
+      answer = () => newFood(guessed, amount: guessed.initialAmount);
 
       await tap(tester, _pickKey);
       // K18: the jar is kept by weight on a line in spoons, so the sheet asks
@@ -321,7 +321,7 @@ void main() {
         unit: InventoryAmountUnit.milliliter,
         need: 50,
       );
-      answer = () => newFood(guessed.item, amount: guessed.amount);
+      answer = () => newFood(guessed, amount: guessed.initialAmount);
       await tap(tester, _pickKey);
       // K18: the jar is kept by weight on a line in spoons, so the sheet asks
       // how much; the answer leaves the weight to the cooking.

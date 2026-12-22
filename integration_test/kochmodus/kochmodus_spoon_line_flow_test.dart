@@ -115,7 +115,7 @@ void main() {
           unit: InventoryAmountUnit.milliliter,
           need: args.ingredientNeed!,
         );
-        return newPackFood(guessed.item, amount: guessed.amount);
+        return newPackFood(guessed, amount: guessed.initialAmount);
       },
     )();
 

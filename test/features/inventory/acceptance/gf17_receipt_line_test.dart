@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/domain/item_icon.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/features/inventory/domain/generic_food_item.dart';
+import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/scanner/data/adapters/'
     'yamt_receipt_manual_product_picker.dart';
@@ -121,6 +122,16 @@ Future<void> _pumpHint(WidgetTester tester, ReceiptLineItem line) async {
     ),
   );
 }
+
+typedef _Case = ({
+  String label,
+  Future<ProductCandidate> Function() product,
+  double quantity,
+  String? unit,
+  String? packageWeight,
+  bool hint,
+  bool weightSaved,
+});
 
 void main() {
   for (final way in _ways) {
@@ -257,6 +268,29 @@ void main() {
         },
       );
 
+      test(
+        'GF17: "MEHL", weight field "Bio" (no amount), Mehl picked: no weight '
+        'in the Vorrat, still the plain food',
+        () async {
+          final line = _line(
+            'MEHL',
+            await _picked(
+              serverMehl,
+              name: 'Mehl',
+              amount: const GenericFoodMeasure(100),
+            ),
+            packageWeight: 'Bio',
+          );
+
+          final rig = await _save(line, reopened: way.reopened);
+
+          final item = _vorrat(rig);
+          expect(item.weight ?? '', isEmpty, reason: '"Bio" is no weight');
+          expect(item.genericFood, isNotNull);
+          expect(item.name, 'Mehl');
+        },
+      );
+
       test('GF17: "BANANEN", 3 ×: a picked amount of 500 g does not matter, '
           'still 3 Stück of 120 g', () async {
         final line = _line(
@@ -346,6 +380,123 @@ void main() {
       expect(candidate.name, 'Reis, roh');
     },
   );
+
+  group('GF17 the hint and the saved weight of a line agree', () {
+    final cases = <_Case>[
+      (
+        label: 'Mehl, weight field "Bio"',
+        product: () => _picked(
+          serverMehl,
+          name: 'Mehl',
+          amount: const GenericFoodMeasure(100),
+        ),
+        quantity: 1,
+        unit: null,
+        packageWeight: 'Bio',
+        hint: true,
+        weightSaved: false,
+      ),
+      (
+        label: 'Reis, roh on a line sold by the kg',
+        product: () => _picked(
+          serverReisRoh,
+          name: 'Reis, roh',
+          amount: const GenericFoodMeasure(100),
+        ),
+        quantity: 0.754,
+        unit: 'kg',
+        packageWeight: null,
+        hint: false,
+        weightSaved: true,
+      ),
+      (
+        label: 'Reis, roh on a line without a weight',
+        product: () => _picked(
+          serverReisRoh,
+          name: 'Reis, roh',
+          amount: const GenericFoodMeasure(100),
+        ),
+        quantity: 1,
+        unit: null,
+        packageWeight: null,
+        hint: true,
+        weightSaved: false,
+      ),
+      (
+        label: 'Banane (counted portion) on a line without a weight',
+        product: () => _picked(
+          serverBanane,
+          name: 'Banane',
+          amount: const GenericFoodMeasure(500),
+        ),
+        quantity: 3,
+        unit: null,
+        packageWeight: null,
+        hint: false,
+        weightSaved: true,
+      ),
+    ];
+
+    for (final c in cases) {
+      testWidgets('GF17: ${c.label}: hint ${c.hint}, weight saved '
+          '${c.weightSaved}', (tester) async {
+        final line = _line(
+          'LINE',
+          await c.product(),
+          quantity: c.quantity,
+          unit: c.unit,
+          packageWeight: c.packageWeight,
+        );
+
+        final rig = (await tester.runAsync(
+          () => _save(line, reopened: false),
+        ))!;
+        await _pumpHint(tester, line);
+
+        final item = _vorrat(rig);
+        expect(
+          (item.weight ?? '').isNotEmpty,
+          c.weightSaved,
+          reason: 'saved weight "${item.weight}"',
+        );
+        expect(
+          find.text('Noch offen: Packungsgröße'),
+          c.hint ? findsOneWidget : findsNothing,
+        );
+      });
+    }
+
+    testWidgets('GF17: an ordinary product on a line sold by the kg keeps its '
+        'hint as before, and the save keeps the weight of the line', (
+      tester,
+    ) async {
+      final line = _line(
+        'MEHL LOSE',
+        const ProductCandidate(
+          id: 'p-mehl',
+          name: 'Mehl',
+          nutrition: GlobalFoodNutrition(
+            qualityStatus: GlobalFoodNutritionQualityStatus.verified,
+            per100Kcal: 348,
+            per100Fat: 0.9,
+            per100SaturatedFat: 0.1,
+            per100Carbs: 71,
+            per100Sugar: 0.3,
+            per100Protein: 10,
+            per100Salt: 0,
+          ),
+        ),
+        quantity: 0.754,
+        unit: 'kg',
+      );
+
+      final rig = (await tester.runAsync(() => _save(line, reopened: false)))!;
+      await _pumpHint(tester, line);
+
+      expect(_shown(_vorrat(rig)), 754);
+      expect(find.text('Noch offen: Packungsgröße'), findsOneWidget);
+    });
+  });
 
   group('GF17 the hint "Noch offen: Packungsgröße"', () {
     testWidgets('GF17: control, a product without a package size shows the '

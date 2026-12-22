@@ -82,10 +82,7 @@ void main() {
       tester,
     ) async {
       final others = WhatOthersRead();
-      final app = await pumpDirectDiaryEat(
-        tester,
-        extraOverrides: others.directOverrides,
-      );
+      final app = await others.pumpDirect(tester);
 
       await eatStraightIntoDiary(
         tester,
@@ -108,10 +105,7 @@ void main() {
     testWidgets('GF1: ${row.entered}: the entry shows the drawn icon of the '
         'hit, `${row.icon}`', (tester) async {
       final others = WhatOthersRead();
-      final app = await pumpDirectDiaryEat(
-        tester,
-        extraOverrides: others.directOverrides,
-      );
+      final app = await others.pumpDirect(tester);
 
       await eatStraightIntoDiary(
         tester,
@@ -126,10 +120,7 @@ void main() {
     tester,
   ) async {
     final others = WhatOthersRead();
-    final app = await pumpDirectDiaryEat(
-      tester,
-      extraOverrides: others.directOverrides,
-    );
+    final app = await others.pumpDirect(tester);
 
     await eatStraightIntoDiary(
       tester,
@@ -145,10 +136,7 @@ void main() {
     tester,
   ) async {
     final others = WhatOthersRead();
-    final app = await pumpDirectDiaryEat(
-      tester,
-      extraOverrides: others.directOverrides,
-    );
+    final app = await others.pumpDirect(tester);
     await eatStraightIntoDiary(
       tester,
       await plainFoodEaten(serverApfel, name: 'Apfel', grams: 90),

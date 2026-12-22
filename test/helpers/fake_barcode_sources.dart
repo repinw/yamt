@@ -87,6 +87,9 @@ class FakeGlobalBarcodeCandidateRepository
   /// Thrown instead of answering.
   final Exception? error;
 
+  /// Every `recordSelection`, in order: barcode and product id.
+  final List<({String barcode, String productId})> recorded = [];
+
   @override
   Future<List<GlobalBarcodeCandidate>> readCandidates({
     required String barcode,
@@ -104,5 +107,7 @@ class FakeGlobalBarcodeCandidateRepository
     required String barcode,
     required GlobalFoodItem globalFoodItem,
     required DateTime selectedAt,
-  }) async {}
+  }) async {
+    recorded.add((barcode: barcode, productId: globalFoodItem.id));
+  }
 }

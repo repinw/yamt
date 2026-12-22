@@ -50,7 +50,7 @@ void main() {
       }),
     );
 
-    await _repository(server.client).lookup(['Reis']);
+    await _repository(server.client).loadFood(['Reis']);
 
     expect(server.requests, hasLength(1));
     final request = server.requests.single;
@@ -73,7 +73,7 @@ void main() {
       }),
     );
 
-    await _repository(server.client).lookup(['Käse & Öl?x=1']);
+    await _repository(server.client).loadFood(['Käse & Öl?x=1']);
 
     final request = server.requests.single;
     expect(request.url.query, isEmpty);
@@ -91,7 +91,7 @@ void main() {
       }),
     );
 
-    final food = await _repository(server.client).lookup(['Reis']);
+    final food = await _repository(server.client).loadFood(['Reis']);
 
     expect(food, isNotNull);
     expect(food!.id, 'reis_roh');
@@ -118,7 +118,7 @@ void main() {
     );
 
     await _repository(server.client)
-        .lookup(['Reis, gekocht', 'gekochter Reis', 'Reis']);
+        .loadFood(['Reis, gekocht', 'gekochter Reis', 'Reis']);
 
     expect(server.requests, hasLength(1));
     expect(jsonDecode(server.requests.single.body), {
@@ -141,7 +141,7 @@ void main() {
     );
 
     final food = await _repository(server.client)
-        .lookup(['Reis, gekocht', 'gekochter Reis', 'Reis']);
+        .loadFood(['Reis, gekocht', 'gekochter Reis', 'Reis']);
 
     expect(food?.id, 'reis_gekocht');
   });
@@ -156,7 +156,7 @@ void main() {
 
     expect(
       await _repository(server.client)
-          .lookup(['Pandanblatt, frisch', 'Pandanblatt']),
+          .loadFood(['Pandanblatt, frisch', 'Pandanblatt']),
       isNull,
     );
   });
@@ -169,14 +169,14 @@ void main() {
       }),
     );
 
-    expect(await _repository(server.client).lookup(['Pandanblatt']), isNull);
+    expect(await _repository(server.client).loadFood(['Pandanblatt']), isNull);
   });
 
   test('GF15: an error status throws, so that the AI is asked', () async {
     final server = _Server((_) => http.Response('boom', 500));
 
     await expectLater(
-      _repository(server.client).lookup(['Reis']),
+      _repository(server.client).loadFood(['Reis']),
       throwsA(anything),
     );
   });
@@ -186,14 +186,17 @@ void main() {
       (_) async => throw http.ClientException('offline'),
     );
 
-    await expectLater(_repository(client).lookup(['Reis']), throwsA(anything));
+    await expectLater(
+      _repository(client).loadFood(['Reis']),
+      throwsA(anything),
+    );
   });
 
   test('GF15: an answer that is not JSON gives no food (it throws or is '
       'null), never a half food', () async {
     final server = _Server((_) => http.Response('<html>', 200));
 
-    await _givesNoFood(_repository(server.client).lookup(['Reis']));
+    await _givesNoFood(_repository(server.client).loadFood(['Reis']));
   });
 
   test('GF15: a food the app cannot read gives no food', () async {
@@ -206,13 +209,13 @@ void main() {
       }),
     );
 
-    await _givesNoFood(_repository(server.client).lookup(['Reis']));
+    await _givesNoFood(_repository(server.client).loadFood(['Reis']));
   });
 
   test('GF15: an answer with ok false gives no food', () async {
     final server = _Server((_) => _ok({'ok': false}));
 
-    await _givesNoFood(_repository(server.client).lookup(['Reis']));
+    await _givesNoFood(_repository(server.client).loadFood(['Reis']));
   });
   test('GF14: an empty name and one over 100 characters are left out of the '
       'request', () async {
@@ -225,7 +228,7 @@ void main() {
     final tooLong = 'R' * 101;
 
     final food = await _repository(server.client)
-        .lookup(['', tooLong, 'Reis', 'R' * 100]);
+        .loadFood(['', tooLong, 'Reis', 'R' * 100]);
     expect(food?.id, 'reis_roh');
 
     expect((jsonDecode(server.requests.single.body) as Map)['names'], [
@@ -239,7 +242,7 @@ void main() {
       (_) => _ok({'ok': true, 'foods': <String, Object?>{}}),
     );
 
-    final food = await _repository(server.client).lookup(['', 'R' * 101]);
+    final food = await _repository(server.client).loadFood(['', 'R' * 101]);
 
     expect(food, isNull);
     expect(server.requests, isEmpty);

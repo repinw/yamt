@@ -106,10 +106,7 @@ void main() {
   testWidgets('GF7: a plain food eaten into the diary is no estimate in the '
       'diary entry and not in the data export', (tester) async {
     final others = WhatOthersRead();
-    final app = await pumpDirectDiaryEat(
-      tester,
-      extraOverrides: others.directOverrides,
-    );
+    final app = await others.pumpDirect(tester);
 
     await eatStraightIntoDiary(
       tester,
@@ -128,10 +125,7 @@ void main() {
     tester,
   ) async {
     final others = WhatOthersRead();
-    final app = await pumpDirectDiaryEat(
-      tester,
-      extraOverrides: others.directOverrides,
-    );
+    final app = await others.pumpDirect(tester);
     await eatStraightIntoDiary(
       tester,
       await plainFoodEaten(serverReisRoh, name: 'Reis, roh', grams: 100),

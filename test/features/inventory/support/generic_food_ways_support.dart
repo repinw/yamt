@@ -13,7 +13,6 @@ import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/theme/app_theme.dart';
 import 'package:yamt/features/calories/data/planned_entry_repository.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
-import 'package:yamt/features/inventory/application/manual_product_catalog_service.dart';
 import 'package:yamt/features/inventory/data/global_barcode_candidate_repository.dart';
 import 'package:yamt/features/inventory/data/global_food_item_repository.dart';
 import 'package:yamt/features/inventory/data/global_food_receipt_alias_repository.dart';
@@ -37,7 +36,10 @@ import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'manual_product_search_form_details.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-import '../../../helpers/direct_diary_eat_harness.dart' show DirectDiaryEatApp;
+import '../../../helpers/direct_diary_eat_harness.dart'
+    show DirectDiaryEatApp, pumpDirectDiaryEat;
+import '../../../helpers/fake_barcode_sources.dart'
+    show FakeGlobalBarcodeCandidateRepository;
 import '../../calories/support/fake_planned_entry_repository.dart';
 import '../../product_search_hub/support/fake_product_search_sources.dart';
 import '../../scanner/acceptance/acceptance_harness.dart'
@@ -82,64 +84,71 @@ class RecordingServings implements GlobalFoodServingSuggestionRepository {
   }
 }
 
-/// The shared catalog and the barcode records of the writing step: every
-/// product that a save asked the service to share.
-class RecordingCatalogService implements ManualProductCatalogService {
-  /// Every `share`, in order.
-  final List<({String name, bool append, String? barcode})> calls = [];
-
-  @override
-  Future<void> share({
-    required GlobalFoodItem product,
-    required bool append,
-    required String? barcode,
-    required DateTime selectedAt,
-  }) async {
-    calls.add((name: product.name, append: append, barcode: barcode));
-  }
-}
-
 /// Everything that other users read: the shared catalog, the barcode records
-/// and the shared serving suggestions. Hands out the overrides that make the
-/// app write into them.
+/// and the shared serving suggestions.
+///
+/// In the rig of `pumpDirectDiaryEat`, which fakes the catalog and the
+/// barcode records itself, they are read from its fakes after [pumpDirect];
+/// in the Vorrat page rig the fakes of this object take their place.
 class WhatOthersRead {
-  /// The shared catalog (what the swap writes).
+  /// The shared catalog (the Vorrat page rig).
   final FakeGlobalFoodItemRepository catalog = FakeGlobalFoodItemRepository();
 
-  /// The barcode records (what the swap writes).
+  /// The barcode records (the Vorrat page rig).
   final InMemoryBarcodeStore barcodes = InMemoryBarcodeStore();
-
-  /// What a save asked the catalog service to share.
-  final RecordingCatalogService service = RecordingCatalogService();
 
   /// The serving suggestions.
   final RecordingServings servings = RecordingServings();
 
-  /// Overrides for `pumpDirectDiaryEat`, which fakes the catalog, the barcode
-  /// records and the plans itself: the saves are seen at the catalog service.
-  List<Override> get directOverrides => [
-    manualProductCatalogServiceProvider.overrideWithValue(service),
-    globalFoodServingSuggestionRepositoryProvider.overrideWithValue(servings),
-  ];
+  DirectDiaryEatApp? _direct;
 
-  /// Overrides for the Vorrat page of the acceptance harness, which fakes
-  /// neither the catalog nor the barcode records.
+  /// Opens the app of `pumpDirectDiaryEat` and watches its catalog and its
+  /// barcode records.
+  Future<DirectDiaryEatApp> pumpDirect(
+    WidgetTester tester, {
+    List<InventoryItem> items = const [],
+  }) async {
+    final app = await pumpDirectDiaryEat(
+      tester,
+      items: items,
+      extraOverrides: [
+        globalFoodServingSuggestionRepositoryProvider.overrideWithValue(
+          servings,
+        ),
+      ],
+    );
+    _direct = app;
+    return app;
+  }
+
+  /// Overrides for the Vorrat page rig, which fakes neither the catalog nor
+  /// the barcode records.
   List<Override> get hubOverrides => [
     globalFoodItemRepositoryProvider.overrideWithValue(catalog),
     globalBarcodeCandidateRepositoryProvider.overrideWithValue(barcodes),
     globalFoodServingSuggestionRepositoryProvider.overrideWithValue(servings),
   ];
 
+  List<GlobalFoodItem> get _catalogWrites => switch (_direct) {
+    final app? => (app.container.read(
+      globalFoodItemRepositoryProvider,
+    ) as FakeGlobalFoodItemRepository).appendedItems,
+    null => catalog.appendedItems,
+  };
+
+  List<({String barcode, String productId})> get _barcodeRecords =>
+      switch (_direct) {
+        final app? => (app.container.read(
+          globalBarcodeCandidateRepositoryProvider,
+        ) as FakeGlobalBarcodeCandidateRepository).recorded,
+        null => barcodes.calls,
+      };
+
   /// Nothing reached other users. Call it after a positive check that the
   /// step happened.
   void expectNothing() {
-    expect(
-      catalog.appendedItems,
-      isEmpty,
-      reason: 'no product in the shared catalog',
-    );
-    expect(barcodes.calls, isEmpty, reason: 'no barcode record');
-    expect(service.calls, isEmpty, reason: 'nothing handed to the catalog');
+    expect(_catalogWrites, isEmpty, reason: 'no product in the shared catalog');
+    expect(_barcodeRecords, isEmpty, reason: 'no barcode record');
     expect(
       servings.shared,
       isEmpty,
@@ -147,21 +156,11 @@ class WhatOthersRead {
     );
   }
 
-  /// The rig sees sharing at all: a brand product with a barcode was handed
-  /// to the catalog, or written to it.
+  /// The rig sees sharing at all: a brand product with a barcode was written
+  /// to the catalog and its barcode recorded.
   void expectBrandProductShared() {
-    final handedOver = service.calls.any(
-      (call) => call.append && call.barcode != null,
-    );
-    final written =
-        catalog.appendedItems.isNotEmpty && barcodes.calls.isNotEmpty;
-    expect(
-      handedOver || written,
-      isTrue,
-      reason:
-          'control: the brand product reaches the catalog and the '
-          'barcode records',
-    );
+    expect(_catalogWrites, isNotEmpty, reason: 'control: the catalog');
+    expect(_barcodeRecords, isNotEmpty, reason: 'control: barcode records');
   }
 }
 

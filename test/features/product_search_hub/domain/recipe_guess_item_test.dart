@@ -24,61 +24,58 @@ final _base = InventoryItem.create(
   quantity: 1,
 );
 
-({InventoryItem item, int amount}) _guess(
-  InventoryAmountUnit unit,
-  int need, {
-  int? pieceWeight,
-}) => recipeGuessItem(
-  baseItem: _base,
-  estimate: _estimate,
-  description: 'flour',
-  unit: unit,
-  need: need,
-  pieceWeight: pieceWeight,
-);
+InventoryItem _guess(InventoryAmountUnit unit, int need, {int? pieceWeight}) =>
+    recipeGuessItem(
+      baseItem: _base,
+      estimate: _estimate,
+      description: 'flour',
+      unit: unit,
+      need: need,
+      pieceWeight: pieceWeight,
+    );
 
 void main() {
   test('the item is marked estimated and carries the estimate', () {
     final guessed = _guess(InventoryAmountUnit.gram, 250);
 
-    expect(guessed.item.aiEstimated, isTrue);
-    expect(guessed.item.name, 'Flour');
-    expect(guessed.item.nutrition?.per100Kcal, 350);
-    expect(guessed.item.productSnapshot.aiEstimate?.description, 'flour');
+    expect(guessed.aiEstimated, isTrue);
+    expect(guessed.name, 'Flour');
+    expect(guessed.nutrition?.per100Kcal, 350);
+    expect(guessed.productSnapshot.aiEstimate?.description, 'flour');
   });
 
   test('grams: exactly the need', () {
     final guessed = _guess(InventoryAmountUnit.gram, 250);
 
-    expect(guessed.amount, 250);
-    expect(guessed.item.amountUnit, InventoryAmountUnit.gram);
-    expect(guessed.item.initialAmount, 250);
-    expect(guessed.item.currentAmount, 250);
+    expect(guessed.initialAmount, 250);
+    expect(guessed.initialAmountUnit, InventoryAmountUnit.gram);
+    expect(guessed.initialAmount, 250);
+    expect(guessed.currentAmount, 250);
   });
 
   test('milliliters: exactly the need in ml', () {
     final guessed = _guess(InventoryAmountUnit.milliliter, 200);
 
-    expect(guessed.amount, 200);
-    expect(guessed.item.amountUnit, InventoryAmountUnit.milliliter);
-    expect(guessed.item.currentAmount, 200);
+    expect(guessed.initialAmount, 200);
+    expect(guessed.initialAmountUnit, InventoryAmountUnit.milliliter);
+    expect(guessed.currentAmount, 200);
   });
 
   test('pieces: the need in thousandths, weighing the given piece weight', () {
     final guessed = _guess(InventoryAmountUnit.piece, 3, pieceWeight: 60);
 
-    expect(guessed.amount, 3 * inventoryPieceAmountScale);
-    expect(guessed.item.amountUnit, InventoryAmountUnit.piece);
-    expect(guessed.item.amountScale, inventoryPieceAmountScale);
-    expect(guessed.item.currentAmount, 3 * inventoryPieceAmountScale);
-    expect(guessed.item.servingQuantity, 60);
-    expect(guessed.item.servingQuantityUnit, 'g');
+    expect(guessed.initialAmount, 3 * inventoryPieceAmountScale);
+    expect(guessed.initialAmountUnit, InventoryAmountUnit.piece);
+    expect(guessed.initialAmountScale, inventoryPieceAmountScale);
+    expect(guessed.currentAmount, 3 * inventoryPieceAmountScale);
+    expect(guessed.servingQuantity, 60);
+    expect(guessed.servingQuantityUnit, 'g');
   });
 
   test('pieces without a piece weight weigh the estimated portion', () {
     final guessed = _guess(InventoryAmountUnit.piece, 2);
 
-    expect(guessed.item.servingQuantity, 50);
+    expect(guessed.servingQuantity, 50);
   });
 
   _descriptionTests();
