@@ -6,6 +6,7 @@ import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_changes.dart';
 
+import '../../../helpers/item_icon_finders.dart';
 import '../acceptance/recipe_step_acceptance_harness.dart';
 import 'kochmodus_cooking_harness.dart';
 import 'kochmodus_page_harness.dart';
@@ -41,18 +42,18 @@ void main() {
 
   Finder tile(String id) => find.byKey(tileKey(id));
 
-  testWidgets('a tile per assigned line, with the symbol of the line, the '
-      'food name and a tip under all of them', (tester) async {
+  testWidgets('a tile per assigned line, with the letter of its food, the '
+      'amount with the food name and a tip under all of them', (tester) async {
     await open(tester);
 
     expect(allTiles, findsNWidgets(4));
-    for (final (id, name, symbol) in [
-      ('line-1', '1 Zwiebel', noodleSymbols[1]),
-      ('line-2', '1 Dose Thunfisch', noodleSymbols[2]),
-      ('line-3', '1 Dose Mais', noodleSymbols[3]),
-      ('line-4', '2 EL Mayonnaise', noodleSymbols[4]),
+    for (final (id, name, letter) in [
+      ('line-1', '1 Zwiebel', 'Z'),
+      ('line-2', '1 Dose Thunfisch', 'T'),
+      ('line-3', '1 Dose Mais', 'M'),
+      ('line-4', '2 EL Mayonnaise', 'M'),
     ]) {
-      expect(iconsIn(tester, tile(id)), [symbol], reason: id);
+      expect(letterIn(tile(id), letter), findsOneWidget, reason: id);
       expect(
         find.descendant(of: tile(id), matching: textExactly(name)),
         findsOneWidget,

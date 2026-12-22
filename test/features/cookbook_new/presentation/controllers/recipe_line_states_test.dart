@@ -108,7 +108,7 @@ void main() {
         [_item('a', imageUrl: 'https://example.test/a.jpg')],
       );
 
-      expect(state.imageUrl, 'https://example.test/a.jpg');
+      expect(state.item?.imageUrl, 'https://example.test/a.jpg');
     });
 
     test('is none when the item has no photo', () async {
@@ -117,7 +117,7 @@ void main() {
         [_item('a')],
       );
 
-      expect(state.imageUrl, isNull);
+      expect(state.item?.imageUrl, isNull);
     });
 
     test('is none when the item is gone', () async {
@@ -126,7 +126,7 @@ void main() {
         [_item('a', imageUrl: 'https://example.test/a.jpg')],
       );
 
-      expect(state.imageUrl, isNull);
+      expect(state.item?.imageUrl, isNull);
     });
 
     test('is the photo of the first item that takes, not of a spare '
@@ -142,7 +142,7 @@ void main() {
         ],
       );
 
-      expect(state.imageUrl, 'https://example.test/used.jpg');
+      expect(state.item?.imageUrl, 'https://example.test/used.jpg');
     });
   });
 

@@ -156,8 +156,13 @@ class KochmodusCookingHarness {
         ScreenWakeLock(toggle: ({required on}) async {}),
       ),
       appRouterProvider.overrideWith((ref) => router),
+      ...extraOverrides,
     ];
   }
+
+  /// Overrides that a test adds last, such as the fake icon server of #967.
+  /// Set it before the page is pumped.
+  List<Override> extraOverrides = const [];
 
   /// An app that starts at [initialLocation]: a stub home, a stub away
   /// route, [KochmodusAssignPage] and [KochmodusPage.run] under their

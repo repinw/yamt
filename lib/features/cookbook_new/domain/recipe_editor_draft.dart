@@ -227,6 +227,8 @@ class RecipeEditorDraft {
           name: name.trim(),
           recipeUrl: recipeUrl ?? latest.recipeUrl,
           recipeInstructions: [for (final step in steps) step.text],
+          // Without steps there is nothing the AI could have assigned.
+          recipeAiAssignment: steps.isEmpty ? null : latest.recipeAiAssignment,
           totalPortions: portions,
           remainingPortions: portions,
           updatedAt: now,

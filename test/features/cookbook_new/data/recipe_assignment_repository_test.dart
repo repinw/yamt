@@ -57,34 +57,17 @@ void main() {
       expect(sent, {'name': 'Suppe', 'lines': _lines, 'steps': _steps});
     });
 
-    test(
-      'reads the symbols and step lines, with the key of the recipe',
-      () async {
-        final assignment = await _loadAnswer(_answer());
+    test('reads the step lines, with the key of the recipe', () async {
+      final assignment = await _loadAnswer(_answer());
 
-        expect(assignment.isFor(_lines, _steps), isTrue);
-        expect(assignment.lines.map((l) => l.symbol), ['vegetable', 'milk']);
-        expect(assignment.linesOfStep(0), [
-          const RecipeStepLine(line: 0, mention: 'Zwiebel'),
-        ]);
-        expect(assignment.linesOfStep(1), [
-          const RecipeStepLine(line: 1, mention: ''),
-        ]);
-        expect(assignment.linesOfStep(2), isEmpty);
-      },
-    );
-
-    test('keeps a symbol name that is not a known symbol', () async {
-      final assignment = await _loadAnswer(
-        _answer(
-          lines: [
-            {'symbol': 'spaceship'},
-            {'symbol': 'milk'},
-          ],
-        ),
-      );
-
-      expect(assignment.lines.first.symbol, 'spaceship');
+      expect(assignment.isFor(_lines, _steps), isTrue);
+      expect(assignment.linesOfStep(0), [
+        const RecipeStepLine(line: 0, mention: 'Zwiebel'),
+      ]);
+      expect(assignment.linesOfStep(1), [
+        const RecipeStepLine(line: 1, mention: ''),
+      ]);
+      expect(assignment.linesOfStep(2), isEmpty);
     });
 
     test('accepts a recipe without steps', () async {
@@ -119,25 +102,8 @@ void main() {
         expect(_loadAnswer('[1]'), _formatError);
       });
 
-      test('lines that are no list', () {
-        expect(_loadAnswer(_answer(lines: 'x')), _formatError);
-      });
-
       test('steps that are no list', () {
         expect(_loadAnswer(_answer(steps: {'a': 1})), _formatError);
-      });
-
-      test('another number of lines than the recipe has', () {
-        expect(
-          _loadAnswer(
-            _answer(
-              lines: [
-                {'symbol': 'milk'},
-              ],
-            ),
-          ),
-          _formatError,
-        );
       });
 
       test('another number of steps than the recipe has', () {
@@ -146,48 +112,6 @@ void main() {
             _answer(
               steps: [
                 {'lines': <Object?>[]},
-              ],
-            ),
-          ),
-          _formatError,
-        );
-      });
-
-      test('a line without a symbol', () {
-        expect(
-          _loadAnswer(
-            _answer(
-              lines: [
-                <String, Object?>{},
-                {'symbol': 'milk'},
-              ],
-            ),
-          ),
-          _formatError,
-        );
-      });
-
-      test('an empty symbol', () {
-        expect(
-          _loadAnswer(
-            _answer(
-              lines: [
-                {'symbol': ' '},
-                {'symbol': 'milk'},
-              ],
-            ),
-          ),
-          _formatError,
-        );
-      });
-
-      test('a symbol that is no string', () {
-        expect(
-          _loadAnswer(
-            _answer(
-              lines: [
-                {'symbol': 3},
-                {'symbol': 'milk'},
               ],
             ),
           ),

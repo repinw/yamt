@@ -86,18 +86,13 @@ PreparedMeal savedRecipe({
 }
 
 /// The stored form of the AI assignment of a recipe with [lines] and
-/// [steps]: one symbol name per line, and per step the lines it uses as
-/// `(line index, mention)` pairs.
+/// [steps]: per step the lines it uses as `(line index, mention)` pairs.
 Map<String, Object?> assignmentOf(
   List<String> lines,
   List<String> steps, {
-  required List<String> symbols,
   List<List<(int, String)>>? stepLines,
 }) => {
   'key': recipeAssignmentKey(lines, steps),
-  'lines': [
-    for (final symbol in symbols) {'symbol': symbol},
-  ],
   'steps': [
     for (var i = 0; i < steps.length; i++)
       {

@@ -306,6 +306,17 @@ answered in a running cook run, and the status card, stay as they are.
 Source for the cook run rows: user decision 2026-12-04 (Lücke 3: a Vorrat
 item the cook chose in "Vorbereiten" for a running cook run counts as his
 own choice; the recipe page shows its photo in that row).
+Changed 2026-12-22 (#967: decisions 2026-12-21 and 2026-12-22, recipe lines
+may go to the server; mock C "Rezept"; correction of the #967 session
+2026-12-22: no released app reads the AI's symbols): "symbol" in this
+criterion now means the drawn icon of the line's food, found as core
+widgets G1 says (asked with the food of the line, e.g. "Kartoffeln" for "1
+kg Kartoffeln"), else the letter. The AI no longer gives it. Given the fake
+server answers `kartoffel`, `bruehe` and `zwiebel`, the rows show these
+drawings; without an answer they show "K", "G" and "Z". A Vorrat item of
+the same name may give its icon (G1, step 3); that is an icon, never its
+photo, and never a "da". A line with an own assignment whose Vorrat item
+has no photo shows that item's icon (core widgets G15).
 
 ### R7 – The Rezeptidee window shows no check by name
 Source: user decision 2026-12-04 (Lücke 5: the check in the Rezeptidee
@@ -397,6 +408,14 @@ it is made when a Kochbuch flow saves or reads in a recipe, and the cooking
 mode only reads it (kochmodus K10–K16, V1–V2). The data sits on the saved
 recipe document, which the Vorrat feature stores.
 
+Changed 2026-12-22 (#967; correction of the #967 session 2026-12-22: no
+released app reads the AI's symbols, they reached master on 2026-12-06 and
+v3.11.1 does not have them): the AI's symbol per line is gone. The app
+neither shows nor stores it; a symbol the AI still sends is passed over.
+A line's picture is the drawn icon of its food (core widgets G1; I1 below).
+The step assignment of the AI stays as it is. In Z1–Z7 every "symbol"
+part is struck as each criterion says; their step parts hold unchanged.
+
 ### Z1 – The AI gives every line a symbol and its steps when a recipe is saved or read in
 Source: decision 2026-12-04 (the AI assigns ingredient → step, no word list;
 at saving, or together with reading a recipe in by AI: scan, list, link,
@@ -425,6 +444,20 @@ Source for the last three rows: user decision 2026-12-04 (Lücke 2: all
 recipes get symbols and the step assignment at saving).
 And: a recipe without steps still gets a symbol for every line.
 Phone only: whether the real AI picks fitting symbols and steps.
+Changed 2026-12-22 (#967, see the section note): the AI gives only the
+steps. "every line has a symbol from the shopping list's symbols", "a recipe
+without steps still gets a symbol" and the symbol half of "Phone only" no
+longer hold. A recipe without steps needs nothing from the AI for its
+lines; their icons come as I1 says.
+Changed 2026-12-22 (proposal 2026-12-22, user may object; core widgets
+E57): a recipe or Vorlage without steps is never sent to the AI. The
+table now reads:
+| Flow                                                                  | When the AI is asked                          |
+| --------------------------------------------------------------------- | --------------------------------------------- |
+| Selbst tippen, "Ohne Anleitung speichern"                             | not asked                                     |
+| Selbst tippen, "Rezept speichern"                                     | at saving                                     |
+| "Neue Vorlage", saved                                                  | not asked                                     |
+| every other row of the table above                                    | as above, only when the recipe has steps; without steps not asked |
 
 ### Z2 – The assignment follows the AI, not the words of the step
 Source: decision 2026-12-04 (the AI makes the assignment, no word list);
@@ -444,6 +477,8 @@ assignment is there).
 Given: a recipe that already has its symbols and step assignment.
 When: I open its recipe page, prepare it, cook it, or open the app again.
 Then: the AI is not asked again for this recipe.
+Changed 2026-12-22 (#967, see the section note): "its symbols and" is
+struck; the Given is a recipe that has its step assignment.
 
 ### Z4 – Old recipes get their assignment once, without the cook
 Source: decision 2026-12-04 (recipes without the marker are filled in once,
@@ -456,16 +491,18 @@ assignment, and the cook did nothing for it.
 And: a recipe that already had its assignment is not asked again.
 And: a second start of the app does not run the fill-in for these recipes
 again.
+Changed 2026-12-22 (#967, see the section note): the fill-in gives the step
+assignment only, no symbol per line. The lines of old recipes get their
+drawn icons as I1 says (core widgets G4: items from before this version are
+asked once).
+Changed 2026-12-22 (proposal 2026-12-22, user may object; core widgets
+E57): an old recipe or Vorlage without steps is not asked; it counts as
+done, and a later start does not ask for it either.
 
 ### Z5 – An unknown symbol shows the general symbol
-Source: decision 2026-12-04 (an unknown name in an older app version shows
-the general symbol).
-Given: a recipe line whose stored symbol name is not one this app version
-knows, e.g. a symbol added in a later version.
-When: the line shows on the recipe page, in Vorbereiten, or in a cooking
-step.
-Then: it shows the general symbol.
-And: nothing fails and the line shows its text as usual.
+Retired 2026-12-22: the AI's symbols are gone (#967, see the section note).
+An icon this app version does not draw shows the letter until new drawings
+come (core widgets G9); nothing fails and the line shows its text as usual.
 
 ### Z6 – Without an AI answer the recipe is saved anyway, with a notice
 Source: user decision 2026-12-04 (answer to criteria question 1, and its
@@ -487,6 +524,18 @@ doing anything, and the AI is not asked again afterwards (Z3).
 | Bearbeiten, lines changed     | saving              | yes          | yes          |
 | Rezeptidee, "Im Kochbuch speichern" | saving        | yes          | yes          |
 Open: the wording and the place of the notice are not decided yet.
+Changed 2026-12-22 (#967, see the section note): the lines no longer show
+"the general symbol" when the AI gives no answer. Each line shows its drawn
+icon or its letter as I1 says, whether the AI answered or not; only the
+step tiles wait for the AI (kochmodus K16). "gets its symbols and" in the
+later try is struck.
+Changed 2026-12-22 (proposal 2026-12-22, user may object; core widgets
+E57): a recipe saved without steps is not sent to the AI, so it shows no
+notice, also offline.
+| Flow                                           | AI asked | Recipe saved | Notice shown |
+| ---------------------------------------------- | -------- | ------------ | ------------ |
+| Selbst tippen, "Ohne Anleitung speichern", offline | no   | yes          | no           |
+| Bearbeiten, the last step removed, offline     | no       | yes          | no           |
 
 ### Z7 – After an edit the AI assigns anew only when lines or steps changed
 Source: user decision 2026-12-04 (answer to criteria question 3).
@@ -506,6 +555,55 @@ Then:
 | the name and one line                   | yes           |
 And: when the AI is asked anew, the recipe shows the new symbols and step
 assignment afterwards; when not, it keeps the ones it had.
+Changed 2026-12-22 (#967, see the section note): "symbols and" is struck;
+the table decides only whether the AI is asked for the steps. What an
+edited line shows is I2.
+Changed 2026-12-22 (proposal 2026-12-22, user may object; core widgets
+E57): the table holds only while the edited recipe has steps.
+| What I changed                                    | AI asked anew | Afterwards                     |
+| ------------------------------------------------- | ------------- | ------------------------------ |
+| removed the last step (no step left)              | no            | the recipe has no step assignment |
+| a line, in a recipe that has no steps             | no            | no step assignment             |
+| added the first step to a recipe without steps    | yes           | the step assignment from the AI |
+
+## Drawn icons on recipe lines (#967)
+
+Sources: the #967 comment of 2026-12-22 (user decisions of 2026-12-21 and
+2026-12-22: names of recipe lines may go to the server, "So funktioniert
+es"); mock C "Rezept" (https://claude.ai/artifact/RBFesxRWDqogPRMY3HZCbj,
+column C only); proposals 2026-12-22, user may object. The shared rules
+are G1–G15 in `lib/core/widgets/CRITERIA.md`; tests use a fake server, and
+the answers below are part of the Given.
+
+### I1 – Every recipe line shows the drawn icon of its food
+Source: decisions 2026-12-21 and 2026-12-22; mock C "Rezept"; core widgets
+G1, G3, G15; proposal 2026-12-22 (only the food goes out).
+Given: a recipe with the lines "4 Eier", "400 g Rispentomaten", "1 rote
+Paprika", "1 Zwiebel", "2 EL Olivenöl", "1 TL Kreuzkümmel"; the fake
+server answers `ei`, `tomate`, `paprika`, `zwiebel`, `oel` and `gewuerz`
+for their foods.
+| The recipe came from                                               | Rows on the recipe page                          | Sent to the server          |
+| ------------------------------------------------------------------ | ------------------------------------------------ | --------------------------- |
+| Selbst tippen, Scannen, Liste einfügen, Aus Link, shared text, Rezeptidee | the letters, then the six drawings        | the six foods, never an amount or unit |
+| any of these, while the server cannot be reached                   | "E", "R", "R", "Z", "O", "K"                     | nothing now; asked at the next start (G7) |
+| any of these, when the Vorrat holds "Zwiebel" with the icon `zwiebel` | `zwiebel` at once for "1 Zwiebel"             | not "Zwiebel"               |
+Then: the drawing stands where the symbol stood, beside the amount in bold
+and the food (R1).
+And: a number left in the food ("Weizenmehl Type 405") is not sent (core
+widgets G3, E58).
+And: the title of the recipe is not sent (question Q1 of #967); a recipe
+card shows its photo, else a same-named icon, else the letter (theme B5).
+Phone only: how the drawings look in the rows, light and dark.
+
+### I2 – An edited line keeps its icon only while its food stays
+Source: proposal 2026-12-22, user may object (core widgets G8 holds for a
+renamed item; a recipe line whose food is typed anew is a new line).
+Given: the line "1 Zwiebel" shows `zwiebel`; the fake server answers
+`knoblauch` for "Knoblauch".
+| I change the line to         | It shows                     | Sent to the server |
+| ---------------------------- | ---------------------------- | ------------------ |
+| "2 Zwiebel"                  | `zwiebel`                    | nothing            |
+| "1 Knoblauch"                | "K", then `knoblauch`        | "Knoblauch"        |
 
 ## Laufende Rezepte oben (#980)
 

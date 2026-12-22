@@ -27,39 +27,41 @@ RecipeView _view(List<String> lines) => buildRecipeView(
 ).requireValue!;
 
 Future<void> _pump(WidgetTester tester, RecipeView view) => tester.pumpWidget(
-  MaterialApp(
-    locale: const Locale('de'),
-    localizationsDelegates: appLocalizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    home: Scaffold(
-      body: ListView(
-        children: [
-          for (final (index, line) in view.lines.indexed)
-            KeyedSubtree(
-              key: RecipeIngredientTile.tileKey(index),
-              child: RecipeIngredientTile(line: line),
-            ),
-        ],
+  ProviderScope(
+    child: MaterialApp(
+      locale: const Locale('de'),
+      localizationsDelegates: appLocalizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(
+        body: ListView(
+          children: [
+            for (final (index, line) in view.lines.indexed)
+              KeyedSubtree(
+                key: RecipeIngredientTile.tileKey(index),
+                child: RecipeIngredientTile(line: line),
+              ),
+          ],
+        ),
       ),
     ),
   ),
 );
 
-// The text of the line: the tile starts with the picture, whose symbol is
-// a RichText too, so the one that holds the letters of the line is meant.
+// The text of the line: the tile starts with the picture, whose letter is
+// a RichText too (one character), so the longer one is meant.
 String _shown(WidgetTester tester, int index) => tester
-    .widget<RichText>(
-      find
-          .descendant(
-            of: find.byKey(RecipeIngredientTile.tileKey(index)),
-            matching: find.byWidgetPredicate(
-              (widget) =>
-                  widget is RichText &&
-                  RegExp('[A-Za-z]').hasMatch(widget.text.toPlainText()),
-            ),
-          )
-          .first,
+    .widgetList<RichText>(
+      find.descendant(
+        of: find.byKey(RecipeIngredientTile.tileKey(index)),
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is RichText &&
+              widget.text.toPlainText().length > 1 &&
+              RegExp('[A-Za-z]').hasMatch(widget.text.toPlainText()),
+        ),
+      ),
     )
+    .first
     .text
     .toPlainText();
 

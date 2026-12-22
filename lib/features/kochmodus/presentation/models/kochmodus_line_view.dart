@@ -1,4 +1,5 @@
 import 'package:meta/meta.dart';
+import 'package:yamt/core/domain/item_icon.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/kochmodus/domain/cook_line_weight.dart';
 import 'package:yamt/features/recipes/domain/cook_line_measure.dart';
@@ -6,7 +7,6 @@ import 'package:yamt/features/recipes/domain/cook_line_not_counted.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run_line.dart';
 import 'package:yamt/features/recipes/domain/template_ingredient_requirement.dart';
-import 'package:yamt/features/shoppinglist/domain/shopping_shelf.dart';
 
 /// What a line takes from one Vorrat item: `item` is `null` when the item
 /// is no longer in the Vorrat ("Eintrag fehlt"). `amount` is in the item's
@@ -56,7 +56,7 @@ class KochmodusLineView {
     required this.uncounted,
     required this.shortBy,
     required this.recipeHasPart,
-    required this.symbol,
+    required this.icon,
   });
 
   /// The stored line: its text as written, its own amount and weight, the
@@ -168,10 +168,8 @@ class KochmodusLineView {
   /// none.
   final InventoryItem? uncounted;
 
-  /// The symbol the AI gave the line; [ShoppingItemIcon.other], the general
-  /// symbol, while the recipe has no usable assignment or for a line that is
-  /// not a recipe line.
-  final ShoppingItemIcon symbol;
+  /// The drawn icon the recipe stores for the food of the line.
+  final ItemIcon? icon;
 
   /// The line's id.
   String get id => line.id;

@@ -45,7 +45,6 @@ void main() {
     final recipe = assignedRecipe(
       ingredients: [line],
       steps: ['$name zugeben.'],
-      symbols: [noodleSymbols.first],
       stepLines: [
         [(0, name)],
       ],

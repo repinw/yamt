@@ -24,7 +24,6 @@ void main() {
             assignment: assignmentOf(
               lines,
               steps,
-              symbols: ['pasta', 'can'],
               stepLines: [
                 [(0, 'Nudeln')],
               ],
@@ -56,11 +55,12 @@ void main() {
           lines: ['500 g Reis'],
           steps: ['Kochen.', 'Servieren.'],
         ),
+        savedRecipe(id: 'ohne', name: 'Ohne Schritte'),
         savedRecipe(
           id: 'neu',
           name: 'Schon fertig',
           steps: steps,
-          assignment: assignmentOf(lines, steps, symbols: ['pasta', 'can']),
+          assignment: assignmentOf(lines, steps),
         ),
       ],
     );
@@ -71,12 +71,13 @@ void main() {
     expect(
       z.ai.inputs.map((input) => input['name']),
       unorderedEquals(['Alt eins', 'Alt zwei']),
-      reason: 'The recipe that had its assignment is not asked.',
+      reason:
+          'A recipe that had its assignment, and one without steps, are '
+          'not asked.',
     );
-    expect(z.assignment('alt-1')!.lines, hasLength(2));
     expect(z.assignment('alt-1')!.steps, hasLength(1));
-    expect(z.assignment('alt-2')!.lines, hasLength(1));
     expect(z.assignment('alt-2')!.steps, hasLength(2));
+    expect(z.assignment('ohne'), isNull);
 
     await z.app.start(tester);
 

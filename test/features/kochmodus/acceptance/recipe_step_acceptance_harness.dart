@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:yamt/core/widgets/app_item_picture.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/recipe_ai_assignment.dart';
@@ -11,8 +12,6 @@ import 'package:yamt/features/inventory/domain/recipe_estimate.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_changes.dart';
 import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
-import 'package:yamt/features/shoppinglist/domain/shopping_shelf.dart';
-import 'package:yamt/features/shoppinglist/presentation/widgets/shelf/shopping_item_disc.dart';
 
 import '../../recipes/cook_run_fixtures.dart';
 import '../kochmodus_fixtures.dart';
@@ -26,15 +25,6 @@ const List<String> noodleLines = [
   '1 Dose Thunfisch',
   '1 Dose Mais',
   '2 EL Mayonnaise',
-];
-
-/// The symbol the AI gave each of [noodleLines], in order.
-const List<ShoppingItemIcon> noodleSymbols = [
-  ShoppingItemIcon.pasta,
-  ShoppingItemIcon.vegetable,
-  ShoppingItemIcon.fish,
-  ShoppingItemIcon.can,
-  ShoppingItemIcon.spice,
 ];
 
 /// The weights the AI estimated for the lines of cans (K17), keyed by the
@@ -83,15 +73,15 @@ List<InventoryItem> noodleStock() => [
   stockItem('mayo', 400).copyWith(name: 'Mayonnaise'),
 ];
 
-/// The recipe `t1` with [ingredients] and [steps]. With [symbols] it carries
-/// the AI assignment of those symbols and [stepLines] (the marker matches the
+/// The recipe `t1` with [ingredients] and [steps]. With [assigned] it carries
+/// the AI assignment of [stepLines] (the marker matches the
 /// recipe); without, it is a recipe the AI gave no answer for (K16).
 /// [lineWeights] are the AI's estimated weights in grams by line text
 /// ([noodleEstimates]; `{}` for a recipe with no estimate, K17).
 PreparedMeal assignedRecipe({
   List<String> ingredients = noodleLines,
   List<String> steps = noodleSteps,
-  List<ShoppingItemIcon>? symbols = noodleSymbols,
+  bool assigned = true,
   List<StepLines> stepLines = noodleStepLines,
   Map<String, int> lineWeights = noodleEstimates,
 }) {
@@ -106,13 +96,10 @@ PreparedMeal assignedRecipe({
         ),
     },
   );
-  if (symbols == null) return base;
+  if (!assigned) return base;
   return base.copyWith(
     recipeAiAssignment: RecipeAiAssignment(
       key: recipeAssignmentKey(ingredients, steps),
-      lines: [
-        for (final symbol in symbols) RecipeLineSymbol(symbol: symbol.name),
-      ],
       steps: [
         for (final lines in stepLines)
           RecipeStepAssignment(
@@ -215,12 +202,20 @@ String plain(String text) => text.replaceAll(' ', ' ').replaceAll(' ', ' ');
 String textOf(Text text) =>
     plain(text.data ?? text.textSpan?.toPlainText() ?? '');
 
-/// The texts of every [Text] below [scope], plain spaces only.
+/// The texts of every [Text] below [scope], plain spaces only. The letter of
+/// a picture ([AppItemPicture]) is no text of the tile.
 List<String> textsIn(WidgetTester tester, Finder scope) => [
   for (final text in tester.widgetList<Text>(
     find.descendant(of: scope, matching: find.byType(Text)),
   ))
-    textOf(text),
+    if (find
+        .ancestor(
+          of: find.byWidget(text),
+          matching: find.byType(AppItemPicture),
+        )
+        .evaluate()
+        .isEmpty)
+      textOf(text),
 ];
 
 /// The texts below [scope] joined by a space.
@@ -232,14 +227,6 @@ Finder textExactly(String text) => find.byWidgetPredicate(
   (widget) => widget is Text && textOf(widget) == plain(text),
   description: 'a Text reading "$text"',
 );
-
-/// The symbols (icons) of the discs below [scope].
-List<ShoppingItemIcon> iconsIn(WidgetTester tester, Finder scope) => [
-  for (final disc in tester.widgetList<ShoppingItemDisc>(
-    find.descendant(of: scope, matching: find.byType(ShoppingItemDisc)),
-  ))
-    disc.icon,
-];
 
 /// The rich text of the step sentence that reads [sentence] in full.
 Finder sentence(String sentence) => find.byWidgetPredicate(

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_routes.dart';
+import 'package:yamt/core/domain/known_item_icons.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/cookbook_new/data/recipe_assignment_repository.dart';
@@ -286,6 +287,10 @@ void main() {
 
 class _EmptyVorrat implements InventoryItemRepository {
   @override
+  Future<Set<String>> updateIcons(Map<String, ItemIconToStore> icons) async =>
+      const {};
+
+  @override
   Stream<List<InventoryItem>> watchAll() =>
       Stream.value(const <InventoryItem>[]);
 
@@ -294,6 +299,12 @@ class _EmptyVorrat implements InventoryItemRepository {
 }
 
 class _EmptyShoppingList implements ShoppingListRepository {
+  @override
+  Future<void> updateIcons(
+    Map<String, ItemIconToStore> icons, {
+    required Set<String> privateIds,
+  }) async {}
+
   @override
   bool holdsUnmigratedItems = false;
 

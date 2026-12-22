@@ -4,7 +4,7 @@ import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/recipe_assignments_controller.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// Starts the filling in of the symbols and steps of the Kochbuch recipes
+/// Starts the filling in of the step assignment of the Kochbuch recipes
 /// ([RecipeAssignmentsController]) and tells the cook when the AI did not
 /// answer for a recipe that was just saved. Wraps the app below its
 /// `ScaffoldMessenger`.

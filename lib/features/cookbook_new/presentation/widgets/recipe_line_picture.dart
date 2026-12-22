@@ -1,48 +1,71 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_food_label_constants.dart';
 import 'package:yamt/core/constants/app_graphit_constants.dart';
-import 'package:yamt/core/theme/food_label_colors.dart';
-import 'package:yamt/core/widgets/app_cached_network_image.dart';
-import 'package:yamt/features/shoppinglist/domain/shopping_shelf.dart';
-import 'package:yamt/features/shoppinglist/presentation/widgets/shelf/shopping_item_disc.dart';
+import 'package:yamt/core/domain/item_icon.dart';
+import 'package:yamt/core/provider/item_icons.dart';
+import 'package:yamt/core/utils/product_image_url.dart';
+import 'package:yamt/core/widgets/app_item_picture.dart';
+import 'package:yamt/features/inventory/domain/cook_line_food.dart';
+import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/inventory/domain/inventory_item_icon.dart';
+import 'package:yamt/features/inventory/domain/recipe_line_icon.dart';
 
-/// The picture of an ingredient line: the product photo of the Vorrat item
-/// the cook chose for it, turned slightly, else the [symbol] the AI gave the
-/// line. A food the cook did not choose never shows its photo. The recipe
-/// page and the Kochmodus show their lines with it.
-class RecipeLinePicture extends StatelessWidget {
-  /// Creates the picture of a line with [symbol], and the photo at
-  /// [imageUrl] of the item the cook chose for it.
-  const new({required this.symbol, this.imageUrl, super.key});
+/// The picture of an ingredient line: that of the Vorrat item the cook chose
+/// for it, its product photo turned slightly or its drawn icon, else the
+/// drawn icon of the line's food, else the letter. The user's own choice for
+/// that name is its drawn icon. A food the cook did not
+/// choose never shows its photo. The recipe page and the Kochmodus show their
+/// lines with it.
+class RecipeLinePicture extends ConsumerWidget {
+  /// Creates the picture of the ingredient [line], for whose food the recipe
+  /// stores [icon], and the Vorrat item the cook [chosen] for it.
+  const new({
+    required this.line,
+    this.icon,
+    this.chosen,
+    this.size = AppGraphit.rowTile,
+    super.key,
+  });
 
-  /// The symbol the AI gave the line.
-  final ShoppingItemIcon symbol;
+  /// The whole ingredient line.
+  final String line;
 
-  /// The product photo of the item the cook chose; `null` for none.
-  final String? imageUrl;
+  /// The drawn icon the recipe stores for the food.
+  final ItemIcon? icon;
+
+  /// The Vorrat item the cook chose; `null` for none.
+  final InventoryItem? chosen;
+
+  /// Edge length of the picture.
+  final double size;
 
   @override
-  Widget build(BuildContext context) {
-    final url = imageUrl;
-    if (url == null || url.isEmpty) {
-      // A picture, not text: large text does not make it larger.
-      return MediaQuery.withNoTextScaling(
-        child: ShoppingItemDisc(icon: symbol, size: AppGraphit.rowTile),
-      );
-    }
-    return Transform.rotate(
-      angle: AppFoodLabel.imageTilt,
-      child: SizedBox.square(
-        dimension: AppGraphit.rowTile,
-        child: ColoredBox(
-          color: FoodLabelColors.of(context).tile,
-          child: AppCachedNetworkImage(
-            imageUrl: url,
-            fit: BoxFit.cover,
-            errorBuilder: (_, _, _) => const Icon(Icons.broken_image_rounded),
-          ),
-        ),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final item = chosen;
+    final food = cookLineShownFood(line);
+    final shown = ref.watch(
+      itemIconsProvider.select(
+        (known) => item == null
+            ? known.choiceFor(food) ??
+                  shownRecipeLineIcon(line, icon, known)?.name
+            : inventoryItemIcon(item, known),
       ),
+    );
+    final url = normalizeProductImageUrl(item?.imageUrl);
+    final picture = SizedBox.square(
+      dimension: size,
+      child: AppItemPicture(
+        name: item?.name ?? food,
+        icon: shown,
+        imageUrl: url,
+      ),
+    );
+    // A picture, not text: large text does not make it larger.
+    return MediaQuery.withNoTextScaling(
+      child: url == null
+          ? picture
+          : Transform.rotate(angle: AppFoodLabel.imageTilt, child: picture),
     );
   }
 }

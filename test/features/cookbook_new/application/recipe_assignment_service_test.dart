@@ -38,15 +38,11 @@ PreparedMeal _recipe({
   recipeAiAssignment: assignment,
 );
 
-RecipeAiAssignment _assignmentFor(
-  List<String> lines,
-  List<String> steps, {
-  String symbol = 'meat',
-}) => RecipeAiAssignment(
-  key: recipeAssignmentKey(lines, steps),
-  lines: [for (final _ in lines) RecipeLineSymbol(symbol: symbol)],
-  steps: [for (final _ in steps) const RecipeStepAssignment(lines: [])],
-);
+RecipeAiAssignment _assignmentFor(List<String> lines, List<String> steps) =>
+    RecipeAiAssignment(
+      key: recipeAssignmentKey(lines, steps),
+      steps: [for (final _ in steps) const RecipeStepAssignment(lines: [])],
+    );
 
 PreparedMealComponent _piece(String id, String name, int amount) {
   final item = InventoryItem.create(
@@ -123,7 +119,6 @@ void main() {
       });
       final assignment = s.templates.templates.single.recipeAiAssignment!;
       expect(assignment.isFor(_lines, _steps), isTrue);
-      expect(assignment.lines.map((l) => l.symbol), ['vegetable', 'grain']);
       expect(assignment.linesOfStep(0).single.mention, 'Zwiebel');
       expect(s.templates.templates.single.name, 'Brot');
     });
@@ -366,7 +361,8 @@ void main() {
     test('a Vorlage gets one line per food as its page shows them', () async {
       final vorlage = _recipe(
         lines: [],
-        steps: [],
+        // A recipe without steps is not asked (Z1, 2026-12-22).
+        steps: ['Alles mischen.'],
         components: [_piece('a', 'Ei', 2), _piece('b', 'Milch', 1)],
       );
       final lines = [
@@ -383,10 +379,9 @@ void main() {
       expect(saved, isTrue);
       expect(lines, hasLength(2));
       expect(s.client.inputs.single['lines'], lines);
-      expect(s.client.inputs.single['steps'], isEmpty);
+      expect(s.client.inputs.single['steps'], ['Alles mischen.']);
       final assignment = s.templates.templates.single.recipeAiAssignment!;
-      expect(assignment.isFor(lines, const []), isTrue);
-      expect(assignment.lines, hasLength(2));
+      expect(assignment.isFor(lines, ['Alles mischen.']), isTrue);
     });
 
     test('a recipe with its own lines uses them, not its components', () async {

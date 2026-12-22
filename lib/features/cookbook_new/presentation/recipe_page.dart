@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/features/cookbook_new/application/recipe_line_icons.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/recipe_controller.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/recipe_line_states.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/recipe_planned_nutrition.dart';
@@ -90,6 +91,8 @@ class _RecipePageState extends ConsumerState<RecipePage> {
     final recipeId = widget.recipeId;
     final l10n = AppLocalizations.of(context)!;
     final viewAsync = ref.watch(recipeViewProvider(recipeId, l10n.localeName));
+    // The lines this page shows get their drawn icons.
+    ref.watch(recipeLineIconsProvider(recipeId));
     final isCooking = ref.watch(
       recipeControllerProvider(recipeId).select((draft) => draft.isCooking),
     );

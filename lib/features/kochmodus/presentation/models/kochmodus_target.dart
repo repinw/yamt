@@ -32,7 +32,7 @@ sealed class KochmodusTarget with _$KochmodusTarget {
 
   /// The recipe the page cooks: the recipe itself, or that of the run among
   /// [runs]; `null` for free cooking and a run that is not there. A run reads
-  /// its recipe for the AI assignment of symbols and steps.
+  /// its recipe for the AI assignment of steps.
   String? recipeIdIn(List<CookRun> runs) => switch (this) {
     KochmodusRecipeTarget(:final recipeId) => recipeId,
     KochmodusRunTarget() || KochmodusFreeTarget() =>

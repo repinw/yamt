@@ -3,8 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/data/local_image_asset_ref.dart';
 import 'package:yamt/core/data/local_image_store_provider.dart';
+import 'package:yamt/core/provider/item_icons.dart';
 import 'package:yamt/core/utils/product_image_url.dart';
-import 'package:yamt/core/widgets/app_image_placeholder.dart';
+import 'package:yamt/core/widgets/app_item_picture.dart';
 import 'package:yamt/core/widgets/product_image_collage.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/presentation/widgets/prepared_meals/'
@@ -12,7 +13,8 @@ import 'package:yamt/features/inventory/presentation/widgets/prepared_meals/'
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 
 /// Square picture of a meal: its stored photo, its image link, the images of
-/// its foods, or the calm placeholder with its first letter.
+/// its foods, the drawn icon known for its name, or the calm placeholder with
+/// its first letter.
 class CookbookMealPicture extends ConsumerWidget {
   /// Creates the picture of [meal] with the edge length [size].
   /// Without [showInitial], a missing photo leaves the plain background.
@@ -79,7 +81,12 @@ class CookbookMealPicture extends ConsumerWidget {
         normalizeProductImageUrl(imageUrl) != null ||
         productCollageImageUrls(componentImageUrls).isNotEmpty;
     if (!hasImage && label != null) {
-      final placeholder = AppImagePlaceholder(name: label);
+      final placeholder = AppItemPicture(
+        name: label,
+        icon: ref.watch(
+          itemIconsProvider.select((known) => known.shownIcon(label, null)),
+        ),
+      );
       return size.isFinite
           ? SizedBox.square(dimension: size, child: placeholder)
           : placeholder;

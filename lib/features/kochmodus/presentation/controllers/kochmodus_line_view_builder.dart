@@ -1,9 +1,11 @@
 import 'dart:math';
 
 import 'package:collection/collection.dart';
+import 'package:yamt/core/domain/item_icon.dart';
 import 'package:yamt/features/inventory/domain/cook_line_food.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/recipe_estimate.dart';
+import 'package:yamt/features/inventory/domain/recipe_line_icon.dart';
 import 'package:yamt/features/kochmodus/application/cook_finish_check.dart';
 import 'package:yamt/features/kochmodus/application/cook_line_amount.dart';
 import 'package:yamt/features/kochmodus/application/cook_line_parse.dart';
@@ -17,14 +19,14 @@ import 'package:yamt/features/recipes/domain/cook_line_measure.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_line.dart';
-import 'package:yamt/features/shoppinglist/domain/shopping_shelf.dart';
 
 /// [line] of [run] as the page shows it, with the Vorrat [items] by id, why
 /// "In Vorrat" waits ([blocks]), the pot [potId] it goes into, and what the
-/// household's other runs take ([otherReservations]). [symbol] is the AI's
-/// symbol of the line. [recipeWeight] is the recipe's rough weight of the
-/// line (`PreparedMeal.recipeLineWeights`), which a line without any other
-/// weight shows as its estimate ([KochmodusLineView.recipeEstimate]).
+/// household's other runs take ([otherReservations]). [recipeIcons] are the
+/// drawn icons the recipe stores (`PreparedMeal.recipeLineIcons`).
+/// [recipeWeight] is the recipe's rough weight of the line
+/// (`PreparedMeal.recipeLineWeights`), which a line without any other weight
+/// shows as its estimate ([KochmodusLineView.recipeEstimate]).
 KochmodusLineView kochmodusLineView(
   CookRun run,
   CookRunLine line,
@@ -33,7 +35,7 @@ KochmodusLineView kochmodusLineView(
   List<CookFinishBlock> blocks,
   String? potId,
   Map<String, int> otherReservations, {
-  ShoppingItemIcon symbol = ShoppingItemIcon.other,
+  Map<String, ItemIcon> recipeIcons = const {},
   RecipeLineWeight? recipeWeight,
 }) {
   final parsed = parseKochmodusLine(parser, run, line);
@@ -181,7 +183,7 @@ KochmodusLineView kochmodusLineView(
       _ => null,
     },
     recipeHasPart: hasPart,
-    symbol: symbol,
+    icon: recipeIcons[recipeLineIconKey(line.text)],
   );
 }
 

@@ -7,8 +7,8 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yamt/core/widgets/app_item_picture.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
-import 'package:yamt/features/shoppinglist/presentation/widgets/shelf/shopping_item_disc.dart';
 
 import '../../../helpers/look_text_checks.dart';
 import '../kochmodus_fixtures.dart';
@@ -238,7 +238,6 @@ void main() {
     final recipe = assignedRecipe(
       ingredients: [row.line],
       steps: ['${row.name} zugeben.'],
-      symbols: [noodleSymbols.first],
       stepLines: [
         [(0, row.name)],
       ],
@@ -405,12 +404,12 @@ void main() {
       for (final rich in tester.widgetList<RichText>(
         find.descendant(of: tile, matching: find.byType(RichText)),
       ))
-        // The symbol is no text of the tile.
+        // The picture (its letter) is no text of the tile.
         if (plain(rich.text.toPlainText()) != '2 EL Öl' &&
             find
                 .ancestor(
                   of: find.byWidget(rich),
-                  matching: find.byType(ShoppingItemDisc),
+                  matching: find.byType(AppItemPicture),
                 )
                 .evaluate()
                 .isEmpty)

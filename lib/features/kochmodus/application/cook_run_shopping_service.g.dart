@@ -59,4 +59,4 @@ final class CookRunShoppingServiceProvider
 }
 
 String _$cookRunShoppingServiceHash() =>
-    r'32da0df368b58f420b01738e0900f65bb08b7315';
+    r'b53994892084b175707951c58c3ba3ff768dd27c';

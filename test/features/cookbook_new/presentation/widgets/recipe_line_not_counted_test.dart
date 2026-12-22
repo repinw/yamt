@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
@@ -8,11 +9,13 @@ import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_ingredien
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_line_status_card.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-Widget _host(Widget child) => MaterialApp(
-  locale: const Locale('en'),
-  localizationsDelegates: appLocalizationsDelegates,
-  supportedLocales: AppLocalizations.supportedLocales,
-  home: Scaffold(body: ListView(children: [child])),
+Widget _host(Widget child) => ProviderScope(
+  child: MaterialApp(
+    locale: const Locale('en'),
+    localizationsDelegates: appLocalizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    home: Scaffold(body: ListView(children: [child])),
+  ),
 );
 
 Future<void> _pumpTile(WidgetTester tester, RecipeLineState state) =>

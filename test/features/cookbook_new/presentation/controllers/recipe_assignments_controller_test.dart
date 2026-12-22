@@ -146,14 +146,15 @@ void main() {
       s.client.answer = (inputs) {
         final lines = inputs['lines']! as List<Object?>;
         final steps = inputs['steps']! as List<Object?>;
-        // The answer for Rezept a has too few lines.
+        // The answer for Rezept a has too few steps (the count of lines is
+        // not checked any more).
         return {
           'lines': [
-            if (inputs['name'] != 'Rezept a')
-              for (final _ in lines) {'symbol': 'other'},
+            for (final _ in lines) {'symbol': 'other'},
           ],
           'steps': [
-            for (final _ in steps) {'lines': <Object?>[]},
+            if (inputs['name'] != 'Rezept a')
+              for (final _ in steps) {'lines': <Object?>[]},
           ],
         };
       };

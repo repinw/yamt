@@ -1,4 +1,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:yamt/core/domain/item_icon.dart';
+import 'package:yamt/core/provider/item_icons.dart';
+import 'package:yamt/features/inventory/domain/recipe_line_icon.dart';
 import 'package:yamt/features/kochmodus/application/cook_line_amount.dart';
 import 'package:yamt/features/kochmodus/application/cook_line_parse.dart';
 import 'package:yamt/features/recipes/application/template_ingredient_parser.dart';
@@ -20,6 +23,7 @@ CookRunShoppingService cookRunShoppingService(Ref ref) =>
       runs: ref.watch(cookRunRepositoryProvider),
       shopping: ref.watch(shoppingListNamesServiceProvider),
       parser: ref.watch(templateIngredientParserProvider),
+      icons: ref.watch(itemIconsProvider.notifier),
     );
 
 /// Pauses a cook run until its shopping is done.
@@ -29,11 +33,13 @@ class CookRunShoppingService {
     required this._runs,
     required this._shopping,
     required this._parser,
+    required this._icons,
   });
 
   final CookRunRepository _runs;
   final ShoppingListNamesService _shopping;
   final TemplateIngredientParser _parser;
+  final ItemIcons _icons;
 
   /// Puts the shopping lines of the run [runId] on the shopping list, then
   /// pauses the run ("Pausieren bis zum Einkauf"). Each line goes on the
@@ -41,7 +47,7 @@ class CookRunShoppingService {
   /// scaled to the portions, or the cook's own amount. When the list fails
   /// the run stays where it is and
   /// the error propagates. Throws a [CookRunGoneException] when the run is
-  /// gone.
+  /// gone. A line takes the drawn icon it shows to the list (#967).
   Future<void> pause(String runId) async {
     await _runs.pending;
     final run = await _runs.load(runId);
@@ -49,6 +55,7 @@ class CookRunShoppingService {
       throw CookRunGoneException(runId);
     }
     final lines = <ShoppingRecipeLine>[];
+    final icons = <String, ItemIcon>{};
     for (final line in run.lines) {
       if (line.settlement is! LineShopping) continue;
       final need = cookLineNeed(
@@ -56,12 +63,24 @@ class CookRunShoppingService {
         line,
         parseKochmodusLine(_parser, run, line),
       );
-      lines.add((text: cookLineLabel(line, need), pieces: _pieces(need)));
+      final text = cookLineLabel(line, need);
+      lines.add((text: text, pieces: _pieces(need)));
+      if (_iconOf(run.recipeId, line.text) case final icon?) icons[text] = icon;
     }
     if (lines.isNotEmpty) {
-      await _shopping.addMissingLines(lines, source: runId);
+      await _shopping.addMissingLines(lines, source: runId, icons: icons);
     }
     await _runs.mutate(runId, (run) => run.toStep(CookRunStep.paused));
+  }
+
+  /// The icon of the recipe line [line]: the one the recipe [recipeId] stores
+  /// for its food, else a known one of that food.
+  ItemIcon? _iconOf(String? recipeId, String line) {
+    final known = _icons.known();
+    final stored = recipeId == null
+        ? null
+        : known.ofItem(recipeLineIconId(recipeId, line));
+    return shownRecipeLineIcon(line, stored, known);
   }
 
   /// The count of pieces of the food that [need] asks for, `null` when it is
