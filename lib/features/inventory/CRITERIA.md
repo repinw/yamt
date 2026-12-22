@@ -1172,13 +1172,24 @@ And: saving closes the editor without a question, as today (K19).
 Must not: my changes are lost without the question; the x of an ingredient
 asks; an X on the question; a button "OK", "Ja" or "Abbrechen".
 
+## The nutrition table: whole numbers, whole labels, one decimal (#1100)
+
 ### K62 (Look): The nutrition table keeps every number with its unit whole and every label unbroken
 Source: issue #1100 (third phone test of #1062, 2026-12-20: at text size 2.0 "1.849 / kJ", "442 / kcal", "14,2 / g" and even "178,4 / 8 g" broke, and "Nährwert/e", "Kohlenhydrat/e" broke inside the word); User 2026-12-21, "fix das".
 Given: the nutrition table "Nährwerte" (shared widget EatLabelTable) on the eat page "Aus Vorrat essen" and on the diary entry details page; text sizes 1.0, 1.3 and 2.0; a phone 360 wide as well as the usual width; with and without the "Je 100 g" column; also after I changed the amount.
 Then:
-- A number and its unit stay on one line and a number never breaks, in both value columns and in the column headers ("Je 100 g", "178,48 g"). The energy cell is two such parts, kJ over kcal ("1.849 kJ" over "442 kcal").
+- A number and its unit stay on one line and a number never breaks, in both value columns and in the column headers ("Je 100 g", "178,5 g"). The energy cell is two such parts, kJ over kcal ("1.849 kJ" over "442 kcal").
 - No label and not the title "Nährwerte" breaks inside a word ("Kohlenhydrate", "Ballaststoffe", "davon mehrfach ungesättigte Fettsäuren"). They may wrap between words. No "…", nothing clipped, no overflow.
 - Decided layout (session proposal 2026-12-21, user may object): label and values stand side by side as today whenever everything fits whole. When it does not, the whole table switches at once: each label (and the title) gets its own full-width line, with the values (and column headers) right-aligned in their columns under it. All rows of one table use the same arrangement, so values stay under their column header.
 - At text size 1.0 the table looks as it does today (label and values side by side, same columns).
 - While I change the amount (ruler or field), the arrangement and the height of the table stay the same, so the ruler does not jump under my finger. Values up to four digits before the comma count; text size 1.0 stays as today. Source: review of #1100, session proposal 2026-12-22, user may object.
 Not covered: the input table of the quick entry form; hyphenation (#1068).
+
+### K97 (Look): The nutrition table shows a gram value with at most one decimal
+Source: User 2026-12-22, looking at the table on the phone, "die angaben brauchen keine 2 nachkommstellen". Session decision (user may object): the rule holds wherever the shared nutrition rows show, so also on the recipe page, in the cooking mode, on the Vorrat add page and on the stock amount page.
+Given: the nutrition table "Nährwerte" on the eat page "Aus Vorrat essen" and on the diary entry details page, in German and in English; a food with values such as 15,81 g fat, 3,61 g carbs, 0,11 g salt and 0,04 g sugar per 100 g.
+Then:
+- Every gram value of both value columns, also a "mind." value, shows at most one decimal, rounded: "15,81 g" shows as "15,8 g", "3,61 g" as "3,6 g", "0,11 g" as "0,1 g", "178,48 g" as "178,5 g" (English: "15.8 g"). A whole value stays whole ("13 g", never "13,0 g"). A value that rounds to nothing, such as "0,04 g", shows as "0 g".
+- An amount in the column header follows the same rule ("178,48 g" shows as "178,5 g").
+- kJ and kcal stay whole numbers ("1.849 kJ", "442 kcal").
+- Only the display changes: stored and calculated values and the amount field stay exact.

@@ -37,7 +37,7 @@ _per100 = (
   fat: 17.848,
   saturated: 6.1,
   polyunsaturated: 3.5,
-  carbs: 49.78,
+  carbs: 99.94,
   sugar: 12.34,
   fiber: 8.1,
   protein: 9.9,
@@ -166,7 +166,7 @@ const _withColumn = _Table(
   labels: _allLabels,
   rows: [
     (label: 'Brennwert', eaten: '1.849 kJ', per100: '185 kJ'),
-    (label: 'Kohlenhydrate', eaten: '497,8 g', per100: '49,78 g'),
+    (label: 'Kohlenhydrate', eaten: '999,4 g', per100: '99,9 g'),
     (label: 'Ballaststoffe', eaten: '81 g', per100: '8,1 g'),
     (
       label: 'davon mehrfach ungesättigte Fettsäuren',
@@ -432,7 +432,7 @@ Future<void> _openEatPage(
       per100Fat: 17.848,
       per100SaturatedFat: 6.1,
       per100PolyunsaturatedFat: 3.5,
-      per100Carbs: 49.78,
+      per100Carbs: 99.94,
       per100Sugar: 12.34,
       per100Fiber: 8.1,
       per100Protein: 9.9,

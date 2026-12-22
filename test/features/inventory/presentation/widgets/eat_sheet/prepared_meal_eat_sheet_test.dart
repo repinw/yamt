@@ -298,9 +298,9 @@ void main() {
     expect(_table(tester).per100Header, isNull);
     expect(_tableValues(tester), [
       (null, '558 kJ\n133 kcal'),
-      (null, '2.67 g'),
-      (null, '13.33 g'),
-      (null, '6.67 g'),
+      (null, '2.7 g'),
+      (null, '13.3 g'),
+      (null, '6.7 g'),
     ]);
     expect(find.text('Per 100 g'), findsNothing);
   });
