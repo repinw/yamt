@@ -166,6 +166,22 @@ void main() {
       expect(layout.numberLeft, layout.plannedStart + 10);
     });
 
+    test('M11 c: where two later parts have room at full size, the leftmost '
+        'one wins', () {
+      final layout = _layout(
+        eaten: 100,
+        planned: 300,
+        target: 800,
+        numberWidth: 60,
+        numberWidth100: 60,
+      );
+
+      expect(layout.plannedWidth, greaterThanOrEqualTo(80), reason: 'setup');
+      expect(layout.tailWidth, greaterThanOrEqualTo(80), reason: 'setup');
+      expect(layout.numberSlot, DiaryMealBarSlot.planned);
+      expect(layout.numberScale, 1);
+    });
+
     test('M11: the empty bar without a target shows the number at full '
         'size', () {
       final layout = _layout(eaten: 0, target: null);
