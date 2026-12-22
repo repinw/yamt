@@ -6,6 +6,7 @@ import 'package:yamt/core/constants/app_meal_view_constants.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/theme/graphit_text_styles.dart';
+import 'package:yamt/core/utils/text_measure.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_bar_keys.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_bar_layout.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_page/diary_meal_page_keys.dart';
@@ -61,15 +62,16 @@ class DiaryMealKcalBarKeys {
   final Key? plannedLabel;
 }
 
-/// The kcal bar of a meal: what was eaten up to the meal's target, what is
-/// above it in the warning colour, the planned kcal after it in the plan
-/// colour, and with [DiaryMealKcalBarKeys.number] the number "eaten /
-/// target" in one part of it.
+/// The kcal bar of a meal: what was eaten up to the meal's target in green,
+/// the planned kcal up to the target in the plan colour, everything above the
+/// target in one orange part, and with [DiaryMealKcalBarKeys.number] the
+/// number "eaten / target" in one part of it.
 ///
 /// The full bar stands for the larger of eaten plus planned and the target.
-/// The number shows the eaten kcal only; the planned part has its own "+N".
-/// A bar with only eaten kcal is one pill on its track; with a "drüber" or
-/// a planned part the parts stand apart by a thin gap.
+/// The number shows the eaten kcal only; the plan-colour part carries "+N",
+/// all planned kcal, when it is wide enough. A bar with only eaten kcal is one
+/// pill on its track; with a plan-colour or an orange part the parts stand
+/// apart by a thin gap.
 class DiaryMealKcalBar extends StatelessWidget {
   /// Creates a bar with the parts [keys] names.
   const new({
@@ -107,22 +109,15 @@ class DiaryMealKcalBar extends StatelessWidget {
     final textStyle = context.graphitNumberOn(
       Theme.of(context).textTheme.labelMedium,
     );
-    Size sizeOf(String text) {
-      final painter = TextPainter(
-        text: TextSpan(text: text, style: textStyle),
-        textDirection: Directionality.of(context),
-        textScaler: MediaQuery.textScalerOf(context),
-        maxLines: 1,
-      )..layout();
-      final size = painter.size;
-      painter.dispose();
-      return size;
-    }
-
-    final numberSize = hasNumber ? sizeOf(number) : Size.zero;
+    final numberWidth = hasNumber
+        ? measureTextWidth(context, number, textStyle)
+        : 0.0;
+    final numberHeight = hasNumber
+        ? measureTextHeight(context, number, textStyle)
+        : 0.0;
     // The thick bar grows with its text, so a large text size is never cut.
     final barHeight = hasNumber
-        ? math.max(AppMealView.barHeight, numberSize.height + AppSpacing.tight)
+        ? math.max(AppMealView.barHeight, numberHeight + AppSpacing.tight)
         : AppMealView.pageBarHeight;
     return SizedBox(
       key: keys.bar,
@@ -136,8 +131,10 @@ class DiaryMealKcalBar extends StatelessWidget {
               eaten: eaten,
               planned: planned,
               target: target,
-              numberWidth: numberSize.width,
-              plannedLabelWidth: hasNumber ? sizeOf(plannedLabel).width : 0,
+              numberWidth: numberWidth,
+              plannedLabelWidth: hasNumber
+                  ? measureTextWidth(context, plannedLabel, textStyle)
+                  : 0,
               gap: AppMealView.segmentGap,
               minEatenWidth: barHeight,
             );

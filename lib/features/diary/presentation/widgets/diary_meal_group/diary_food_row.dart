@@ -6,6 +6,7 @@ import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_food_row_text.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_macro_summary.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meals_section_keys.dart';
 
 /// Layout of one diary food row: image, name over macros, and kcal over
@@ -40,7 +41,7 @@ class DiaryFoodRow extends StatelessWidget {
   final VoidCallback onTap;
 
   /// Macros under the name.
-  final Widget? macros;
+  final DiaryMacroSummary? macros;
 
   /// Shown under the macros, or under the name when there are none, for
   /// example the Meal Prep tag of a plan.
@@ -85,24 +86,15 @@ class DiaryFoodRow extends StatelessWidget {
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: DiaryFoodRowText(
-                  details: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      _Name(
-                        name: name,
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          color: colors.onSurface,
-                        ),
-                        expanded: expanded,
-                      ),
-                      ?macros,
-                      if (tag case final tag?) ...[
-                        const SizedBox(height: AppSpacing.xxs),
-                        tag,
-                      ],
-                    ],
+                  details: _Name(
+                    name: name,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      color: colors.onSurface,
+                    ),
+                    expanded: expanded,
                   ),
+                  macros: macros,
+                  tag: tag,
                   kcalText: kcalText,
                   amount: amount,
                   figuresGap: figuresGap,

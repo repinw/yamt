@@ -7,16 +7,11 @@ import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_
 
 /// The top line of a meal block: the meal's name, a small arrow that says it
 /// opens, and [trailing] flush right, so its end meets the end of the bar
-/// whatever the name's length. The name shows in full over as many lines as
-/// it needs.
+/// whatever the name's length. The name shows whole, never broken inside a
+/// word; [trailing] stands under it when both do not fit in one line.
 class DiaryMealBarHeading extends StatelessWidget {
   /// Creates the heading of [meal].
-  const new({
-    required this.meal,
-    required this.name,
-    this.trailing,
-    super.key,
-  });
+  const new({required this.meal, required this.name, this.trailing, super.key});
 
   /// The meal time the heading belongs to.
   final MealType meal;
@@ -31,41 +26,42 @@ class DiaryMealBarHeading extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Row(
+    // The name and the arrow stand whole at the left, [trailing] at the right
+    // end; where both do not fit in one line, [trailing] goes under the name.
+    return Wrap(
       key: DiaryMealBarKeys.heading(meal),
+      alignment: WrapAlignment.spaceBetween,
+      runAlignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: AppSpacing.md,
+      runSpacing: AppSpacing.xxs,
       children: [
-        // One Expanded holds the name and the arrow, so the macro line is
-        // flush right whatever the name's width.
-        Expanded(
-          child: Row(
-            children: [
-              Flexible(
-                child: KeyedSubtree(
-                  key: DiaryMealBarKeys.headingName(meal),
-                  child: Text(
-                    name,
-                    style: context
-                        .graphitNameOn(theme.textTheme.titleSmall)
-                        ?.copyWith(color: theme.colorScheme.onSurface),
-                  ),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              child: KeyedSubtree(
+                key: DiaryMealBarKeys.headingName(meal),
+                child: Text(
+                  name,
+                  style: context
+                      .graphitNameOn(theme.textTheme.titleSmall)
+                      ?.copyWith(color: theme.colorScheme.onSurface),
                 ),
               ),
-              const SizedBox(width: AppSpacing.xxs),
-              ExcludeSemantics(
-                child: Icon(
-                  Icons.chevron_right_rounded,
-                  key: DiaryMealBarKeys.headingArrow(meal),
-                  size: AppMealView.headingArrow,
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
+            ),
+            const SizedBox(width: AppSpacing.xxs),
+            ExcludeSemantics(
+              child: Icon(
+                Icons.chevron_right_rounded,
+                key: DiaryMealBarKeys.headingArrow(meal),
+                size: AppMealView.headingArrow,
+                color: theme.colorScheme.onSurfaceVariant,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
-        if (trailing case final trailing?) ...[
-          const SizedBox(width: AppSpacing.md),
-          trailing,
-        ],
+        ?trailing,
       ],
     );
   }

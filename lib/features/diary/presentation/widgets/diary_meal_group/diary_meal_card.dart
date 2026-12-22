@@ -8,7 +8,8 @@ import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_
 
 /// The one card of the view "Balken" that holds all meal times. It has the
 /// colour, the radius and the side padding of the budget card; thin lines set
-/// the meal times in [children] apart.
+/// the meal times in [children] apart. The air around a line belongs to the
+/// blocks next to it.
 class DiaryMealCard extends StatelessWidget {
   /// Creates the card around [children], the meal times from top to bottom.
   const new({required this.children, super.key});
@@ -38,7 +39,6 @@ class DiaryMealCard extends StatelessWidget {
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: AppSpacing.xs,
           children: children,
         ),
       ),

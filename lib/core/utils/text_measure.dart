@@ -23,8 +23,13 @@ TextStyle rootTextStyle(BuildContext context) {
 /// The Bold Text setting makes only the inherited style bold, so a span
 /// with a font weight of its own keeps it. For `Text(text, style: style)`
 /// use [measureTextWidth], where the setting wins over the style.
-double measureLineWidth(BuildContext context, InlineSpan span) {
-  final painter = _painter(context, span, maxLines: 1)..layout();
+double measureLineWidth(
+  BuildContext context,
+  InlineSpan span, {
+  TextScaler? textScaler,
+}) {
+  final painter = _painter(context, span, maxLines: 1, textScaler: textScaler)
+    ..layout();
   try {
     return painter.width;
   } finally {
@@ -33,9 +38,18 @@ double measureLineWidth(BuildContext context, InlineSpan span) {
 }
 
 /// Width of [text] in [style] set on one line as `Text(text, style: style)`
-/// sets it, with the Bold Text setting applied.
-double measureTextWidth(BuildContext context, String text, TextStyle? style) =>
-    measureLineWidth(context, _plainSpan(context, text, style));
+/// sets it, with the Bold Text setting applied. [textScaler] replaces the
+/// scaler of [context] for text that is set with a scaler of its own.
+double measureTextWidth(
+  BuildContext context,
+  String text,
+  TextStyle? style, {
+  TextScaler? textScaler,
+}) => measureLineWidth(
+  context,
+  _plainSpan(context, text, style),
+  textScaler: textScaler,
+);
 
 /// Distance from the top of [text] set on one line in [style] to its
 /// baseline, as `Text(text, style: style)` sets it.
@@ -112,11 +126,12 @@ TextPainter _painter(
   BuildContext context,
   InlineSpan span, {
   required int maxLines,
+  TextScaler? textScaler,
 }) {
   return TextPainter(
     text: TextSpan(style: rootTextStyle(context), children: [span]),
     textDirection: Directionality.of(context),
-    textScaler: MediaQuery.textScalerOf(context),
+    textScaler: textScaler ?? MediaQuery.textScalerOf(context),
     maxLines: maxLines,
   );
 }
