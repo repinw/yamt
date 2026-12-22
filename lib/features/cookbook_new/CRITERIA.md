@@ -622,3 +622,53 @@ And: "Rückgängig" brings it back as today; the snackbar does not change
 And: while the recipe is being cooked, the trash stays off, as today.
 Must not: it leaves the Kochbuch before "Entfernen" in the dialog is
 tapped; a sheet from below; an X; a button "OK", "Ja" or "Abbrechen".
+
+## "Gekocht" page keeps its content (bug #473)
+
+Written 2026-12-22 from issue #473 (found through a flaky integration test)
+and the bug report confirmed by a reproduction 2026-12-21/22. It restores the
+expected behavior; no new product decision.
+
+### G1 – A background re-read never takes the "Gekocht" page away while I type
+Source: issue #473; bug report 2026-12-21/22 (restores the expected
+behavior, no new product decision).
+Given: the "Gekocht" page shows my meal, and I have tapped the name field and
+typed "Linsen".
+When: the app reads the Vorrat meals again in the background while the page
+is open, and the meal is still there afterwards, for each of these causes:
+| Cause of the re-read                                                          |
+| ----------------------------------------------------------------------------- |
+| my profile changes (e.g. I change my display name)                            |
+| the app renews my sign-in in the background (same user, same household)       |
+Then: the page keeps showing the meal the whole time; no loading view
+replaces it.
+And: the name field stays open and the keyboard stays up; I type "suppe"
+without tapping the field again, and the field reads "Linsensuppe".
+And: when I tap "In den Vorrat", the meal is saved with the name
+"Linsensuppe".
+And: the portions, the "Behälter" and the weight I set before stay as they
+were.
+And: when the "Behälter" list is open during the re-read, it stays open.
+Still as today: when the page opens, it shows the loading view until the meal
+arrives.
+
+Gone after the re-read. Source: bug report #473; proposal of the
+coordinator 2026-12-22 (the page's existing intent for a meal that leaves
+the Vorrat while it is open), user may object; no new text.
+Given: the "Gekocht" page has shown my meal, and the shown household stays
+the same.
+When: the meal is no longer in the Vorrat, either as it happens while the
+page is open or found by a background re-read (for example someone in the
+household ate it up).
+Then: in both cases the page closes and "Mahlzeit nicht mehr im Vorrat"
+shows.
+Must not: a loading view and then "Die Mahlzeit konnte nicht geladen
+werden." for a meal the page has already shown.
+
+Household changes or is lost. Source: inventory K16; issue #473 (restores
+the expected behavior, no new product decision).
+When: the shown household changes or is lost while the "Gekocht" page is
+open (for example as in inventory K16).
+Then: G1 changes nothing: the page does not close by itself, no second
+notice shows, and the dialog of K16 stays until I tap "OK".
+Phone only: that the keyboard does not close and open again in a flicker.
