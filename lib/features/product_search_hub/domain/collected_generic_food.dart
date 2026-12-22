@@ -1,4 +1,3 @@
-import 'package:collection/collection.dart';
 import 'package:yamt/features/inventory/domain/generic_food.dart';
 import 'package:yamt/features/inventory/domain/generic_food_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_amount_parser.dart';
@@ -11,15 +10,6 @@ import 'package:yamt/features/product_search_hub/domain/collected_stock.dart';
 import 'package:yamt/features/product_search_hub/domain/'
     'product_search_rules.dart';
 
-/// The g or ml of one piece of the plain [food] in the Vorrat (S22): its
-/// medium piece, else its smallest counted one; null when it is not counted.
-double? _pieceWeight(GenericFood food) {
-  final counted = food.portions.where((portion) => portion.counted);
-  return (counted.firstWhereOrNull((portion) => portion.id == 'medium') ??
-          counted.firstOrNull)
-      ?.amount;
-}
-
 /// What the plus takes in the diary of the plain [food] (K23, S41).
 CollectedMeasure collectedGenericPortion(GenericFood food) => CollectedMeasure(
   collectedPlusPortion(food.portions.map((portion) => portion.amount)),
@@ -29,7 +19,7 @@ CollectedMeasure collectedGenericPortion(GenericFood food) => CollectedMeasure(
 /// What the plus takes in the Vorrat of the plain [food] (K33): one piece.
 /// Null when it is not counted, so the cook says how much (K36).
 CollectedPieces? collectedGenericPiece(GenericFood food) =>
-    switch (_pieceWeight(food)) {
+    switch (genericFoodCountedPiece(food.portions)?.amount) {
       final weight? => CollectedPieces(1, weight, food.unit),
       null => null,
     };
@@ -60,7 +50,7 @@ CollectedAmount? genericReplacementAmount(
     return CollectedMeasure(value, food.unit);
   }
   final count = value.round();
-  if (_pieceWeight(food) case final weight?) {
+  if (genericFoodCountedPiece(food.portions)?.amount case final weight?) {
     return CollectedPieces(count, weight, food.unit);
   }
   return switch (collectedPieceWeight(replaced)) {

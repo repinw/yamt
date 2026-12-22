@@ -8,14 +8,6 @@ import 'package:yamt/features/product_search_hub/presentation/controllers/'
 
 part 'product_search_hub_rows.g.dart';
 
-/// The rows of the own packs for [query], from the Vorrat the app loads.
-@riverpod
-List<ProductSearchRow> productSearchHubOwnRows(Ref ref, String query) =>
-    productSearchOwnRows(
-      ref.watch(inventoryItemsProvider).value ?? const <InventoryItem>[],
-      query,
-    );
-
 /// The rows of "Zuletzt", with what the Vorrat holds of each.
 @riverpod
 AsyncValue<List<ProductSearchRow>> productSearchHubRecentRows(Ref ref) {

@@ -8,8 +8,6 @@ import 'package:yamt/features/inventory/data/off_product_search_repository.dart'
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/presentation/models/recipe_food_pick.dart';
 import 'package:yamt/features/product_search_hub/application/'
-    'product_search_generic_rows.dart';
-import 'package:yamt/features/product_search_hub/application/'
     'product_search_rows.dart';
 import 'package:yamt/features/product_search_hub/presentation/controllers/'
     'product_search_hub_stock_foods.dart';
@@ -192,9 +190,7 @@ class ProductSearchHubRecipeView extends ConsumerWidget {
                               imageUrl: item.imageUrl,
                               onTap: () => onStockPicked([item]),
                             ),
-                          for (final row in productSearchGenericRows(
-                            search.genericFoods,
-                          ))
+                          for (final row in search.cardRows)
                             RecipeFoodRow(
                               key: genericHitKey(row.genericFood!.id),
                               title: row.name!,

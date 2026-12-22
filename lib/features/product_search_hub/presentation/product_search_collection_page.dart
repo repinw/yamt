@@ -58,9 +58,6 @@ class ProductSearchCollectionPage extends ConsumerWidget {
       },
     );
     final collection = ref.watch(productSearchCollectionControllerProvider);
-    final controller = ref.read(
-      productSearchCollectionControllerProvider.notifier,
-    );
 
     return Scaffold(
       body: SafeArea(
@@ -95,7 +92,11 @@ class ProductSearchCollectionPage extends ConsumerWidget {
                       food: food,
                       isDiary: args.isDiary,
                       onAmountPressed: () => _changeAmount(context, ref, food),
-                      onRemove: () => controller.remove(food.key),
+                      onRemove: () => ref
+                          .read(
+                            productSearchCollectionControllerProvider.notifier,
+                          )
+                          .remove(food.key),
                     ),
                     Divider(height: 1, color: colors.rule),
                   ],
@@ -155,18 +156,17 @@ class _When extends ConsumerWidget {
       args,
       now,
     );
-    final controller = ref.read(
-      productSearchCollectionControllerProvider.notifier,
-    );
+    ProductSearchCollectionController controller() =>
+        ref.read(productSearchCollectionControllerProvider.notifier);
     return EatWhenMenu(
       loggedAt: when.loggedAt,
       today: now,
       mealType: when.mealType,
       allowsPlanDays: true,
       onMealTypeChanged: (mealType) =>
-          controller.changeWhen(mealType: mealType),
+          controller().changeWhen(mealType: mealType),
       onDayPicked: (day) =>
-          controller.changeWhen(loggedAt: loggedAtOnDay(day, now: now)),
+          controller().changeWhen(loggedAt: loggedAtOnDay(day, now: now)),
     );
   }
 }

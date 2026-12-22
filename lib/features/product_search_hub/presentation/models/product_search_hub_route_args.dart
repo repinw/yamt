@@ -1,5 +1,4 @@
 import 'package:yamt/core/domain/meal_type.dart';
-import 'package:yamt/features/inventory/domain/cook_line_food.dart';
 import 'package:yamt/features/inventory/domain/generic_food.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/'
@@ -253,13 +252,7 @@ class ProductSearchHubRouteArgs {
 
   /// The hint of the empty search field, which names the way in (K9).
   String searchHint(AppLocalizations l10n) {
-    final ingredient = this.ingredient;
-    if (isRecipe && ingredient != null) {
-      final food = initialQuery?.trim() ?? '';
-      return l10n.productSearchHintRecipeLine(
-        food.isEmpty ? cookLineFoodName(ingredient) : food,
-      );
-    }
+    if (isRecipe) return l10n.productSearchHintRecipe;
     final line = (item?.ocrName ?? item?.name ?? '').trim();
     return switch (mode) {
       ProductSearchHubMode.inventory => l10n.productSearchHintInventory,

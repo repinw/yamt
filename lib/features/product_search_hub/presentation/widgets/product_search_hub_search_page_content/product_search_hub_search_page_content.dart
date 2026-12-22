@@ -7,15 +7,11 @@ import 'package:yamt/core/device/voice_search_service.dart';
 import 'package:yamt/core/widgets/text_voice_search_bar/text_voice_search_bar.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/product_search_hub/application/'
-    'product_search_generic_rows.dart';
-import 'package:yamt/features/product_search_hub/application/'
     'product_search_rows.dart';
 import 'package:yamt/features/product_search_hub/presentation/controllers/'
     'product_search_collection_controller.dart';
 import 'package:yamt/features/product_search_hub/presentation/controllers/'
     'product_search_hub_recent_items.dart';
-import 'package:yamt/features/product_search_hub/presentation/controllers/'
-    'product_search_hub_rows.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
@@ -119,10 +115,11 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
     }
 
     ref
-      ..listen(
-        inventoryItemsProvider,
-        (_, next) => logFailure('Failed to load the Vorrat.', next),
-      )
+      // The rows hold what the Vorrat has.
+      ..listen(inventoryItemsProvider, (_, next) {
+        logFailure('Failed to load the Vorrat.', next);
+        search.refreshRows();
+      })
       // Listened to for the whole visit, so "Zuletzt" stands there at once
       // when the field is emptied.
       ..listen(
@@ -135,17 +132,8 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
         : const ProductSearchCollection();
     // The scaffold takes the keyboard's inset away from its body.
     final isKeyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
-    final ownRows = search.hasSearchQuery
-        ? ref.watch(productSearchHubOwnRowsProvider(search.query.trim()))
-        : const <ProductSearchRow>[];
-    // An own pack on top is not listed again among the brands (K17).
-    final brandRows = productSearchWithoutOwnPacks(search.brandRows, ownRows);
-    // The own packs, then the plain foods (K14).
-    final cardRows = [
-      ...ownRows,
-      if (search.hasSearchQuery)
-        ...productSearchGenericRows(search.genericFoods),
-    ];
+    final cardRows = search.cardRows;
+    final brandRows = search.shownBrandRows;
     final actions = ProductSearchHubSearchActions(
       onAiPressed: onAiPressed,
       onCreateOwnPressed: onCreateOwnPressed,

@@ -4,28 +4,15 @@ import 'package:yamt/core/widgets/app_input_sheet.dart';
 import 'package:yamt/core/widgets/app_sheet.dart';
 import 'package:yamt/features/inventory/domain/inventory_amount_parser.dart';
 import 'package:yamt/features/product_search_hub/domain/collected_amount.dart';
-import 'package:yamt/features/product_search_hub/domain/'
-    'product_search_rules.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'product_search_amount_text.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// The amounts the sheet of a new food offers, per unit (K36).
-const Map<InventoryAmountUnit, List<ProductSearchPackageSize>> _askChoices = {
-  InventoryAmountUnit.gram: [
-    (count: null, value: 500, symbol: 'g', unit: InventoryAmountUnit.gram),
-    (count: null, value: 1, symbol: 'kg', unit: InventoryAmountUnit.gram),
-  ],
-  InventoryAmountUnit.milliliter: [
-    (
-      count: null,
-      value: 500,
-      symbol: 'ml',
-      unit: InventoryAmountUnit.milliliter,
-    ),
-    (count: null, value: 1, symbol: 'l', unit: InventoryAmountUnit.milliliter),
-  ],
-};
+/// The amounts the sheet of a new food offers, in g or ml (K36).
+const List<double> _askChoices = [500, _thousand];
+
+/// From here on a choice reads in kg or l.
+const double _thousand = 1000;
 
 /// Asks for the amount of a food without pack or piece: "Wie viel Mehl?"
 /// (K36). Returns null when the sheet is closed.
@@ -40,7 +27,7 @@ Future<CollectedMeasure?> showProductSearchAskSheet(
     title: l10n.productSearchAmountTitle(food),
     actionLabel: l10n.productSearchAddAction,
     amount: CollectedMeasure(0, unit),
-    choices: _askChoices[unit]!,
+    choices: _askChoices,
   );
   return amount as CollectedMeasure?;
 }
@@ -67,7 +54,7 @@ Future<CollectedAmount?> _showSheet(
   required String actionLabel,
   required CollectedAmount amount,
   bool allowsEmpty = false,
-  List<ProductSearchPackageSize> choices = const [],
+  List<double> choices = const [],
 }) => showAppSheet<CollectedAmount>(
   context,
   builder: (_) => AppSheet(
@@ -92,7 +79,7 @@ class _AmountForm extends StatefulWidget {
   final CollectedAmount amount;
   final String actionLabel;
   final bool allowsEmpty;
-  final List<ProductSearchPackageSize> choices;
+  final List<double> choices;
 
   @override
   State<_AmountForm> createState() => _AmountFormState();
@@ -262,7 +249,10 @@ class _AmountFormState extends State<_AmountForm> {
                 _switch(toPieces: selected.single),
           ),
         ],
-        if (widget.choices.isNotEmpty) ...[
+        // Only the sheet of a new food offers amounts; it counts g or ml.
+        if (widget.amount case CollectedMeasure(
+          :final unit,
+        ) when widget.choices.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.md),
           Row(
             spacing: AppSpacing.xs,
@@ -270,8 +260,9 @@ class _AmountFormState extends State<_AmountForm> {
               for (final choice in widget.choices)
                 Expanded(
                   child: FilledButton.tonal(
-                    onPressed: () => controller.text = _baseValue(l10n, choice),
-                    child: Text(productSearchSizeText(l10n, choice)),
+                    onPressed: () =>
+                        controller.text = productSearchNumber(l10n, choice),
+                    child: Text(_choiceText(l10n, choice, unit)),
                   ),
                 ),
             ],
@@ -281,9 +272,17 @@ class _AmountFormState extends State<_AmountForm> {
     );
   }
 
-  /// The [choice] in g or ml, as the field takes it.
-  String _baseValue(AppLocalizations l10n, ProductSearchPackageSize choice) {
-    final isThousands = choice.symbol == 'kg' || choice.symbol == 'l';
-    return productSearchNumber(l10n, choice.value * (isThousands ? 1000 : 1));
-  }
+  /// The label of [choice] in g or ml: "500 g", "1 kg", "1 l".
+  String _choiceText(
+    AppLocalizations l10n,
+    double choice,
+    InventoryAmountUnit unit,
+  ) => choice < _thousand
+      ? productSearchMeasureText(l10n, choice, unit)
+      : l10n.inventoryEatSheetAmountWithUnit(
+          productSearchNumber(l10n, choice / _thousand),
+          unit == InventoryAmountUnit.milliliter
+              ? l10n.productSearchUnitLiter
+              : l10n.productSearchUnitKilogram,
+        );
 }

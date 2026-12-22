@@ -43,3 +43,25 @@ ProductSearchGenericFood? productSearchOrderFood(List<GenericFood> foods) {
   if (first == null || kcal == null) return null;
   return (kcal: kcal, per100Ml: first.unit == InventoryAmountUnit.milliliter);
 }
+
+/// The rows of one search: `cards` on top, the `brands` below them (K14).
+typedef ProductSearchShownRows = ({
+  List<ProductSearchRow> cards,
+  List<ProductSearchRow> brands,
+});
+
+/// What a search for [query] shows: on top the own packs of [vorrat] and
+/// below them the plain [genericFoods], then the [brandRows] without those
+/// that stand on top already (K17).
+ProductSearchShownRows productSearchShownRows({
+  required List<InventoryItem> vorrat,
+  required String query,
+  required List<ProductSearchRow> brandRows,
+  required List<GenericFood> genericFoods,
+}) {
+  final ownRows = productSearchOwnRows(vorrat, query);
+  return (
+    cards: [...ownRows, ...productSearchGenericRows(genericFoods)],
+    brands: productSearchWithoutOwnPacks(brandRows, ownRows),
+  );
+}

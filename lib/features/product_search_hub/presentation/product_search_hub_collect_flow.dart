@@ -12,7 +12,7 @@ import 'package:yamt/features/inventory/domain/'
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet.dart';
 import 'package:yamt/features/product_search_hub/application/'
     'product_search_rows.dart';
-import 'package:yamt/features/product_search_hub/domain/collected_amount.dart';
+import 'package:yamt/features/product_search_hub/domain/collected_eat.dart';
 import 'package:yamt/features/product_search_hub/domain/'
     'collected_food_builders.dart';
 import 'package:yamt/features/product_search_hub/domain/'
@@ -164,20 +164,18 @@ Future<void> collectProductSearchRow({
   final unit = row.per100Ml
       ? InventoryAmountUnit.milliliter
       : InventoryAmountUnit.gram;
-  final amount = args.isDiary
-      ? CollectedMeasure(
-          collectedPlusPortion(collectedPortions(result.item)),
-          unit,
-        )
-      : collectedVorratPlus(
-              result.item,
-              row.size ?? parseProductSearchPackageSize(result.item.weight),
-            ) ??
-            await showProductSearchAskSheet(
-              context,
-              food: result.item.name,
-              unit: unit,
-            );
+  final amount =
+      collectedPlusAmount(
+        result.item,
+        isDiary: args.isDiary,
+        unit: unit,
+        size: row.size,
+      ) ??
+      await showProductSearchAskSheet(
+        context,
+        food: result.item.name,
+        unit: unit,
+      );
   if (amount == null || !context.mounted) return;
   collection.collect(collectedNewFood(row.foodKey, result, amount));
 }

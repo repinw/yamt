@@ -668,11 +668,17 @@ abstract class AppLocalizations {
   /// **'What is {line}?'**
   String productSearchHintReceiptLine(String line);
 
-  /// Hint in the empty search field for a recipe line; {food} is the food the line needs, e.g. Haferflocken.
+  /// Hint in the empty search field for a recipe line; the line already names the food it needs, so the hint only asks to search.
   ///
   /// In en, this message translates to:
-  /// **'Which {food} do you have?'**
-  String productSearchHintRecipeLine(String food);
+  /// **'Search foods'**
+  String get productSearchHintRecipe;
+
+  /// Hint in the empty search field when a wrong product of a Vorrat item is replaced by another product.
+  ///
+  /// In en, this message translates to:
+  /// **'Which product is it?'**
+  String get productSearchHintReplace;
 
   /// Hint in the empty search field after at least one food was collected, so the cook adds more.
   ///
@@ -769,6 +775,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{amount} in stock'**
   String productSearchStock(String amount);
+
+  /// Shown in the product search when the Vorrat failed to load.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t load your stock.'**
+  String get productSearchStockLoadFailed;
+
+  /// Package of a food in the search, e.g. 6 × 1,5 l; {count} is the number of packages, {size} the size of one package.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} × {size}'**
+  String productSearchPackageCount(int count, String size);
 
   /// First line of the bar when the cook eats: the food collected last with its amount.
   ///
@@ -877,6 +895,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Grams'**
   String get productSearchUnitGrams;
+
+  /// Choice button in the amount sheet of a food for the Vorrat: one kilogram, shown as 1 kg. Food weight, not body weight.
+  ///
+  /// In en, this message translates to:
+  /// **'kg'**
+  String get productSearchUnitKilogram;
+
+  /// Choice button in the amount sheet of a food for the Vorrat: one liter, shown as 1 l. Food volume.
+  ///
+  /// In en, this message translates to:
+  /// **'l'**
+  String get productSearchUnitLiter;
 
   /// Line below the amount field in the sheet after a piece count; {amount} is the weight of all pieces, e.g. 750 g.
   ///

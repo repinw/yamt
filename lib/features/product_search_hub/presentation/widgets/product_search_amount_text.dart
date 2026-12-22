@@ -35,12 +35,12 @@ String productSearchSizeText(
   AppLocalizations l10n,
   ProductSearchPackageSize size,
 ) {
-  final value = productSearchNumber(l10n, size.value);
-  final count = size.count;
-  return l10n.inventoryEatSheetAmountWithUnit(
-    count == null ? value : '$count × $value',
+  final one = l10n.inventoryEatSheetAmountWithUnit(
+    productSearchNumber(l10n, size.value),
     size.symbol,
   );
+  final count = size.count;
+  return count == null ? one : l10n.productSearchPackageCount(count, one);
 }
 
 /// An amount as the bar says it below a name: "1 Packung, 500 g",
