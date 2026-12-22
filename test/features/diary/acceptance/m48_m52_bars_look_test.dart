@@ -420,6 +420,55 @@ void main() {
       expect(over.left - eaten.right, greaterThanOrEqualTo(1));
       expect(over.left - eaten.right, lessThanOrEqualTo(8), reason: 'thin');
     });
+
+    testWidgets('M50: 400 eaten, 700 planned (target 730): a thin gap '
+        'between green and plan colour and between plan colour and orange', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        eaten: 400,
+        plans: [food('p1', 'Skyr', MealType.lunch, kcal: 700)],
+      );
+
+      final eaten = _rect(tester, MealBarKeys.barEaten('lunch'));
+      final plan = _rect(tester, MealBarKeys.barPlanned('lunch'));
+      final over = _rect(tester, MealBarKeys.barOver('lunch'));
+      for (final gap in [plan.left - eaten.right, over.left - plan.right]) {
+        expect(gap, greaterThanOrEqualTo(1));
+        expect(gap, lessThanOrEqualTo(8), reason: 'thin');
+      }
+    });
+
+    testWidgets('M50: 900 eaten, 200 planned (target 730): green, then one '
+        'orange part for the eaten and planned kcal above the target, a gap '
+        'only between green and orange', (tester) async {
+      await pump(
+        tester,
+        eaten: 900,
+        plans: [food('p1', 'Skyr', MealType.lunch, kcal: 200)],
+      );
+
+      final eaten = _rect(tester, MealBarKeys.barEaten('lunch'));
+      final over = _rect(tester, MealBarKeys.barOver('lunch'));
+      final bar = _rect(tester, MealBarKeys.bar('lunch'));
+      expect(over.left - eaten.right, greaterThanOrEqualTo(1));
+      expect(over.left - eaten.right, lessThanOrEqualTo(8), reason: 'thin');
+      expect(
+        find.byKey(MealBarKeys.barPlanned('lunch')).evaluate().isEmpty ||
+            _rect(tester, MealBarKeys.barPlanned('lunch')).width < 0.5,
+        isTrue,
+        reason: 'no plan-colour part: the plans are all above the target',
+      );
+      expect(
+        over.right,
+        closeTo(bar.right, 1.5),
+        reason:
+            'the orange part runs to the end of the bar, without an '
+            'inner gap',
+      );
+      expect(over.width / bar.width, closeTo(370 / 1100, 0.02));
+    });
   });
 
   group('M51', () {

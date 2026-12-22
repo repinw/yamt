@@ -103,6 +103,24 @@ void _expectNoBorderThrough(WidgetTester tester, String meal) {
   }
 }
 
+/// The text "+N" of the planned label of [meal], or null when it is left out.
+Rect? _label(WidgetTester tester, String meal) =>
+    rectOf(tester, MealBarKeys.barPlannedLabel(meal));
+
+/// M10: "+N" stands wholly in the plan-colour part up to the target, or it is
+/// left out; it never stands in the orange part or over a border.
+void _expectLabelOnlyInPlanPart(WidgetTester tester, String meal) {
+  final label = _label(tester, meal);
+  if (label == null) return;
+  final plan = _part(tester, MealBarKeys.barPlanned(meal));
+  expect(plan, isNotNull, reason: '"+N" needs the plan-colour part');
+  expect(
+    _inside(label, plan!),
+    isTrue,
+    reason: '"+N" $label stands wholly in the plan-colour part $plan',
+  );
+}
+
 void main() {
   group('M10', () {
     testWidgets('M10: 730 / 300 eaten / 200 planned, "Nach Plan" on: eaten '
@@ -141,16 +159,116 @@ void main() {
     });
 
     testWidgets('M10: 600 eaten and 400 planned: the full bar stands for '
-        '1.000, number "600 / 730"', (tester) async {
+        '1.000, green to 600, plan colour to the target 730, orange above, '
+        'number "600 / 730"', (tester) async {
       await _pump(tester, eaten: 600, planned: 400);
 
       final bar = _bar(tester, _lunch);
       final eaten = _need(tester, MealBarKeys.barEaten(_lunch));
       final planned = _need(tester, MealBarKeys.barPlanned(_lunch));
+      final over = _need(tester, MealBarKeys.barOver(_lunch));
       expect(_numberText(tester, _lunch), '600 / 730');
       expect(eaten.width / bar.width, closeTo(600 / 1000, 0.02));
-      expect(planned.width / bar.width, closeTo(400 / 1000, 0.02));
-      expect(find.text('+400'), findsOneWidget);
+      expect(planned.width / bar.width, closeTo(130 / 1000, 0.02));
+      expect(over.width / bar.width, closeTo(270 / 1000, 0.02));
+      expect(
+        _isOrange(
+          fillColorOf(tester, find.byKey(MealBarKeys.barOver(_lunch)))!,
+        ),
+        isTrue,
+        reason: 'the planned kcal above the target are orange',
+      );
+      expect(
+        _isOrange(
+          fillColorOf(tester, find.byKey(MealBarKeys.barPlanned(_lunch)))!,
+        ),
+        isFalse,
+        reason: 'the plan-colour part is not orange',
+      );
+      _expectLabelOnlyInPlanPart(tester, _lunch);
+    });
+
+    testWidgets('M10: 400 eaten and 700 planned (target 730): green to 400, '
+        'plan colour to the target, orange above, "+700" only in the plan '
+        'part', (tester) async {
+      await _pump(tester, eaten: 400, planned: 700);
+
+      final bar = _bar(tester, _lunch);
+      final eaten = _need(tester, MealBarKeys.barEaten(_lunch));
+      final planned = _need(tester, MealBarKeys.barPlanned(_lunch));
+      final over = _need(tester, MealBarKeys.barOver(_lunch));
+      expect(eaten.width / bar.width, closeTo(400 / 1100, 0.02));
+      expect(planned.width / bar.width, closeTo(330 / 1100, 0.02));
+      expect(over.width / bar.width, closeTo(370 / 1100, 0.02));
+      expect(over.left, greaterThan(planned.right - 0.5));
+      expect(
+        _isOrange(
+          fillColorOf(tester, find.byKey(MealBarKeys.barOver(_lunch)))!,
+        ),
+        isTrue,
+        reason: 'everything above the target is orange, also when planned',
+      );
+      _expectLabelOnlyInPlanPart(tester, _lunch);
+    });
+
+    testWidgets('M10: 900 eaten and 200 planned (target 730): green to 730, '
+        'no plan-colour part, one orange part to 1.100, no "+200"', (
+      tester,
+    ) async {
+      await _pump(tester, eaten: 900, planned: 200);
+
+      final bar = _bar(tester, _lunch);
+      final eaten = _need(tester, MealBarKeys.barEaten(_lunch));
+      final over = _need(tester, MealBarKeys.barOver(_lunch));
+      expect(eaten.width / bar.width, closeTo(730 / 1100, 0.02));
+      expect(over.width / bar.width, closeTo(370 / 1100, 0.02));
+      expect(_part(tester, MealBarKeys.barPlanned(_lunch)), isNull);
+      expect(_label(tester, _lunch), isNull);
+      expect(find.text('+200'), findsNothing);
+      expect(
+        _isOrange(
+          fillColorOf(tester, find.byKey(MealBarKeys.barOver(_lunch)))!,
+        ),
+        isTrue,
+      );
+    });
+
+    testWidgets('M10: 500 eaten and 230 planned: exactly at the target, no '
+        'orange part, "+230" only in the plan part', (tester) async {
+      await _pump(tester, eaten: 500, planned: 230);
+
+      final bar = _bar(tester, _lunch);
+      final eaten = _need(tester, MealBarKeys.barEaten(_lunch));
+      final planned = _need(tester, MealBarKeys.barPlanned(_lunch));
+      expect(eaten.width / bar.width, closeTo(500 / 730, 0.02));
+      expect(planned.width / bar.width, closeTo(230 / 730, 0.02));
+      expect(_part(tester, MealBarKeys.barOver(_lunch)), isNull);
+      _expectLabelOnlyInPlanPart(tester, _lunch);
+    });
+
+    testWidgets('M10: "Nach Plan" off, 300 eaten and 700 planned: only the '
+        'eaten part, nothing orange, no "+700"', (tester) async {
+      await _pump(tester, eaten: 300, planned: 700, afterPlanOn: false);
+
+      final bar = _bar(tester, _lunch);
+      final eaten = _need(tester, MealBarKeys.barEaten(_lunch));
+      expect(eaten.width / bar.width, closeTo(300 / 730, 0.02));
+      expect(_part(tester, MealBarKeys.barPlanned(_lunch)), isNull);
+      expect(_part(tester, MealBarKeys.barOver(_lunch)), isNull);
+      expect(find.text('+700'), findsNothing);
+    });
+
+    testWidgets('M10: "Nach Plan" off, 900 eaten and 200 planned: green to '
+        '730, orange to 900, the plans not counted', (tester) async {
+      await _pump(tester, eaten: 900, planned: 200, afterPlanOn: false);
+
+      final bar = _bar(tester, _lunch);
+      final eaten = _need(tester, MealBarKeys.barEaten(_lunch));
+      final over = _need(tester, MealBarKeys.barOver(_lunch));
+      expect(eaten.width / bar.width, closeTo(730 / 900, 0.02));
+      expect(over.width / bar.width, closeTo(170 / 900, 0.02));
+      expect(_part(tester, MealBarKeys.barPlanned(_lunch)), isNull);
+      expect(find.text('+200'), findsNothing);
     });
 
     testWidgets('M10: a planned part of 10 kcal is too narrow for "+10"', (
@@ -223,15 +341,45 @@ void main() {
       });
     }
 
-    testWidgets('M11: target 730, 292 eaten (40 %): the number stands '
-        'right of the filled part', (tester) async {
+    testWidgets('M11: target 730, 292 eaten (40 %): the number fits in the '
+        'eaten part, so it stands wholly in it (no 45 % rule)', (tester) async {
       await _pump(tester, eaten: 292);
 
       final eatenPart = _need(tester, MealBarKeys.barEaten(_lunch));
+      expect(_inside(_number(tester, _lunch), eatenPart), isTrue);
+      _expectNoBorderThrough(tester, _lunch);
+    });
+
+    testWidgets('M11: target 730, 15 eaten: the eaten part is too narrow, so '
+        'the number stands right of it on the empty part', (tester) async {
+      await _pump(tester, eaten: 15);
+
+      final eatenPart = _need(tester, MealBarKeys.barEaten(_lunch));
+      expect(_numberText(tester, _lunch), '15 / 730');
       expect(
         _number(tester, _lunch).left,
         greaterThanOrEqualTo(eatenPart.right - 0.5),
       );
+      _expectNoBorderThrough(tester, _lunch);
+    });
+
+    testWidgets('M11: 15 eaten and 300 planned, "Nach Plan" on: the number '
+        'does not fit in the eaten part and stands wholly in the plan-colour '
+        'part', (tester) async {
+      await _pump(tester, eaten: 15, planned: 300);
+
+      final planned = _need(tester, MealBarKeys.barPlanned(_lunch));
+      expect(_numberText(tester, _lunch), '15 / 730');
+      expect(_inside(_number(tester, _lunch), planned), isTrue);
+      _expectNoBorderThrough(tester, _lunch);
+    });
+
+    testWidgets('M11: 400 eaten and 700 planned: the number stands in the '
+        'green part', (tester) async {
+      await _pump(tester, eaten: 400, planned: 700);
+
+      final eatenPart = _need(tester, MealBarKeys.barEaten(_lunch));
+      expect(_inside(_number(tester, _lunch), eatenPart), isTrue);
       _expectNoBorderThrough(tester, _lunch);
     });
 
@@ -280,7 +428,8 @@ void main() {
     });
 
     testWidgets('M11: 292 eaten, 300 planned, "Nach Plan" on: the number '
-        'crosses no border and "+300" never covers it', (tester) async {
+        'stands in the eaten part, crosses no border, "+300" never covers '
+        'it', (tester) async {
       await _pump(tester, eaten: 292, planned: 300);
 
       final eatenPart = _need(tester, MealBarKeys.barEaten(_lunch));
@@ -289,12 +438,9 @@ void main() {
         closeTo(292 / 730, 0.02),
       );
       expect(_numberText(tester, _lunch), '292 / 730');
-      expect(
-        _number(tester, _lunch).left,
-        greaterThanOrEqualTo(eatenPart.right - 0.5),
-        reason: 'under 45 % filled: right of the eaten part',
-      );
+      expect(_inside(_number(tester, _lunch), eatenPart), isTrue);
       _expectNoBorderThrough(tester, _lunch);
+      _expectLabelOnlyInPlanPart(tester, _lunch);
     });
   });
 }

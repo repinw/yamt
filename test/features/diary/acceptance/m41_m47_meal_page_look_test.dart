@@ -181,6 +181,29 @@ void main() {
       expect(_rect(tester, MealPageKeys.kcalBarOver).width, greaterThan(0));
     });
 
+    testWidgets('M41: 400 eaten, 700 planned, target 730: the thin bar has '
+        'the parts of M10: green to 400, plan colour to the target, orange '
+        'above', (tester) async {
+      await _pumpPage(
+        tester,
+        eaten: [food('e1', 'Essen', MealType.lunch, kcal: 400)],
+        planned: [food('p1', 'Skyr', MealType.lunch, kcal: 700)],
+      );
+
+      final bar = _rect(tester, MealPageKeys.kcalBar);
+      final eaten = _rect(tester, MealPageKeys.kcalBarEaten);
+      final planned = _rect(tester, MealPageKeys.kcalBarPlanned);
+      final over = _rect(tester, MealPageKeys.kcalBarOver);
+      expect(eaten.width / bar.width, closeTo(400 / 1100, 0.04));
+      expect(planned.width / bar.width, closeTo(330 / 1100, 0.04));
+      expect(over.width / bar.width, closeTo(370 / 1100, 0.04));
+      expect(
+        _isOrange(fillColorOf(tester, find.byKey(MealPageKeys.kcalBarOver))!),
+        isTrue,
+        reason: 'everything above the target is orange, also when planned',
+      );
+    });
+
     testWidgets('M41: 300 eaten, target 730: the number is not in the '
         '"drüber" colour', (tester) async {
       await _pumpPage(tester, eaten: eaten300);

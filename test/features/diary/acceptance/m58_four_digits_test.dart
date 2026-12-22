@@ -4,10 +4,7 @@
 // painted as large as with 549. Everything is measured where it is painted
 // (with the transform of a scaled-down parent), not from the baseline that a
 // render box reports for itself.
-import 'dart:io';
-
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp, Scaffold;
@@ -18,7 +15,6 @@ import 'package:yamt/core/theme/app_theme.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_page/diary_meal_kcal_line.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-import '../../../helpers/app_font_test_utils.dart';
 import '../../../helpers/look_text_checks.dart' show expectNotClipped;
 import 'acceptance_harness.dart';
 import 'meal_views_harness.dart';
@@ -78,18 +74,6 @@ Future<void> _pump(
   tester.view.physicalSize = const Size(360 * 2.5, 4000);
   await settle(tester);
   expect(find.byKey(MealPageKeys.page), findsOneWidget, reason: 'setup');
-}
-
-/// The app's real font under the name the harness's default theme uses too,
-/// so no test asks for one baseline where the wide test font cannot fit it.
-Future<void> _loadRealFonts() async {
-  await loadAppFonts();
-  final loader = FontLoader('Roboto');
-  for (final file in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
-    final bytes = File('assets/fonts/Geist-$file.ttf').readAsBytesSync();
-    loader.addFont(Future.value(ByteData.view(bytes.buffer)));
-  }
-  await loader.load();
 }
 
 /// The two examples of the criterion: (eaten, target, planned).
@@ -194,7 +178,7 @@ List<String> _faults(WidgetTester tester, double width, double scale) {
 }
 
 void main() {
-  setUpAll(_loadRealFonts);
+  setUpAll(loadRealFonts);
 
   for (final example in _examples) {
     for (final (scale, step) in [(1.0, 1), (1.15, 4), (1.3, 4), (2.0, 4)]) {
