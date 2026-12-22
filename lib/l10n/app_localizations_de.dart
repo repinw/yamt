@@ -1278,6 +1278,31 @@ class AppLocalizationsDe extends AppLocalizations {
   String get eatPageAddPackage => 'Eine Packung mehr';
 
   @override
+  String inventoryStockAddPieceConfirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'In Vorrat ($count Stück)',
+      one: 'In Vorrat (1 Stück)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String inventoryStockAddPieceSize(String size) {
+    return 'Stück: $size';
+  }
+
+  @override
+  String get eatPagePieces => 'Stück';
+
+  @override
+  String get eatPageRemovePiece => 'Ein Stück weniger';
+
+  @override
+  String get eatPageAddPiece => 'Ein Stück mehr';
+
+  @override
   String get eatPageMealPortions => 'Portionen';
 
   @override

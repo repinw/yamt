@@ -2092,6 +2092,36 @@ abstract class AppLocalizations {
   /// **'One package more'**
   String get eatPageAddPackage;
 
+  /// Confirm button of the Vorrat add sheet when the amount is counted in pieces. Same wording as inventoryStockAddConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Add to stock (1 piece)} other{Add to stock ({count} pieces)}}'**
+  String inventoryStockAddPieceConfirm(int count);
+
+  /// Line in the Vorrat add sheet showing the size of one piece, e.g. L or 150 g.
+  ///
+  /// In en, this message translates to:
+  /// **'Piece: {size}'**
+  String inventoryStockAddPieceSize(String size);
+
+  /// Label of the piece row on the eat page, above the piece counter.
+  ///
+  /// In en, this message translates to:
+  /// **'Pieces'**
+  String get eatPagePieces;
+
+  /// Tooltip or semantics label of the minus button for one piece on the eat page.
+  ///
+  /// In en, this message translates to:
+  /// **'One piece less'**
+  String get eatPageRemovePiece;
+
+  /// Tooltip or semantics label of the plus button for one piece on the eat page.
+  ///
+  /// In en, this message translates to:
+  /// **'One piece more'**
+  String get eatPageAddPiece;
+
   /// No description provided for @eatPageMealPortions.
   ///
   /// In en, this message translates to:

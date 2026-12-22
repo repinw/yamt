@@ -1063,6 +1063,36 @@
   "eatPagePackages": "Packages",
   "eatPageRemovePackage": "One package less",
   "eatPageAddPackage": "One package more",
+  "inventoryStockAddPieceConfirm": "{count, plural, =1{Add to stock (1 piece)} other{Add to stock ({count} pieces)}}",
+  "@inventoryStockAddPieceConfirm": {
+    "description": "Confirm button of the Vorrat add sheet when the amount is counted in pieces. Same wording as inventoryStockAddConfirm.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inventoryStockAddPieceSize": "Piece: {size}",
+  "@inventoryStockAddPieceSize": {
+    "description": "Line in the Vorrat add sheet showing the size of one piece, e.g. L or 150 g.",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "eatPagePieces": "Pieces",
+  "@eatPagePieces": {
+    "description": "Label of the piece row on the eat page, above the piece counter."
+  },
+  "eatPageRemovePiece": "One piece less",
+  "@eatPageRemovePiece": {
+    "description": "Tooltip or semantics label of the minus button for one piece on the eat page."
+  },
+  "eatPageAddPiece": "One piece more",
+  "@eatPageAddPiece": {
+    "description": "Tooltip or semantics label of the plus button for one piece on the eat page."
+  },
   "eatPageMealPortions": "Portions",
   "eatPageMealPerPortion": "portion {amount}",
   "@eatPageMealPerPortion": {
