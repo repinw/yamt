@@ -2061,6 +2061,19 @@ class AppLocalizationsDe extends AppLocalizations {
       'Das Regal konnte nicht gespeichert werden. Bitte erneut versuchen.';
 
   @override
+  String get itemIconChangeTitle => 'Icon ändern';
+
+  @override
+  String get itemIconChangeQuestion => 'Welches Icon passt?';
+
+  @override
+  String get itemIconChangeDone => 'Fertig';
+
+  @override
+  String get itemIconChangeFailed =>
+      'Das Icon konnte nicht gespeichert werden. Prüfe deine Verbindung und versuche es noch einmal.';
+
+  @override
   String get shoppingListOrderByShelf => 'Nach Regal';
 
   @override

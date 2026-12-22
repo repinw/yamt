@@ -1199,6 +1199,22 @@
     }
   },
   "shoppingShelfSaveFailed": "Das Regal konnte nicht gespeichert werden. Bitte erneut versuchen.",
+  "itemIconChangeTitle": "Icon ändern",
+  "@itemIconChangeTitle": {
+    "description": "Titel des Blatts zum Wählen des Icons eines Artikels, zugleich Screenreader-Name des antippbaren Bilds des Artikels, das es öffnet."
+  },
+  "itemIconChangeQuestion": "Welches Icon passt?",
+  "@itemIconChangeQuestion": {
+    "description": "Zeile unter dem Namen des Artikels im Icon-Blatt, fragt welches Icon zum Artikel passt."
+  },
+  "itemIconChangeDone": "Fertig",
+  "@itemIconChangeDone": {
+    "description": "Button im Icon-Blatt, der das gewählte Icon speichert."
+  },
+  "itemIconChangeFailed": "Das Icon konnte nicht gespeichert werden. Prüfe deine Verbindung und versuche es noch einmal.",
+  "@itemIconChangeFailed": {
+    "description": "Meldung im Icon-Blatt, wenn das gewählte Icon nicht gespeichert werden kann, auch offline. Verweist auf die Verbindung wie calorieGoalLoadFailed."
+  },
   "shoppingListOrderByShelf": "Nach Regal",
   "shoppingListOrderByName": "A–Z",
   "shoppingAddTakeBackFailed": "Konnte nicht zurückgenommen werden. Bitte erneut versuchen.",

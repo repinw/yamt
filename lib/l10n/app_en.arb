@@ -1462,6 +1462,22 @@
     }
   },
   "shoppingShelfSaveFailed": "Could not save the shelf. Please try again.",
+  "itemIconChangeTitle": "Change icon",
+  "@itemIconChangeTitle": {
+    "description": "Title of the sheet to choose an item's icon, also the screen reader name of the item's tappable picture that opens it."
+  },
+  "itemIconChangeQuestion": "Which icon fits?",
+  "@itemIconChangeQuestion": {
+    "description": "Line below the item's name in the icon sheet, asking which icon fits the item."
+  },
+  "itemIconChangeDone": "Done",
+  "@itemIconChangeDone": {
+    "description": "Button in the icon sheet that saves the chosen icon."
+  },
+  "itemIconChangeFailed": "Could not save the icon. Check your connection and try again.",
+  "@itemIconChangeFailed": {
+    "description": "Message shown in the icon sheet when saving the chosen icon fails, also when offline. Points to the connection like calorieGoalLoadFailed."
+  },
   "shoppingListOrderByShelf": "By shelf",
   "shoppingListOrderByName": "A–Z",
   "shoppingAddTakeBackFailed": "Could not take it back. Please try again.",

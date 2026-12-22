@@ -97,6 +97,38 @@ describe('private data of a user', () => {
     });
   }
 
+  describe('item_icon_choices', () => {
+    const path = 'users/ada/item_icon_choices/all';
+
+    it('lets the owner write and read an encrypted payload', async () => {
+      const db = account(env, 'ada').firestore();
+      await assertSucceeds(db.doc(path).set(encrypted));
+      await assertSucceeds(db.doc(path).get());
+    });
+
+    it('refuses plaintext fields', async () => {
+      const db = account(env, 'ada').firestore();
+      await assertFails(db.doc(path).set({ ...encrypted, choices: {} }));
+    });
+
+    it('refuses a document without a payload string', async () => {
+      const db = account(env, 'ada').firestore();
+      await assertFails(db.doc(path).set({ payload: 42 }));
+      await assertFails(db.doc(path).set({}));
+    });
+
+    it('keeps a co-member out', async () => {
+      await env.withSecurityRulesDisabled(async (context) => {
+        await context.firestore().doc(path).set(encrypted);
+      });
+      const db = account(env, 'bob').firestore();
+      await assertFails(db.doc(path).get());
+      await assertFails(db.collection('users/ada/item_icon_choices').get());
+      await assertFails(db.doc(path).set(encrypted));
+      await assertFails(db.doc(path).delete());
+    });
+  });
+
   it('keeps the data key backup to its owner', async () => {
     const ada = account(env, 'ada').firestore();
     await assertSucceeds(ada.doc('users/ada/private/data_key').set({ wrapped_key: 'w' }));

@@ -4,9 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_routes.dart';
+import 'package:yamt/core/data/item_icon_choice_repository.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
+import 'package:yamt/core/provider/item_icons.dart';
 import 'package:yamt/core/router/app_router.dart';
 import 'package:yamt/core/theme/app_themes.dart';
 import 'package:yamt/core/theme/native_theme_mode.dart';
@@ -24,6 +26,7 @@ import 'package:yamt/features/home_widget/application/'
     'home_widget_click_action_provider.dart';
 import 'package:yamt/features/home_widget/presentation/controllers/'
     'home_widget_sync_controller.dart';
+import 'package:yamt/features/household/data/item_icon_choice_repository_provider.dart';
 import 'package:yamt/features/household/presentation/widgets/household_access_lost_listener.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_snapshots_migration.dart';
@@ -55,6 +58,7 @@ class YAMT extends ConsumerStatefulWidget {
 }
 
 class _YAMTState extends ConsumerState<YAMT> {
+  ProviderSubscription<ItemIconChoiceRepository>? _iconChoicesSubscription;
   ProviderSubscription<AsyncValue<List<InventoryItem>>>?
   _inventoryWarmupSubscription;
   ProviderSubscription<void>? _inventoryWriterWarmupSubscription;
@@ -72,6 +76,14 @@ class _YAMTState extends ConsumerState<YAMT> {
   @override
   void initState() {
     super.initState();
+    // Before the warmup: no name of an item is asked from the icon server
+    // before the own choices are read.
+    _iconChoicesSubscription ??= ref.listenManual<ItemIconChoiceRepository>(
+      itemIconChoiceRepositoryProvider,
+      (_, repository) =>
+          ref.read(itemIconsProvider.notifier).useChoices(repository),
+      fireImmediately: true,
+    );
     _startInventoryWarmup();
     _startHomeWidgetSync();
     // Saves the app version of this device for every signed-in user.
@@ -95,6 +107,7 @@ class _YAMTState extends ConsumerState<YAMT> {
 
   @override
   void dispose() {
+    _iconChoicesSubscription?.close();
     _inventoryWarmupSubscription?.close();
     _inventoryWriterWarmupSubscription?.close();
     _preparedMealsWarmupSubscription?.close();

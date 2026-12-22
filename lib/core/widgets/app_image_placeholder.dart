@@ -17,24 +17,43 @@ class AppImagePlaceholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: colors.outlineVariant),
-      ),
+    return AppImageSurface(
       child: Center(
         child: FittedBox(
           fit: BoxFit.scaleDown,
           child: Text(
             initialOf(name),
             style: theme.textTheme.titleMedium?.copyWith(
-              color: colors.onSurfaceVariant,
+              color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The calm surface with a hairline that stands where a photo is missing.
+class AppImageSurface extends StatelessWidget {
+  /// Creates the surface behind [child].
+  const new({required this.child, this.radius = AppRadius.md, super.key});
+
+  /// What stands on the surface.
+  final Widget child;
+
+  /// Corner radius of the surface.
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(radius),
+        border: Border.all(color: colors.outlineVariant),
+      ),
+      child: child,
     );
   }
 }

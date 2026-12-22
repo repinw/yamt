@@ -1,5 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:collection/collection.dart';
 import 'package:yamt/core/data/encrypted_payload.dart';
+import 'package:yamt/core/data/firestore_atomic_replace_service.dart';
 import 'package:yamt/core/data/payload_cipher.dart';
 import 'package:yamt/core/data/sealed_document.dart';
 
@@ -81,6 +83,43 @@ class SealedCollection {
         return (id: document.id, data: data);
       }),
     );
+  }
+
+  /// Changes the documents [ids] in one transaction, or in several beyond
+  /// the limit of one: [change] gets the content of each as the server holds
+  /// it and returns the content to write, or null to leave the document. One
+  /// that is gone stays gone, and no other one is written. Returns the ids
+  /// written.
+  ///
+  /// It waits for the server: keep it out of the queue of the local saves.
+  /// Throws when a transaction fails, as it does offline; nothing is queued
+  /// then.
+  Future<Set<String>> updateEach(
+    Iterable<String> ids,
+    Map<String, dynamic>? Function(String id, Map<String, dynamic> current)
+    change,
+  ) async {
+    final written = <String>{};
+    for (final chunk in ids.slices(defaultMaxFirestoreTransactionWrites)) {
+      final done = await reference.firestore.runTransaction((
+        transaction,
+      ) async {
+        // A transaction reads everything before it writes.
+        final next = <String, Map<String, dynamic>>{};
+        for (final id in chunk) {
+          final current = await open(await transaction.get(reference.doc(id)));
+          final changed = current == null ? null : change(id, current);
+          if (changed != null) next[id] = await seal(id, changed);
+        }
+        for (final MapEntry(key: id, value: data) in next.entries) {
+          // Not a set, which would bring back a document deleted meanwhile.
+          transaction.update(reference.doc(id), data);
+        }
+        return next.keys.toList();
+      });
+      written.addAll(done);
+    }
+    return written;
   }
 
   /// Throws a [StateError] if a stored document is not sealed.

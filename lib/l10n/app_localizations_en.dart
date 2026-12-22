@@ -2031,6 +2031,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not save the shelf. Please try again.';
 
   @override
+  String get itemIconChangeTitle => 'Change icon';
+
+  @override
+  String get itemIconChangeQuestion => 'Which icon fits?';
+
+  @override
+  String get itemIconChangeDone => 'Done';
+
+  @override
+  String get itemIconChangeFailed =>
+      'Could not save the icon. Check your connection and try again.';
+
+  @override
   String get shoppingListOrderByShelf => 'By shelf';
 
   @override

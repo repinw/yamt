@@ -99,6 +99,10 @@ Rule: an icon in scope is an `Icons.*_rounded`. No outlined, no filled, no
 Cupertino icon, no `Icons.auto_awesome`.
 An "off" state shows through colour (muted) or a different rounded icon,
 never an outlined one (session, S8).
+Changed 2026-12-22 (#967, decision 2026-12-21 "Icon-Satz C"): the drawn
+food icons of an item without a picture (core widgets G1–G15) are
+pictures, like a product photo, not UI icons; this rule does not apply to
+them.
 
 ### T10 – The default plan colour is teal
 Source: user, 2026-12-05/06 (via orchestrator and in #1021: the colour of
@@ -169,6 +173,12 @@ radius 12 and a hairline, showing a muted "A".
 And: the diary and the Kochbuch show the same placeholder (Vorrat once it
 moves).
 Must not: the slanted label or the lime gradient shows.
+Changed 2026-12-22 (#967, "So funktioniert es" in the comment of
+2026-12-22): the placeholder with the initial is now the last step. An item
+without a picture shows its drawn icon on this same surface when it has one
+(core widgets G1, G2); the muted initial shows only when it has none, and
+while no answer has come. Example: "Apfel" with no picture and no icon
+shows "A"; with the icon `apfel` it shows the drawing.
 
 ### B6 – AppMacroLine: kcal, E, K, F, colour on the numbers only
 Source: plan, phase 3; user rule (a).

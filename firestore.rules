@@ -1001,6 +1001,12 @@ service cloud.firestore {
           && isEncryptedDocument(request.resource.data, []);
       }
 
+      match /item_icon_choices/{choiceId} {
+        allow read, delete: if isHouseholdMember(householdId);
+        allow create, update: if isHouseholdMember(householdId)
+          && isEncryptedDocument(request.resource.data, []);
+      }
+
       match /prepared_meals/{mealId} {
         allow read, delete: if isHouseholdMember(householdId);
         allow create, update: if isHouseholdMember(householdId)
@@ -1101,6 +1107,13 @@ service cloud.firestore {
 
     // The private shopping list, next to the household one.
     match /users/{uid}/shopping_list_items/{itemId} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && isEncryptedDocument(request.resource.data, []);
+    }
+
+    // The icon choices of the private list, next to the household ones.
+    match /users/{uid}/item_icon_choices/{choiceId} {
       allow read, delete: if isOwner(uid);
       allow create, update: if isOwner(uid)
         && isEncryptedDocument(request.resource.data, []);

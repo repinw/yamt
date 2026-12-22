@@ -32,9 +32,20 @@ class FirestoreAtomicReplaceService {
     this.maxFirestoreTransactionWrites = defaultMaxFirestoreTransactionWrites,
     this.maxStaleDeleteCandidatesPerTransaction =
         defaultMaxStaleDeleteCandidatesPerTransaction,
+    this.isSameContent,
   });
 
   final FirebaseFirestore _firestore;
+
+  /// Whether a stale document that changed since it was read is deleted
+  /// anyway, because it still holds the content that was read. Without this
+  /// any change keeps the document.
+  final Future<bool> Function(
+    DocumentReference<Map<String, dynamic>> reference,
+    Map<String, dynamic> expected,
+    Map<String, dynamic> latest,
+  )?
+  isSameContent;
 
   /// Max operations per batch write chunk.
   final int maxFirestoreBatchOperations;
@@ -196,8 +207,14 @@ class FirestoreAtomicReplaceService {
       if (!latestSnapshot.exists) {
         continue;
       }
-      final latestData = latestSnapshot.data();
-      if (!_deepEquals(latestData, candidate.expectedData)) {
+      final latestData = latestSnapshot.data()!;
+      if (!_deepEquals(latestData, candidate.expectedData) &&
+          !(await isSameContent?.call(
+                candidate.reference,
+                candidate.expectedData,
+                latestData,
+              ) ??
+              false)) {
         continue;
       }
       deleteReferences.add(candidate.reference);
