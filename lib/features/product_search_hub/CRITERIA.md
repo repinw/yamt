@@ -461,14 +461,30 @@ the app never takes anything from the Vorrat by itself); App plan
 per row as noted.
 Given: in the Kochmodus a recipe line asks "Welche … hast du?" and I tap
 "Egal, irgendeins".
-Then: the app asks the search server for the plain food of the line's food
-name; the line gets that food with exactly what it needs, as a new food that
-goes into the Vorrat and is used up by the cooking, as with the AI estimate
+Then: the app asks the search server once, with up to three readings of the
+line, each only once, in this order (source: coordinator 2026-12-22,
+proposal, user may object):
+1. the whole text of the line without amount and measure, comma and
+   bracket included ("Reis, gekocht", "Reis (gekocht)");
+2. the food with the words in front of it ("gekochter Reis", "saure Sahne",
+   "rote Linsen");
+3. the main noun alone ("Eier" for "2 große Eier", "Zwiebel" for "1 Zwiebel,
+   fein gewürfelt").
+The first reading the list knows wins; when it knows none, the AI estimates
+as today (GF15). The app holds no word list for this (No word lists).
+The line gets that food with exactly what it needs, as a new food that goes
+into the Vorrat and is used up by the cooking, as with the AI estimate
 today.
 | Recipe line                                        | Food taken            | The line takes                 | kcal of the line (exact) | Row source |
 | -------------------------------------------------- | --------------------- | ------------------------------ | ------------------------ | ---------- |
 | 240 g Reis                                         | Reis, roh (351)       | 240 g                          | 842,4                    | user; phone test #1093 |
 | 240 g gekochter Reis                               | Reis, gekocht (117)   | 240 g                          | 280,8                    | #967 plan, proposal |
+| 240 g Reis, gekocht                                | Reis, gekocht (117)   | 240 g                          | 280,8                    | coordinator 2026-12-22 |
+| 240 g Reis (gekocht)                               | Reis, gekocht (117)   | 240 g                          | 280,8                    | coordinator 2026-12-22 |
+| 200 g saure Sahne                                  | saure Sahne (119)     | 200 g                          | 238                      | coordinator 2026-12-22 |
+| 100 g rote Linsen                                  | Linsen, rot (334)     | 100 g                          | 334                      | coordinator 2026-12-22 |
+| 2 große Eier                                       | Ei, roh (135)         | 2 Stück of 55 g, 110 g         | 148,5                    | coordinator 2026-12-22 |
+| 1 Zwiebel, fein gewürfelt                          | Zwiebel (34)          | 1 Stück of 160 g               | 54,4                     | coordinator 2026-12-22 |
 | 200 ml Milch                                       | Milch, 3,5 % Fett (62 per 100 ml) | 200 ml             | 124                      | app plan |
 | 50 ml Olivenöl                                     | Olivenöl (899 per 100 g) | 50 ml, counted as 50 g      | 449,5                    | app plan (1 ml as 1 g, as the Kochmodus counts today) |
 | 2 EL Olivenöl                                      | Olivenöl              | 30 g (2 level EL of 15 g, as the Kochmodus counts spoons today) | 269,7 | app plan; proposal 2026-12-22 (criteria) |
@@ -477,24 +493,30 @@ today.
 | 2 Äpfel                                            | Apfel (58)            | 2 Stück of 125 g (the medium size), 250 g | 145           | app plan |
 | 1 Zwiebel                                          | Zwiebel (34)          | 1 Stück of 160 g               | 54,4                     | app plan |
 | 1 Zwiebel, the recipe gives one 80 g               | Zwiebel               | 1 Stück of 80 g                | 27,2                     | app plan |
-| 3 Zehen Knoblauch, the recipe gives one Zehe 5 g   | Knoblauch (97)        | 15 g                           | 14,55                    | app plan |
-| 2 Scheiben Baguette, the recipe gives one 30 g     | Baguette (252)        | 60 g                           | 151,2                    | app plan |
-| 3 Zehen Knoblauch, no weight in the recipe; the estimate says 4 g for one | Knoblauch (97) | 3 × 4 g, 12 g        | 11,64                    | user; Coordinator 2026-12-22 (b) |
-| 2 Scheiben Baguette, no weight in the recipe; the estimate says 35 g for one | Baguette (252) | 2 × 35 g, 70 g     | 176,4                    | user; Coordinator 2026-12-22 (b) |
-| 1 Knoblauch (a count; Knoblauch has no counted portion), no weight; the estimate says 50 g for one | Knoblauch (97) | 50 g | 48,5         | user; Coordinator 2026-12-22 (b) |
+| 3 Zehen Knoblauch, the recipe gives one Zehe 5 g   | Knoblauch (97)        | 3 Stück of 5 g, 15 g together  | 14,55                    | app plan; coordinator 2026-12-22 (pieces) |
+| 2 Scheiben Baguette, the recipe gives one 30 g     | Baguette (252)        | 2 Stück of 30 g, 60 g together | 151,2                    | app plan; coordinator 2026-12-22 (pieces) |
+| 3 Zehen Knoblauch, no weight in the recipe; the estimate says 4 g for one | Knoblauch (97) | 3 Stück of 4 g, 12 g together | 11,64         | user; Coordinator 2026-12-22 (b) |
+| 2 Scheiben Baguette, no weight in the recipe; the estimate says 35 g for one | Baguette (252) | 2 Stück of 35 g, 70 g together | 176,4    | user; Coordinator 2026-12-22 (b) |
+| 1 Knoblauch (a count; Knoblauch has no counted portion), no weight; the estimate says 50 g for one | Knoblauch (97) | 1 Stück of 50 g | 48,5 | user; Coordinator 2026-12-22 (b) |
 | 1 Pandanblatt (not in the list)                    | the AI estimate, as today | as today                   | as today                 | user |
 A count of pieces ("2 Eier") takes the medium size when the food has one,
-else its smallest counted portion. A line counted in a measure ("3 Zehen",
-"2 Scheiben") is told apart from a count of pieces as the recipe line is
-read today; the app never matches the measure to a portion name such as
-"1 Zehe" (No word lists).
+else its smallest counted portion. A line in pieces or in a measure stays in
+pieces, also when the weight of one piece comes from the AI estimate.
+A measure ("3 Zehen", "2 Scheiben", "2 Stangen Lauch") is told apart from a
+count of pieces this way (coordinator 2026-12-22, as built; user may
+object): a measure is one the reading of a recipe line knows today, or a
+capitalized word ahead of the food's name ("Stangen" in "2 Stangen Lauch");
+a small word ahead of it ("große", "rote") leaves the line a count. The app
+never matches the measure to a portion name such as "1 Zehe" (No word
+lists).
 The food name of the line goes in the body of the request, not in its
 address.
 The request carries the language of the device, as the search does today
 (proposal 2026-12-22, user may object).
 Must not: "240 g Reis" counted as cooked rice (phone test #1093: 130 kcal
-per 100 g, about 132 kcal per portion instead of about 272); "2 Eier" as Ei,
-gekocht; "2 Scheiben Baguette" as 2 × 300 g; a Vorrat item taken for the
+per 100 g, about 132 kcal per portion instead of about 272); "240 g
+gekochter Reis" counted as raw rice; "200 g saure Sahne" counted as Sahne
+(308); "2 Eier" as Ei, gekocht; "2 Scheiben Baguette" as 2 × 300 g; a Vorrat item taken for the
 line by itself.
 A line in spoons counts the spoon as the Kochmodus does today (the recipe's
 weight of one spoon, else a level EL of 15 g); the list's own "1 EL"
@@ -506,20 +528,29 @@ Knoblauch"): the values come from the list, and only the weight of one piece
 comes from the AI estimate, which today already gives a weight for one
 portion (source: Coordinator 2026-12-22 (b) = the coordinator's decision of
 2026-12-22, applying the user's "the AI estimates only what is not in the
-list"; user may object).
+list"; user may object). The AI is asked with the measure of the line
+("Scheiben Baguette", "Zehen Knoblauch"), not with the food alone, so it
+gives one slice or one clove and not a whole portion (coordinator
+2026-12-22, proposal, user may object).
 Must not: the kcal, fat, carbs or protein of the estimate for such a line;
 "2 Scheiben Baguette" as 2 × 300 g.
+Known limits (coordinator 2026-12-22, user may object):
+- "getrocknete Tomaten" is not in the list but "Tomaten" is, so the line
+  counts as fresh tomatoes, as the AI estimate does today; the fix is an
+  entry in the server list.
+- A measure in lower case or in English that the app does not know ("2 jars
+  tomatoes") counts as pieces.
 
 ### GF15 – Without a plain food, "Egal, irgendeins" estimates as today
 Source: User 2026-12-22 (#967: the AI estimates only what is not in the
 list); App plan 2026-12-22 (also when the server does not answer);
 Coordinator 2026-12-22 (b) for the weight of one piece (GF14).
-| Search server for the line's food | AI estimate | Expected                                                               |
+| Search server for the readings of the line (GF14) | AI estimate | Expected                                               |
 | --------------------------------- | ----------- | ---------------------------------------------------------------------- |
 | answers with Reis, roh ("240 g Reis") | –       | Reis, roh (GF14); the AI is not asked                                  |
-| answers with Knoblauch ("3 Zehen Knoblauch", no weight) | answers 4 g for one | Knoblauch, 12 g (GF14); the AI is asked only for the weight |
+| answers with Knoblauch ("3 Zehen Knoblauch", no weight) | answers 4 g for one | Knoblauch, 3 Stück of 4 g, 12 g together (GF14); the AI is asked only for the weight, with "Zehen Knoblauch" |
 | answers with Knoblauch ("3 Zehen Knoblauch", no weight) | fails | "Die Schätzung hat nicht geklappt. Bitte versuche es erneut." under the button, as today; nobody knows the weight |
-| answers "not in the list"         | answers     | the AI estimate, as today                                              |
+| answers "not in the list" for every reading | answers | the AI estimate, as today                                      |
 | fails or is not reachable         | answers     | the AI estimate, as today                                              |
 | fails or is not reachable         | fails       | "Die Schätzung hat nicht geklappt. Bitte versuche es erneut." under the button, as today |
 Must not: an error only because the search server failed while the AI
