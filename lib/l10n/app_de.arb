@@ -111,6 +111,7 @@
   "productSearchPer100g": "je 100 g",
   "productSearchPer100ml": "je 100 ml",
   "productSearchSizePer100ml": "{size} · je 100 ml",
+  "productSearchPartsSeparator": "·",
   "productSearchBrandHeading": "Bestimmte Marke",
   "productSearchNoBrand": "Ohne Marke",
   "productSearchMacroFat": "F {value}",

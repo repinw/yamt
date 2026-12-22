@@ -13,6 +13,7 @@ abstract final class AppProductSearch {
   static const double rowMinHeight = 56;
 
   /// Above this text scale the scan button drops its word, so the search
-  /// field keeps room, and the two bottom actions stack icon over label.
+  /// field keeps room, the two bottom actions stack icon over label, and a
+  /// row's kcal may move below its name.
   static const double largeTextScale = 1.3;
 }
