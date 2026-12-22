@@ -242,6 +242,7 @@ List<RouteBase> buildAppRoutes(Ref ref) {
 ProductSearchHubRouteArgs _foodPickArgs(FoodPickRouteArgs args) =>
     ProductSearchHubRouteArgs(
       mode: ProductSearchHubMode.mealFood,
+      mealFoodOrder: args.genericFoodOrder,
       initialIntent: switch (args.source) {
         PreparedMealFoodSource.barcode => ProductSearchHubInitialIntent.barcode,
         PreparedMealFoodSource.ai => ProductSearchHubInitialIntent.ai,

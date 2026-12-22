@@ -11,6 +11,7 @@ import 'package:yamt/features/product_search_hub/data/'
 import 'package:yamt/features/product_search_hub/domain/recipe_guess_item.dart';
 import 'package:yamt/features/recipes/application/ingredient_exact_quantity.dart';
 import 'package:yamt/features/recipes/application/template_ingredient_parser.dart';
+import 'package:yamt/features/recipes/domain/template_ingredient_requirement.dart';
 
 part 'recipe_food_guess_controller.g.dart';
 
@@ -44,23 +45,20 @@ class RecipeFoodGuessController extends _$RecipeFoodGuessController {
   }) async {
     if (state.isLoading) return null;
     state = const AsyncLoading();
-    final line = parseIngredientExactly(
-      ref.read(templateIngredientParserProvider),
-      ingredient,
-    );
+    final line = _read(ingredient);
     final plain = await _lookUp(
       line == null ? [food] : cookLineFoodReadings(ingredient, noun: food),
     );
     if (!ref.mounted) return null;
     final amount = plain == null
         ? null
-        : recipePlainFoodAmount(
+        : lineAmount(
             food: plain,
+            ingredient: ingredient,
             unit: unit,
             need: need,
             pieceWeight: pieceWeight,
             pieceWeightEstimated: pieceWeightEstimated,
-            countsPieces: recipeLineCountsPieces(ingredient, line),
           );
     if (plain != null && amount != null) {
       state = const AsyncData(null);
@@ -88,6 +86,31 @@ class RecipeFoodGuessController extends _$RecipeFoodGuessController {
             GenericFoodPieces(need, value.portionGrams.roundToDouble()),
           );
   }
+
+  /// What the recipe line [ingredient] takes of the plain [food]
+  /// ([recipePlainFoodAmount]); null when nobody here knows the weight of one
+  /// piece. [pieceWeightEstimated] is that of [guess].
+  GenericFoodAmount? lineAmount({
+    required GenericFood food,
+    required String ingredient,
+    required InventoryAmountUnit unit,
+    required int need,
+    int? pieceWeight,
+    bool pieceWeightEstimated = false,
+  }) => recipePlainFoodAmount(
+    food: food,
+    unit: unit,
+    need: need,
+    pieceWeight: pieceWeight,
+    pieceWeightEstimated: pieceWeightEstimated,
+    countsPieces: recipeLineCountsPieces(ingredient, _read(ingredient)),
+  );
+
+  TemplateIngredientRequirement? _read(String ingredient) =>
+      parseIngredientExactly(
+        ref.read(templateIngredientParserProvider),
+        ingredient,
+      );
 
   // The plain food of the first of [names] the list has; null when it has
   // none or the server does not answer, so that the AI is asked.

@@ -29,6 +29,7 @@ import 'package:yamt/features/cookbook_new/presentation/cookbook_page.dart';
 import 'package:yamt/features/household/domain/household_invite.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_repository.dart';
+import 'package:yamt/features/inventory/domain/generic_food.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/presentation/inventory_page.dart';
@@ -1203,6 +1204,7 @@ void main() {
       router.push<void>(
         AppRoutes.homeFoodPick,
         extra: const FoodPickRouteArgs(
+          genericFoodOrder: GenericFoodOrder.eaten,
           query: 'Eier',
           ingredient: '3 Eier',
           pieceWeight: 60,
@@ -1247,6 +1249,7 @@ void main() {
       router.push<void>(
         AppRoutes.homeFoodPick,
         extra: const FoodPickRouteArgs(
+          genericFoodOrder: GenericFoodOrder.eaten,
           query: 'Reis',
           ingredient: '500 g Reis',
           takesFromStock: true,
@@ -1288,28 +1291,46 @@ void main() {
     }
 
     final barcode = await open(
-      const FoodPickRouteArgs(source: PreparedMealFoodSource.barcode),
+      const FoodPickRouteArgs(
+        genericFoodOrder: GenericFoodOrder.eaten,
+        source: PreparedMealFoodSource.barcode,
+      ),
     );
     expect(barcode.initialIntent, ProductSearchHubInitialIntent.barcode);
     expect(barcode.autofocusSearchField, isFalse);
     expect(barcode.isRecipe, isFalse);
 
     final ai = await open(
-      const FoodPickRouteArgs(source: PreparedMealFoodSource.ai),
+      const FoodPickRouteArgs(
+        genericFoodOrder: GenericFoodOrder.eaten,
+        source: PreparedMealFoodSource.ai,
+      ),
     );
     expect(ai.initialIntent, ProductSearchHubInitialIntent.ai);
 
-    final search = await open(const FoodPickRouteArgs(query: 'Reis'));
+    final search = await open(
+      const FoodPickRouteArgs(
+        genericFoodOrder: GenericFoodOrder.eaten,
+        query: 'Reis',
+      ),
+    );
     expect(search.initialIntent, ProductSearchHubInitialIntent.search);
     expect(search.initialQuery, 'Reis');
     expect(search.autofocusSearchField, isFalse);
 
     final recipe = await open(
-      const FoodPickRouteArgs(query: 'Reis', ingredient: '500 g Reis'),
+      const FoodPickRouteArgs(
+        genericFoodOrder: GenericFoodOrder.eaten,
+        query: 'Reis',
+        ingredient: '500 g Reis',
+      ),
     );
     expect(recipe.autofocusSearchField, isFalse);
     final recipeNoQuery = await open(
-      const FoodPickRouteArgs(ingredient: '500 g Reis'),
+      const FoodPickRouteArgs(
+        genericFoodOrder: GenericFoodOrder.eaten,
+        ingredient: '500 g Reis',
+      ),
     );
     expect(recipeNoQuery.autofocusSearchField, isTrue);
   });

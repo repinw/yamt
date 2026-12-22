@@ -11,6 +11,7 @@ import 'package:yamt/features/inventory/domain/eat_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_icon.dart';
+import 'package:yamt/features/inventory/domain/inventory_stock_count.dart';
 import 'package:yamt/features/inventory/domain/product_missing_values.dart';
 import 'package:yamt/features/inventory/presentation/controllers/inventory_items_controller.dart';
 import 'package:yamt/features/inventory/presentation/formatters/inventory_nutrition_format.dart';
@@ -28,7 +29,9 @@ import 'package:yamt/features/shoppinglist/application/shopping_list_operations.
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// Item details of a new product before it goes into the Vorrat: the label
-/// of one package, how many packages to add, and the item's actions.
+/// of one package, how many packages to add, and the item's actions. A plain
+/// food without packages counted in pieces shows one piece and counts pieces
+/// instead (S51).
 ///
 /// Pops with an [InventoryStockAddResult]. There is no replace or remove,
 /// since the product is not in the Vorrat yet.
@@ -56,7 +59,7 @@ class InventoryStockAddPage extends ConsumerStatefulWidget {
   /// The new product.
   final InventoryItem item;
 
-  /// Number of packages to start with, at least one.
+  /// Number of packages, or pieces, to start with, at least one.
   final int initialPackages;
 
   /// Whether the page also offers to eat or plan the product instead.
@@ -106,6 +109,21 @@ class _InventoryStockAddPageState extends ConsumerState<InventoryStockAddPage> {
       )),
     );
     final weight = item.weight?.trim() ?? '';
+    final countsPieces = isPlainFoodInPieces(item);
+    // The g or ml of one piece, for a food counted in pieces.
+    final piece = countsPieces ? item.servingQuantity : null;
+    final unit =
+        (countsPieces ? item.servingQuantityUnit : item.amountUnit?.code) ==
+            InventoryAmountUnit.milliliter.code
+        ? l10n.inventoryUnitMilliliter
+        : l10n.caloriesUnitGram;
+    final caption = piece != null
+        ? l10n.inventoryStockAddPieceSize(
+            formatNutritionHeaderAmount(l10n, piece, unit),
+          )
+        : weight.isEmpty
+        ? null
+        : l10n.receiptReviewPackageSize(weight);
 
     // Every exit waits for "buy again": X and back, and its buttons.
     return PopScope(
@@ -116,7 +134,9 @@ class _InventoryStockAddPageState extends ConsumerState<InventoryStockAddPage> {
           whenControl: const SizedBox.shrink(),
           kcal: null,
           confirmButtonKey: InventoryStockAddPage.confirmKey,
-          confirmLabel: l10n.inventoryStockAddConfirm(_packages),
+          confirmLabel: countsPieces
+              ? l10n.inventoryStockAddPieceConfirm(_packages)
+              : l10n.inventoryStockAddConfirm(_packages),
           onConfirm: () =>
               Navigator.of(context).pop(InventoryStockAddConfirmed(_packages)),
           cancelButtonKey: const Key('inventory_stock_add_close'),
@@ -128,9 +148,7 @@ class _InventoryStockAddPageState extends ConsumerState<InventoryStockAddPage> {
             EatPageHeader(
               title: item.name,
               brand: item.brand,
-              caption: weight.isEmpty
-                  ? null
-                  : l10n.receiptReviewPackageSize(weight),
+              caption: caption,
               imageUrl: item.imageUrl,
               fallbackLetter: inventoryPictureLetter(item.name),
               icon: ref.watch(
@@ -145,7 +163,7 @@ class _InventoryStockAddPageState extends ConsumerState<InventoryStockAddPage> {
                 missing: missing,
                 onPressed: () => _run(InventoryItemHubAction.edit),
               ),
-            if (_packageNutrition(package) case final nutrition?)
+            if (_shownNutrition(package, piece) case final nutrition?)
               EatLabelTable(
                 rows: nutritionFactsRows(
                   context,
@@ -153,21 +171,25 @@ class _InventoryStockAddPageState extends ConsumerState<InventoryStockAddPage> {
                   per100: nutrition.per100,
                   unknownEaten: l10n.eatPageAmountUnknown,
                 ),
-                per100Header: l10n.caloriesEntryPer100Label(_unit(l10n, item)),
+                per100Header: l10n.caloriesEntryPer100Label(unit),
                 eatenHeader: switch (nutrition.amount) {
                   final amount? => formatNutritionHeaderAmount(
                     l10n,
                     amount,
-                    _unit(l10n, item),
+                    unit,
                   ),
                   null => l10n.eatPageAmountUnknown,
                 },
               ),
             EatCountRow(
-              label: l10n.eatPagePackages,
+              label: countsPieces ? l10n.eatPagePieces : l10n.eatPagePackages,
               count: _packages,
-              decreaseTooltip: l10n.eatPageRemovePackage,
-              increaseTooltip: l10n.eatPageAddPackage,
+              decreaseTooltip: countsPieces
+                  ? l10n.eatPageRemovePiece
+                  : l10n.eatPageRemovePackage,
+              increaseTooltip: countsPieces
+                  ? l10n.eatPageAddPiece
+                  : l10n.eatPageAddPackage,
               onDecrease: _packages > 1
                   ? () => setState(() => _packages -= 1)
                   : null,
@@ -191,13 +213,14 @@ class _InventoryStockAddPageState extends ConsumerState<InventoryStockAddPage> {
     );
   }
 
-  /// Nutrition of one package, or per 100 only when the package has no
-  /// weight, such as a pack of rolls.
-  static EatNutrition? _packageNutrition(InventoryItem package) {
+  /// Nutrition of one [piece] in g or ml, else of one package, or per 100
+  /// only when the package has no weight, such as a pack of rolls.
+  static EatNutrition? _shownNutrition(InventoryItem package, double? piece) {
     final nutrition = package.nutrition;
     if (nutrition == null || !nutrition.hasAnyNutritionValue) {
       return null;
     }
+    if (piece != null) return EatNutrition.fromPer100(nutrition, piece);
     final amount = consumableInventoryAmount(package);
     final isWeighed =
         package.amountUnit == InventoryAmountUnit.gram ||
@@ -206,12 +229,6 @@ class _InventoryStockAddPageState extends ConsumerState<InventoryStockAddPage> {
       return EatNutrition.per100Only(nutrition);
     }
     return EatNutrition.fromPer100(nutrition, amount / package.amountScale);
-  }
-
-  static String _unit(AppLocalizations l10n, InventoryItem item) {
-    return item.amountUnit == InventoryAmountUnit.milliliter
-        ? l10n.inventoryUnitMilliliter
-        : l10n.caloriesUnitGram;
   }
 
   Future<void> _run(InventoryItemHubAction action) async {

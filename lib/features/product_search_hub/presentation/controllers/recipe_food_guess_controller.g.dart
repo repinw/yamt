@@ -54,7 +54,7 @@ final class RecipeFoodGuessControllerProvider
 }
 
 String _$recipeFoodGuessControllerHash() =>
-    r'3ee4b7d7dac3f6ae8f24e1b9fcb6cff6acd29b7a';
+    r'868136ac4384915eff60ccb8da8760da1c004014';
 
 /// Finds a food for a recipe line whose cook does not want to pick one
 /// ("Egal, irgendeins"): the plain food of the search server's list, and

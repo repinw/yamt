@@ -7,12 +7,18 @@ import 'package:yamt/core/widgets/text_voice_search_bar/text_voice_search_bar.da
 import 'package:yamt/features/inventory/data/off_product_search_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/presentation/models/recipe_food_pick.dart';
+import 'package:yamt/features/product_search_hub/application/'
+    'product_search_generic_rows.dart';
+import 'package:yamt/features/product_search_hub/application/'
+    'product_search_rows.dart';
 import 'package:yamt/features/product_search_hub/presentation/controllers/'
     'product_search_hub_stock_foods.dart';
 import 'package:yamt/features/product_search_hub/presentation/controllers/'
     'recipe_food_guess_controller.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
+import 'package:yamt/features/product_search_hub/presentation/'
+    'product_search_hub_recipe_food_flow.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
     'product_search_hub_search_coordinator.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
@@ -29,8 +35,9 @@ import 'package:yamt/l10n/app_localizations.dart';
 
 /// "Welches Mehl hast du?": the food pick for a recipe line. Scanning the
 /// pack comes first, then the search with the line's food already in it:
-/// the Vorrat's foods first, then the catalog's, as plain rows, and the own
-/// entry last; "Egal, irgendeins" at the foot takes an estimate instead.
+/// the Vorrat's foods first, then the plain foods without a brand, then the
+/// catalog's, as plain rows, and the own entry last; "Egal, irgendeins" at
+/// the foot takes an estimate instead.
 class ProductSearchHubRecipeView extends ConsumerWidget {
   /// Creates the view.
   const new({
@@ -94,7 +101,8 @@ class ProductSearchHubRecipeView extends ConsumerWidget {
   /// Opens the own entry of a food.
   final VoidCallback onOwnEntryPressed;
 
-  /// Takes the food estimated by "Egal, irgendeins".
+  /// Takes a food that needs no further page: a tapped plain food, or the
+  /// food of "Egal, irgendeins".
   final ValueChanged<RecipeFoodPick> onGuessed;
 
   /// Key of the row that opens the whole Vorrat.
@@ -103,6 +111,10 @@ class ProductSearchHubRecipeView extends ConsumerWidget {
   /// Key of the Vorrat food [itemId] among the search hits.
   static Key stockHitKey(String itemId) =>
       Key('product_search_hub_recipe_stock_hit_$itemId');
+
+  /// Key of the row of the plain food [foodId] among the search hits.
+  static Key genericHitKey(String foodId) =>
+      Key('product_search_hub_recipe_generic_hit_$foodId');
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -180,6 +192,14 @@ class ProductSearchHubRecipeView extends ConsumerWidget {
                               imageUrl: item.imageUrl,
                               onTap: () => onStockPicked([item]),
                             ),
+                          for (final row in productSearchGenericRows(
+                            search.genericFoods,
+                          ))
+                            RecipeFoodRow(
+                              key: genericHitKey(row.genericFood!.id),
+                              title: row.name!,
+                              onTap: () => _pickGeneric(context, row),
+                            ),
                         ],
                       ),
                     ),
@@ -212,6 +232,16 @@ class ProductSearchHubRecipeView extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _pickGeneric(BuildContext context, ProductSearchRow row) async {
+    final pick = await pickProductSearchHubRecipeGenericFood(
+      context: context,
+      args: args,
+      food: row.genericFood!,
+      name: row.name!,
+    );
+    if (pick != null && context.mounted) onGuessed(pick);
   }
 
   Future<void> _pickFromStock(BuildContext context) async {

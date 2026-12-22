@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/inventory/application/template_ingredient_unit_mapper.dart';
+import 'package:yamt/features/inventory/domain/generic_food.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_eat_request.dart';
 import 'package:yamt/features/inventory/domain/inventory_manual_add_amount_service.dart';
@@ -61,6 +62,8 @@ abstract final class PreparedMealPendingFoodFlow {
     final l10n = AppLocalizations.of(context)!;
     final container = ProviderScope.containerOf(context, listen: false);
     final args = FoodPickRouteArgs(
+      // An open line and a recipe line are both asked as bought (GF12).
+      genericFoodOrder: GenericFoodOrder.raw,
       source: source,
       query: query,
       ingredient: ingredient,

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/inventory/domain/inventory_receipt_manual_product_models.dart';
+import 'package:yamt/features/inventory/domain/inventory_stock_count.dart';
 import 'package:yamt/features/inventory/presentation/inventory_stock_add_flow.dart';
 import 'package:yamt/features/inventory/presentation/models/inventory_stock_add_result.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'
@@ -10,7 +11,8 @@ import 'package:yamt/features/product_search_hub/presentation/'
 /// Shows the Vorrat page for [result] before it is saved. "Bearbeiten" there
 /// opens the editor and comes back to the page with the edited product.
 ///
-/// Returns [result] with the picked package count, or null when the user
+/// Returns [result] with the picked count of packages, or of pieces for a
+/// plain food without packages (S51), or null when the user
 /// closes the page. With [offersEat], the user may eat the product instead
 /// (`eats`), or plan it from the picked packages on the day `planOn` (#946).
 Future<
@@ -45,15 +47,24 @@ reviewProductSearchHubStockResult({
   return switch (shown.step) {
     null || InventoryStockAddEdit() => null,
     InventoryStockAddConfirmed(:final packages) => (
-      result: current.withPackages(packages),
+      result: _withCount(current, packages),
       eats: false,
       planOn: null,
     ),
     InventoryStockAddEat() => (result: current, eats: true, planOn: null),
     InventoryStockAddPlan(:final day, :final packages) => (
-      result: current.withPackages(packages),
+      result: _withCount(current, packages),
       eats: false,
       planOn: day,
     ),
   };
 }
+
+// [result] with the [count] of the Vorrat page: that many pieces of one plain
+// food, else that many packages.
+InventoryReceiptManualProductResult _withCount(
+  InventoryReceiptManualProductResult result,
+  int count,
+) => isPlainFoodInPieces(result.item)
+    ? result.withItem(stockItemWithPieces(result.item, count, null))
+    : result.withPackages(count);

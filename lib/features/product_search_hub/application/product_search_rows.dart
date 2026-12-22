@@ -109,11 +109,12 @@ class ProductSearchRow {
   bool get hasPlusValues => hasProductSearchPlusValues(nutrition);
 
   /// The plain food of the row (#967): the generic hit, or a food eaten
-  /// before that is one (K12).
+  /// before (K12) or lying in the Vorrat (S47) that is one.
   GenericFood? get genericFood => switch (source) {
     ProductSearchGenericSource(:final food) => food,
     ProductSearchRecentSource(:final item) => item.asGenericFood,
-    ProductSearchOwnPackSource() || ProductSearchHitSource() => null,
+    ProductSearchOwnPackSource(:final packs) => packs.first.asGenericFood,
+    ProductSearchHitSource() => null,
   };
 
   /// The packs of the food in the Vorrat, the one to eat from first.
@@ -217,12 +218,15 @@ List<ProductSearchRow> productSearchBrandRows(
 }
 
 /// [brandRows] without the hits that stand on top already: those with the
-/// barcode of an own pack of [ownRows] (S33).
+/// barcode of an own pack of [ownRows] (S33) whose values are all known (S46).
 List<ProductSearchRow> productSearchWithoutOwnPacks(
   List<ProductSearchRow> brandRows,
   List<ProductSearchRow> ownRows,
 ) {
-  final packs = [for (final row in ownRows) ...row.packs];
+  final packs = [
+    for (final row in ownRows)
+      if (row.hasPlusValues) ...row.packs,
+  ];
   return [
     for (final row in brandRows)
       if (row.source case ProductSearchHitSource(:final hit)

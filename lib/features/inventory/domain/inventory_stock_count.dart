@@ -52,6 +52,13 @@ bool hasPieceWeight(InventoryItem item) =>
     (item.servingQuantityUnit == InventoryAmountUnit.gram.code ||
         item.servingQuantityUnit == InventoryAmountUnit.milliliter.code);
 
+/// Whether [item] is a plain food (#967) counted in pieces of a known weight.
+/// It has no packages, so whoever counts it counts its pieces (S51).
+bool isPlainFoodInPieces(InventoryItem item) =>
+    item.genericFood != null &&
+    item.amountUnit == InventoryAmountUnit.piece &&
+    hasPieceWeight(item);
+
 /// [item] as one pack of [amount] in [unit], g or ml: the weight the cook
 /// typed for a pack whose weight the app did not know.
 InventoryItem stockItemWithPackWeight(

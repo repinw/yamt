@@ -15,9 +15,10 @@ import 'package:yamt/features/product_search_hub/presentation/'
 
 /// Opens the page for the one food of [row] (K29). An own pack in the diary
 /// is eaten from the Vorrat; elsewhere it starts from one new package, as a
-/// recent food does. While collecting, every food of the Vorrat with
-/// something left is taken from there in the diary, also for a hit with its
-/// barcode (S39). A plain food (#967) is completed without the editor.
+/// recent food does, and as the plain food it is when it is one (S47). While
+/// collecting, every food of the Vorrat with something left is taken from
+/// there in the diary, also for a hit with its barcode (S39). A plain food
+/// (#967) is completed without the editor.
 ///
 /// Returns whether the food was eaten from the Vorrat here, so the search
 /// closes.
@@ -44,6 +45,15 @@ Future<bool> openProductSearchRow({
       return false;
     }
   }
+  // An own pack is eaten from the Vorrat in the diary, a plain food too (S47).
+  if (row.source case ProductSearchOwnPackSource(:final packs)
+      when args.isDiary) {
+    return await eatProductSearchHubOwnPack(
+      context: context,
+      args: args,
+      pack: packs.first,
+    );
+  }
   if (row.genericFood case final food?) {
     final result = await productSearchGenericPick(
       context: context,
@@ -64,12 +74,6 @@ Future<bool> openProductSearchRow({
         product: hit,
         isSourceBlocked: isSourceBlocked,
         completeResult: completeResult,
-      );
-    case ProductSearchOwnPackSource(:final packs) when args.isDiary:
-      return await eatProductSearchHubOwnPack(
-        context: context,
-        args: args,
-        pack: packs.first,
       );
     case ProductSearchRecentSource(:final item):
       await editAndSaveProductSearchHubRecentItem(
