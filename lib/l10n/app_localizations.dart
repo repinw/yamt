@@ -5260,6 +5260,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Planned on 1 more day} other{Planned on {count} more days}}'**
   String diaryPlanCopied(int count);
 
+  /// Last line of an opened meal time in the diary's bars view; opens the same copy sheet as the copy icon of the food list. Short, it is a text line.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy meal'**
+  String get diaryMealCopyLine;
+
   /// No description provided for @diaryMealCopyAction.
   ///
   /// In en, this message translates to:
@@ -12222,6 +12228,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Marks on today\'s kcal line where you should be by now and shows each meal\'s target'**
   String get diaryBudgetMenuPaceHint;
+
+  /// Always shown under the switch Soll-Strich (pace marker) in the daily budget menu; says what the off state does: the food list shows the list instead of the bars.
+  ///
+  /// In en, this message translates to:
+  /// **'Off: the food list shows the list instead of the bars.'**
+  String get diaryBudgetMenuPaceOffNote;
 
   /// No description provided for @diaryBudgetMenuAllMacros.
   ///

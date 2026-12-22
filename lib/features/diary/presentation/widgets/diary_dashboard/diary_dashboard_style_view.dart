@@ -139,11 +139,17 @@ class _FoodListOnCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppDashboard.tileRadius),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(AppDashboard.tilePadding),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppDashboard.tilePadding - AppSpacing.xs,
+          vertical: AppDashboard.tilePadding,
+        ),
         child: KeyedSubtree(
           key: DiaryTileEditKeys.viewShownTile,
           child: SingleChildScrollView(
             physics: const NeverScrollableScrollPhysics(),
+            // The dashed frame of a plan reaches past its row on both sides;
+            // the room keeps it whole.
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
             child: child,
           ),
         ),

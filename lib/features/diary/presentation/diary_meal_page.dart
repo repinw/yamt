@@ -5,9 +5,12 @@ import 'package:yamt/core/domain/local_day_window.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/widgets/app_state_views.dart';
 import 'package:yamt/core/widgets/nutrition_facts_rows.dart';
+import 'package:yamt/features/calories/application/diary_today_provider.dart';
+import 'package:yamt/features/diary/application/diary_day_plans.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_after_plan_controller.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_day_dashboard_controller.dart';
 import 'package:yamt/features/diary/presentation/diary_calendar_controller.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_eat_all_button.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_group.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_group_scope.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_page/diary_meal_kcal_line.dart';
@@ -66,17 +69,21 @@ class _DiaryMealPageState extends ConsumerState<DiaryMealPage> {
               ),
       );
     }
+    final section = data.sectionOf(meal);
     final startsWithPlans = ref.watch(
       diaryDayPlansProvider(day)
-          .select((plans) => plans?.startsMealPageWithPlans ?? true),
+          .select((plans) => plans.startsMealPageWithPlansOf(section)),
     );
-    final withPlanned = _withPlanned ?? startsWithPlans;
+    final withPlanned =
+        section.plannedEntries.isNotEmpty && (_withPlanned ?? startsWithPlans);
+    final isToday = day == ref.watch(diaryTodayProvider);
     return DiaryMealGroupScope(
       day: day,
-      section: data.sectionOf(meal),
+      section: section,
       builder: (context, group) => DiaryMealPageFrame(
         meal: meal,
-        onCopy: group.onCopy,
+        day: isToday ? null : day,
+        onCopy: section.isEmpty ? null : group.onCopy,
         body: _MealBody(
           group: group,
           nutrition: data.mealNutrition(meal, withPlans: withPlanned),
@@ -127,7 +134,7 @@ class _MealBody extends StatelessWidget {
           fat: total.fat,
         ),
         const SizedBox(height: AppSpacing.xxl),
-        if (section.entries.isEmpty && section.plannedEntries.isEmpty) ...[
+        if (section.isEmpty) ...[
           Text(
             l10n.diaryMealPageEmpty,
             key: DiaryMealPageKeys.emptyText,
@@ -150,31 +157,32 @@ class _MealBody extends StatelessWidget {
           DiaryMealPageHeading(
             key: DiaryMealPageKeys.plannedHeading,
             label: l10n.diaryBalancePlannedLabel,
-            action: group.onAcceptAllPlans != null && group.hasSeveralPlansToEat
-                ? TextButton(
-                    key: DiaryMealPageKeys.eatAll,
-                    onPressed: group.onAcceptAllPlans,
-                    child: Text(l10n.diaryMealPageEatAll),
-                  )
-                : null,
+            action: switch (group.onAcceptAllPlans) {
+              final acceptAll? when group.hasSeveralPlansToEat =>
+                DiaryEatAllButton(
+                  key: DiaryMealPageKeys.eatAll,
+                  onPressed: acceptAll,
+                ),
+              _ => null,
+            },
           ),
           ...group.planRows(),
           const SizedBox(height: AppSpacing.xxl),
         ],
-        DiaryMealPlansSwitch(withPlanned: withPlanned, onChanged: onSwitch),
-        const SizedBox(height: AppSpacing.xs),
-        EatLabelTable(
-          rows: nutritionFactsRows(
-            context,
-            eaten: total,
-            listed: nutrition.listed,
-            unknownEaten: l10n.eatPageMealUnknownValue,
-            atLeast: nutrition.incomplete,
+        if (section.plannedEntries.isNotEmpty)
+          DiaryMealPlansSwitch(withPlanned: withPlanned, onChanged: onSwitch),
+        if (!section.isEmpty) ...[
+          const SizedBox(height: AppSpacing.xs),
+          EatLabelTable(
+            rows: nutritionFactsRows(
+              context,
+              eaten: total,
+              listed: nutrition.listed,
+              unknownEaten: l10n.eatPageMealUnknownValue,
+              atLeast: nutrition.incomplete,
+            ),
           ),
-          eatenHeader: withPlanned
-              ? l10n.diaryMealPageWithPlanned
-              : l10n.diaryBalanceEatenLabel,
-        ),
+        ],
       ],
     );
   }

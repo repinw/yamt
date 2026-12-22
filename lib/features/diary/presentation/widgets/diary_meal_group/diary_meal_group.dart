@@ -81,8 +81,8 @@ class DiaryMealGroup extends StatelessWidget {
       ),
   ];
 
-  /// The rows of the plans.
-  List<Widget> planRows() => [
+  /// The rows of the plans; with [framed] false they have no dashed frame.
+  List<Widget> planRows({bool framed = true}) => [
     for (final plan in section.plannedEntries)
       Padding(
         padding: const EdgeInsets.only(top: AppSpacing.xs),
@@ -90,6 +90,7 @@ class DiaryMealGroup extends StatelessWidget {
           plan: plan,
           isShort: shortPlanIds.contains(plan.id),
           portionText: planPortionTexts[plan.id],
+          framed: framed,
           onTap: () => onTapPlan(plan),
           onAccept: switch (onAcceptPlan) {
             final accept? => () => accept(plan),

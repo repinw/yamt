@@ -1,5 +1,6 @@
 import 'package:yamt/features/calories/domain/diary_day_status.dart';
 import 'package:yamt/features/diary/application/diary_day_dashboard_data.dart';
+import 'package:yamt/features/diary/domain/diary_meal_section.dart';
 
 /// What the plans of one diary day mean for what the screen shows: whether
 /// they are on offer to count ("Nach Plan") and whether the user counts them.
@@ -88,4 +89,14 @@ class DiaryDayPlans {
 
   /// Planned fat in grams on offer.
   final double fat;
+}
+
+/// The meal page's start of the switch, for a day whose plans may not be
+/// loaded yet.
+extension DiaryDayPlansMealPage on DiaryDayPlans? {
+  /// Whether the page of [section] starts with its plans counted: never
+  /// without plans, always with only plans, otherwise as the day's plans do.
+  bool startsMealPageWithPlansOf(DiaryMealSection section) =>
+      section.plannedEntries.isNotEmpty &&
+      (section.entries.isEmpty || (this?.startsMealPageWithPlans ?? true));
 }

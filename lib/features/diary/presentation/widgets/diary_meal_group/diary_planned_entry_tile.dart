@@ -21,6 +21,7 @@ class DiaryPlannedEntryTile extends StatelessWidget {
     this.onAccept,
     this.isShort = false,
     this.portionText,
+    this.framed = true,
     super.key,
   });
 
@@ -38,6 +39,10 @@ class DiaryPlannedEntryTile extends StatelessWidget {
 
   /// The amount as the plan's meal is now; null keeps the stored one.
   final String? portionText;
+
+  /// Whether the dashed frame shows around the row; the open meal time of the
+  /// view "Balken" shows its plans without it.
+  final bool framed;
 
   @override
   Widget build(BuildContext context) {
@@ -66,6 +71,7 @@ class DiaryPlannedEntryTile extends StatelessWidget {
                         entry: plan,
                         onTap: onTap,
                         portionText: portionText,
+                        figuresGap: AppSpacing.xs,
                         count: combinedFoods?.length ?? 1,
                         countLabel: combinedFoods == null
                             ? null
@@ -84,31 +90,36 @@ class DiaryPlannedEntryTile extends StatelessWidget {
                   ),
                 ),
               ),
-              if (onAccept case final accept?)
+              if (onAccept case final accept?) ...[
+                // The button draws 40 dp in its 48 dp area, so with these 4 dp
+                // the kcal and the amount end 8 dp before the drawn button.
+                const SizedBox(width: AppSpacing.tight),
                 IconButton.filledTonal(
                   key: DiaryMealsSectionKeys.planAcceptButton(plan.id),
                   tooltip: l10n.diaryPlanAcceptAction,
                   onPressed: accept,
                   icon: const Icon(Icons.check_rounded),
                 ),
+              ],
             ],
           ),
         ),
         // Wider than the row, so the content keeps the place of an eaten
         // row; the frames of two rows never touch.
-        Positioned.fill(
-          left: -AppSpacing.xs,
-          right: -AppSpacing.xs,
-          child: IgnorePointer(
-            child: CustomPaint(
-              key: DiaryMealsSectionKeys.planFrame(plan.id),
-              painter: DiaryDashedFramePainter(
-                color: FoodLabelColors.of(context).plan,
-                radius: AppRadius.md,
+        if (framed)
+          Positioned.fill(
+            left: -AppSpacing.xs,
+            right: -AppSpacing.xs,
+            child: IgnorePointer(
+              child: CustomPaint(
+                key: DiaryMealsSectionKeys.planFrame(plan.id),
+                painter: DiaryDashedFramePainter(
+                  color: FoodLabelColors.of(context).plan,
+                  radius: AppRadius.md,
+                ),
               ),
             ),
           ),
-        ),
       ],
     );
   }

@@ -46,12 +46,6 @@ abstract final class AppMealView {
   /// Edge of an image in the image row.
   static const double thumbSize = 32;
 
-  /// How far the next image of the row lies right of the one before it.
-  static const double thumbStep = 22;
-
-  /// Opacity of the images and "+N" while the meal time is open.
-  static const double openImagesOpacity = 0.35;
-
   /// How long a meal time takes to open, and its scroll into view.
   static const Duration unfold = Duration(milliseconds: 480);
 

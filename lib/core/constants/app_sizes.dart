@@ -269,4 +269,9 @@ abstract final class AppSizes {
 
   /// Icon size of the small arrow after the name of a row that opens.
   static const double rowOpenArrow = 18;
+
+  /// Width that the name column of a food row keeps at least at the normal
+  /// text size, beside the kcal and the amount. It grows with the text size;
+  /// where it does not fit, the kcal and the amount move under the name.
+  static const double foodRowNameMinWidth = 48;
 }

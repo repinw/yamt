@@ -129,8 +129,7 @@ class _MacroTile extends StatelessWidget {
               Text(
                 word,
                 key: DiaryMealPageKeys.macroWord(kind),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: colors.onSurfaceVariant,
                 ),
@@ -158,32 +157,21 @@ class DiaryMealPlansSwitch extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    // The segments are equally wide, so each side holds the other's words
-    // out of sight: its key then covers its whole segment.
-    ButtonSegment<bool> side(
-      Key key,
-      String label,
-      String other, {
-      required bool plans,
-    }) {
-      final picked = withPlanned == plans;
+    // The segments are equally wide; the content of each stands in the middle
+    // of its segment, so a side without the mark has no room kept for it.
+    ButtonSegment<bool> side(Key key, String label, {required bool plans}) {
       return ButtonSegment(
         value: plans,
         label: KeyedSubtree(
           key: key,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                ExcludeSemantics(
-                  child: Visibility.maintain(
-                    visible: false,
-                    child: _SwitchSide(label: other, picked: false),
-                  ),
-                ),
-                _SwitchSide(label: label, picked: picked),
-              ],
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.xs,
+              vertical: AppSpacing.tight,
+            ),
+            // Fills the segment, so the key covers it whole.
+            child: Align(
+              child: _SwitchSide(label: label, picked: withPlanned == plans),
             ),
           ),
         ),
@@ -203,13 +191,11 @@ class DiaryMealPlansSwitch extends StatelessWidget {
           side(
             DiaryMealPageKeys.switchEaten,
             l10n.diaryBalanceEatenLabel,
-            l10n.diaryMealPageWithPlanned,
             plans: false,
           ),
           side(
             DiaryMealPageKeys.switchWithPlanned,
             l10n.diaryMealPageWithPlanned,
-            l10n.diaryBalanceEatenLabel,
             plans: true,
           ),
         ],
@@ -228,22 +214,22 @@ class _SwitchSide extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
+    // The mark and the words stand side by side, the mark above the words
+    // when a large text leaves no room for both; the words wrap and are
+    // never cut.
+    return Wrap(
+      alignment: WrapAlignment.center,
+      runAlignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
       spacing: AppSpacing.tight,
       children: [
-        // The mark takes its room on both sides, so the sides stay alike.
-        Visibility.maintain(
-          visible: picked,
-          child: Icon(
+        if (picked)
+          const Icon(
             Icons.check_rounded,
-            key: picked ? DiaryMealPageKeys.switchSelected : null,
+            key: DiaryMealPageKeys.switchSelected,
             size: AppMealView.switchMark,
           ),
-        ),
-        Flexible(
-          child: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis),
-        ),
+        Text(label, textAlign: TextAlign.center),
       ],
     );
   }

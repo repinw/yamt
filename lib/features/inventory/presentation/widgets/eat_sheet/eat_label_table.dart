@@ -21,7 +21,7 @@ class EatLabelTable extends StatelessWidget {
   /// Creates the label table.
   const new({
     required this.rows,
-    required this.eatenHeader,
+    this.eatenHeader,
     this.per100Header,
     super.key,
   });
@@ -29,8 +29,8 @@ class EatLabelTable extends StatelessWidget {
   /// Nutrient rows, energy first.
   final List<NutritionFactsRow> rows;
 
-  /// Header of the eaten column.
-  final String eatenHeader;
+  /// Header of the eaten column; without it the column has no header.
+  final String? eatenHeader;
 
   /// Header of the per-100 column. The column is hidden when null.
   final String? per100Header;
@@ -53,13 +53,16 @@ class EatLabelTable extends StatelessWidget {
       color: colors.muted,
     );
     final columns = _measure(context, maxWidth, title, headerStyle);
-    final headers = columns.cells(
-      per100Text: per100Header,
-      per100Style: headerStyle,
-      // A number and its unit never part, whatever the amount.
-      eatenText: keepNumbersWithUnits(eatenHeader),
-      eatenStyle: headerStyle,
-    );
+    // Without any header the title has no cells beside or under it.
+    final headers = eatenHeader == null && per100Header == null
+        ? const <Widget>[]
+        : columns.cells(
+            per100Text: per100Header,
+            per100Style: headerStyle,
+            // A number and its unit never part, whatever the amount.
+            eatenText: keepNumbersWithUnits(eatenHeader ?? ''),
+            eatenStyle: headerStyle,
+          );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -67,7 +70,7 @@ class EatLabelTable extends StatelessWidget {
         EatLabelTitle(
           text: title,
           trailing: columns.stacked ? const <Widget>[] : headers,
-          below: columns.stacked
+          below: columns.stacked && headers.isNotEmpty
               ? _StackedCells(width: columns.stackedWidth, cells: headers)
               : null,
         ),

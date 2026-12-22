@@ -113,6 +113,11 @@ class DiaryDashboardTile {
   /// stands on the page.
   bool get hasBackground => id != DiaryTileIds.entries;
 
+  /// Whether the tile at the display mode [mode] draws a card of its own, so
+  /// that its content stays inside the card: the food list in "Balken".
+  bool drawsCard(String mode) =>
+      id == DiaryTileIds.entries && mode == DiaryTileModes.bars;
+
   /// Sizes the tile offers, smallest first.
   List<DiaryTileSize> get sizes => spec.sizes;
 }

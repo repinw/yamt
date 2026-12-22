@@ -10,6 +10,7 @@ import 'package:yamt/core/widgets/metric_card_helpers.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_day_dashboard_controller.dart';
 import 'package:yamt/features/diary/presentation/diary_calendar_controller.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_bars.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_card.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_group_scope.dart';
 import 'package:yamt/features/diary/presentation/widgets/'
     'diary_meal_group/diary_meals_skeleton.dart';
@@ -26,8 +27,9 @@ class DiaryMealsSection extends ConsumerWidget {
   /// The selected diary day.
   final DateTime selectedDay;
 
-  /// Whether each meal time shows as a block with a kcal bar, all of them,
-  /// also an empty one, instead of the list of the meals that have rows.
+  /// Whether the meal times show in one card, each as a block with a kcal
+  /// bar, all of them, an empty one as a line, instead of the list of the
+  /// meals that have rows.
   final bool bars;
 
   @override
@@ -76,17 +78,15 @@ class DiaryMealsSection extends ConsumerWidget {
 
     if (bars) {
       return Padding(
-        // More air above the first meal, so the start of the food list is
-        // seen at a glance, and one entry row of room below the last one.
+        // More air above the card, so the start of the food list is seen at
+        // a glance, and one entry row of room below it.
         padding: const EdgeInsets.only(
           top: AppSpacing.xxxl,
           bottom: AppSizes.minTapTarget,
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: AppSpacing.xl,
+        child: DiaryMealCard(
           children: [
-            for (final type in MealType.sectionOrder)
+            for (final type in MealType.sectionOrder) ...[
               DiaryMealGroupScope(
                 key: ValueKey<MealType>(type),
                 day: normalizedDay,
@@ -94,6 +94,9 @@ class DiaryMealsSection extends ConsumerWidget {
                 opensPage: true,
                 builder: (context, group) => DiaryMealBars(group: group),
               ),
+              if (type != MealType.sectionOrder.last)
+                DiaryMealCard.divider(type),
+            ],
           ],
         ),
       );

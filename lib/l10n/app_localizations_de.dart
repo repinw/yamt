@@ -3202,6 +3202,9 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get diaryMealCopyLine => 'Mahlzeit kopieren';
+
+  @override
   String get diaryMealCopyAction => 'Als Plan kopieren';
 
   @override
@@ -7544,6 +7547,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get diaryBudgetMenuPaceHint =>
       'Zeigt auf der kcal-Linie von heute, wo du jetzt stehen solltest, und bei jeder Mahlzeit ihr Ziel';
+
+  @override
+  String get diaryBudgetMenuPaceOffNote =>
+      'Aus: Die Essensliste zeigt die Liste statt der Balken.';
 
   @override
   String get diaryBudgetMenuAllMacros => 'Nährwerte immer bunt';

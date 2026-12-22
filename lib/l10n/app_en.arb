@@ -2033,6 +2033,10 @@
       }
     }
   },
+  "diaryMealCopyLine": "Copy meal",
+  "@diaryMealCopyLine": {
+    "description": "Last line of an opened meal time in the diary's bars view; opens the same copy sheet as the copy icon of the food list. Short, it is a text line."
+  },
   "diaryMealCopyAction": "Copy as plan",
   "diaryMealCopyPickMeal": "Pick a meal",
   "diaryMealCopyDaysLabel": "To which days",
@@ -5313,6 +5317,10 @@
     "description": "Switch in the budget card menu that marks on today's kcal line how many kcal the day should be at by now, from the parts of the day and the meal times, and shows each meal heading's kcal against its part of the day's target."
   },
   "diaryBudgetMenuPaceHint": "Marks on today's kcal line where you should be by now and shows each meal's target",
+  "diaryBudgetMenuPaceOffNote": "Off: the food list shows the list instead of the bars.",
+  "@diaryBudgetMenuPaceOffNote": {
+    "description": "Always shown under the switch Soll-Strich (pace marker) in the daily budget menu; says what the off state does: the food list shows the list instead of the bars."
+  },
   "diaryBudgetMenuAllMacros": "Macros always in color",
   "diaryBudgetMenuAllMacrosHint": "Off: only the lowest macro shows its color",
   "@diaryBudgetMenuPaceHint": {

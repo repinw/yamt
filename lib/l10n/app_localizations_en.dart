@@ -3143,6 +3143,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get diaryMealCopyLine => 'Copy meal';
+
+  @override
   String get diaryMealCopyAction => 'Copy as plan';
 
   @override
@@ -7443,6 +7446,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get diaryBudgetMenuPaceHint =>
       'Marks on today\'s kcal line where you should be by now and shows each meal\'s target';
+
+  @override
+  String get diaryBudgetMenuPaceOffNote =>
+      'Off: the food list shows the list instead of the bars.';
 
   @override
   String get diaryBudgetMenuAllMacros => 'Macros always in color';

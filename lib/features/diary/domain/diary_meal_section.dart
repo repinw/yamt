@@ -125,6 +125,9 @@ class DiaryMealSection {
   /// Section kcal total, with the plans when they count toward the day.
   final double totalKcal;
 
+  /// Whether the meal time has neither entries nor plans.
+  bool get isEmpty => entries.isEmpty && plannedEntries.isEmpty;
+
   /// The kcal of the meal heading and how many rows it sums up: the merged
   /// entries, and the plans when they count toward the day or
   /// [withOpenPlans] (today's head counts them on the user's choice). A

@@ -2,7 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/l10n/meal_type_l10n.dart';
+import 'package:yamt/core/widgets/home_bottom_nav_bar.dart';
 import 'package:yamt/core/widgets/home_shell_menu_scope.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_day_label_text.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_page/diary_meal_page_keys.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meals_section_keys.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -15,7 +17,13 @@ import 'package:yamt/l10n/app_localizations.dart';
 /// navigator.
 class DiaryMealPageFrame extends StatelessWidget {
   /// Creates the frame of the page of [meal] around [body].
-  const new({required this.meal, required this.body, this.onCopy, super.key});
+  const new({
+    required this.meal,
+    required this.body,
+    this.day,
+    this.onCopy,
+    super.key,
+  });
 
   /// The meal time of the page.
   final MealType meal;
@@ -23,12 +31,21 @@ class DiaryMealPageFrame extends StatelessWidget {
   /// What the page shows below the title.
   final Widget body;
 
+  /// The day the page shows when it is not today: its date stands under the
+  /// title.
+  final DateTime? day;
+
   /// Copies the meal as plans; without it, no copy action.
   final VoidCallback? onCopy;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final title = KeyedSubtree(
+      key: DiaryMealPageKeys.title,
+      child: Text(meal.localizedName(l10n)),
+    );
     final media = MediaQuery.of(context);
     final scope = HomeShellMenuScope.maybeOf(context);
     return PopScope(
@@ -45,10 +62,26 @@ class DiaryMealPageFrame extends StatelessWidget {
         child: Scaffold(
           key: DiaryMealPageKeys.page,
           appBar: AppBar(
-            title: KeyedSubtree(
-              key: DiaryMealPageKeys.title,
-              child: Text(meal.localizedName(l10n)),
-            ),
+            title: switch (day) {
+              final day? => FittedBox(
+                // The two lines shrink before they outgrow the app bar.
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    title,
+                    Text(
+                      diaryDateLineOf(context)(day),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              null => title,
+            },
             actions: [
               if (onCopy != null)
                 IconButton(
@@ -60,23 +93,27 @@ class DiaryMealPageFrame extends StatelessWidget {
             ],
           ),
           body: body,
-          bottomNavigationBar: SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.xl,
-                vertical: AppSpacing.xs,
-              ),
-              child: SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  key: DiaryMealPageKeys.addButton,
-                  onPressed: scope?.openActions,
-                  icon: const Icon(
-                    Icons.add_rounded,
-                    key: DiaryMealPageKeys.addIcon,
+          // The rows fade out above the button, as the diary does above its
+          // bottom bar.
+          bottomNavigationBar: HomeBarBackdrop(
+            child: SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.xl,
+                  vertical: AppSpacing.xs,
+                ),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    key: DiaryMealPageKeys.addButton,
+                    onPressed: scope?.openActions,
+                    icon: const Icon(
+                      Icons.add_rounded,
+                      key: DiaryMealPageKeys.addIcon,
+                    ),
+                    label: Text(l10n.diaryMealPageAdd),
                   ),
-                  label: Text(l10n.diaryMealPageAdd),
                 ),
               ),
             ),
