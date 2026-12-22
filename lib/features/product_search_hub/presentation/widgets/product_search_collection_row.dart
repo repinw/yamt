@@ -43,7 +43,15 @@ class ProductSearchCollectionRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final picture = ProductSearchRowPicture(imageUrl: food.imageUrl);
+    // What the search row showed: the picture of the product or Vorrat item.
+    final picture = ProductSearchRowPicture(
+      name: food.name,
+      imageUrl: food.imageUrl,
+      item: switch (food.source) {
+        CollectedNewFood(:final result) => result.item,
+        CollectedStockFood(:final packs) => packs.first,
+      },
+    );
     final names = _Names(food: food, isDiary: isDiary);
     final amount = _Amount(
       food: food,

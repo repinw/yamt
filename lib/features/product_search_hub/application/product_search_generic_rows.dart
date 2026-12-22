@@ -1,0 +1,45 @@
+import 'package:collection/collection.dart';
+import 'package:yamt/features/inventory/domain/generic_food.dart';
+import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/product_search_hub/application/'
+    'product_search_hit_order.dart';
+import 'package:yamt/features/product_search_hub/application/'
+    'product_search_rows.dart';
+import 'package:yamt/features/product_search_hub/domain/'
+    'product_search_rules.dart';
+
+/// How many plain foods stand on top of the hits (K14).
+const _genericRowLimit = 3;
+
+/// The rows of the plain [foods] of one answer (#967), below the own packs,
+/// in the order of the server. A name takes its addition only when two foods
+/// of the answer share it (S23).
+List<ProductSearchRow> productSearchGenericRows(List<GenericFood> foods) {
+  final named = foods.groupListsBy((food) => food.name);
+  String rowName(GenericFood food) {
+    final note = food.note;
+    return note == null || named[food.name]!.length < 2
+        ? food.name
+        : '${food.name}, $note';
+  }
+
+  return [
+    for (final (index, food) in foods.take(_genericRowLimit).indexed)
+      ProductSearchRow(
+        id: 'generic_${food.id}',
+        foodKey: productSearchGenericFoodKey(food.id, rowName(food)),
+        source: ProductSearchGenericSource(food, namesBasis: index == 0),
+        name: rowName(food),
+        nutrition: food.nutrition,
+        per100Ml: food.unit == InventoryAmountUnit.milliliter,
+      ),
+  ];
+}
+
+/// The plain food the brand hits are ordered around (K20): the first one.
+ProductSearchGenericFood? productSearchOrderFood(List<GenericFood> foods) {
+  final first = foods.firstOrNull;
+  final kcal = first?.nutrition.per100Kcal;
+  if (first == null || kcal == null) return null;
+  return (kcal: kcal, per100Ml: first.unit == InventoryAmountUnit.milliliter);
+}

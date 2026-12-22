@@ -1,6 +1,7 @@
 import 'package:collection/collection.dart';
 import 'package:meta/meta.dart';
 import 'package:yamt/features/inventory/data/off_product_search_repository.dart';
+import 'package:yamt/features/inventory/domain/generic_food.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_plan_pack.dart';
@@ -31,6 +32,18 @@ final class ProductSearchHitSource extends ProductSearchRowSource {
 
   /// The search hit.
   final OffProductSearchResult hit;
+}
+
+/// A plain food without a brand (#967).
+final class ProductSearchGenericSource extends ProductSearchRowSource {
+  /// Creates the source of [food].
+  const new(this.food, {this.namesBasis = false});
+
+  /// The plain food.
+  final GenericFood food;
+
+  /// Whether the row says "je 100 g": the first plain food does (K17).
+  final bool namesBasis;
 }
 
 /// A recently picked food ("Zuletzt").
@@ -93,17 +106,21 @@ class ProductSearchRow {
 
   /// Whether kcal, fat, carbs and protein are all known, which the plus needs
   /// (K19, K28).
-  bool get hasPlusValues =>
-      kcal != null &&
-      nutrition?.per100Fat != null &&
-      nutrition?.per100Carbs != null &&
-      nutrition?.per100Protein != null;
+  bool get hasPlusValues => hasProductSearchPlusValues(nutrition);
+
+  /// The plain food of the row (#967): the generic hit, or a food eaten
+  /// before that is one (K12).
+  GenericFood? get genericFood => switch (source) {
+    ProductSearchGenericSource(:final food) => food,
+    ProductSearchRecentSource(:final item) => item.asGenericFood,
+    ProductSearchOwnPackSource() || ProductSearchHitSource() => null,
+  };
 
   /// The packs of the food in the Vorrat, the one to eat from first.
   List<InventoryItem> get packs => switch (source) {
     ProductSearchOwnPackSource(:final packs) ||
     ProductSearchRecentSource(:final packs) => packs,
-    ProductSearchHitSource() => const [],
+    ProductSearchHitSource() || ProductSearchGenericSource() => const [],
   };
 }
 
@@ -134,9 +151,10 @@ ProductSearchRow _ownRow(
 ) {
   final item = packs.first;
   final foodKey = productSearchFoodKey(item.name, item.brand);
+  final rowKey = productSearchItemKey(item);
   return ProductSearchRow(
-    id: 'own_${foodKey}_${stock.unit?.code ?? 'pack'}',
-    foodKey: foodKey,
+    id: 'own_${rowKey}_${stock.unit?.code ?? 'pack'}',
+    foodKey: rowKey,
     source: ProductSearchOwnPackSource(packs),
     name: productSearchOwnPackName(
       name: item.name,
@@ -155,9 +173,6 @@ ProductSearchRow _ownRow(
 
 /// The rows of the brand hits for [query], in the order of the search.
 /// Identical hits show once (K17).
-///
-/// Generic foods (#967) stand between the own packs and these rows; with one
-/// on top, the order of K20 applies here.
 List<ProductSearchRow> productSearchBrandRows(
   List<OffProductSearchResult> hits, {
   required String query,
@@ -243,14 +258,19 @@ ProductSearchRow _recentRow(
   Set<String> milliliterFoods,
 ) {
   final foodKey = productSearchFoodKey(item.name, item.brand);
-  final size = parseProductSearchPackageSize(item.weight);
+  final generic = item.genericFood;
+  // A plain food never shows a size; what was eaten is none (K17).
+  final size = generic == null
+      ? parseProductSearchPackageSize(item.weight)
+      : null;
   // Packs in another unit than the recent item do not add up with it.
   final byUnit = packs.groupListsBy(productSearchStockUnit);
   final sameUnit =
       byUnit[productSearchStockUnit(item)] ?? byUnit.values.firstOrNull;
   return ProductSearchRow(
     id: 'recent_${item.id}',
-    foodKey: foodKey,
+    // Collected from the Vorrat it counts as the pack it comes from.
+    foodKey: productSearchItemKey(sameUnit?.first ?? item),
     source: ProductSearchRecentSource(
       item,
       packs: recipeStockFoods(sameUnit ?? const [], ''),
@@ -261,6 +281,7 @@ ProductSearchRow _recentRow(
     size: size,
     stock: sameUnit == null ? null : productSearchStockOf(sameUnit),
     per100Ml:
+        generic?.unit == InventoryAmountUnit.milliliter ||
         size?.unit == InventoryAmountUnit.milliliter ||
         milliliterFoods.contains(foodKey),
   );

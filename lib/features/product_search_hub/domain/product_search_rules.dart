@@ -1,4 +1,5 @@
 import 'package:collection/collection.dart';
+import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_amount_unit_aliases.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
@@ -31,6 +32,26 @@ final _packageSize = RegExp(
 /// share their stock, apart from case.
 String productSearchFoodKey(String name, String? brand) =>
     '${name.trim().toLowerCase()}|${brand?.trim().toLowerCase() ?? ''}';
+
+/// The key of the plain food [id] (#967) shown as [name]: one per id and
+/// name, as in "Zuletzt".
+String productSearchGenericFoodKey(String id, String name) =>
+    'generic:$id|${name.trim().toLowerCase()}';
+
+/// Which food [item] is: a plain food by its id and name, so a brand hit of
+/// the same name stays another food; every other one by name and brand.
+String productSearchItemKey(InventoryItem item) => switch (item.genericFood) {
+  final food? => productSearchGenericFoodKey(food.id, item.name),
+  null => productSearchFoodKey(item.name, item.brand),
+};
+
+/// Whether kcal, fat, carbs and protein are all known, which the plus needs
+/// (S38) and a Vorrat pack needs to count for a hit (S42).
+bool hasProductSearchPlusValues(GlobalFoodNutrition? nutrition) =>
+    nutrition?.per100Kcal != null &&
+    nutrition?.per100Fat != null &&
+    nutrition?.per100Carbs != null &&
+    nutrition?.per100Protein != null;
 
 /// Whether [name] is the word the cook typed, apart from case.
 bool isProductSearchTypedWord(String name, String query) =>

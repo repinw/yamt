@@ -7,6 +7,8 @@ import 'package:yamt/core/device/voice_search_service.dart';
 import 'package:yamt/core/widgets/text_voice_search_bar/text_voice_search_bar.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/product_search_hub/application/'
+    'product_search_generic_rows.dart';
+import 'package:yamt/features/product_search_hub/application/'
     'product_search_rows.dart';
 import 'package:yamt/features/product_search_hub/presentation/controllers/'
     'product_search_collection_controller.dart';
@@ -138,6 +140,12 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
         : const <ProductSearchRow>[];
     // An own pack on top is not listed again among the brands (K17).
     final brandRows = productSearchWithoutOwnPacks(search.brandRows, ownRows);
+    // The own packs, then the plain foods (K14).
+    final cardRows = [
+      ...ownRows,
+      if (search.hasSearchQuery)
+        ...productSearchGenericRows(search.genericFoods),
+    ];
     final actions = ProductSearchHubSearchActions(
       onAiPressed: onAiPressed,
       onCreateOwnPressed: onCreateOwnPressed,
@@ -146,7 +154,7 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
     final showsNothingFound =
         search.hasSearchQuery &&
         ProductSearchHubSearchResults.showsNothingFound(
-          hasRows: ownRows.isNotEmpty || brandRows.isNotEmpty,
+          hasRows: cardRows.isNotEmpty || brandRows.isNotEmpty,
           isSearching: search.isSearching,
           hasFailed: search.hasFailed,
           isOffline: isOffline,
@@ -183,7 +191,7 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
                 child: search.hasSearchQuery
                     ? ProductSearchHubSearchResults(
-                        ownRows: ownRows,
+                        cardRows: cardRows,
                         brandRows: brandRows,
                         isSearching: search.isSearching,
                         hasFailed: search.hasFailed,

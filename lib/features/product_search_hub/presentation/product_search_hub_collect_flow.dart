@@ -15,6 +15,8 @@ import 'package:yamt/features/product_search_hub/application/'
 import 'package:yamt/features/product_search_hub/domain/collected_amount.dart';
 import 'package:yamt/features/product_search_hub/domain/'
     'collected_food_builders.dart';
+import 'package:yamt/features/product_search_hub/domain/'
+    'collected_generic_food.dart';
 import 'package:yamt/features/product_search_hub/domain/collected_stock.dart';
 import 'package:yamt/features/product_search_hub/domain/'
     'product_search_rules.dart';
@@ -26,6 +28,8 @@ import 'package:yamt/features/product_search_hub/presentation/'
     'product_search_hub_barcode_direct_result.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
     'product_search_hub_editor_flow.dart';
+import 'package:yamt/features/product_search_hub/presentation/'
+    'product_search_hub_generic_flow.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
     'product_search_hub_meal_food_flow.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
@@ -97,7 +101,7 @@ Future<void> collectProductSearchRow({
         packs: packs,
       );
     }
-    final key = productSearchFoodKey(packs.first.name, packs.first.brand);
+    final key = productSearchItemKey(packs.first);
     return collection.collect(collectedStockFood(key, packs, amount));
   }
 
@@ -105,6 +109,14 @@ Future<void> collectProductSearchRow({
     l10n: AppLocalizations.of(context)!,
     sourceItem: args.item,
   );
+  if (row.genericFood case final food?) {
+    return await collectProductSearchGenericRow(
+      context: context,
+      args: args,
+      row: row,
+      food: food,
+    );
+  }
   InventoryReceiptManualProductResult? hitResult(
     OffProductSearchResult hit,
     InventoryReceiptManualProductAction action,
@@ -128,6 +140,8 @@ Future<void> collectProductSearchRow({
     ProductSearchOwnPackSource(:final packs) => productSearchHubOnePackResult(
       packs.first,
     ),
+    // Collected above: a generic row always has its plain food.
+    ProductSearchGenericSource() => throw StateError('No food: ${row.id}'),
   };
   // A hit without a barcode goes through the editor, as a tap on it does.
   if (result == null) {
@@ -184,7 +198,7 @@ Future<InventoryReceiptManualProductResult?> collectProductSearchResult({
   final collection = container.read(
     productSearchCollectionControllerProvider.notifier,
   );
-  final key = productSearchFoodKey(result.item.name, result.item.brand);
+  final key = productSearchItemKey(result.item);
   var current = result;
 
   if (!args.isDiary) {
@@ -201,11 +215,7 @@ Future<InventoryReceiptManualProductResult?> collectProductSearchResult({
         parseProductSearchPackageSize(current.item.weight) ??
         parseProductSearchPackageSize(current.globalPackageWeight);
     collection.collect(
-      collectedNewFood(
-        key,
-        current,
-        CollectedPacks(current.item.quantity, size: size),
-      ),
+      collectedNewFood(key, current, collectedPageAmount(current.item, size)),
     );
     return null;
   }
@@ -271,7 +281,7 @@ Future<void> collectProductSearchStockPage({
     ..changeWhen(loggedAt: request.loggedAt, mealType: request.mealType)
     ..collect(
       collectedStockFood(
-        productSearchFoodKey(pack.name, pack.brand),
+        productSearchItemKey(pack),
         packs,
         collectedRequestedMeasure(request, pack),
         request: request,

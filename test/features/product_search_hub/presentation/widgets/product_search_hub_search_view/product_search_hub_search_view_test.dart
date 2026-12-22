@@ -318,7 +318,7 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: ProductSearchHubSearchResults(
-            ownRows: const [],
+            cardRows: const [],
             brandRows: const [],
             isSearching: false,
             hasFailed: false,

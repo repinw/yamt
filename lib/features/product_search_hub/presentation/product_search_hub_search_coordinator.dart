@@ -5,6 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/data/'
     'off_product_search_repository.dart';
+import 'package:yamt/features/inventory/domain/generic_food.dart';
+import 'package:yamt/features/product_search_hub/application/'
+    'product_search_generic_rows.dart';
 import 'package:yamt/features/product_search_hub/application/'
     'product_search_hit_order.dart';
 import 'package:yamt/features/product_search_hub/application/'
@@ -36,10 +39,12 @@ class ProductSearchHubSearchCoordinator {
   /// Underlying search lookup implementation.
   final ProductSearchHubSearchLookup searchLookup;
 
-  /// Orders the hits of the query they belong to (K20).
+  /// Orders the hits of the query they belong to (K20), around the plain
+  /// foods of the same answer.
   final List<OffProductSearchResult> Function(
     List<OffProductSearchResult> results,
     String query,
+    List<GenericFood> genericFoods,
   )
   orderHits;
 
@@ -55,6 +60,7 @@ class ProductSearchHubSearchCoordinator {
   String _query = '';
   List<OffProductSearchResult> _results = const [];
   List<ProductSearchRow> _brandRows = const [];
+  List<GenericFood> _genericFoods = const [];
   bool _isSearching = false;
   bool _hasFailed = false;
   bool _isDisposed = false;
@@ -67,6 +73,9 @@ class ProductSearchHubSearchCoordinator {
 
   /// The rows of [results].
   List<ProductSearchRow> get brandRows => _brandRows;
+
+  /// The plain foods of the search (#967).
+  List<GenericFood> get genericFoods => _genericFoods;
 
   /// Whether a search request is currently running.
   bool get isSearching => _isSearching;
@@ -105,6 +114,7 @@ class ProductSearchHubSearchCoordinator {
       _hasFailed = false;
       _results = const [];
       _brandRows = const [];
+      _genericFoods = const [];
       onStateChanged();
       return;
     }
@@ -149,6 +159,7 @@ class ProductSearchHubSearchCoordinator {
     _hasFailed = false;
     _results = const [];
     _brandRows = const [];
+    _genericFoods = const [];
     onStateChanged();
   }
 
@@ -171,7 +182,8 @@ class ProductSearchHubSearchCoordinator {
 
     _isSearching = false;
     _hasFailed = lookupResult.hasFailed;
-    _results = orderHits(lookupResult.results, query);
+    _genericFoods = lookupResult.genericFoods;
+    _results = orderHits(lookupResult.results, query, _genericFoods);
     _brandRows = buildRows(_results, query);
     onStateChanged();
   }
@@ -211,10 +223,11 @@ ProductSearchHubSearchCoordinator productSearchHubSearchCoordinator({
         limit: limit,
       );
     },
-    orderHits: (results, query) => productSearchOrderHits(
+    orderHits: (results, query, genericFoods) => productSearchOrderHits(
       results,
       query: query,
       milliliterFoods: milliliterFoods(),
+      generic: productSearchOrderFood(genericFoods),
     ),
     // The recipe view draws its own rows.
     buildRows: (results, query) => args().isRecipe

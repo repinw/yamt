@@ -13,6 +13,8 @@ import 'package:yamt/features/inventory/presentation/'
 import 'package:yamt/features/inventory/presentation/models/inventory_manual_product_save_outcome.dart';
 import 'package:yamt/features/product_search_hub/domain/collected_amount.dart';
 import 'package:yamt/features/product_search_hub/domain/collected_food.dart';
+import 'package:yamt/features/product_search_hub/domain/'
+    'collected_generic_food.dart';
 import 'package:yamt/features/product_search_hub/domain/collected_stock.dart';
 import 'package:yamt/features/product_search_hub/presentation/controllers/'
     'product_search_collection_controller.dart';
@@ -90,7 +92,7 @@ Future<bool> _saveFood(
       context: context,
       container: container,
       l10n: l10n,
-      result: source.result,
+      result: collectedResultToSave(source.result, food.amount),
       adjustItem: (item) => collectedVorratItem(item, food.amount),
       asksForBarcode: false,
     );
@@ -129,7 +131,7 @@ Future<bool> _saveFood(
         context: context,
         container: container,
         l10n: l10n,
-        result: result,
+        result: collectedResultToSave(result, measure),
         request: _request(
           when,
           amount,
