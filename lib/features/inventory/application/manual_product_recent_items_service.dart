@@ -131,6 +131,11 @@ InventoryItem inventoryItemFromBarcodeCandidate({
 }
 
 String _recentItemKey(InventoryItem item) {
+  // A plain food is one row per id and name, whatever the amount (#967).
+  if (item.genericFood case final food?) {
+    return 'generic:${food.id}|${item.name.trim().toLowerCase()}';
+  }
+
   final globalFoodItemId = item.globalFoodItemId.trim();
   if (globalFoodItemId.isNotEmpty &&
       !isPendingGlobalFoodItemId(globalFoodItemId)) {
