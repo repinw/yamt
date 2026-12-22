@@ -5,7 +5,8 @@ import 'package:yamt/core/utils/initial_of.dart';
 /// The picture of a food or a recipe without a photo: a calm surface with a
 /// hairline and the muted first letter of [name], the same everywhere.
 ///
-/// It fills the space its parent gives it.
+/// It fills the space its parent gives it. A letter too large for that space
+/// gets smaller, so it is never cut.
 class AppImagePlaceholder extends StatelessWidget {
   /// Creates the placeholder for the item called [name].
   const new({required this.name, super.key});
@@ -24,10 +25,13 @@ class AppImagePlaceholder extends StatelessWidget {
         border: Border.all(color: colors.outlineVariant),
       ),
       child: Center(
-        child: Text(
-          initialOf(name),
-          style: theme.textTheme.titleMedium?.copyWith(
-            color: colors.onSurfaceVariant,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            initialOf(name),
+            style: theme.textTheme.titleMedium?.copyWith(
+              color: colors.onSurfaceVariant,
+            ),
           ),
         ),
       ),

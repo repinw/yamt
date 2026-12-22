@@ -3503,6 +3503,17 @@ Given: the menu "Tagesbudget" (M36).
 Then: under the switch "Soll-Strich" stands, in German, „Aus: Die Essensliste zeigt die Liste statt der Balken.“; in English "Off: the food list shows the list instead of the bars."
 And: the text stands there with the switch on and with it off.
 
+#### M68 – The first letter in place of a photo shows whole, at every text size
+Source: session finding 2026-12-22 in a rendered picture at 200 % (the "S" cut off at the bottom of its tile); proposal, user may object.
+Given: view "Balken", a meal time with an eaten and a planned entry, both without a photo.
+| Text size      | Then, eaten tile and planned tile                                                                  |
+| -------------- | -------------------------------------------------------------------------------------------------- |
+| 100 %          | the letter looks as it did before (M48, M55)                                                        |
+| 130 % to 200 % | the letter shows whole and centred inside its tile; where it does not fit, it gets smaller        |
+And: the planned letter stays clear of its dashed frame.
+Not: a letter cut off at the edge of its tile or running over the dashed frame.
+Sharpens M48 and M55.
+
 Open questions for the user (#1015, step 2):
 
 None open.
