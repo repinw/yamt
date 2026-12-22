@@ -20,6 +20,8 @@ import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
+import 'package:yamt/features/product_search_hub/presentation/'
+    'product_search_hub_barcode_scanner.dart';
 import 'package:yamt/features/shoppinglist/data/shopping_list_repository.dart';
 import 'package:yamt/features/shoppinglist/data/'
     'shopping_shelf_choice_repository.dart';
@@ -140,13 +142,16 @@ class _CommitStore implements InventoryCalorieEntryCommitStore {
 /// The search page with the data layer behind it, to look at what saving
 /// leaves in the diary and in the Vorrat.
 class CollectApp {
-  const new _(this.diary, this.vorrat);
+  const new _(this.diary, this.vorrat, this.planned);
 
   /// The fake diary.
   final FlakyDiary diary;
 
   /// The fake Vorrat.
   final FlakyVorrat vorrat;
+
+  /// The plans of later days.
+  final FakePlannedEntryRepository planned;
 }
 
 /// The way in Essen on the chosen day and meal of the K26 examples.
@@ -171,9 +176,14 @@ Future<CollectApp> openCollecting(
   int? failDiaryAt,
   int? failVorratAt,
   PushedRoutes? routes,
+  ProductSearchHubBarcodeScan? scanBarcode,
+  FlakyDiary? diaryOverride,
+  FlakyVorrat? vorratOverride,
+  bool offline = false,
 }) async {
-  final diary = FlakyDiary(failAtEntry: failDiaryAt);
-  final stock = FlakyVorrat(vorrat, failAtFood: failVorratAt);
+  final diary = diaryOverride ?? FlakyDiary(failAtEntry: failDiaryAt);
+  final stock = vorratOverride ?? FlakyVorrat(vorrat, failAtFood: failVorratAt);
+  final planned = FakePlannedEntryRepository();
   final shopping = FakeShoppingListRepository();
   final shelves = FakeShoppingShelfChoiceRepository();
   addTearDown(diary.dispose);
@@ -188,9 +198,11 @@ Future<CollectApp> openCollecting(
     width: width,
     textScale: textScale,
     vorratRepo: stock,
+    offline: offline,
     router: true,
     signedOut: false,
     routes: routes,
+    scanBarcode: scanBarcode,
     extraOverrides: <Override>[
       ...householdMembersOverrides(memberCount: 1),
       firebaseAuthProvider.overrideWithValue(FakeUserChangesAuth('user-1')),
@@ -198,9 +210,7 @@ Future<CollectApp> openCollecting(
       inventoryCalorieEntryCommitStoreProvider.overrideWithValue(
         _CommitStore(stock, diary),
       ),
-      plannedEntryRepositoryProvider.overrideWithValue(
-        FakePlannedEntryRepository(),
-      ),
+      plannedEntryRepositoryProvider.overrideWithValue(planned),
       preparedMealRepositoryProvider.overrideWithValue(
         FakePreparedMealRepository(),
       ),
@@ -219,7 +229,7 @@ Future<CollectApp> openCollecting(
       clockProvider.overrideWithValue(() => today),
     ],
   );
-  return CollectApp._(diary, stock);
+  return CollectApp._(diary, stock, planned);
 }
 
 /// Lets the page and the fake data layer run.
@@ -275,6 +285,6 @@ Future<void> phoneBack(WidgetTester tester) async {
 /// The two foods of the examples in K24: "Apfel" 58 kcal with a serving of
 /// 90 g, and "Reis" 117 kcal with a serving of 160 g.
 List<OffProductSearchResult> appleAndRice() => [
-  hit('Apfel', brand: 'Vergro', serving: 90, nutrition: label(kcal: 58)),
-  hit('Reis', brand: 'Uncle', serving: 160, nutrition: label(kcal: 117)),
+  hit('Apfel', brand: 'Vergro', serving: 90, nutrition: fullLabel(58)),
+  hit('Reis', brand: 'Uncle', serving: 160, nutrition: fullLabel(117)),
 ];

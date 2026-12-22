@@ -3,7 +3,6 @@ import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
 
-import '../support/fake_search_vorrat.dart';
 import 'search_hub_harness.dart';
 import 'search_hub_scenario.dart';
 
@@ -34,7 +33,7 @@ void main() {
         entry.value,
         vorrat: [vorratFood('Bauernbrot', left: 320)],
         hits: [
-          hit('Brot', brand: 'Vergro', nutrition: label(kcal: 52)),
+          hit('Brot', brand: 'Vergro', nutrition: fullLabel(52)),
           hit('Brot', brand: 'Lidl'),
         ],
       );
@@ -56,7 +55,7 @@ void main() {
         tester,
         entry.value,
         vorrat: [vorratFood('Bauernbrot', left: 320)],
-        hits: [hit('Brot', brand: 'Vergro', nutrition: label(kcal: 52))],
+        hits: [hit('Brot', brand: 'Vergro', nutrition: fullLabel(52))],
       );
       await typeSearch(tester, 'Brot');
       expect(rowOf('Vergro'), findsOneWidget, reason: 'the hit shows');
@@ -68,7 +67,7 @@ void main() {
     await openSearch(
       tester,
       rezept('250 g Haferflocken'),
-      hits: [hit('Haferflocken', brand: 'Vergro', nutrition: label(kcal: 372))],
+      hits: [hit('Haferflocken', brand: 'Vergro', nutrition: fullLabel(372))],
     );
     expect(find.bySemanticsLabel(RegExp('dazunehmen')), findsNothing);
   });

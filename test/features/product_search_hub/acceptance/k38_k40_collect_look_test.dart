@@ -78,9 +78,9 @@ void main() {
               _long,
               brand: 'Kölln',
               size: '500 g',
-              nutrition: label(kcal: 372),
+              nutrition: fullLabel(372),
             ),
-            hit('Weizenmehl', nutrition: label(kcal: 340)),
+            hit('Weizenmehl', nutrition: fullLabel(340)),
           ],
         );
         await typeSearch(tester, 'Hafer');

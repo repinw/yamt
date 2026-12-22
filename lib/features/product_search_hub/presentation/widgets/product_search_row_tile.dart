@@ -21,6 +21,9 @@ class ProductSearchRowTile extends StatelessWidget {
     this.isCollected = false,
   }) : super(key: ValueKey<String>('search_row_${row.id}'));
 
+  /// Key of the plus of the row [rowId].
+  static Key plusKey(String rowId) => Key('search_plus_$rowId');
+
   /// The food.
   final ProductSearchRow row;
 
@@ -90,6 +93,7 @@ class _PlusButton extends StatelessWidget {
     final colors = FoodLabelColors.of(context);
     final name = row.name ?? l10n.productSearchNoBrand;
     return IconButton(
+      key: ProductSearchRowTile.plusKey(row.id),
       onPressed: onPressed,
       style: IconButton.styleFrom(
         backgroundColor: colors.track,

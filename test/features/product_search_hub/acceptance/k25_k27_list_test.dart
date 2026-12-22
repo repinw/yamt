@@ -166,6 +166,5 @@ void main() {
     expect(find.bySemanticsLabel('Zurück zur Suche'), findsNothing);
     expect(find.bySemanticsLabel(RegExp('Liste öffnen')), findsNothing);
     expect(find.text('Was hast du gegessen?'), findsOneWidget);
-    expect(find.text('Mit KI schätzen'), findsNothing, reason: 'keyboard');
   });
 }

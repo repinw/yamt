@@ -96,7 +96,7 @@ void main() {
       tester,
       ways['Essen']!,
       vorrat: [vorratFood('Bauernbrot', left: 320)],
-      hits: [hit('Brot', brand: 'Vergro', nutrition: label(kcal: 52))],
+      hits: [hit('Brot', brand: 'Vergro', nutrition: fullLabel(52))],
     );
     await typeSearch(tester, 'Brot');
     for (final labelText in [

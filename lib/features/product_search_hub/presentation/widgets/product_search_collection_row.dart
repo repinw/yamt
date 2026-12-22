@@ -25,6 +25,9 @@ class ProductSearchCollectionRow extends StatelessWidget {
     required this.onRemove,
   }) : super(key: ValueKey<String>('collected_row_${food.key}'));
 
+  /// Key of the amount button of the row of the food [foodKey].
+  static Key amountKey(String foodKey) => Key('collected_amount_$foodKey');
+
   /// The collected food.
   final CollectedFood food;
 
@@ -151,6 +154,7 @@ class _Amount extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         TextButton(
+          key: ProductSearchCollectionRow.amountKey(food.key),
           style: TextButton.styleFrom(
             foregroundColor: colors.ink,
             minimumSize: const Size.square(AppSizes.minTapTarget),

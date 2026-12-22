@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
 
-import '../support/fake_search_vorrat.dart';
 import 'search_hub_scenario.dart';
 
 const _ai = 'Mit KI schätzen';
@@ -35,7 +34,7 @@ void main() {
     await openSearch(
       tester,
       ways['Essen']!,
-      hits: [hit('Apfel', brand: 'Vergro', nutrition: label(kcal: 52))],
+      hits: [hit('Apfel', brand: 'Vergro', nutrition: fullLabel(52))],
     );
     await typeSearch(tester, 'Apfel');
     tester.view.viewInsets = const FakeViewPadding(bottom: 300 * 3);

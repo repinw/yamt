@@ -55,14 +55,15 @@ InventoryItem collectedStockPack(List<InventoryItem> packs, double value) =>
     ) ??
     maxBy(packs, (pack) => collectedStockLeft(pack) ?? 0)!;
 
-/// What the plus takes of [packs] in the diary (K23), or null when the food
-/// cannot be taken by weight, so its page has to ask.
+/// What the plus takes of [packs] in the diary (K23), at most what is left in
+/// the pack to eat from first, or null when the food cannot be taken by
+/// weight, so its page has to ask.
 CollectedMeasure? collectedStockPlus(List<InventoryItem> packs) {
   final pack = packs.firstWhereOrNull((p) => collectedStockUnit(p) != null);
   if (pack == null) return null;
   final serving = pack.servingQuantity;
   return CollectedMeasure(
-    collectedPlusPortion([?serving], left: collectedStockLimit(packs)),
+    collectedPlusPortion([?serving], left: collectedStockLeft(pack)),
     collectedStockUnit(pack)!,
   );
 }

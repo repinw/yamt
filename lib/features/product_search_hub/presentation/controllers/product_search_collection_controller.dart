@@ -1,8 +1,15 @@
 import 'dart:developer' show log;
 
+import 'package:collection/collection.dart';
 import 'package:meta/meta.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/domain/meal_type.dart';
+import 'package:yamt/core/provider/ref_while_alive.dart';
+import 'package:yamt/features/inventory/application/inventory_same_food_service.dart';
+import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/inventory/domain/inventory_plan_pack.dart';
+import 'package:yamt/features/product_search_hub/application/'
+    'product_search_rows.dart';
 import 'package:yamt/features/product_search_hub/domain/collected_amount.dart';
 import 'package:yamt/features/product_search_hub/domain/collected_food.dart';
 
@@ -41,6 +48,24 @@ class ProductSearchCollection {
   /// Whether the food [key] is collected.
   bool contains(String key) => foods.any((food) => food.key == key);
 
+  /// The key under which the food of [row] is collected, or null. A brand hit
+  /// whose barcode lies in the Vorrat is collected as that own pack (S37), so
+  /// its barcode finds it too.
+  String? keyOf(ProductSearchRow row) => foods
+      .firstWhereOrNull(
+        (food) =>
+            food.key == row.foodKey ||
+            switch ((food.source, row.source)) {
+              (
+                CollectedStockFood(:final packs),
+                ProductSearchHitSource(:final hit),
+              ) =>
+                inventoryPacksWithBarcode(hit.code, packs).isNotEmpty,
+              _ => false,
+            },
+      )
+      ?.key;
+
   /// Whether the save button can be tapped (K30).
   bool get canSave =>
       !isSaving && foods.isNotEmpty && foods.every((food) => food.isReady);
@@ -77,6 +102,28 @@ class ProductSearchCollectionController
           : [...state.foods, food],
       additions: state.additions + 1,
     );
+  }
+
+  /// The Vorrat packs the food of [row] is taken from in the diary, the one to
+  /// eat from first: those of the row, or for a brand hit those with its
+  /// barcode (S37). A Vorrat that cannot be read holds none of the hit.
+  Future<List<InventoryItem>> stockPacks(ProductSearchRow row) async {
+    final source = row.source;
+    if (source is! ProductSearchHitSource) return row.packs;
+    try {
+      return await ref.whileAlive(
+        inventorySameFoodServiceProvider,
+        (service) => service.loadPacksWithBarcode(source.hit.code),
+      );
+    } on Object catch (error, stackTrace) {
+      log(
+        'Failed to read the Vorrat packs of ${source.hit.code}.',
+        name: 'ProductSearchCollectionController',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return const [];
+    }
   }
 
   /// Takes the food [key] out.

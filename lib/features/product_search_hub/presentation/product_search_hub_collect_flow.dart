@@ -61,12 +61,13 @@ Future<void> toggleProductSearchRow({
   required ProductSearchRow row,
 }) async {
   final container = ProviderScope.containerOf(context, listen: false);
-  if (container
+  final collected = container
       .read(productSearchCollectionControllerProvider)
-      .contains(row.foodKey)) {
+      .keyOf(row);
+  if (collected != null) {
     return container
         .read(productSearchCollectionControllerProvider.notifier)
-        .remove(row.foodKey);
+        .remove(collected);
   }
   await collectProductSearchRow(context: context, args: args, row: row);
 }
@@ -83,8 +84,11 @@ Future<void> collectProductSearchRow({
   final collection = container.read(
     productSearchCollectionControllerProvider.notifier,
   );
-  final packs = row.packs;
-  if (args.isDiary && packs.isNotEmpty) {
+  final packs = args.isDiary
+      ? await collection.stockPacks(row)
+      : const <InventoryItem>[];
+  if (!context.mounted) return;
+  if (packs.isNotEmpty) {
     final amount = collectedStockPlus(packs);
     if (amount == null) {
       return await collectProductSearchStockPage(
@@ -93,7 +97,8 @@ Future<void> collectProductSearchRow({
         packs: packs,
       );
     }
-    return collection.collect(collectedStockFood(row.foodKey, packs, amount));
+    final key = productSearchFoodKey(packs.first.name, packs.first.brand);
+    return collection.collect(collectedStockFood(key, packs, amount));
   }
 
   final draftItem = buildProductSearchHubDraftItem(
@@ -110,8 +115,8 @@ Future<void> collectProductSearchRow({
     action: action,
   );
   final result = switch (row.source) {
-    // The diary saves the product a single pick saves there; without every
-    // value the plus still takes what the hit has.
+    // The diary saves the product a single pick saves there; without the
+    // whole label the plus still takes what the hit has.
     ProductSearchHitSource(:final hit) =>
       (args.isDiary
               ? hitResult(hit, InventoryReceiptManualProductAction.eatNow)

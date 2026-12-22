@@ -4,7 +4,6 @@ import 'package:yamt/core/widgets/barcode_icon.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
 
-import '../support/fake_search_vorrat.dart';
 import 'collect_scenario.dart';
 import 'search_hub_scenario.dart';
 
@@ -21,8 +20,8 @@ void main() {
       essen,
       vorrat: [vorratFood('Banane', left: 0, initial: 120, manual: true)],
       hits: [
-        hit('Apfel', brand: 'Vergro', nutrition: label(kcal: 52)),
-        hit('Birne', brand: 'Edeka', nutrition: label(kcal: 57)),
+        hit('Apfel', brand: 'Vergro', nutrition: fullLabel(52)),
+        hit('Birne', brand: 'Edeka', nutrition: fullLabel(57)),
       ],
     );
     await typeSearch(tester, 'Apfel');
@@ -40,7 +39,8 @@ void main() {
     expect(barOf(3), findsWidgets);
     await typeSearch(tester, 'Apfel');
     expect(find.bySemanticsLabel('Vergro ist dabei'), findsOneWidget);
-    expect(find.bySemanticsLabel('Edeka ist dabei'), findsOneWidget);
+    // K17: the row of the "Birne" hit under "Apfel" reads "Birne Edeka".
+    expect(find.bySemanticsLabel('Birne Edeka ist dabei'), findsOneWidget);
 
     await tester.tap(find.bySemanticsLabel('Vergro ist dabei'));
     await settle(tester);
@@ -68,7 +68,7 @@ void main() {
             brand: 'Milbona',
             serving: serving,
             size: size,
-            nutrition: label(kcal: 70),
+            nutrition: fullLabel(70),
           ),
         ],
       );
@@ -174,7 +174,7 @@ void main() {
         tester,
         ways[way]!,
         vorrat: [vorratFood('Skyr', weight: '500 g')],
-        hits: [hit('Apfel', brand: 'Vergro', nutrition: label(kcal: 52))],
+        hits: [hit('Apfel', brand: 'Vergro', nutrition: fullLabel(52))],
       );
       await typeSearch(tester, 'Skyr');
       await collect(tester, 'Skyr');

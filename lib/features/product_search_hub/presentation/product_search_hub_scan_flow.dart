@@ -46,5 +46,5 @@ Future<void> scanIntoProductSearch({
   if (!context.mounted) return;
   // An unknown barcode, or one with several products, stays on the page.
   final rows = search.brandRows;
-  if (rows.length == 1 && rows.single.kcal != null) onScanned(rows.single);
+  if (rows.length == 1 && rows.single.hasPlusValues) onScanned(rows.single);
 }

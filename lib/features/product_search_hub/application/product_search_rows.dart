@@ -3,6 +3,9 @@ import 'package:meta/meta.dart';
 import 'package:yamt/features/inventory/data/off_product_search_repository.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/inventory/domain/inventory_plan_pack.dart';
+import 'package:yamt/features/product_search_hub/application/'
+    'product_search_hit_order.dart';
 import 'package:yamt/features/product_search_hub/domain/'
     'product_search_rules.dart';
 import 'package:yamt/features/product_search_hub/domain/recipe_stock_foods.dart';
@@ -87,6 +90,14 @@ class ProductSearchRow {
 
   /// The kcal per 100 g or ml.
   double? get kcal => nutrition?.per100Kcal;
+
+  /// Whether kcal, fat, carbs and protein are all known, which the plus needs
+  /// (K19, K28).
+  bool get hasPlusValues =>
+      kcal != null &&
+      nutrition?.per100Fat != null &&
+      nutrition?.per100Carbs != null &&
+      nutrition?.per100Protein != null;
 
   /// The packs of the food in the Vorrat, the one to eat from first.
   List<InventoryItem> get packs => switch (source) {
@@ -183,13 +194,26 @@ List<ProductSearchRow> productSearchBrandRows(
         ),
         nutrition: nutrition,
         size: size,
-        per100Ml:
-            size?.unit == InventoryAmountUnit.milliliter ||
-            milliliterFoods.contains(foodKey),
+        per100Ml: productSearchHitPer100Ml(hit, milliliterFoods),
       ),
     );
   }
   return rows;
+}
+
+/// [brandRows] without the hits that stand on top already: those with the
+/// barcode of an own pack of [ownRows] (S33).
+List<ProductSearchRow> productSearchWithoutOwnPacks(
+  List<ProductSearchRow> brandRows,
+  List<ProductSearchRow> ownRows,
+) {
+  final packs = [for (final row in ownRows) ...row.packs];
+  return [
+    for (final row in brandRows)
+      if (row.source case ProductSearchHitSource(:final hit)
+          when inventoryPacksWithBarcode(hit.code, packs).isEmpty)
+        row,
+  ];
 }
 
 int? _tenths(double? value) => value == null ? null : (value * 10).round();
