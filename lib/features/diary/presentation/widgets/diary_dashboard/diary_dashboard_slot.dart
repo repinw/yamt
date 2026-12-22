@@ -121,6 +121,10 @@ class DiaryDashboardSlot extends StatelessWidget {
             pages: [for (final shown in pages) pageOf(shown)],
           );
 
+    final frontTile = pages.firstWhere(
+      (p) => p.id == front,
+      orElse: () => tile,
+    );
     // The detector stays while the tile is lifted: it carries the drag. It
     // takes the whole tile, also where the ignored body leaves gaps in edit
     // mode.
@@ -151,7 +155,11 @@ class DiaryDashboardSlot extends StatelessWidget {
           (false, false) => body,
           (false, true) => _EditChrome(
             wide: placement.size.isWide,
-            tile: pages.firstWhere((p) => p.id == front, orElse: () => tile),
+            tile: frontTile,
+            mode: frontTile.id == tile.id
+                ? placement.mode
+                : placement.stackModes[frontTile.id] ??
+                      frontTile.spec.defaultMode,
             selected: selected,
             dimmed: dimmed,
             resizable: placement.stackSizes.length > 1,
@@ -202,13 +210,15 @@ class _Gap extends StatelessWidget {
 }
 
 /// The outline of a tile in edit mode, and the frame of the selected one.
-/// A tile whose content runs to its edge, the food list or a tile without
-/// background, gets its outline and frame outside its box, left and right
-/// far enough for a clear gap to the content (D34, D38).
+/// A tile whose content runs to its edge, the food list in "Liste" or a tile
+/// without background, gets its outline and frame outside its box, left and
+/// right far enough for a clear gap to the content (D34, D38). A tile that
+/// draws a card of its own keeps them on its box.
 class _EditChrome extends ConsumerWidget {
   const new({
     required this.wide,
     required this.tile,
+    required this.mode,
     required this.selected,
     required this.dimmed,
     required this.resizable,
@@ -219,6 +229,9 @@ class _EditChrome extends ConsumerWidget {
 
   /// The tile in front.
   final DiaryDashboardTile tile;
+
+  /// The display mode of [tile].
+  final String mode;
   final bool selected;
   final bool dimmed;
   final bool resizable;
@@ -232,7 +245,8 @@ class _EditChrome extends ConsumerWidget {
         (layout) => layout.hasBackground(tile.id),
       ),
     );
-    final edgeToEdge = !(tile.hasBackground && background);
+    final edgeToEdge =
+        !(tile.hasBackground && background) && !tile.drawsCard(mode);
     final reach = edgeToEdge ? AppDashboard.editOutlineReach : 0.0;
     final sideReach = edgeToEdge ? AppDashboard.editOutlineSideReach : 0.0;
     final frameSide = edgeToEdge

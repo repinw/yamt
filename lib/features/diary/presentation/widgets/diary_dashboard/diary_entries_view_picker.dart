@@ -110,8 +110,7 @@ class _ViewCard extends StatelessWidget {
               ),
               Text(
                 label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
                 style:
                     (picked
                             ? context.graphitNameOn(theme.textTheme.labelMedium)

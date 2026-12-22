@@ -34,7 +34,7 @@ class EatLabelColumns {
     required String title,
     required TextStyle? titleStyle,
     required List<NutritionFactsRow> rows,
-    required String eatenHeader,
+    required String? eatenHeader,
     required String? per100Header,
     required TextStyle? headerStyle,
     required TextStyle? figureStyle,
@@ -167,17 +167,18 @@ double _eatenWidth(double part, {required bool alone}) => alone
 double _columnsWidth(double? per100, double eaten) =>
     eaten + (per100 == null ? 0 : per100 + AppFoodLabel.labelColumnGap);
 
-// The eaten header, and what the column keeps room for while the amount
-// changes.
+// The eaten header, if there is one, and what the column keeps room for while
+// the amount changes.
 List<(String, TextStyle?)> _headerAndReserve(
   BuildContext context,
-  String header,
+  String? header,
   TextStyle? headerStyle,
   TextStyle? figureStyle,
 ) => [
-  (header, headerStyle),
+  if (header != null) (header, headerStyle),
   for (final value in _longValues(context)) (value, figureStyle),
-  for (final amount in _longAmounts(context, header)) (amount, headerStyle),
+  if (header != null)
+    for (final amount in _longAmounts(context, header)) (amount, headerStyle),
 ];
 
 // Values that no usual amount exceeds, as the table formats them.

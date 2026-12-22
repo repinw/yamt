@@ -3,18 +3,18 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_meal_view_constants.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/theme/graphit_text_styles.dart';
-import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_macro_summary.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_bar_keys.dart';
 
 /// The top line of a meal block: the meal's name, a small arrow that says it
-/// opens, and the macros flush right, so their end meets the end of the bar
-/// whatever the name's length.
+/// opens, and [trailing] flush right, so its end meets the end of the bar
+/// whatever the name's length. The name shows in full over as many lines as
+/// it needs.
 class DiaryMealBarHeading extends StatelessWidget {
   /// Creates the heading of [meal].
   const new({
     required this.meal,
     required this.name,
-    required this.macros,
+    this.trailing,
     super.key,
   });
 
@@ -24,14 +24,13 @@ class DiaryMealBarHeading extends StatelessWidget {
   /// The meal's name.
   final String name;
 
-  /// Protein, carbs and fat shown at the end; null for a meal without
-  /// anything counted.
-  final ({double protein, double carbs, double fat})? macros;
+  /// What stands flush right: the macro line, or the number of an empty meal
+  /// time.
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final macros = this.macros;
     return Row(
       key: DiaryMealBarKeys.heading(meal),
       children: [
@@ -45,8 +44,6 @@ class DiaryMealBarHeading extends StatelessWidget {
                   key: DiaryMealBarKeys.headingName(meal),
                   child: Text(
                     name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                     style: context
                         .graphitNameOn(theme.textTheme.titleSmall)
                         ?.copyWith(color: theme.colorScheme.onSurface),
@@ -65,16 +62,9 @@ class DiaryMealBarHeading extends StatelessWidget {
             ],
           ),
         ),
-        if (macros != null) ...[
+        if (trailing case final trailing?) ...[
           const SizedBox(width: AppSpacing.md),
-          KeyedSubtree(
-            key: DiaryMealBarKeys.macroLine(meal),
-            child: DiaryMacroSummary(
-              protein: macros.protein,
-              carbs: macros.carbs,
-              fat: macros.fat,
-            ),
-          ),
+          trailing,
         ],
       ],
     );

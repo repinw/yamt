@@ -5,6 +5,7 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_food_row_text.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meals_section_keys.dart';
 
 /// Layout of one diary food row: image, name over macros, and kcal over
@@ -22,6 +23,7 @@ class DiaryFoodRow extends StatelessWidget {
     this.count = 1,
     this.countLabel,
     this.expanded,
+    this.figuresGap = AppSpacing.md,
     super.key,
   });
 
@@ -58,6 +60,9 @@ class DiaryFoodRow extends StatelessWidget {
   /// arrow.
   final bool? expanded;
 
+  /// The room between the name column and the kcal and amount.
+  final double figuresGap;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -78,56 +83,29 @@ class DiaryFoodRow extends StatelessWidget {
               else
                 thumb,
               const SizedBox(width: AppSpacing.md),
-              // Both columns start at the same top, so the kcal stand in line
-              // with the first name line whatever else the row holds.
               Expanded(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          _Name(
-                            name: name,
-                            style: theme.textTheme.titleSmall?.copyWith(
-                              color: colors.onSurface,
-                            ),
-                            expanded: expanded,
-                          ),
-                          ?macros,
-                          if (tag case final tag?) ...[
-                            const SizedBox(height: AppSpacing.xxs),
-                            tag,
-                          ],
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.md),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          kcalText,
-                          softWrap: false,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: colors.onSurface,
-                            fontWeight: FontWeight.w600,
-                          ),
+                child: DiaryFoodRowText(
+                  details: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _Name(
+                        name: name,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          color: colors.onSurface,
                         ),
-                        if (amount case final amount?)
-                          Text(
-                            amount,
-                            softWrap: false,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: colors.onSurfaceVariant,
-                            ),
-                          ),
+                        expanded: expanded,
+                      ),
+                      ?macros,
+                      if (tag case final tag?) ...[
+                        const SizedBox(height: AppSpacing.xxs),
+                        tag,
                       ],
-                    ),
-                  ],
+                    ],
+                  ),
+                  kcalText: kcalText,
+                  amount: amount,
+                  figuresGap: figuresGap,
                 ),
               ),
             ],

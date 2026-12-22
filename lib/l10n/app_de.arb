@@ -1629,6 +1629,10 @@
   "diaryPlanCopyConfirm": "{count, plural, =0{Tage wählen} =1{1 Tag planen} other{{count} Tage planen}}",
   "diaryPlanCopyConfirmKcal": "{count, plural, =1{1 Tag planen} other{{count} Tage planen}} · {kcal} kcal",
   "diaryPlanCopied": "{count, plural, =1{An 1 weiteren Tag geplant} other{An {count} weiteren Tagen geplant}}",
+  "diaryMealCopyLine": "Mahlzeit kopieren",
+  "@diaryMealCopyLine": {
+    "description": "Last line of an opened meal time in the diary's bars view; opens the same copy sheet as the copy icon of the food list. Short, it is a text line."
+  },
   "diaryMealCopyAction": "Als Plan kopieren",
   "diaryMealCopyPickMeal": "Mahlzeit wählen",
   "diaryMealCopyDaysLabel": "Auf welche Tage",
@@ -3580,6 +3584,10 @@
   "diaryBudgetMenuTitle": "Tagesbudget",
   "diaryBudgetMenuPace": "Soll-Strich",
   "diaryBudgetMenuPaceHint": "Zeigt auf der kcal-Linie von heute, wo du jetzt stehen solltest, und bei jeder Mahlzeit ihr Ziel",
+  "diaryBudgetMenuPaceOffNote": "Aus: Die Essensliste zeigt die Liste statt der Balken.",
+  "@diaryBudgetMenuPaceOffNote": {
+    "description": "Always shown under the switch Soll-Strich in the daily budget menu; says what the off state does: the Essensliste shows the list instead of the bars."
+  },
   "diaryBudgetMenuPaceNotice": "Meldung bei freien kcal",
   "diaryBudgetMenuPaceNoticeHint": "Zu Beginn jeder Tageszeit, wenn du kcal frei hast",
   "diaryBudgetMenuPaceNoticeBlocked": "Benachrichtigungen sind in den Systemeinstellungen aus",

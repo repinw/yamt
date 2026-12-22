@@ -3,7 +3,7 @@ import 'package:yamt/core/domain/meal_type.dart';
 
 /// Stable keys of the view "Balken" of the food list, by meal time.
 abstract final class DiaryMealBarKeys {
-  /// One whole meal block: heading, bar, image row and its open entries.
+  /// One whole meal block: heading, bar, and the image row or the open rows.
   static ValueKey<String> block(MealType meal) =>
       ValueKey<String>('diary-meal-block-${meal.name}');
 
@@ -73,11 +73,32 @@ abstract final class DiaryMealBarKeys {
   static ValueKey<String> imageMore(MealType meal) =>
       ValueKey<String>('diary-meal-image-more-${meal.name}');
 
-  /// The arrow at the end of the image row; turned while the meal is open.
+  /// The arrow at the end of the image row; it points down.
   static ValueKey<String> rowArrow(MealType meal) =>
       ValueKey<String>('diary-meal-row-arrow-${meal.name}');
 
-  /// The pale layer over the images and "+N" of an open image row.
-  static ValueKey<String> paleImages(MealType meal) =>
-      ValueKey<String>('diary-meal-pale-images-${meal.name}');
+  /// The one card that holds all meal times.
+  static const card = ValueKey<String>('diary-meal-card');
+
+  /// The thin line below the block of [meal], between it and the next one.
+  static ValueKey<String> divider(MealType meal) =>
+      ValueKey<String>('diary-meal-divider-${meal.name}');
+
+  /// The one line of a meal time without entries or plans: name, arrow and
+  /// "0 / target"; the whole line is one tap area.
+  static ValueKey<String> emptyLine(MealType meal) =>
+      ValueKey<String>('diary-meal-empty-line-${meal.name}');
+
+  /// The line "Gegessen" at the top of an open meal time.
+  static ValueKey<String> openedEaten(MealType meal) =>
+      ValueKey<String>('diary-meal-opened-eaten-${meal.name}');
+
+  /// The line "Geplant" over the planned rows of an open meal time.
+  static ValueKey<String> openedPlanned(MealType meal) =>
+      ValueKey<String>('diary-meal-opened-planned-${meal.name}');
+
+  /// The arrow at the end of the first line of an open meal time; it points
+  /// up and closes the meal time.
+  static ValueKey<String> upArrow(MealType meal) =>
+      ValueKey<String>('diary-meal-up-arrow-${meal.name}');
 }

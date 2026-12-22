@@ -53,17 +53,29 @@ class DiaryBudgetCardMenu extends ConsumerWidget {
             icon: Icons.donut_large_rounded,
             label: l10n.diaryBudgetMenuTitle,
           ),
-        AppSwitchListTile(
-          key: DiaryBudgetCardKeys.paceSwitch,
-          contentPadding: EdgeInsets.zero,
-          title: Text(l10n.diaryBudgetMenuPace),
-          subtitle: Text(l10n.diaryBudgetMenuPaceHint),
-          value: showPace,
-          onChanged: (visible) => unawaited(
-            ref
-                .read(diaryPaceMarkerControllerProvider.notifier)
-                .show(visible: visible),
-          ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AppSwitchListTile(
+              key: DiaryBudgetCardKeys.paceSwitch,
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.diaryBudgetMenuPace),
+              subtitle: Text(l10n.diaryBudgetMenuPaceHint),
+              value: showPace,
+              onChanged: (visible) => unawaited(
+                ref
+                    .read(diaryPaceMarkerControllerProvider.notifier)
+                    .show(visible: visible),
+              ),
+            ),
+            // What the switch does to the food list, on and off.
+            Text(
+              l10n.diaryBudgetMenuPaceOffNote,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
         ),
         // The parts of the day only move the marker, so they come with it.
         AnimatedSize(
