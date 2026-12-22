@@ -129,7 +129,7 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
     required Set<String>? content,
   }) {
     final id = placement.id;
-    return DiaryDashboardSlot(
+    final slot = DiaryDashboardSlot(
       key: _keyOf(id),
       tile: widget.tiles.byId(id)!,
       placement: placement,
@@ -156,6 +156,8 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
         }
       }),
     );
+    // The air stands outside the slot, so its key measures the tile only.
+    return Padding(padding: slot.air, child: slot);
   }
 
   @override

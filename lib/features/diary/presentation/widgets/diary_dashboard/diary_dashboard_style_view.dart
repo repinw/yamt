@@ -74,7 +74,10 @@ class _StyleView extends ConsumerWidget {
                         padding: const EdgeInsets.all(AppSpacing.md),
                         child: tile.hasBackground
                             ? body
-                            : _FoodListOnCard(child: body),
+                            : _FoodListShown(
+                                paintsCard: !tile.drawsCard(placement.mode),
+                                child: body,
+                              ),
                       ),
                     },
                   ),
@@ -123,15 +126,28 @@ class _StyleView extends ConsumerWidget {
 
 /// The tile that stands on the page, the food list, above the views. It can
 /// be as high as its entries, so it is cut off below at the room above the
-/// views, not scrollable. It gets an opaque card, or the darkened page would
-/// show through it.
-class _FoodListOnCard extends StatelessWidget {
-  const new({required this.child});
+/// views, not scrollable. With [paintsCard] it gets an opaque card, or the
+/// darkened page would show through it; a view that draws its own card has no
+/// second one around it.
+class _FoodListShown extends StatelessWidget {
+  const new({required this.child, required this.paintsCard});
 
   final Widget child;
+  final bool paintsCard;
 
   @override
   Widget build(BuildContext context) {
+    final shown = KeyedSubtree(
+      key: DiaryTileEditKeys.viewShownTile,
+      child: SingleChildScrollView(
+        physics: const NeverScrollableScrollPhysics(),
+        // The dashed frame of a plan reaches past its row on both sides; the
+        // room keeps it whole.
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+        child: child,
+      ),
+    );
+    if (!paintsCard) return shown;
     return DecoratedBox(
       key: DiaryTileEditKeys.viewShownBackground,
       decoration: BoxDecoration(
@@ -143,16 +159,7 @@ class _FoodListOnCard extends StatelessWidget {
           horizontal: AppDashboard.tilePadding - AppSpacing.xs,
           vertical: AppDashboard.tilePadding,
         ),
-        child: KeyedSubtree(
-          key: DiaryTileEditKeys.viewShownTile,
-          child: SingleChildScrollView(
-            physics: const NeverScrollableScrollPhysics(),
-            // The dashed frame of a plan reaches past its row on both sides;
-            // the room keeps it whole.
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-            child: child,
-          ),
-        ),
+        child: shown,
       ),
     );
   }

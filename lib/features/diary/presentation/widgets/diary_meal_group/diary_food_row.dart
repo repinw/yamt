@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/core/theme/graphit_text_styles.dart';
+import 'package:yamt/core/utils/text_measure.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_food_row_text.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_macro_summary.dart';
@@ -24,7 +25,6 @@ class DiaryFoodRow extends StatelessWidget {
     this.count = 1,
     this.countLabel,
     this.expanded,
-    this.figuresGap = AppSpacing.md,
     super.key,
   });
 
@@ -61,14 +61,17 @@ class DiaryFoodRow extends StatelessWidget {
   /// arrow.
   final bool? expanded;
 
-  /// The room between the name column and the kcal and amount.
-  final double figuresGap;
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final expanded = this.expanded;
+    final nameStyle = theme.textTheme.titleSmall?.copyWith(
+      color: colors.onSurface,
+    );
+    final nameWidth =
+        measureTextWidth(context, name, nameStyle) +
+        (expanded == null ? 0 : _Name.arrowSpace);
 
     return AppInkWell(
       onTap: onTap,
@@ -88,16 +91,14 @@ class DiaryFoodRow extends StatelessWidget {
                 child: DiaryFoodRowText(
                   details: _Name(
                     name: name,
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      color: colors.onSurface,
-                    ),
+                    style: nameStyle,
                     expanded: expanded,
                   ),
+                  nameWidth: nameWidth,
                   macros: macros,
                   tag: tag,
                   kcalText: kcalText,
                   amount: amount,
-                  figuresGap: figuresGap,
                 ),
               ),
             ],
@@ -122,6 +123,9 @@ class _Name extends StatelessWidget {
   /// Expansion state; `null` shows no arrow.
   final bool? expanded;
 
+  /// The room the open arrow takes after the last line.
+  static const double arrowSpace = AppSpacing.xxs + AppSizes.rowOpenArrow;
+
   /// Lays out [name] in [maxWidth] and returns the box of its last line.
   static Rect _lastLine(TextPainter painter, String name, double maxWidth) {
     painter.layout(maxWidth: maxWidth);
@@ -143,7 +147,7 @@ class _Name extends StatelessWidget {
     if (expanded == null) return text;
 
     final colors = Theme.of(context).colorScheme;
-    const arrowSpace = AppSpacing.xxs + AppSizes.rowOpenArrow;
+    const arrowSpace = _Name.arrowSpace;
     final base = DefaultTextStyle.of(context).style.merge(style);
     final span = TextSpan(
       text: name,

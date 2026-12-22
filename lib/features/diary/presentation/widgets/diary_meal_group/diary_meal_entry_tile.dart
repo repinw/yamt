@@ -1,6 +1,5 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/features/diary/domain/diary_meal_section.dart';
 import 'package:yamt/features/diary/presentation/models/diary_burn_week_balance/diary_balance_formatters.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_food_row.dart';
@@ -21,7 +20,6 @@ class DiaryMealEntryTile extends StatelessWidget {
     this.expanded,
     this.tag,
     this.portionText,
-    this.figuresGap = AppSpacing.md,
     super.key,
   });
 
@@ -45,9 +43,6 @@ class DiaryMealEntryTile extends StatelessWidget {
 
   /// The amount text instead of the one stored with [entry].
   final String? portionText;
-
-  /// The room between the name column and the kcal and amount.
-  final double figuresGap;
 
   @override
   Widget build(BuildContext context) {
@@ -91,7 +86,6 @@ class DiaryMealEntryTile extends StatelessWidget {
         count: count,
         countLabel: countLabel ?? l10n.diaryMealEntryCount(count),
         expanded: expanded,
-        figuresGap: figuresGap,
         onTap: onTap,
       ),
     );
