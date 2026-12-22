@@ -264,6 +264,7 @@ abstract final class InventoryItemHubFlow {
                 weight: request.weight,
                 aiEstimated: request.aiEstimated,
                 aiEstimate: request.aiEstimate,
+                plainFood: request.plainFood,
               ),
         ) ??
         false;

@@ -161,6 +161,7 @@ class InventoryItemChanges extends _$InventoryItemChanges {
     String? weight,
     bool aiEstimated = false,
     SavedFoodEstimate? aiEstimate,
+    SwappedPlainFood? plainFood,
   }) {
     return _mutate(
       false,
@@ -172,6 +173,7 @@ class InventoryItemChanges extends _$InventoryItemChanges {
         weight: weight,
         aiEstimated: aiEstimated,
         aiEstimate: aiEstimate,
+        plainFood: plainFood,
       ),
     );
   }

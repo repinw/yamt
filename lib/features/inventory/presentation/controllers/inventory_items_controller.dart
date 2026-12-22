@@ -8,6 +8,7 @@ import 'package:yamt/features/inventory/domain/food_estimate.dart';
 import 'package:yamt/features/inventory/domain/food_sharing.dart';
 import 'package:yamt/features/inventory/domain/global_food_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/inventory/domain/inventory_item_stock_changes.dart';
 import 'package:yamt/features/inventory/domain/inventory_plan_shopping.dart';
 import 'package:yamt/features/inventory/presentation/controllers/'
     'inventory_item_icons_controller.dart';
@@ -122,6 +123,7 @@ class InventoryItemsController extends _$InventoryItemsController {
     String? weight,
     bool aiEstimated = false,
     SavedFoodEstimate? aiEstimate,
+    SwappedPlainFood? plainFood,
   }) {
     return _changes.swap(
       itemId: itemId,
@@ -130,6 +132,7 @@ class InventoryItemsController extends _$InventoryItemsController {
       weight: weight,
       aiEstimated: aiEstimated,
       aiEstimate: aiEstimate,
+      plainFood: plainFood,
     );
   }
 

@@ -91,7 +91,8 @@ class InventoryItemEditService {
   }
 
   /// Points a full item at another product and shares it as [sharing]
-  /// says. An [aiEstimated] product keeps its [aiEstimate] (#763).
+  /// says. An [aiEstimated] product keeps its [aiEstimate] (#763), a
+  /// [plainFood] what makes it one.
   Future<InventoryItemChange<bool>> swap(
     List<InventoryItem> items, {
     required String itemId,
@@ -100,10 +101,15 @@ class InventoryItemEditService {
     String? weight,
     bool aiEstimated = false,
     SavedFoodEstimate? aiEstimate,
+    SwappedPlainFood? plainFood,
   }) async {
     assert(
       !aiEstimated || !sharing.sharesAnything,
       'An AI food stays private (#701).',
+    );
+    assert(
+      plainFood == null || !sharing.sharesAnything,
+      'A plain food stays private (#967).',
     );
     final index = items.indexWhere((item) => item.id == itemId);
     if (index < 0 || !items[index].isFullyAvailable) {
@@ -120,6 +126,7 @@ class InventoryItemEditService {
         canReferenceGlobalItem: inCatalog,
         aiEstimated: aiEstimated,
         aiEstimate: aiEstimate,
+        plainFood: plainFood,
       );
     if (!await _writer.save(items, next)) {
       return (result: false, written: null);
