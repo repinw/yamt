@@ -58,23 +58,31 @@ String _$inventoryQuickEatInventoryHash() =>
 
 /// The Vorrat meal [mealId] as it is stored now, or `null` while the Vorrat
 /// has no meal with that id. Every meal page reads its meal here.
+///
+/// While the Vorrat of the same household is read again, a meal it had stays
+/// the data, so its page keeps its content until the new list says whether the
+/// meal is still there. A meal of the household shown before is never kept: it
+/// would look gone in the new list.
 
-@ProviderFor(livePreparedMeal)
+@ProviderFor(LivePreparedMeal)
 final livePreparedMealProvider = LivePreparedMealFamily._();
 
 /// The Vorrat meal [mealId] as it is stored now, or `null` while the Vorrat
 /// has no meal with that id. Every meal page reads its meal here.
-
+///
+/// While the Vorrat of the same household is read again, a meal it had stays
+/// the data, so its page keeps its content until the new list says whether the
+/// meal is still there. A meal of the household shown before is never kept: it
+/// would look gone in the new list.
 final class LivePreparedMealProvider
-    extends
-        $FunctionalProvider<
-          AsyncValue<PreparedMeal?>,
-          AsyncValue<PreparedMeal?>,
-          AsyncValue<PreparedMeal?>
-        >
-    with $Provider<AsyncValue<PreparedMeal?>> {
+    extends $NotifierProvider<LivePreparedMeal, AsyncValue<PreparedMeal?>> {
   /// The Vorrat meal [mealId] as it is stored now, or `null` while the Vorrat
   /// has no meal with that id. Every meal page reads its meal here.
+  ///
+  /// While the Vorrat of the same household is read again, a meal it had stays
+  /// the data, so its page keeps its content until the new list says whether the
+  /// meal is still there. A meal of the household shown before is never kept: it
+  /// would look gone in the new list.
   LivePreparedMealProvider._({
     required LivePreparedMealFamily super.from,
     required String super.argument,
@@ -98,15 +106,7 @@ final class LivePreparedMealProvider
 
   @$internal
   @override
-  $ProviderElement<AsyncValue<PreparedMeal?>> $createElement(
-    $ProviderPointer pointer,
-  ) => $ProviderElement(pointer);
-
-  @override
-  AsyncValue<PreparedMeal?> create(Ref ref) {
-    final argument = this.argument as String;
-    return livePreparedMeal(ref, argument);
-  }
+  LivePreparedMeal create() => LivePreparedMeal();
 
   /// {@macro riverpod.override_with_value}
   Override overrideWithValue(AsyncValue<PreparedMeal?> value) {
@@ -127,13 +127,25 @@ final class LivePreparedMealProvider
   }
 }
 
-String _$livePreparedMealHash() => r'd9948404e673c931aeb610bfaa483bd94c441d7d';
+String _$livePreparedMealHash() => r'da4b3b8e96dc83038699838fa46440e58b18bcec';
 
 /// The Vorrat meal [mealId] as it is stored now, or `null` while the Vorrat
 /// has no meal with that id. Every meal page reads its meal here.
+///
+/// While the Vorrat of the same household is read again, a meal it had stays
+/// the data, so its page keeps its content until the new list says whether the
+/// meal is still there. A meal of the household shown before is never kept: it
+/// would look gone in the new list.
 
 final class LivePreparedMealFamily extends $Family
-    with $FunctionalFamilyOverride<AsyncValue<PreparedMeal?>, String> {
+    with
+        $ClassFamilyOverride<
+          LivePreparedMeal,
+          AsyncValue<PreparedMeal?>,
+          AsyncValue<PreparedMeal?>,
+          AsyncValue<PreparedMeal?>,
+          String
+        > {
   LivePreparedMealFamily._()
     : super(
         retry: null,
@@ -145,10 +157,45 @@ final class LivePreparedMealFamily extends $Family
 
   /// The Vorrat meal [mealId] as it is stored now, or `null` while the Vorrat
   /// has no meal with that id. Every meal page reads its meal here.
+  ///
+  /// While the Vorrat of the same household is read again, a meal it had stays
+  /// the data, so its page keeps its content until the new list says whether the
+  /// meal is still there. A meal of the household shown before is never kept: it
+  /// would look gone in the new list.
 
   LivePreparedMealProvider call(String mealId) =>
       LivePreparedMealProvider._(argument: mealId, from: this);
 
   @override
   String toString() => r'livePreparedMealProvider';
+}
+
+/// The Vorrat meal [mealId] as it is stored now, or `null` while the Vorrat
+/// has no meal with that id. Every meal page reads its meal here.
+///
+/// While the Vorrat of the same household is read again, a meal it had stays
+/// the data, so its page keeps its content until the new list says whether the
+/// meal is still there. A meal of the household shown before is never kept: it
+/// would look gone in the new list.
+
+abstract class _$LivePreparedMeal extends $Notifier<AsyncValue<PreparedMeal?>> {
+  late final _$args = ref.$arg as String;
+  String get mealId => _$args;
+
+  AsyncValue<PreparedMeal?> build(String mealId);
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref =
+        this.ref as $Ref<AsyncValue<PreparedMeal?>, AsyncValue<PreparedMeal?>>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<AsyncValue<PreparedMeal?>, AsyncValue<PreparedMeal?>>,
+              AsyncValue<PreparedMeal?>,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, () => build(_$args));
+  }
 }

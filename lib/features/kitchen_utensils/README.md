@@ -28,7 +28,9 @@ empty weight and photo) and the page that manages them.
   `kitchen_utensil_image_url:<userId>:<storagePath>`), so that a photo shown
   once stays visible offline. A remembered thumbnail URL answers at once; when
   only a remembered photo URL exists, the network gets 3 seconds.
-- The read-only utensil list and image URLs that other features watch.
+- The read-only utensil list and image URLs that other features watch. The
+  list stays loading, with its earlier value kept, while the household key
+  loads.
 - The utensil management page, its edit flow, and its controller.
 
 ## Does Not Own

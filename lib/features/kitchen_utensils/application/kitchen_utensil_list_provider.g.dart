@@ -8,12 +8,14 @@ part of 'kitchen_utensil_list_provider.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Watches the saved kitchen utensils, newest first.
+/// Watches the saved kitchen utensils, newest first. It stays loading while
+/// the household key loads, so a list read before stays its value.
 
 @ProviderFor(kitchenUtensilList)
 final kitchenUtensilListProvider = KitchenUtensilListProvider._();
 
-/// Watches the saved kitchen utensils, newest first.
+/// Watches the saved kitchen utensils, newest first. It stays loading while
+/// the household key loads, so a list read before stays its value.
 
 final class KitchenUtensilListProvider
     extends
@@ -25,7 +27,8 @@ final class KitchenUtensilListProvider
     with
         $FutureModifier<List<KitchenUtensil>>,
         $StreamProvider<List<KitchenUtensil>> {
-  /// Watches the saved kitchen utensils, newest first.
+  /// Watches the saved kitchen utensils, newest first. It stays loading while
+  /// the household key loads, so a list read before stays its value.
   KitchenUtensilListProvider._()
     : super(
         from: null,
@@ -53,4 +56,4 @@ final class KitchenUtensilListProvider
 }
 
 String _$kitchenUtensilListHash() =>
-    r'cab2ea9557fdef212d8c2b873abd5551913a2eb6';
+    r'b1f8d2a76d4bed47ab12d76a2b4f083bbf0c9b23';
