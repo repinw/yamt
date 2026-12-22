@@ -359,3 +359,194 @@ deed button "Verwerfen" and the safe button "Weiter bearbeiten".
 And: the button that starts the estimate never asks; it works as today.
 Must not: my photos or text are lost without the question; an X on the
 question; a button "OK", "Ja" or "Abbrechen".
+
+## Plain foods: getting them, and the recipe (issue #967)
+
+Getting plain foods (Grundlebensmittel) from the search server, and the
+recipe line "Egal, irgendeins". What the app keeps of a picked plain food,
+and that it never reaches other users, stands in inventory/CRITERIA.md,
+section "Plain foods (Grundlebensmittel, issue #967)", GF1 to GF11, with
+its sources and words; they hold here too. How the search page shows the
+hits belongs to the section "Die neue Suche (#940)" (branch
+feat/940-search-hub-ui), cited as #940, "<title>".
+
+More sources of this section:
+- **Phone test #1093 (2026-12-22)** = the user's phone test of 2026-12-22:
+  the recipe line "240 g Reis" became "Gekochter Reis" with 130 kcal per
+  100 g by the AI estimate, and "Alles bereit" showed about 132 kcal per
+  portion instead of about 272.
+- **Server API** = the search server's description of its plain food part
+  (ROADMAP, phase 10, live since 2026-12-22): the search answers brands and
+  plain foods in one answer; a printed receipt line gets no plain foods; a
+  name-only request for recipe lines answers the raw form unless the line
+  says "gekocht".
+- **No word lists** = the user's hard rule: no new word lists in food or
+  step matchers in the app.
+
+Example foods for the recipe (server data, per 100 g unless noted):
+| Plain food   | kcal | Portions (counted ones marked *)              |
+| ------------ | ---- | --------------------------------------------- |
+| Reis, roh    | 351  | "1 Portion" 55 g                              |
+| Reis, gekocht | 117 | "1 Portion" 160 g                             |
+| Ei, roh      | 135  | "1 Stück" 55 g*                               |
+| Ei, gekocht  | 144  | "1 Stück" 56 g*                               |
+| Apfel        | 58   | 90 g*, 125 g* ("1 Stück, mittel"), 165 g*     |
+| Zwiebel      | 34   | "1 Stück" 160 g*                              |
+| Knoblauch    | 97   | "1 Zehe" 3 g                                  |
+| Baguette     | 252  | "1 Scheibe (3 cm)" 30 g, "1 Stück" 300 g*     |
+| Olivenöl     | 899  | "1 EL" 10 g                                   |
+| Milch, 3,5 % Fett (per 100 ml) | 62 | "1 Glas, klein" 150 ml, "1 Glas" 200 ml |
+
+### GF12 – Each way in asks for plain foods in the order it needs
+Source: User 2026-12-22 (#967: "Brot" shows a plain bread instead of
+brands); #967 plan, proposal ("Selbst entschieden": in the diary the cooked
+form first, for recipe and Vorrat the raw one; which form is raw comes from
+the server); #940, "Typed search: own packs, then generic foods, then
+brands" (Essen and Kombinieren eaten first, Vorrat and Beleg raw first);
+App plan 2026-12-22, Nachtrag (the search from a receipt sends store, brand
+and weight; one request, not two); Server API; scanner B1 to B3 (the
+automatic search of a receipt line is unchanged); proposal 2026-12-22
+(criteria) for the recipe search, the meal row and "Produkt suchen".
+I type "Reis". The way in asks the search server for plain foods in this
+order ("eaten first" answers Reis, gekocht, then Reis, roh; "raw first" the
+other way round):
+| Way in                                                         | Asks for                      |
+| -------------------------------------------------------------- | ----------------------------- |
+| Essen (the diary search)                                       | eaten first                   |
+| Kombinieren                                                    | eaten first                   |
+| Vorrat, "Lebensmittel hinzufügen"                              | raw first                     |
+| Beleg, "Bon-Zeile suchen" of a Lidl receipt (the search sends store "Lidl", as today) | raw first; plain foods come with the store too |
+| Rezept, the search for a recipe line in the Kochmodus          | raw first                     |
+| the eat page of a meal, filling an open row                    | raw first                     |
+| "Produkt wechseln", then "Produkt suchen oder Barcode scannen" | raw first                     |
+| a scanned or typed barcode                                     | no plain foods; the barcode lookup as today |
+| the automatic suggestions of a receipt line (scanner B1 to B3) | no plain foods; the suggestions as today |
+| the suggestions of "Produkt wechseln" (inventory K15)          | no plain foods; as today      |
+How the plain foods show on the page is #940's (#940, "Typed search: own
+packs, then generic foods, then brands"); for the recipe search, the meal
+row and "Produkt wechseln" this row fixes only the order the app asks for.
+Each typed search is one request to the search server, which answers the
+brands and the plain foods together.
+Which plain foods belong to a word, and which form is raw, come from the
+server; the app has no list of its own.
+Must not: a plain food set on a receipt line by itself (scanner, "the app
+never picks a product for a receipt line by itself"); a second request for
+the plain foods.
+
+### GF13 – The search server fails: no plain foods and no server brands, the catalog still answers
+Source: Server API (brands and plain foods come in one answer, so they fail
+together); K3, K4; #940, "Without generic foods the page still works";
+proposal 2026-12-22 (criteria).
+| Online | yamt catalog          | Search server            | Page shows                                                         |
+| ------ | --------------------- | ------------------------ | ------------------------------------------------------------------ |
+| yes    | found "Apfel" (a catalog product) | failed       | that catalog product; no plain food; no error (as K4)              |
+| yes    | nothing found         | failed                   | "Produktsuche fehlgeschlagen." with "Erneut versuchen" (as K3)     |
+| yes    | failed                | found Apfel and brands   | Apfel and the brands; no error (as K4)                             |
+| yes    | nothing found         | answered: no plain food, no brand | "Keine passenden Produkte gefunden." (K5)                 |
+| yes    | nothing found         | answered: Apfel, no brand | Apfel; no error                                                   |
+| no     | any                   | any                      | the offline text, as K3; "Zuletzt" still offers plain foods (inventory GF4) |
+"Erneut versuchen" asks the catalog and the search server again; plain foods
+come back with the brands.
+Note: #940, "Without generic foods the page still works" has a row where the
+plain foods fail and the server brands are found; with one answer for both
+that cannot happen.
+
+### GF14 – "Egal, irgendeins" takes the plain food in its raw form
+Source: User 2026-12-22 (#967: "Egal, irgendeins" takes the plain food, "Ja,
+allgemeines"; the AI estimates only what is not in the list); #967 plan,
+proposal ("Selbst entschieden": a recipe means the raw form unless it says
+"gekocht"; the name is not in the address of the request and not logged;
+the app never takes anything from the Vorrat by itself); App plan
+2026-12-22, Nachtrag (units); phone test #1093 (2026-12-22); No word lists;
+per row as noted.
+Given: in the Kochmodus a recipe line asks "Welche … hast du?" and I tap
+"Egal, irgendeins".
+Then: the app asks the search server for the plain food of the line's food
+name; the line gets that food with exactly what it needs, as a new food that
+goes into the Vorrat and is used up by the cooking, as with the AI estimate
+today.
+| Recipe line                                        | Food taken            | The line takes                 | kcal of the line (exact) | Row source |
+| -------------------------------------------------- | --------------------- | ------------------------------ | ------------------------ | ---------- |
+| 240 g Reis                                         | Reis, roh (351)       | 240 g                          | 842,4                    | user; phone test #1093 |
+| 240 g gekochter Reis                               | Reis, gekocht (117)   | 240 g                          | 280,8                    | #967 plan, proposal |
+| 200 ml Milch                                       | Milch, 3,5 % Fett (62 per 100 ml) | 200 ml             | 124                      | app plan |
+| 50 ml Olivenöl                                     | Olivenöl (899 per 100 g) | 50 ml, counted as 50 g      | 449,5                    | app plan (1 ml as 1 g, as the Kochmodus counts today) |
+| 2 EL Olivenöl                                      | Olivenöl              | 30 g (2 level EL of 15 g, as the Kochmodus counts spoons today) | 269,7 | app plan; proposal 2026-12-22 (criteria) |
+| 2 EL Olivenöl, the recipe gives 1 EL = 12 g        | Olivenöl              | 24 g                           | 215,76                   | app plan |
+| 2 Eier                                             | Ei, roh (135)         | 2 Stück of 55 g, 110 g         | 148,5                    | app plan |
+| 2 Äpfel                                            | Apfel (58)            | 2 Stück of 125 g (the medium size), 250 g | 145           | app plan |
+| 1 Zwiebel                                          | Zwiebel (34)          | 1 Stück of 160 g               | 54,4                     | app plan |
+| 1 Zwiebel, the recipe gives one 80 g               | Zwiebel               | 1 Stück of 80 g                | 27,2                     | app plan |
+| 3 Zehen Knoblauch, the recipe gives one Zehe 5 g   | Knoblauch (97)        | 15 g                           | 14,55                    | app plan |
+| 2 Scheiben Baguette, the recipe gives one 30 g     | Baguette (252)        | 60 g                           | 151,2                    | app plan |
+| 3 Zehen Knoblauch, no weight in the recipe; the estimate says 4 g for one | Knoblauch (97) | 3 × 4 g, 12 g        | 11,64                    | user; Coordinator 2026-12-22 (b) |
+| 2 Scheiben Baguette, no weight in the recipe; the estimate says 35 g for one | Baguette (252) | 2 × 35 g, 70 g     | 176,4                    | user; Coordinator 2026-12-22 (b) |
+| 1 Knoblauch (a count; Knoblauch has no counted portion), no weight; the estimate says 50 g for one | Knoblauch (97) | 50 g | 48,5         | user; Coordinator 2026-12-22 (b) |
+| 1 Pandanblatt (not in the list)                    | the AI estimate, as today | as today                   | as today                 | user |
+A count of pieces ("2 Eier") takes the medium size when the food has one,
+else its smallest counted portion. A line counted in a measure ("3 Zehen",
+"2 Scheiben") is told apart from a count of pieces as the recipe line is
+read today; the app never matches the measure to a portion name such as
+"1 Zehe" (No word lists).
+The food name of the line goes in the body of the request, not in its
+address.
+Must not: "240 g Reis" counted as cooked rice (phone test #1093: 130 kcal
+per 100 g, about 132 kcal per portion instead of about 272); "2 Eier" as Ei,
+gekocht; "2 Scheiben Baguette" as 2 × 300 g; a Vorrat item taken for the
+line by itself.
+A line in spoons counts the spoon as the Kochmodus does today (the recipe's
+weight of one spoon, else a level EL of 15 g); the list's own "1 EL"
+portion (10 g for Olivenöl) is not used for it, because that would mean
+matching "EL" to a portion name (No word lists).
+A line in pieces or in a measure that has no weight from the recipe and no
+counted portion to use ("3 Zehen Knoblauch", "2 Scheiben Baguette", "1
+Knoblauch"): the values come from the list, and only the weight of one piece
+comes from the AI estimate, which today already gives a weight for one
+portion (source: Coordinator 2026-12-22 (b) = the coordinator's decision of
+2026-12-22, applying the user's "the AI estimates only what is not in the
+list"; user may object).
+Must not: the kcal, fat, carbs or protein of the estimate for such a line;
+"2 Scheiben Baguette" as 2 × 300 g.
+
+### GF15 – Without a plain food, "Egal, irgendeins" estimates as today
+Source: User 2026-12-22 (#967: the AI estimates only what is not in the
+list); App plan 2026-12-22 (also when the server does not answer);
+Coordinator 2026-12-22 (b) for the weight of one piece (GF14).
+| Search server for the line's food | AI estimate | Expected                                                               |
+| --------------------------------- | ----------- | ---------------------------------------------------------------------- |
+| answers with Reis, roh ("240 g Reis") | –       | Reis, roh (GF14); the AI is not asked                                  |
+| answers with Knoblauch ("3 Zehen Knoblauch", no weight) | answers 4 g for one | Knoblauch, 12 g (GF14); the AI is asked only for the weight |
+| answers with Knoblauch ("3 Zehen Knoblauch", no weight) | fails | "Die Schätzung hat nicht geklappt. Bitte versuche es erneut." under the button, as today; nobody knows the weight |
+| answers "not in the list"         | answers     | the AI estimate, as today                                              |
+| fails or is not reachable         | answers     | the AI estimate, as today                                              |
+| fails or is not reachable         | fails       | "Die Schätzung hat nicht geklappt. Bitte versuche es erneut." under the button, as today |
+Must not: an error only because the search server failed while the AI
+answered.
+
+### GF16 – The Kochmodus does not call a plain food estimated
+Source: inventory GF7; User 2026-12-22 (#967); proposal 2026-12-22
+(criteria) for the card text and the name.
+Given: "Egal, irgendeins" took Reis, roh for the line "240 g Reis" (GF14).
+Then:
+- the line's food is named "Reis" (the name the server gives, without its
+  addition, as a search row with a single plain food shows it, inventory
+  GF2);
+- its card reads "240 g eingetragen. Wir nehmen alles.", the text of a new
+  food that the line takes whole;
+- "Alles bereit" counts 842,4 kcal for the line.
+| "Egal, irgendeins" took | Card reads                                |
+| ----------------------- | ----------------------------------------- |
+| Reis, roh, 240 g        | "240 g eingetragen. Wir nehmen alles."    |
+| Ei, roh, 2 Stück        | no "Werte geschätzt"                      |
+| Knoblauch, 12 g, the weight of one Zehe estimated (GF14) | no "Werte geschätzt" (the values come from the list) |
+| the AI estimate for "1 Pandanblatt" | "Werte geschätzt. Wir nehmen …" as today |
+Must not: "Werte geschätzt" for a plain food.
+
+The texts under the button "Egal, irgendeins" (source: proposal 2026-12-22,
+coordinator, user may object; true for the list and for the AI estimate
+alike). The button itself stays as it is.
+| State                | German                                  | English                            |
+| -------------------- | --------------------------------------- | ---------------------------------- |
+| before the tap       | "Wir nehmen typische Werte für dich."   | "We'll use typical values for you." |
+| while it works       | "Wir suchen typische Werte …"           | "Looking up typical values …"      |
+Must not: "Wir schätzen die Werte für dich." or "Wir schätzen die Werte …".
