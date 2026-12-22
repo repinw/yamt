@@ -22,7 +22,9 @@ const _inventoryManualProductSaveLogName = 'InventoryManualProductSaveFlow';
 /// [adjustItem] changes the built item before its only write, for example to
 /// size it to the eaten amount. Without [addToInventory], the item is only
 /// built and returned, for a plan: the shared catalog still learns the
-/// product, but the Vorrat does not get it.
+/// product, but the Vorrat does not get it. Without [asksForBarcode], a
+/// product without a barcode is saved without one, such as one of several
+/// collected foods (#940).
 Future<InventoryManualProductSaveOutcome> saveManualProductResultToInventory({
   required BuildContext context,
   required ProviderContainer container,
@@ -30,11 +32,14 @@ Future<InventoryManualProductSaveOutcome> saveManualProductResultToInventory({
   required InventoryReceiptManualProductResult result,
   InventoryItem Function(InventoryItem item)? adjustItem,
   bool addToInventory = true,
+  bool asksForBarcode = true,
 }) async {
   try {
     // A meal the AI estimated has no package barcode to ask for (#701).
     final promptResult =
-        result.skipMissingBarcodePrompt || result.item.staysPrivate
+        !asksForBarcode ||
+            result.skipMissingBarcodePrompt ||
+            result.item.staysPrivate
         ? _ManualBarcodePromptResult(
             item: result.item,
             barcode: result.item.normalizedBarcode,
