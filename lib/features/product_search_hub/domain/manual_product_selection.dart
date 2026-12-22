@@ -1,6 +1,8 @@
 import 'package:meta/meta.dart';
+import 'package:yamt/core/domain/item_icon.dart';
 import 'package:yamt/core/utils/product_image_url.dart';
 import 'package:yamt/features/inventory/data/off_product_search_result.dart';
+import 'package:yamt/features/inventory/domain/generic_food.dart';
 import 'package:yamt/features/inventory/domain/global_food_item.dart';
 import 'package:yamt/features/inventory/domain/'
     'global_food_item_edit_policy.dart';
@@ -34,6 +36,8 @@ class InventoryReceiptManualProductSelection {
     this.externalProduct,
     this.globalFoodItemId,
     this.aiEstimated = false,
+    this.genericFood,
+    this.icon,
   });
 
   /// The selection for a product search [result].
@@ -71,6 +75,9 @@ class InventoryReceiptManualProductSelection {
         item.globalFoodItemId,
       ),
       aiEstimated: item.aiEstimated,
+      genericFood: item.genericFood,
+      // Only a plain food brings its icon; any other icon is asked anew.
+      icon: item.genericFood == null ? null : item.icon,
     );
   }
 
@@ -80,6 +87,12 @@ class InventoryReceiptManualProductSelection {
   /// Whether the picked food is an AI estimate, which stays the user's own
   /// (#701).
   final bool aiEstimated;
+
+  /// What the item keeps of the picked plain food (#967).
+  final SavedGenericFood? genericFood;
+
+  /// The drawn icon of the picked plain food.
+  final ItemIcon? icon;
 
   /// The name.
   final String name;

@@ -23,10 +23,7 @@ class ReceiptItemMissingValuesLine extends StatelessWidget {
     }
     // Only the package size is named here; the Vorrat pages ask for the
     // grams per piece.
-    // A plain food takes the weight of a line sold by weight, as the save
-    // does (GF17).
-    final soldWeight = product.genericFood == null ? null : item.soldWeight;
-    final lineSize = product.sizeFor(soldWeight ?? item.packageWeight);
+    final lineSize = item.productSize;
     final size = missingPackageSize(
       packageSize: lineSize.packageSize,
       servingQuantity: lineSize.servingQuantity,

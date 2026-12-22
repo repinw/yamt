@@ -3,6 +3,8 @@ import 'package:yamt/core/utils/barcode_utils.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/domain/global_food_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/inventory/domain/'
+    'inventory_item_stock_changes.dart';
 
 part 'manual_product_recent_items_service.g.dart';
 
@@ -109,7 +111,10 @@ InventoryItem inventoryItemFromBarcodeCandidate({
   final normalizedBarcode = normalizeBarcode(barcode);
   final weight = globalFoodItem.packageWeight ?? baseItem.weight;
   return baseItem
+      // A catalog product is neither an AI estimate nor a plain food.
+      .asOtherFood()
       .copyWith(
+        aiEstimated: false,
         globalFoodItemId: globalFoodItem.id,
         name: globalFoodItem.name,
         brand: globalFoodItem.brand,

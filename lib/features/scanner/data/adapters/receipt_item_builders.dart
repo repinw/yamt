@@ -20,10 +20,13 @@ InventoryItem buildReceiptInventoryItem(
   String id,
 ) {
   final product = item.matchedProduct;
-  final amount = _resolveInventoryAmount(item, product);
-  // A plain food has its own rule for a line without a weight (GF17).
-  final size = product?.sizeFor(amount.weight);
-  final weight = size?.packageSize ?? amount.weight;
+  final size = item.productSize;
+  // A line sold by weight is one item of that weight.
+  final soldWeight = item.soldWeight;
+  final quantity = soldWeight == null
+      ? item.quantity.toInt().clamp(1, 9999)
+      : 1;
+  final weight = soldWeight ?? size.packageSize;
   final unitPrice =
       item.unitPrice ??
       (item.quantity > 0 ? (item.totalPrice / item.quantity) : item.totalPrice);
@@ -35,8 +38,8 @@ InventoryItem buildReceiptInventoryItem(
     // When the item was added; the receipt's own date stays in
     // receiptDate, so the Vorrat sorts a late scan as new.
     entryDate: now,
-    quantity: amount.quantity,
-    initialQuantity: amount.quantity,
+    quantity: quantity,
+    initialQuantity: quantity,
     unitPrice: unitPrice,
     currencyCode: receipt.currency,
     weight: weight,
@@ -46,8 +49,8 @@ InventoryItem buildReceiptInventoryItem(
     imageUrl: product?.imageUrl,
     nutrition: product?.nutrition,
     servingSize: product?.servingSize,
-    servingQuantity: size?.servingQuantity,
-    servingQuantityUnit: size?.servingQuantityUnit,
+    servingQuantity: size.servingQuantity,
+    servingQuantityUnit: size.servingQuantityUnit,
     ocrName: item.rawName,
     receiptId: receipt.id,
     receiptDate: receipt.dateTime,
@@ -55,7 +58,7 @@ InventoryItem buildReceiptInventoryItem(
     globalFoodItemId: sharing.catalogProduct || sharing.catalogIdAtOnce
         ? product?.id
         : null,
-  ).withDerivedAmount(weight: weight, quantity: amount.quantity);
+  ).withDerivedAmount(weight: weight, quantity: quantity);
   return inventoryItem.copyWith(
     productSnapshot: inventoryItem.productSnapshot.copyWith(
       genericFood: product?.genericFood,
@@ -109,20 +112,6 @@ String? _packageSize(ReceiptLineItem item, ProductCandidate? product) {
   return ownSize
       ? _firstNonEmpty(product?.packageSize, item.packageWeight)
       : _firstNonEmpty(item.packageWeight, product?.packageSize);
-}
-
-({int quantity, String? weight}) _resolveInventoryAmount(
-  ReceiptLineItem item,
-  ProductCandidate? product,
-) {
-  if (item.soldWeight case final weight?) {
-    return (quantity: 1, weight: weight);
-  }
-
-  return (
-    quantity: item.quantity.toInt().clamp(1, 9999),
-    weight: _firstNonEmpty(item.packageWeight, product?.packageSize),
-  );
 }
 
 String? _firstNonEmpty(String? primary, String? fallback) {
