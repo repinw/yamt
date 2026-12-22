@@ -653,7 +653,7 @@ Sources of this section (folder
 - **U1 … U12** = the user's decisions of 2026-12-22 in `entscheidungen.md`,
   also in the comments of issue #940 (U8, U9 also in #967; U12 relayed by
   the orchestrator).
-- **S1 … S45** = small points the #940 session decided on 2026-12-22
+- **S1 … S51** = small points the #940 session decided on 2026-12-22
   (`entscheidungen.md`): proposal 2026-12-22, user may object. Not the
   user's decisions.
 - **Proposal 2026-12-22 (criteria)** = small points the criteria agent
@@ -790,7 +790,8 @@ When I type, the hits stand in three parts:
    at least one brand hit stands below it (S27, proposal 2026-12-22, user
    may object);
 3. the brand hits (K17, K20). A brand hit that already stands on top as an
-   own pack (same barcode) does not stand there again (S33, K17).
+   own pack (same barcode) does not stand there again (S33, K17), unless
+   that own pack lacks a value (S46, K17).
 | Way in             | Typed   | Own pack in the Vorrat | Card on top                    |
 | ------------------ | ------- | ---------------------- | ------------------------------ |
 | Essen              | "Apfel" | none                   | Apfel                          |
@@ -902,8 +903,12 @@ Marke, weil dort alle Treffer gleich heißen"; for the other rows proposal
 | "Apfel"        | "Apfel", no brand               | "Ohne Marke"            |
 | "Brot"         | "Toastbrot", Golden Toast       | "Toastbrot Golden Toast" |
 | "Brot"         | "Toastbrot", no brand           | "Toastbrot"             |
+| "Milch"        | "Gut & Günstig Milch", Gut & Günstig | "Gut & Günstig Milch" (S50) |
+| "Milch"        | "Milch", Gut & Günstig          | "Gut & Günstig"         |
 The name counts as the typed word when both are equal apart from case. When
-it is not, the row shows the product name followed by the brand.
+it is not, the row shows the product name followed by the brand. A brand
+that the product name already holds, apart from case, is not appended again
+(S50, proposal 2026-12-22, user may object).
 A generic food never shows a brand, a barcode, a photo or a package size.
 Must not: the "Nährwerte verifiziert" badge; chips for salt or sugar.
 Identical brand hits show once (S14): when two brand hits have the same
@@ -916,12 +921,15 @@ name, brand, kcal, F, KH, E and size, only one row stands there.
 A brand hit with the same barcode as an own pack on top is not shown again
 below (S33, proposal 2026-12-22, user may object; mock 940 C-Hafer shows
 Crownfield on top and not among the brands). An own pack without a barcode
-hides no brand hit.
+hides no brand hit. An own pack that lacks kcal, fat, carbs or protein hides
+no brand hit either: both rows show, and only the brand hit has the plus
+(S46, proposal 2026-12-22, user may object; K19, S38).
 | Own pack on top                                    | Brand hit                                          | Brand hit shown |
 | -------------------------------------------------- | -------------------------------------------------- | --------------- |
 | "Haferflocken", Crownfield, barcode 4056489123456  | "Haferflocken", Crownfield, barcode 4056489123456  | no              |
 | "Haferflocken", Crownfield, barcode 4056489123456  | "Haferflocken", Kölln, barcode 4000540000108       | yes             |
 | "Haferflocken", Crownfield, no barcode             | "Haferflocken", Crownfield, barcode 4056489123456  | yes             |
+| "Haferflocken", Crownfield, barcode 4056489123456, no fat value | "Haferflocken", Crownfield, barcode 4056489123456, all values known | yes; the own pack has no plus, the brand hit has one |
 
 ### K18 – Package sizes look the same everywhere
 Source: befund 2026-12-22 point 8 (raw sizes "0380 g", "1pcs", "500g");
@@ -1167,9 +1175,33 @@ Source: S9; U12; S11; S12.
 Given: the way in Essen or Vorrat.
 When: I tap a row outside its plus.
 Then: the page for that one food opens.
-In Beleg, Rezept and Kombinieren, #940 does not change what a row tap does.
+In Rezept and Kombinieren, #940 does not change what a row tap does; in
+Beleg it does not change it for brand hits.
 This criterion fixes nothing about that page; another session redesigns it
 (U12).
+A generic food that lies in the Vorrat and stands on top as an own pack while
+I type is taken as the generic row is (S47, proposal 2026-12-22, user may
+object; reason inventory GF6): without the product editor, and it stays a
+generic food. The same holds for that food in "Zuletzt".
+| Way in              | Tap on the own pack row "Apfel" (a generic food in the Vorrat) |
+| ------------------- | -------------------------------------------------------------- |
+| Beleg               | the line gets Apfel as the generic row would give it; no product editor |
+| "Produkt wechseln"  | Apfel is taken as the generic row would take it; no product editor |
+| Vorrat              | starts with 1 piece (for a food without pieces, such as Mehl: the question for the amount, K36); no product editor |
+| Essen               | eaten from the Vorrat, as today                                 |
+Must not: the product editor opening for it, or the food losing its generic
+kind (inventory GF6).
+In the way in Vorrat, the page of a generic food counted in pieces (S51,
+proposal 2026-12-22, user may object):
+| Generic "Apfel" (58 kcal per 100 g, piece 125 g) | Page shows                                   |
+| ------------------------------------------------ | -------------------------------------------- |
+| the size line                                    | "Stück: 125 g"                               |
+| the counter                                      | named "Stück"                                |
+| the counter at 3                                 | the button "In Vorrat (3 Stück)"             |
+| the right column of the values                   | for one piece: 73 kcal                       |
+| tap "In Vorrat (3 Stück)"                        | the Vorrat holds Apfel once, 3 Stück         |
+Foods with packages keep their page as it is.
+Must not: 3 counted pieces saved as 3 packages.
 While something is collected (S12): the page for that one food opens; the
 amount I choose there joins the collection, and then the search shows again
 with the bar. If that food is already collected, its amount changes to the
@@ -1473,15 +1505,16 @@ the recipe search's rows look today.
 | "Reis" | Reis, roh; Reis, gekocht     |
 When: I tap a generic food.
 Then: it fills the recipe line with the amount the line needs, under the
-name the row showed (K17, S23). The amount of a line in pieces follows
-GF14's rule: medium size when the food has one, else its smallest counted
-portion; a weight the recipe gives for one piece wins.
+name the row showed (K17, S23). The amount follows GF14 (counts, measures,
+spoons, pieces and the weight of one piece); K44 differs from GF14 only
+where no weight for one piece is known: then the cook is asked, not the AI.
+The rows below are examples taken from GF14.
 | Recipe line                                    | Tap on            | The line gets                                   |
 | ---------------------------------------------- | ----------------- | ----------------------------------------------- |
 | 200 g Reis                                     | "Reis, roh"       | 200 g Reis, roh                                 |
 | 200 g Reis                                     | "Reis, gekocht"   | 200 g Reis, gekocht                             |
 | 2 Äpfel                                        | "Apfel"           | 2 Stück of 125 g (the medium size), 250 g Apfel |
-| 2 Scheiben Baguette, the recipe gives one 30 g | "Baguette"        | 60 g Baguette                                   |
+| 2 Scheiben Baguette, the recipe gives one 30 g | "Baguette"        | 2 Stück of 30 g, 60 g together, Baguette        |
 | 2 Scheiben Baguette, no weight for one known   | "Baguette"        | nothing yet: the page that asks how much opens, as for a product without a package size |
 | 2 Scheiben Baguette, no weight for one known; I close that page | "Baguette" | nothing changes; the line stays as before |
 After the tap the food behaves as one taken by "Egal, irgendeins" (GF14): it
