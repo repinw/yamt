@@ -175,6 +175,7 @@ Future<VorratAcceptance> pumpVorrat(
   List<PreparedMeal> preparedMeals = const [],
   String? openMealId,
   List<CalorieEntry> existingPlans = const [],
+  Locale locale = const Locale('de'),
 }) async {
   final vorrat = FakeInventoryItemRepository(items);
   final shopping = FakeShoppingListRepository(initialItems: shoppingItems);
@@ -244,7 +245,7 @@ Future<VorratAcceptance> pumpVorrat(
       child: withRouter
           ? MaterialApp.router(
               theme: AppTheme.light(),
-              locale: const Locale('de'),
+              locale: locale,
               localizationsDelegates: appLocalizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               routerConfig: GoRouter(
@@ -261,7 +262,7 @@ Future<VorratAcceptance> pumpVorrat(
             )
           : MaterialApp(
               theme: AppTheme.light(),
-              locale: const Locale('de'),
+              locale: locale,
               localizationsDelegates: appLocalizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               home: home,

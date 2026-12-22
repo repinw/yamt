@@ -318,8 +318,9 @@ void main() {
     // 100 g and in total, each is at least the known part.
     expect(inTable('≥ 1.2\u00A0g'), findsOneWidget);
     expect(inTable('≥ 2.4\u00A0g'), findsOneWidget);
-    expect(inTable('≥ 0.05\u00A0g'), findsOneWidget);
-    expect(inTable('≥ 0.1\u00A0g'), findsOneWidget);
+    // One decimal (K97): 0.05 g per 100 g and 0.1 g in total both show as
+    // "0.1 g".
+    expect(inTable('≥ 0.1\u00A0g'), findsNWidgets(2));
     // Both list sugar, so its sum is exact.
     expect(inTable('7 g'), findsOneWidget);
     expect(inTable('14 g'), findsOneWidget);

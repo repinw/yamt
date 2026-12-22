@@ -75,6 +75,7 @@ Future<void> openDetailsPage(
   double width = 360,
   ThemeData? theme,
   CalorieEntry? entryOverride,
+  Locale locale = const Locale('de'),
 }) async {
   useScreen(tester, scale, width: width);
   final loggedAt = DateTime(2026, 12, 12, 12);
@@ -132,7 +133,7 @@ Future<void> openDetailsPage(
     UncontrolledProviderScope(
       container: container,
       child: MaterialApp.router(
-        locale: const Locale('de'),
+        locale: locale,
         theme: theme,
         routerConfig: router,
         localizationsDelegates: appLocalizationsDelegates,

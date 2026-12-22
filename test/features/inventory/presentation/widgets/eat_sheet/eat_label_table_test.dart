@@ -63,11 +63,7 @@ const _longRows = [
     per100: '1.849 kJ\n442 kcal',
     eaten: '1.849 kJ\n442 kcal',
   ),
-  NutritionFactsRow(
-    label: 'Kohlenhydrate',
-    per100: '14,2 g',
-    eaten: '178,48 g',
-  ),
+  NutritionFactsRow(label: 'Kohlenhydrate', per100: '14,2 g', eaten: '178,5 g'),
   NutritionFactsRow(
     label: 'davon mehrfach ungesättigte Fettsäuren',
     per100: '3,5 g',
@@ -174,7 +170,7 @@ void main() {
       await _pump(
         tester,
         per100Header: 'Je 100 g',
-        eatenHeader: 'mind. 178,48 g',
+        eatenHeader: 'mind. 178,5 g',
         rows: _longRows,
         textScale: scale,
         width: 360,
@@ -204,7 +200,7 @@ void main() {
       await _pump(
         tester,
         per100Header: 'Je 100 g',
-        eatenHeader: 'mind. 178,48 g',
+        eatenHeader: 'mind. 178,5 g',
         rows: _longRows,
         textScale: scale,
         boldText: true,
