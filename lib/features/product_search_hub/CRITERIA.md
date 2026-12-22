@@ -653,7 +653,7 @@ Sources of this section (folder
 - **U1 … U12** = the user's decisions of 2026-12-22 in `entscheidungen.md`,
   also in the comments of issue #940 (U8, U9 also in #967; U12 relayed by
   the orchestrator).
-- **S1 … S51** = small points the #940 session decided on 2026-12-22
+- **S1 … S53** = small points the #940 session decided on 2026-12-22
   (`entscheidungen.md`): proposal 2026-12-22, user may object. Not the
   user's decisions.
 - **Proposal 2026-12-22 (criteria)** = small points the criteria agent
@@ -814,6 +814,13 @@ Order per way in (#967 session, proposal 2026-12-22, user may object):
 | a scanned or typed barcode                                     | no generic foods           |
 Note on the row "the search for a recipe line": how the recipe search shows
 these generic foods and what a tap does stands in K44.
+"Keine passenden Produkte gefunden." shows only when nothing at all was
+found: no own pack, no generic food, no product (S52, proposal 2026-12-22,
+user may object; GF13).
+| Typed   | Found                                   | "Keine passenden Produkte gefunden." |
+| ------- | --------------------------------------- | ------------------------------------ |
+| "Apfel" | generic Apfel; no own pack, no brand    | no; Apfel shows                      |
+| "Xyzq"  | nothing                                 | yes (K5)                             |
 Must not: a label "Meine Packung" or any other heading over the card (the
 mocks show none; "Meine Packung" was the user's answer about the order).
 
@@ -1175,8 +1182,8 @@ Source: S9; U12; S11; S12.
 Given: the way in Essen or Vorrat.
 When: I tap a row outside its plus.
 Then: the page for that one food opens.
-In Rezept and Kombinieren, #940 does not change what a row tap does; in
-Beleg it does not change it for brand hits.
+In Rezept, #940 does not change what a row tap does; in Beleg and
+Kombinieren it does not change it for brand hits.
 This criterion fixes nothing about that page; another session redesigns it
 (U12).
 A generic food that lies in the Vorrat and stands on top as an own pack while
@@ -1188,6 +1195,7 @@ generic food. The same holds for that food in "Zuletzt".
 | Beleg               | the line gets Apfel as the generic row would give it; no product editor |
 | "Produkt wechseln"  | Apfel is taken as the generic row would take it; no product editor |
 | Vorrat              | starts with 1 piece (for a food without pieces, such as Mehl: the question for the amount, K36); no product editor |
+| Kombinieren         | Apfel joins as the generic row would give it; no product editor (S53, proposal 2026-12-22, user may object) |
 | Essen               | eaten from the Vorrat, as today                                 |
 Must not: the product editor opening for it, or the food losing its generic
 kind (inventory GF6).
@@ -1328,6 +1336,10 @@ product without size.
 | Mehl (generic, no piece)                       | asks first (K36)                   |
 | Reis, roh (generic, no piece)                  | asks first (K36)                   |
 | a product without a package size              | asks first (K36)                   |
+| an own pack "Apfel" (a generic food in the Vorrat, 3 Stück left) | 1 Stück, 125 g, like the generic row (S53) |
+| an own pack "Mehl" (a generic food in the Vorrat, no piece)      | asks first (K36), like the generic row (S53) |
+An own pack that is a generic food takes what the generic row takes, not a
+new full pack (S53, proposal 2026-12-22, user may object).
 The piece weight is the medium size of the food when it has one (Apfel
 125 g, not the small 90 g), else its smallest countable size (Birne 145 g)
 (S22). Whether a generic food is counted in pieces, and its piece
@@ -1525,6 +1537,9 @@ included (S44). The difference for an unknown piece weight is intended: here
 the cook chose this food, so the app asks the cook.
 Must not: the app choosing a generic food for the line by itself; an AI
 request after a tap on a generic row; a plus on a generic row.
+"Keine passenden Produkte gefunden." shows here only when nothing at all was
+found (S52, proposal 2026-12-22, user may object): typed "Reis", "Reis, roh"
+found and no product: no such text, "Reis, roh" shows.
 
 ### K45 (Look) – A collected food shows a green check mark
 Source: mock 940 M2 (`bilder/sammeln-essen.png`), the chosen design.

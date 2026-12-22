@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
+import 'package:yamt/features/inventory/domain/generic_food.dart';
 import 'package:yamt/features/inventory/domain/generic_food_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_eat_request.dart';
@@ -13,6 +14,8 @@ import 'package:yamt/features/inventory/presentation/inventory_stock_amount_flow
 import 'package:yamt/features/inventory/presentation/models/recipe_food_pick.dart';
 import 'package:yamt/features/product_search_hub/domain/recipe_full_pack.dart';
 import 'package:yamt/features/product_search_hub/domain/recipe_guess_item.dart';
+import 'package:yamt/features/product_search_hub/presentation/controllers/'
+    'recipe_food_guess_controller.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
@@ -84,6 +87,50 @@ pickProductSearchHubRecipeFood({
   return (pick: pick, result: result);
 }
 
+/// The pick of the plain [food] that the cook tapped in the search for the
+/// recipe line of [args], under [name], the name its row showed (K44): the
+/// amount the line takes of it (GF14). When the app cannot know it, the cook
+/// is asked as for a product without a package size, never the AI.
+///
+/// Returns null when the cook closes that question.
+Future<RecipeFoodPick?> pickProductSearchHubRecipeGenericFood({
+  required BuildContext context,
+  required ProductSearchHubRouteArgs args,
+  required GenericFood food,
+  required String name,
+}) async {
+  final (unit, need) = (args.ingredientUnit, args.ingredientNeed);
+  final amount = unit == null || need == null || need < 1
+      ? null
+      : ProviderScope.containerOf(context, listen: false)
+            .read(recipeFoodGuessControllerProvider.notifier)
+            .lineAmount(
+              food: food,
+              ingredient: args.ingredient ?? '',
+              unit: unit,
+              need: need,
+              pieceWeight: args.pieceWeight,
+            );
+  final result = genericFoodResult(
+    baseItem: buildProductSearchHubDraftItem(
+      l10n: AppLocalizations.of(context)!,
+      sourceItem: args.item,
+    ),
+    food: food,
+    name: name,
+    amount: amount ?? const GenericFoodMeasure(0),
+    action: args.initialManualProductAction,
+  );
+  if (amount != null) return _newRecipeFood(result);
+  // Without a size the food is one the app cannot count, so it asks.
+  final picked = await pickProductSearchHubRecipeFood(
+    context: context,
+    args: args,
+    result: result.withItem(result.item.withResolvedAmount(weight: '')),
+  );
+  return picked.pick;
+}
+
 /// The pick of the food [guess] for the recipe line of [args], which needs
 /// [need] in [unit]: exactly that amount, as the cook's own food that never
 /// goes into the shared catalog. A plain food keeps the name of the list; an
@@ -125,13 +172,17 @@ RecipeFoodPick productSearchHubRecipeGuessPick({
         confirmed: true,
       ),
   };
-  return RecipeFoodNew((
-    result: result,
-    // A stock count has no day and meal; only the amount counts.
-    request: InventoryItemEatRequest(
-      inventoryAmount: result.item.initialAmount,
-      loggedAt: DateTime.now(),
-      mealType: MealType.snack,
-    ),
-  ));
+  return _newRecipeFood(result);
 }
+
+// The pick of the new food of [result], which the line takes whole.
+RecipeFoodPick _newRecipeFood(InventoryReceiptManualProductResult result) =>
+    RecipeFoodNew((
+      result: result,
+      // A stock count has no day and meal; only the amount counts.
+      request: InventoryItemEatRequest(
+        inventoryAmount: result.item.initialAmount,
+        loggedAt: DateTime.now(),
+        mealType: MealType.snack,
+      ),
+    ));

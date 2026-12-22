@@ -15,6 +15,7 @@ import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/calories/data/planned_entry_repository.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/data/off_product_search_repository.dart';
+import 'package:yamt/features/inventory/domain/generic_food.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/presentation/inventory_stock_add_page.dart';
@@ -205,7 +206,9 @@ void main() {
         open: (context) async =>
             searched = await context.push<InventoryMealFoodPick>(
               AppRoutes.homeFoodPick,
-              extra: const FoodPickRouteArgs(),
+              extra: const FoodPickRouteArgs(
+                genericFoodOrder: GenericFoodOrder.eaten,
+              ),
             ),
       ),
     );
@@ -238,7 +241,9 @@ void main() {
           ),
           open: (context) => context.push<void>(
             AppRoutes.homeFoodPick,
-            extra: const FoodPickRouteArgs(),
+            extra: const FoodPickRouteArgs(
+              genericFoodOrder: GenericFoodOrder.eaten,
+            ),
           ),
         ),
       );
@@ -267,7 +272,9 @@ void main() {
         ),
         open: (context) => context.push<void>(
           AppRoutes.homeFoodPick,
-          extra: const FoodPickRouteArgs(),
+          extra: const FoodPickRouteArgs(
+            genericFoodOrder: GenericFoodOrder.eaten,
+          ),
         ),
         overrides: [
           firebaseAuthProvider.overrideWithValue(auth),
@@ -315,7 +322,9 @@ void main() {
         ),
         open: (context) => context.push<void>(
           AppRoutes.homeFoodPick,
-          extra: const FoodPickRouteArgs(),
+          extra: const FoodPickRouteArgs(
+            genericFoodOrder: GenericFoodOrder.eaten,
+          ),
         ),
         overrides: [
           firebaseAuthProvider.overrideWithValue(auth),

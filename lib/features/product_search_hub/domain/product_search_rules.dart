@@ -71,8 +71,9 @@ String productSearchOwnPackName({
 }
 
 /// The name of a brand hit's row (K17): only the brand when the name is the
-/// typed word, else the name followed by the brand. Null for a hit without
-/// brand whose name is the typed word, which reads "Ohne Marke".
+/// typed word, else the name followed by the brand, unless the name holds the
+/// brand already (S50). Null for a hit without brand whose name is the typed
+/// word, which reads "Ohne Marke".
 String? productSearchBrandHitName({
   required String name,
   required String? brand,
@@ -82,8 +83,19 @@ String? productSearchBrandHitName({
   if (isProductSearchTypedWord(name, query)) {
     return trimmed.isEmpty ? null : trimmed;
   }
-  return trimmed.isEmpty ? name : '$name $trimmed';
+  return trimmed.isEmpty || _holdsWords(name, trimmed)
+      ? name
+      : '$name $trimmed';
 }
+
+/// Whether [name] holds [words] as whole words, apart from case: "Ja" is not
+/// in "Jasminreis".
+bool _holdsWords(String name, String words) => RegExp(
+  '(?<![$_wordCharacters])${RegExp.escape(words)}(?![$_wordCharacters])',
+  caseSensitive: false,
+).hasMatch(name);
+
+const _wordCharacters = '0-9a-zA-ZÀ-ÖØ-öø-ÿ';
 
 /// The size in [raw] (K18), or null when it names no weight or volume, such
 /// as "1pcs".

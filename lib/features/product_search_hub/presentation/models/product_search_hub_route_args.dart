@@ -51,6 +51,7 @@ class ProductSearchHubRouteArgs {
     this.ingredientNeed,
     this.takesFromStock = false,
     this.heldItemIds = const {},
+    this.mealFoodOrder = GenericFoodOrder.eaten,
   });
 
   /// Inventory add route args.
@@ -191,6 +192,10 @@ class ProductSearchHubRouteArgs {
   /// nor takes a scanned pack of them; such a product goes in as a new pack.
   final Set<String> heldItemIds;
 
+  /// The order of the plain foods for a meal food without a recipe line; the
+  /// caller of the food pick decides it (GF12).
+  final GenericFoodOrder mealFoodOrder;
+
   /// Whether the hub finds a food for the recipe line [ingredient]: it asks
   /// which food it is, scanning first, and returns a [RecipeFoodPick].
   bool get isRecipe =>
@@ -237,10 +242,10 @@ class ProductSearchHubRouteArgs {
       mode == ProductSearchHubMode.inventory;
 
   /// The order of the plain foods the search asks for (K14, #967): as eaten
-  /// for the diary and for a meal, as bought everywhere else.
+  /// for the diary, [mealFoodOrder] for a meal, as bought everywhere else.
   GenericFoodOrder get genericFoodOrder => switch (mode) {
     ProductSearchHubMode.diary => GenericFoodOrder.eaten,
-    ProductSearchHubMode.mealFood when !isRecipe => GenericFoodOrder.eaten,
+    ProductSearchHubMode.mealFood when !isRecipe => mealFoodOrder,
     ProductSearchHubMode.mealFood ||
     ProductSearchHubMode.inventory ||
     ProductSearchHubMode.selection => GenericFoodOrder.raw,
