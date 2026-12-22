@@ -90,7 +90,7 @@ class RecipeFoodGuessController extends _$RecipeFoodGuessController {
   // none or the server does not answer, so that the AI is asked.
   Future<GenericFood?> _lookUp(List<String> names) async {
     try {
-      return await ref.read(genericFoodRepositoryProvider).lookup(names);
+      return await ref.read(genericFoodRepositoryProvider).loadFood(names);
     } on Object catch (error) {
       // Only the type: the error can quote a name (GF14).
       log(

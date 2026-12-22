@@ -85,9 +85,7 @@ String recipePieceDescription(TemplateIngredientRequirement line) =>
 /// one ("Egal, irgendeins"): exactly what the line needs, [need] in [unit],
 /// with the typical values of [estimate]. Pieces weigh [pieceWeight], else
 /// the estimated portion.
-///
-/// Returns the item and its stock in stored units.
-({InventoryItem item, int amount}) recipeGuessItem({
+InventoryItem recipeGuessItem({
   required InventoryItem baseItem,
   required FoodEstimate estimate,
   required String description,
@@ -106,36 +104,29 @@ String recipePieceDescription(TemplateIngredientRequirement line) =>
   );
   switch (unit) {
     case InventoryAmountUnit.gram:
-      return (item: item, amount: need);
+      return item;
     case InventoryAmountUnit.milliliter:
       // The estimate counts per 100 g; for a liquid that is near per 100 ml.
-      return (
-        item: item.withResolvedAmount(
-          weight: '$need ${unit.code}',
-          parsedAmount: InventoryAmountParseResult(amount: need, unit: unit),
-          quantity: item.quantity,
-        ),
-        amount: need,
+      return item.withResolvedAmount(
+        weight: '$need ${unit.code}',
+        parsedAmount: InventoryAmountParseResult(amount: need, unit: unit),
+        quantity: item.quantity,
       );
     case InventoryAmountUnit.piece:
-      final amount = need * inventoryPieceAmountScale;
-      return (
-        item: item
-            .withResolvedAmount(
-              weight: '$need ${unit.code}',
-              parsedAmount: InventoryAmountParseResult(
-                amount: amount,
-                unit: unit,
-                scale: inventoryPieceAmountScale,
-              ),
-              quantity: item.quantity,
-            )
-            .copyWith(
-              servingQuantity: piece.toDouble(),
-              servingQuantityUnit: InventoryAmountUnit.gram.code,
+      return item
+          .withResolvedAmount(
+            weight: '$need ${unit.code}',
+            parsedAmount: InventoryAmountParseResult(
+              amount: need * inventoryPieceAmountScale,
+              unit: unit,
+              scale: inventoryPieceAmountScale,
             ),
-        amount: amount,
-      );
+            quantity: item.quantity,
+          )
+          .copyWith(
+            servingQuantity: piece.toDouble(),
+            servingQuantityUnit: InventoryAmountUnit.gram.code,
+          );
   }
 }
 

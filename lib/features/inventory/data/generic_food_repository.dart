@@ -18,7 +18,7 @@ abstract interface class GenericFoodRepository {
   ///
   /// Throws when the server gives no readable answer. The names stay out of
   /// the address; log a failure by its type only, because it can quote them.
-  Future<GenericFood?> lookup(List<String> names);
+  Future<GenericFood?> loadFood(List<String> names);
 }
 
 /// Provides the plain-food lookup.
@@ -53,7 +53,7 @@ class HttpGenericFoodRepository implements GenericFoodRepository {
   static Locale _platformLocale() => PlatformDispatcher.instance.locale;
 
   @override
-  Future<GenericFood?> lookup(List<String> names) async {
+  Future<GenericFood?> loadFood(List<String> names) async {
     // The server refuses the whole request for one name it cannot take.
     final asked = [
       for (final name in names)
@@ -95,6 +95,6 @@ class _UnavailableGenericFoodRepository implements GenericFoodRepository {
   const new();
 
   @override
-  Future<GenericFood?> lookup(List<String> names) =>
+  Future<GenericFood?> loadFood(List<String> names) =>
       throw StateError('No search server is configured.');
 }
