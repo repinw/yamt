@@ -27,6 +27,7 @@ import 'package:yamt/features/diary/presentation/widgets/diary_quick_entry_label
 import '../../../helpers/app_font_test_utils.dart';
 import 'acceptance_harness.dart';
 import 'entry_macro_line_harness.dart' show germanLinesIn;
+import 'plan_accept_fake.dart';
 import 'tile_edit_harness.dart';
 
 /// Loads the app's real font (Geist) under its own name and under the one the
@@ -128,6 +129,9 @@ Future<DiaryAcceptanceHarness> mealDay({
     await harness.log.saveEntry(entry);
   }
   harness.plans.plans.addAll(planned);
+  // A tap on the check button of a plan eats it (our flows tap it); master's
+  // flows that need the real accept service do not use this day.
+  harness.extraOverrides.addAll(planAcceptOverrides(harness.plans));
   final mode = storedMode ?? view?.id;
   if (mode != null) {
     await saveLayout(harness, tiles: [place(DiaryTileIds.entries, mode: mode)]);

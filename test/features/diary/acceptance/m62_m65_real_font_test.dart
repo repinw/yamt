@@ -12,7 +12,8 @@ import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meals_section_keys.dart';
 
 import 'acceptance_harness.dart';
-import 'entry_macro_line_harness.dart' show germanLinesIn;
+import 'entry_macro_line_harness.dart'
+    show germanLinesIn, paintedMacroLetterHeight;
 import 'meal_views_harness.dart';
 import 'tile_edit_harness.dart';
 
@@ -280,24 +281,6 @@ void main() {
   });
 
   group('L3 in the real font', () {
-    /// The height of the letter E of the macro line of [row] as painted,
-    /// with every scale between the paragraph and the screen counted.
-    double paintedLetterHeight(WidgetTester tester, Finder row) {
-      final line = germanLinesIn(tester, row).first;
-      final letter = line.firstLetter;
-      for (final element
-          in find
-              .descendant(of: row, matching: find.byType(RichText))
-              .evaluate()) {
-        final paragraph = element.renderObject;
-        if (paragraph is! RenderParagraph) continue;
-        if (paragraph.text.toPlainText() != letter.wholeText) continue;
-        final scale = paragraph.getTransformTo(null).entry(1, 1);
-        return letter.rect.height * scale;
-      }
-      fail('the paragraph of the macro line was not found');
-    }
-
     testWidgets('L3: at 200 % the macro line of an eaten and of a planned '
         'row is not smaller than at 100 %', (tester) async {
       final heights = <double, List<double>>{};
@@ -336,11 +319,11 @@ void main() {
         await _phoneWidth(tester, 360);
         FlutterError.onError = previous;
         heights[scale] = [
-          paintedLetterHeight(
+          paintedMacroLetterHeight(
             tester,
             find.byKey(DiaryMealsSectionKeys.entryTile('e1')),
           ),
-          paintedLetterHeight(
+          paintedMacroLetterHeight(
             tester,
             find.byKey(DiaryMealsSectionKeys.plannedEntryTile('p1')),
           ),

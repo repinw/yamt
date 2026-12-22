@@ -65,9 +65,9 @@ void main() {
     });
 
     test('a planned part wide enough carries its "+N"', () {
-      final layout = _layout(eaten: 100, planned: 300, target: 800);
+      final layout = _layout(eaten: 100, planned: 500, target: 800);
 
-      expect(layout.plannedWidth, 112.5);
+      expect(layout.plannedWidth, 187.5);
       expect(layout.showsPlannedLabel, isTrue);
     });
 
@@ -78,11 +78,13 @@ void main() {
       expect(layout.showsPlannedLabel, isFalse);
     });
 
-    test('eaten plus planned above the target stretch the bar', () {
+    test('eaten plus planned above the target stretch the bar: the plan '
+        'part ends at the target, the rest is orange (M10)', () {
       final layout = _layout(eaten: 400, planned: 600, target: 800);
 
       expect(layout.eatenWidth, 120);
-      expect(layout.plannedWidth, 180);
+      expect(layout.plannedWidth, 120);
+      expect(layout.overWidth, 60);
       expect(layout.tailWidth, 0);
     });
 
@@ -162,7 +164,7 @@ void main() {
       expect(layout.overStart + layout.overWidth, closeTo(300, 1e-9));
     });
 
-    test('the number never stands over a gap: it keeps to one part', () {
+    test('the number stands in the eaten part when it fits there (M11)', () {
       final layout = _layout(
         eaten: 300,
         planned: 200,
@@ -171,11 +173,29 @@ void main() {
         numberWidth: 60,
       );
 
-      expect(layout.numberSlot, DiaryMealBarSlot.tail);
-      expect(layout.numberLeft, greaterThanOrEqualTo(layout.tailStart));
+      expect(layout.numberSlot, DiaryMealBarSlot.eaten);
+      expect(layout.numberLeft, greaterThanOrEqualTo(0));
       expect(
         layout.numberLeft + 60,
-        lessThanOrEqualTo(layout.tailStart + layout.tailWidth + 1e-9),
+        lessThanOrEqualTo(layout.eatenWidth + 1e-9),
+      );
+    });
+
+    test('the number never stands over a gap: when the eaten part is too '
+        'narrow it keeps wholly to the planned part (M11)', () {
+      final layout = _layout(
+        eaten: 20,
+        planned: 300,
+        target: 800,
+        gap: 4,
+        numberWidth: 60,
+      );
+
+      expect(layout.numberSlot, DiaryMealBarSlot.planned);
+      expect(layout.numberLeft, greaterThanOrEqualTo(layout.plannedStart));
+      expect(
+        layout.numberLeft + 60,
+        lessThanOrEqualTo(layout.plannedStart + layout.plannedWidth + 1e-9),
       );
     });
 
@@ -272,6 +292,38 @@ void main() {
         ].reduce((a, b) => a > b ? a : b);
         expect(end, lessThanOrEqualTo(330 + 1e-9), reason: '$eaten/$planned');
       }
+    });
+
+    test('"+N" and the number in the same part keep the side padding (10 dp) '
+        'between them, else "+N" is left out (M10)', () {
+      var shown = 0;
+      var sameWidth = 0;
+      for (var width = 100; width <= 500; width += 1) {
+        final layout = _layout(
+          width: width.toDouble(),
+          eaten: 15,
+          planned: 300,
+          target: 730,
+          numberWidth: 60,
+          labelWidth: 30,
+        );
+        if (layout.numberSlot != DiaryMealBarSlot.planned) continue;
+        sameWidth += 1;
+        if (!layout.showsPlannedLabel) continue;
+        shown += 1;
+        final labelLeft = layout.plannedStart + layout.plannedWidth - 10 - 30;
+        expect(
+          labelLeft - (layout.numberLeft + 60),
+          greaterThanOrEqualTo(10 - 1e-9),
+          reason: 'at width $width the "+N" is too close to the number',
+        );
+      }
+      expect(
+        sameWidth,
+        greaterThan(0),
+        reason: 'setup: the number in the plan part',
+      );
+      expect(shown, greaterThan(0), reason: 'setup: "+N" shows at wide bars');
     });
   });
 }

@@ -548,6 +548,47 @@ void main() {
     });
   });
 
+  group('M56 with reduced motion', () {
+    testWidgets('M56: with "Bewegung reduzieren" opening and closing a meal '
+        'time throws nothing and shows the rows at once', (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const _ReducedMotion();
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      final harness = await mealDay(
+        eaten: [food('e1', 'Nudeln', MealType.lunch, kcal: 300)],
+        planned: [food('p1', 'Skyr', MealType.lunch, kcal: 90)],
+        view: FoodListView.bars,
+      );
+      await harness.pumpDiary(tester);
+      await tester.ensureVisible(find.byKey(MealBarKeys.imageRow('lunch')));
+      await settle(tester);
+
+      await tester.tap(find.byKey(MealBarKeys.imageRow('lunch')));
+      await tester.pump();
+
+      expect(tester.takeException(), isNull, reason: 'opening throws');
+      expect(
+        find.byKey(MealBarKeys.openedEaten('lunch')),
+        findsOneWidget,
+        reason: 'the rows show in the first frame',
+      );
+      expect(find.byKey(MealBarKeys.imageRow('lunch')), findsNothing);
+
+      await tester.tap(find.byKey(MealBarKeys.openedEaten('lunch')));
+      await tester.pump();
+
+      expect(tester.takeException(), isNull, reason: 'closing throws');
+      expect(
+        find.byKey(MealBarKeys.imageRow('lunch')),
+        findsOneWidget,
+        reason: 'the image row shows in the first frame',
+      );
+      expect(find.byKey(MealBarKeys.openedEaten('lunch')), findsNothing);
+    });
+  });
+
   group('M57', () {
     final planned = [
       food('p1', 'Speisequark Magerstufe', MealType.lunch, kcal: 90),
@@ -670,4 +711,11 @@ void main() {
       expect(find.byKey(DiaryMealsSectionKeys.planFrame('p1')), findsOneWidget);
     });
   });
+}
+
+class _ReducedMotion extends FakeAccessibilityFeatures {
+  const new();
+
+  @override
+  bool get disableAnimations => true;
 }

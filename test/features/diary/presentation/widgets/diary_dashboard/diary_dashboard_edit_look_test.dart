@@ -143,10 +143,14 @@ void main() {
       _expectOutlineOnBox(tester, DiaryTileIds.weight);
     });
 
-    testWidgets('Essensliste has its outline outside its box', (tester) async {
+    testWidgets('Essensliste in "Liste" has its outline outside its box (in '
+        '"Balken" it follows the card, M25 and M4)', (tester) async {
       await _pumpEditMode(
         tester,
-        tiles: [place(DiaryTileIds.entries), place(DiaryTileIds.weight)],
+        tiles: [
+          place(DiaryTileIds.entries, mode: DiaryTileModes.list),
+          place(DiaryTileIds.weight),
+        ],
         hold: DiaryTileIds.weight,
       );
 

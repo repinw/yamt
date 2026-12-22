@@ -249,9 +249,14 @@ void main() {
   });
 
   group('M4', () {
-    testWidgets('M4: the tile above the views stands on an opaque '
-        'background that covers the whole tile', (tester) async {
-      final harness = await mealDay(eaten: _eatenLunch);
+    testWidgets('M4: the tile above the views (view "Liste", which has no '
+        'card) stands on an opaque background that covers the whole tile', (
+      tester,
+    ) async {
+      final harness = await mealDay(
+        eaten: _eatenLunch,
+        storedMode: FoodListView.list.id,
+      );
       await harness.pumpDiary(tester);
       await openViewChoice(tester);
 
