@@ -1193,35 +1193,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Wir löschen den Artikel aus dem Vorrat.';
 
   @override
-  String get inventoryItemRemoveDialogTitle => 'Artikel aussortieren';
-
-  @override
-  String inventoryItemRemoveDialogMessage(String name) {
-    return 'Warum möchtest du $name aussortieren?';
-  }
-
-  @override
-  String get inventoryItemRemoveDiscardAction => 'Weggeworfen';
-
-  @override
-  String get inventoryItemRemoveDiscardSubtitle => 'Abgelaufen oder verdorben';
-
-  @override
-  String get inventoryItemRemoveConsumeElsewhereAction =>
-      'Anderweitig verbraucht';
-
-  @override
-  String get inventoryItemRemoveConsumeElsewhereSubtitle =>
-      'Gespendet, verschenkt oder geteilt';
-
-  @override
-  String get inventoryItemRemoveDeleteAction => 'Komplett löschen';
-
-  @override
-  String get inventoryItemRemoveDeleteSubtitle =>
-      'Fehleingabe, nicht in Statistiken werten';
-
-  @override
   String get inventoryItemThrowAwayAction => 'Wegwerfen';
 
   @override
@@ -1632,21 +1603,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get preparedMealPiecesLabel => 'Stück';
-
-  @override
-  String get inventoryDiscardReasonTitle => 'Warum wirfst du das weg?';
-
-  @override
-  String get inventoryDiscardReasonExpired => 'Abgelaufen';
-
-  @override
-  String get inventoryDiscardReasonSpoiled => 'Verdorben';
-
-  @override
-  String get inventoryDiscardReasonCookedTooMuch => 'Zu viel gekocht';
-
-  @override
-  String get inventoryDiscardReasonOther => 'Sonstiges';
 
   @override
   String get preparedMealSaveTemplateAction => 'Als Rezept speichern';

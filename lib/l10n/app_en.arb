@@ -873,21 +873,6 @@
   "@inventoryItemRemoveConsequence": {
     "description": "Body of the question before an inventory item is removed without a reason."
   },
-  "inventoryItemRemoveDialogTitle": "Remove item",
-  "inventoryItemRemoveDialogMessage": "Why do you want to remove {name}?",
-  "@inventoryItemRemoveDialogMessage": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "inventoryItemRemoveDiscardAction": "Thrown away",
-  "inventoryItemRemoveDiscardSubtitle": "Expired or spoiled",
-  "inventoryItemRemoveConsumeElsewhereAction": "Consumed elsewhere",
-  "inventoryItemRemoveConsumeElsewhereSubtitle": "Donated, shared or gifted",
-  "inventoryItemRemoveDeleteAction": "Delete completely",
-  "inventoryItemRemoveDeleteSubtitle": "Input mistake, do not count in statistics",
   "inventoryItemThrowAwayAction": "Throw away",
   "inventoryItemUpdatedMessage": "Inventory item updated.",
   "inventoryItemEditRequiresFullItem": "You can edit the item only while it is still fully available.",
@@ -1111,11 +1096,6 @@
   "@preparedMealPiecesLabel": {
     "description": "Field label of the count of pieces in the prepared meal portions dialog."
   },
-  "inventoryDiscardReasonTitle": "Why are you throwing this away?",
-  "inventoryDiscardReasonExpired": "Expired",
-  "inventoryDiscardReasonSpoiled": "Spoiled",
-  "inventoryDiscardReasonCookedTooMuch": "Cooked too much",
-  "inventoryDiscardReasonOther": "Other",
   "preparedMealSaveTemplateAction": "Save as template",
   "preparedMealTemplateNameSave": "Save",
   "preparedMealTemplateNoFoods": "No food in your stock has an amount left and full nutrition values.",

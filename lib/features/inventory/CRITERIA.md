@@ -165,7 +165,8 @@ Sources used below:
   text is readable on its tile.
 - **Session 2026-12-10** = "Session decision 2026-12-10 (user rule: small
   things decided by the session)", relayed by the orchestrator: the form of
-  the selection indicator and the contrast bar of K14.
+  the selection indicator and the contrast bar of K14 (K14 retired
+  2026-12-22).
 
 The selection header is reached two ways; K11–K13 hold for both:
 
@@ -228,22 +229,11 @@ the whole picture.
 Phone only: whether the indicator is easy to see on light and dark pictures.
 
 ### K14 – The tiles on "Aussortieren" and "Weggeworfen" are readable
-Source: Atlas 2026-12-09, finding 3; Brief 2026-12-10; Session 2026-12-10
-(contrast bar 3:1, the bar the theme uses for accent text).
-Given: I take a Vorrat item or a meal out through "Aussortieren" or
-"Weggeworfen".
-Then: wherever the tile "Anderweitig verbraucht" or "Zu viel gekocht" shows
-there, its title text has a contrast of at least 3:1 against the tile, the
-tile's colour taken as composited on the sheet behind it. The colours come
-from the existing theme.
-| Theme | Accent colour           | Contrast of the title text |
-| ----- | ----------------------- | -------------------------- |
-| light | each the app offers     | at least 3:1               |
-| dark  | each the app offers     | at least 3:1               |
-Must not: lime text on a light lime tile (the reported defect).
-Note 2026-12-21 (#1041): the app no longer opens the sheets "Aussortieren"
-and "Weggeworfen" (K70, K75); they stay in the code as a draft for later.
-K14 holds for these draft sheets only.
+Retired 2026-12-22: the reason sheets "Aussortieren" and "Weggeworfen" are
+deleted (user decision 2026-12-22, review of #1041); since 2026-12-21 the
+app no longer opened them (K70, K75). Git keeps them. Before, the tile
+titles "Anderweitig verbraucht" and "Zu viel gekocht" had to reach a
+contrast of at least 3:1 against their tile (Atlas 2026-12-09, finding 3).
 
 Not covered (orchestrator 2026-12-10): the filter chips half under the search
 row (Atlas finding 1, second half) are a scroll artifact of the atlas run, not
@@ -1208,6 +1198,9 @@ Sources:
 - **Issue #1041** (user decision, phone test 2026-12-10): for now the app
   asks no reason when something leaves the Vorrat; the reason sheets stay as
   a draft for later, when waste and money are evaluated again.
+  Changed 2026-12-22 (user decision 2026-12-22, review of #1041): the reason
+  sheets "Aussortieren" and "Weggeworfen" are deleted, not kept as a draft;
+  git keeps them (K14 retired).
 - **User 2026-12-21** („menge weiter wählen, ohne grund. optional ganz“,
   answering whether the trash always removes everything): the amount stays
   selectable, without a reason; taking out everything is one of the
@@ -1224,7 +1217,8 @@ Sources:
   the snackbars; the history line; an item sorted out completely is no
   longer suggested as "Aufgebraucht" (K72); no new waste records (collection
   `inventory_discard_events`), old ones kept, no rules change; the reason
-  sheets stay in the code, unreachable (note at K14). Titles and sentences
+  sheets are deleted (user decision 2026-12-22, replacing "kept in the
+  code, unreachable"; K14 retired). Titles and sentences
   of the questions follow E30 and the app voice „wir“.
 - **Texts 2026-12-22**: phone test of #1041 on 2026-12-22 (session
   findings) and user 2026-12-22 „Texte verbessern“; the exact wording is a
