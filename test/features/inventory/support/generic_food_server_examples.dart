@@ -281,6 +281,106 @@ const serverOlivenoel = <String, Object?>{
   ],
 };
 
+/// Saure Sahne, 10 % Fett: 119 kcal, a tablespoon of 18 g (not counted).
+const serverSaureSahne = <String, Object?>{
+  'id': 'saure_sahne',
+  'name': 'Saure Sahne',
+  'note': '10 % Fett',
+  'icon': 'sahne',
+  'basis': 'g',
+  'nutrition': {
+    'energy_kcal': 119.0,
+    'fat': 10.0,
+    'saturated_fat': 5.3,
+    'carbohydrates': 4.1,
+    'sugars': 4.1,
+    'proteins': 3.1,
+    'salt': 0.1,
+  },
+  'portions': [
+    {'id': 'tbsp', 'name': '1 EL', 'amount': 18.0, 'counted': false},
+  ],
+};
+
+/// Sahne: 308 kcal, the wrong neighbour of "saure Sahne".
+const serverSahne = <String, Object?>{
+  'id': 'sahne',
+  'name': 'Sahne',
+  'note': '30 % Fett',
+  'icon': 'sahne',
+  'basis': 'g',
+  'nutrition': {
+    'energy_kcal': 308.0,
+    'fat': 31.7,
+    'saturated_fat': 16.88,
+    'carbohydrates': 3.27,
+    'sugars': 3.27,
+    'proteins': 2.31,
+    'salt': 0.09,
+  },
+  'portions': [
+    {'id': 'tbsp', 'name': '1 EL', 'amount': 11.0, 'counted': false},
+  ],
+};
+
+/// Rote Linsen, getrocknet: 334 kcal, two cups, none counted.
+const serverLinsenRot = <String, Object?>{
+  'id': 'linsen_rot',
+  'name': 'Rote Linsen',
+  'note': 'getrocknet',
+  'icon': 'linsen',
+  'basis': 'g',
+  'nutrition': {
+    'energy_kcal': 334.0,
+    'fat': 2.17,
+    'saturated_fat': 0.38,
+    'carbohydrates': 48.8,
+    'sugars': 1.2,
+    'proteins': 25.6,
+    'salt': 0.02,
+  },
+  'portions': [
+    {
+      'id': 'half_cup',
+      'name': '1/2 Tasse (100 ml)',
+      'amount': 85.0,
+      'counted': false,
+    },
+    {
+      'id': 'cup',
+      'name': '1 Tasse (200 ml)',
+      'amount': 170.0,
+      'counted': false,
+    },
+  ],
+};
+
+/// Linsen, getrocknet: 323 kcal, the wrong neighbour of "rote Linsen".
+const serverLinsenBraun = <String, Object?>{
+  'id': 'linsen',
+  'name': 'Linsen',
+  'note': 'getrocknet',
+  'icon': 'linsen',
+  'basis': 'g',
+  'nutrition': {
+    'energy_kcal': 323.0,
+    'fat': 1.7,
+    'saturated_fat': 0.24,
+    'carbohydrates': 44.8,
+    'sugars': 1.3,
+    'proteins': 23.36,
+    'salt': 0.02,
+  },
+  'portions': [
+    {
+      'id': 'cup',
+      'name': '1 Tasse (200 ml)',
+      'amount': 105.0,
+      'counted': false,
+    },
+  ],
+};
+
 /// A brand product as the search answers it.
 const serverVollmilch = <String, Object?>{
   'code': '4000000000017',

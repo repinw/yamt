@@ -6465,9 +6465,9 @@
       }
     }
   },
-  "recipeFoodGuessWorking": "Estimating the values …",
+  "recipeFoodGuessWorking": "Looking up typical values …",
   "@recipeFoodGuessWorking": {
-    "description": "Shown under the button that lets the app estimate a food for a recipe line, while the estimate runs."
+    "description": "Shown under the button that lets the app pick typical values for a recipe line, while the lookup runs. The values come from a list of plain foods or, for foods not in it, from the AI."
   },
   "recipeLineNutritionTitle": "Nutrition per ingredient",
   "@recipeLineNutritionTitle": {
@@ -8301,9 +8301,9 @@
   "@recipeFoodGuess": {
     "description": "Button at the foot of the 'Was für Mehl hast du?' food pick for a recipe line in the cook flow; the app estimates the food by its name and takes exactly the amount the line needs."
   },
-  "recipeFoodGuessLine": "We'll estimate the values for you.",
+  "recipeFoodGuessLine": "We'll use typical values for you.",
   "@recipeFoodGuessLine": {
-    "description": "Small line under the recipeFoodGuess button on the food pick for a recipe line; tells the user the app estimates the values."
+    "description": "Small line under the recipeFoodGuess button on the food pick for a recipe line; tells the user the app uses typical values. The values come from a list of plain foods or, for foods not in it, from the AI."
   },
   "recipeFoodStockSheetTitle": "What do you take from stock?",
   "@recipeFoodStockSheetTitle": {

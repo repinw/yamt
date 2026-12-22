@@ -13303,10 +13303,10 @@ abstract class AppLocalizations {
   /// **'planned for {name}'**
   String kochmodusPickerHeldFor(String name);
 
-  /// Shown under the button that lets the app estimate a food for a recipe line, while the estimate runs.
+  /// Shown under the button that lets the app pick typical values for a recipe line, while the lookup runs. The values come from a list of plain foods or, for foods not in it, from the AI.
   ///
   /// In en, this message translates to:
-  /// **'Estimating the values …'**
+  /// **'Looking up typical values …'**
   String get recipeFoodGuessWorking;
 
   /// Title of the folded row under the ingredients of a recipe that opens a table with kcal, protein, carbohydrates and fat of each ingredient.
@@ -15229,10 +15229,10 @@ abstract class AppLocalizations {
   /// **'Any will do'**
   String get recipeFoodGuess;
 
-  /// Small line under the recipeFoodGuess button on the food pick for a recipe line; tells the user the app estimates the values.
+  /// Small line under the recipeFoodGuess button on the food pick for a recipe line; tells the user the app uses typical values. The values come from a list of plain foods or, for foods not in it, from the AI.
   ///
   /// In en, this message translates to:
-  /// **'We\'ll estimate the values for you.'**
+  /// **'We\'ll use typical values for you.'**
   String get recipeFoodGuessLine;
 
   /// Title of the sheet that lists the whole stock for a recipe line in the cook flow.

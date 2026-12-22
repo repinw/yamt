@@ -3933,7 +3933,7 @@
       }
     }
   },
-  "recipeFoodGuessWorking": "Wir schätzen die Werte …",
+  "recipeFoodGuessWorking": "Wir suchen typische Werte …",
   "recipeLineNutritionTitle": "Nährwerte je Zutat",
   "aiChefIdeaFailed": "Wir konnten gerade kein Rezept zusammenstellen.",
   "kochmodusEnteredNothing": "Eingetragen. Die Menge fehlt uns noch.",
@@ -5001,9 +5001,9 @@
   "@recipeFoodGuess": {
     "description": "Button at the foot of the 'Was für Mehl hast du?' food pick for a recipe line in the cook flow; the app estimates the food by its name and takes exactly the amount the line needs."
   },
-  "recipeFoodGuessLine": "Wir schätzen die Werte für dich.",
+  "recipeFoodGuessLine": "Wir nehmen typische Werte für dich.",
   "@recipeFoodGuessLine": {
-    "description": "Small line under the recipeFoodGuess button on the food pick for a recipe line; tells the user the app estimates the values."
+    "description": "Small line under the recipeFoodGuess button on the food pick for a recipe line; tells the user the app uses typical values. The values come from a list of plain foods or, for foods not in it, from the AI."
   },
   "recipeFoodStockSheetTitle": "Was nimmst du aus dem Vorrat?",
   "@recipeFoodStockSheetTitle": {

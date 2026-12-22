@@ -10,7 +10,7 @@ const _failed = 'Die Schätzung hat nicht geklappt. Bitte versuche es erneut.';
 void main() {
   group('GF15: the search server has no plain food, the AI estimates', () {
     for (final (label, server) in const [
-      ('answers "not in the list"', ServerWord.notInList()),
+      ('answers "not in the list"', ServerWord.knowsNothing()),
       ('fails or is not reachable', ServerWord.fails()),
     ]) {
       testWidgets('GF15: the server $label, the AI answers: the estimate, as '
@@ -33,7 +33,7 @@ void main() {
         expect(run.grams, closeTo(240, 0.0001));
         // The values are the estimate's, not a list's.
         expect(run.kcal, closeTo(999 * 240 / 100, 0.01));
-        expect(run.foods.names, ['Reis']);
+        expect(run.foods.requests, hasLength(1));
         expect(run.estimates.descriptions, hasLength(1));
       });
     }
@@ -58,7 +58,7 @@ void main() {
       final run = await openRecipePick(
         tester,
         args: recipeLineArgs('1 Pandanblatt'),
-        server: const ServerWord.notInList(),
+        server: const ServerWord.knowsNothing(),
       );
 
       await tapAnything(tester);
@@ -75,7 +75,7 @@ void main() {
     final run = await openRecipePick(
       tester,
       args: recipeLineArgs('3 Zehen Knoblauch'),
-      server: const ServerWord.answers(serverKnoblauch),
+      server: const ServerWord.knows({'Knoblauch': serverKnoblauch}),
     );
 
     await tapAnything(tester);

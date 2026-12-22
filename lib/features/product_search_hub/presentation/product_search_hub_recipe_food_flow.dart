@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
-import 'package:yamt/features/inventory/domain/food_estimate.dart';
+import 'package:yamt/features/inventory/domain/generic_food_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_eat_request.dart';
 import 'package:yamt/features/inventory/domain/inventory_plan_pack.dart';
@@ -84,36 +84,52 @@ pickProductSearchHubRecipeFood({
   return (pick: pick, result: result);
 }
 
-/// The pick of the food [estimate] for the recipe line of [args], which
-/// needs [need] in [unit]: exactly that amount, as the cook's own food that
-/// never goes into the shared catalog.
+/// The pick of the food [guess] for the recipe line of [args], which needs
+/// [need] in [unit]: exactly that amount, as the cook's own food that never
+/// goes into the shared catalog. A plain food keeps the name of the list; an
+/// estimate keeps the [description] it was asked for.
 RecipeFoodPick productSearchHubRecipeGuessPick({
   required AppLocalizations l10n,
   required ProductSearchHubRouteArgs args,
-  required FoodEstimate estimate,
+  required RecipeFoodGuess guess,
   required String description,
   required InventoryAmountUnit unit,
   required int need,
 }) {
-  final guessed = recipeGuessItem(
-    baseItem: buildProductSearchHubDraftItem(l10n: l10n, sourceItem: args.item),
-    estimate: estimate,
-    description: description,
-    unit: unit,
-    need: need,
-    pieceWeight: args.pieceWeight,
+  final baseItem = buildProductSearchHubDraftItem(
+    l10n: l10n,
+    sourceItem: args.item,
   );
-  return RecipeFoodNew((
-    result: InventoryReceiptManualProductResult(
-      item: guessed.item,
+  final result = switch (guess) {
+    RecipePlainFoodGuess(:final food, :final amount) => genericFoodResult(
+      baseItem: baseItem,
+      food: food,
+      name: food.name,
+      amount: amount,
       action: args.initialManualProductAction,
-      // An estimate is the cook's own food, not a product to buy (#655).
-      requiresGlobalPersistence: false,
-      skipMissingBarcodePrompt: true,
-      confirmed: true,
     ),
+    RecipeEstimatedFoodGuess(:final estimate) =>
+      InventoryReceiptManualProductResult(
+        item: recipeGuessItem(
+          baseItem: baseItem,
+          estimate: estimate,
+          description: description,
+          unit: unit,
+          need: need,
+          pieceWeight: args.pieceWeight,
+        ).item,
+        action: args.initialManualProductAction,
+        // An estimate is the cook's own food, not a product to buy (#655).
+        requiresGlobalPersistence: false,
+        skipMissingBarcodePrompt: true,
+        confirmed: true,
+      ),
+  };
+  return RecipeFoodNew((
+    result: result,
+    // A stock count has no day and meal; only the amount counts.
     request: InventoryItemEatRequest(
-      inventoryAmount: guessed.amount,
+      inventoryAmount: result.item.initialAmount,
       loggedAt: DateTime.now(),
       mealType: MealType.snack,
     ),

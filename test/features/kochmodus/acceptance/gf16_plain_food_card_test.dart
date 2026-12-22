@@ -2,11 +2,11 @@
 // irgendeins". The real food pick page runs inside the real cooking page;
 // only the plain-food lookup of the search server and the AI are faked.
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_routes.dart';
+import 'package:yamt/core/provider/network_connectivity.dart';
 import 'package:yamt/features/inventory/data/generic_food_repository.dart';
 import 'package:yamt/features/inventory/domain/food_estimate.dart';
 import 'package:yamt/features/inventory/presentation/models/food_pick_route_args.dart';
@@ -30,6 +30,7 @@ import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_line.dart';
 import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
 
+import '../../../helpers/fake_connectivity.dart';
 import '../../product_search_hub/acceptance/recipe_plain_food_harness.dart';
 import '../../recipes/cook_run_fixtures.dart';
 import '../kochmodus_fixtures.dart';
@@ -64,6 +65,7 @@ Future<void> _egalIrgendeins(
     const KochmodusAssignPage(recipeId: 't1'),
     locale: const Locale('de'),
     overrides: [
+      connectivityProvider.overrideWithValue(FakeConnectivity()),
       genericFoodRepositoryProvider.overrideWithValue(FakeGenericFoods(server)),
       foodEstimateRepositoryProvider.overrideWithValue(FakeEstimates(ai)),
     ],
@@ -128,20 +130,20 @@ void main() {
   );
 
   testWidgets('GF16: "240 g Reis" taken from the list: the food is named '
-      '"Reis" and the card reads "240 g eingetragen. Wir nehmen alles."', (
+      '"Reis" and the card reads "240\u00A0g eingetragen. Wir nehmen alles."', (
     tester,
   ) async {
     await _egalIrgendeins(
       tester,
       harness,
       '240 g Reis',
-      server: const ServerWord.answers(serverReisRoh),
+      server: const ServerWord.knows({'Reis': serverReisRoh}),
     );
 
     expect(find.byKey(KochmodusEnteredCard.cardKey), findsOneWidget);
     expect(inCard(find.text('Reis')), findsOneWidget);
     expect(
-      inCard(find.text('240 g eingetragen. Wir nehmen alles.')),
+      inCard(find.text('240\u00A0g eingetragen. Wir nehmen alles.')),
       findsOneWidget,
     );
     // Must not: "Werte geschätzt" for a plain food.
@@ -149,24 +151,24 @@ void main() {
   });
 
   testWidgets('GF16: with "240 g Reis" as the only line, "Alles bereit" counts '
-      'the line without an estimate mark (842,4 kcal for 4 portions)', (
+      'the line without an estimate mark (842,4 kcal over 4 portions)', (
     tester,
   ) async {
     await _egalIrgendeins(
       tester,
       harness,
       '240 g Reis',
-      server: const ServerWord.answers(serverReisRoh),
+      server: const ServerWord.knows({'Reis': serverReisRoh}),
       onlyLine: true,
     );
 
     expect(find.text('Alles bereit'), findsOneWidget);
-    // 842,4 kcal over the 4 portions of the recipe: 210,6 per portion.
+    // 842,4 kcal over the 4 portions of the recipe: 211 per portion.
     expect(
       find.byWidgetPredicate(
         (widget) =>
             widget is Text &&
-            RegExp(r'^Pro Portion · 21[01] kcal$').hasMatch(widget.data ?? ''),
+            RegExp(r'^Pro Portion · 211 kcal$').hasMatch(widget.data ?? ''),
       ),
       findsOneWidget,
     );
@@ -180,7 +182,7 @@ void main() {
       tester,
       harness,
       '2 Eier',
-      server: const ServerWord.answers(serverEi),
+      server: const ServerWord.knows({'Eier': serverEi}),
     );
 
     expect(find.byKey(KochmodusEnteredCard.cardKey), findsOneWidget);
@@ -195,7 +197,7 @@ void main() {
       tester,
       harness,
       '3 Zehen Knoblauch',
-      server: const ServerWord.answers(serverKnoblauch),
+      server: const ServerWord.knows({'Knoblauch': serverKnoblauch}),
       ai: aiEstimate('Knoblauch', portionGrams: 4),
     );
 
@@ -209,7 +211,7 @@ void main() {
       tester,
       harness,
       '1 Pandanblatt',
-      server: const ServerWord.notInList(),
+      server: const ServerWord.knowsNothing(),
       ai: aiEstimate('Pandanblatt', portionGrams: 20),
     );
 

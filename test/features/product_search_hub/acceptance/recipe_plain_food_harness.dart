@@ -3,8 +3,6 @@
 // of the search server and the AI estimate. The real search page, its button
 // and its controller run.
 
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -19,7 +17,6 @@ import 'package:yamt/features/inventory/domain/cook_line_food.dart';
 import 'package:yamt/features/inventory/domain/food_estimate.dart';
 import 'package:yamt/features/inventory/domain/generic_food.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
-import 'package:yamt/features/inventory/domain/inventory_amount_parser.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/presentation/models/recipe_food_pick.dart';
 import 'package:yamt/features/kochmodus/application/cook_line_parse.dart';
@@ -43,48 +40,50 @@ import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../../helpers/fake_inventory_item_repository.dart';
 import '../../../helpers/fake_voice_search_service.dart';
-import '../../inventory/support/generic_food_server_examples.dart';
 
 export '../../inventory/support/generic_food_server_examples.dart';
 
-/// What the search server does when the app asks for the plain food of a
-/// name.
+/// What the search server does when the app asks for plain foods by names.
 class ServerWord {
-  /// Answers with [food], as the server sends it.
-  const new answers(Map<String, Object?> this.food) : fails = false;
+  /// Knows exactly the names of [foods] (name to food as the server sends
+  /// it) and answers null for every other name, like the real list.
+  const new knows(this.foods) : fails = false;
 
-  /// Answers "not in the list" (null).
-  const new notInList() : food = null, fails = false;
+  /// Knows none of the names.
+  const new knowsNothing() : foods = const {}, fails = false;
 
   /// Does not answer, or answers with something unreadable.
-  const new fails() : food = null, fails = true;
+  const new fails() : foods = const {}, fails = true;
 
-  /// The food it answers with.
-  final Map<String, Object?>? food;
+  /// The foods it knows by name.
+  final Map<String, Map<String, Object?>> foods;
 
   /// Whether it does not answer.
   final bool fails;
 }
 
-/// The plain-food lookup of the search server; records every name asked.
+/// The plain-food lookup of the search server; records every request.
 class FakeGenericFoods implements GenericFoodRepository {
-  /// Answers every name with [word].
+  /// Answers by [word].
   new(this.word);
 
   /// What the server does.
   final ServerWord word;
 
-  /// Every name the app asked for, in order.
-  final names = <String>[];
+  /// The names of every request, in order of the requests and of the names.
+  final requests = <List<String>>[];
 
   @override
-  Future<GenericFood?> lookup(String name) async {
-    names.add(name);
+  Future<GenericFood?> lookup(List<String> names) async {
+    requests.add([...names]);
     // A real answer takes a turn.
     await Future<void>.delayed(Duration.zero);
     if (word.fails) throw StateError('the search server does not answer');
-    final food = word.food;
-    return food == null ? null : GenericFood.fromJson(food);
+    for (final name in names) {
+      final food = word.foods[name];
+      if (food != null) return GenericFood.fromJson(food);
+    }
+    return null;
   }
 
   @override

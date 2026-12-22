@@ -17,11 +17,11 @@ import 'package:yamt/features/product_search_hub/presentation/'
     'product_search_hub_recipe_food_flow.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// "Egal, irgendeins" at the foot of the food pick: the app estimates the
-/// line's food by its name and takes exactly what the line needs. While it
-/// estimates, a spinner turns in the button and the line under it says so;
-/// the view takes no other tap meanwhile. Shown only when the line names its
-/// food and amount, and hidden while the keyboard is open.
+/// "Egal, irgendeins" at the foot of the food pick: the app takes the plain
+/// food of the line's food name, else an AI estimate of it, and exactly what
+/// the line needs. While it works, a spinner turns in the button and the line
+/// under it says so; the view takes no other tap meanwhile. Shown only when
+/// the line names its food and amount, and hidden while the keyboard is open.
 class RecipeGuessButton extends ConsumerWidget {
   /// Creates the button.
   const new({required this.args, required this.onGuessed, super.key});
@@ -35,7 +35,7 @@ class RecipeGuessButton extends ConsumerWidget {
   /// Route args with the recipe line.
   final ProductSearchHubRouteArgs args;
 
-  /// Called with the estimated food.
+  /// Called with the found food.
   final ValueChanged<RecipeFoodPick> onGuessed;
 
   @override
@@ -58,15 +58,22 @@ class RecipeGuessButton extends ConsumerWidget {
 
     Future<void> guess() async {
       final description = recipeGuessDescription(food, args.ingredient);
-      final estimate = await ref
+      final found = await ref
           .read(recipeFoodGuessControllerProvider.notifier)
-          .guess(description);
-      if (estimate == null || !context.mounted) return;
+          .guess(
+            food: food,
+            description: description,
+            ingredient: args.ingredient ?? '',
+            unit: unit,
+            need: need,
+            pieceWeight: args.pieceWeight,
+          );
+      if (found == null || !context.mounted) return;
       onGuessed(
         productSearchHubRecipeGuessPick(
           l10n: l10n,
           args: args,
-          estimate: estimate,
+          guess: found,
           description: description,
           unit: unit,
           need: need,

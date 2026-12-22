@@ -78,6 +78,18 @@ String cookLineAskedFood(String text) {
 String cookLineFoodPhrase(String text) =>
     _withoutMeasure(_foodPart(text)).join(' ');
 
+/// The names the line [text] may mean, the fullest first and each once: all
+/// it says beyond amount and measure, comma and brackets included ("Reis,
+/// gekocht", "Reis (gekocht)"), its [cookLineFoodPhrase] ("saure Sahne") and
+/// last [noun], the food the line asks for. For the plain-food list, which
+/// takes the first name it knows (#967).
+List<String> cookLineFoodReadings(String text, {required String noun}) {
+  final whole = _withoutMeasure(normalizeCookLineText(text).trim())
+      .join(' ')
+      .replaceFirst(_trailingAmount, '');
+  return {whole, cookLineFoodPhrase(text), noun}.toList();
+}
+
 String _foodPart(String text) {
   final name = normalizeCookLineText(
     text.replaceAll(_brackets, ' ').split(_partComma).first,
