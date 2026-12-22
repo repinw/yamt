@@ -1,14 +1,22 @@
 import 'dart:async';
 
+import 'package:cryptography/cryptography.dart';
+import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/data/item_icon_choice_repository.dart';
+import 'package:yamt/core/data/payload_cipher.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/provider/firebase_firestore_provider.dart';
+import 'package:yamt/core/provider/item_icons.dart';
 import 'package:yamt/core/widgets/app_confirm_dialog.dart';
+import 'package:yamt/core/widgets/app_item_picture.dart';
+import 'package:yamt/core/widgets/app_progress_button.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/auth/data/user_data_key_session.dart';
+import 'package:yamt/features/household/data/item_icon_choice_repository_provider.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/domain/food_estimate.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
@@ -45,6 +53,8 @@ import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../test/helpers/auth_user_data_key_session.dart';
 import '../../test/helpers/fake_inventory_item_repository.dart';
+import '../../test/helpers/fake_item_icon_server.dart';
+import '../../test/helpers/item_icon_finders.dart';
 
 const _openKey = Key('open_item_hub');
 const _confirmKey = Key('inventory_item_amount_dialog_confirm_button');
@@ -221,6 +231,7 @@ Future<void> _openFlow(BuildContext context, WidgetRef ref) =>
 Widget _buildHarness({
   required _HubOpener open,
   FakeInventoryItemRepository? items,
+  ItemIconChoiceRepository? choices,
 }) {
   // Signed out: the hub's shopping list and serving reads stay empty.
   final container = ProviderContainer(
@@ -232,9 +243,22 @@ Widget _buildHarness({
       userProfileProvider.overrideWith((ref) => Stream.value(null)),
       authStateChangesProvider.overrideWith((ref) => Stream.value(null)),
       userDataKeySessionProvider.overrideWith(AuthUserDataKeySession.new),
+      if (choices != null) ...[
+        iconServerOverride(FakeItemIconServer()),
+        itemIconChoiceRepositoryProvider.overrideWithValue(choices),
+      ],
     ],
   );
   addTearDown(container.dispose);
+  // As lib/app.dart does: the choices of the household go to the icons.
+  if (choices != null) {
+    container.listen<ItemIconChoiceRepository>(
+      itemIconChoiceRepositoryProvider,
+      (_, repository) =>
+          container.read(itemIconsProvider.notifier).useChoices(repository),
+      fireImmediately: true,
+    );
+  }
   // The app keeps the Vorrat warm, so a chip's save outlives its tap.
   if (items != null) {
     container.listen(inventoryItemsControllerProvider, (_, _) {});
@@ -326,6 +350,54 @@ void main() {
     expect(inTable('7 g'), findsOneWidget);
     expect(inTable('14 g'), findsOneWidget);
     expect(inTable('–'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the picture of an item without a photo opens "Icon ändern", '
+      'and the icon that is picked shows', (tester) async {
+    final choices = ItemIconChoiceRepository(
+      firestore: FakeFirebaseFirestore(),
+      household: (
+        id: 'household-1',
+        cipher: PayloadCipher(SecretKey(List<int>.filled(32, 2))),
+      ),
+    );
+    await tester.pumpWidget(
+      _buildHarness(
+        choices: choices,
+        open: _openRecording(
+          <InventoryItemHubAction>[],
+          item: withStoredIcon(_eggs, 'oel'),
+        ),
+      ),
+    );
+    await _pumpVisibleStep(tester);
+
+    await tester.tap(find.byKey(_openKey));
+    await _pumpVisibleStep(tester);
+    final before = find.byKey(AppItemPicture.iconKey('oel'));
+    expect(before, findsWidgets, reason: 'The item shows its icon.');
+
+    await tester.tap(before.first);
+    await _pumpVisibleStep(tester);
+    final sheet = find.byType(BottomSheet);
+    expect(sheet, findsOneWidget, reason: 'The picture opens the sheet.');
+    final tomato = find.descendant(
+      of: sheet,
+      matching: find.byKey(AppItemPicture.iconKey('tomate')),
+    );
+    expect(tomato, findsWidgets, reason: 'The grid holds the other icon.');
+    await tester.ensureVisible(tomato.last);
+    await tester.tap(tomato.last);
+    await _pumpVisibleStep(tester);
+    await tester.tap(
+      find.descendant(of: sheet, matching: find.byType(AppProgressButton)),
+    );
+    await _pumpVisibleStep(tester);
+
+    expect(find.byType(BottomSheet), findsNothing, reason: 'The sheet closed.');
+    expect(find.byKey(AppItemPicture.iconKey('tomate')), findsWidgets);
+    expect(find.byKey(AppItemPicture.iconKey('oel')), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
