@@ -272,6 +272,74 @@ void main() {
     });
   });
 
+  group('M4 calm card', () {
+    testWidgets('M4: with "Balken" chosen the large tile shows one card with '
+        'equal room above and below it', (tester) async {
+      final harness = await mealDay(
+        eaten: _eatenLunch,
+        storedMode: FoodListView.list.id,
+      );
+      await harness.pumpDiary(tester);
+      final sheet = await openViewChoice(tester);
+      await tapView(tester, sheet, FoodListView.bars.label);
+
+      final shown = find.byKey(FoodListViewKeys.shownTile);
+      final cards = find.descendant(
+        of: shown,
+        matching: find.byKey(MealBarKeys.card),
+      );
+      expect(cards, findsOneWidget, reason: 'one card, not a card in a card');
+      final tile = tester.getRect(shown);
+      final card = tester.getRect(cards);
+      final above = card.top - tile.top;
+      final below = tile.bottom - card.bottom;
+      expect(
+        above,
+        closeTo(below, 2),
+        reason: 'room above the card $above dp, below it $below dp',
+      );
+    });
+
+    testWidgets('M4: in edit mode the selection frame of "Essensliste" in '
+        '"Balken" follows the card, with the same air above and below', (
+      tester,
+    ) async {
+      final harness = await mealDay(
+        eaten: _eatenLunch,
+        view: FoodListView.bars,
+      );
+      await harness.pumpDiary(tester);
+      await holdTile(tester, DiaryTileIds.entries);
+
+      final outline = tester.getRect(
+        find
+            .descendant(
+              of: tileSlot(DiaryTileIds.entries),
+              matching: find.byKey(TileEditKeys.outline),
+            )
+            .first,
+      );
+      final card = tester.getRect(find.byKey(MealBarKeys.card));
+      final above = card.top - outline.top;
+      final below = outline.bottom - card.bottom;
+      expect(
+        above,
+        closeTo(below, 2),
+        reason: 'air above the card $above dp, below it $below dp',
+      );
+      expect(
+        above,
+        lessThanOrEqualTo(16),
+        reason: 'no extra air above the card inside the frame',
+      );
+      expect(
+        below,
+        lessThanOrEqualTo(16),
+        reason: 'no extra air below the card inside the frame',
+      );
+    });
+  });
+
   group('M5', () {
     testWidgets('M5: a long food list does not run over the views and '
         '"Fertig"', (tester) async {

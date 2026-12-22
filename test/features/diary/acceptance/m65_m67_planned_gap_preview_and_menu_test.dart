@@ -79,10 +79,10 @@ void main() {
         planned: [food('p1', 'Skyr', MealType.lunch, kcal: 1234, protein: 10)],
         view: FoodListView.list,
       );
-      tester.view.physicalSize = const Size(360, 1600);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
       await harness.pumpDiary(tester);
+      // The harness sets its own screen: a phone 360 dp wide comes after it.
+      tester.view.physicalSize = const Size(360 * 2.5, 4000);
+      await settle(tester);
 
       expectGap(tester, 'Liste, four digits, 360 dp');
     });

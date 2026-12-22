@@ -182,6 +182,40 @@ void main() {
       expect(find.byKey(MealBarKeys.rowArrow('breakfast')), findsNothing);
     });
 
+    testWidgets('M54: at normal text size the empty line is exactly 48 dp '
+        'high between its two dividers; name, arrow and number stand '
+        'vertically centred in it', (tester) async {
+      await day(
+        tester,
+        eaten: [
+          food('b1', 'Brot', MealType.breakfast, kcal: 100, hour: 8),
+          food('d1', 'Suppe', MealType.dinner, kcal: 200, hour: 19),
+        ],
+      );
+
+      final line = _rect(tester, MealBarKeys.emptyLine('lunch'));
+      final above = _rect(tester, MealBarKeys.divider('breakfast'));
+      final below = _rect(tester, MealBarKeys.divider('lunch'));
+      expect(
+        below.top - above.bottom,
+        closeTo(48, 0.5),
+        reason: 'the room between the dividers $above and $below',
+      );
+      expect(line.height, closeTo(48, 0.5), reason: 'the line $line');
+      for (final (what, key) in [
+        ('the name', MealBarKeys.headingName('lunch')),
+        ('the arrow', MealBarKeys.headingArrow('lunch')),
+        ('the number', MealBarKeys.barNumber('lunch')),
+      ]) {
+        final rect = _rect(tester, key);
+        expect(
+          rect.center.dy,
+          closeTo((above.bottom + below.top) / 2, 1),
+          reason: '$what $rect stands in the middle between the dividers',
+        );
+      }
+    });
+
     testWidgets('M54: on a pause day (no target) the line says "0", no '
         '"/ …"', (tester) async {
       await day(tester, pause: true);
@@ -564,6 +598,62 @@ void main() {
         find.byKey(MealBarKeys.imageFrame('p1')),
         findsOneWidget,
         reason: 'the frame of the planned image stays',
+      );
+    });
+
+    testWidgets('M57: the room under "Geplant" and between planned rows '
+        'equals the eaten side, more only where two 48 dp tap areas would '
+        'overlap', (tester) async {
+      final harness = await mealDay(
+        eaten: [
+          food('e1', 'Nudeln', MealType.lunch, kcal: 300),
+          food('e2', 'Reis', MealType.lunch, kcal: 200),
+        ],
+        planned: [
+          food('p1', 'Speisequark', MealType.lunch, kcal: 90),
+          food('p2', 'Joghurt', MealType.lunch, kcal: 80),
+        ],
+        view: FoodListView.bars,
+      );
+      await harness.pumpDiary(tester);
+      await tapImageRow(tester, 'lunch');
+
+      final eatenHeader = _rect(tester, MealBarKeys.openedEaten('lunch'));
+      final plannedHeader = _rect(tester, MealBarKeys.openedPlanned('lunch'));
+      final e1 = _rect(tester, DiaryMealsSectionKeys.entryTile('e1'));
+      final e2 = _rect(tester, DiaryMealsSectionKeys.entryTile('e2'));
+      final p1 = _rect(tester, DiaryMealsSectionKeys.plannedEntryTile('p1'));
+      final p2 = _rect(tester, DiaryMealsSectionKeys.plannedEntryTile('p2'));
+      final tap1 = _rect(tester, DiaryMealsSectionKeys.planAcceptButton('p1'));
+      final tap2 = _rect(tester, DiaryMealsSectionKeys.planAcceptButton('p2'));
+
+      final eatenFirst = e1.top - eatenHeader.bottom;
+      final plannedFirst = p1.top - plannedHeader.bottom;
+      expect(
+        plannedFirst <= eatenFirst + 1 || tap1.top - plannedHeader.bottom <= 1,
+        isTrue,
+        reason:
+            'under "Geplant" stand $plannedFirst dp, under "Gegessen" '
+            '$eatenFirst dp',
+      );
+      expect(
+        tap1.top,
+        greaterThanOrEqualTo(plannedHeader.bottom - 0.5),
+        reason: 'the tap area does not reach into the line "Geplant"',
+      );
+      final eatenBetween = e2.top - e1.bottom;
+      final plannedBetween = p2.top - p1.bottom;
+      expect(
+        tap2.top,
+        greaterThanOrEqualTo(tap1.bottom - 0.5),
+        reason: 'two tap areas do not overlap',
+      );
+      expect(
+        plannedBetween <= eatenBetween + 1 || tap2.top - tap1.bottom <= 1,
+        isTrue,
+        reason:
+            'between planned rows stand $plannedBetween dp, between eaten '
+            'rows $eatenBetween dp, tap areas $tap1 and $tap2',
       );
     });
 

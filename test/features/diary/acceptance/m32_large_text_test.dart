@@ -31,12 +31,17 @@ void _expectInFull(WidgetTester tester, Key key, String what) {
 }
 
 void main() {
-  for (final scale in [1.3, 2.0]) {
-    testWidgets('M32: at text scale $scale the number and "+N" of "1.208 / '
-        '730" with 200 planned show in full inside the bar', (tester) async {
+  for (final (scale, eatenKcal, shown) in [
+    (1.3, 1208.0, '1.208 / 730'),
+    (2.0, 1208.0, '1.208 / 730'),
+    (1.3, 300.0, '300 / 730'),
+    (2.0, 300.0, '300 / 730'),
+  ]) {
+    testWidgets('M32: at text scale $scale the number and "+N" of "$shown" '
+        'with 200 planned show in full inside the bar', (tester) async {
       setTextScale(tester, scale);
       final harness = await mealDay(
-        eaten: [food('e1', 'Essen', MealType.lunch, kcal: 1208)],
+        eaten: [food('e1', 'Essen', MealType.lunch, kcal: eatenKcal)],
         planned: [food('p1', 'Geplant', MealType.lunch, kcal: 200)],
         view: FoodListView.bars,
       );
@@ -56,10 +61,7 @@ void main() {
       final bar = tester.getRect(find.byKey(MealBarKeys.bar('lunch')));
       final number = find.byKey(MealBarKeys.barNumber('lunch'));
       expect(number, findsOneWidget);
-      expect(
-        tester.widget<Text>(number).data!.replaceAll(' kcal', ''),
-        '1.208 / 730',
-      );
+      expect(tester.widget<Text>(number).data!.replaceAll(' kcal', ''), shown);
       expect(
         _within(tester.getRect(number), bar),
         isTrue,
@@ -75,6 +77,13 @@ void main() {
           reason: '"+N" runs out of the bar',
         );
         _expectInFull(tester, MealBarKeys.barPlannedLabel('lunch'), '"+N"');
+        final plan = rectOf(tester, MealBarKeys.barPlanned('lunch'));
+        expect(plan, isNotNull, reason: '"+N" needs the plan-colour part');
+        expect(
+          _within(tester.getRect(label), plan!),
+          isTrue,
+          reason: '"+N" stands wholly in the plan-colour part up to the target',
+        );
         expect(
           tester.getRect(label).overlaps(tester.getRect(number)),
           isFalse,
