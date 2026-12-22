@@ -136,4 +136,26 @@ void main() {
       });
     }
   });
+
+  group('cookLineFoodReadings', () {
+    for (final (text, noun, expected) in const [
+      ('240 g Reis, gekocht', 'Reis', ['Reis, gekocht', 'Reis']),
+      ('240 g Reis (gekocht)', 'Reis', ['Reis (gekocht)', 'Reis']),
+      ('200 g saure Sahne', 'Sahne', ['saure Sahne', 'Sahne']),
+      ('Butter 100 g', 'Butter', ['Butter']),
+      ('2 Zehen Knoblauch', 'Knoblauch', ['Knoblauch']),
+      (
+        '1 Zwiebel, fein gewürfelt',
+        'Zwiebel',
+        ['Zwiebel, fein gewürfelt', 'Zwiebel'],
+      ),
+    ]) {
+      test('"$text" asks $expected, fullest first, each once', () {
+        final readings = cookLineFoodReadings(text, noun: noun);
+
+        expect(readings, expected);
+        expect(readings.toSet(), hasLength(readings.length));
+      });
+    }
+  });
 }

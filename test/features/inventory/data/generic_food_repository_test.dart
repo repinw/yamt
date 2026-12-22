@@ -214,6 +214,36 @@ void main() {
 
     await _givesNoFood(_repository(server.client).lookup(['Reis']));
   });
+  test('GF14: an empty name and one over 100 characters are left out of the '
+      'request', () async {
+    final server = _Server(
+      (_) => _ok({
+        'ok': true,
+        'foods': {'Reis': serverReisRoh},
+      }),
+    );
+    final tooLong = 'R' * 101;
+
+    final food = await _repository(server.client)
+        .lookup(['', tooLong, 'Reis', 'R' * 100]);
+    expect(food?.id, 'reis_roh');
+
+    expect((jsonDecode(server.requests.single.body) as Map)['names'], [
+      'Reis',
+      'R' * 100,
+    ]);
+  });
+
+  test('GF14: no name left sends no request and gives null', () async {
+    final server = _Server(
+      (_) => _ok({'ok': true, 'foods': <String, Object?>{}}),
+    );
+
+    final food = await _repository(server.client).lookup(['', 'R' * 101]);
+
+    expect(food, isNull);
+    expect(server.requests, isEmpty);
+  });
 }
 
 // The lookup either throws or says "no food"; it never gives a food.
