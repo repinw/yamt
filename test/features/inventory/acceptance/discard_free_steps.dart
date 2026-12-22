@@ -128,6 +128,23 @@ void expectMealQuestion(WidgetTester tester) => expectQuestion(
   safe: safeKeep,
 );
 
+/// A number with its unit, joined by the no-break space of K81.
+String withUnit(String number, String unit) => '$number\u00A0$unit';
+
+/// Expects [message] exactly once on screen, and no old success text.
+void expectOneMessage(String message) {
+  expect(find.text(message), findsOneWidget, reason: 'the message "$message"');
+  expect(find.text('Artikel aussortiert.'), findsNothing);
+  expect(find.text('Artikel gelöscht.'), findsNothing);
+}
+
+/// Expects the text [text] inside the amount dialog (under the field).
+void expectInAmountDialog(String text) => expect(
+  find.descendant(of: amountDialog, matching: find.text(text)),
+  findsOneWidget,
+  reason: 'the text "$text" in the amount dialog',
+);
+
 /// The texts of the reason sheets, which nothing may show any more.
 const reasonTexts = [
   'Artikel aussortieren',

@@ -21,12 +21,41 @@ void main() {
     expect(inPortionsDialog('Alles/Rest'), findsOneWidget);
     expect(inPortionsDialog('Wegwerfen'), findsOneWidget);
     expect(inPortionsDialog('Bestätigen'), findsNothing);
+    expect(
+      inPortionsDialog('Portionen'),
+      findsOneWidget,
+      reason: 'the field is labelled "Portionen"',
+    );
+    expect(
+      inPortionsDialog('Portionen verwenden'),
+      findsNothing,
+      reason: 'not the old label',
+    );
     expectNoReasons();
     expect(questionIsOpen(), isFalse);
   });
 
-  const k75Rows = <(String, int)>[('1', 3), ('3', 1)];
-  for (final (chosen, left) in k75Rows) {
+  testWidgets('K75: a meal counted in pieces ("Pizza", 8 Stück) labels its '
+      'field "Stück"', (tester) async {
+    await pumpDiscardFree(tester, meals: [pizza()]);
+
+    await tapThrowAway(tester);
+
+    expect(
+      inPortionsDialog('Stück'),
+      findsOneWidget,
+      reason: 'the field is labelled "Stück"',
+    );
+    expect(inPortionsDialog('Portionen'), findsNothing);
+    expect(inPortionsDialog('Portionen verwenden'), findsNothing);
+  });
+
+  final k75Rows = <(String, num, String)>[
+    ('1', 3, '${withUnit('1', 'Portion')} Linsensuppe weggeworfen.'),
+    ('3', 1, '${withUnit('3', 'Portionen')} Linsensuppe weggeworfen.'),
+    ('0,5', 3.5, '${withUnit('0,5', 'Portionen')} Linsensuppe weggeworfen.'),
+  ];
+  for (final (chosen, left, message) in k75Rows) {
     testWidgets('K75: $chosen portion(s) go at once, $left left, no '
         '"Rückgängig"', (tester) async {
       final world = await pumpDiscardFree(tester, meals: [linsensuppe()]);
@@ -37,6 +66,28 @@ void main() {
 
       expect(questionIsOpen(), isFalse, reason: 'no confirm dialog');
       expect(world.meals.meals.single.remainingPortions, left);
+      expect(mealPage, findsOneWidget, reason: 'the page stays open');
+      expect(find.text(message), findsOneWidget, reason: 'the message');
+      expect(find.text('Rückgängig'), findsNothing);
+    });
+  }
+
+  final pizzaRows = <(String, int, String)>[
+    ('2', 6, '${withUnit('2', 'Stück')} Pizza weggeworfen.'),
+    ('1', 7, '${withUnit('1', 'Stück')} Pizza weggeworfen.'),
+  ];
+  for (final (chosen, left, message) in pizzaRows) {
+    testWidgets('K75: "Pizza": $chosen Stück go at once, $left left, '
+        'message "$message"', (tester) async {
+      final world = await pumpDiscardFree(tester, meals: [pizza()]);
+      await tapThrowAway(tester);
+
+      await typePortions(tester, chosen);
+      await tapPortionsConfirm(tester);
+
+      expect(questionIsOpen(), isFalse);
+      expect(world.meals.meals.single.remainingPortions, left);
+      expect(find.text(message), findsOneWidget, reason: 'the message');
       expect(find.text('Rückgängig'), findsNothing);
     });
   }
@@ -97,6 +148,13 @@ void main() {
 
     expect(world.meals.meals, isEmpty, reason: 'no meal with 0 portions');
     expect(mealPage, findsNothing, reason: 'the page closes');
+    expect(find.text('Linsensuppe weggeworfen.'), findsOneWidget);
+    expect(find.text('Mahlzeit nicht mehr im Vorrat'), findsNothing);
+    expect(
+      find.text('${withUnit('4', 'Portionen')} Linsensuppe weggeworfen.'),
+      findsNothing,
+      reason: 'no amount in the message of the whole',
+    );
     expect(find.text('Rückgängig'), findsNothing);
   });
 

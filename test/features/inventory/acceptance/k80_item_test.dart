@@ -33,6 +33,7 @@ void main() {
     await tapAmountConfirm(tester);
 
     expect(amountDialog, findsOneWidget, reason: 'the dialog stays open');
+    expectInAmountDialog('Nur noch ${withUnit('400', 'g')} da.');
     expect(questionIsOpen(), isFalse);
     expect(world.itemsNamed('Skyr').single.currentAmount, 400);
     expectNoItemMessages();
@@ -58,7 +59,12 @@ void main() {
       await tapQuestionDeed(tester);
 
       expect(world.itemsNamed('Skyr'), isEmpty, reason: '"Skyr" is gone');
-      expect(find.text('Artikel gelöscht.'), findsOneWidget);
+      expectOneMessage('Skyr aussortiert.');
+      expect(
+        find.text('${withUnit(entered, 'g')} Skyr aussortiert.'),
+        findsNothing,
+        reason: 'no amount: what went turned into everything',
+      );
       expect(tester.takeException(), isNull);
     });
   }
@@ -90,7 +96,7 @@ void main() {
 
     expect(questionIsOpen(), isFalse, reason: 'no question');
     expect(world.itemsNamed('Skyr').single.currentAmount, 300);
-    expect(find.text('Artikel aussortiert.'), findsOneWidget);
+    expectOneMessage('${withUnit('100', 'g')} Skyr aussortiert.');
   });
 
   for (final byFill in [false, true]) {
@@ -115,6 +121,12 @@ void main() {
       expect(world.vorrat.items, isEmpty, reason: 'nothing comes back');
       expect(find.text('Artikel aussortiert.'), findsNothing);
       expect(find.text('Artikel gelöscht.'), findsNothing);
+      for (final text in [
+        'Skyr aussortiert.',
+        '${withUnit('100', 'g')} Skyr aussortiert.',
+      ]) {
+        expect(find.text(text), findsNothing, reason: 'no "$text"');
+      }
       expect(
         find.text('Aktion fehlgeschlagen. Bitte erneut versuchen.'),
         findsOneWidget,

@@ -20,7 +20,7 @@ Future<void> _everythingOf(
   if (byFillButton) {
     await tapAmountFill(tester);
   } else {
-    await typeAmount(tester, '${item.currentAmount}');
+    await typeAmount(tester, '${item.currentAmount ~/ item.amountScale}');
   }
   await tapAmountConfirm(tester);
 }
@@ -61,7 +61,7 @@ void main() {
   });
 
   testWidgets('K72: tap "Aussortieren": "Skyr" is gone, the page closes, '
-      '"Artikel gelöscht." with "Rückgängig"', (tester) async {
+      '"Skyr aussortiert." with "Rückgängig"', (tester) async {
     final world = await pumpDiscardFree(tester, items: [skyr(500)]);
     await _everythingOf(tester, skyr(500), byFillButton: true);
 
@@ -69,7 +69,11 @@ void main() {
 
     expect(world.vorrat.items, isEmpty, reason: 'no empty "Skyr" with 0 g');
     expect(itemPage, findsNothing, reason: 'the item page closes');
-    expect(find.text('Artikel gelöscht.'), findsOneWidget);
+    expectOneMessage('Skyr aussortiert.');
+    expect(
+      find.text('${withUnit('500', 'g')} Skyr aussortiert.'),
+      findsNothing,
+    );
     expect(find.text('Rückgängig'), findsOneWidget);
     expect(find.text('Auf die Liste'), findsNothing);
   });
@@ -115,7 +119,7 @@ void main() {
   });
 
   testWidgets('K73: tap "Aussortieren": "Skyr" is gone, the page closes, '
-      '"Artikel gelöscht." with "Rückgängig"', (tester) async {
+      '"Skyr aussortiert." with "Rückgängig"', (tester) async {
     final world = await pumpDiscardFree(tester, items: [skyr(0)]);
     await tapTrash(tester);
 
@@ -123,7 +127,7 @@ void main() {
 
     expect(world.vorrat.items, isEmpty);
     expect(itemPage, findsNothing, reason: 'the page closes');
-    expect(find.text('Artikel gelöscht.'), findsOneWidget);
+    expectOneMessage('Skyr aussortiert.');
     expect(find.text('Rückgängig'), findsOneWidget);
   });
 
