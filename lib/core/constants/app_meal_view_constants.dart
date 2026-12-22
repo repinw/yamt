@@ -23,6 +23,10 @@ abstract final class AppMealView {
   /// Size of the check mark on the picked side of the meal page's switch.
   static const double switchMark = 16;
 
+  /// The room that the letters and the check mark of the meal page's switch
+  /// keep to its outline, round ends included.
+  static const double switchOutlineGap = 4;
+
   /// Edge of the picture of a plan inside its dashed frame.
   static const double planPictureSize = 24;
 

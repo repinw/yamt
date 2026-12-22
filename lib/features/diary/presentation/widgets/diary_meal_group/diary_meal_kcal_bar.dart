@@ -112,6 +112,14 @@ class DiaryMealKcalBar extends StatelessWidget {
     final numberWidth = hasNumber
         ? measureTextWidth(context, number, textStyle)
         : 0.0;
+    final numberWidth100 = hasNumber
+        ? measureTextWidth(
+            context,
+            number,
+            textStyle,
+            textScaler: TextScaler.noScaling,
+          )
+        : 0.0;
     final numberHeight = hasNumber
         ? measureTextHeight(context, number, textStyle)
         : 0.0;
@@ -132,6 +140,7 @@ class DiaryMealKcalBar extends StatelessWidget {
               planned: planned,
               target: target,
               numberWidth: numberWidth,
+              numberWidth100: numberWidth100,
               plannedLabelWidth: hasNumber
                   ? measureTextWidth(context, plannedLabel, textStyle)
                   : 0,
@@ -182,9 +191,7 @@ class DiaryMealKcalBar extends StatelessWidget {
     );
 
     final numberKey = keys.number;
-    final numberOnPart =
-        layout.numberSlot != DiaryMealBarSlot.tail &&
-        (layout.numberSlot != DiaryMealBarSlot.end || layout.tailWidth <= 0);
+    final numberOnPart = layout.numberSlot != DiaryMealBarSlot.tail;
     return Stack(
       children: [
         // A bar with only eaten kcal is a pill on its whole track; a
@@ -242,12 +249,16 @@ class DiaryMealKcalBar extends StatelessWidget {
             top: 0,
             bottom: 0,
             child: Center(
-              child: Text(
-                number,
-                key: numberKey,
-                maxLines: 1,
-                style: textStyle?.copyWith(
-                  color: numberOnPart ? colors.onPrimary : colors.onSurface,
+              child: Transform.scale(
+                scale: layout.numberScale,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  number,
+                  key: numberKey,
+                  maxLines: 1,
+                  style: textStyle?.copyWith(
+                    color: numberOnPart ? colors.onPrimary : colors.onSurface,
+                  ),
                 ),
               ),
             ),

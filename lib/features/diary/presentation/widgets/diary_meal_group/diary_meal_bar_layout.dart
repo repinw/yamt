@@ -15,9 +15,6 @@ enum DiaryMealBarSlot {
 
   /// On the empty part of the bar.
   tail,
-
-  /// Right-aligned in the bar, because no single part holds it.
-  end,
 }
 
 /// The parts of the kcal bar of one meal and where its number and the "+N"
@@ -28,13 +25,21 @@ enum DiaryMealBarSlot {
 /// planned there, then the empty rest. The full bar stands for the larger of
 /// eaten plus planned and the target. Without a target the bar draws no part.
 ///
+/// The number stands in the first of these places that works: whole in the
+/// eaten part at the size of the text; whole in the eaten part, shrunk as far
+/// as needed but not below its size at text size 100 %; whole in the next part
+/// with room for it at the size of the text; whole in the widest part, shrunk
+/// until it fits. So no border runs through it at any text size.
+///
 /// A bar with a planned or an orange part is segmented: a gap of `gap` dp
 /// stands before each part that follows another one, and takes its width
 /// from that part, so every part still ends where its kcal end.
 class DiaryMealBarLayout {
   /// Lays out the bar of [eaten] and [planned] kcal against [target], with a
-  /// number of [numberWidth] and a "+N" label of [plannedLabelWidth]. A
-  /// filled eaten part is at least [minEatenWidth] wide.
+  /// number of [numberWidth] (at [numberWidth100] at text size 100 %, which
+  /// is [numberWidth] if not given) and a "+N" label of
+  /// [plannedLabelWidth]. A filled eaten part is at least [minEatenWidth]
+  /// wide.
   factory of({
     required double width,
     required int eaten,
@@ -42,6 +47,7 @@ class DiaryMealBarLayout {
     required int? target,
     required double numberWidth,
     required double plannedLabelWidth,
+    double? numberWidth100,
     double gap = 0,
     double minEatenWidth = 0,
   }) {
@@ -84,8 +90,6 @@ class DiaryMealBarLayout {
         : 0.0;
     final tailWidth = math.max(0, tailEnd - tailStart).toDouble();
 
-    // The first part, from the left, that holds the number whole with its
-    // side padding: the eaten part whenever it fits there.
     final partWidth = {
       DiaryMealBarSlot.eaten: eatenWidth,
       DiaryMealBarSlot.planned: plannedWidth,
@@ -98,18 +102,32 @@ class DiaryMealBarLayout {
       DiaryMealBarSlot.over: overStart,
       DiaryMealBarSlot.tail: tailStart,
     };
-    final slot = partWidth.keys.firstWhere(
-      (part) => partWidth[part]! >= numberWidth + 2 * AppMealView.barTextPad,
-      orElse: () => DiaryMealBarSlot.end,
-    );
-    final double numberLeft;
-    if (slot == DiaryMealBarSlot.end) {
-      numberLeft = math.max(0, width - AppMealView.barTextPad - numberWidth);
+    const pad = 2 * AppMealView.barTextPad;
+    final smallest = math.min(numberWidth, numberWidth100 ?? numberWidth);
+    final DiaryMealBarSlot slot;
+    if (eatenWidth + _rounding >= smallest + pad) {
+      slot = DiaryMealBarSlot.eaten;
     } else {
-      numberLeft = slot == DiaryMealBarSlot.tail
-          ? tailStart + tailWidth - AppMealView.barTextPad - numberWidth
-          : partStart[slot]! + AppMealView.barTextPad;
+      slot = partWidth.keys.firstWhere(
+        (part) => partWidth[part]! >= numberWidth + pad,
+        orElse: () => partWidth.keys.reduce(
+          (widest, part) =>
+              partWidth[part]! > partWidth[widest]! ? part : widest,
+        ),
+      );
     }
+    final numberScale =
+        (numberWidth <= 0
+                ? 1
+                : math.min(
+                    1,
+                    math.max(0, partWidth[slot]! - pad) / numberWidth,
+                  ))
+            .toDouble();
+    final shown = numberWidth * numberScale;
+    final numberLeft = slot == DiaryMealBarSlot.tail
+        ? tailStart + tailWidth - AppMealView.barTextPad - shown
+        : partStart[slot]! + AppMealView.barTextPad;
     // The "+N" stands in the plan-colour part only, beside the number when
     // both fit there with [AppMealView.barTextPad] between them, and is left
     // out otherwise.
@@ -122,7 +140,7 @@ class DiaryMealBarLayout {
         planKcal > 0 &&
         plannedWidth >= width * AppMealView.plannedLabelShare &&
         plannedWidth >= plannedLabelWidth + 2 * AppMealView.barTextPad &&
-        (numberLeft + numberWidth + AppMealView.barTextPad <= labelLeft ||
+        (numberLeft + shown + AppMealView.barTextPad <= labelLeft ||
             numberLeft >= plannedStart + plannedWidth);
     return DiaryMealBarLayout._(
       segmented: segmented,
@@ -135,6 +153,7 @@ class DiaryMealBarLayout {
       tailWidth: tailWidth,
       numberSlot: slot,
       numberLeft: numberLeft,
+      numberScale: numberScale,
       showsPlannedLabel: showsPlannedLabel,
     );
   }
@@ -150,8 +169,12 @@ class DiaryMealBarLayout {
     required this.tailWidth,
     required this.numberSlot,
     required this.numberLeft,
+    required this.numberScale,
     required this.showsPlannedLabel,
   });
+
+  /// A hair of room against rounding in the measuring of the number.
+  static const double _rounding = 0.5;
 
   /// Whether the bar has a "drüber" or a planned part, so its parts stand
   /// apart by a gap.
@@ -183,6 +206,10 @@ class DiaryMealBarLayout {
 
   /// Distance of the number's left end from the left end of the bar.
   final double numberLeft;
+
+  /// How much smaller than at the size of the text the number is drawn, from
+  /// its left end; 1 when it is not shrunk.
+  final double numberScale;
 
   /// Whether the planned part carries its "+N".
   final bool showsPlannedLabel;

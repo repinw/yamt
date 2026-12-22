@@ -17,6 +17,7 @@ import 'package:yamt/features/diary/presentation/widgets/diary_meal_page/diary_m
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_page/diary_meal_page_frame.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_page/diary_meal_page_keys.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_page/diary_meal_page_parts.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_meal_page/diary_meal_plans_switch.dart';
 import 'package:yamt/features/inventory/domain/eat_meal_nutrition.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_label_table.dart';
 import 'package:yamt/l10n/app_localizations.dart';
