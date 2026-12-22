@@ -175,6 +175,112 @@ const serverToastbrot = <String, Object?>{
   ],
 };
 
+/// Ei, roh: one counted piece of 55 g.
+const serverEi = <String, Object?>{
+  'id': 'ei',
+  'name': 'Ei',
+  'note': 'roh',
+  'icon': 'ei',
+  'basis': 'g',
+  'nutrition': {
+    'energy_kcal': 135.0,
+    'fat': 9.0,
+    'saturated_fat': 2.44,
+    'carbohydrates': 0.34,
+    'sugars': 0.34,
+    'proteins': 13.18,
+    'salt': 0.39,
+  },
+  'portions': [
+    {'id': 'piece', 'name': '1 Stück', 'amount': 55.0, 'counted': true},
+  ],
+};
+
+/// Zwiebel, roh: one counted piece of 160 g.
+const serverZwiebel = <String, Object?>{
+  'id': 'zwiebel',
+  'name': 'Zwiebel',
+  'note': 'roh',
+  'icon': 'zwiebel',
+  'basis': 'g',
+  'nutrition': {
+    'energy_kcal': 34.0,
+    'fat': 0.15,
+    'saturated_fat': 0.03,
+    'carbohydrates': 6.01,
+    'sugars': 6.01,
+    'proteins': 1.16,
+    'salt': 0.02,
+  },
+  'portions': [
+    {'id': 'piece', 'name': '1 Stück', 'amount': 160.0, 'counted': true},
+  ],
+};
+
+/// Knoblauch, roh: a Zehe of 3 g, which is not counted.
+const serverKnoblauch = <String, Object?>{
+  'id': 'knoblauch',
+  'name': 'Knoblauch',
+  'note': 'roh',
+  'icon': 'knoblauch',
+  'basis': 'g',
+  'nutrition': {
+    'energy_kcal': 97.0,
+    'fat': 0.42,
+    'saturated_fat': 0.06,
+    'carbohydrates': 3.0,
+    'sugars': 2.0,
+    'proteins': 6.05,
+    'salt': 0.02,
+  },
+  'portions': [
+    {'id': 'clove', 'name': '1 Zehe', 'amount': 3.0, 'counted': false},
+  ],
+};
+
+/// Baguette: a slice of 30 g, not counted, and a counted piece of 300 g.
+const serverBaguette = <String, Object?>{
+  'id': 'baguette',
+  'name': 'Baguette',
+  'note': null,
+  'icon': 'baguette',
+  'basis': 'g',
+  'nutrition': {
+    'energy_kcal': 252.0,
+    'fat': 1.31,
+    'saturated_fat': 0.32,
+    'carbohydrates': 50.0,
+    'sugars': 1.5,
+    'proteins': 8.3,
+    'salt': 1.6,
+  },
+  'portions': [
+    {'id': 'slice_3cm', 'name': '1 Scheibe', 'amount': 30.0, 'counted': false},
+    {'id': 'piece', 'name': '1 Stück', 'amount': 300.0, 'counted': true},
+  ],
+};
+
+/// Olivenöl: a tablespoon of 10 g, not counted.
+const serverOlivenoel = <String, Object?>{
+  'id': 'olivenoel',
+  'name': 'Olivenöl',
+  'note': null,
+  'icon': 'oel',
+  'basis': 'g',
+  'nutrition': {
+    'energy_kcal': 899.0,
+    'fat': 99.9,
+    'saturated_fat': 12.0,
+    'carbohydrates': 0.0,
+    'sugars': 0.0,
+    'proteins': 0.0,
+    'salt': 0.0,
+  },
+  'portions': [
+    {'id': 'tbsp', 'name': '1 EL', 'amount': 10.0, 'counted': false},
+  ],
+};
+
 /// A brand product as the search answers it.
 const serverVollmilch = <String, Object?>{
   'code': '4000000000017',
@@ -188,10 +294,7 @@ String searchAnswerBody({
   List<Map<String, Object?>> products = const [],
   Object? genericFoods,
 }) {
-  return jsonEncode({
-    'results': products,
-    if (genericFoods != null) 'generic_foods': genericFoods,
-  });
+  return jsonEncode({'results': products, 'generic_foods': ?genericFoods});
 }
 
 /// The plain food that the server entry [json] gives, read by the real

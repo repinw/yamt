@@ -1,8 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yamt/core/domain/item_icon.dart';
 import 'package:yamt/features/inventory/application/'
     'inventory_manual_add_product_factory.dart';
 import 'package:yamt/features/inventory/data/off_product_search_repository.dart';
 import 'package:yamt/features/inventory/domain/food_estimate.dart';
+import 'package:yamt/features/inventory/domain/generic_food.dart';
 import 'package:yamt/features/inventory/domain/global_food_item.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
@@ -123,6 +125,42 @@ void main() {
     expect(isPendingGlobalFoodItemId(savedItem.globalFoodItemId), isTrue);
     // The eat page and a new analysis read it later (#763).
     expect(savedItem.productSnapshot.aiEstimate, _aiEstimate);
+  });
+
+  test('a plain food keeps its icon and its saved food (#967)', () {
+    final globalItem = buildInventoryManualAddGlobalFoodItem(
+      item: _milkItem(weight: '300 ml'),
+      barcode: null,
+      now: DateTime.parse('2026-04-13T10:00:00Z'),
+      packageWeight: null,
+      manualGlobalFoodItemId: 'manual-1',
+    );
+    const food = SavedGenericFood(
+      id: 'milch',
+      unit: InventoryAmountUnit.milliliter,
+      portions: [
+        GenericFoodPortion(
+          id: 'glass',
+          name: '1 Glas',
+          amount: 200,
+          counted: false,
+        ),
+      ],
+    );
+
+    final savedItem = buildInventoryManualAddSavedItem(
+      id: 'inventory-1',
+      globalProduct: globalItem,
+      now: DateTime.parse('2026-04-13T10:00:00Z'),
+      storeName: 'Added manually',
+      inventoryWeight: '300 ml',
+      inCatalog: false,
+      icon: const ItemIcon.given('milch'),
+      genericFood: food,
+    );
+
+    expect(savedItem.icon, const ItemIcon.given('milch'));
+    expect(savedItem.genericFood, food);
   });
 
   test('a product outside the catalog keeps a pending id (#698)', () {

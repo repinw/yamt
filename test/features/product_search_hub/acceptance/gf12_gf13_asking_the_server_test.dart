@@ -233,13 +233,14 @@ void main() {
       expect(answer.genericFoods.map((f) => f.id), isNot(contains('kaputt')));
     });
 
-    test('GF12: one broken and one good plain food entry give the good one '
-        'and the products', () async {
+    test('GF12: one broken plain food entry between two good ones drops '
+        'alone: both good ones and the products stay', () async {
       final server = _Server(
         (_) => _ok(
           searchAnswerBody(
             products: [serverVollmilch],
             genericFoods: [
+              serverBanane,
               {'id': 'kaputt'},
               serverApfel,
             ],
@@ -254,7 +255,7 @@ void main() {
       );
 
       expect(answer.products.map((p) => p.name), ['Vollmilch']);
-      expect(answer.genericFoods.map((f) => f.id), ['apfel']);
+      expect(answer.genericFoods.map((f) => f.id), ['banane', 'apfel']);
     });
 
     test('GF12: a generic_foods field that is no list leaves the products as '

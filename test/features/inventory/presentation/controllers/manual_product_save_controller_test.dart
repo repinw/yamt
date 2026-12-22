@@ -2,12 +2,14 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yamt/core/domain/item_icon.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/data/'
     'global_barcode_candidate_repository.dart';
 import 'package:yamt/features/inventory/data/global_food_item_repository.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
+import 'package:yamt/features/inventory/domain/generic_food.dart';
 import 'package:yamt/features/inventory/domain/global_barcode_candidate.dart';
 import 'package:yamt/features/inventory/domain/global_food_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
@@ -153,6 +155,54 @@ void main() {
     expect(outcome.item, isNotNull);
     expect(inventory.items.map((stored) => stored.id), [outcome.item!.id]);
     expect(inventory.items.single.name, 'Muesli');
+  });
+
+  test('a plain food keeps its icon and its saved food in the Vorrat '
+      '(#967)', () async {
+    const food = SavedGenericFood(
+      id: 'milch',
+      unit: InventoryAmountUnit.milliliter,
+      portions: [
+        GenericFoodPortion(
+          id: 'glass',
+          name: '1 Glas',
+          amount: 200,
+          counted: false,
+        ),
+      ],
+    );
+    final plain =
+        InventoryItem.create(
+          id: 'plain',
+          name: 'Milch',
+          entryDate: now,
+          storeName: 'Manual',
+          quantity: 1,
+        ).copyWith(
+          productSnapshot: item.productSnapshot.copyWith(
+            icon: const ItemIcon.given('milch'),
+            genericFood: food,
+          ),
+        );
+    final inventory = _MemoryInventory([]);
+
+    final outcome = await containerOf(inventory)
+        .read(manualProductSaveControllerProvider.notifier)
+        .save(
+          result: InventoryReceiptManualProductResult(
+            item: plain,
+            action: InventoryReceiptManualProductAction.addToInventory,
+          ),
+          item: plain,
+          barcode: null,
+          storeName: 'Manual',
+        );
+    await pumpEventQueue();
+
+    expect(outcome.status, InventoryManualProductSaveStatus.saved);
+    final stored = inventory.items.single;
+    expect(stored.icon, const ItemIcon.given('milch'));
+    expect(stored.genericFood, food);
   });
 
   test('keeps the Vorrat list and its writer alive until the item '
