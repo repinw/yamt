@@ -15,6 +15,9 @@ class FakeSignedInUser extends Fake implements User {
 
   @override
   final String? email;
+
+  @override
+  bool get isAnonymous => false;
 }
 
 /// A Firebase auth whose current user is [currentUser], or nobody.

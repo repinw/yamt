@@ -3384,6 +3384,30 @@ abstract class AppLocalizations {
   /// **'Could not save the shelf. Please try again.'**
   String get shoppingShelfSaveFailed;
 
+  /// Title of the sheet to choose an item's icon, also the screen reader name of the item's tappable picture that opens it.
+  ///
+  /// In en, this message translates to:
+  /// **'Change icon'**
+  String get itemIconChangeTitle;
+
+  /// Line below the item's name in the icon sheet, asking which icon fits the item.
+  ///
+  /// In en, this message translates to:
+  /// **'Which icon fits?'**
+  String get itemIconChangeQuestion;
+
+  /// Button in the icon sheet that saves the chosen icon.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get itemIconChangeDone;
+
+  /// Message shown in the icon sheet when saving the chosen icon fails, also when offline. Points to the connection like calorieGoalLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the icon. Check your connection and try again.'**
+  String get itemIconChangeFailed;
+
   /// No description provided for @shoppingListOrderByShelf.
   ///
   /// In en, this message translates to:

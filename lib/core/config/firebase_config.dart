@@ -10,6 +10,10 @@ import 'package:yamt/firebase_options.dart';
 const _firebaseConfigLogName = 'FirebaseConfig';
 const _useAuthEmulator = bool.fromEnvironment('USE_AUTH_EMULATOR');
 const _useFirestoreEmulator = bool.fromEnvironment('USE_FIRESTORE_EMULATOR');
+
+/// Whether this run talks to a Firebase emulator, and so holds test data.
+const bool usesFirebaseEmulators = _useAuthEmulator || _useFirestoreEmulator;
+
 const _emulatorHostFromDefine = String.fromEnvironment(
   'FIREBASE_EMULATOR_HOST',
 );

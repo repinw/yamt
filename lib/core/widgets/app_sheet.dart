@@ -39,6 +39,8 @@ class AppSheet extends StatelessWidget {
   const new({
     required this.title,
     required this.child,
+    this.subtitle,
+    this.leading,
     this.footer,
     this.error,
     super.key,
@@ -58,6 +60,13 @@ class AppSheet extends StatelessWidget {
 
   /// The title in the header row.
   final String title;
+
+  /// A muted line below the title.
+  final String? subtitle;
+
+  /// A picture before the title. A fixed gap below it keeps the scrolled
+  /// content clear of it.
+  final Widget? leading;
 
   /// The content below the header; it scrolls when the sheet is too tall.
   final Widget child;
@@ -99,7 +108,7 @@ class AppSheet extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const _Handle(),
-              _Header(title: title),
+              _Header(title: title, subtitle: subtitle, leading: leading),
               if (compact)
                 Padding(padding: _contentPadding, child: child)
               else
@@ -177,21 +186,42 @@ class _Handle extends StatelessWidget {
 }
 
 class _Header extends StatelessWidget {
-  const new({required this.title});
+  const new({required this.title, this.subtitle, this.leading});
 
   final String title;
+  final String? subtitle;
+  final Widget? leading;
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.only(
+      padding: EdgeInsets.only(
         left: AppSpacing.xl,
         right: AppSpacing.tight,
+        bottom: leading == null ? 0 : AppSpacing.md,
       ),
       child: Row(
         children: [
+          if (leading case final picture?) ...[
+            picture,
+            const SizedBox(width: AppSpacing.md),
+          ],
           Expanded(
-            child: Text(title, style: Theme.of(context).textTheme.titleLarge),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: theme.textTheme.titleLarge),
+                if (subtitle case final line?)
+                  Text(
+                    line,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+              ],
+            ),
           ),
           IconButton(
             key: AppSheet.closeKey,

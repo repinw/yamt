@@ -13,6 +13,10 @@ shared data.
   of the user profile.
 - The household key session and the cipher that household repositories
   watch.
+- The repository of the own icon choices (#967),
+  `itemIconChoiceRepositoryProvider`: it holds the choices of the current
+  household and of the user's private list, each sealed with its key. The app
+  hands it to the icon list at the start, before any name is asked.
 - Wiping and deleting the data and images of a household.
 - The household page: members, invites, joining, leaving, and unlocking the
   key after a fresh start.

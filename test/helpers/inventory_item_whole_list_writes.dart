@@ -1,5 +1,7 @@
+import 'package:yamt/core/domain/known_item_icons.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository_contract.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/inventory/domain/inventory_item_icon.dart';
 
 /// Lets a test fake that keeps the whole Vorrat as one list take single item
 /// writes: [save] and [delete] change the list from [storedItems] and hand it
@@ -24,6 +26,24 @@ mixin InventoryItemWholeListWrites implements InventoryItemRepository {
         if (stored.id == item.id) item else stored,
       if (index < 0) item,
     ]);
+  }
+
+  @override
+  Future<Set<String>> updateIcons(Map<String, ItemIconToStore> icons) async {
+    final written = <String>{};
+    final next = [
+      for (final item in await storedItems())
+        if (inventoryStoredWithIcon(item.toJson(), icons[item.id])
+            case final json?)
+          () {
+            written.add(item.id);
+            return InventoryItem.fromJson(json);
+          }()
+        else
+          item,
+    ];
+    if (written.isNotEmpty) await replaceItems(next);
+    return written;
   }
 
   @override

@@ -308,6 +308,21 @@ describe('household data', () => {
     await assertFails(account(env, 'dora').firestore().doc(path).get());
   });
 
+  it('keeps the icon choices encrypted and inside the household', async () => {
+    const path = 'households/h1/item_icon_choices/all';
+    const member = account(env, 'bob').firestore();
+    await assertSucceeds(member.doc(path).set(encrypted));
+    await assertSucceeds(member.doc(path).get());
+    await assertFails(member.doc(path).set({ ...encrypted, choices: {} }));
+    const other = account(env, 'dora').firestore();
+    await assertFails(other.doc(path).get());
+    await assertFails(other.doc(path).set(encrypted));
+    await assertFails(other.collection('households/h1/item_icon_choices').get());
+    const signedOut = env.unauthenticatedContext().firestore();
+    await assertFails(signedOut.doc(path).get());
+    await assertFails(signedOut.doc(path).set(encrypted));
+  });
+
   it('refuses plaintext fields beyond the payload', async () => {
     const db = account(env, 'bob').firestore();
     await assertFails(

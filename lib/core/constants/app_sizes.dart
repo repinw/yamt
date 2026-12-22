@@ -81,6 +81,12 @@ abstract final class AppSizes {
   /// Minimum size of a tap target.
   static const double minTapTarget = 48;
 
+  /// Largest edge of a tile in the grid of drawn icons to choose from.
+  static const double iconChoiceTile = 68;
+
+  /// Edge of the picture in the header of that grid.
+  static const double iconChoiceHeader = 64;
+
   /// Height of a full-width primary action button.
   static const double primaryActionHeight = 56;
 

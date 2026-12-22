@@ -18,6 +18,7 @@ const _privateCollectionNames = <String>[
   'inventory_items',
   'shopping_list_items',
   'shopping_shelf_choices',
+  'item_icon_choices',
   'prepared_meals',
   'prepared_meal_templates',
   'kitchen_utensils',
@@ -28,6 +29,7 @@ const _privateCollectionNames = <String>[
 
 /// Files that encrypt what they write to the private collections.
 const _allowedFiles = <String>{
+  'lib/core/data/item_icon_choice_repository.dart',
   'lib/features/ai_chef/data/ai_chef_exclusions_repository.dart',
   'lib/features/auth/data/private_data_paths.dart',
   'lib/features/auth/data/user_data_key_repository.dart',

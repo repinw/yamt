@@ -33,8 +33,6 @@ const lookBaseline = <String, Map<String, int>>{
     'lib/features/onboarding/presentation/widgets/intro/pages/intro_target_page.dart':
         5,
     'lib/features/scanner/presentation/receipt_review_page.dart': 1,
-    'lib/features/scanner/presentation/widgets/product_candidate_thumbnail.dart':
-        1,
     'lib/features/scanner/presentation/widgets/receipt_barcode_scanner.dart': 1,
     'lib/features/scanner/presentation/widgets/receipt_item_edit_sheet.dart': 8,
     'lib/features/scanner/presentation/widgets/receipt_item_leading_avatar.dart':

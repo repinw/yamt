@@ -14,6 +14,7 @@ List<String> privateDataCollections(String uid) {
     '$userPath/calorie_entries',
     '$userPath/planned_entries',
     '$userPath/shopping_list_items',
+    '$userPath/item_icon_choices',
     '$userPath/calorie_settings',
     '$userPath/health_weights',
     '$userPath/health_weight_samples',
