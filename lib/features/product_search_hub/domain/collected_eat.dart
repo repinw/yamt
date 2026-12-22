@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:yamt/core/domain/meal_type.dart';
+import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_eat_request.dart';
 import 'package:yamt/features/inventory/domain/'
@@ -76,7 +77,13 @@ CollectedEat collectedEat(
     case CollectedStockFood(:final packs) when entered != null:
       return CollectedPackEat(
         packs.first,
-        _request(when, entered.inventoryAmount, entered: entered),
+        _request(
+          when,
+          entered.inventoryAmount,
+          entered: entered,
+          calorieAmount: entered.calorieAmount,
+          calorieUnit: entered.calorieUnit,
+        ),
       );
     case CollectedStockFood(:final packs):
       final pack = collectedStockPack(packs, value);
@@ -90,34 +97,41 @@ CollectedEat collectedEat(
         ),
       );
     case CollectedNewFood(:final result):
+      // The stock takes whole units, the diary the exact amount (S64).
+      final amount = max(1, value.round());
+      final isExact = value != amount;
       return CollectedProductEat(
         collectedResultToSave(result, measure),
         _request(
           when,
-          max(1, value.round()),
+          amount,
           chosen: food.request,
-          entered: entered?.calorieAmount == null ? entered : null,
+          entered: entered,
+          calorieAmount: isExact ? value : null,
+          calorieUnit: isExact ? collectedConsumedUnit(measure.unit) : null,
         ),
         measure.unit,
       );
   }
 }
 
-/// The eat request on [when]: the plan of [chosen] stays a plan, and
-/// [entered] keeps its own calorie amount and portion.
+/// The eat request on [when]: the plan of [chosen] stays a plan, and the
+/// portion counted in [entered] stays with its name.
 InventoryItemEatRequest _request(
   ({DateTime loggedAt, MealType mealType}) when,
   int inventoryAmount, {
   InventoryItemEatRequest? chosen,
   InventoryItemEatRequest? entered,
+  double? calorieAmount,
+  ConsumedUnit? calorieUnit,
 }) {
   final plan = chosen ?? entered;
   return InventoryItemEatRequest(
     inventoryAmount: inventoryAmount,
     loggedAt: when.loggedAt,
     mealType: when.mealType,
-    calorieAmount: entered?.calorieAmount,
-    calorieUnit: entered?.calorieUnit,
+    calorieAmount: calorieAmount,
+    calorieUnit: calorieUnit,
     portionBaseAmount: entered?.portionBaseAmount,
     portionBaseUnit: entered?.portionBaseUnit,
     portionCount: entered?.portionCount,

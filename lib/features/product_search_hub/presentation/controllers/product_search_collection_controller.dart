@@ -27,6 +27,8 @@ class ProductSearchCollection {
     this.mealType,
     this.isSaving = false,
     this.additions = 0,
+    this.lastKey,
+    this.isStockUnread = false,
   });
 
   /// The foods, in the order they were collected.
@@ -43,6 +45,17 @@ class ProductSearchCollection {
 
   /// Counts the foods that joined, so the search can start over after each.
   final int additions;
+
+  /// The key of the food collected last.
+  final String? lastKey;
+
+  /// Whether the Vorrat could not be read for a hit (S58).
+  final bool isStockUnread;
+
+  /// The food collected last, also when it stood in the list before (S62);
+  /// the last of the list when that one was removed. Null when empty.
+  CollectedFood? get latest =>
+      foods.firstWhereOrNull((food) => food.key == lastKey) ?? foods.lastOrNull;
 
   /// Whether nothing is collected.
   bool get isEmpty => foods.isEmpty;
@@ -79,12 +92,16 @@ class ProductSearchCollection {
     MealType? mealType,
     bool? isSaving,
     int? additions,
+    String? lastKey,
+    bool? isStockUnread,
   }) => ProductSearchCollection(
     foods: foods ?? this.foods,
     loggedAt: loggedAt ?? this.loggedAt,
     mealType: mealType ?? this.mealType,
     isSaving: isSaving ?? this.isSaving,
     additions: additions ?? this.additions,
+    lastKey: lastKey ?? this.lastKey,
+    isStockUnread: isStockUnread ?? this.isStockUnread,
   );
 }
 
@@ -103,13 +120,15 @@ class ProductSearchCollectionController
           ? _replaced(food.key, (_) => food)
           : [...state.foods, food],
       additions: state.additions + 1,
+      lastKey: food.key,
     );
   }
 
   /// The Vorrat packs the food of [row] is taken from in the diary, the one to
   /// eat from first: those of the row, or for a brand hit those with its
   /// barcode (S37) that have all the values the plus needs (S42). A Vorrat
-  /// that cannot be read holds none of the hit.
+  /// that cannot be read gives none, so the hit is taken as a new food, and
+  /// [ProductSearchCollection.isStockUnread] says so (S58).
   Future<List<InventoryItem>> stockPacks(ProductSearchRow row) async {
     final source = row.source;
     if (source is! ProductSearchHitSource) return row.packs;
@@ -129,6 +148,7 @@ class ProductSearchCollectionController
         error: error,
         stackTrace: stackTrace,
       );
+      if (ref.mounted) state = state.copyWith(isStockUnread: true);
       return const [];
     }
   }

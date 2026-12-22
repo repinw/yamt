@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/product_search_hub/application/'
@@ -13,12 +14,12 @@ import 'package:yamt/features/product_search_hub/presentation/'
 import 'package:yamt/features/product_search_hub/presentation/'
     'product_search_hub_result_flow.dart';
 
-/// Opens the page for the one food of [row] (K29). An own pack in the diary
-/// is eaten from the Vorrat; elsewhere it starts from one new package, as a
-/// recent food does, and as the plain food it is when it is one (S47). While
-/// collecting, every food of the Vorrat with something left is taken from
-/// there in the diary, also for a hit with its barcode (S39). A plain food
-/// (#967) is completed without the editor.
+/// Opens the page for the one food of [row] (K29). A food with a pack in the
+/// Vorrat is eaten from there in the diary (S55); elsewhere it starts from
+/// one new package, as a recent food does, and as the plain food it is when
+/// it is one (S47). While collecting, every food of the Vorrat with something
+/// left is taken from there in the diary, also for a hit with its barcode
+/// (S39). A plain food (#967) is completed without the editor.
 ///
 /// Returns whether the food was eaten from the Vorrat here, so the search
 /// closes.
@@ -45,13 +46,19 @@ Future<bool> openProductSearchRow({
       return false;
     }
   }
-  // An own pack is eaten from the Vorrat in the diary, a plain food too (S47).
-  if (row.source case ProductSearchOwnPackSource(:final packs)
-      when args.isDiary) {
+  // A food of the Vorrat with something left is eaten from there in the
+  // diary: an own pack, a plain food too (S47), and a "Zuletzt" row (S55).
+  // A "Zuletzt" food without any value cannot be eaten from the Vorrat: its
+  // row opens the editor, where the values are added.
+  final pack = row.packs.firstOrNull;
+  if (args.isDiary &&
+      pack != null &&
+      (row.source is! ProductSearchRecentSource ||
+          (pack.nutrition?.hasAnyNutritionValue ?? false))) {
     return await eatProductSearchHubOwnPack(
       context: context,
       args: args,
-      pack: packs.first,
+      pack: pack,
     );
   }
   if (row.genericFood case final food?) {

@@ -18,6 +18,7 @@ class ProductSearchCollectionBar extends StatelessWidget {
   /// Creates the bar of [foods], which holds at least one.
   const new({
     required this.foods,
+    required this.latest,
     required this.isDiary,
     required this.onOpenList,
     required this.onSave,
@@ -32,6 +33,9 @@ class ProductSearchCollectionBar extends StatelessWidget {
 
   /// The collected foods.
   final List<CollectedFood> foods;
+
+  /// The food collected last, which the bar names.
+  final CollectedFood latest;
 
   /// Whether they go into the diary, not into the Vorrat.
   final bool isDiary;
@@ -51,6 +55,7 @@ class ProductSearchCollectionBar extends StatelessWidget {
         AppProductSearch.largeTextScale;
     final summary = _Summary(
       foods: foods,
+      latest: latest,
       isDiary: isDiary,
       onPressed: onOpenList,
     );
@@ -89,11 +94,13 @@ class ProductSearchCollectionBar extends StatelessWidget {
 class _Summary extends StatelessWidget {
   const new({
     required this.foods,
+    required this.latest,
     required this.isDiary,
     required this.onPressed,
   });
 
   final List<CollectedFood> foods;
+  final CollectedFood latest;
   final bool isDiary;
   final VoidCallback onPressed;
 
@@ -147,12 +154,13 @@ class _Summary extends StatelessWidget {
   /// The food collected last with its amount, and below it the kcal of all
   /// in the diary, its amount in the Vorrat.
   (String, String) _lines(AppLocalizations l10n) {
-    final last = foods.last;
-    final amount = productSearchBarAmountText(l10n, last.amount);
-    if (!isDiary) return (last.name, amount);
+    final amount = productSearchBarAmountText(l10n, latest.amount);
+    if (!isDiary) return (latest.name, amount);
     final kcal = collectedSum(foods, (food) => food.kcal)?.round();
     return (
-      amount.isEmpty ? last.name : l10n.productSearchBarItem(last.name, amount),
+      amount.isEmpty
+          ? latest.name
+          : l10n.productSearchBarItem(latest.name, amount),
       kcal == null
           ? ''
           : foods.length == 1

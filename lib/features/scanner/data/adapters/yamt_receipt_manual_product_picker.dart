@@ -32,6 +32,8 @@ class YamtReceiptManualProductPicker implements ReceiptManualProductPicker {
     final tempItem = InventoryItem.create(
       id: 'picker_${now.microsecondsSinceEpoch}',
       name: rawName ?? initialQuery,
+      // Marks the pick as one for a receipt line.
+      ocrName: rawName ?? initialQuery,
       entryDate: now,
       storeName: storeName ?? '',
       quantity: 1,

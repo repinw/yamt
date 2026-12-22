@@ -1,9 +1,12 @@
+// The inventory eat flow of a collected food that fails to save, driven
+// through the search page. It uses the scenarios of this feature, so it lives
+// here and not under test/features/inventory.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/widgets/app_snack_bar_view.dart';
 
-import '../../product_search_hub/acceptance/collect_scenario.dart';
-import '../../product_search_hub/acceptance/search_hub_scenario.dart';
+import 'collect_scenario.dart';
+import 'search_hub_scenario.dart';
 
 void _expectNoQuestion() {
   expect(find.byType(AlertDialog), findsNothing, reason: 'no question');

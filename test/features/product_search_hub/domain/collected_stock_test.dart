@@ -1,12 +1,15 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
+import 'package:yamt/features/inventory/domain/generic_food_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_eat_request.dart';
 import 'package:yamt/features/product_search_hub/domain/collected_amount.dart';
 import 'package:yamt/features/product_search_hub/domain/collected_stock.dart';
 
+import '../acceptance/generic_pick_scenario.dart';
+import '../acceptance/generic_scenario.dart';
 import '../acceptance/search_hub_scenario.dart';
 
 InventoryItem _food(String name) => InventoryItem.create(
@@ -132,14 +135,29 @@ void main() {
       expect((plus as CollectedPacks).size?.value, 500);
     });
 
-    test('a food counted in pieces of 125 g: one piece', () {
-      final plus = collectedVorratPlus(
-        vorratFood('Apfel', unit: InventoryAmountUnit.piece, serving: 125),
-        null,
+    test('a generic food counted in pieces of 125 g: one piece', () async {
+      final apple = await stockedGeneric(
+        serverApfel,
+        name: 'Apfel',
+        amount: const GenericFoodPieces(3, 125),
       );
+      final plus = collectedVorratPlus(apple, null);
       expect(plus, isA<CollectedPieces>());
       expect((plus! as CollectedPieces).count, 1);
       expect((plus as CollectedPieces).pieceWeight, 125);
+    });
+
+    test('S60: a branded food counted in pieces takes the whole pack', () {
+      final eggs = vorratFood(
+        'Eier',
+        brand: 'Gut Ei',
+        unit: InventoryAmountUnit.piece,
+        left: 10,
+        serving: 60,
+      );
+      final plus = collectedVorratPlus(eggs, null);
+      expect(plus, isA<CollectedPacks>());
+      expect((plus! as CollectedPacks).count, 1);
     });
 
     test('a product without a package size: the cook is asked (K36)', () {

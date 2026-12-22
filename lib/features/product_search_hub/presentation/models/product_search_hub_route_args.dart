@@ -43,6 +43,7 @@ class ProductSearchHubRouteArgs {
     this.offersEatInstead = false,
     this.reestimates = false,
     this.replacesPlainFood = false,
+    this.replacesProduct = false,
     this.ingredient,
     this.pieceWeight,
     this.pieceWeightEstimated = false,
@@ -108,6 +109,7 @@ class ProductSearchHubRouteArgs {
     bool autofocusSearchField = false,
     bool reestimates = false,
     bool replacesPlainFood = false,
+    bool replacesProduct = false,
   }) : this(
          mode: ProductSearchHubMode.selection,
          initialIntent: initialIntent,
@@ -118,6 +120,7 @@ class ProductSearchHubRouteArgs {
          autofocusSearchField: autofocusSearchField,
          reestimates: reestimates,
          replacesPlainFood: replacesPlainFood,
+         replacesProduct: replacesProduct,
        );
 
   /// Launch mode.
@@ -161,6 +164,10 @@ class ProductSearchHubRouteArgs {
   /// [item] still has (`InventoryManualProductSearchRequest`).
   final bool replacesPlainFood;
 
+  /// Whether the pick takes the place of the product of [item], a food of the
+  /// Vorrat ("Produkt wechseln").
+  final bool replacesProduct;
+
   /// The recipe ingredient a meal food is for, such as "250 g Mehl": the hub
   /// then asks which food it is ([isRecipe]).
   final String? ingredient;
@@ -199,6 +206,13 @@ class ProductSearchHubRouteArgs {
   /// which food it is, scanning first, and returns a [RecipeFoodPick].
   bool get isRecipe =>
       mode == ProductSearchHubMode.mealFood && ingredient != null;
+
+  /// Whether the pick is for a receipt line, which has its text; "Produkt
+  /// wechseln" takes the place of a food of the Vorrat instead (S57).
+  bool get isReceiptLine =>
+      mode == ProductSearchHubMode.selection &&
+      !replacesProduct &&
+      item?.ocrName != null;
 
   /// Whether the hub is running in diary mode.
   bool get isDiary => mode == ProductSearchHubMode.diary;
@@ -259,10 +273,12 @@ class ProductSearchHubRouteArgs {
       ProductSearchHubMode.diary => l10n.productSearchHintEat,
       ProductSearchHubMode.mealFood => l10n.productSearchHintCombine,
       // A new line without a name has nothing to ask about.
+      ProductSearchHubMode.selection when line.isEmpty =>
+        l10n.productSearchHubSearchHint,
       ProductSearchHubMode.selection =>
-        line.isEmpty
-            ? l10n.productSearchHubSearchHint
-            : l10n.productSearchHintReceiptLine(line),
+        isReceiptLine
+            ? l10n.productSearchHintReceiptLine(line)
+            : l10n.productSearchHintReplace,
     };
   }
 }
@@ -280,6 +296,7 @@ ProductSearchHubRouteArgs resolveProductSearchHubRouteArgs(Object? extra) {
           : ProductSearchHubInitialIntent.launcher,
       reestimates: extra.startsWithAi,
       replacesPlainFood: extra.replacesPlainFood,
+      replacesProduct: true,
       includeStoreInSearch: extra.includeStoreInSearch,
       includeWeightInSearch: extra.includeWeightInSearch,
     );

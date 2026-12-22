@@ -41,14 +41,17 @@ final class CollectedMeasure extends CollectedAmount {
 
 /// Whole packs for the Vorrat.
 final class CollectedPacks extends CollectedAmount {
-  /// Creates [count] packs of [size].
-  const new(this.count, {this.size});
+  /// Creates [count] packs of [size], or of [pieces] each.
+  const new(this.count, {this.size, this.pieces});
 
   /// Number of packs.
   final int count;
 
   /// The size of one pack; null when the pack names none.
   final ProductSearchPackageSize? size;
+
+  /// The pieces in one pack, when it counts more than one.
+  final int? pieces;
 
   @override
   bool get isEmpty => count <= 0;

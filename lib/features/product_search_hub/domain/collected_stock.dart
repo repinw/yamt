@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:collection/collection.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
@@ -68,8 +70,15 @@ CollectedMeasure? collectedStockPlus(List<InventoryItem> packs) {
   );
 }
 
+/// The g or ml of an amount in [unit] as the diary counts it.
+ConsumedUnit collectedConsumedUnit(InventoryAmountUnit? unit) =>
+    unit == InventoryAmountUnit.milliliter
+    ? ConsumedUnit.milliliters
+    : ConsumedUnit.grams;
+
 /// The eat request that takes [value] g or ml from [pack], on the day and
-/// meal of [base]. [packAmount] is the stock taken when the pack counts
+/// meal of [base]. The diary gets [value] exactly, the stock whole units, at
+/// least one (S64). [packAmount] is the stock taken when the pack counts
 /// something without a weight.
 InventoryItemEatRequest collectedStockRequest(
   InventoryItem pack,
@@ -87,35 +96,48 @@ InventoryItemEatRequest collectedStockRequest(
       : pack.amountUnit == InventoryAmountUnit.piece && pieceWeight != null
       ? (value / pieceWeight * pack.amountScale).round()
       : packAmount;
+  // Else the stock amount says what was eaten.
+  final isExact = !isWeighed || value != value.roundToDouble();
   return InventoryItemEatRequest(
-    inventoryAmount: stockAmount,
+    inventoryAmount: max(1, stockAmount),
     loggedAt: base.loggedAt,
     mealType: base.mealType,
-    calorieAmount: isWeighed ? null : value,
-    calorieUnit: isWeighed
-        ? null
-        : consumed == InventoryAmountUnit.milliliter
-        ? ConsumedUnit.milliliters
-        : ConsumedUnit.grams,
+    calorieAmount: isExact ? value : null,
+    calorieUnit: isExact ? collectedConsumedUnit(consumed) : null,
     isPlan: base.isPlan,
     planDays: base.planDays,
   );
 }
 
 /// What the plus takes in the Vorrat (K33) of [item], a new pack of
-/// [size]: one piece, or one pack. Null when the cook has to say how much
-/// (K36).
+/// [size]: one piece of a plain food, else one pack, also of a product
+/// counted in pieces (S60). Null when the cook has to say how much (K36).
 CollectedAmount? collectedVorratPlus(
   InventoryItem item,
   ProductSearchPackageSize? size,
 ) {
-  if (item.amountUnit == InventoryAmountUnit.piece) {
-    final piece = collectedPieceWeight(item);
-    return piece == null
-        ? const CollectedPacks(1)
-        : CollectedPieces(1, piece.weight, piece.unit);
+  final countsPieces = item.amountUnit == InventoryAmountUnit.piece;
+  if (countsPieces && item.genericFood != null) {
+    if (collectedPieceWeight(item) case final piece?) {
+      return CollectedPieces(1, piece.weight, piece.unit);
+    }
   }
-  return size == null ? null : CollectedPacks(1, size: size);
+  return countsPieces || size != null
+      ? collectedPacksOf(item, 1, size: size)
+      : null;
+}
+
+/// [count] new packs of [item] of [size]; a product counted in pieces names
+/// the pieces of one pack too.
+CollectedPacks collectedPacksOf(
+  InventoryItem item,
+  int count, {
+  ProductSearchPackageSize? size,
+}) {
+  final pieces = item.amountUnit == InventoryAmountUnit.piece
+      ? item.initialAmount ~/ item.amountScale ~/ max(1, item.quantity)
+      : 0;
+  return CollectedPacks(count, size: size, pieces: pieces > 1 ? pieces : null);
 }
 
 /// [item] as the Vorrat holds [amount] of it (K37).
@@ -132,7 +154,7 @@ InventoryItem collectedVorratItem(InventoryItem item, CollectedAmount amount) =>
       ),
       CollectedMeasure(:final value, :final unit) => stockItemWithPackWeight(
         item,
-        value.round(),
+        max(1, value.round()),
         unit,
       ),
     };

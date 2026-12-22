@@ -126,6 +126,15 @@ Future<CollectedAmount?> _replacementAmount(
     context,
     listen: false,
   ).read(inventoryItemsProvider).value;
+  // A Vorrat that cannot be read may hold it, so the cook says how much
+  // (S58). A receipt line takes no amount.
+  if (vorrat == null && !args.isReceiptLine) {
+    return await showProductSearchAskSheet(
+      context,
+      food: name,
+      unit: food.unit,
+    );
+  }
   final isStocked = vorrat?.any((item) => item.id == replaced.id) ?? false;
   return isStocked
       ? await _vorratAmount(context, food, name)

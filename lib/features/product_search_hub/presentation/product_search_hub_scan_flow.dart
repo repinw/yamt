@@ -38,12 +38,12 @@ Future<void> scanIntoProductSearch({
     final packs = productSearchHubStockPacks(context, args, barcode);
     if (packs.isNotEmpty) return onStockPicked(packs);
     final found = await search.searchNow(barcode);
-    if (context.mounted && found.length == 1) onProductSelected(found.single);
+    if (context.mounted && found?.length == 1) onProductSelected(found!.single);
     return;
   }
   if (!isCollecting) return search.handleSearchChanged(barcode);
-  await search.searchNow(barcode);
-  if (!context.mounted) return;
+  // A newer search replaced the scan's: its rows are not of this barcode.
+  if (await search.searchNow(barcode) == null || !context.mounted) return;
   // An unknown barcode, or one with several products, stays on the page.
   final rows = search.brandRows;
   if (rows.length == 1 && rows.single.hasPlusValues) onScanned(rows.single);
