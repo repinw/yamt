@@ -35,16 +35,16 @@ class DiaryDashboardLayoutController extends _$DiaryDashboardLayoutController {
 
   @override
   DiaryDashboardLayout build() {
-    ref.listen(diaryPaceMarkerControllerProvider, (_, on) {
+    final marker = ref.listen(diaryPaceMarkerControllerProvider, (_, on) {
       if (!on) {
-        state = _paceRuled(state);
+        state = _paceRuled(state, markerOn: on);
         unawaited(_saveForcedList());
       } else if (_forcedListUnsaved) {
         unawaited(_saveForcedList());
       }
     });
     final stored = _stored();
-    final layout = _paceRuled(stored);
+    final layout = _paceRuled(stored, markerOn: marker.read());
     _forcedListUnsaved = layout != stored;
     if (_forcedListUnsaved) {
       // A save is no change of this provider's state, but it waits until the
@@ -61,8 +61,10 @@ class DiaryDashboardLayoutController extends _$DiaryDashboardLayoutController {
   /// [layout] as the pace rule allows it: while the marker is off, the food
   /// list is in "Liste", shown or stacked. Every way a layout comes in or a
   /// tile comes back goes through here.
-  DiaryDashboardLayout _paceRuled(DiaryDashboardLayout layout) =>
-      ref.read(diaryPaceMarkerControllerProvider)
+  DiaryDashboardLayout _paceRuled(
+    DiaryDashboardLayout layout, {
+    required bool markerOn,
+  }) => markerOn
       ? layout
       : layout.withMode(DiaryTileIds.entries, DiaryTileModes.list);
 
@@ -158,6 +160,7 @@ class DiaryDashboardLayoutController extends _$DiaryDashboardLayoutController {
     if (spec != null) {
       state = _paceRuled(
         state.stackOn(host, id, _placement(id)?.mode ?? spec.defaultMode),
+        markerOn: ref.read(diaryPaceMarkerControllerProvider),
       );
     }
     return save();
@@ -172,7 +175,12 @@ class DiaryDashboardLayoutController extends _$DiaryDashboardLayoutController {
   /// Shows the hidden tile [id] at the end and saves.
   Future<bool> show(String id) {
     final spec = diaryDashboardTileSpecs.where((s) => s.id == id).firstOrNull;
-    if (spec != null) state = _paceRuled(state.show(spec));
+    if (spec != null) {
+      state = _paceRuled(
+        state.show(spec),
+        markerOn: ref.read(diaryPaceMarkerControllerProvider),
+      );
+    }
     return save();
   }
 
