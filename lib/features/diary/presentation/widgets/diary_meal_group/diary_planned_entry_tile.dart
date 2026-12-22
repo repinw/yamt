@@ -72,7 +72,6 @@ class DiaryPlannedEntryTile extends StatelessWidget {
                         entry: plan,
                         onTap: onTap,
                         portionText: portionText,
-                        figuresGap: AppSpacing.xs,
                         count: combinedFoods?.length ?? 1,
                         countLabel: combinedFoods == null
                             ? null

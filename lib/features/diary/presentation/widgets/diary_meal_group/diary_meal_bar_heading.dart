@@ -8,7 +8,8 @@ import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_
 /// The top line of a meal block: the meal's name, a small arrow that says it
 /// opens, and [trailing] flush right, so its end meets the end of the bar
 /// whatever the name's length. The name shows whole, never broken inside a
-/// word; [trailing] stands under it when both do not fit in one line.
+/// word; [trailing] stands under it, at the left, when both do not fit in one
+/// line.
 class DiaryMealBarHeading extends StatelessWidget {
   /// Creates the heading of [meal].
   const new({required this.meal, required this.name, this.trailing, super.key});

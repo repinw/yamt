@@ -93,6 +93,16 @@ class DiaryDashboardSlot extends StatelessWidget {
   /// The user swiped the stack to the tile with this id.
   final ValueChanged<String> onFront;
 
+  DiaryDashboardTile get _frontTile =>
+      pages.firstWhere((p) => p.id == front, orElse: () => tile);
+
+  String get _frontMode => _frontTile.id == tile.id
+      ? placement.mode
+      : placement.stackModes[_frontTile.id] ?? _frontTile.spec.defaultMode;
+
+  /// The air the page leaves around the slot, outside its box.
+  EdgeInsets get air => _frontTile.airAround(_frontMode);
+
   @override
   Widget build(BuildContext context) {
     Widget pageOf(DiaryDashboardTile shown) => IgnorePointer(
@@ -121,17 +131,10 @@ class DiaryDashboardSlot extends StatelessWidget {
             pages: [for (final shown in pages) pageOf(shown)],
           );
 
-    final frontTile = pages.firstWhere(
-      (p) => p.id == front,
-      orElse: () => tile,
-    );
-    final frontMode = frontTile.id == tile.id
-        ? placement.mode
-        : placement.stackModes[frontTile.id] ?? frontTile.spec.defaultMode;
     // The detector stays while the tile is lifted: it carries the drag. It
     // takes the whole tile, also where the ignored body leaves gaps in edit
     // mode.
-    final slot = CompositedTransformTarget(
+    return CompositedTransformTarget(
       link: link,
       child: RawGestureDetector(
         key: DiaryDashboardKeys.tile(tile.id),
@@ -158,8 +161,8 @@ class DiaryDashboardSlot extends StatelessWidget {
           (false, false) => body,
           (false, true) => _EditChrome(
             wide: placement.size.isWide,
-            tile: frontTile,
-            mode: frontMode,
+            tile: _frontTile,
+            mode: _frontMode,
             selected: selected,
             dimmed: dimmed,
             resizable: placement.stackSizes.length > 1,
@@ -168,7 +171,6 @@ class DiaryDashboardSlot extends StatelessWidget {
         },
       ),
     );
-    return Padding(padding: frontTile.airAround(frontMode), child: slot);
   }
 
   GestureRecognizerFactoryWithHandlers<T>

@@ -29,6 +29,7 @@ Future<void> _pump(WidgetTester tester, double width, {double scale = 1}) =>
               width: width,
               child: const DiaryFoodRowText(
                 details: Text('Skyr', key: Key('name')),
+                nameWidth: 0,
                 kcalText: '190 kcal',
                 amount: '150 g',
               ),

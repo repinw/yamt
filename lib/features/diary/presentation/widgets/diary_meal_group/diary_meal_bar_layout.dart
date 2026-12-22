@@ -111,7 +111,8 @@ class DiaryMealBarLayout {
           : partStart[slot]! + AppMealView.barTextPad;
     }
     // The "+N" stands in the plan-colour part only, beside the number when
-    // both fit there, and is left out otherwise.
+    // both fit there with [AppMealView.barTextPad] between them, and is left
+    // out otherwise.
     final labelLeft =
         plannedStart +
         plannedWidth -
@@ -121,7 +122,7 @@ class DiaryMealBarLayout {
         planKcal > 0 &&
         plannedWidth >= width * AppMealView.plannedLabelShare &&
         plannedWidth >= plannedLabelWidth + 2 * AppMealView.barTextPad &&
-        (numberLeft + numberWidth <= labelLeft ||
+        (numberLeft + numberWidth + AppMealView.barTextPad <= labelLeft ||
             numberLeft >= plannedStart + plannedWidth);
     return DiaryMealBarLayout._(
       segmented: segmented,
