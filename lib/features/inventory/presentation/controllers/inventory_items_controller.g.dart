@@ -51,7 +51,7 @@ final class InventoryItemsControllerProvider
 }
 
 String _$inventoryItemsControllerHash() =>
-    r'f1652ce704f15522c426d152f5dda36da8784591';
+    r'9eee249b8b66e8246be18009fc164580d2e0db47';
 
 /// The screens' door to Vorrat item changes: it keeps [InventoryItemChanges]
 /// alive, forwards to it, and keeps the undo state of a delete. The list

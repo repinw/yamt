@@ -2002,6 +2002,18 @@ abstract class AppLocalizations {
   /// **'Remove'**
   String get inventoryItemRemoveAction;
 
+  /// Title of the question before an inventory item is removed without a reason. name is the item name.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}?'**
+  String inventoryItemRemoveQuestion(String name);
+
+  /// Body of the question before an inventory item is removed without a reason.
+  ///
+  /// In en, this message translates to:
+  /// **'We delete the item from the inventory.'**
+  String get inventoryItemRemoveConsequence;
+
   /// No description provided for @inventoryItemRemoveDialogTitle.
   ///
   /// In en, this message translates to:
@@ -2650,17 +2662,23 @@ abstract class AppLocalizations {
   /// **'Throw away portions'**
   String get preparedMealThrowAwayTitle;
 
+  /// Title of the question before a prepared meal is thrown away. name is the meal name.
+  ///
+  /// In en, this message translates to:
+  /// **'Throw away {name}?'**
+  String preparedMealThrowAwayQuestion(String name);
+
+  /// Body of the question before a prepared meal is thrown away.
+  ///
+  /// In en, this message translates to:
+  /// **'We delete the meal from the inventory.'**
+  String get preparedMealThrowAwayConsequence;
+
   /// No description provided for @preparedMealPortionsToUseLabel.
   ///
   /// In en, this message translates to:
   /// **'Portions to use'**
   String get preparedMealPortionsToUseLabel;
-
-  /// No description provided for @preparedMealConfirmAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirm'**
-  String get preparedMealConfirmAction;
 
   /// No description provided for @inventoryDiscardReasonTitle.
   ///

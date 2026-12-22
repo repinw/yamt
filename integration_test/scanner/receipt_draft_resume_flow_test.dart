@@ -12,11 +12,9 @@ import 'package:yamt/core/router/home_shell_routes.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/calories/data/closed_day_repository.dart';
 import 'package:yamt/features/calories/data/planned_entry_repository.dart';
-import 'package:yamt/features/inventory/data/inventory_discard_event_repository.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_repository.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_template_repository.dart';
-import 'package:yamt/features/inventory/domain/inventory_discard_event.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/recipes/data/cook_run_repository.dart';
 import 'package:yamt/features/scanner/data/receipt_ai_repository.dart';
@@ -52,17 +50,6 @@ class _EmptyInventory with InventoryItemWholeListWrites {
 
   @override
   Future<bool> appendAll(List<InventoryItem> items) async => true;
-}
-
-class _NoDiscardEvents implements InventoryDiscardEventRepository {
-  @override
-  Future<List<InventoryDiscardEvent>> readAll() async => const [];
-
-  @override
-  Future<bool> saveEvent(InventoryDiscardEvent event) async => true;
-
-  @override
-  Future<bool> deleteEvent(String eventId) async => true;
 }
 
 /// The real Vorrat tab of the home shell route, with a draft on the phone.
@@ -102,9 +89,6 @@ Widget _app(InMemoryDraftStore drafts, {ScriptedReceiptAi? ai}) {
         ClosedDayRepository(MemoryAppPreferences(), 'user-1'),
       ),
       inventoryItemRepositoryProvider.overrideWithValue(_EmptyInventory()),
-      inventoryDiscardEventRepositoryProvider.overrideWithValue(
-        _NoDiscardEvents(),
-      ),
       preparedMealRepositoryProvider.overrideWithValue(
         FakePreparedMealRepository(),
       ),

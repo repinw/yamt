@@ -123,7 +123,7 @@ void main() {
     await tester.tap(find.text('Open portions'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Confirm'));
+    await tester.tap(find.text('Throw away'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
 
@@ -152,7 +152,7 @@ void main() {
     final field = tester.widget<TextField>(find.byType(TextField));
     expect(field.controller?.text, '0,5');
 
-    await tester.tap(find.text('Bestätigen'));
+    await tester.tap(find.text('Wegwerfen'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
 
@@ -182,7 +182,7 @@ void main() {
     final field = tester.widget<TextField>(find.byType(TextField));
     expect(field.controller?.text, '2');
 
-    await tester.tap(find.text('Confirm'));
+    await tester.tap(find.text('Throw away'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
 

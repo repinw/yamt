@@ -3,7 +3,6 @@ import 'dart:developer' show log;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/core/utils/serialized_mutation_queue.dart';
-import 'package:yamt/features/inventory/application/inventory_item_discard_service.dart';
 import 'package:yamt/features/inventory/application/inventory_item_edit_service.dart';
 import 'package:yamt/features/inventory/application/inventory_item_mutation_service.dart';
 import 'package:yamt/features/inventory/application/inventory_item_writer.dart';
@@ -12,13 +11,10 @@ import 'package:yamt/features/inventory/data/'
     'global_barcode_candidate_repository.dart';
 import 'package:yamt/features/inventory/data/'
     'global_food_item_repository.dart';
-import 'package:yamt/features/inventory/data/'
-    'inventory_discard_event_repository.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/domain/food_estimate.dart';
 import 'package:yamt/features/inventory/domain/food_sharing.dart';
 import 'package:yamt/features/inventory/domain/global_food_item.dart';
-import 'package:yamt/features/inventory/domain/inventory_discard_event.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_stock_changes.dart';
 
@@ -47,12 +43,6 @@ class InventoryItemChanges extends _$InventoryItemChanges {
 
   InventoryItemMutationService get _mutations => InventoryItemMutationService(
     writer: ref.read(inventoryItemWriterProvider),
-    clock: ref.read(clockProvider),
-  );
-
-  InventoryItemDiscardService get _discards => InventoryItemDiscardService(
-    writer: ref.read(inventoryItemWriterProvider),
-    discardEvents: ref.read(inventoryDiscardEventRepositoryProvider),
     clock: ref.read(clockProvider),
   );
 
@@ -103,49 +93,12 @@ class InventoryItemChanges extends _$InventoryItemChanges {
     );
   }
 
-  /// Eats [amount] of the item and returns the amount it removed.
-  Future<InventoryItemReductionResult?> eat(
-    String itemId,
-    int amount, {
-    DateTime? consumedAt,
-  }) {
+  /// Throws away [amount] of the item and returns the amount it removed.
+  Future<InventoryItemReductionResult?> throwAway(String itemId, int amount) {
     if (amount < 1) return Future<InventoryItemReductionResult?>.value();
     return _mutate(
       null,
-      (items) => _mutations.eat(items, itemId, amount, consumedAt: consumedAt),
-    );
-  }
-
-  /// Throws away [amount] of the item and returns the amount it discarded.
-  Future<InventoryItemDiscardResult?> throwAway(
-    String itemId,
-    int amount,
-    InventoryDiscardReason reason,
-  ) {
-    if (amount < 1) return Future<InventoryItemDiscardResult?>.value();
-    return _mutate(
-      null,
-      (items) => _discards.throwAway(items, itemId, amount, reason),
-    );
-  }
-
-  /// Restores stock for a thrown-away item and deletes its discard event.
-  Future<bool> undoThrowAway({
-    required String itemId,
-    required int amount,
-    required String discardEventId,
-  }) {
-    if (amount < 1 || discardEventId.trim().isEmpty) {
-      return Future<bool>.value(false);
-    }
-    return _mutate(
-      false,
-      (items) => _discards.undoThrowAway(
-        items,
-        itemId: itemId,
-        amount: amount,
-        discardEventId: discardEventId,
-      ),
+      (items) => _mutations.throwAway(items, itemId, amount),
     );
   }
 

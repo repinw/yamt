@@ -16,7 +16,8 @@ enum InventoryItemRemovalChoice {
   deleteCompletely,
 }
 
-/// Shows the inventory item removal dialog.
+/// Shows the inventory item removal dialog. A draft for later: nothing opens
+/// it while the app asks no reason (#1041).
 Future<InventoryItemRemovalChoice?> showInventoryItemRemoveDialog(
   BuildContext context, {
   required String itemName,

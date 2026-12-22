@@ -9,12 +9,9 @@ import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/inventory/data/'
     'inventory_activity_event_repository.dart';
-import 'package:yamt/features/inventory/data/'
-    'inventory_discard_event_repository.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_activity_event.dart';
-import 'package:yamt/features/inventory/domain/inventory_discard_event.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_component.dart';
@@ -120,18 +117,6 @@ class _ActivityRepository implements InventoryActivityEventRepository {
   Future<bool> appendAll(List<InventoryActivityEvent> events) async => true;
 }
 
-class _DiscardEventRepository implements InventoryDiscardEventRepository {
-  @override
-  Future<List<InventoryDiscardEvent>> readAll() async =>
-      const <InventoryDiscardEvent>[];
-
-  @override
-  Future<bool> saveEvent(InventoryDiscardEvent event) async => true;
-
-  @override
-  Future<bool> deleteEvent(String eventId) async => true;
-}
-
 Widget _app(_MealRepository meals) {
   final container = ProviderContainer(
     overrides: [
@@ -143,9 +128,6 @@ Widget _app(_MealRepository meals) {
         _ActivityRepository(),
       ),
       inventoryActivityActorProvider.overrideWithValue(null),
-      inventoryDiscardEventRepositoryProvider.overrideWithValue(
-        _DiscardEventRepository(),
-      ),
     ],
   );
   addTearDown(container.dispose);

@@ -693,6 +693,15 @@
   "inventoryItemAddToShoppingListAction": "Zur Einkaufsliste hinzufügen",
   "inventoryItemBuyAgainSucceeded": "Artikel zur Einkaufsliste hinzugefügt.",
   "inventoryItemRemoveAction": "Aussortieren",
+  "inventoryItemRemoveQuestion": "{name} aussortieren?",
+  "@inventoryItemRemoveQuestion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "inventoryItemRemoveConsequence": "Wir löschen den Artikel aus dem Vorrat.",
   "inventoryItemRemoveDialogTitle": "Artikel aussortieren",
   "inventoryItemRemoveDialogMessage": "Warum möchtest du {name} aussortieren?",
   "@inventoryItemRemoveDialogMessage": {
@@ -846,8 +855,16 @@
   "preparedMealWeightInvalid": "Bitte ein Gewicht in Gramm eingeben.",
   "preparedMealWeightFailed": "Das Gewicht konnte nicht gespeichert werden.",
   "preparedMealThrowAwayTitle": "Portionen wegwerfen",
+  "preparedMealThrowAwayQuestion": "{name} wegwerfen?",
+  "@preparedMealThrowAwayQuestion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "preparedMealThrowAwayConsequence": "Wir löschen die Mahlzeit aus dem Vorrat.",
   "preparedMealPortionsToUseLabel": "Portionen verwenden",
-  "preparedMealConfirmAction": "Bestätigen",
   "inventoryDiscardReasonTitle": "Warum wirfst du das weg?",
   "inventoryDiscardReasonExpired": "Abgelaufen",
   "inventoryDiscardReasonSpoiled": "Verdorben",

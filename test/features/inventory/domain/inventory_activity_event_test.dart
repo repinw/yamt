@@ -21,7 +21,6 @@ void main() {
       afterQuantity: 1,
       beforeCurrentAmount: 750,
       afterCurrentAmount: 500,
-      reason: 'other',
     );
 
     final decoded = InventoryActivityEvent.fromJson(event.toJson());
@@ -37,6 +36,5 @@ void main() {
     expect(decoded.itemAmountUnit, event.itemAmountUnit);
     expect(decoded.beforeCurrentAmount, event.beforeCurrentAmount);
     expect(decoded.afterCurrentAmount, event.afterCurrentAmount);
-    expect(decoded.reason, event.reason);
   });
 }

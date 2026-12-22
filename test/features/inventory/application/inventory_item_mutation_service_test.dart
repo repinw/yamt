@@ -1,11 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yamt/features/inventory/application/inventory_item_discard_service.dart';
 import 'package:yamt/features/inventory/application/inventory_item_mutation_service.dart';
 import 'package:yamt/features/inventory/application/inventory_item_writer.dart';
 import 'package:yamt/features/inventory/data/inventory_activity_event_repository.dart';
-import 'package:yamt/features/inventory/data/inventory_discard_event_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_activity_event.dart';
-import 'package:yamt/features/inventory/domain/inventory_discard_event.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 
 import '../../../helpers/inventory_item_whole_list_writes.dart';
@@ -26,12 +23,14 @@ class _Repository extends Fake with InventoryItemWholeListWrites {
   new(this.items);
 
   List<InventoryItem> items;
+  bool saves = true;
 
   @override
   Future<List<InventoryItem>> readAll() async => items;
 
   @override
   Future<bool> replaceItems(List<InventoryItem> next) async {
+    if (!saves) return false;
     items = next;
     return true;
   }
@@ -51,15 +50,6 @@ class _Activity extends Fake implements InventoryActivityEventRepository {
   }
 }
 
-class _Discards extends Fake implements InventoryDiscardEventRepository {
-  new({required this.saves});
-
-  final bool saves;
-
-  @override
-  Future<bool> saveEvent(InventoryDiscardEvent event) async => saves;
-}
-
 void main() {
   late _Repository repository;
   late _Activity activity;
@@ -77,43 +67,37 @@ void main() {
   InventoryItemMutationService service() =>
       InventoryItemMutationService(writer: writer(), clock: () => _now);
 
-  InventoryItemDiscardService discards({required bool saves}) =>
-      InventoryItemDiscardService(
-        writer: writer(),
-        discardEvents: _Discards(saves: saves),
-        clock: () => _now,
-      );
-
   setUp(() {
     repository = _Repository([_milk()]);
     activity = _Activity();
   });
 
-  test('eat caps at the stock, writes, and records the change', () async {
-    final change = await service().eat(repository.items, 'milk', 5);
+  test('throwAway caps at the stock and records itemDiscarded without a '
+      'reason', () async {
+    final change = await service().throwAway(repository.items, 'milk', 5);
 
     expect(change.result?.removedAmount, 3);
     expect(repository.items.single.quantity, 0);
-    expect(change.written?.single.quantity, 0);
-    expect(
-      activity.events.single.type,
-      InventoryActivityEventType.itemConsumed,
-    );
+    final event = activity.events.single;
+    expect(event.type, InventoryActivityEventType.itemDiscarded);
   });
 
-  test(
-    'a throw-away whose discard cannot be saved gives the stock back',
-    () async {
-      final change = await discards(
-        saves: false,
-      ).throwAway(repository.items, 'milk', 2, InventoryDiscardReason.expired);
+  test('throwAway takes only the asked amount from a larger stock', () async {
+    final change = await service().throwAway(repository.items, 'milk', 2);
 
-      expect(change.result, isNull);
-      expect(change.written, isNull);
-      expect(repository.items.single.quantity, 3);
-      expect(activity.events, isEmpty);
-    },
-  );
+    expect(change.result?.removedAmount, 2);
+    expect(repository.items.single.quantity, 1);
+  });
+
+  test('a refused save changes nothing and records nothing', () async {
+    repository.saves = false;
+    final change = await service().throwAway(repository.items, 'milk', 2);
+
+    expect(change.result, isNull);
+    expect(change.written, isNull);
+    expect(repository.items.single.quantity, 3);
+    expect(activity.events, isEmpty);
+  });
 
   test('a deleted item comes back at its place', () async {
     repository.items = [_milk(), _milk().copyWith(id: 'oat')];

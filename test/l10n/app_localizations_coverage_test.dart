@@ -135,7 +135,6 @@ void _assertAllGettersReturnText(AppLocalizations l10n) {
     l10n.preparedMealUnbundleAction,
     l10n.preparedMealThrowAwayTitle,
     l10n.preparedMealPortionsToUseLabel,
-    l10n.preparedMealConfirmAction,
     l10n.preparedMealSaveTemplateAction,
     l10n.preparedMealTemplateSavedMessage,
     l10n.preparedMealTemplateDeletedMessage,

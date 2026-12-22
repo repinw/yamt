@@ -7,13 +7,10 @@ import 'package:yamt/features/inventory/application/prepared_meal_reminder_plan_
 import 'package:yamt/features/inventory/application/prepared_meals.dart';
 import 'package:yamt/features/inventory/data/'
     'inventory_activity_event_repository.dart';
-import 'package:yamt/features/inventory/data/'
-    'inventory_discard_event_repository.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_repository.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_activity_event.dart';
-import 'package:yamt/features/inventory/domain/inventory_discard_event.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_component.dart';
@@ -158,32 +155,6 @@ class _FakePreparedMealRepository implements PreparedMealRepository {
 
   @override
   Future<List<PreparedMeal>> readAllForChange() => readAll();
-}
-
-class _FakeInventoryDiscardEventRepository
-    implements InventoryDiscardEventRepository {
-  bool saveShouldFail = false;
-  final List<InventoryDiscardEvent> savedEvents = <InventoryDiscardEvent>[];
-
-  @override
-  Future<List<InventoryDiscardEvent>> readAll() async {
-    return List<InventoryDiscardEvent>.from(savedEvents);
-  }
-
-  @override
-  Future<bool> saveEvent(InventoryDiscardEvent event) async {
-    if (saveShouldFail) {
-      return false;
-    }
-    savedEvents.add(event);
-    return true;
-  }
-
-  @override
-  Future<bool> deleteEvent(String eventId) async {
-    savedEvents.removeWhere((event) => event.id == eventId);
-    return true;
-  }
 }
 
 class _FakeInventoryActivityEventRepository
@@ -639,7 +610,6 @@ void main() {
         ],
       );
       final calorieLogRepository = FakeCalorieLogRepository();
-      final discardEventRepository = _FakeInventoryDiscardEventRepository();
       addTearDown(inventoryRepository.dispose);
       addTearDown(preparedMealRepository.dispose);
       addTearDown(calorieLogRepository.dispose);
@@ -653,9 +623,6 @@ void main() {
             preparedMealRepository,
           ),
           calorieLogRepositoryProvider.overrideWithValue(calorieLogRepository),
-          inventoryDiscardEventRepositoryProvider.overrideWithValue(
-            discardEventRepository,
-          ),
         ],
       );
       addTearDown(container.dispose);
@@ -665,86 +632,69 @@ void main() {
       await container.read(preparedMealsProvider.future);
       final saved = await container
           .read(preparedMealsControllerProvider.notifier)
-          .throwAwayPreparedMeal(
-            mealId: 'meal-1',
-            discardedPortions: 1,
-            reason: InventoryDiscardReason.other,
-          );
+          .throwAwayPreparedMeal(mealId: 'meal-1', discardedPortions: 1);
 
       expect(saved, isTrue);
       expect(preparedMealRepository.savedMeals, isEmpty);
       expect(calorieLogRepository.entries, isEmpty);
-      expect(discardEventRepository.savedEvents, hasLength(1));
+      // The meal list follows the stored meals through the stream.
+      await pumpEventQueue();
       expect(container.read(preparedMealsProvider).asData?.value, isEmpty);
     },
   );
 
-  test(
-    'throwAwayPreparedMeal rolls back and returns false when event save fails',
-    () async {
-      final item = _item(id: 'rice', name: 'Rice', currentAmount: 100);
-      final inventoryRepository = _FakeInventoryItemRepository(
-        initialItems: [item],
-      );
-      final preparedMealRepository = _FakePreparedMealRepository(
-        initialMeals: [
-          _meal(
-            id: 'meal-1',
-            name: 'Lunch box',
-            item: item,
-          ).copyWith(remainingPortions: 1),
-        ],
-      );
-      final calorieLogRepository = FakeCalorieLogRepository();
-      final discardEventRepository = _FakeInventoryDiscardEventRepository()
-        ..saveShouldFail = true;
-      addTearDown(inventoryRepository.dispose);
-      addTearDown(preparedMealRepository.dispose);
-      addTearDown(calorieLogRepository.dispose);
+  test('throwAwayPreparedMeal gives false when the save is refused', () async {
+    final item = _item(id: 'rice', name: 'Rice', currentAmount: 100);
+    final inventoryRepository = _FakeInventoryItemRepository(
+      initialItems: [item],
+    );
+    final preparedMealRepository = _FakePreparedMealRepository(
+      initialMeals: [
+        _meal(
+          id: 'meal-1',
+          name: 'Lunch box',
+          item: item,
+        ).copyWith(remainingPortions: 1),
+      ],
+    );
+    final calorieLogRepository = FakeCalorieLogRepository();
+    preparedMealRepository.saveShouldFail = true;
+    addTearDown(inventoryRepository.dispose);
+    addTearDown(preparedMealRepository.dispose);
+    addTearDown(calorieLogRepository.dispose);
 
-      final container = ProviderContainer(
-        overrides: [
-          inventoryItemRepositoryProvider.overrideWithValue(
-            inventoryRepository,
-          ),
-          preparedMealRepositoryProvider.overrideWithValue(
-            preparedMealRepository,
-          ),
-          calorieLogRepositoryProvider.overrideWithValue(calorieLogRepository),
-          inventoryDiscardEventRepositoryProvider.overrideWithValue(
-            discardEventRepository,
-          ),
-        ],
-      );
-      addTearDown(container.dispose);
-      final subscription = _keepControllerAlive(container);
-      addTearDown(subscription.close);
+    final container = ProviderContainer(
+      overrides: [
+        inventoryItemRepositoryProvider.overrideWithValue(inventoryRepository),
+        preparedMealRepositoryProvider.overrideWithValue(
+          preparedMealRepository,
+        ),
+        calorieLogRepositoryProvider.overrideWithValue(calorieLogRepository),
+      ],
+    );
+    addTearDown(container.dispose);
+    final subscription = _keepControllerAlive(container);
+    addTearDown(subscription.close);
 
-      await container.read(preparedMealsProvider.future);
-      final saved = await container
-          .read(preparedMealsControllerProvider.notifier)
-          .throwAwayPreparedMeal(
-            mealId: 'meal-1',
-            discardedPortions: 1,
-            reason: InventoryDiscardReason.other,
-          );
+    await container.read(preparedMealsProvider.future);
+    final saved = await container
+        .read(preparedMealsControllerProvider.notifier)
+        .throwAwayPreparedMeal(mealId: 'meal-1', discardedPortions: 1);
 
-      expect(saved, isFalse);
-      expect(preparedMealRepository.savedMeals.single.remainingPortions, 1);
-      expect(discardEventRepository.savedEvents, isEmpty);
-      // The meal list follows the stored meals through the stream.
-      await pumpEventQueue();
-      expect(
-        container
-            .read(preparedMealsProvider)
-            .asData
-            ?.value
-            .single
-            .remainingPortions,
-        1,
-      );
-    },
-  );
+    expect(saved, isFalse);
+    expect(preparedMealRepository.savedMeals, isEmpty);
+    // The meal list follows the stored meals through the stream.
+    await pumpEventQueue();
+    expect(
+      container
+          .read(preparedMealsProvider)
+          .asData
+          ?.value
+          .single
+          .remainingPortions,
+      1,
+    );
+  });
 
   test('updatePreparedMealDetails updates meal name and image', () async {
     final item = _item(id: 'rice', name: 'Rice', currentAmount: 100);

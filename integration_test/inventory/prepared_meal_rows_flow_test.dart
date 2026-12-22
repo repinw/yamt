@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/core/provider/firebase_firestore_provider.dart';
+import 'package:yamt/core/widgets/app_confirm_dialog.dart';
 import 'package:yamt/core/widgets/app_snack_bar_view.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
@@ -154,7 +155,59 @@ void main() {
     );
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('"Wegwerfen" takes a part of the portions at once, without a '
+      'question', (tester) async {
+    final world = _World();
+    await tester.pumpWidget(world.app());
+    await _openDetail(tester);
+
+    await _tap(tester, find.byKey(const Key('eat_meal_action_throw_away')));
+    await _pumpUntilFound(tester, _portionsDialog);
+    await tester.enterText(
+      find.descendant(of: _portionsDialog, matching: find.byType(TextField)),
+      '1',
+    );
+    await _tap(tester, _throwAwayButton);
+
+    await _pumpUntil(tester, () => world.meal.remainingPortions == 1);
+    expect(find.byKey(AppConfirmDialog.deedKey), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('"Wegwerfen" of all portions asks once, and the deed deletes '
+      'the meal', (tester) async {
+    final world = _World();
+    await tester.pumpWidget(world.app());
+    await _openDetail(tester);
+
+    await _tap(tester, find.byKey(const Key('eat_meal_action_throw_away')));
+    await _pumpUntilFound(tester, _portionsDialog);
+    await _tap(
+      tester,
+      find.byKey(const Key('prepared_meal_portion_dialog_fill_button')),
+    );
+    await _tap(tester, _throwAwayButton);
+
+    await _pumpUntilFound(tester, find.byKey(AppConfirmDialog.deedKey));
+    expect(world.meal.remainingPortions, 2, reason: 'not gone before the deed');
+
+    await _tap(tester, find.byKey(AppConfirmDialog.deedKey));
+
+    await _pumpUntil(tester, () => world._meals.meals.isEmpty);
+    expect(tester.takeException(), isNull);
+  });
 }
+
+final Finder _portionsDialog = find.ancestor(
+  of: find.byKey(const Key('prepared_meal_portion_dialog_fill_button')),
+  matching: find.byType(AlertDialog),
+);
+
+final Finder _throwAwayButton = find.descendant(
+  of: _portionsDialog,
+  matching: find.text('Wegwerfen'),
+);
 
 FilledButton _confirm(WidgetTester tester) =>
     tester.widget<FilledButton>(find.byKey(_confirmKey));
@@ -322,7 +375,7 @@ class _VorratHost extends ConsumerWidget {
       ..watch(inventoryItemsControllerProvider)
       ..watch(preparedMealsControllerProvider);
     final items = ref.watch(inventoryItemsProvider).value;
-    final meal = ref.watch(preparedMealsProvider).value?.single;
+    final meal = ref.watch(preparedMealsProvider).value?.firstOrNull;
     if (items == null || meal == null) {
       return const SizedBox.shrink();
     }

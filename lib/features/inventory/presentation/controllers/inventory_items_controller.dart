@@ -1,13 +1,11 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/features/inventory/application/inventory_item_changes.dart';
-import 'package:yamt/features/inventory/application/inventory_item_discard_service.dart';
 import 'package:yamt/features/inventory/application/inventory_item_edit_service.dart';
 import 'package:yamt/features/inventory/application/inventory_item_mutation_service.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/domain/food_estimate.dart';
 import 'package:yamt/features/inventory/domain/food_sharing.dart';
 import 'package:yamt/features/inventory/domain/global_food_item.dart';
-import 'package:yamt/features/inventory/domain/inventory_discard_event.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_plan_shopping.dart';
 import 'package:yamt/features/shoppinglist/application/'
@@ -60,41 +58,18 @@ class InventoryItemsController extends _$InventoryItemsController {
     return restored;
   }
 
-  /// Eat item and return the actual reduced amount.
-  Future<InventoryItemReductionResult?> eatItemDetailed(
-    String itemId,
-    int amount, {
-    DateTime? consumedAt,
-  }) {
-    return _changes.eat(itemId, amount, consumedAt: consumedAt);
-  }
-
   /// Throw away item and return the actual discarded amount.
-  Future<InventoryItemDiscardResult?> throwAwayItemDetailed(
+  Future<InventoryItemReductionResult?> throwAwayItemDetailed(
     String itemId,
     int amount,
-    InventoryDiscardReason reason,
   ) {
-    return _changes.throwAway(itemId, amount, reason);
+    return _changes.throwAway(itemId, amount);
   }
 
   /// Returns several amounts to their items in one write. Nothing changes
   /// when an item is missing or an amount is below 1.
   Future<bool> restoreConsumedItems(Map<String, int> amountsByItemId) {
     return _changes.restore(amountsByItemId);
-  }
-
-  /// Restore stock for a thrown-away item and delete its discard event.
-  Future<bool> undoThrowAwayItem({
-    required String itemId,
-    required int amount,
-    required String discardEventId,
-  }) {
-    return _changes.undoThrowAway(
-      itemId: itemId,
-      amount: amount,
-      discardEventId: discardEventId,
-    );
   }
 
   /// Buy again item.

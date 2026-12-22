@@ -1,9 +1,6 @@
 import 'package:yamt/features/inventory/data/'
     'inventory_activity_event_repository.dart';
-import 'package:yamt/features/inventory/data/'
-    'inventory_discard_event_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_activity_event.dart';
-import 'package:yamt/features/inventory/domain/inventory_discard_event.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 
 import 'inventory_item_whole_list_writes.dart';
@@ -44,16 +41,4 @@ class NoActivityEvents implements InventoryActivityEventRepository {
 
   @override
   Future<bool> appendAll(List<InventoryActivityEvent> events) async => true;
-}
-
-/// A discard log that takes every event and keeps none.
-class NoDiscardEvents implements InventoryDiscardEventRepository {
-  @override
-  Future<List<InventoryDiscardEvent>> readAll() async => const [];
-
-  @override
-  Future<bool> saveEvent(InventoryDiscardEvent event) async => true;
-
-  @override
-  Future<bool> deleteEvent(String eventId) async => true;
 }

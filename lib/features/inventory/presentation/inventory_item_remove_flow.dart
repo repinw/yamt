@@ -2,62 +2,81 @@ import 'dart:developer' as developer;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/widgets/app_confirm_question.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
+import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
+import 'package:yamt/features/inventory/domain/inventory_item_stock_changes.dart';
 import 'package:yamt/features/inventory/presentation/controllers/inventory_items_controller.dart';
 import 'package:yamt/features/inventory/presentation/inventory_amount_unit_l10n.dart';
-import 'package:yamt/features/inventory/presentation/widgets/inventory_discard_reason_dialog.dart';
-import 'package:yamt/features/inventory/presentation/widgets/inventory_item_remove_dialog.dart';
 import 'package:yamt/features/inventory/presentation/widgets/inventory_list/inventory_item_row/inventory_item_amount_input_dialog.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// Removes a stock item: asks whether it was discarded, eaten elsewhere, or
-/// should be deleted, then reduces or deletes it.
+/// Removes a stock item: asks how much goes and reduces the stock. When
+/// everything goes, or nothing is left, it asks once and deletes the item.
+/// What counts is the stock left when the user confirms, also after someone
+/// else took from the item meanwhile.
 ///
 /// The dialogs open on [run]'s context. The undo snackbar goes to
 /// `messenger`, which outlives that context.
 abstract final class InventoryItemRemoveFlow {
   /// Runs the remove dialogs for [item]. Returns whether the item changed;
-  /// false when the user cancelled or saving failed.
+  /// false when the user cancelled, saving failed, or the item is gone.
   static Future<bool> run({
     required BuildContext context,
     required WidgetRef ref,
     required InventoryItem item,
     required ScaffoldMessengerState messenger,
   }) async {
-    final maxAmount = consumableInventoryAmount(item);
-    final choice = await showInventoryItemRemoveDialog(
-      context,
-      itemName: item.name,
-      canReduceAmount: maxAmount != null,
-    );
-    if (choice == null) {
-      return false;
+    final l10n = AppLocalizations.of(context)!;
+    var stored = _stored(ref, item);
+    if (stored == null) {
+      return _fail(
+        ScaffoldMessenger.of(context),
+        l10n.inventoryItemActionFailed,
+      );
     }
-    await _afterDialog();
-    if (!context.mounted) {
-      return false;
+    final maxAmount = consumableInventoryAmount(stored);
+    if (maxAmount != null) {
+      final amount = await _promptForAmount(context, stored, maxAmount);
+      if (amount == null) {
+        return false;
+      }
+      await _afterDialog();
+      if (!context.mounted) {
+        return false;
+      }
+      stored = _stored(ref, item);
+      if (stored == null) {
+        return _fail(
+          ScaffoldMessenger.of(context),
+          l10n.inventoryItemActionFailed,
+        );
+      }
+      if (amount < (consumableInventoryAmount(stored) ?? 0)) {
+        return await _removePart(context, ref, stored, amount, messenger);
+      }
     }
 
-    return await switch (choice) {
-      InventoryItemRemovalChoice.deleteCompletely => _delete(
-        context,
-        ref,
-        item,
-        messenger,
-      ),
-      InventoryItemRemovalChoice.discarded when maxAmount != null => _discard(
-        context,
-        ref,
-        item,
-        maxAmount,
-        messenger,
-      ),
-      InventoryItemRemovalChoice.consumedElsewhere when maxAmount != null =>
-        _consumeElsewhere(context, ref, item, maxAmount, messenger),
-      _ => Future.value(false),
-    };
+    final confirmed = await askConfirmation(
+      context,
+      title: l10n.inventoryItemRemoveQuestion(stored.name),
+      deed: l10n.inventoryItemRemoveAction,
+      consequence: l10n.inventoryItemRemoveConsequence,
+    );
+    if (!confirmed || !context.mounted) {
+      return false;
+    }
+    return await _delete(context, ref, stored, messenger);
+  }
+
+  /// [item] as the Vorrat holds it now, or null when it is gone.
+  static InventoryItem? _stored(WidgetRef ref, InventoryItem item) {
+    final items = ref.read(inventoryItemsProvider);
+    return items.hasValue
+        ? findInventoryItem(items.requireValue, item.id)
+        : item;
   }
 
   static Future<bool> _delete(
@@ -80,84 +99,18 @@ abstract final class InventoryItemRemoveFlow {
     );
   }
 
-  static Future<bool> _discard(
+  static Future<bool> _removePart(
     BuildContext context,
     WidgetRef ref,
     InventoryItem item,
-    int maxAmount,
+    int amount,
     ScaffoldMessengerState messenger,
   ) async {
     final l10n = AppLocalizations.of(context)!;
-    final reason = await showInventoryDiscardReasonDialog(
-      context,
-      itemName: item.name,
-    );
-    if (reason == null) {
-      return false;
-    }
-    await _afterDialog();
-    if (!context.mounted) {
-      return false;
-    }
-    final amount = await _promptForAmount(
-      context,
-      item,
-      maxAmount,
-      l10n.inventoryItemRemoveDiscardAction,
-    );
-    if (amount == null) {
-      return false;
-    }
-    await _afterDialog();
-    if (!context.mounted) {
-      return false;
-    }
-
     final hubMessenger = ScaffoldMessenger.of(context);
     final controller = ref.read(inventoryItemsControllerProvider.notifier);
     final result = await _guard(
-      () => controller.throwAwayItemDetailed(item.id, amount, reason),
-    );
-    return _report(
-      hubMessenger,
-      messenger,
-      failure: l10n.inventoryItemActionFailed,
-      succeeded: result != null,
-      message: l10n.inventoryItemRemovedMessage,
-      onUndo: () => controller.undoThrowAwayItem(
-        itemId: item.id,
-        amount: result!.removedAmount,
-        discardEventId: result.discardEventId,
-      ),
-    );
-  }
-
-  static Future<bool> _consumeElsewhere(
-    BuildContext context,
-    WidgetRef ref,
-    InventoryItem item,
-    int maxAmount,
-    ScaffoldMessengerState messenger,
-  ) async {
-    final l10n = AppLocalizations.of(context)!;
-    final amount = await _promptForAmount(
-      context,
-      item,
-      maxAmount,
-      l10n.inventoryItemRemoveConsumeElsewhereAction,
-    );
-    if (amount == null) {
-      return false;
-    }
-    await _afterDialog();
-    if (!context.mounted) {
-      return false;
-    }
-
-    final hubMessenger = ScaffoldMessenger.of(context);
-    final controller = ref.read(inventoryItemsControllerProvider.notifier);
-    final result = await _guard(
-      () => controller.eatItemDetailed(item.id, amount),
+      () => controller.throwAwayItemDetailed(item.id, amount),
     );
     return _report(
       hubMessenger,
@@ -181,10 +134,7 @@ abstract final class InventoryItemRemoveFlow {
     required Future<bool> Function() onUndo,
   }) {
     if (!succeeded) {
-      if (hubMessenger.mounted) {
-        hubMessenger.showAppSnackBar(failure, tone: AppSnackBarTone.error);
-      }
-      return false;
+      return _fail(hubMessenger, failure);
     }
     if (messenger.mounted) {
       messenger.showAppSnackBar(message, onUndo: onUndo);
@@ -192,19 +142,26 @@ abstract final class InventoryItemRemoveFlow {
     return true;
   }
 
+  /// Shows [failure] on [hubMessenger]. Returns false: nothing changed.
+  static bool _fail(ScaffoldMessengerState hubMessenger, String failure) {
+    if (hubMessenger.mounted) {
+      hubMessenger.showAppSnackBar(failure, tone: AppSnackBarTone.error);
+    }
+    return false;
+  }
+
   static Future<int?> _promptForAmount(
     BuildContext context,
     InventoryItem item,
     int maxAmount,
-    String action,
   ) {
     final l10n = AppLocalizations.of(context)!;
     final unit = item.usesAmountProgress ? item.amountUnit : null;
     return showDialog<int>(
       context: context,
       builder: (context) => InventoryItemAmountInputDialog(
-        title: action,
-        confirmLabel: action,
+        title: l10n.inventoryItemRemoveAction,
+        confirmLabel: l10n.inventoryItemRemoveAction,
         cancelLabel: l10n.inventoryReceiptReviewCancelAction,
         fieldLabel: unit == null
             ? l10n.inventoryReceiptReviewFieldQuantity

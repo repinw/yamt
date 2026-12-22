@@ -2,14 +2,17 @@ import 'dart:developer' show log;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
-import 'package:yamt/features/inventory/domain/inventory_discard_event.dart';
+import 'package:yamt/features/inventory/domain/inventory_discard_reason.dart';
 import 'package:yamt/features/inventory/presentation/widgets/'
     'inventory_action_picker_sheet.dart';
+import 'package:yamt/features/inventory/presentation/widgets/'
+    'inventory_discard_reason_l10n.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 const _discardReasonDialogLogName = 'InventoryDiscardReasonDialog';
 
-/// Show inventory discard reason dialog.
+/// Show inventory discard reason dialog. A draft for later: nothing opens it
+/// while the app asks no reason (#1041).
 Future<InventoryDiscardReason?> showInventoryDiscardReasonDialog(
   BuildContext context, {
   String? itemName,

@@ -32,10 +32,9 @@ abstract final class PreparedMealDetailFlow {
     const coordinator = InventoryPreparedMealEditCoordinator();
     final meals = ref.read(preparedMealsControllerProvider.notifier);
     return PreparedMealActions(
-      throwAway: (mealId, portions, reason) => meals.throwAwayPreparedMeal(
+      throwAway: (mealId, portions) => meals.throwAwayPreparedMeal(
         mealId: mealId,
         discardedPortions: portions,
-        reason: reason,
       ),
       fillPendingIngredient: (mealId, ingredient, itemIds) =>
           meals.fillPreparedMealPendingIngredient(

@@ -32,38 +32,18 @@ class InventoryItemWriter {
     required this._inventory,
     required this._activity,
     required this._actor,
-    required this.newId,
+    required this._newId,
   });
 
   final InventoryItemRepository _inventory;
   final InventoryActivityEventRepository _activity;
   final InventoryActivityActor? _actor;
 
-  /// Makes the ids of new events.
-  final String Function() newId;
+  final String Function() _newId;
 
   /// Writes the items that differ between [previous] and [next].
   Future<bool> save(List<InventoryItem> previous, List<InventoryItem> next) =>
       _inventory.saveChanges(previous: previous, next: next);
-
-  /// Writes [previous] back after a later step failed. A failed write is
-  /// logged and gives false, so the caller keeps the list that is stored.
-  Future<bool> rollBack(
-    List<InventoryItem> next,
-    List<InventoryItem> previous,
-  ) async {
-    try {
-      return await save(next, previous);
-    } on Object catch (error, stackTrace) {
-      log(
-        'Failed to roll back inventory mutation.',
-        name: 'InventoryItemMutationService',
-        error: error,
-        stackTrace: stackTrace,
-      );
-      return false;
-    }
-  }
 
   /// Adds [item] as a new document.
   Future<bool> append(InventoryItem item) =>
@@ -94,15 +74,13 @@ class InventoryItemWriter {
     required int amount,
     InventoryItem? before,
     InventoryItem? after,
-    DateTime? happenedAt,
-    String? reason,
   }) async {
     final actor = _actor;
     if (actor == null || item == null) {
       return;
     }
     final event = InventoryActivityEvent.fromStockChange(
-      id: newId(),
+      id: _newId(),
       type: type,
       actor: actor,
       item: item,
@@ -111,8 +89,6 @@ class InventoryItemWriter {
       afterQuantity: after?.quantity,
       beforeCurrentAmount: before?.currentAmount,
       afterCurrentAmount: after?.currentAmount,
-      happenedAt: happenedAt,
-      reason: reason,
     );
     if (!await _activity.appendAll(<InventoryActivityEvent>[event])) {
       log(

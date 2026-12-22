@@ -7,8 +7,6 @@ import 'package:yamt/features/inventory/data/global_barcode_candidate_repository
 import 'package:yamt/features/inventory/data/global_food_item_repository.dart';
 import 'package:yamt/features/inventory/data/'
     'inventory_activity_event_repository.dart';
-import 'package:yamt/features/inventory/data/'
-    'inventory_discard_event_repository.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/domain/food_estimate.dart';
 import 'package:yamt/features/inventory/domain/food_estimate_level_change.dart';
@@ -17,7 +15,6 @@ import 'package:yamt/features/inventory/domain/global_barcode_candidate.dart';
 import 'package:yamt/features/inventory/domain/global_food_item.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_activity_event.dart';
-import 'package:yamt/features/inventory/domain/inventory_discard_event.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_stock_changes.dart';
 import 'package:yamt/features/inventory/presentation/controllers/inventory_items_controller.dart';
@@ -152,28 +149,6 @@ class _FakeInventoryActivityEventRepository
   }
 }
 
-class _FakeInventoryDiscardEventRepository
-    implements InventoryDiscardEventRepository {
-  final List<InventoryDiscardEvent> events = <InventoryDiscardEvent>[];
-
-  @override
-  Future<List<InventoryDiscardEvent>> readAll() async {
-    return List<InventoryDiscardEvent>.from(events);
-  }
-
-  @override
-  Future<bool> saveEvent(InventoryDiscardEvent event) async {
-    events.add(event);
-    return true;
-  }
-
-  @override
-  Future<bool> deleteEvent(String eventId) async {
-    events.removeWhere((event) => event.id == eventId);
-    return true;
-  }
-}
-
 const _testActor = InventoryActivityActor(
   userId: 'user-1',
   displayName: 'Alex',
@@ -190,7 +165,6 @@ ProviderSubscription<AsyncValue<List<InventoryItem>>> _keepControllerAlive(
 ProviderContainer _controllerContainer({
   required InventoryItemRepository itemRepository,
   required InventoryActivityEventRepository activityRepository,
-  InventoryDiscardEventRepository? discardEventRepository,
 }) {
   return ProviderContainer(
     overrides: [
@@ -199,10 +173,6 @@ ProviderContainer _controllerContainer({
       inventoryActivityEventRepositoryProvider.overrideWithValue(
         activityRepository,
       ),
-      if (discardEventRepository != null)
-        inventoryDiscardEventRepositoryProvider.overrideWithValue(
-          discardEventRepository,
-        ),
     ],
   );
 }
@@ -339,7 +309,7 @@ void main() {
     },
   );
 
-  test('eatItem records consumed activity event', () async {
+  test('throwAwayItem records the discarded activity event', () async {
     final item = _item(id: 'a', weight: '500g');
     final repository = _FakeInventoryItemRepository(
       initialItems: <InventoryItem>[item],
@@ -358,47 +328,9 @@ void main() {
     await container.read(inventoryItemsProvider.future);
     final result = await container
         .read(inventoryItemsControllerProvider.notifier)
-        .eatItemDetailed(
-          'a',
-          125,
-          consumedAt: DateTime.parse('2026-04-07T13:00:00Z'),
-        );
-
-    expect(result?.removedAmount, 125);
-    expect(
-      activityRepository.events.single.type,
-      InventoryActivityEventType.itemConsumed,
-    );
-    expect(activityRepository.events.single.amount, 125);
-    expect(activityRepository.events.single.beforeCurrentAmount, 500);
-    expect(activityRepository.events.single.afterCurrentAmount, 375);
-  });
-
-  test('throwAwayItem records discarded activity event with reason', () async {
-    final item = _item(id: 'a', weight: '500g');
-    final repository = _FakeInventoryItemRepository(
-      initialItems: <InventoryItem>[item],
-    );
-    final activityRepository = _FakeInventoryActivityEventRepository();
-    final discardRepository = _FakeInventoryDiscardEventRepository();
-    addTearDown(repository.dispose);
-
-    final container = _controllerContainer(
-      itemRepository: repository,
-      activityRepository: activityRepository,
-      discardEventRepository: discardRepository,
-    );
-    addTearDown(container.dispose);
-    final subscription = _keepControllerAlive(container);
-    addTearDown(subscription.close);
-
-    await container.read(inventoryItemsProvider.future);
-    final result = await container
-        .read(inventoryItemsControllerProvider.notifier)
-        .throwAwayItemDetailed('a', 200, InventoryDiscardReason.spoiled);
+        .throwAwayItemDetailed('a', 200);
 
     expect(result?.removedAmount, 200);
-    expect(discardRepository.events, hasLength(1));
     expect(
       activityRepository.events.single.type,
       InventoryActivityEventType.itemDiscarded,
@@ -406,7 +338,6 @@ void main() {
     expect(activityRepository.events.single.amount, 200);
     expect(activityRepository.events.single.beforeCurrentAmount, 500);
     expect(activityRepository.events.single.afterCurrentAmount, 300);
-    expect(activityRepository.events.single.reason, 'spoiled');
   });
 
   test('restoreConsumedItems records restored activity event', () async {

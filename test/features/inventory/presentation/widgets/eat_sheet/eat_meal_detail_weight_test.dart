@@ -37,7 +37,7 @@ PreparedMealActions _actions(
   bool weightSaves = true,
 }) {
   return PreparedMealActions(
-    throwAway: (_, _, _) async => true,
+    throwAway: (_, _) async => true,
     fillPendingIngredient: (_, _, _) async => true,
     fillPendingIngredientWithItem: (_, _, _, _) async => true,
     ignorePendingIngredient: (_, _) async => true,
