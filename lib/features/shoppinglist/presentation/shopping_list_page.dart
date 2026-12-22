@@ -11,6 +11,7 @@ import 'package:yamt/core/widgets/app_state_views.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_scope.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_suggestion.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_trip_summary.dart';
+import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_item_icons_controller.dart';
 import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_list_controller.dart';
 import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_list_order_controller.dart';
 import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_list_scope_controller.dart';
@@ -110,6 +111,8 @@ class _ShoppingListPageState extends ConsumerState<ShoppingListPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    // The entries shown here get their drawn icons.
+    ref.watch(shoppingItemIconsControllerProvider);
     final controller = ref.read(shoppingListControllerProvider.notifier);
     final isShared = ref.watch(shoppingListIsSharedProvider);
     final viewAsync = ref.watch(shoppingListViewProvider);

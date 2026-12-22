@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yamt/core/domain/known_item_icons.dart';
 import 'package:yamt/features/shoppinglist/application/shopping_list_writer.dart';
 import 'package:yamt/features/shoppinglist/data/shopping_list_repository.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
@@ -41,6 +42,12 @@ class _Repository implements ShoppingListRepository {
   Stream<List<ShoppingListItem>> watchAll() => const Stream.empty();
 
   @override
+  Future<void> updateIcons(
+    Map<String, ItemIconToStore> icons, {
+    required Set<String> privateIds,
+  }) async {}
+
+  @override
   Future<bool> saveAll(List<ShoppingListItem> items) async {
     saveCalls++;
     await Future<void>.delayed(Duration.zero);
@@ -55,7 +62,7 @@ void main() {
 
   setUp(() {
     repository = _Repository();
-    writer = ShoppingListWriter(repository);
+    writer = ShoppingListWriter(repository, iconOfItem: (_) => null);
   });
 
   List<String> names(List<ShoppingListItem> items) => [
@@ -178,7 +185,7 @@ void main() {
       await writer.run((save) => save([_item('Brot')]));
 
       expect(writer.saves, 1);
-      expect(writer.lastSaved, same(first));
+      expect(writer.lastSaved, first);
     },
   );
 }

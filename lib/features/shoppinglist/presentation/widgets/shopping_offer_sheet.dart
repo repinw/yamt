@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
-import 'package:yamt/features/shoppinglist/domain/shopping_shelf_placement.dart';
 import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_list_controller.dart';
 import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_list_scope_controller.dart';
 import 'package:yamt/features/shoppinglist/presentation/shopping_list_entry_flow.dart';
@@ -22,25 +21,18 @@ import 'package:yamt/l10n/app_localizations.dart';
 Future<void> showShoppingOfferSheet(
   BuildContext context, {
   required ShoppingListItem item,
-  required ShoppingShelfPlacement placement,
   bool isStored = false,
 }) => showModalBottomSheet<void>(
   context: context,
   isScrollControlled: true,
   useSafeArea: true,
-  builder: (_) =>
-      _OfferSheet(item: item, placement: placement, isStored: isStored),
+  builder: (_) => _OfferSheet(item: item, isStored: isStored),
 );
 
 class _OfferSheet extends ConsumerStatefulWidget {
-  const new({
-    required this.item,
-    required this.placement,
-    required this.isStored,
-  });
+  const new({required this.item, required this.isStored});
 
   final ShoppingListItem item;
-  final ShoppingShelfPlacement placement;
   final bool isStored;
 
   @override
@@ -113,14 +105,12 @@ class _OfferSheetState extends ConsumerState<_OfferSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ShoppingSheetHeader(
-            name: item.name,
-            brand: item.brand,
+            item: item,
             note: shoppingEntryNoteText(
               context,
               item,
               now: ref.watch(clockProvider)(),
             ),
-            placement: widget.placement,
             quantity: _quantity,
             onDecrease: _quantity > 1
                 ? () => setState(() => _quantity--)

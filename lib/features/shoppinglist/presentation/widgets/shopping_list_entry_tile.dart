@@ -7,8 +7,9 @@ import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_shelf_placement.dart';
-import 'package:yamt/features/shoppinglist/presentation/widgets/shelf/shopping_item_picture.dart';
+import 'package:yamt/features/shoppinglist/presentation/widgets/shelf/shopping_item_disc.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shelf/shopping_unassigned_outline.dart';
+import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_entry_picture.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_page_keys.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_planned_meal_text.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_tile_flight.dart';
@@ -38,7 +39,7 @@ class ShoppingListEntryTile extends ConsumerWidget {
   /// The entry. A done entry shows ticked until it moves to the cart.
   final ShoppingListItem item;
 
-  /// Shelf and picture of the entry.
+  /// Shelf of the entry.
   final ShoppingShelfPlacement placement;
 
   /// Ticks the entry off, or takes the tick back.
@@ -51,7 +52,7 @@ class ShoppingListEntryTile extends ConsumerWidget {
   /// entries.
   final bool markPrivate;
 
-  /// Address of the product image that stands in place of the shelf icon, or
+  /// Address of the product image that stands in place of the drawn icon, or
   /// null.
   final String? imageUrl;
 
@@ -140,12 +141,18 @@ class ShoppingListEntryTile extends ConsumerWidget {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          ShoppingItemPicture(
-                            icon: placement.icon,
-                            size: AppShopping.itemDisc,
-                            imageUrl: imageUrl,
-                            ticked: item.isDone,
-                          ),
+                          if (item.isDone)
+                            ShoppingItemDisc(
+                              icon: placement.icon,
+                              size: AppShopping.itemDisc,
+                              ticked: true,
+                            )
+                          else
+                            ShoppingEntryPicture(
+                              item: item,
+                              size: AppShopping.itemDisc,
+                              imageUrl: imageUrl,
+                            ),
                           const SizedBox(height: AppSpacing.xs),
                           Text(
                             item.name,

@@ -1,12 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/features/shoppinglist/domain/shopping_catalog.dart';
-import 'package:yamt/features/shoppinglist/domain/shopping_shelf.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_suggestion.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_page_keys.dart';
 
+import '../../../helpers/fake_item_icon_server.dart';
 import 'acceptance_harness.dart';
+import 'shopping_icons_harness.dart';
 
 void main() {
   testWidgets('K1: a tap on a tile ticks it off and moves it under Im Wagen', (
@@ -161,39 +161,57 @@ void main() {
     expectHead();
   });
 
+  // K7, changed 2026-12-22 (#967): a tile without a product image shows the
+  // drawn icon of its food, else the first letter; never the icon of a
+  // shelf. The fake server gives `banane` for "Bananen" and nothing fits for
+  // "Gurke" and the branded milk.
   const bananen = 'Bananen';
-  testWidgets('K7: tile of Bananen shows the shelf icon, name and count 6', (
-    tester,
-  ) async {
-    await pumpShoppingPage(
+  testWidgets('K7: tile of Bananen shows the icon the server gave, name and '
+      'count 6', (tester) async {
+    final server = FakeItemIconServer(answers: {bananen: 'banane'});
+    await pumpShoppingWithIcons(
       tester,
-      items: [entry(bananen, quantity: 6)],
-      shelfChoices: {shoppingCatalogKey(bananen): ShoppingShelf.produce},
+      server: server,
+      items: [iconEntry(bananen, quantity: 6)],
     );
     final tile = tileOf(bananen);
     expect(
-      find.descendant(of: tile, matching: find.byType(Icon)),
-      findsWidgets,
+      await pumpUntil(
+        tester,
+        () => iconIn(tile, 'banane').evaluate().isNotEmpty,
+      ),
+      isTrue,
     );
+
+    expectIcon(tile, 'banane');
     expect(textIn(tile, 'B'), findsNothing, reason: 'no first letter');
+    expect(
+      find.descendant(of: tile, matching: find.byType(Icon)),
+      findsNothing,
+      reason: 'no icon of the shelf',
+    );
     expect(textIn(tile, bananen), findsOneWidget);
     expect(textIn(tile, '6'), findsOneWidget);
   });
 
-  testWidgets('K7: tile of Gurke shows the shelf icon, name and no count', (
-    tester,
-  ) async {
-    await pumpShoppingPage(
+  testWidgets('K7: tile of Gurke without an icon shows "G", name and no '
+      'count', (tester) async {
+    final server = FakeItemIconServer();
+    await pumpShoppingWithIcons(
       tester,
-      items: [entry('Gurke')],
-      shelfChoices: {shoppingCatalogKey('Gurke'): ShoppingShelf.produce},
+      server: server,
+      items: [iconEntry('Gurke')],
     );
+    await pumpUntil(tester, () => server.askedNames.isNotEmpty);
+    await settle(tester);
+
     final tile = tileOf('Gurke');
+    expectLetter(tile, 'G');
     expect(
       find.descendant(of: tile, matching: find.byType(Icon)),
-      findsWidgets,
+      findsNothing,
+      reason: 'no icon of the shelf',
     );
-    expect(textIn(tile, 'G'), findsNothing, reason: 'no first letter');
     expect(textIn(tile, 'Gurke'), findsOneWidget);
     expect(
       find.byKey(ShoppingListPageKeys.tileQuantity('Gurke')),
@@ -202,20 +220,20 @@ void main() {
   });
 
   testWidgets(
-    'K7: tile of a branded product shows shelf icon, name, brand, count',
+    'K7: tile of a branded product shows the letter, name, brand, count',
     (tester) async {
       const name = 'Frische Bio-Alpenmilch 3,5 %';
-      await pumpShoppingPage(
+      final server = FakeItemIconServer();
+      await pumpShoppingWithIcons(
         tester,
-        items: [entry(name, brand: 'Berchtesgadener Land', quantity: 2)],
-        shelfChoices: {shoppingCatalogKey(name): ShoppingShelf.chilled},
+        server: server,
+        items: [iconEntry(name, brand: 'Berchtesgadener Land', quantity: 2)],
       );
+      await pumpUntil(tester, () => server.askedNames.isNotEmpty);
+      await settle(tester);
+
       final tile = tileOf(name);
-      expect(
-        find.descendant(of: tile, matching: find.byType(Icon)),
-        findsWidgets,
-      );
-      expect(textIn(tile, 'F'), findsNothing, reason: 'no first letter');
+      expectLetter(tile, 'F');
       expect(textIn(tile, name), findsOneWidget);
       expect(textIn(tile, 'Berchtesgadener Land'), findsOneWidget);
       expect(textIn(tile, '2'), findsOneWidget);

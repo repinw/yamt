@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_shopping_constants.dart';
 import 'package:yamt/core/theme/graphit_text_styles.dart';
-import 'package:yamt/features/shoppinglist/domain/shopping_shelf_placement.dart';
-import 'package:yamt/features/shoppinglist/presentation/widgets/shelf/shopping_item_picture.dart';
+import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
+import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_entry_picture.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_page_keys.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -13,30 +13,27 @@ import 'package:yamt/l10n/app_localizations.dart';
 class ShoppingSheetHeader extends StatelessWidget {
   /// Creates the header.
   const new({
-    required this.name,
-    required this.placement,
+    required this.item,
     required this.quantity,
     required this.onDecrease,
     required this.onIncrease,
-    this.brand,
     this.note = '',
     this.imageUrl,
+    this.canChangeIcon = false,
     super.key,
   });
 
-  /// The product.
-  final String name;
+  /// Whether a tap on the picture opens "Icon ändern", as in the details of an
+  /// entry.
+  final bool canChangeIcon;
 
-  /// The brand, if any.
-  final String? brand;
+  /// The entry of the product.
+  final ShoppingListItem item;
 
   /// What stands under the name: the note and the planned meal.
   final String note;
 
-  /// Shelf and picture of the product.
-  final ShoppingShelfPlacement placement;
-
-  /// Address of the product image that stands in place of the shelf icon, or
+  /// Address of the product image that stands in place of the drawn icon, or
   /// null.
   final String? imageUrl;
 
@@ -62,18 +59,19 @@ class ShoppingSheetHeader extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ShoppingItemPicture(
-              icon: placement.icon,
+            ShoppingEntryPicture(
+              item: item,
               size: AppShopping.sheetItemDisc,
               imageUrl: imageUrl,
+              canChangeIcon: canChangeIcon,
             ),
             const SizedBox(width: AppSpacing.md),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(name, style: theme.textTheme.titleLarge),
-                  if (brand case final brand? when brand.isNotEmpty)
+                  Text(item.name, style: theme.textTheme.titleLarge),
+                  if (item.brand case final brand? when brand.isNotEmpty)
                     Text(brand, style: muted),
                   if (note.isNotEmpty)
                     Text(

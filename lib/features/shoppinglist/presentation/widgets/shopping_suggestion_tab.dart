@@ -1,11 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
-import 'package:yamt/features/shoppinglist/domain/shopping_shelf_placement.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_suggestion.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_suggestion_queue.dart';
 import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_list_scope_controller.dart';
-import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_shelf_choices_controller.dart';
 import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_suggestion_queue_controller.dart';
 import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_suggestion_views.dart';
 import 'package:yamt/features/shoppinglist/presentation/shopping_list_entry_flow.dart';
@@ -66,8 +64,6 @@ class ShoppingSuggestionTab extends ConsumerWidget {
         shoppingSuggestionKey(suggestion): suggestion,
     };
     final groups = ref.watch(shoppingSuggestionGroupsProvider(list));
-    final choices =
-        ref.watch(shoppingShelfChoicesControllerProvider).value ?? const {};
     final now = ref.watch(clockProvider)();
     return ShoppingListShelfGrid(
       groups: groups,
@@ -88,11 +84,7 @@ class ShoppingSuggestionTab extends ConsumerWidget {
                 .addsPrivate,
           ),
         ),
-        onLongPress: (item) => showShoppingOfferSheet(
-          context,
-          item: item,
-          placement: placeShoppingItem(item.name, choices, brand: item.brand),
-        ),
+        onLongPress: (item) => showShoppingOfferSheet(context, item: item),
         onPushBack: (item) => ref
             .read(shoppingSuggestionQueueControllerProvider.notifier)
             .pushBack(

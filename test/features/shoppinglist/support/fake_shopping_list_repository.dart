@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:collection';
 
+import 'package:yamt/core/domain/known_item_icons.dart';
 import 'package:yamt/features/shoppinglist/data/shopping_list_repository.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 
@@ -89,6 +90,23 @@ class FakeShoppingListRepository implements ShoppingListRepository {
       _watchController.add(_copyItems());
     }
     return true;
+  }
+
+  @override
+  Future<void> updateIcons(
+    Map<String, ItemIconToStore> icons, {
+    required Set<String> privateIds,
+  }) async {
+    _items = [
+      for (final item in _items)
+        if (storedWithIcon(item.toJson(), icons[item.id]) case final json?)
+          ShoppingListItem.fromJson(json, isPrivate: item.isPrivate)
+        else
+          item,
+    ];
+    if (emitRealtimeOnSave) {
+      _watchController.add(_copyItems());
+    }
   }
 
   void emitWatchItems(List<ShoppingListItem> items) {

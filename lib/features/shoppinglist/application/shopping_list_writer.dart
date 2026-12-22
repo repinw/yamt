@@ -1,6 +1,9 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:yamt/core/domain/item_icon.dart';
+import 'package:yamt/core/provider/item_icons.dart';
 import 'package:yamt/core/utils/serialized_mutation_queue.dart';
 import 'package:yamt/features/shoppinglist/data/shopping_list_repository.dart';
+import 'package:yamt/features/shoppinglist/domain/shopping_item_icon.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 
 part 'shopping_list_writer.g.dart';
@@ -12,10 +15,13 @@ typedef ShoppingListSave = Future<bool> Function(List<ShoppingListItem> items);
 /// so all of them run one after the other in this queue, and the listeners
 /// get each saved list at once, before the next save starts.
 class ShoppingListWriter {
-  /// Creates the writer that saves through [_repository].
-  new(this._repository);
+  /// Creates the writer that saves through [_repository]. Every saved entry
+  /// that comes from a Vorrat item takes that item's drawn icon, which
+  /// [_iconOfItem] knows, whichever flow put it on the list.
+  new(this._repository, {required this._iconOfItem});
 
   final ShoppingListRepository _repository;
+  final ItemIcon? Function(String itemId) _iconOfItem;
   final _queue = SerializedMutationQueue();
   final _listeners = <void Function(List<ShoppingListItem>)>[];
   int _saves = 0;
@@ -60,7 +66,8 @@ class ShoppingListWriter {
     });
   }
 
-  Future<bool> _save(List<ShoppingListItem> items) async {
+  Future<bool> _save(List<ShoppingListItem> changed) async {
+    final items = shoppingItemsTakingStockIcons(changed, _iconOfItem);
     final saved = await _repository.saveAll(items);
     if (saved) {
       _saves++;
@@ -75,5 +82,7 @@ class ShoppingListWriter {
 
 /// The writer of the household's and the user's shopping list.
 @riverpod
-ShoppingListWriter shoppingListWriter(Ref ref) =>
-    ShoppingListWriter(ref.watch(shoppingListRepositoryProvider));
+ShoppingListWriter shoppingListWriter(Ref ref) => ShoppingListWriter(
+  ref.watch(shoppingListRepositoryProvider),
+  iconOfItem: ref.watch(itemIconsProvider.notifier).ofItem,
+);

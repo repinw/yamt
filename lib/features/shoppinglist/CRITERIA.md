@@ -108,6 +108,7 @@ Source: user decision 2026-11-17 (a tile without a product image shows the icon 
 Must not: the first letter of the name in place of the icon.
 Not decided: which icon each shelf has.
 Changed 2026-12-09: the icon of the shelf shows only when the tile has no product image (K89, issue #1029).
+Changed 2026-12-22 (#967, decisions 2026-12-21 and 2026-12-22; core widgets G1): a tile without a product image no longer shows the icon of its shelf. It shows the drawn icon of its food, else the first letter of its name (the last step of G1, also while no answer has come). The "Must not" above and "which icon each shelf has" no longer hold for the tile; shelves go with #1068. Example rows now: "Bananen" shows the icon the server gave for "Bananen", e.g. `banane`; "Gurke" without an icon shows "G". Source: mock C "Einkauf".
 
 ### K8 – Hint on how to use the tiles
 Source: mock 9b; user decision 2026-11-25 (canvas comment: „die leiste soll auch angezeigt werden. wenn nichts im wagen ist dann soll da der hilfetext stehen“); canvas H5; live mock 2026-11-25. Changed 2026-11-25: the hint now stands in the progress line while the cart is empty.
@@ -889,17 +890,18 @@ The entry stays tied to the Vorrat item it came from: while that item is in the 
 | from that item by its action to put it on the shopping list                                           | the item is used up since                               | that image             |
 | from that item by its action to put it on the shopping list                                           | the item is deleted since                               | that image             |
 | from that item by its action to put it on the shopping list                                           | the item got a new image since                          | the new image          |
-| from the Vorrat item "Vollmilch", brand "Weihenstephan", without an image                             | unchanged                                               | icon of its shelf (K7) |
+| from the Vorrat item "Vollmilch", brand "Weihenstephan", without an image                             | unchanged                                               | the item's drawn icon, else the letter (K7, changed 2026-12-22) |
 | from the Vorrat item "Vollmilch", brand "Weihenstephan", without an image                             | the item got an image since                             | that image             |
-| from the Vorrat item "Vollmilch", brand "Weihenstephan", with an image that fails to load             | unchanged                                               | icon of its shelf      |
-| typed by hand: "Vollmilch", brand "Weihenstephan"                                                     | "Vollmilch", brand "Weihenstephan", with an image       | icon of its shelf      |
-| typed by hand: "Bananen" (K30)                                                                        | nothing named "Bananen"                                 | icon of its shelf      |
+| from the Vorrat item "Vollmilch", brand "Weihenstephan", with an image that fails to load             | unchanged                                               | the entry's drawn icon, else the letter (changed 2026-12-22) |
+| typed by hand: "Vollmilch", brand "Weihenstephan"                                                     | "Vollmilch", brand "Weihenstephan", with an image       | the drawn icon for "Vollmilch", else the letter (changed 2026-12-22) |
+| typed by hand: "Bananen" (K30)                                                                        | nothing named "Bananen"                                 | the drawn icon for "Bananen", else the letter (changed 2026-12-22) |
 Given: "Vollmilch" by Weihenstephan is open on the list with count 1 and no image, because I typed it by hand.
 When: I put the Vorrat item "Vollmilch" by Weihenstephan, which has an image, on the list again, and the count rises to 2.
 Then: the tile shows that item's image; when the item later gets a new image, the tile shows the new one.
 No screen reaches this case today: the add line (K29, K75), the item's action, the question, "Vorschläge" and the plan needs all leave out foods already open on the list. The rule holds where an entry is merged when it is added, and it is tested there at unit level, not by an acceptance test (coordinator 2026-12-16).
 Must not: the tile looks up an image in the Vorrat by name or brand for an entry that never came from a Vorrat item, e.g. a typed "Vollmilch" shows the image of the Vollmilch in the Vorrat.
 Source of the next line: proposal 2026-12-16, user may object. A hit "Fast leer" or "4× gekauft" in the add line comes from the same suggestions as "Vorschläge" and takes the image like a hit "Im Vorrat aufgebraucht". The same for what the plans need when it is offered after planning a recipe or in the reminder of a short plan: it takes the image of the Vorrat item the plan uses. A need for an ingredient with no Vorrat item gets no image.
+Changed 2026-12-22 (#967, core widgets G1): "icon of its shelf" in the rows above became the drawn icon, else the letter. A typed entry still never takes a Vorrat item's image by name; it may take the drawn icon of a same-named item in the household (G1, step 3), which is an icon, not the image.
 Phone only: how the image fills the tile and looks next to name, brand and count.
 Given: the Vorrat holds two "Vollmilch" by Weihenstephan (K76): one stocked on 2026-12-01 with an old photo, one stocked on 2026-12-10 with a new photo.
 When: I put "Vollmilch" on the list from its tile in "Vorschläge".
@@ -924,7 +926,7 @@ Source: session decision 2026-12-16 ("Selbst entschieden", user may object); K89
 | ----------------------------------------------------------------------------- | -------------------------------------- | ------------------- |
 | from the Vorrat item "Vollmilch" by its action to put it on the shopping list | a photo I took myself                  | that photo          |
 | from the Vorrat item "Vollmilch" by its action to put it on the shopping list | an image from the database             | that image          |
-| from the Vorrat item "Vollmilch" by its action to put it on the shopping list | none                                   | icon of its shelf   |
+| from the Vorrat item "Vollmilch" by its action to put it on the shopping list | none                                   | the item's drawn icon, else the letter (changed 2026-12-22, K7) |
 
 ### K92 – Typed text that the add line turns into a Vorrat hit takes the image
 Source: session decision 2026-12-16 ("Selbst entschieden", user may object); K26; K89.
@@ -945,7 +947,9 @@ Source: user decision 2026-12-16 after the phone test of #1029 („ja, Produktbi
 | Tile of the open entry                           | Details sheet after a long press (K9), next to the name |
 | ------------------------------------------------ | ------------------------------------------------------- |
 | shows the image of its Vorrat item (K89)         | the same image, no shelf icon                           |
-| shows the icon of its shelf (no image, or typed) | the icon of its shelf                                   |
+| shows its drawn icon (no image, or typed)        | the same drawn icon                                     |
+| shows the letter                                 | the same letter                                         |
+Changed 2026-12-22 (#967, K7): the row "the icon of its shelf" became the drawn icon or the letter.
 Phone only: how the image looks in the details sheet.
 
 ## Names and notes show whole (look, #1062, #1063)
@@ -994,3 +998,60 @@ Must not: "Eier" is gone before the deed button is tapped; an X on the
 question; a button "OK", "Ja" or "Abbrechen".
 Phone only: how the question looks above the details sheet (a dialog above
 a sheet) on the device.
+
+## Drawn icons on the list (#967)
+
+Sources: the #967 comment of 2026-12-22 (user decisions of 2026-12-21 and
+2026-12-22, "So funktioniert es", step 4); mock C "Einkauf"
+(https://claude.ai/artifact/RBFesxRWDqogPRMY3HZCbj, column C only);
+proposals 2026-12-22, user may object. The shared rules (order, asking the
+server, delivery, "Icon ändern") are G1–G15 in
+`lib/core/widgets/CRITERIA.md`; tests use a fake server, and the answers
+below are part of the Given.
+
+### K97 – An entry without an image shows the drawn icon of its food
+Source: decisions 2026-12-21 and 2026-12-22 (typed names get an icon; names
+from the shopping list may go to the server); mock C "Einkauf"; core
+widgets G1, G15; K7 (changed 2026-12-22).
+Given: the fake server answers `milch` for "Milch", `hack` for
+"Hackfleisch" and nothing fits for "Zaubertrank"; the Vorrat holds
+"Butter" without image, with the icon `butter`.
+| How the entry came onto the list                                      | Tile and details sheet (K94) show               |
+| --------------------------------------------------------------------- | ----------------------------------------------- |
+| typed "2 Milch" in the add line                                       | "M", then `milch` once the answer is in         |
+| typed "Hackfleisch", the server cannot be reached                     | "H"                                             |
+| typed "Zaubertrank"                                                   | "Z"                                             |
+| from the Vorrat item "Butter" by its action to put it on the list     | `butter` at once; "Butter" is not sent          |
+| imported as text "Milch, Hackfleisch", both kept in the review        | "M" and "H", then `milch` and `hack`            |
+| imported as text "Mlich", renamed to "Milch" in the review (K42)      | `milch`; "Mlich" is not sent                    |
+| a favorite "Milch" with `milch` that comes back (K66)                 | `milch`; "Milch" is not sent again              |
+| a recipe line "200 g Hackfleisch" with `hack` put on the list (K34)   | `hack` at once                                  |
+And: when "Milch" with `milch` is open and I add "Milch" again (K87), the
+entry keeps `milch`.
+And: the rows above are for the household list. On my private list no
+name is sent until question Q4 of #967 is answered (core widgets G3): a
+typed "Milch" there shows a same-named icon, else "M".
+And (core widgets E60): an entry from a Vorrat item is never asked by
+itself. When the Vorrat item "Quark" has no icon yet and I put it on the
+list, the entry shows "Q"; once "Quark" gets its icon, the entry shows it
+too, and "Quark" is not sent through the list.
+Phone only: how the drawings look in the three-column tiles.
+
+### K98 – Shelves keep their signs until they go
+Source: proposal 2026-12-22, user may object (the #967 session: shelves go
+with #1068; until then only the entry's picture changes).
+Given: "Milch" is open under the shelf "Kühlregal" and shows `milch`.
+Then: the heading "Kühlregal", the shelf picker (K19) and the shelf in the
+import review keep the single-colour shelf signs they show today.
+And: only the picture of the entry itself shows the drawn icon or the
+letter.
+
+### K99 – Hits in the add line never ask the server
+Source: proposal 2026-12-22, user may object; core widgets G4.
+Given: I type "M", "Mi", "Mil" in the add line; it offers the hits "Milch"
+and "Milchreis", neither with a picture.
+Then: no name is sent to the server while I type, and none for a hit that
+I do not add; once I add "Milchreis" to the household list as free text,
+"Milchreis" is sent (K97).
+And: the hit rows show what they show today; whether they show an image or
+a drawn icon stays open (K89, "Not decided").

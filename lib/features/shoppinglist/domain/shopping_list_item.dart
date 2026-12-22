@@ -1,3 +1,4 @@
+import 'package:yamt/core/domain/item_icon.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_planned_meal.dart';
 
 /// The Vorrat item that an entry, a suggestion or a plan need comes from, and
@@ -19,6 +20,7 @@ class ShoppingListItem {
     this.note,
     this.plannedFor,
     this.stock,
+    this.icon,
     this.sources = const [],
     this.isFavorite = false,
     this.isArchived = false,
@@ -39,6 +41,7 @@ class ShoppingListItem {
       note: _nullableStringValue(json['note']),
       plannedFor: shoppingPlannedMealFromJson(json['planned_for']),
       stock: _stockFromJson(json['inventory_item_id'], json['image_url']),
+      icon: ItemIcon.fromNullableJson(json['icon']),
       sources: _stringList(json['sources']),
       normalizedName: _stringValue(json['normalized_name']),
       normalizedBrand: _stringValue(json['normalized_brand']),
@@ -72,6 +75,9 @@ class ShoppingListItem {
   /// The Vorrat item the entry was put on the list from, with the last image
   /// the tile showed for it; null for an entry typed by hand.
   final ShoppingStockLink? stock;
+
+  /// The drawn icon of the entry; null when it was never asked.
+  final ItemIcon? icon;
 
   /// The cook runs and meals whose recipe lines went on this entry, so that
   /// the same one asking twice adds nothing.
@@ -130,6 +136,7 @@ class ShoppingListItem {
       'planned_for': shoppingPlannedMealToJson(plannedFor),
       'inventory_item_id': stock?.itemId,
       'image_url': stock?.imageUrl,
+      if (icon != null) 'icon': icon!.toJson(),
       'sources': sources,
       'normalized_name': normalizedName,
       'normalized_brand': normalizedBrand,
@@ -154,6 +161,7 @@ class ShoppingListItem {
     ShoppingPlannedMeal? plannedFor,
     bool clearPlannedFor = false,
     ShoppingStockLink? stock,
+    ItemIcon? icon,
     List<String>? sources,
     String? normalizedName,
     String? normalizedBrand,
@@ -174,6 +182,7 @@ class ShoppingListItem {
       note: clearNote ? null : note ?? this.note,
       plannedFor: clearPlannedFor ? null : plannedFor ?? this.plannedFor,
       stock: stock ?? this.stock,
+      icon: icon ?? this.icon,
       sources: sources ?? this.sources,
       normalizedName: normalizedName ?? this.normalizedName,
       normalizedBrand: normalizedBrand ?? this.normalizedBrand,

@@ -29,7 +29,7 @@ void main() {
 
   setUp(() {
     repository = FakeShoppingListRepository();
-    writer = ShoppingListWriter(repository);
+    writer = ShoppingListWriter(repository, iconOfItem: (_) => null);
     addTearDown(repository.dispose);
   });
 

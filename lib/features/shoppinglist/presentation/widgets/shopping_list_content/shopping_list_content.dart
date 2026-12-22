@@ -222,15 +222,7 @@ class ShoppingListContent extends ConsumerWidget {
                   (controller) => controller.addSavedItem(item.id),
                 ),
                 onLongPress: (item) => unawaited(
-                  showShoppingOfferSheet(
-                    context,
-                    item: item,
-                    isStored: true,
-                    placement: sections.favoriteGroups
-                        .expand((group) => group.tiles)
-                        .firstWhere((tile) => tile.item.id == item.id)
-                        .placement,
-                  ),
+                  showShoppingOfferSheet(context, item: item, isStored: true),
                 ),
               ),
             ),
