@@ -653,7 +653,7 @@ Sources of this section (folder
 - **U1 … U12** = the user's decisions of 2026-12-22 in `entscheidungen.md`,
   also in the comments of issue #940 (U8, U9 also in #967; U12 relayed by
   the orchestrator).
-- **S1 … S25** = small points the #940 session decided on 2026-12-22
+- **S1 … S36** = small points the #940 session decided on 2026-12-22
   (`entscheidungen.md`): proposal 2026-12-22, user may object. Not the
   user's decisions.
 - **Proposal 2026-12-22 (criteria)** = small points the criteria agent
@@ -697,11 +697,24 @@ way in:
 | Essen or Vorrat with at least one food collected | "Noch etwas?"                  |
 While the field is empty it shows a microphone; while I type it shows an "x"
 that empties the field.
+Way in Beleg (S31, proposal 2026-12-22, user may object): the search opens
+with the line's name already in the field as search text, as today, so hits
+stand there at once. The hint "Was ist …?" shows as soon as the field is
+empty.
+| Way in Beleg, line "HAFERFL ZART" | Field shows                           |
+| --------------------------------- | ------------------------------------- |
+| the search opens                  | the text "HAFERFL ZART", and its hits |
+| I empty the field with the "x"    | the hint "Was ist HAFERFL ZART?"      |
+Keyboard on opening (S32, proposal 2026-12-22, user may object; mock 940
+"C · Start" shows the keyboard closed; the user was asked on 2026-12-22 and
+has not answered yet): the search opens with the keyboard closed, in every
+way in. The keyboard opens when I tap the field.
 Must not: a page title such as "Lebensmittel essen" or "Zum Vorrat
 hinzufügen" above the field.
 Note: the mocks show only the top of the recipe way in. K10 to K21 do not
-cover the recipe search (it has its own view); only this hint and K28 hold
-there. K2's row for the recipe search stays.
+cover the recipe search (it has its own view, whose look stays); only this
+hint, K28 and the order of the product hits (K20, S35) hold there. K2's row
+for the recipe search stays.
 
 ### K10 – The back arrow leaves the search
 Source: mock 940 "C · Start" (back arrow, label "Zurück"); S4 for the case
@@ -775,7 +788,8 @@ When I type, the hits stand in three parts:
 2. the heading "Bestimmte Marke" with "je 100 g" at its right, only when
    at least one brand hit stands below it (S27, proposal 2026-12-22, user
    may object);
-3. the brand hits (K17, K20).
+3. the brand hits (K17, K20). A brand hit that already stands on top as an
+   own pack (same barcode) does not stand there again (S33, K17).
 | Way in             | Typed   | Own pack in the Vorrat | Card on top                    |
 | ------------------ | ------- | ---------------------- | ------------------------------ |
 | Essen              | "Apfel" | none                   | Apfel                          |
@@ -896,6 +910,15 @@ name, brand, kcal, F, KH, E and size, only one row stands there.
 | "Gut & Günstig", 241 kcal, F 2,7, KH 45, E 7,5, 500 g, twice   | 1          |
 | the same, but one has 380 g                                    | 2          |
 | the same, but one has 229 kcal                                 | 2          |
+A brand hit with the same barcode as an own pack on top is not shown again
+below (S33, proposal 2026-12-22, user may object; mock 940 C-Hafer shows
+Crownfield on top and not among the brands). An own pack without a barcode
+hides no brand hit.
+| Own pack on top                                    | Brand hit                                          | Brand hit shown |
+| -------------------------------------------------- | -------------------------------------------------- | --------------- |
+| "Haferflocken", Crownfield, barcode 4056489123456  | "Haferflocken", Crownfield, barcode 4056489123456  | no              |
+| "Haferflocken", Crownfield, barcode 4056489123456  | "Haferflocken", Kölln, barcode 4000540000108       | yes             |
+| "Haferflocken", Crownfield, no barcode             | "Haferflocken", Crownfield, barcode 4056489123456  | yes             |
 
 ### K18 – Package sizes look the same everywhere
 Source: befund 2026-12-22 point 8 (raw sizes "0380 g", "1pcs", "500g");
@@ -927,7 +950,8 @@ never hold a food without kcal.
 Source: S8 ("stark abweichend" last, "fast gleich" without brand away; no
 number); S17 (only when the name is also the typed word); mock 940 M1, C-Apfel, C-Brot for the order of the groups; proposal
 2026-12-22 (criteria) for the limit of 30 %, the one the mock generator
-used.
+used; S34 for the order inside a group and without a generic food, S35 for
+the recipe search (both proposal 2026-12-22, user may object).
 With a generic food on top, the brand hits stand in this order:
 1. hits in the unit of the first generic food (per 100 g when it is per
    100 g, per 100 ml for a drink; basis as K12, S28) with kcal within 30 %
@@ -936,7 +960,10 @@ With a generic food on top, the brand hits stand in this order:
 3. hits in the other unit, within 30 %;
 4. hits in the other unit, more than 30 % away;
 5. hits without kcal.
-Inside each group the order of the search stays. A hit without a brand is
+Inside each group, the hits whose product name equals the typed word (apart
+from case) stand first, then the others; each of the two in the order of the
+search (S34). A hit never changes its group because of its name: the groups
+come first, the name only orders inside a group. A hit without a brand is
 not shown only when its name is also the typed word (apart from case) and
 its kcal is within 30 % of the first generic food (S17).
 | Typed   | First generic food | Brand hit                                 | Group       |
@@ -955,8 +982,26 @@ its kcal is within 30 % of the first generic food (S17).
 | "Brot"  | Brot, 207 kcal     | "Toastbrot", no brand, 261 kcal (shown "Toastbrot", K17)   | 1 |
 | "Brot"  | Brot, 207 kcal     | Lieken, 219 kcal                          | 1           |
 | "Brot"  | Brot, 207 kcal     | Lieken, 145 kcal (30 % away)              | 1           |
-Without a generic food the brand hits keep the order of the search.
-Must not: a hit far off in kcal (591 kcal for "Apfel") above a fitting one.
+Without a generic food the same rule holds for the whole list: first the hits
+whose product name equals the typed word (apart from case), then the others,
+each in the order of the search (S34). Only the name is compared; there is no
+word list.
+With a generic food (generic "Knoblauch", 97 kcal, per 100 g):
+| Brand hits in the order of the search (name, brand, kcal per 100 g)                      | Order shown                                                      |
+| ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| "Garnelen Knoblauch", 95 kcal; "Knoblauch", Lidl, 142 kcal; "Knoblauch", Condy, 108 kcal | Condy "Knoblauch" (group 1), "Garnelen Knoblauch" (group 1), Lidl "Knoblauch" (group 2, 46 % away) |
+Without a generic food:
+| Typed       | Brand hits in the order of the search (name, brand)                        | Order shown                                                                    |
+| ----------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| "Knoblauch" | "White Tiger Garnelen"; "Knoblauch", Lidl                                  | Lidl "Knoblauch", then "White Tiger Garnelen"                                  |
+| "Milch"     | "Milch", Weihenstephan; "alpina Milch Schokolade"; "Milch", Gut & Günstig  | Weihenstephan "Milch", Gut & Günstig "Milch", then "alpina Milch Schokolade"   |
+| "milch"     | "Haltbare Milch", Gut & Günstig; "Milch", Weihenstephan                    | Weihenstephan "Milch", then "Haltbare Milch"                                   |
+The product hits of the recipe search view stand in the same order as here,
+with and without a generic food (S35). Only the order holds there; its look
+stays.
+Must not: a hit far off in kcal (591 kcal for "Apfel") above a fitting one;
+for "Knoblauch", "White Tiger Garnelen" above Lidl "Knoblauch" when both
+stand in the same group, or in a list without a generic food.
 
 ### K21 – Without generic foods the page still works
 Source: entscheidungen.md "Grenzen" (without #967 data the page shows pack
@@ -1167,6 +1212,19 @@ saved stay collected with their amounts. Foods that were saved leave the
 collection. Tapping the button again saves only the rest.
 Must not: the same food twice in the diary or the Vorrat after a retry; a
 failure that looks like a success; raw error text.
+Without a network (S36, proposal 2026-12-22, user may object): "Ins
+Tagebuch" and "In den Vorrat" enter everything collected, not only the first
+food, and the search closes as it does today for a single food. A write that
+still waits for the network does not hold up the next one.
+| No network, collected                       | Tap             | Expected                                         |
+| ------------------------------------------- | --------------- | ------------------------------------------------ |
+| Apfel 90 g, Reis, gekocht 160 g, Skyr 150 g | "Ins Tagebuch"  | all three stand in the diary; the search closes  |
+| 2 packs Skyr 500 g, Haferflocken 500 g      | "In den Vorrat" | both stand in the Vorrat; the search closes      |
+| Apfel 90 g (one food)                       | "Ins Tagebuch"  | Apfel stands in the diary; the search closes     |
+Note: no network alone is not a failure in the sense above; the entries stand
+in the app at once and reach the server when the network is back.
+Must not: only the first collected food entered; the search left open with
+no word.
 
 ### K33 – In the Vorrat the plus takes the whole pack or one piece
 Source: U5; U6; U7; S2; S22; U8; S3; mock 940 V1, V2, V3; #967 plan (proposal

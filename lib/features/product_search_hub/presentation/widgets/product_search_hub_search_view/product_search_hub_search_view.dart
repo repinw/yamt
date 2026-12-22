@@ -5,16 +5,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/device/voice_search_service.dart';
 import 'package:yamt/core/provider/network_connectivity.dart';
 import 'package:yamt/core/widgets/text_voice_search_bar/text_voice_search_bar.dart';
-import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/data/off_product_search_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/presentation/models/recipe_food_pick.dart';
 import 'package:yamt/features/product_search_hub/application/product_search_rows.dart';
-import 'package:yamt/features/product_search_hub/application/product_search_service.dart';
+import 'package:yamt/features/product_search_hub/presentation/controllers/product_search_collection_controller.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/product_search_hub_route_args.dart';
 import 'package:yamt/features/product_search_hub/presentation/product_search_hub_barcode_scanner.dart';
 import 'package:yamt/features/product_search_hub/presentation/product_search_hub_entry_flow.dart';
-import 'package:yamt/features/product_search_hub/presentation/product_search_hub_recipe_food_flow.dart';
+import 'package:yamt/features/product_search_hub/presentation/product_search_hub_scan_flow.dart';
 import 'package:yamt/features/product_search_hub/presentation/product_search_hub_search_context.dart';
 import 'package:yamt/features/product_search_hub/presentation/product_search_hub_search_coordinator.dart';
 import 'package:yamt/features/product_search_hub/presentation/product_search_hub_search_entry_launcher.dart';
@@ -37,11 +36,15 @@ class ProductSearchHubSearchView extends ConsumerStatefulWidget {
     required this.onProductSelected,
     required this.onRowSelected,
     required this.onRowPlus,
+    required this.onScanned,
+    required this.onOpenList,
+    required this.onSaveCollection,
     required this.onEntryResult,
     required this.onInitialIntentCancelled,
     required this.onStockPicked,
     required this.onGuessed,
     this.lookupProducts,
+    this.scanBarcode = openProductSearchHubBarcodeScanner,
     super.key,
   });
 
@@ -63,6 +66,15 @@ class ProductSearchHubSearchView extends ConsumerStatefulWidget {
   /// Called for the plus of a row.
   final ValueChanged<ProductSearchRow> onRowPlus;
 
+  /// Called with the one product a scan found while foods are collected.
+  final ValueChanged<ProductSearchRow> onScanned;
+
+  /// Opens the list of the collected foods.
+  final VoidCallback onOpenList;
+
+  /// Saves the collected foods.
+  final VoidCallback onSaveCollection;
+
   /// Called when the AI or custom product editor returns a product.
   final ValueChanged<ProductSearchHubEditedResult> onEntryResult;
 
@@ -77,6 +89,9 @@ class ProductSearchHubSearchView extends ConsumerStatefulWidget {
 
   /// Optional lookup override for widget tests.
   final ProductSearchHubSearchLookup? lookupProducts;
+
+  /// Scans a barcode; widget tests pass their own.
+  final ProductSearchHubBarcodeScan scanBarcode;
 
   @override
   ConsumerState<ProductSearchHubSearchView> createState() =>
@@ -99,29 +114,13 @@ class _ProductSearchHubSearchViewState
     _searchController = TextEditingController(text: initialQuery);
     _voiceSearchService = ref.read(voiceSearchServiceProvider);
 
-    _searchCoordinator = ProductSearchHubSearchCoordinator(
+    _searchCoordinator = productSearchHubSearchCoordinator(
+      ref: ref,
+      args: () => widget.args,
+      lookupProducts: () => widget.lookupProducts,
       onStateChanged: () {
         if (mounted) setState(() {});
       },
-      searchLookup: ({required query, required limit, store, brand, weight}) {
-        return lookupProductSearchHubRouteProducts(
-          service: ref.read(productSearchServiceProvider),
-          lookupProducts: widget.lookupProducts,
-          args: widget.args,
-          query: query,
-          limit: limit,
-        );
-      },
-      // The recipe view draws its own rows.
-      buildRows: (results, query) => widget.args.isRecipe
-          ? const []
-          : productSearchBrandRows(
-              results,
-              query: query,
-              milliliterFoods: productSearchMilliliterFoods(
-                ref.read(inventoryItemsProvider).value ?? const [],
-              ),
-            ),
     );
 
     _searchCoordinator.startInitialSearch(initialQuery);
@@ -179,6 +178,14 @@ class _ProductSearchHubSearchViewState
       }
     });
     final isOffline = ref.watch(deviceOfflineProvider).value ?? false;
+    // After a food joined the collection, the search starts over (K22).
+    ref.listen(
+      productSearchCollectionControllerProvider.select((c) => c.additions),
+      (_, _) {
+        _searchController.clear();
+        _searchCoordinator.clear();
+      },
+    );
 
     if (widget.args.isRecipe) {
       return ProductSearchHubRecipeView(
@@ -214,42 +221,48 @@ class _ProductSearchHubSearchViewState
       onCreateOwnPressed: () => _openEditedEntry(_openCustomEntry),
       onRowSelected: widget.onRowSelected,
       onRowPlus: widget.onRowPlus,
+      onOpenList: widget.onOpenList,
+      onSaveCollection: widget.onSaveCollection,
     );
   }
+
+  bool get _isCollecting =>
+      widget.args.offersPlus &&
+      !ref.read(productSearchCollectionControllerProvider).isEmpty;
 
   Future<void> _scanBarcodeIntoSearch({bool cancelClosesPage = false}) async {
     if (widget.isBusy) return;
     final hadKeyboard = _keyboard.isOpen;
     _keyboard.hide();
-    final scannedBarcode = await openProductSearchHubBarcodeScanner(
+    await scanIntoProductSearch(
       context: context,
+      args: widget.args,
+      scan: widget.scanBarcode,
+      searchController: _searchController,
+      search: _searchCoordinator,
+      isCollecting: _isCollecting,
+      onNothingScanned: () {
+        if (cancelClosesPage) {
+          widget.onInitialIntentCancelled();
+        } else if (hadKeyboard) {
+          _restoreSearchKeyboard();
+        }
+      },
+      onScanned: (row) {
+        widget.onScanned(row);
+        if (hadKeyboard) _restoreSearchKeyboard();
+      },
+      onStockPicked: widget.onStockPicked,
+      onProductSelected: widget.onProductSelected,
     );
-    if (!mounted) return;
-    if (scannedBarcode == null || scannedBarcode.trim().isEmpty) {
-      if (cancelClosesPage) {
-        widget.onInitialIntentCancelled();
-      } else if (hadKeyboard) {
-        _restoreSearchKeyboard();
-      }
-      return;
-    }
-    final barcode = scannedBarcode.trim();
-    _searchController.text = barcode;
-    if (!widget.args.isRecipe) {
-      return _searchCoordinator.handleSearchChanged(barcode);
-    }
-    // A recipe takes a Vorrat pack, or the one catalog hit, without a tap.
-    final packs = productSearchHubStockPacks(context, widget.args, barcode);
-    if (packs.isNotEmpty) return widget.onStockPicked(packs);
-    final found = await _searchCoordinator.searchNow(barcode);
-    if (mounted && found.length == 1) widget.onProductSelected(found.single);
   }
 
   Future<ProductSearchHubEditedResult?> _openAiEntry(AppLocalizations l10n) {
     return openProductSearchHubAiEntry(
       context: context,
       l10n: l10n,
-      args: widget.args,
+      // While collecting, the food joins the collection, never the diary.
+      args: _isCollecting ? widget.args.withoutEatInstead() : widget.args,
       initialPrompt: _searchController.text,
     );
   }

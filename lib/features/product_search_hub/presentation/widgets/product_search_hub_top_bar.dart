@@ -23,6 +23,7 @@ class ProductSearchHubTopBar extends StatelessWidget {
     required this.onClear,
     required this.onBackPressed,
     required this.onScanPressed,
+    this.isCollecting = false,
     super.key,
   });
 
@@ -52,6 +53,9 @@ class ProductSearchHubTopBar extends StatelessWidget {
 
   /// Opens the barcode scan.
   final VoidCallback onScanPressed;
+
+  /// Whether foods are collected, so the scan button drops its word (K11).
+  final bool isCollecting;
 
   @override
   Widget build(BuildContext context) {
@@ -110,6 +114,7 @@ class ProductSearchHubTopBar extends StatelessWidget {
           valueListenable: controller,
           builder: (context, value, _) => _ScanButton(
             showsText:
+                !isCollecting &&
                 value.text.isEmpty &&
                 MediaQuery.textScalerOf(context).scale(1) <=
                     AppProductSearch.largeTextScale,
@@ -122,7 +127,7 @@ class ProductSearchHubTopBar extends StatelessWidget {
 }
 
 /// The scan button: barcode and "Scannen" at the start, the barcode alone
-/// while the cook types.
+/// while the cook types or collects.
 class _ScanButton extends StatelessWidget {
   const new({required this.showsText, required this.onPressed});
 

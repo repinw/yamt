@@ -9,6 +9,8 @@ import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/product_search_hub/application/'
     'product_search_rows.dart';
 import 'package:yamt/features/product_search_hub/presentation/controllers/'
+    'product_search_collection_controller.dart';
+import 'package:yamt/features/product_search_hub/presentation/controllers/'
     'product_search_hub_recent_items.dart';
 import 'package:yamt/features/product_search_hub/presentation/controllers/'
     'product_search_hub_rows.dart';
@@ -16,6 +18,8 @@ import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
     'product_search_hub_search_coordinator.dart';
+import 'package:yamt/features/product_search_hub/presentation/widgets/'
+    'product_search_collection_bar.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'product_search_hub_recently_selected_tab/'
     'product_search_hub_recently_selected_tab.dart';
@@ -31,8 +35,8 @@ import 'package:yamt/l10n/app_localizations.dart';
 
 const _logName = 'ProductSearchHubSearchPageContent';
 
-/// The search page: the top bar, "Zuletzt" or the hits, and the two actions
-/// at the bottom.
+/// The search page: the top bar, "Zuletzt" or the hits, and at the bottom the
+/// two actions, or the collection bar while foods are collected.
 class ProductSearchHubSearchPageContent extends ConsumerWidget {
   /// Creates the page.
   const new({
@@ -50,6 +54,8 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
     required this.onCreateOwnPressed,
     required this.onRowSelected,
     required this.onRowPlus,
+    required this.onOpenList,
+    required this.onSaveCollection,
     super.key,
   });
 
@@ -95,6 +101,12 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
   /// Called for the plus of a row.
   final ValueChanged<ProductSearchRow> onRowPlus;
 
+  /// Opens the list of the collected foods.
+  final VoidCallback onOpenList;
+
+  /// Saves the collected foods.
+  final VoidCallback onSaveCollection;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
@@ -115,6 +127,10 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
         productSearchHubRecentItemsProvider,
         (_, next) => logFailure('Failed to load the recent foods.', next),
       );
+    // Only the diary and the Vorrat collect (K28).
+    final collection = args.offersPlus
+        ? ref.watch(productSearchCollectionControllerProvider)
+        : const ProductSearchCollection();
     // The scaffold takes the keyboard's inset away from its body.
     final isKeyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
     final ownRows = search.hasSearchQuery
@@ -146,7 +162,10 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
                 AppSpacing.xs,
               ),
               child: ProductSearchHubTopBar(
-                hint: args.searchHint(l10n),
+                hint: collection.isEmpty
+                    ? args.searchHint(l10n)
+                    : l10n.productSearchHintMore,
+                isCollecting: !collection.isEmpty,
                 controller: searchController,
                 focusNode: searchFocusNode,
                 voiceSearchService: voiceSearchService,
@@ -169,12 +188,27 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
                         isOffline: isOffline,
                         onRetry: search.retrySearch,
                         nothingFoundActions: actions,
-                        rowBuilder: _row,
+                        rowBuilder: (row) => _row(row, collection),
                       )
-                    : ProductSearchHubRecentlySelectedTab(rowBuilder: _row),
+                    : ProductSearchHubRecentlySelectedTab(
+                        rowBuilder: (row) => _row(row, collection),
+                      ),
               ),
             ),
-            if (!isKeyboardOpen && !showsNothingFound)
+            if (!collection.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.xl,
+                  vertical: AppSpacing.xs,
+                ),
+                child: ProductSearchCollectionBar(
+                  foods: collection.foods,
+                  isDiary: args.isDiary,
+                  onOpenList: onOpenList,
+                  onSave: collection.canSave ? onSaveCollection : null,
+                ),
+              )
+            else if (!isKeyboardOpen && !showsNothingFound)
               Padding(
                 key: const Key('product_search_hub_search_actions_section'),
                 padding: const EdgeInsets.symmetric(
@@ -189,10 +223,14 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
     );
   }
 
-  Widget _row(ProductSearchRow row) => ProductSearchRowTile(
-    row: row,
-    onTap: () => onRowSelected(row),
-    // No plus where the cook looks for one food, or without kcal (K28).
-    onPlus: args.offersPlus && row.kcal != null ? () => onRowPlus(row) : null,
-  );
+  Widget _row(ProductSearchRow row, ProductSearchCollection collection) =>
+      ProductSearchRowTile(
+        row: row,
+        isCollected: collection.contains(row.foodKey),
+        onTap: () => onRowSelected(row),
+        // No plus where the cook looks for one food, or without kcal (K28).
+        onPlus: args.offersPlus && row.kcal != null
+            ? () => onRowPlus(row)
+            : null,
+      );
 }

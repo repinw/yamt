@@ -27,11 +27,19 @@ Future<String?> showAppInputSheet(
 }
 
 /// The content of an input sheet: one field with the main button beside it.
+///
+/// A caller that needs more than the typed text back passes its own
+/// [AppInputSheet.controller] and [AppInputSheet.onSubmit].
 class AppInputSheet extends StatefulWidget {
   /// Creates the field with the button labelled [actionLabel].
   const new({
     required this.actionLabel,
     this.initialValue = '',
+    this.controller,
+    this.keyboardType,
+    this.suffixText,
+    this.canSubmit,
+    this.onSubmit,
     super.key,
   });
 
@@ -44,23 +52,46 @@ class AppInputSheet extends StatefulWidget {
   /// The label of the main button.
   final String actionLabel;
 
-  /// The text the field starts with.
+  /// The text the field starts with, without a [controller].
   final String initialValue;
+
+  /// The text of the field, owned by the caller.
+  final TextEditingController? controller;
+
+  /// The keyboard of the field.
+  final TextInputType? keyboardType;
+
+  /// The unit after the text, such as "g".
+  final String? suffixText;
+
+  /// Whether the main button can be tapped for a text; without it, always.
+  final bool Function(String text)? canSubmit;
+
+  /// Takes the text instead of the sheet closing with it.
+  final ValueChanged<String>? onSubmit;
 
   @override
   State<AppInputSheet> createState() => _AppInputSheetState();
 }
 
 class _AppInputSheetState extends State<AppInputSheet> {
-  late final _controller = TextEditingController(text: widget.initialValue);
+  late final TextEditingController _controller =
+      widget.controller ?? TextEditingController(text: widget.initialValue);
 
   @override
   void dispose() {
-    _controller.dispose();
+    if (widget.controller == null) _controller.dispose();
     super.dispose();
   }
 
-  void _submit() => Navigator.of(context).pop(_controller.text);
+  bool get _canSubmit => widget.canSubmit?.call(_controller.text) ?? true;
+
+  void _submit() {
+    if (!_canSubmit) return;
+    final onSubmit = widget.onSubmit;
+    if (onSubmit != null) return onSubmit(_controller.text);
+    Navigator.of(context).pop(_controller.text);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -72,15 +103,20 @@ class _AppInputSheetState extends State<AppInputSheet> {
             key: AppInputSheet.fieldKey,
             controller: _controller,
             autofocus: true,
+            keyboardType: widget.keyboardType,
             textCapitalization: TextCapitalization.sentences,
             textInputAction: TextInputAction.done,
+            decoration: InputDecoration(suffixText: widget.suffixText),
             onSubmitted: (_) => _submit(),
           ),
         ),
-        FilledButton(
-          key: AppInputSheet.submitKey,
-          onPressed: _submit,
-          child: Text(widget.actionLabel),
+        ValueListenableBuilder(
+          valueListenable: _controller,
+          builder: (context, _, _) => FilledButton(
+            key: AppInputSheet.submitKey,
+            onPressed: _canSubmit ? _submit : null,
+            child: Text(widget.actionLabel),
+          ),
         ),
       ],
     );

@@ -6,6 +6,9 @@ abstract final class AppProductSearch {
   /// Diameter of the plus of a food row; its tap area is larger.
   static const double plusSize = 44;
 
+  /// Least diameter of the count in the collection bar.
+  static const double countSize = 28;
+
   /// Least height of a food row.
   static const double rowMinHeight = 56;
 

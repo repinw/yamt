@@ -1,0 +1,145 @@
+import 'dart:developer' show log;
+
+import 'package:meta/meta.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:yamt/core/domain/meal_type.dart';
+import 'package:yamt/features/product_search_hub/domain/collected_amount.dart';
+import 'package:yamt/features/product_search_hub/domain/collected_food.dart';
+
+part 'product_search_collection_controller.g.dart';
+
+/// What the cook has collected in the open search.
+@immutable
+class ProductSearchCollection {
+  /// Creates a collection.
+  const new({
+    this.foods = const [],
+    this.loggedAt,
+    this.mealType,
+    this.isSaving = false,
+    this.additions = 0,
+  });
+
+  /// The foods, in the order they were collected.
+  final List<CollectedFood> foods;
+
+  /// The day the foods go to; null is the day of the way in.
+  final DateTime? loggedAt;
+
+  /// The meal the foods go to; null is the meal of the way in.
+  final MealType? mealType;
+
+  /// Whether the foods are being saved.
+  final bool isSaving;
+
+  /// Counts the foods that joined, so the search can start over after each.
+  final int additions;
+
+  /// Whether nothing is collected.
+  bool get isEmpty => foods.isEmpty;
+
+  /// Whether the food [key] is collected.
+  bool contains(String key) => foods.any((food) => food.key == key);
+
+  /// Whether the save button can be tapped (K30).
+  bool get canSave =>
+      !isSaving && foods.isNotEmpty && foods.every((food) => food.isReady);
+
+  /// This collection with the given changes.
+  ProductSearchCollection copyWith({
+    List<CollectedFood>? foods,
+    DateTime? loggedAt,
+    MealType? mealType,
+    bool? isSaving,
+    int? additions,
+  }) => ProductSearchCollection(
+    foods: foods ?? this.foods,
+    loggedAt: loggedAt ?? this.loggedAt,
+    mealType: mealType ?? this.mealType,
+    isSaving: isSaving ?? this.isSaving,
+    additions: additions ?? this.additions,
+  );
+}
+
+/// The collection of the open search (#940). One per search: it goes when the
+/// search closes.
+@riverpod
+class ProductSearchCollectionController
+    extends _$ProductSearchCollectionController {
+  @override
+  ProductSearchCollection build() => const ProductSearchCollection();
+
+  /// Adds [food]; a food collected before takes its new amount in place.
+  void collect(CollectedFood food) {
+    state = state.copyWith(
+      foods: state.contains(food.key)
+          ? _replaced(food.key, (_) => food)
+          : [...state.foods, food],
+      additions: state.additions + 1,
+    );
+  }
+
+  /// Takes the food [key] out.
+  void remove(String key) {
+    state = state.copyWith(
+      foods: [
+        for (final food in state.foods)
+          if (food.key != key) food,
+      ],
+    );
+  }
+
+  /// Sets the amount of the food [key].
+  void changeAmount(String key, CollectedAmount amount) {
+    state = state.copyWith(
+      foods: _replaced(key, (food) => food.withAmount(amount)),
+    );
+  }
+
+  /// Sets the day or the meal all foods go to.
+  void changeWhen({DateTime? loggedAt, MealType? mealType}) {
+    state = state.copyWith(loggedAt: loggedAt, mealType: mealType);
+  }
+
+  /// Saves the foods one by one with [saveFood]. A saved food leaves the
+  /// collection at once; the first one that fails stops the save, so it and
+  /// the rest stay collected (K32).
+  ///
+  /// Returns whether all were saved, or null when nothing was started.
+  Future<bool?> save(Future<bool> Function(CollectedFood food) saveFood) async {
+    if (!state.canSave) return null;
+    // The search may close while a save runs.
+    final link = ref.keepAlive();
+    try {
+      state = state.copyWith(isSaving: true);
+      for (final food in state.foods) {
+        var saved = false;
+        try {
+          saved = await saveFood(food);
+        } on Object catch (error, stackTrace) {
+          log(
+            'Failed to save the collected food ${food.key}.',
+            name: 'ProductSearchCollectionController',
+            error: error,
+            stackTrace: stackTrace,
+          );
+        }
+        if (!ref.mounted) return false;
+        if (!saved) return false;
+        remove(food.key);
+      }
+      return true;
+    } finally {
+      if (ref.mounted) state = state.copyWith(isSaving: false);
+      link.close();
+    }
+  }
+
+  List<CollectedFood> _replaced(
+    String key,
+    CollectedFood Function(CollectedFood food) change,
+  ) => [
+    for (final food in state.foods)
+      if (food.key == key) change(food) else food,
+  ];
+}

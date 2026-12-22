@@ -5,6 +5,7 @@ import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/product_search_hub/domain/'
     'product_search_rules.dart';
+import 'package:yamt/features/product_search_hub/domain/recipe_stock_foods.dart';
 
 /// Where the food of a search row comes from, which decides what a tap opens.
 sealed class ProductSearchRowSource {
@@ -31,11 +32,14 @@ final class ProductSearchHitSource extends ProductSearchRowSource {
 
 /// A recently picked food ("Zuletzt").
 final class ProductSearchRecentSource extends ProductSearchRowSource {
-  /// Creates the source of [item].
-  const new(this.item);
+  /// Creates the source of [item], with what the Vorrat holds of the food.
+  const new(this.item, {this.packs = const []});
 
   /// The recently picked item.
   final InventoryItem item;
+
+  /// The stocked packs of the food, the one to eat from first.
+  final List<InventoryItem> packs;
 }
 
 /// One food row of the search: an own pack, a brand hit, or a recent food.
@@ -83,6 +87,13 @@ class ProductSearchRow {
 
   /// The kcal per 100 g or ml.
   double? get kcal => nutrition?.per100Kcal;
+
+  /// The packs of the food in the Vorrat, the one to eat from first.
+  List<InventoryItem> get packs => switch (source) {
+    ProductSearchOwnPackSource(:final packs) ||
+    ProductSearchRecentSource(:final packs) => packs,
+    ProductSearchHitSource() => const [],
+  };
 }
 
 /// The foods the Vorrat holds in ml, which therefore count per 100 ml (K12).
@@ -216,7 +227,10 @@ ProductSearchRow _recentRow(
   return ProductSearchRow(
     id: 'recent_${item.id}',
     foodKey: foodKey,
-    source: ProductSearchRecentSource(item),
+    source: ProductSearchRecentSource(
+      item,
+      packs: recipeStockFoods(sameUnit ?? const [], ''),
+    ),
     name: item.name,
     nutrition: item.nutrition,
     imageUrl: item.imageUrl,
