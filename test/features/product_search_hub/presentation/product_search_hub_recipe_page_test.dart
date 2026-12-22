@@ -48,7 +48,6 @@ const _recipeArgs = ProductSearchHubRouteArgs(
   ingredientUnit: InventoryAmountUnit.gram,
   ingredientNeed: 250,
   takesFromStock: true,
-  autofocusSearchField: false,
 );
 
 InventoryItem _stock(String id, String name, {String weight = '1 kg'}) =>
@@ -204,7 +203,6 @@ void main() {
         tester,
         args: const ProductSearchHubRouteArgs(
           mode: ProductSearchHubMode.mealFood,
-          autofocusSearchField: false,
         ),
         stockItems: [_stock('flour', 'Flour')],
       );
@@ -234,7 +232,6 @@ void main() {
           initialQuery: 'Flour',
           ingredientUnit: InventoryAmountUnit.gram,
           ingredientNeed: 250,
-          autofocusSearchField: false,
         ),
         stockItems: [_stock('flour', 'Flour')],
       );
@@ -345,7 +342,6 @@ void main() {
           mode: ProductSearchHubMode.mealFood,
           ingredient: 'Salt',
           initialQuery: 'Salt',
-          autofocusSearchField: false,
         ),
       );
 

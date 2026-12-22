@@ -22,11 +22,11 @@ import '../../test/helpers/soft_keyboard_test_utils.dart';
 
 const _openKey = Key('open_product_search');
 const _searchFieldKey = Key('product_search_hub_search_field');
-const _ownMealKey = Key('product_search_hub_search_result_manual-food-own');
-const _freeRangeEggsKey = Key('product_search_hub_search_result_4000000000024');
-const _eggsKey = Key('product_search_hub_search_result_4000000000031');
+const _ownMealKey = Key('search_row_hit_manual-food-own');
+const _freeRangeEggsKey = Key('search_row_hit_4000000000024');
+const _eggsKey = Key('search_row_hit_4000000000031');
 const _otherUsersMealKey = Key(
-  'product_search_hub_search_result_manual-food-other',
+  'search_row_hit_manual-food-other',
 );
 
 class _MockUser extends Mock implements User;

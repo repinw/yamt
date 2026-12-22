@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/device/voice_search_service.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
@@ -72,6 +76,10 @@ Future<void> openSearchHub(
   double textScale = 1,
   bool pushed = false,
   PushedRoutes? routes,
+  FakeSearchVorrat? vorratRepo,
+  List<Override> extraOverrides = const <Override>[],
+  bool router = false,
+  bool signedOut = true,
 }) async {
   final realSources = catalog != null || off != null;
   final page = ProductSearchHubPage(
@@ -102,34 +110,60 @@ Future<void> openSearchHub(
           offProductSearchRepositoryProvider.overrideWithValue(
             off ?? FakeOffProductSearchRepository(),
           ),
-          authStateChangesProvider.overrideWith((ref) => Stream.value(null)),
+          if (signedOut)
+            authStateChangesProvider.overrideWith((ref) => Stream.value(null)),
         ],
         inventoryItemRepositoryProvider.overrideWithValue(
-          FakeSearchVorrat(vorrat),
+          vorratRepo ?? FakeSearchVorrat(vorrat),
         ),
+        ...extraOverrides,
       ],
-      child: MaterialApp(
-        theme: theme,
-        navigatorObservers: [?routes],
-        locale: const Locale('de'),
-        localizationsDelegates: appLocalizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: pushed
-            ? Builder(
-                builder: (context) => Scaffold(
-                  body: TextButton(
-                    key: openPageButtonKey,
-                    onPressed: () => Navigator.of(context)
-                        .push(MaterialPageRoute<void>(builder: (_) => page)),
-                    child: const Text('open'),
+      child: router
+          ? MaterialApp.router(
+              theme: theme,
+              locale: const Locale('de'),
+              localizationsDelegates: appLocalizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              routerConfig: GoRouter(
+                observers: [?routes],
+                routes: [
+                  GoRoute(
+                    path: '/',
+                    builder: (context, _) => Scaffold(
+                      body: TextButton(
+                        key: openPageButtonKey,
+                        onPressed: () => unawaited(context.push('/search')),
+                        child: const Text('open'),
+                      ),
+                    ),
                   ),
-                ),
-              )
-            : page,
-      ),
+                  GoRoute(path: '/search', builder: (_, _) => page),
+                ],
+              ),
+            )
+          : MaterialApp(
+              theme: theme,
+              navigatorObservers: [?routes],
+              locale: const Locale('de'),
+              localizationsDelegates: appLocalizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: pushed
+                  ? Builder(
+                      builder: (context) => Scaffold(
+                        body: TextButton(
+                          key: openPageButtonKey,
+                          onPressed: () => Navigator.of(
+                            context,
+                          ).push(MaterialPageRoute<void>(builder: (_) => page)),
+                          child: const Text('open'),
+                        ),
+                      ),
+                    )
+                  : page,
+            ),
     ),
   );
-  if (pushed) {
+  if (pushed || router) {
     await tester.tap(find.byKey(openPageButtonKey));
   }
   for (var i = 0; i < 5; i++) {

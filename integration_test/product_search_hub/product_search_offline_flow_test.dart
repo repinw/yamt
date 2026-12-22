@@ -21,7 +21,7 @@ import '../../test/helpers/fake_connectivity.dart';
 
 const _barcode = '4008400404127';
 const _searchFieldKey = Key('product_search_hub_search_field');
-const _resultKey = Key('product_search_hub_search_result_$_barcode');
+const _resultKey = Key('search_row_hit_$_barcode');
 
 /// Finds the scanned product only online, like the real search, whose
 /// sources give nothing offline. Answers after a real async gap.

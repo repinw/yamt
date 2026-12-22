@@ -9,6 +9,8 @@ import 'package:yamt/features/inventory/domain/'
     'inventory_receipt_manual_product_models.dart'
     as inventory_models;
 import 'package:yamt/features/inventory/presentation/models/recipe_food_pick.dart';
+import 'package:yamt/features/product_search_hub/application/'
+    'product_search_rows.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'manual_product_ai_search_result.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'
@@ -96,7 +98,8 @@ class _ProductSearchHubPageState extends State<ProductSearchHubPage> {
       onBackPressed: () =>
           popProductSearchHubRoute(context: context, isBlocked: false),
       onProductSelected: _openProduct,
-      onRecentItemPressed: _openRecentItem,
+      onRowSelected: _openRow,
+      onRowPlus: _collect,
       onEntryResult: (entry) =>
           _runWhenIdle(() => _completeCreatedEntry(entry)),
       onInitialIntentCancelled: _closeHub,
@@ -110,6 +113,35 @@ class _ProductSearchHubPageState extends State<ProductSearchHubPage> {
       unawaited(action());
     }
   }
+
+  /// Opens the page for the one food of [row] (K29). An own pack in the diary
+  /// is eaten from the Vorrat; elsewhere it starts from one new package, as a
+  /// recent food does.
+  void _openRow(ProductSearchRow row) {
+    switch (row.source) {
+      case ProductSearchHitSource(:final hit):
+        _openProduct(hit);
+      case ProductSearchRecentSource(:final item):
+        _openRecentItem(item);
+      case ProductSearchOwnPackSource(:final packs) when widget.args.isDiary:
+        _eatOwnPack(packs.first);
+      case ProductSearchOwnPackSource(:final packs):
+        _openRecentItem(packs.first);
+    }
+  }
+
+  /// The one place the plus of every row leads to. Collecting several foods
+  /// (K22) comes here; until then the plus opens the food like its row.
+  void _collect(ProductSearchRow row) => _openRow(row);
+
+  void _eatOwnPack(InventoryItem pack) => _runWhenIdle(() async {
+    final saved = await eatProductSearchHubOwnPack(
+      context: context,
+      args: widget.args,
+      pack: pack,
+    );
+    if (saved && mounted) _closeHub(true);
+  });
 
   void _openProduct(OffProductSearchResult product) => _runWhenIdle(
     () => editAndSaveProductSearchHubProduct(

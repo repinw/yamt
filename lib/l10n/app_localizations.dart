@@ -680,6 +680,324 @@ abstract class AppLocalizations {
   /// **'No recently selected products yet.'**
   String get productSearchHubRecentlySelectedEmptyState;
 
+  /// Hint in the empty search field when the cook searches in the diary (Essen).
+  ///
+  /// In en, this message translates to:
+  /// **'What did you eat?'**
+  String get productSearchHintEat;
+
+  /// Hint in the empty search field when the cook adds foods to the Vorrat.
+  ///
+  /// In en, this message translates to:
+  /// **'What goes into stock?'**
+  String get productSearchHintInventory;
+
+  /// Hint in the empty search field when the cook searches to combine a food into a meal (Kombinieren).
+  ///
+  /// In en, this message translates to:
+  /// **'What goes with it?'**
+  String get productSearchHintCombine;
+
+  /// Hint in the empty search field for a receipt line; {line} is the receipt text of the line, e.g. HAFERFL ZART.
+  ///
+  /// In en, this message translates to:
+  /// **'What is {line}?'**
+  String productSearchHintReceiptLine(String line);
+
+  /// Hint in the empty search field for a recipe line; {food} is the food the line needs, e.g. Haferflocken.
+  ///
+  /// In en, this message translates to:
+  /// **'Which {food} do you have?'**
+  String productSearchHintRecipeLine(String food);
+
+  /// Hint in the empty search field after at least one food was collected, so the cook adds more.
+  ///
+  /// In en, this message translates to:
+  /// **'Anything else?'**
+  String get productSearchHintMore;
+
+  /// Button in the product search that opens the barcode scan; shows its text only while the field is empty and nothing is collected.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan'**
+  String get productSearchScanAction;
+
+  /// Heading of the recently picked foods on the empty product search page.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get productSearchRecent;
+
+  /// Basis label for the values of a food, shown at the right of the heading or a row.
+  ///
+  /// In en, this message translates to:
+  /// **'per 100 g'**
+  String get productSearchPer100g;
+
+  /// Basis label for the values of a drink, shown on its row.
+  ///
+  /// In en, this message translates to:
+  /// **'per 100 ml'**
+  String get productSearchPer100ml;
+
+  /// Second line of a brand hit row for a drink: package size, then the basis per 100 ml; {size} is e.g. 0,2 l.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} · per 100 ml'**
+  String productSearchSizePer100ml(String size);
+
+  /// Heading above the brand hits of a typed product search, shown only when a brand hit stands below it.
+  ///
+  /// In en, this message translates to:
+  /// **'Specific brand'**
+  String get productSearchBrandHeading;
+
+  /// Name of a hit without a brand, shown instead of an empty name.
+  ///
+  /// In en, this message translates to:
+  /// **'No brand'**
+  String get productSearchNoBrand;
+
+  /// Fat value of a food row or the bar, with its letter F; {value} is the number or the missing value sign. The number carries the fixed macro colour, the letter does not.
+  ///
+  /// In en, this message translates to:
+  /// **'F {value}'**
+  String productSearchMacroFat(String value);
+
+  /// Carbohydrate value of a food row, with its letter (KH in German, C in English); {value} is the number or the missing value sign.
+  ///
+  /// In en, this message translates to:
+  /// **'C {value}'**
+  String productSearchMacroCarbs(String value);
+
+  /// Protein value of a food row, with its letter (E in German, P in English); {value} is the number or the missing value sign.
+  ///
+  /// In en, this message translates to:
+  /// **'P {value}'**
+  String productSearchMacroProtein(String value);
+
+  /// Shown in place of a value the food does not have (never 0), e.g. a missing fat value.
+  ///
+  /// In en, this message translates to:
+  /// **'–'**
+  String get productSearchNoValue;
+
+  /// Shown in place of the kcal of a food that has no kcal value.
+  ///
+  /// In en, this message translates to:
+  /// **'– kcal'**
+  String get productSearchKcalMissing;
+
+  /// Kcal value of a food on its row, in the bar or in the list; {kcal} is the rounded number.
+  ///
+  /// In en, this message translates to:
+  /// **'{kcal} kcal'**
+  String productSearchKcal(String kcal);
+
+  /// Stock text of a food that lies in the Vorrat with something left, in the accent colour; {amount} is the amount left, e.g. 500 g or 6 Stück.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} in stock'**
+  String productSearchStock(String amount);
+
+  /// First line of the bar when the cook eats: the food collected last with its amount.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, {amount}'**
+  String productSearchBarItem(String name, String amount);
+
+  /// Second line of the bar when the cook eats and more than one food is collected; {kcal} is the sum.
+  ///
+  /// In en, this message translates to:
+  /// **'total {kcal} kcal'**
+  String productSearchBarTotal(String kcal);
+
+  /// Button in the bar that saves all collected foods into the diary.
+  ///
+  /// In en, this message translates to:
+  /// **'To diary'**
+  String get productSearchSaveDiary;
+
+  /// Button in the bar and the list that saves all collected foods into the Vorrat.
+  ///
+  /// In en, this message translates to:
+  /// **'To stock'**
+  String get productSearchSaveStock;
+
+  /// Second line of the bar in the Vorrat for a pack that was collected last; {count} is the number of packs, {size} the size of one pack, e.g. 500 g.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 pack, {size}} other{{count} packs, {size}}}'**
+  String productSearchBarPackage(int count, String size);
+
+  /// Second line of the bar in the Vorrat for pieces that were collected last; {count} is the number of pieces, {size} the weight of one piece, e.g. 125 g.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 piece, {size}} other{{count} pieces, {size}}}'**
+  String productSearchBarPieces(int count, String size);
+
+  /// Button in the diary list with the kcal sum of all collected foods.
+  ///
+  /// In en, this message translates to:
+  /// **'To diary {kcal} kcal'**
+  String productSearchListSaveDiaryKcal(String kcal);
+
+  /// Heading of the sums at the bottom of the diary list (F, KH, E and kcal of all foods).
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get productSearchTotal;
+
+  /// Row at the end of the collection list in the diary or the Vorrat; it goes back to the search.
+  ///
+  /// In en, this message translates to:
+  /// **'Add more'**
+  String get productSearchMoreRow;
+
+  /// Amount of a pack food in the Vorrat list; its size stands in its own row (productSearchListPerAmount).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 pack} other{{count} packs}}'**
+  String productSearchListPackages(int count);
+
+  /// Second amount line in the Vorrat list for packs or pieces: the size of one unit, e.g. je 250 g.
+  ///
+  /// In en, this message translates to:
+  /// **'per {amount}'**
+  String productSearchListPerAmount(String amount);
+
+  /// Amount of a food counted in pieces in the Vorrat list.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} pieces'**
+  String productSearchListPieces(int count);
+
+  /// Hint in the diary list when the amount is more than what the own pack has left in the Vorrat; {amount} is what is left.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {amount} left'**
+  String productSearchOnlyLeft(String amount);
+
+  /// Title of the sheet that asks the amount of a food without pack or piece when the plus is tapped in the Vorrat; {food} is the food name.
+  ///
+  /// In en, this message translates to:
+  /// **'How much {food}?'**
+  String productSearchAmountTitle(String food);
+
+  /// Main button of the sheet that asks the amount; adds the food to the collection.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get productSearchAddAction;
+
+  /// Main button of an amount sheet in the collection list that takes over the new amount.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get productSearchApplyAction;
+
+  /// Segment of the unit switch in the amount sheet of a food for the Vorrat: counts in pieces.
+  ///
+  /// In en, this message translates to:
+  /// **'Pieces'**
+  String get productSearchUnitPieces;
+
+  /// Segment of the unit switch in the amount sheet of a food for the Vorrat: counts in grams.
+  ///
+  /// In en, this message translates to:
+  /// **'Grams'**
+  String get productSearchUnitGrams;
+
+  /// Line below the amount field in the sheet after a piece count; {amount} is the weight of all pieces, e.g. 750 g.
+  ///
+  /// In en, this message translates to:
+  /// **'total {amount}'**
+  String productSearchSheetTotal(String amount);
+
+  /// Line below the amount field in the sheet after a gram amount; {count} is the rounded number of pieces, at least 1.
+  ///
+  /// In en, this message translates to:
+  /// **'about {count} pieces'**
+  String productSearchSheetApprox(int count);
+
+  /// Title of the confirm dialog when the cook leaves the search with foods collected.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard what you collected?'**
+  String get productSearchDiscardTitle;
+
+  /// Sentence in the confirm dialog when leaving the search from the diary with foods collected; {count} is the number of collected foods.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{We won\'t log the food.} other{We won\'t log the {count} foods.}}'**
+  String productSearchDiscardDiary(int count);
+
+  /// Sentence in the confirm dialog when leaving the search from the Vorrat with foods collected; {count} is the number of collected foods.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{We won\'t put the food into stock.} other{We won\'t put the {count} foods into stock.}}'**
+  String productSearchDiscardStock(int count);
+
+  /// Message shown when saving the collected foods to the diary fails; the foods not saved stay collected.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not log the foods in your diary. What is still missing stays collected.'**
+  String get productSearchSaveDiaryFailed;
+
+  /// Message shown when saving the collected foods to the Vorrat fails; the foods not saved stay collected.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not put the foods into stock. What is still missing stays collected.'**
+  String get productSearchSaveStockFailed;
+
+  /// Screen reader label of the plus on a search row; {food} is the name as the row shows it.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {food}'**
+  String productSearchLabelAdd(String food);
+
+  /// Screen reader label of the check mark on a row whose food is already collected; {food} is the name as the row shows it.
+  ///
+  /// In en, this message translates to:
+  /// **'{food} is added'**
+  String productSearchLabelInCollection(String food);
+
+  /// Screen reader label of the left part of the bar, which opens the list; {count} is the number of collected foods.
+  ///
+  /// In en, this message translates to:
+  /// **'Open list, {count} collected'**
+  String productSearchLabelOpenList(int count);
+
+  /// Screen reader label of the amount of a food in the diary list; {food} is the food name.
+  ///
+  /// In en, this message translates to:
+  /// **'Change amount of {food}'**
+  String productSearchLabelChangeAmount(String food);
+
+  /// Screen reader label of the amount of a food in the Vorrat list; {food} is the food name.
+  ///
+  /// In en, this message translates to:
+  /// **'Change number of {food}'**
+  String productSearchLabelChangeCount(String food);
+
+  /// Screen reader label of the x in the collection list; {food} is the food name.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {food}'**
+  String productSearchLabelRemove(String food);
+
+  /// Screen reader label of the back arrow of the collection list.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to search'**
+  String get productSearchLabelBackToSearch;
+
+  /// Screen reader label of the back arrow of the product search.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get productSearchLabelBack;
+
   /// No description provided for @inventoryPageTitle.
   ///
   /// In en, this message translates to:

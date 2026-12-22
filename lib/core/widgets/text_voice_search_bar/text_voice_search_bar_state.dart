@@ -111,6 +111,7 @@ class TextVoiceSearchBarState extends State<TextVoiceSearchBar>
             isSearching: widget.isSearching,
             prefixIcon: widget.prefixIcon,
             useCompactSurface: widget.useCompactSurface,
+            useBareSurface: widget.useBareSurface,
             clearTooltip: widget.clearTooltip,
             voiceButtonKey: widget.voiceButtonKey,
             isVoiceListening: _usesInternalVoiceSearch && isListeningToSpeech,

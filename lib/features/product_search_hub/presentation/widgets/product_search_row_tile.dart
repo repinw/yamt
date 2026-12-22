@@ -1,0 +1,109 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/constants/app_product_search_constants.dart';
+import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/widgets/app_ink_well.dart';
+import 'package:yamt/features/product_search_hub/application/'
+    'product_search_rows.dart';
+import 'package:yamt/features/product_search_hub/presentation/widgets/'
+    'product_search_row_picture.dart';
+import 'package:yamt/features/product_search_hub/presentation/widgets/'
+    'product_search_row_values.dart';
+import 'package:yamt/l10n/app_localizations.dart';
+
+/// The one row of a food in the search: own pack, brand hit, or "Zuletzt".
+class ProductSearchRowTile extends StatelessWidget {
+  /// Creates the row of [row].
+  new({
+    required this.row,
+    required this.onTap,
+    this.onPlus,
+    this.isCollected = false,
+  }) : super(key: ValueKey<String>('search_row_${row.id}'));
+
+  /// The food.
+  final ProductSearchRow row;
+
+  /// Opens the food; the tap area beside the plus.
+  final VoidCallback onTap;
+
+  /// Collects the food. Without it the row has no plus.
+  final VoidCallback? onPlus;
+
+  /// Whether the food is collected, so the plus shows a check mark.
+  final bool isCollected;
+
+  @override
+  Widget build(BuildContext context) {
+    final onPlus = this.onPlus;
+    return Row(
+      children: [
+        Expanded(
+          child: Material(
+            type: MaterialType.transparency,
+            child: AppInkWell(
+              onTap: onTap,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minHeight: AppProductSearch.rowMinHeight,
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                  child: Row(
+                    children: [
+                      // A brand hit has no picture (K17).
+                      if (row.source is! ProductSearchHitSource) ...[
+                        ProductSearchRowPicture(imageUrl: row.imageUrl),
+                        const SizedBox(width: AppSpacing.md),
+                      ],
+                      Expanded(child: ProductSearchRowValues(row: row)),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        if (onPlus != null) ...[
+          const SizedBox(width: AppSpacing.xs),
+          _PlusButton(row: row, isCollected: isCollected, onPressed: onPlus),
+        ],
+      ],
+    );
+  }
+}
+
+class _PlusButton extends StatelessWidget {
+  const new({
+    required this.row,
+    required this.isCollected,
+    required this.onPressed,
+  });
+
+  final ProductSearchRow row;
+  final bool isCollected;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final colors = FoodLabelColors.of(context);
+    final name = row.name ?? l10n.productSearchNoBrand;
+    return IconButton(
+      onPressed: onPressed,
+      style: IconButton.styleFrom(
+        backgroundColor: colors.track,
+        foregroundColor: colors.ink,
+        fixedSize: const Size.square(AppProductSearch.plusSize),
+        shape: const CircleBorder(),
+        tapTargetSize: MaterialTapTargetSize.padded,
+      ),
+      icon: Icon(
+        isCollected ? Icons.check_rounded : Icons.add_rounded,
+        semanticLabel: isCollected
+            ? l10n.productSearchLabelInCollection(name)
+            : l10n.productSearchLabelAdd(name),
+      ),
+    );
+  }
+}

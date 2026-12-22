@@ -66,10 +66,17 @@ void main() {
       ways['Essen']!,
       vorrat: [
         vorratFood('Haferflocken', left: 450, manual: true),
-        vorratFood('Reis', left: 0, manual: true, weight: '400 g'),
+        vorratFood(
+          'Reis',
+          left: 0,
+          initial: 400,
+          manual: true,
+          weight: '400 g',
+        ),
         vorratFood(
           'Milch',
           left: 0,
+          initial: 1000,
           unit: InventoryAmountUnit.milliliter,
           manual: true,
           weight: '1 l',
@@ -91,7 +98,9 @@ void main() {
     await openSearch(
       tester,
       ways['Essen']!,
-      vorrat: [vorratFood('Reis', left: 0, manual: true, weight: '500g')],
+      vorrat: [
+        vorratFood('Reis', left: 0, initial: 500, manual: true, weight: '500g'),
+      ],
     );
     final text = rowText(tester, rowOf('Reis'));
     expect(text, contains('500 g'));

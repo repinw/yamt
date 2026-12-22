@@ -59,6 +59,7 @@ InventoryItem vorratFood(
   String? weight,
   GlobalFoodNutrition? nutrition,
   String? id,
+  double? serving,
 }) {
   final scale = unit == InventoryAmountUnit.piece ? 1000 : 1;
   return InventoryItem.create(
@@ -75,6 +76,9 @@ InventoryItem vorratFood(
     amountScale: scale,
     amountUnit: unit,
     lastConsumedAt: lastConsumedAt,
+    servingSize: serving == null ? null : '${serving.round()} g',
+    servingQuantity: serving,
+    servingQuantityUnit: serving == null ? null : 'g',
     origin: manual
         ? InventoryItemOrigin.manualAdd
         : InventoryItemOrigin.standard,
@@ -92,11 +96,15 @@ OffProductSearchResult hit(
   String? size,
   GlobalFoodNutrition? nutrition,
   String? code,
+  double? serving,
 }) {
   return OffProductSearchResult(
     code: code ?? 'hit-${_hitCount++}',
     name: name,
     brand: brand,
+    servingSize: serving == null ? null : '${serving.round()} g',
+    servingQuantity: serving,
+    servingQuantityUnit: serving == null ? null : 'g',
     packageWeight: size,
     score: 1,
     nutrition: nutrition,

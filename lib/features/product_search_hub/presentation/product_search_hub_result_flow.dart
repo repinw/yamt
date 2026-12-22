@@ -10,6 +10,8 @@ import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/'
     'inventory_receipt_manual_product_models.dart'
     as inventory_models;
+import 'package:yamt/features/inventory/presentation/'
+    'inventory_item_eat_flow.dart';
 import 'package:yamt/features/product_search_hub/domain/'
     'manual_product_eat_now_nutrition.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'
@@ -116,6 +118,22 @@ Future<void> editAndSaveProductSearchHubRecentItem({
       args: args,
     ),
   );
+}
+
+/// Eats an own pack from the Vorrat on the eat sheet of its stock, as the
+/// Vorrat does (S19). Returns whether an entry or a plan was saved.
+Future<bool> eatProductSearchHubOwnPack({
+  required BuildContext context,
+  required ProductSearchHubRouteArgs args,
+  required InventoryItem pack,
+}) async {
+  final entry = await InventoryItemEatFlow.eat(
+    context: context,
+    item: pack,
+    initialLoggedAt: args.preselectedLoggedAt,
+    initialMealType: args.preselectedMealType,
+  );
+  return entry != null;
 }
 
 Future<void> _editAndSaveDraft({

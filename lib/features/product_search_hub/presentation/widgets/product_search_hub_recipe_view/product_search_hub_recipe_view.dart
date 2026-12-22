@@ -153,6 +153,7 @@ class ProductSearchHubRecipeView extends ConsumerWidget {
                           RecipeScanButton(onPressed: onScanPressed),
                           const RecipeOrPick(),
                           ProductSearchHubSearchBar(
+                            hint: args.searchHint(l10n),
                             controller: searchController,
                             focusNode: searchFocusNode,
                             isSearching: search.isSearching,

@@ -105,8 +105,6 @@ const lookBaseline = <String, Map<String, int>>{
         2,
     'lib/features/product_search_hub/presentation/widgets/product_search_hub_recipe_view/product_search_hub_recipe_rows.dart':
         2,
-    'lib/features/product_search_hub/presentation/widgets/product_search_hub_search_actions/product_search_hub_search_actions.dart':
-        1,
     'lib/features/progress/presentation/widgets/progress_axis_labels.dart': 1,
     'lib/features/scanner/presentation/widgets/product_nutrition_summary.dart':
         1,

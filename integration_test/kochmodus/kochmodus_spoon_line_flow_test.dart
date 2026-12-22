@@ -312,7 +312,6 @@ void main() {
               args: ProductSearchHubRouteArgs(
                 mode: ProductSearchHubMode.mealFood,
                 initialQuery: args.query,
-                autofocusSearchField: false,
                 ingredient: args.ingredient,
                 pieceWeight: args.pieceWeight,
                 pieceWeightEstimated: args.pieceWeightEstimated,

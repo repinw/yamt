@@ -1,10 +1,25 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
 
 import '../support/fake_search_vorrat.dart';
 import 'search_hub_harness.dart';
 import 'search_hub_scenario.dart';
+
+/// A food whose label has every nutrient, so that a tap opens the eat page
+/// and not the editor (which needs the router of the app).
+const _complete = GlobalFoodNutrition(
+  qualityStatus: GlobalFoodNutritionQualityStatus.unverified,
+  per100Kcal: 52,
+  per100Protein: 1,
+  per100Carbs: 10,
+  per100Fat: 1,
+  per100Salt: 0.1,
+  per100SaturatedFat: 0.2,
+  per100Sugar: 5,
+  per100Fiber: 2,
+);
 
 void main() {
   final withPlus = <String, ProductSearchHubRouteArgs>{
@@ -66,7 +81,7 @@ void main() {
       await openSearch(
         tester,
         ways[way]!,
-        hits: [hit('Brot', brand: 'Vergro', nutrition: label(kcal: 52))],
+        hits: [hit('Brot', brand: 'Vergro', nutrition: _complete)],
         routes: routes,
       );
       await typeSearch(tester, 'Brot');

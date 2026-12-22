@@ -2,8 +2,8 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_sizes.dart';
+import 'package:yamt/core/widgets/text_voice_search_bar/text_voice_search_trailing.dart';
 import 'package:yamt/core/widgets/text_voice_search_bar/text_voice_search_voice_button.dart';
-import 'package:yamt/l10n/app_localizations.dart';
 
 const _textVoiceSearchMaxLines = 3;
 final _textVoiceSearchInputFormatters = <TextInputFormatter>[
@@ -26,6 +26,7 @@ class TextVoiceSearchField extends StatelessWidget {
     required this.isSearching,
     required this.prefixIcon,
     required this.useCompactSurface,
+    required this.useBareSurface,
     required this.clearTooltip,
     required this.voiceButtonKey,
     required this.isVoiceListening,
@@ -72,6 +73,9 @@ class TextVoiceSearchField extends StatelessWidget {
 
   /// Whether to render the compact filled search style.
   final bool useCompactSurface;
+
+  /// Whether the caller draws the surface around the field.
+  final bool useBareSurface;
 
   /// Optional clear button tooltip.
   final String? clearTooltip;
@@ -134,73 +138,93 @@ class TextVoiceSearchField extends StatelessWidget {
           onTap: onTap,
           onChanged: onChanged,
           textInputAction: TextInputAction.search,
-          textAlignVertical: useCompactSurface ? TextAlignVertical.top : null,
+          // Bare: the buttons beside the text are taller than one line.
+          textAlignVertical: useCompactSurface
+              ? TextAlignVertical.top
+              : useBareSurface
+              ? TextAlignVertical.center
+              : null,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
             color: colors.onSurface,
-            fontSize: useCompactSurface
+            fontSize: useCompactSurface || useBareSurface
                 ? AppFontSizes.compactSearchInput
                 : null,
             fontWeight: useCompactSurface ? FontWeight.w500 : null,
           ),
-          decoration: InputDecoration(
-            labelText: hintText == null ? label : null,
-            hintText: hintText,
-            hintMaxLines: 1,
-            hintStyle: useCompactSurface
-                ? Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: colors.onSurfaceVariant.withValues(
-                      alpha: AppOpacities.compactSearchHint,
-                    ),
-                    fontSize: AppFontSizes.compactSearchInput,
-                    fontWeight: FontWeight.w500,
-                  )
-                : null,
-            filled: useCompactSurface ? true : null,
-            fillColor: useCompactSurface
-                ? colors.surfaceContainerHigh.withValues(
-                    alpha: AppOpacities.compactSearchSurface,
-                  )
-                : null,
-            isDense: useCompactSurface ? true : null,
-            contentPadding: useCompactSurface
-                ? const EdgeInsets.symmetric(vertical: AppSpacing.md)
-                : null,
-            border: border,
-            enabledBorder: border,
-            focusedBorder: useCompactSurface
-                ? border?.copyWith(
-                    borderSide: BorderSide(
-                      color: colors.primary.withValues(
-                        alpha: AppOpacities.compactSearchFocusBorder,
-                      ),
-                    ),
-                  )
-                : null,
-            disabledBorder: border,
-            floatingLabelBehavior: hintText == null
-                ? FloatingLabelBehavior.auto
-                : FloatingLabelBehavior.never,
-            prefixIcon: prefixIcon ?? const _TextVoiceSearchPrefixIcon(),
-            prefixIconConstraints: useCompactSurface
-                ? const BoxConstraints(
-                    minWidth: AppSizes.compactSearchPrefixWidth,
-                    minHeight: AppSizes.compactSearchControlHeight,
-                  )
-                : null,
-            suffixIconConstraints: const BoxConstraints(
-              minWidth: AppSizes.compactSearchInlineAction,
-              minHeight: AppSizes.compactSearchInlineAction,
-            ),
-            suffixIcon: _TextVoiceSearchSuffixActions(
-              isSearching: isSearching,
-              hasText: hasText,
-              enabled: enabled,
-              clearButtonKey: clearButtonKey,
-              clearTooltip: clearTooltip,
-              voiceButton: voiceButton,
-              onClearPressed: onClearPressed,
-            ),
-          ),
+          decoration: useBareSurface
+              ? bareTextVoiceSearchDecoration(
+                  context,
+                  hintText: hintText,
+                  // The hidden hint sizes the field: one line under typed
+                  // text, so that text stands in the middle of the surface.
+                  hintMaxLines: hasText ? 1 : _textVoiceSearchMaxLines,
+                  clearButtonKey: clearButtonKey,
+                  clearTooltip: clearTooltip,
+                  onClearPressed: enabled ? onClearPressed : null,
+                  hasText: hasText,
+                  voiceButton: !hasText || isVoiceListening
+                      ? voiceButton
+                      : null,
+                )
+              : InputDecoration(
+                  labelText: hintText == null ? label : null,
+                  hintText: hintText,
+                  hintMaxLines: 1,
+                  hintStyle: useCompactSurface
+                      ? Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: colors.onSurfaceVariant.withValues(
+                            alpha: AppOpacities.compactSearchHint,
+                          ),
+                          fontSize: AppFontSizes.compactSearchInput,
+                          fontWeight: FontWeight.w500,
+                        )
+                      : null,
+                  filled: useCompactSurface ? true : null,
+                  fillColor: useCompactSurface
+                      ? colors.surfaceContainerHigh.withValues(
+                          alpha: AppOpacities.compactSearchSurface,
+                        )
+                      : null,
+                  isDense: useCompactSurface ? true : null,
+                  contentPadding: useCompactSurface
+                      ? const EdgeInsets.symmetric(vertical: AppSpacing.md)
+                      : null,
+                  border: border,
+                  enabledBorder: border,
+                  focusedBorder: useCompactSurface
+                      ? border?.copyWith(
+                          borderSide: BorderSide(
+                            color: colors.primary.withValues(
+                              alpha: AppOpacities.compactSearchFocusBorder,
+                            ),
+                          ),
+                        )
+                      : null,
+                  disabledBorder: border,
+                  floatingLabelBehavior: hintText == null
+                      ? FloatingLabelBehavior.auto
+                      : FloatingLabelBehavior.never,
+                  prefixIcon: prefixIcon ?? const _TextVoiceSearchPrefixIcon(),
+                  prefixIconConstraints: useCompactSurface
+                      ? const BoxConstraints(
+                          minWidth: AppSizes.compactSearchPrefixWidth,
+                          minHeight: AppSizes.compactSearchControlHeight,
+                        )
+                      : null,
+                  suffixIconConstraints: const BoxConstraints(
+                    minWidth: AppSizes.compactSearchInlineAction,
+                    minHeight: AppSizes.compactSearchInlineAction,
+                  ),
+                  suffixIcon: TextVoiceSearchSuffixActions(
+                    isSearching: isSearching,
+                    hasText: hasText,
+                    enabled: enabled,
+                    clearButtonKey: clearButtonKey,
+                    clearTooltip: clearTooltip,
+                    voiceButton: voiceButton,
+                    onClearPressed: onClearPressed,
+                  ),
+                ),
         );
 
         if (!useCompactSurface) {
@@ -231,59 +255,6 @@ class _TextVoiceSearchPrefixIcon extends StatelessWidget {
       color: colors.onSurfaceVariant.withValues(
         alpha: AppOpacities.compactSearchPrefixIcon,
       ),
-    );
-  }
-}
-
-class _TextVoiceSearchSuffixActions extends StatelessWidget {
-  const new({
-    required this.isSearching,
-    required this.hasText,
-    required this.enabled,
-    required this.clearButtonKey,
-    required this.clearTooltip,
-    required this.voiceButton,
-    required this.onClearPressed,
-  });
-
-  final bool isSearching;
-  final bool hasText;
-  final bool enabled;
-  final Key? clearButtonKey;
-  final String? clearTooltip;
-  final Widget voiceButton;
-  final VoidCallback onClearPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    if (!isSearching && !hasText) {
-      return voiceButton;
-    }
-
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (isSearching)
-          const Padding(
-            padding: EdgeInsets.all(AppSpacing.md),
-            child: SizedBox.square(
-              dimension: AppSizes.smallProgressIndicator,
-              child: CircularProgressIndicator(
-                strokeWidth: AppSizes.progressStrokeWidth,
-              ),
-            ),
-          ),
-        if (hasText)
-          IconButton(
-            key: clearButtonKey,
-            onPressed: enabled ? onClearPressed : null,
-            tooltip:
-                clearTooltip ??
-                AppLocalizations.of(context)!.inventorySearchClearAction,
-            icon: const Icon(Icons.close_rounded),
-          ),
-        voiceButton,
-      ],
     );
   }
 }

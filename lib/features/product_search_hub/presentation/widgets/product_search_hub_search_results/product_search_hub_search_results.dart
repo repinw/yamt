@@ -1,27 +1,25 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
-import 'package:yamt/features/inventory/data/'
-    'off_product_search_repository.dart';
-import 'package:yamt/features/inventory/data/'
-    'off_product_search_result_quality.dart';
-import 'package:yamt/features/inventory/presentation/utils/'
-    'off_product_nutrition_grade_extension.dart';
+import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/features/product_search_hub/application/'
+    'product_search_rows.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
-    'product_search_candidate_widgets.dart';
+    'product_search_section_heading.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// Product search hub result list.
+/// The hits of a typed search (K14): the own packs in a card on top, then
+/// the brand hits under "Bestimmte Marke", then why there are none.
 class ProductSearchHubSearchResults extends StatelessWidget {
-  /// Creates product search hub search results.
+  /// Creates the hits.
   const new({
-    required this.results,
+    required this.ownRows,
+    required this.brandRows,
     required this.isSearching,
     required this.hasFailed,
     required this.isOffline,
     required this.onRetry,
-    required this.onCreateOwnPressed,
-    this.keyboardDismissBehavior = ScrollViewKeyboardDismissBehavior.onDrag,
-    this.onResultSelected,
+    required this.nothingFoundActions,
+    required this.rowBuilder,
     super.key,
   });
 
@@ -31,143 +29,169 @@ class ProductSearchHubSearchResults extends StatelessWidget {
   /// Key of the text shown instead of an empty result while offline.
   static const offlineStateKey = Key('product_search_hub_search_offline_state');
 
-  /// Search results.
-  final List<OffProductSearchResult> results;
+  /// The own packs.
+  final List<ProductSearchRow> ownRows;
 
-  /// Whether search request is running.
+  /// The brand hits.
+  final List<ProductSearchRow> brandRows;
+
+  /// Whether the search request is running.
   final bool isSearching;
 
-  /// Whether last search request failed.
+  /// Whether the last search failed.
   final bool hasFailed;
 
   /// Whether the device is offline, so an empty result says why.
   final bool isOffline;
 
-  /// Retry callback.
+  /// Searches again.
   final VoidCallback onRetry;
 
-  /// Opens custom product creation.
-  final VoidCallback onCreateOwnPressed;
+  /// Stands directly under "nothing found" (K13).
+  final Widget nothingFoundActions;
 
-  /// Keyboard dismissal behavior for the internal result list.
-  final ScrollViewKeyboardDismissBehavior keyboardDismissBehavior;
+  /// Builds the row of a food.
+  final Widget Function(ProductSearchRow row) rowBuilder;
 
-  /// Called when a result is selected.
-  final ValueChanged<OffProductSearchResult>? onResultSelected;
+  /// Whether the page says that nothing was found, or that it cannot search
+  /// offline, and so shows [nothingFoundActions].
+  static bool showsNothingFound({
+    required bool hasRows,
+    required bool isSearching,
+    required bool hasFailed,
+    required bool isOffline,
+  }) => !hasRows && !isSearching && (isOffline || !hasFailed);
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    return Stack(
+      children: [
+        CustomScrollView(
+          key: const Key('product_search_hub_search_result_list'),
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          physics: const ClampingScrollPhysics(),
+          slivers: [
+            // Generic foods (#967) join the own packs in this card.
+            if (ownRows.isNotEmpty)
+              SliverToBoxAdapter(
+                child: _OwnCard(rows: ownRows, rowBuilder: rowBuilder),
+              ),
+            if (brandRows.isNotEmpty) ...[
+              SliverToBoxAdapter(
+                child: ProductSearchSectionHeading(
+                  title: AppLocalizations.of(context)!
+                      .productSearchBrandHeading,
+                ),
+              ),
+              SliverList.separated(
+                itemCount: brandRows.length,
+                separatorBuilder: (_, _) => const _RowRule(),
+                itemBuilder: (_, index) => rowBuilder(brandRows[index]),
+              ),
+            ],
+            SliverToBoxAdapter(child: _state(context)),
+          ],
+        ),
+        if (isSearching && brandRows.isNotEmpty)
+          const LinearProgressIndicator(),
+      ],
+    );
+  }
 
+  Widget _state(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     // Offline a failed search is the missing connection too.
     if (hasFailed && !isOffline) {
-      return _ProductSearchHubSearchError(
+      return _SearchNote(
         message: l10n.productSearchHubSearchLoadFailed,
-        retryLabel: l10n.productSearchHubSearchRetryAction,
-        onRetry: onRetry,
+        messageKey: const Key('product_search_hub_search_error'),
+        below: FilledButton.icon(
+          key: const Key('product_search_hub_search_retry_button'),
+          onPressed: onRetry,
+          icon: const Icon(Icons.refresh_rounded),
+          label: Text(l10n.productSearchHubSearchRetryAction),
+        ),
       );
     }
-
-    if (isSearching && results.isEmpty) {
-      return _ProductSearchHubSearchLoading(
-        label: l10n.productSearchHubSearchLoading,
+    if (brandRows.isNotEmpty) return const SizedBox.shrink();
+    if (isSearching) {
+      return Padding(
+        padding: const EdgeInsets.all(AppSpacing.xxxl),
+        child: Center(
+          child: Semantics(
+            label: l10n.productSearchHubSearchLoading,
+            child: const CircularProgressIndicator(
+              key: Key('product_search_hub_search_loading'),
+            ),
+          ),
+        ),
       );
     }
-
-    // A failed search has no results either.
-    if (results.isEmpty) {
-      // Offline an empty result does not mean that the product is unknown.
-      return _ProductSearchHubSearchEmpty(
-        message: isOffline
-            ? l10n.productSearchHubSearchOfflineState
-            : l10n.productSearchHubSearchEmptyState,
-        messageKey: isOffline ? offlineStateKey : emptyStateKey,
-        createLabel: l10n.productSearchHubCreateProductAction,
-        onCreate: onCreateOwnPressed,
+    // Offline an empty result does not mean that the product is unknown.
+    if (isOffline) {
+      return _SearchNote(
+        message: l10n.productSearchHubSearchOfflineState,
+        messageKey: offlineStateKey,
+        below: ownRows.isEmpty ? nothingFoundActions : null,
       );
     }
-
-    return _ProductSearchHubSearchResultList(
-      results: results,
-      showLoading: isSearching,
-      keyboardDismissBehavior: keyboardDismissBehavior,
-      onResultSelected: onResultSelected,
+    if (ownRows.isNotEmpty) return const SizedBox.shrink();
+    return _SearchNote(
+      message: l10n.productSearchHubSearchEmptyState,
+      messageKey: emptyStateKey,
+      below: nothingFoundActions,
     );
   }
 }
 
-class _ProductSearchHubSearchLoading extends StatelessWidget {
-  const new({required this.label});
+class _OwnCard extends StatelessWidget {
+  const new({required this.rows, required this.rowBuilder});
 
-  final String label;
+  final List<ProductSearchRow> rows;
+  final Widget Function(ProductSearchRow row) rowBuilder;
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Semantics(
-        label: label,
-        child: const CircularProgressIndicator(
-          key: Key('product_search_hub_search_loading'),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: FoodLabelColors.of(context).card,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+        child: Column(
+          children: [
+            for (final (index, row) in rows.indexed) ...[
+              if (index > 0) const _RowRule(),
+              rowBuilder(row),
+            ],
+          ],
         ),
       ),
     );
   }
 }
 
-class _ProductSearchHubSearchError extends StatelessWidget {
-  const new({
-    required this.message,
-    required this.retryLabel,
-    required this.onRetry,
-  });
-
-  final String message;
-  final String retryLabel;
-  final VoidCallback onRetry;
+class _RowRule extends StatelessWidget {
+  const new();
 
   @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            message,
-            key: const Key('product_search_hub_search_error'),
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodyLarge,
-          ),
-          const SizedBox(height: AppSpacing.md),
-          FilledButton.icon(
-            key: const Key('product_search_hub_search_retry_button'),
-            onPressed: onRetry,
-            icon: const Icon(Icons.refresh_rounded),
-            label: Text(retryLabel),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      Divider(height: 1, color: FoodLabelColors.of(context).rule);
 }
 
-class _ProductSearchHubSearchEmpty extends StatelessWidget {
-  const new({
-    required this.message,
-    required this.messageKey,
-    required this.createLabel,
-    required this.onCreate,
-  });
+class _SearchNote extends StatelessWidget {
+  const new({required this.message, required this.messageKey, this.below});
 
   final String message;
   final Key messageKey;
-  final String createLabel;
-  final VoidCallback onCreate;
+  final Widget? below;
 
   @override
   Widget build(BuildContext context) {
-    return Center(
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.xxxl),
       child: Column(
-        mainAxisSize: MainAxisSize.min,
         children: [
           Text(
             message,
@@ -175,72 +199,12 @@ class _ProductSearchHubSearchEmpty extends StatelessWidget {
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyLarge,
           ),
-          const SizedBox(height: AppSpacing.md),
-          FilledButton.icon(
-            key: const Key('product_search_hub_search_create_product_button'),
-            onPressed: onCreate,
-            icon: const Icon(Icons.edit_note_rounded),
-            label: Text(createLabel),
-          ),
+          if (below case final below?) ...[
+            const SizedBox(height: AppSpacing.xl),
+            below,
+          ],
         ],
       ),
-    );
-  }
-}
-
-class _ProductSearchHubSearchResultList extends StatelessWidget {
-  const new({
-    required this.results,
-    required this.showLoading,
-    required this.keyboardDismissBehavior,
-    required this.onResultSelected,
-  });
-
-  final List<OffProductSearchResult> results;
-  final bool showLoading;
-  final ScrollViewKeyboardDismissBehavior keyboardDismissBehavior;
-  final ValueChanged<OffProductSearchResult>? onResultSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-
-    return Stack(
-      children: [
-        ListView.separated(
-          key: const Key('product_search_hub_search_result_list'),
-          keyboardDismissBehavior: keyboardDismissBehavior,
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-          physics: const ClampingScrollPhysics(),
-          primary: false,
-          itemCount: results.length,
-          separatorBuilder: (context, index) {
-            return const SizedBox(height: AppSpacing.md);
-          },
-          itemBuilder: (context, index) {
-            final result = results[index];
-            return SizedBox(
-              width: double.infinity,
-              child: InventoryProductCandidateTile(
-                key: Key('product_search_hub_search_result_${result.code}'),
-                name: result.name,
-                brand: result.brand,
-                imageUrl: result.imageUrl,
-                packageWeight: result.packageWeight,
-                nutrition: result.nutrition,
-                statusLabel: gradeOffProductNutrition(result.nutrition)
-                    .localizedLabel(l10n),
-                onTap: onResultSelected == null
-                    ? null
-                    : () {
-                        onResultSelected!(result);
-                      },
-              ),
-            );
-          },
-        ),
-        if (showLoading) const LinearProgressIndicator(),
-      ],
     );
   }
 }

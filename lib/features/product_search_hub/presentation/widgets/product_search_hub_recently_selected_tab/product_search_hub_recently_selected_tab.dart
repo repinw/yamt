@@ -1,60 +1,60 @@
-import 'dart:developer' show log;
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
-import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/features/product_search_hub/application/'
+    'product_search_rows.dart';
 import 'package:yamt/features/product_search_hub/presentation/controllers/'
     'product_search_hub_recent_items.dart';
+import 'package:yamt/features/product_search_hub/presentation/controllers/'
+    'product_search_hub_rows.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
-    'product_search_candidate_widgets.dart';
+    'product_search_section_heading.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-const _productSearchHubRecentlySelectedLogName =
-    'ProductSearchHubRecentlySelectedTab';
-
-/// Recently selected manual products for the product search hub.
+/// "Zuletzt": the recently picked foods, shown while the search field is
+/// empty (K12).
 class ProductSearchHubRecentlySelectedTab extends ConsumerWidget {
-  /// Creates recently selected product tab.
-  const new({required this.onProductPressed, super.key});
+  /// Creates the list.
+  const new({required this.rowBuilder, super.key});
 
-  /// Called when a recent product is selected.
-  final ValueChanged<InventoryItem> onProductPressed;
+  /// Builds the row of a food.
+  final Widget Function(ProductSearchRow row) rowBuilder;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    ref.listen(productSearchHubRecentItemsProvider, (previous, next) {
-      if (next case AsyncError(:final error, :final stackTrace)) {
-        log(
-          'Failed to load recently selected products.',
-          name: _productSearchHubRecentlySelectedLogName,
-          error: error,
-          stackTrace: stackTrace,
-        );
-      }
-    });
-
-    return ref
-        .watch(productSearchHubRecentItemsProvider)
-        .when(
-          loading: () => _ProductSearchHubRecentlySelectedLoading(
-            label: l10n.productSearchHubRecentlySelectedLoading,
-          ),
-          error: (error, stackTrace) => _ProductSearchHubRecentlySelectedError(
-            message: l10n.productSearchHubRecentlySelectedLoadFailed,
-            retryLabel: l10n.productSearchHubRecentlySelectedRetryAction,
-            onRetry: () => ref.invalidate(productSearchHubRecentItemsProvider),
-          ),
-          data: (items) => items.isEmpty
-              ? _ProductSearchHubRecentlySelectedEmpty(
-                  message: l10n.productSearchHubRecentlySelectedEmptyState,
-                )
-              : _ProductSearchHubRecentlySelectedList(
-                  items: items,
-                  onProductPressed: onProductPressed,
+    return Column(
+      children: [
+        ProductSearchSectionHeading(title: l10n.productSearchRecent),
+        Expanded(
+          child: ref
+              .watch(productSearchHubRecentRowsProvider)
+              .when(
+                loading: () => _ProductSearchHubRecentlySelectedLoading(
+                  label: l10n.productSearchHubRecentlySelectedLoading,
                 ),
-        );
+                error: (error, stackTrace) =>
+                    _ProductSearchHubRecentlySelectedError(
+                      message: l10n.productSearchHubRecentlySelectedLoadFailed,
+                      retryLabel:
+                          l10n.productSearchHubRecentlySelectedRetryAction,
+                      onRetry: () =>
+                          ref.invalidate(productSearchHubRecentItemsProvider),
+                    ),
+                data: (rows) => rows.isEmpty
+                    ? _ProductSearchHubRecentlySelectedEmpty(
+                        message:
+                            l10n.productSearchHubRecentlySelectedEmptyState,
+                      )
+                    : _ProductSearchHubRecentlySelectedList(
+                        rows: rows,
+                        rowBuilder: rowBuilder,
+                      ),
+              ),
+        ),
+      ],
+    );
   }
 }
 
@@ -131,38 +131,21 @@ class _ProductSearchHubRecentlySelectedEmpty extends StatelessWidget {
 }
 
 class _ProductSearchHubRecentlySelectedList extends StatelessWidget {
-  const new({required this.items, required this.onProductPressed});
+  const new({required this.rows, required this.rowBuilder});
 
-  final List<InventoryItem> items;
-  final ValueChanged<InventoryItem> onProductPressed;
+  final List<ProductSearchRow> rows;
+  final Widget Function(ProductSearchRow row) rowBuilder;
 
   @override
   Widget build(BuildContext context) {
     return ListView.separated(
       key: const Key('product_search_hub_recently_selected_list'),
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-      itemCount: items.length,
-      separatorBuilder: (context, index) {
-        return const SizedBox(height: AppSpacing.md);
-      },
-      itemBuilder: (context, index) {
-        final item = items[index];
-        return SizedBox(
-          width: double.infinity,
-          child: InventoryProductCandidateTile(
-            key: Key('product_search_hub_recently_selected_item_${item.id}'),
-            name: item.name,
-            brand: item.brand,
-            imageUrl: item.imageUrl,
-            packageWeight: item.weight,
-            nutrition: item.nutrition,
-            onTap: () {
-              onProductPressed(item);
-            },
-          ),
-        );
-      },
+      padding: EdgeInsets.zero,
+      itemCount: rows.length,
+      separatorBuilder: (_, _) =>
+          Divider(height: 1, color: FoodLabelColors.of(context).rule),
+      itemBuilder: (_, index) => rowBuilder(rows[index]),
     );
   }
 }

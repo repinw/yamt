@@ -32,6 +32,7 @@ class TextVoiceSearchBar extends StatefulWidget {
     this.clearTooltip,
     this.prefixIcon,
     this.useCompactSurface = false,
+    this.useBareSurface = false,
   });
 
   /// Controller that holds current search text.
@@ -99,6 +100,11 @@ class TextVoiceSearchBar extends StatefulWidget {
 
   /// Whether to render the compact filled search style.
   final bool useCompactSurface;
+
+  /// Whether the caller draws the surface around the field: no border, fill
+  /// or search icon, the hint wraps, and while there is text only the clear
+  /// button shows, without a progress indicator.
+  final bool useBareSurface;
 
   @override
   State<TextVoiceSearchBar> createState() => TextVoiceSearchBarState();
