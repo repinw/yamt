@@ -9,10 +9,9 @@ import 'package:yamt/core/widgets/nutrition_facts_rows.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 // The longest usual values of four digits before the comma: a whole number,
-// such as an energy, and grams with two or one decimals.
+// such as an energy, and grams with their one decimal.
 const _reserveWhole = 8888;
-const _reserveGrams = 888.88;
-const _reserveLargeGrams = 8888.8;
+const _reserveGrams = 8888.8;
 
 /// Column widths and arrangement of a food label table, measured from its
 /// texts, so that no number and no word of a label breaks.
@@ -189,7 +188,6 @@ List<String> _longValues(BuildContext context) {
     '${number.format(_reserveWhole)} ${l10n.caloriesUnitKilojoule}',
     '${number.format(_reserveWhole)} ${l10n.caloriesUnitKcal}',
     '${number.format(_reserveGrams)} ${l10n.caloriesUnitGram}',
-    '${number.format(_reserveLargeGrams)} ${l10n.caloriesUnitGram}',
   ];
 }
 
@@ -206,7 +204,7 @@ List<String> _longAmounts(BuildContext context, String header) {
 
 NumberFormat _numberFormat(BuildContext context) =>
     NumberFormat.decimalPattern(Localizations.localeOf(context).toLanguageTag())
-      ..maximumFractionDigits = 2;
+      ..maximumFractionDigits = 1;
 
 /// Measures texts as [Text] lays them out.
 class _Measurer {
