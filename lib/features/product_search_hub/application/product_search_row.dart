@@ -44,7 +44,7 @@ final class ProductSearchHitSource extends ProductSearchRowSource {
 
   /// Whether the hit is a product of its own (K51): under its searched code
   /// its values differ from the own pack, or from an earlier hit of the same
-  /// name and brand, or only its package size tells it from such a hit.
+  /// name and brand.
   final bool isOwnProduct;
 }
 
@@ -199,25 +199,37 @@ class ProductSearchRow {
     _ => null,
   };
 
-  /// The key of a hit that is a product of its own (K51), else null.
+  /// The key of a hit that is collected under a key of its own, else null.
   String? get ownProductKey => switch (source) {
-    ProductSearchHitSource(isOwnProduct: true) => foodKey,
+    ProductSearchHitSource(:final hit)
+        when foodKey != productSearchFoodKey(hit.name, hit.brand) =>
+      foodKey,
     _ => null,
   };
 
-  /// This hit row as a product of its own (K51): under a key of its own, so it
-  /// is collected apart from the other food of the same name and brand.
-  ProductSearchRow asOwnProduct() {
+  /// This hit row under a key of its own, so it is collected apart from
+  /// another hit of the same name and brand. A Vorrat pack with its barcode
+  /// still counts for it (S37).
+  ProductSearchRow withOwnKey() => _underOwnKey(isOwnProduct: false);
+
+  /// This hit row as a product of its own (K51): under a key of its own, and
+  /// no Vorrat pack counts for it.
+  ProductSearchRow asOwnProduct() => _underOwnKey(isOwnProduct: true);
+
+  ProductSearchRow _underOwnKey({required bool isOwnProduct}) {
     final source = this.source;
-    if (source is! ProductSearchHitSource || source.isOwnProduct) return this;
+    if (source is! ProductSearchHitSource) return this;
+    final hit = source.hit;
     final (kcal, fat, carbs, protein) = productSearchShownValues(nutrition);
     return ProductSearchRow(
       id: id,
-      foodKey: '$foodKey|${source.hit.code}|$kcal|$fat|$carbs|$protein|$size',
+      foodKey:
+          '${productSearchFoodKey(hit.name, hit.brand)}'
+          '|${hit.code}|$kcal|$fat|$carbs|$protein|$size',
       source: ProductSearchHitSource(
-        source.hit,
+        hit,
         plainIcon: source.plainIcon,
-        isOwnProduct: true,
+        isOwnProduct: isOwnProduct,
       ),
       name: name,
       nutrition: nutrition,
