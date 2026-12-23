@@ -94,6 +94,9 @@ class ProductSearchHubSearchCoordinator {
   /// The rows of [results].
   List<ProductSearchRow> get brandRows => _brandRows;
 
+  /// The plain foods of the same answer as [results].
+  List<GenericFood> get genericFoods => _genericFoods;
+
   /// The rows on top of the hits: the own packs and the plain foods (K14).
   List<ProductSearchRow> get cardRows => _shown.cards;
 

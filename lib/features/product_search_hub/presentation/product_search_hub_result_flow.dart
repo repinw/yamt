@@ -13,7 +13,7 @@ import 'package:yamt/features/inventory/domain/'
 import 'package:yamt/features/product_search_hub/domain/'
     'manual_product_eat_now_nutrition.dart';
 import 'package:yamt/features/product_search_hub/domain/'
-    'product_search_hub_mode.dart';
+    'manual_product_weight_input.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
@@ -121,8 +121,16 @@ Future<void> editAndSaveProductSearchHubRecentItem({
     completeResult: completeResult,
     openEditor: (draftItem, photos) => openProductSearchHubRecentItemEditor(
       context: context,
-      draftItem: draftItem,
-      recentItem: item,
+      // Without a package size the form still knows g or ml.
+      draftItem: item.neverStocked
+          ? draftItem.withWeightUnitWithoutPackage(item.amountUnit)
+          : draftItem,
+      recentItem: item.neverStocked
+          ? _withoutPackage(item).copyWith(
+              // A weight on the receipt line wins (K54).
+              weight: args.isReceiptLine ? args.item?.weight : null,
+            )
+          : item,
       args: args,
       photos: photos,
     ),
@@ -228,14 +236,14 @@ _directInventoryRecentItemResult({
 }
 
 /// One new package of [item], a recent food or a food of the Vorrat, for the
-/// way in of [args]. In the Vorrat a food made only to be eaten has none: its
-/// weight was the eaten amount, so the cook is asked (K54).
+/// way in of [args]. Outside the diary a food made only to be eaten has none:
+/// its weight was the eaten amount, so the cook is asked (K54).
 inventory_models.InventoryReceiptManualProductResult
 productSearchHubOnePackResult(
   ProductSearchHubRouteArgs args,
   InventoryItem item,
 ) {
-  final pack = item.neverStocked && args.mode == ProductSearchHubMode.inventory
+  final pack = item.neverStocked && !args.isDiary
       ? _withoutPackage(item)
       : _onePackage(item);
   return productSearchHubDirectInventoryItemResult(

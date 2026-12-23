@@ -106,8 +106,8 @@ class ProductSearchRowTile extends StatelessWidget {
 
 /// The picture of the food of [row]: an own pack or recent food shows that of
 /// its item, a plain food its drawn icon, a brand hit its photo, else the icon
-/// that the household knows for its product name, or that of the plain food of
-/// this name.
+/// that the household knows for its product name, else that of the plain food
+/// of this name.
 class _RowPicture extends StatelessWidget {
   const new({required this.row});
 
@@ -130,7 +130,10 @@ class _RowPicture extends StatelessWidget {
     },
     icon: switch (row.source) {
       ProductSearchGenericSource(:final food) => ItemIcon.given(food.icon),
-      ProductSearchHitSource(:final icon) => icon,
+      _ => null,
+    },
+    plainIcon: switch (row.source) {
+      ProductSearchHitSource(:final plainIcon) => plainIcon,
       _ => null,
     },
   );

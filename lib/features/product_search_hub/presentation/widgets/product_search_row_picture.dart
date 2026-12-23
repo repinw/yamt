@@ -17,6 +17,7 @@ class ProductSearchRowPicture extends ConsumerWidget {
     this.imageUrl,
     this.item,
     this.icon,
+    this.plainIcon,
     super.key,
   });
 
@@ -35,6 +36,10 @@ class ProductSearchRowPicture extends ConsumerWidget {
   /// The drawn icon that a food without an [item] brings.
   final ItemIcon? icon;
 
+  /// The drawn icon of the plain food of this name, for a food without an
+  /// [item]: it shows only where the household knows no icon (K17).
+  final ItemIcon? plainIcon;
+
   // The box is fixed, so whatever draws the food fills it and never asks for
   // an intrinsic size.
   @override
@@ -44,7 +49,7 @@ class ProductSearchRowPicture extends ConsumerWidget {
       itemIconsProvider.select(
         (known) => switch (item) {
           final item? => inventoryItemIcon(item, known),
-          null => known.shownIcon(iconName ?? name, icon),
+          null => known.shownIcon(iconName ?? name, icon) ?? plainIcon?.name,
         },
       ),
     );

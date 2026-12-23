@@ -119,6 +119,7 @@ Future<ProductSearchHubEditedResult?> reopenProductSearchHubCreatedEntry({
     draftItem: result.item,
     args: args,
     photos: photos,
+    isReopened: true,
   );
   return _editedResult(edited, photos);
 }

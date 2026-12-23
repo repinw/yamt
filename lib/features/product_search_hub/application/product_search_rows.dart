@@ -20,14 +20,15 @@ Set<String> productSearchMilliliterFoods(List<InventoryItem> vorrat) => {
 };
 
 /// The rows of the own packs for [query], on top of the hits (K14 to K16).
-/// [brandRows] are the hits of the same search, which may name the package
-/// size of a pack.
+/// Under a searched code, [brandRows], the hits of that search, may name the
+/// package size of a pack without one (K51); typed words take none.
 List<ProductSearchRow> productSearchOwnRows(
   List<InventoryItem> vorrat,
   String query, {
   List<ProductSearchRow> brandRows = const [],
 }) {
   final milliliterFoods = productSearchMilliliterFoods(vorrat);
+  final isBarcode = productSearchBarcode(query) != null;
   return [
     for (final (:packs, :stock) in productSearchOwnPacks(vorrat, query))
       _ownRow(
@@ -35,7 +36,7 @@ List<ProductSearchRow> productSearchOwnRows(
         stock,
         query,
         milliliterFoods,
-        hitWeight: _hitWeight(brandRows, packs),
+        hitWeight: isBarcode ? _hitWeight(brandRows, packs) : null,
       ),
   ];
 }
@@ -92,10 +93,19 @@ ProductSearchRow _ownRow(
   );
 }
 
+/// The drawn icon of the plain food of [foods] called [name], which a brand
+/// hit of this name shows where the household knows no icon for it (K17).
+ItemIcon? productSearchPlainIcon(List<GenericFood> foods, String name) {
+  final plain = foods.firstWhereOrNull(
+    (food) => isProductSearchTypedWord(food.name, name),
+  );
+  return plain == null ? null : ItemIcon.given(plain.icon);
+}
+
 /// The rows of the brand hits for [query], in the order of the search. Hits
 /// that would read alike show once (K17); in the diary ([isDiary]) no size
-/// shows, so it tells none apart. A hit takes the icon of the plain food of
-/// [genericFoods] with its name.
+/// shows, so it tells none apart. A hit may take the icon of the plain food
+/// of [genericFoods] with its name.
 List<ProductSearchRow> productSearchBrandRows(
   List<OffProductSearchResult> hits, {
   required String query,
@@ -123,16 +133,13 @@ List<ProductSearchRow> productSearchBrandRows(
       continue;
     }
     final repeat = codes.update(hit.code, (n) => n + 1, ifAbsent: () => 1);
-    final plain = genericFoods.firstWhereOrNull(
-      (food) => isProductSearchTypedWord(food.name, hit.name),
-    );
     rows.add(
       ProductSearchRow(
         id: repeat == 1 ? 'hit_${hit.code}' : 'hit_${hit.code}_$repeat',
         foodKey: foodKey,
         source: ProductSearchHitSource(
           hit,
-          icon: plain == null ? null : ItemIcon.given(plain.icon),
+          plainIcon: productSearchPlainIcon(genericFoods, hit.name),
         ),
         name: productSearchBrandHitName(
           name: hit.name,
@@ -151,18 +158,44 @@ List<ProductSearchRow> productSearchBrandRows(
 
 /// [brandRows] without the hits that stand on top already: those with the
 /// barcode of an own pack of [ownRows] (S33) whose values are all known (S46).
+///
+/// Under a searched code ([isBarcode], K51) such a hit still shows when its
+/// values differ from the pack's, and a hit that lacks a value gives way to
+/// any row of its code that has all four.
 List<ProductSearchRow> productSearchWithoutOwnPacks(
   List<ProductSearchRow> brandRows,
-  List<ProductSearchRow> ownRows,
-) {
-  final packs = [
+  List<ProductSearchRow> ownRows, {
+  bool isBarcode = false,
+}) {
+  final completeOwnRows = [
     for (final row in ownRows)
-      if (row.hasPlusValues) ...row.packs,
+      if (row.hasPlusValues) row,
   ];
+  final completeCodes = {
+    for (final row in brandRows)
+      if (row.source case ProductSearchHitSource(:final hit)
+          when row.hasPlusValues)
+        hit.code,
+  };
+
+  bool isShown(ProductSearchRow row, String code) {
+    final samePacks = completeOwnRows.where(
+      (own) => inventoryPacksWithBarcode(code, own.packs).isNotEmpty,
+    );
+    if (!isBarcode) return samePacks.isEmpty;
+    if (!row.hasPlusValues) {
+      return samePacks.isEmpty && !completeCodes.contains(code);
+    }
+    final values = productSearchShownValues(row.nutrition);
+    return samePacks.every(
+      (own) => productSearchShownValues(own.nutrition) != values,
+    );
+  }
+
   return [
     for (final row in brandRows)
       if (row.source case ProductSearchHitSource(:final hit)
-          when inventoryPacksWithBarcode(hit.code, packs).isEmpty)
+          when isShown(row, hit.code))
         row,
   ];
 }

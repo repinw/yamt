@@ -84,6 +84,7 @@ class RecipeFoodRow extends StatelessWidget {
     this.subtitle,
     this.imageUrl,
     this.drawnIcon,
+    this.plainIcon,
     this.icon,
     this.showsChevron = false,
     super.key,
@@ -101,6 +102,9 @@ class RecipeFoodRow extends StatelessWidget {
 
   /// The drawn icon that the food brings, such as that of a plain food.
   final ItemIcon? drawnIcon;
+
+  /// The icon of the plain food of this name, where none is known (K17).
+  final ItemIcon? plainIcon;
 
   /// An icon instead of a picture, for a row that is an action.
   final IconData? icon;
@@ -130,12 +134,7 @@ class RecipeFoodRow extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
             child: Row(
               children: [
-                _FoodPicture(
-                  title: title,
-                  imageUrl: imageUrl,
-                  drawnIcon: drawnIcon,
-                  icon: icon,
-                ),
+                _FoodPicture(this),
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Column(
@@ -233,22 +232,18 @@ class RecipeListNote extends StatelessWidget {
 }
 
 class _FoodPicture extends ConsumerWidget {
-  const new({required this.title, this.imageUrl, this.drawnIcon, this.icon});
+  const new(this.row);
 
-  final String title;
-  final String? imageUrl;
-  final ItemIcon? drawnIcon;
-  final IconData? icon;
+  final RecipeFoodRow row;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = FoodLabelColors.of(context);
-    final imageUrl = this.imageUrl;
-    final icon = this.icon;
+    final RecipeFoodRow(:title, :imageUrl, :drawnIcon, :plainIcon, :icon) = row;
     final drawn = icon == null
         ? ref.watch(
             itemIconsProvider.select(
-              (known) => known.shownIcon(title, drawnIcon),
+              (known) => known.shownIcon(title, drawnIcon) ?? plainIcon?.name,
             ),
           )
         : null;
