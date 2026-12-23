@@ -145,7 +145,7 @@ void main() {
       expect(find.text('Utensil verwerfen?'), findsNothing);
       expect(find.text(_addTitle), findsOneWidget);
       expect(find.text(potName), findsOneWidget);
-      expect(find.text('Anderes Foto'), findsOneWidget);
+      expect(removeX(), findsOneWidget, reason: 'the photo is still there');
     });
   }
 

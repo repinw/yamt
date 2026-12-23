@@ -34,22 +34,31 @@ void main() {
     );
   });
 
-  testWidgets('U22: "Aus der Galerie" and "Anderes Foto" are not underlined', (
-    tester,
-  ) async {
+  testWidgets('U22: "Foto machen" and "Galerie" are not underlined, with and '
+      'without a photo', (tester) async {
     final setup = await createSetup(tester);
     await _openThemed(tester, setup);
     await openAddSheet(tester);
 
-    expect(
-      _decorationOf(tester, 'Aus der Galerie'),
-      isNot(TextDecoration.underline),
-    );
+    for (final label in ['Foto machen', 'Galerie']) {
+      expect(_decorationOf(tester, label), isNot(TextDecoration.underline));
+    }
     await pickFromGallery(tester, setup, redJpeg());
-    expect(
-      _decorationOf(tester, 'Anderes Foto'),
-      isNot(TextDecoration.underline),
-    );
+    for (final label in ['Foto machen', 'Galerie']) {
+      expect(_decorationOf(tester, label), isNot(TextDecoration.underline));
+    }
+  });
+
+  testWidgets('U22: in "Utensil bearbeiten" the grey buttons are not '
+      'underlined either', (tester) async {
+    final setup = await createSetup(tester);
+    await seedTile(tester, setup, id: 'a', name: 'Sieb', grams: 300);
+    await _openThemed(tester, setup);
+    await openEditSheet(tester, name: 'Sieb');
+
+    for (final label in ['Foto machen', 'Galerie']) {
+      expect(_decorationOf(tester, label), isNot(TextDecoration.underline));
+    }
   });
 
   testWidgets('U22: "Utensil löschen" stays an underlined text button', (

@@ -1,30 +1,25 @@
 // U23: the green button stands clear of the fields.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/theme/app_theme.dart';
 
 import 'acceptance_harness.dart';
+import 'sheet_harness.dart';
 import 'tile_harness.dart';
 
-/// The gap from the fields to the green button is at least the gap from the
-/// photo part, which ends with [photoButton], to the fields.
-void _expectClearOfFields(WidgetTester tester, String photoButton) {
-  final photo = tester.getRect(
-    find.ancestor(
-      of: find.text(photoButton),
-      matching: find.byWidgetPredicate((widget) => widget is ButtonStyleButton),
-    ),
-  );
-  final name = tester.getRect(find.widgetWithText(TextField, 'Name'));
-  final weight = tester.getRect(find.widgetWithText(TextField, 'Leer, in g'));
-  final save = tester.getRect(find.byType(FilledButton).last);
-  final fieldsBottom = name.bottom > weight.bottom
-      ? name.bottom
-      : weight.bottom;
+/// Under the grey buttons "Foto machen" and "Galerie" there is at least the
+/// gap between the square photo and the grey buttons before the green
+/// button (U23).
+void _expectClear(WidgetTester tester, String green) {
+  final square = tester.getRect(photoSquare());
+  final grey = tester.getRect(buttonOf('Foto machen'));
+  final save = tester.getRect(greenButton(green));
 
   expect(
-    save.top - fieldsBottom,
-    greaterThanOrEqualTo(name.top - photo.bottom - 0.5),
+    save.top - grey.bottom,
+    greaterThanOrEqualTo(grey.top - square.bottom - 0.5),
+    reason:
+        'the green button stands as clear of the grey ones as they of '
+        'the photo',
   );
 }
 
@@ -40,7 +35,7 @@ void main() {
     await _openThemed(tester, setup);
     await openAddSheet(tester);
 
-    _expectClearOfFields(tester, 'Aus der Galerie');
+    _expectClear(tester, 'Hinzufügen');
   });
 
   testWidgets('U23: in "Utensil bearbeiten"', (tester) async {
@@ -49,6 +44,6 @@ void main() {
     await _openThemed(tester, setup);
     await openEditSheet(tester, name: 'Sieb');
 
-    _expectClearOfFields(tester, 'Anderes Foto');
+    _expectClear(tester, 'Speichern');
   });
 }

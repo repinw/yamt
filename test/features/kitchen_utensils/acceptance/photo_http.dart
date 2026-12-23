@@ -7,6 +7,10 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 
+/// While set, no photo request is answered until it completes, so that a
+/// photo is "still loading" (U12, U21). Reset at the end of every test.
+Completer<void>? photoGate;
+
 /// Makes every HTTP request of the test return a picture, until the test
 /// ends.
 void servePhotos() {
@@ -14,7 +18,10 @@ void servePhotos() {
     img.fill(img.Image(width: 8, height: 8), color: img.ColorRgb8(200, 40, 40)),
   );
   HttpOverrides.global = _PhotoOverrides(bytes);
-  addTearDown(() => HttpOverrides.global = null);
+  addTearDown(() {
+    photoGate = null;
+    HttpOverrides.global = null;
+  });
 }
 
 /// A small picture whose colours depend on [url], so that photos differ.
@@ -115,10 +122,16 @@ class _Request extends Fake implements HttpClientRequest {
   Future<void> addStream(Stream<List<int>> stream) => stream.drain<void>();
 
   @override
-  Future<HttpClientResponse> close() async => _Response(bytes);
+  Future<HttpClientResponse> close() async {
+    await photoGate?.future;
+    return _Response(bytes);
+  }
 
   @override
-  Future<HttpClientResponse> get done async => _Response(bytes);
+  Future<HttpClientResponse> get done async {
+    await photoGate?.future;
+    return _Response(bytes);
+  }
 
   @override
   void abort([Object? exception, StackTrace? stackTrace]) {}

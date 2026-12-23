@@ -30,6 +30,7 @@ import 'package:yamt/features/kitchen_utensils/presentation/widgets/'
     'kitchen_utensil_sheet.dart';
 import 'package:yamt/features/recipes/data/cook_run_repository.dart';
 import 'package:yamt/l10n/app_localizations.dart';
+import 'package:yamt/l10n/app_localizations_en.dart';
 
 import '../../../helpers/fake_cook_run_repository.dart';
 import '../../../helpers/fake_kitchen_utensil_photo_repository.dart';
@@ -233,6 +234,9 @@ Widget _buildCookbookHarness({
   );
 }
 
+/// The label of the empty-weight field (U18), as the English texts have it.
+final String _weightLabel = AppLocalizationsEn().kitchenUtensilWeightLabel;
+
 void main() {
   testWidgets('utensil sheet opens on root navigator by default', (
     tester,
@@ -293,10 +297,7 @@ void main() {
     await tester.tap(find.text('Add').first);
     await tester.pumpAndSettle();
     await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Pot');
-    await tester.enterText(
-      find.widgetWithText(TextField, 'Empty, in g'),
-      '420',
-    );
+    await tester.enterText(find.widgetWithText(TextField, _weightLabel), '420');
     await tester.tap(find.widgetWithText(FilledButton, 'Add').last);
     await tester.pumpAndSettle();
 
@@ -305,10 +306,7 @@ void main() {
 
     await tester.tap(find.text('Pot'));
     await tester.pumpAndSettle();
-    await tester.enterText(
-      find.widgetWithText(TextField, 'Empty, in g'),
-      '430',
-    );
+    await tester.enterText(find.widgetWithText(TextField, _weightLabel), '430');
     await tester.tap(find.widgetWithText(FilledButton, 'Save'));
     await tester.pumpAndSettle();
 
@@ -384,10 +382,7 @@ void main() {
 
     expect(find.text('Please enter a weight greater than 0.'), findsOneWidget);
 
-    await tester.enterText(
-      find.widgetWithText(TextField, 'Empty, in g'),
-      '100',
-    );
+    await tester.enterText(find.widgetWithText(TextField, _weightLabel), '100');
     await tester.tap(find.widgetWithText(FilledButton, 'Add').last);
     await tester.pumpAndSettle();
 

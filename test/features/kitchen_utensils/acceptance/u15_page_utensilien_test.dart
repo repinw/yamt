@@ -9,7 +9,7 @@ import 'tile_harness.dart';
 
 void main() {
   testWidgets('U15: title "Utensilien", "Zurück" left, "Hinzufügen" with a '
-      'plus right, tiles in two columns, no old names', (tester) async {
+      'plus right, tiles in three columns, no old names', (tester) async {
     final setup = await createSetup(tester);
     await seedTile(tester, setup, id: 'a', name: 'Großer Topf', grams: 1586);
     await seedTile(tester, setup, id: 'b', name: 'Große Pfanne', grams: 1077);
@@ -51,24 +51,18 @@ void main() {
       reason: '"Hinzufügen" stands right of the title',
     );
 
-    // Two columns: the first two tiles stand in one row, the next two in
-    // the row below, and the rows share the same two left edges.
-    final first = tester.getTopLeft(find.text('Großer Topf'));
-    final second = tester.getTopLeft(find.text('Große Pfanne'));
-    final third = tester.getTopLeft(find.text('Kleiner Topf'));
-    final fourth = tester.getTopLeft(find.text('Sieb'));
-    final names = [first, second, third, fourth];
+    // Three columns: the first three tiles stand in one row, the fourth in
+    // the row below under the first.
+    final rects = tileRects(tester);
+    expect(rects, hasLength(4));
+    expect(columnsOf(tester), 3, reason: 'the tiles stand in three columns');
     expect(
-      names.map((o) => o.dx.round()).toSet(),
-      hasLength(2),
-      reason: 'the tiles stand in two columns',
-    );
-    expect(
-      {first.dy.round(), second.dy.round()},
+      {rects[0].top.round(), rects[1].top.round(), rects[2].top.round()},
       hasLength(1),
-      reason: 'the first two tiles share a row',
+      reason: 'the first three tiles share a row',
     );
-    expect(third.dy, greaterThan(first.dy));
+    expect(rects[3].top, greaterThan(rects[0].top));
+    expect(rects[3].left, rects[0].left, reason: 'the fourth under the first');
 
     expect(find.text('Küchenutensilien'), findsNothing);
     expect(find.text('Töpfe'), findsNothing);

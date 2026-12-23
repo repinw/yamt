@@ -27,7 +27,7 @@ void main() {
     expect(setup.fake.contents[small.single], isNot(photo));
   });
 
-  testWidgets('U5: a new photo from "Anderes Foto" gets a small picture too', (
+  testWidgets('U5: a new photo from "Galerie" gets a small picture too', (
     tester,
   ) async {
     final setup = await createSetup(tester);
