@@ -7,23 +7,17 @@ import 'acceptance_harness.dart';
 import 'rueckfrage_harness.dart';
 
 Future<void> _pickPhoto(WidgetTester tester, Setup setup) async {
-  setup.picker.next = aPhoto();
-  await tester.tap(find.text('Foto hinzufügen'));
-  await settle(tester, seconds: 1);
+  await pickFromGallery(tester, setup, aPhoto());
 }
 
-Future<void> _removePhoto(WidgetTester tester) async {
-  await tester.tap(find.text('Foto entfernen'));
-  await settle(tester, seconds: 1);
-}
+Future<void> _removePhoto(WidgetTester tester) => removePhoto(tester);
 
 void main() {
   testWidgets('D2: a photo added and removed again on a new utensil closes '
       'without a question', (tester) async {
     final setup = await createSetup(tester);
     await openPage(tester, setup);
-    await tester.tap(find.byTooltip('Utensil hinzufügen'));
-    await settle(tester, seconds: 1);
+    await openAddSheet(tester);
     await _pickPhoto(tester, setup);
     await _removePhoto(tester);
 
@@ -38,7 +32,7 @@ void main() {
     final setup = await createSetup(tester);
     await seedPot24(tester, setup);
     await openPage(tester, setup);
-    await openEditSheet(tester);
+    await openEditSheet(tester, name: potName);
     await _pickPhoto(tester, setup);
     await _removePhoto(tester);
 
@@ -54,7 +48,7 @@ void main() {
     final full = setup.seedPhoto(redJpeg(), id: 'pot-24');
     await seedPot24(tester, setup, imagePath: full);
     await openPage(tester, setup);
-    await openEditSheet(tester);
+    await openEditSheet(tester, name: potName);
     await settle(tester, seconds: 1);
     await _removePhoto(tester);
 

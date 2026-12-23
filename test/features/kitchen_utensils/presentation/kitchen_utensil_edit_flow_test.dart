@@ -116,7 +116,6 @@ void main() {
     final l10n = AppLocalizations.of(tester.element(find.byKey(_addKey)))!;
 
     expect(find.text(l10n.kitchenUtensilAddTitle), findsOneWidget);
-    expect(find.text(l10n.kitchenUtensilWeightHelper), findsOneWidget);
   });
 
   testWidgets('titles the sheet with the title of the caller', (tester) async {

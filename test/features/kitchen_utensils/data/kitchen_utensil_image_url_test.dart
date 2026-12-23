@@ -9,7 +9,7 @@ import '../../../helpers/memory_app_preferences.dart';
 import 'photo_storage_fake.dart';
 
 const _photo = 'households/h/kitchen_utensils/pot-1/images/a.jpg';
-const _thumb = 'households/h/kitchen_utensils/pot-1/images/a_thumb.jpg';
+const _thumb = 'households/h/kitchen_utensils/pot-1/images/a_640.jpg';
 const _photoKey = 'kitchen_utensil_image_url:user-1:$_photo';
 const _thumbKey = 'kitchen_utensil_image_url:user-1:$_thumb';
 

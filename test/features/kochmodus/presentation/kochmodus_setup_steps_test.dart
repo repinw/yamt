@@ -147,7 +147,6 @@ void main() {
       );
       expect(inSheet(l10n.kochmodusPotsAdd), findsOneWidget);
       expect(inSheet(l10n.kitchenUtensilAddTitle), findsNothing);
-      expect(inSheet(l10n.kitchenUtensilWeightHelper), findsOneWidget);
     });
 
     group('a pot added here', () {

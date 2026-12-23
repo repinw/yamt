@@ -13,13 +13,13 @@ void main() {
     final full = setup.pathOfBytes(photo)!;
 
     // U9: right after saving, the cover shows the full photo.
-    expect(coverUrls(tester).single, urlOf(full));
+    expect(singleUrl(tester, 'no photo on the tile'), urlOf(full));
 
     // Once the small picture exists, a page that opens again shows it.
     await settleUntilSmallPicture(tester, setup, photo);
     final small = setup.besides(full).single;
     await openPage(tester, setup);
-    expect(coverUrls(tester).single, urlOf(small));
+    expect(singleUrl(tester, 'no photo on the tile'), urlOf(small));
     expect(coverUrls(tester).single, isNot(urlOf(full)));
   });
 
@@ -39,5 +39,7 @@ void main() {
 
     expect(find.text('Utensil bearbeiten'), findsOneWidget);
     expect(coverUrls(tester).last, urlOf(small));
+    // The tile and the sheet use the same small picture.
+    expect(coverUrls(tester).first, urlOf(small));
   });
 }

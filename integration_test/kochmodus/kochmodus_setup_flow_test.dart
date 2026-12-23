@@ -154,14 +154,12 @@ void main() {
     await tester.ensureVisible(find.byKey(KochmodusPotsStep.addKey));
     await tester.tap(find.byKey(KochmodusPotsStep.addKey));
     await harness.idle(tester);
-    // The sheet is titled like the tile that opened it and hints at the
-    // weight of the empty pot.
+    // The sheet is titled like the tile that opened it.
     Finder inSheet(String text) => find.descendant(
       of: find.byType(KitchenUtensilSheet),
       matching: find.text(text),
     );
     expect(inSheet(l10n.kochmodusPotsAdd), findsOneWidget);
-    expect(inSheet(l10n.kitchenUtensilWeightHelper), findsOneWidget);
     await tester.enterText(
       find.widgetWithText(TextField, l10n.kitchenUtensilNameLabel),
       'Wok',

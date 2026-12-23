@@ -27,7 +27,7 @@ void main() {
     expect(setup.fake.contents[small.single], isNot(photo));
   });
 
-  testWidgets('U5: a new photo from "Foto ändern" gets a small picture too', (
+  testWidgets('U5: a new photo from "Anderes Foto" gets a small picture too', (
     tester,
   ) async {
     final setup = await createSetup(tester);
@@ -36,10 +36,8 @@ void main() {
     final blue = blueJpeg();
 
     await openEditSheet(tester);
-    setup.picker.next = blue;
-    await tester.tap(find.text('Foto ändern'));
-    await settle(tester, seconds: 1);
-    await tester.tap(find.widgetWithText(FilledButton, 'Bearbeiten'));
+    await changePhoto(tester, setup, blue);
+    await tester.tap(find.widgetWithText(FilledButton, 'Speichern'));
     await settle(tester);
     await settleUntilSmallPicture(tester, setup, blue);
 
@@ -64,6 +62,7 @@ void main() {
     await addUtensil(tester, setup);
 
     expect(find.text(utensilName), findsOneWidget);
+    expect(potIcons(), findsOneWidget, reason: 'U16: the pot icon');
     expect(setup.fake.uploads, isEmpty);
     expect(setup.fake.files, isEmpty);
   });

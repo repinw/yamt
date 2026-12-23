@@ -4,7 +4,7 @@ import 'acceptance_harness.dart';
 
 void main() {
   testWidgets(
-    'U12: a photo that does not load shows the first letter, then itself',
+    'U12: a photo that does not load shows the pot icon, then itself',
     (tester) async {
       final setup = await createSetup(tester);
       // Never shown on this device: seeded, not added through the page.
@@ -14,22 +14,20 @@ void main() {
       setup.storage.offline = true;
       await openPage(tester, setup);
 
-      expect(coverUrls(tester).single, isNull);
-      expect(initialOnCover(), findsOneWidget);
+      expect(coverUrls(tester), isEmpty);
+      expect(potIcons(), findsOneWidget);
 
       setup.storage.offline = false;
-      String? url;
-      for (var i = 0; i < 120 && url == null; i++) {
+      for (var i = 0; i < 120 && coverUrls(tester).isEmpty; i++) {
         await settle(tester, seconds: 1);
-        url = coverUrls(tester).single;
       }
 
-      expect(url, isNotNull, reason: 'the photo never appeared by itself');
-      expect(setup.fake.files, contains(url!.replaceFirst(urlOf(''), '')));
+      final url = singleUrl(tester, 'the photo never appeared by itself');
+      expect(setup.fake.files, contains(url.replaceFirst(urlOf(''), '')));
     },
   );
 
-  testWidgets('U13: a utensil whose photo is gone shows the first letter', (
+  testWidgets('U13: a utensil whose photo is gone shows the pot icon', (
     tester,
   ) async {
     final setup = await createSetup(tester);
@@ -42,12 +40,12 @@ void main() {
     await openPage(tester, setup);
     await settle(tester, seconds: 10);
 
-    expect(coverUrls(tester).single, isNull);
-    expect(initialOnCover(), findsOneWidget);
+    expect(coverUrls(tester), isEmpty);
+    expect(potIcons(), findsOneWidget);
   });
 
   testWidgets('U13: an old utensil whose photo was never stored shows the '
-      'first letter', (tester) async {
+      'pot icon', (tester) async {
     final setup = await createSetup(tester);
     await tester.runAsync(
       () => setup.seedUtensil(
@@ -59,7 +57,7 @@ void main() {
     await openPage(tester, setup);
     await settle(tester, seconds: 10);
 
-    expect(coverUrls(tester).single, isNull);
-    expect(initialOnCover(), findsOneWidget);
+    expect(coverUrls(tester), isEmpty);
+    expect(potIcons(), findsOneWidget);
   });
 }

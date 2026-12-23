@@ -12,8 +12,7 @@ const _editTitle = 'Utensil bearbeiten';
 Future<Setup> _openAdd(WidgetTester tester) async {
   final setup = await createSetup(tester);
   await openPage(tester, setup);
-  await tester.tap(find.byTooltip('Utensil hinzufügen'));
-  await settle(tester, seconds: 1);
+  await openAddSheet(tester);
   expect(find.text(_addTitle), findsOneWidget);
   return setup;
 }
@@ -22,25 +21,21 @@ Future<Setup> _openEdit(WidgetTester tester) async {
   final setup = await createSetup(tester);
   await seedPot24(tester, setup);
   await openPage(tester, setup);
-  await openEditSheet(tester);
+  await openEditSheet(tester, name: potName);
   expect(find.text(_editTitle), findsOneWidget);
   return setup;
 }
 
 Future<void> _typeName(WidgetTester tester) async {
-  await tester.enterText(find.widgetWithText(TextField, 'Name'), potName);
-  await tester.pump();
+  await typeName(tester, potName);
 }
 
 Future<void> _pickPhoto(WidgetTester tester, Setup setup) async {
-  setup.picker.next = aPhoto();
-  await tester.tap(find.text('Foto hinzufügen'));
-  await settle(tester, seconds: 1);
+  await pickFromGallery(tester, setup, aPhoto());
 }
 
 Future<void> _weight(WidgetTester tester, String grams) async {
-  await tester.enterText(find.widgetWithText(TextField, 'Gewicht (g)'), grams);
-  await tester.pump();
+  await typeWeight(tester, grams);
 }
 
 void _expectAddQuestion(WidgetTester tester) => expectQuestion(
@@ -150,7 +145,7 @@ void main() {
       expect(find.text('Utensil verwerfen?'), findsNothing);
       expect(find.text(_addTitle), findsOneWidget);
       expect(find.text(potName), findsOneWidget);
-      expect(find.text('Foto ändern'), findsOneWidget);
+      expect(find.text('Anderes Foto'), findsOneWidget);
     });
   }
 
@@ -190,7 +185,7 @@ void main() {
     final setup = await _openEdit(tester);
     await _weight(tester, '900');
 
-    await tester.tap(find.widgetWithText(FilledButton, 'Bearbeiten'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Speichern'));
     await settle(tester);
 
     expect(find.text('Änderungen verwerfen?'), findsNothing);

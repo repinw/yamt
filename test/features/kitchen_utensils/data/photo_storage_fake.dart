@@ -19,6 +19,9 @@ class PhotoStorageFake extends Fake implements FirebaseStorage {
   /// Uploads to paths ending in this suffix fail.
   String? failingSuffix;
 
+  /// Deletes of paths ending in this suffix fail.
+  String? failingDeleteSuffix;
+
   /// The next upload fails with this, once.
   Exception? uploadErrorOnce;
 
@@ -88,6 +91,10 @@ class _Ref extends Fake implements Reference {
 
   @override
   Future<void> delete() async {
+    if (_storage.failingDeleteSuffix case final suffix?
+        when fullPath.endsWith(suffix)) {
+      throw FirebaseException(plugin: 'storage', code: 'unavailable');
+    }
     if (_storage.files.remove(fullPath) == null) {
       throw FirebaseException(plugin: 'storage', code: 'object-not-found');
     }
