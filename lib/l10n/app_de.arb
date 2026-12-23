@@ -125,7 +125,6 @@
   "productSearchBarPackage": "{count, plural, =1{1 Packung, {size}} other{{count} Packungen, {size}}}",
   "productSearchBarPieces": "{count, plural, =1{1 Stück, {size}} other{{count} Stück, {size}}}",
   "productSearchListSaveDiaryKcal": "Ins Tagebuch {kcal} kcal",
-  "productSearchTotal": "Zusammen",
   "productSearchMoreRow": "Noch etwas",
   "productSearchListPackages": "{count, plural, =1{1 Packung} other{{count} Packungen}}",
   "productSearchListPerAmount": "je {amount}",

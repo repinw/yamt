@@ -465,9 +465,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get productSearchTotal => 'Zusammen';
-
-  @override
   String get productSearchMoreRow => 'Noch etwas';
 
   @override

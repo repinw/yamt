@@ -830,12 +830,6 @@ abstract class AppLocalizations {
   /// **'To diary {kcal} kcal'**
   String productSearchListSaveDiaryKcal(String kcal);
 
-  /// Heading of the sums at the bottom of the diary list (F, KH, E and kcal of all foods).
-  ///
-  /// In en, this message translates to:
-  /// **'Total'**
-  String get productSearchTotal;
-
   /// Row at the end of the collection list in the diary or the Vorrat; it goes back to the search.
   ///
   /// In en, this message translates to:
