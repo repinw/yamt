@@ -1990,6 +1990,48 @@ abstract class AppLocalizations {
   /// **'Inedible part: {amount}'**
   String inventoryItemEatSheetInedibleAmountSummary(String amount);
 
+  /// Title of the sheet to split a cooked meal into other portions, and the row that opens it on the eat page.
+  ///
+  /// In en, this message translates to:
+  /// **'Split differently'**
+  String get inventorySplitTitle;
+
+  /// Line under the title of the split sheet: how many portions of the meal are still there.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 portion is still there.} other{{count} portions are still there.}}'**
+  String inventorySplitPortionsLeft(int count);
+
+  /// Word under the number of new portions in the split sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{portion} other{portions}}'**
+  String inventorySplitPortionWord(int count);
+
+  /// Line under the number in the split sheet, with the weight and kcal of one new portion. grams and kcal are formatted for the locale.
+  ///
+  /// In en, this message translates to:
+  /// **'{grams} g each · {kcal} kcal'**
+  String inventorySplitPerPortion(String grams, String kcal);
+
+  /// Line under the number in the split sheet when the weight of the meal is not known. kcal is formatted for the locale.
+  ///
+  /// In en, this message translates to:
+  /// **'{kcal} kcal each'**
+  String inventorySplitPerPortionNoWeight(String kcal);
+
+  /// Main button of the split sheet. count is the number of new portions.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Split into 1 portion} other{Split into {count} portions}}'**
+  String inventorySplitAction(int count);
+
+  /// Error shown inside the split sheet when saving the new portions fails.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn’t split it. Try again.'**
+  String get inventorySplitFailed;
+
   /// No description provided for @inventoryItemAddToListAction.
   ///
   /// In en, this message translates to:
@@ -11040,7 +11082,7 @@ abstract class AppLocalizations {
   /// Kochbuch 'Läuft' row status: the cook run is on the pots step.
   ///
   /// In en, this message translates to:
-  /// **'Choose pots'**
+  /// **'Choose utensils'**
   String get cookbookRunStatusPots;
 
   /// Kochbuch 'Läuft' row status (attention color): the cook run waits for the shopping; count of items to buy.
@@ -13153,6 +13195,24 @@ abstract class AppLocalizations {
   /// **'Change'**
   String get kochmodusEnteredChange;
 
+  /// Fat of a portion in grams, with its label, in the fixed fat colour. grams is formatted for the locale.
+  ///
+  /// In en, this message translates to:
+  /// **'{grams} g fat'**
+  String macroFatGrams(String grams);
+
+  /// Carbohydrates of a portion in grams, with the short label, in the fixed carbs colour. grams is formatted for the locale.
+  ///
+  /// In en, this message translates to:
+  /// **'{grams} g carbs'**
+  String macroCarbsGrams(String grams);
+
+  /// Protein of a portion in grams, with its label, in the fixed protein colour. grams is formatted for the locale.
+  ///
+  /// In en, this message translates to:
+  /// **'{grams} g protein'**
+  String macroProteinGrams(String grams);
+
   /// What a screen reader says for the macros of a food or meal, wherever protein, carbohydrates and fat stand beside the kcal.
   ///
   /// In en, this message translates to:
@@ -13164,18 +13224,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'C'**
   String get macroGramsCarbsShort;
-
-  /// The kcal of one serving of a cooked meal on the page after cooking.
-  ///
-  /// In en, this message translates to:
-  /// **'{kcal} kcal per serving'**
-  String kochmodusDoneKcalPerPortion(int kcal);
-
-  /// The kcal of one piece of a cooked meal that is eaten in pieces, on the page after cooking.
-  ///
-  /// In en, this message translates to:
-  /// **'{kcal} kcal per piece'**
-  String kochmodusDoneKcalPerPiece(int kcal);
 
   /// The kcal of one container of a cooked meal that was filled into containers, on the page after cooking.
   ///
@@ -13384,13 +13432,13 @@ abstract class AppLocalizations {
   /// Under the count of a cooked meal on the Portion step: how much food goes into each container or portion, from the weighed pot.
   ///
   /// In en, this message translates to:
-  /// **'{kind, select, can{Per container} other{Per portion}}: {grams} g'**
+  /// **'{kind, select, other{Per portion}}: {grams} g'**
   String kochmodusMealPerCount(String kind, int grams);
 
   /// Under the count of a meal cooked without a pot: roughly how much food goes into each container or portion, from the weights of its ingredients.
   ///
   /// In en, this message translates to:
-  /// **'{kind, select, can{Per container} other{Per portion}}: ≈ {grams} g'**
+  /// **'{kind, select, other{Per portion}}: ≈ {grams} g'**
   String kochmodusMealPerCountEstimated(String kind, int grams);
 
   /// Android notification channel name of the silent notification that counts down a running cooking timer.
@@ -13434,18 +13482,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{amount} {food}'**
   String cookAmountOf(String amount, String food);
-
-  /// Cooking mode step bar: tab for choosing the pots
-  ///
-  /// In en, this message translates to:
-  /// **'Pots'**
-  String get kochmodusStepPots;
-
-  /// Cooking mode step bar: tab for portioning the cooked meal
-  ///
-  /// In en, this message translates to:
-  /// **'Portion'**
-  String get kochmodusStepPortion;
 
   /// Cooking mode amount sheet: small uppercase kicker above the line name
   ///
@@ -13573,12 +13609,6 @@ abstract class AppLocalizations {
   /// **'What are you cooking in?'**
   String get kochmodusPotsTitle;
 
-  /// Reason under the title of the pots step.
-  ///
-  /// In en, this message translates to:
-  /// **'We subtract the pot\'s weight later so your portions are right.'**
-  String get kochmodusPotsLead;
-
   /// Tile on the pots step that adds a kitchen utensil.
   ///
   /// In en, this message translates to:
@@ -13608,18 +13638,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'We count the finished pieces, such as pancakes or meatballs'**
   String get kochmodusPotsCountedHint;
-
-  /// Switch on Töpfe: the meals go into containers afterwards.
-  ///
-  /// In en, this message translates to:
-  /// **'Into containers afterwards'**
-  String get kochmodusPotsCansTitle;
-
-  /// Subtitle of the 'Into containers afterwards' switch on Töpfe.
-  ///
-  /// In en, this message translates to:
-  /// **'You fill everything into containers; each one becomes a portion.'**
-  String get kochmodusPotsCansHint;
 
   /// Label of the info line on Töpfe; the result of the choice follows in bold.
   ///
@@ -13651,12 +13669,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 pot, separate} other{{count} pots, separate}}'**
   String kochmodusPotsResultSeparate(int count);
 
-  /// Result on Töpfe with two or more pots picked and containers on.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 pot, then into containers} other{{count} pots separately, then into containers}}'**
-  String kochmodusPotsResultSeparateCans(int count);
-
   /// Main button on Töpfe for free cooking; opens Kochen.
   ///
   /// In en, this message translates to:
@@ -13666,7 +13678,7 @@ abstract class AppLocalizations {
   /// Line above the turned-off Next button while no pot is chosen.
   ///
   /// In en, this message translates to:
-  /// **'Pick a pot or “No pot”.'**
+  /// **'Pick a pot or “No pot”'**
   String get kochmodusPotsChooseHint;
 
   /// Head title of the assigning page while an ingredient is open; also the title of the answer sheet of an open line.
@@ -14119,18 +14131,6 @@ abstract class AppLocalizations {
   /// **'Step {step} of {count}'**
   String kochmodusGuideProgress(int step, int count);
 
-  /// Tooltip of the icon button in the guide that switches to the cooking list.
-  ///
-  /// In en, this message translates to:
-  /// **'Show all ingredients'**
-  String get kochmodusShowList;
-
-  /// Caption under the time buttons of a guide page.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap a time to start a timer.'**
-  String get kochmodusGuideTimerHint;
-
   /// Header of the chips of lines added while cooking, on a guide page.
   ///
   /// In en, this message translates to:
@@ -14160,12 +14160,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your amounts are on the tiles.'**
   String get kochmodusGuideTilesHaveAmounts;
-
-  /// Replaces the rest time of a timer that rang, in the timer bar.
-  ///
-  /// In en, this message translates to:
-  /// **'done'**
-  String get kochmodusTimerDone;
 
   /// Rest time of a running timer; seconds come zero-padded to two digits.
   ///
@@ -14239,12 +14233,6 @@ abstract class AppLocalizations {
   /// **'Heard: {text}'**
   String kochmodusVoiceHeard(String text);
 
-  /// Label of the speak button while the microphone listens; a tap stops it.
-  ///
-  /// In en, this message translates to:
-  /// **'Listening …'**
-  String get kochmodusVoiceListening;
-
   /// Button at the foot of Kochen that starts voice input.
   ///
   /// In en, this message translates to:
@@ -14305,16 +14293,10 @@ abstract class AppLocalizations {
   /// **'Empty {grams} g · put the pot with the food on the scale'**
   String kochmodusPotWeighSub(int grams);
 
-  /// Count label instead of Portions when the meals go into cans (Portion step segment and counter).
-  ///
-  /// In en, this message translates to:
-  /// **'Cans'**
-  String get kochmodusMealCans;
-
   /// Question beside the count of a cooked meal.
   ///
   /// In en, this message translates to:
-  /// **'{kind, select, piece{How many pieces are there?} can{How many containers are there?} other{How many portions are there?}}'**
+  /// **'{kind, select, piece{How many pieces are there?} other{How many portions are there?}}'**
   String kochmodusMealCountQuestion(String kind);
 
   /// Header of the ingredient list on the Portion step with two pots or more; tapping a line's pot chip moves it to the next pot.
@@ -14464,13 +14446,13 @@ abstract class AppLocalizations {
   /// Header of the eaten column of the nutrition table on the Portion step without a pot weight; kind is piece, can or portion.
   ///
   /// In en, this message translates to:
-  /// **'{kind, select, piece{Piece} can{Can} other{Portion}}'**
+  /// **'{kind, select, piece{Piece} other{Portion}}'**
   String kochmodusNutritionPer(String kind);
 
   /// Header of the eaten column of the nutrition table on the Portion step with the weight of one portion, can or piece.
   ///
   /// In en, this message translates to:
-  /// **'{kind, select, piece{Piece} can{Can} other{Portion}} · {grams} g'**
+  /// **'{kind, select, piece{Piece} other{Portion}} · {grams} g'**
   String kochmodusNutritionPerWeight(String kind, int grams);
 
   /// Headline after the cooked meals went into the stock.
@@ -14550,6 +14532,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Free cooking · Tap to keep cooking'**
   String get kochmodusTimerAlarmBodyFree;
+
+  /// First place of the cooking bar: the pots and containers.
+  ///
+  /// In en, this message translates to:
+  /// **'Utensils'**
+  String get kochmodusBarUtensils;
+
+  /// Place in the cooking bar before the steps: the Mise en place page.
+  ///
+  /// In en, this message translates to:
+  /// **'Get ready'**
+  String get kochmodusBarGetReady;
+
+  /// Switch on a cooking step: shows the step view, left of the ingredients view.
+  ///
+  /// In en, this message translates to:
+  /// **'Step'**
+  String get kochmodusViewStep;
+
+  /// Title of the Mise en place page, shown before the cooking starts on the steps.
+  ///
+  /// In en, this message translates to:
+  /// **'Mise en place'**
+  String get kochmodusPrepTitle;
+
+  /// Sentence under the title of the Mise en place page.
+  ///
+  /// In en, this message translates to:
+  /// **'Work like the pros: set everything out and read through what comes.'**
+  String get kochmodusPrepLead;
+
+  /// Heading above the numbered steps on the Mise en place page.
+  ///
+  /// In en, this message translates to:
+  /// **'Here’s how'**
+  String get kochmodusPrepSteps;
+
+  /// Main button on the Mise en place page; leads to choosing the pot.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is ready'**
+  String get kochmodusPrepReady;
+
+  /// Sentence under the question Worin kochst du? about the empty weight of a pot.
+  ///
+  /// In en, this message translates to:
+  /// **'We subtract the empty weight later, so your portions come out right.'**
+  String get kochmodusPotsLeadEmpty;
+
+  /// Line above the buttons on a cooking step, showing the sentence of the next step. text is that sentence as in the recipe.
+  ///
+  /// In en, this message translates to:
+  /// **'Then: {text}'**
+  String kochmodusStepThen(String text);
+
+  /// Line above the buttons on the last step when a pot was chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Then: weigh the food and divide it into portions.'**
+  String get kochmodusStepThenWeighPortion;
+
+  /// Line above the buttons on the last step when no pot was chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Then: divide it into portions.'**
+  String get kochmodusStepThenPortion;
+
+  /// Button that starts a timer for a cooking step. time is the duration, for example 2 min.
+  ///
+  /// In en, this message translates to:
+  /// **'Start {time}'**
+  String kochmodusTimerStart(String time);
+
+  /// Tag on an ingredient line that names the steps which use it. steps is a list of step numbers, for example 2, 5.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {steps}'**
+  String kochmodusLineSteps(String steps);
+
+  /// Text in the timer row once the timer has rung.
+  ///
+  /// In en, this message translates to:
+  /// **'Time is up'**
+  String get kochmodusTimerRungTitle;
+
+  /// Button on a rung timer; stops the alarm and removes the timer row.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get kochmodusTimerDoneAction;
+
+  /// Button shown while the voice input listens on a cooking step.
+  ///
+  /// In en, this message translates to:
+  /// **'We’re listening'**
+  String get kochmodusVoiceListenAction;
+
+  /// Examples shown under the button Speak after it was tapped on a cooking step.
+  ///
+  /// In en, this message translates to:
+  /// **'Say for example “next”, “timer 5 minutes” or “200 g rice”.'**
+  String get kochmodusVoiceSpeakExamples;
+
+  /// Examples shown when typing on a cooking step has been opened.
+  ///
+  /// In en, this message translates to:
+  /// **'Type for example “200 g rice” or “3 tbsp oil”.'**
+  String get kochmodusTypeExamples;
+
+  /// Second line of the Wiegen sheet for an ingredient with an estimate. amount is the estimate with its unit, for example ≈ 80 g.
+  ///
+  /// In en, this message translates to:
+  /// **'Weighing is optional. Otherwise we use {amount}.'**
+  String kochmodusWeighEstimateHint(String amount);
+
+  /// Second line of the Wiegen sheet for an ingredient whose weight is known.
+  ///
+  /// In en, this message translates to:
+  /// **'Did you take more or less?'**
+  String get kochmodusWeighAskMoreOrLess;
+
+  /// Second line of the Wiegen sheet for an ingredient without any amount to compare with.
+  ///
+  /// In en, this message translates to:
+  /// **'How much did you take?'**
+  String get kochmodusWeighAskAmount;
+
+  /// Main button of the Wiegen sheet once a weight is typed. grams is the typed weight.
+  ///
+  /// In en, this message translates to:
+  /// **'Use {grams} g'**
+  String kochmodusWeighTakeAction(String grams);
+
+  /// Answer in the Wiegen sheet: the ingredient is used but is never weighed and does not count.
+  ///
+  /// In en, this message translates to:
+  /// **'Don’t weigh'**
+  String get kochmodusWeighNotWeighAction;
+
+  /// Answer in the Wiegen sheet for a left-out ingredient: brings it back as it was.
+  ///
+  /// In en, this message translates to:
+  /// **'Add it after all'**
+  String get kochmodusWeighAddBackAction;
+
+  /// Heading on the end screen of a cooking with several portions and a known weight.
+  ///
+  /// In en, this message translates to:
+  /// **'Goes into each portion'**
+  String get kochmodusDoneInEachPortion;
+
+  /// Heading on the end screen of a cooking with one portion and a known weight.
+  ///
+  /// In en, this message translates to:
+  /// **'Goes into the portion'**
+  String get kochmodusDoneInOnePortion;
+
+  /// Line on the end screen with the number of portions and the kcal per portion. kcal is formatted for the locale.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 portion · {kcal} kcal} other{{count} portions · {kcal} kcal each}}'**
+  String kochmodusDonePortionsKcal(int count, String kcal);
+
+  /// Line on the end screen for a meal served in pieces: the number of pieces and the kcal per piece.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} pieces · {kcal} kcal each'**
+  String kochmodusDonePiecesKcal(int count, String kcal);
+
+  /// End screen sentence for one meal that went into the stock. name is the recipe or meal name.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is in the stock now.'**
+  String kochmodusDoneMealInStock(String name);
 
   /// Calorie value of a diary entry whose nutrition the AI estimated; kcal is already formatted.
   ///

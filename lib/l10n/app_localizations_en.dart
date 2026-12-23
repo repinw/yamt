@@ -1160,6 +1160,55 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get inventorySplitTitle => 'Split differently';
+
+  @override
+  String inventorySplitPortionsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count portions are still there.',
+      one: '1 portion is still there.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String inventorySplitPortionWord(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'portions',
+      one: 'portion',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String inventorySplitPerPortion(String grams, String kcal) {
+    return '$grams g each · $kcal kcal';
+  }
+
+  @override
+  String inventorySplitPerPortionNoWeight(String kcal) {
+    return '$kcal kcal each';
+  }
+
+  @override
+  String inventorySplitAction(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Split into $count portions',
+      one: 'Split into 1 portion',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get inventorySplitFailed => 'We couldn’t split it. Try again.';
+
+  @override
   String get inventoryItemAddToListAction => 'Add to list';
 
   @override
@@ -6730,7 +6779,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cookbookRunFreeName => 'Free cooking';
 
   @override
-  String get cookbookRunStatusPots => 'Choose pots';
+  String get cookbookRunStatusPots => 'Choose utensils';
 
   @override
   String cookbookRunStatusPausedShopping(int count) {
@@ -8076,22 +8125,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kochmodusEnteredChange => 'Change';
 
   @override
+  String macroFatGrams(String grams) {
+    return '$grams g fat';
+  }
+
+  @override
+  String macroCarbsGrams(String grams) {
+    return '$grams g carbs';
+  }
+
+  @override
+  String macroProteinGrams(String grams) {
+    return '$grams g protein';
+  }
+
+  @override
   String macroGramsSemanticLabel(int protein, int carbs, int fat) {
     return 'Protein $protein grams, carbohydrates $carbs grams, fat $fat grams';
   }
 
   @override
   String get macroGramsCarbsShort => 'C';
-
-  @override
-  String kochmodusDoneKcalPerPortion(int kcal) {
-    return '$kcal kcal per serving';
-  }
-
-  @override
-  String kochmodusDoneKcalPerPiece(int kcal) {
-    return '$kcal kcal per piece';
-  }
 
   @override
   String kochmodusDoneKcalPerCan(int kcal) {
@@ -8238,19 +8292,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String kochmodusMealPerCount(String kind, int grams) {
-    String _temp0 = intl.Intl.selectLogic(kind, {
-      'can': 'Per container',
-      'other': 'Per portion',
-    });
+    String _temp0 = intl.Intl.selectLogic(kind, {'other': 'Per portion'});
     return '$_temp0: $grams g';
   }
 
   @override
   String kochmodusMealPerCountEstimated(String kind, int grams) {
-    String _temp0 = intl.Intl.selectLogic(kind, {
-      'can': 'Per container',
-      'other': 'Per portion',
-    });
+    String _temp0 = intl.Intl.selectLogic(kind, {'other': 'Per portion'});
     return '$_temp0: ≈ $grams g';
   }
 
@@ -8286,12 +8334,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String cookAmountOf(String amount, String food) {
     return '$amount $food';
   }
-
-  @override
-  String get kochmodusStepPots => 'Pots';
-
-  @override
-  String get kochmodusStepPortion => 'Portion';
 
   @override
   String get kochmodusAmountKicker => 'Amount for this cooking';
@@ -8380,10 +8422,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kochmodusPotsTitle => 'What are you cooking in?';
 
   @override
-  String get kochmodusPotsLead =>
-      'We subtract the pot\'s weight later so your portions are right.';
-
-  @override
   String get kochmodusPotsAdd => 'Add a pot or pan';
 
   @override
@@ -8404,13 +8442,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get kochmodusPotsCountedHint =>
       'We count the finished pieces, such as pancakes or meatballs';
-
-  @override
-  String get kochmodusPotsCansTitle => 'Into containers afterwards';
-
-  @override
-  String get kochmodusPotsCansHint =>
-      'You fill everything into containers; each one becomes a portion.';
 
   @override
   String get kochmodusPotsResultLabel => 'Makes:';
@@ -8439,21 +8470,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String kochmodusPotsResultSeparateCans(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count pots separately, then into containers',
-      one: '1 pot, then into containers',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get kochmodusPotsNextCook => 'Next · Cook';
 
   @override
-  String get kochmodusPotsChooseHint => 'Pick a pot or “No pot”.';
+  String get kochmodusPotsChooseHint => 'Pick a pot or “No pot”';
 
   @override
   String get kochmodusAssignTitle => 'What do you have?';
@@ -8762,12 +8782,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get kochmodusShowList => 'Show all ingredients';
-
-  @override
-  String get kochmodusGuideTimerHint => 'Tap a time to start a timer.';
-
-  @override
   String get kochmodusGuideAdded => 'Just added · sorted out when portioning';
 
   @override
@@ -8789,9 +8803,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get kochmodusGuideTilesHaveAmounts => 'Your amounts are on the tiles.';
-
-  @override
-  String get kochmodusTimerDone => 'done';
 
   @override
   String kochmodusTimerLeft(int minutes, String seconds) {
@@ -8842,9 +8853,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get kochmodusVoiceListening => 'Listening …';
-
-  @override
   String get kochmodusVoiceSpeak => 'Speak';
 
   @override
@@ -8887,13 +8895,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get kochmodusMealCans => 'Cans';
-
-  @override
   String kochmodusMealCountQuestion(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
       'piece': 'How many pieces are there?',
-      'can': 'How many containers are there?',
       'other': 'How many portions are there?',
     });
     return '$_temp0';
@@ -9019,7 +9023,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String kochmodusNutritionPer(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
       'piece': 'Piece',
-      'can': 'Can',
       'other': 'Portion',
     });
     return '$_temp0';
@@ -9029,7 +9032,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String kochmodusNutritionPerWeight(String kind, int grams) {
     String _temp0 = intl.Intl.selectLogic(kind, {
       'piece': 'Piece',
-      'can': 'Can',
       'other': 'Portion',
     });
     return '$_temp0 · $grams g';
@@ -9105,6 +9107,120 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get kochmodusTimerAlarmBodyFree =>
       'Free cooking · Tap to keep cooking';
+
+  @override
+  String get kochmodusBarUtensils => 'Utensils';
+
+  @override
+  String get kochmodusBarGetReady => 'Get ready';
+
+  @override
+  String get kochmodusViewStep => 'Step';
+
+  @override
+  String get kochmodusPrepTitle => 'Mise en place';
+
+  @override
+  String get kochmodusPrepLead =>
+      'Work like the pros: set everything out and read through what comes.';
+
+  @override
+  String get kochmodusPrepSteps => 'Here’s how';
+
+  @override
+  String get kochmodusPrepReady => 'Everything is ready';
+
+  @override
+  String get kochmodusPotsLeadEmpty =>
+      'We subtract the empty weight later, so your portions come out right.';
+
+  @override
+  String kochmodusStepThen(String text) {
+    return 'Then: $text';
+  }
+
+  @override
+  String get kochmodusStepThenWeighPortion =>
+      'Then: weigh the food and divide it into portions.';
+
+  @override
+  String get kochmodusStepThenPortion => 'Then: divide it into portions.';
+
+  @override
+  String kochmodusTimerStart(String time) {
+    return 'Start $time';
+  }
+
+  @override
+  String kochmodusLineSteps(String steps) {
+    return 'Step $steps';
+  }
+
+  @override
+  String get kochmodusTimerRungTitle => 'Time is up';
+
+  @override
+  String get kochmodusTimerDoneAction => 'Done';
+
+  @override
+  String get kochmodusVoiceListenAction => 'We’re listening';
+
+  @override
+  String get kochmodusVoiceSpeakExamples =>
+      'Say for example “next”, “timer 5 minutes” or “200 g rice”.';
+
+  @override
+  String get kochmodusTypeExamples =>
+      'Type for example “200 g rice” or “3 tbsp oil”.';
+
+  @override
+  String kochmodusWeighEstimateHint(String amount) {
+    return 'Weighing is optional. Otherwise we use $amount.';
+  }
+
+  @override
+  String get kochmodusWeighAskMoreOrLess => 'Did you take more or less?';
+
+  @override
+  String get kochmodusWeighAskAmount => 'How much did you take?';
+
+  @override
+  String kochmodusWeighTakeAction(String grams) {
+    return 'Use $grams g';
+  }
+
+  @override
+  String get kochmodusWeighNotWeighAction => 'Don’t weigh';
+
+  @override
+  String get kochmodusWeighAddBackAction => 'Add it after all';
+
+  @override
+  String get kochmodusDoneInEachPortion => 'Goes into each portion';
+
+  @override
+  String get kochmodusDoneInOnePortion => 'Goes into the portion';
+
+  @override
+  String kochmodusDonePortionsKcal(int count, String kcal) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count portions · $kcal kcal each',
+      one: '1 portion · $kcal kcal',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String kochmodusDonePiecesKcal(int count, String kcal) {
+    return '$count pieces · $kcal kcal each';
+  }
+
+  @override
+  String kochmodusDoneMealInStock(String name) {
+    return '$name is in the stock now.';
+  }
 
   @override
   String diaryEntryKcalEstimated(String kcal) {

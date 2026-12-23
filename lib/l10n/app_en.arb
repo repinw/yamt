@@ -856,6 +856,62 @@
       }
     }
   },
+  "inventorySplitTitle": "Split differently",
+  "@inventorySplitTitle": {
+    "description": "Title of the sheet to split a cooked meal into other portions, and the row that opens it on the eat page."
+  },
+  "inventorySplitPortionsLeft": "{count, plural, =1{1 portion is still there.} other{{count} portions are still there.}}",
+  "@inventorySplitPortionsLeft": {
+    "description": "Line under the title of the split sheet: how many portions of the meal are still there.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inventorySplitPortionWord": "{count, plural, =1{portion} other{portions}}",
+  "@inventorySplitPortionWord": {
+    "description": "Word under the number of new portions in the split sheet.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inventorySplitPerPortion": "{grams} g each · {kcal} kcal",
+  "@inventorySplitPerPortion": {
+    "description": "Line under the number in the split sheet, with the weight and kcal of one new portion. grams and kcal are formatted for the locale.",
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      },
+      "kcal": {
+        "type": "String"
+      }
+    }
+  },
+  "inventorySplitPerPortionNoWeight": "{kcal} kcal each",
+  "@inventorySplitPerPortionNoWeight": {
+    "description": "Line under the number in the split sheet when the weight of the meal is not known. kcal is formatted for the locale.",
+    "placeholders": {
+      "kcal": {
+        "type": "String"
+      }
+    }
+  },
+  "inventorySplitAction": "{count, plural, =1{Split into 1 portion} other{Split into {count} portions}}",
+  "@inventorySplitAction": {
+    "description": "Main button of the split sheet. count is the number of new portions.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inventorySplitFailed": "We couldn’t split it. Try again.",
+  "@inventorySplitFailed": {
+    "description": "Error shown inside the split sheet when saving the new portions fails."
+  },
   "inventoryItemAddToListAction": "Add to list",
   "inventoryItemAddToShoppingListAction": "Add to shopping list",
   "inventoryItemBuyAgainSucceeded": "Item added to shopping list.",
@@ -4743,7 +4799,7 @@
   "@cookbookRunFreeName": {
     "description": "Kochbuch 'Läuft' card: title and initial letter of a free cooking run (no recipe)."
   },
-  "cookbookRunStatusPots": "Choose pots",
+  "cookbookRunStatusPots": "Choose utensils",
   "@cookbookRunStatusPots": {
     "description": "Kochbuch 'Läuft' row status: the cook run is on the pots step."
   },
@@ -6446,6 +6502,33 @@
   "@kochmodusEnteredChange": {
     "description": "Text button of the confirmation line; opens the amount page or puts the line back on the card."
   },
+  "macroFatGrams": "{grams} g fat",
+  "@macroFatGrams": {
+    "description": "Fat of a portion in grams, with its label, in the fixed fat colour. grams is formatted for the locale.",
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "macroCarbsGrams": "{grams} g carbs",
+  "@macroCarbsGrams": {
+    "description": "Carbohydrates of a portion in grams, with the short label, in the fixed carbs colour. grams is formatted for the locale.",
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "macroProteinGrams": "{grams} g protein",
+  "@macroProteinGrams": {
+    "description": "Protein of a portion in grams, with its label, in the fixed protein colour. grams is formatted for the locale.",
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
   "macroGramsSemanticLabel": "Protein {protein} grams, carbohydrates {carbs} grams, fat {fat} grams",
   "@macroGramsSemanticLabel": {
     "description": "What a screen reader says for the macros of a food or meal, wherever protein, carbohydrates and fat stand beside the kcal.",
@@ -6464,24 +6547,6 @@
   "macroGramsCarbsShort": "C",
   "@macroGramsCarbsShort": {
     "description": "Short label for carbohydrates in the one-line macro display, between P for protein and F for fat."
-  },
-  "kochmodusDoneKcalPerPortion": "{kcal} kcal per serving",
-  "@kochmodusDoneKcalPerPortion": {
-    "description": "The kcal of one serving of a cooked meal on the page after cooking.",
-    "placeholders": {
-      "kcal": {
-        "type": "int"
-      }
-    }
-  },
-  "kochmodusDoneKcalPerPiece": "{kcal} kcal per piece",
-  "@kochmodusDoneKcalPerPiece": {
-    "description": "The kcal of one piece of a cooked meal that is eaten in pieces, on the page after cooking.",
-    "placeholders": {
-      "kcal": {
-        "type": "int"
-      }
-    }
   },
   "kochmodusDoneKcalPerCan": "{kcal} kcal per container",
   "@kochmodusDoneKcalPerCan": {
@@ -6687,7 +6752,7 @@
       }
     }
   },
-  "kochmodusMealPerCount": "{kind, select, can{Per container} other{Per portion}}: {grams} g",
+  "kochmodusMealPerCount": "{kind, select, other{Per portion}}: {grams} g",
   "@kochmodusMealPerCount": {
     "description": "Under the count of a cooked meal on the Portion step: how much food goes into each container or portion, from the weighed pot.",
     "placeholders": {
@@ -6699,7 +6764,7 @@
       }
     }
   },
-  "kochmodusMealPerCountEstimated": "{kind, select, can{Per container} other{Per portion}}: ≈ {grams} g",
+  "kochmodusMealPerCountEstimated": "{kind, select, other{Per portion}}: ≈ {grams} g",
   "@kochmodusMealPerCountEstimated": {
     "description": "Under the count of a meal cooked without a pot: roughly how much food goes into each container or portion, from the weights of its ingredients.",
     "placeholders": {
@@ -6771,14 +6836,6 @@
         "type": "String"
       }
     }
-  },
-  "kochmodusStepPots": "Pots",
-  "@kochmodusStepPots": {
-    "description": "Cooking mode step bar: tab for choosing the pots"
-  },
-  "kochmodusStepPortion": "Portion",
-  "@kochmodusStepPortion": {
-    "description": "Cooking mode step bar: tab for portioning the cooked meal"
   },
   "kochmodusAmountKicker": "Amount for this cooking",
   "@kochmodusAmountKicker": {
@@ -6905,10 +6962,6 @@
   "@kochmodusPotsTitle": {
     "description": "Title of the Töpfe step of the cooking page."
   },
-  "kochmodusPotsLead": "We subtract the pot's weight later so your portions are right.",
-  "@kochmodusPotsLead": {
-    "description": "Reason under the title of the pots step."
-  },
   "kochmodusPotsAdd": "Add a pot or pan",
   "@kochmodusPotsAdd": {
     "description": "Tile on the pots step that adds a kitchen utensil."
@@ -6934,14 +6987,6 @@
   "kochmodusPotsCountedHint": "We count the finished pieces, such as pancakes or meatballs",
   "@kochmodusPotsCountedHint": {
     "description": "Subtitle of the 'No pot' radio row on Töpfe."
-  },
-  "kochmodusPotsCansTitle": "Into containers afterwards",
-  "@kochmodusPotsCansTitle": {
-    "description": "Switch on Töpfe: the meals go into containers afterwards."
-  },
-  "kochmodusPotsCansHint": "You fill everything into containers; each one becomes a portion.",
-  "@kochmodusPotsCansHint": {
-    "description": "Subtitle of the 'Into containers afterwards' switch on Töpfe."
   },
   "kochmodusPotsResultLabel": "Makes:",
   "@kochmodusPotsResultLabel": {
@@ -6973,20 +7018,11 @@
       }
     }
   },
-  "kochmodusPotsResultSeparateCans": "{count, plural, =1{1 pot, then into containers} other{{count} pots separately, then into containers}}",
-  "@kochmodusPotsResultSeparateCans": {
-    "description": "Result on Töpfe with two or more pots picked and containers on.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "kochmodusPotsNextCook": "Next · Cook",
   "@kochmodusPotsNextCook": {
     "description": "Main button on Töpfe for free cooking; opens Kochen."
   },
-  "kochmodusPotsChooseHint": "Pick a pot or “No pot”.",
+  "kochmodusPotsChooseHint": "Pick a pot or “No pot”",
   "@kochmodusPotsChooseHint": {
     "description": "Line above the turned-off Next button while no pot is chosen."
   },
@@ -7381,14 +7417,6 @@
       }
     }
   },
-  "kochmodusShowList": "Show all ingredients",
-  "@kochmodusShowList": {
-    "description": "Tooltip of the icon button in the guide that switches to the cooking list."
-  },
-  "kochmodusGuideTimerHint": "Tap a time to start a timer.",
-  "@kochmodusGuideTimerHint": {
-    "description": "Caption under the time buttons of a guide page."
-  },
   "kochmodusGuideAdded": "Just added · sorted out when portioning",
   "@kochmodusGuideAdded": {
     "description": "Header of the chips of lines added while cooking, on a guide page."
@@ -7413,10 +7441,6 @@
   "kochmodusGuideTilesHaveAmounts": "Your amounts are on the tiles.",
   "@kochmodusGuideTilesHaveAmounts": {
     "description": "Note on a guide page when the cooked portions differ from the recipe's: the amounts of the ingredients are shown on the tiles below the step."
-  },
-  "kochmodusTimerDone": "done",
-  "@kochmodusTimerDone": {
-    "description": "Replaces the rest time of a timer that rang, in the timer bar."
   },
   "kochmodusTimerLeft": "{minutes}:{seconds}",
   "@kochmodusTimerLeft": {
@@ -7505,10 +7529,6 @@
       }
     }
   },
-  "kochmodusVoiceListening": "Listening …",
-  "@kochmodusVoiceListening": {
-    "description": "Label of the speak button while the microphone listens; a tap stops it."
-  },
   "kochmodusVoiceSpeak": "Speak",
   "@kochmodusVoiceSpeak": {
     "description": "Button at the foot of Kochen that starts voice input."
@@ -7580,11 +7600,7 @@
       }
     }
   },
-  "kochmodusMealCans": "Cans",
-  "@kochmodusMealCans": {
-    "description": "Count label instead of Portions when the meals go into cans (Portion step segment and counter)."
-  },
-  "kochmodusMealCountQuestion": "{kind, select, piece{How many pieces are there?} can{How many containers are there?} other{How many portions are there?}}",
+  "kochmodusMealCountQuestion": "{kind, select, piece{How many pieces are there?} other{How many portions are there?}}",
   "@kochmodusMealCountQuestion": {
     "description": "Question beside the count of a cooked meal.",
     "placeholders": {
@@ -7751,7 +7767,7 @@
   "@kochmodusBlockLinesOpen": {
     "description": "Disabled In Vorrat button: lines are neither assigned nor ignored yet."
   },
-  "kochmodusNutritionPer": "{kind, select, piece{Piece} can{Can} other{Portion}}",
+  "kochmodusNutritionPer": "{kind, select, piece{Piece} other{Portion}}",
   "@kochmodusNutritionPer": {
     "description": "Header of the eaten column of the nutrition table on the Portion step without a pot weight; kind is piece, can or portion.",
     "placeholders": {
@@ -7760,7 +7776,7 @@
       }
     }
   },
-  "kochmodusNutritionPerWeight": "{kind, select, piece{Piece} can{Can} other{Portion}} · {grams} g",
+  "kochmodusNutritionPerWeight": "{kind, select, piece{Piece} other{Portion}} · {grams} g",
   "@kochmodusNutritionPerWeight": {
     "description": "Header of the eaten column of the nutrition table on the Portion step with the weight of one portion, can or piece.",
     "placeholders": {
@@ -7857,6 +7873,168 @@
   "kochmodusTimerAlarmBodyFree": "Free cooking · Tap to keep cooking",
   "@kochmodusTimerAlarmBodyFree": {
     "description": "Text of the cooking timer notification when free cooking has no name yet."
+  },
+  "kochmodusBarUtensils": "Utensils",
+  "@kochmodusBarUtensils": {
+    "description": "First place of the cooking bar: the pots and containers."
+  },
+  "kochmodusBarGetReady": "Get ready",
+  "@kochmodusBarGetReady": {
+    "description": "Place in the cooking bar before the steps: the Mise en place page."
+  },
+  "kochmodusViewStep": "Step",
+  "@kochmodusViewStep": {
+    "description": "Switch on a cooking step: shows the step view, left of the ingredients view."
+  },
+  "kochmodusPrepTitle": "Mise en place",
+  "@kochmodusPrepTitle": {
+    "description": "Title of the Mise en place page, shown before the cooking starts on the steps."
+  },
+  "kochmodusPrepLead": "Work like the pros: set everything out and read through what comes.",
+  "@kochmodusPrepLead": {
+    "description": "Sentence under the title of the Mise en place page."
+  },
+  "kochmodusPrepSteps": "Here’s how",
+  "@kochmodusPrepSteps": {
+    "description": "Heading above the numbered steps on the Mise en place page."
+  },
+  "kochmodusPrepReady": "Everything is ready",
+  "@kochmodusPrepReady": {
+    "description": "Main button on the Mise en place page; leads to choosing the pot."
+  },
+  "kochmodusPotsLeadEmpty": "We subtract the empty weight later, so your portions come out right.",
+  "@kochmodusPotsLeadEmpty": {
+    "description": "Sentence under the question Worin kochst du? about the empty weight of a pot."
+  },
+  "kochmodusStepThen": "Then: {text}",
+  "@kochmodusStepThen": {
+    "description": "Line above the buttons on a cooking step, showing the sentence of the next step. text is that sentence as in the recipe.",
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "kochmodusStepThenWeighPortion": "Then: weigh the food and divide it into portions.",
+  "@kochmodusStepThenWeighPortion": {
+    "description": "Line above the buttons on the last step when a pot was chosen."
+  },
+  "kochmodusStepThenPortion": "Then: divide it into portions.",
+  "@kochmodusStepThenPortion": {
+    "description": "Line above the buttons on the last step when no pot was chosen."
+  },
+  "kochmodusTimerStart": "Start {time}",
+  "@kochmodusTimerStart": {
+    "description": "Button that starts a timer for a cooking step. time is the duration, for example 2 min.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "kochmodusLineSteps": "Step {steps}",
+  "@kochmodusLineSteps": {
+    "description": "Tag on an ingredient line that names the steps which use it. steps is a list of step numbers, for example 2, 5.",
+    "placeholders": {
+      "steps": {
+        "type": "String"
+      }
+    }
+  },
+  "kochmodusTimerRungTitle": "Time is up",
+  "@kochmodusTimerRungTitle": {
+    "description": "Text in the timer row once the timer has rung."
+  },
+  "kochmodusTimerDoneAction": "Done",
+  "@kochmodusTimerDoneAction": {
+    "description": "Button on a rung timer; stops the alarm and removes the timer row."
+  },
+  "kochmodusVoiceListenAction": "We’re listening",
+  "@kochmodusVoiceListenAction": {
+    "description": "Button shown while the voice input listens on a cooking step."
+  },
+  "kochmodusVoiceSpeakExamples": "Say for example “next”, “timer 5 minutes” or “200 g rice”.",
+  "@kochmodusVoiceSpeakExamples": {
+    "description": "Examples shown under the button Speak after it was tapped on a cooking step."
+  },
+  "kochmodusTypeExamples": "Type for example “200 g rice” or “3 tbsp oil”.",
+  "@kochmodusTypeExamples": {
+    "description": "Examples shown when typing on a cooking step has been opened."
+  },
+  "kochmodusWeighEstimateHint": "Weighing is optional. Otherwise we use {amount}.",
+  "@kochmodusWeighEstimateHint": {
+    "description": "Second line of the Wiegen sheet for an ingredient with an estimate. amount is the estimate with its unit, for example ≈ 80 g.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "kochmodusWeighAskMoreOrLess": "Did you take more or less?",
+  "@kochmodusWeighAskMoreOrLess": {
+    "description": "Second line of the Wiegen sheet for an ingredient whose weight is known."
+  },
+  "kochmodusWeighAskAmount": "How much did you take?",
+  "@kochmodusWeighAskAmount": {
+    "description": "Second line of the Wiegen sheet for an ingredient without any amount to compare with."
+  },
+  "kochmodusWeighTakeAction": "Use {grams} g",
+  "@kochmodusWeighTakeAction": {
+    "description": "Main button of the Wiegen sheet once a weight is typed. grams is the typed weight.",
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "kochmodusWeighNotWeighAction": "Don’t weigh",
+  "@kochmodusWeighNotWeighAction": {
+    "description": "Answer in the Wiegen sheet: the ingredient is used but is never weighed and does not count."
+  },
+  "kochmodusWeighAddBackAction": "Add it after all",
+  "@kochmodusWeighAddBackAction": {
+    "description": "Answer in the Wiegen sheet for a left-out ingredient: brings it back as it was."
+  },
+  "kochmodusDoneInEachPortion": "Goes into each portion",
+  "@kochmodusDoneInEachPortion": {
+    "description": "Heading on the end screen of a cooking with several portions and a known weight."
+  },
+  "kochmodusDoneInOnePortion": "Goes into the portion",
+  "@kochmodusDoneInOnePortion": {
+    "description": "Heading on the end screen of a cooking with one portion and a known weight."
+  },
+  "kochmodusDonePortionsKcal": "{count, plural, =1{1 portion · {kcal} kcal} other{{count} portions · {kcal} kcal each}}",
+  "@kochmodusDonePortionsKcal": {
+    "description": "Line on the end screen with the number of portions and the kcal per portion. kcal is formatted for the locale.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "kcal": {
+        "type": "String"
+      }
+    }
+  },
+  "kochmodusDonePiecesKcal": "{count} pieces · {kcal} kcal each",
+  "@kochmodusDonePiecesKcal": {
+    "description": "Line on the end screen for a meal served in pieces: the number of pieces and the kcal per piece.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "kcal": {
+        "type": "String"
+      }
+    }
+  },
+  "kochmodusDoneMealInStock": "{name} is in the stock now.",
+  "@kochmodusDoneMealInStock": {
+    "description": "End screen sentence for one meal that went into the stock. name is the recipe or meal name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "diaryEntryKcalEstimated": "≈ {kcal} kcal",
   "@diaryEntryKcalEstimated": {

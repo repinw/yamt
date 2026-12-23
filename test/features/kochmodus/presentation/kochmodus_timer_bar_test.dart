@@ -361,7 +361,7 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
 
       expect(find.text(l10n.kochmodusTimerLeft(0, '55')), findsOneWidget);
-      expect(find.text(l10n.kochmodusTimerDone), findsNothing);
+      expect(find.text('Zeit ist um'), findsNothing);
       await close(tester);
     });
 

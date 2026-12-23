@@ -5,12 +5,12 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_actions.dart';
 import 'package:yamt/features/kochmodus/presentation/kochmodus_action_flow.dart';
+import 'package:yamt/features/kochmodus/presentation/models/kochmodus_place.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_target.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_view.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_cook_row.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_step_foot.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_timer_bar.dart';
-import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_timer_sheet.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_to_weigh.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_voice_bar.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -18,11 +18,16 @@ import 'package:yamt/l10n/app_localizations.dart';
 /// "Kochen" without the guide: the lines still to weigh, then every line
 /// with what it brings into the pot,
 /// ignored ones dimmed, new ones dashed with "Entfernen"; "Wiegen" where
-/// the weight is estimated or missing. Below: timers, voice and
-/// "Fertig · Portionieren".
+/// the weight is estimated or missing. Below: timers, voice, "Zurück" to the
+/// utensils and "Fertig · Portionieren".
 class KochmodusCookList extends StatelessWidget {
   /// Creates the list of [view] for the cooking of [target].
-  const new({required this.target, required this.view, super.key});
+  const new({
+    required this.target,
+    required this.view,
+    required this.onGo,
+    super.key,
+  });
 
   /// Key of "Fertig · Portionieren".
   static const portionKey = ValueKey<String>('kochmodus-cook-portion');
@@ -38,6 +43,9 @@ class KochmodusCookList extends StatelessWidget {
 
   /// The cooking as it is now.
   final KochmodusView view;
+
+  /// Opens another place of the bar.
+  final ValueChanged<KochmodusPlace> onGo;
 
   @override
   Widget build(BuildContext context) {
@@ -64,17 +72,23 @@ class KochmodusCookList extends StatelessWidget {
             if (view.timers.isNotEmpty)
               KochmodusTimerBar(target: target, timers: view.timers),
             KochmodusVoiceBar(target: target, view: view),
-            FilledButton(
-              key: portionKey,
-              onPressed: () => unawaited(
-                KochmodusActionFlow.run(
-                  context,
-                  target,
-                  (controller) => controller.toPortion(),
+            KochmodusBackRow(
+              onBack: () => onGo(kochmodusUtensilsPlace),
+              main: FilledButton(
+                key: portionKey,
+                onPressed: () => unawaited(
+                  KochmodusActionFlow.run(
+                    context,
+                    target,
+                    (controller) => controller.toPortion(),
+                  ),
+                ),
+                style: KochmodusStepFoot.mainButtonStyle(context),
+                child: Text(
+                  l10n.kochmodusToPortion,
+                  textAlign: TextAlign.center,
                 ),
               ),
-              style: KochmodusStepFoot.mainButtonStyle(context),
-              child: Text(l10n.kochmodusToPortion),
             ),
           ],
         ),
@@ -90,18 +104,6 @@ class _CookHead extends StatelessWidget {
 
   final KochmodusTarget target;
   final KochmodusView view;
-
-  // "Timer N" with the lowest number no running timer carries.
-  Future<void> _startTimer(BuildContext context) =>
-      KochmodusActionFlow.startTimer(
-        context,
-        target,
-        name: KochmodusActionFlow.freeTimerName(
-          AppLocalizations.of(context)!,
-          view,
-        ),
-        choices: kochmodusTimerChoices,
-      );
 
   @override
   Widget build(BuildContext context) {
@@ -141,35 +143,42 @@ class _CookHead extends StatelessWidget {
                 ],
               ),
             ),
-            if (view.guideVisible)
-              IconButton(
-                key: KochmodusCookList.guideKey,
-                tooltip: l10n.kochmodusShowGuide,
-                onPressed: () => unawaited(
-                  KochmodusActionFlow.run(
-                    context,
-                    target,
-                    (controller) => controller.setGuide(on: true),
-                  ),
-                ),
-                icon: const Icon(Icons.menu_book_rounded),
-              ),
             if (large)
               IconButton(
                 key: KochmodusCookList.timerKey,
                 tooltip: l10n.kochmodusTimerAction,
-                onPressed: () => unawaited(_startTimer(context)),
+                onPressed: () => unawaited(
+                  KochmodusActionFlow.startFreeTimer(context, target, view),
+                ),
                 icon: const Icon(Icons.timer_rounded),
               )
             else
               OutlinedButton.icon(
                 key: KochmodusCookList.timerKey,
-                onPressed: () => unawaited(_startTimer(context)),
+                onPressed: () => unawaited(
+                  KochmodusActionFlow.startFreeTimer(context, target, view),
+                ),
                 icon: const Icon(Icons.timer_rounded),
                 label: Text(l10n.kochmodusTimerAction),
               ),
           ],
         ),
+        if (view.guideVisible)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: OutlinedButton.icon(
+              key: KochmodusCookList.guideKey,
+              onPressed: () => unawaited(
+                KochmodusActionFlow.run(
+                  context,
+                  target,
+                  (controller) => controller.setGuide(on: true),
+                ),
+              ),
+              icon: const Icon(Icons.menu_book_rounded),
+              label: Text(l10n.kochmodusShowGuide),
+            ),
+          ),
         Wrap(
           alignment: WrapAlignment.spaceBetween,
           spacing: AppSpacing.xs,

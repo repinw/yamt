@@ -1,7 +1,6 @@
 import 'package:collection/collection.dart';
 import 'package:yamt/core/domain/item_icon.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
-import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/recipe_ai_assignment.dart';
 import 'package:yamt/features/inventory/domain/recipe_estimate.dart';
 import 'package:yamt/features/kitchen_utensils/domain/kitchen_utensil.dart';
@@ -15,6 +14,7 @@ import 'package:yamt/features/kochmodus/domain/cook_duration.dart';
 import 'package:yamt/features/kochmodus/domain/cook_line_weight.dart';
 import 'package:yamt/features/kochmodus/domain/cook_meal_name.dart';
 import 'package:yamt/features/kochmodus/domain/cook_pot_split.dart';
+import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_done_builder.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_line_view_builder.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_portion_builder.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_line_view.dart';
@@ -99,6 +99,15 @@ KochmodusView buildKochmodusView({
   final mealNames = {
     for (final potId in byPot.keys) potId: cookMealName(run, potId),
   };
+  final portion = kochmodusPortionView(
+    run: run,
+    pots: pots,
+    lines: lines,
+    newLines: newLines,
+    linesByPot: linesByPot,
+    mealNames: mealNames,
+    blocks: blocks,
+  );
   return KochmodusView(
     run: run,
     saved: saved,
@@ -106,18 +115,19 @@ KochmodusView buildKochmodusView({
     rejected: rejected,
     busy: busy,
     reopened: reopened && open.isNotEmpty,
-    finished: finished == null ? null : _done(finished),
+    finished: finished == null
+        ? null
+        : kochmodusDone(finished, run, portion.meals),
     step: tab ?? kochmodusStepOf(run.step),
     locked: {
-      if (!saved) ...[KochmodusStep.cook, KochmodusStep.portion],
+      if (!saved || run.pots == null) ...[
+        KochmodusStep.cook,
+        KochmodusStep.portion,
+      ],
     },
     utensils: utensils,
     pots: pots,
     counted: run.pots is CookCounted,
-    inCans: switch (run.pots) {
-      CookPotsChosen(:final inCans) => inCans,
-      CookCounted() || null => false,
-    },
     lines: lines,
     toAnswer: [
       ...open,
@@ -151,15 +161,7 @@ KochmodusView buildKochmodusView({
                 line.weight is CookWeightMissing))
           line,
     ],
-    portion: kochmodusPortionView(
-      run: run,
-      pots: pots,
-      lines: lines,
-      newLines: newLines,
-      linesByPot: linesByPot,
-      mealNames: mealNames,
-      blocks: blocks,
-    ),
+    portion: portion,
     items: byId,
     otherReservations: otherReservations,
     holders: holders,
@@ -188,40 +190,6 @@ KochmodusGuideLine _guideLine(String text, List<KochmodusLineView> uses) => (
   ],
   uses: uses,
 );
-
-// What "Guten Appetit!" shows of [finished]: each meal served in pieces, in
-// cans or in portions, with the nutrition of one serving.
-KochmodusDone _done(CookFinishSummary finished) => (
-  meals: [
-    for (final meal in finished.meals)
-      (
-        id: meal.id,
-        name: meal.name,
-        count: meal.totalPortions,
-        serving: meal.isServedInPieces
-            ? KochmodusServing.piece
-            : finished.inCans
-            ? KochmodusServing.can
-            : KochmodusServing.portion,
-        perServing: _perServing(meal),
-      ),
-  ],
-  inCookbook: finished.inCookbook,
-);
-
-// The nutrition of one serving of [meal]; `null` when it has no energy.
-KochmodusPortionNutrition? _perServing(PreparedMeal meal) {
-  final count = meal.totalPortions;
-  if (count <= 0) return null;
-  final kcal = (meal.totalKcal / count).round();
-  if (kcal <= 0) return null;
-  return (
-    kcal: kcal,
-    protein: (meal.totalProtein / count).round(),
-    carbs: (meal.totalCarbs / count).round(),
-    fat: (meal.totalFat / count).round(),
-  );
-}
 
 /// [run] with the line [lineId] taking from the Vorrat [items] with
 /// [itemIds] in that order, as much as this cooking needs or the cook

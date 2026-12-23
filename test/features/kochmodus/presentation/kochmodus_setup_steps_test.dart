@@ -62,7 +62,12 @@ void main() {
         tester,
         harness,
         const KochmodusPage.run(runId: 'recipe-t1'),
+        locale: const Locale('de'),
       );
+      // K38: a cooking stored at the pots opens on Bereitlegen; the pots
+      // are at "Utensilien".
+      await tester.tap(place('Utensilien'));
+      await harness.idle(tester);
     }
 
     bool nextOn(WidgetTester tester) =>
@@ -77,7 +82,7 @@ void main() {
 
       expect(nextOn(tester), isFalse);
       expect(find.text(l10n.kochmodusPotsTitle), findsOneWidget);
-      expect(find.text(l10n.kochmodusPotsLead), findsOneWidget);
+      expect(find.text(l10n.kochmodusPotsLeadEmpty), findsOneWidget);
       // Nothing chosen: the hint above the button, no result line yet.
       expect(find.text(l10n.kochmodusPotsChooseHint), findsOneWidget);
       expect(find.text(l10n.kochmodusPotsResultLabel), findsNothing);
@@ -266,7 +271,6 @@ void main() {
 
       await tap(tester, KochmodusPotsStep.potKey('pot-1'));
 
-      expect(find.byKey(KochmodusPotsStep.cansKey), findsNothing);
       await tap(tester, KochmodusPotsStep.nextKey);
 
       final pots = (await stored(tester, 'recipe-t1'))!.pots! as CookPotsChosen;
@@ -284,8 +288,6 @@ void main() {
       await tap(tester, KochmodusCountedRow.tileKey);
 
       expect(find.text(l10n.kochmodusPotsResultCounted), findsOneWidget);
-      // K45: there is no choice of cans to turn off any more.
-      expect(find.byKey(KochmodusPotsStep.cansKey), findsNothing);
       expect(nextOn(tester), isTrue);
 
       await tap(tester, KochmodusPotsStep.nextKey);
@@ -299,8 +301,10 @@ void main() {
       await openPage(tester, harness, const KochmodusPage.free());
       final l10n = harness.l10n(tester);
 
-      expect(find.text(l10n.kochmodusPotsNextCook), findsOneWidget);
+      // K32: before a choice the main button asks for one.
+      expect(find.text(l10n.kochmodusPotsChooseHint), findsOneWidget);
       await tap(tester, KochmodusPotsStep.potKey('pot-1'));
+      expect(find.text(l10n.kochmodusPotsNextCook), findsOneWidget);
       await tap(tester, KochmodusPotsStep.nextKey);
 
       expect(find.byKey(KochmodusPotsStep.nextKey), findsNothing);

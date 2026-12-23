@@ -30,23 +30,10 @@ typedef KochmodusRemoved = ({CookRunLine line, int index});
 /// The editing actions of the cooking page. Each is one change of the run
 /// (`KochmodusController.change`) and returns whether it worked.
 extension KochmodusActions on KochmodusController {
-  /// Cooks in [utensils] ("Weiter" on "Töpfe"), into cans afterwards when
-  /// [inCans]. A draft of free cooking is created now; then "Kochen" opens.
-  Future<bool> choosePots(
-    List<KitchenUtensil> utensils, {
-    required bool inCans,
-  }) => change(
-    (run) => run
-        .withPots([
-          for (final utensil in utensils)
-            CookPot(
-              id: utensil.id,
-              name: utensil.name,
-              emptyWeight: utensil.weightGrams,
-              imageStoragePath: utensil.imageStoragePath,
-            ),
-        ], inCans: inCans)
-        .toStep(kochmodusAfterPots(run)),
+  /// Cooks in [utensils] ("Weiter · Kochen" on "Utensilien"). A draft of
+  /// free cooking is created now; then "Kochen" opens.
+  Future<bool> choosePots(List<KitchenUtensil> utensils) => change(
+    (run) => kochmodusWithPots(run, utensils).toStep(kochmodusAfterPots(run)),
     next: true,
   );
 

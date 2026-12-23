@@ -81,6 +81,19 @@ abstract final class KochmodusActionFlow {
     return l10n.kochmodusTimerName(number);
   }
 
+  /// "Timer" of the cooking list and of "Zutaten": asks how long, then starts
+  /// the next free "Timer N".
+  static Future<void> startFreeTimer(
+    BuildContext context,
+    KochmodusTarget target,
+    KochmodusView view,
+  ) => startTimer(
+    context,
+    target,
+    name: freeTimerName(AppLocalizations.of(context)!, view),
+    choices: kochmodusTimerChoices,
+  );
+
   /// Starts the timer [name]: at once with the only one of [choices], else
   /// with the one the cook picks in the sheet.
   static Future<void> startTimer(

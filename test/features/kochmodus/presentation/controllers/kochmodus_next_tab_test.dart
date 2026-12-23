@@ -73,15 +73,17 @@ void main() {
       final done = controller.toPortion();
       await harness.settle();
       // The cook looks back at Töpfe while the write is still on its way.
-      await controller.goTo(KochmodusStep.pots);
+      // K38: looking back is stored too, so it waits for the write before.
+      final back = controller.goTo(KochmodusStep.pots);
       gate.complete();
       expect(await done, isTrue);
+      await back;
       await harness.settle();
 
       expect(harness.view(_recipe)!.step, KochmodusStep.pots);
       expect(
         (await harness.cook.storedRun('recipe-t1'))!.step,
-        CookRunStep.portion,
+        CookRunStep.pots,
       );
     });
   });

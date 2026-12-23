@@ -29,9 +29,9 @@ PreparedMeal _meal({
 Future<AppLocalizations> _pump(
   WidgetTester tester,
   List<PreparedMeal> meals, {
-  bool inCans = false,
+  bool inCookbook = false,
 }) async {
-  final finished = (meals: meals, inCans: inCans, inCookbook: false);
+  final finished = (meals: meals, inCookbook: inCookbook);
   final view = buildKochmodusView(
     run: buildCookRun(),
     saved: false,
@@ -64,52 +64,132 @@ Future<AppLocalizations> _pump(
   return AppLocalizations.of(tester.element(find.byType(KochmodusDoneView)))!;
 }
 
+// The top left of the first text that reads [text] or holds it in a span.
+Offset _at(WidgetTester tester, String text) =>
+    tester.getTopLeft(find.textContaining(text, findRichText: true).first);
+
+// The style of the span that reads exactly [text], e.g. "5 g" in "5 g fat".
+TextStyle? _spanStyle(WidgetTester tester, String text) {
+  TextStyle? found;
+  for (final rich in tester.widgetList<RichText>(find.byType(RichText))) {
+    rich.text.visitChildren((span) {
+      if (span is TextSpan && span.text == text) found = span.style;
+      return true;
+    });
+  }
+  return found;
+}
+
 void main() {
-  testWidgets('names the kcal of one portion and the three macros', (
+  testWidgets('K47: names the count with the kcal of one portion and the '
+      'macros', (tester) async {
+    final l10n = await _pump(tester, [_meal()]);
+
+    // 800 kcal in 4 portions.
+    expect(find.text(l10n.kochmodusDonePortionsKcal(4, '200')), findsOneWidget);
+    expect(find.text(l10n.kochmodusDoneMealInStock('Eintopf')), findsOneWidget);
+    for (final grams in ['10 g', '20 g', '5 g']) {
+      expect(_spanStyle(tester, grams), isNotNull, reason: grams);
+    }
+  });
+
+  testWidgets('K47: the macros follow the kcal line as fat, carbs, protein', (
     tester,
   ) async {
     final l10n = await _pump(tester, [_meal()]);
 
-    // 800 kcal in 4 portions.
-    expect(find.text(l10n.kochmodusDoneKcalPerPortion(200)), findsOneWidget);
-    expect(find.byType(MacroGrams), findsOneWidget);
-    expect(find.text('10 g'), findsOneWidget);
-    expect(find.text('20 g'), findsOneWidget);
-    expect(find.text('5 g'), findsOneWidget);
+    final order = [
+      _at(tester, l10n.kochmodusDonePortionsKcal(4, '200')),
+      _at(tester, '5 g'),
+      _at(tester, '20 g'),
+      _at(tester, '10 g'),
+    ];
+    for (var i = 1; i < order.length; i++) {
+      final before = order[i - 1];
+      final after = order[i];
+      final later =
+          after.dy > before.dy + 1 ||
+          ((after.dy - before.dy).abs() <= 1 && after.dx > before.dx);
+      expect(later, isTrue, reason: 'kcal, fat, carbs, protein in order');
+    }
   });
 
-  testWidgets('names the kcal of one piece for a meal served in pieces', (
+  testWidgets('K47: the grams of the macros stand in the macro colours', (
+    tester,
+  ) async {
+    await _pump(tester, [_meal()]);
+    final tones = MacroGrams.textColors(
+      tester.element(find.byType(KochmodusDoneView)),
+    );
+
+    Color? colorOf(String text) => _spanStyle(tester, text)?.color;
+    expect(colorOf('5 g'), tones.fat);
+    expect(colorOf('20 g'), tones.carbs);
+    expect(colorOf('10 g'), tones.protein);
+  });
+
+  testWidgets('K47: a meal in pieces counts pieces with the kcal of one', (
     tester,
   ) async {
     final l10n = await _pump(tester, [
       _meal(name: 'Kekse', portions: 8, inPieces: true),
     ]);
 
-    expect(find.text(l10n.kochmodusDoneKcalPerPiece(100)), findsOneWidget);
-    expect(find.text(l10n.kochmodusDoneKcalPerPortion(100)), findsNothing);
+    expect(find.text(l10n.kochmodusDonePiecesKcal(8, '100')), findsOneWidget);
+    expect(find.text(l10n.kochmodusDonePieces(8, 'Kekse')), findsOneWidget);
+    expect(find.textContaining('portion'), findsNothing);
+  });
+
+  testWidgets('K47: one portion says "1 portion · … kcal"', (tester) async {
+    final l10n = await _pump(tester, [_meal(portions: 1)]);
+
+    expect(find.text(l10n.kochmodusDonePortionsKcal(1, '800')), findsOneWidget);
+  });
+
+  testWidgets('K47: without a known weight there are no grams', (tester) async {
+    final l10n = await _pump(tester, [_meal()]);
+
+    expect(find.text(l10n.kochmodusDoneInEachPortion), findsNothing);
+    expect(find.text(l10n.kochmodusDoneInOnePortion), findsNothing);
+    // It begins with the count and the kcal.
+    expect(find.text(l10n.kochmodusDonePortionsKcal(4, '200')), findsOneWidget);
   });
 
   testWidgets('K46: meals begun with "Danach in Dosen" name no container', (
     tester,
   ) async {
-    final l10n = await _pump(tester, [_meal()], inCans: true);
+    final l10n = await _pump(tester, [_meal()]);
 
     expect(find.text(l10n.kochmodusDoneKcalPerCan(200)), findsNothing);
     expect(find.textContaining('Dose'), findsNothing);
   });
 
-  testWidgets('shows each meal with its own line and columns', (tester) async {
+  testWidgets('K47: two meals show one block each, in the order of the '
+      'pots, with their own name, count, kcal and macros', (tester) async {
     final l10n = await _pump(tester, [
       _meal(),
       _meal(name: 'Kekse', portions: 8, inPieces: true, kcal: 400),
     ]);
 
-    expect(find.text(l10n.kochmodusDoneKcalPerPortion(200)), findsOneWidget);
-    expect(find.text(l10n.kochmodusDoneKcalPerPiece(50)), findsOneWidget);
-    expect(find.byType(MacroGrams), findsNWidgets(2));
+    expect(find.text(l10n.kochmodusDonePortionsKcal(4, '200')), findsOneWidget);
+    expect(find.text(l10n.kochmodusDonePiecesKcal(8, '50')), findsOneWidget);
+    expect(find.text(l10n.kochmodusDoneMealInStock('Eintopf')), findsOneWidget);
+    expect(find.text(l10n.kochmodusDonePieces(8, 'Kekse')), findsOneWidget);
+    expect(
+      _at(tester, l10n.kochmodusDonePortionsKcal(4, '200')).dy,
+      lessThan(_at(tester, l10n.kochmodusDonePiecesKcal(8, '50')).dy),
+    );
   });
 
-  testWidgets('a meal without kcal shows only its sentence', (tester) async {
+  testWidgets('K47: free cooking saved as a recipe says so', (tester) async {
+    final l10n = await _pump(tester, [_meal()], inCookbook: true);
+
+    expect(find.text(l10n.kochmodusDoneInCookbook), findsOneWidget);
+  });
+
+  testWidgets('K47: a meal without kcal shows only its sentence', (
+    tester,
+  ) async {
     final l10n = await _pump(tester, [_meal(kcal: 0)]);
 
     expect(find.text(l10n.kochmodusDonePortions(4, 'Eintopf')), findsOneWidget);

@@ -193,15 +193,15 @@ void main() {
       await close(tester);
     });
 
-    testWidgets('has a chip under a guide step', (tester) async {
+    testWidgets('K39: has no chip under a guide step', (tester) async {
       await open(tester, _run(guide: true, extra: [onion]));
 
-      expect(find.byKey(KochmodusToWeigh.chipKey('l-onion')), findsOneWidget);
+      expect(find.byKey(KochmodusToWeigh.chipKey('l-onion')), findsNothing);
       await close(tester);
     });
 
-    testWidgets('a chip weighs it and drops off', (tester) async {
-      await open(tester, _run(guide: true, extra: [onion]));
+    testWidgets('a chip on the list weighs it and drops off', (tester) async {
+      await open(tester, _run(extra: [onion]));
 
       await tester.tap(find.byKey(KochmodusToWeigh.chipKey('l-onion')));
       await harness.idle(tester);

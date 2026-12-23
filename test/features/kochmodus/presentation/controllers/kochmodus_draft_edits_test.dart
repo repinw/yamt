@@ -114,10 +114,7 @@ void main() {
     expect(draft.withGuide, isFalse);
     expect(draft.toCookbook, isTrue);
 
-    expect(
-      await controller.choosePots([utensil('pot-a')], inCans: false),
-      isTrue,
-    );
+    expect(await controller.choosePots([utensil('pot-a')]), isTrue);
     await harness.settle();
     final stored = (await harness.cook.storedRun('free-1'))!;
     expect(stored.withGuide, isFalse);

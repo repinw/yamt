@@ -98,16 +98,14 @@ void main() {
     test('choosePots stores the run and goes on to Kochen', () async {
       final controller = await harness.openPage(_recipe);
 
-      final done = await controller.choosePots([
-        utensil('pot-a'),
-      ], inCans: true);
+      final done = await controller.choosePots([utensil('pot-a')]);
       await harness.settle();
 
       expect(done, isTrue);
       final stored = await harness.cook.storedRun('recipe-t1');
       expect(stored, isNotNull);
       expect(stored!.step, CookRunStep.cook);
-      expect((stored.pots! as CookPotsChosen).inCans, isTrue);
+      expect((stored.pots! as CookPotsChosen).inCans, isFalse);
       expect((stored.pots! as CookPotsChosen).pots.single.id, 'pot-a');
       final view = harness.view(_recipe)!;
       expect(view.saved, isTrue);
@@ -120,7 +118,7 @@ void main() {
       await harness.settle();
       harness.states.clear();
 
-      await controller.choosePots([utensil('pot-a')], inCans: false);
+      await controller.choosePots([utensil('pot-a')]);
 
       final busy = harness.states.map((state) => state.value?.busy).toList();
       // The draft edit of the pots emits first, not busy.
@@ -138,10 +136,7 @@ void main() {
           await other.cook.start(_stored(step: step));
           final controller = await other.openPage(_recipe);
 
-          expect(
-            await controller.choosePots([utensil('pot-b')], inCans: false),
-            isTrue,
-          );
+          expect(await controller.choosePots([utensil('pot-b')]), isTrue);
           await other.settle();
 
           final stored = (await other.cook.storedRun('recipe-t1'))!;
@@ -157,7 +152,7 @@ void main() {
         await other.cook.start(_stored(step: step));
         final controller = await other.openPage(_recipe);
 
-        await controller.choosePots([utensil('pot-b')], inCans: false);
+        await controller.choosePots([utensil('pot-b')]);
         await other.settle();
 
         expect((await other.cook.storedRun('recipe-t1'))!.step, step);
@@ -196,7 +191,7 @@ void main() {
       expect(draft.run.id, 'free-1');
       expect(draft.step, KochmodusStep.pots);
 
-      await controller.choosePots([utensil('pot-a')], inCans: false);
+      await controller.choosePots([utensil('pot-a')]);
       await harness.settle();
 
       final stored = await harness.cook.storedRun('free-1');
@@ -250,7 +245,7 @@ void main() {
 
     test('a draft turns into the stored run when it arrives', () async {
       final controller = await harness.openPage(_recipe);
-      await controller.choosePots([utensil('pot-a')], inCans: false);
+      await controller.choosePots([utensil('pot-a')]);
       await harness.settle();
 
       final view = harness.view(_recipe)!;
@@ -896,7 +891,7 @@ void main() {
       });
     });
 
-    test('goTo stores moving ahead, not looking back', () async {
+    test('goTo stores moving ahead, and looking back too (K38)', () async {
       final controller = await harness.openPage(_recipe);
       await controller.assignItems('line-0', ['i1']);
 
@@ -910,9 +905,10 @@ void main() {
 
       await controller.goTo(KochmodusStep.pots);
       await harness.settle();
+      // K38: leaving on Bereitlegen or Utensilien is stored at the pots.
       expect(
         (await harness.cook.storedRun('recipe-t1'))!.step,
-        CookRunStep.cook,
+        CookRunStep.pots,
       );
       expect(harness.view(_recipe)!.step, KochmodusStep.pots);
     });
@@ -962,7 +958,7 @@ void main() {
       await controller.assignItems('line-0', ['i1']);
 
       await controller.toPots();
-      await controller.choosePots([utensil('pot-a')], inCans: false);
+      await controller.choosePots([utensil('pot-a')]);
       await harness.settle();
       expect(
         (await harness.cook.storedRun('recipe-t1'))!.step,

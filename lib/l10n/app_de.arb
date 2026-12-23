@@ -724,6 +724,51 @@
       }
     }
   },
+  "inventorySplitTitle": "Anders teilen",
+  "inventorySplitPortionsLeft": "{count, plural, =1{1 Portion ist noch da.} other{{count} Portionen sind noch da.}}",
+  "@inventorySplitPortionsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inventorySplitPortionWord": "{count, plural, =1{Portion} other{Portionen}}",
+  "@inventorySplitPortionWord": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inventorySplitPerPortion": "je {grams} g · {kcal} kcal",
+  "@inventorySplitPerPortion": {
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      },
+      "kcal": {
+        "type": "String"
+      }
+    }
+  },
+  "inventorySplitPerPortionNoWeight": "je {kcal} kcal",
+  "@inventorySplitPerPortionNoWeight": {
+    "placeholders": {
+      "kcal": {
+        "type": "String"
+      }
+    }
+  },
+  "inventorySplitAction": "{count, plural, =1{In 1 Portion teilen} other{In {count} Portionen teilen}}",
+  "@inventorySplitAction": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inventorySplitFailed": "Wir konnten das nicht teilen. Versuch es noch einmal.",
   "inventoryItemAddToListAction": "Auf Liste",
   "inventoryItemAddToShoppingListAction": "Zur Einkaufsliste hinzufügen",
   "inventoryItemBuyAgainSucceeded": "Artikel zur Einkaufsliste hinzugefügt.",
@@ -3340,7 +3385,7 @@
   "cookbookInPotSince": "Im Topf seit {time}",
   "cookbookRunningTitle": "Läuft",
   "cookbookRunFreeName": "Frei kochen",
-  "cookbookRunStatusPots": "Töpfe wählen",
+  "cookbookRunStatusPots": "Utensilien wählen",
   "cookbookRunStatusPausedShopping": "{count, plural, =0{Pausiert bis eingekauft} =1{Pausiert bis eingekauft · 1 im Einkauf} other{Pausiert bis eingekauft · {count} im Einkauf}}",
   "@cookbookRunStatusPausedShopping": {
     "placeholders": {
@@ -3818,6 +3863,30 @@
     }
   },
   "kochmodusEnteredChange": "Ändern",
+  "macroFatGrams": "{grams} g Fett",
+  "@macroFatGrams": {
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "macroCarbsGrams": "{grams} g Kohlenh.",
+  "@macroCarbsGrams": {
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "macroProteinGrams": "{grams} g Eiweiß",
+  "@macroProteinGrams": {
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
   "macroGramsSemanticLabel": "Eiweiß {protein} Gramm, Kohlenhydrate {carbs} Gramm, Fett {fat} Gramm",
   "@macroGramsSemanticLabel": {
     "placeholders": {
@@ -3833,22 +3902,6 @@
     }
   },
   "macroGramsCarbsShort": "KH",
-  "kochmodusDoneKcalPerPortion": "{kcal} kcal pro Portion",
-  "@kochmodusDoneKcalPerPortion": {
-    "placeholders": {
-      "kcal": {
-        "type": "int"
-      }
-    }
-  },
-  "kochmodusDoneKcalPerPiece": "{kcal} kcal pro Stück",
-  "@kochmodusDoneKcalPerPiece": {
-    "placeholders": {
-      "kcal": {
-        "type": "int"
-      }
-    }
-  },
   "kochmodusDoneKcalPerCan": "{kcal} kcal pro Dose",
   "@kochmodusDoneKcalPerCan": {
     "placeholders": {
@@ -3977,7 +4030,7 @@
       }
     }
   },
-  "kochmodusMealPerCount": "{kind, select, can{Pro Dose} other{Pro Portion}}: {grams} g",
+  "kochmodusMealPerCount": "{kind, select, other{Pro Portion}}: {grams} g",
   "@kochmodusMealPerCount": {
     "placeholders": {
       "kind": {
@@ -3988,7 +4041,7 @@
       }
     }
   },
-  "kochmodusMealPerCountEstimated": "{kind, select, can{Pro Dose} other{Pro Portion}}: ≈ {grams} g",
+  "kochmodusMealPerCountEstimated": "{kind, select, other{Pro Portion}}: ≈ {grams} g",
   "@kochmodusMealPerCountEstimated": {
     "placeholders": {
       "kind": {
@@ -4020,8 +4073,6 @@
   "cookAmountMilliliters": "{amount} ml",
   "cookAmountPieces": "{amount} Stk.",
   "cookAmountOf": "{amount} {food}",
-  "kochmodusStepPots": "Töpfe",
-  "kochmodusStepPortion": "Portion",
   "kochmodusAmountKicker": "Menge für dieses Kochen",
   "kochmodusAmountRecipe": "Rezept: {amount} für {portions}",
   "@kochmodusAmountRecipe": {
@@ -4098,7 +4149,6 @@
     }
   },
   "kochmodusPotsTitle": "Worin kochst du?",
-  "kochmodusPotsLead": "Wir ziehen das Gewicht vom Topf später ab, damit deine Portionen stimmen.",
   "kochmodusPotsAdd": "Topf oder Pfanne hinzufügen",
   "kochmodusPotEmptyWeight": "leer {grams} g",
   "@kochmodusPotEmptyWeight": {
@@ -4112,8 +4162,6 @@
   "kochmodusPotsOr": "oder",
   "kochmodusPotsCountedTitle": "Ohne Topf",
   "kochmodusPotsCountedHint": "Wir zählen fertige Stücke, z. B. Pfannkuchen oder Frikadellen",
-  "kochmodusPotsCansTitle": "Danach in Dosen",
-  "kochmodusPotsCansHint": "Du füllst alles in Dosen um, jede Dose wird eine Portion.",
   "kochmodusPotsResultLabel": "Ergibt:",
   "kochmodusPotsResultCounted": "Fertige Stücke, wird gezählt",
   "kochmodusPotsResultTogether": "alles zusammen in {pot}",
@@ -4133,16 +4181,8 @@
       }
     }
   },
-  "kochmodusPotsResultSeparateCans": "{count, plural, =1{1 Topf, dann in Dosen} other{{count} Töpfe getrennt, dann in Dosen}}",
-  "@kochmodusPotsResultSeparateCans": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "kochmodusPotsNextCook": "Weiter · Kochen",
-  "kochmodusPotsChooseHint": "Wähl einen Topf oder „Ohne Topf“.",
+  "kochmodusPotsChooseHint": "Wähl einen Topf oder „Ohne Topf“",
   "kochmodusAssignTitle": "Was hast du da?",
   "kochmodusAssignProgress": "{settled} von {total} geklärt",
   "@kochmodusAssignProgress": {
@@ -4386,14 +4426,11 @@
       }
     }
   },
-  "kochmodusShowList": "Alle Zutaten zeigen",
-  "kochmodusGuideTimerHint": "Tipp auf die Zeit startet einen Timer.",
   "kochmodusGuideAdded": "Gerade dazu · wird beim Portionieren geklärt",
   "kochmodusGuideBack": "Zurück",
   "kochmodusGuideNext": "Nächster Schritt",
   "kochmodusGuidePortions": "Mengen im Text gelten für {portions, plural, =1{1 Portion} other{{portions} Portionen}}.",
   "kochmodusGuideTilesHaveAmounts": "Deine Mengen stehen auf den Kacheln.",
-  "kochmodusTimerDone": "fertig",
   "kochmodusTimerLeft": "{minutes}:{seconds}",
   "@kochmodusTimerLeft": {
     "placeholders": {
@@ -4457,7 +4494,6 @@
       }
     }
   },
-  "kochmodusVoiceListening": "Wir hören zu …",
   "kochmodusVoiceSpeak": "Sprechen",
   "kochmodusVoiceHintList": "„200 g Reis“ · „nein“ nimmt die letzte Zeile zurück",
   "kochmodusVoiceHintGuide": "„weiter“ · „zurück“ · „Timer 5 Minuten“ · „200 g Reis“",
@@ -4509,8 +4545,7 @@
       }
     }
   },
-  "kochmodusMealCans": "Dosen",
-  "kochmodusMealCountQuestion": "{kind, select, piece{Wie viele Stück sind es?} can{Wie viele Dosen sind es?} other{Wie viele Portionen sind es?}}",
+  "kochmodusMealCountQuestion": "{kind, select, piece{Wie viele Stück sind es?} other{Wie viele Portionen sind es?}}",
   "@kochmodusMealCountQuestion": {
     "placeholders": {
       "kind": {
@@ -4632,7 +4667,7 @@
     }
   },
   "kochmodusPickerNoHits": "Nichts gefunden",
-  "kochmodusNutritionPer": "{kind, select, piece{Stück} can{Dose} other{Portion}}",
+  "kochmodusNutritionPer": "{kind, select, piece{Stück} other{Portion}}",
   "@kochmodusNutritionPer": {
     "placeholders": {
       "kind": {
@@ -4640,7 +4675,7 @@
       }
     }
   },
-  "kochmodusNutritionPerWeight": "{kind, select, piece{Stück} can{Dose} other{Portion}} · {grams} g",
+  "kochmodusNutritionPerWeight": "{kind, select, piece{Stück} other{Portion}} · {grams} g",
   "@kochmodusNutritionPerWeight": {
     "placeholders": {
       "kind": {
@@ -4708,6 +4743,97 @@
     }
   },
   "kochmodusTimerAlarmBodyFree": "Freies Kochen · Tippe, um weiterzukochen",
+  "kochmodusBarUtensils": "Utensilien",
+  "kochmodusBarGetReady": "Bereitlegen",
+  "kochmodusViewStep": "Schritt",
+  "kochmodusPrepTitle": "Mise en place",
+  "kochmodusPrepLead": "Mach es wie die Profis: Leg alles bereit und lies einmal durch, was kommt.",
+  "kochmodusPrepSteps": "So geht’s",
+  "kochmodusPrepReady": "Alles liegt bereit",
+  "kochmodusPotsLeadEmpty": "Wir ziehen das leere Gewicht später ab, damit deine Portionen stimmen.",
+  "kochmodusStepThen": "Danach: {text}",
+  "@kochmodusStepThen": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "kochmodusStepThenWeighPortion": "Danach: Essen wiegen und in Portionen teilen.",
+  "kochmodusStepThenPortion": "Danach: In Portionen teilen.",
+  "kochmodusTimerStart": "{time} starten",
+  "@kochmodusTimerStart": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "kochmodusLineSteps": "Schritt {steps}",
+  "@kochmodusLineSteps": {
+    "placeholders": {
+      "steps": {
+        "type": "String"
+      }
+    }
+  },
+  "kochmodusTimerRungTitle": "Zeit ist um",
+  "kochmodusTimerDoneAction": "Fertig",
+  "kochmodusVoiceListenAction": "Wir hören zu",
+  "kochmodusVoiceSpeakExamples": "Sag zum Beispiel „weiter“, „Timer 5 Minuten“ oder „200 g Reis“.",
+  "kochmodusTypeExamples": "Schreib zum Beispiel „200 g Reis“ oder „3 EL Öl“.",
+  "kochmodusWeighEstimateHint": "Wiegen ist freiwillig. Sonst rechnen wir mit {amount}.",
+  "@kochmodusWeighEstimateHint": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "kochmodusWeighAskMoreOrLess": "Hast du mehr oder weniger genommen?",
+  "kochmodusWeighAskAmount": "Wie viel hast du genommen?",
+  "kochmodusWeighTakeAction": "{grams} g übernehmen",
+  "@kochmodusWeighTakeAction": {
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "kochmodusWeighNotWeighAction": "Nicht wiegen",
+  "kochmodusWeighAddBackAction": "Doch dazugeben",
+  "kochmodusDoneInEachPortion": "In jede Portion kommen",
+  "kochmodusDoneInOnePortion": "In die Portion kommen",
+  "kochmodusDonePortionsKcal": "{count, plural, =1{1 Portion · {kcal} kcal} other{{count} Portionen · je {kcal} kcal}}",
+  "@kochmodusDonePortionsKcal": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "kcal": {
+        "type": "String"
+      }
+    }
+  },
+  "kochmodusDonePiecesKcal": "{count} Stück · je {kcal} kcal",
+  "@kochmodusDonePiecesKcal": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "kcal": {
+        "type": "String"
+      }
+    }
+  },
+  "kochmodusDoneMealInStock": "{name} liegt jetzt im Vorrat.",
+  "@kochmodusDoneMealInStock": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "diaryEntryKcalEstimated": "≈ {kcal} kcal",
   "diaryEntryNutritionEstimated": "≈ Nährwerte geschätzt",
   "cookbookNewRecipeTitle": "Neues Rezept",

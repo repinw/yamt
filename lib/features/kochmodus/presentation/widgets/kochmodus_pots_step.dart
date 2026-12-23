@@ -5,11 +5,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
-import 'package:yamt/core/widgets/app_switch_list_tile.dart';
 import 'package:yamt/features/kitchen_utensils/domain/kitchen_utensil.dart';
 import 'package:yamt/features/kitchen_utensils/presentation/kitchen_utensil_edit_flow.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_actions.dart';
 import 'package:yamt/features/kochmodus/presentation/kochmodus_action_flow.dart';
+import 'package:yamt/features/kochmodus/presentation/models/kochmodus_place.dart';
+import 'package:yamt/features/kochmodus/presentation/models/kochmodus_pot_pick.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_target.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_view.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_counted_row.dart';
@@ -17,22 +18,26 @@ import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_pot_tile.
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_step_foot.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// "Töpfe": "Worin kochst du?" with its reason, the household's utensils as
-/// tiles with their empty weight, "Ohne Topf", "Danach in Dosen" and "Weiter",
-/// which says what is missing while nothing is chosen.
+/// "Utensilien": "Worin kochst du?" with its reason, the household's utensils
+/// as tiles with their empty weight, "Ohne Topf", "Zurück" to "Bereitlegen"
+/// and "Weiter · Kochen", which says what is missing while nothing is chosen.
 ///
-/// The choice stays here until "Weiter" saves it; it starts from the run's
-/// pots. A utensil the cook adds here is chosen at once, like a tap on its
+/// What is chosen comes in as [pick] and is kept by the page until it is
+/// stored. A utensil the cook adds here is chosen at once, like a tap on its
 /// tile; one that is gone again, as after the undo of adding it, is not.
-class KochmodusPotsStep extends ConsumerStatefulWidget {
+class KochmodusPotsStep extends ConsumerWidget {
   /// Creates the step of [view] for the cooking of [target].
-  const new({required this.target, required this.view, super.key});
+  const new({
+    required this.target,
+    required this.view,
+    required this.pick,
+    required this.onPick,
+    required this.onGo,
+    super.key,
+  });
 
   /// Key of the tile that adds a utensil.
   static const addKey = ValueKey<String>('kochmodus-pots-add');
-
-  /// Key of the switch "Danach in Dosen".
-  static const cansKey = ValueKey<String>('kochmodus-pots-cans');
 
   /// Key of "Weiter".
   static const nextKey = ValueKey<String>('kochmodus-pots-next');
@@ -47,87 +52,56 @@ class KochmodusPotsStep extends ConsumerStatefulWidget {
   /// The cooking as it is now.
   final KochmodusView view;
 
-  @override
-  ConsumerState<KochmodusPotsStep> createState() => _KochmodusPotsStepState();
-}
+  /// What is chosen.
+  final KochmodusPotPick pick;
 
-class _KochmodusPotsStepState extends ConsumerState<KochmodusPotsStep> {
-  // The ids of the picked utensils in the order they were picked; the first
-  // is where the lines start.
-  late List<String> _chosenIds;
-  late bool _counted;
-  late bool _cans;
+  /// Changes the choice, on the one chosen now.
+  final ValueChanged<KochmodusPotPick Function(KochmodusPotPick pick)> onPick;
 
-  @override
-  void initState() {
-    super.initState();
-    final view = widget.view;
-    final utensilIds = {for (final utensil in view.utensils) utensil.id};
-    _chosenIds = [
-      for (final pot in view.pots)
-        if (utensilIds.contains(pot.id)) pot.id,
-    ];
-    _counted = view.counted;
-    _cans = view.inCans;
-  }
+  /// Opens another place of the bar.
+  final ValueChanged<KochmodusPlace> onGo;
 
-  // The picked utensils that the household still has, in pick order.
-  List<KitchenUtensil> get _chosen {
-    final utensils = {
-      for (final utensil in widget.view.utensils) utensil.id: utensil,
-    };
-    return [for (final id in _chosenIds) ?utensils[id]];
-  }
+  void _toggle(KitchenUtensil utensil) => onPick(
+    (pick) => (
+      counted: false,
+      utensilIds: pick.utensilIds.contains(utensil.id)
+          ? [
+              for (final id in pick.utensilIds)
+                if (id != utensil.id) id,
+            ]
+          : [...pick.utensilIds, utensil.id],
+    ),
+  );
 
-  void _toggle(KitchenUtensil utensil) => setState(() {
-    _counted = false;
-    _chosenIds = _chosenIds.contains(utensil.id)
-        ? [
-            for (final id in _chosenIds)
-              if (id != utensil.id) id,
-          ]
-        : [..._chosenIds, utensil.id];
-  });
-
-  void _chooseCounted() => setState(() {
-    _counted = true;
-    _chosenIds = const [];
-  });
-
-  Future<void> _add() async {
+  Future<void> _add(BuildContext context, WidgetRef ref) async {
     final utensilId = await KitchenUtensilEditFlow.add(
       context,
       ref,
       title: AppLocalizations.of(context)!.kochmodusPotsAdd,
     );
-    if (!mounted || utensilId == null) return;
-    setState(() {
-      _counted = false;
-      _chosenIds = [..._chosenIds, utensilId];
-    });
+    if (!context.mounted || utensilId == null) return;
+    onPick(
+      (pick) => (counted: false, utensilIds: [...pick.utensilIds, utensilId]),
+    );
   }
 
-  Future<void> _next() {
-    final counted = _counted;
-    final chosen = _chosen;
-    final cans = _cans;
+  Future<void> _next(BuildContext context, List<KitchenUtensil> chosen) {
+    final counted = pick.counted;
     return KochmodusActionFlow.run(
       context,
-      widget.target,
-      (controller) => counted
-          ? controller.chooseCounted()
-          : controller.choosePots(chosen, inCans: cans),
+      target,
+      (controller) =>
+          counted ? controller.chooseCounted() : controller.choosePots(chosen),
     );
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final colors = FoodLabelColors.of(context);
     final textTheme = Theme.of(context).textTheme;
-    final view = widget.view;
-    final chosen = _chosen;
-    final ready = _counted || chosen.isNotEmpty;
+    final chosen = kochmodusPickedUtensils(view, pick);
+    final ready = kochmodusPickReady(view, pick);
     final tiles = [
       for (final utensil in view.utensils)
         KochmodusPotTile(
@@ -135,7 +109,7 @@ class _KochmodusPotsStepState extends ConsumerState<KochmodusPotsStep> {
           name: _utensilName(l10n, utensil),
           sub: l10n.kochmodusPotEmptyWeight(utensil.weightGrams),
           imagePath: utensil.imageStoragePath,
-          selected: _chosenIds.contains(utensil.id),
+          selected: pick.utensilIds.contains(utensil.id),
           onTap: () => _toggle(utensil),
         ),
       KochmodusPotTile(
@@ -143,7 +117,7 @@ class _KochmodusPotsStepState extends ConsumerState<KochmodusPotsStep> {
         name: l10n.kochmodusPotsAdd,
         selected: false,
         isAdd: true,
-        onTap: () => unawaited(_add()),
+        onTap: () => unawaited(_add(context, ref)),
       ),
     ];
     return Column(
@@ -153,18 +127,13 @@ class _KochmodusPotsStepState extends ConsumerState<KochmodusPotsStep> {
           child: ListView(
             padding: AppInsets.page,
             children: [
-              if (!view.isFree)
-                Text(
-                  l10n.kochmodusRunKicker(view.run.name, view.run.portions),
-                  style: textTheme.labelMedium?.copyWith(color: colors.muted),
-                ),
               Text(
                 l10n.kochmodusPotsTitle,
                 style: textTheme.headlineSmall?.copyWith(color: colors.ink),
               ),
               const SizedBox(height: AppSpacing.xs),
               Text(
-                l10n.kochmodusPotsLead,
+                l10n.kochmodusPotsLeadEmpty,
                 style: textTheme.bodyMedium?.copyWith(color: colors.muted),
               ),
               const SizedBox(height: AppSpacing.md),
@@ -186,39 +155,38 @@ class _KochmodusPotsStepState extends ConsumerState<KochmodusPotsStep> {
                     ),
                   ),
                 ),
-              KochmodusCountedRow(selected: _counted, onTap: _chooseCounted),
-              const SizedBox(height: AppSpacing.xs),
-              AppSwitchListTile(
-                key: KochmodusPotsStep.cansKey,
-                contentPadding: EdgeInsets.zero,
-                value: _cans,
-                onChanged: _counted
-                    ? null
-                    : (value) => setState(() => _cans = value),
-                title: Text(l10n.kochmodusPotsCansTitle),
-                subtitle: Text(l10n.kochmodusPotsCansHint),
+              KochmodusCountedRow(
+                selected: pick.counted,
+                onTap: () =>
+                    onPick((_) => (counted: true, utensilIds: const [])),
               ),
-              if (ready)
+              if (ready) ...[
+                const SizedBox(height: AppSpacing.xs),
                 _ResultLine(
                   label: l10n.kochmodusPotsResultLabel,
                   result: _result(l10n, chosen),
                 ),
+              ],
             ],
           ),
         ),
         KochmodusStepFoot(
           children: [
-            if (!ready)
-              Text(
-                l10n.kochmodusPotsChooseHint,
-                textAlign: TextAlign.center,
-                style: textTheme.bodyMedium?.copyWith(color: colors.muted),
+            KochmodusBackRow(
+              onBack: view.isFree ? null : () => onGo(kochmodusReadyPlace),
+              main: FilledButton(
+                key: KochmodusPotsStep.nextKey,
+                onPressed: ready && !view.busy
+                    ? () => unawaited(_next(context, chosen))
+                    : null,
+                style: KochmodusStepFoot.mainButtonStyle(context),
+                child: Text(
+                  ready
+                      ? l10n.kochmodusPotsNextCook
+                      : l10n.kochmodusPotsChooseHint,
+                  textAlign: TextAlign.center,
+                ),
               ),
-            FilledButton(
-              key: KochmodusPotsStep.nextKey,
-              onPressed: ready && !view.busy ? () => unawaited(_next()) : null,
-              style: KochmodusStepFoot.mainButtonStyle(context),
-              child: Text(l10n.kochmodusPotsNextCook),
             ),
           ],
         ),
@@ -227,11 +195,9 @@ class _KochmodusPotsStepState extends ConsumerState<KochmodusPotsStep> {
   }
 
   String _result(AppLocalizations l10n, List<KitchenUtensil> chosen) {
-    if (_counted) return l10n.kochmodusPotsResultCounted;
+    if (pick.counted) return l10n.kochmodusPotsResultCounted;
     return switch (chosen) {
-      [_] when _cans => l10n.kochmodusPotsResultTogetherCans,
       [final pot] => l10n.kochmodusPotsResultTogether(_utensilName(l10n, pot)),
-      _ when _cans => l10n.kochmodusPotsResultSeparateCans(chosen.length),
       _ => l10n.kochmodusPotsResultSeparate(chosen.length),
     };
   }

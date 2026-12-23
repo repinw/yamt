@@ -8,12 +8,11 @@ import 'package:yamt/features/kochmodus/presentation/models/kochmodus_line_view.
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_target.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// "Noch zu wiegen" on "Kochen", under every step of the guide and on the
-/// cooking list: one chip per line whose weight is missing or only a guess,
-/// such as "1 Zwiebel" or "2 EL Öl" from a food kept in grams or ml
-/// (`KochmodusView.toWeigh`); a food with its own piece weight, such as
-/// eggs, gets none. A tap opens the keypad. A weighed line drops off by
-/// itself.
+/// "Noch zu wiegen" on the cooking list ("Kochen"): one chip per line whose
+/// weight is missing or only a guess, such as "1 Zwiebel" or "2 EL Öl" from a
+/// food kept in grams or ml (`KochmodusView.toWeigh`); a food with its own
+/// piece weight, such as eggs, gets none. A tap opens the keypad. A weighed
+/// line drops off by itself.
 class KochmodusToWeigh extends StatelessWidget {
   /// Creates the section of [lines] for the cooking of [target].
   const new({required this.target, required this.lines, super.key});

@@ -48,6 +48,18 @@ class KochmodusPortionStep extends StatelessWidget {
   /// The cooking as it is now.
   final KochmodusView view;
 
+  // "Zurück": the last step, or "Kochen".
+  Future<bool> _back(BuildContext context) => KochmodusActionFlow.run(
+    context,
+    target,
+    (controller) async {
+      if (view.showGuide && !await controller.guideTo(view.guide.length - 1)) {
+        return false;
+      }
+      return await controller.goTo(KochmodusStep.cook);
+    },
+  );
+
   // A counted meal the cook did not touch goes in with its defaults.
   Future<void> _finish(
     BuildContext context,
@@ -105,7 +117,6 @@ class KochmodusPortionStep extends StatelessWidget {
                     key: ValueKey<String>(meal.potId),
                     target: target,
                     meal: meal,
-                    inCans: view.inCans,
                   ),
                 ),
               const SizedBox(height: AppSpacing.xxxl),
@@ -115,7 +126,6 @@ class KochmodusPortionStep extends StatelessWidget {
                   padding: const EdgeInsets.only(top: AppSpacing.xl),
                   child: _MealNutrition(
                     meal: meal,
-                    inCans: view.inCans,
                     title: several
                         ? KochmodusMealBox.draftOf(l10n, meal).name
                         : null,
@@ -179,24 +189,27 @@ class KochmodusPortionStep extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: textTheme.bodyMedium?.copyWith(color: colors.low),
               ),
-            FilledButton(
-              key: toStockKey,
-              onPressed: switch (portion.potToWeigh) {
-                _ when view.busy => null,
-                final meal? => () => unawaited(
-                  KochmodusMealBox.weigh(context, target, meal),
+            KochmodusBackRow(
+              onBack: () => unawaited(_back(context)),
+              main: FilledButton(
+                key: toStockKey,
+                onPressed: switch (portion.potToWeigh) {
+                  _ when view.busy => null,
+                  final meal? => () => unawaited(
+                    KochmodusMealBox.weigh(context, target, meal),
+                  ),
+                  null when blocks.isEmpty => () => unawaited(
+                    _finish(context, portion),
+                  ),
+                  null => null,
+                },
+                style: KochmodusStepFoot.mainButtonStyle(context),
+                child: Text(
+                  portion.potToWeigh != null
+                      ? l10n.kochmodusWeighPotsAction(portion.unweighedPots)
+                      : l10n.cookToStock,
+                  textAlign: TextAlign.center,
                 ),
-                null when blocks.isEmpty => () => unawaited(
-                  _finish(context, portion),
-                ),
-                null => null,
-              },
-              style: KochmodusStepFoot.mainButtonStyle(context),
-              child: Text(
-                portion.potToWeigh != null
-                    ? l10n.kochmodusWeighPotsAction(portion.unweighedPots)
-                    : l10n.cookToStock,
-                textAlign: TextAlign.center,
               ),
             ),
           ],
@@ -244,13 +257,12 @@ class KochmodusPortionStep extends StatelessWidget {
   }
 }
 
-/// The nutrition label of one meal: per portion, can or piece, and per
+/// The nutrition label of one meal: per portion or piece, and per
 /// 100 g of the cooked food, "–" until the pot is weighed.
 class _MealNutrition extends StatelessWidget {
-  const new({required this.meal, required this.inCans, required this.title});
+  const new({required this.meal, required this.title});
 
   final KochmodusMealView meal;
-  final bool inCans;
   // The meal's name above the label when there are several meals.
   final String? title;
 
@@ -259,11 +271,7 @@ class _MealNutrition extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final colors = FoodLabelColors.of(context);
     final textTheme = Theme.of(context).textTheme;
-    final kind = meal.inPieces
-        ? 'piece'
-        : inCans
-        ? 'can'
-        : 'portion';
+    final kind = meal.inPieces ? 'piece' : 'portion';
     final grams = meal.gramsPerCount;
     final title = this.title;
     return Column(

@@ -157,7 +157,7 @@ class KochmodusController extends _$KochmodusController {
     found: found,
   );
 
-  /// Shows the tab [step]. Moving on past the run's step stores it, so
+  /// Shows the tab [step] and stores it as the run's step, also going back, so
   /// "Läuft" says where the cook is; a paused run stays paused.
   Future<bool> goTo(KochmodusStep step) async {
     _tab = step;

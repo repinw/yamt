@@ -29,8 +29,9 @@ const _visibleRows = 2.5;
 const kochmodusLargeText = 1.3;
 
 /// The running timers, the soonest first: name, rest time, "+1 Min" and
-/// "Stopp". A timer that rang shows "fertig" in the accent color, and the
-/// phone buzzes once. Past two and a half rows the bar scrolls.
+/// "Stopp". A timer that rang shows "Zeit ist um" with "Fertig" in place of
+/// "Stopp" in the accent color, and the phone buzzes once. Past two and a
+/// half rows the bar scrolls.
 class KochmodusTimerBar extends ConsumerStatefulWidget {
   /// Creates the bar of [timers] for the cooking of [target].
   const new({required this.target, required this.timers, super.key});
@@ -39,7 +40,7 @@ class KochmodusTimerBar extends ConsumerStatefulWidget {
   static ValueKey<String> extendKey(String timerId) =>
       ValueKey<String>('kochmodus-timer-extend-$timerId');
 
-  /// Key of "Stopp" of the timer [timerId].
+  /// Key of "Stopp", or "Fertig" once it rang, of the timer [timerId].
   static ValueKey<String> stopKey(String timerId) =>
       ValueKey<String>('kochmodus-timer-stop-$timerId');
 
@@ -123,8 +124,10 @@ class _KochmodusTimerBarState extends ConsumerState<KochmodusTimerBar> {
 
   @override
   Widget build(BuildContext context) => ConstrainedBox(
-    constraints: const BoxConstraints(
-      maxHeight: AppGraphit.buttonHeight * _visibleRows,
+    // Large text gets the height for its rows.
+    constraints: BoxConstraints(
+      maxHeight: MediaQuery.textScalerOf(context)
+          .scale(AppGraphit.buttonHeight * _visibleRows),
     ),
     child: SingleChildScrollView(
       child: Column(
@@ -168,61 +171,79 @@ class _TimerRow extends StatelessWidget {
       color: done ? colors.accent : Colors.transparent,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-        child: Row(
+        // Time and buttons go under the name where one line is too short.
+        child: Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
           spacing: AppSpacing.xs,
           children: [
-            Icon(Icons.timer_rounded, color: ink),
-            Expanded(
-              child: Text(
-                timer.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: textTheme.bodyLarge?.copyWith(color: ink),
-              ),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: AppSpacing.xs,
+              children: [
+                Icon(Icons.timer_rounded, color: ink),
+                Flexible(
+                  child: Text(
+                    timer.label,
+                    style: textTheme.bodyLarge?.copyWith(color: ink),
+                  ),
+                ),
+              ],
             ),
-            Text(
-              done
-                  ? l10n.kochmodusTimerDone
-                  : l10n.kochmodusTimerLeft(
-                      seconds ~/ Duration.secondsPerMinute,
-                      (seconds % Duration.secondsPerMinute).toString().padLeft(
-                        _secondDigits,
-                        '0',
-                      ),
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: AppSpacing.xs,
+              children: [
+                Text(
+                  done
+                      ? l10n.kochmodusTimerRungTitle
+                      : l10n.kochmodusTimerLeft(
+                          seconds ~/ Duration.secondsPerMinute,
+                          (seconds % Duration.secondsPerMinute)
+                              .toString()
+                              .padLeft(_secondDigits, '0'),
+                        ),
+                  style: context
+                      .graphitNumberOn(textTheme.titleMedium)
+                      ?.copyWith(color: ink),
+                ),
+                _TimerAction(
+                  key: KochmodusTimerBar.extendKey(timer.id),
+                  label: l10n.kochmodusTimerExtend,
+                  icon: Icons.more_time_rounded,
+                  color: ink,
+                  onPressed: () => unawaited(
+                    KochmodusActionFlow.run(
+                      context,
+                      target,
+                      (_) => ProviderScope.containerOf(context, listen: false)
+                          .read(
+                            kochmodusTimerControllerProvider(target).notifier,
+                          )
+                          .extendTimer(timer.id),
                     ),
-              style: context
-                  .graphitNumberOn(textTheme.titleMedium)
-                  ?.copyWith(color: ink),
-            ),
-            _TimerAction(
-              key: KochmodusTimerBar.extendKey(timer.id),
-              label: l10n.kochmodusTimerExtend,
-              icon: Icons.more_time_rounded,
-              color: ink,
-              onPressed: () => unawaited(
-                KochmodusActionFlow.run(
-                  context,
-                  target,
-                  (_) => ProviderScope.containerOf(context, listen: false)
-                      .read(kochmodusTimerControllerProvider(target).notifier)
-                      .extendTimer(timer.id),
+                  ),
                 ),
-              ),
-            ),
-            _TimerAction(
-              key: KochmodusTimerBar.stopKey(timer.id),
-              label: l10n.kochmodusTimerStop,
-              icon: Icons.stop_rounded,
-              color: ink,
-              onPressed: () => unawaited(
-                KochmodusActionFlow.run(
-                  context,
-                  target,
-                  (_) => ProviderScope.containerOf(context, listen: false)
-                      .read(kochmodusTimerControllerProvider(target).notifier)
-                      .stopTimer(timer.id),
+                _TimerAction(
+                  key: KochmodusTimerBar.stopKey(timer.id),
+                  label: done
+                      ? l10n.kochmodusTimerDoneAction
+                      : l10n.kochmodusTimerStop,
+                  icon: done ? Icons.check_rounded : Icons.stop_rounded,
+                  color: ink,
+                  onPressed: () => unawaited(
+                    KochmodusActionFlow.run(
+                      context,
+                      target,
+                      (_) => ProviderScope.containerOf(context, listen: false)
+                          .read(
+                            kochmodusTimerControllerProvider(target).notifier,
+                          )
+                          .stopTimer(timer.id),
+                    ),
+                  ),
                 ),
-              ),
+              ],
             ),
           ],
         ),
@@ -231,7 +252,8 @@ class _TimerRow extends StatelessWidget {
   }
 }
 
-// "+1 Min" or "Stopp": the word, or at large text the icon with the word as
+// "+1 Min", "Stopp" or "Fertig": the word, or at large text the icon with the
+// word as
 // its tooltip.
 class _TimerAction extends StatelessWidget {
   const new({

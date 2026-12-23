@@ -73,7 +73,7 @@ class KochmodusReadyCard extends StatelessWidget {
     }
   }
 
-  // The cooking page replaces this page and opens on "Töpfe".
+  // The cooking page replaces this page and opens on "Mise en place".
   Future<void> _cook(BuildContext context) async {
     final cooking = await KochmodusActionFlow.run(
       context,
