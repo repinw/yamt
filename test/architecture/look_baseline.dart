@@ -135,14 +135,6 @@ const lookBaseline = <String, Map<String, int>>{
         2,
     'lib/features/settings/presentation/widgets/settings_tiles/settings_tiles.dart':
         1,
-    'lib/features/shoppinglist/presentation/widgets/shopping_add_hit_rows.dart':
-        1,
-    'lib/features/shoppinglist/presentation/widgets/shopping_list_cart_section.dart':
-        1,
-    'lib/features/shoppinglist/presentation/widgets/shopping_list_entry_tile.dart':
-        1,
-    'lib/features/shoppinglist/presentation/widgets/shopping_list_footer.dart':
-        1,
     'lib/features/shoppinglist/presentation/widgets/shopping_list_scope_bar.dart':
         1,
   },

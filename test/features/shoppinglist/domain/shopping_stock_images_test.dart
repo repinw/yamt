@@ -48,47 +48,44 @@ void main() {
     });
   });
 
-  group('shoppingItemsWithStockImages', () {
-    test('sets the kept image to the current one, other entries stay the '
-        'same instances', () {
+  group('shoppingStockImagesToStore', () {
+    test('names only the entries whose kept image differs', () {
       final tied = _item('Milch', stock: (itemId: 'v1', imageUrl: 'old'));
       final typed = _item('Brot');
       final other = _item('Eier', stock: (itemId: 'v2', imageUrl: 'e'));
 
-      final next = shoppingItemsWithStockImages(
+      final links = shoppingStockImagesToStore(
         [tied, typed, other],
         {'v1': 'new', 'v2': 'e'},
-      )!;
+      );
 
-      expect(next[0].stock, (itemId: 'v1', imageUrl: 'new'));
-      expect(identical(next[1], typed), isTrue);
-      expect(identical(next[2], other), isTrue);
+      expect(links, {'Milch': (itemId: 'v1', imageUrl: 'new')});
     });
 
     test('a link without a kept image gets the current one', () {
       final tied = _item('Milch', stock: (itemId: 'v1', imageUrl: null));
 
-      final next = shoppingItemsWithStockImages([tied], {'v1': 'new'})!;
+      final links = shoppingStockImagesToStore([tied], {'v1': 'new'});
 
-      expect(next.single.stock, (itemId: 'v1', imageUrl: 'new'));
+      expect(links, {'Milch': (itemId: 'v1', imageUrl: 'new')});
     });
 
-    test('is null when nothing changes', () {
+    test('is empty when nothing changes', () {
       final items = [
         _item('Milch', stock: (itemId: 'v1', imageUrl: 'same')),
         _item('Brot'),
       ];
 
-      expect(shoppingItemsWithStockImages(items, {'v1': 'same'}), isNull);
-      expect(shoppingItemsWithStockImages(items, const {}), isNull);
-      expect(shoppingItemsWithStockImages(items, {'v9': 'x'}), isNull);
-      expect(shoppingItemsWithStockImages(const [], {'v1': 'x'}), isNull);
+      expect(shoppingStockImagesToStore(items, {'v1': 'same'}), isEmpty);
+      expect(shoppingStockImagesToStore(items, const {}), isEmpty);
+      expect(shoppingStockImagesToStore(items, {'v9': 'x'}), isEmpty);
+      expect(shoppingStockImagesToStore(const [], {'v1': 'x'}), isEmpty);
     });
 
     test('an item gone from the map keeps its kept image', () {
       final items = [_item('Milch', stock: (itemId: 'v1', imageUrl: 'old'))];
 
-      expect(shoppingItemsWithStockImages(items, {'v2': 'x'}), isNull);
+      expect(shoppingStockImagesToStore(items, {'v2': 'x'}), isEmpty);
     });
   });
 }

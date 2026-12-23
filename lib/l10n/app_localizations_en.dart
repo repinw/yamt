@@ -1782,87 +1782,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get shoppingAddFieldHint => 'e.g. 2 milk';
-
-  @override
-  String shoppingAddQuantityHint(int quantity) {
-    return 'Quantity found: $quantity×';
-  }
-
-  @override
-  String shoppingAddQuantity(int quantity) {
-    return '$quantity×';
-  }
-
-  @override
-  String shoppingAddNewEntry(String name) {
-    return 'Add “$name”';
-  }
-
-  @override
-  String get shoppingAddAddedTitle => 'Just added · tap to take back';
-
-  @override
-  String get shoppingAddHitSaved => 'Saved';
-
-  @override
   String get shoppingAddLineImportAction => 'Import';
-
-  @override
-  String shoppingAddedLabel(String label) {
-    return '+ $label';
-  }
 
   @override
   String get shoppingSheetAddToListAction => 'Add to list';
 
   @override
-  String get shoppingAddHitOutOfStock => 'Used up in your stock';
-
-  @override
-  String get shoppingAddNewEntryUnknown =>
-      'Goes under Other, you pick the shelf later';
-
-  @override
-  String shoppingAddMoreFromShelf(String shelf) {
-    return 'More from $shelf';
-  }
-
-  @override
   String get shoppingAddFavoritesTitle => 'Favorites';
-
-  @override
-  String get shoppingShelfProduce => 'Fruit & veg';
-
-  @override
-  String get shoppingShelfBakery => 'Bread & bakery';
-
-  @override
-  String get shoppingShelfMeatFish => 'Meat & fish';
-
-  @override
-  String get shoppingShelfChilled => 'Chilled';
-
-  @override
-  String get shoppingShelfFrozen => 'Frozen';
-
-  @override
-  String get shoppingShelfPantry => 'Pantry';
-
-  @override
-  String get shoppingShelfDrinks => 'Drinks';
-
-  @override
-  String get shoppingShelfSweets => 'Sweets & snacks';
-
-  @override
-  String get shoppingShelfDrugstore => 'Drugstore';
-
-  @override
-  String get shoppingShelfHousehold => 'Household';
-
-  @override
-  String get shoppingShelfOther => 'Other';
 
   @override
   String get shoppingImportTitle => 'Import a list';
@@ -1878,7 +1804,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shoppingImportTextHint =>
-      'From a chat, a note or a recipe, just as it is. We pick out the products, amounts and shelves.';
+      'From a chat, a note or a recipe, just as it is. We pick out the products and amounts.';
 
   @override
   String get shoppingImportFieldHint => 'Milk\n2 peppers\n500 g minced meat';
@@ -1953,8 +1879,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get shoppingImportNotInCatalog =>
-      'Not in the catalog · goes under Other';
+  String shoppingImportRowNote(String note) {
+    return 'Note: $note';
+  }
 
   @override
   String shoppingImportRowWithNote(String place, String note) {
@@ -1998,31 +1925,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingImportRenameTitle => 'Change name';
 
   @override
-  String get shoppingShelfRow => 'Shelf';
-
-  @override
-  String get shoppingShelfUnassigned => 'No shelf yet · tap to assign';
-
-  @override
-  String shoppingShelfPickerTitle(String name) {
-    return 'Where is $name?';
-  }
-
-  @override
-  String shoppingShelfPickerHint(String name) {
-    return 'From now on this applies to every \"$name\" entry in your household.';
-  }
-
-  @override
-  String shoppingShelfRemember(String name) {
-    return 'Remember for $name';
-  }
-
-  @override
-  String get shoppingShelfSaveFailed =>
-      'Could not save the shelf. Please try again.';
-
-  @override
   String get itemIconChangeTitle => 'Change icon';
 
   @override
@@ -2034,21 +1936,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get itemIconChangeFailed =>
       'Could not save the icon. Check your connection and try again.';
-
-  @override
-  String get shoppingListOrderByShelf => 'By shelf';
-
-  @override
-  String get shoppingListOrderByName => 'A–Z';
-
-  @override
-  String get shoppingAddTakeBackFailed =>
-      'Could not take it back. Please try again.';
-
-  @override
-  String shoppingAddTakeBackAction(String name) {
-    return 'Take back \"$name\"';
-  }
 
   @override
   String get shoppingListScopeHousehold => 'Household';
@@ -2076,19 +1963,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Both lists together, for one trip through the shop.';
 
   @override
-  String get shoppingListAddHousehold => 'Add to household';
-
-  @override
-  String get shoppingListAddPrivate => 'Add privately';
-
-  @override
   String get shoppingListAddAction => 'Add item';
 
   @override
   String get shoppingListEmptyState => 'Nothing on the list yet.';
-
-  @override
-  String get shoppingListAllInCart => 'Everything is in the cart.';
 
   @override
   String get shoppingListAddFailedError =>
@@ -2101,30 +1979,138 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingListRetryAction => 'Retry';
 
   @override
-  String get shoppingListQuantityLabel => 'Qty';
-
-  @override
   String get shoppingListIncreaseQuantityAction => 'Increase quantity';
 
   @override
   String get shoppingListDecreaseQuantityAction => 'Decrease quantity';
 
   @override
-  String shoppingListProgress(int done, int total) {
-    return '$done of $total in the cart';
+  String shoppingListOpenCount(int count) {
+    return '$count open';
   }
 
   @override
-  String get shoppingListTileHint =>
-      'Tap to tick off · hold for quantity and more';
+  String get shoppingListAtHome => 'At home';
 
   @override
-  String get shoppingListCartTitle => 'In the cart · tap to put back';
+  String get shoppingListInShop => 'In the shop';
 
   @override
-  String shoppingListCartEntry(int quantity, String name) {
-    return '$quantity× $name';
+  String get shoppingListAllRecipes => 'All';
+
+  @override
+  String shoppingListQuantity(int count) {
+    return '$count×';
   }
+
+  @override
+  String shoppingListQuantityOfNote(int count, String note) {
+    return '$count × $note';
+  }
+
+  @override
+  String shoppingListQuantityOfName(int count, String name) {
+    return '$count× $name';
+  }
+
+  @override
+  String get shoppingTileEditHint => 'Change quantity and note';
+
+  @override
+  String get shoppingTileRemoveHint => 'take off the list';
+
+  @override
+  String get shoppingTrayInputHint => 'What is missing? e.g. mince 500 g';
+
+  @override
+  String get shoppingTrayRecent => 'Recently used';
+
+  @override
+  String get shoppingTrayRunningOut => 'Running out';
+
+  @override
+  String shoppingTrayShowAll(int count) {
+    return 'All $count';
+  }
+
+  @override
+  String get shoppingTrayShowLess => 'Fewer';
+
+  @override
+  String get shoppingTrayRecentEmpty =>
+      'What you tick off lies here afterwards.';
+
+  @override
+  String get shoppingTrayFavoritesEmpty =>
+      'No favorites yet. Tap an item at the top and save it as a favorite.';
+
+  @override
+  String get shoppingTrayRunningOutEmpty =>
+      'Nothing in your inventory is running out right now.';
+
+  @override
+  String get shoppingTrayUsedUp => 'Empty';
+
+  @override
+  String get shoppingTrayNew => 'new';
+
+  @override
+  String shoppingTrayNeededOn(String day) {
+    return 'For $day';
+  }
+
+  @override
+  String shoppingTrayOkAdds(String item) {
+    return 'OK adds to the list: $item';
+  }
+
+  @override
+  String get shoppingTrayExpand => 'Expand tray';
+
+  @override
+  String get shoppingTrayEnlarge => 'Make tray larger';
+
+  @override
+  String get shoppingTrayShrink => 'Make tray smaller';
+
+  @override
+  String get shoppingShopHint => 'Tap what you have packed.';
+
+  @override
+  String get shoppingShopTakeBack => 'Take back';
+
+  @override
+  String get shoppingShopAdd => 'Add more';
+
+  @override
+  String get shoppingShopAllBought => 'All bought.';
+
+  @override
+  String get shoppingNoteLabel => 'Note, e.g. 500 g';
+
+  @override
+  String get shoppingNotePick250g => '250 g';
+
+  @override
+  String get shoppingNotePick500g => '500 g';
+
+  @override
+  String get shoppingNotePick1kg => '1 kg';
+
+  @override
+  String get shoppingSheetDone => 'Done';
+
+  @override
+  String get shoppingRecentDeleteAction => 'Delete';
+
+  @override
+  String shoppingRecentDeleteTitle(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get shoppingRecentDeleteMessage =>
+      'We delete the item from “Recently used”.';
 
   @override
   String get shoppingListTickOffHint => 'tick off';
@@ -2133,70 +2119,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingListPutBackHint => 'put back on the list';
 
   @override
-  String get shoppingListDetailsHint => 'open quantity and more';
-
-  @override
-  String get shoppingListFinishAction => 'Done';
-
-  @override
-  String get shoppingFinishTitle => 'Finish shopping';
-
-  @override
-  String shoppingFinishDoneCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count items done',
-      one: '1 item done',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get shoppingFinishHint =>
-      'They leave the list. Import the receipt later in your pantry.';
-
-  @override
-  String shoppingFinishOpenLeft(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count items stay open and are at the top next time.',
-      one: '1 item stays open and is at the top next time.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get shoppingNameListSeparator => ', ';
-
-  @override
-  String shoppingNameListLast(String names, String last) {
-    return '$names and $last';
-  }
-
-  @override
   String get shoppingDetailSeparator => ' · ';
-
-  @override
-  String shoppingFinishSavedStay(int count, String names) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$names stay saved and go back on the list with one tap.',
-      one: '$names stays saved and goes back on the list with one tap.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get shoppingFinishCloseAction => 'Close';
-
-  @override
-  String get shoppingListMoveToCartAction => 'Into the cart';
-
-  @override
-  String get shoppingListPutBackAction => 'Back onto the list';
 
   @override
   String shoppingListRemoveQuestion(String name) {
@@ -2216,34 +2139,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shoppingListSaveFailed => 'Could not save the shopping list.';
-
-  @override
-  String shoppingTabList(int count) {
-    return 'List · $count';
-  }
-
-  @override
-  String shoppingTabSuggestions(int count) {
-    return 'Suggestions · $count';
-  }
-
-  @override
-  String shoppingTabFavorites(int count) {
-    return 'Favorites · $count';
-  }
-
-  @override
-  String get shoppingSuggestionsAllListed =>
-      'No more suggestions. Everything is on the list.';
-
-  @override
-  String get shoppingFavoritesAllListed => 'All favorites are on the list.';
-
-  @override
-  String get shoppingSuggestionsPlanHeading => 'For your plan';
-
-  @override
-  String get shoppingSuggestionsMoreHeading => 'More';
 
   @override
   String get caloriesOcrFailed =>
@@ -5347,49 +5242,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get shoppingListSuggestionsTitle => 'Suggestions';
-
-  @override
-  String get shoppingListSuggestionAddHint => 'put on the list';
-
-  @override
-  String shoppingListSuggestionPushBackAction(String name) {
-    return 'Move $name to the back';
-  }
-
-  @override
-  String shoppingListSuggestionBrandReason(String brand, String reason) {
-    return '$brand · $reason';
-  }
-
-  @override
-  String get shoppingListSuggestionsRetry => 'Reload suggestions';
-
-  @override
-  String shoppingListConsumptionDays(int count) {
-    return 'Consumed on $count days';
-  }
-
-  @override
   String get shoppingListLowStock => 'Low stock';
 
   @override
-  String shoppingListPurchaseCount(int count) {
-    return 'Purchased $count times';
-  }
-
-  @override
   String get shoppingListSchedule => 'Recurring item';
-
-  @override
-  String get shoppingListScheduleExplanation =>
-      'Due items are added when you open this list. Items already on the list are not duplicated.';
-
-  @override
-  String get shoppingListScheduleDays => 'Interval in days';
-
-  @override
-  String get shoppingListFirstDue => 'First due';
 
   @override
   String get shoppingListStopSchedule => 'Stop repeating';
@@ -5398,25 +5254,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingListSaveSettings => 'Save';
 
   @override
-  String shoppingListNumberRange(int max) {
-    return 'Enter a number from 1 to $max.';
-  }
-
-  @override
-  String get shoppingListProductSettings => 'Item settings';
-
-  @override
   String get shoppingListRemoveFavorite => 'Remove favorite';
 
   @override
   String get shoppingListAddFavorite => 'Save as favorite';
 
   @override
-  String get shoppingListSavedProducts => 'Favorites & recurring items';
-
-  @override
-  String shoppingListRepeatSummary(int quantity, int days) {
-    return '$quantity items every $days days';
+  String shoppingListSchedulePieces(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pieces',
+      one: '1 piece',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -5425,15 +5276,70 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String shoppingListNextDue(String date) {
-    return 'Next due: $date';
+  String shoppingListScheduleComesBack(String name) {
+    return '$name will come back onto the list by itself.';
   }
 
   @override
-  String get shoppingListFavorite => 'Favorite';
+  String get shoppingListScheduleHowOften => 'How often?';
 
   @override
-  String get shoppingListOutOfStock => 'Out of stock';
+  String get shoppingListScheduleEveryWeek => 'Every week';
+
+  @override
+  String get shoppingListScheduleEveryTwoWeeks => 'Every 2 weeks';
+
+  @override
+  String get shoppingListScheduleEveryFourWeeks => 'Every 4 weeks';
+
+  @override
+  String get shoppingListScheduleOther => 'Other';
+
+  @override
+  String get shoppingListScheduleEvery => 'Every';
+
+  @override
+  String shoppingListScheduleDaysUnit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'days',
+      one: 'day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shoppingListScheduleHowMany => 'How many?';
+
+  @override
+  String get shoppingListScheduleFirstTime => 'First time';
+
+  @override
+  String shoppingListScheduleInterval(String preset, int days) {
+    String _temp0 = intl.Intl.selectLogic(preset, {
+      'day': 'every day',
+      'week': 'every week',
+      'twoWeeks': 'every 2 weeks',
+      'fourWeeks': 'every 4 weeks',
+      'other': 'every $days days',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get shoppingListScheduleDayLess => 'One day less';
+
+  @override
+  String get shoppingListScheduleDayMore => 'One day more';
+
+  @override
+  String get shoppingListScheduleNumberOfDays => 'Number of days';
+
+  @override
+  String shoppingListNextDue(String date) {
+    return 'Next due: $date';
+  }
 
   @override
   String get receiptReviewTitle => 'Review receipt';

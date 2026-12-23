@@ -61,7 +61,7 @@ final class InventoryShoppingSuggestionsProvider
 }
 
 String _$inventoryShoppingSuggestionsHash() =>
-    r'19d78c45b00a257d7d4651c44252e4ebc65542c2';
+    r'78717f85d26e975377428e172cdd889c68b7d57f';
 
 /// The current image of each Vorrat item by its id, for the tiles of the
 /// shopping list. Used-up items count. The last images stay while the stock
@@ -123,18 +123,18 @@ String _$inventoryShoppingImagesHash() =>
     r'2dd737d41876350c2bde73cde3856a0049f045e1';
 
 /// The stock suggestions with what the plans need in front
-/// ([shoppingSuggestionsWithPlan]). A failure of the plans fails the whole
-/// list, so one retry loads both again; while the plans load, the stock
-/// suggestions show alone.
+/// ([shoppingSuggestionsWithPlan]). It loads until both have loaded once, so
+/// that nothing missing reads as nothing running out. A failure of the plans
+/// fails the whole list, so one retry loads both again.
 
 @ProviderFor(inventoryShoppingSuggestionsWithPlan)
 final inventoryShoppingSuggestionsWithPlanProvider =
     InventoryShoppingSuggestionsWithPlanProvider._();
 
 /// The stock suggestions with what the plans need in front
-/// ([shoppingSuggestionsWithPlan]). A failure of the plans fails the whole
-/// list, so one retry loads both again; while the plans load, the stock
-/// suggestions show alone.
+/// ([shoppingSuggestionsWithPlan]). It loads until both have loaded once, so
+/// that nothing missing reads as nothing running out. A failure of the plans
+/// fails the whole list, so one retry loads both again.
 
 final class InventoryShoppingSuggestionsWithPlanProvider
     extends
@@ -145,9 +145,9 @@ final class InventoryShoppingSuggestionsWithPlanProvider
         >
     with $Provider<AsyncValue<List<ShoppingSuggestion>>> {
   /// The stock suggestions with what the plans need in front
-  /// ([shoppingSuggestionsWithPlan]). A failure of the plans fails the whole
-  /// list, so one retry loads both again; while the plans load, the stock
-  /// suggestions show alone.
+  /// ([shoppingSuggestionsWithPlan]). It loads until both have loaded once, so
+  /// that nothing missing reads as nothing running out. A failure of the plans
+  /// fails the whole list, so one retry loads both again.
   InventoryShoppingSuggestionsWithPlanProvider._()
     : super(
         from: null,
@@ -185,7 +185,7 @@ final class InventoryShoppingSuggestionsWithPlanProvider
 }
 
 String _$inventoryShoppingSuggestionsWithPlanHash() =>
-    r'670a5b94fe822cd8a01600eb826cd69855d3693e';
+    r'701beb8e5185d98081ea1bd402be27c09a93b596';
 
 /// What to buy for the open plans the Vorrat cannot cover, grouped by day
 /// and meal, without the foods already on the shopping list.

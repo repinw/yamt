@@ -15,6 +15,7 @@ import '../acceptance/acceptance_harness.dart';
 Future<ShoppingAcceptance> _pump(WidgetTester tester) => pumpShoppingPage(
   tester,
   members: 2,
+  phone: const Size(390, 844),
   items: [entry('Milk'), entry('Bread'), entry('Deo', isPrivate: true)],
 );
 
@@ -24,28 +25,6 @@ Future<void> _show(WidgetTester tester, String scope) =>
     tapAndSettle(tester, _scope(scope));
 
 void main() {
-  testWidgets('finishing takes only the cart of the list shown', (
-    tester,
-  ) async {
-    final app = await _pump(tester);
-    await _show(tester, 'both');
-    for (final id in ['Milk', 'Deo']) {
-      await tapAndSettle(tester, tileOf(id));
-    }
-
-    await _show(tester, 'household');
-    await tapAndSettle(tester, find.byKey(ShoppingListPageKeys.finishButton));
-    await tapAndSettle(
-      tester,
-      find.byKey(ShoppingListPageKeys.finishConfirmButton),
-    );
-
-    expect(app.repository.savedItems.map((item) => item.name), [
-      'Bread',
-      'Deo',
-    ]);
-  });
-
   testWidgets('the list shown is kept for the next visit', (tester) async {
     final first = await _pump(tester);
     await _show(tester, 'private');
@@ -54,7 +33,9 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         shoppingListRepositoryProvider.overrideWithValue(first.repository),
-        shoppingShelfChoiceRepositoryProvider.overrideWithValue(first.shelves),
+        shoppingShelfChoiceRepositoryProvider.overrideWithValue(
+          ShoppingShelfChoiceRepository(firestore: null, householdCipher: null),
+        ),
         appPreferencesProvider.overrideWithValue(first.preferences),
         ...householdMembersOverrides(memberCount: 2),
       ],

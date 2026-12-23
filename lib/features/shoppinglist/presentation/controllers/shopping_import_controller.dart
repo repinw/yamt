@@ -1,13 +1,11 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/features/shoppinglist/data/shopping_list_import_repository.dart';
-import 'package:yamt/features/shoppinglist/domain/shopping_catalog.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_import_reading.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_import_review.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
-import 'package:yamt/features/shoppinglist/domain/shopping_shelf.dart';
 import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_list_controller.dart';
 import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_list_scope_controller.dart';
-import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_shelf_choices_controller.dart';
+import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_page_view.dart';
 
 part 'shopping_import_controller.g.dart';
 
@@ -59,14 +57,13 @@ class ShoppingImportController extends _$ShoppingImportController {
     _updateReview((review) => review.renamed(index, name, _listItems()));
   }
 
-  /// Puts the selected products on the list shown. Returns false when the
-  /// list could not be saved. On the household list, the shelf the reader
-  /// guessed for a product the catalog does not know is remembered, unless
-  /// the household chose one already.
+  /// Puts the selected products on the list shown and shows all recipes again,
+  /// so the new entries are in sight. Returns false when the list could not be
+  /// saved.
   Future<bool> addSelected() async {
     final review = state?.value;
     if (review == null) return false;
-    // The page may close while this saves; the shelves are still remembered.
+    // The page may close while this saves.
     final link = ref.keepAlive();
     try {
       final isPrivate = ref
@@ -84,17 +81,8 @@ class ShoppingImportController extends _$ShoppingImportController {
               ),
           ], isPrivate: isPrivate);
       if (revert == null) return false;
-      final guessed = {
-        for (final line in review.selectedLines)
-          if (line.shelf != ShoppingShelf.other &&
-              lookUpShoppingCatalog(line.name) == null)
-            line.name: line.shelf,
-      };
-      // A private product's shelf would show in the household's choices.
-      if (!isPrivate && guessed.isNotEmpty) {
-        await ref
-            .read(shoppingShelfChoicesControllerProvider.notifier)
-            .chooseAll(guessed, keepStored: true);
+      if (ref.mounted) {
+        ref.read(shoppingRecipePickControllerProvider.notifier).pick(null);
       }
       return true;
     } finally {

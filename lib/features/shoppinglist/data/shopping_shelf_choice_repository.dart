@@ -1,12 +1,10 @@
-import 'dart:async';
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:yamt/core/data/sealed_collection.dart';
+import 'package:yamt/core/preferences/app_preferences.dart';
+import 'package:yamt/core/preferences/preference_key.dart';
 import 'package:yamt/core/provider/firebase_firestore_provider.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/household/application/household_key_session.dart';
-import 'package:yamt/features/shoppinglist/domain/shopping_shelf_placement.dart';
 
 part 'shopping_shelf_choice_repository.g.dart';
 
@@ -14,7 +12,10 @@ const _householdsCollection = 'households';
 const _choicesCollection = 'shopping_shelf_choices';
 const _choicesDocument = 'all';
 
-/// The shelf choices of the current household.
+/// The household whose stored shelf choices this device has deleted.
+const _deletedFor = StringPreference('shopping_shelf_choices_deleted_for');
+
+/// The stored shelf choices of the current household.
 @riverpod
 ShoppingShelfChoiceRepository shoppingShelfChoiceRepository(Ref ref) {
   ref.watch(authStateChangesProvider);
@@ -24,72 +25,40 @@ ShoppingShelfChoiceRepository shoppingShelfChoiceRepository(Ref ref) {
   );
 }
 
-/// Stores which shelf the household chose per product, in one document
-/// encrypted with the household key.
-///
-/// Without a signed-in user or a ready household key it holds no choices and
-/// a save throws a [StateError].
+/// What is left of the shelves: the document in which a household stored which
+/// shelf it chose per product, so that [deleteStoredChoices] can remove it.
 class ShoppingShelfChoiceRepository {
   /// Creates an instance.
   new({
     required FirebaseFirestore? firestore,
     required HouseholdCipher? householdCipher,
-  }) : _collection = firestore == null || householdCipher == null
+  }) : _householdId = householdCipher?.householdId,
+       _document = firestore == null || householdCipher == null
            ? null
-           : SealedCollection(
-               firestore
-                   .collection(_householdsCollection)
-                   .doc(householdCipher.householdId)
-                   .collection(_choicesCollection),
-               cipher: householdCipher.cipher,
-             );
+           : firestore
+                 .collection(_householdsCollection)
+                 .doc(householdCipher.householdId)
+                 .collection(_choicesCollection)
+                 .doc(_choicesDocument);
 
-  final SealedCollection? _collection;
+  final String? _householdId;
+  final DocumentReference<Map<String, dynamic>>? _document;
 
-  /// Watches the choices. A missing document holds none; read errors pass
-  /// on.
-  Stream<ShoppingShelfChoices> watchChoices() async* {
-    final collection = _collection;
-    if (collection == null) {
-      yield const {};
-      return;
+  /// Temporary migration, added in 3.12.0: removed in 3.15.0. Deletes the
+  /// shelf choices the household stored, once per household on this device,
+  /// which [preferences] remembers. Throws when nothing was deleted, also a
+  /// [StateError] while signed out or without the household key. Offline it
+  /// only returns once the server has answered, so the caller must not wait
+  /// for it.
+  Future<void> deleteStoredChoices(AppPreferences preferences) async {
+    final document = _document;
+    final householdId = _householdId;
+    if (document == null || householdId == null) {
+      throw StateError('No signed-in household to delete shelf choices of.');
     }
-    await for (final snapshot
-        in collection.reference.doc(_choicesDocument).snapshots()) {
-      final data = await collection.open(snapshot);
-      yield data == null ? const {} : shoppingShelfChoicesFromJson(data);
-    }
-  }
-
-  /// Adds [changes] to the stored choices in a transaction, so a choice
-  /// another member saves at the same time stays. With [keepStored] a
-  /// stored choice wins over the change, so a guess only fills gaps. Throws
-  /// a [StateError]
-  /// while signed out or without the household key, and passes on read and
-  /// write errors.
-  Future<void> addChoices(
-    ShoppingShelfChoices changes, {
-    bool keepStored = false,
-  }) async {
-    final collection = _collection;
-    if (collection == null) {
-      throw StateError('Shelf choices are not available while signed out.');
-    }
-    final document = collection.reference.doc(_choicesDocument);
-    await collection.reference.firestore.runTransaction((transaction) async {
-      final stored = await collection.open(await transaction.get(document));
-      // Merged on the stored map as it is, so shelves of a newer app stay.
-      final storedChoices = stored == null
-          ? const <String, Object?>{}
-          : {...?(stored['choices'] as Map?)?.cast<String, Object?>()};
-      final changed = shoppingShelfChoicesToJson(changes)['choices'] as Map;
-      final next = keepStored
-          ? {...changed, ...storedChoices}
-          : {...storedChoices, ...changed};
-      transaction.set(
-        document,
-        await collection.seal(_choicesDocument, {'choices': next}),
-      );
-    });
+    if (await _deletedFor.read(preferences) == householdId) return;
+    await document.delete();
+    // A device that does not save this deletes nothing again next time.
+    await _deletedFor.write(preferences, householdId);
   }
 }

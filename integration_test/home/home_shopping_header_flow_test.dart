@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_routes.dart';
-import 'package:yamt/core/constants/app_shopping_constants.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
@@ -26,6 +25,7 @@ import 'package:yamt/features/inventory/presentation/widgets/'
     'inventory_home_shell_top_chrome.dart';
 import 'package:yamt/features/recipes/data/cook_run_repository.dart';
 import 'package:yamt/features/shoppinglist/data/shopping_list_repository.dart';
+import 'package:yamt/features/shoppinglist/data/shopping_shelf_choice_repository.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 import 'package:yamt/features/shoppinglist/presentation/shopping_list_page.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/'
@@ -39,6 +39,7 @@ import '../../test/features/shoppinglist/support/fake_shopping_list_repository.d
 import '../../test/helpers/fake_cook_run_repository.dart';
 import '../../test/helpers/fake_prepared_meal_repository.dart';
 import '../../test/helpers/fake_prepared_meal_template_repository.dart';
+import '../../test/helpers/fake_shopping_shelf_choice_repository.dart';
 import '../../test/helpers/fake_signed_in_user.dart';
 import '../../test/helpers/inventory_item_whole_list_writes.dart';
 import '../../test/helpers/memory_app_preferences.dart';
@@ -131,6 +132,9 @@ class _Harness {
         ),
         appPreferencesProvider.overrideWithValue(MemoryAppPreferences()),
         shoppingListRepositoryProvider.overrideWithValue(repository),
+        shoppingShelfChoiceRepositoryProvider.overrideWithValue(
+          FakeShoppingShelfChoiceRepository(),
+        ),
         cookRunRepositoryProvider.overrideWithValue(FakeCookRunRepository()),
         preparedMealTemplateRepositoryProvider.overrideWithValue(
           FakePreparedMealTemplateRepository(),
@@ -215,6 +219,10 @@ void main() {
   testWidgets(
     'the shopping tool follows the open entries of both lists on every tab',
     (tester) async {
+      tester.view
+        ..physicalSize = const Size(390, 844)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       final harness = _Harness([
         _item('milk', 'Milk'),
         _item('soap', 'Soap', isPrivate: true),
@@ -232,14 +240,19 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(ShoppingListPage), findsOneWidget);
 
-      // Tick both entries off.
+      // Tick both entries off in the shop.
       await _waitFor(tester, find.byKey(ShoppingListPageKeys.tile('Milk')));
-      await tester.tap(find.byKey(ShoppingListPageKeys.tile('Milk')));
-      await tester.pump(const Duration(milliseconds: 100));
-      await tester.tap(find.byKey(ShoppingListPageKeys.tile('Soap')));
-      await tester.pump(AppShopping.tickLinger);
-      await _waitFor(tester, find.byKey(ShoppingListPageKeys.cartChip('milk')));
-      await _waitFor(tester, find.byKey(ShoppingListPageKeys.cartChip('soap')));
+      await tester.tap(find.byKey(ShoppingListPageKeys.stateShop));
+      await tester.pumpAndSettle();
+      for (final name in ['Milk', 'Soap']) {
+        final row = find.byKey(ShoppingListPageKeys.row(name));
+        await _waitFor(tester, row);
+        await tester.tap(row);
+        for (var i = 0; i < 50 && row.evaluate().isNotEmpty; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        expect(row, findsNothing);
+      }
 
       // Back on the diary nothing is left to buy: no tool.
       harness.router.pop();

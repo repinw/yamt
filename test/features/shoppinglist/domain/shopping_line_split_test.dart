@@ -64,6 +64,28 @@ void main() {
     ));
   });
 
+  test('an amount written without a space is read the same (2026-12-23)', () {
+    expect(splitShoppingLine('200g Mehl'), (
+      name: 'Mehl',
+      note: '200 g',
+      quantity: 1,
+    ));
+    expect(splitShoppingLine('1,5l Milch'), (
+      name: 'Milch',
+      note: '1,5 l',
+      quantity: 1,
+    ));
+  });
+
+  test('guards: "7up" and "Milch 3,5%" have no amount word', () {
+    expect(splitShoppingLine('7up'), (name: '7up', note: null, quantity: 1));
+    expect(splitShoppingLine('Milch 3,5%'), (
+      name: 'Milch 3,5%',
+      note: null,
+      quantity: 1,
+    ));
+  });
+
   test('a line without an amount, or only an amount, stays whole', () {
     const salt = (name: 'Salz', note: null, quantity: 1);
     expect(splitShoppingLine(' Salz '), salt);

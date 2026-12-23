@@ -2,32 +2,23 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/features/shoppinglist/application/shopping_suggestions.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
-import 'package:yamt/features/shoppinglist/domain/shopping_list_scope.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_plan_need.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_suggestion.dart';
 
-ShoppingListItem _milk({
-  bool isDone = false,
-  bool isArchived = false,
-  bool isPrivate = false,
-}) => ShoppingListItem(
-  id: 'milk',
-  name: 'Milk',
-  normalizedName: 'milk',
-  normalizedBrand: '',
-  quantity: isArchived ? 0 : 1,
-  estimatedUnitPrice: 0,
-  isFavorite: isArchived,
-  isDone: isDone,
-  isArchived: isArchived,
-  isPrivate: isPrivate,
-);
+ShoppingListItem _milk({bool isDone = false, bool isArchived = false}) =>
+    ShoppingListItem(
+      id: 'milk',
+      name: 'Milk',
+      normalizedName: 'milk',
+      normalizedBrand: '',
+      quantity: isArchived ? 0 : 1,
+      estimatedUnitPrice: 0,
+      isFavorite: isArchived,
+      isDone: isDone,
+      isArchived: isArchived,
+    );
 
-const _suggestion = ShoppingSuggestion(
-  name: ' milk ',
-  purchaseCount: 2,
-  isOutOfStock: true,
-);
+const _suggestion = ShoppingSuggestion(name: ' milk ', isOutOfStock: true);
 
 void main() {
   test('a suggestion is listed while its entry is still to buy', () {
@@ -43,41 +34,6 @@ void main() {
       isSuggestionAlreadyListed([_milk(isArchived: true)], _suggestion),
       isFalse,
     );
-  });
-
-  test('visible suggestions leave out listed products and put pushed back '
-      'ones last', () {
-    const oats = ShoppingSuggestion(name: 'Oats');
-    const butter = ShoppingSuggestion(name: 'Butter');
-
-    final visible = visibleShoppingSuggestions(
-      [_suggestion, oats, butter],
-      items: [_milk()],
-      scope: ShoppingListScope.household,
-      pushedBack: const ['oats|'],
-    );
-
-    expect(
-      [for (final suggestion in visible) suggestion.name],
-      ['Butter', 'Oats'],
-    );
-  });
-
-  test('only the list shown hides a suggestion', () {
-    final privateMilk = _milk(isPrivate: true);
-    List<String> names(ShoppingListScope scope) => [
-      for (final suggestion in visibleShoppingSuggestions(
-        [_suggestion],
-        items: [privateMilk],
-        scope: scope,
-        pushedBack: const [],
-      ))
-        suggestion.name,
-    ];
-
-    expect(names(ShoppingListScope.household), [' milk ']);
-    expect(names(ShoppingListScope.private), isEmpty);
-    expect(names(ShoppingListScope.both), isEmpty);
   });
 
   group('shoppingSuggestionsWithPlan', () {
@@ -107,7 +63,7 @@ void main() {
           ),
         ],
         const [
-          ShoppingSuggestion(name: 'Bread', purchaseCount: 3),
+          ShoppingSuggestion(name: 'Bread'),
           ShoppingSuggestion(name: 'Oats', isOutOfStock: true),
         ],
       );

@@ -24,7 +24,6 @@ AsyncValue<List<ShoppingSuggestion>> inventoryShoppingSuggestions(Ref ref) =>
                 (item) => ShoppingSuggestion(
                   name: item.name,
                   brand: item.brand,
-                  purchaseCount: item.purchaseCount,
                   isLowStock: item.isLowStock,
                   isOutOfStock: item.isOutOfStock,
                   stock: shoppingStockLinkOf(item.stockedLast),
@@ -43,9 +42,9 @@ Map<String, String> inventoryShoppingImages(Ref ref) => {
 };
 
 /// The stock suggestions with what the plans need in front
-/// ([shoppingSuggestionsWithPlan]). A failure of the plans fails the whole
-/// list, so one retry loads both again; while the plans load, the stock
-/// suggestions show alone.
+/// ([shoppingSuggestionsWithPlan]). It loads until both have loaded once, so
+/// that nothing missing reads as nothing running out. A failure of the plans
+/// fails the whole list, so one retry loads both again.
 @riverpod
 AsyncValue<List<ShoppingSuggestion>> inventoryShoppingSuggestionsWithPlan(
   Ref ref,
@@ -56,9 +55,10 @@ AsyncValue<List<ShoppingSuggestion>> inventoryShoppingSuggestionsWithPlan(
       when !plans.isLoading) {
     return AsyncError(error, stackTrace);
   }
+  final needs = plans.value;
+  if (needs == null) return const AsyncLoading();
   return stock.whenData(
-    (suggestions) =>
-        shoppingSuggestionsWithPlan(plans.value ?? const [], suggestions),
+    (suggestions) => shoppingSuggestionsWithPlan(needs, suggestions),
   );
 }
 

@@ -68,7 +68,12 @@ class CookRunShoppingService {
       if (_iconOf(run.recipeId, line.text) case final icon?) icons[text] = icon;
     }
     if (lines.isNotEmpty) {
-      await _shopping.addMissingLines(lines, source: runId, icons: icons);
+      await _shopping.addMissingLines(
+        lines,
+        source: runId,
+        recipe: run.name,
+        icons: icons,
+      );
     }
     await _runs.mutate(runId, (run) => run.toStep(CookRunStep.paused));
   }

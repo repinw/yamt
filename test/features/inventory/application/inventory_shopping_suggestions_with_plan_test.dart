@@ -7,7 +7,7 @@ import 'package:yamt/features/inventory/application/inventory_shopping_suggestio
 import 'package:yamt/features/shoppinglist/domain/shopping_plan_need.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_suggestion.dart';
 
-const _milk = ShoppingSuggestion(name: 'Milch', purchaseCount: 3);
+const _milk = ShoppingSuggestion(name: 'Milch');
 
 final ShoppingPlanNeedGroup _eggs = (
   day: DateTime(2026, 11, 16),
@@ -52,15 +52,43 @@ void main() {
     expect(names, ['Eier', 'Milch']);
   });
 
-  test('while the plans load, the stock suggestions show alone', () {
+  test('until the plans have loaded once, nothing shows', () {
     final plans = Completer<List<ShoppingPlanNeedGroup>>();
-    final container = _container(() => plans.future);
+    final container = _container(() => plans.future)
+      ..listen(inventoryShoppingSuggestionsWithPlanProvider, (_, _) {});
 
-    final names = container
-        .read(inventoryShoppingSuggestionsWithPlanProvider)
-        .requireValue
-        .map((suggestion) => suggestion.name);
-    expect(names, ['Milch']);
+    final state = container.read(inventoryShoppingSuggestionsWithPlanProvider);
+
+    expect(state.isLoading, isTrue);
+    expect(state.hasValue, isFalse);
+  });
+
+  test('once the plans have loaded, both show', () async {
+    final container = _container(() async => [_eggs])
+      ..listen(inventoryShoppingSuggestionsWithPlanProvider, (_, _) {});
+    await container.read(inventoryShoppingPlanNeedGroupsProvider.future);
+
+    final state = container.read(inventoryShoppingSuggestionsWithPlanProvider);
+
+    expect(state.isLoading, isFalse);
+    expect(state.requireValue.map((s) => s.name), ['Eier', 'Milch']);
+  });
+
+  test('while the plans reload later, the known ones stay', () async {
+    var round = 0;
+    final second = Completer<List<ShoppingPlanNeedGroup>>();
+    final container = _container(() {
+      round++;
+      return round == 1 ? Future.value([_eggs]) : second.future;
+    })..listen(inventoryShoppingSuggestionsWithPlanProvider, (_, _) {});
+    await container.read(inventoryShoppingPlanNeedGroupsProvider.future);
+
+    container.invalidate(inventoryShoppingPlanNeedGroupsProvider);
+    await Future<void>.delayed(Duration.zero);
+
+    final state = container.read(inventoryShoppingSuggestionsWithPlanProvider);
+    expect(state.hasValue, isTrue, reason: 'the known plans stay');
+    expect(state.requireValue.map((s) => s.name), ['Eier', 'Milch']);
   });
 
   test('a failure of the plans fails the whole list', () async {

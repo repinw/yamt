@@ -54,7 +54,7 @@ final class ShoppingImportControllerProvider
 }
 
 String _$shoppingImportControllerHash() =>
-    r'1b6dff8afc35bbf2a930f598e1aec4c2cd406f7e';
+    r'8806e964e76ebec7379b4d1ba338460dc10daed0';
 
 /// Steps through a list import: null while the user gives the list, then
 /// the read, then the review of what was read.

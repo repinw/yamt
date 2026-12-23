@@ -46,6 +46,7 @@ List<ShoppingPlanNeed> inventoryShoppingPlanNeeds(
             amount: ingredient.amount,
             inMilliliters: ingredient.inMilliliters,
             isPartial: false,
+            recipe: plan.name,
           ),
       ] else if (plan.bundleSourcePreparedMealId == null)
         if (demand.missingShareByPlanId[plan.id] case final share?)
@@ -84,6 +85,7 @@ Iterable<ShoppingPlanNeed> _ingredientNeeds(
         amount: stock.amount,
         inMilliliters: stock.unit == ConsumedUnit.milliliters,
         isPartial: true,
+        recipe: plan.name,
       );
     }
   }

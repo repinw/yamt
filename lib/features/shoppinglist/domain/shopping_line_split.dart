@@ -25,8 +25,25 @@ const _amountWords = {
 
 final _fraction = RegExp(r'^(\d+/\d+|[½¼¾⅓⅔])$');
 
+// A number with its word behind it and no space between, as in "200g".
+final _glued = RegExp(r'^(\d+(?:[.,/]\d+)?|[½¼¾⅓⅔]|\d+-\d+)(\D.*)$');
+
 bool _isAmountWord(String word) =>
     _amountWords.contains(word.toLowerCase().replaceAll('.', ''));
+
+/// Whether [word] is a number written together with a word of an amount:
+/// "200g", "1,5l". "7up" and "3,5%" are none.
+bool isGluedShoppingAmount(String word) {
+  final match = _glued.firstMatch(word);
+  return match != null && _isAmountWord(match.group(2)!);
+}
+
+/// Puts the space into the glued amount at [at] of [words], if one is there.
+void _unglue(List<String> words, int at) {
+  if (at >= words.length || !isGluedShoppingAmount(words[at])) return;
+  final match = _glued.firstMatch(words[at])!;
+  words.replaceRange(at, at + 1, [match.group(1)!, match.group(2)!]);
+}
 
 /// The end of the number that starts at [from]: a fraction after it belongs
 /// to it ("1 1/2", "2 ½").
@@ -41,10 +58,12 @@ int _numberEnd(List<String> words, int from) =>
 /// line without a leading amount stays the name whole; a line that is all
 /// amount too. When a second amount with a word follows the first, the note
 /// keeps both: "200 g 1 Packung Spaghetti" is "Spaghetti" with "200 g, 1
-/// Packung".
+/// Packung". An amount may be written without a space ("200g Mehl"); the
+/// note then reads with one.
 ShoppingLineSplit splitShoppingLine(String line) {
   final whole = (name: line.trim(), note: null, quantity: 1);
   final words = line.trim().split(RegExp(r'\s+'));
+  _unglue(words, 0);
   if (words.isEmpty || !_amount.hasMatch(words.first)) return whole;
   final starts = [0];
   var end = _numberEnd(words, 0);
@@ -52,6 +71,7 @@ ShoppingLineSplit splitShoppingLine(String line) {
     while (end < words.length && _isAmountWord(words[end])) {
       end++;
     }
+    _unglue(words, end);
     if (end >= words.length || !_amount.hasMatch(words[end])) break;
     final numberEnd = _numberEnd(words, end);
     if (numberEnd >= words.length || !_isAmountWord(words[numberEnd])) break;

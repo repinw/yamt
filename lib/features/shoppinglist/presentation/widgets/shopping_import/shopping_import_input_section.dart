@@ -9,6 +9,7 @@ import 'package:yamt/core/device/document_scanner.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_import_reading.dart';
 import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_import_controller.dart';
+import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_field_decoration.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_import/shopping_import_keys.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -181,7 +182,10 @@ class _TextInput extends StatelessWidget {
           maxLines: null,
           keyboardType: TextInputType.multiline,
           textCapitalization: TextCapitalization.sentences,
-          decoration: InputDecoration(hintText: l10n.shoppingImportFieldHint),
+          decoration: shoppingFieldDecoration(
+            context,
+            hintText: l10n.shoppingImportFieldHint,
+          ),
         ),
         ListenableBuilder(
           listenable: text,

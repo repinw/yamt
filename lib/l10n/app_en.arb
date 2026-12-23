@@ -1207,75 +1207,15 @@
       }
     }
   },
-  "shoppingAddFieldHint": "e.g. 2 milk",
-  "shoppingAddQuantityHint": "Quantity found: {quantity}×",
-  "@shoppingAddQuantityHint": {
-    "placeholders": {
-      "quantity": {
-        "type": "int"
-      }
-    }
-  },
-  "shoppingAddQuantity": "{quantity}×",
-  "@shoppingAddQuantity": {
-    "placeholders": {
-      "quantity": {
-        "type": "int"
-      }
-    }
-  },
-  "shoppingAddNewEntry": "Add “{name}”",
-  "@shoppingAddNewEntry": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "shoppingAddAddedTitle": "Just added · tap to take back",
-  "shoppingAddHitSaved": "Saved",
   "shoppingAddLineImportAction": "Import",
   "@shoppingAddLineImportAction": {
     "description": "Action label on the add-line sheet for importing items."
-  },
-  "shoppingAddedLabel": "+ {label}",
-  "@shoppingAddedLabel": {
-    "description": "Confirmation chip after an item is added; label is the item name.",
-    "placeholders": {
-      "label": {
-        "type": "String"
-      }
-    }
   },
   "shoppingSheetAddToListAction": "Add to list",
   "@shoppingSheetAddToListAction": {
     "description": "Primary button of the shopping item sheet that puts the item on the list."
   },
-  "shoppingAddHitOutOfStock": "Used up in your stock",
-  "@shoppingAddHitOutOfStock": {
-    "description": "Hint on a search hit whose product is used up in the stock."
-  },
-  "shoppingAddNewEntryUnknown": "Goes under Other, you pick the shelf later",
-  "shoppingAddMoreFromShelf": "More from {shelf}",
-  "@shoppingAddMoreFromShelf": {
-    "placeholders": {
-      "shelf": {
-        "type": "String"
-      }
-    }
-  },
   "shoppingAddFavoritesTitle": "Favorites",
-  "shoppingShelfProduce": "Fruit & veg",
-  "shoppingShelfBakery": "Bread & bakery",
-  "shoppingShelfMeatFish": "Meat & fish",
-  "shoppingShelfChilled": "Chilled",
-  "shoppingShelfFrozen": "Frozen",
-  "shoppingShelfPantry": "Pantry",
-  "shoppingShelfDrinks": "Drinks",
-  "shoppingShelfSweets": "Sweets & snacks",
-  "shoppingShelfDrugstore": "Drugstore",
-  "shoppingShelfHousehold": "Household",
-  "shoppingShelfOther": "Other",
   "shoppingImportTitle": "Import a list",
   "@shoppingImportTitle": {
     "description": "App bar title of the page that imports a shopping list."
@@ -1292,7 +1232,7 @@
   "@shoppingImportTextTitle": {
     "description": "Heading above the text field in the paste mode of the import page."
   },
-  "shoppingImportTextHint": "From a chat, a note or a recipe, just as it is. We pick out the products, amounts and shelves.",
+  "shoppingImportTextHint": "From a chat, a note or a recipe, just as it is. We pick out the products and amounts.",
   "@shoppingImportTextHint": {
     "description": "Explains under the paste heading what kind of text can be pasted."
   },
@@ -1379,9 +1319,14 @@
       }
     }
   },
-  "shoppingImportNotInCatalog": "Not in the catalog · goes under Other",
-  "@shoppingImportNotInCatalog": {
-    "description": "Note on a review row: the product is not in the catalog and will be filed under the Other shelf."
+  "shoppingImportRowNote": "Note: {note}",
+  "@shoppingImportRowNote": {
+    "description": "Detail line of a review row with only the note the user wrote, no shelf.",
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
   },
   "shoppingImportRowWithNote": "{place} · Note: {note}",
   "@shoppingImportRowWithNote": {
@@ -1435,33 +1380,6 @@
   "@shoppingImportRenameTitle": {
     "description": "Title of the dialog that changes the name of a product in the review step."
   },
-  "shoppingShelfRow": "Shelf",
-  "shoppingShelfUnassigned": "No shelf yet · tap to assign",
-  "shoppingShelfPickerTitle": "Where is {name}?",
-  "@shoppingShelfPickerTitle": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "shoppingShelfPickerHint": "From now on this applies to every \"{name}\" entry in your household.",
-  "@shoppingShelfPickerHint": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "shoppingShelfRemember": "Remember for {name}",
-  "@shoppingShelfRemember": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "shoppingShelfSaveFailed": "Could not save the shelf. Please try again.",
   "itemIconChangeTitle": "Change icon",
   "@itemIconChangeTitle": {
     "description": "Title of the sheet to choose an item's icon, also the screen reader name of the item's tappable picture that opens it."
@@ -1477,17 +1395,6 @@
   "itemIconChangeFailed": "Could not save the icon. Check your connection and try again.",
   "@itemIconChangeFailed": {
     "description": "Message shown in the icon sheet when saving the chosen icon fails, also when offline. Points to the connection like calorieGoalLoadFailed."
-  },
-  "shoppingListOrderByShelf": "By shelf",
-  "shoppingListOrderByName": "A–Z",
-  "shoppingAddTakeBackFailed": "Could not take it back. Please try again.",
-  "shoppingAddTakeBackAction": "Take back \"{name}\"",
-  "@shoppingAddTakeBackAction": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
   },
   "shoppingListScopeHousehold": "Household",
   "shoppingListScopePrivate": "Private",
@@ -1507,37 +1414,60 @@
   "shoppingListScopeHouseholdHint": "Shared with everyone in your household.",
   "shoppingListScopePrivateHint": "Only you see this list.",
   "shoppingListScopeBothHint": "Both lists together, for one trip through the shop.",
-  "shoppingListAddHousehold": "Add to household",
-  "shoppingListAddPrivate": "Add privately",
   "shoppingListAddAction": "Add item",
   "shoppingListEmptyState": "Nothing on the list yet.",
-  "shoppingListAllInCart": "Everything is in the cart.",
-  "@shoppingListAllInCart": {
-    "description": "Shown on the list tab when every item is in the cart."
-  },
   "shoppingListAddFailedError": "Could not add item. Please try again.",
   "shoppingListLoadFailed": "Could not load shopping list items.",
   "shoppingListRetryAction": "Retry",
-  "shoppingListQuantityLabel": "Qty",
   "shoppingListIncreaseQuantityAction": "Increase quantity",
   "shoppingListDecreaseQuantityAction": "Decrease quantity",
-  "shoppingListProgress": "{done} of {total} in the cart",
-  "@shoppingListProgress": {
+  "shoppingListOpenCount": "{count} open",
+  "@shoppingListOpenCount": {
+    "description": "Open entries of the picked view, shown under the title of the shopping list.",
     "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
+      "count": {
         "type": "int"
       }
     }
   },
-  "shoppingListTileHint": "Tap to tick off · hold for quantity and more",
-  "shoppingListCartTitle": "In the cart · tap to put back",
-  "shoppingListCartEntry": "{quantity}× {name}",
-  "@shoppingListCartEntry": {
+  "shoppingListAtHome": "At home",
+  "@shoppingListAtHome": {
+    "description": "Switch state of the shopping list: the open entries as tiles to fill the list at home."
+  },
+  "shoppingListInShop": "In the shop",
+  "@shoppingListInShop": {
+    "description": "Switch state of the shopping list: the open entries as rows to tick off in the shop."
+  },
+  "shoppingListAllRecipes": "All",
+  "@shoppingListAllRecipes": {
+    "description": "Recipe filter chip of the shopping list that shows every entry."
+  },
+  "shoppingListQuantity": "{count}×",
+  "@shoppingListQuantity": {
+    "description": "Quantity of a shopping list tile or row, e.g. 6×.",
     "placeholders": {
-      "quantity": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shoppingListQuantityOfNote": "{count} × {note}",
+  "@shoppingListQuantityOfNote": {
+    "description": "Quantity and note of a shopping list tile, e.g. 2 × 400 g.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "shoppingListQuantityOfName": "{count}× {name}",
+  "@shoppingListQuantityOfName": {
+    "description": "A name with its quantity in front, e.g. 2× Milch.",
+    "placeholders": {
+      "count": {
         "type": "int"
       },
       "name": {
@@ -1545,48 +1475,146 @@
       }
     }
   },
-  "shoppingListTickOffHint": "tick off",
-  "shoppingListPutBackHint": "put back on the list",
-  "shoppingListDetailsHint": "open quantity and more",
-  "shoppingListFinishAction": "Done",
-  "shoppingFinishTitle": "Finish shopping",
-  "shoppingFinishDoneCount": "{count, plural, =1{1 item done} other{{count} items done}}",
-  "@shoppingFinishDoneCount": {
+  "shoppingTileEditHint": "Change quantity and note",
+  "@shoppingTileEditHint": {
+    "description": "Screen reader hint of a shopping list tile on Zuhause: a tap opens its details."
+  },
+  "shoppingTileRemoveHint": "take off the list",
+  "@shoppingTileRemoveHint": {
+    "description": "Screen reader hint of a tile in the shopping list tray: a tap takes an entry off the list."
+  },
+  "shoppingTrayInputHint": "What is missing? e.g. mince 500 g",
+  "@shoppingTrayInputHint": {
+    "description": "Hint of the input at the foot of the shopping list on Zuhause."
+  },
+  "shoppingTrayRecent": "Recently used",
+  "@shoppingTrayRecent": {
+    "description": "Tray word of the shopping list: entries that were ticked off."
+  },
+  "shoppingTrayRunningOut": "Running out",
+  "@shoppingTrayRunningOut": {
+    "description": "Tray word of the shopping list: plan needs and Vorrat items that run out."
+  },
+  "shoppingTrayShowAll": "All {count}",
+  "@shoppingTrayShowAll": {
+    "description": "Tray word that unfolds all tiles of the picked tray word, with the total count.",
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
   },
-  "shoppingFinishHint": "They leave the list. Import the receipt later in your pantry.",
-  "shoppingFinishOpenLeft": "{count, plural, =1{1 item stays open and is at the top next time.} other{{count} items stay open and are at the top next time.}}",
-  "@shoppingFinishOpenLeft": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
+  "shoppingTrayShowLess": "Fewer",
+  "@shoppingTrayShowLess": {
+    "description": "Tray word that folds the tiles of the picked tray word back to 40."
   },
-  "shoppingNameListSeparator": ", ",
-  "@shoppingNameListSeparator": {"description": "Stands between product names in a list."},
-  "shoppingNameListLast": "{names} and {last}",
-  "@shoppingNameListLast": {"description": "Joins the last name to the names before it in a list of product names.", "placeholders": {"names": {"type": "String"}, "last": {"type": "String"}}},
-  "shoppingDetailSeparator": " · ",
-  "@shoppingDetailSeparator": {"description": "Stands between the details under a product: shelf, brand, reason."},
-  "shoppingFinishSavedStay": "{count, plural, =1{{names} stays saved and goes back on the list with one tap.} other{{names} stay saved and go back on the list with one tap.}}",
-  "@shoppingFinishSavedStay": {
+  "shoppingTrayRecentEmpty": "What you tick off lies here afterwards.",
+  "@shoppingTrayRecentEmpty": {
+    "description": "Text shown under Zuletzt verwendet when nothing was ticked off yet."
+  },
+  "shoppingTrayFavoritesEmpty": "No favorites yet. Tap an item at the top and save it as a favorite.",
+  "@shoppingTrayFavoritesEmpty": {
+    "description": "Text shown under Favoriten when no favorite exists."
+  },
+  "shoppingTrayRunningOutEmpty": "Nothing in your inventory is running out right now.",
+  "@shoppingTrayRunningOutEmpty": {
+    "description": "Text shown under Geht aus when no plan need and no Vorrat item runs out."
+  },
+  "shoppingTrayUsedUp": "Empty",
+  "@shoppingTrayUsedUp": {
+    "description": "Label on a tile of the shopping list tray for a Vorrat item that is used up."
+  },
+  "shoppingTrayNew": "new",
+  "@shoppingTrayNew": {
+    "description": "Label on a tile of the shopping list tray for a typed name that no product has."
+  },
+  "shoppingTrayNeededOn": "For {day}",
+  "@shoppingTrayNeededOn": {
+    "description": "Line under a plan need tile: the day of the meal, short weekday.",
     "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "names": {
+      "day": {
         "type": "String"
       }
     }
   },
-  "shoppingFinishCloseAction": "Close",
-  "shoppingListMoveToCartAction": "Into the cart",
-  "shoppingListPutBackAction": "Back onto the list",
+  "shoppingTrayOkAdds": "OK adds to the list: {item}",
+  "@shoppingTrayOkAdds": {
+    "description": "Hint above the tray tiles: what OK puts on the list.",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "shoppingTrayExpand": "Expand tray",
+  "@shoppingTrayExpand": {
+    "description": "Screen reader label of the handle of the shopping list tray."
+  },
+  "shoppingTrayEnlarge": "Make tray larger",
+  "@shoppingTrayEnlarge": {
+    "description": "Screen reader label of the handle of the shopping list tray: makes it larger."
+  },
+  "shoppingTrayShrink": "Make tray smaller",
+  "@shoppingTrayShrink": {
+    "description": "Screen reader label of the handle of the shopping list tray: makes it smaller."
+  },
+  "shoppingShopHint": "Tap what you have packed.",
+  "@shoppingShopHint": {
+    "description": "Foot of the shopping list in the shop: how to use the rows."
+  },
+  "shoppingShopTakeBack": "Take back",
+  "@shoppingShopTakeBack": {
+    "description": "Foot of the shopping list in the shop: takes back the entry ticked off last."
+  },
+  "shoppingShopAdd": "Add more",
+  "@shoppingShopAdd": {
+    "description": "Foot button of the shopping list in the shop: switches to Zuhause to add entries."
+  },
+  "shoppingShopAllBought": "All bought.",
+  "@shoppingShopAllBought": {
+    "description": "Text shown in the shop when the last open entry was ticked off."
+  },
+  "shoppingNoteLabel": "Note, e.g. 500 g",
+  "@shoppingNoteLabel": {
+    "description": "Label of the note field in the details sheet of a shopping list entry."
+  },
+  "shoppingNotePick250g": "250 g",
+  "@shoppingNotePick250g": {
+    "description": "Pick in the note field of the shopping list details: sets the note to 250 g."
+  },
+  "shoppingNotePick500g": "500 g",
+  "@shoppingNotePick500g": {
+    "description": "Pick in the note field of the shopping list details: sets the note to 500 g."
+  },
+  "shoppingNotePick1kg": "1 kg",
+  "@shoppingNotePick1kg": {
+    "description": "Pick in the note field of the shopping list details: sets the note to 1 kg."
+  },
+  "shoppingSheetDone": "Done",
+  "@shoppingSheetDone": {
+    "description": "Button that closes the details sheet of a shopping list entry."
+  },
+  "shoppingRecentDeleteAction": "Delete",
+  "@shoppingRecentDeleteAction": {
+    "description": "Action in the sheet of a ticked entry under Zuletzt verwendet: deletes it for good."
+  },
+  "shoppingRecentDeleteTitle": "Delete {name}?",
+  "@shoppingRecentDeleteTitle": {
+    "description": "Title of the confirm dialog before a ticked entry under Zuletzt verwendet is deleted.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shoppingRecentDeleteMessage": "We delete the item from “Recently used”.",
+  "@shoppingRecentDeleteMessage": {
+    "description": "Body of the confirm dialog before a ticked entry under Zuletzt verwendet is deleted."
+  },
+  "shoppingListTickOffHint": "tick off",
+  "shoppingListPutBackHint": "put back on the list",
+  "shoppingDetailSeparator": " · ",
+  "@shoppingDetailSeparator": {"description": "Stands between the details under a product: shelf, brand, reason."},
   "shoppingListRemoveQuestion": "Take {name} off the list?",
   "@shoppingListRemoveQuestion": {
     "description": "Title of the question before an item is taken off the shopping list. name is the item name.",
@@ -1606,49 +1634,6 @@
     "description": "Shown on the shopping list when the private list cannot be read; the household list still shows."
   },
   "shoppingListSaveFailed": "Could not save the shopping list.",
-  "shoppingTabList": "List · {count}",
-  "@shoppingTabList": {
-    "description": "Tab label of the shopping list page; count is the number of items on the list.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "shoppingTabSuggestions": "Suggestions · {count}",
-  "@shoppingTabSuggestions": {
-    "description": "Tab label of the shopping list page; count is the number of suggestions.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "shoppingTabFavorites": "Favorites · {count}",
-  "@shoppingTabFavorites": {
-    "description": "Tab label of the shopping list page; count is the number of favorites.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "shoppingSuggestionsAllListed": "No more suggestions. Everything is on the list.",
-  "@shoppingSuggestionsAllListed": {
-    "description": "Empty state of the suggestions tab when all suggestions are already on the list."
-  },
-  "shoppingFavoritesAllListed": "All favorites are on the list.",
-  "@shoppingFavoritesAllListed": {
-    "description": "Empty state of the favorites tab when all favorites are already on the list."
-  },
-  "shoppingSuggestionsPlanHeading": "For your plan",
-  "@shoppingSuggestionsPlanHeading": {
-    "description": "Section heading above suggestions that come from the meal plan."
-  },
-  "shoppingSuggestionsMoreHeading": "More",
-  "@shoppingSuggestionsMoreHeading": {
-    "description": "Section heading above the remaining suggestions."
-  },
   "caloriesOcrFailed": "Nutrition label scan failed. Please try again.",
   "caloriesOcrAppCheckThrottled": "Nutrition scan is temporarily blocked. Please try again later.",
   "caloriesOcrRetakePhoto": "Not every mandatory value of the nutrition table was clearly readable. Please take a sharp photo of the whole table without glare.",
@@ -3600,50 +3585,21 @@
       }
     }
   },
-  "shoppingListSuggestionsTitle": "Suggestions",
-  "shoppingListSuggestionAddHint": "put on the list",
-  "shoppingListSuggestionPushBackAction": "Move {name} to the back",
-  "@shoppingListSuggestionPushBackAction": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "shoppingListSuggestionBrandReason": "{brand} · {reason}",
-  "@shoppingListSuggestionBrandReason": {
-    "placeholders": {
-      "brand": {
-        "type": "String"
-      },
-      "reason": {
-        "type": "String"
-      }
-    }
-  },
-  "shoppingListSuggestionsRetry": "Reload suggestions",
-  "shoppingListConsumptionDays": "Consumed on {count} days",
-  "@shoppingListConsumptionDays": {
+  "shoppingListLowStock": "Low stock",
+  "shoppingListSchedule": "Recurring item",
+  "shoppingListStopSchedule": "Stop repeating",
+  "shoppingListSaveSettings": "Save",
+  "shoppingListRemoveFavorite": "Remove favorite",
+  "shoppingListAddFavorite": "Save as favorite",
+  "shoppingListSchedulePieces": "{count, plural, =1{1 piece} other{{count} pieces}}",
+  "@shoppingListSchedulePieces": {
+    "description": "Amount of a standing order in the row \"Buy regularly\" of the details sheet.",
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
   },
-  "shoppingListLowStock": "Low stock",
-  "shoppingListPurchaseCount": "Purchased {count} times",
-  "shoppingListSchedule": "Recurring item",
-  "shoppingListScheduleExplanation": "Due items are added when you open this list. Items already on the list are not duplicated.",
-  "shoppingListScheduleDays": "Interval in days",
-  "shoppingListFirstDue": "First due",
-  "shoppingListStopSchedule": "Stop repeating",
-  "shoppingListSaveSettings": "Save",
-  "shoppingListNumberRange": "Enter a number from 1 to {max}.",
-  "shoppingListProductSettings": "Item settings",
-  "shoppingListRemoveFavorite": "Remove favorite",
-  "shoppingListAddFavorite": "Save as favorite",
-  "shoppingListSavedProducts": "Favorites & recurring items",
-  "shoppingListRepeatSummary": "{quantity} items every {days} days",
   "shoppingListScheduleSummary": "{schedule} · {next}",
   "@shoppingListScheduleSummary": {
     "placeholders": {
@@ -3655,32 +3611,81 @@
       }
     }
   },
-  "shoppingListNextDue": "Next due: {date}",
-  "shoppingListFavorite": "Favorite",
-  "@shoppingListPurchaseCount": {
+  "shoppingListScheduleComesBack": "{name} will come back onto the list by itself.",
+  "@shoppingListScheduleComesBack": {
+    "description": "Sentence under the title of the 'Regelmäßig kaufen' window of a list entry.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shoppingListScheduleHowOften": "How often?",
+  "@shoppingListScheduleHowOften": {
+    "description": "Question above the interval picks of the 'Regelmäßig kaufen' window."
+  },
+  "shoppingListScheduleEveryWeek": "Every week",
+  "@shoppingListScheduleEveryWeek": {
+    "description": "Interval pick for 7 days in the 'Regelmäßig kaufen' window."
+  },
+  "shoppingListScheduleEveryTwoWeeks": "Every 2 weeks",
+  "@shoppingListScheduleEveryTwoWeeks": {
+    "description": "Interval pick for 14 days in the 'Regelmäßig kaufen' window."
+  },
+  "shoppingListScheduleEveryFourWeeks": "Every 4 weeks",
+  "@shoppingListScheduleEveryFourWeeks": {
+    "description": "Interval pick for 28 days in the 'Regelmäßig kaufen' window."
+  },
+  "shoppingListScheduleOther": "Other",
+  "@shoppingListScheduleOther": {
+    "description": "Interval pick for any other number of days in the 'Regelmäßig kaufen' window; it shows the day stepper."
+  },
+  "shoppingListScheduleEvery": "Every",
+  "@shoppingListScheduleEvery": {
+    "description": "Word before the day stepper in the row 'Every − 10 + days' of the 'Regelmäßig kaufen' window."
+  },
+  "shoppingListScheduleDaysUnit": "{count, plural, =1{day} other{days}}",
+  "@shoppingListScheduleDaysUnit": {
+    "description": "Unit after the day stepper in the row 'Every − 10 + days' of the 'Regelmäßig kaufen' window.",
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
   },
-  "@shoppingListNumberRange": {
-    "placeholders": {
-      "max": {
-        "type": "int"
-      }
-    }
+  "shoppingListScheduleHowMany": "How many?",
+  "@shoppingListScheduleHowMany": {
+    "description": "Question above the amount stepper of the 'Regelmäßig kaufen' window."
   },
-  "@shoppingListRepeatSummary": {
+  "shoppingListScheduleFirstTime": "First time",
+  "@shoppingListScheduleFirstTime": {
+    "description": "Label of the date row of the 'Regelmäßig kaufen' window for the first due date."
+  },
+  "shoppingListScheduleInterval": "{preset, select, day{every day} week{every week} twoWeeks{every 2 weeks} fourWeeks{every 4 weeks} other{every {days} days}}",
+  "@shoppingListScheduleInterval": {
+    "description": "Interval of a list entry's standing order in the details sheet row 'Regelmäßig kaufen'; preset day, week, twoWeeks or fourWeeks for 1, 7, 14 or 28 days, otherwise other with days; short enough for one line.",
     "placeholders": {
-      "quantity": {
-        "type": "int"
+      "preset": {
+        "type": "String"
       },
       "days": {
         "type": "int"
       }
     }
   },
+  "shoppingListScheduleDayLess": "One day less",
+  "@shoppingListScheduleDayLess": {
+    "description": "Screen reader label of the minus button of the day stepper in the 'Regelmäßig kaufen' window."
+  },
+  "shoppingListScheduleDayMore": "One day more",
+  "@shoppingListScheduleDayMore": {
+    "description": "Screen reader label of the plus button of the day stepper in the 'Regelmäßig kaufen' window."
+  },
+  "shoppingListScheduleNumberOfDays": "Number of days",
+  "@shoppingListScheduleNumberOfDays": {
+    "description": "Screen reader label of the day number field of the 'Regelmäßig kaufen' window, which can be typed."
+  },
+  "shoppingListNextDue": "Next due: {date}",
   "@shoppingListNextDue": {
     "placeholders": {
       "date": {
@@ -3688,7 +3693,6 @@
       }
     }
   },
-  "shoppingListOutOfStock": "Out of stock",
   "receiptReviewTitle": "Review receipt",
   "receiptReviewAddItem": "Add item",
   "receiptReviewSaveAction": "Add to inventory",

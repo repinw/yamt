@@ -35,6 +35,12 @@ class _ReplacingRepository implements ShoppingListRepository {
       Stream.fromFuture(Future.value(List<ShoppingListItem>.of(stored)));
 
   @override
+  Future<void> updateStockImages(
+    Map<String, ShoppingStockLink> links, {
+    required Set<String> privateIds,
+  }) async {}
+
+  @override
   Future<void> updateIcons(
     Map<String, ItemIconToStore> icons, {
     required Set<String> privateIds,

@@ -34,13 +34,13 @@ void main() {
   test('favorite survives clearing and can be re-added after reload', () async {
     await controller.toggleFavorite(current().id);
     await controller.setDone(current().id, done: true);
-    await controller.finishTrip();
+    await controller.removeItem(current().id);
     expect(current().isArchived, isTrue);
     await controller.refresh();
     controller = container.read(shoppingListControllerProvider.notifier);
     expect(current().isFavorite, isTrue);
-    await controller.addSavedItem(current().id);
-    await controller.addSavedItem(current().id);
+    await controller.addSavedItem(current());
+    await controller.addSavedItem(current());
     expect(current().quantity, 1);
     expect(current().isArchived, isFalse);
   });

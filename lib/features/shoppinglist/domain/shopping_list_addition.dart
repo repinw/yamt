@@ -21,6 +21,7 @@ class ShoppingListAddition {
     ShoppingPlannedMeal? plannedFor,
     ShoppingStockLink? stock,
     String? source,
+    String? recipe,
     ItemIcon? icon,
     bool isPrivate = false,
   }) {
@@ -28,6 +29,7 @@ class ShoppingListAddition {
     if (trimmedName.isEmpty) return null;
     final trimmedBrand = brand?.trim();
     final trimmedNote = note?.trim();
+    final trimmedRecipe = recipe?.trim();
     return ShoppingListAddInput(
       name: trimmedName,
       brand: trimmedBrand?.isEmpty ?? true ? null : trimmedBrand,
@@ -35,6 +37,7 @@ class ShoppingListAddition {
       plannedFor: plannedFor,
       stock: stock,
       source: source,
+      recipe: trimmedRecipe?.isEmpty ?? true ? null : trimmedRecipe,
       icon: icon,
       quantity: quantity < 1 ? 1 : quantity,
       estimatedUnitPrice: estimatedUnitPrice.isFinite && estimatedUnitPrice > 0
@@ -67,16 +70,22 @@ class ShoppingListAddition {
   /// its own name, brand and price and gets the quantity on top. The price
   /// of the addition counts only when the brands are equal. With none still
   /// to buy, a ticked-off or archived entry of the same name and brand comes
-  /// back with the new quantity alone, and any other addition is a new entry.
+  /// back with the new quantity alone; an addition without a brand takes back
+  /// one of any brand, which it keeps. Any other addition is a new entry.
   /// A planned meal of the addition replaces the old one. An entry without an
   /// image takes the Vorrat item of the addition and its image. A note of
   /// the addition joins the note of an entry still to buy with a comma,
   /// unless that note names it already; an entry that comes back takes the
   /// new note alone.
+  ///
+  /// A new entry and one that comes back are added at [now], so they stand
+  /// last; they have the recipe of the addition alone. A raised entry keeps
+  /// its place and its recipes and gains the new one.
   List<ShoppingListItem> mergeAddedItem({
     required List<ShoppingListItem> previousItems,
     required ShoppingListAddInput input,
     required String generatedId,
+    DateTime? now,
   }) {
     final product = shoppingProductOf(
       input.normalizedName,
@@ -96,32 +105,41 @@ class ShoppingListAddition {
       for (final i in sameName)
         if (previousItems[i].isOpen) i,
     ];
+    // Without a brand the name alone says which entry comes back.
+    int anyBrand() =>
+        product.brand.isEmpty && sameName.isNotEmpty ? sameName.first : -1;
     final index = open.isEmpty
-        ? sameName.firstWhere(sameBrand, orElse: () => -1)
+        ? sameName.firstWhere(sameBrand, orElse: anyBrand)
         : open.firstWhere(sameBrand, orElse: () => open.first);
-    if (index < 0) return [...previousItems, input.toItem(generatedId)];
+    if (index < 0) {
+      return [...previousItems, input.toItem(generatedId, addedAt: now)];
+    }
     final next = List<ShoppingListItem>.from(previousItems);
-    next[index] = _merge(next[index], input);
+    next[index] = _merge(next[index], input, now);
     return next;
   }
 
   /// [mergeAddedItem] for each of [inputs] in turn; each new entry gets a
-  /// new id.
+  /// new id. Each is added a moment after the one before it, from [now] on,
+  /// so they stand in this order.
   List<ShoppingListItem> mergeAddedItems(
     List<ShoppingListItem> previousItems,
-    List<ShoppingListAddInput> inputs,
-  ) => inputs.fold(
+    List<ShoppingListAddInput> inputs, {
+    required DateTime now,
+  }) => inputs.indexed.fold(
     previousItems,
     (items, input) => mergeAddedItem(
       previousItems: items,
-      input: input,
+      input: input.$2,
       generatedId: _uuid.v4(),
+      now: now.add(Duration(milliseconds: input.$1)),
     ),
   );
 
   ShoppingListItem _merge(
     ShoppingListItem current,
     ShoppingListAddInput input,
+    DateTime? now,
   ) => current.copyWith(
     quantity: (current.isOpen ? current.quantity : 0) + input.quantity,
     isArchived: false,
@@ -134,6 +152,8 @@ class ShoppingListAddition {
     stock: current.stock?.imageUrl == null ? input.stock : null,
     icon: current.icon?.name == null ? input.icon : null,
     sources: [if (current.isOpen) ...current.sources, ?input.source],
+    recipes: {if (current.isOpen) ...current.recipes, ?input.recipe}.toList(),
+    addedAt: current.isOpen ? null : now,
     // A raised entry of another brand keeps its own price.
     estimatedUnitPrice:
         input.estimatedUnitPrice > 0 &&
@@ -170,6 +190,7 @@ class ShoppingListAddInput {
     this.plannedFor,
     this.stock,
     this.source,
+    this.recipe,
     this.icon,
     this.isPrivate = false,
   });
@@ -195,6 +216,9 @@ class ShoppingListAddInput {
   /// The cook run or meal whose recipe line this is, if it is one.
   final String? source;
 
+  /// The name of the recipe the product is for, if it is for one.
+  final String? recipe;
+
   /// The drawn icon the entry takes along, if it brings one.
   final ItemIcon? icon;
 
@@ -210,8 +234,8 @@ class ShoppingListAddInput {
   /// Case-insensitive brand.
   String get normalizedBrand => brand?.toLowerCase() ?? '';
 
-  /// Creates a new ordinary shopping entry.
-  ShoppingListItem toItem(String id) => ShoppingListItem(
+  /// Creates a new ordinary shopping entry, added at [addedAt].
+  ShoppingListItem toItem(String id, {DateTime? addedAt}) => ShoppingListItem(
     id: id,
     name: name,
     brand: brand,
@@ -220,6 +244,8 @@ class ShoppingListAddInput {
     stock: stock,
     icon: icon,
     sources: [?source],
+    recipes: [?recipe],
+    addedAt: addedAt,
     normalizedName: normalizedName,
     normalizedBrand: normalizedBrand,
     quantity: quantity,

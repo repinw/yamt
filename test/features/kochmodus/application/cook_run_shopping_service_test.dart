@@ -19,6 +19,13 @@ import '../../shoppinglist/support/fake_shopping_list_repository.dart';
 import '../kochmodus_fixtures.dart';
 import 'cook_services_harness.dart';
 
+ShoppingListNamesService _names(FakeShoppingListRepository list) =>
+    ShoppingListNamesService(
+      list,
+      ShoppingListWriter(list, iconOfItem: (_) => null),
+      now: () => cookRunStart,
+    );
+
 void main() {
   late CookHarness harness;
   late FakeShoppingListRepository list;
@@ -32,10 +39,7 @@ void main() {
     addTearDown(container.dispose);
     service = CookRunShoppingService(
       runs: harness.runs,
-      shopping: ShoppingListNamesService(
-        list,
-        ShoppingListWriter(list, iconOfItem: (_) => null),
-      ),
+      shopping: _names(list),
       parser: const TemplateIngredientParser(),
       icons: container.read(itemIconsProvider.notifier),
     );
@@ -321,10 +325,7 @@ void main() {
       report(icons);
       final withIcons = CookRunShoppingService(
         runs: harness.runs,
-        shopping: ShoppingListNamesService(
-          list,
-          ShoppingListWriter(list, iconOfItem: (_) => null),
-        ),
+        shopping: _names(list),
         parser: const TemplateIngredientParser(),
         icons: icons,
       );

@@ -7,12 +7,9 @@ import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/widgets/app_input_sheet.dart';
 import 'package:yamt/features/shoppinglist/data/shopping_list_import_repository.dart';
 import 'package:yamt/features/shoppinglist/data/shopping_list_repository.dart';
-import 'package:yamt/features/shoppinglist/domain/shopping_catalog.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
-import 'package:yamt/features/shoppinglist/domain/shopping_shelf.dart';
 import 'package:yamt/features/shoppinglist/presentation/shopping_import_flow.dart';
 import 'package:yamt/features/shoppinglist/presentation/shopping_import_page.dart';
-import 'package:yamt/features/shoppinglist/presentation/widgets/shelf/shopping_shelf_labels.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_import/shopping_import_keys.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 import 'package:yamt/l10n/app_localizations_en.dart';
@@ -120,19 +117,12 @@ void main() {
     await tester.tap(find.byKey(ShoppingImportKeys.rowCheckbox(0)));
     await tester.pump();
 
-    final mince =
-        lookUpShoppingCatalog('Hackfleisch')?.shelf ?? ShoppingShelf.meatFish;
-    expect(
-      _text(tester, ShoppingImportKeys.rowDetail(1)),
-      '${shoppingShelfLabel(l10n, mince)} · Note: 500 g',
-    );
+    expect(_text(tester, ShoppingImportKeys.rowDetail(1)), 'Note: 500 g');
     expect(_text(tester, ShoppingImportKeys.rowQuantity(1)), '1×');
     expect(_checked(tester, 1), isTrue);
 
-    expect(
-      _text(tester, ShoppingImportKeys.rowDetail(2)),
-      'Not in the catalog · goes under Other',
-    );
+    // No shelf, no "goes under Other": a plain product has no detail line.
+    expect(find.byKey(ShoppingImportKeys.rowDetail(2)), findsNothing);
     expect(_text(tester, ShoppingImportKeys.rowQuantity(2)), '2×');
 
     await tester.scrollUntilVisible(

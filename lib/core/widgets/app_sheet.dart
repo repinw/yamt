@@ -64,8 +64,9 @@ class AppSheet extends StatelessWidget {
   /// A muted line below the title.
   final String? subtitle;
 
-  /// A picture before the title. A fixed gap below it keeps the scrolled
-  /// content clear of it.
+  /// A picture before the title. Extra room then stands between the handle and
+  /// the title, and a fixed gap below the picture keeps the scrolled content
+  /// clear of it.
   final Widget? leading;
 
   /// The content below the header; it scrolls when the sheet is too tall.
@@ -108,6 +109,7 @@ class AppSheet extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const _Handle(),
+              if (leading != null) const SizedBox(height: AppSpacing.md),
               _Header(title: title, subtitle: subtitle, leading: leading),
               if (compact)
                 Padding(padding: _contentPadding, child: child)

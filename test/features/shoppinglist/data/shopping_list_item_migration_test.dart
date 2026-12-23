@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/shoppinglist/data/shopping_list_item_migration.dart';
+import 'package:yamt/features/shoppinglist/domain/shopping_list_order.dart';
 
 Map<String, dynamic> _stored({
   required int quantity,
@@ -48,5 +49,48 @@ void main() {
     final stored = {..._stored(quantity: 0), 'is_done': false};
 
     expect(migrateStoredShoppingListItem(stored), same(stored));
+  });
+
+  _migrationOfTimes();
+}
+
+void _migrationOfTimes() {
+  Map<String, dynamic> stored({required bool isDone, String? addedAt}) => {
+    'id': 'a',
+    'name': 'Milk',
+    'quantity': 1,
+    'is_done': isDone,
+    'added_at': ?addedAt,
+  };
+
+  final before = shoppingTimeBeforeUpdate.toIso8601String();
+
+  group('the times of adding and ticking', () {
+    test('an open entry is added before everything since, not ticked', () {
+      final migrated = migrateStoredShoppingListTimes(stored(isDone: false));
+
+      expect((migrated['added_at'], migrated['done_at']), (before, null));
+    });
+
+    test('a ticked entry is also ticked before everything since', () {
+      final migrated = migrateStoredShoppingListTimes(stored(isDone: true));
+
+      expect((migrated['added_at'], migrated['done_at']), (before, before));
+    });
+
+    test('a document that has added_at is returned as it is', () {
+      final document = stored(isDone: true, addedAt: '2026-12-20T09:00:00Z');
+
+      expect(migrateStoredShoppingListTimes(document), same(document));
+    });
+
+    test('keeps every other field', () {
+      final migrated = migrateStoredShoppingListTimes(stored(isDone: false));
+
+      expect(
+        (migrated['id'], migrated['name'], migrated['quantity']),
+        ('a', 'Milk', 1),
+      );
+    });
   });
 }

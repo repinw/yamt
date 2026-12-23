@@ -104,6 +104,8 @@ void main() {
   );
 
   group('reAddSavedShoppingItem', () {
+    final now = DateTime(2026, 12, 22, 10);
+
     ShoppingListItem saved({
       bool archived = false,
       bool done = false,
@@ -124,18 +126,21 @@ void main() {
 
     test('an open item stays unchanged', () {
       final open = saved();
-      expect(reAddSavedShoppingItem(open, quantity: 9), same(open));
+      expect(reAddSavedShoppingItem(open, now: now, quantity: 9), same(open));
     });
 
     test('an archived item with a repeat returns with the repeat quantity', () {
-      final back = reAddSavedShoppingItem(saved(archived: true, days: 7));
+      final back = reAddSavedShoppingItem(
+        saved(archived: true, days: 7),
+        now: now,
+      );
       expect(back.quantity, 2);
       expect(back.isArchived, isFalse);
       expect(back.isDone, isFalse);
     });
 
     test('an archived item without a repeat returns with quantity 1', () {
-      final back = reAddSavedShoppingItem(saved(archived: true));
+      final back = reAddSavedShoppingItem(saved(archived: true), now: now);
       expect(back.quantity, 1);
       expect(back.isArchived, isFalse);
     });
@@ -143,14 +148,17 @@ void main() {
     test('an explicit quantity wins', () {
       final back = reAddSavedShoppingItem(
         saved(archived: true, days: 7),
+        now: now,
         quantity: 5,
       );
       expect(back.quantity, 5);
     });
 
-    test('a bought item that is not archived keeps its quantity', () {
-      final back = reAddSavedShoppingItem(saved(done: true));
-      expect(back.quantity, 3);
+    test('a bought item that is not archived comes back with quantity 1 (K117, '
+        'K124)', () {
+      final back = reAddSavedShoppingItem(saved(done: true), now: now);
+      expect(back.quantity, 1);
+      expect(back.addedAt, now);
       expect(back.isDone, isFalse);
       expect(back.isArchived, isFalse);
     });

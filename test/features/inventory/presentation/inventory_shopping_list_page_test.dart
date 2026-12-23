@@ -3,7 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
+import 'package:yamt/core/preferences/app_preferences.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
+import 'package:yamt/core/theme/app_theme.dart';
 import 'package:yamt/features/calories/data/planned_entry_repository.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
@@ -12,8 +14,13 @@ import 'package:yamt/features/inventory/presentation/inventory_shopping_list_pag
 import 'package:yamt/features/shoppinglist/data/shopping_list_repository.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
+import '../../../helpers/app_font_test_utils.dart';
+import '../../../helpers/household_members_overrides.dart';
 import '../../../helpers/inventory_item_whole_list_writes.dart';
+import '../../../helpers/memory_app_preferences.dart';
 import '../../calories/support/fake_planned_entry_repository.dart';
+import '../../shoppinglist/acceptance/acceptance_harness.dart';
+import '../../shoppinglist/acceptance/tray_harness.dart';
 import '../../shoppinglist/support/fake_shopping_list_repository.dart';
 
 final _now = DateTime(2026, 10, 7, 9);
@@ -51,6 +58,10 @@ Future<FakeShoppingListRepository> _pump(
   List<CalorieEntry> plans = const [],
   FakePlannedEntryRepository? planRepository,
 }) async {
+  tester.view
+    ..physicalSize = const Size(390, 844)
+    ..devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
   final repository = FakeShoppingListRepository();
   final container = ProviderContainer(
     retry: (_, _) => null,
@@ -60,7 +71,9 @@ Future<FakeShoppingListRepository> _pump(
       plannedEntryRepositoryProvider.overrideWithValue(
         planRepository ?? FakePlannedEntryRepository(plans: plans),
       ),
+      appPreferencesProvider.overrideWithValue(MemoryAppPreferences()),
       clockProvider.overrideWithValue(() => _now),
+      ...householdMembersOverrides(memberCount: 1),
     ],
   );
   addTearDown(container.dispose);
@@ -68,15 +81,19 @@ Future<FakeShoppingListRepository> _pump(
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
-      child: const MaterialApp(
-        locale: Locale('de'),
+      child: MaterialApp(
+        locale: const Locale('de'),
         localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: InventoryShoppingListPage(),
+        theme: AppTheme.light(),
+        home: const InventoryShoppingListPage(),
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  await settle(tester);
+  addTearDown(() async {
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
   return repository;
 }
 
@@ -97,55 +114,43 @@ CalorieEntry _plan(DateTime day) => CalorieEntry.create(
   updatedAt: day,
 );
 
-Future<void> _openSuggestions(WidgetTester tester, String label) async {
-  await tester.tap(find.text(label));
-  await tester.pumpAndSettle();
-}
+Finder get _retry => keyed('shopping_list_tray_retry');
 
 void main() {
-  testWidgets(
-    'integrated page reads inventory and adds a low-stock suggestion',
-    (tester) async {
-      final repository = await _pump(tester, _StockRepository());
-      expect(find.text('Milk'), findsNothing);
-      await _openSuggestions(tester, 'Vorschläge · 1');
-      expect(find.text('Aufgebraucht'), findsOneWidget);
-      expect(find.text('Fast leer'), findsNothing);
-      expect(find.text('Milk'), findsOneWidget);
+  setUpAll(loadAppFonts);
 
-      await tester.tap(find.text('Milk'));
-      await tester.pumpAndSettle();
+  testWidgets('the page reads the Vorrat and offers a used up product under '
+      '"Geht aus"', (tester) async {
+    final repository = await _pump(tester, _StockRepository());
+    expect(homeTile('Milk'), findsNothing);
+    await pickTrayWord(tester, TrayWord.stock);
+    expect(trayLines(tester, 'Milk'), contains('Leer'));
 
-      expect(repository.savedItems.single.name, 'Milk');
-      expect(find.text('Aufgebraucht'), findsNothing);
-      expect(find.text('Liste · 1'), findsOneWidget);
-    },
-  );
+    await tapAndSettle(tester, trayTile('Milk'));
 
-  testWidgets(
-    'source errors keep shopping usable and retry reloads inventory',
-    (tester) async {
-      final stock = _StockRepository()..fail = true;
-      await _pump(tester, stock);
-      expect(find.text('Noch nichts auf der Liste.'), findsOneWidget);
-      await _openSuggestions(tester, 'Vorschläge · 0');
-      final suggestionsRetry = find.text('Vorschläge erneut laden');
-      expect(suggestionsRetry, findsOneWidget);
-      stock.fail = false;
-      final watchesBefore = stock.watchCount;
+    expect(repository.savedItems.single.name, 'Milk');
+    expect(homeTile('Milk'), findsOneWidget);
+    expect(trayTile('Milk'), findsNothing);
+  });
 
-      await tester.tap(suggestionsRetry);
-      await tester.pumpAndSettle();
+  testWidgets('source errors keep shopping usable and retry reloads the '
+      'Vorrat', (tester) async {
+    final stock = _StockRepository()..fail = true;
+    await _pump(tester, stock);
+    await pickTrayWord(tester, TrayWord.stock);
+    expect(_retry, findsOneWidget);
+    stock.fail = false;
+    final watchesBefore = stock.watchCount;
 
-      // The plan needs read the stock too, so it loads more than once.
-      expect(stock.watchCount, greaterThan(watchesBefore));
-      expect(find.text('Milk'), findsOneWidget);
-    },
-  );
+    await tapAndSettle(tester, _retry);
 
-  testWidgets('a plan the Vorrat cannot cover leads the tab with its meal', (
-    tester,
-  ) async {
+    // The plan needs read the stock too, so it loads more than once.
+    expect(stock.watchCount, greaterThan(watchesBefore));
+    expect(trayTile('Milk'), findsOneWidget);
+  });
+
+  testWidgets('a plan the Vorrat cannot cover leads "Geht aus" with its '
+      'meal', (tester) async {
     final tomorrow = _now.add(const Duration(days: 1));
     final repository = await _pump(
       tester,
@@ -153,20 +158,20 @@ void main() {
       plans: [_plan(tomorrow)],
     );
 
-    await _openSuggestions(tester, 'Vorschläge · 1');
-    expect(find.text('Für Do · Frühstück'), findsOneWidget);
-    expect(find.text('Aufgebraucht'), findsNothing);
-    await tester.tap(find.text('Milk'));
-    await tester.pumpAndSettle();
+    await pickTrayWord(tester, TrayWord.stock);
+    expect(trayLines(tester, 'Milk'), ['Für Do']);
+    await tapAndSettle(tester, trayTile('Milk'));
 
     expect(repository.savedItems.single.name, 'Milk');
     expect(repository.savedItems.single.plannedFor, (
       day: DateTime(2026, 10, 8),
       mealType: MealType.breakfast,
     ));
-    await _openSuggestions(tester, 'Liste · 1');
-    // The planned meal shows on the tile.
-    expect(find.text('Für Do · Frühstück'), findsOneWidget);
+    await showShop(tester);
+    expect(
+      paragraphTexts(tester, shopRow('Milk')).join(' | '),
+      contains('Für Do · Frühstück'),
+    );
   });
 
   testWidgets('plans that fail to load say so, and retry loads them', (
@@ -174,31 +179,29 @@ void main() {
   ) async {
     final plans = FakePlannedEntryRepository()..loadShouldFail = true;
     await _pump(tester, _StockRepository(), planRepository: plans);
-    await _openSuggestions(tester, 'Vorschläge · 0');
+    await pickTrayWord(tester, TrayWord.stock);
 
-    expect(find.text('Vorschläge erneut laden'), findsOneWidget);
+    expect(_retry, findsOneWidget);
     plans.loadShouldFail = false;
-    await tester.tap(find.text('Vorschläge erneut laden'));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, _retry);
 
-    expect(find.text('Vorschläge erneut laden'), findsNothing);
-    expect(find.text('Aufgebraucht'), findsOneWidget);
+    expect(_retry, findsNothing);
+    expect(trayTile('Milk'), findsOneWidget);
   });
 
-  testWidgets('a stock failure under a plan recovers on the tab retry', (
+  testWidgets('a stock failure under a plan recovers on the retry', (
     tester,
   ) async {
     final tomorrow = _now.add(const Duration(days: 1));
     final stock = _StockRepository()..fail = true;
     await _pump(tester, stock, plans: [_plan(tomorrow)]);
-    await _openSuggestions(tester, 'Vorschläge · 0');
-    expect(find.text('Vorschläge erneut laden'), findsOneWidget);
+    await pickTrayWord(tester, TrayWord.stock);
+    expect(_retry, findsOneWidget);
 
     stock.fail = false;
-    await tester.tap(find.text('Vorschläge erneut laden'));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, _retry);
 
-    expect(find.text('Für Do · Frühstück'), findsOneWidget);
-    expect(find.text('Vorschläge erneut laden'), findsNothing);
+    expect(trayLines(tester, 'Milk'), ['Für Do']);
+    expect(_retry, findsNothing);
   });
 }

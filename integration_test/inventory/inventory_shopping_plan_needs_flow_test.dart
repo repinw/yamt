@@ -6,6 +6,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
+import 'package:yamt/core/preferences/app_preferences.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/features/calories/data/planned_entry_repository.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
@@ -13,12 +14,16 @@ import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/presentation/inventory_shopping_list_page.dart';
 import 'package:yamt/features/shoppinglist/data/shopping_list_repository.dart';
+import 'package:yamt/features/shoppinglist/data/shopping_shelf_choice_repository.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_page_keys.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../test/features/calories/support/fake_planned_entry_repository.dart';
 import '../../test/features/shoppinglist/support/fake_shopping_list_repository.dart';
+import '../../test/helpers/fake_shopping_shelf_choice_repository.dart';
+import '../../test/helpers/household_members_overrides.dart';
 import '../../test/helpers/inventory_item_whole_list_writes.dart';
+import '../../test/helpers/memory_app_preferences.dart';
 
 final _now = DateTime(2026, 10, 7, 9);
 
@@ -58,12 +63,21 @@ void main() {
   testWidgets('a plan the Vorrat cannot cover goes on the shopping list', (
     tester,
   ) async {
+    tester.view
+      ..physicalSize = const Size(390, 844)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     final tomorrow = _now.add(const Duration(days: 1));
     final shopping = FakeShoppingListRepository();
     addTearDown(shopping.dispose);
     final container = ProviderContainer(
       overrides: [
         clockProvider.overrideWithValue(() => _now),
+        appPreferencesProvider.overrideWithValue(MemoryAppPreferences()),
+        shoppingShelfChoiceRepositoryProvider.overrideWithValue(
+          FakeShoppingShelfChoiceRepository(),
+        ),
+        ...householdMembersOverrides(memberCount: 1),
         inventoryItemRepositoryProvider.overrideWithValue(_StockRepository()),
         shoppingListRepositoryProvider.overrideWithValue(shopping),
         plannedEntryRepositoryProvider.overrideWithValue(
@@ -103,18 +117,18 @@ void main() {
       ),
     );
 
-    // The suggestions have their own tab, with the count of what is missing.
-    final tab = find.byKey(ShoppingListPageKeys.suggestionsTab);
-    for (var i = 0; i < 50 && tab.evaluate().isEmpty; i++) {
+    // "Runs out" holds what is missing, with the plan that needs it.
+    final word = find.byKey(ShoppingListPageKeys.trayStock);
+    for (var i = 0; i < 50 && word.evaluate().isEmpty; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    expect(tab, findsOneWidget);
-    await tester.tap(tab);
+    expect(word, findsOneWidget);
+    await tester.tap(word);
     await tester.pumpAndSettle();
-    final add = find.byKey(ShoppingListPageKeys.tile('Haferflocken'));
+    final add = find.byKey(ShoppingListPageKeys.trayTile('Haferflocken'));
     expect(add, findsOneWidget);
     // 100 g in stock cover a third of the 300 g plan.
-    expect(find.textContaining('For Thu · Breakfast'), findsOneWidget);
+    expect(find.textContaining('For Thu'), findsOneWidget);
 
     await tester.tap(add);
     for (var i = 0; i < 50 && shopping.savedItems.isEmpty; i++) {

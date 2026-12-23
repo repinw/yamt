@@ -78,7 +78,9 @@ void main() {
 
     await _pump(tester, repository, ValueNotifier({'v1': _new}));
 
-    expect(repository.savedItems.single.stock, (itemId: 'v1', imageUrl: _new));
+    expect(repository.stockImageCalls, [
+      {'milk': (itemId: 'v1', imageUrl: _new)},
+    ]);
   });
 
   testWidgets('an empty map writes nothing', (tester) async {
@@ -86,6 +88,7 @@ void main() {
 
     await _pump(tester, repository, ValueNotifier(const {}));
 
+    expect(repository.stockImageCalls, isEmpty);
     expect(repository.savedItems, isEmpty);
   });
 
@@ -94,6 +97,7 @@ void main() {
 
     await _pump(tester, repository, ValueNotifier({'v1': _old}));
 
+    expect(repository.stockImageCalls, isEmpty);
     expect(repository.savedItems, isEmpty);
   });
 
@@ -103,12 +107,15 @@ void main() {
     final repository = FakeShoppingListRepository(initialItems: [_tied]);
     final images = ValueNotifier({'v1': _old});
     await _pump(tester, repository, images);
+    expect(repository.stockImageCalls, isEmpty);
     expect(repository.savedItems, isEmpty);
 
     images.value = {'v1': _new};
     await tester.pumpAndSettle();
 
-    expect(repository.savedItems.single.stock, (itemId: 'v1', imageUrl: _new));
+    expect(repository.stockImageCalls, [
+      {'milk': (itemId: 'v1', imageUrl: _new)},
+    ]);
   });
 
   testWidgets('a map with the same content does not write again', (
@@ -117,20 +124,23 @@ void main() {
     final repository = FakeShoppingListRepository(initialItems: [_tied]);
     final images = ValueNotifier({'v1': _new});
     await _pump(tester, repository, images);
-    final afterOpen = repository.savedItems;
+    final afterOpen = repository.stockImageCalls.length;
+    expect(afterOpen, 1, reason: 'stored once on opening');
 
     images.value = {'v1': _new};
     await tester.pumpAndSettle();
 
-    expect(identical(repository.savedItems, afterOpen), isTrue);
+    expect(repository.stockImageCalls, hasLength(afterOpen));
+    expect(repository.savedItems, isEmpty);
   });
 
   testWidgets('a failing write does not break the page', (tester) async {
     final repository = FakeShoppingListRepository(initialItems: [_tied])
-      ..saveAllShouldFail = true;
+      ..updateStockImagesShouldThrow = true;
 
     await _pump(tester, repository, ValueNotifier({'v1': _new}));
 
+    expect(repository.stockImageCalls, hasLength(1), reason: 'it tried');
     expect(tester.takeException(), isNull);
   });
 

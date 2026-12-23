@@ -468,24 +468,6 @@ void main() {
     expect(items?.single.quantity, 2);
   });
 
-  test('finishTrip removes only the entries in the cart', () async {
-    final repository = FakeShoppingListRepository(
-      initialItems: <ShoppingListItem>[
-        _item('a', quantity: 4, isDone: true),
-        _item('b', name: 'Bread', quantity: 2),
-      ],
-    );
-    final container = await _createContainer(repository);
-    final controller = container.read(shoppingListControllerProvider.notifier);
-
-    await controller.finishTrip();
-
-    final items = container.read(shoppingListControllerProvider).asData?.value;
-    expect(items, hasLength(1));
-    expect(items?.single.name, 'Bread');
-    expect(items?.single.quantity, 2);
-  });
-
   test('save failure rolls back optimistic quantity update', () async {
     final repository =
         FakeShoppingListRepository(initialItems: <ShoppingListItem>[_item('a')])
@@ -503,82 +485,123 @@ void main() {
   });
 
   group('keepStockImages', () {
-    ShoppingListItem tied(String id, String itemId, String? image) =>
-        _item(id).copyWith(stock: (itemId: itemId, imageUrl: image));
+    ShoppingListItem tied(
+      String id,
+      String itemId,
+      String? image, {
+      bool isPrivate = false,
+    }) {
+      final base = _item(id);
+      return ShoppingListItem.fromJson({
+        ...base.toJson(),
+        'inventory_item_id': itemId,
+        'image_url': image,
+      }, isPrivate: isPrivate);
+    }
 
-    test('an empty map writes nothing', () async {
-      final repository = FakeShoppingListRepository(
-        initialItems: [tied('a', 'x', 'old')],
-      );
+    Future<
+      (FakeShoppingListRepository, ShoppingListController, ProviderContainer)
+    >
+    open(List<ShoppingListItem> items) async {
+      final repository = FakeShoppingListRepository(initialItems: items)
+        ..emitRealtimeOnSave = false;
       final container = await _createContainer(repository);
-      final controller = container.read(
-        shoppingListControllerProvider.notifier,
+      return (
+        repository,
+        container.read(shoppingListControllerProvider.notifier),
+        container,
       );
+    }
 
-      final result = await controller.keepStockImages(const {});
+    test('an empty map stores nothing', () async {
+      final (repository, controller, container) = await open([
+        tied('a', 'x', 'old'),
+      ]);
 
-      expect(result, isTrue);
+      await controller.keepStockImages(const {});
+
+      expect(repository.stockImageCalls, isEmpty);
       expect(repository.savedItems, isEmpty);
     });
 
-    test('an image that stays the same writes nothing', () async {
-      final repository = FakeShoppingListRepository(
-        initialItems: [tied('a', 'x', 'same'), _item('b')],
-      );
-      final container = await _createContainer(repository);
-      final controller = container.read(
-        shoppingListControllerProvider.notifier,
-      );
+    test('an image that stays the same stores nothing', () async {
+      final (repository, controller, container) = await open([
+        tied('a', 'x', 'same'),
+        _item('b'),
+      ]);
 
-      final result = await controller.keepStockImages({'x': 'same'});
+      await controller.keepStockImages({'x': 'same'});
 
-      expect(result, isTrue);
+      expect(repository.stockImageCalls, isEmpty);
       expect(repository.savedItems, isEmpty);
     });
 
-    test('stores the current image on tied entries only', () async {
-      final untied = _item('b');
-      final other = tied('c', 'y', 'keep');
-      final repository = FakeShoppingListRepository(
-        initialItems: [tied('a', 'x', 'old'), untied, other],
-      );
-      final container = await _createContainer(repository);
-      final controller = container.read(
-        shoppingListControllerProvider.notifier,
-      );
+    test('only the links of the tied entries with a new image reach the '
+        'repository, and no list is saved', () async {
+      final (repository, controller, container) = await open([
+        tied('a', 'x', 'old'),
+        _item('b'),
+        tied('c', 'y', 'keep'),
+      ]);
 
-      final result = await controller.keepStockImages({'x': 'new', 'z': 'zz'});
+      await controller.keepStockImages({'x': 'new', 'y': 'keep', 'z': 'zz'});
 
-      expect(result, isTrue);
-      final saved = {for (final i in repository.savedItems) i.id: i};
-      expect(saved['a']?.stock, (itemId: 'x', imageUrl: 'new'));
-      expect(saved['b']?.stock, isNull);
-      expect(saved['c']?.stock, (itemId: 'y', imageUrl: 'keep'));
+      expect(repository.stockImageCalls, [
+        {'a': (itemId: 'x', imageUrl: 'new')},
+      ]);
+      expect(repository.savedItems, isEmpty);
     });
 
-    test('a failing save is logged and keeps the state', () async {
-      final repository =
-          FakeShoppingListRepository(initialItems: [tied('a', 'x', 'old')])
-            ..saveAllShouldThrow = true
-            ..emitRealtimeOnSave = false;
-      final container = await _createContainer(repository);
-      final controller = container.read(
-        shoppingListControllerProvider.notifier,
-      );
+    test('the private entries are named, the household ones are not', () async {
+      final (repository, controller, container) = await open([
+        tied('a', 'x', 'old', isPrivate: true),
+        tied('b', 'x', 'old'),
+      ]);
 
-      final result = await controller.keepStockImages({'x': 'new'});
+      await controller.keepStockImages({'x': 'new'});
 
-      expect(result, isFalse);
+      expect(repository.stockImageCalls.single.keys.toSet(), {'a', 'b'});
+      expect(repository.stockImagePrivateIds.single, {'a'});
+    });
+
+    test('the state is not changed by it: the watch brings the stored '
+        'entries', () async {
+      final (repository, controller, container) = await open([
+        tied('a', 'x', 'old'),
+      ]);
+      await controller.keepStockImages({'x': 'new'});
+
       final items = container
           .read(shoppingListControllerProvider)
           .asData
           ?.value;
       expect(items?.single.stock, (itemId: 'x', imageUrl: 'old'));
     });
+
+    test('a failing transaction is caught: nothing is thrown, the state '
+        'stays and is no error', () async {
+      final (repository, controller, container) = await open([
+        tied('a', 'x', 'old'),
+      ]);
+      repository.updateStockImagesShouldThrow = true;
+
+      await controller.keepStockImages({'x': 'new'});
+
+      expect(repository.stockImageCalls, hasLength(1));
+      final state = container.read(shoppingListControllerProvider);
+      expect(state.hasError, isFalse);
+      expect(state.asData?.value.single.stock, (itemId: 'x', imageUrl: 'old'));
+    });
   });
 }
 
 class _EmptyStreamShoppingListRepository implements ShoppingListRepository {
+  @override
+  Future<void> updateStockImages(
+    Map<String, ShoppingStockLink> links, {
+    required Set<String> privateIds,
+  }) async {}
+
   @override
   Future<void> updateIcons(
     Map<String, ItemIconToStore> icons, {

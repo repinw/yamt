@@ -14,6 +14,7 @@ class ShoppingPlanNeed {
     required this.isPartial,
     this.brand,
     this.stock,
+    this.recipe,
   });
 
   /// Product name.
@@ -24,6 +25,9 @@ class ShoppingPlanNeed {
 
   /// The Vorrat item the plan uses; null for a need with no Vorrat item.
   final ShoppingStockLink? stock;
+
+  /// The name of the planned recipe; null for a plan of a food that is none.
+  final String? recipe;
 
   /// The planned day.
   final DateTime day;

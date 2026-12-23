@@ -6,16 +6,13 @@ import 'package:yamt/core/data/app_version_config_repository.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
 import 'package:yamt/features/shoppinglist/data/shopping_list_import_repository.dart';
 import 'package:yamt/features/shoppinglist/data/shopping_list_repository.dart';
-import 'package:yamt/features/shoppinglist/data/shopping_shelf_choice_repository.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_import_review.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_scope.dart';
-import 'package:yamt/features/shoppinglist/domain/shopping_shelf.dart';
 import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_import_controller.dart';
 import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_list_controller.dart';
 import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_list_scope_controller.dart';
 
-import '../../../../helpers/fake_shopping_shelf_choice_repository.dart';
 import '../../../../helpers/memory_app_preferences.dart';
 import '../../support/fake_shopping_list_repository.dart';
 
@@ -38,12 +35,11 @@ ShoppingListItem _milk({bool isPrivate = false}) => ShoppingListItem(
 );
 
 class _Setup {
-  new(this.container, this.list, this.states, this.shelves);
+  new(this.container, this.list, this.states);
 
   final ProviderContainer container;
   final FakeShoppingListRepository list;
   final List<AsyncValue<ShoppingImportReview>?> states;
-  final FakeShoppingShelfChoiceRepository shelves;
 
   ShoppingImportController get controller =>
       container.read(shoppingImportControllerProvider.notifier);
@@ -57,13 +53,10 @@ Future<_Setup> _setUp(
   ShoppingListItem? listed,
 }) async {
   final list = FakeShoppingListRepository(initialItems: [listed ?? _milk()]);
-  final shelves = FakeShoppingShelfChoiceRepository();
-  addTearDown(shelves.dispose);
   final container = ProviderContainer(
     overrides: [
       shoppingListRepositoryProvider.overrideWithValue(list),
       appUpdateStatusProvider.overrideWith((ref) => const Stream.empty()),
-      shoppingShelfChoiceRepositoryProvider.overrideWithValue(shelves),
       appPreferencesProvider.overrideWithValue(MemoryAppPreferences()),
       shoppingListImportRepositoryProvider.overrideWithValue(
         ShoppingListImportRepository(templateClient: client),
@@ -80,7 +73,7 @@ Future<_Setup> _setUp(
   );
   addTearDown(subscription.close);
   await container.read(shoppingListControllerProvider.future);
-  return _Setup(container, list, states, shelves);
+  return _Setup(container, list, states);
 }
 
 void main() {
@@ -188,33 +181,5 @@ void main() {
     await read;
 
     expect(setup.container.read(shoppingImportControllerProvider), isNull);
-  });
-
-  test(
-    'addSelected remembers the guessed shelf of an unknown product',
-    () async {
-      const answer =
-          '{"items": [{"name": "Qwrtz", "quantity": 1, "shelf": "drinks"}],'
-          ' "skipped": []}';
-      final setup = await _setUp((_) async => answer);
-      await setup.controller.readText('Qwrtz');
-
-      expect(await setup.controller.addSelected(), isTrue);
-
-      expect(setup.shelves.choices, {'qwrtz': ShoppingShelf.drinks});
-    },
-  );
-
-  test('a guessed shelf leaves the shelf the household chose', () async {
-    const answer =
-        '{"items": [{"name": "Qwrtz", "quantity": 1, "shelf": "pantry"}],'
-        ' "skipped": []}';
-    final setup = await _setUp((_) async => answer);
-    setup.shelves.choices = {'qwrtz': ShoppingShelf.drinks};
-    await setup.controller.readText('Qwrtz');
-
-    expect(await setup.controller.addSelected(), isTrue);
-
-    expect(setup.shelves.choices, {'qwrtz': ShoppingShelf.drinks});
   });
 }

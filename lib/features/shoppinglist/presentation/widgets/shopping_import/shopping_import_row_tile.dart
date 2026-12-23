@@ -2,12 +2,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_import_review.dart';
-import 'package:yamt/features/shoppinglist/presentation/widgets/shelf/shopping_shelf_labels.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_import/shopping_import_keys.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// One product of the import review: the checkbox that keeps it, its shelf
-/// picture, the name to tap for a new one, where it goes, and how many.
+/// One product of the import review: the checkbox that keeps it, the name to
+/// tap for a new one, its note or that it is on the list already, and how
+/// many.
 class ShoppingImportRowTile extends StatelessWidget {
   /// Creates the tile of [row], the product at [index].
   const new({
@@ -37,12 +37,17 @@ class ShoppingImportRowTile extends StatelessWidget {
     final colors = theme.colorScheme;
     final line = row.line;
     final listed = row.listedQuantity;
-    final place = listed != null
-        ? l10n.shoppingImportAlreadyListed(listed)
-        : row.isShelfKnown
-        ? shoppingShelfLabel(l10n, row.shelf)
-        : l10n.shoppingImportNotInCatalog;
-    final note = line.note;
+    final listedText = listed == null
+        ? null
+        : l10n.shoppingImportAlreadyListed(listed);
+    final detail = switch ((listedText, line.note)) {
+      (final listed, null) => listed,
+      (final listed?, final note?) => l10n.shoppingImportRowWithNote(
+        listed,
+        note,
+      ),
+      (null, final note?) => l10n.shoppingImportRowNote(note),
+    };
     final muted = theme.textTheme.bodySmall?.copyWith(
       color: colors.onSurfaceVariant,
     );
@@ -56,11 +61,6 @@ class ShoppingImportRowTile extends StatelessWidget {
             onChanged: (_) => onToggle(),
             semanticLabel: line.name,
           ),
-          Icon(
-            shoppingItemIconData(row.icon),
-            color: row.isSelected ? colors.primary : colors.onSurfaceVariant,
-          ),
-          const SizedBox(width: AppSpacing.md),
           Expanded(
             child: AppInkWell(
               key: ShoppingImportKeys.rowName(index),
@@ -82,13 +82,12 @@ class ShoppingImportRowTile extends StatelessWidget {
                             : colors.onSurfaceVariant,
                       ),
                     ),
-                    Text(
-                      note == null
-                          ? place
-                          : l10n.shoppingImportRowWithNote(place, note),
-                      key: ShoppingImportKeys.rowDetail(index),
-                      style: muted,
-                    ),
+                    if (detail != null)
+                      Text(
+                        detail,
+                        key: ShoppingImportKeys.rowDetail(index),
+                        style: muted,
+                      ),
                   ],
                 ),
               ),

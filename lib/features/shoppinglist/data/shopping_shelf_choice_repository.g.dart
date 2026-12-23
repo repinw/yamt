@@ -8,13 +8,13 @@ part of 'shopping_shelf_choice_repository.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// The shelf choices of the current household.
+/// The stored shelf choices of the current household.
 
 @ProviderFor(shoppingShelfChoiceRepository)
 final shoppingShelfChoiceRepositoryProvider =
     ShoppingShelfChoiceRepositoryProvider._();
 
-/// The shelf choices of the current household.
+/// The stored shelf choices of the current household.
 
 final class ShoppingShelfChoiceRepositoryProvider
     extends
@@ -24,7 +24,7 @@ final class ShoppingShelfChoiceRepositoryProvider
           ShoppingShelfChoiceRepository
         >
     with $Provider<ShoppingShelfChoiceRepository> {
-  /// The shelf choices of the current household.
+  /// The stored shelf choices of the current household.
   ShoppingShelfChoiceRepositoryProvider._()
     : super(
         from: null,

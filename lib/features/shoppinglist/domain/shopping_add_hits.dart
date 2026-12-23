@@ -1,33 +1,11 @@
-import 'dart:math';
-
 import 'package:collection/collection.dart';
-import 'package:fuzzywuzzy/fuzzywuzzy.dart' as fuzzywuzzy;
 import 'package:yamt/features/shoppinglist/domain/shopping_catalog.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_match.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_planned_meal.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_suggestion.dart';
-import 'package:yamt/features/shoppinglist/domain/shopping_suggestion_queue.dart';
 
-/// Why a product is offered in the add sheet.
-enum ShoppingAddHitSource {
-  /// A favorite or a product with a schedule.
-  saved,
-
-  /// Used up in the Vorrat.
-  outOfStock,
-
-  /// Almost empty in the Vorrat.
-  lowStock,
-
-  /// Bought several times.
-  purchased,
-
-  /// Known to the app from the start.
-  catalog,
-}
-
-/// Most catalog products the add sheet offers for one query.
+/// Most catalog products the tray offers for one query.
 const shoppingAddCatalogHitLimit = 6;
 
 /// A known product that matches what the user typed.
@@ -35,9 +13,8 @@ class ShoppingAddHit {
   /// Creates a hit.
   const new({
     required this.name,
-    required this.brand,
-    required this.source,
-    this.purchaseCount = 0,
+    this.brand,
+    this.isSaved = false,
     this.plannedFor,
     this.stock,
   });
@@ -48,11 +25,8 @@ class ShoppingAddHit {
   /// Optional brand.
   final String? brand;
 
-  /// Why the product is offered.
-  final ShoppingAddHitSource source;
-
-  /// Recorded purchases, for [ShoppingAddHitSource.purchased].
-  final int purchaseCount;
+  /// A favorite or a product with a schedule; those hits lead.
+  final bool isSaved;
 
   /// The planned meal a suggestion is for, kept on the entry it adds.
   final ShoppingPlannedMeal? plannedFor;
@@ -61,25 +35,27 @@ class ShoppingAddHit {
   final ShoppingStockLink? stock;
 
   /// Identifies the product, whatever its spelling.
-  String get key => shoppingProductKey(name, brand);
+  String get key =>
+      '${name.trim().toLowerCase()}|${brand?.trim().toLowerCase() ?? ''}';
 }
 
 /// The known products whose name matches [query]: saved products, the
-/// suggestions, and up to [shoppingAddCatalogHitLimit] products of [catalog]
-/// whose name no other hit has. A name matches at its start, at the start of
+/// suggestions, the entries ticked off, and up to
+/// [shoppingAddCatalogHitLimit] products of [catalog] whose name no other hit
+/// has. A name matches at its start, at the start of
 /// a word, or, from three letters on, inside a word ("milch" in
 /// "Vollmilch"); the better match comes first, saved products lead each
 /// part, and shorter names come before longer ones, so "mi" offers "Milch"
 /// before "Mini Mix". Products that are on the list and still to buy stay
 /// out, whatever their brand. A
-/// [query] of four letters or more is also read with typos ("Mlich" offers
+/// word of four letters or more is also read with one typo ("Mlich" offers
 /// "Milch"); those hits come after the others. An empty [query] offers the
-/// saved products and the suggestions.
+/// saved products, the suggestions and the ticked entries.
 List<ShoppingAddHit> shoppingAddHits(
   String query, {
   required List<ShoppingListItem> items,
   required List<ShoppingSuggestion> suggestions,
-  List<ShoppingCatalogEntry> catalog = const [],
+  List<String> catalog = const [],
 }) {
   final needle = query.trim().toLowerCase();
   final hits = <String, ShoppingAddHit>{};
@@ -88,7 +64,7 @@ List<ShoppingAddHit> shoppingAddHits(
     final hit = ShoppingAddHit(
       name: item.name,
       brand: item.brand,
-      source: ShoppingAddHitSource.saved,
+      isSaved: true,
     );
     if (item.isOpen) {
       listed.add(shoppingProductOf(item.name, item.brand));
@@ -105,28 +81,28 @@ List<ShoppingAddHit> shoppingAddHits(
     final hit = ShoppingAddHit(
       name: suggestion.name,
       brand: suggestion.brand,
-      source: suggestion.isOutOfStock
-          ? ShoppingAddHitSource.outOfStock
-          : suggestion.isLowStock
-          ? ShoppingAddHitSource.lowStock
-          : ShoppingAddHitSource.purchased,
-      purchaseCount: suggestion.purchaseCount,
       plannedFor: suggestion.plannedFor,
       stock: suggestion.stock,
     );
     hits.putIfAbsent(hit.key, () => hit);
   }
+  // After the suggestions: of one product, the one that knows the stock stays.
+  for (final item in items) {
+    if (!item.isInCart) continue;
+    final hit = ShoppingAddHit(
+      name: item.name,
+      brand: item.brand,
+      stock: item.stock,
+    );
+    hits.putIfAbsent(hit.key, () => hit);
+  }
   var catalogHits = 0;
   if (needle.isNotEmpty) {
-    for (final entry in catalog) {
+    for (final known in catalog) {
       if (catalogHits == shoppingAddCatalogHitLimit) break;
-      if (_matchOf(entry.name, needle) == null) continue;
-      final hit = ShoppingAddHit(
-        name: entry.name,
-        brand: null,
-        source: ShoppingAddHitSource.catalog,
-      );
-      final name = shoppingCatalogKey(entry.name);
+      if (_matchOf(known, needle) == null) continue;
+      final hit = ShoppingAddHit(name: known);
+      final name = shoppingCatalogKey(known);
       if (hits.values.any((other) => shoppingCatalogKey(other.name) == name)) {
         continue;
       }
@@ -140,8 +116,7 @@ List<ShoppingAddHit> shoppingAddHits(
   ];
   if (needle.isEmpty) return matching;
   int rank(ShoppingAddHit hit) =>
-      _matchOf(hit.name, needle)!.index * 2 +
-      (hit.source == ShoppingAddHitSource.saved ? 0 : 1);
+      _matchOf(hit.name, needle)!.index * 2 + (hit.isSaved ? 0 : 1);
   // A stable sort keeps the order of equal hits.
   mergeSort(
     matching,
@@ -157,67 +132,100 @@ List<ShoppingAddHit> shoppingAddHits(
       needle,
       [
         ...hits.values,
-        for (final entry in catalog)
-          ShoppingAddHit(
-            name: entry.name,
-            brand: null,
-            source: ShoppingAddHitSource.catalog,
-          ),
+        for (final name in catalog) ShoppingAddHit(name: name),
       ].where(
+        // A name that matches as typed is no typo hit, also one the catalog
+        // limit left out.
         (hit) =>
-            !isListed(hit) && !found.contains(shoppingCatalogKey(hit.name)),
+            _matchOf(hit.name, needle) == null &&
+            !isListed(hit) &&
+            !found.contains(shoppingCatalogKey(hit.name)),
       ),
     ),
   ];
 }
 
-/// Shortest typed text that is read with typos.
+/// Shortest typed word that is read with a typo; a shorter one would match
+/// almost anything.
 const _typoMinLength = 4;
 
-/// Least similarity, out of 100, of a word to the typed text with typos.
-const _typoMinScore = 75;
-
-/// The [candidates] with a word, or the start of a word, close to [needle]
-/// ("Mlich" for "Milch", "Banna" for "Bananen"), the closest first, one per
-/// name, at most [shoppingAddCatalogHitLimit]. Short text gives none: it
-/// would match almost anything.
+/// The [candidates] that [needle] matches with at most one typo per word
+/// ("Mlich" for "Milch", "Banna" for "Bananen"), saved products first, then
+/// the shorter names, one per name, at most [shoppingAddCatalogHitLimit].
 List<ShoppingAddHit> _typoHits(
   String needle,
   Iterable<ShoppingAddHit> candidates,
 ) {
-  if (needle.length < _typoMinLength) return const [];
-  final best = <String, ({ShoppingAddHit hit, int score})>{};
+  final found = <String, ShoppingAddHit>{};
   for (final hit in candidates) {
-    final words = [
-      hit.name.toLowerCase(),
-      ...hit.name.toLowerCase().split(_wordStart),
-    ];
-    var score = 0;
-    for (final word in words) {
-      if (word.isEmpty) continue;
-      // The user may still be typing: compare the start of the word too.
-      final start = word.length > needle.length
-          ? word.substring(0, needle.length)
-          : word;
-      final next = max(
-        fuzzywuzzy.ratio(needle, word),
-        fuzzywuzzy.ratio(needle, start),
-      );
-      if (next > score) score = next;
-    }
-    if (score < _typoMinScore) continue;
-    final name = shoppingCatalogKey(hit.name);
-    final known = best[name];
+    if (!_matchesWithTypos(hit.name, needle)) continue;
     // A saved or suggested product comes before the catalog one of its name.
-    if (known == null || score > known.score) {
-      best[name] = (hit: hit, score: score);
-    }
+    found.putIfAbsent(shoppingCatalogKey(hit.name), () => hit);
   }
-  final ranked = best.values.toList()
-    ..sort((a, b) => b.score.compareTo(a.score));
-  return [
-    for (final entry in ranked.take(shoppingAddCatalogHitLimit)) entry.hit,
+  int rank(ShoppingAddHit hit) => hit.isSaved ? 0 : 1;
+  final ranked = found.values.toList();
+  mergeSort(
+    ranked,
+    compare: (a, b) {
+      final byRank = rank(a).compareTo(rank(b));
+      return byRank != 0 ? byRank : a.name.length.compareTo(b.name.length);
+    },
+  );
+  return ranked.take(shoppingAddCatalogHitLimit).toList(growable: false);
+}
+
+/// Whether every word of [needle] is a word of [name] with at most one typo.
+/// The last word may still be being typed, so it also matches the start of a
+/// word.
+bool _matchesWithTypos(String name, String needle) {
+  List<String> wordsOf(String text) => [
+    for (final word in text.toLowerCase().split(_wordStart))
+      if (word.isNotEmpty) word,
   ];
+  final words = wordsOf(name);
+  final typed = wordsOf(needle);
+  return typed.isNotEmpty &&
+      typed.indexed.every(
+        (entry) => words.any(
+          (word) => _matchesWord(
+            entry.$2,
+            word,
+            mayBeStart: entry.$1 == typed.length - 1,
+          ),
+        ),
+      );
+}
+
+bool _matchesWord(String typed, String word, {required bool mayBeStart}) {
+  if (mayBeStart ? word.startsWith(typed) : word == typed) return true;
+  if (typed.length < _typoMinLength) return false;
+  if (_isOneTypoApart(typed, word)) return true;
+  if (!mayBeStart) return false;
+  // The start of the word, as long as the typed text or one letter off.
+  return [typed.length - 1, typed.length, typed.length + 1].any(
+    (length) =>
+        length < word.length &&
+        _isOneTypoApart(typed, word.substring(0, length)),
+  );
+}
+
+/// Whether [a] and [b] differ by one typo at most: one letter changed, missing
+/// or too many, or two neighboring letters swapped.
+bool _isOneTypoApart(String a, String b) {
+  final gap = a.length - b.length;
+  if (gap.abs() > 1) return false;
+  var at = 0;
+  while (at < a.length && at < b.length && a[at] == b[at]) {
+    at++;
+  }
+  if (at == a.length && at == b.length) return true;
+  if (gap > 0) return a.substring(at + 1) == b.substring(at);
+  if (gap < 0) return a.substring(at) == b.substring(at + 1);
+  if (a.substring(at + 1) == b.substring(at + 1)) return true;
+  return at + 1 < a.length &&
+      a[at] == b[at + 1] &&
+      a[at + 1] == b[at] &&
+      a.substring(at + 2) == b.substring(at + 2);
 }
 
 /// Where the typed text matches a name, the better place first.

@@ -13,9 +13,11 @@ import 'package:yamt/features/shoppinglist/domain/shopping_list_revert.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_schedule.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_planned_meal.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_stock_images.dart';
+import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_list_entry_actions.dart';
 import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_list_renewal.dart';
 import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_list_rewrite_gate.dart';
 import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_list_saved_lists.dart';
+import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_own_additions_controller.dart';
 
 part 'shopping_list_controller.g.dart';
 
@@ -24,9 +26,11 @@ const ShoppingListRevert _unchanged = {};
 
 /// Owns realtime list state and serialized, optimistic mutations.
 @riverpod
-class ShoppingListController extends _$ShoppingListController {
+class ShoppingListController extends _$ShoppingListController
+    with ShoppingListEntryActions {
   final _subscription = ShoppingListSubscription();
   late ShoppingListWriter _writer;
+  late DateTime Function() _clock;
   final _addition = const ShoppingListAddition();
   final _rewriteGate = ShoppingListRewriteGate();
   final _renewal = ShoppingListRenewal();
@@ -37,7 +41,7 @@ class ShoppingListController extends _$ShoppingListController {
     final writer = _writer = ref.watch(shoppingListWriterProvider);
     listenSelf(reportItemIcons(ref, 'shoppinglist', shoppingKnownIcons));
     _rewriteGate.listen(ref, () => unawaited(processDue()));
-    final now = ref.watch(clockProvider);
+    final now = _clock = ref.watch(clockProvider);
     _renewal.start(ref, now: now, onMayBeDue: () => unawaited(processDue()));
     ref.onDispose(() => unawaited(_subscription.cancel()));
     final savesAtStart = writer.saves;
@@ -68,13 +72,18 @@ class ShoppingListController extends _$ShoppingListController {
     await future;
   }
 
+  @override
+  DateTime now() => _clock();
+
   /// Adds or merges a product, on the household list unless [isPrivate].
-  /// [plannedFor] is the planned meal, [stock] the Vorrat item it is from.
+  /// [plannedFor] is the planned meal, [recipe] its recipe, [stock] the Vorrat
+  /// item it is from.
   Future<bool> addItem({
     required String name,
     String? brand,
     ShoppingPlannedMeal? plannedFor,
     ShoppingStockLink? stock,
+    String? recipe,
     int quantity = 1,
     double estimatedUnitPrice = 0,
     bool isPrivate = false,
@@ -83,6 +92,7 @@ class ShoppingListController extends _$ShoppingListController {
       name: name,
       brand: brand,
       plannedFor: plannedFor,
+      recipe: recipe,
       stock: stock,
       quantity: quantity,
       estimatedUnitPrice: estimatedUnitPrice,
@@ -99,6 +109,7 @@ class ShoppingListController extends _$ShoppingListController {
     String? note,
     ShoppingPlannedMeal? plannedFor,
     ShoppingStockLink? stock,
+    String? recipe,
     int quantity = 1,
     double estimatedUnitPrice = 0,
     bool isPrivate = false,
@@ -108,6 +119,7 @@ class ShoppingListController extends _$ShoppingListController {
       brand: brand,
       note: note,
       plannedFor: plannedFor,
+      recipe: recipe,
       stock: stock,
       quantity: quantity,
       estimatedUnitPrice: estimatedUnitPrice,
@@ -115,7 +127,8 @@ class ShoppingListController extends _$ShoppingListController {
     );
     if (input == null) return Future.value();
     return _mutateWithRevert(
-      (items) => _addition.mergeAddedItems(items, [input]),
+      (items) => _addition.mergeAddedItems(items, [input], now: now()),
+      isAddition: true,
     );
   }
 
@@ -129,87 +142,43 @@ class ShoppingListController extends _$ShoppingListController {
     final inputs = _addition.parseImportedInputs(entries, isPrivate: isPrivate);
     if (inputs.isEmpty) return Future.value();
     return _mutateWithRevert(
-      (items) => _addition.mergeAddedItems(items, inputs),
+      (items) => _addition.mergeAddedItems(items, inputs, now: now()),
+      isAddition: true,
     );
   }
 
-  /// Keeps the current image of each entry's Vorrat item from [stockImages].
-  Future<bool> keepStockImages(Map<String, String> stockImages) =>
-      _mutate((items) => shoppingItemsWithStockImages(items, stockImages));
+  /// Keeps the current image of each entry's Vorrat item from [stockImages]
+  /// on those entries only (K89). This is no change of the list: it saves
+  /// nothing else, leaves the state to the watch and shows no message; after a
+  /// failure the next opening tries again.
+  Future<void> keepStockImages(Map<String, String> stockImages) async {
+    try {
+      if (state.isLoading) await future;
+      if (!ref.mounted) return;
+      final items = state.value ?? const <ShoppingListItem>[];
+      final links = shoppingStockImagesToStore(items, stockImages);
+      if (links.isEmpty) return;
+      await ref
+          .read(shoppingListRepositoryProvider)
+          .updateStockImages(
+            links,
+            privateIds: {
+              for (final item in items)
+                if (item.isPrivate) item.id,
+            },
+          );
+    } on Object catch (error, stack) {
+      logShoppingListFailure(error, stack);
+    }
+  }
 
   /// Undoes a change recorded by [addItemWithRevert].
-  Future<bool> revert(ShoppingListRevert revert) => revertAll([revert]);
-
-  /// Undoes the changes in [reverts], newest first, in one save.
-  Future<bool> revertAll(List<ShoppingListRevert> reverts) => _mutate(
-    (items) =>
-        reverts.fold<List<ShoppingListItem>>(items, applyShoppingListRevert),
-  );
-
-  /// Removes a list entry while retaining favorite and schedule settings.
-  Future<bool> removeItem(String id) =>
-      _mutate((items) => removeShoppingItems(items, (item) => item.id == id));
-
-  /// Increases the requested quantity.
-  Future<bool> incrementQuantity(String id) => _update(
-    id,
-    (item) => item.copyWith(quantity: item.quantity + 1, isArchived: false),
-  );
-
-  /// Reduces the requested quantity, down to one.
-  Future<bool> decrementQuantity(String id) => _update(
-    id,
-    (item) => item.copyWith(quantity: (item.quantity - 1).clamp(1, 999999)),
-  );
-
-  /// Puts an entry into the cart or back onto the list; its quantity stays.
-  Future<bool> setDone(String id, {required bool done}) =>
-      _update(id, (item) => item.copyWith(isDone: done));
-
-  /// Takes the entries in the cart that [shows] lets through off the list;
-  /// saved products stay saved.
-  Future<bool> finishTrip({bool Function(ShoppingListItem item)? shows}) =>
-      _mutate(
-        (items) => removeShoppingItems(
-          items,
-          (item) => item.isInCart && (shows?.call(item) ?? true),
-        ),
-      );
-
-  /// Toggles persistence in the favorites section.
-  Future<bool> toggleFavorite(String id) =>
-      _update(id, (item) => item.copyWith(isFavorite: !item.isFavorite));
-
-  /// Configures recurrence; zero disables it.
-  Future<bool> setSchedule(
-    String id, {
-    required int days,
-    required int quantity,
-    DateTime? firstDue,
-  }) {
-    if (days < 0 || days > 365 || quantity < 1 || quantity > 999) {
-      return Future.value(false);
-    }
-    return _update(
-      id,
-      (item) => configureShoppingSchedule(
-        item,
-        days: days,
-        quantity: quantity,
-        firstDue: firstDue,
-        now: ref.read(clockProvider)(),
-      ),
-    );
-  }
-
-  /// Re-adds a saved product without duplicating an existing active entry,
-  /// with [quantity] when given, else with the one it comes back with.
-  Future<bool> addSavedItem(String id, {int? quantity}) =>
-      _update(id, (item) => reAddSavedShoppingItem(item, quantity: quantity));
+  Future<bool> revert(ShoppingListRevert revert) =>
+      mutate((items) => applyShoppingListRevert(items, revert));
 
   /// Applies overdue schedules; runs when the app resumes, when the day
   /// changes, and when the list page opens.
-  Future<bool> processDue() => _mutate(
+  Future<bool> processDue() => mutate(
     (items) =>
         renewDueShoppingItems(items, ref.read(clockProvider)()) ??
         (_rewriteGate.allows(ref.read(shoppingListRepositoryProvider))
@@ -217,24 +186,16 @@ class ShoppingListController extends _$ShoppingListController {
             : null),
   );
 
-  Future<bool> _update(
-    String id,
-    ShoppingListItem Function(ShoppingListItem) update,
-  ) => _mutate((items) {
-    if (!items.any((item) => item.id == id)) return null;
-    return [
-      for (final item in items)
-        if (item.id == id) update(item) else item,
-    ];
-  });
-
-  Future<bool> _mutate(
-    List<ShoppingListItem>? Function(List<ShoppingListItem>) change,
-  ) async => await _mutateWithRevert(change) != null;
+  @override
+  Future<bool> mutate(
+    List<ShoppingListItem>? Function(List<ShoppingListItem> items) change, {
+    bool isAddition = false,
+  }) async => await _mutateWithRevert(change, isAddition: isAddition) != null;
 
   Future<ShoppingListRevert?> _mutateWithRevert(
-    List<ShoppingListItem>? Function(List<ShoppingListItem>) change,
-  ) async {
+    List<ShoppingListItem>? Function(List<ShoppingListItem>) change, {
+    bool isAddition = false,
+  }) async {
     try {
       while (ref.mounted) {
         // Waits for a build outside the queue: the build saves through it.
@@ -250,6 +211,9 @@ class ShoppingListController extends _$ShoppingListController {
           if (items == null) return (retry: false, revert: null);
           final next = change(items);
           if (next == null) return (retry: false, revert: _unchanged);
+          if (isAddition && _bringsAny(items, next)) {
+            ref.read(shoppingOwnAdditionsControllerProvider.notifier).note();
+          }
           state = AsyncData(next);
           var saved = false;
           try {
@@ -268,6 +232,18 @@ class ShoppingListController extends _$ShoppingListController {
       logShoppingListFailure(error, stack);
     }
     return null;
+  }
+
+  /// Whether an entry is on the list in [next] that was not in [items].
+  static bool _bringsAny(
+    List<ShoppingListItem> items,
+    List<ShoppingListItem> next,
+  ) {
+    final before = {
+      for (final item in items)
+        if (item.isOpen) item.id,
+    };
+    return next.any((item) => item.isOpen && !before.contains(item.id));
   }
 
   void _onSaved(List<ShoppingListItem> saved) {

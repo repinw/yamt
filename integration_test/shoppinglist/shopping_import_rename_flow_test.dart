@@ -20,7 +20,7 @@ import '../../test/helpers/memory_app_preferences.dart';
 
 const _answer = '''
 {"items": [
-  {"name": "Haferflocken", "quantity": 1, "shelf": "pantry"}
+  {"name": "Haferflocken", "quantity": 1}
  ],
  "skipped": []}
 ''';

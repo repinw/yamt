@@ -48,14 +48,19 @@ class AppItemIconButton extends StatelessWidget {
       label: AppLocalizations.of(context)!.itemIconChangeTitle,
       child: AppInkWell(
         borderRadius: BorderRadius.circular(AppRadius.md),
-        onTap: () => unawaited(
-          showAppItemIconSheet(
-            context,
-            name: name,
-            icon: icon,
-            isPrivate: isPrivate,
-          ),
-        ),
+        onTap: () {
+          // A text field gives up its focus, so no keyboard comes back when
+          // the sheet closes.
+          FocusManager.instance.primaryFocus?.unfocus();
+          unawaited(
+            showAppItemIconSheet(
+              context,
+              name: name,
+              icon: icon,
+              isPrivate: isPrivate,
+            ),
+          );
+        },
         child: ConstrainedBox(
           constraints: const BoxConstraints(
             minWidth: AppSizes.minTapTarget,

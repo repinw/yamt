@@ -4,7 +4,9 @@ import 'package:yamt/core/constants/app_shopping_constants.dart';
 import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_entry_picture.dart';
+import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_large_text.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_page_keys.dart';
+import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_stepper.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// The top of a sheet about one product: its picture, name, brand and note,
@@ -53,32 +55,40 @@ class ShoppingSheetHeader extends StatelessWidget {
     final muted = theme.textTheme.bodySmall?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
+    // At large text the name has no room beside the picture.
+    final large = shoppingTextIsLarge(context);
+    final picture = ShoppingEntryPicture(
+      item: item,
+      size: AppShopping.sheetItemDisc,
+      imageUrl: imageUrl,
+      canChangeIcon: canChangeIcon,
+    );
+    final words = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(item.name, style: theme.textTheme.titleLarge),
+        if (item.brand case final brand? when brand.isNotEmpty)
+          Text(brand, style: muted),
+        if (note.isNotEmpty)
+          Text(note, key: ShoppingListPageKeys.sheetNote, style: muted),
+      ],
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
+          // The cross stays at the top; picture and words share a middle.
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ShoppingEntryPicture(
-              item: item,
-              size: AppShopping.sheetItemDisc,
-              imageUrl: imageUrl,
-              canChangeIcon: canChangeIcon,
-            ),
-            const SizedBox(width: AppSpacing.md),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              child: Row(
                 children: [
-                  Text(item.name, style: theme.textTheme.titleLarge),
-                  if (item.brand case final brand? when brand.isNotEmpty)
-                    Text(brand, style: muted),
-                  if (note.isNotEmpty)
-                    Text(
-                      note,
-                      key: ShoppingListPageKeys.sheetNote,
-                      style: muted,
-                    ),
+                  picture,
+                  if (!large) ...[
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(child: words),
+                  ],
                 ],
               ),
             ),
@@ -89,28 +99,22 @@ class ShoppingSheetHeader extends StatelessWidget {
             ),
           ],
         ),
+        if (large) ...[const SizedBox(height: AppSpacing.xs), words],
         const SizedBox(height: AppSpacing.md),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            IconButton(
-              tooltip: l10n.shoppingListDecreaseQuantityAction,
-              onPressed: onDecrease,
-              icon: const Icon(Icons.remove_rounded),
-            ),
-            Text(
+        Center(
+          child: ShoppingStepper(
+            decreaseLabel: l10n.shoppingListDecreaseQuantityAction,
+            increaseLabel: l10n.shoppingListIncreaseQuantityAction,
+            onDecrease: onDecrease,
+            onIncrease: onIncrease,
+            child: Text(
               '$quantity',
               key: ShoppingListPageKeys.sheetQuantity,
               style: context.graphitRegularNumberOn(
                 theme.textTheme.titleMedium,
               ),
             ),
-            IconButton(
-              tooltip: l10n.shoppingListIncreaseQuantityAction,
-              onPressed: onIncrease,
-              icon: const Icon(Icons.add_rounded),
-            ),
-          ],
+          ),
         ),
       ],
     );

@@ -4,10 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
-import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_planned_meal.dart';
-import 'package:yamt/features/shoppinglist/domain/shopping_shelf.dart';
-import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_entry_tile.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_planned_meal_text.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -74,34 +71,5 @@ void main() {
       )),
       'For Nov 25 · Lunch',
     );
-  });
-
-  testWidgets('a list entry shows its note and the planned meal', (
-    tester,
-  ) async {
-    final item = ShoppingListItem(
-      id: 'milk',
-      name: 'Milk',
-      normalizedName: 'milk',
-      normalizedBrand: '',
-      quantity: 1,
-      estimatedUnitPrice: 0,
-      note: '1 l',
-      plannedFor: (day: DateTime(2026, 11, 19), mealType: MealType.breakfast),
-    );
-    await _pump(tester, 'en', (context) {
-      return ShoppingListEntryTile(
-        item: item,
-        placement: (
-          shelf: ShoppingShelf.other,
-          icon: ShoppingItemIcon.other,
-          isAssigned: true,
-        ),
-        onTap: () {},
-        onLongPress: () {},
-      );
-    });
-
-    expect(paragraphOf('1 l · For Thu · Breakfast'), findsOneWidget);
   });
 }
