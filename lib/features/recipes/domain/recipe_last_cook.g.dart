@@ -29,7 +29,16 @@ Map<String, dynamic> _$RecipeLastCookMealToJson(RecipeLastCookMeal instance) =>
 RecipeLastCookLine _$RecipeLastCookLineFromJson(Map<String, dynamic> json) {
   $checkKeys(
     json,
-    allowedKeys: const ['text', 'index', 'amount', 'unit', 'food', 'state'],
+    allowedKeys: const [
+      'text',
+      'index',
+      'amount',
+      'unit',
+      'food',
+      'state',
+      'original',
+      'swapped_to',
+    ],
     requiredKeys: const ['text'],
   );
   return RecipeLastCookLine(
@@ -39,6 +48,8 @@ RecipeLastCookLine _$RecipeLastCookLineFromJson(Map<String, dynamic> json) {
     unit: _readUnit(json['unit'] as String?),
     food: json['food'] as String?,
     state: $enumDecodeNullable(_$RecipeLastCookLineStateEnumMap, json['state']),
+    original: json['original'] as String?,
+    swappedTo: json['swapped_to'] as String?,
   );
 }
 
@@ -50,6 +61,8 @@ Map<String, dynamic> _$RecipeLastCookLineToJson(RecipeLastCookLine instance) =>
       'unit': ?_writeUnit(instance.unit),
       'food': ?instance.food,
       'state': ?_$RecipeLastCookLineStateEnumMap[instance.state],
+      'original': ?instance.original,
+      'swapped_to': ?instance.swappedTo,
     };
 
 const _$RecipeLastCookLineStateEnumMap = {
@@ -70,6 +83,8 @@ RecipeLastCook _$RecipeLastCookFromJson(Map<String, dynamic> json) {
       'meals',
       'total',
       'lines',
+      'steps',
+      'base_portions',
     ],
     requiredKeys: const [
       'recipe_id',
@@ -78,7 +93,9 @@ RecipeLastCook _$RecipeLastCookFromJson(Map<String, dynamic> json) {
       'meals',
       'total',
       'lines',
+      'steps',
     ],
+    disallowNullValues: const ['steps'],
   );
   return RecipeLastCook(
     recipeId: json['recipe_id'] as String,
@@ -93,6 +110,10 @@ RecipeLastCook _$RecipeLastCookFromJson(Map<String, dynamic> json) {
     lines: (json['lines'] as List<dynamic>)
         .map((e) => RecipeLastCookLine.fromJson(e as Map<String, dynamic>))
         .toList(),
+    steps:
+        (json['steps'] as List<dynamic>?)?.map((e) => e as String).toList() ??
+        const <String>[],
+    basePortions: (json['base_portions'] as num?)?.toInt(),
   );
 }
 
@@ -106,4 +127,6 @@ Map<String, dynamic> _$RecipeLastCookToJson(RecipeLastCook instance) =>
       'meals': instance.meals.map((e) => e.toJson()).toList(),
       'total': _writeNutrition(instance.total),
       'lines': instance.lines.map((e) => e.toJson()).toList(),
+      'steps': instance.steps,
+      'base_portions': ?instance.basePortions,
     };

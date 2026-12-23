@@ -72,7 +72,7 @@ class CookedMealController extends _$CookedMealController {
           .addFromMeal(meal);
       // Without ingredient lines it is a Vorlage, which has no last cooking.
       if (recipe.recipeIngredients.isNotEmpty) {
-        await lastCooks.recordSavedMeal(recipeId: recipe.id, meal: meal);
+        await lastCooks.recordSavedMeal(recipe: recipe, meal: meal);
       }
       return true;
     } on Object catch (error, stackTrace) {

@@ -1,28 +1,18 @@
-import 'dart:math' show max;
-
 import 'package:collection/collection.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/domain/nutrition_facts.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/core/utils/log_failure.dart';
-import 'package:yamt/features/inventory/application/template_ingredient_unit_mapper.dart';
+import 'package:yamt/features/inventory/application/recipe_last_cook_lines.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_component.dart';
-import 'package:yamt/features/recipes/application/ingredient_exact_quantity.dart';
-import 'package:yamt/features/recipes/application/template_ingredient_parser.dart';
 import 'package:yamt/features/recipes/data/recipe_last_cook_repository.dart';
-import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
-import 'package:yamt/features/recipes/domain/cook_line_text.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
-import 'package:yamt/features/recipes/domain/cook_run_line.dart';
 import 'package:yamt/features/recipes/domain/recipe_last_cook.dart';
-import 'package:yamt/features/recipes/domain/template_ingredient_requirement.dart';
 
 part 'recipe_last_cook_service.g.dart';
 
 const _logName = 'RecipeLastCookService';
-
-typedef _Amount = ({int amount, TemplateIngredientUnit unit});
 
 /// Records the last cooking of a recipe.
 @riverpod
@@ -52,29 +42,36 @@ class RecipeLastCookService {
     await _guarded(
       () => _save(
         recipeId: recipeId,
-        // A run carries no version yet, so this is the original.
-        versionId: null,
+        versionId: run.versionId,
         cookingId: run.cookingId,
         runPortions: run.kind == CookRunKind.recipe ? run.portions : null,
         meals: meals,
-        lines: _linesOf(run, meals),
+        lines: recipeLastCookLines(run, meals),
+        steps: run.steps,
+        // Free cooking is written for what it made, like the recipe saved
+        // from it.
+        basePortions: run.kind == CookRunKind.recipe
+            ? run.basePortions
+            : meals.map((meal) => meal.totalPortions).sum,
       ),
     );
   }
 
-  /// Records [meal] as the last cooking of the recipe [recipeId] that was
-  /// saved from it without a cook run ("Gekocht" with "Ins Kochbuch").
+  /// Records [meal] as the last cooking of the [recipe] that was saved from
+  /// it without a cook run ("Gekocht" with "Ins Kochbuch").
   Future<void> recordSavedMeal({
-    required String recipeId,
+    required PreparedMeal recipe,
     required PreparedMeal meal,
   }) => _guarded(
     () => _save(
-      recipeId: recipeId,
+      recipeId: recipe.id,
       versionId: null,
       cookingId: meal.id,
       runPortions: null,
       meals: [meal],
       lines: const [],
+      steps: recipe.recipeInstructions,
+      basePortions: recipe.totalPortions,
     ),
   );
 
@@ -97,6 +94,8 @@ class RecipeLastCookService {
     required int? runPortions,
     required List<PreparedMeal> meals,
     required List<RecipeLastCookLine> lines,
+    required List<String> steps,
+    required int basePortions,
   }) => _repository.save(
     RecipeLastCook(
       recipeId: recipeId,
@@ -114,6 +113,8 @@ class RecipeLastCookService {
       ],
       total: _totalOf(meals),
       lines: lines,
+      steps: steps,
+      basePortions: basePortions,
     ),
   );
 
@@ -171,118 +172,5 @@ NutritionFacts _givenFacts(PreparedMealComponent component) {
     fiber: facts.fiber,
     protein: given(label?.per100Protein, facts.protein),
     salt: facts.salt,
-  );
-}
-
-// The lines of [run]: the recipe's lines with what became of them, and what
-// the cook added to them.
-List<RecipeLastCookLine> _linesOf(CookRun run, List<PreparedMeal> meals) {
-  final foods = {
-    for (final meal in meals)
-      for (final component in meal.components)
-        component.inventoryItemId: component,
-  };
-  // The rest of a recipe line that waited for the shopping is no new line.
-  final restIds = {for (final line in run.lines) cookRestLineId(line.id)};
-  final lines = <RecipeLastCookLine>[];
-  // A recipe line never leaves a run, so its place among them is its place
-  // in the recipe.
-  var index = 0;
-  for (final line in run.lines) {
-    if (line.origin == CookLineOrigin.recipe) {
-      lines.add(_recipeLine(run, line, ++index, foods));
-    } else if (!restIds.contains(line.id) &&
-        (line.settlement is LineAssigned || line.settlement is LineOpen)) {
-      lines.add(RecipeLastCookLine(text: line.text));
-    }
-  }
-  return lines;
-}
-
-RecipeLastCookLine _recipeLine(
-  CookRun run,
-  CookRunLine line,
-  int index,
-  Map<String, PreparedMealComponent> foods,
-) {
-  final taken = [
-    if (line.settlement case LineAssigned(:final takes))
-      for (final take in takes) ?foods[take.itemId],
-  ];
-  final changed = line.settlement is LineIgnored
-      ? null
-      : _changedAmount(run, line, taken);
-  return RecipeLastCookLine(
-    text: line.text,
-    index: index,
-    amount: changed?.amount,
-    unit: changed?.unit,
-    food: taken.isEmpty
-        ? null
-        : {for (final food in taken) food.name}.join(', '),
-    state: switch (line.settlement) {
-      LineAssigned() when line.weighed != null => RecipeLastCookLineState.taken,
-      LineAssigned() => RecipeLastCookLineState.notWeighed,
-      LineIgnored() => RecipeLastCookLineState.omitted,
-      LineOpen() || LineShopping() => null,
-    },
-  );
-}
-
-// What the cook weighed or set for [line] where it differs from what its text
-// says for the run's portions. Grams and ml count 1:1.
-_Amount? _changedAmount(
-  CookRun run,
-  CookRunLine line,
-  List<PreparedMealComponent> taken,
-) {
-  final written = cookTextIsPinch(line.text)
-      ? null
-      : parseIngredientExactly(
-          const TemplateIngredientParser(),
-          line.text,
-          selectedPortions: run.portions,
-          basePortions: run.basePortions,
-        );
-  final used = _weighedAmount(line, taken) ?? _setAmount(run, line, written);
-  if (used == null) return null;
-  final asWritten =
-      written != null &&
-      used.amount == written.amount &&
-      (used.unit == TemplateIngredientUnit.piece) ==
-          (written.unit == TemplateIngredientUnit.piece);
-  return asWritten ? null : used;
-}
-
-// The weight, when every food taken is kept in grams or ml, so the take
-// followed it; a weight of pieces is only a record.
-_Amount? _weighedAmount(CookRunLine line, List<PreparedMealComponent> taken) {
-  final weighed = line.weighed;
-  if (weighed == null || weighed < 1 || taken.isEmpty) return null;
-  final units = [
-    for (final food in taken)
-      if (food.sourceItemSnapshot.usesAmountProgress)
-        food.sourceItemSnapshot.amountUnit?.toTemplateIngredientUnit(),
-  ];
-  final first = units.firstOrNull;
-  if (first == null ||
-      units.length < taken.length ||
-      units.contains(TemplateIngredientUnit.piece)) {
-    return null;
-  }
-  return (amount: weighed, unit: first);
-}
-
-// The amount the cook set, scaled to the run's portions.
-_Amount? _setAmount(
-  CookRun run,
-  CookRunLine line,
-  TemplateIngredientRequirement? written,
-) {
-  final (amount, portions) = (line.amount, line.amountPortions);
-  if (amount == null || portions == null) return null;
-  return (
-    amount: amount > 0 ? max(1, (amount * run.portions / portions).round()) : 0,
-    unit: written?.unit ?? line.amountUnit ?? TemplateIngredientUnit.gram,
   );
 }
