@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/theme/metric_accent_colors.dart';
+import 'package:yamt/core/widgets/macro_grams.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_pot_weighing.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_pot_weighing_section.dart';
 
@@ -305,7 +305,8 @@ void main() {
     await openMealPage(tester);
     await openSplitSheet(tester);
 
-    final colors = MetricAccentColors.of(tester.element(splitSheet));
+    // The colours as everywhere else, darkened on light paper.
+    final colors = MacroGrams.textColors(tester.element(splitSheet));
     expect(_colorOf('21'), colors.fat, reason: 'fat');
     expect(_colorOf('69'), colors.carbs, reason: 'carbs');
     expect(_colorOf('45'), colors.protein, reason: 'protein');

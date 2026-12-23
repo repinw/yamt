@@ -28,6 +28,7 @@ void main() {
   final stock = [
     stockItem('salt', 500).copyWith(name: 'Salz'),
     stockItem('meersalz', 500).copyWith(name: 'Meersalz'),
+    stockItem('flour', 1000).copyWith(name: 'Mehl'),
     stockItem('kuemmel', 500).copyWith(name: 'Kümmel'),
     stockItem('onion', 6000).copyWith(name: 'Zwiebel rot'),
   ];
@@ -112,9 +113,12 @@ void main() {
           'and "In den Vorrat legen" does not wait for it', (tester) async {
         await open(
           tester,
-          lines: const ['1 Prise Salz'],
-          foods: const ['Salz'],
-          settlements: const [LineIgnored()],
+          lines: const ['1 Prise Salz', '200 g Mehl'],
+          foods: const ['Salz', 'Mehl'],
+          settlements: [
+            const LineIgnored(),
+            assigned({'flour': 200}),
+          ],
           meals: const [
             CookMealDraft(
               potId: 'pan',
@@ -132,7 +136,7 @@ void main() {
         await harness.idle(tester);
 
         expect((await line(tester, 'line-0')).settlement, isA<LineIgnored>());
-        expect(await lineCount(tester), 1, reason: 'no new line');
+        expect(await lineCount(tester), 2, reason: 'no new line');
         expect(
           joined(tester, find.byKey(tileKey('line-0'))),
           contains('zählt nicht mit'),

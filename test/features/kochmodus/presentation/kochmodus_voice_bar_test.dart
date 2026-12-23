@@ -120,6 +120,7 @@ void main() {
 
     testWidgets('typing goes the same way as speaking, and says '
         '"Geschrieben" instead of "Gehört"', (tester) async {
+      // The run's left-out line is "Mehl"; "Zucker" is no line of it (K51).
       await open(tester, _run());
       final l10n = harness.l10n(tester);
 
@@ -128,20 +129,23 @@ void main() {
       expect(find.text(l10n.kochmodusTypeTitle), findsOneWidget);
       await tester.enterText(
         find.byKey(KochmodusTypeSheet.fieldKey),
-        '1,5 kg Mehl, Eier',
+        '1,5 kg Zucker, Eier',
       );
       await tester.tap(find.byKey(KochmodusTypeSheet.addKey));
       await harness.idle(tester);
 
       expect(
-        find.text(l10n.kochmodusVoiceTyped('1,5 kg Mehl, Eier')),
+        find.text(l10n.kochmodusVoiceTyped('1,5 kg Zucker, Eier')),
         findsOneWidget,
       );
       expect(
-        find.text(l10n.kochmodusVoiceHeard('1,5 kg Mehl, Eier')),
+        find.text(l10n.kochmodusVoiceHeard('1,5 kg Zucker, Eier')),
         findsNothing,
       );
-      expect((await added(tester)).map((l) => l.text), ['1,5 kg Mehl', 'Eier']);
+      expect((await added(tester)).map((l) => l.text), [
+        '1,5 kg Zucker',
+        'Eier',
+      ]);
       await close(tester);
     });
 
