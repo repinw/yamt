@@ -56,9 +56,7 @@ void main() {
         ..answers['Pandanblatt'] = 'gewuerz'
         ..answers['Quark'] = 'joghurt';
       await restartShopping(tester, world);
-      await openAddLine(tester);
-      await typeAndSubmit(tester, 'Quark');
-      await closeAddLine(tester);
+      await addInTray(tester, 'Quark');
       await _untilIcon(tester, iconIn(tileOf('Pandanblatt'), 'gewuerz'));
 
       expect(
@@ -139,10 +137,10 @@ void main() {
 
         expectLetter(tileOf('Pandanblatt'), 'P');
         expectNoMessage();
-        await tapAndSettle(tester, tileOf('Milch'));
+        await addInTray(tester, 'Brot');
         expect(
-          (await world.storedNamed('Milch'))!.isDone,
-          isTrue,
+          await world.storedNamed('Brot'),
+          isNotNull,
           reason: 'the page works as without icons',
         );
 
@@ -206,9 +204,7 @@ void main() {
       expectNoMessage();
       expect(server.gets, hasLength(1));
 
-      await openAddLine(tester);
-      await typeAndSubmit(tester, 'Brot');
-      await closeAddLine(tester);
+      await addInTray(tester, 'Brot');
       await pumpUntil(tester, () => server.askedNames.contains('Brot'));
       await pumpForAsking(tester);
 
@@ -264,9 +260,7 @@ void main() {
       expectNoMessage();
 
       server.getFault = null;
-      await openAddLine(tester);
-      await typeAndSubmit(tester, 'Brot');
-      await closeAddLine(tester);
+      await addInTray(tester, 'Brot');
       await _untilIcon(tester, iconIn(tileOf('Halloumi'), 'halloumi'));
     });
 
@@ -339,9 +333,7 @@ void main() {
       await pumpShoppingWithIcons(tester, server: server);
 
       for (final name in ['Brot', 'Bread', 'Хлеб']) {
-        await openAddLine(tester);
-        await typeAndSubmit(tester, name);
-        await closeAddLine(tester);
+        await addInTray(tester, name);
       }
       await pumpForAsking(tester);
 

@@ -6,7 +6,13 @@ import 'package:yamt/core/widgets/app_input_sheet.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_import/shopping_import_keys.dart';
 
+import '../../../helpers/app_font_test_utils.dart';
 import 'acceptance_harness.dart';
+
+// Source: K36 to K42 in lib/features/shoppinglist/CRITERIA.md. The import is
+// reached from the button beside the input of the tray (K114). The fake
+// reading still returns a `shelf` for every line: the live template does, and
+// the import ignores it (K39, K130).
 
 Map<String, Object?> _line(
   String name,
@@ -54,9 +60,18 @@ Future<ShoppingAcceptance> _openImport(
   List<ShoppingListItem> items = const [],
 }) async {
   useTallScreen(tester);
-  final app = await pumpShoppingPage(tester, items: items, aiAnswer: aiAnswer);
-  await openAddLine(tester);
-  await tapAndSettle(tester, textWords('Import').hitTestable());
+  final app = await pumpShoppingPage(
+    tester,
+    items: items,
+    aiAnswer: aiAnswer,
+    appTheme: true,
+  );
+  expect(
+    keyed('shopping_list_import_button'),
+    findsOneWidget,
+    reason: 'the tray has the button beside its input',
+  );
+  await tapAndSettle(tester, keyed('shopping_list_import_button'));
   return app;
 }
 
@@ -66,31 +81,21 @@ Future<void> _pasteAndRead(WidgetTester tester) async {
   await tapAndSettle(tester, find.byKey(ShoppingImportKeys.readButton));
 }
 
-String _row(WidgetTester tester, int index) {
-  final row = find.byKey(ShoppingImportKeys.row(index));
-  final name = tester
-      .widgetList<Text>(
-        find.descendant(
-          of: find.byKey(ShoppingImportKeys.rowName(index)),
-          matching: find.byType(Text),
-        ),
-      )
-      .first
-      .data;
-  final detail = tester
-      .widget<Text>(find.byKey(ShoppingImportKeys.rowDetail(index)))
-      .data;
-  final quantity = find.descendant(
-    of: row,
-    matching: find.byKey(ShoppingImportKeys.rowQuantity(index)),
-  );
-  final count = quantity.evaluate().isEmpty
-      ? null
-      : tester.widget<Text>(quantity).data;
-  return [name, detail, ?count].join(' · ');
-}
+/// The parts that the review row [index] shows (the words of the criterion,
+/// split at " · "), whatever the grouping into paragraphs and whatever the
+/// order on the row: the criterion names the parts, not where they sit.
+List<String> _rowParts(WidgetTester tester, int index) => [
+  for (final text in paragraphTexts(
+    tester,
+    find.byKey(ShoppingImportKeys.row(index)),
+  ))
+    for (final part in text.split(RegExp(r'\s*·\s*')))
+      if (part.trim().isNotEmpty) part.trim(),
+];
 
 void main() {
+  setUpAll(loadAppFonts);
+
   testWidgets('K36: a pasted list opens the review and adds nothing yet', (
     tester,
   ) async {
@@ -108,19 +113,21 @@ void main() {
     expect(await app.stored(), isEmpty);
   });
 
-  testWidgets('K38: the text mode says we read the list', (tester) async {
+  testWidgets('K38: the text mode says we read articles and amounts', (
+    tester,
+  ) async {
     await _openImport(tester, aiAnswer: _mockReading);
 
     // Fixed: these words. What stands before or after is not decided.
     expect(
-      find.textContaining('Wir lesen Artikel, Mengen und Regale heraus'),
+      find.textContaining('Wir lesen Artikel und Mengen heraus'),
       findsOneWidget,
     );
+    expect(find.textContaining('Regal'), findsNothing);
   });
 
-  testWidgets('K38: the scan mode says I check what was read after the photo', (
-    tester,
-  ) async {
+  testWidgets('K38: the scan mode says I check what was read after the photo, '
+      'and names no shelf', (tester) async {
     await _openImport(tester, aiAnswer: _mockReading);
 
     await tapAndSettle(tester, find.byKey(ShoppingImportKeys.modeScan));
@@ -136,16 +143,17 @@ void main() {
           (text.contains('erkannt') || text.contains('gelesen'));
     }, description: 'a sentence on checking what was read after the photo');
     expect(sentence, findsOneWidget);
+    expect(find.textContaining('Regal'), findsNothing);
   });
 
   const rows = <int, String>{
-    0: 'Paprika, rot · Obst & Gemüse · 2×',
-    1: 'Gurke · Obst & Gemüse · 1×',
-    2: 'Hackfleisch · Fleisch & Fisch · Notiz: 500 g · 1×',
-    3: 'Gehackte Tomaten · Trockenware · Notiz: Dose · 1×',
-    4: 'Zwiebeln · Obst & Gemüse · 3×',
-    5: 'Kreuzkümmel · Trockenware · 1×',
-    6: 'Zaubertrank · Nicht im Katalog · kommt unter Sonstiges · 1×',
+    0: 'Paprika, rot · 2×',
+    1: 'Gurke · 1×',
+    2: 'Hackfleisch · Notiz: 500 g · 1×',
+    3: 'Gehackte Tomaten · Notiz: Dose · 1×',
+    4: 'Zwiebeln · 3×',
+    5: 'Kreuzkümmel · 1×',
+    6: 'Zaubertrank · 1×',
   };
   for (final MapEntry(key: index, value: expected) in rows.entries) {
     testWidgets('K39: review row ${index + 1} reads "$expected"', (
@@ -154,9 +162,25 @@ void main() {
       await _openImport(tester, aiAnswer: _mockReading);
       await _pasteAndRead(tester);
 
-      expect(_row(tester, index), expected);
+      expect(
+        _rowParts(tester, index),
+        unorderedEquals(expected.split(' · ')),
+        reason: 'the row shows $expected',
+      );
     });
   }
+
+  testWidgets('K39: no row names a shelf', (tester) async {
+    await _openImport(tester, aiAnswer: _mockReading);
+    await _pasteAndRead(tester);
+
+    expect(find.byKey(ShoppingImportKeys.row(6)), findsOneWidget);
+    for (final word in ['Obst', 'Fleisch & Fisch', 'Trockenware', 'Regal']) {
+      expect(find.textContaining(word), findsNothing, reason: word);
+    }
+    expect(find.textContaining('Nicht im Katalog'), findsNothing);
+    expect(find.textContaining('Sonstiges'), findsNothing);
+  });
 
   testWidgets('K39: lines that are no product are listed as overlooked', (
     tester,
@@ -173,6 +197,30 @@ void main() {
     expect(textIn(skipped, '**Gemüse**'), findsOneWidget);
     expect(textIn(skipped, 'Für die Soße:'), findsOneWidget);
     expect(find.byKey(ShoppingImportKeys.row(7)), findsNothing);
+  });
+
+  testWidgets('K39: taken over, the rows stand as the newest entries, in the '
+      'order of the review page (proposal 2026-12-22)', (tester) async {
+    final app = await _openImport(
+      tester,
+      aiAnswer: _mockReading,
+      items: [entry('Milch')],
+    );
+    await _pasteAndRead(tester);
+
+    await tapAndSettle(tester, find.byKey(ShoppingImportKeys.addButton));
+
+    expect(await app.storedNamed('Zaubertrank'), isNotNull);
+    expect(homeNames(tester), [
+      'Milch',
+      'Paprika, rot',
+      'Gurke',
+      'Hackfleisch',
+      'Gehackte Tomaten',
+      'Zwiebeln',
+      'Kreuzkümmel',
+      'Zaubertrank',
+    ]);
   });
 
   testWidgets('K40: something already on the list starts deselected', (
@@ -252,22 +300,21 @@ void main() {
     expect(await app.storedNamed('Paprika, rot'), isNull);
   });
 
-  testWidgets(
-    'K39: an imported product the catalog does not know lands under Sonstiges',
-    (tester) async {
-      final app = await _openImport(
-        tester,
-        aiAnswer: _answer([_line('Zaubertrank', 1, 'other')]),
-      );
-      await _pasteAndRead(tester);
-      await tapAndSettle(tester, find.byKey(ShoppingImportKeys.addButton));
+  testWidgets('K36: the text field is filled and framed all round', (
+    tester,
+  ) async {
+    await _openImport(tester, aiAnswer: _mockReading);
 
-      expect(await app.storedNamed('Zaubertrank'), isNotNull);
-      expect(shelfHeading('Sonstiges'), findsOneWidget);
-      expect(
-        isAbove(tester, shelfHeading('Sonstiges'), find.text('Zaubertrank')),
-        true,
-      );
-    },
-  );
+    final decoration = tester
+        .widget<InputDecorator>(
+          find.descendant(
+            of: find.byKey(ShoppingImportKeys.textField),
+            matching: find.byType(InputDecorator),
+          ),
+        )
+        .decoration;
+    expect(decoration.filled, isTrue);
+    expect(decoration.enabledBorder, isA<OutlineInputBorder>());
+    expect(decoration.focusedBorder, isA<OutlineInputBorder>());
+  });
 }

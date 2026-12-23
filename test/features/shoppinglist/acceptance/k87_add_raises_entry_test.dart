@@ -5,7 +5,9 @@ import 'package:yamt/features/shoppinglist/domain/shopping_list_addition.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_import/shopping_import_keys.dart';
 
+import '../../../helpers/app_font_test_utils.dart';
 import 'acceptance_harness.dart';
+import 'data_harness.dart';
 
 // Source: K87 in lib/features/shoppinglist/CRITERIA.md (building session
 // 2026-12-11; K75; K79). Adding a name that is open on the same list raises
@@ -39,6 +41,8 @@ List<ShoppingListItem> _add(
 }
 
 void main() {
+  setUpAll(loadAppFonts);
+
   group('K87: the table', () {
     test('K87: WS,1 + WS,1 -> one entry WS,2', () {
       final result = _add([
@@ -114,20 +118,34 @@ void main() {
     });
   });
 
-  testWidgets('K87: typing "Milch" + Enter raises the open Milch by '
+  testWidgets('K87: typing "Milch" + OK in the tray raises the open Milch by '
       'Weihenstephan', (tester) async {
-    final app = await pumpShoppingPage(
+    final app = await pumpListPage(
       tester,
-      items: [entry('Milch', brand: 'Weihenstephan')],
+      stored: [storedEntry('Milch', brand: 'Weihenstephan', addedAt: past(1))],
     );
-    await openAddLine(tester);
 
-    await typeAndSubmit(tester, 'Milch');
+    await addInTray(tester, 'Milch');
 
     final milk = (await app.stored()).where((item) => item.name == 'Milch');
     expect(milk, hasLength(1), reason: 'no second entry');
     expect(milk.single.brand, 'Weihenstephan');
     expect(milk.single.quantity, 2);
+  });
+
+  testWidgets('K87: raising keeps the place of the entry in the order (K101, '
+      'proposal 2026-12-22)', (tester) async {
+    await pumpListPage(
+      tester,
+      stored: [
+        storedEntry('Milch', addedAt: past(1)),
+        storedEntry('Eier', addedAt: past(2)),
+      ],
+    );
+
+    await addInTray(tester, 'Milch');
+
+    expect(homeNames(tester), ['Milch', 'Eier']);
   });
 
   testWidgets('K87: "+1 dazu" of the import raises Milch by Weihenstephan', (
@@ -137,6 +155,7 @@ void main() {
     final app = await pumpShoppingPage(
       tester,
       items: [entry('Milch', brand: 'Weihenstephan')],
+      appTheme: true,
       aiAnswer: jsonEncode({
         'items': [
           {'name': 'Milch', 'quantity': 1, 'shelf': 'chilled'},
@@ -144,8 +163,7 @@ void main() {
         'skipped': <String>[],
       }),
     );
-    await openAddLine(tester);
-    await tapAndSettle(tester, textWords('Import').hitTestable());
+    await tapAndSettle(tester, keyed('shopping_list_import_button'));
     await tester.enterText(
       find.byKey(ShoppingImportKeys.textField),
       '- 1 Milch',

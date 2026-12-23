@@ -1,11 +1,13 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
+import 'package:yamt/core/theme/app_theme.dart';
 import 'package:yamt/core/widgets/app_cached_network_image.dart';
 import 'package:yamt/core/widgets/app_image_placeholder.dart';
 import 'package:yamt/features/calories/data/planned_entry_repository.dart';
@@ -13,13 +15,14 @@ import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/presentation/inventory_shopping_list_page.dart';
+import 'package:yamt/features/shoppinglist/application/shopping_list_names_service.dart';
 import 'package:yamt/features/shoppinglist/data/shopping_list_repository.dart';
-import 'package:yamt/features/shoppinglist/data/shopping_shelf_choice_repository.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
+import '../../../helpers/app_font_test_utils.dart';
 import '../../../helpers/fake_inventory_item_repository.dart';
-import '../../../helpers/fake_shopping_shelf_choice_repository.dart';
+import '../../../helpers/fake_item_icon_server.dart';
 import '../../../helpers/household_members_overrides.dart';
 import '../../../helpers/item_icon_finders.dart';
 import '../../../helpers/memory_app_preferences.dart';
@@ -27,29 +30,26 @@ import '../../calories/support/fake_planned_entry_repository.dart';
 import '../../inventory/acceptance/acceptance_harness.dart' as vorrat_app;
 import '../support/fake_shopping_list_repository.dart';
 import 'acceptance_harness.dart';
+import 'data_harness.dart';
 
-// Source: K89 in lib/features/shoppinglist/CRITERIA.md (issue #1029, variant
-// A, user decision 2026-12-16): an entry put on the list from a Vorrat item
-// keeps that item's image and shows it in place of the letter (K7 changed
-// 2026-12-22, #967: no icon of the shelf any more). It follows
-// the item's current image, also when the item is used up, and keeps the last
-// image when the item is deleted. A typed entry gets no image and the tile
-// does not look in the Vorrat by name.
+// Source: K89, K91, K92, K93 and K94 in lib/features/shoppinglist/CRITERIA.md
+// (issue #1029, variant A, user decisions 2026-12-16; changed 2026-12-22
+// (#1068): without an image the tile shows the stand-in, and the tray in
+// place of "Vorschläge"). K90 is tested with the rows "Im Laden" (K107).
 //
 // Every test drives the real pages: the Vorrat item page (its action and the
 // question "Vorrat ist bald leer, auf Einkaufsliste setzen?", from the
-// inventory acceptance harness) and InventoryShoppingListPage (Vorschläge,
-// the add line). Only the repositories are faked, with real asynchronous
-// streams. No test names a widget of the tile: "the image" is any image
-// widget whose address is the Vorrat item's URL, and "the letter" is the
-// placeholder with the initial (no server answers in these tests).
+// inventory acceptance harness) and InventoryShoppingListPage (the list page
+// with the tray, fed from the Vorrat and the plans). Only the repositories
+// are faked, with real asynchronous streams. "The image" is any image widget
+// whose address is the Vorrat item's URL. "The stand-in" is shown by the
+// absence of any image with an address; the letter is asserted only for a
+// name without an icon ("Zaubertrank", K94).
 //
-// Not testable here: "an image that fails to load". Network images never
-// load in widget tests, so a failing load cannot be told from one that is
-// still loading. That row goes to the phone / integration run.
-//
-// Left out: the line "Not decided" about several Vorrat items with the same
-// name and brand (the user has not answered it).
+// Not testable here: "an image that fails to load" (network images never load
+// in widget tests; phone / integration run). Left out: the lines "Not
+// decided" of K89, and "an entry without an image takes the image when the
+// same item is put on again" (unit level, coordinator 2026-12-16).
 
 const _url = 'https://images.example.test/vollmilch.jpg';
 const _newUrl = 'https://images.example.test/vollmilch-new.jpg';
@@ -69,18 +69,14 @@ String? _addressOf(Widget widget) {
   return null;
 }
 
-/// Any image widget with a network address inside [tile].
-Finder _imageIn(Finder tile, {String? url}) => find.descendant(
-  of: tile,
+/// Any image widget with a network address inside [of].
+Finder _imageIn(Finder of, {String? url}) => find.descendant(
+  of: of,
   matching: find.byWidgetPredicate((widget) {
     final address = _addressOf(widget);
     return address != null && (url == null || address == url);
   }, description: 'an image ${url ?? 'with an address'}'),
 );
-
-/// The letter placeholder of the picture inside [tile].
-Finder _placeholderIn(Finder tile) =>
-    find.descendant(of: tile, matching: find.byType(AppImagePlaceholder));
 
 /// A pack of [name] of [brand] in the Vorrat, with [imageUrl] if given.
 InventoryItem _vorratItem(
@@ -101,22 +97,19 @@ InventoryItem _vorratItem(
   quantity: quantity,
 );
 
+const _milk = 'Vollmilch';
+const _brand = 'Weihenstephan';
+
 /// A pack the Vorrat item page can eat from.
 InventoryItem _eatable({String? imageUrl, int grams = 500}) => vorrat_app
     .pack('milk', grams, name: _milk)
     .copyWith(brand: _brand, imageUrl: imageUrl);
 
-const _milk = 'Vollmilch';
-const _brand = 'Weihenstephan';
-
-/// The repositories the list page reads, shared with the Vorrat item page.
 typedef _Repos = ({
   FakeInventoryItemRepository stock,
   FakeShoppingListRepository list,
 });
 
-/// Opens the Vorrat item "milk" and taps its action to put it on the
-/// shopping list.
 Future<_Repos> _putOnListByAction(
   WidgetTester tester, {
   required InventoryItem item,
@@ -136,18 +129,14 @@ Future<_Repos> _putOnListByAction(
   return (stock: app.vorrat, list: app.shopping);
 }
 
-/// Eats 200 g of the item and answers the question "Vorrat ist bald leer,
-/// auf Einkaufsliste setzen?" with "Auf die Liste".
 Future<_Repos> _putOnListByQuestion(
   WidgetTester tester, {
   required InventoryItem item,
-  List<ShoppingListItem> onTheList = const [],
 }) async {
   final app = await vorrat_app.pumpVorrat(
     tester,
     items: [item],
     openItemId: item.id,
-    shoppingItems: onTheList,
   );
   await vorrat_app.eatGrams(tester, 200);
   expect(vorrat_app.lowStockQuestion, findsOneWidget);
@@ -162,14 +151,12 @@ Future<void> _openList(
   _Repos repos, {
   List<CalorieEntry> plans = const [],
 }) async {
-  useTallScreen(tester);
-  final shelves = FakeShoppingShelfChoiceRepository();
-  addTearDown(shelves.dispose);
   final container = ProviderContainer(
     overrides: [
+      // The fake server is the only server; it answers "nothing fits".
+      iconServerOverride(FakeItemIconServer()),
       inventoryItemRepositoryProvider.overrideWithValue(repos.stock),
       shoppingListRepositoryProvider.overrideWithValue(repos.list),
-      shoppingShelfChoiceRepositoryProvider.overrideWithValue(shelves),
       appPreferencesProvider.overrideWithValue(MemoryAppPreferences()),
       plannedEntryRepositoryProvider.overrideWithValue(
         FakePlannedEntryRepository(plans: plans),
@@ -179,16 +166,21 @@ Future<void> _openList(
     ],
   );
   addTearDown(container.dispose);
+  tester.view
+    ..physicalSize = const Size(390, 844)
+    ..devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
   // Leaves the pages of an earlier flow (a route on its navigator).
   await tester.pumpWidget(const SizedBox.shrink());
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
-      child: const MaterialApp(
-        locale: Locale('de'),
+      child: MaterialApp(
+        locale: const Locale('de'),
         localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: InventoryShoppingListPage(),
+        theme: AppTheme.light(),
+        home: const InventoryShoppingListPage(),
       ),
     ),
   );
@@ -200,7 +192,6 @@ Future<void> _openList(
   });
 }
 
-/// A list page on a Vorrat with [items] and the list [onTheList].
 Future<_Repos> _openListWith(
   WidgetTester tester, {
   List<InventoryItem> items = const [],
@@ -216,46 +207,26 @@ Future<_Repos> _openListWith(
   return repos;
 }
 
-/// Opens the tab whose label starts with [prefix].
-Future<void> _openTabStarting(WidgetTester tester, String prefix) async {
-  final tab = find
-      .byWidgetPredicate(
-        (widget) => widget is Text && (widget.data ?? '').startsWith(prefix),
-        description: 'a tab "$prefix …"',
-      )
-      .hitTestable();
-  expect(tab, findsOneWidget, reason: 'the tab "$prefix" is there');
-  await tapAndSettle(tester, tab);
-}
-
-/// What is stored once the save of an add has landed: pumps until the list
-/// is not empty (at most 5 s), instead of trusting a fixed number of pumps.
-Future<List<ShoppingListItem>> _storedOnceSaved(
-  WidgetTester tester,
-  _Repos repos,
-) async {
-  var stored = await repos.list.readAll();
-  for (var i = 0; i < 50 && stored.isEmpty; i++) {
-    await tester.pump(const Duration(milliseconds: 100));
-    stored = await repos.list.readAll();
-  }
-  return stored;
-}
-
-/// The tile of the one open entry [name] that is stored.
+/// The tile of the open entry [name], which must be stored once.
 Future<Finder> _tileOfStored(
   WidgetTester tester,
   _Repos repos,
   String name,
 ) async {
   final stored = [
-    for (final item in await _storedOnceSaved(tester, repos))
+    for (final item in await repos.list.readAll())
       if (item.isOpen && item.name == name) item,
   ];
   expect(stored, hasLength(1), reason: 'one open entry "$name" is stored');
-  // The tile is keyed by the name of the entry.
-  return tileOf(stored.single.name);
+  expect(homeTile(name), findsOneWidget, reason: 'the entry has its tile');
+  return homeTile(name);
 }
+
+/// The fake icon server, which answers "nothing fits", as the only server.
+List<Override> _noIcons() => [iconServerOverride(FakeItemIconServer())];
+
+Finder _placeholderIn(Finder tile) =>
+    find.descendant(of: tile, matching: find.byType(AppImagePlaceholder));
 
 void _expectImage(Finder tile, String url) {
   expect(tile, findsOneWidget, reason: 'the entry has its tile');
@@ -264,34 +235,59 @@ void _expectImage(Finder tile, String url) {
   expect(
     _placeholderIn(tile),
     findsNothing,
-    reason: 'the letter shows only when there is no image',
+    reason: 'the stand-in shows only when there is no image',
   );
   expect(
     anyIconIn(tile),
     findsNothing,
-    reason: 'no drawn icon in place of an image',
+    reason: 'no drawn icon in place of an image (G1)',
   );
 }
 
-/// The tile shows the letter of [name] (K7, changed 2026-12-22: no icon of
-/// its shelf; no server answers here, so no drawn icon either).
-void _expectLetter(Finder tile, String name) {
+/// The tile shows no image and the stand-in of G1: a drawn icon, else the
+/// letter. Which of the two depends on what the household knows, so a test
+/// of the letter names a food without an icon (K94, "Zaubertrank").
+void _expectStandIn(Finder tile) {
   expect(tile, findsOneWidget, reason: 'the entry has its tile');
-  expect(
-    letterIn(tile, name.substring(0, 1).toUpperCase()),
-    findsOneWidget,
-    reason: 'the first letter of "$name" shows',
-  );
-  expect(anyIconIn(tile), findsNothing, reason: 'no drawn icon');
-  expect(
-    find.descendant(of: tile, matching: find.byType(Icon)),
-    findsNothing,
-    reason: 'no sign of its shelf',
-  );
   expect(_imageIn(tile), findsNothing, reason: 'no image on the tile');
+  expect(
+    anyIconIn(tile).evaluate().isNotEmpty ||
+        _placeholderIn(tile).evaluate().isNotEmpty,
+    isTrue,
+    reason: 'the stand-in (a drawn icon or the letter) shows',
+  );
 }
+
+/// Taps the tile [name] of the tray under the word [word].
+Future<void> _putOnFromTray(
+  WidgetTester tester,
+  TrayWord word,
+  String name,
+) async {
+  await pickTrayWord(tester, word);
+  expect(trayTile(name), findsWidgets, reason: 'a tile "$name" in the tray');
+  await tapAndSettle(tester, trayTile(name).first);
+}
+
+CalorieEntry _milkPlan() => CalorieEntry.create(
+  id: 'plan-1',
+  userId: 'user-1',
+  name: _milk,
+  brand: _brand,
+  mealType: MealType.dinner,
+  consumedAmount: 300,
+  consumedUnit: ConsumedUnit.grams,
+  per100Kcal: 67,
+  per100Protein: 12,
+  per100Carbs: 4,
+  per100Fat: 0.2,
+  loggedAt: DateTime(2026, 11, 18, 18),
+  sourceInventoryItemId: 'milk',
+);
 
 void main() {
+  setUpAll(loadAppFonts);
+
   group('K89: how the entry came onto the list', () {
     testWidgets('K89: by the action of the Vorrat item: that image', (
       tester,
@@ -316,73 +312,45 @@ void main() {
       _expectImage(await _tileOfStored(tester, repos, _milk), _url);
     });
 
-    testWidgets('K89: from the tile in Vorschläge (tap): the image of the '
-        'item the suggestion comes from', (tester) async {
+    testWidgets('K89: from the tile under "Geht aus": the image of the item '
+        'the tile comes from', (tester) async {
       final repos = await _openListWith(
         tester,
         items: [
           _vorratItem('v1', _milk, brand: _brand, imageUrl: _url, quantity: 0),
         ],
       );
-      await _openTabStarting(tester, 'Vorschläge');
 
-      await tapAndSettle(tester, find.text(_milk).hitTestable().first);
-      await _openTabStarting(tester, 'Liste');
+      await _putOnFromTray(tester, TrayWord.stock, _milk);
 
       _expectImage(await _tileOfStored(tester, repos, _milk), _url);
     });
 
-    testWidgets('K89: from the hit "Im Vorrat aufgebraucht" in the add line: '
-        'the image of the item the hit comes from', (tester) async {
+    testWidgets('K89: from the typed hit "Vollmilch" that comes from the '
+        'item: that image', (tester) async {
       final repos = await _openListWith(
         tester,
         items: [
           _vorratItem('v1', _milk, brand: _brand, imageUrl: _url, quantity: 0),
         ],
       );
-      await openAddLine(tester);
-      await typeInAddField(tester, 'Vollm');
-      expect(
-        find.descendant(
-          of: addLine,
-          matching: find.textContaining('Im Vorrat aufgebraucht'),
-        ),
-        findsOneWidget,
-      );
+      await typeInTray(tester, 'Vollm');
+      expect(trayTile(_milk), findsWidgets, reason: 'the hit "Vollmilch"');
 
-      await tapAndSettle(tester, addLineRow(_milk).first);
-      await closeAddLine(tester);
+      await tapAndSettle(tester, trayTile(_milk).first);
 
       _expectImage(await _tileOfStored(tester, repos, _milk), _url);
     });
 
-    testWidgets('K89: from "Für deinen Plan": the image of the item the plan '
-        'uses', (tester) async {
-      final plan = CalorieEntry.create(
-        id: 'plan-1',
-        userId: 'user-1',
-        name: _milk,
-        brand: _brand,
-        mealType: MealType.dinner,
-        consumedAmount: 300,
-        consumedUnit: ConsumedUnit.grams,
-        per100Kcal: 67,
-        per100Protein: 12,
-        per100Carbs: 4,
-        per100Fat: 0.2,
-        loggedAt: DateTime(2026, 11, 18, 18),
-        sourceInventoryItemId: 'milk',
-      );
+    testWidgets('K89: the plan need "Vollmilch" under "Geht aus": the image '
+        'of the item the plan uses', (tester) async {
       final repos = await _openListWith(
         tester,
         items: [_eatable(imageUrl: _url, grams: 100)],
-        plans: [plan],
+        plans: [_milkPlan()],
       );
-      await _openTabStarting(tester, 'Vorschläge');
-      expect(textWords('Für deinen Plan'), findsOneWidget);
 
-      await tapAndSettle(tester, find.text(_milk).hitTestable().first);
-      await _openTabStarting(tester, 'Liste');
+      await _putOnFromTray(tester, TrayWord.stock, _milk);
 
       _expectImage(await _tileOfStored(tester, repos, _milk), _url);
     });
@@ -448,11 +416,11 @@ void main() {
       _expectImage(await _tileOfStored(tester, repos, _milk), _newUrl);
     });
 
-    testWidgets('K89: the item had no image: the letter, then the '
-        'image once the item got one', (tester) async {
+    testWidgets('K89: the item had no image: the stand-in, then the image '
+        'once the item got one', (tester) async {
       final repos = await _putOnListByAction(tester, item: _eatable());
       await _openList(tester, repos);
-      _expectLetter(await _tileOfStored(tester, repos, _milk), _milk);
+      _expectStandIn(await _tileOfStored(tester, repos, _milk));
 
       await repos.stock.replaceItems([
         for (final item in repos.stock.items) item.copyWith(imageUrl: _url),
@@ -465,43 +433,65 @@ void main() {
 
   group('K89: an entry that never came from a Vorrat item', () {
     testWidgets('K89: typed by hand "Vollmilch" by Weihenstephan, the Vorrat '
-        'holds that item with an image: the letter', (tester) async {
+        'holds that item with an image: the stand-in', (tester) async {
       final repos = await _openListWith(
         tester,
         items: [_vorratItem('v1', _milk, brand: _brand, imageUrl: _url)],
         onTheList: [entry(_milk, brand: _brand)],
       );
 
-      _expectLetter(await _tileOfStored(tester, repos, _milk), _milk);
+      _expectStandIn(await _tileOfStored(tester, repos, _milk));
     });
 
-    testWidgets('K89: typed in the add line "Bananen", the Vorrat holds a '
-        'Vollmilch with an image: the letter', (tester) async {
+    testWidgets('K89: typed by hand "Vollmilch", the Vorrat holds a '
+        'same-named item with an image and the icon `milch`: the icon, never '
+        'the image', (tester) async {
+      final repos = await _openListWith(
+        tester,
+        items: [
+          withStoredIcon(
+            _vorratItem('v1', _milk, brand: _brand, imageUrl: _url),
+            'milch',
+          ),
+        ],
+        onTheList: [entry(_milk, brand: _brand)],
+      );
+
+      final tile = await _tileOfStored(tester, repos, _milk);
+      expect(_imageIn(tile), findsNothing, reason: 'never that image (K89)');
+      expect(
+        iconIn(tile, 'milch'),
+        findsOneWidget,
+        reason: 'the icon of the same-named item (G1, step 3)',
+      );
+    });
+
+    testWidgets('K89: typed in the tray "Bananen", the Vorrat holds a '
+        'Vollmilch with an image: the stand-in', (tester) async {
       final repos = await _openListWith(
         tester,
         items: [_vorratItem('v1', _milk, imageUrl: _url)],
       );
-      await openAddLine(tester);
-      await typeAndSubmit(tester, 'Bananen');
-      await closeAddLine(tester);
 
-      _expectLetter(await _tileOfStored(tester, repos, 'Bananen'), 'Bananen');
+      await addInTray(tester, 'Bananen');
+
+      _expectStandIn(await _tileOfStored(tester, repos, 'Bananen'));
     });
 
     testWidgets('K89: typed "Bananen", nothing named Bananen in the Vorrat: '
-        'the letter', (tester) async {
+        'the stand-in', (tester) async {
       final repos = await _openListWith(
         tester,
         items: [_vorratItem('v1', _milk, brand: _brand, imageUrl: _url)],
         onTheList: [entry('Bananen')],
       );
 
-      _expectLetter(await _tileOfStored(tester, repos, 'Bananen'), 'Bananen');
+      _expectStandIn(await _tileOfStored(tester, repos, 'Bananen'));
     });
   });
 
   group('K89: two Vorrat items of one food, stocked on different days', () {
-    testWidgets('K89: the entry from Vorschläge is tied to the item stocked '
+    testWidgets('K89: the entry from "Geht aus" is tied to the item stocked '
         'last and shows its photo', (tester) async {
       final repos = await _openListWith(
         tester,
@@ -524,10 +514,8 @@ void main() {
           ),
         ],
       );
-      await _openTabStarting(tester, 'Vorschläge');
 
-      await tapAndSettle(tester, find.text(_milk).hitTestable().first);
-      await _openTabStarting(tester, 'Liste');
+      await _putOnFromTray(tester, TrayWord.stock, _milk);
 
       final tile = await _tileOfStored(tester, repos, _milk);
       _expectImage(tile, _newUrl);
@@ -536,32 +524,6 @@ void main() {
         findsNothing,
         reason: 'the photo of the older item does not show',
       );
-    });
-  });
-
-  group('K90: the check mark replaces the image', () {
-    testWidgets('K90: ticking an entry with an image shows the check mark '
-        'where the image was, and the image is gone', (tester) async {
-      final repos = await _putOnListByAction(
-        tester,
-        item: _eatable(imageUrl: _url),
-      );
-      await _openList(tester, repos);
-      final tile = await _tileOfStored(tester, repos, _milk);
-      _expectImage(tile, _url);
-
-      await tester.tap(tile);
-      await tester.pump(const Duration(milliseconds: 100));
-
-      final icons = find.descendant(of: tile, matching: find.byType(Icon));
-      expect(icons, findsOneWidget, reason: 'the check mark shows');
-      expect(tester.widget<Icon>(icons).icon, Icons.check_rounded);
-      expect(
-        _imageIn(tile),
-        findsNothing,
-        reason: 'the image is not shown under or around the check mark',
-      );
-      await settle(tester);
     });
   });
 
@@ -589,92 +551,138 @@ void main() {
       _expectImage(await _tileOfStored(tester, repos, _milk), _url);
     });
 
-    testWidgets('K91: no image: the letter', (tester) async {
+    testWidgets('K91: no image: the stand-in', (tester) async {
       final repos = await _putOnListByAction(tester, item: _eatable());
       await _openList(tester, repos);
 
-      _expectLetter(await _tileOfStored(tester, repos, _milk), _milk);
+      _expectStandIn(await _tileOfStored(tester, repos, _milk));
     });
   });
 
-  group('K92: typed text that the add line turns into a Vorrat hit', () {
+  group('K92: typed text that the tray turns into a Vorrat hit', () {
     testWidgets('K92: "Zwiebel" typed, hit "Zwiebeln" with an image: the '
         'entry shows that image', (tester) async {
       final repos = await _openListWith(
         tester,
         items: [_vorratItem('v1', 'Zwiebeln', imageUrl: _url, quantity: 0)],
       );
-      await openAddLine(tester);
-      await typeAndSubmit(tester, 'Zwiebel');
-      await closeAddLine(tester);
+
+      await addInTray(tester, 'Zwiebel');
 
       _expectImage(await _tileOfStored(tester, repos, 'Zwiebeln'), _url);
     });
 
     testWidgets('K92: "Zwiebel" typed, the Vorrat holds no Zwiebeln: the '
-        'letter', (tester) async {
+        'stand-in', (tester) async {
       final repos = await _openListWith(
         tester,
         items: [_vorratItem('v1', _milk, imageUrl: _url, quantity: 0)],
       );
-      await openAddLine(tester);
-      await typeAndSubmit(tester, 'Zwiebel');
-      await closeAddLine(tester);
 
-      // The add line may turn the text into its own name ("Zwiebeln"), so
-      // the one stored entry is looked at, whatever its name.
-      final stored = await _storedOnceSaved(tester, repos);
+      await addInTray(tester, 'Zwiebel');
+
+      // The tray may turn the text into its own name ("Zwiebeln"), so the
+      // one stored entry is looked at, whatever its name.
+      final stored = await repos.list.readAll();
       expect(stored, hasLength(1), reason: 'the typed text is on the list');
-      _expectLetter(tileOf(stored.single.name), stored.single.name);
+      _expectStandIn(homeTile(stored.single.name));
+    });
+  });
+
+  group('K93: an entry with an image keeps its link', () {
+    testWidgets('K93: item B is put on again and the count rises: the entry '
+        'stays tied to item A and shows photo A', (tester) async {
+      final app = await pumpListPage(
+        tester,
+        overrides: _noIcons(),
+        stored: [
+          storedEntry(
+            _milk,
+            brand: _brand,
+            stockItemId: 'a',
+            imageUrl: _url,
+            addedAt: past(1),
+          ),
+        ],
+      );
+      _expectImage(homeTile(_milk), _url);
+
+      await app.container
+          .read(shoppingListNamesServiceProvider)
+          .add(_milk, brand: _brand, stock: (itemId: 'b', imageUrl: _newUrl));
+      await settle(tester);
+
+      final stored = await app.storedNamed(_milk);
+      expect(stored!.quantity, 2, reason: 'the count rises');
+      expect(stored.stock?.itemId, 'a', reason: 'still tied to item A');
+      _expectImage(homeTile(_milk), _url);
+      expect(_imageIn(homeTile(_milk), url: _newUrl), findsNothing);
     });
   });
 
   group('K94: the details sheet shows the image of the tile', () {
     testWidgets('K94: the tile shows an image: the sheet shows the same '
-        'image and no letter', (tester) async {
-      final repos = await _putOnListByAction(
+        'image', (tester) async {
+      await pumpListPage(
         tester,
-        item: _eatable(imageUrl: _url),
+        overrides: _noIcons(),
+        stored: [storedEntry(_milk, stockItemId: 'a', imageUrl: _url)],
       );
-      await _openList(tester, repos);
-      final tile = await _tileOfStored(tester, repos, _milk);
-      _expectImage(tile, _url);
+      _expectImage(homeTile(_milk), _url);
 
-      await longPressAndSettle(tester, tile);
+      await openEntrySheet(tester, _milk);
 
-      final sheet = find.byType(BottomSheet);
-      expect(sheet, findsOneWidget, reason: 'the details sheet is open');
       expect(
-        _imageIn(sheet, url: _url),
+        _imageIn(openSheet, url: _url),
         findsWidgets,
         reason: 'the sheet shows the image of the tile',
       );
       expect(
-        _placeholderIn(sheet),
+        _placeholderIn(openSheet),
         findsNothing,
         reason: 'no letter next to the image',
       );
       expect(
-        anyIconIn(sheet),
+        anyIconIn(openSheet),
         findsNothing,
         reason: 'no drawn icon next to the image',
       );
     });
 
-    testWidgets('K94: the tile shows the letter: the sheet shows the same '
-        'letter', (tester) async {
-      final repos = await _putOnListByAction(tester, item: _eatable());
-      await _openList(tester, repos);
-      final tile = await _tileOfStored(tester, repos, _milk);
-      _expectLetter(tile, _milk);
+    testWidgets('K94: the tile shows its stand-in: the sheet shows the '
+        'stand-in', (tester) async {
+      await pumpListPage(
+        tester,
+        stored: [storedEntry(_milk)],
+        overrides: _noIcons(),
+      );
+      _expectStandIn(homeTile(_milk));
 
-      await longPressAndSettle(tester, tile);
+      await openEntrySheet(tester, _milk);
 
-      final sheet = find.byType(BottomSheet);
-      expect(sheet, findsOneWidget, reason: 'the details sheet is open');
-      expect(letterIn(sheet, 'V'), findsOneWidget);
-      expect(anyIconIn(sheet), findsNothing);
-      expect(_imageIn(sheet), findsNothing);
+      expect(_imageIn(openSheet), findsNothing);
+      expect(
+        anyIconIn(openSheet).evaluate().isNotEmpty ||
+            _placeholderIn(openSheet).evaluate().isNotEmpty,
+        isTrue,
+        reason: 'the sheet shows the same stand-in as the tile',
+      );
+    });
+
+    testWidgets('K94: "Zaubertrank", no icon: the letter "Z" on the tile and '
+        'in the sheet', (tester) async {
+      await pumpListPage(
+        tester,
+        stored: [storedEntry('Zaubertrank')],
+        overrides: _noIcons(),
+      );
+      expect(paragraphTexts(tester, homeTile('Zaubertrank')), contains('Z'));
+
+      await openEntrySheet(tester, 'Zaubertrank');
+
+      expect(paragraphTexts(tester, openSheet), contains('Z'));
+      expect(anyIconIn(openSheet), findsNothing);
+      expect(_imageIn(openSheet), findsNothing);
     });
   });
 }

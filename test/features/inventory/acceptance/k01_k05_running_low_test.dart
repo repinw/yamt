@@ -103,6 +103,20 @@ void main() {
     expect(lowStockQuestion, findsNothing);
   });
 
+  testWidgets('K5: food ticked off, standing only under "Zuletzt verwendet", '
+      'is asked about', (tester) async {
+    await pumpVorrat(
+      tester,
+      items: [pack('quark', 325)],
+      openItemId: 'quark',
+      shoppingItems: [_onTheList('Magerquark', isDone: true)],
+    );
+
+    await eatGrams(tester, 200);
+
+    expect(lowStockQuestion, findsOneWidget);
+  });
+
   testWidgets('K3: the question comes once, not at the next eat', (
     tester,
   ) async {

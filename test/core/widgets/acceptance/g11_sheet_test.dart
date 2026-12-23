@@ -76,7 +76,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Welches Icon passt?'), findsOneWidget);
-    expect(find.text('Fertig'), findsOneWidget);
+    expect(iconSheetDone, findsOneWidget);
     expect(_close, findsOneWidget);
     await drain(tester);
   });
@@ -86,7 +86,7 @@ void main() {
     await _openSheet(tester, smallPhoneBigText: true);
 
     expect(iconSheet, findsOneWidget);
-    final done = find.descendant(of: iconSheet, matching: find.text('Fertig'));
+    final done = iconSheetDone;
     expect(done, findsOneWidget, reason: 'The sheet has "Fertig".');
     await tester.ensureVisible(done);
     await settle(tester);
@@ -199,7 +199,7 @@ void main() {
     final world = await _openSheet(tester);
     final writes = world.firestore.writeOps;
 
-    await tester.tap(find.text('Fertig'));
+    await tester.tap(iconSheetDone);
     await settle(tester);
 
     expect(find.text('Welches Icon passt?'), findsNothing);
@@ -218,7 +218,7 @@ void main() {
       final hang = Completer<void>();
       world.firestore.hangNextWrite = hang;
 
-      await tester.tap(find.text('Fertig'));
+      await tester.tap(iconSheetDone);
       await tester.pump();
       final context = world.navigatorKey.currentContext;
       expect(context, isNotNull, reason: 'The phone has a navigator.');
@@ -271,7 +271,7 @@ void main() {
     world.firestore.offline = true;
     world.firestore.resetCounts();
 
-    await tester.tap(find.text('Fertig'));
+    await tester.tap(iconSheetDone);
     await settle(tester);
 
     expect(find.text('Welches Icon passt?'), findsOneWidget, reason: 'Open.');

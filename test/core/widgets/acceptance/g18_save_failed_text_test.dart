@@ -25,7 +25,7 @@ void main() {
     await choose(tester, 'tomate', done: false);
     world.firestore.offline = true;
 
-    await tester.tap(find.text('Fertig'));
+    await tester.tap(iconSheetDone);
     await settle(tester);
 
     expect(

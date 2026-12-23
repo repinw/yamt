@@ -21,7 +21,6 @@ import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
 import 'package:yamt/features/shoppinglist/data/shopping_list_repository.dart';
 import 'package:yamt/features/shoppinglist/data/shopping_shelf_choice_repository.dart';
-import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_page_keys.dart';
 
 import '../../../helpers/fake_cook_run_repository.dart';
 import '../../../helpers/fake_kitchen_utensil_repository.dart';
@@ -161,12 +160,12 @@ final _screens = <_Screen>[
         skyrAlmostEmpty: true,
         more: _otherData(),
       );
-      await tester.tap(find.byKey(ShoppingListPageKeys.suggestionsTab));
+      await tester.tap(find.byKey(const Key('shopping_list_tray_stock')));
       await app.settle(tester);
       return app;
     },
     ownWords: const ['Skyr'],
-    retry: 'Vorschläge erneut laden',
+    retry: 'Erneut versuchen',
   ),
   _Screen(
     name: 'Kochmodus',

@@ -37,9 +37,7 @@ void main() {
         reason:
             'The framed tile is not cut by the grid and not under "Fertig".',
       );
-      final done = tester.getRect(
-        find.descendant(of: iconSheet, matching: find.text('Fertig')),
-      );
+      final done = tester.getRect(iconSheetDone);
       expect(
         tester.getRect(wholeTile(icon)).bottom,
         lessThanOrEqualTo(done.top),
@@ -110,7 +108,7 @@ void main() {
     final before = textsInSheet(tester);
 
     world.firestore.offline = true;
-    await tester.tap(find.text('Fertig'));
+    await tester.tap(iconSheetDone);
     await settle(tester);
 
     expect(textsInSheet(tester).length, greaterThan(before.length));

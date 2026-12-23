@@ -8,7 +8,9 @@ import 'package:yamt/features/shoppinglist/domain/shopping_plan_need.dart';
 import 'package:yamt/features/shoppinglist/presentation/shopping_plan_needs_flow.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_plan_needs_dialog.dart';
 
+import '../../../helpers/app_font_test_utils.dart';
 import 'acceptance_harness.dart';
+import 'data_harness.dart';
 
 /// Offers [need] the way the planner does and adds it on the dialog's yes.
 Future<void> _addFromPlan(WidgetTester tester, ShoppingPlanNeed need) async {
@@ -37,34 +39,63 @@ Future<List<String>> _namesOnList(ShoppingAcceptance app) async => [
 ];
 
 void main() {
-  testWidgets(
-    'K14: an entry from a Wednesday breakfast shows when it is needed',
-    (tester) async {
-      await pumpShoppingPage(tester);
+  setUpAll(loadAppFonts);
 
-      // The clock of the tests stands on Monday, 16 November 2026.
-      await _addFromPlan(
-        tester,
-        _need('Haferflocken', DateTime(2026, 11, 18), MealType.breakfast),
-      );
-
-      expect(find.text('Haferflocken'), findsOneWidget);
-      expect(find.text('Für Mi · Frühstück'), findsOneWidget);
-    },
-  );
-
-  testWidgets('K35: an entry from a Monday lunch carries the plan note', (
-    tester,
-  ) async {
-    await pumpShoppingPage(tester);
+  // K14 (the plan note "Im Laden") is tested with the rows of "Im Laden" in
+  // k107_k111_in_the_shop_test.dart.
+  testWidgets('K35: an entry from a Monday lunch carries the plan note '
+      '"Im Laden"', (tester) async {
+    await pumpListPage(tester, stored: [storedEntry('Eier')]);
 
     await _addFromPlan(
       tester,
       _need('Linsen', DateTime(2026, 11, 16), MealType.lunch),
     );
+    await showShop(tester);
 
-    expect(find.text('Linsen'), findsOneWidget);
-    expect(find.text('Für Mo · Mittagessen'), findsOneWidget);
+    expect(shopRow('Linsen'), findsOneWidget);
+    expect(
+      paragraphTexts(tester, shopRow('Linsen')),
+      contains('Für Mo · Mittagessen'),
+    );
+  });
+
+  testWidgets('K58: Zwiebeln 2x, ticked, under "Zuletzt verwendet" with note '
+      '"500 g": the recipe line brings it back as the newest, 1x, note '
+      '"1 mittlere"', (tester) async {
+    final app = await pumpListPage(
+      tester,
+      stored: [
+        storedEntry('Eier', addedAt: past(1)),
+        storedEntry(
+          'Zwiebeln',
+          quantity: 2,
+          note: '500 g',
+          isDone: true,
+          doneAt: past(2),
+        ),
+        storedEntry('Brot', isDone: true, doneAt: past(3)),
+      ],
+    );
+    expect(trayNames(tester), contains('Zwiebeln'));
+
+    await app.container.read(shoppingListNamesServiceProvider).addMissing([
+      '1 mittlere Zwiebel',
+    ]);
+    await app.leaveAndReopen(tester);
+
+    final onions = (await app.stored()).where(
+      (item) => item.name.startsWith('Zwiebel'),
+    );
+    expect(onions, hasLength(1), reason: 'no second entry, no "Zwiebel"');
+    expect(onions.single.name, 'Zwiebeln');
+    expect(onions.single.isDone, isFalse);
+    expect(onions.single.quantity, 1, reason: 'not the old 2x');
+    expect(onions.single.note, '1 mittlere', reason: 'not the old "500 g"');
+    expect(homeNames(tester), ['Eier', 'Zwiebeln'], reason: 'the newest');
+    expect(trayNames(tester), [
+      'Brot',
+    ], reason: 'gone from "Zuletzt verwendet"');
   });
 
   const recipeLines = <(String, String, String?, int)>[
@@ -84,6 +115,8 @@ void main() {
     // "2 ½ Tassen Mehl" the name "½ Tassen Mehl" (quantity 2).
     ('1 1/2 TL Zucker', 'Zucker', '1 1/2 TL', 1),
     ('2 ½ Tassen Mehl', 'Mehl', '2 ½ Tassen', 1),
+    // Changed 2026-12-23: an amount written without a space.
+    ('200g Mehl', 'Mehl', '200 g', 1),
   ];
   for (final (line, name, note, quantity) in recipeLines) {
     testWidgets(

@@ -7,6 +7,7 @@ import 'package:yamt/core/domain/item_icon.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
+import 'package:yamt/core/theme/app_theme.dart';
 import 'package:yamt/core/widgets/app_image_placeholder.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
@@ -22,7 +23,6 @@ import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../../helpers/fake_inventory_item_repository.dart';
 import '../../../helpers/fake_item_icon_server.dart';
-import '../../../helpers/fake_shopping_shelf_choice_repository.dart';
 import '../../../helpers/household_members_overrides.dart';
 import '../../../helpers/item_icon_finders.dart';
 import '../../../helpers/memory_app_preferences.dart';
@@ -101,10 +101,10 @@ class IconShopping {
   new _({
     required this.repository,
     required this.vorrat,
-    required this.shelves,
     required this.preferences,
     required this.server,
     required this.aiAnswer,
+    required this.members,
   });
 
   /// The fake shopping list.
@@ -112,9 +112,6 @@ class IconShopping {
 
   /// The fake Vorrat of the household.
   final FakeInventoryItemRepository vorrat;
-
-  /// The fake shelf choices.
-  final FakeShoppingShelfChoiceRepository shelves;
 
   /// The preferences of the phone.
   final MemoryAppPreferences preferences;
@@ -124,6 +121,9 @@ class IconShopping {
 
   /// What the list import template answers, if a test imports.
   final String? aiAnswer;
+
+  /// How many members the household has.
+  final int members;
 
   /// The container of the app that runs now.
   late ProviderContainer container;
@@ -148,21 +148,30 @@ Future<IconShopping> pumpShoppingWithIcons(
   List<InventoryItem> vorratItems = const [],
   AsyncValue<List<ShoppingSuggestion>> suggestions = const AsyncData([]),
   String? aiAnswer,
+  int members = 1,
 }) async {
-  useTallScreen(tester);
+  // The page "Zuhause" / "Im Laden" with its tray, on a phone 390 dp wide.
+  _usePhone(tester);
   final world = IconShopping._(
     repository: FakeShoppingListRepository(initialItems: items),
     vorrat: FakeInventoryItemRepository(vorratItems),
-    shelves: FakeShoppingShelfChoiceRepository(),
     preferences: MemoryAppPreferences(),
     server: server,
     aiAnswer: aiAnswer,
+    members: members,
   );
-  addTearDown(world.shelves.dispose);
   addTearDown(world.repository.dispose);
   await _open(tester, world, suggestions: suggestions);
   addTearDown(() => world.container.dispose());
   return world;
+}
+
+/// A phone 390 by 844 dp, as the tests of the new page use it (K103).
+void _usePhone(WidgetTester tester) {
+  tester.view
+    ..physicalSize = const Size(390, 844)
+    ..devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
 }
 
 /// The app is started again: a new container over the same data.
@@ -188,11 +197,13 @@ Future<void> _open(
         (ref) => Stream.value(const AppUpToDate()),
       ),
       shoppingListRepositoryProvider.overrideWithValue(world.repository),
-      shoppingShelfChoiceRepositoryProvider.overrideWithValue(world.shelves),
+      shoppingShelfChoiceRepositoryProvider.overrideWithValue(
+        ShoppingShelfChoiceRepository(firestore: null, householdCipher: null),
+      ),
       inventoryItemRepositoryProvider.overrideWithValue(world.vorrat),
       appPreferencesProvider.overrideWithValue(world.preferences),
       clockProvider.overrideWithValue(() => acceptanceNow),
-      ...householdMembersOverrides(memberCount: 1),
+      ...householdMembersOverrides(memberCount: world.members),
       if (world.aiAnswer case final answer?)
         shoppingListImportRepositoryProvider.overrideWithValue(
           ShoppingListImportRepository(templateClient: (_) async => answer),
@@ -208,6 +219,7 @@ Future<void> _open(
         locale: const Locale('de'),
         localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
+        theme: AppTheme.light(),
         home: ShoppingListPage(suggestions: suggestions),
       ),
     ),

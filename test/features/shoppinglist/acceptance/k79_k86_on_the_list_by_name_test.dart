@@ -1,10 +1,16 @@
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
+import 'package:yamt/core/preferences/app_preferences.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
+import 'package:yamt/core/theme/app_theme.dart';
+import 'package:yamt/core/widgets/app_input_sheet.dart';
 import 'package:yamt/features/calories/data/planned_entry_repository.dart';
+import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/inventory/application/inventory_low_stock_shopping_service.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
@@ -14,34 +20,64 @@ import 'package:yamt/features/shoppinglist/application/shopping_list_operations.
 import 'package:yamt/features/shoppinglist/application/shopping_plan_needs.dart';
 import 'package:yamt/features/shoppinglist/application/shopping_suggestions.dart';
 import 'package:yamt/features/shoppinglist/data/shopping_list_repository.dart';
-import 'package:yamt/features/shoppinglist/domain/shopping_add_hits.dart';
-import 'package:yamt/features/shoppinglist/domain/shopping_import_reading.dart';
-import 'package:yamt/features/shoppinglist/domain/shopping_import_review.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_plan_need.dart';
-import 'package:yamt/features/shoppinglist/domain/shopping_shelf.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_suggestion.dart';
+import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_import/shopping_import_keys.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
+import '../../../helpers/app_font_test_utils.dart';
 import '../../../helpers/fake_inventory_item_repository.dart';
+import '../../../helpers/household_members_overrides.dart';
+import '../../../helpers/memory_app_preferences.dart';
 import '../../calories/support/fake_planned_entry_repository.dart';
 import '../support/fake_shopping_list_repository.dart';
 import 'acceptance_harness.dart';
 
-// Source: K79-K86 in lib/features/shoppinglist/CRITERIA.md (user decision
+// Source: K79 to K86 in lib/features/shoppinglist/CRITERIA.md (user decision
 // 2026-12-11: "Milch ist Milch. marke ist egal"). Every page decides
-// "already on the list" by the name alone. The Vorrat item page and the
-// stock add page (K80, K81) ask through `isSourceItemInActiveShoppingList`
-// with the keys of the open household entries, as their provider does.
+// "already on the list" by the name alone, and an entry that is ticked (under
+// "Zuletzt verwendet") is not on the list (user decision 2026-12-20 (#1068)).
+// The Vorrat item page and the stock add page (K80, K81) ask through
+// `isSourceItemInActiveShoppingList` with the keys of the open household
+// entries, as their provider does.
+//
+// Left out ("Not decided"): whether an entry of the private list counts;
+// whether typed hits leave out items already on the list (K85).
+
+/// One row of K79 plus the new last row: `isTicked` puts the entry under
+/// "Zuletzt verwendet" only.
+typedef _Row = ({OnTheListRow row, bool isTicked});
+
+final List<_Row> _rows = [
+  for (final row in onTheListTable) (row: row, isTicked: false),
+  (
+    row: (
+      entryName: 'Milch',
+      entryBrand: null,
+      askName: 'Milch',
+      askBrand: null,
+      listed: false,
+    ),
+    isTicked: true,
+  ),
+];
+
+List<ShoppingListItem> _itemsOf(_Row row) => [
+  if (row.row.entryName != null)
+    entry(
+      row.row.entryName!,
+      id: 'on-list',
+      brand: row.row.entryBrand,
+      isDone: row.isTicked,
+    ),
+];
+
+String _describe(_Row row) =>
+    '${describeRow(row.row)}${row.isTicked ? ' (ticked)' : ''}';
 
 ShoppingListSourceItem _source(OnTheListRow row) =>
     (name: row.askName, brand: row.askBrand, initialQuantity: 1, unitPrice: 0);
-
-ShoppingImportRow _importRow(String name, List<ShoppingListItem> items) =>
-    ShoppingImportRow.of(
-      ShoppingImportLine(name: name, quantity: 1, shelf: ShoppingShelf.other),
-      items,
-    );
 
 /// A used up pack of [name] of [brand] in the Vorrat.
 InventoryItem _usedUp(String id, String name, String? brand) =>
@@ -54,18 +90,119 @@ InventoryItem _usedUp(String id, String name, String? brand) =>
       quantity: 0,
     );
 
+/// The list page with the tray, on a Vorrat and the plans [plans].
+Future<void> _openTrayPage(
+  WidgetTester tester, {
+  required List<InventoryItem> stock,
+  required List<ShoppingListItem> onTheList,
+  List<CalorieEntry> plans = const [],
+}) async {
+  final list = FakeShoppingListRepository(initialItems: onTheList);
+  addTearDown(list.dispose);
+  final container = ProviderContainer(
+    overrides: [
+      inventoryItemRepositoryProvider.overrideWithValue(
+        FakeInventoryItemRepository(stock),
+      ),
+      shoppingListRepositoryProvider.overrideWithValue(list),
+      appPreferencesProvider.overrideWithValue(MemoryAppPreferences()),
+      plannedEntryRepositoryProvider.overrideWithValue(
+        FakePlannedEntryRepository(plans: plans),
+      ),
+      clockProvider.overrideWithValue(() => acceptanceNow),
+      ...householdMembersOverrides(memberCount: 1),
+    ],
+  );
+  addTearDown(container.dispose);
+  tester.view
+    ..physicalSize = const Size(390, 844)
+    ..devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: MaterialApp(
+        locale: const Locale('de'),
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: AppTheme.light(),
+        home: const InventoryShoppingListPage(),
+      ),
+    ),
+  );
+  await settle(tester);
+  addTearDown(() async {
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+}
+
+/// The names of the tiles under [word] of the tray.
+Future<List<String>> _under(WidgetTester tester, TrayWord word) async {
+  await pickTrayWord(tester, word);
+  expect(keyed('shopping_list_tray_tiles'), findsOneWidget);
+  return trayNames(tester);
+}
+
+CalorieEntry _plan(String name, {String? brand}) => CalorieEntry.create(
+  id: 'plan-$name',
+  userId: 'user-1',
+  name: name,
+  brand: brand,
+  mealType: MealType.breakfast,
+  consumedAmount: 300,
+  consumedUnit: ConsumedUnit.grams,
+  per100Kcal: 67,
+  per100Protein: 12,
+  per100Carbs: 4,
+  per100Fat: 0.2,
+  loggedAt: DateTime(2026, 11, 18, 8),
+  sourceInventoryItemId: 'stock-$name',
+);
+
+/// Opens the review of an import that reads [reading] on a list holding
+/// [onTheList].
+Future<void> _openReview(
+  WidgetTester tester, {
+  required List<Map<String, Object?>> reading,
+  required List<ShoppingListItem> onTheList,
+}) async {
+  useTallScreen(tester);
+  await pumpShoppingPage(
+    tester,
+    items: onTheList,
+    appTheme: true,
+    aiAnswer: jsonEncode({'items': reading, 'skipped': <String>[]}),
+  );
+  await tapAndSettle(tester, keyed('shopping_list_import_button'));
+  await tester.enterText(find.byKey(ShoppingImportKeys.textField), '- Milch');
+  await settle(tester);
+  await tapAndSettle(tester, find.byKey(ShoppingImportKeys.readButton));
+}
+
+Map<String, Object?> _read(String name) => {
+  'name': name,
+  'quantity': 1,
+  'shelf': 'chilled',
+};
+
+bool _isSelected(WidgetTester tester) => tester
+    .widget<Checkbox>(find.byKey(ShoppingImportKeys.rowCheckbox(0)))
+    .value!;
+
 void main() {
+  setUpAll(loadAppFonts);
+
   group('K80 / K81: the Vorrat item page and the stock add page', () {
-    for (final row in onTheListTable) {
-      test('K80/K81: ${describeRow(row)} -> ${row.listed}', () {
-        final keys = computeActiveShoppingListItemKeys(listOfRow(row));
+    for (final row in _rows) {
+      test('K80/K81: ${_describe(row)} -> ${row.row.listed}', () {
+        final keys = computeActiveShoppingListItemKeys(_itemsOf(row));
 
         expect(
           isSourceItemInActiveShoppingList(
-            item: _source(row),
+            item: _source(row.row),
             activeItemKeys: keys,
           ),
-          row.listed,
+          row.row.listed,
         );
       });
     }
@@ -75,7 +212,7 @@ void main() {
     ShoppingPlanNeed need() => ShoppingPlanNeed(
       name: 'Milch',
       brand: 'Weihenstephan',
-      day: DateTime(2026, 11, 17, 8),
+      day: DateTime(2026, 11, 18, 8),
       mealType: MealType.breakfast,
       amount: 200,
       inMilliliters: true,
@@ -90,8 +227,16 @@ void main() {
       expect(groupShoppingPlanNeeds([need()], keys), isEmpty);
     });
 
+    test('K82: Milch ticked only: Milch is missing', () {
+      final keys = computeActiveShoppingListItemKeys([
+        entry('Milch', brand: 'Alpro', isDone: true),
+      ]);
+
+      expect(groupShoppingPlanNeeds([need()], keys), hasLength(1));
+    });
+
     test('K82: the keys the app reads fresh (reminder, dialog) say the same '
-        'as the live ones ("Vorschläge")', () async {
+        'as the live ones', () async {
       final repository = FakeShoppingListRepository(
         initialItems: [entry('Milch', brand: 'Alpro')],
       );
@@ -117,21 +262,76 @@ void main() {
         'Milch',
       );
     });
+
+    testWidgets('K82: the plan need under "Geht aus" is not there when Milch '
+        'by Alpro is on the list', (tester) async {
+      await _openTrayPage(
+        tester,
+        stock: [
+          _usedUp('skyr', 'Skyr', 'Ehrmann'),
+          InventoryItem.create(
+            id: 'stock-Milch',
+            name: 'Milch',
+            brand: 'Weihenstephan',
+            entryDate: acceptanceNow.subtract(const Duration(days: 3)),
+            storeName: 'Aldi',
+            quantity: 1,
+            initialAmount: 500,
+            currentAmount: 100,
+            amountUnit: InventoryAmountUnit.gram,
+          ),
+        ],
+        onTheList: [entry('Milch', brand: 'Alpro')],
+        plans: [_plan('Milch', brand: 'Weihenstephan')],
+      );
+
+      final tiles = await _under(tester, TrayWord.stock);
+
+      expect(tiles, contains('Skyr'), reason: 'the tray holds its tiles');
+      expect(tiles, isNot(contains('Milch')));
+    });
+
+    testWidgets('K82: the plan need "Milch" shows under "Geht aus" when Milch '
+        'is not on the list in any brand', (tester) async {
+      await _openTrayPage(
+        tester,
+        stock: [
+          _usedUp('skyr', 'Skyr', 'Ehrmann'),
+          InventoryItem.create(
+            id: 'stock-Milch',
+            name: 'Milch',
+            brand: 'Weihenstephan',
+            entryDate: acceptanceNow.subtract(const Duration(days: 3)),
+            storeName: 'Aldi',
+            quantity: 1,
+            initialAmount: 500,
+            currentAmount: 100,
+            amountUnit: InventoryAmountUnit.gram,
+          ),
+        ],
+        onTheList: [entry('Milchreis')],
+        plans: [_plan('Milch', brand: 'Weihenstephan')],
+      );
+
+      final tiles = await _under(tester, TrayWord.stock);
+
+      expect(tiles, containsAll(['Milch', 'Skyr']));
+    });
   });
 
-  group('K83: "Vorschläge" leaves out what is on the list in any brand', () {
-    for (final row in onTheListTable) {
-      test('K83: ${describeRow(row)} -> ${row.listed}', () {
+  group('K83: the tray leaves out what is on the list in any brand', () {
+    for (final row in _rows) {
+      test('K83: ${_describe(row)} -> ${row.row.listed}', () {
         expect(
           isSuggestionAlreadyListed(
-            listOfRow(row),
+            _itemsOf(row),
             ShoppingSuggestion(
-              name: row.askName,
-              brand: row.askBrand,
+              name: row.row.askName,
+              brand: row.row.askBrand,
               isLowStock: true,
             ),
           ),
-          row.listed,
+          row.row.listed,
         );
       });
     }
@@ -142,52 +342,60 @@ void main() {
     ]) {
       testWidgets(
         'K83: Räucherlachs on the list as ${onList.$2 ?? 'no brand'}: '
-        'no tile, the tab does not count it',
+        'no tile under "Geht aus" or "Zuletzt verwendet"',
         (tester) async {
-          useTallScreen(tester);
-          final vorrat = FakeInventoryItemRepository([
-            _usedUp('s1', 'Räucherlachs', 'Marke A'),
-            _usedUp('s2', 'Räucherlachs', 'Marke B'),
-            _usedUp('q1', 'Magerquark', 'Marke A'),
-          ]);
-          final list = FakeShoppingListRepository(
-            initialItems: [entry(onList.$1, brand: onList.$2)],
-          );
-          addTearDown(list.dispose);
-          final container = ProviderContainer(
-            overrides: [
-              inventoryItemRepositoryProvider.overrideWithValue(vorrat),
-              shoppingListRepositoryProvider.overrideWithValue(list),
-              plannedEntryRepositoryProvider.overrideWithValue(
-                FakePlannedEntryRepository(),
-              ),
-              clockProvider.overrideWithValue(() => acceptanceNow),
+          await _openTrayPage(
+            tester,
+            stock: [
+              _usedUp('s1', 'Räucherlachs', 'Marke A'),
+              _usedUp('s2', 'Räucherlachs', 'Marke B'),
+              _usedUp('q1', 'Magerquark', 'Marke A'),
             ],
+            onTheList: [entry(onList.$1, brand: onList.$2)],
           );
-          addTearDown(container.dispose);
-          await tester.pumpWidget(
-            UncontrolledProviderScope(
-              container: container,
-              child: const MaterialApp(
-                locale: Locale('de'),
-                localizationsDelegates: appLocalizationsDelegates,
-                supportedLocales: AppLocalizations.supportedLocales,
-                home: InventoryShoppingListPage(),
-              ),
-            ),
-          );
-          await settle(tester);
-          addTearDown(() async {
-            await tester.pumpWidget(const SizedBox.shrink());
-          });
 
-          expect(textWords('Vorschläge · 1'), findsOneWidget);
-          await openTab(tester, 'Vorschläge · 1');
-          expect(find.text('Magerquark'), findsOneWidget);
-          expect(find.text('Räucherlachs'), findsNothing);
+          final stock = await _under(tester, TrayWord.stock);
+          final recent = await _under(tester, TrayWord.recent);
+
+          expect(stock, contains('Magerquark'));
+          expect(recent, contains('Magerquark'));
+          expect(stock, isNot(contains('Räucherlachs')));
+          expect(recent, isNot(contains('Räucherlachs')));
         },
       );
     }
+
+    testWidgets('K83: Räucherlachs on the list and a plan needs it too: no '
+        'plan need under "Geht aus"', (tester) async {
+      await _openTrayPage(
+        tester,
+        stock: [
+          _usedUp('stock-Räucherlachs', 'Räucherlachs', 'Marke A'),
+          _usedUp('q1', 'Magerquark', 'Marke A'),
+        ],
+        onTheList: [entry('Räucherlachs', brand: 'Marke C')],
+        plans: [_plan('Räucherlachs', brand: 'Marke A')],
+      );
+
+      final stock = await _under(tester, TrayWord.stock);
+
+      expect(stock, contains('Magerquark'));
+      expect(stock, isNot(contains('Räucherlachs')));
+    });
+
+    testWidgets('K83: a favorite on the list stays under "Favoriten", with a '
+        'check', (tester) async {
+      await _openTrayPage(
+        tester,
+        stock: [_usedUp('q1', 'Magerquark', 'Marke A')],
+        onTheList: [entry('Räucherlachs', isFavorite: true)],
+      );
+
+      final favorites = await _under(tester, TrayWord.favorites);
+
+      expect(favorites, ['Räucherlachs']);
+      expect(keyed('shopping_list_tray_check_Räucherlachs'), findsOneWidget);
+    });
   });
 
   group('K84: the low-stock question does not come when the name is on the '
@@ -238,9 +446,13 @@ void main() {
       expect(await asks([entry('Milchreis')]), isTrue);
     });
 
-    for (final row in onTheListTable) {
-      test('K84: ${describeRow(row)} -> ${row.listed}', () async {
-        final list = FakeShoppingListRepository(initialItems: listOfRow(row));
+    test('K84: Milch ticked only: the question comes', () async {
+      expect(await asks([entry('Milch', isDone: true)]), isTrue);
+    });
+
+    for (final row in _rows) {
+      test('K84: ${_describe(row)} -> ${row.row.listed}', () async {
+        final list = FakeShoppingListRepository(initialItems: _itemsOf(row));
         addTearDown(list.dispose);
         final container = ProviderContainer(
           overrides: [shoppingListRepositoryProvider.overrideWithValue(list)],
@@ -250,99 +462,138 @@ void main() {
         expect(
           await container
               .read(shoppingListNamesServiceProvider)
-              .isListed(row.askName),
-          row.listed,
+              .isListed(row.row.askName),
+          row.row.listed,
         );
       });
     }
   });
 
-  group('K85: the add line leaves out a product whose name is on the list', () {
-    for (final row in onTheListTable) {
-      test('K85: ${describeRow(row)} -> ${row.listed}', () {
-        final hits = shoppingAddHits(
-          '',
-          items: listOfRow(row),
-          suggestions: [
-            ShoppingSuggestion(
-              name: row.askName,
-              brand: row.askBrand,
-              isLowStock: true,
-            ),
-          ],
-        );
-
-        expect(hits.isEmpty, row.listed);
-      });
-    }
-
+  group('K85: the tray decides "on the list" by the name', () {
     for (final onList in <ShoppingListItem>[
       entry('Milch', brand: 'Alpro', id: 'on-list'),
       entry('Milch', id: 'on-list'),
     ]) {
       testWidgets('K85: Milch on the list as ${onList.brand ?? 'no brand'}: '
-          'Skyr shows, no row Milch', (tester) async {
-        useTallScreen(tester);
-        await pumpShoppingPage(
+          'Skyr shows, no tile Milch, under both words', (tester) async {
+        await _openTrayPage(
           tester,
-          items: [
-            entry(
-              'Milch',
-              id: 'fav',
-              brand: 'Weihenstephan',
-              isFavorite: true,
-              isArchived: true,
-            ),
-            onList,
+          stock: [
+            _usedUp('m1', 'Milch', 'Weihenstephan'),
+            _usedUp('s1', 'Skyr', 'Ehrmann'),
           ],
-          suggestions: const AsyncData([
-            ShoppingSuggestion(
-              name: 'Skyr',
-              brand: 'Ehrmann',
-              isOutOfStock: true,
-            ),
-          ]),
+          onTheList: [onList],
         );
-        await openAddLine(tester);
 
-        expect(addLineRow('Skyr'), findsOneWidget);
-        expect(addLineRow('Milch'), findsNothing);
+        final recent = await _under(tester, TrayWord.recent);
+        final stock = await _under(tester, TrayWord.stock);
+
+        expect(recent, contains('Skyr'));
+        expect(stock, contains('Skyr'));
+        expect(recent, isNot(contains('Milch')));
+        expect(stock, isNot(contains('Milch')));
       });
     }
   });
 
   group('K86: the import review finds an entry whatever its brand', () {
-    test('K86: Milch by Alpro, 2: not selected, listed 2x', () {
-      final row = _importRow('Milch', [
-        entry('Milch', brand: 'Alpro', quantity: 2),
-      ]);
+    Future<void> expectListed(
+      WidgetTester tester, {
+      required List<ShoppingListItem> onTheList,
+      required String reads,
+      required int count,
+    }) async {
+      await _openReview(tester, reading: [_read(reads)], onTheList: onTheList);
+      expect(_isSelected(tester), isFalse);
+      expect(
+        textIn(
+          find.byKey(ShoppingImportKeys.row(0)),
+          'Steht schon auf der Liste ($count×)',
+        ),
+        findsOneWidget,
+      );
+    }
 
-      expect(row.isSelected, isFalse);
-      expect(row.listedQuantity, 2);
+    testWidgets('K86: Milch by Alpro, 2: not selected, listed 2x', (
+      tester,
+    ) async {
+      await expectListed(
+        tester,
+        onTheList: [entry('Milch', brand: 'Alpro', quantity: 2)],
+        reads: 'Milch',
+        count: 2,
+      );
     });
 
-    test('K86: Milch without brand, 2, import reads "milch": listed 2x', () {
-      final row = _importRow('milch', [entry('Milch', quantity: 2)]);
-
-      expect(row.isSelected, isFalse);
-      expect(row.listedQuantity, 2);
+    testWidgets('K86: Milch without brand, 2, import reads "milch": listed '
+        '2x', (tester) async {
+      await expectListed(
+        tester,
+        onTheList: [entry('Milch', quantity: 2)],
+        reads: 'milch',
+        count: 2,
+      );
     });
 
-    test('K86: Milch 1 and Milch by Alpro 2: listed 3x', () {
-      final row = _importRow('Milch', [
-        entry('Milch', id: 'plain'),
-        entry('Milch', id: 'alpro', brand: 'Alpro', quantity: 2),
-      ]);
-
-      expect(row.isSelected, isFalse);
-      expect(row.listedQuantity, 3);
+    testWidgets('K86: Milch 1 and Milch by Alpro 2: listed 3x', (tester) async {
+      await expectListed(
+        tester,
+        onTheList: [
+          entry('Milch', id: 'plain'),
+          entry('Milch', id: 'alpro', brand: 'Alpro', quantity: 2),
+        ],
+        reads: 'Milch',
+        count: 3,
+      );
     });
 
-    test('K86: only Milchreis on the list: selected, no such line', () {
-      final row = _importRow('Milch', [entry('Milchreis')]);
+    testWidgets('K86: only Milchreis on the list: selected, no such line', (
+      tester,
+    ) async {
+      await _openReview(
+        tester,
+        reading: [_read('Milch')],
+        onTheList: [entry('Milchreis')],
+      );
 
-      expect(row.isSelected, isTrue);
-      expect(row.listedQuantity, isNull);
+      expect(_isSelected(tester), isTrue);
+      expect(find.textContaining('Steht schon auf der Liste'), findsNothing);
+    });
+
+    testWidgets('K86: Milch ticked only, under "Zuletzt verwendet": selected, '
+        'no such line', (tester) async {
+      await _openReview(
+        tester,
+        reading: [_read('Milch')],
+        onTheList: [entry('Milch', isDone: true)],
+      );
+
+      expect(_isSelected(tester), isTrue);
+      expect(find.textContaining('Steht schon auf der Liste'), findsNothing);
+    });
+
+    testWidgets('K86: a row renamed to "Milch" on the review page finds Milch '
+        'by Alpro', (tester) async {
+      await _openReview(
+        tester,
+        reading: [_read('Milchreis')],
+        onTheList: [entry('Milch', brand: 'Alpro', quantity: 2)],
+      );
+      expect(_isSelected(tester), isTrue);
+
+      await tapAndSettle(tester, find.byKey(ShoppingImportKeys.rowName(0)));
+      await tester.enterText(find.byKey(AppInputSheet.fieldKey), 'Milch');
+      await settle(tester);
+      await tapAndSettle(tester, find.byKey(AppInputSheet.submitKey));
+
+      expect(_isSelected(tester), isFalse);
+      expect(
+        textIn(
+          find.byKey(ShoppingImportKeys.row(0)),
+          'Steht schon auf der Liste (2×)',
+        ),
+        findsOneWidget,
+      );
     });
   });
 }

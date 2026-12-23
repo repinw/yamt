@@ -208,16 +208,14 @@ void main() {
         '"Milch" sends "Milch" once', (tester) async {
       final server = FakeItemIconServer(answers: {'Milch': 'milch'});
       await pumpShoppingWithIcons(tester, server: server);
-      await openAddLine(tester);
 
       for (final text in ['M', 'Mi', 'Mil', 'Milch']) {
-        await typeInAddField(tester, text);
+        await typeInTray(tester, text);
       }
       await pumpForAsking(tester);
       expect(server.askedNames, isEmpty, reason: 'nothing while I type');
 
-      await typeAndSubmit(tester, 'Milch');
-      await closeAddLine(tester);
+      await addInTray(tester, 'Milch');
       await pumpUntil(tester, () => server.askedNames.isNotEmpty);
       await pumpForAsking(tester);
 
