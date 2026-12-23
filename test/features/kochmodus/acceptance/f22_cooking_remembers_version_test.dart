@@ -12,9 +12,8 @@ import 'storage_harness.dart';
 // F22 (what the cooking remembers): nothing for the Original, else the
 // Fassung by its id, or "last-cook". The start service takes it as the named
 // parameter `versionId` of `recipeDraft`.
-PreparedMeal _recipe() => linsensuppe().copyWith(
-  recipeIngredients: const ['200 g Linsen', 'Salz'],
-);
+PreparedMeal _recipe() =>
+    linsensuppe().copyWith(recipeIngredients: const ['200 g Linsen', 'Salz']);
 
 void main() {
   late CookHarness household;
@@ -57,10 +56,7 @@ void main() {
   });
 
   test('F22: the Fassung of a cooking never changes', () {
-    final run = cookRunWith(
-      buildCookRun(),
-      versionId: 'v-1',
-    );
+    final run = cookRunWith(buildCookRun(), versionId: 'v-1');
 
     final changed = run
         .copyWith(portions: 6)
@@ -91,10 +87,7 @@ void main() {
   });
 
   test('F22: "last-cook" is stored like any Fassung id', () async {
-    final run = startService().recipeDraft(
-      _recipe(),
-      versionId: 'last-cook',
-    );
+    final run = startService().recipeDraft(_recipe(), versionId: 'last-cook');
 
     await household.runs.create(run);
     await household.runs.pending;

@@ -7,7 +7,6 @@ import 'package:yamt/features/inventory/application/template_ingredient_unit_map
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/recipes/application/cook_run_providers.dart';
 import 'package:yamt/features/recipes/application/template_ingredient_parser.dart';
-import 'package:yamt/features/recipes/domain/cook_line_not_counted.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run_line.dart';
 import 'package:yamt/features/recipes/domain/template_ingredient_requirement.dart';
@@ -65,14 +64,14 @@ final class RecipeLineOpen extends RecipeLineState {
 }
 
 /// The line is left out of this cooking: by the cook ("weggelassen"), or,
-/// with [notCounted], because it does not count in the nutrition, like a
-/// pinch of salt or water, which the cook still adds ("zählt nicht mit").
+/// with [notCounted], it does not count in the nutrition, like a pinch of
+/// salt or water, which the cook still adds ("zählt nicht mit").
 final class RecipeLineIgnored extends RecipeLineState {
   /// Creates the state of the line [text].
   const new(super.text, {this.notCounted = false});
 
-  /// Whether the line does not count in the nutrition by its text
-  /// (`cookLineNotCounted`).
+  /// Whether the run holds the line as "zählt nicht mit"
+  /// (`CookRun.notWeighed`).
   final bool notCounted;
 }
 
@@ -100,6 +99,7 @@ Map<int, RecipeLineState>? recipeLineStates(Ref ref, String recipeId) {
           run.portions,
           items,
           reserved,
+          notWeighed: run.isNotWeighed(line.id),
           rest: switch (run.lineOf(cookRestLineId(line.id))) {
             CookRunLine(settlement: LineShopping(), :final text) =>
               const TemplateIngredientParser().parseRequirement(
@@ -122,6 +122,7 @@ RecipeLineState _lineState(
   int portions,
   Map<String, InventoryItem> items,
   Map<String, int> reserved, {
+  required bool notWeighed,
   required TemplateIngredientRequirement? rest,
 }) => switch (line.settlement) {
   // A take of 0 only keeps its item with the line while another one takes.
@@ -137,10 +138,7 @@ RecipeLineState _lineState(
     line.text,
     own: _ownAmount(line, portions),
   ),
-  LineIgnored() => RecipeLineIgnored(
-    line.text,
-    notCounted: cookLineNotCounted(line.text),
-  ),
+  LineIgnored() => RecipeLineIgnored(line.text, notCounted: notWeighed),
   LineOpen() => RecipeLineOpen(line.text),
 };
 

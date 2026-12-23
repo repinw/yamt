@@ -82,7 +82,7 @@ final class RecipeLineStatesProvider
   }
 }
 
-String _$recipeLineStatesHash() => r'818d334047374836b8eef6caa55d2d282874a1e8';
+String _$recipeLineStatesHash() => r'a117ed9b5578e16ea50a2d4f8c851ca02ebfa042';
 
 /// The state of each ingredient line of the recipe [recipeId] by its index
 /// in the saved ingredients when the cook run started, or `null` without a

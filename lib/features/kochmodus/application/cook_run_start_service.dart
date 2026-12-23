@@ -68,17 +68,23 @@ class CookRunStartService {
   final TemplateIngredientParser _parser;
 
   /// The draft of cooking the Kochbuch recipe [template] for [portions]
-  /// portions, the recipe's own when `null`, on "Zuweisen". Its id is
+  /// portions, the recipe's own when `null`, on "Zuweisen", as the Fassung
+  /// [versionId] ([CookRun.versionId]). Its id is
   /// `recipe-<templateId>`, so the household has one run per recipe. Every
   /// recipe line keeps its index as id (`line-<index>`); a line the recipe
   /// leaves out stays, ignored, and so does a line that does not count in the
-  /// nutrition, such as a pinch of salt ([cookLineNotCounted]). The recipe's
+  /// nutrition, such as a pinch of salt ([cookLineNotCounted]); only such a
+  /// line is "zählt nicht mit" ([CookRun.notWeighed]). The recipe's
   /// rough weight of a line ([PreparedMeal.recipeLineWeights]) becomes the
   /// need of a line whose text names no amount ([CookRunLine.roughWeight]), and
   /// the piece weight of a line in pieces without the recipe's own. Throws a
   /// [StateError] while signed out and an [ArgumentError] for [portions] below
   /// 1.
-  CookRun recipeDraft(PreparedMeal template, {int? portions}) {
+  CookRun recipeDraft(
+    PreparedMeal template, {
+    int? portions,
+    String? versionId,
+  }) {
     final basePortions = max(1, template.totalPortions);
     final ignored = template.ignoredRecipeIngredients.toSet();
     TemplateIngredientRequirement? read(String text) => readCookLineText(
@@ -98,6 +104,7 @@ class CookRunStartService {
       basePortions: basePortions,
       portions: portions ?? basePortions,
       steps: template.recipeInstructions,
+      versionId: versionId,
       lines: [
         for (final (index, text) in template.recipeIngredients.indexed)
           CookRunLine(
@@ -170,6 +177,7 @@ class CookRunStartService {
     required int portions,
     required List<String> steps,
     required List<CookRunLine> lines,
+    String? versionId,
   }) {
     final user = _auth.currentUser;
     if (user == null) {
@@ -198,6 +206,7 @@ class CookRunStartService {
       meals: const [],
       toCookbook: false,
       droppedItemIds: const [],
+      versionId: versionId,
     );
   }
 }

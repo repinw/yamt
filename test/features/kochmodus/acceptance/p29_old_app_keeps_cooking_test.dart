@@ -46,9 +46,8 @@ void main() {
 
     final payload = await storedPayload(household, run.id);
     expectKeysOf3111(payload);
-    expect((payload['lines'] as List<dynamic>).first['settlement'], {
-      'type': 'ignored',
-    });
+    final first = (payload['lines'] as List<dynamic>).first as Map;
+    expect(first['settlement'], {'type': 'ignored'});
   });
 
   test('P29: the Fassung and the lines "Nicht wiegen" are plaintext fields '
