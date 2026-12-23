@@ -2031,6 +2031,7 @@ plus (K22, K23, K33) or by a tap on the row (K29).
 | ------------------------------------------------------------------------ | ------------------------------------------------------------------ |
 | one product, "Cola Zero", 0 kcal, all values known                       | one row "Cola Zero" with its plus; nothing collected               |
 | two products: from the yamt catalog 42 kcal, from the search server 45 kcal | two rows, one for each                                          |
+| both "Cola Zero": from the yamt catalog 42 kcal, from the search server 45 kcal; no own pack has the code; plus on both | two rows; each plus counts and ticks alone; count 2, both on the list with their own values (proposal 2026-12-24, user may object) |
 | two products with the same kcal, fat, carbs and protein, names "Energy" and "Energy Drink" | one row                                    |
 | "Skyr", Milbona, which lies in the Vorrat with 300 g left (Essen); the hit has the same values | the own pack "Skyr Milbona" "300 g da" on top; the hit not again below (S33); its plus takes from the Vorrat (S37) |
 | the same, way in Vorrat                                                  | the own pack "Skyr Milbona" on top; its plus adds a new full pack, 1 Packung, 500 g (K33) |
@@ -2064,6 +2065,10 @@ The rules for a searched code (proposal 2026-12-23, user may object):
   | ------------------------------------------- | ------------------------------------------- | -------------------- |
   | plus on the hit (serving 150 g)             | count 1: the hit, 150 g at 65 kcal per 100 g; the hit ticked, the own pack not | diary: Skyr 150 g at 65 kcal per 100 g; Vorrat still "300 g da" |
   | then also the plus on the own pack          | count 2: the hit 150 g and the own pack 150 g; both ticked | diary: both; Vorrat "150 g da" (only the own pack's 150 g taken) |
+- Two hits of one code with other values are two products also when no own
+  pack has the code: each plus counts and ticks alone, also with the same
+  name and brand, so both can be on the list (proposal 2026-12-24, user may
+  object; row "both Cola Zero" above).
 - A hit that lacks one of the four values does not show when another row
   for the same code has all four (an own pack or a hit). Alone it shows with
   "Nährwerte fehlen" (K19). An own pack that lacks a value still shows
@@ -2378,6 +2383,14 @@ the shared catalog and assigns the barcode to it, also when nothing is
 entered afterwards. A new search and a scan then find it with its values.
 Without a barcode the product stays private and is saved only when it is
 entered, as today.
+It holds in every way in where "Erstellen" makes a new product, so also in
+Kombinieren and in the recipe search (the rule of 2026-11-02: "Überall";
+proposal 2026-12-24, user may object). Beleg and "Produkt wechseln" stay as
+they are: they share when they are saved.
+Limits (proposal 2026-12-24, user may object): the catalog overwrites
+nothing. A value changed after the form came back (K55) stays on the cook's
+own copy; a changed name or brand makes a second catalog entry. A product
+created without a network and never entered does not reach the catalog.
 Every way a product with a barcode is made in the search:
 | How the product is made                                                            | After "Erstellen", nothing entered                       | Then entered                         |
 | ---------------------------------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------ |
@@ -2386,11 +2399,18 @@ Every way a product with a barcode is made in the search:
 | the form after an unknown barcode, filled in                                        | in the catalog, the code assigned                        | still one catalog entry              |
 | "Selbst eintragen" in the way in Vorrat, with a barcode                             | in the catalog                                           | "In den Vorrat": still one catalog entry |
 | while collecting, with a barcode; then the collection discarded ("Verwerfen", K31)  | stays in the catalog                                     | –                                    |
-| "Erstellen", page closed, the form again (K55), "Erstellen" again                   | one catalog entry                                        | still one                            |
+| "Erstellen", page closed, the form again (K55), "Erstellen" again unchanged         | one catalog entry                                        | still one                            |
+| the same, kcal changed in the form before the second "Erstellen"                    | one catalog entry with the first values; the new kcal on my own copy | still one                 |
+| the same, name or brand changed before the second "Erstellen"                       | two catalog entries                                      | still two                            |
+| a new product made with "Erstellen" in Kombinieren, with a barcode                  | in the catalog                                           | still one catalog entry              |
+| a new product made with "Erstellen" in the recipe search, with a barcode            | in the catalog                                           | still one catalog entry              |
+| "Erstellen" with a barcode without a network, never entered                         | not in the catalog                                       | –                                    |
+| "Bon-Zeile suchen" or "Produkt wechseln", with a barcode                            | as today: shared when the receipt or the item is saved   | as today                             |
 | "Selbst eintragen", "Testbrot", no barcode                                          | not saved; a new search does not find it                 | saved privately when entered, as today |
 | a receipt line (#1092)                                                              | as today, unchanged                                      | as today                             |
-Must not: two catalog entries for one product made and then entered; a
-product without a barcode in the shared catalog.
+Must not: two catalog entries for one product made and then entered, or
+saved again with the same name and brand; a catalog entry overwritten by a
+later change; a product without a barcode in the shared catalog.
 Phone only: that another household finds it (needs a second account).
 
 ## #940, round 3: an amount typed with the food (S92)

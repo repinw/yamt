@@ -130,10 +130,7 @@ void main() {
     final app = await openRound3(tester, essenSnack);
     await _ownFood(tester, 'Testdrink', barcode: _code);
     _expectSharedOnce(app, 'Testdrink', _code);
-    await tester.tap(
-      find.byKey(const Key('receipt_review_manual_close_button')),
-    );
-    await settle(tester);
+    await phoneBack(tester);
     expect(
       find.byKey(const Key('receipt_review_manual_save_button')),
       findsOneWidget,

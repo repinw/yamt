@@ -41,7 +41,7 @@ final InventoryItem _pack = vorratFood(
 );
 
 const _plus = 'Skyr Milbona dazunehmen';
-const _tick = 'Skyr Milbona entfernen';
+const _tick = 'Skyr Milbona ist dabei';
 
 /// The own pack is the first row, the hit the second (K51, S33). The finders
 /// count what stands inside that row, so that a miss reads as a count.
@@ -174,7 +174,7 @@ void main() {
       findsNWidgets(2),
       reason: 'the list shows both',
     );
-    await tester.tap(find.text('Ins Tagebuch'));
+    await tester.tap(find.textContaining('Ins Tagebuch'));
     await settle(tester);
 
     expect(app.diary.entries, hasLength(2));
@@ -183,8 +183,9 @@ void main() {
     expect(_left(app), 150, reason: "only the own pack's 150 g taken");
   });
 
-  searchTest('K51: taking one out with its tick leaves the other',
-      (tester) async {
+  searchTest('K51: taking one out with its tick leaves the other', (
+    tester,
+  ) async {
     await _scanned(tester);
     await _tapAndScan(tester, _plusIn(1), 'the plus of the hit');
     await _tapAndScan(tester, _plusIn(0), 'the plus of the own pack');
@@ -197,8 +198,9 @@ void main() {
   });
 
   searchTest('K51/K29: a tap on the row of the hit while something is '
-      'collected opens its own page and joins as its own product',
-      (tester) async {
+      'collected opens its own page and joins as its own product', (
+    tester,
+  ) async {
     final app = await _scanned(tester);
     await _tapAndScan(tester, _plusIn(0), 'the plus of the own pack');
 
@@ -257,8 +259,9 @@ void main() {
   });
 
   searchTest('K51/S37: for typed words the plus on a brand hit whose barcode '
-      'lies in the Vorrat still takes the own pack, also with other values',
-      (tester) async {
+      'lies in the Vorrat still takes the own pack, also with other values', (
+    tester,
+  ) async {
     final app = await openForCode(
       tester,
       essen,
