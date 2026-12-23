@@ -19,7 +19,7 @@ that saving does not wait for the small picture (U5, U9); orchestrator order
 2026-12-10 "F5 (offline sind geladene Fotos weg) bauen", decided by the
 session as a delegated small decision, for photos offline (U14).
 
-Not covered (no source): the Kochmodus "Töpfe" cover, except that a photo
+Not covered (no source): the Kochmodus "Utensilien" cover, except that a photo
 shown once stays visible offline (U14).
 
 ## Foto laden und zeigen
