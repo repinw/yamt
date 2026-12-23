@@ -369,3 +369,82 @@ describe('cook_runs: the write shapes of app version 3.11.1', () => {
     await assertSucceeds(member().doc(runPath).update(changed));
   });
 });
+
+// `details`: a second encrypted text next to `payload` (names of swapped
+// foods, so never plaintext). Optional; once stored it stays.
+describe('cook_runs: details', () => {
+  const withDetails = { ...versioned, details: 'ciphertext-details' };
+
+  it('a new cooking with `details` as a string is allowed, alone and with the other fields', async () => {
+    await assertSucceeds(member().doc(runPath).set({ ...encrypted, details: 'ciphertext-details' }));
+    await assertSucceeds(
+      member()
+        .doc('households/h1/cook_runs/recipe-t2')
+        .set({ ...encrypted, generation: 'g1', ...withDetails }),
+    );
+  });
+
+  it('a new cooking without `details` is allowed', async () => {
+    await assertSucceeds(member().doc(runPath).set({ ...encrypted, generation: 'g1', ...versioned }));
+  });
+
+  it('a `details` that is a number, a map or a list is refused', async () => {
+    await assertFails(member().doc(runPath).set({ ...encrypted, details: 7 }));
+    await assertFails(member().doc(runPath).set({ ...encrypted, details: { a: 'b' } }));
+    await assertFails(member().doc(runPath).set({ ...encrypted, details: ['x'] }));
+  });
+
+  it('an unknown extra field is still refused, with `details`', async () => {
+    await assertFails(
+      member().doc(runPath).set({ ...encrypted, details: 'ciphertext-details', name: 'Linsensuppe' }),
+    );
+  });
+
+  it('an update that adds `details` is allowed', async () => {
+    await seedRun('g1', versioned);
+    await assertSucceeds(
+      member().doc(runPath).update({ ...changed, generation: 'g1', ...withDetails }),
+    );
+    await expectStored({ details: 'ciphertext-details' });
+  });
+
+  it('an update that changes or repeats `details` is allowed', async () => {
+    await seedRun('g1', withDetails);
+    await assertSucceeds(
+      member().doc(runPath).update({ ...changed, generation: 'g1', ...withDetails }),
+    );
+    await assertSucceeds(
+      member()
+        .doc(runPath)
+        .update({ ...changed, generation: 'g1', ...versioned, details: 'ciphertext-other' }),
+    );
+    await expectStored({ details: 'ciphertext-other' });
+  });
+
+  it('an update with a malformed `details` is refused', async () => {
+    await seedRun('g1', withDetails);
+    await assertFails(
+      member().doc(runPath).update({ ...changed, generation: 'g1', ...versioned, details: 7 }),
+    );
+  });
+
+  it('F23: an update of 3.11.1 with only a payload on a cooking with `details` is allowed and keeps it', async () => {
+    await seedRun('g1', withDetails);
+    await assertSucceeds(member().doc(runPath).update(changed));
+    await expectStored({ payload: 'ciphertext-changed', generation: 'g1', ...withDetails });
+  });
+
+  it('an update that removes `details` is refused', async () => {
+    await seedRun('g1', withDetails);
+    await assertFails(
+      member()
+        .doc(runPath)
+        .update({
+          ...changed,
+          generation: 'g1',
+          details: firebase.firestore.FieldValue.delete(),
+        }),
+    );
+    await expectStored({ details: 'ciphertext-details' });
+  });
+});
