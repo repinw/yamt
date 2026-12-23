@@ -25,6 +25,10 @@ Future<void> openLines(
   required List<LineSettlement> settlements,
   required List<InventoryItem> stock,
   bool mise = false,
+  bool withGuide = true,
+  Set<String> notWeighed = const {},
+  CookRunStep? at,
+  List<CookMealDraft> meals = const [],
 }) async {
   final recipe = assignedRecipe(
     ingredients: lines,
@@ -36,15 +40,19 @@ Future<void> openLines(
   );
   addRecipe(harness, recipe);
   await harness.stock(tester, stock);
-  final run = buildCookRun(
-    step: mise ? CookRunStep.pots : CookRunStep.cook,
+  var run = buildCookRun(
+    step: at ?? (mise ? CookRunStep.pots : CookRunStep.cook),
     pots: CookPotsChosen(pots: const [pan], inCans: false),
     steps: recipe.recipeInstructions,
+    meals: meals,
     lines: [
       for (var i = 0; i < lines.length; i++)
         textLine('line-$i', lines[i], settlement: settlements[i]),
     ],
-  ).useGuide(on: true).guideTo(0);
+  ).useGuide(on: withGuide).guideTo(0);
+  for (final id in notWeighed) {
+    run = run.withNotWeighed(id);
+  }
   await harness.store(tester, run);
   await harness.pumpRun(tester, run.id, locale: const Locale('de'));
 }

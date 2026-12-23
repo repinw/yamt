@@ -14,8 +14,14 @@ import 'recipe_step_acceptance_harness.dart';
 // weight with "92 g übernehmen", and offers "Weglassen" ("Doch dazugeben" for
 // a left-out line). The lines: "1 Zwiebel" (≈ 80 g), "40 ml Sojasoße" kept in
 // ml (≈ 40 ml), "400 g Hack" (weight known), "Petersilie" (no weight).
-const _lines = ['1 Zwiebel', '40 ml Sojasoße', '400 g Hack', 'Petersilie'];
-const _foods = ['Zwiebel', 'Sojasoße', 'Hack', 'Petersilie'];
+const _lines = [
+  '1 Zwiebel',
+  '2 EL Sojasoße',
+  '400 g Hack',
+  'Petersilie',
+  '40 ml Sojasoße',
+];
+const _foods = ['Zwiebel', 'Sojasoße', 'Hack', 'Petersilie', 'Sojasoße'];
 
 void main() {
   late KochmodusCookingHarness harness;
@@ -31,9 +37,10 @@ void main() {
     foods: _foods,
     settlements: [
       assigned({'onion': 1000}),
-      assigned({'soy': 40}),
+      assigned({'soy': 30}),
       assigned({'hack': 400}),
       assigned({'parsley': 1}),
+      assigned({'soy': 40}),
     ],
     stock: [
       stockItem(
@@ -95,11 +102,13 @@ void main() {
       expect(inSheet(textExactly('80 g')), findsNothing);
       expect(inSheet(find.text('Weglassen')), findsOneWidget);
       expect(inSheet(find.text('Doch dazugeben')), findsNothing);
+      expect(inSheet(find.text('Nicht wiegen')), findsOneWidget);
     });
 
     for (final (line, text) in [
-      (1, 'Wiegen ist freiwillig. Sonst rechnen wir mit ≈ 40 ml.'),
+      (1, 'Wiegen ist freiwillig. Sonst rechnen wir mit ≈ 30 ml.'),
       (2, 'Hast du mehr oder weniger genommen?'),
+      (4, 'Hast du mehr oder weniger genommen?'),
       (3, 'Wie viel hast du genommen?'),
     ]) {
       testWidgets('K41: the second line of "${_lines[line]}" reads "$text"', (
@@ -112,7 +121,14 @@ void main() {
         expect(inSheet(textExactly(text)), findsOneWidget);
         expect(inSheet(find.textContaining('Etwa')), findsNothing);
         if (line == 1) {
-          expect(inSheet(find.textContaining('≈ 40 g')), findsNothing);
+          expect(inSheet(find.textContaining('≈ 30 g')), findsNothing);
+        }
+        if (line == 4) {
+          expect(inSheet(find.textContaining('≈')), findsNothing);
+          expect(
+            joined(tester, find.byKey(tileKey('line-4'))),
+            isNot(contains('≈')),
+          );
         }
       });
     }

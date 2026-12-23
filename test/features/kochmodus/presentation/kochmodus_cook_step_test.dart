@@ -296,30 +296,38 @@ void main() {
       await tester.tap(find.byKey(KochmodusCookRow.weighKey('l-eggs')));
       await harness.idle(tester);
 
-      // The sheet's sub line names the food and the recipe's estimate.
-      expect(
-        find.text(
-          l10n.kochmodusCookLineSub(
-            _eggs.name,
-            l10n.kochmodusWeighRecipeEstimate(120),
+      // K41: the sheet's second line says the estimate; no key takes it.
+      // Number and unit are joined by a no-break space; look inside the sheet.
+      final sheetTexts = [
+        for (final text in tester.widgetList<Text>(
+          find.descendant(
+            of: find.byType(KochmodusWeighSheet),
+            matching: find.byType(Text),
           ),
-        ),
-        findsOneWidget,
+        ))
+          (text.data ?? '').replaceAll('\u00a0', ' '),
+      ];
+      expect(
+        sheetTexts,
+        contains(l10n.kochmodusWeighEstimateHint('≈ 120 g')),
       );
-      // The hint key holds the estimate; the confirm button is off.
+      expect(sheetTexts, isNot(contains('120 g')));
+      // The main button is off until digits are typed.
       expect(
         tester
             .widget<FilledButton>(find.byKey(KochmodusWeighSheet.confirmKey))
             .onPressed,
         isNull,
       );
-      await tester.tap(find.byKey(KochmodusWeighSheet.hintKey));
-      await tester.pump();
-      expect(find.text(l10n.kochmodusWeighConfirm(120)), findsOneWidget);
+      for (final digit in [1, 2, 0]) {
+        await tester.tap(find.byKey(KochmodusWeighSheet.digitKey(digit)));
+        await tester.pump();
+      }
+      expect(find.text(l10n.kochmodusWeighTakeAction('120')), findsOneWidget);
 
       await tester.tap(find.byKey(KochmodusWeighSheet.digitKey(5)));
       await tester.pump();
-      expect(find.text(l10n.kochmodusWeighConfirm(1205)), findsOneWidget);
+      expect(find.text(l10n.kochmodusWeighTakeAction('1205')), findsOneWidget);
     });
 
     testWidgets('weighing a missing weight stores it and offers Ändern', (
@@ -336,18 +344,8 @@ void main() {
       expect(find.textContaining(l10n.kochmodusWeightMissing), findsOneWidget);
       await tester.tap(find.byKey(KochmodusCookRow.weighKey('l-pack')));
       await harness.idle(tester);
-      // No estimate to take.
-      expect(
-        tester
-            .widget<FilledButton>(
-              find.descendant(
-                of: find.byKey(KochmodusWeighSheet.hintKey),
-                matching: find.byType(FilledButton),
-              ),
-            )
-            .onPressed,
-        isNull,
-      );
+      // K41: without an estimate the sheet asks how much was taken.
+      expect(find.text(l10n.kochmodusWeighAskAmount), findsOneWidget);
 
       for (final digit in [4, 0, 0]) {
         await tester.tap(find.byKey(KochmodusWeighSheet.digitKey(digit)));
@@ -385,9 +383,9 @@ void main() {
       );
       await tester.tap(find.byKey(KochmodusCookRow.weighKey('l-eggs')));
       await harness.idle(tester);
-      // The hint offers the weighed grams.
-      await tester.tap(find.byKey(KochmodusWeighSheet.hintKey));
-      await tester.tap(find.byKey(KochmodusWeighSheet.digitKey(5)));
+      for (final digit in [1, 0, 0, 5]) {
+        await tester.tap(find.byKey(KochmodusWeighSheet.digitKey(digit)));
+      }
       await tester.pump();
       await tester.tap(find.byKey(KochmodusWeighSheet.confirmKey));
       await harness.idle(tester);

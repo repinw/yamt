@@ -101,8 +101,8 @@ void main() {
     await close(tester);
   });
 
-  testWidgets('a line that does not count reads that and is not weighed '
-      'by a tap', (tester) async {
+  testWidgets('K41: a left-out line reads that, and its tile opens the sheet '
+      'with "Doch dazugeben"', (tester) async {
     await open(
       tester,
       change: (run) => run.settle('line-3', const LineIgnored()),
@@ -115,7 +115,9 @@ void main() {
     await tester.tap(tile('line-3'));
     await harness.idle(tester);
 
-    expect(find.byKey(KochmodusWeighSheet.confirmKey), findsNothing);
+    expect(find.byKey(KochmodusWeighSheet.confirmKey), findsOneWidget);
+    expect(find.text('Doch dazugeben'), findsOneWidget);
+    expect(find.text('Weglassen'), findsNothing);
     await close(tester);
   });
 
@@ -169,7 +171,7 @@ void main() {
       find.byType(KochmodusWeighSheet),
     ).replaceAll(RegExp(r'\s+'), ' ');
 
-    testWidgets('K41: says the recipe\'s estimate in the second line, no key '
+    testWidgets("K41: says the recipe's estimate in the second line, no key "
         'takes it', (tester) async {
       await open(tester);
 

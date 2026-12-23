@@ -18,7 +18,6 @@ void main() {
     Future<void> openWeigh(
       WidgetTester tester,
       List<int?> results, {
-      int? hint,
       String? sub,
       bool estimate = false,
     }) => pumpSheet<int>(
@@ -27,7 +26,6 @@ void main() {
         context,
         title: '2 Zwiebeln',
         sub: sub,
-        hint: hint,
         estimate: estimate,
       ),
       results,
@@ -93,34 +91,16 @@ void main() {
       expect(_confirm(tester).onPressed, isNull);
     });
 
-    testWidgets('the hint key takes the hint', (tester) async {
-      final results = <int?>[];
-      await openWeigh(tester, results, hint: 160);
-      final l10n = sheetL10n(tester);
-      expect(find.text(l10n.cookAmountGrams('160')), findsOneWidget);
-
-      await tapKey(tester, KochmodusWeighSheet.hintKey);
-
-      expect(find.text(l10n.kochmodusWeighConfirm(160)), findsOneWidget);
-      await tapKey(tester, KochmodusWeighSheet.confirmKey);
-      expect(results, [160]);
-    });
-
-    testWidgets('without a hint that key stays empty', (tester) async {
+    testWidgets('K41: no key beside the 0 takes an estimate', (tester) async {
       final results = <int?>[];
       await openWeigh(tester, results);
 
-      expect(
-        tester
-            .widget<FilledButton>(
-              find.descendant(
-                of: find.byKey(KochmodusWeighSheet.hintKey),
-                matching: find.byType(FilledButton),
-              ),
-            )
-            .onPressed,
-        isNull,
+      // Only the number on top reads "<digits> g"; no key does.
+      final grams = find.byWidgetPredicate(
+        (widget) =>
+            widget is Text && RegExp(r'^\d+ g$').hasMatch(widget.data ?? ''),
       );
+      expect(grams, findsOneWidget);
     });
 
     testWidgets('an estimate has its own kicker and button', (tester) async {

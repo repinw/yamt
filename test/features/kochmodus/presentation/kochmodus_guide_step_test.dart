@@ -449,10 +449,9 @@ void main() {
         textScale: 2,
         locale: const Locale('de'),
       );
-      final l10n = harness.l10n(tester);
 
       // K39: "Bildschirm bleibt an" is gone from the step.
-      expect(find.text(l10n.cookingGuideKeepsScreenOn), findsNothing);
+      expect(find.text('Bildschirm bleibt an'), findsNothing);
       await close(tester);
     });
   });
