@@ -68,13 +68,29 @@ openProductSearchHubSelectedProductEditor({
 }) {
   return _openProductSearchHubEditor(
     context: context,
-    draftItem: draftItem,
+    draftItem: args.replacesProduct ? _withoutOldProduct(draftItem) : draftItem,
     args: args,
     selectedProduct: product,
     initialInfoMessage: initialInfoMessage,
     photos: photos,
   );
 }
+
+// The Vorrat [item] whose product a picked hit replaces ("Produkt wechseln",
+// K66), without what belongs to the old product: the form takes all of that
+// from the hit, and stays empty where the hit does not know it. The unit and
+// the stock stay.
+InventoryItem _withoutOldProduct(InventoryItem item) => item.copyWith(
+  nutrition: null,
+  barcode: null,
+  imageUrl: null,
+  weight: null,
+  servingSize: null,
+  servingQuantity: null,
+  servingQuantityUnit: null,
+  // Else the catalog files the new product under the old one's.
+  foodFingerprint: null,
+);
 
 /// Opens the existing manual product editor for a recent inventory item.
 Future<InventoryReceiptManualProductResult?>
