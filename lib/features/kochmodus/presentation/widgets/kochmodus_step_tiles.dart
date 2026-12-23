@@ -21,9 +21,8 @@ import 'package:yamt/l10n/app_localizations.dart';
 /// its food's name ("4 EL Öl", the strongest text), its weight ("≈ 80 g" while
 /// it is estimated, none where the amount says it already) and its state
 /// ("wiegen" while the weight is only a guess, "statt 2 EL" when the cook said
-/// another amount than the recipe's), and under them the tip that a tap or a
-/// said amount sets what the cook takes. A tap opens "Wiegen" of the line,
-/// also of one that does not count, unless nothing can be weighed on it.
+/// another amount than the recipe's). A tap opens "Wiegen" of the line, also
+/// of one that does not count, unless nothing can be weighed on it.
 class KochmodusStepTiles extends StatelessWidget {
   /// Creates the tiles of [lines] for the cooking of [target].
   const new({required this.target, required this.lines, super.key});
@@ -39,45 +38,30 @@ class KochmodusStepTiles extends StatelessWidget {
   final List<KochmodusLineView> lines;
 
   @override
-  Widget build(BuildContext context) {
-    final colors = FoodLabelColors.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpacing.xs,
-      children: [
-        LayoutBuilder(
-          builder: (context, constraints) {
-            // Large text gets fewer, wider tiles.
-            final columns =
-                MediaQuery.textScalerOf(context).scale(1) > kochmodusLargeText
-                ? AppGraphit.stepTileColumnsLargeText
-                : AppGraphit.stepTileColumns;
-            final column =
-                (constraints.maxWidth - AppSpacing.xs * (columns - 1)) /
-                columns;
-            return Wrap(
-              spacing: AppSpacing.xs,
-              runSpacing: AppSpacing.xs,
-              children: [
-                for (final line in lines)
-                  _Tile(
-                    target: target,
-                    line: line,
-                    column: column,
-                    row: constraints.maxWidth,
-                  ),
-              ],
-            );
-          },
-        ),
-        Text(
-          AppLocalizations.of(context)!.kochmodusStepTilesTip,
-          style: Theme.of(context).textTheme.bodySmall
-              ?.copyWith(color: colors.muted),
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      // Large text gets fewer, wider tiles.
+      final columns =
+          MediaQuery.textScalerOf(context).scale(1) > kochmodusLargeText
+          ? AppGraphit.stepTileColumnsLargeText
+          : AppGraphit.stepTileColumns;
+      final column =
+          (constraints.maxWidth - AppSpacing.xs * (columns - 1)) / columns;
+      return Wrap(
+        spacing: AppSpacing.xs,
+        runSpacing: AppSpacing.xs,
+        children: [
+          for (final line in lines)
+            _Tile(
+              target: target,
+              line: line,
+              column: column,
+              row: constraints.maxWidth,
+            ),
+        ],
+      );
+    },
+  );
 }
 
 // The tile of [line]: [column] wide, or wider, up to the whole [row], where a

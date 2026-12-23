@@ -94,6 +94,12 @@ class KochmodusStepContent extends StatelessWidget {
                     if (step.uses.isNotEmpty) ...[
                       const SizedBox(height: AppSpacing.xl),
                       KochmodusStepTiles(target: target, lines: step.uses),
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        l10n.kochmodusStepTilesTip,
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(color: colors.muted),
+                      ),
                     ],
                     if (step.timerSteps.isNotEmpty) ...[
                       const SizedBox(height: AppSpacing.xl),

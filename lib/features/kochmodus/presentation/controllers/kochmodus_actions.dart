@@ -140,8 +140,8 @@ extension KochmodusActions on KochmodusController {
     return await change((run) => run.addLine(line)) ? line.id : null;
   }
 
-  /// Takes the line [said] while cooking: a weight that names an assigned
-  /// line ("30 g Öl", `cookLineForFood`) adds to what it weighed; an amount in
+  /// Takes the line [said] while cooking: a weight that names a line
+  /// ("30 g Öl", `cookLineForSaid`) adds to what it weighed; an amount in
   /// its measure ("3 EL Mayo" for "2 EL Mayonnaise", `parseCookSaidMeasure`)
   /// replaces its amount, also by the start of its food among [stepLineIds],
   /// the step's lines; else a new line. Returns what it did, `null` on failure.
@@ -166,7 +166,7 @@ extension KochmodusActions on KochmodusController {
       );
       final changed = switch ((weight, count, line)) {
         (final weight?, _, final line?) => _refillLine(
-          run.weigh(line.id, (line.weighed ?? 0) + weight.grams),
+          run.weigh(line.id, cookSaidWeightSoFar(line) + weight.grams),
           line.id,
         ),
         (_, final count?, final line?) => _refillLine(

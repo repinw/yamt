@@ -1,12 +1,14 @@
 import 'package:collection/collection.dart';
 import 'package:riverpod/riverpod.dart' show ProviderListenableSelect;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:yamt/core/utils/log_failure.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/kochmodus/application/cook_refill.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_actions.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_controller.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_target.dart';
 import 'package:yamt/features/recipes/application/cook_run_providers.dart';
+import 'package:yamt/features/recipes/data/cook_run_repository.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_changes.dart';
@@ -120,6 +122,30 @@ class KochmodusSaidController extends _$KochmodusSaidController {
     );
     if (taken != null && ref.mounted) state = [...state, taken];
     return taken;
+  }
+
+  /// Keeps for "nein" what grams said for the line [before] did, which counted
+  /// no more, as [notWeighed] or left out, as stored by now. Returns whether
+  /// anything was stored.
+  Future<bool> keepWeighed(
+    CookRunLine before, {
+    required bool notWeighed,
+  }) async {
+    if (!ref.mounted) return false;
+    final CookRun? run;
+    try {
+      run = await ref.read(cookRunRepositoryProvider).load(target.cookRunId);
+    } on Object catch (error, stackTrace) {
+      logFailure('Failed to load.', '$runtimeType', error, stackTrace);
+      return false;
+    }
+    final after = run?.lineOf(before.id);
+    if (!ref.mounted || after == null || after == before) return false;
+    state = [
+      ...state,
+      (lineId: before.id, before: before, after: after, notWeighed: notWeighed),
+    ];
+    return true;
   }
 
   /// "nein" in the run of [cooking]: takes back the last said line that is
