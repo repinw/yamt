@@ -43,9 +43,10 @@ import 'package:yamt/features/product_search_hub/presentation/'
 
 /// Collects a food that was picked or made on its own page (K29), with the
 /// amount chosen there: the eat page in the diary, the Vorrat page in the
-/// Vorrat. A result that is confirmed already, as from the AI page, joins at
-/// once. An AI estimate and an own entry pass a [newKey] of their own, so they
-/// never replace a collected food of the same name (S76).
+/// Vorrat. Their button says "Hinzufügen" (K52). A result that is confirmed
+/// already, as from the AI page, joins at once. An AI estimate and an own
+/// entry pass a [newKey] of their own, so they never replace a collected food
+/// of the same name (S76).
 ///
 /// Returns the food with the edits made there when the cook closes the page,
 /// else null.
@@ -60,7 +61,6 @@ Future<InventoryReceiptManualProductResult?> collectProductSearchResult({
     productSearchCollectionControllerProvider.notifier,
   );
   final key = newKey ?? productSearchItemKey(result.item);
-  final collects = _isCollecting(container);
   var current = result;
 
   if (!args.isDiary) {
@@ -69,7 +69,7 @@ Future<InventoryReceiptManualProductResult?> collectProductSearchResult({
         context: context,
         args: args,
         result: current,
-        collects: collects,
+        collects: true,
       );
       if (reviewed == null || !context.mounted) return current;
       current = reviewed.result;
@@ -92,7 +92,7 @@ Future<InventoryReceiptManualProductResult?> collectProductSearchResult({
       loggedAt: when.loggedAt,
       mealType: when.mealType,
       canStore: false,
-      collects: collects,
+      collects: true,
     );
     if (eaten.closed || !context.mounted) return eaten.result;
     current = eaten.result;
@@ -133,7 +133,7 @@ Future<void> collectProductSearchStockPage({
     item: pack,
     initialLoggedAt: when.loggedAt,
     initialMealType: when.mealType,
-    collects: _isCollecting(container),
+    collects: true,
   );
   if (request == null || !context.mounted) {
     log(
@@ -153,10 +153,6 @@ Future<void> collectProductSearchStockPage({
       ),
     );
 }
-
-// The plus opens a page with nothing collected too; it stays as it is (K52).
-bool _isCollecting(ProviderContainer container) =>
-    !container.read(productSearchCollectionControllerProvider).isEmpty;
 
 ({DateTime loggedAt, MealType mealType}) _whenOf(
   ProviderContainer container,

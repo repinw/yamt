@@ -94,7 +94,9 @@ openProductSearchHubRecentItemEditor({
   );
 }
 
-/// Opens the existing manual product editor for a new custom item.
+/// Opens the existing manual product editor for a new custom item. With
+/// [isReopened], the form that comes back after its food's page was closed,
+/// closing it asks first (K55).
 Future<InventoryReceiptManualProductResult?>
 openProductSearchHubCustomProductEditor({
   required BuildContext context,
@@ -103,6 +105,7 @@ openProductSearchHubCustomProductEditor({
   String? scannedBarcode,
   String? initialInfoMessage,
   ProductSearchHubFormPhotos? photos,
+  bool isReopened = false,
 }) {
   return _openProductSearchHubEditor(
     context: context,
@@ -110,6 +113,7 @@ openProductSearchHubCustomProductEditor({
     args: args,
     initialInfoMessage: initialInfoMessage,
     photos: photos,
+    isReopened: isReopened,
   );
 }
 
@@ -122,6 +126,7 @@ Future<InventoryReceiptManualProductResult?> _openProductSearchHubEditor({
   String? initialInfoMessage,
   bool isEdit = false,
   ProductSearchHubFormPhotos? photos,
+  bool isReopened = false,
 }) async {
   final config = manual_product_models.InventoryReceiptManualProductConfig(
     item: draftItem,
@@ -150,6 +155,7 @@ Future<InventoryReceiptManualProductResult?> _openProductSearchHubEditor({
             initialRecentItem: initialRecentItem,
             initialInfoMessage: initialInfoMessage,
             isEdit: isEdit,
+            isReopened: isReopened,
           ),
         );
     if (result != null && photos != null) {

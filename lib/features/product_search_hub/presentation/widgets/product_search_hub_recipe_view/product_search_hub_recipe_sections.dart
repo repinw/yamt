@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/features/inventory/data/off_product_search_repository.dart';
+import 'package:yamt/features/product_search_hub/application/'
+    'product_search_rows.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
@@ -141,6 +143,7 @@ class RecipeCatalogHits extends StatelessWidget {
         return RecipeFoodRow(
           key: resultKey(result.code),
           title: result.name,
+          plainIcon: productSearchPlainIcon(search.genericFoods, result.name),
           subtitle: brand.isEmpty || size.isEmpty
               ? (brand.isEmpty ? (size.isEmpty ? null : size) : brand)
               : l10n.recipeFoodBrandAndSize(brand, size),

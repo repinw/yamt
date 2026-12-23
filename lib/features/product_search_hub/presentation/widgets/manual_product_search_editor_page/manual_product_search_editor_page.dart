@@ -39,6 +39,7 @@ class InventoryReceiptManualProductEditorPage extends ConsumerStatefulWidget {
     this.initialRecentItem,
     this.initialInfoMessage,
     this.isEdit = false,
+    this.isReopened = false,
     super.key,
   });
 
@@ -67,6 +68,10 @@ class InventoryReceiptManualProductEditorPage extends ConsumerStatefulWidget {
   /// instead of creating one. Its button then says "Änderungen speichern"
   /// once something changed, and "Fertig" before, which only closes.
   final bool isEdit;
+
+  /// Whether the form comes back after its food's page was closed. What the
+  /// user entered before is then input to lose, so leaving always asks (K55).
+  final bool isReopened;
 
   @override
   ConsumerState<InventoryReceiptManualProductEditorPage> createState() =>
@@ -140,7 +145,7 @@ class _InventoryReceiptManualProductEditorPageState
             ));
 
     return AppLeaveGuard(
-      isDirty: state.isChanged || photoState.hasPhoto,
+      isDirty: widget.isReopened || state.isChanged || photoState.hasPhoto,
       title: widget.isEdit
           ? l10n.commonDiscardChangesQuestion
           : l10n.productEditorDiscardNewQuestion,

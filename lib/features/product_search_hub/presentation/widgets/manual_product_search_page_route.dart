@@ -64,6 +64,7 @@ Widget buildManualProductSearchChild(ManualProductSearchRouteArgs args) {
         initialRecentItem: args.initialRecentItem,
         initialInfoMessage: args.initialInfoMessage,
         isEdit: args.isEdit,
+        isReopened: args.isReopened,
       ),
     ManualProductSearchChildFlow.aiSearch => ManualProductAiSearchPage(
       item: args.item,

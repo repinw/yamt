@@ -96,6 +96,7 @@ class ManualProductSearchRouteArgs {
     this.initialInfoMessage,
     this.isEdit = false,
     this.replacesPlainFood = false,
+    this.isReopened = false,
   });
 
   /// Creates manual editor route args.
@@ -109,6 +110,7 @@ class ManualProductSearchRouteArgs {
     InventoryItem? initialRecentItem,
     String? initialInfoMessage,
     bool isEdit = false,
+    bool isReopened = false,
   }) {
     return ManualProductSearchRouteArgs._(
       flow: ManualProductSearchChildFlow.editor,
@@ -122,6 +124,7 @@ class ManualProductSearchRouteArgs {
       initialInfoMessage: initialInfoMessage,
       isEdit: isEdit,
       replacesPlainFood: config.replacesPlainFood,
+      isReopened: isReopened,
     );
   }
 
@@ -209,6 +212,9 @@ class ManualProductSearchRouteArgs {
 
   /// Whether the editor's product replaces a plain food (#967).
   final bool replacesPlainFood;
+
+  /// Whether the editor comes back after its food's page was closed.
+  final bool isReopened;
 
   /// Concrete URL location for this route payload.
   String locationForPayload(String payloadId) {

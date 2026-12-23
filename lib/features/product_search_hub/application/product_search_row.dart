@@ -32,13 +32,13 @@ final class ProductSearchOwnPackSource extends ProductSearchRowSource {
 /// A hit of the product search.
 final class ProductSearchHitSource extends ProductSearchRowSource {
   /// Creates the source of [hit].
-  const new(this.hit, {this.icon});
+  const new(this.hit, {this.plainIcon});
 
   /// The search hit.
   final OffProductSearchResult hit;
 
   /// The drawn icon of the plain food of the same answer with the hit's name.
-  final ItemIcon? icon;
+  final ItemIcon? plainIcon;
 }
 
 /// A plain food without a brand (#967).

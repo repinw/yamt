@@ -76,6 +76,10 @@ ProductSearchShownRows productSearchShownRows({
       ...ownRows,
       ...productSearchGenericRows(genericFoods, without: stockedFoods),
     ],
-    brands: productSearchWithoutOwnPacks(brandRows, ownRows),
+    brands: productSearchWithoutOwnPacks(
+      brandRows,
+      ownRows,
+      isBarcode: productSearchBarcode(query) != null,
+    ),
   );
 }

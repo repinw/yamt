@@ -841,7 +841,7 @@ may object). The same holds when I leave without a food: when the form of
 again too (S86, Fund F9, proposal 2026-12-23, user may object).
 | Keyboard before | I do                                                                                   | Keyboard after |
 | --------------- | -------------------------------------------------------------------------------------- | -------------- |
-| open, Apfel collected | "Selbst eintragen", product saved, its page closed, the form opens again, I close the form | open (S86) |
+| open, Apfel collected | "Selbst eintragen", product saved, its page closed, the form opens again, I close the form ("Verwerfen" on its question, K55) | open (S86) |
 | open, Apfel collected | "Mit KI schätzen", I close the AI page without an estimate                              | open           |
 | Collected  | I do                                            | Collected after                 |
 | ---------- | ----------------------------------------------- | ------------------------------- |
@@ -1250,6 +1250,8 @@ Source of this part: S10.
 In Essen, a brand hit whose barcode lies in the Vorrat with something left is
 collected as the own pack (S37, proposal 2026-12-22, user may object; K23,
 K30). In the Vorrat way in its plus adds a new pack, as always (K33).
+Under a searched code, a hit whose values differ from the own pack is a
+product of its own and is not collected as the own pack (K51).
 The same holds for the hits of a scanned barcode: a scan only shows them,
 the plus collects (S77, K51).
 Phone only: no.
@@ -1297,10 +1299,11 @@ What the row shows at its right end is K50; it is not the amount the plus
 takes: the drink row without a serving reads "ml" and the plus takes
 100 ml; the row "Dole", pack 460 g, shows no size in Essen and the plus
 takes its serving or 100 g (Fund F11).
-A brand hit whose barcode lies in the Vorrat with something left, also a hit
-of a scanned barcode (K51), counts as the own pack (S37, proposal
-2026-12-22, user may object): the plus takes what it takes for the own pack,
-at most what is left.
+A brand hit whose barcode lies in the Vorrat with something left counts as
+the own pack (S37, proposal 2026-12-22, user may object): the plus takes
+what it takes for the own pack, at most what is left. Under a searched code
+this holds only for a hit with the same values; a hit with other values is
+a product of its own (K51).
 With several packs it takes an opened one first.
 | In Essen, the plus on                                  | Vorrat holds (same barcode)               | Plus takes                     |
 | ------------------------------------------------------ | ----------------------------------------- | ------------------------------ |
@@ -1531,7 +1534,8 @@ In Essen, a tap on the row of a brand hit whose barcode lies in the Vorrat
 with something left opens the own pack's page; the amount chosen there joins
 as the own pack and is taken off the Vorrat when saving (S39, as S37;
 proposal 2026-12-22, user may object). A Vorrat pack with a missing value
-does not count (S42).
+does not count (S42). Under a searched code, a hit with other values than
+the own pack opens its own page and joins as a product of its own (K51).
 | Collected before | Row tapped, amount chosen                               | Collected after              | After "Ins Tagebuch"                      |
 | ---------------- | ------------------------------------------------------- | ---------------------------- | ----------------------------------------- |
 | Apfel 90 g       | brand hit "Skyr", its barcode in the Vorrat with 500 g left; 150 g | Apfel 90 g, own pack Skyr 150 g (count 2) | Vorrat: "350 g da"; one Skyr in the Vorrat, no second Skyr |
@@ -1584,7 +1588,8 @@ The diary gets the exact amount, not rounded to whole grams; bar and diary
 show the same kcal (S64, proposal 2026-12-22, user may object).
 A brand hit, also one found by a scan, counts as the own pack when its
 barcode lies in the Vorrat with something left (S37, proposal 2026-12-22,
-user may object). In the Vorrat way in the plus still adds a new pack (K33). A Vorrat
+user may object); under a searched code only when its values are the own
+pack's, else it is saved as a new product (K51). In the Vorrat way in the plus still adds a new pack (K33). A Vorrat
 pack that lacks kcal, fat, carbs or protein does not count (S42): the hit is
 saved as a new product and the Vorrat stays unchanged.
 After "Ins Tagebuch" with a collection, no question follows: neither "Rest
@@ -2048,6 +2053,17 @@ The rules for a searched code (proposal 2026-12-23, user may object):
   Fund F25: "wenn es mehrere zu einem barcode gibt, dann auch mehrere (also
   wenn die nährwerte sich unterscheiden)"). A hit with the same values does
   not stand there again. For a typed name S33 stays as it is.
+- Such a hit with other values is a product of its own, not the own pack
+  (against S37; for typed words S37 stays as it is). In Essen its plus
+  collects it with its own values and takes nothing from the Vorrat; the own
+  pack's plus takes from the Vorrat (S37). Each plus counts and ticks alone,
+  also when name and brand are the same, so both can be on the list. In the
+  Vorrat its plus adds a new pack with its own values. Saving treats it as a
+  new product (K16, K30).
+  | Essen; own pack "Skyr Milbona", 61 kcal, 300 g da; below it the hit "Skyr Milbona", 65 kcal | Collected | After "Ins Tagebuch" |
+  | ------------------------------------------- | ------------------------------------------- | -------------------- |
+  | plus on the hit (serving 150 g)             | count 1: the hit, 150 g at 65 kcal per 100 g; the hit ticked, the own pack not | diary: Skyr 150 g at 65 kcal per 100 g; Vorrat still "300 g da" |
+  | then also the plus on the own pack          | count 2: the hit 150 g and the own pack 150 g; both ticked | diary: both; Vorrat "150 g da" (only the own pack's 150 g taken) |
 - A hit that lacks one of the four values does not show when another row
   for the same code has all four (an own pack or a hit). Alone it shows with
   "Nährwerte fehlen" (K19). An own pack that lacks a value still shows
@@ -2096,6 +2112,15 @@ collected (S61).
 | Apfel 1 Stück, Vorrat | page of generic "Apfel" at 3 Stück, Vorrat      | "Hinzufügen" (not "In Vorrat (3 Stück)") | none |
 | Apfel 90 g | page of "Reis, gekocht", Fr., 25. Dez. chosen at the top    | "Hinzufügen", never "Einplanen"; everything collected moves to that day (S61) | none |
 The amount sheet of the Vorrat (K36) uses the same word.
+A page that the plus opens only collects, also while nothing is collected
+yet, so its main button reads "Hinzufügen" too, without "Planen" (proposal
+2026-12-23, user may object). A page opened by a row tap while nothing is
+collected stays "Ins Tagebuch" (first row above).
+| Collected | Page opened by                                                  | Main button    | "Planen" |
+| --------- | --------------------------------------------------------------- | -------------- | -------- |
+| nothing   | the plus on the own pack "Brötchen", 4 Stück da, no piece weight (S59, K23) | "Hinzufügen" | none |
+| nothing   | the plus on a hit without a barcode that opens its page          | "Hinzufügen"   | none     |
+| nothing   | a tap on the row "Brötchen"                                     | "Ins Tagebuch" | as today |
 Must not: "Ins Tagebuch", "In Vorrat …", "Planen" or "Einplanen" on such a
 page while something is collected (Fund F5: after "Selbst eintragen" it said
 "Ins Tagebuch").
@@ -2208,16 +2233,18 @@ shows no size for it (K50), and in the Vorrat the plus asks for the amount
 | "Selbst eintragen" with a package size of 330 ml typed in the form, 250 ml eaten (proposal 2026-12-23, user may object) | "ml"  | "ml"                  | asks, field in ml           |
 The eaten amount is nowhere a package size, so this holds in every way in
 (proposal 2026-12-23, user may object): a tap on such a "Zuletzt" row hands
-over the food without a package size. In Beleg, "Produkt wechseln" and
-Kombinieren a tap on a brand product opens the product form first, as today
-(K29: #940 does not change that tap); the form opens with an empty package
-size, never with the eaten 100 g. What each way in does afterwards with a
+over the food without a package size. In Beleg and "Produkt wechseln" a tap
+on a brand product opens the product form first, as today (K29: #940 does
+not change that tap); the form opens with an empty package size, never with
+the eaten 100 g. In Kombinieren a food with all values opens its own page,
+as today, and the eaten 100 g are not offered as a pack; only a food that
+lacks values opens the form, with an empty package size. What each way in does afterwards with a
 product without a package size stays as today.
 | Way in, tap on "Zuletzt" "Birne", Babylove | What happens                                                    |
 | ------------------------------------------ | --------------------------------------------------------------- |
 | Beleg ("Bon-Zeile suchen")                  | the form opens, package size empty; afterwards a weight on the receipt line wins, without one the line stays without a weight with the hint "Noch offen: Packungsgröße" (inventory, receipt lines with a plain food), never 100 g |
 | "Produkt wechseln"                          | the form opens, package size empty; afterwards as today          |
-| Kombinieren                                 | the form opens, package size empty; afterwards as today          |
+| Kombinieren                                 | its own page opens, as today; 100 g is not offered as a pack. Without all values: the form opens, package size empty |
 Must not: the eaten amount shown as a package size ("100 g" for Babylove in
 the Vorrat way in); "1 Packung, 100 g" from the plus; "100 g" as the size of
 a receipt line or of a replaced item.
@@ -2241,8 +2268,16 @@ photo, as it does today after "Selbst eintragen".
 | nothing   | close it                                             | the form again, with all values and the photo     |
 | nothing   | close it, then "Erstellen" again, then "Ins Tagebuch" | the diary holds Energydrink                      |
 | Apfel 90 g | close it                                            | the form again, with all values and the photo; Apfel still collected |
-| Apfel 90 g | close it, then close the form                       | the search with the bar, count 1; the keyboard open again if it was (S86, K13) |
+| Apfel 90 g | close it, then close the form                       | the form asks first, because there is something to lose (the photo, the values), as any changed form does today (K7: "Produkt verwerfen?"); after "Verwerfen": the search with the bar, count 1; the keyboard open again if it was (S86, K13) (proposal 2026-12-23, user may object) |
 | Apfel 90 g | "Hinzufügen" (K52)                                  | count 2: Apfel, Energydrink                       |
+For K7 the reopened form counts as changed: what I typed and added before
+"Erstellen" is input to lose, not what it opened with.
+When the reopened form is saved again without a change to photos, name or
+barcode, the photos are not uploaded a second time; with a changed name or
+barcode they are (proposal 2026-12-23, user may object).
+The form comes back in the ways in Essen and Vorrat. In Beleg, Kombinieren,
+Rezept and "Produkt wechseln" a row tap stays as it is today (K29)
+(proposal 2026-12-23, user may object).
 Must not: values or photos lost when the page is closed.
 This criterion does not need K61.
 Phone only: no.
