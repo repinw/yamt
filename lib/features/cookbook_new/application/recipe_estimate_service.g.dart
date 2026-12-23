@@ -59,7 +59,7 @@ final class RecipeEstimateServiceProvider
 }
 
 String _$recipeEstimateServiceHash() =>
-    r'de19e71b1f45addbc49d4e5b0c024db09ed57094';
+    r'af2f326f4f9796acff8f1a24d8fdaed99991095d';
 
 /// Recipe estimate runs.
 

@@ -59,7 +59,7 @@ final class RecipeAssignmentServiceProvider
 }
 
 String _$recipeAssignmentServiceHash() =>
-    r'0fdadc2188e5db29d7ddb8be463f6d057d714f1f';
+    r'80e6ee47d8ebe2c038a3f1aeff6f92442c08a6a6';
 
 /// Recipe assignment runs.
 
