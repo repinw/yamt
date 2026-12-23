@@ -130,8 +130,11 @@ Then: the line is not pre-filled with "Reis, roh" (B2); I pick it again.
 No suggestion offers it either: the automatic suggestions of a line never
 contain plain foods (product_search_hub GF12), so I find it with "Bon-Zeile
 suchen".
-And: a plain food has no barcode, so no selection feedback is sent for that
-line, not even the printed line.
+And (inventory GF6, nothing of a plain food reaches other users; local
+review 2026-12-23): no selection feedback is sent for a line with a plain
+food, neither the printed line nor a barcode, also when I typed a barcode
+for it in the editor. A line with an ordinary product sends feedback as
+today.
 Given (coordinator 2026-12-22, proposal, user may object): I already have my
 own alias "REIS 1KG" → "Langkornreis" at REWE, and on a new REWE receipt I
 replace it on that line with the plain food "Reis, roh" and save.

@@ -177,6 +177,9 @@ class ReceiptReviewController extends _$ReceiptReviewController {
   ) {
     final feedback = <OffSelectionFeedback>[];
     for (final item in items) {
+      // Nothing of a plain food reaches other users, also not with a barcode
+      // that the cook typed for it (inventory GF6).
+      if (item.matchedProduct?.source == CandidateSource.plainFood) continue;
       final code = item.matchedProduct?.barcode?.trim() ?? '';
       final line = item.rawName.trim();
       if (!_isBarcode(code) || line.isEmpty) continue;
