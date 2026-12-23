@@ -33,7 +33,8 @@ abstract final class KochmodusFoodSearchFlow {
   /// The found food replaces the line's foods ("Anderes nehmen"); with [keep]
   /// ("Zweite Packung") they stay after it and give only what is still
   /// missing. When the line takes that one food, the cook is asked "Wie viel
-  /// nimmst du?" with the cooking as it is after the search. [onFood] hears of
+  /// nimmst du?" with the cooking as it is after the search, unless he typed
+  /// the grams [weighed] already, which go in with the food. [onFood] hears of
   /// the food once it is stored. A failed save of the food gets a message.
   ///
   /// Returns the choice to store, `null` when the cook backed out or the food
@@ -47,6 +48,7 @@ abstract final class KochmodusFoodSearchFlow {
     required KochmodusLineView line,
     required ValueChanged<KochmodusNewFood>? onFood,
     required bool keep,
+    int? weighed,
   }) async {
     final failed = AppLocalizations.of(context)!.kochmodusFoodAddFailed;
     final messenger = ScaffoldMessenger.of(context);
@@ -129,12 +131,13 @@ abstract final class KochmodusFoodSearchFlow {
       final now = container.read(provider).value;
       final lineNow = now?.lines.firstWhereOrNull((each) => each.id == lineId);
       final asked = now == null || lineNow == null || !context.mounted
-          ? choice(null)
+          ? choice(null, weighed: weighed)
           : await KochmodusTakeFlow.taken(
               context,
               view: now,
               line: lineNow,
               items: taken,
+              weighed: weighed,
               choice: choice,
             );
       if (context.mounted) return asked;

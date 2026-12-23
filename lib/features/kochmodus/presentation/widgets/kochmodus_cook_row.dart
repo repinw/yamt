@@ -17,15 +17,19 @@ import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// One line on "Kochen": its picture, text and what it brings into the
-/// pot; struck through and dimmed with "weggelassen" when the cook left it
-/// out, plain with "zählt nicht mit" when it does not count in the nutrition
-/// (a pinch of salt goes in all the same), dashed with "Entfernen" when it
-/// came in while cooking, and "Wiegen" when its weight is estimated or
-/// missing and weighing can help it. A line whose food left the Vorrat says
-/// "Eintrag fehlt" and offers no weighing.
+/// pot; struck through and dimmed with "weggelassen" and "Doch dazugeben" when
+/// the cook left it out, plain with "zählt nicht mit" when it does not count in
+/// the nutrition (a pinch of salt goes in all the same), dashed with
+/// "Entfernen" when it came in while cooking, and "Wiegen" when its weight is
+/// estimated or missing and weighing can help it. A line whose food left the
+/// Vorrat says "Eintrag fehlt" and offers no weighing.
 class KochmodusCookRow extends StatelessWidget {
   /// Creates the row of [line] for the cooking of [target].
   const new({required this.target, required this.line, super.key});
+
+  /// Key of "Doch dazugeben" of the left-out line [lineId].
+  static ValueKey<String> addBackKey(String lineId) =>
+      ValueKey<String>('kochmodus-cook-add-back-$lineId');
 
   /// Key of "Wiegen" or "Ändern" of the line [lineId].
   static ValueKey<String> weighKey(String lineId) =>
@@ -117,6 +121,15 @@ class KochmodusCookRow extends StatelessWidget {
                       _sub(l10n),
                       style: textTheme.bodySmall?.copyWith(color: colors.muted),
                     ),
+                    // Under the text: beside it the name would have no room.
+                    if (ignored)
+                      OutlinedButton(
+                        key: KochmodusCookRow.addBackKey(line.id),
+                        onPressed: () => unawaited(
+                          KochmodusActionFlow.addBack(context, target, line),
+                        ),
+                        child: Text(l10n.kochmodusWeighAddBackAction),
+                      ),
                   ],
                 ),
               ),

@@ -11,6 +11,7 @@ import 'package:yamt/features/kochmodus/presentation/kochmodus_line_assign_flow.
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_line_view.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_target.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_view.dart';
+import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_change_sheet.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_line_picture.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_tile_texts.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_timer_sheet.dart';
@@ -118,16 +119,17 @@ abstract final class KochmodusActionFlow {
     );
   }
 
-  /// "Wiegen" or "Ändern" of [line]: the sheet stores the grams, or takes the
-  /// line out of this cooking ("Weglassen"). A left-out line comes back with
-  /// "Doch dazugeben" or with grams.
+  /// "Wiegen" or "Ändern" of [line]: the sheet stores the grams, takes the
+  /// line out of this cooking ("Weglassen") or stops counting it ("Nicht
+  /// wiegen"). A left-out line comes back with "Doch dazugeben" or with grams,
+  /// and grams make a line count that is "zählt nicht mit".
   static Future<void> weigh(
     BuildContext context,
     KochmodusTarget target,
     KochmodusLineView line,
   ) async {
     final l10n = AppLocalizations.of(context)!;
-    final leftOut = line.settlement is LineIgnored;
+    final leftOut = line.settlement is LineIgnored && !line.notWeighed;
     final answer = await KochmodusWeighSheet.showLine(
       context,
       title: line.text,
@@ -137,49 +139,67 @@ abstract final class KochmodusActionFlow {
         action: leftOut
             ? l10n.kochmodusWeighAddBackAction
             : l10n.kochmodusAssignIgnore,
+        notWeighed: line.notWeighed ? null : l10n.kochmodusWeighNotWeighAction,
       ),
     );
     if (answer == null || !context.mounted) return;
     final grams = answer.grams;
-    if (grams == null && !leftOut) {
+    if (answer.notWeighed || (grams == null && !leftOut)) {
       final said = _said(context, target);
       await run(
         context,
         target,
-        (controller) => said.leaveOut(controller, line.id),
+        (controller) =>
+            said.leaveOut(controller, line.id, notWeighed: answer.notWeighed),
       );
       return;
     }
-    if (leftOut && !await _addBack(context, target, line)) return;
-    if (grams == null || !context.mounted) return;
+    if (line.settlement is LineIgnored) {
+      await addBack(context, target, line, weighed: grams);
+    } else if (grams != null) {
+      await run(
+        context,
+        target,
+        (controller) => controller.weigh(line.id, grams),
+      );
+    }
+  }
+
+  /// "Doch dazugeben" of [line], or with the grams [weighed] typed on a line
+  /// that counts no more: it is as it was before this page took it out, and
+  /// weighs [weighed]. Where the page does not know that, or grams would have
+  /// no food to count for, the cook picks one ("Welches nimmst du?"), which is
+  /// stored together with the grams; closing the question changes nothing.
+  /// The app never picks a food.
+  static Future<void> addBack(
+    BuildContext context,
+    KochmodusTarget target,
+    KochmodusLineView line, {
+    int? weighed,
+  }) async {
+    final removed = _said(context, target).before(line.line);
+    if (removed == null ||
+        (weighed != null && removed.line.settlement is! LineAssigned)) {
+      await KochmodusLineAssignFlow.store(
+        context: context,
+        target: target,
+        line: line,
+        answer: KochmodusChange.have,
+        weighed: weighed,
+      );
+      return;
+    }
+    final restored = await run(
+      context,
+      target,
+      (controller) => controller.undoRemove(removed),
+    );
+    if (!restored || weighed == null || !context.mounted) return;
     await run(
       context,
       target,
-      (controller) => controller.weigh(line.id, grams),
+      (controller) => controller.weigh(line.id, weighed),
     );
-  }
-
-  // The left-out [line] as it was before "Weglassen" on this page, else with
-  // the food the cook chooses now, as on "Portion". Returns whether it counts
-  // again.
-  static Future<bool> _addBack(
-    BuildContext context,
-    KochmodusTarget target,
-    KochmodusLineView line,
-  ) async {
-    final removed = _said(context, target).leftOut(line.line);
-    return removed == null
-        ? await KochmodusLineAssignFlow.assign(
-            context: context,
-            target: target,
-            line: line,
-            canShop: false,
-          )
-        : await run(
-            context,
-            target,
-            (controller) => controller.undoRemove(removed),
-          );
   }
 
   // What this page can take back.

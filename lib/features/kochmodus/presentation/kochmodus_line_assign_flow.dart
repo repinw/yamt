@@ -72,7 +72,8 @@ abstract final class KochmodusLineAssignFlow {
 
   /// Stores [answer] for [line] of the cooking of [target]: "Hab ich" picks
   /// or finds a food ([have]), "Kaufen" and "Weglassen" settle the line.
-  /// [onFood] hears of a food that "Hab ich" brought once it is stored.
+  /// [onFood] hears of a food that "Hab ich" brought once it is stored;
+  /// [weighed] as for [have].
   /// Returns whether it was stored; `false` when the cook backed out, the line
   /// is gone or the write failed.
   static Future<bool> store({
@@ -81,6 +82,7 @@ abstract final class KochmodusLineAssignFlow {
     required KochmodusLineView line,
     required KochmodusChange answer,
     ValueChanged<KochmodusNewFood>? onFood,
+    int? weighed,
   }) async {
     final choice = switch (answer) {
       KochmodusChange.have => await have(
@@ -88,6 +90,7 @@ abstract final class KochmodusLineAssignFlow {
         target: target,
         line: line,
         onFood: onFood,
+        weighed: weighed,
       ),
       KochmodusChange.shop => _settled(line.id, const LineShopping()),
       KochmodusChange.ignore => _settled(line.id, const LineIgnored()),
@@ -135,12 +138,14 @@ abstract final class KochmodusLineAssignFlow {
   /// food picked or brought by the search once it is stored. `null` when the
   /// cook backed out, the line is gone or a found food could not be saved.
   /// A found food is already in the Vorrat then, and leaves it again when the
-  /// choice fails to store.
+  /// choice fails to store. With the grams [weighed], the choice stores them
+  /// with the food, and nothing asks how much of it the cook takes.
   static Future<KochmodusLineChoice?> have({
     required BuildContext context,
     required KochmodusTarget target,
     required KochmodusLineView line,
     ValueChanged<KochmodusNewFood>? onFood,
+    int? weighed,
   }) async {
     final view = _viewOf(context, target);
     if (view == null || view.lines.every((other) => other.id != line.id)) {
@@ -153,8 +158,9 @@ abstract final class KochmodusLineAssignFlow {
             line: line,
             onFood: onFood,
             keep: false,
+            weighed: weighed,
           )
-        : await _pick(context, target, line, onFood);
+        : await _pick(context, target, line, onFood, weighed: weighed);
   }
 
   static KochmodusView? _viewOf(BuildContext context, KochmodusTarget target) =>
@@ -172,6 +178,7 @@ abstract final class KochmodusLineAssignFlow {
     KochmodusLineView line,
     ValueChanged<KochmodusNewFood>? onFood, {
     bool keep = false,
+    int? weighed,
   }) async {
     final view = _viewOf(context, target);
     if (view == null || view.lines.every((other) => other.id != line.id)) {
@@ -203,10 +210,11 @@ abstract final class KochmodusLineAssignFlow {
         line: line,
         onFood: onFood,
         keep: keep,
+        weighed: weighed,
       );
     }
     final picked = [for (final id in itemIds) ?view.items[id]];
-    if (picked.isEmpty) return _assigned(lineId, itemIds);
+    if (picked.isEmpty) return _assigned(lineId, itemIds, null, weighed);
     final need = line.need;
     if (need != null && result.short != KochmodusPickerShort.keep) {
       // "Nur N nehmen" / "N kaufen": what the tapped foods hold becomes the
@@ -232,6 +240,7 @@ abstract final class KochmodusLineAssignFlow {
             amount: line.ownAmountFor(need.amount - missing),
             unit: line.parsed == null ? line.amountUnit : null,
           ),
+          weighed: weighed,
           rest: result.short == KochmodusPickerShort.buyRest
               ? cookLineLabel(line.line, rest)
               : null,
@@ -245,6 +254,7 @@ abstract final class KochmodusLineAssignFlow {
       view: view,
       line: line,
       items: picked,
+      weighed: weighed,
       choice: (own, {weighed}) => KochmodusTakeFlow.told(
         _assigned(lineId, itemIds, own, weighed),
         onFood,

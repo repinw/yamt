@@ -7,12 +7,19 @@ import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_step_foot
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// What the sheet of a line adds to the keypad: the line's picture beside its
-/// title, and the button under the main one, such as "Weglassen".
-typedef KochmodusWeighLine = ({Widget picture, String action});
+/// title, and under the main button `action` ("Weglassen" or "Doch
+/// dazugeben") and `notWeighed` ("Nicht wiegen"), `null` where that holds
+/// already.
+typedef KochmodusWeighLine = ({
+  Widget picture,
+  String action,
+  String? notWeighed,
+});
 
-/// How the sheet of a line was answered: with the `grams` typed, or with the
-/// button under the main one, then `grams` is `null`.
-typedef KochmodusWeighAnswer = ({int? grams});
+/// How the sheet of a line was answered: with the `grams` typed, or with a
+/// button under the main one, then `grams` is `null` and `notWeighed` says
+/// whether it was "Nicht wiegen".
+typedef KochmodusWeighAnswer = ({int? grams, bool notWeighed});
 
 /// "Wiegen": a keypad for the grams on the scale, for a line or a pot. With
 /// [estimate] it changes an estimate instead ("Schätzung ändern").
@@ -29,8 +36,11 @@ class KochmodusWeighSheet extends StatefulWidget {
   /// Key of the confirm button.
   static const confirmKey = ValueKey<String>('kochmodus-weigh-confirm');
 
-  /// Key of the button under it, on the sheet of a line.
+  /// Key of "Weglassen" or "Doch dazugeben", on the sheet of a line.
   static const actionKey = ValueKey<String>('kochmodus-weigh-action');
+
+  /// Key of "Nicht wiegen", on the sheet of a line.
+  static const notWeighedKey = ValueKey<String>('kochmodus-weigh-not');
 
   /// Key of the key for [digit].
   static ValueKey<String> digitKey(int digit) =>
@@ -193,25 +203,36 @@ class _KochmodusWeighSheetState extends State<KochmodusWeighSheet> {
             ),
             FilledButton(
               key: KochmodusWeighSheet.confirmKey,
-              onPressed: _value.isEmpty
-                  ? null
-                  : () => Navigator.of(context).pop((grams: grams)),
+              onPressed: _value.isEmpty ? null : () => _close(grams),
               style: KochmodusStepFoot.mainButtonStyle(context),
               child: Text(_confirmLabel(l10n, grams)),
             ),
             if (line != null)
-              Center(
-                child: TextButton(
-                  key: KochmodusWeighSheet.actionKey,
-                  onPressed: () => Navigator.of(context).pop((grams: null)),
-                  child: Text(line.action),
-                ),
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: AppSpacing.xs,
+                children: [
+                  TextButton(
+                    key: KochmodusWeighSheet.actionKey,
+                    onPressed: () => _close(null),
+                    child: Text(line.action),
+                  ),
+                  if (line.notWeighed case final label?)
+                    TextButton(
+                      key: KochmodusWeighSheet.notWeighedKey,
+                      onPressed: () => _close(null, notWeighed: true),
+                      child: Text(label),
+                    ),
+                ],
               ),
           ],
         ),
       ),
     );
   }
+
+  void _close(int? grams, {bool notWeighed = false}) =>
+      Navigator.of(context).pop((grams: grams, notWeighed: notWeighed));
 
   String _confirmLabel(AppLocalizations l10n, int grams) {
     if (widget.line != null) {
