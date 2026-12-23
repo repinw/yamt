@@ -1036,6 +1036,12 @@ service cloud.firestore {
           && isEncryptedDocument(request.resource.data, []);
       }
 
+      match /recipe_last_cooks/{lastCookId} {
+        allow read, delete: if isHouseholdMember(householdId);
+        allow create, update: if isHouseholdMember(householdId)
+          && isEncryptedDocument(request.resource.data, []);
+      }
+
       // The own versions ("Fassungen") of the recipes.
       match /recipe_versions/{versionId} {
         allow read, delete: if isHouseholdMember(householdId);
