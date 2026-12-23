@@ -911,34 +911,52 @@ shows `milch` and "Milchreis" shows "M", in place of today's box sign.
 And: neither a candidate nor the printed line is sent to the server.
 And: a candidate with a picture keeps it.
 
-### I3 – A plain food on a receipt line shows the icon of the list
+### I3 – The assigned product's card shows a known icon; a plain food the icon of the list
 Source: coordinator 2026-12-23, user may object; user decision 2026-12-22
 ("für alle gleichnamigen": an own choice holds for every item of that name
 and goes before the icon of a plain food; core widgets G12); core widgets
-G1 (the stored icon comes before a same-named item's icon), G13; inventory
-GF3, GF17.
-A plain food picked for a receipt line (GF17) brings the icon its server
-list gives it. Wherever it stands as the line's candidate in the review
-("Beleg prüfen": the line and the receipt's candidate picker) and it has
-no picture, it shows, in this order:
+G1 (the stored icon comes before a same-named item's icon), G13, E55;
+I1, I2; inventory GF3, GF17.
+The place: a product I pick with "Produkt suchen" becomes the line's
+assigned product, never one of its candidates or its suggestion. It shows
+in the sheet that opens when I tap the line, in the card of the assigned
+product with "Produkt wechseln".
+Changed 2026-12-23 (coordinator 2026-12-23): this criterion first named the
+line's candidates and the candidate picker as the place; that was wrong.
+Rule for that card, for every assigned product without a picture: it shows
+what I1 says for a candidate (the icon the household knows for the name:
+an own choice, else a same-named item's icon; else the letter), in place
+of today's green box sign, so that a product looks the same in the
+candidates list and in the card above it.
+| Line           | Assigned product, no picture | The household holds                   | The card shows |
+| -------------- | ---------------------------- | ------------------------------------- | -------------- |
+| "H-MILCH 3,5%" | "H-Milch 3,5 %"              | a Vorrat item "H-Milch 3,5 %" with `milch` | `milch`   |
+| "MILCHREIS"    | "Milchreis"                  | nothing named "Milchreis"             | the letter "M" |
+And: an assigned product with a picture keeps its picture; the card of a
+line without an assigned product keeps its question mark.
+A plain food picked for a line (GF17) also brings the icon its server
+list gives it. Without a picture its card shows, in this order:
 1. an own choice for its name in the household (G12);
 2. else the icon of the list;
 3. else what I1 says: the icon of a same-named item in the household,
    else the letter.
-Given: on "Beleg prüfen" I tap "Bon-Zeile suchen" for the line
+Given: on "Beleg prüfen" I tap "Produkt suchen" for the line
 "AEPFEL BOSK. LOSE" and pick the plain food "Apfel", whose search row
 showed `apfel`.
-| The household holds                                          | The line's candidate "Apfel" shows |
-| ------------------------------------------------------------ | ---------------------------------- |
-| nothing named "Apfel"                                        | `apfel` at once, not the letter "A" |
-| a Vorrat item "Apfel" with the icon `banane`                 | `apfel`                            |
-| an own choice `kaese` for the name "Apfel" (G12)             | `kaese`                            |
-| nothing named "Apfel"; the list gave "Apfel" no icon         | the letter "A"                     |
-| a Vorrat item "Apfel" with the icon `banane`; the list gave "Apfel" no icon | `banane`              |
+When: I tap the line again.
+| The household holds                                          | The card of the assigned product "Apfel" shows |
+| ------------------------------------------------------------ | ---------------------------------------------- |
+| nothing named "Apfel"                                        | `apfel` at once, not the letter "A"            |
+| a Vorrat item "Apfel" with the icon `banane`                 | `apfel`                                        |
+| an own choice `kaese` for the name "Apfel" (G12)             | `kaese`                                        |
+| nothing named "Apfel"; the list gave "Apfel" no icon         | the letter "A"                                 |
+| a Vorrat item "Apfel" with the icon `banane`; the list gave "Apfel" no icon | `banane`                        |
+And: the line itself on "Beleg prüfen" keeps the status sign it shows
+today, also for a plain food (E55, I2).
 And: after the save, the Vorrat item "Apfel" shows the same icon, as GF3
 and GF17 say.
-Must not: "Apfel", "AEPFEL BOSK. LOSE" or any other name of the review is
-sent to the server (I1, G13).
+Must not: "Apfel", "AEPFEL BOSK. LOSE", an assigned product's name or any
+other name of the review is sent to the server (I1, G13).
 
 ### I2 – A saved line asks only with its product's name
 Source: decision 2026-12-22 (names from the Vorrat may go to the server);
