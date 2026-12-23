@@ -172,4 +172,32 @@ void main() {
       expect(find.byKey(ReceiptAnalysisBar.barKey), findsNothing);
     },
   );
+
+  testWidgets(
+    'a line with an assigned product opens its sheet with the card of that '
+    'product, without an exception',
+    (tester) async {
+      final drafts = InMemoryDraftStore()
+        ..seed(draftOf(receipt: sampleReceipt(draftId: 'd1')));
+      await tester.pumpWidget(_app(drafts));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(resumeKey('d1')));
+      await tester.pumpAndSettle();
+      expect(find.byType(ReceiptReviewPage), findsOneWidget);
+
+      // The second line of the sample receipt holds the product "Milch".
+      await tester.tap(find.byKey(const Key('receipt_review_item_l2')));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const Key('receipt_matched_product_card')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('receipt_matched_product_switch_button')),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

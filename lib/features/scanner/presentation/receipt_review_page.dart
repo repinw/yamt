@@ -80,6 +80,7 @@ class _ReceiptReviewPageState extends ConsumerState<ReceiptReviewPage> {
                 ...receipt.items.map((item) {
                   final suggestion = item.suggestion;
                   return ReceiptReviewItemCard(
+                    key: Key('receipt_review_item_${item.id}'),
                     item: item,
                     currencyCode: receipt.currency,
                     onTap: () => _openItemDetails(item),

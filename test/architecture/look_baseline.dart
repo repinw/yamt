@@ -38,7 +38,7 @@ const lookBaseline = <String, Map<String, int>>{
     'lib/features/scanner/presentation/widgets/receipt_item_leading_avatar.dart':
         1,
     'lib/features/scanner/presentation/widgets/receipt_item_matched_product_card.dart':
-        2,
+        1,
     'lib/features/scanner/presentation/widgets/receipt_review_badges_row.dart':
         3,
     'lib/features/scanner/presentation/widgets/receipt_review_header.dart': 3,
@@ -158,7 +158,7 @@ const lookBaseline = <String, Map<String, int>>{
     'lib/features/scanner/presentation/widgets/receipt_item_leading_avatar.dart':
         2,
     'lib/features/scanner/presentation/widgets/receipt_item_matched_product_card.dart':
-        3,
+        1,
     'lib/features/scanner/presentation/widgets/receipt_review_header.dart': 5,
     'lib/features/scanner/presentation/widgets/receipt_review_item_card.dart':
         6,

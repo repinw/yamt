@@ -54,7 +54,11 @@ class ReceiptItemCandidatesList extends StatelessWidget {
     return ListTile(
       dense: true,
       contentPadding: const EdgeInsets.symmetric(vertical: 2),
-      leading: ProductCandidateThumbnail(name: c.name, imageUrl: c.imageUrl),
+      leading: ProductCandidateThumbnail(
+        name: c.name,
+        imageUrl: c.imageUrl,
+        iconName: c.iconName,
+      ),
       title: Text(
         c.name,
         style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),

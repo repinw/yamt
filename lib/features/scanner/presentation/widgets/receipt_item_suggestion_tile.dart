@@ -50,6 +50,7 @@ class ReceiptItemSuggestionTile extends StatelessWidget {
                 ProductCandidateThumbnail(
                   name: suggestion.name,
                   imageUrl: suggestion.imageUrl,
+                  iconName: suggestion.iconName,
                 ),
                 Expanded(
                   child: Column(

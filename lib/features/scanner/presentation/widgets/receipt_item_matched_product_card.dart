@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
-import 'package:yamt/core/widgets/app_cached_network_image.dart';
+import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/features/scanner/domain/models/product_candidate.dart';
+import 'package:yamt/features/scanner/presentation/widgets/product_candidate_thumbnail.dart';
 import 'package:yamt/features/scanner/presentation/widgets/product_nutrition_summary.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -96,6 +97,7 @@ class ReceiptItemMatchedProductCard extends StatelessWidget {
           Align(
             alignment: Alignment.centerRight,
             child: TextButton.icon(
+              key: const Key('receipt_matched_product_switch_button'),
               icon: const Icon(Icons.swap_horiz_rounded, size: 16),
               label: Text(
                 product != null
@@ -114,30 +116,23 @@ class ReceiptItemMatchedProductCard extends StatelessWidget {
   }
 
   Widget _buildProductThumbnail(ProductCandidate? product, ColorScheme colors) {
-    final url = product?.imageUrl;
-    if (url != null && url.isNotEmpty) {
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(8),
-        child: AppCachedNetworkImage(
-          imageUrl: url,
-          width: 44,
-          height: 44,
-          fit: BoxFit.cover,
-        ),
+    if (product != null) {
+      return ProductCandidateThumbnail(
+        name: product.name,
+        imageUrl: product.imageUrl,
+        iconName: product.iconName,
+        size: AppSizes.matchedProductThumbnail,
+        borderRadius: AppRadius.sm,
       );
     }
     return Container(
-      width: 44,
-      height: 44,
+      width: AppSizes.matchedProductThumbnail,
+      height: AppSizes.matchedProductThumbnail,
       decoration: BoxDecoration(
         color: colors.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
       ),
-      child: Icon(
-        product != null ? Icons.inventory_2_outlined : Icons.help_outline,
-        color: product != null ? Colors.green : colors.onSurfaceVariant,
-        size: 22,
-      ),
+      child: Icon(Icons.help_outline, color: colors.onSurfaceVariant, size: 22),
     );
   }
 }
