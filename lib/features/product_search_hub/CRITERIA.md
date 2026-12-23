@@ -2462,3 +2462,15 @@ may object).
 Must not: a word list of foods; the amount sent to the search server as part
 of the name.
 Phone only: no.
+
+### K63 (Look) – F, KH and E stand apart
+Source: Fund F8 (user 2026-12-23: "kannst du die makros bitte unteraindner
+schreiben und noch linksbündig?"); at least 8 dp: coordinator 2026-12-23,
+where it fits beside "3 Stück da"; proposal, user may object.
+At text size 1.0 on a phone 384 dp wide, at least 8 dp stand between F, KH
+and E, also behind the widest values, and the three still stand on one line
+beside "3 Stück da".
+| Row                            | Values                  | Then                                         |
+| ------------------------------ | ----------------------- | -------------------------------------------- |
+| own pack "Apfel", "3 Stück da" | F 88,8  KH 88,8  E 88,8 | 8 dp between the columns, all on one line    |
+Phone only: whether the columns read well.
