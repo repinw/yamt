@@ -16,6 +16,7 @@ class OffProductSearchResult {
     this.servingQuantityUnit,
     this.nutrition,
     this.globalFoodItemId,
+    this.per100Ml = false,
   });
 
   /// Creates a search result from a Firestore global food item.
@@ -67,4 +68,8 @@ class OffProductSearchResult {
 
   /// Optional ID of the backing Firestore global food item.
   final String? globalFoodItemId;
+
+  /// Whether the server gave [nutrition] per 100 ml. Catalog items store no
+  /// basis, so for them it is false.
+  final bool per100Ml;
 }

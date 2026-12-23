@@ -653,7 +653,7 @@ Sources of this section (folder
 - **U1 … U12** = the user's decisions of 2026-12-22 in `entscheidungen.md`,
   also in the comments of issue #940 (U8, U9 also in #967; U12 relayed by
   the orchestrator).
-- **S1 … S64** = small points the #940 session decided on 2026-12-22
+- **S1 … S67** = small points the #940 session decided on 2026-12-22
   (`entscheidungen.md`): proposal 2026-12-22, user may object. Not the
   user's decisions.
 - **Proposal 2026-12-22 (criteria)** = small points the criteria agent
@@ -763,6 +763,18 @@ uses its own basis from the server.
 | no package size, Vorrat holds it as "600 ml" | per 100 ml |
 | no package size, not in the Vorrat           | per 100 g  |
 | generic "Milch, 3,5 % Fett", server per 100 ml | per 100 ml |
+A brand hit also counts per 100 ml when the server names its values per
+100 ml (S66, phone test of the icons 2026-12-23, "828 kcal/100 g" on a
+product with values per 100 ml; proposal, user may object). The basis rules
+the row, the order (K20) and the plus (K23).
+| Brand hit                                          | Right of the second line | Plus takes (Essen) |
+| -------------------------------------------------- | ------------------------ | ------------------ |
+| "Olivenöl", no size, server values per 100 ml, 828 kcal | "je 100 ml"         | 100 ml             |
+| "Orangensaft", 1 l, server values per 100 g        | "1 l · je 100 ml", as today | –               |
+| "Olivenöl", no size, server values per 100 g       | nothing (the heading says "je 100 g") | –     |
+| "Avocadoöl", no size, 828 kcal, saved before in my own catalog (no basis stored), found again on the server per 100 ml with the same barcode and values | one row, "je 100 ml" | 100 ml |
+The server's basis also holds when I saved the same product before (S66,
+proposal 2026-12-23, user may object).
 The values are per 100 g. A food whose values are per 100 ml shows
 "je 100 ml" on its own row (proposal: the heading says "je 100 g", so a milk
 row must not read as 100 g).
@@ -900,6 +912,22 @@ Source: mock 940 C-Hafer, C-Apfel, C-Brot, C-Reis, M1, M3; U11 (direction C);
 | own pack     | as K15                                                        | stock text, e.g. "320 g da"                            | the product picture |
 | generic food | as below (S23)                                                | the first generic food: "je 100 g" (or "je 100 ml", basis as K12, S28); further ones: nothing | the drawn icon |
 | brand hit    | see below                                                     | the package size, "1 kg"; for a drink "0,2 l · je 100 ml" | none             |
+Picture (S67: the icon session reports the user's decision of 2026-12-23
+that drawn icons in the search come with #940; icon criteria
+`lib/core/widgets/CRITERIA.md` G4, G12, G13; session proposal, user may
+object): an own pack, a "Zuletzt" row and a generic food show the photo;
+without one, the icon the household knows for the name (my own choice
+first, G12); without one, the letter. Never an old symbol. The names of
+hits never go to the icon server. Brand rows stay without a picture, as in
+the chosen design C. Open: the user is asked at the phone test whether
+brand rows stay without a picture.
+| Row                                   | Has                                    | Picture            |
+| ------------------------------------- | -------------------------------------- | ------------------ |
+| own pack "Skyr"                       | a photo                                | the photo          |
+| "Zuletzt" "Apfel"                     | no photo, a known icon, my own choice another icon | my own choice |
+| generic "Reis, roh"                   | no photo, a known icon                 | that icon          |
+| own pack "Pandanblatt"                | no photo, no known icon                | the letter "P"     |
+| brand hit "Vergro"                    | any                                    | none               |
 Every row shows the kcal at the top right and "F", "KH", "E" with their
 values below the name, in this order. The numbers carry the fixed macro
 colours; the letters "F", "KH", "E" do not.
@@ -1000,7 +1028,7 @@ used; S34 for the order inside a group and without a generic food, S35 for
 the recipe search (both proposal 2026-12-22, user may object).
 With a generic food on top, the brand hits stand in this order:
 1. hits in the unit of the first generic food (per 100 g when it is per
-   100 g, per 100 ml for a drink; basis as K12, S28) with kcal within 30 %
+   100 g, per 100 ml for a drink; basis as K12, S28, S66) with kcal within 30 %
    of it;
 2. hits in that unit with kcal more than 30 % away;
 3. hits in the other unit, within 30 %;
