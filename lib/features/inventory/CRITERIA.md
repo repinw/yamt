@@ -1698,12 +1698,15 @@ entry from a Vorrat item takes its icon along).
 Given: I put the plain food "Apfel" into the diary or the Vorrat, by any way
 of GF6; its search row showed the icon `apfel`.
 Then: the diary entry, the Vorrat item and its row in "Zuletzt" show
-`apfel` at once, without the letter first, also offline; from then on it is
-their stored icon (G8).
+`apfel` at once, without the letter first, also offline, unless the
+household has an own choice for the name, core widgets G12, which shows
+first (user decision 2026-12-22, G12); from then on `apfel` is their stored
+icon (G8).
 And: the server is never asked for an icon for them, not when they are
 saved and not later.
 And: a shopping list entry made from the Vorrat item "Apfel" shows `apfel`
-at once (G15).
+at once (G15), unless the household has an own choice for the name, core
+widgets G12, which shows first (user decision 2026-12-22, G12).
 And: when another product replaces it (GF9), the item gets that product's
 picture or icon as G15 says for "Produkt wechseln".
 Must not: a product photo in place of the icon; "Apfel" sent to the server.
@@ -1849,6 +1852,44 @@ behaves today): the same holds when I pick another product for it in
 then that product, without the portions, the icon and the privacy of the
 plain food, like any product; its icon follows core widgets G15. Only a
 changed name or changed values keep it a plain food (GF8).
+
+"Produkt wechseln" on an AI estimate stays as on master. Source: rule 1
+of 2026-11-02 (an AI estimate shares nothing); review 2026-12-23.
+Given: the AI estimate "Teller Nudeln", 160 kcal per 100 g, lies in my
+Vorrat.
+When: I tap "Produkt wechseln", then "Produkt suchen oder Barcode scannen",
+type the barcode 4000000000031, keep the AI's values and save.
+Then: the item stays an AI estimate and private: no catalog product and no
+barcode record come to exist, so the AI's 160 kcal reach nobody else.
+And: when I pick a real product there instead, the estimate ends and the
+item is shared as any picked product today.
+Changed 2026-12-23 (review 2026-12-23): this branch had made such a typed
+product a shared product by mistake; master's behaviour holds.
+
+The weight of one piece after a product I type or pick. Source: coordinator
+2026-12-22, user may object; proposal 2026-12-23 for the row without a
+barcode, user may object; review 2026-12-23, coordinator, user may object,
+for the picked rows.
+Given: the plain food "Apfel" lies in my Vorrat as 6 Stück of 125 g
+("1 Stück, mittel", GF5).
+When: I tap "Produkt wechseln", and on the search page I type in a product
+myself and save it, or I pick a product, for example from "Zuletzt".
+| The product I type or pick                                                      | Then                                                               |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| "Apfelmus", 710 g, barcode 4000000000031                                        | no piece of 125 g shows anywhere on the item (no "1 Stück" portion, no "Gramm pro Stück"); the product is shared under 4000000000031 without a piece weight of 125 g |
+| "Apfelmus", 710 g, no barcode                                                   | no piece of 125 g shows anywhere on the item; nothing is shared    |
+| "Äpfel Braeburn", 6 Stück, barcode 4000000000031, "Gramm pro Stück" left at 125 | 6 Stück of 125 g; shared with 125 g per piece, as built today      |
+| "Äpfel Braeburn", 6 Stück, barcode 4000000000031, "Gramm pro Stück" set to 150  | 6 Stück of 150 g; shared with 150 g per piece, as built today      |
+| picked from "Zuletzt": "Eier", 10 Stück, a catalog product without a weight of one piece | no piece of 125 g on the item; the form shows "Gramm pro Stück" empty |
+| picked from "Zuletzt": "Apfelmus Katalog", 710 g, without a serving              | no piece of 125 g on the item                                      |
+| picked from "Zuletzt": "Apfelmus Katalog", 710 g, with its own serving of 30 g   | the 30 g stay; no 125 g                                            |
+The same holds when the plain food is "Ei, roh", counted in Stück of 55 g.
+Must not: the weight of one piece of the plain food stays on, or goes to
+the shared catalog with, a product that is not counted in pieces, or a
+picked product that brings no weight of one piece.
+Known limit (review 2026-12-23): a product from "Zuletzt" counted in Stück
+that is not in the catalog cannot be told apart from a typed one and keeps
+the 125 g.
 
 ### GF10 – A food keeps the values it was saved with
 Source: #967 plan, proposal ("Fehler im Eintrag: in der Liste auf dem Server

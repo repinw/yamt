@@ -880,6 +880,9 @@ picture.
 Rule for receipt candidates, and later for search hits and suggestions:
 a picture, else the icon the household already knows for that name (an
 own choice, else a same-named item's icon), else the letter.
+A plain food picked for a receipt line also brings the icon of the server
+list, which stands after an own choice and before a same-named item's icon:
+scanner I3 (coordinator 2026-12-23, user may object).
 Must not: a candidate's name is sent to the server; a hit of a search or
 of the add line is sent to the server (G4).
 Changed 2026-12-23 (user 2026-12-23, "erst mit der neuen suche", asked
@@ -932,6 +935,7 @@ and then the name is not asked (E63).
 | Vorrat: a product created or picked by hand, without picture                             | asks                                                 |
 | Vorrat: a barcode scan                                                                   | the product picture; without one it asks             |
 | Vorrat: a receipt line saved as a Vorrat item                                            | asks with the product's name, never the printed line; a name equal to the printed line is asked only for a known product (G3, E70; changed 2026-12-23) |
+| Vorrat and diary: a plain food from the server list, by any way of inventory GF6 or picked for a receipt line (GF17) | takes along the icon the list gives it and is not asked (inventory GF3, scanner I3; coordinator 2026-12-23, user may object) |
 | Vorrat: a cooked meal, a Vorlage, a meal estimated by the AI                              | does not ask (G3, question Q1); shows a same-named icon or the letter |
 | Vorrat: a rest put back after eating (rest question)                                      | takes along from the item it came from (P)           |
 | Vorrat: a deleted item restored, or an undo                                              | keeps its icon (P)                                   |
