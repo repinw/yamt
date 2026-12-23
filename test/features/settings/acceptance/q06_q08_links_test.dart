@@ -4,8 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import 'acceptance_harness.dart';
 
 void main() {
-  for (final row in sourceRows) {
-    testWidgets('Q6: row "${row.de}" opens ${row.url} in the browser', (
+  for (final row in allRows) {
+    final q = tableRows.contains(row) ? 'Q15' : 'Q6';
+    testWidgets('$q: row "${row.de}" opens ${row.url} in the browser', (
       tester,
     ) async {
       final fake = FakeUrlLauncher();
@@ -18,7 +19,7 @@ void main() {
       expect(fake.outsideApp, [true]);
     });
 
-    testWidgets('Q6: row "${row.en}" opens the same address in English', (
+    testWidgets('$q: row "${row.en}" opens the same address in English', (
       tester,
     ) async {
       final fake = FakeUrlLauncher();
@@ -49,6 +50,16 @@ void main() {
       find.textContaining('Open Food Facts', findRichText: true),
       findsWidgets,
     );
+    // Q12, Q13, Q14 with the credits: all there at once, no loading sign.
+    for (final t in [
+      plainFoodsSentence.de,
+      changeNotice.de,
+      for (final r in tableRows) ...[r.de, r.detail],
+    ]) {
+      final f = find.text(t, findRichText: true);
+      await reveal(tester, f);
+      expect(f, findsOneWidget, reason: t);
+    }
     expect(find.byType(CircularProgressIndicator), findsNothing);
     expect(
       find.textContaining(
@@ -61,7 +72,7 @@ void main() {
   });
 
   for (final throwing in [false, true]) {
-    for (final row in sourceRows) {
+    for (final row in allRows) {
       testWidgets(
         'Q8: row "${row.de}" that ${throwing ? 'throws' : 'cannot be opened'} '
         'shows the message and stays',

@@ -3224,6 +3224,46 @@
   "@settingsSourcesOpensInBrowser": {
     "description": "Screen reader label of the icon at the end of each row on the Sources page. It is not shown on screen."
   },
+  "settingsSourcesPlainFoodsUse": "The nutrition values of foods without a brand come from the Bundeslebensmittelschlüssel, the portion sizes from a Norwegian and a Dutch table.",
+  "@settingsSourcesPlainFoodsUse": {
+    "description": "Sentence on the Sources page below the last product source row, saying where the values of foods without a brand come from. Names no app."
+  },
+  "settingsSourcesPlainFoodsNotice": "For some foods we recalculated the calories following the correction by the Max Rubner-Institut of August 2026.",
+  "@settingsSourcesPlainFoodsNotice": {
+    "description": "Notice on the Sources page below the sentence about plain foods, saying which calorie values we recalculated and after whose correction. Plain text, no link."
+  },
+  "settingsSourcesBls": "German nutrition table",
+  "@settingsSourcesBls": {
+    "description": "Row title on the Sources page for the German food table with the nutrition values (BLS), in plain words. Its credit line below names it. Tapping it opens blsdb.de in the browser."
+  },
+  "settingsSourcesBlsCredit": "Max Rubner-Institut (2025): Bundeslebensmittelschlüssel (BLS), Version 4.0 — Deutsche Nährstoffdatenbank. Karlsruhe. DOI: 10.25826/Data20251217-134202-0",
+  "@settingsSourcesBlsCredit": {
+    "description": "Second line of the BLS row on the Sources page: the exact credit of the table. Shown in full, never cut or translated."
+  },
+  "settingsSourcesMatvaretabellen": "Norwegian portion sizes",
+  "@settingsSourcesMatvaretabellen": {
+    "description": "Row title on the Sources page for the Norwegian table of portion sizes (Matvaretabellen), in plain words. Its credit line below names it. Tapping it opens matvaretabellen.no in the browser."
+  },
+  "settingsSourcesMatvaretabellenCredit": "Matvaretabellen, Mattilsynet, www.matvaretabellen.no",
+  "@settingsSourcesMatvaretabellenCredit": {
+    "description": "Second line of the Matvaretabellen row on the Sources page: the exact credit of the table. Shown in full, never cut or translated."
+  },
+  "settingsSourcesPortieOnline": "Dutch portion sizes",
+  "@settingsSourcesPortieOnline": {
+    "description": "Row title on the Sources page for the Dutch table of portion sizes (Portie-online), in plain words. Its credit line below names it. Tapping it opens portie-online.rivm.nl in the browser."
+  },
+  "settingsSourcesPortieOnlineCredit": "Voedingseenheden en matenbestand, Portie-online versie 2026/2.1, Rijksinstituut voor Volksgezondheid en Milieu",
+  "@settingsSourcesPortieOnlineCredit": {
+    "description": "Second line of the Portie-online row on the Sources page: the exact credit of the table. Shown in full, never cut or translated."
+  },
+  "settingsSourcesTables": "License of the three tables",
+  "@settingsSourcesTables": {
+    "description": "Row title on the Sources page for the licence of the three food tables. Tapping it opens the CC BY 4.0 page in the browser."
+  },
+  "settingsSourcesTablesLicense": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "@settingsSourcesTablesLicense": {
+    "description": "Second line of the licence row for the three food tables on the Sources page: the full licence name. Shown in full, never shortened."
+  },
   "settingsHomeWidgetVerboseModeTitle": "Detailed home screen widget",
   "settingsHomeWidgetVerboseModeSubtitle": "Show meals and macros, not just kcal left",
   "settingsPlanShortageReminderTitle": "Reminder for missing ingredients",

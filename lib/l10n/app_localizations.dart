@@ -7785,6 +7785,66 @@ abstract class AppLocalizations {
   /// **'Opens in the browser'**
   String get settingsSourcesOpensInBrowser;
 
+  /// Sentence on the Sources page below the last product source row, saying where the values of foods without a brand come from. Names no app.
+  ///
+  /// In en, this message translates to:
+  /// **'The nutrition values of foods without a brand come from the Bundeslebensmittelschlüssel, the portion sizes from a Norwegian and a Dutch table.'**
+  String get settingsSourcesPlainFoodsUse;
+
+  /// Notice on the Sources page below the sentence about plain foods, saying which calorie values we recalculated and after whose correction. Plain text, no link.
+  ///
+  /// In en, this message translates to:
+  /// **'For some foods we recalculated the calories following the correction by the Max Rubner-Institut of August 2026.'**
+  String get settingsSourcesPlainFoodsNotice;
+
+  /// Row title on the Sources page for the German food table with the nutrition values (BLS), in plain words. Its credit line below names it. Tapping it opens blsdb.de in the browser.
+  ///
+  /// In en, this message translates to:
+  /// **'German nutrition table'**
+  String get settingsSourcesBls;
+
+  /// Second line of the BLS row on the Sources page: the exact credit of the table. Shown in full, never cut or translated.
+  ///
+  /// In en, this message translates to:
+  /// **'Max Rubner-Institut (2025): Bundeslebensmittelschlüssel (BLS), Version 4.0 — Deutsche Nährstoffdatenbank. Karlsruhe. DOI: 10.25826/Data20251217-134202-0'**
+  String get settingsSourcesBlsCredit;
+
+  /// Row title on the Sources page for the Norwegian table of portion sizes (Matvaretabellen), in plain words. Its credit line below names it. Tapping it opens matvaretabellen.no in the browser.
+  ///
+  /// In en, this message translates to:
+  /// **'Norwegian portion sizes'**
+  String get settingsSourcesMatvaretabellen;
+
+  /// Second line of the Matvaretabellen row on the Sources page: the exact credit of the table. Shown in full, never cut or translated.
+  ///
+  /// In en, this message translates to:
+  /// **'Matvaretabellen, Mattilsynet, www.matvaretabellen.no'**
+  String get settingsSourcesMatvaretabellenCredit;
+
+  /// Row title on the Sources page for the Dutch table of portion sizes (Portie-online), in plain words. Its credit line below names it. Tapping it opens portie-online.rivm.nl in the browser.
+  ///
+  /// In en, this message translates to:
+  /// **'Dutch portion sizes'**
+  String get settingsSourcesPortieOnline;
+
+  /// Second line of the Portie-online row on the Sources page: the exact credit of the table. Shown in full, never cut or translated.
+  ///
+  /// In en, this message translates to:
+  /// **'Voedingseenheden en matenbestand, Portie-online versie 2026/2.1, Rijksinstituut voor Volksgezondheid en Milieu'**
+  String get settingsSourcesPortieOnlineCredit;
+
+  /// Row title on the Sources page for the licence of the three food tables. Tapping it opens the CC BY 4.0 page in the browser.
+  ///
+  /// In en, this message translates to:
+  /// **'License of the three tables'**
+  String get settingsSourcesTables;
+
+  /// Second line of the licence row for the three food tables on the Sources page: the full licence name. Shown in full, never shortened.
+  ///
+  /// In en, this message translates to:
+  /// **'Creative Commons Attribution 4.0 International (CC BY 4.0)'**
+  String get settingsSourcesTablesLicense;
+
   /// No description provided for @settingsHomeWidgetVerboseModeTitle.
   ///
   /// In en, this message translates to:

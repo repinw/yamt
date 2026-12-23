@@ -33,8 +33,11 @@ void main() {
           final texts = [
             _intro,
             _notice,
-            for (final r in sourceRows) r.de,
+            for (final r in allRows) r.de,
             ..._licences,
+            plainFoodsSentence.de,
+            changeNotice.de,
+            for (final r in tableRows) r.detail,
           ];
           for (final t in texts) {
             final f = find.text(t, findRichText: true);
@@ -49,7 +52,7 @@ void main() {
             );
           }
           // The last row can be reached by scrolling.
-          final last = find.text('Lizenz der Fotos');
+          final last = find.text('Lizenz der drei Tabellen');
           await reveal(tester, last);
           final screen =
               tester.view.physicalSize / tester.view.devicePixelRatio;
@@ -63,7 +66,7 @@ void main() {
   testWidgets('Q11: each row is at least 48 x 48 to tap', (tester) async {
     await pumpSettings(tester, fake: FakeUrlLauncher());
     await openSources(tester);
-    for (final row in sourceRows) {
+    for (final row in allRows) {
       final title = find.text(row.de);
       await reveal(tester, title);
       final inks = find.ancestor(of: title, matching: find.byType(InkWell));
@@ -93,7 +96,7 @@ void main() {
       final handle = tester.ensureSemantics();
       await pumpSettings(tester, fake: FakeUrlLauncher(), locale: locale);
       await openSources(tester, label: locale == 'de' ? 'Quellen' : 'Sources');
-      for (final row in sourceRows) {
+      for (final row in allRows) {
         final title = field == 0 ? row.de : row.en;
         final finder = find.text(title);
         await reveal(tester, finder);

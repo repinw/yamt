@@ -4776,6 +4776,42 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsSourcesOpensInBrowser => 'Öffnet im Browser';
 
   @override
+  String get settingsSourcesPlainFoodsUse =>
+      'Die Nährwerte von Lebensmitteln ohne Marke kommen aus dem Bundeslebensmittelschlüssel, die Portionsgrößen aus einer norwegischen und einer niederländischen Tabelle.';
+
+  @override
+  String get settingsSourcesPlainFoodsNotice =>
+      'Bei einigen Lebensmitteln haben wir die Kalorien nach der Korrektur des Max Rubner-Instituts vom August 2026 neu berechnet.';
+
+  @override
+  String get settingsSourcesBls => 'Deutsche Nährwerttabelle';
+
+  @override
+  String get settingsSourcesBlsCredit =>
+      'Max Rubner-Institut (2025): Bundeslebensmittelschlüssel (BLS), Version 4.0 — Deutsche Nährstoffdatenbank. Karlsruhe. DOI: 10.25826/Data20251217-134202-0';
+
+  @override
+  String get settingsSourcesMatvaretabellen => 'Norwegische Portionsgrößen';
+
+  @override
+  String get settingsSourcesMatvaretabellenCredit =>
+      'Matvaretabellen, Mattilsynet, www.matvaretabellen.no';
+
+  @override
+  String get settingsSourcesPortieOnline => 'Niederländische Portionsgrößen';
+
+  @override
+  String get settingsSourcesPortieOnlineCredit =>
+      'Voedingseenheden en matenbestand, Portie-online versie 2026/2.1, Rijksinstituut voor Volksgezondheid en Milieu';
+
+  @override
+  String get settingsSourcesTables => 'Lizenz der drei Tabellen';
+
+  @override
+  String get settingsSourcesTablesLicense =>
+      'Creative Commons Attribution 4.0 International (CC BY 4.0)';
+
+  @override
   String get settingsHomeWidgetVerboseModeTitle =>
       'Ausführliches Homescreen-Widget';
 

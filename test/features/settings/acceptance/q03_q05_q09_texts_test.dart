@@ -1,3 +1,5 @@
+import 'dart:ui' show Size;
+
 import 'package:flutter_test/flutter_test.dart';
 
 import 'acceptance_harness.dart';
@@ -37,7 +39,14 @@ Future<void> _check(
   required String locale,
   required _T t,
 }) async {
-  await pumpSettings(tester, fake: FakeUrlLauncher(), locale: locale);
+  // Tall view: the whole page fits without scrolling, so every position
+  // below is read at the same scroll offset and the order is a real one.
+  await pumpSettings(
+    tester,
+    fake: FakeUrlLauncher(),
+    locale: locale,
+    size: const Size(360, 4000),
+  );
   await openSources(tester, label: t.title);
 
   final intro = _sentence(t.intro);
@@ -73,6 +82,52 @@ Future<void> _check(
     }
   }
   expect(find.textContaining('ODbL 1.0', findRichText: true), findsNothing);
+
+  // Q12, Q13, Q14: second block, in this order, below the first block.
+  final plain = _sentence(
+    locale == 'de' ? plainFoodsSentence.de : plainFoodsSentence.en,
+  );
+  final change = _sentence(locale == 'de' ? changeNotice.de : changeNotice.en);
+  await reveal(tester, plain);
+  expect(plain, findsOneWidget, reason: 'sentence of Q12');
+  expect(change, findsOneWidget, reason: 'notice of Q13');
+  expect(
+    tester.getTopLeft(plain).dy,
+    greaterThan(previous),
+    reason: 'Q12 below the last row of Q5',
+  );
+  expect(
+    tester.getTopLeft(change).dy,
+    greaterThan(tester.getTopLeft(plain).dy),
+    reason: 'Q13 below Q12',
+  );
+  previous = tester.getTopLeft(change).dy;
+  for (var i = 0; i < tableRows.length; i++) {
+    final row = tableRows[i];
+    final titleFinder = find.text(locale == 'de' ? row.de : row.en);
+    await reveal(tester, titleFinder);
+    expect(titleFinder, findsOneWidget, reason: 'Q14 row ${i + 1}');
+    final y = tester.getTopLeft(titleFinder).dy;
+    expect(
+      y,
+      greaterThan(previous),
+      reason: 'Q14 row ${i + 1} below the one before',
+    );
+    previous = y;
+    final credit = _sentence(row.detail);
+    await reveal(tester, credit);
+    expect(credit, findsOneWidget, reason: 'Q14 row ${i + 1} second line');
+    expect(
+      tester.getTopLeft(credit).dy,
+      greaterThan(y),
+      reason: 'Q14 row ${i + 1}: second line below the title',
+    );
+  }
+  expect(
+    find.textContaining('…', findRichText: true),
+    findsNothing,
+    reason: 'Q14: no credit cut with an ellipsis',
+  );
   expect(
     find.textContaining(
       RegExp('yamt', caseSensitive: false),

@@ -34,11 +34,10 @@ settings.
   the design live in `lib/core/theme/` (`AppCustomColorsController`,
   `AppDesignController`); the editor draws its preview with the diary's
   `DiaryBudgetLine`, `DiaryBudgetViewSwitch` and `DiaryBudgetDayTypeButtons`.
-- `presentation/settings_sources_page.dart` is the static page "Quellen" at
+- `presentation/settings_sources_page.dart` is the static page "Quellen" that
+  names the sources and licences of our product data. It is at
   `AppRoutes.homeSettingsSources`, opened from the row "Quellen" directly
-  above "Über die App". It names where our product data and photos come from
-  (Open Food Facts) and their licences, with four links that open in the
-  browser. It has no provider. Criteria: `CRITERIA.md` (Q1 to Q11).
+  above "Über die App". It has no provider. Criteria: `CRITERIA.md`.
 - `presentation/profile_page.dart` is the profile page. It is a pushed page
   with its own app bar, opened from the Home side menu at
   `AppRoutes.homeProfile`. It shows who the user is, the weight (trend
