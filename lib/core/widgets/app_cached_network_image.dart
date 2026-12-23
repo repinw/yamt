@@ -20,6 +20,7 @@ class AppCachedNetworkImage extends StatelessWidget {
     this.gaplessPlayback = false,
     this.alignment = Alignment.center,
     this.errorBuilder,
+    this.placeholderBuilder,
   });
 
   /// Remote image URL, or a Firebase Storage address (`gs://`).
@@ -52,11 +53,14 @@ class AppCachedNetworkImage extends StatelessWidget {
   /// Optional error widget builder.
   final ImageErrorWidgetBuilder? errorBuilder;
 
+  /// What shows while the image loads; a general picture icon without one.
+  final WidgetBuilder? placeholderBuilder;
+
   @override
   Widget build(BuildContext context) {
     if (imageUrl.trim().isEmpty) {
       return errorBuilder?.call(context, Exception('Empty URL'), null) ??
-          _buildPlaceholder(context);
+          (placeholderBuilder ?? _buildPlaceholder)(context);
     }
 
     return CachedNetworkImage(
@@ -76,7 +80,8 @@ class AppCachedNetworkImage extends StatelessWidget {
       maxHeightDiskCache: cacheHeight,
       fadeInDuration: const Duration(milliseconds: 180),
       fadeOutDuration: const Duration(milliseconds: 120),
-      placeholder: (context, _) => _buildPlaceholder(context),
+      placeholder: (context, _) =>
+          (placeholderBuilder ?? _buildPlaceholder)(context),
       errorWidget: errorBuilder == null
           ? null
           : (context, _, error) => errorBuilder!(context, error, null),

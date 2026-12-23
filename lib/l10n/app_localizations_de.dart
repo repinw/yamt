@@ -1729,7 +1729,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get kitchenUtensilNameLabel => 'Name';
 
   @override
-  String get kitchenUtensilWeightLabel => 'Leer, in g';
+  String get kitchenUtensilWeightLabel => 'Gewicht, leer';
 
   @override
   String kitchenUtensilWeightValue(int grams) {
@@ -1741,16 +1741,13 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get kitchenUtensilChangeImageAction => 'Anderes Foto';
-
-  @override
   String get kitchenUtensilRemoveImageAction => 'Foto entfernen';
 
   @override
   String get kitchenUtensilImageCameraAction => 'Foto machen';
 
   @override
-  String get kitchenUtensilImageGalleryAction => 'Aus der Galerie';
+  String get kitchenUtensilImageGalleryAction => 'Galerie';
 
   @override
   String get kitchenUtensilImagePickFailed =>
@@ -1778,7 +1775,8 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get kitchenUtensilDeleteConsequence => 'Wir löschen das Utensil.';
+  String get kitchenUtensilDeleteConsequence =>
+      'Name, Gewicht und Foto sind dann weg.';
 
   @override
   String get kitchenUtensilDiscardNewQuestion => 'Utensil verwerfen?';

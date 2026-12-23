@@ -284,18 +284,18 @@ abstract final class AppSizes {
   /// where it does not fit, the kcal and the amount move under the name.
   static const double foodRowNameMinWidth = 48;
 
-  /// Height of the photo area of the utensil sheet.
-  static const double utensilPhotoAreaHeight = 190;
+  /// Each side of the square for the photo in the utensil sheet.
+  static const double utensilPhotoSquare = 134;
 
   /// The pot icon that stands in for a utensil photo.
-  static const double utensilPotIcon = 56;
+  static const double utensilPotIcon = 48;
 
   /// The mark on a utensil tile that shows whether it is chosen.
   static const double utensilChoiceMark = 28;
 
-  /// Largest text scale at which the fields of the utensil sheet stand side by
-  /// side; above it they stand below each other, so their labels stay whole.
-  static const double utensilFieldsSideBySideMaxTextScale = 1.3;
+  /// Largest text scale at which the photo and the two buttons of the utensil
+  /// sheet stand side by side; above it they stack, so their words stay whole.
+  static const double utensilSheetSideBySideMaxTextScale = 1.3;
 
   /// Largest text scale of a worded app bar action; the app bar title stops
   /// growing there too.

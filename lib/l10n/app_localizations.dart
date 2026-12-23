@@ -2889,7 +2889,7 @@ abstract class AppLocalizations {
   /// No description provided for @kitchenUtensilWeightLabel.
   ///
   /// In en, this message translates to:
-  /// **'Empty, in g'**
+  /// **'Weight, empty'**
   String get kitchenUtensilWeightLabel;
 
   /// No description provided for @kitchenUtensilWeightValue.
@@ -2897,12 +2897,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{grams} g'**
   String kitchenUtensilWeightValue(int grams);
-
-  /// No description provided for @kitchenUtensilChangeImageAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Another photo'**
-  String get kitchenUtensilChangeImageAction;
 
   /// No description provided for @kitchenUtensilRemoveImageAction.
   ///
@@ -2919,7 +2913,7 @@ abstract class AppLocalizations {
   /// Button on the utensil photo area that picks a photo from the gallery.
   ///
   /// In en, this message translates to:
-  /// **'From gallery'**
+  /// **'Gallery'**
   String get kitchenUtensilImageGalleryAction;
 
   /// No description provided for @kitchenUtensilImagePickFailed.
@@ -2961,7 +2955,7 @@ abstract class AppLocalizations {
   /// Body of the question before a kitchen utensil is deleted.
   ///
   /// In en, this message translates to:
-  /// **'We delete the utensil.'**
+  /// **'Its name, weight and photo will be gone.'**
   String get kitchenUtensilDeleteConsequence;
 
   /// Title of the question before a new kitchen utensil with unsaved input is discarded.

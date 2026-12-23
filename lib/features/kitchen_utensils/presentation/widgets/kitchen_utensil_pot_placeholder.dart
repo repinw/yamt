@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_sizes.dart';
+import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/features/kitchen_utensils/presentation/widgets/'
     'kitchen_utensil_pot_icon.dart';
 
-/// The pot that stands where a utensil has no photo or its photo cannot show.
+/// The pot that stands where a utensil has no photo or its photo does not
+/// show (yet).
 class KitchenUtensilPotPlaceholder extends StatelessWidget {
   /// Creates the placeholder; it fills the space of its parent.
   const new({super.key});
@@ -13,14 +15,13 @@ class KitchenUtensilPotPlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     return ColoredBox(
-      color: colors.surfaceContainerHighest,
+      color: FoodLabelColors.of(context).tile,
       child: Center(
         child: IconTheme.merge(
           data: IconThemeData(
             size: AppSizes.utensilPotIcon,
-            color: colors.onSurfaceVariant,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
           child: const KitchenUtensilPotIcon(key: iconKey),
         ),
