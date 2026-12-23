@@ -63,7 +63,7 @@ final class ReceiptReviewControllerProvider
 }
 
 String _$receiptReviewControllerHash() =>
-    r'526cac32f131323f5dbba3fe820acc0cba15b393';
+    r'ec2beebcedfce551a3bc053c27933040a1b4cf68';
 
 /// Controller managing the receipt review flow and modifications.
 
