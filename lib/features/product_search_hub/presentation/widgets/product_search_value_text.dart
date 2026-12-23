@@ -121,7 +121,7 @@ class ProductSearchMacros extends StatelessWidget {
     }
 
     return Wrap(
-      spacing: AppSpacing.tight,
+      spacing: AppSpacing.xs,
       children: [
         macro(l10n.productSearchMacroFat, fat, accents.fat),
         macro(l10n.productSearchMacroCarbs, carbs, accents.carbs),
