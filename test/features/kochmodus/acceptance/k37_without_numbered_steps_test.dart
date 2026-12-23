@@ -82,6 +82,17 @@ void main() {
       expect(onUtensils, findsOneWidget);
     });
 
+    testWidgets('K37: "Mit Anleitung kochen" leads to the step I was last at', (
+      tester,
+    ) async {
+      await openExample(tester, harness, withGuide: false, at: 3);
+      await tapPlace(tester, harness, 'Kochen');
+
+      await tapText(tester, harness, 'Mit Anleitung kochen');
+
+      expect(onStep(4), findsOneWidget);
+    });
+
     testWidgets('K37: swiping on Kochen changes nothing', (tester) async {
       await openExample(tester, harness, withGuide: false);
 
