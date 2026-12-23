@@ -94,6 +94,11 @@ service cloud.firestore {
         || (data.not_weighed is list && data.not_weighed.size() <= 500);
     }
 
+    // The second encrypted text of a cooking, next to `payload`.
+    function isOptionalDetails(data) {
+      return !('details' in data) || data.details is string;
+    }
+
     function isOptionalNumber(data, key) {
       return !(key in data) || data[key] == null || data[key] is number;
     }
@@ -1049,21 +1054,28 @@ service cloud.firestore {
       // cooking be refused instead of landing on the next one. version_id and
       // not_weighed are plaintext, because app 3.11.1 cannot read them in the
       // payload; its updates keep them. version_id is set once on create.
+      // details is a second encrypted text next to payload, because it names
+      // swapped foods and app 3.11.1 cannot read it in the payload. An update
+      // may add or change it, never remove it.
       match /cook_runs/{runId} {
         allow read, delete: if isHouseholdMember(householdId);
         allow create: if isHouseholdMember(householdId)
           && isEncryptedDocument(request.resource.data,
-            ['generation', 'version_id', 'not_weighed'])
+            ['generation', 'version_id', 'not_weighed', 'details'])
           && isOptionalGeneration(request.resource.data)
           && isOptionalVersionId(request.resource.data)
-          && isOptionalNotWeighed(request.resource.data);
+          && isOptionalNotWeighed(request.resource.data)
+          && isOptionalDetails(request.resource.data);
         allow update: if isHouseholdMember(householdId)
           && isEncryptedDocument(request.resource.data,
-            ['generation', 'version_id', 'not_weighed'])
+            ['generation', 'version_id', 'not_weighed', 'details'])
           && isOptionalGeneration(request.resource.data)
           && !request.resource.data.diff(resource.data).affectedKeys()
             .hasAny(['version_id'])
           && isOptionalNotWeighed(request.resource.data)
+          && isOptionalDetails(request.resource.data)
+          && !request.resource.data.diff(resource.data).removedKeys()
+            .hasAny(['details'])
           && ('generation' in resource.data
             ? request.resource.data.get('generation', null) == resource.data.generation
             // Temporary compatibility, added in 3.11.2: runs and apps without
