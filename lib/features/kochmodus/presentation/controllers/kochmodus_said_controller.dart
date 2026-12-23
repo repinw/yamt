@@ -120,7 +120,10 @@ class KochmodusSaidController extends _$KochmodusSaidController {
       localeCode: localeCode,
       stepLineIds: stepLineIds,
     );
-    if (taken != null && ref.mounted) state = [...state, taken];
+    // Nothing to take back while the food is still asked for ([keepWeighed]).
+    if (taken != null && taken.askGrams == null && ref.mounted) {
+      state = [...state, taken];
+    }
     return taken;
   }
 
@@ -143,7 +146,13 @@ class KochmodusSaidController extends _$KochmodusSaidController {
     if (!ref.mounted || after == null || after == before) return false;
     state = [
       ...state,
-      (lineId: before.id, before: before, after: after, notWeighed: notWeighed),
+      (
+        lineId: before.id,
+        before: before,
+        after: after,
+        notWeighed: notWeighed,
+        askGrams: null,
+      ),
     ];
     return true;
   }

@@ -152,15 +152,20 @@ int cookSaidWeightSoFar(CookRunLine line) {
   return line.weighed ?? (said == null ? 0 : line.amount ?? said);
 }
 
-/// The line of [lines] that a said [weight] ([parseCookSaidWeight]) or [count]
-/// ([parseCookSaidMeasure]) means. A weight means first the one line of exactly
-/// that name ([cookLineNamed]) that counts, also while it takes no item; one
-/// that counts no more is not taken here, as the page asks for its food first.
-/// Else the line of its food ([cookLineForFood]), and for a count the one
-/// whose amount it replaces ([cookLineForSaidMeasure]), [stepLineIds] being the
-/// lines of the current step. `null` when none does, so the said text becomes
-/// a new line.
-CookRunLine? cookLineForSaid({
+/// What a said or typed text is meant for: the line it lands on, `null` for a
+/// new line. With `askGrams` that line counts no more: nothing changes until
+/// the cook said which food it takes, and then those grams count.
+typedef CookSaidTarget = ({CookRunLine? line, int? askGrams});
+
+/// What a said [weight] ([parseCookSaidWeight]) or [count]
+/// ([parseCookSaidMeasure]) is meant for in [lines]. A weight means first the
+/// one line of exactly that name ([cookLineNamed]): one that counts, also while
+/// it takes no item, or one that counts no more, which asks for its food
+/// first. Else, and for one on the shopping list, the line of its food
+/// ([cookLineForFood]), and for a count the one whose amount it replaces
+/// ([cookLineForSaidMeasure]), [stepLineIds] being the lines of the current
+/// step. No line when none does, so the said text becomes a new one.
+CookSaidTarget cookLineForSaid({
   required ({int grams, String name})? weight,
   required ({int amount, String measure, String name})? count,
   required List<CookRunLine> lines,
@@ -170,7 +175,14 @@ CookRunLine? cookLineForSaid({
 }) {
   if (weight != null) {
     final named = cookLineNamed(weight.name, lines);
-    if (named?.settlement case LineOpen() || LineAssigned()) return named;
+    switch (named?.settlement) {
+      case LineOpen() || LineAssigned():
+        return (line: named, askGrams: null);
+      case LineIgnored():
+        return (line: named, askGrams: weight.grams);
+      case LineShopping() || null:
+        break;
+    }
   }
   final name = weight?.name ?? count?.name;
   final food = name == null
@@ -181,14 +193,17 @@ CookRunLine? cookLineForSaid({
           items: items,
           localeCode: localeCode,
         );
-  return count == null
-      ? food
-      : cookLineForSaidMeasure(
-          count.name,
-          count.measure,
-          whole: food,
-          stepLines: lines.where((line) => stepLineIds.contains(line.id)),
-        );
+  return (
+    line: count == null
+        ? food
+        : cookLineForSaidMeasure(
+            count.name,
+            count.measure,
+            whole: food,
+            stepLines: lines.where((line) => stepLineIds.contains(line.id)),
+          ),
+    askGrams: null,
+  );
 }
 
 // What [line] names first, as the food it is.

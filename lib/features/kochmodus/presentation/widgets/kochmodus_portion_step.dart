@@ -52,12 +52,10 @@ class KochmodusPortionStep extends StatelessWidget {
   Future<bool> _back(BuildContext context) => KochmodusActionFlow.run(
     context,
     target,
-    (controller) async {
-      if (view.showGuide && !await controller.guideTo(view.guide.length - 1)) {
-        return false;
-      }
-      return await controller.goTo(KochmodusStep.cook);
-    },
+    (controller) => controller.goTo(
+      KochmodusStep.cook,
+      guide: view.showGuide ? view.guide.length - 1 : null,
+    ),
   );
 
   // A counted meal the cook did not touch goes in with its defaults.

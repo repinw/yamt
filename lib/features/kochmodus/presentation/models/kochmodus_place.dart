@@ -69,7 +69,7 @@ KochmodusPlace kochmodusPlaceOf(
   KochmodusStep.pots when view.isFree || atUtensils => kochmodusUtensilsPlace,
   KochmodusStep.pots => kochmodusReadyPlace,
   KochmodusStep.cook => kochmodusCookingPlace(
-    view.showGuide ? view.run.guideStep.clamp(0, view.guide.length - 1) : null,
+    view.showGuide ? view.guideStep.clamp(0, view.guide.length - 1) : null,
   ),
   KochmodusStep.portion => kochmodusPortionsPlace,
 };

@@ -64,6 +64,11 @@ class KochmodusPlaceBar extends StatelessWidget {
                 },
                 KochmodusSpot.portions => l10n.cookedPortions,
               },
+              // A step shows its number alone and is read as "Schritt 4".
+              spoken: switch (place.guide) {
+                final guide? => l10n.kochmodusLineSteps('${guide + 1}'),
+                null => null,
+              },
               current: place == here,
               passed: kochmodusPlaceOrder(place) < kochmodusPlaceOrder(here),
               onTap: _isLocked(place) ? null : () => onSelect(place),
@@ -78,6 +83,7 @@ class KochmodusPlaceBar extends StatelessWidget {
 class _Place extends StatefulWidget {
   const new({
     required this.label,
+    required this.spoken,
     required this.current,
     required this.passed,
     required this.onTap,
@@ -85,6 +91,9 @@ class _Place extends StatefulWidget {
   });
 
   final String label;
+
+  // What is read out instead of [label], `null` for [label] itself.
+  final String? spoken;
   final bool current;
   final bool passed;
 
@@ -155,6 +164,7 @@ class _PlaceState extends State<_Place> {
                   heightFactor: 1,
                   child: Text(
                     widget.label,
+                    semanticsLabel: widget.spoken,
                     style: Theme.of(context).textTheme.labelLarge?.copyWith(
                       color: faded
                           ? ink.withValues(alpha: AppOpacities.disabledContent)

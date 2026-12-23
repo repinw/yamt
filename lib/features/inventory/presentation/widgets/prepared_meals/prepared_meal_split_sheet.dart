@@ -5,9 +5,10 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/graphit_text_styles.dart';
-import 'package:yamt/core/theme/metric_accent_colors.dart';
 import 'package:yamt/core/widgets/app_progress_button.dart';
 import 'package:yamt/core/widgets/app_sheet.dart';
+import 'package:yamt/core/widgets/macro_amount_text.dart';
+import 'package:yamt/core/widgets/macro_grams.dart';
 import 'package:yamt/features/inventory/application/'
     'inventory_quick_eat_data_providers.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
@@ -218,7 +219,10 @@ class _PortionValues extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final textTheme = Theme.of(context).textTheme;
-    final accents = MetricAccentColors.of(context);
+    final tones = MacroGrams.textColors(context);
+    final muted = textTheme.bodyMedium?.copyWith(
+      color: Theme.of(context).colorScheme.onSurfaceVariant,
+    );
     final format = NumberFormat.decimalPattern(l10n.localeName);
     String share(num total) => format.format((total / portions).round());
     final grams = meal.remainingNetWeight;
@@ -240,50 +244,19 @@ class _PortionValues extends StatelessWidget {
           spacing: AppSpacing.xxl,
           children: [
             for (final (total, label, color) in [
-              (meal.totalFat, l10n.macroFatGrams, accents.fat),
-              (meal.totalCarbs, l10n.macroCarbsGrams, accents.carbs),
-              (meal.totalProtein, l10n.macroProteinGrams, accents.protein),
+              (meal.totalFat, l10n.macroFatGrams, tones.fat),
+              (meal.totalCarbs, l10n.macroCarbsGrams, tones.carbs),
+              (meal.totalProtein, l10n.macroProteinGrams, tones.protein),
             ])
-              _Macro(
-                color: color,
+              MacroAmountText(
                 text: label(share(total)),
-                number: share(total),
+                amount: share(total),
+                color: color,
+                style: muted,
               ),
           ],
         ),
       ],
-    );
-  }
-}
-
-/// [text], such as "21 g Fett", with its [number] in [color].
-class _Macro extends StatelessWidget {
-  const new({required this.text, required this.number, required this.color});
-
-  final String text;
-  final String number;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final start = text.indexOf(number);
-    return Text.rich(
-      TextSpan(
-        children: [
-          TextSpan(text: text.substring(0, start)),
-          TextSpan(
-            text: number,
-            style: context
-                .graphitNumberOn(theme.textTheme.titleMedium)
-                ?.copyWith(color: color),
-          ),
-          TextSpan(text: text.substring(start + number.length)),
-        ],
-      ),
-      style: theme.textTheme.bodyMedium?.copyWith(
-        color: theme.colorScheme.onSurfaceVariant,
-      ),
     );
   }
 }

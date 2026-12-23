@@ -14,13 +14,16 @@ import 'package:yamt/features/recipes/domain/template_ingredient_requirement.dar
 
 /// What a line said or typed while cooking did (`KochmodusActions.takeSaid`),
 /// for "nein" (`KochmodusSaidController.undoLast`): the new line `lineId`, or
-/// with `before` a weight on the assigned line `lineId`, as it was until then;
-/// `after` is the line as the change left it.
+/// with `before` a weight on the line `lineId`, as it was until then; `after`
+/// is the line as the change left it. With `askGrams` nothing changed yet: the
+/// line `before` counts no more, and the cook says which food it takes before
+/// those grams count.
 typedef KochmodusSaid = ({
   String lineId,
   CookRunLine? before,
   CookRunLine after,
   bool notWeighed,
+  int? askGrams,
 });
 
 /// A line that "Portion" took out (`KochmodusActions.removeFromPortion`), for
@@ -144,7 +147,8 @@ extension KochmodusActions on KochmodusController {
   /// ("30 g Öl", `cookLineForSaid`) adds to what it weighed; an amount in
   /// its measure ("3 EL Mayo" for "2 EL Mayonnaise", `parseCookSaidMeasure`)
   /// replaces its amount, also by the start of its food among [stepLineIds],
-  /// the step's lines; else a new line. Returns what it did, `null` on failure.
+  /// the step's lines; else a new line. Returns what it did or asks for
+  /// (`KochmodusSaid.askGrams`), `null` on failure.
   Future<KochmodusSaid?> takeSaid(
     String said, {
     required Map<String, InventoryItem> items,
@@ -156,7 +160,7 @@ extension KochmodusActions on KochmodusController {
     final added = kochmodusNewLine(said, CookLineOrigin.cooking);
     KochmodusSaid? taken;
     final done = await change((run) {
-      final line = cookLineForSaid(
+      final (:line, :askGrams) = cookLineForSaid(
         weight: weight,
         count: count,
         lines: run.lines,
@@ -165,6 +169,7 @@ extension KochmodusActions on KochmodusController {
         stepLineIds: stepLineIds,
       );
       final changed = switch ((weight, count, line)) {
+        _ when askGrams != null => run,
         (final weight?, _, final line?) => _refillLine(
           run.weigh(line.id, cookSaidWeightSoFar(line) + weight.grams),
           line.id,
@@ -181,6 +186,7 @@ extension KochmodusActions on KochmodusController {
         before: line,
         after: changed.lineOf(id)!,
         notWeighed: run.isNotWeighed(id),
+        askGrams: askGrams,
       );
       return changed;
     });
@@ -243,7 +249,7 @@ extension KochmodusActions on KochmodusController {
   );
 
   /// Shows the instruction [index] in the guide.
-  Future<bool> guideTo(int index) => change((run) => run.guideTo(index));
+  Future<bool> guideTo(int index) => goTo(null, guide: index);
 
   /// Puts the line [lineId] into the pot [potId].
   Future<bool> setPot(String lineId, String potId) =>

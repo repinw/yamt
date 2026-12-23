@@ -81,7 +81,7 @@ class KochmodusCookRow extends StatelessWidget {
     // A line that does not count, such as a pinch of salt, still goes in.
     final ignored = line.weight is CookWeightNotCounted && !line.notCounted;
     final weighLabel = switch (line.weight) {
-      _ when line.needsOtherFood || line.entryMissing => null,
+      _ when !line.opensWeighSheet => null,
       CookWeightEstimated() || CookWeightMissing() => l10n.kochmodusWeigh,
       CookWeightWeighed() => l10n.kochmodusChange,
       CookWeightExact() || CookWeightNotCounted() => null,

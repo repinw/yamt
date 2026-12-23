@@ -90,12 +90,11 @@ class _Tile extends StatelessWidget {
     final word = _widestPart(context, texts, styles);
     final width = math.min(row, math.max(column, word));
     // A line that is left out or "zählt nicht mit" opens the sheet too.
-    final weighable = !line.entryMissing && !line.needsOtherFood;
     return SizedBox(
       width: width,
       child: AppInkWell(
         key: KochmodusStepTiles.tileKey(line.id),
-        onTap: weighable
+        onTap: line.opensWeighSheet
             ? () => unawaited(KochmodusActionFlow.weigh(context, target, line))
             : null,
         child: Column(

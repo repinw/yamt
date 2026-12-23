@@ -22,6 +22,10 @@ enum PreparedMealAction {
   split,
 }
 
+/// Portions that differ by less than this are the same: eating by grams and
+/// giving it back leaves rounding rests, such as 5.999999999999999 of 6.
+const preparedMealPortionRest = 1e-9;
+
 /// The one place that decides what a Vorrat meal allows now. Sheets, the
 /// Kochbuch, the diary and the commit store ask here instead of combining
 /// the meal's flags themselves.
@@ -41,7 +45,7 @@ extension PreparedMealRules on PreparedMeal {
     PreparedMealAction.eat =>
       !isInPot && !hasPendingRecipeIngredients && !isDepleted,
     PreparedMealAction.plan => !isDepleted,
-    PreparedMealAction.editIngredients => remainingPortions >= totalPortions,
+    PreparedMealAction.editIngredients => hasEveryPortion,
     PreparedMealAction.changeWeight =>
       finalNetWeight != null &&
           !isInPot &&
@@ -53,8 +57,15 @@ extension PreparedMealRules on PreparedMeal {
           !hasPendingRecipeIngredients &&
           !isServedInPieces &&
           totalPortions >= 1 &&
-          remainingPortions >= totalPortions,
+          hasEveryPortion,
   };
+
+  /// Whether every portion of the meal is there, up to a rounding rest
+  /// ([preparedMealPortionRest]).
+  bool get hasEveryPortion => _coversEveryPortion(remainingPortions);
+
+  bool _coversEveryPortion(num portions) =>
+      totalPortions - portions < preparedMealPortionRest;
 
   /// Whether [action] is allowed now for [portions] of the meal.
   bool allowsPortions(PreparedMealAction action, num portions) =>
@@ -87,12 +98,17 @@ extension PreparedMealRules on PreparedMeal {
   }
 
   /// The meal after [portions] came back at [at]. A meal with every portion
-  /// left again forgets when it was eaten.
+  /// left again forgets when it was eaten, and a rounding rest goes with it.
   PreparedMeal withPortionsReturned(num portions, DateTime at) {
     final restored = withPortionsTaken(-portions, at);
-    return restored.remainingPortions >= restored.totalPortions
-        ? restored.copyWith(lastEatenAt: null)
-        : restored;
+    if (!restored.hasEveryPortion) return restored;
+    final over = restored.remainingPortions - totalPortions;
+    return restored.copyWith(
+      remainingPortions: over < preparedMealPortionRest
+          ? totalPortions
+          : restored.remainingPortions,
+      lastEatenAt: null,
+    );
   }
 
   /// The meal divided at [at] into [portions] portions, all of them left.
@@ -105,8 +121,11 @@ extension PreparedMealRules on PreparedMeal {
       final weighing? => PreparedMealPotWeighing(
         netWeight: weighing.netWeight,
         weighedAt: weighing.weighedAt,
-        remainingPortions:
-            weighing.remainingPortions * portions / totalPortions,
+        // Every portion weighed stays every portion, without a rounding
+        // rest.
+        remainingPortions: _coversEveryPortion(weighing.remainingPortions)
+            ? portions
+            : weighing.remainingPortions * portions / totalPortions,
       ),
       null => null,
     },
@@ -170,7 +189,9 @@ int? preparedMealPlanPortions(CalorieEntry plan, PreparedMeal meal) {
   }
   final portions = planned * meal.totalPortions / plannedTotal;
   final whole = portions.round();
-  return whole >= 1 && (portions - whole).abs() < 1e-9 ? whole : null;
+  return whole >= 1 && (portions - whole).abs() < preparedMealPortionRest
+      ? whole
+      : null;
 }
 
 /// The most portions of [meal] a plan that takes [planned] portions can be
