@@ -234,17 +234,21 @@ class ProductSearchHubRouteArgs {
           InventoryReceiptManualProductAction.eatNow,
       };
 
-  /// The same way in, without the offer to eat a food instead of putting it
-  /// into the Vorrat: while foods are collected, every food joins them.
-  ProductSearchHubRouteArgs withoutEatInstead() => ProductSearchHubRouteArgs(
+  /// The same way in while foods are collected: without the offer to eat a
+  /// food instead of putting it into the Vorrat, as every food joins them,
+  /// and with the day and meal they go to (S73).
+  ProductSearchHubRouteArgs forCollecting({
+    required DateTime loggedAt,
+    required MealType mealType,
+  }) => ProductSearchHubRouteArgs(
     mode: mode,
     initialIntent: initialIntent,
     item: item,
     initialQuery: initialQuery,
     includeStoreInSearch: includeStoreInSearch,
     includeWeightInSearch: includeWeightInSearch,
-    preselectedMealType: preselectedMealType,
-    preselectedLoggedAt: preselectedLoggedAt,
+    preselectedMealType: mealType,
+    preselectedLoggedAt: loggedAt,
     autofocusSearchField: autofocusSearchField,
   );
 

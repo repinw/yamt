@@ -1,14 +1,20 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/core/utils/barcode_utils.dart';
 import 'package:yamt/features/inventory/domain/'
     'inventory_receipt_manual_product_models.dart'
     as inventory_models;
+import 'package:yamt/features/product_search_hub/presentation/controllers/'
+    'product_search_collection_controller.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'manual_product_ai_search_result.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
     'product_search_hub_ai_flow.dart';
+import 'package:yamt/features/product_search_hub/presentation/'
+    'product_search_hub_collect_flow.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
     'product_search_hub_editor_flow.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -25,20 +31,37 @@ class ProductSearchHubEditedResult {
   final inventory_models.InventoryReceiptManualProductResult result;
 }
 
-/// Opens AI entry flow.
+/// Opens AI entry flow. While foods are collected, the estimate joins them,
+/// never the diary, and starts with their day and meal (S73).
 Future<ProductSearchHubEditedResult?> openProductSearchHubAiEntry({
   required BuildContext context,
   required AppLocalizations l10n,
   required ProductSearchHubRouteArgs args,
   String initialPrompt = '',
 }) async {
+  var entryArgs = args;
+  final container = ProviderScope.containerOf(context, listen: false);
+  final collection = args.offersPlus
+      ? container.read(productSearchCollectionControllerProvider)
+      : const ProductSearchCollection();
+  if (!collection.isEmpty) {
+    final when = productSearchCollectionWhen(
+      collection,
+      args,
+      container.read(clockProvider)(),
+    );
+    entryArgs = args.forCollecting(
+      loggedAt: when.loggedAt,
+      mealType: when.mealType,
+    );
+  }
   final result = await openProductSearchHubAiFlow(
     context: context,
     draftItem: buildProductSearchHubDraftItem(
       l10n: l10n,
       sourceItem: args.item,
     ),
-    args: args,
+    args: entryArgs,
     initialPrompt: initialPrompt,
   );
   return _editedResult(result);

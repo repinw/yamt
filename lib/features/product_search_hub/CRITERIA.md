@@ -656,7 +656,7 @@ Sources of this section (folder
   the orchestrator).
 - **U13 … U15** = the user's decisions at the phone test of 2026-12-23
   (`entscheidungen.md`, section "Runde 2").
-- **S1 … S72** = small points the #940 session decided on 2026-12-22 and
+- **S1 … S76** = small points the #940 session decided on 2026-12-22 and
   2026-12-23 (`entscheidungen.md`): proposal, user may object. Not the
   user's decisions. S30 is superseded by U14, the picture part of S67 for
   brand rows by U13.
@@ -802,12 +802,29 @@ always there. They do what "KI" and "Erstellen" did.
 | start or hits                          | open     | something | directly above the bar, which stands above the keyboard |
 | "Keine passenden Produkte gefunden."   | open or closed | any | directly under that text (S26), once, not also at the bottom |
 | start or hits, text size 2.0           | open     | any       | at the end of the hits or of "Zuletzt", so rows stay visible (S70) |
+At large text "Zuletzt" keeps its place when the keyboard opens or closes:
+the page has the same layout with and without the actions at the end (S74,
+session proposal 2026-12-23, user may object).
 While something is collected, the result of either action joins the
-collection, as the plus does (U14).
+collection, as the plus does (U14). It goes to the day and meal of the
+collection, not to those of the way in (S73, a fault found in the review of
+round 2 and fixed). A day or meal changed on the AI page or the own entry
+page itself again holds for everything (S61, K29).
+An AI estimate and an own product always join as a new food, also when one
+with the same name is already collected (S76, session proposal 2026-12-23,
+user may object); the plus, the scan and a row tap still keep a food only
+once (S62, K29).
+If the keyboard was open, it is open again once the food from either action
+has joined, as after the plus (K22) and the scan (S75, session proposal
+2026-12-23, user may object).
 | Collected  | I do                                            | Collected after                 |
 | ---------- | ----------------------------------------------- | ------------------------------- |
 | Apfel 90 g | "Mit KI schätzen", the estimated food is confirmed | Apfel 90 g and the estimated food (count 2) |
 | Apfel 90 g | "Selbst eintragen", a new product saved          | Apfel 90 g and the new product (count 2) |
+| "Gemischter Salat" from an AI estimate | "Mit KI schätzen" again, "Gemischter Salat" confirmed | two foods "Gemischter Salat" (count 2) (S76) |
+| "Skyr", Milbona, collected by the plus | "Selbst eintragen", a product "Skyr", Milbona saved | both, as two foods (count 2) (S76) |
+| Apfel 90 g, keyboard open | "Mit KI schätzen", estimate confirmed  | Apfel and the estimate; the keyboard is open again (S75) |
+| Apfel 90 g, for "Heute · Frühstück"; in the list changed to "Gestern · Abendessen" | "Mit KI schätzen", estimate confirmed unchanged | everything goes to "Gestern · Abendessen" (S73) |
 Superseded: S30 (actions hidden with the keyboard open) and the rule that
 the bar stands instead of the actions (U14 replaces them).
 Must not: the actions hidden while the keyboard is open or something is
@@ -1226,7 +1243,9 @@ screen at text size 2.0 at least one hit row stays visible.
 | 2.0       | open     | one line: count, arrow to the list, button |
 The bar always names the food taken last, also when it was already in the
 collection; its place in the list stays (S62, proposal 2026-12-22, user may
-object).
+object). This holds for the plus, the scan and a row tap; an AI estimate or
+an own product always joins as a new food (S76, K13): two estimates
+"Gemischter Salat" give count 2.
 | Collected, in this order | Then I take again          | Line 1               | Order in the list    |
 | ------------------------ | -------------------------- | -------------------- | -------------------- |
 | Apfel 90 g, Reis, gekocht 160 g | Apfel, 150 g on its page (K29) | "Apfel, 150 g"  | Apfel, Reis, gekocht |
@@ -1339,7 +1358,8 @@ Must not: 3 counted pieces saved as 3 packages.
 While something is collected (S12): the page for that one food opens; the
 amount I choose there joins the collection, and then the search shows again
 with the bar. If that food is already collected, its amount changes to the
-one I chose. Leaving that page without choosing changes nothing in the
+one I chose (not for an AI estimate or an own product, which always join as
+new, S76, K13). Leaving that page without choosing changes nothing in the
 collection.
 | Collected before          | Row tapped, amount chosen | Collected after                         |
 | ------------------------- | ------------------------- | --------------------------------------- |
@@ -1350,6 +1370,10 @@ Day and meal chosen on the page of a food apply to everything collected
 | Collected before, for "Heute · Frühstück" | On the page of Reis, gekocht I choose | Everything goes to   |
 | ----------------------------------------- | ------------------------------------- | -------------------- |
 | Apfel 90 g                                | "Heute · Mittagessen", 200 g          | "Heute · Mittagessen": Apfel 90 g and Reis, gekocht 200 g |
+| Apfel 90 g, in the list changed to "Gestern · Abendessen" | "Mit KI schätzen", the estimate confirmed unchanged | "Gestern · Abendessen": Apfel and the estimate (S73, K13) |
+An AI estimate or an own entry starts with the day and meal of the
+collection, not those of the way in (S73, a fault fixed after the review of
+round 2).
 In Essen, a tap on a "Zuletzt" row whose food has something left in the
 Vorrat opens the own pack and takes the amount off the Vorrat, for every food,
 not only generic ones, as the plus there already does (S55, proposal
