@@ -880,9 +880,12 @@ picture.
 Rule for receipt candidates, and later for search hits and suggestions:
 a picture, else the icon the household already knows for that name (an
 own choice, else a same-named item's icon), else the letter.
-A plain food picked for a receipt line also brings the icon of the server
-list, which stands after an own choice and before a same-named item's icon:
-scanner I3 (coordinator 2026-12-23, user may object).
+The card of a receipt line's assigned product, in the sheet that opens on
+a tap on the line, follows the same rule in place of its green box sign; a
+plain food assigned there also brings the icon of the server list, which
+stands after an own choice and before a same-named item's icon. The line
+itself keeps its status sign (E55). See scanner I3 (coordinator 2026-12-23,
+user may object).
 Must not: a candidate's name is sent to the server; a hit of a search or
 of the add line is sent to the server (G4).
 Changed 2026-12-23 (user 2026-12-23, "erst mit der neuen suche", asked
