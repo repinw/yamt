@@ -86,6 +86,8 @@ OffProductSearchResult mergeMatchingSearchResults({
     servingQuantityUnit:
         preferred.servingQuantityUnit ?? secondary.servingQuantityUnit,
     nutrition: preferred.nutrition ?? secondary.nutrition,
+    // A catalog item stores no basis, so it never says per 100 g.
+    per100Ml: preferred.per100Ml || secondary.per100Ml,
     globalFoodItemId: preferred.globalFoodItemId ?? secondary.globalFoodItemId,
   );
 }

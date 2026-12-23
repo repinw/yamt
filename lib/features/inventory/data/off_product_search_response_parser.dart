@@ -9,6 +9,28 @@ import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 
 const _logName = 'OffProductSearchResponseParser';
 
+/// The nutrition fields whose names end in their basis, "_100g" or "_100ml",
+/// the energy first.
+const _basisFields = <String>[
+  'energy_kcal',
+  'energy-kcal',
+  'energy_kj',
+  'energy-kj',
+  'energy',
+  'fat',
+  'saturated_fat',
+  'saturated-fat',
+  'polyunsaturated_fat',
+  'polyunsaturated-fat',
+  'carbohydrates',
+  'sugars',
+  'proteins',
+  'salt',
+  'sodium',
+  'fiber',
+  'fibre',
+];
+
 /// Parses OFF search responses from JSON or legacy text payloads.
 class OffProductSearchResponseParser {
   /// Creates an OFF product search response parser.
@@ -133,6 +155,7 @@ class OffProductSearchResponseParser {
       servingQuantity: serving.servingQuantity,
       servingQuantityUnit: serving.servingQuantityUnit,
       nutrition: _readNutrition(item),
+      per100Ml: _readPer100Ml(item),
       score: _readScore(item['score'] ?? item['totalScore']) ?? 0,
     );
   }
@@ -178,6 +201,20 @@ class OffProductSearchResponseParser {
     );
 
     return nutrition.hasAnyNutritionValue ? nutrition : null;
+  }
+
+  /// Whether the server names the values per 100 ml: the kcal field says it,
+  /// else the first other value that names a basis.
+  bool _readPer100Ml(Map<String, dynamic> item) {
+    final nutrition = item['nutrition'] ?? item['nutriments'];
+    final maps = [if (nutrition is Map) nutrition, item];
+    bool holds(String key) =>
+        maps.any((map) => double.tryParse('${map[key]}') != null);
+    for (final field in _basisFields) {
+      if (holds('${field}_100g')) return false;
+      if (holds('${field}_100ml')) return true;
+    }
+    return false;
   }
 
   String? _readText(Object? value) {

@@ -12,12 +12,14 @@ typedef ProductSearchGenericFood = ({double kcal, bool per100Ml});
 /// share of the latter, and still count as close (K20).
 const _closeKcalShare = 0.3;
 
-/// Whether [hit] counts per 100 ml: its package size is a volume, or the
-/// Vorrat holds the food in ml ([milliliterFoods]).
+/// Whether [hit] counts per 100 ml: the server gave its values so (S66), its
+/// package size is a volume, or the Vorrat holds the food in ml
+/// ([milliliterFoods]).
 bool productSearchHitPer100Ml(
   OffProductSearchResult hit,
   Set<String> milliliterFoods,
 ) =>
+    hit.per100Ml ||
     parseProductSearchPackageSize(hit.packageWeight)?.unit ==
         InventoryAmountUnit.milliliter ||
     milliliterFoods.contains(productSearchFoodKey(hit.name, hit.brand));
