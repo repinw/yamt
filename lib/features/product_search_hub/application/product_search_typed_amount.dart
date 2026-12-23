@@ -8,11 +8,12 @@ import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_plan_pack.dart';
 import 'package:yamt/features/product_search_hub/application/'
     'product_search_row.dart';
+import 'package:yamt/features/product_search_hub/application/'
+    'typed_food_amount.dart';
 import 'package:yamt/features/product_search_hub/domain/collected_amount.dart';
 import 'package:yamt/features/product_search_hub/domain/collected_stock.dart';
 import 'package:yamt/features/product_search_hub/domain/'
     'product_search_rules.dart';
-import 'package:yamt/features/recipes/application/typed_food_amount.dart';
 
 /// The words to search, and the amount typed with them (K62).
 typedef ProductSearchTypedQuery = ({String words, CollectedMeasure? amount});
@@ -27,10 +28,7 @@ ProductSearchTypedQuery productSearchTypedQuery(
   if (typed == null) return (words: text, amount: null);
   return (
     words: typed.name,
-    amount: CollectedMeasure(
-      typed.amount.toDouble(),
-      typed.unit.toInventoryAmountUnit(),
-    ),
+    amount: CollectedMeasure(typed.amount, typed.unit.toInventoryAmountUnit()),
   );
 }
 
@@ -44,9 +42,7 @@ List<ProductSearchRow> productSearchTypedRows(
   required List<InventoryItem> vorrat,
 }) => [
   for (final row in rows)
-    row.withTypedTake(
-      _typedTake(row, typed, isDiary: isDiary, vorrat: vorrat),
-    ),
+    row.withTypedTake(_typedTake(row, typed, isDiary: isDiary, vorrat: vorrat)),
 ];
 
 // Null when the plus takes its usual amount: the unit does not fit the food,
@@ -57,9 +53,7 @@ ProductSearchTypedTake? _typedTake(
   required bool isDiary,
   required List<InventoryItem> vorrat,
 }) {
-  final packs = isDiary
-      ? _packsToEat(row, vorrat)
-      : const <InventoryItem>[];
+  final packs = isDiary ? _packsToEat(row, vorrat) : const <InventoryItem>[];
   if (packs.isNotEmpty) {
     if (packs.map(collectedStockUnit).nonNulls.firstOrNull != typed.unit) {
       return null;

@@ -1,5 +1,10 @@
+import 'dart:math' as math;
+
+import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/inventory/application/serving_suggestion_resolver.dart';
+import 'package:yamt/features/inventory/domain/inventory_amount_parser.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_eat_amounts.dart';
+import 'package:yamt/features/inventory/domain/inventory_stock_count.dart';
 
 import 'package:yamt/features/inventory/presentation/controllers/inventory_item_eat_sheet_options.dart';
 import 'package:yamt/features/inventory/presentation/controllers/inventory_item_eat_sheet_state.dart';
@@ -36,6 +41,45 @@ InventoryItemEatSheetState withAmountText(
     }),
   );
 }
+
+/// [state] as it opens with the [start] amount the caller picked: grams and
+/// milliliters keep their decimal, and a food counted in pieces of a known
+/// weight starts with that many pieces of that weight, which no learned weight
+/// replaces.
+InventoryItemEatSheetState withStartAmount(
+  InventoryItemEatSheetState state, {
+  required num? start,
+}) {
+  final calculator = state.calculator;
+  final item = calculator.item;
+  // Less than half a gram rounds to no stock, so the usual start stays.
+  if (start == null || start.round() < 1) return state;
+  final amount = math.min(start.toDouble(), calculator.maxAmount.toDouble());
+  if (calculator.takesDecimalWeight) {
+    return state.copyWith(
+      inventoryAmountText: formatInventoryNutritionValue(amount),
+    );
+  }
+  if (!state.usesPortionMode ||
+      calculator.inventoryAmountUnit != InventoryAmountUnit.piece ||
+      !hasPieceWeight(item)) {
+    return state;
+  }
+  return state.copyWith(
+    portionCountText: _exactText(amount / calculator.inventoryAmountScale),
+    portionAmountText: _exactText(item.servingQuantity!),
+    portionUnit: calculator.normalizePortionUnit(
+      item.servingQuantityUnit == InventoryAmountUnit.milliliter.code
+          ? ConsumedUnit.milliliters
+          : ConsumedUnit.grams,
+    ),
+    didEditPortion: true,
+  );
+}
+
+// Not rounded, so count times weight gives the amount the caller meant.
+String _exactText(double value) =>
+    value == value.roundToDouble() ? '${value.round()}' : '$value';
 
 /// [state] with what was entered on [before], the page of the same food.
 InventoryItemEatSheetState withInputOf(

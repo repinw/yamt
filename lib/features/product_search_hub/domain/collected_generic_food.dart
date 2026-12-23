@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:yamt/features/inventory/domain/generic_food.dart';
 import 'package:yamt/features/inventory/domain/generic_food_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_amount_parser.dart';
@@ -77,7 +79,8 @@ InventoryReceiptManualProductResult collectedGenericResult({
       count,
       pieceWeight,
     ),
-    CollectedMeasure(:final value) => GenericFoodMeasure(value),
+    // The stock takes whole units, at least one (S64).
+    CollectedMeasure(:final value) => GenericFoodMeasure(max(1, value)),
     CollectedPacks() => throw ArgumentError.value(
       amount,
       'amount',

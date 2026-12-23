@@ -84,9 +84,7 @@ eatProductSearchHubDiaryFood({
     // A food without a package size counts in the typed unit too.
     result: typed == null
         ? result
-        : result.withItem(
-            result.item.withWeightUnitWithoutPackage(typed.unit),
-          ),
+        : result.withItem(result.item.withWeightUnitWithoutPackage(typed.unit)),
     page: (item) => _EditableEatPage(
       item: item,
       initialInventoryAmount: collectedStartAmount(item, typed),
@@ -121,7 +119,10 @@ InventoryReceiptManualProductResult _sizedToEaten(
   InventoryReceiptManualProductResult result,
   int amount,
   InventoryAmountUnit unit,
-) => (result.item.weight ?? '').isNotEmpty
+) =>
+    (result.item.weight ?? '').isNotEmpty ||
+        // A count of pieces is no weight.
+        result.item.amountUnit == InventoryAmountUnit.piece
     ? result
     : result.withItem(stockItemWithPackWeight(result.item, amount, unit));
 
@@ -198,7 +199,7 @@ class _EditableEatPage extends StatelessWidget {
 
   final InventoryItem item;
   final String? confirmLabel;
-  final int? initialInventoryAmount;
+  final num? initialInventoryAmount;
   final DateTime? initialLoggedAt;
   final MealType? initialMealType;
   final bool canStore;

@@ -26,7 +26,7 @@ final class InventoryItemEatSheetControllerProvider
     required InventoryItemEatSheetControllerFamily super.from,
     required ({
       InventoryItem item,
-      int? initialInventoryAmount,
+      num? initialInventoryAmount,
       DateTime? initialLoggedAt,
       MealType? initialMealType,
       bool hasOpenStock,
@@ -75,7 +75,7 @@ final class InventoryItemEatSheetControllerProvider
 }
 
 String _$inventoryItemEatSheetControllerHash() =>
-    r'40bccf1a0f6be52d28c5d7efd63d52079253f88b';
+    r'e4a1bd5ba6b547668abf07631d1ff1b4e8409648';
 
 /// Holds the input of the eat sheet for one inventory item.
 
@@ -88,7 +88,7 @@ final class InventoryItemEatSheetControllerFamily extends $Family
           InventoryItemEatSheetState,
           ({
             InventoryItem item,
-            int? initialInventoryAmount,
+            num? initialInventoryAmount,
             DateTime? initialLoggedAt,
             MealType? initialMealType,
             bool hasOpenStock,
@@ -107,7 +107,7 @@ final class InventoryItemEatSheetControllerFamily extends $Family
 
   InventoryItemEatSheetControllerProvider call({
     required InventoryItem item,
-    int? initialInventoryAmount,
+    num? initialInventoryAmount,
     DateTime? initialLoggedAt,
     MealType? initialMealType,
     bool hasOpenStock = false,
@@ -134,20 +134,20 @@ abstract class _$InventoryItemEatSheetController
       ref.$arg
           as ({
             InventoryItem item,
-            int? initialInventoryAmount,
+            num? initialInventoryAmount,
             DateTime? initialLoggedAt,
             MealType? initialMealType,
             bool hasOpenStock,
           });
   InventoryItem get item => _$args.item;
-  int? get initialInventoryAmount => _$args.initialInventoryAmount;
+  num? get initialInventoryAmount => _$args.initialInventoryAmount;
   DateTime? get initialLoggedAt => _$args.initialLoggedAt;
   MealType? get initialMealType => _$args.initialMealType;
   bool get hasOpenStock => _$args.hasOpenStock;
 
   InventoryItemEatSheetState build({
     required InventoryItem item,
-    int? initialInventoryAmount,
+    num? initialInventoryAmount,
     DateTime? initialLoggedAt,
     MealType? initialMealType,
     bool hasOpenStock = false,

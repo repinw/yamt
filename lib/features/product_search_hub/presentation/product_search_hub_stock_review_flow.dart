@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/inventory/domain/inventory_receipt_manual_product_models.dart';
 import 'package:yamt/features/inventory/domain/inventory_stock_count.dart';
@@ -84,7 +86,12 @@ InventoryReceiptManualProductResult _withTypedPack(
   return collectedVorratPlus(item, size) != null
       ? result
       : result.withItem(
-          stockItemWithPackWeight(item, typed.value.round(), typed.unit),
+          // The stock takes whole units, at least one (S64).
+          stockItemWithPackWeight(
+            item,
+            max(1, typed.value.round()),
+            typed.unit,
+          ),
         );
 }
 
