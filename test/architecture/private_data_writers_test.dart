@@ -25,6 +25,7 @@ const _privateCollectionNames = <String>[
   'inventory_discard_events',
   'inventory_activity_events',
   'cook_runs',
+  'recipe_last_cooks',
   'recipe_versions',
 ];
 
@@ -52,6 +53,7 @@ const _allowedFiles = <String>{
   'lib/features/inventory/data/prepared_meal_template_store.dart',
   'lib/features/kitchen_utensils/data/kitchen_utensil_store.dart',
   'lib/features/recipes/data/cook_run_repository.dart',
+  'lib/features/recipes/data/recipe_last_cook_repository.dart',
   'lib/features/shoppinglist/data/shopping_list_repository.dart',
   'lib/features/shoppinglist/data/shopping_shelf_choice_repository.dart',
   'lib/features/inventory/data/firestore_inventory_calorie_entry_commit_store.dart',
