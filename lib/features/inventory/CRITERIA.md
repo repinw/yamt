@@ -78,7 +78,11 @@ Then: the shopping list has an open entry "Magerquark" (the name of the Vorrat i
 Given: "Magerquark" is already on the shopping list.
 When: an eat leaves it running low.
 Then: the question does not show.
-Not decided: which list ("Haushalt" or "Privat") the entry goes to in a shared household; whether a ticked entry under "Im Wagen" counts as "already on the list".
+Not decided: which list ("Haushalt" or "Privat") the entry goes to in a shared household.
+Given: "Magerquark" was ticked off and stands only under "Zuletzt verwendet" on the shopping list.
+When: an eat leaves it running low.
+Then: the question shows: a ticked entry is not on the list (shopping K115, K124); "Auf die Liste" brings it back as the newest entry with quantity 1.
+Changed 2026-12-22 (#1068): the cart "Im Wagen" is gone; the open point about a ticked entry is closed by the user decision 2026-12-20 (#1068) that a ticked entry is off the list.
 
 ### K6 – Eating straight into the diary never asks
 Source: bug report of the user 2026-12-02 (every AI scan of a meal created a shopping suggestion); user decision 2026-12-02 („Ja, nie vorschlagen“: only what was really put into the Vorrat, by receipt or "In den Vorrat", counts; what is eaten straight into the diary without keeping a rest never counts as used up); K2.
@@ -311,17 +315,21 @@ Vorrat:
 | Kochmodus                                | Vorrat items from my own Vorrat only    |
 | Kochbuch overview                        | Vorrat meals from my own Vorrat only    |
 | diary quick-eat, Vorrat picker           | "Skyr" and "Linsensuppe"                |
-| shopping suggestions from the Vorrat     | suggestions from my own Vorrat only     |
+| "Geht aus" in the shopping tray (shopping K118) | Vorrat items from my own Vorrat only |
 When: I tap "OK" and then open or reopen any of these screens.
 Then: the dialog does not show again for this loss.
 Must not: "Hafermilch" showing anywhere after the confirmed loss; an error
-with "Erneut versuchen" or "Vorschläge erneut laden" on these screens for
-this case; the dialog showing a second time for the same loss.
+with "Erneut versuchen" on these screens for this case; the dialog showing
+a second time for the same loss.
+Changed 2026-12-22 (#1068): the tab "Vorschläge" of the shopping list is
+gone; its place is "Geht aus" in the tray (shopping K118), whose retry
+button reads "Erneut versuchen" (shopping K132), not "Vorschläge erneut
+laden".
 
 Not confirmed by the server: no dialog and no switch.
 | Case                                                                                         | Then                                                                                                                         |
 | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| no connection; a Vorrat load fails for another reason than lost access (e.g. no network)      | the screens show their error with retry as before: "Vorschläge erneut laden" on the shopping suggestions, "Erneut versuchen" on the others; the shared household stays the shown one |
+| no connection; a Vorrat load fails for another reason than lost access (e.g. no network)      | the screens show their error with retry as before: "Erneut versuchen" on every screen, "Geht aus" in the shopping tray included (shopping K132; changed 2026-12-22 (#1068)); the shared household stays the shown one |
 | a Vorrat load is refused for lack of access, but the server has not confirmed that my membership ended | same as the row above: error with retry, no dialog, no switch                                                                 |
 | my membership entry is missing only in the device's offline copy, with no server answer yet  | no dialog, no switch; the shared household stays the shown one                                                               |
 
