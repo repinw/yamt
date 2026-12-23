@@ -710,6 +710,12 @@ abstract class AppLocalizations {
   /// **'per 100 ml'**
   String get productSearchPer100ml;
 
+  /// Heading above the recent foods and the brand foods in the search; the basis of the values per row.
+  ///
+  /// In en, this message translates to:
+  /// **'per 100 g/ml'**
+  String get productSearchPer100gMl;
+
   /// Second line of a brand hit row for a drink: package size, then the basis per 100 ml; {size} is e.g. 0,2 l.
   ///
   /// In en, this message translates to:
@@ -872,6 +878,12 @@ abstract class AppLocalizations {
   /// **'Add'**
   String get productSearchAddAction;
 
+  /// Main button of a food's page while foods are collected, and of the amount sheet; puts the food on the collection list.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get productSearchCollectAddAction;
+
   /// Main button of an amount sheet in the collection list that takes over the new amount.
   ///
   /// In en, this message translates to:
@@ -920,6 +932,12 @@ abstract class AppLocalizations {
   /// **'Discard what you collected?'**
   String get productSearchDiscardTitle;
 
+  /// Safe button of the dialog that asks before the collected foods are discarded when leaving the search.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep collecting'**
+  String get productSearchDiscardKeepAction;
+
   /// Sentence in the confirm dialog when leaving the search from the diary with foods collected; {count} is the number of collected foods.
   ///
   /// In en, this message translates to:
@@ -943,6 +961,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'We could not put the foods into stock. What is still missing stays collected.'**
   String get productSearchSaveStockFailed;
+
+  /// Second line of a search row whose food lacks kcal, fat, carbs or protein.
+  ///
+  /// In en, this message translates to:
+  /// **'Nutrition missing'**
+  String get productSearchNutritionMissing;
+
+  /// Screen reader label of the pencil on a search row whose food lacks values; {food} is the name as the row shows it.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete {food}'**
+  String productSearchLabelFillIn(String food);
+
+  /// Title of the sheet that picks the days for planning the collected foods; {count} is the number of collected foods.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan · {count, plural, =1{1 food} other{{count} foods}}'**
+  String productSearchPlanDaysTitle(int count);
+
+  /// Snack bar shown after the collected foods were planned on one day; {day} is the day as the app shows it.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 food planned for {day}} other{{count} foods planned for {day}}}'**
+  String productSearchPlanDaySaved(int count, String day);
+
+  /// Snack bar shown after the collected foods were planned on two or more days; {count} is the number of foods, {days} the number of days.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 food planned for {days} days} other{{count} foods planned for {days} days}}'**
+  String productSearchPlanDaysSaved(int count, int days);
 
   /// Screen reader label of the plus on a search row; {food} is the name as the row shows it.
   ///

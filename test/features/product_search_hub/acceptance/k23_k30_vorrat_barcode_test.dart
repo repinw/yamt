@@ -63,15 +63,20 @@ InventoryItem _skyr(int left, {int initial = 500}) => vorratFood(
 void main() {
   // (Vorrat, bar line, diary amount, what is left in all packs afterwards)
   final plus = <String, (List<InventoryItem>, String, double, List<int>)>{
-    'one pack, 500 g left': ([_skyr(500)], 'Skyr, 150 g', 150, [350]),
-    'one pack, 100 g left': ([_skyr(100)], 'Skyr, 100 g', 100, <int>[]),
+    'one pack, 500 g left': ([_skyr(500)], 'Skyr Milbona, 150 g', 150, [350]),
+    'one pack, 100 g left': ([_skyr(100)], 'Skyr Milbona, 100 g', 100, <int>[]),
     'an opened pack of 100 g and a closed one of 500 g': (
       [_skyr(100), _skyr(500)],
-      'Skyr, 100 g',
+      'Skyr Milbona, 100 g',
       100,
       [500],
     ),
-    'nothing in the Vorrat': (<InventoryItem>[], 'Skyr, 150 g', 150, <int>[]),
+    'nothing in the Vorrat': (
+      <InventoryItem>[],
+      'Skyr Milbona, 150 g',
+      150,
+      <int>[],
+    ),
   };
   for (final entry in plus.entries) {
     searchTest('K23/K30: in Essen the plus on a brand hit whose barcode lies '
@@ -104,8 +109,9 @@ void main() {
     expect(buttonEnabled(tester, find.textContaining('Ins Tagebuch')), isFalse);
   });
 
-  searchTest('K29/K30: a scan in Essen, whose barcode lies in the Vorrat as an '
-      'opened pack and a closed one, joins as the own pack', (tester) async {
+  searchTest('K51/K30: a scan in Essen shows the own pack for its barcode '
+      '(an opened pack and a closed one) and joins nothing; the plus on it '
+      'takes the opened pack', (tester) async {
     final app = await openCollecting(
       tester,
       essen,
@@ -122,8 +128,14 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Scannen').first);
     await settle(tester);
 
-    expect(barOf(2), findsWidgets, reason: 'the scanned product joined');
-    expect(find.text('Skyr, 100 g'), findsOneWidget);
+    expect(barOf(1), findsWidgets, reason: 'the scan joined nothing');
+    expect(find.text('Skyr Milbona, 100 g'), findsNothing);
+    final plus = find.bySemanticsLabel(RegExp('Skyr.*dazunehmen'));
+    expect(plus, findsOneWidget, reason: 'the own pack shows with its plus');
+    await tester.tap(plus);
+    await settle(tester);
+    expect(barOf(2), findsWidgets, reason: 'the plus joined the own pack');
+    expect(find.text('Skyr Milbona, 100 g'), findsOneWidget);
 
     await tester.tap(find.text('Ins Tagebuch'));
     await settle(tester);

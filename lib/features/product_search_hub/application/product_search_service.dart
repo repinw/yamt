@@ -4,7 +4,6 @@ import 'dart:developer' show log;
 import 'package:cloud_firestore/cloud_firestore.dart' show FirebaseException;
 import 'package:http/http.dart' as http;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:yamt/core/utils/barcode_utils.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/inventory/application/'
     'manual_product_recent_items_service.dart';
@@ -25,6 +24,8 @@ import 'package:yamt/features/product_search_hub/domain/'
     'product_search_hub_exceptions.dart';
 import 'package:yamt/features/product_search_hub/domain/'
     'product_search_hub_search_lookup_result.dart';
+import 'package:yamt/features/product_search_hub/domain/'
+    'product_search_rules.dart';
 
 part 'product_search_service.g.dart';
 
@@ -63,7 +64,8 @@ class ProductSearchService {
   final String? _currentUserId;
 
   /// Searches candidate products matching [query]. With [genericFoods] the
-  /// server also answers plain foods in that order (#967).
+  /// server also answers plain foods in that order (#967). With
+  /// [everyBarcodeSource] a barcode asks every source that knows a code (K51).
   Future<ProductSearchHubSearchLookupResult> search({
     required String query,
     required int limit,
@@ -71,10 +73,13 @@ class ProductSearchService {
     String? brand,
     String? weight,
     GenericFoodOrder? genericFoods,
+    bool everyBarcodeSource = false,
   }) {
     return lookupProductSearchHubProducts(
       repository: _offRepository,
       globalFoodItemRepository: _globalFoodItemRepository,
+      barcodeCandidateRepository: _barcodeCandidateRepository,
+      everyBarcodeSource: everyBarcodeSource,
       currentUserId: _currentUserId,
       query: query,
       limit: limit,
@@ -165,38 +170,53 @@ bool _isConnectionFailure(Object error) {
 /// Catalog results come first, then OFF results, and last the catalog foods
 /// without barcode that [currentUserId] did not create, such as another
 /// user's AI meal (#655). Plain foods come only with [genericFoods] (#967).
+///
+/// With [everyBarcodeSource], a barcode asks every source that knows a code,
+/// and only products with the same values count as one (K51).
 Future<ProductSearchHubSearchLookupResult> lookupProductSearchHubProducts({
   required OffProductSearchRepository repository,
   required String query,
   required int limit,
   GlobalFoodItemRepository? globalFoodItemRepository,
+  GlobalBarcodeCandidateRepository? barcodeCandidateRepository,
   String? currentUserId,
   String? store,
   String? brand,
   String? weight,
   GenericFoodOrder? genericFoods,
+  bool everyBarcodeSource = false,
 }) async {
   try {
-    final normalized = normalizeBarcode(query);
-    final isBarcode = normalized.isNotEmpty && isSupportedBarcode(normalized);
+    final barcode = productSearchBarcode(query);
+    final asksEverySource = everyBarcodeSource && barcode != null;
 
     final catalogItemsFuture = lookupCatalogSearchSource(
       repository: globalFoodItemRepository,
       query: query,
-      barcode: isBarcode ? normalized : null,
+      barcode: barcode,
       store: store,
       limit: limit,
     );
-    final offResultsFuture = lookupOffSearchSource(
-      repository: repository,
-      query: query,
-      barcode: isBarcode ? normalized : null,
-      store: store,
-      brand: brand,
-      weight: weight,
-      limit: limit,
-      genericFoodOrder: genericFoods,
-    );
+    final offResultsFuture = asksEverySource
+        ? lookupEveryBarcodeSource(
+            repository: repository,
+            candidateRepository: barcodeCandidateRepository,
+            barcode: barcode,
+            store: store,
+            brand: brand,
+            weight: weight,
+            limit: limit,
+          )
+        : lookupOffSearchSource(
+            repository: repository,
+            query: query,
+            barcode: barcode,
+            store: store,
+            brand: brand,
+            weight: weight,
+            limit: limit,
+            genericFoodOrder: genericFoods,
+          );
     final catalog = await catalogItemsFuture;
     final off = await offResultsFuture;
 
@@ -217,7 +237,9 @@ Future<ProductSearchHubSearchLookupResult> lookupProductSearchHubProducts({
       return const ProductSearchHubSearchLookupResult.failed();
     }
     return ProductSearchHubSearchLookupResult.success(
-      collapseDominatedOffProductSearchResults(combined),
+      asksEverySource
+          ? mergeEqualProductHits(combined)
+          : collapseDominatedOffProductSearchResults(combined),
       genericFoods: off.genericFoods,
     );
   } on Object catch (error, stackTrace) {

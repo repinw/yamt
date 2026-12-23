@@ -1,8 +1,10 @@
 import 'package:collection/collection.dart';
+import 'package:yamt/core/utils/barcode_utils.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_amount_unit_aliases.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
+import 'package:yamt/features/inventory/domain/inventory_plan_pack.dart';
 import 'package:yamt/features/product_search_hub/domain/recipe_stock_foods.dart';
 
 /// What is left of a food in the Vorrat: `amount` in `unit`. A null `unit`
@@ -52,6 +54,25 @@ bool hasProductSearchPlusValues(GlobalFoodNutrition? nutrition) =>
     nutrition?.per100Fat != null &&
     nutrition?.per100Carbs != null &&
     nutrition?.per100Protein != null;
+
+/// What a row shows of kcal, fat, carbs and protein: two products that share
+/// it read alike (K17, K51).
+(int?, int?, int?, int?) productSearchShownValues(
+  GlobalFoodNutrition? nutrition,
+) => (
+  nutrition?.per100Kcal?.round(),
+  _tenths(nutrition?.per100Fat),
+  _tenths(nutrition?.per100Carbs),
+  _tenths(nutrition?.per100Protein),
+);
+
+int? _tenths(double? value) => value == null ? null : (value * 10).round();
+
+/// The barcode that [query] is, without separators, or null for words.
+String? productSearchBarcode(String query) {
+  final barcode = normalizeBarcode(query);
+  return barcode.isNotEmpty && isSupportedBarcode(barcode) ? barcode : null;
+}
 
 /// Whether [name] is the word the cook typed, apart from case.
 bool isProductSearchTypedWord(String name, String query) =>
@@ -158,7 +179,8 @@ ProductSearchStock productSearchStockOf(List<InventoryItem> packs) {
 }
 
 /// The own packs for [query] (K14 to K16): every food in stock whose name or
-/// brand holds each typed word, one per food and stock unit. The one whose
+/// brand holds each typed word, or whose barcode is the typed one (K51), one
+/// per food and stock unit. The one whose
 /// name is the typed word stands first. A pack to eat from comes first in
 /// each: opened ones, then the oldest.
 List<ProductSearchOwnPack> productSearchOwnPacks(
@@ -166,7 +188,11 @@ List<ProductSearchOwnPack> productSearchOwnPacks(
   String query,
 ) {
   final stocked = productSearchStockedItems(items).toList();
-  final foods = recipeStockFoods(stocked, query)
+  final barcode = productSearchBarcode(query);
+  final matching = barcode == null
+      ? recipeStockFoods(stocked, query)
+      : inventoryPacksWithBarcode(barcode, stocked);
+  final foods = matching
       .groupListsBy(
         (item) => (
           productSearchFoodKey(item.name, item.brand),

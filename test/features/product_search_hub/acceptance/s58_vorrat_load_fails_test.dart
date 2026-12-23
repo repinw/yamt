@@ -85,7 +85,7 @@ void main() {
     await collect(tester, 'Vergro');
 
     expect(barOf(1), findsWidgets);
-    expect(find.text('Apfel, 100 g'), findsOneWidget, reason: 'the bar');
+    expect(find.text('Vergro, 100 g'), findsOneWidget, reason: 'the bar');
   });
 
   searchTest('K29 (S58): "Produkt wechseln" for an item without an amount '

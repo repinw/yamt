@@ -42,7 +42,7 @@ Sources used in this file:
   of the search page).
 
 Not sources: the code and the tests. Behaviors that no source decides are not
-written here; they are open questions, marked "Not decided:".
+written here.
 
 How texts are checked: a test compares the words of a text, not its case.
 
@@ -660,6 +660,18 @@ Sources of this section (folder
   2026-12-23 (`entscheidungen.md`): proposal, user may object. Not the
   user's decisions. S30 is superseded by U14, the picture part of S67 for
   brand rows by U13.
+- **S77 … S92** = the decisions of round 3 after the second phone test of
+  2026-12-23 (`auftrag-runde-3.md`), each with its origin in the phone test
+  notes `handytest-940.md`, section "Funde". Cited here as "Fund F5" to
+  "Fund F27", so they are not mixed up with the criteria F1 to F10 of this
+  file. Where the user decided, the criterion quotes the user's words with
+  the date 2026-12-23; the rest is "proposal 2026-12-23, user may object".
+  Split ones: S87 (the marking is the user's, the text and the pencil are a
+  proposal), S92 (the idea is the user's, the rules are a proposal). S77
+  replaces S11, S87 changes S38, S89 changes S62.
+- **Proposal 2026-12-23 (criteria)** = small points the criteria agent
+  settled on 2026-12-23 while writing round 3, following the rest of the
+  file: user may object.
 - **Proposal 2026-12-22 (criteria)** = small points the criteria agent
   decided on 2026-12-22, following the rest of the app: proposal
   2026-12-22, user may object.
@@ -700,6 +712,8 @@ way in:
 | Rezept, line "250 g Haferflocken"                | "Lebensmittel suchen" (S56)    |
 | "Produkt wechseln", item "Haferflocken"          | "Welches Produkt ist es?" (S57) |
 | Essen or Vorrat with at least one food collected | "Noch etwas?"                  |
+Both hints "Was hast du gegessen?" and "Was kommt in den Vorrat?" stand on
+one line at text size 1.0 on 384 dp (K49).
 S56, S57 (proposal 2026-12-22, user may object): the recipe search no longer
 says "Welche … hast du?" (wrong gender for "Mehl", and its heading already
 asks), and "Was ist …?" stays for Beleg only.
@@ -724,6 +738,7 @@ cover the recipe search (it has its own view, whose look stays); only this
 hint, K28, the order of the product hits (K20, S35) and the generic foods
 (K44) hold there. K2's row
 for the recipe search stays.
+Phone only: no.
 
 ### K10 – The back arrow leaves the search
 Source: mock 940 "C · Start" (back arrow, label "Zurück"); S4 for the case
@@ -740,49 +755,52 @@ Source: mock 940 "C · Start", C-Hafer, M2, V1, "Einstiege"; K2.
 | I type                         | barcode icon only                   |
 | at least one food collected    | barcode icon only                   |
 In every state the button has the screen reader label "Scannen" and opens
-the barcode scan, as the barcode action did before.
+the barcode scan, as the barcode action did before. What the page shows
+after a scan: K51 (a scan never collects by itself, S77).
 Phone only: the scan itself needs the camera.
 
 ### K12 – The start lists "Zuletzt" with kcal and macros
 Source: mock 940 "C · Start"; #350 (2026-12-11); Look rules; proposal
 2026-12-22 (criteria) for the unit of a drink row.
 Given: the field is empty.
-Then: the page shows the heading "Zuletzt" with "je 100 g" at its right, and
-below it the recently picked foods. Each row shows:
+Then: the page shows the heading "Zuletzt" with "je 100 g/ml" at its right
+(user 2026-12-23, Fund F7: "schreib oben je 100g/ml und schreib einfach ml
+hin"), and below it the recently picked foods. Each row shows:
 - a picture or icon at the left and the food's name;
 - the kcal at the top right ("58 kcal"), and below the name "F", "KH", "E"
-  with their values, in this order (fat, carbs, protein);
-- at the right of the second line the stock text (K16), or else the package
-  size ("400 g"), or else nothing;
-- a plus at the right end (where K28 allows it).
+  with their values, in this order (fat, carbs, protein), in fixed columns
+  (K57);
+- at the right end of the second line what K50 says (stock, package size,
+  "ml" or nothing);
+- a plus at the right end (where K28 allows it), or the pencil of K19.
 Per 100 g or per 100 ml (S28, proposal 2026-12-22, user may object; holds
-also for K17, K20, K23): a food counts per 100 ml when its package size is in
-ml or l, or the Vorrat holds it in ml; otherwise per 100 g. A generic food
-uses its own basis from the server.
+also for K17, K20, K23, K50): a food counts per 100 ml when its package size
+is in ml or l, or the Vorrat holds it in ml; otherwise per 100 g. A generic
+food uses its own basis from the server. A food made only for eating keeps
+the basis it was eaten with, though it has no package size (S81, K54).
 | Food                                         | Basis      |
 | -------------------------------------------- | ---------- |
 | package size "1 l"                           | per 100 ml |
 | package size "500 ml"                        | per 100 ml |
 | package size "500 g"                         | per 100 g  |
 | no package size, Vorrat holds it as "600 ml" | per 100 ml |
-| no package size, not in the Vorrat           | per 100 g  |
+| no package size, not in the Vorrat, never known per 100 ml | per 100 g  |
+| made only for eating, eaten as 330 ml of a drink per 100 ml (K54) | per 100 ml |
 | generic "Milch, 3,5 % Fett", server per 100 ml | per 100 ml |
 A brand hit also counts per 100 ml when the server names its values per
 100 ml (S66, phone test of the icons 2026-12-23, "828 kcal/100 g" on a
 product with values per 100 ml; proposal, user may object). The basis rules
-the row, the order (K20) and the plus (K23).
-| Brand hit                                          | Right of the second line | Plus takes (Essen) |
-| -------------------------------------------------- | ------------------------ | ------------------ |
-| "Olivenöl", no size, server values per 100 ml, 828 kcal | "je 100 ml"         | 100 ml             |
-| "Orangensaft", 1 l, server values per 100 g        | "1 l · je 100 ml", as today | –               |
-| "Olivenöl", no size, server values per 100 g       | nothing (the heading says "je 100 g") | –     |
-| "Avocadoöl", no size, 828 kcal, saved before in my own catalog (no basis stored), found again on the server per 100 ml with the same barcode and values | one row, "je 100 ml" | 100 ml |
+the row (K50), the order (K20) and the plus (K23).
+| Brand hit                                          | Right of the second line (K50), Essen | Vorrat way in | Plus takes (Essen) |
+| -------------------------------------------------- | ------------------------------------- | ------------- | ------------------ |
+| "Olivenöl", no size, server values per 100 ml, 828 kcal | "ml"                             | "ml"          | 100 ml             |
+| "Orangensaft", 1 l, server values per 100 g        | "ml" (1 l counts per 100 ml, S28)      | "1 l"         | –                  |
+| "Olivenöl", no size, server values per 100 g       | nothing                                | nothing       | –                  |
+| "Avocadoöl", no size, 828 kcal, saved before in my own catalog (no basis stored), found again on the server per 100 ml with the same barcode and values | one row, "ml" | one row, "ml" | 100 ml |
 The server's basis also holds when I saved the same product before (S66,
 proposal 2026-12-23, user may object).
-The values are per 100 g. A food whose values are per 100 ml shows
-"je 100 ml" on its own row (proposal: the heading says "je 100 g", so a milk
-row must not read as 100 g).
 Which foods "Zuletzt" lists, and in which order, #940 does not change.
+Phone only: no.
 Must not: a "Nährwerte verifiziert" badge; a Vorrat icon on a food that is
 not in the Vorrat.
 
@@ -812,11 +830,19 @@ round 2 and fixed). A day or meal changed on the AI page or the own entry
 page itself again holds for everything (S61, K29).
 An AI estimate and an own product always join as a new food, also when one
 with the same name is already collected (S76, session proposal 2026-12-23,
-user may object); the plus, the scan and a row tap still keep a food only
-once (S62, K29).
+user may object); the plus and a row tap still keep a food only once (S62,
+K29). A scan joins nothing by itself (S77, K51).
+While something is collected, the page that confirms the food after either
+action has the main button "Hinzufügen" and no "Planen" (S78, S79, K52).
 If the keyboard was open, it is open again once the food from either action
-has joined, as after the plus (K22) and the scan (S75, session proposal
-2026-12-23, user may object).
+has joined, as after the plus (K22) (S75, session proposal 2026-12-23, user
+may object). The same holds when I leave without a food: when the form of
+"Selbst eintragen" opened again (K55) and I close it, the keyboard is open
+again too (S86, Fund F9, proposal 2026-12-23, user may object).
+| Keyboard before | I do                                                                                   | Keyboard after |
+| --------------- | -------------------------------------------------------------------------------------- | -------------- |
+| open, Apfel collected | "Selbst eintragen", product saved, its page closed, the form opens again, I close the form | open (S86) |
+| open, Apfel collected | "Mit KI schätzen", I close the AI page without an estimate                              | open           |
 | Collected  | I do                                            | Collected after                 |
 | ---------- | ----------------------------------------------- | ------------------------------- |
 | Apfel 90 g | "Mit KI schätzen", the estimated food is confirmed | Apfel 90 g and the estimated food (count 2) |
@@ -827,17 +853,19 @@ has joined, as after the plus (K22) and the scan (S75, session proposal
 | Apfel 90 g, for "Heute · Frühstück"; in the list changed to "Gestern · Abendessen" | "Mit KI schätzen", estimate confirmed unchanged | everything goes to "Gestern · Abendessen" (S73) |
 Superseded: S30 (actions hidden with the keyboard open) and the rule that
 the bar stands instead of the actions (U14 replaces them).
+How high the two buttons and the bar are with the keyboard open: K58 (S90).
 Must not: the actions hidden while the keyboard is open or something is
 collected.
+Phone only: no (the real keyboard height is checked in K58).
 
 ### K14 – Typed search: own packs, then generic foods, then brands
 Source: U10; U9; S24; S23 (names); mock 940 C-Hafer, C-Brot, C-Reis, C-Apfel.
 When I type, the hits stand in three parts:
 1. on top, in one card: my own packs (K15), then the generic foods, at most
    three (U9);
-2. the heading "Bestimmte Marke" with "je 100 g" at its right, only when
-   at least one brand hit stands below it (S27, proposal 2026-12-22, user
-   may object);
+2. the heading "Bestimmte Marke" with "je 100 g/ml" at its right (user
+   2026-12-23, Fund F7), only when at least one brand hit stands below it
+   (S27, proposal 2026-12-22, user may object);
 3. the brand hits (K17, K20). A brand hit that already stands on top as an
    own pack (same barcode) does not stand there again (S33, K17), unless
    that own pack lacks a value (S46, K17).
@@ -892,7 +920,10 @@ user may object; GF13).
 | "Apfel" | generic Apfel; no own pack, no brand    | no; Apfel shows                      |
 | "Xyzq"  | nothing                                 | yes (K5)                             |
 Must not: a label "Meine Packung" or any other heading over the card (the
-mocks show none; "Meine Packung" was the user's answer about the order).
+mocks show none; "Meine Packung" was the user's answer about the order;
+Fund F7: the card has no heading).
+A scanned barcode fills the same parts with the hits for that code (K51).
+Phone only: no.
 
 ### K15 – An own pack is named by its brand only when its name is the typed word
 Source: S6; S20; mock 940 C-Hafer, C-Brot; proposal 2026-12-22 (criteria)
@@ -906,7 +937,7 @@ The name counts as the typed word when both are equal apart from case.
 A Vorrat food is an own pack for a search when its name or brand contains
 every typed word, apart from case. Several packs of the same food make one
 row with the stock of all of them together (K16).
-The own pack row shows its stock text at the right (K16), not "je 100 g".
+The own pack row shows its stock text at the right (K16, K50), not "je 100 g".
 Several different own packs that fit (S20): the one whose name is the typed
 word stands first; none is hidden.
 | Typed  | In the Vorrat, with something left                  | Own pack rows, in order         |
@@ -927,7 +958,7 @@ no own pack (K15).
 | ------------------------------------------------------------------------------ | ------------ | --------------- |
 | a receipt scan, pack of 500 g, untouched                                       | "500 g da"   | yes             |
 | "In den Vorrat" from this search, one pack of 500 g                            | "500 g da"   | yes             |
-| collected here, 2 packs of 500 g, saved with "In den Vorrat" (K37)             | "1000 g da"  | yes             |
+| collected here, 2 packs of 500 g, saved with "In den Vorrat" (K37)             | "1 kg da" (K60) | yes          |
 | barcode scan, put into the Vorrat                                              | "500 g da"   | yes             |
 | 150 g eaten from a new pack of 500 g, rest question answered "Ja"              | "350 g da"   | yes             |
 | picked in the search, eaten straight into the diary, no rest kept              | none         | no              |
@@ -945,6 +976,13 @@ no own pack (K15).
 | a meal cooked in the Kochmodus ("Gulasch", in the Vorrat)                      | none         | no              |
 Note on the last row: a cooked meal is not a pack; this page lists foods
 (proposal 2026-12-22 (criteria), user may object).
+Where the stock text stands, and that it gives way to "Nährwerte fehlen"
+when the food lacks a value, is K50 (S87): such a row shows no "… da". It
+still counts as an own pack for K15.
+The stock text never gets "· je 100 ml" after it (user 2026-12-23, Fund F7:
+"da steht ml extra dahinter. soll nicht"): "600 ml da".
+Phone only: "added by another member of my household" needs a second
+account.
 
 ### K17 – A hit row shows kcal, F, KH, E and its size
 Source: mock 940 C-Hafer, C-Apfel, C-Brot, C-Reis, M1, M3; U11 (direction C);
@@ -952,9 +990,11 @@ Source: mock 940 C-Hafer, C-Apfel, C-Brot, C-Reis, M1, M3; U11 (direction C);
 (proposal part) for what a generic food never shows; S14 for identical rows.
 | Kind of row  | Name shown                                                    | Right of the second line                               | Picture             |
 | ------------ | ------------------------------------------------------------- | ------------------------------------------------------ | ------------------- |
-| own pack     | as K15                                                        | stock text, e.g. "320 g da"                            | as below            |
+| own pack     | as K15                                                        | as K50: the stock text, e.g. "320 g da", "231 ml da"   | as below            |
 | generic food | as below (S23)                                                | the first generic food: "je 100 g" (or "je 100 ml", basis as K12, S28); further ones: nothing | as below |
-| brand hit    | see below                                                     | the package size, "1 kg"; for a drink "0,2 l · je 100 ml" | as below         |
+| brand hit    | see below                                                     | as K50: in Essen never the package size; in the other ways the package size ("1 kg", "0,2 l") when known | as below |
+The generic food row is the one place where "je 100 g" or "je 100 ml" still
+stands in a row: the card on top has no heading (Fund F7, user 2026-12-23).
 Picture (U13, user 2026-12-23 at the phone test: "wieso sind die bilder der
 produkte weg?"; S67 and S69, session proposals, user may object; icon
 criteria `lib/core/widgets/CRITERIA.md` G4, G12, G13): every row has a
@@ -976,8 +1016,9 @@ replaces them).
 | brand hit "Birne", Dole (typed "Birne", row shows "Dole") | no photo; the icon for "Birne" known | the pear icon |
 | brand hit "Birne", Dole (typed "Birne", row shows "Dole") | no photo; no icon known for "Birne" | the letter "D" |
 Every row shows the kcal at the top right and "F", "KH", "E" with their
-values below the name, in this order. The numbers carry the fixed macro
-colours; the letters "F", "KH", "E" do not.
+values below the name, in this order, in fixed columns (K57). The numbers
+carry the fixed macro colours; the letters "F", "KH", "E" do not. A row
+that lacks one of the four values shows "Nährwerte fehlen" instead (K19).
 Name of a generic food (S23): its addition stands in the name only when two
 generic foods in the same answer have the same name.
 | Generic foods in the answer (name, addition)                      | Rows show                                         |
@@ -986,11 +1027,13 @@ generic foods in the same answer have the same name.
 | Brot, "Mischbrot"; Toastbrot                                      | "Brot"; "Toastbrot"                               |
 | Reis, "gekocht"; Reis, "roh"                                      | "Reis, gekocht"; "Reis, roh"                      |
 | Milch, "3,5 % Fett"; Milch, "fettarm, 1,5 % Fett"                 | "Milch, 3,5 % Fett"; "Milch, fettarm, 1,5 % Fett" |
-The bar (K24) and the lists (K26, K34) show a generic food by the name the
-row showed. A brand hit or an own pack they show by its product name, with
-the brand in small below it in the lists (S29, proposal 2026-12-22, user may
-object; mock V2): the row "Vergro" for "Apfel" gives the bar "Apfel, 90 g"
-and the list "Apfel" with "Vergro" below.
+The lists (K26, K34) show a generic food by the name the row showed. A brand
+hit or an own pack they show by its product name, with the brand in small
+below it (S29, proposal 2026-12-22, user may object; mock V2): the row
+"Vergro" for "Apfel" gives the list "Apfel" with "Vergro" below.
+The bar in Essen names the food as the tapped row showed it (S89, K24): the
+row "Vergro" gives the bar "Vergro, 90 g". The Vorrat bar stays with the
+product name (S29).
 Name of a brand hit (mock 940 C-Hafer, C-Apfel: "Unten steht nur noch die
 Marke, weil dort alle Treffer gleich heißen"; for the other rows proposal
 2026-12-22 (criteria), following S6):
@@ -1013,14 +1056,21 @@ name, brand, kcal, F, KH, E and size, only one row stands there.
 | Brand hits                                                     | Rows shown |
 | -------------------------------------------------------------- | ---------- |
 | "Gut & Günstig", 241 kcal, F 2,7, KH 45, E 7,5, 500 g, twice   | 1          |
-| the same, but one has 380 g                                    | 2          |
+| the same, but one has 380 g, way in Vorrat (and Beleg, "Produkt wechseln", Kombinieren) | 2 |
+| the same, but one has 380 g, way in Essen                      | 1, the first in the order of the search |
 | the same, but one has 229 kcal                                 | 2          |
+In Essen no package size shows (K50), so two brand hits with the same title
+and the same values that differ only in package size are one row there, the
+first in the order of the search; in the other ways in they stay two rows
+(proposal 2026-12-23, user may object). The plus of that row takes what K23
+says for it.
 A brand hit with the same barcode as an own pack on top is not shown again
 below (S33, proposal 2026-12-22, user may object; mock 940 C-Hafer shows
 Crownfield on top and not among the brands). An own pack without a barcode
 hides no brand hit. An own pack that lacks kcal, fat, carbs or protein hides
-no brand hit either: both rows show, and only the brand hit has the plus
-(S46, proposal 2026-12-22, user may object; K19, S38).
+no brand hit either: both rows show; the own pack shows "Nährwerte fehlen"
+and the pencil, the brand hit its values and the plus (S46, proposal
+2026-12-22, user may object; K19, S87).
 In the same way a generic row gives way to the own pack of the same generic
 food with something left (S54, K14): "Apfel" with "3 Stück da" stands once,
 as the own pack.
@@ -1029,7 +1079,8 @@ as the own pack.
 | "Haferflocken", Crownfield, barcode 4056489123456  | "Haferflocken", Crownfield, barcode 4056489123456  | no              |
 | "Haferflocken", Crownfield, barcode 4056489123456  | "Haferflocken", Kölln, barcode 4000540000108       | yes             |
 | "Haferflocken", Crownfield, no barcode             | "Haferflocken", Crownfield, barcode 4056489123456  | yes             |
-| "Haferflocken", Crownfield, barcode 4056489123456, no fat value | "Haferflocken", Crownfield, barcode 4056489123456, all values known | yes; the own pack has no plus, the brand hit has one |
+| "Haferflocken", Crownfield, barcode 4056489123456, no fat value | "Haferflocken", Crownfield, barcode 4056489123456, all values known | yes; the own pack shows "Nährwerte fehlen" and the pencil, the brand hit has the plus |
+Phone only: no.
 
 ### K18 – Package sizes look the same everywhere
 Source: befund 2026-12-22 point 8 (raw sizes "0380 g", "1pcs", "500g");
@@ -1039,33 +1090,66 @@ mock 940 C-Apfel, C-Brot, C-Reis; proposal 2026-12-22 (criteria).
 | "500g"               | "500 g"  |
 | "500 g"              | "500 g"  |
 | "0380 g"             | "380 g"  |
-| "1000 g"             | "1000 g" |
+| "1000 g"             | "1 kg" (K60) |
+| "2000 ml"            | "2 l" (K60)  |
+| "1250 g"             | "1250 g" |
 | "1 kg"               | "1 kg"   |
 | "0.2 l"              | "0,2 l"  |
 | "1pcs"               | nothing  |
 | none                 | nothing  |
+Where a size shows at all is K50: in the rows of Essen never (Fund F11,
+proposal 2026-12-23, user may object); in Vorrat, Beleg, "Produkt wechseln"
+and Kombinieren when known. A food made only for eating has no size (S81,
+K54).
+Phone only: no.
 
-### K19 – A missing value shows "–", never 0
-Source: mock 940 M3 (row "Instick": "F –", "KH –", "E –"); #350 (2026-12-11:
-missing values visible); proposal 2026-12-22 (criteria) for "– kcal".
-| The food has   | Row shows    |
-| -------------- | ------------ |
-| fat 0 g        | "F 0"        |
-| no fat value   | "F –"        |
-| no kcal value  | "– kcal"     |
-Must not: "0" for a value the food does not have.
-A row that lacks kcal, fat, carbs or protein has no plus (S38, proposal
-2026-12-22, user may object; replaces S13, which named kcal only), so the bar
-and the sums (K24, K26) never hold a food with a missing value, and no 0 is
-saved for it. A tap on the row still opens the page for that one food
-(K29), where I can fill in the value.
-| The hit has                        | Plus on the row |
-| ---------------------------------- | --------------- |
-| kcal, fat, carbs, protein all known | yes            |
-| no fat value                       | no              |
-| fat 0 g, the rest known            | yes             |
-| no kcal value                      | no              |
-| no protein value                   | no              |
+### K19 – A row with a missing value says "Nährwerte fehlen" and has a pencil
+Changed 2026-12-23 (S87): was "a missing value shows '–'" and "no plus".
+Source: S87 (user 2026-12-23, Fund F23: "müssen produkte markieren, die nicht
+die passenden nährwrte in der suche mitliefern."; the text "Nährwerte
+fehlen" and the pencil are proposal 2026-12-23, user may object); #350
+(2026-12-11: missing values visible); S38 (never on the list, stays).
+Holds for every row of the search page in every way in except the recipe
+search view (S87): "Zuletzt", the own packs and generic foods of the card,
+the brand hits, and the hits of a scanned barcode (K51), also in Beleg,
+Kombinieren and "Produkt wechseln".
+A row whose food lacks kcal, fat, carbs or protein shows "Nährwerte fehlen"
+in its second line instead of "F", "KH", "E" and their values. At the right
+end of the second line it shows nothing (K50, first row). Where the plus
+would stand, it shows a pencil. The pencil and a tap on the row both open
+what a tap on that row opens today: the page of the food, or the form to
+fill in the missing values.
+| The hit has                         | Second line                  | In the place of the plus |
+| ----------------------------------- | ---------------------------- | ------------------------ |
+| kcal, fat, carbs, protein all known | "F 2,7  KH 45  E 7,5" (K57)  | plus              |
+| fat 0 g, the rest known             | "F 0  KH 45  E 7,5"          | plus              |
+| no fat value                        | "Nährwerte fehlen"           | pencil            |
+| no protein value                    | "Nährwerte fehlen"           | pencil            |
+| no kcal value                       | "Nährwerte fehlen"; no "– kcal" at the top right | pencil |
+| own pack "Energydrink", 330 ml da, no fat value | "Nährwerte fehlen"; no "330 ml da" (K50) | pencil |
+When the kcal are known and only fat, carbs or protein is missing, the kcal
+stay at the top right; when the kcal are missing, nothing stands there.
+"Nährwerte fehlen" stands in the second line in both cases (coordinator
+2026-12-23, proposal 2026-12-23, user may object).
+| The hit has                  | Top right   | Second line        |
+| ---------------------------- | ----------- | ------------------ |
+| 42 kcal, no fat value        | "42 kcal"   | "Nährwerte fehlen" |
+| no kcal value, fat known     | nothing     | "Nährwerte fehlen" |
+In Beleg, Kombinieren and "Produkt wechseln", which have no plus (K28), the
+pencil stands at the right end in the same way (S87: "an der Stelle des
+Plus"; proposal 2026-12-23 (criteria), user may object).
+A food with a missing value never joins the collection by the plus or the
+pencil (S38, stays), so the bar and the sums (K24, K26) never hold it from
+the search rows, and no 0 is saved for it. After I filled in the values in
+the form, the food is complete and goes on as any complete food (K55).
+Must not: "0" for a value the food does not have; "– kcal", "F –", "KH –" or
+"E –" in a search row (S87); a row with a missing value and no mark.
+The list of the collected foods (K26) still shows "–" for a value a food
+lacks, as the table "Nährwerte" does (S71); only the search rows change.
+Superseded: the "no plus" sentence of S38 and the earlier rows "F –" and
+"– kcal" of this criterion (S87).
+Phone only: whether the pencil reads as "fill in" (look checked by the user
+on a picture, Fund F23).
 
 ### K20 – Order of the brand hits
 Source: S8 ("stark abweichend" last, "fast gleich" without brand away; no
@@ -1123,6 +1207,10 @@ stays.
 Must not: a hit far off in kcal (591 kcal for "Apfel") above a fitting one;
 for "Knoblauch", "White Tiger Garnelen" above Lidl "Knoblauch" when both
 stand in the same group, or in a list without a generic food.
+The order goes by the basis (K12), not by what the row shows at its right
+end; that is K50 ("ml" or nothing in Essen). A hit with "Nährwerte fehlen"
+(K19) and kcal unknown is in group 5.
+Phone only: no.
 
 ### K21 – Without generic foods the page still works
 Source: entscheidungen.md "Grenzen" (without #967 data the page shows pack
@@ -1153,6 +1241,9 @@ Source of this part: S10.
 In Essen, a brand hit whose barcode lies in the Vorrat with something left is
 collected as the own pack (S37, proposal 2026-12-22, user may object; K23,
 K30). In the Vorrat way in its plus adds a new pack, as always (K33).
+The same holds for the hits of a scanned barcode: a scan only shows them,
+the plus collects (S77, K51).
+Phone only: no.
 
 ### K23 – How much the plus takes in the diary
 Source: U3 ("die kleinste portion vom produkt"); S1; S3 ("Beim Essen fragt
@@ -1191,11 +1282,16 @@ plus opens the page of that pack, because nobody else knows the amount.
 The amount is kept exactly, not rounded to whole grams (S64, proposal
 2026-12-22, user may object; K24, K26, K30): a serving of 37,5 g at
 400 kcal per 100 g is collected as 37,5 g, 150 kcal.
-A hit that lacks kcal, fat, carbs or protein has no plus; only the tap on
-the row works (S38, K19).
-A brand hit or a scanned product whose barcode lies in the Vorrat with
-something left counts as the own pack (S37, proposal 2026-12-22, user may
-object): the plus takes what it takes for the own pack, at most what is left.
+A hit that lacks kcal, fat, carbs or protein has the pencil instead of the
+plus (S87, K19); it collects nothing.
+What the row shows at its right end is K50; it is not the amount the plus
+takes: the drink row without a serving reads "ml" and the plus takes
+100 ml; the row "Dole", pack 460 g, shows no size in Essen and the plus
+takes its serving or 100 g (Fund F11).
+A brand hit whose barcode lies in the Vorrat with something left, also a hit
+of a scanned barcode (K51), counts as the own pack (S37, proposal
+2026-12-22, user may object): the plus takes what it takes for the own pack,
+at most what is left.
 With several packs it takes an opened one first.
 | In Essen, the plus on                                  | Vorrat holds (same barcode)               | Plus takes                     |
 | ------------------------------------------------------ | ----------------------------------------- | ------------------------------ |
@@ -1207,22 +1303,35 @@ With several packs it takes an opened one first.
 A Vorrat pack that lacks kcal, fat, carbs or protein does not count for S37
 (S42, proposal 2026-12-22, user may object): the hit is collected as a new
 product.
+Phone only: no.
 
 ### K24 – The bar counts, names the last food, and sums up
 Source: U1; U2; U4; mock 940 M2, M4, M5, V1; proposal 2026-12-22
-(criteria) for the sum and for packs in the Vorrat.
+(criteria) for the sum and for packs in the Vorrat; S89 (Fund F12, F17,
+proposal 2026-12-23, user may object; changes S62) for line 1 in Essen.
 The bar shows, from left to right: the number of collected foods in a
 circle, the food collected last with its amount, below it the kcal (in the
-Vorrat: the amount), and the button. The food is named as K17 says for bar
-and lists (S29): a brand hit by its product name ("Apfel, 90 g" for the row
-"Vergro"), a generic food by the row's name ("Reis, gekocht, 160 g").
+Vorrat: the amount), and the button.
+Line 1 in Essen (S89): the food as the row I tapped named it ("Babylove"),
+then a comma and the amount. It is always one line: a long name is cut with
+"…", the amount never ("Gemischter Sa…, 250 g"). A generic food is named by
+its row ("Reis, gekocht, 160 g"). Line 2 stays as it was ("84 kcal",
+"zusammen 178 kcal").
+In the Vorrat the bar stays as it was: the product name (S29), below it the
+amount ("1 Stück, 125 g").
 | Way in | Collected                              | Count | Line 1                 | Line 2              | Button          |
 | ------ | -------------------------------------- | ----- | ---------------------- | ------------------- | --------------- |
-| Essen  | Apfel 90 g                             | 1     | "Apfel, 90 g"          | "52 kcal"           | "Ins Tagebuch"  |
+| Essen  | Apfel 90 g (row "Apfel")               | 1     | "Apfel, 90 g"          | "52 kcal"           | "Ins Tagebuch"  |
 | Essen  | Apfel 90 g, then Reis, gekocht 160 g   | 2     | "Reis, gekocht, 160 g" | "zusammen 239 kcal" | "Ins Tagebuch"  |
-| Essen  | a drink, 100 ml, 45 kcal per 100 ml    | 1     | "<name>, 100 ml"       | "45 kcal"           | "Ins Tagebuch"  |
+| Essen  | a drink, 100 ml, 45 kcal per 100 ml    | 1     | "<row name>, 100 ml"   | "45 kcal"           | "Ins Tagebuch"  |
+| Essen  | the brand hit "Apfel", Vergro, 90 g (row "Vergro") | 1 | "Vergro, 90 g"   | "52 kcal"           | "Ins Tagebuch"  |
+| Essen  | Birne 145 g, then "Birne", Babylove 100 g (row "Babylove") | 2 | "Babylove, 100 g" | "zusammen 146 kcal" | "Ins Tagebuch" |
+| Essen  | an AI estimate "Gemischter Salat", 250 g, on a 384 dp phone | 1 | "Gemischter Sa…, 250 g" (cut as far as needed, the amount whole) | "170 kcal" | "Ins Tagebuch" |
 | Vorrat | Apfel, 1 piece                         | 1     | "Apfel"                | "1 Stück, 125 g"    | "In den Vorrat" |
 | Vorrat | Apfel, then a pack "Skyr" of 500 g     | 2     | "Skyr"                 | "1 Packung, 500 g"  | "In den Vorrat" |
+An AI estimate or an own product is named by the name it got, as it has no
+row (proposal 2026-12-23 (criteria), user may object). A food that joined
+from its own page (K29) is named as the row I tapped (S89).
 The plus only takes foods with kcal (S13, S38); a food from its own page, an
 AI estimate or an own entry may lack them (K26). The bar and the button in
 the list then show the sum of the foods that have kcal, and no kcal when
@@ -1243,14 +1352,21 @@ screen at text size 2.0 at least one hit row stays visible.
 | 2.0       | open     | one line: count, arrow to the list, button |
 The bar always names the food taken last, also when it was already in the
 collection; its place in the list stays (S62, proposal 2026-12-22, user may
-object). This holds for the plus, the scan and a row tap; an AI estimate or
-an own product always joins as a new food (S76, K13): two estimates
-"Gemischter Salat" give count 2.
+object; named by the row as S89 says). This holds for the plus and a row
+tap; a scan collects nothing by itself (S77, K51); an AI estimate or an own
+product always joins as a new food (S76, K13): two estimates "Gemischter
+Salat" give count 2.
 | Collected, in this order | Then I take again          | Line 1               | Order in the list    |
 | ------------------------ | -------------------------- | -------------------- | -------------------- |
 | Apfel 90 g, Reis, gekocht 160 g | Apfel, 150 g on its page (K29) | "Apfel, 150 g"  | Apfel, Reis, gekocht |
 Exact amounts (S64, K23): a serving of 37,5 g at 400 kcal per 100 g shows
 "150 kcal" in the bar, the same kcal the diary gets.
+How a whole kilogram or litre reads in the bar: K60. With a later day
+chosen, the button reads "Einplanen" instead of "Ins Tagebuch" (K53).
+Superseded: the bar naming a brand hit by its product name ("Apfel, 90 g"
+for the row "Vergro", S29 for the bar) and a long name wrapping in the bar
+(K38); S89 replaces both.
+Phone only: no.
 
 ### K25 – A tap on the count or the name opens the list
 Source: U4; mock 940 M5, M6, V1, V2.
@@ -1259,13 +1375,18 @@ When: I tap the left part of the bar (count, name, amount).
 Then: the list opens (K26 for the diary, K34 for the Vorrat).
 
 ### K26 – The list in the diary: amounts, macros, sum
-Source: U4; mock 940 M6; #523 (meal changeable at the top right); S21; U15
-and S71 for the table "Nährwerte"; proposal 2026-12-22 (criteria) for the
-tap on day and meal.
+Source: U4; mock 940 M6; #523 (meal changeable at the top); S80 for the top
+row (user 2026-12-23); S21; U15 and S71 for the table "Nährwerte"; proposal
+2026-12-22 (criteria) for the tap on day and meal.
 The list shows:
-- at the top a back arrow (label "Zurück zur Suche") and at the right the
-  day and meal the foods will go to, e.g. "Heute · Frühstück"; a tap on it
-  lets me change day and meal;
+- at the top the same row as the eat page (S80, user 2026-12-23, Fund F16:
+  "lass uns da auch einen plan knopf hin bauen und die anzeige für den
+  tagauswahl nach links schieben", "wie beim neuen Essen-Seite mock"): the
+  back arrow (label "Zurück zur Suche"), directly beside it on the left the
+  day and meal the foods will go to, e.g. "Heute · Snack", and at the right
+  "Planen" with its arrow for several days (K53). A tap on the day and meal
+  lets me change them. Superseded: day and meal at the right (#523 for the
+  list);
 - one row per collected food, in the order I collected them: picture, name
   (as K17, S29: product name, the brand in small below it, e.g. "Apfel" with
   "Vergro"; a generic food by the row's name), "F", "KH", "E" for this amount, the amount in g (or ml) with its kcal
@@ -1299,6 +1420,13 @@ collection as it is.
 An amount typed with a decimal stays exact (S64, proposal 2026-12-22, user
 may object): typing "12,5" gives 12,5 g, not 13 g, in the list and in the
 diary (K30).
+When I tap an amount to change it, the old number is selected (K56). Amount
+and kcal of a row end on one right edge (K59). A whole kilogram or litre
+reads as K60 says.
+There is no "Planen" at the bottom; the button "Ins Tagebuch" stays fixed
+there (S80; Fund F16: the eat page mock puts "Planen" at the top, so no
+second button at the bottom).
+Phone only: no.
 
 ### K27 – Removing in the list
 Source: mock 940 M6, V2 ("x", labels "Apfel entfernen"); proposal 2026-12-22
@@ -1319,11 +1447,14 @@ Source: U11; U5; S5; S13; S15; mock 940 "Einstiege".
 | Beleg       | no, the cook looks for exactly one food  |
 | Rezept      | no, the cook looks for exactly one food  |
 | Kombinieren | no, for now (S15)                        |
-In every way in, a hit that lacks kcal, fat, carbs or protein has no plus
-(S38, K19).
+In every way in except the recipe search view, a hit that lacks kcal, fat,
+carbs or protein shows the pencil instead of a plus, also where the way in
+has no plus (S87, K19).
+Phone only: no.
 
 ### K29 – A tap on a row opens the page for that one food
-Source: S9; U12; S11; S12.
+Source: S9; U12; S12; S77 (replaces S11), S78, S79, S82 for the parts
+marked with them.
 Given: the way in Essen or Vorrat.
 When: I tap a row outside its plus.
 Then: the page for that one food opens.
@@ -1350,14 +1481,17 @@ proposal 2026-12-22, user may object):
 | ------------------------------------------------ | -------------------------------------------- |
 | the size line                                    | "Stück: 125 g"                               |
 | the counter                                      | named "Stück"                                |
-| the counter at 3                                 | the button "In Vorrat (3 Stück)"             |
+| the counter at 3, nothing collected              | the button "In Vorrat (3 Stück)"             |
+| the counter at 3, something collected            | the button "Hinzufügen" (S78, K52)           |
 | the right column of the values                   | for one piece: 73 kcal                       |
 | tap "In Vorrat (3 Stück)"                        | the Vorrat holds Apfel once, 3 Stück         |
 Foods with packages keep their page as it is.
 Must not: 3 counted pieces saved as 3 packages.
-While something is collected (S12): the page for that one food opens; the
+While something is collected (S12): the page for that one food opens; its
+main button reads "Hinzufügen" and it has no "Planen" (S78, S79, K52); the
 amount I choose there joins the collection, and then the search shows again
-with the bar. If that food is already collected, its amount changes to the
+with the bar. While nothing is collected the page is as today: "Ins
+Tagebuch" enters at once (S78). If that food is already collected, its amount changes to the
 one I chose (not for an AI estimate or an own product, which always join as
 new, S76, K13). Leaving that page without choosing changes nothing in the
 collection.
@@ -1392,12 +1526,13 @@ does not count (S42).
 | Collected before | Row tapped, amount chosen                               | Collected after              | After "Ins Tagebuch"                      |
 | ---------------- | ------------------------------------------------------- | ---------------------------- | ----------------------------------------- |
 | Apfel 90 g       | brand hit "Skyr", its barcode in the Vorrat with 500 g left; 150 g | Apfel 90 g, own pack Skyr 150 g (count 2) | Vorrat: "350 g da"; one Skyr in the Vorrat, no second Skyr |
-Scan while something is collected (S11): the scanned product joins the
-collection with the amount the plus would take (K23 in Essen, K33 and K36
-in the Vorrat), and the search stays. In Essen, a scanned product whose
-barcode lies in the Vorrat with something left joins as the own pack (S37,
-K23); in the Vorrat way in it joins as a new pack, as the plus does (K33).
-Phone only: the scan itself needs the camera; a test can start after it.
+A tap on a hit that lacks a value opens the form to fill it in, as today
+(K19). After "Erstellen" there, the page of the food opens; when I close
+that page, the form is not lost: K55 (S82).
+Scan: a scan never collects by itself, with or without a collection; it
+shows the hits for the barcode, and a tap on one of them works as here
+(S77, K51). Superseded: S11 (the scanned product joined by itself).
+Phone only: no.
 
 ### K30 – "Ins Tagebuch" saves everything collected at once
 Source: U2 ("Ins Tagebuch trägt direkt ein"); S19; S21; S25; mock 940 M2, M5, M6; proposal
@@ -1407,6 +1542,18 @@ When: I tap "Ins Tagebuch" in the bar or in the list.
 Then: both foods stand in the diary on the chosen day and meal, with these
 amounts, and the search closes back to where I came from. A brand hit's
 entry carries its product name, as today ("Apfel", not "Vergro"; S29).
+From the list (S83, Fund F18, proposal 2026-12-23, user may object): I stay
+on the list while it saves, and its button shows that it is saving; then
+the search closes back to where I came from, without showing the search
+page in between. The search with its keyboard does not show again, and the
+bar does not count down. The same holds for "In den Vorrat" in the Vorrat
+list (K37). How the button shows the saving is not fixed.
+| I tap                          | While saving                                | After saving                     |
+| ------------------------------ | ------------------------------------------- | -------------------------------- |
+| "Ins Tagebuch 348 kcal" in the list, 3 foods, came from the diary | the list stays, the button shows it is saving | the diary, with all three |
+| "In den Vorrat" in the list, 2 foods, came from the Vorrat | the list stays, the button shows it is saving | the Vorrat, with both |
+Must not: the search page or its keyboard showing for a moment after the
+tap in the list; the bar counting 3, 2, 1.
 With one collected food, the plus and "Ins Tagebuch" are all it takes.
 While an amount in the list is empty or 0, "Ins Tagebuch" cannot be tapped.
 Before "Ins Tagebuch", nothing collected is in the diary.
@@ -1419,16 +1566,16 @@ from the Vorrat today (S19).
 | Apfel (generic, not in the Vorrat), 90 g    | diary: Apfel 90 g; Vorrat unchanged        |
 | own pack "Skyr", 100 g left, raised to 150 g in the list (K26) | nothing saved: "Ins Tagebuch" cannot be tapped (S21) |
 | brand hit "Skyr", its barcode in the Vorrat, 500 g left, 150 g (S37) | diary: Skyr 150 g; Vorrat: "350 g da"; no question |
-| scanned "Skyr", its barcode in the Vorrat as an opened pack 100 g left and a closed 500 g, 100 g (S37) | diary: Skyr 100 g; the opened pack is used up, the closed one stays: "500 g da" |
+| "Skyr" scanned (K51), then the plus on its own pack row; the Vorrat holds an opened pack 100 g left and a closed 500 g; 100 g (S37) | diary: Skyr 100 g; the opened pack is used up, the closed one stays: "500 g da" |
 | brand hit "Skyr", its barcode not in the Vorrat, 150 g | diary: Skyr 150 g; Vorrat unchanged |
 | a product, serving 37,5 g, 400 kcal per 100 g, 37,5 g (S64) | diary: 37,5 g, 150 kcal; the bar showed "150 kcal" |
 | a food with 12,5 typed in the list (S64)   | diary: 12,5 g, not 13 g                    |
 | a food with 2 Stück chosen on its page (S64) | the diary entry keeps "2 Stück"          |
 The diary gets the exact amount, not rounded to whole grams; bar and diary
 show the same kcal (S64, proposal 2026-12-22, user may object).
-A brand hit or scanned product counts as the own pack when its barcode lies
-in the Vorrat with something left (S37, proposal 2026-12-22, user may
-object). In the Vorrat way in the plus still adds a new pack (K33). A Vorrat
+A brand hit, also one found by a scan, counts as the own pack when its
+barcode lies in the Vorrat with something left (S37, proposal 2026-12-22,
+user may object). In the Vorrat way in the plus still adds a new pack (K33). A Vorrat
 pack that lacks kcal, fat, carbs or protein does not count (S42): the hit is
 saved as a new product and the Vorrat stays unchanged.
 After "Ins Tagebuch" with a collection, no question follows: neither "Rest
@@ -1445,6 +1592,10 @@ there either.
 Note: this narrows inventory K1–K2 (the "bald leer" question after eating
 from the Vorrat) and the rest question for collected foods only; for a
 single food they hold unchanged.
+"Planen" in the list instead of "Ins Tagebuch", and "Einplanen" in place of
+"Ins Tagebuch" when a later day is chosen: K53.
+Phone only: whether the step from the list to the diary feels calm (Fund
+F18).
 
 ### K31 – Leaving with something collected asks first
 Source: S4; the confirm dialog `lib/core/widgets/CRITERIA.md` C6–C11 (like
@@ -1453,7 +1604,12 @@ for title, sentences and buttons.
 Given: at least one food is collected.
 When: I tap the back arrow of the search, or the phone's back.
 Then: the confirm dialog opens with the title "Gesammeltes verwerfen?", the
-deed button "Verwerfen" and the safe button "Weiter bearbeiten".
+deed button "Verwerfen" and the safe button "Weiter sammeln", in Essen and
+in the Vorrat (Fund F19: "Weiter bearbeiten" wrapped to two lines on
+384 dp; proposal 2026-12-23, user may object). Changed 2026-12-23: was
+"Weiter bearbeiten". This is an exception to the leave guard row of
+`lib/core/widgets/CRITERIA.md` C10, for this one dialog; the leave guards of
+K7 and K8 keep "Weiter bearbeiten".
 | Way in | Collected | Sentence                                                |
 | ------ | --------- | ------------------------------------------------------- |
 | Essen  | 3 foods   | "Wir tragen die 3 Lebensmittel nicht ein."              |
@@ -1463,21 +1619,29 @@ deed button "Verwerfen" and the safe button "Weiter bearbeiten".
 | What I do on the question                   | Expected                                                     |
 | ------------------------------------------- | ------------------------------------------------------------ |
 | tap "Verwerfen"                             | the search closes; nothing is saved                          |
-| tap "Weiter bearbeiten", the scrim, or back | the search stays open with everything still collected       |
+| tap "Weiter sammeln", the scrim, or back    | the search stays open with everything still collected       |
 Must not: the collection disappears without the question; an X on the
-question; a button "OK", "Ja" or "Abbrechen".
+question; a button "OK", "Ja" or "Abbrechen"; "Weiter sammeln" on two lines
+at text size 1.0 on 384 dp.
 While "Ins Tagebuch" or "In den Vorrat" is saving, the back arrow and the
 phone's back do nothing (S63, proposal 2026-12-22, user may object). Saving
 waits only for the app's own storage, never for the server (as K32 without a
-network).
+network). The same holds while "Planen" plans (K53).
+Phone only: no.
 
 ### K32 – Saving fails: nothing is lost, nothing is doubled
 Source: Errors rule; proposal 2026-12-22 (criteria).
 Given: I collected three foods and tap "Ins Tagebuch" (or "In den Vorrat").
 When: saving fails.
-Then: a message shows, the search stays open, and the foods that were not
-saved stay collected with their amounts. Foods that were saved leave the
-collection. Tapping the button again saves only the rest.
+Then: a message shows, the page I tapped on stays open (the search when I
+tapped the bar, the list when I tapped in the list, S83), and the foods
+that were not saved stay collected with their amounts. Foods that were saved
+leave the collection. Tapping the button again saves only the rest. The
+message is the one of today.
+| Tapped in | 3 foods; saved before the failure | Page after                                    |
+| --------- | --------------------------------- | --------------------------------------------- |
+| the bar   | only the first                    | the search with the bar, count 2, the message |
+| the list  | only the first                    | the list with the two rows left, the message  |
 Must not: the same food twice in the diary or the Vorrat after a retry; a
 failure that looks like a success; raw error text.
 Without a network (S36, proposal 2026-12-22, user may object): "Ins
@@ -1493,6 +1657,7 @@ Note: no network alone is not a failure in the sense above; the entries stand
 in the app at once and reach the server when the network is back.
 Must not: only the first collected food entered; the search left open with
 no word.
+Phone only: no.
 
 ### K33 – In the Vorrat the plus takes the whole pack or one piece
 Source: U5; U6; U7; S2; S22; U8; S3; mock 940 V1, V2, V3; #967 plan (proposal
@@ -1510,6 +1675,7 @@ product without size.
 | Mehl (generic, no piece)                       | asks first (K36)                   |
 | Reis, roh (generic, no piece)                  | asks first (K36)                   |
 | a product without a package size              | asks first (K36)                   |
+| "Zuletzt" "Birne", Babylove, made only for eating (pack 190 g on the server, 100 g eaten; S81, K54) | asks first (K36): "Wie viel Birne?"; never "1 Packung, 100 g" |
 | an own pack "Apfel" (a generic food in the Vorrat, 3 Stück left) | 1 Stück, 125 g, like the generic row (S53) |
 | an own pack "Mehl" (a generic food in the Vorrat, no piece)      | asks first (K36), like the generic row (S53) |
 An own pack that is a generic food takes what the generic row takes, not a
@@ -1525,6 +1691,9 @@ The piece weight is the medium size of the food when it has one (Apfel
 (S22). Whether a generic food is counted in pieces, and its piece
 sizes, come from the #967 data. A new full pack for an own pack (row 2) is
 proposal 2026-12-22 (criteria), following U6.
+The hits of a scanned barcode (K51) take the same as these rows; a scan in
+the Vorrat never adds by itself (S77).
+Phone only: no.
 
 ### K34 – The list in the Vorrat: count and unit
 Source: U6; U7; S2; mock 940 V2, V4, V5; proposal 2026-12-22 (criteria)
@@ -1542,11 +1711,13 @@ proposal 2026-12-23, user may object; K26).
 | Apfel, 6 pieces              | "6 Stück", "je 125 g"        |
 | Skyr, 1 pack of 500 g        | "1 Packung", "500 g"         |
 | Magerquark, 2 packs of 250 g | "2 Packungen", "je 250 g"    |
-| Reis, roh, 1000 g            | "1000 g"                     |
+| Reis, roh, 1000 g            | "1 kg" (K60; was "1000 g")   |
+| Mehl, 1250 g                 | "1250 g" (K60)               |
 A tap on the amount opens a sheet to change it; "Übernehmen" takes the new
-amount. For a pack the sheet changes the number of packs, without a switch;
+amount. The old number in its field is selected (K56). For a pack the sheet changes the number of packs, without a switch;
 it is an input sheet (I1): the field with the number and "Übernehmen"
 beside it, the sheet on top of the keyboard.
+Phone only: no.
 
 ### K35 – Loose food: pieces and grams can be switched
 Source: U7 ("beides wechselbar"); S2; S18; mock 940 V4, V5; proposal
@@ -1573,33 +1744,46 @@ Then: a sheet shows "Apfel", the amount, a switch "Stück" | "Gramm", and
 Pieces round to the nearest whole number, at least 1.
 While the amount is empty or 0, "Übernehmen" cannot be tapped.
 "Übernehmen" in "Gramm" makes the row show the grams ("750 g").
+When the sheet opens, the old number is selected (K56).
+Phone only: no.
 
 ### K36 – The plus asks for the amount of a food without pack or piece
 Source: U8 ("Ja, nachfragen"); S3; mock 940 V3; proposal 2026-12-22
 (criteria) for drinks; the input sheet `lib/core/widgets/CRITERIA.md` I1
 for where field and main button stand. Where the mock V3 differs from I1
-(it shows "Dazunehmen" full width below the choices), I1 wins: session
-decision 2026-12-22, user may object.
+(it shows the main button full width below the choices), I1 wins: session
+decision 2026-12-22, user may object. S78 for the word "Hinzufügen" (Fund
+F5: one word for one thing; proposal 2026-12-23, user may object); S84 for
+a tap on a choice (Fund F21, proposal 2026-12-23, user may object).
+Changed 2026-12-23: the main button was "Dazunehmen", and a tap on a choice
+only filled the field.
 The sheet is an input sheet (I1): the field and the main button
-"Dazunehmen" beside it, the sheet on top of the keyboard; the choices
+"Hinzufügen" beside it, the sheet on top of the keyboard; the choices
 "500 g" and "1 kg" stay in the sheet.
 Given: I am in the way in Vorrat and typed "Mehl".
 When: I tap the plus on the generic food Mehl.
 Then: a sheet asks "Wie viel Mehl?" with a number field in g, the choices
-"500 g" and "1 kg", and the button "Dazunehmen". "Dazunehmen" cannot be
+"500 g" and "1 kg", and the button "Hinzufügen". "Hinzufügen" cannot be
 tapped while the field is empty or 0.
-| I do                    | Collected     |
-| ----------------------- | ------------- |
-| tap "1 kg", "Dazunehmen" | Mehl, 1000 g |
-| type 750, "Dazunehmen"  | Mehl, 750 g   |
-| close the sheet         | nothing       |
+A tap on a choice collects the food at once with that amount and closes the
+sheet; the field is for other amounts.
+| I do                       | Collected     |
+| -------------------------- | ------------- |
+| tap "1 kg"                 | Mehl, 1000 g, at once; the sheet closes |
+| tap "500 g"                | Mehl, 500 g, at once; the sheet closes  |
+| type 750, "Hinzufügen"     | Mehl, 750 g   |
+| close the sheet            | nothing       |
 For a food per 100 ml the field is in ml and the choices are "500 ml" and
-"1 l".
+"1 l"; a tap on "1 l" collects 1000 ml at once.
+Must not: "Dazunehmen" on this sheet.
 The question names the food as its row shows it (S40, proposal 2026-12-22,
 user may object): "Wie viel Reis, gekocht?", "Wie viel Brot?". For a brand
 hit the question still names the product name, not the brand: the row
 "Aurora" for the product "Weizenmehl" asks "Wie viel Weizenmehl?" (S29).
 In the way in Essen the plus never asks (K23).
+The sheet also asks for a food made only for eating, which has no package
+size (S81, K54): "Wie viel Birne?" for "Zuletzt" "Birne", Babylove.
+Phone only: no.
 
 ### K37 – "In den Vorrat" puts everything collected into the Vorrat
 Source: U5; U6; U7; mock 940 V1, V2.
@@ -1619,15 +1803,19 @@ K31 and K32 hold here the same way.
 Source: befund 2026-12-22 point 9; mock 940 C-Gross; Look rules; the user's
 "show names in full" decisions in the diary and inventory look criteria
 (2026-12-17 to 2026-12-19); proposal 2026-12-22 (criteria) for the bar.
-At text size 1.0 and 2.0, on phones 360 and 411 dp wide, in light and dark:
+At text size 1.0 and 2.0, on phones 360, 384 and 411 dp wide (384 dp: the
+user's phone, Fund F6), in light and dark:
 - the start, a typed search, the bar, both lists and the sheets show no
   overflow;
 - names, kcal, the macro values, the stock text and sizes show in full; a
   long name wraps to more lines, and the values may move below it (mock
   C-Gross);
-- in the bar the count, the amount and the button stay whole; a long name
-  wraps instead of ending in "…"; with the keyboard open at text size 2.0
+- in the bar the count, the amount and the button stay whole; the name in
+  line 1 is cut with "…" so line 1 stays one line (S89, K24; changed
+  2026-12-23: the name wrapped); with the keyboard open at text size 2.0
   the bar is one line (K24, S72);
+- the top row of the diary list (K26, K53) cuts nothing, as inventory K59
+  says for the eat page;
 - the plus stays beside its row and is never pushed off the screen;
 - the search field and the scan button stay visible and usable.
 Phone only: whether a large-text row still reads well.
@@ -1642,9 +1830,11 @@ Phone only: contrast and how it looks.
 ### K40 (Look) – Tap targets and screen reader labels
 Source: Look rules (48 by 48, labels on icon buttons); mock 940 labels in
 M2, M5, M6, V1, V2, V3, C-Brot.
-Every plus, check mark, "x", amount, the left part of the bar, the bar's
-button, the back arrows and the scan button have a tap area of at least 48
-by 48.
+Every plus, check mark, pencil (K19), "x", amount, the left part of the bar,
+the bar's button, the back arrows and the scan button have a tap area of at
+least 48 by 48. The pencil's screen reader label names the row; its words
+are not fixed by a source (proposal 2026-12-23 (criteria): "<row>
+ergänzen", e.g. "Energydrink ergänzen", user may object).
 | Element                           | Screen reader label          |
 | --------------------------------- | ---------------------------- |
 | plus on "Apfel"                   | "Apfel dazunehmen"           |
@@ -1670,14 +1860,10 @@ At large text (2.0) the kcal may stand below the name, as in mock C-Gross
 (K38).
 
 ### K42 (Look) – A drink says size or stock, a dot, "je 100 ml"
-Source: Session 2026-12-22, pictures of the built page, user may object.
-In "Zuletzt" and as own pack, a drink's second line reads at the right like a
-brand hit's (K17):
-| The drink                  | Reads                   |
-| -------------------------- | ----------------------- |
-| not in stock, size "1.5 l" | "1,5 l · je 100 ml"     |
-| 600 ml in the Vorrat       | "600 ml da · je 100 ml" |
-The stock part keeps the accent colour (K16); the dot and "je 100 ml" do not.
+Retired 2026-12-23: the user wants no "· je 100 ml" after the amount (Fund
+F7: "da steht ml extra dahinter. soll nicht. schreib oben je 100g/ml und
+schreib einfach ml hin"). What a drink's row shows at its right end is now
+K50 ("600 ml da", "1,5 l" in the Vorrat way in, "ml").
 
 ### K43 (Look) – Typed search text stays on one line
 Source: Session 2026-12-22, pictures of the built page, user may object.
@@ -1747,7 +1933,7 @@ and K41.
 ### K48 (Look) – An empty "Zuletzt" is one quiet line
 Source: Session 2026-12-22, S48, user may object.
 Given: the field is empty and "Zuletzt" has no food. The heading "Zuletzt"
-and "je 100 g" do not show (K12 shows them above foods).
+and "je 100 g/ml" do not show (K12 shows them above foods).
 | State                  | In place of the list                                     |
 | ---------------------- | -------------------------------------------------------- |
 | nothing collected      | only "Hier erscheinen später deine letzten Lebensmittel." |
@@ -1755,10 +1941,425 @@ and "je 100 g" do not show (K12 shows them above foods).
 The line is quiet (muted text). In English: "Your latest foods will show up
 here."
 
-### K49 (Look) – The hint "Was hast du gegessen?" stands on one line
-Source: Session 2026-12-22, pictures of the built page, user may object.
-At text size 1.0 on a phone 411 dp wide, the hint stands on one line. The
-word "Scannen", the microphone, the tap targets of 48 by 48 and the text size
-stay. On 360 dp the hint may wrap.
+### K49 (Look) – The hints "Was hast du gegessen?" and "Was kommt in den Vorrat?" stand on one line
+Source: Session 2026-12-22, pictures of the built page, user may object;
+Fund F6 (the user's phone is 384 dp wide, both hints wrapped there; proposal
+2026-12-23, user may object). Changed 2026-12-23: was 411 dp and only the
+Essen hint.
+At text size 1.0 on a phone 384 dp wide, the hint of the empty field stands
+on one line, in the way in Essen ("Was hast du gegessen?") and in the
+Vorrat ("Was kommt in den Vorrat?"). The word "Scannen", the microphone,
+the tap targets of 48 by 48 and the text size stay. If a hint does not fit,
+it gets a shorter sentence, never a smaller font; the shorter sentence is
+not fixed here and needs the user's yes. On 360 dp the hint may wrap.
+Must not: a smaller text size for the hint.
+Phone only: no (a test at 384 dp checks it).
+
+### K50 – What stands at the right end of a row's second line
+Source: S81, S87 and Fund F7, F11 (`auftrag-runde-3.md`, section B); user
+2026-12-23 for the "ml" and the heading (Fund F7: "guck mal bei milch. da
+steht ml extra dahinter. soll nicht. schreib oben je 100g/ml und schreib
+einfach ml hin"); proposal 2026-12-23, user may object, for no package size
+in Essen (Fund F11: under "67 kcal" the "460 g" of "Dole" reads like "67 kcal
+for 460 g", and the plus never takes the pack).
+Holds for the rows of "Zuletzt", of "Bestimmte Marke" and for the own packs
+in the card on top, in every way in except the recipe search view. The
+generic food rows of the card keep "je 100 g" or "je 100 ml" (K17). K12,
+K16, K17, K18, K20 and K23 point here.
+One rule, read from the top; the first row that fits wins:
+| Case                                      | Essen                              | Vorrat, Beleg, "Produkt wechseln", Kombinieren |
+| ----------------------------------------- | ---------------------------------- | ---------------------------------------------- |
+| the food lacks kcal, fat, carbs or protein (S87, K19) | nothing                | nothing                                        |
+| something of it is in the Vorrat (K16)    | the stock, "231 ml da", "51 g da"  | the same                                       |
+| its package size is known (K18)           | does not apply, go on to the next row (Fund F11) | the size, "1 l", "500 g"         |
+| it counts per 100 ml (K12)                | "ml"                               | "ml"                                           |
+| else                                      | nothing                            | nothing                                        |
+| Row                                                         | Essen         | Vorrat way in |
+| ----------------------------------------------------------- | ------------- | ------------- |
+| "Zuletzt" "Milch", Weihenstephan, 231 ml left in the Vorrat | "231 ml da"   | "231 ml da"   |
+| own pack "Mehl", 51 g left                                  | "51 g da"     | "51 g da"     |
+| own pack "Apfel", 3 Stück left                              | "3 Stück da"  | "3 Stück da"  |
+| brand hit "Birne", Dole, pack 460 g, not in the Vorrat      | nothing       | "460 g"       |
+| brand hit "Orangensaft", 1 l, not in the Vorrat             | "ml"          | "1 l"         |
+| brand hit "Olivenöl", no size, values per 100 ml            | "ml"          | "ml"          |
+| brand hit "Olivenöl", no size, values per 100 g             | nothing       | nothing       |
+| "Zuletzt" "Birne", Babylove, made only for eating, 100 g eaten (S81, K54) | nothing | nothing |
+| "Zuletzt" a drink made only for eating, 330 ml eaten, per 100 ml (K54) | "ml"   | "ml"          |
+| own pack "Energydrink", 330 ml left, no fat value           | nothing       | nothing       |
+| brand hit "Energydrink", 330 ml, no values at all (K19)     | nothing       | nothing       |
+The heading over "Zuletzt" and "Bestimmte Marke" always reads "je 100 g/ml"
+(user 2026-12-23, Fund F7). The card on top has no heading (K14).
+Must not: "· je 100 ml" after an amount ("231 ml da · je 100 ml", "1 l · je
+100 ml"); "je 100 ml" in a row of "Zuletzt" or "Bestimmte Marke"; a package
+size in a row of the way in Essen.
+Superseded: K42 (retired), the "je 100 ml" sentence of K12, the size column
+of K17 for drinks.
+Phone only: no.
+
+### K51 – A scan shows the hits for its barcode; it never collects by itself
+Source: S77 (user 2026-12-23, Fund F25: "ne, es soll bei beiden das produkt
+zum auswählen kommen. und wenn es mehrere zu einem barcode gibt, dann auch
+mehrere (also wenn die nährwerte sich unterscheiden). vor allem beim vorrat
+ist es doch wichtig dass man das richtige produkt hunzufügt"); replaces S11;
+Barcode lookup rule (unchanged); S33, S37 for the own pack.
+Holds in the ways in Essen and Vorrat, with and without something
+collected. The recipe search keeps what a scan does there today (not raised
+by the user); Beleg, Kombinieren and "Produkt wechseln" are not changed by
+S77.
+Given: I tap "Scannen" and the camera reads the code 4012345678901.
+Then: the code stands in the search field, and the page shows the hits for
+that code, as for a typed search (K14): an own pack on top, the other
+products below. Nothing is collected and nothing is saved. I pick with the
+plus (K22, K23, K33) or by a tap on the row (K29).
+| The code is known as                                                     | Page shows                                                         |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------ |
+| one product, "Cola Zero", 0 kcal, all values known                       | one row "Cola Zero" with its plus; nothing collected               |
+| two products: from the yamt catalog 42 kcal, from the search server 45 kcal | two rows, one for each                                          |
+| two products with the same kcal, fat, carbs and protein, names "Energy" and "Energy Drink" | one row                                    |
+| "Skyr", which lies in the Vorrat with 300 g left (Essen)                 | the own pack "Skyr" "300 g da" on top; the same product not again below (S33); its plus takes from the Vorrat (S37) |
+| "Skyr", which lies in the Vorrat with 300 g left (way in Vorrat)         | the own pack on top; its plus adds a new full pack, 1 Packung, 500 g (K33) |
+| one product without values ("Energydrink", name and barcode only)        | its row with "Nährwerte fehlen" and the pencil (K19); a tap opens the form with name and barcode, as today |
+| nothing: every source answered and none knows the code                   | "Keine passenden Produkte gefunden." with "Mit KI schätzen" and "Selbst eintragen" below it, as for a typed word (K13, S26); the form does not open by itself; "Selbst eintragen" opens the form with 4012345678901 as the barcode, not as the name (proposal 2026-12-23, user may object) |
+| nothing, a source could not be reached                                   | as today (Barcode lookup rule): the offline message, not "unknown" |
+Two products count as the same when kcal, fat, carbs and protein are the
+same (S77: "wenn die nährwerte sich unterscheiden"); the row that shows is
+the first in the order of the search (proposal 2026-12-23 (criteria), user
+may object).
+Two products with the same values but different package sizes (380 g and
+500 g) stand as two rows in the Vorrat, where the plus takes the whole pack,
+and as one row in Essen, where no size shows (K50) (proposal 2026-12-23,
+user may object), as for typed hits (K17, S14).
+| Way in | Code known as "Haferflocken" 380 g and 500 g, same values | Rows |
+| ------ | --------------------------------------------------------- | ---- |
+| Essen  | both                                                      | 1    |
+| Vorrat | both                                                      | 2: "380 g" and "500 g" |
+The hits come from every source that knows the code: the yamt catalog, the
+search server, and codes that others assigned to a product (Fund F25).
+| Collected before the scan | After the scan               | After the plus on "Cola Zero"     |
+| ------------------------- | ---------------------------- | --------------------------------- |
+| Apfel 90 g (count 1)      | count 1; the hits of the code | count 2: Apfel, Cola Zero         |
+| nothing                   | no bar; the hits of the code | count 1: Cola Zero                |
+Must not: a scanned product joining the collection or the diary or the Vorrat
+by itself, also with exactly one hit with full values (S11 did that).
+Phone only: the scan itself needs the camera; a test can start once the code
+is read.
+
+### K52 – While collecting, the page of a food says "Hinzufügen" and has no "Planen"
+Source: S78 (user 2026-12-23, Fund F5: "wenn man ein produkt wählt und es ist
+das einzige, dann geht es dirtekt ins tagebuch. wenn man ein produkt mit +
+genommen hat und dann ein produkt wählt, dann soll beim produkt detilas stat
+"ins tagebuch" "hinzufügen" stehen."); S79 (proposal 2026-12-23, user may
+object: planning happens in the list, for everything at once, K53); S61 for
+day and meal.
+While at least one food is collected, in Essen and in the Vorrat, every page
+that confirms a single food has the main button "Hinzufügen", which puts the
+food on the list (it joins the collection, K29). The page has no "Planen" and
+no arrow. Day and meal stay choosable on the page and apply to everything
+collected (S61).
+| Collected | Page                                                        | Main button              | "Planen" |
+| --------- | ----------------------------------------------------------- | ------------------------ | -------- |
+| nothing   | page of "Apfel" after a row tap, Essen                      | "Ins Tagebuch", enters at once, as today | as today (inventory K38) |
+| Apfel 90 g | page of "Reis, gekocht" after a row tap, Essen             | "Hinzufügen"             | none     |
+| Apfel 90 g | the page after "Mit KI schätzen"                           | "Hinzufügen"             | none     |
+| Apfel 90 g | the page after "Selbst eintragen" and "Erstellen"          | "Hinzufügen"             | none     |
+| Apfel 1 Stück, Vorrat | page of generic "Apfel" at 3 Stück, Vorrat      | "Hinzufügen" (not "In Vorrat (3 Stück)") | none |
+| Apfel 90 g | page of "Reis, gekocht", Fr., 25. Dez. chosen at the top    | "Hinzufügen", never "Einplanen"; everything collected moves to that day (S61) | none |
+The amount sheet of the Vorrat (K36) uses the same word.
+Must not: "Ins Tagebuch", "In Vorrat …", "Planen" or "Einplanen" on such a
+page while something is collected (Fund F5: after "Selbst eintragen" it said
+"Ins Tagebuch").
+Phone only: no.
+
+### K53 – "Planen" in the list plans everything collected
+Source: S80 (user 2026-12-23, Fund F16: "lass uns da auch einen plan knopf
+hin bauen und die anzeige für den tagauswahl nach links schieben", and "wie
+beim neuen Essen-Seite mock die gerade gebaut wird"); inventory K29 to K47
+for "Planen", the arrow and a later day ("genauso machen", S80); inventory
+K59 for large text; K32 for a failure.
+Given: in the way in Essen I collected foods; the list (K26) shows at the top
+the back arrow, "Heute · Snack" beside it and "Planen" with its arrow at the
+right. Today is Wed., 23 Dec. 2026.
+When: I tap "Planen".
+Then: every collected food becomes a plan for the day and meal at the top,
+with its amount, instead of a diary entry; nothing is taken out of the
+Vorrat. Then the search closes, as after "Ins Tagebuch" (K30, S83).
+| Collected (all for "Heute · Snack")                                   | After "Planen"                                                   |
+| --------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| generic "Apfel" 90 g                                                  | plan 2026-12-23, Snack: Apfel 90 g; diary: no entry               |
+| own pack "Skyr" 150 g, 500 g left                                     | plan: Skyr 150 g; Vorrat still "500 g da" (inventory K37)          |
+| brand hit "Skyr" whose barcode lies in the Vorrat, 150 g (S37)        | plan: Skyr 150 g; Vorrat unchanged                                |
+| AI estimate "Gemischter Salat" 250 g                                  | plan: Gemischter Salat 250 g                                      |
+| own product "Test" 75 g (from "Selbst eintragen")                     | plan: Test 75 g                                                   |
+| all five above together                                               | five plans on 2026-12-23, Snack; Vorrat unchanged; diary unchanged |
+| own pack "Skyr" raised to 150 g, 100 g left (S21: "Ins Tagebuch" cannot be tapped) | "Planen" can be tapped; plan Skyr 150 g; a plan takes no stock (inventory K37; proposal 2026-12-23, user may object) |
+| Apfel with an empty amount                                            | "Planen" cannot be tapped, as "Ins Tagebuch" (K30; proposal 2026-12-23 (criteria), user may object) |
+The day at the top decides what "Planen" does, as on the eat page:
+| Top of the list              | "Planen" part                 | Result                                                |
+| ---------------------------- | ----------------------------- | ----------------------------------------------------- |
+| "Heute · Snack"              | "Planen" and the arrow        | plans for 2026-12-23, Snack (inventory K30)           |
+| "Gestern · Abendessen"       | "Planen" and the arrow        | "Planen" plans for today, Abendessen (inventory K30); "Ins Tagebuch" still enters for yesterday |
+| "Fr., 25. Dez. · Mittagessen" (a later day) | no "Planen" part, no arrow (inventory K39) | the button at the bottom of the list and the button of the bar both read "Einplanen" and plan everything for 2026-12-25, Mittagessen, as on the eat page (inventory K39; proposal 2026-12-23, user may object) |
+Several days: the arrow opens "Für welche Tage?" with the grid of today and
+the next 13 days (inventory K31, K32, K42, K43); the button counts the days
+(inventory K34). Every collected food gets one plan on every picked day,
+with its amount and the meal at the top (inventory K35).
+| Collected                       | Picked days                     | Plans                                              |
+| ------------------------------- | ------------------------------- | -------------------------------------------------- |
+| Apfel 90 g, Skyr 150 g (own pack, 500 g left) | Thu 24, Sat 26, Mon 28 Dec., "3 Tage planen" | 6 plans: Apfel 90 g and Skyr 150 g on each of the three days, in Snack; Vorrat still "500 g da" |
+| the same                        | none                            | the button reads "Tage wählen" and cannot be tapped (inventory K34) |
+| the same; I close the sheet     | –                               | nothing planned; the list stays open with both    |
+After the single "Planen" (one day), the message and what opens are as on
+the eat page (inventory K30, K45); with one collected food: "Apfel für heute
+geplant".
+After planning several days through the sheet, the sheet and the list close,
+one message with one "Rückgängig" shows, which removes all plans of this
+action, and the diary does not jump to a planned day (inventory K40).
+With several collected foods the message counts them, and the sheet "Für
+welche Tage?" reads "Planen · 3 Lebensmittel"; with one food both name it
+(proposal 2026-12-23, user may object; the day part follows inventory K40
+and K45):
+| Collected                    | Planned for            | Message                               | Sheet             |
+| ---------------------------- | ---------------------- | ------------------------------------- | ----------------- |
+| Apfel                        | today ("Planen")       | "Apfel für heute geplant"             | –                 |
+| Apfel, Skyr, Gemischter Salat | today ("Planen")      | "3 Lebensmittel für heute geplant"    | –                 |
+| Apfel, Skyr, Gemischter Salat | 3 days (sheet)        | "3 Lebensmittel für 3 Tage geplant"   | "Planen · 3 Lebensmittel" |
+| Apfel                        | 3 days (sheet)         | "Apfel für 3 Tage geplant"            | "Planen · Apfel"  |
+No question follows: neither "Rest in den Vorrat?" nor the shopping list
+question (S25; a plan takes no stock).
+Planning fails (K32, proposal 2026-12-23 (criteria), user may object): a
+message shows, the list stays open with the foods that were not planned,
+and "Planen" again plans only those; no food has two plans for the same day
+after a retry. Without a network the plans stand in the app at once and the
+search closes (as K32, S36).
+| 3 foods, "Planen"            | Result                                              |
+| ---------------------------- | --------------------------------------------------- |
+| planning fails after the first | the list with the other two and the message; "Planen" again: the two are planned, the first not twice |
+| no network                   | three plans in the app; the search closes           |
+Planning several days fails (proposal 2026-12-23, user may object): the list
+stays open with every food that is not planned on all picked days; a retry
+plans only what is missing, nothing twice.
+| Apfel and Skyr, 3 days picked | Planned before the failure | List after       | Retry plans                         |
+| ----------------------------- | -------------------------- | ---------------- | ----------------------------------- |
+| Thu 24, Sat 26, Mon 28 Dec.   | Apfel on all three, Skyr on Thu 24 | Skyr, the message | Skyr on Sat 26 and Mon 28; Apfel not again, Skyr not again on Thu 24 |
+While "Planen" plans, back does nothing (K31, S63).
+The Vorrat list (K34) gets none of this: no day and meal, no "Planen". The
+bar has no "Planen" pill; only its button reads "Einplanen" for a later day
+(above). The eat page of a single food stays as it is today
+(inventory K29 to K47).
+Text size 2.0 and 384 dp: the top row cuts nothing (inventory K59, K38); the
+"Planen" pill is as high as the day and meal pill (inventory K46).
+Must not: an entry in the diary from "Planen"; anything taken out of the
+Vorrat by a plan; a second plan button at the bottom of the list.
+Phone only: whether the top row reads like the new eat page (look checked on
+a picture, Fund F16).
+
+### K54 – A food made only for eating has no package size
+Source: S81 (Fund F20, a fault: "Zuletzt" showed "100 g" for Babylove, whose
+pack has 190 g; it was the eaten amount); K36 for the question; K16 for the
+list of flows; proposal 2026-12-23, user may object.
+A food that was made only to be eaten (it never lay in the Vorrat as a pack)
+has no package size: its weight is the amount eaten, not a pack. "Zuletzt"
+shows no size for it (K50), and in the Vorrat the plus asks for the amount
+(K36). Whether it counts per 100 g or per 100 ml stays known (K12).
+| How the food came to "Zuletzt"                                                       | Essen row, right end | Vorrat row, right end | Vorrat plus                 |
+| ------------------------------------------------------------------------------------ | -------------------- | --------------------- | --------------------------- |
+| brand hit "Birne", Babylove (pack 190 g on the server), row tap, 100 g eaten on its page | nothing          | nothing               | asks "Wie viel Birne?"      |
+| the same, collected with the plus at 100 g and "Ins Tagebuch"                        | nothing              | nothing               | asks "Wie viel Birne?"      |
+| a scanned product (K51), pack 330 ml, 250 ml eaten                                   | "ml"                 | "ml"                  | asks, field in ml           |
+| "Mit KI schätzen", "Gemischter Salat", 250 g eaten                                   | nothing              | nothing               | asks "Wie viel Gemischter Salat?" |
+| combined in "Kombinieren" and eaten                                                  | nothing              | nothing               | asks                        |
+| generic "Apfel", 90 g eaten                                                          | nothing              | nothing               | 1 Stück, 125 g (K33; a generic food has its pieces) |
+| "Skyr", a pack of 500 g from the Vorrat, eaten up                                    | nothing (K50: no size in Essen) | "500 g" (it was a pack) | 1 Packung, 500 g (K33) |
+| a new pack "Skyr" of 500 g eaten 150 g, rest question answered "Ja" (K16)             | "350 g da" (K50)     | "350 g da"            | 1 Packung, 500 g (K33)      |
+| the same, rest question answered "Nein" (nothing went into the Vorrat, as for Babylove) | nothing           | nothing               | asks "Wie viel Skyr?"       |
+| a new pack picked for a recipe line in the Kochmodus, 100 g left (K16)               | "100 g da"           | "100 g da"            | 1 Packung of its size (K33) |
+| "Egal, irgendeins" in a recipe line, used up by the cooking (K16)                    | nothing              | nothing               | as the generic food (K33)   |
+| "Selbst eintragen" with a package size of 330 ml typed in the form, 250 ml eaten (proposal 2026-12-23, user may object) | "ml"  | "ml"                  | asks, field in ml           |
+Must not: the eaten amount shown as a package size ("100 g" for Babylove in
+the Vorrat way in); "1 Packung, 100 g" from the plus.
+Phone only: no.
+
+### K55 – A completed hit is not lost when its page is closed
+Source: S82 (Fund F24, part 1, a fault: after "Erstellen" the photos and
+values were gone without a question when the eat page was closed; user
+2026-12-23: "ich habe gerade das produkt mit ki bildern erstellt nährwrte
+etc alles da. dann hieiß es erstellen. aber erneute suche liefert das
+erstelle produkt nicht."); proposal 2026-12-23, user may object; "as after
+'Selbst eintragen' today" (S82).
+Given: in Essen I tap the hit "Energydrink" (barcode 4012345678901, no
+values, K19); the form opens with name and barcode. I add the values and a
+photo of the front and tap "Erstellen"; the page of the food opens.
+When: I close that page without entering (X or back).
+Then: the form opens again with the name, the barcode, all values and the
+photo, as it does today after "Selbst eintragen".
+| Collected | I do on the page of "Energydrink"                    | Then                                              |
+| --------- | ---------------------------------------------------- | ------------------------------------------------- |
+| nothing   | close it                                             | the form again, with all values and the photo     |
+| nothing   | close it, then "Erstellen" again, then "Ins Tagebuch" | the diary holds Energydrink                      |
+| Apfel 90 g | close it                                            | the form again, with all values and the photo; Apfel still collected |
+| Apfel 90 g | close it, then close the form                       | the search with the bar, count 1; the keyboard open again if it was (S86, K13) |
+| Apfel 90 g | "Hinzufügen" (K52)                                  | count 2: Apfel, Energydrink                       |
+Must not: values or photos lost when the page is closed.
+This criterion does not need K61.
+Phone only: no.
+
+### K56 – Changing an amount starts with the old number selected
+Source: S85 (Fund F15: the cursor stood behind the old number, which had to
+be deleted first; also in the Vorrat); proposal 2026-12-23, user may object.
+When I tap an amount to change it, its field opens with the old number
+selected, so the first digit I type replaces it. Holds for the amount in the
+diary list (K26) and for the sheets of the Vorrat list (K34, K35).
+| Field before | I type | Field after |
+| ------------ | ------ | ----------- |
+| 145 g (diary list, Birne) | "200"  | 200 g      |
+| 6 Stück (Vorrat sheet, Apfel) | "3" | 3 Stück   |
+| 2 Packungen (Vorrat sheet, Magerquark) | "1" | 1 Packung |
+Must not: the new digits put behind the old number ("145200").
+Phone only: no.
+
+### K57 (Look) – F, KH and E stand in fixed columns
+Source: S88 (user 2026-12-23, Fund F8: "kannst du die makros bitte
+unteraindner schreiben und noch linksbündig? also alle E sollen
+untereinander stehen"; the order fat, carbs, protein: user 2026-12-11 in
+#350 and 2026-12-23).
+In "Zuletzt", the card on top, "Bestimmte Marke" and the diary list (K26),
+"F", "KH" and "E" stand in fixed columns, each left-aligned and in this
+order, so in every row F stands under F, KH under KH and E under E. The card
+and the rows below it line up as far as the card's inset allows. The column
+width is set by the widest value that can stand there ("KH 88,8").
+| Row          | Values                | Columns                                            |
+| ------------ | --------------------- | -------------------------------------------------- |
+| "Birne"      | F 0,3  KH 12  E 0,4   | "KH" starts where "KH" starts in the row below     |
+| "Haferflocken" | F 7  KH 58,7  E 13,5 | the same columns                                  |
+| own pack "Apfel", "3 Stück da" | F 0,4 KH 14 E 0,3 | the columns as above, and "3 Stück da" still fits beside them on 384 dp at text size 1.0 |
+At large text, where the values wrap, they wrap as before (K38).
+Phone only: whether the columns read well.
+
+### K58 (Look) – With the keyboard open, three whole hits show while collecting
+Source: S90 (Fund F13: with the keyboard open only two to three rows showed;
+proposal 2026-12-23, user may object).
+With the keyboard open, the buttons "Mit KI schätzen", "Selbst eintragen" and
+the bar take less height: the buttons are 48 dp high, and the gaps around
+the buttons and the bar are 8 dp.
+Given: a phone 384 dp wide at text size 1.0; the keyboard leaves the screen
+visible down to 473 dp from the top (the user's phone); something is
+collected; I typed "Birne".
+Then: at least three whole hit rows stand between the search field and the
+two buttons. The rows of the card on top (own packs, generic foods) count
+as hit rows, as do the brand rows (proposal 2026-12-23, user may object).
+Phone only: the real keyboard's height on the user's phone.
+
+### K59 (Look) – Amount and kcal end on one right edge in the list
+Source: Fund F14 ("116 kcal" stood a few pixels past the underlined amount);
+proposal 2026-12-23, user may object.
+In the diary list (K26), the amount ("200 g") and the kcal below it ("116
+kcal") end on the same right edge in every row.
+Phone only: no.
+
+### K60 (Look) – Whole kilograms and litres read "kg" and "l"
+Source: Fund F22 ("1000 g" in list and bar, "1 kg" on the button); proposal
+2026-12-23, user may object.
+In the lists (K26, K34), the bar (K24), the choices of the amount sheet
+(K36), the stock text (K16, K50) and the package size in the rows (K18,
+K50) an amount reads the same: whole kilograms and litres read "kg" and
+"l"; everything else stays in g or ml (proposal 2026-12-23, user may
+object). A size the server already writes as "1 kg" stays "1 kg".
+| Amount  | Reads    | As stock text |
+| ------- | -------- | ------------- |
+| 999 g   | "999 g"  | "999 g da"    |
+| 1000 g  | "1 kg"   | "1 kg da"     |
+| 1250 g  | "1250 g" | "1250 g da"   |
+| 1500 g  | "1500 g" | "1500 g da"   |
+| 2000 g  | "2 kg"   | "2 kg da"     |
+| 1000 ml | "1 l"    | "1 l da"      |
+| 2000 ml | "2 l"    | "2 l da"      |
+| Package size from the source | Vorrat row shows |
+| ---------------------------- | ---------------- |
+| "1000 g"                     | "1 kg"           |
+| "2000 ml"                    | "2 l"            |
+| "1 kg"                       | "1 kg"           |
+| "1250 g"                     | "1250 g"         |
+Phone only: no.
 
 Not covered: the favourites of #754 do not belong to #940 (S16).
+
+## #940, round 3: "Erstellen" saves to the shared catalog (S91)
+
+This section stands alone: it can be left out or land in its own commit.
+No other criterion of this file depends on it.
+
+### K61 – "Erstellen" saves a product with a barcode in the shared catalog at once
+Source: S91 (Fund F24, part 2; the rule of 2026-11-02 from #1092: "Überall,
+wo man ein Produkt selbst anlegt und einen Barcode angibt, kommt es in den
+Katalog, und der Barcode wird zugeordnet."; user 2026-12-23: "okay also
+erstellen alleine reicht nicht, man muss ins tagebuch hinbzufügen damit es
+übernmimmen wird anscheinend"); proposal 2026-12-23, user may object.
+"Erstellen" in the product editor saves a product with a barcode at once in
+the shared catalog and assigns the barcode to it, also when nothing is
+entered afterwards. A new search and a scan then find it with its values.
+Without a barcode the product stays private and is saved only when it is
+entered, as today.
+Every way a product with a barcode is made in the search:
+| How the product is made                                                            | After "Erstellen", nothing entered                       | Then entered                         |
+| ---------------------------------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------ |
+| "Selbst eintragen", "Testdrink", barcode 4012345678901 scanned in the form          | in the catalog; typing "Testdrink" and scanning the code find it with its values | still one catalog entry |
+| a hit without values ("Energydrink", barcode 4012345678901) completed in the form   | in the catalog with the values, the code assigned to it  | still one catalog entry              |
+| the form after an unknown barcode, filled in                                        | in the catalog, the code assigned                        | still one catalog entry              |
+| "Selbst eintragen" in the way in Vorrat, with a barcode                             | in the catalog                                           | "In den Vorrat": still one catalog entry |
+| while collecting, with a barcode; then the collection discarded ("Verwerfen", K31)  | stays in the catalog                                     | –                                    |
+| "Erstellen", page closed, the form again (K55), "Erstellen" again                   | one catalog entry                                        | still one                            |
+| "Selbst eintragen", "Testbrot", no barcode                                          | not saved; a new search does not find it                 | saved privately when entered, as today |
+| a receipt line (#1092)                                                              | as today, unchanged                                      | as today                             |
+Must not: two catalog entries for one product made and then entered; a
+product without a barcode in the shared catalog.
+Phone only: that another household finds it (needs a second account).
+
+## #940, round 3: an amount typed with the food (S92)
+
+This section stands alone: it can be left out or land in its own commit.
+No other criterion of this file depends on it. Where it changes K23, K33 or
+K36, the change holds only with this section.
+
+### K62 – An amount typed before or after the name is taken by the plus and the page
+Source: S92 (the user's idea in #350 and Fund F26, 2026-12-23: "was ist wenn
+man in der suche eingibt: 200g apfel. oder apfel 200g. oder milch 400ml. soll
+dann das + nicht autoamtisch die menge anpassen?"); the rules are proposal
+2026-12-23, user may object; No word lists (units only).
+When the typed text has an amount with g, kg, ml or l before or after the
+name, only the name is searched. The plus and the page of a food start with
+that amount, and the row shows it. A number without a unit and a percentage
+stay in the search word. When the unit does not fit the food, the plus takes
+its usual amount (K23, K33). Where the plus takes the typed amount, that
+amount stands at the right end of the second line in place of what K50 says
+("200 g" instead of nothing); the kcal at the top right stay per 100 g or
+100 ml. Where the plus takes something else (a whole pack in the Vorrat, at
+most what is left of an own pack, the usual amount for a unit that does not
+fit), the row keeps what K50 says (proposal 2026-12-23, user may object).
+This holds only in the ways in Essen and Vorrat. In Beleg, Kombinieren,
+Rezept and "Produkt wechseln" the whole text is searched, as today, so a
+receipt line such as "HAFERFL ZART 500G" is still searched whole (proposal
+2026-12-23, user may object).
+| Way in | Typed           | Searched for   | Plus takes                                  | Right end of the second line |
+| ------ | --------------- | -------------- | ------------------------------------------- | ---------------------------- |
+| Essen  | "200g apfel"    | "apfel"        | Apfel, 200 g                                | "200 g"                      |
+| Essen  | "apfel 200 g"   | "apfel"        | Apfel, 200 g                                | "200 g"                      |
+| Essen  | "milch 400ml"   | "milch"        | Milch, 3,5 % Fett, 400 ml                   | "400 ml"                     |
+| Essen  | "milch 1,5 l"   | "milch"        | 1500 ml                                     | "1500 ml" (K60)              |
+| Essen  | "apfel 200 ml"  | "apfel"        | 90 g (the unit does not fit; K23)           | as K50: nothing              |
+| Essen  | "2 eier"        | "2 eier"       | as without an amount (K23)                  | as K50                       |
+| Essen  | "milch 3,5 %"   | "milch 3,5 %"  | as without an amount                        | as K50                       |
+| Essen  | "skyr 200 g", own pack Skyr with 100 g left | "skyr" | 100 g, at most what is left (S19) | "100 g da" (K50)       |
+| Vorrat | "mehl 1kg"      | "mehl"         | Mehl, 1000 g, without the sheet (K36 not asked) | "1 kg" (K60)             |
+| Vorrat | "apfel 500 g"   | "apfel"        | Apfel, 500 g, without a question            | "500 g"                      |
+| Vorrat | "skyr 200 g", brand hit pack 500 g | "skyr" | 1 Packung, 500 g (a pack stays a whole pack, U6) | "500 g", its package size (K50) |
+| Essen  | "200g apfel", tap on the row "Apfel" | "apfel" | the page starts with 200 g          | "200 g"                      |
+The field keeps the text as I typed it. The unit is read apart from case
+("200G") and with or without a space (proposal 2026-12-23 (criteria), user
+may object).
+| Way in | Typed          | Row "Apfel" (generic, 58 kcal) shows                |
+| ------ | -------------- | --------------------------------------------------- |
+| Essen  | "200g apfel"   | "58 kcal" at the top right, "200 g" at the right end of the second line |
+| Beleg  | "200g apfel"   | the whole text "200g apfel" is searched, as today   |
+Must not: a word list of foods; the amount sent to the search server as part
+of the name.
+Phone only: no.

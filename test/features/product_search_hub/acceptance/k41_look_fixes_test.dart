@@ -58,22 +58,13 @@ void main() {
     });
   }
 
-  searchTest('K42: in "Zuletzt" a drink says its size, a dot and "je 100 ml"', (
-    tester,
-  ) async {
-    await openSearch(
-      tester,
-      ways['Essen']!,
-      theme: AppTheme.light(),
-      vorrat: [_drink('Cola', left: 0, weight: '1.5 l')],
-    );
-    expect(rowText(tester, rowOf('Cola')), contains('1,5 l · je 100 ml'));
-  });
-
+  // K42 is retired (2026-12-23, Fund F7): "· je 100 ml" no longer stands after
+  // an amount; k50_right_end_test.dart holds the new rule (K50). What stays
+  // from K42 is K16: the stock text is in the accent colour.
   for (final typed in [false, true]) {
     final place = typed ? 'as own pack' : 'in "Zuletzt"';
-    searchTest('K42: $place a drink in stock says stock, a dot and '
-        '"je 100 ml", only the stock in the accent colour', (tester) async {
+    searchTest('K16: $place the stock text "600 ml da" has the accent '
+        'colour and stands alone', (tester) async {
       await openSearch(
         tester,
         ways['Essen']!,
@@ -82,12 +73,14 @@ void main() {
       );
       if (typed) await typeSearch(tester, 'Milch');
       expect(
-        rowText(tester, rowOf('Milch')),
-        contains('600 ml da · je 100 ml'),
+        find.descendant(of: rowOf('Milch'), matching: find.text('600 ml da')),
+        findsOneWidget,
       );
-      final muted = _colorOf(tester, _textIn('Milch', 'je 100 ml'));
-      expect(_colorOf(tester, _textIn('Milch', '·')), muted);
-      expect(_colorOf(tester, _textIn('Milch', '600 ml da')), isNot(muted));
+      expect(
+        _colorOf(tester, _textIn('Milch', '600 ml da')),
+        isNot(_colorOf(tester, _textIn('Milch', 'Milch'))),
+        reason: 'the stock text is not in the colour of the name',
+      );
     });
   }
 

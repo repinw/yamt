@@ -8,7 +8,7 @@ import 'package:yamt/core/device/voice_search_service.dart';
 import 'package:yamt/core/widgets/text_voice_search_bar/text_voice_search_bar.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/product_search_hub/application/'
-    'product_search_rows.dart';
+    'product_search_row.dart';
 import 'package:yamt/features/product_search_hub/presentation/controllers/'
     'product_search_collection_controller.dart';
 import 'package:yamt/features/product_search_hub/presentation/controllers/'
@@ -265,11 +265,10 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
   Widget _row(ProductSearchRow row, ProductSearchCollection collection) =>
       ProductSearchRowTile(
         row: row,
+        isDiary: args.isDiary,
         isCollected: collection.keyOf(row) != null,
         onTap: () => onRowSelected(row),
-        // No plus where the cook looks for one food, or a value lacks (K28).
-        onPlus: args.offersPlus && row.hasPlusValues
-            ? () => onRowPlus(row)
-            : null,
+        // No plus where the cook looks for one food (K28).
+        onPlus: args.offersPlus ? () => onRowPlus(row) : null,
       );
 }

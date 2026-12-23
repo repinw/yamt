@@ -18,7 +18,7 @@ final _stories = <String, (List<InventoryItem>, String)>{
   ),
   'collected here, 2 packs of 500 g, saved': (
     [vorratFood('Skyr', left: 1000, quantity: 2, manual: true)],
-    '1000 g da',
+    '1 kg da',
   ),
   '150 g eaten from a new pack of 500 g, rest kept': (
     [vorratFood('Skyr', left: 350, initial: 500, lastConsumedAt: _eaten)],

@@ -74,8 +74,6 @@ void main() {
     await settle(tester);
     await tester.tap(find.text('1 kg'));
     await settle(tester);
-    await tester.tap(find.text('Dazunehmen'));
-    await settle(tester);
     expect(barOf(3), findsWidgets);
 
     await tester.tap(find.text('In den Vorrat'));

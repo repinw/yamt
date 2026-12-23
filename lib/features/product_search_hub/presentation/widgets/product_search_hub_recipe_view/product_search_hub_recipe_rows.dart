@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_food_label_constants.dart';
 import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/domain/item_icon.dart';
 import 'package:yamt/core/provider/item_icons.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/utils/initial_of.dart';
@@ -82,6 +83,7 @@ class RecipeFoodRow extends StatelessWidget {
     required this.onTap,
     this.subtitle,
     this.imageUrl,
+    this.drawnIcon,
     this.icon,
     this.showsChevron = false,
     super.key,
@@ -96,6 +98,9 @@ class RecipeFoodRow extends StatelessWidget {
   /// The food's picture; without it, or when it fails to load, the known drawn
   /// icon of [title], else its first letter.
   final String? imageUrl;
+
+  /// The drawn icon that the food brings, such as that of a plain food.
+  final ItemIcon? drawnIcon;
 
   /// An icon instead of a picture, for a row that is an action.
   final IconData? icon;
@@ -125,7 +130,12 @@ class RecipeFoodRow extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
             child: Row(
               children: [
-                _FoodPicture(title: title, imageUrl: imageUrl, icon: icon),
+                _FoodPicture(
+                  title: title,
+                  imageUrl: imageUrl,
+                  drawnIcon: drawnIcon,
+                  icon: icon,
+                ),
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Column(
@@ -223,10 +233,11 @@ class RecipeListNote extends StatelessWidget {
 }
 
 class _FoodPicture extends ConsumerWidget {
-  const new({required this.title, this.imageUrl, this.icon});
+  const new({required this.title, this.imageUrl, this.drawnIcon, this.icon});
 
   final String title;
   final String? imageUrl;
+  final ItemIcon? drawnIcon;
   final IconData? icon;
 
   @override
@@ -236,7 +247,9 @@ class _FoodPicture extends ConsumerWidget {
     final icon = this.icon;
     final drawn = icon == null
         ? ref.watch(
-            itemIconsProvider.select((known) => known.shownIcon(title, null)),
+            itemIconsProvider.select(
+              (known) => known.shownIcon(title, drawnIcon),
+            ),
           )
         : null;
     if (imageUrl == null && drawn != null) {

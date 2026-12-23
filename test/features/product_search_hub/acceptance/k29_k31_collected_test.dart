@@ -39,7 +39,7 @@ void main() {
     expect(routes.pushed.length, greaterThan(before));
     await phoneBack(tester);
     expect(barOf(1), findsWidgets, reason: 'leaving changes nothing');
-    expect(find.text('Apfel, 90 g'), findsOneWidget);
+    expect(find.text('Vergro, 90 g'), findsOneWidget);
   });
 
   final sentences = <(String, int), String>{
@@ -59,7 +59,8 @@ void main() {
       expect(find.text(_discard), findsOneWidget);
       expect(find.text(entry.value), findsOneWidget);
       expect(find.text('Verwerfen'), findsOneWidget);
-      expect(find.text('Weiter bearbeiten'), findsOneWidget);
+      expect(find.text('Weiter sammeln'), findsOneWidget);
+      expect(find.text('Weiter bearbeiten'), findsNothing);
       expect(find.text('OK'), findsNothing);
       expect(find.text('Abbrechen'), findsNothing);
     });
@@ -76,13 +77,13 @@ void main() {
     expect(find.byKey(openPageButtonKey), findsOneWidget);
   });
 
-  searchTest('K31: "Weiter bearbeiten" keeps everything collected', (
+  searchTest('K31: "Weiter sammeln" keeps everything collected', (
     tester,
   ) async {
     await _collectThree(tester, 'Essen', 3);
     await tester.tap(find.bySemanticsLabel('Zurück').first);
     await settle(tester);
-    await tester.tap(find.text('Weiter bearbeiten'));
+    await tester.tap(find.text('Weiter sammeln'));
     await settle(tester);
     expect(find.text(_discard), findsNothing);
     expect(find.byKey(searchFieldKey), findsOneWidget);

@@ -9,7 +9,7 @@ import 'package:yamt/features/inventory/application/inventory_same_food_service.
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_plan_pack.dart';
 import 'package:yamt/features/product_search_hub/application/'
-    'product_search_rows.dart';
+    'product_search_row.dart';
 import 'package:yamt/features/product_search_hub/domain/collected_amount.dart';
 import 'package:yamt/features/product_search_hub/domain/collected_food.dart';
 import 'package:yamt/features/product_search_hub/domain/'

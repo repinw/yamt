@@ -4,7 +4,7 @@ import '../support/fake_search_vorrat.dart';
 import 'search_hub_scenario.dart';
 
 void main() {
-  searchTest('K14: own packs first, then "Bestimmte Marke" with "je 100 g" '
+  searchTest('K14: own packs first, then "Bestimmte Marke" with "je 100 g/ml" '
       'at its right, then the brand hits', (tester) async {
     await openSearch(
       tester,
@@ -35,7 +35,7 @@ void main() {
       lessThan(centerY(tester, rowOf('Dinkelbrot Harry'))),
       reason: 'brand hits keep the order of the search',
     );
-    final per100 = find.text('je 100 g');
+    final per100 = find.text('je 100 g/ml');
     expect(per100, findsOneWidget);
     expect(centerY(tester, per100), closeTo(centerY(tester, heading), 2));
     expect(

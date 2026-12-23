@@ -29,7 +29,7 @@ void main() {
   setUpAll(loadAppFonts);
 
   for (final theme in _themes.entries) {
-    for (final width in [360.0, 411.0]) {
+    for (final width in [360.0, 384.0, 411.0]) {
       searchTest('K38/K39: the bar, the diary list and its amount sheet at '
           'text size 2.0, ${width.round()} dp, ${theme.key}', (tester) async {
         await openCollecting(
@@ -50,7 +50,9 @@ void main() {
         await typeSearch(tester, 'Hafer');
         await collect(tester, '$_long Kölln');
 
-        expectTextWhole(tester, find.textContaining(_long));
+        // Changed by round 3 (S89, K38): the name in the bar is cut with
+        // "…"; the amount and the button stay whole.
+        expectTextWhole(tester, find.textContaining('90 g'));
         expectTextWhole(tester, find.text('Ins Tagebuch'));
         expect(find.textContaining('kcal'), findsWidgets);
         final button = tester.getRect(find.text('Ins Tagebuch'));

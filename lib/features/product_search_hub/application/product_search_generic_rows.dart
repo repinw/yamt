@@ -4,6 +4,8 @@ import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/product_search_hub/application/'
     'product_search_hit_order.dart';
 import 'package:yamt/features/product_search_hub/application/'
+    'product_search_row.dart';
+import 'package:yamt/features/product_search_hub/application/'
     'product_search_rows.dart';
 import 'package:yamt/features/product_search_hub/domain/'
     'product_search_rules.dart';
@@ -67,7 +69,7 @@ ProductSearchShownRows productSearchShownRows({
   required List<ProductSearchRow> brandRows,
   required List<GenericFood> genericFoods,
 }) {
-  final ownRows = productSearchOwnRows(vorrat, query);
+  final ownRows = productSearchOwnRows(vorrat, query, brandRows: brandRows);
   final stockedFoods = {for (final row in ownRows) ?row.genericFood?.id};
   return (
     cards: [

@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/features/product_search_hub/application/'
-    'product_search_rows.dart';
+    'product_search_row.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'product_search_section_heading.dart';
 import 'package:yamt/l10n/app_localizations.dart';

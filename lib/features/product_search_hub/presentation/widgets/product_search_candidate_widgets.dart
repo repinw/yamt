@@ -1,12 +1,14 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/provider/item_icons.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/presentation/widgets/'
     'inventory_receipt_product_selection_widgets.dart';
 
 /// Reusable candidate row for manual search and barcode pickers.
-class InventoryProductCandidateTile extends StatelessWidget {
+class InventoryProductCandidateTile extends ConsumerWidget {
   /// The candidate tile.
   const new({
     required this.name,
@@ -49,9 +51,13 @@ class InventoryProductCandidateTile extends StatelessWidget {
   final Widget? trailing;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final colors = Theme.of(context).colorScheme;
     final borderRadius = BorderRadius.circular(AppRadius.xl);
+    // Only reads what is known: the name never goes to the server.
+    final drawnIcon = ref.watch(
+      itemIconsProvider.select((known) => known.shownIcon(name, null)),
+    );
 
     final tile = Padding(
       padding: const EdgeInsets.all(AppSpacing.md),
@@ -60,6 +66,8 @@ class InventoryProductCandidateTile extends StatelessWidget {
         children: [
           InventoryReceiptSelectionThumbnail(
             imageUrl: imageUrl,
+            name: name,
+            drawnIcon: drawnIcon,
             dimension: 56,
             backgroundColor: colors.secondaryContainer.withValues(alpha: 0.28),
             foregroundColor: colors.onSecondaryContainer,

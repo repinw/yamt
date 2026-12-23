@@ -368,6 +368,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get productSearchPer100ml => 'je 100 ml';
 
   @override
+  String get productSearchPer100gMl => 'je 100 g/ml';
+
+  @override
   String productSearchSizePer100ml(String size) {
     return '$size · je 100 ml';
   }
@@ -502,6 +505,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get productSearchAddAction => 'Dazunehmen';
 
   @override
+  String get productSearchCollectAddAction => 'Hinzufügen';
+
+  @override
   String get productSearchApplyAction => 'Übernehmen';
 
   @override
@@ -528,6 +534,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get productSearchDiscardTitle => 'Gesammeltes verwerfen?';
+
+  @override
+  String get productSearchDiscardKeepAction => 'Weiter sammeln';
 
   @override
   String productSearchDiscardDiary(int count) {
@@ -558,6 +567,47 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get productSearchSaveStockFailed =>
       'Wir konnten die Lebensmittel nicht in den Vorrat legen. Was noch fehlt, bleibt gesammelt.';
+
+  @override
+  String get productSearchNutritionMissing => 'Nährwerte fehlen';
+
+  @override
+  String productSearchLabelFillIn(String food) {
+    return '$food ergänzen';
+  }
+
+  @override
+  String productSearchPlanDaysTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Lebensmittel',
+      one: '1 Lebensmittel',
+    );
+    return 'Planen · $_temp0';
+  }
+
+  @override
+  String productSearchPlanDaySaved(int count, String day) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Lebensmittel für $day geplant',
+      one: '1 Lebensmittel für $day geplant',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String productSearchPlanDaysSaved(int count, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Lebensmittel für $days Tage geplant',
+      one: '1 Lebensmittel für $days Tage geplant',
+    );
+    return '$_temp0';
+  }
 
   @override
   String productSearchLabelAdd(String food) {

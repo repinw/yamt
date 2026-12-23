@@ -12,7 +12,7 @@ import 'package:yamt/features/inventory/domain/'
     as inventory_models;
 import 'package:yamt/features/inventory/presentation/models/recipe_food_pick.dart';
 import 'package:yamt/features/product_search_hub/application/'
-    'product_search_rows.dart';
+    'product_search_row.dart';
 import 'package:yamt/features/product_search_hub/presentation/controllers/'
     'product_search_collection_controller.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'
@@ -128,8 +128,13 @@ class _ProductSearchHubPageState extends ConsumerState<ProductSearchHubPage> {
         onBackPressed: _leave,
         onProductSelected: _openProduct,
         onRowSelected: _openRow,
-        onRowPlus: (row) => _plus(row, toggleProductSearchRow),
-        onScanned: (row) => _plus(row, collectProductSearchRow),
+        onRowPlus: (row) => _runWhenIdle(
+          () => toggleProductSearchRow(
+            context: context,
+            args: widget.args,
+            row: row,
+          ),
+        ),
         onOpenList: () => _closeWhenSaved(
           openProductSearchCollectionList(context: context, args: widget.args),
         ),
@@ -179,17 +184,6 @@ class _ProductSearchHubPageState extends ConsumerState<ProductSearchHubPage> {
     );
     if (saved && mounted) _closeHub(true);
   });
-
-  void _plus(
-    ProductSearchRow row,
-    Future<void> Function({
-      required BuildContext context,
-      required ProductSearchHubRouteArgs args,
-      required ProductSearchRow row,
-    })
-    action,
-  ) =>
-      _runWhenIdle(() => action(context: context, args: widget.args, row: row));
 
   void _closeWhenSaved(Future<bool> save) => unawaited(
     save.then((saved) {

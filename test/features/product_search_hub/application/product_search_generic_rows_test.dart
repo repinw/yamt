@@ -115,10 +115,7 @@ void main() {
 
     test('Lieken at 145 kcal, 30 % away, stands in group 1', () {
       final order = _order(
-        [
-          _hit('Brot', kcal: 420),
-          _hit('Brot', brand: 'Lieken', kcal: 145),
-        ],
+        [_hit('Brot', kcal: 420), _hit('Brot', brand: 'Lieken', kcal: 145)],
         query: 'Brot',
         generic: _brot,
       );
@@ -146,13 +143,10 @@ void main() {
 
     test('a hit without a generic food keeps the order of the search, '
         'the typed name first', () {
-      final order = _order(
-        [
-          _hit('White Tiger Garnelen'),
-          _hit('Knoblauch', brand: 'Lidl'),
-        ],
-        query: 'Knoblauch',
-      );
+      final order = _order([
+        _hit('White Tiger Garnelen'),
+        _hit('Knoblauch', brand: 'Lidl'),
+      ], query: 'Knoblauch');
 
       expect(order, ['Knoblauch Lidl', 'White Tiger Garnelen']);
     });

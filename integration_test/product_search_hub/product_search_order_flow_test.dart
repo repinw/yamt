@@ -25,9 +25,7 @@ const _searchFieldKey = Key('product_search_hub_search_field');
 const _ownMealKey = Key('search_row_hit_manual-food-own');
 const _freeRangeEggsKey = Key('search_row_hit_4000000000024');
 const _eggsKey = Key('search_row_hit_4000000000031');
-const _otherUsersMealKey = Key(
-  'search_row_hit_manual-food-other',
-);
+const _otherUsersMealKey = Key('search_row_hit_manual-food-other');
 
 class _MockUser extends Mock implements User;
 

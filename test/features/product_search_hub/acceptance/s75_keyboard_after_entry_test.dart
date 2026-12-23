@@ -8,6 +8,7 @@ import 'package:yamt/features/product_search_hub/data/'
 
 import 'acceptance_harness.dart';
 import 'collect_scenario.dart';
+import 'r3_rows_helpers.dart';
 import 'search_hub_scenario.dart';
 
 bool _fieldFocused(WidgetTester tester) {
@@ -51,7 +52,7 @@ void main() {
         } else {
           await askTheAi(tester);
         }
-        await confirmThePage(tester);
+        await confirmByAdding(tester);
 
         expect(barOf(2), findsWidgets, reason: 'the new food joined');
         expect(

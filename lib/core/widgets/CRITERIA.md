@@ -220,6 +220,8 @@ Source: decision Dialog („passt so“ on the safe labels).
 | the leave guard of an editor with unsaved input, "… verwerfen?", e.g. "Schnelleintrag verwerfen?", "Änderungen verwerfen?"                                                                          | "Weiter bearbeiten" |
 Note: "Kochen verwerfen?" discards a saved cooking, so it takes "Behalten",
 not "Weiter bearbeiten".
+Exception: "Gesammeltes verwerfen?" in the search takes "Weiter sammeln"
+(product_search_hub K31; proposal 2026-12-23, user may object).
 And: a question that takes nothing away, "Anna zum Admin machen?", has the
 safe button „Nicht jetzt“ (orchestrator decision 2026-12-20, user may
 object; U2).

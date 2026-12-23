@@ -74,7 +74,8 @@ void main() {
       );
       await typeSearch(tester, word);
       await collect(tester, 'Milbona');
-      expect(find.text('$word, $taken'), findsOneWidget);
+      // Changed by round 3 (S89): the bar names the row, here the brand.
+      expect(find.text('Milbona, $taken'), findsOneWidget);
       _expectNoQuestion();
     });
   }
@@ -115,19 +116,19 @@ void main() {
     await openCollecting(tester, essen, hits: appleAndRice());
     await typeSearch(tester, 'Apfel');
     await collect(tester, 'Vergro');
-    expect(find.text('Apfel, 90 g'), findsOneWidget);
+    expect(find.text('Vergro, 90 g'), findsOneWidget);
     expect(find.text('52 kcal'), findsOneWidget);
     expect(find.text('Ins Tagebuch'), findsOneWidget);
     expect(find.text('1'), findsWidgets, reason: 'the count in a circle');
 
     await typeSearch(tester, 'Reis');
     await collect(tester, 'Uncle');
-    expect(find.text('Reis, 160 g'), findsOneWidget);
+    expect(find.text('Uncle, 160 g'), findsOneWidget);
     expect(find.text('zusammen 239 kcal'), findsOneWidget);
-    expect(find.text('Apfel, 90 g'), findsNothing);
+    expect(find.text('Vergro, 90 g'), findsNothing);
     expect(find.text('2'), findsWidgets);
     final count = tester.getCenter(find.text('2').first);
-    final name = tester.getCenter(find.text('Reis, 160 g'));
+    final name = tester.getCenter(find.text('Uncle, 160 g'));
     final button = tester.getCenter(find.text('Ins Tagebuch'));
     expect(count.dx, lessThan(name.dx));
     expect(name.dx, lessThan(button.dx));

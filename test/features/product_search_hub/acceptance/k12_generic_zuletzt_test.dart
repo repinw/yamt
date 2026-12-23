@@ -18,9 +18,7 @@ void main() {
       await openCollecting(
         tester,
         essen,
-        vorrat: [
-          await eatenBefore(serverApfel, name: 'Apfel', grams: 150),
-        ],
+        vorrat: [await eatenBefore(serverApfel, name: 'Apfel', grams: 150)],
         off: _noNetwork,
         offline: true,
       );
@@ -36,9 +34,7 @@ void main() {
       await openCollecting(
         tester,
         essen,
-        vorrat: [
-          await eatenBefore(serverApfel, name: 'Apfel', grams: 150),
-        ],
+        vorrat: [await eatenBefore(serverApfel, name: 'Apfel', grams: 150)],
         off: _noNetwork,
         offline: true,
       );
@@ -73,9 +69,7 @@ void main() {
       await openCollecting(
         tester,
         ways['Vorrat']!,
-        vorrat: [
-          await eatenBefore(serverApfel, name: 'Apfel', grams: 150),
-        ],
+        vorrat: [await eatenBefore(serverApfel, name: 'Apfel', grams: 150)],
         off: _noNetwork,
         offline: true,
       );

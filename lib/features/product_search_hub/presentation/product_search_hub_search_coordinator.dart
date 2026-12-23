@@ -12,11 +12,15 @@ import 'package:yamt/features/product_search_hub/application/'
 import 'package:yamt/features/product_search_hub/application/'
     'product_search_hit_order.dart';
 import 'package:yamt/features/product_search_hub/application/'
+    'product_search_row.dart';
+import 'package:yamt/features/product_search_hub/application/'
     'product_search_rows.dart';
 import 'package:yamt/features/product_search_hub/application/'
     'product_search_service.dart';
 import 'package:yamt/features/product_search_hub/domain/'
     'manual_product_search_value_utils.dart';
+import 'package:yamt/features/product_search_hub/domain/'
+    'product_search_rules.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
@@ -50,10 +54,12 @@ class ProductSearchHubSearchCoordinator {
   )
   orderHits;
 
-  /// Builds the rows of the hits for the query they belong to.
+  /// Builds the rows of the hits for the query they belong to, with the plain
+  /// foods of the same answer.
   final List<ProductSearchRow> Function(
     List<OffProductSearchResult> results,
     String query,
+    List<GenericFood> genericFoods,
   )
   buildRows;
 
@@ -202,7 +208,7 @@ class ProductSearchHubSearchCoordinator {
     _hasFailed = lookupResult.hasFailed;
     _genericFoods = lookupResult.genericFoods;
     _results = orderHits(lookupResult.results, query, _genericFoods);
-    _brandRows = buildRows(_results, query);
+    _brandRows = buildRows(_results, query, _genericFoods);
     _publish();
   }
 
@@ -262,16 +268,23 @@ ProductSearchHubSearchCoordinator productSearchHubSearchCoordinator({
       generic: productSearchOrderFood(genericFoods),
     ),
     // The recipe view draws its own rows.
-    buildRows: (results, query) => args().isRecipe
+    buildRows: (results, query, genericFoods) => args().isRecipe
         ? const []
         : productSearchBrandRows(
             results,
             query: query,
             milliliterFoods: milliliterFoods(),
+            genericFoods: genericFoods,
+            isDiary: args().isDiary,
           ),
     arrangeRows: (query, brandRows, genericFoods) => productSearchShownRows(
-      // The recipe view draws the Vorrat's foods itself.
-      vorrat: args().isRecipe ? const [] : vorrat(),
+      // The recipe view draws the Vorrat's foods itself. A code finds own
+      // packs only where the foods are picked to eat or to buy (K51).
+      vorrat:
+          args().isRecipe ||
+              (!args().offersPlus && productSearchBarcode(query) != null)
+          ? const []
+          : vorrat(),
       query: query,
       brandRows: brandRows,
       genericFoods: genericFoods,

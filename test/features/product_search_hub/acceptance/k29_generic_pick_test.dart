@@ -151,8 +151,6 @@ void main() {
       expect(handed.closed, isFalse, reason: 'it waits for the answer');
       await tester.tap(find.text('500 g'));
       await settle(tester);
-      await tester.tap(find.text('Dazunehmen'));
-      await settle(tester);
 
       final item = handed.food!.item;
       expect(item.amountUnit, InventoryAmountUnit.gram);

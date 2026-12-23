@@ -15,7 +15,7 @@ void _expectInOrder(String text, List<String> parts) {
 }
 
 void main() {
-  searchTest('K12: "Zuletzt" with "je 100 g" at its right, rows with kcal, '
+  searchTest('K12: "Zuletzt" with "je 100 g/ml" at its right, rows with kcal, '
       'F, KH, E and the stock text', (tester) async {
     await openSearch(
       tester,
@@ -37,13 +37,13 @@ void main() {
       ],
     );
     final heading = find.text('Zuletzt');
-    final per100 = find.text('je 100 g');
+    final per100 = find.text('je 100 g/ml');
     expect(heading, findsOneWidget);
     expect(per100, findsOneWidget);
     expect(
       centerY(tester, per100),
       closeTo(centerY(tester, heading), 2),
-      reason: '"je 100 g" stands on the heading line',
+      reason: '"je 100 g/ml" stands on the heading line',
     );
     expect(
       tester.getCenter(per100).dx,
@@ -59,8 +59,8 @@ void main() {
     expect(find.text('Nährwerte verifiziert'), findsNothing);
   });
 
-  searchTest('K12: a food that is not in stock shows its package size, a '
-      'drink shows "je 100 ml" on its own row', (tester) async {
+  searchTest('K12/K50: in Essen a food that is not in stock shows no package '
+      'size, a drink shows "ml" and not "je 100 ml"', (tester) async {
     await openSearch(
       tester,
       ways['Essen']!,
@@ -85,19 +85,39 @@ void main() {
       ],
     );
     final reis = rowText(tester, rowOf('Reis'));
-    expect(reis, contains('400 g'));
+    expect(reis, isNot(contains('400 g')), reason: 'no size in Essen');
     expect(reis, isNot(contains(' da')));
-    expect(find.text('je 100 g'), findsOneWidget);
-    expect(find.text('je 100 ml'), findsOneWidget);
-    expect(rowText(tester, rowOf('Milch')), contains('je 100 ml'));
+    expect(find.text('je 100 g/ml'), findsOneWidget);
+    expect(find.text('je 100 ml'), findsNothing);
+    final milch = rowText(tester, rowOf('Milch'));
+    expect(milch, isNot(contains('je 100 ml')));
+    expect(milch, isNot(contains('1 l')), reason: 'no size in Essen');
+    expect(milch, endsWith(' ml'), reason: 'the basis, just "ml" (K50)');
   });
 
-  searchTest('K18: "Zuletzt" shows the package size "500g" as "500 g"', (
-    tester,
-  ) async {
+  searchTest('K12/K18/K50: in the Vorrat way "Zuletzt" shows the package '
+      'size', (tester) async {
     await openSearch(
       tester,
-      ways['Essen']!,
+      ways['Vorrat']!,
+      vorrat: [
+        vorratFood(
+          'Reis',
+          left: 0,
+          initial: 400,
+          manual: true,
+          weight: '400 g',
+        ),
+      ],
+    );
+    expect(rowText(tester, rowOf('Reis')), endsWith(' 400 g'));
+  });
+
+  searchTest('K18: in the Vorrat way "Zuletzt" shows the package size "500g" '
+      'as "500 g"', (tester) async {
+    await openSearch(
+      tester,
+      ways['Vorrat']!,
       vorrat: [
         vorratFood('Reis', left: 0, initial: 500, manual: true, weight: '500g'),
       ],

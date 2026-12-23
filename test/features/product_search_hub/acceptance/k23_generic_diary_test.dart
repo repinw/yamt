@@ -39,12 +39,7 @@ void main() {
       ('Apfel', 'Apfel', 'Apfel, 90 g', '52 kcal'),
       ('Banane', 'Banane', 'Banane, 120 g', '95 kcal'),
       ('Reis', 'Reis, gekocht', 'Reis, gekocht, 160 g', '187 kcal'),
-      (
-        'Milch',
-        'Milch, 3,5 % Fett',
-        'Milch, 3,5 % Fett, 150 ml',
-        '93 kcal',
-      ),
+      ('Milch', 'Milch, 3,5 % Fett', 'Milch, 3,5 % Fett, 150 ml', '93 kcal'),
       ('Zimt', 'Zimt', 'Zimt, 8 g', '21 kcal'),
     ]) {
       searchTest('K23: the plus on $row takes $line1 and never asks', (
