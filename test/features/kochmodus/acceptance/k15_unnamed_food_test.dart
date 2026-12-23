@@ -27,9 +27,9 @@ void main() {
     );
     expect(allTiles, findsNWidgets(3));
     for (final (id, name) in [
-      ('line-2', 'Thunfisch'),
-      ('line-3', 'Mais'),
-      ('line-4', 'Mayonnaise'),
+      ('line-2', '1 Dose Thunfisch'),
+      ('line-3', '1 Dose Mais'),
+      ('line-4', '2 EL Mayonnaise'),
     ]) {
       final tile = find.byKey(tileKey(id));
       expect(
@@ -46,23 +46,17 @@ void main() {
     await close(tester);
   });
 
-  testWidgets('K15: the step that names all its foods gets the amounts', (
+  testWidgets('K15: the step that names all its foods keeps its sentence', (
     tester,
   ) async {
     await openGuide(tester, harness, assignedRecipe(), 1);
 
-    expect(
-      sentence(
-        '1 Zwiebel würfeln und mit 1 Dose Thunfisch, 1 Dose Mais und '
-        '2 EL Mayonnaise verrühren.',
-      ),
-      findsOneWidget,
-    );
+    expect(sentence(mixStep), findsOneWidget);
     await close(tester);
   });
 
   testWidgets('K15: "Zwiebel würfeln, dann alles verrühren." (assigned '
-      'Zwiebel, Mais) names only the onion', (tester) async {
+      'Zwiebel, Mais) stays as it is', (tester) async {
     const steps = ['Zwiebel würfeln, dann alles verrühren.'];
     final recipe = assignedRecipe(
       steps: steps,
@@ -72,10 +66,7 @@ void main() {
     );
     await openGuide(tester, harness, recipe, 0);
 
-    expect(
-      sentence('1 Zwiebel würfeln, dann alles verrühren.'),
-      findsOneWidget,
-    );
+    expect(sentence('Zwiebel würfeln, dann alles verrühren.'), findsOneWidget);
     expect(allTiles, findsNWidgets(2));
     expect(find.byKey(tileKey('line-1')), findsOneWidget);
     expect(find.byKey(tileKey('line-3')), findsOneWidget);

@@ -33,32 +33,35 @@ void main() {
     await close(tester);
   });
 
-  testWidgets('K10: each tile has its symbol, the small food name and a '
-      'weight', (tester) async {
-    await openGuide(tester, harness, assignedRecipe(), 1);
+  testWidgets(
+    'K10: each tile has its symbol, the amount with the food name and a '
+    'weight',
+    (tester) async {
+      await openGuide(tester, harness, assignedRecipe(), 1);
 
-    const expected = {
-      'line-1': ('Zwiebel', ShoppingItemIcon.vegetable),
-      'line-2': ('Thunfisch', ShoppingItemIcon.fish),
-      'line-3': ('Mais', ShoppingItemIcon.can),
-      'line-4': ('Mayonnaise', ShoppingItemIcon.spice),
-    };
-    for (final MapEntry(key: id, value: (name, icon)) in expected.entries) {
-      final tile = find.byKey(tileKey(id));
-      expect(iconsIn(tester, tile), [icon], reason: '$id symbol');
-      expect(
-        find.descendant(of: tile, matching: textExactly(name)),
-        findsOneWidget,
-        reason: '$id name',
-      );
-      expect(
-        joined(tester, tile),
-        matches(RegExp(r'\d[\d.,]*\s*(g|ml)\b')),
-        reason: '$id weight',
-      );
-    }
-    await close(tester);
-  });
+      const expected = {
+        'line-1': ('1 Zwiebel', ShoppingItemIcon.vegetable),
+        'line-2': ('1 Dose Thunfisch', ShoppingItemIcon.fish),
+        'line-3': ('1 Dose Mais', ShoppingItemIcon.can),
+        'line-4': ('2 EL Mayonnaise', ShoppingItemIcon.spice),
+      };
+      for (final MapEntry(key: id, value: (name, icon)) in expected.entries) {
+        final tile = find.byKey(tileKey(id));
+        expect(iconsIn(tester, tile), [icon], reason: '$id symbol');
+        expect(
+          find.descendant(of: tile, matching: textExactly(name)),
+          findsOneWidget,
+          reason: '$id amount and name',
+        );
+        expect(
+          joined(tester, tile),
+          matches(RegExp(r'\d[\d.,]*\s*(g|ml)\b')),
+          reason: '$id weight',
+        );
+      }
+      await close(tester);
+    },
+  );
 
   testWidgets('K10: below the tiles reads the tip about tapping or '
       'saying what you take', (tester) async {

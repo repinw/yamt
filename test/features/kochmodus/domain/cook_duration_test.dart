@@ -86,4 +86,26 @@ void main() {
       ]);
     });
   });
+
+  group('cookHasNumberBesidesDurations', () {
+    final cases = <String, bool>{
+      'Nudeln 10 Minuten kochen.': false,
+      'Nudeln 10 Minuten kochen, dann 5 Min. ziehen lassen.': false,
+      'Nudeln 10 Minuten kochen, 200 ml Wasser zugeben.': true,
+      'Auf Stufe 3 erhitzen.': true,
+      'Bei 180 Grad backen.': true,
+      '1/2 TL Salz zugeben.': true,
+      '½ Stunde ziehen lassen.': false,
+      '1 1/2 Stunden garen.': false,
+      '10-15 Minuten köcheln.': false,
+      'Salz und Pfeffer zugeben.': false,
+      'Zehn Minuten kochen.': false,
+      '': false,
+    };
+    for (final MapEntry(key: sentence, value: expected) in cases.entries) {
+      test('"$sentence" is $expected', () {
+        expect(cookHasNumberBesidesDurations(sentence), expected);
+      });
+    }
+  });
 }

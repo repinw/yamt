@@ -11,6 +11,7 @@ import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_changes.dart';
 import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
 
+import '../../../helpers/look_text_checks.dart';
 import '../../recipes/cook_run_fixtures.dart';
 import '../kochmodus_fixtures.dart';
 import 'kochmodus_cooking_harness.dart';
@@ -55,8 +56,8 @@ void main() {
       final l10n = harness.l10n(tester);
 
       expect(find.text(l10n.kochmodusGuideProgress(1, 3)), findsOneWidget);
-      expect(find.text(_steps[0]), findsOneWidget);
-      expect(find.text(_steps[1]), findsNothing);
+      expect(paragraphOf(plainWords(_steps[0])), findsOneWidget);
+      expect(paragraphOf(plainWords(_steps[1])), findsNothing);
       // No time in it, so no timer button; the first step goes back to the
       // pots.
       expect(find.byKey(KochmodusGuideStep.timerKey(0)), findsNothing);
@@ -80,12 +81,12 @@ void main() {
       await tester.tap(find.byKey(KochmodusGuideStep.nextKey));
       await harness.idle(tester);
       expect(find.text(l10n.kochmodusGuideProgress(2, 3)), findsOneWidget);
-      expect(find.text(_steps[1]), findsOneWidget);
+      expect(paragraphOf(plainWords(_steps[1])), findsOneWidget);
       expect((await harness.storedRun(tester, 'recipe-t1')).guideStep, 1);
 
       await tester.tap(find.byKey(KochmodusGuideStep.backKey));
       await harness.idle(tester);
-      expect(find.text(_steps[0]), findsOneWidget);
+      expect(paragraphOf(plainWords(_steps[0])), findsOneWidget);
       expect((await harness.storedRun(tester, 'recipe-t1')).guideStep, 0);
       await close(tester);
     });
@@ -111,7 +112,7 @@ void main() {
       await harness.idle(tester);
 
       expect(find.byType(KochmodusPotsStep), findsNothing);
-      expect(find.text(_steps[0]), findsOneWidget);
+      expect(paragraphOf(plainWords(_steps[0])), findsOneWidget);
       await close(tester);
     });
 
