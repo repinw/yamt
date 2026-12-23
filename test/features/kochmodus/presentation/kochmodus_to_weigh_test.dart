@@ -225,45 +225,15 @@ void main() {
   });
 
   group('Noch zu wiegen in the guide', () {
-    testWidgets('shows the same chips', (tester) async {
+    // K39: the names of the lines to weigh are gone from the steps; a tile
+    // under the step weighs a line there.
+    testWidgets('K39: a step shows no chips, also when lines wait to be '
+        'weighed', (tester) async {
       await open(tester, _run(guide: true));
 
       expect(find.byKey(KochmodusGuideStep.nextKey), findsOneWidget);
-      expect(find.byType(KochmodusToWeigh), findsOneWidget);
-      expect(find.byKey(KochmodusToWeigh.chipKey('l-pack')), findsOneWidget);
-      expect(find.byKey(KochmodusToWeigh.chipKey('l-eggs')), findsNothing);
-      expect(find.byKey(KochmodusToWeigh.chipKey('l-flour')), findsNothing);
-      await close(tester);
-    });
-
-    testWidgets('is hidden when nothing is to weigh', (tester) async {
-      await open(tester, _run(guide: true, withEstimated: false));
-
       expect(find.byType(KochmodusToWeigh), findsNothing);
-      await close(tester);
-    });
-
-    testWidgets('a chip weighs the line and drops off', (tester) async {
-      await open(tester, _run(guide: true));
-
-      await tester.tap(find.byKey(KochmodusToWeigh.chipKey('l-pack')));
-      await harness.idle(tester);
-      for (final digit in [4, 0, 0]) {
-        await tester.tap(find.byKey(KochmodusWeighSheet.digitKey(digit)));
-        await tester.pump();
-      }
-      await tester.tap(find.byKey(KochmodusWeighSheet.confirmKey));
-      await harness.idle(tester);
-
       expect(find.byKey(KochmodusToWeigh.chipKey('l-pack')), findsNothing);
-      expect(find.byType(KochmodusToWeigh), findsNothing);
-      expect(
-        (await harness.storedRun(
-          tester,
-          'recipe-t1',
-        )).lineOf('l-pack')!.weighed,
-        400,
-      );
       await close(tester);
     });
   });
@@ -293,9 +263,10 @@ void main() {
               textScale: scale,
             );
 
+            // K39: the guide's steps name no line "Noch zu wiegen".
             expect(
               find.byKey(KochmodusToWeigh.chipKey('l-long')),
-              findsOneWidget,
+              guide ? findsNothing : findsOneWidget,
             );
             expect(tester.takeException(), isNull);
             await close(tester);

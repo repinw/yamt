@@ -149,14 +149,16 @@ void main() {
     await close(tester);
   });
 
-  testWidgets('"Noch zu wiegen" keeps the lines that have no tile in the '
-      'step', (tester) async {
+  testWidgets('K39: a step has no "Noch zu wiegen", also for a line that has '
+      'no tile in it', (tester) async {
     // Step 0 names no line, so no tile stands; the spoon line, whose weight
-    // is a guess, waits in "Noch zu wiegen".
+    // is a guess, used to wait in "Noch zu wiegen" on the step. Since K39
+    // only the cooking list and "Ansehen" on Portionen name it.
     await open(tester, step: 0);
 
     expect(allTiles, findsNothing);
-    expect(find.byKey(KochmodusToWeigh.chipKey('line-4')), findsOneWidget);
+    expect(find.byKey(KochmodusToWeigh.chipKey('line-4')), findsNothing);
+    expect(find.byType(KochmodusToWeigh), findsNothing);
     await close(tester);
   });
 

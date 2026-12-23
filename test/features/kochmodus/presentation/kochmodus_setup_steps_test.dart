@@ -1,20 +1,18 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/widgets/app_switch_list_tile.dart';
 import 'package:yamt/features/kitchen_utensils/presentation/widgets/'
     'kitchen_utensil_sheet.dart';
 import 'package:yamt/features/kochmodus/presentation/kochmodus_page.dart';
-import 'package:yamt/features/kochmodus/presentation/models/kochmodus_view.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_counted_row.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_pot_tile.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_pots_step.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_ready_card.dart';
-import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_step_bar.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
 
 import '../../recipes/cook_run_fixtures.dart';
+import '../acceptance/kochen_harness.dart';
 import '../kochmodus_fixtures.dart';
 import 'kochmodus_cooking_harness.dart';
 import 'kochmodus_page_harness.dart';
@@ -262,18 +260,17 @@ void main() {
       });
     });
 
-    testWidgets('"Danach in Dosen" is stored with the pots', (tester) async {
+    testWidgets('K45: there is no "Danach in Dosen", the pots are stored for '
+        'portions', (tester) async {
       await openPots(tester);
-      final l10n = harness.l10n(tester);
 
       await tap(tester, KochmodusPotsStep.potKey('pot-1'));
-      await tester.ensureVisible(find.byKey(KochmodusPotsStep.cansKey));
-      await tap(tester, KochmodusPotsStep.cansKey);
-      expect(find.text(l10n.kochmodusPotsResultTogetherCans), findsOneWidget);
+
+      expect(find.byKey(KochmodusPotsStep.cansKey), findsNothing);
       await tap(tester, KochmodusPotsStep.nextKey);
 
       final pots = (await stored(tester, 'recipe-t1'))!.pots! as CookPotsChosen;
-      expect(pots.inCans, isTrue);
+      expect(pots.inCans, isFalse);
     });
 
     testWidgets('"Ohne Topf" unpicks the pots and turns the cans off', (
@@ -287,10 +284,8 @@ void main() {
       await tap(tester, KochmodusCountedRow.tileKey);
 
       expect(find.text(l10n.kochmodusPotsResultCounted), findsOneWidget);
-      final cans = tester.widget<AppSwitchListTile>(
-        find.byKey(KochmodusPotsStep.cansKey),
-      );
-      expect(cans.onChanged, isNull);
+      // K45: there is no choice of cans to turn off any more.
+      expect(find.byKey(KochmodusPotsStep.cansKey), findsNothing);
       expect(nextOn(tester), isTrue);
 
       await tap(tester, KochmodusPotsStep.nextKey);
@@ -335,11 +330,17 @@ void main() {
         tester,
         harness,
         const KochmodusPage.run(runId: 'recipe-t1'),
+        locale: const Locale('de'),
       );
-      await tap(tester, KochmodusStepBar.tabKey(KochmodusStep.pots));
+      // K30: the place "Utensilien" in the bar replaces the tab "Töpfe".
+      await tester.tap(place('Utensilien'));
+      await harness.idle(tester);
       final l10n = harness.l10n(tester);
 
-      expect(find.text(l10n.kochmodusPotsResultTogetherCans), findsOneWidget);
+      // K46: a cooking begun with "Danach in Dosen" reads "Portion"; the
+      // result line says nothing of cans.
+      expect(find.text(l10n.kochmodusPotsResultTogetherCans), findsNothing);
+      expect(find.text(l10n.kochmodusPotsResultTogether('Pfanne')), findsOne);
       expect(nextOn(tester), isTrue);
     });
   });

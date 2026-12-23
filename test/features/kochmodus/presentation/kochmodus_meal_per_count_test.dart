@@ -48,13 +48,14 @@ void main() {
 
   Finder perCount() => find.byKey(KochmodusMealBox.perCountKey(_potA));
 
-  testWidgets('a weighed pot in cans says how much goes into each', (
+  testWidgets('K46: a weighed pot begun with "Danach in Dosen" says how much '
+      'each portion is', (
     tester,
   ) async {
     await open(tester, _run(inCans: true));
 
     expect(
-      find.text(harness.l10n(tester).kochmodusMealPerCount('can', 250)),
+      find.text(harness.l10n(tester).kochmodusMealPerCount('portion', 250)),
       findsOneWidget,
     );
   });

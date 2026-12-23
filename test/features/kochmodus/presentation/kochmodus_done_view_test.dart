@@ -89,13 +89,13 @@ void main() {
     expect(find.text(l10n.kochmodusDoneKcalPerPortion(100)), findsNothing);
   });
 
-  testWidgets('names the kcal of one container for meals in cans', (
+  testWidgets('K46: meals begun with "Danach in Dosen" name no container', (
     tester,
   ) async {
     final l10n = await _pump(tester, [_meal()], inCans: true);
 
-    expect(find.text(l10n.kochmodusDoneKcalPerCan(200)), findsOneWidget);
-    expect(find.text(l10n.kochmodusDoneKcalPerPortion(200)), findsNothing);
+    expect(find.text(l10n.kochmodusDoneKcalPerCan(200)), findsNothing);
+    expect(find.textContaining('Dose'), findsNothing);
   });
 
   testWidgets('shows each meal with its own line and columns', (tester) async {

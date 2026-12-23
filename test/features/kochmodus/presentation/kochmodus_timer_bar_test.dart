@@ -365,26 +365,25 @@ void main() {
       await close(tester);
     });
 
-    testWidgets('a timer that rang shows fertig, +1 Min brings it back', (
-      tester,
-    ) async {
-      await open(
-        tester,
-        _run([_timer('t-1', 'Nudeln', const Duration(minutes: 5))]),
-      );
+    testWidgets('K43: a timer that rang shows "Zeit ist um" with "Fertig", '
+        '+1 Min brings it back', (tester) async {
+      final run = _run([_timer('t-1', 'Nudeln', const Duration(minutes: 5))]);
+      await harness.store(tester, run);
+      await harness.pumpRun(tester, run.id, locale: const Locale('de'));
       final l10n = harness.l10n(tester);
 
       harness.now = kochmodusTestStart.add(const Duration(minutes: 5));
       await tester.pump(const Duration(seconds: 1));
 
-      expect(find.text(l10n.kochmodusTimerDone), findsOneWidget);
-      expect(find.byKey(KochmodusTimerBar.stopKey('t-1')), findsOneWidget);
+      expect(find.text('Zeit ist um'), findsOneWidget);
+      expect(find.text('Fertig'), findsOneWidget);
+      expect(find.text('Stopp'), findsNothing);
 
       await tester.tap(find.byKey(KochmodusTimerBar.extendKey('t-1')));
       await harness.idle(tester);
       await tester.pump(const Duration(seconds: 1));
 
-      expect(find.text(l10n.kochmodusTimerDone), findsNothing);
+      expect(find.text('Zeit ist um'), findsNothing);
       expect(find.text(l10n.kochmodusTimerLeft(1, '00')), findsOneWidget);
       await close(tester);
     });

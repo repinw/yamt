@@ -54,11 +54,13 @@ void main() {
       await open(tester, _run());
       final l10n = harness.l10n(tester);
       expect(find.byKey(KochmodusVoiceBar.heardKey), findsNothing);
-      expect(find.text(l10n.kochmodusVoiceHintList), findsOneWidget);
+      // K44: the examples show only after a tap on "Sprechen".
+      expect(find.text(l10n.kochmodusVoiceHintList), findsNothing);
 
       await tester.tap(find.byKey(KochmodusVoiceBar.speakKey));
       await harness.idle(tester);
       expect(harness.voice.isListening, isTrue);
+      expect(find.text(l10n.kochmodusVoiceHintList), findsOneWidget);
       expect(find.text(l10n.kochmodusVoiceListening), findsOneWidget);
 
       // Half a sentence is shown but not taken.
@@ -217,7 +219,9 @@ void main() {
     testWidgets('weiter and zurück move the step', (tester) async {
       await open(tester, _run(steps: steps, guide: true));
       final l10n = harness.l10n(tester);
-      expect(find.text(l10n.kochmodusVoiceHintGuide), findsOneWidget);
+      // K44: the examples show only after a tap on "Sprechen"; the guide's
+      // own examples are the new ones of K44, not this permanent line.
+      expect(find.text(l10n.kochmodusVoiceHintGuide), findsNothing);
 
       await tester.tap(find.byKey(KochmodusVoiceBar.speakKey));
       await harness.idle(tester);
