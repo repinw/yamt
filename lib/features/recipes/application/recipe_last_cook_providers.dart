@@ -1,0 +1,32 @@
+import 'package:collection/collection.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:yamt/features/recipes/data/recipe_last_cook_repository.dart';
+import 'package:yamt/features/recipes/domain/recipe_last_cook.dart';
+
+part 'recipe_last_cook_providers.g.dart';
+
+/// Watches the last cookings of the household. The one listener that the
+/// providers below share.
+@riverpod
+Stream<List<RecipeLastCook>> recipeLastCooks(Ref ref) =>
+    ref.watch(recipeLastCookRepositoryProvider).watchAll();
+
+/// The last cooking of each recipe, of whichever version was cooked last, by
+/// recipe id.
+@riverpod
+Future<Map<String, RecipeLastCook>> newestRecipeLastCooks(Ref ref) async =>
+    newestLastCookPerRecipe(await ref.watch(recipeLastCooksProvider.future));
+
+/// The own last cooking of the version [versionId] of the recipe [recipeId],
+/// `null` for the original; `null` while that version was never cooked.
+@riverpod
+Future<RecipeLastCook?> recipeLastCook(
+  Ref ref,
+  String recipeId,
+  String? versionId,
+) async {
+  final lastCooks = await ref.watch(recipeLastCooksProvider.future);
+  return lastCooks.firstWhereOrNull(
+    (last) => last.recipeId == recipeId && last.versionId == versionId,
+  );
+}

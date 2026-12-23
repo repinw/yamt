@@ -1,0 +1,264 @@
+import 'package:collection/collection.dart';
+import 'package:json_annotation/json_annotation.dart';
+import 'package:meta/meta.dart';
+import 'package:yamt/core/domain/nutrition_facts.dart';
+import 'package:yamt/features/recipes/domain/template_ingredient_requirement.dart';
+
+part 'recipe_last_cook.g.dart';
+
+/// What became of a recipe line in a cooking.
+enum RecipeLastCookLineState {
+  /// Its food was taken and weighed.
+  taken,
+
+  /// Left out of the cooking.
+  omitted,
+
+  /// Its food was taken without weighing it.
+  @JsonValue('not_weighed')
+  notWeighed,
+}
+
+/// One meal that a cooking made.
+@immutable
+@JsonSerializable(
+  fieldRename: FieldRename.snake,
+  disallowUnrecognizedKeys: true,
+)
+class RecipeLastCookMeal {
+  /// Creates the meal. Throws an [ArgumentError] for [portions] below 1.
+  new({required this.mealId, required this.portions, required this.inPieces}) {
+    if (portions < 1) {
+      throw ArgumentError.value(portions, 'portions', 'must be at least 1');
+    }
+  }
+
+  /// Reads a meal.
+  factory fromJson(Map<String, dynamic> json) =>
+      _$RecipeLastCookMealFromJson(json);
+
+  /// The meal in the Vorrat.
+  @JsonKey(required: true)
+  final String mealId;
+
+  /// Its portions, or its pieces when [inPieces].
+  @JsonKey(required: true)
+  final int portions;
+
+  /// Whether it is eaten in pieces.
+  @JsonKey(required: true)
+  final bool inPieces;
+
+  /// The stored form.
+  Map<String, dynamic> toJson() => _$RecipeLastCookMealToJson(this);
+}
+
+/// One line of a cooking. A line that the cook added to the recipe has only
+/// its [text].
+@immutable
+@JsonSerializable(
+  fieldRename: FieldRename.snake,
+  disallowUnrecognizedKeys: true,
+  includeIfNull: false,
+)
+class RecipeLastCookLine {
+  /// Creates the line.
+  const new({
+    required this.text,
+    this.index,
+    this.amount,
+    this.unit,
+    this.food,
+    this.state,
+  });
+
+  /// Reads a line. Throws a [FormatException] when only one of [amount] and
+  /// [unit] is set.
+  factory fromJson(Map<String, dynamic> json) {
+    final line = _$RecipeLastCookLineFromJson(json);
+    if ((line.amount == null) != (line.unit == null)) {
+      throw FormatException('Line has amount ${line.amount} ${line.unit}.');
+    }
+    return line;
+  }
+
+  /// The line as it was written.
+  @JsonKey(required: true)
+  final String text;
+
+  /// The place of a recipe line in the recipe, from 1.
+  final int? index;
+
+  /// The amount taken, only when it differs from the recipe's.
+  final int? amount;
+
+  /// The unit of [amount].
+  @JsonKey(fromJson: _readUnit, toJson: _writeUnit)
+  final TemplateIngredientUnit? unit;
+
+  /// The name of the food taken for the line.
+  final String? food;
+
+  /// What became of a recipe line.
+  final RecipeLastCookLineState? state;
+
+  /// The stored form.
+  Map<String, dynamic> toJson() => _$RecipeLastCookLineToJson(this);
+}
+
+/// What the last cooking of one version of a recipe gave.
+@immutable
+@JsonSerializable(
+  fieldRename: FieldRename.snake,
+  explicitToJson: true,
+  disallowUnrecognizedKeys: true,
+)
+class RecipeLastCook {
+  /// Creates the record. Throws an [ArgumentError] without [meals] or for
+  /// [runPortions] below 1.
+  new({
+    required this.recipeId,
+    required this.versionId,
+    required this.cookedAt,
+    required this.cookingId,
+    required this.runPortions,
+    required this.meals,
+    required this.total,
+    required this.lines,
+  }) {
+    if (meals.isEmpty) {
+      throw ArgumentError.value(meals, 'meals', 'must not be empty');
+    }
+    if (runPortions case final portions? when portions < 1) {
+      throw ArgumentError.value(portions, 'runPortions', 'must be at least 1');
+    }
+  }
+
+  /// Reads a record. Anything unknown in it is an error.
+  factory fromJson(Map<String, dynamic> json) =>
+      _$RecipeLastCookFromJson(json);
+
+  /// The recipe.
+  @JsonKey(required: true)
+  final String recipeId;
+
+  /// The version cooked; `null` is the original.
+  @JsonKey(includeIfNull: false)
+  final String? versionId;
+
+  /// When the cooking ended.
+  @JsonKey(required: true)
+  final DateTime cookedAt;
+
+  /// The cooking.
+  @JsonKey(required: true)
+  final String cookingId;
+
+  /// The portions cooked for; `null` without a planned number, as in free
+  /// cooking.
+  @JsonKey(includeIfNull: false)
+  final int? runPortions;
+
+  /// The meals the cooking made.
+  @JsonKey(required: true)
+  final List<RecipeLastCookMeal> meals;
+
+  /// The nutrients of the whole cooking; unknown ones are `null`.
+  @JsonKey(required: true, fromJson: _readNutrition, toJson: _writeNutrition)
+  final NutritionFacts total;
+
+  /// The lines of the cooking.
+  @JsonKey(required: true)
+  final List<RecipeLastCookLine> lines;
+
+  /// The stored form.
+  Map<String, dynamic> toJson() => _$RecipeLastCookToJson(this);
+
+  /// The nutrients of one portion of the recipe: a single meal in portions
+  /// divides by its own, anything else by the portions cooked for. Without
+  /// those it divides like the recipe saved from it, by the meals' portions.
+  NutritionFacts get perPortion {
+    final portions = switch (meals) {
+      [final only] when !only.inPieces || runPortions == null => only.portions,
+      _ => runPortions ?? meals.map((meal) => meal.portions).sum,
+    };
+    return total.scaled(1 / portions);
+  }
+
+  /// This record after the meal [mealId] was shared anew into [portions];
+  /// `null` when it is not the only meal of the cooking.
+  RecipeLastCook? sharedInto({required String mealId, required int portions}) {
+    if (meals case [final only] when only.mealId == mealId) {
+      return RecipeLastCook(
+        recipeId: recipeId,
+        versionId: versionId,
+        cookedAt: cookedAt,
+        cookingId: cookingId,
+        runPortions: runPortions,
+        meals: [
+          RecipeLastCookMeal(
+            mealId: mealId,
+            portions: portions,
+            inPieces: only.inPieces,
+          ),
+        ],
+        total: total,
+        lines: lines,
+      );
+    }
+    return null;
+  }
+}
+
+/// The one cooked last of [lastCooks] for every recipe, by recipe id.
+Map<String, RecipeLastCook> newestLastCookPerRecipe(
+  Iterable<RecipeLastCook> lastCooks,
+) => {
+  for (final last in lastCooks.sortedBy((last) => last.cookedAt))
+    last.recipeId: last,
+};
+
+TemplateIngredientUnit? _readUnit(String? code) => code == null
+    ? null
+    : TemplateIngredientUnit.values.firstWhere(
+        (unit) => unit.code == code,
+        orElse: () => throw FormatException('Unknown unit: $code'),
+      );
+
+String? _writeUnit(TemplateIngredientUnit? unit) => unit?.code;
+
+const Map<Nutrient, String> _nutrientKeys = {
+  Nutrient.kcal: 'kcal',
+  Nutrient.fat: 'fat',
+  Nutrient.saturatedFat: 'saturated_fat',
+  Nutrient.polyunsaturatedFat: 'polyunsaturated_fat',
+  Nutrient.carbs: 'carbs',
+  Nutrient.sugar: 'sugar',
+  Nutrient.fiber: 'fiber',
+  Nutrient.protein: 'protein',
+  Nutrient.salt: 'salt',
+};
+
+NutritionFacts _readNutrition(Map<String, dynamic> json) {
+  if (json.keys.any((key) => !_nutrientKeys.containsValue(key))) {
+    throw FormatException('Unknown nutrient: ${json.keys.join(', ')}');
+  }
+  double? read(Nutrient nutrient) =>
+      (json[_nutrientKeys[nutrient]] as num?)?.toDouble();
+  return NutritionFacts(
+    kcal: read(Nutrient.kcal),
+    fat: read(Nutrient.fat),
+    saturatedFat: read(Nutrient.saturatedFat),
+    polyunsaturatedFat: read(Nutrient.polyunsaturatedFat),
+    carbs: read(Nutrient.carbs),
+    sugar: read(Nutrient.sugar),
+    fiber: read(Nutrient.fiber),
+    protein: read(Nutrient.protein),
+    salt: read(Nutrient.salt),
+  );
+}
+
+Map<String, dynamic> _writeNutrition(NutritionFacts facts) => {
+  for (final MapEntry(key: nutrient, value: key) in _nutrientKeys.entries)
+    key: ?nutrient.of(facts),
+};

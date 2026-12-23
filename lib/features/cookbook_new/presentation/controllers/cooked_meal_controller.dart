@@ -5,6 +5,7 @@ import 'package:yamt/features/inventory/application/'
     'prepared_meal_cooking_service.dart';
 import 'package:yamt/features/inventory/application/'
     'prepared_meal_template_writer.dart';
+import 'package:yamt/features/inventory/application/recipe_last_cook_service.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 
 part 'cooked_meal_controller.g.dart';
@@ -58,14 +59,21 @@ class CookedMealController extends _$CookedMealController {
     }
   }
 
-  /// Saves the cooked [meal] as a cookbook template. Returns whether it
-  /// worked.
+  /// Saves the cooked [meal] as a cookbook template; a recipe has its last
+  /// cooking at once. Returns whether the template was saved.
   Future<bool> addToCookbook(PreparedMeal meal) async {
     final link = ref.keepAlive();
     // Keeps the page's save button off until the template is written.
     state = const AsyncLoading();
     try {
-      await ref.read(preparedMealTemplateWriterProvider).addFromMeal(meal);
+      final lastCooks = ref.read(recipeLastCookServiceProvider);
+      final recipe = await ref
+          .read(preparedMealTemplateWriterProvider)
+          .addFromMeal(meal);
+      // Without ingredient lines it is a Vorlage, which has no last cooking.
+      if (recipe.recipeIngredients.isNotEmpty) {
+        await lastCooks.recordSavedMeal(recipeId: recipe.id, meal: meal);
+      }
       return true;
     } on Object catch (error, stackTrace) {
       log(

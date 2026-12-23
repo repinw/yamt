@@ -12,6 +12,8 @@ import 'package:yamt/features/inventory/application/prepared_meal_templates.dart
 import 'package:yamt/features/inventory/application/prepared_meals.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/recipes/application/cook_run_providers.dart';
+import 'package:yamt/features/recipes/data/recipe_last_cook_repository.dart';
+import 'package:yamt/features/recipes/domain/recipe_last_cook.dart';
 
 part 'cookbook_controller.g.dart';
 
@@ -112,6 +114,33 @@ class CookbookController extends _$CookbookController {
     error: error,
     stackTrace: stackTrace,
   );
+
+  /// Deletes the last cookings of the removed recipe [recipeId] in the
+  /// background and returns what writes them back, for the same undo. A
+  /// failure is only logged: it costs the values of the last cookings.
+  Future<void> Function() removeLastCooks(String recipeId) {
+    final repository = ref.read(recipeLastCookRepositoryProvider);
+    void failed(Object error, StackTrace stackTrace) => log(
+      'Failed to delete or restore the last cookings.',
+      name: 'CookbookController',
+      error: error,
+      stackTrace: stackTrace,
+    );
+    final removed = repository.deleteOfRecipe(recipeId).catchError((
+      Object error,
+      StackTrace stackTrace,
+    ) {
+      failed(error, stackTrace);
+      return const <RecipeLastCook>[];
+    });
+    return () async {
+      try {
+        await repository.restore(await removed);
+      } on Object catch (error, stackTrace) {
+        failed(error, stackTrace);
+      }
+    };
+  }
 
   Future<bool> _write(
     String action,
