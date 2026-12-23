@@ -20,7 +20,7 @@ const fieldsOf3111 = {'payload', 'generation'};
 /// every optional key, pots, a timer and meals.
 CookRun versionedRun() {
   final base = fullCookRun();
-  final added = CookRunLine(
+  const added = CookRunLine(
     id: 'line-9',
     text: '1 Zwiebel',
     origin: CookLineOrigin.cooking,
@@ -28,24 +28,17 @@ CookRun versionedRun() {
     amount: 2,
     amountPortions: 4,
     amountUnit: TemplateIngredientUnit.piece,
-    settlement: const LineOpen(),
+    settlement: LineOpen(),
     weighed: null,
     potId: null,
-    addedItemIds: const [],
-    roughWeight: const CookRoughWeight(
-      amount: 20,
-      unit: TemplateIngredientUnit.gram,
-    ),
+    addedItemIds: [],
+    roughWeight: CookRoughWeight(amount: 20, unit: TemplateIngredientUnit.gram),
   );
   final changed = base
       .withNotWeighed('line-2')
       .withAmount('line-0', 300)
       .addLine(added);
-  return cookRunWith(
-    changed,
-    versionId: 'v-1',
-    notWeighed: changed.notWeighed,
-  );
+  return cookRunWith(changed, versionId: 'v-1', notWeighed: changed.notWeighed);
 }
 
 /// Stores the generation and the two new plaintext fields next to the sealed
@@ -156,7 +149,12 @@ const _potKeys = {'id', 'name', 'empty_weight', 'image_storage_path'};
 const _timerKeys = {'id', 'label', 'ends_at', 'device_id'};
 const _mealKeys = {'pot_id', 'name', 'count', 'in_pieces', 'gross_weight'};
 
-void _keys(Object? json, Set<String> allowed, String where, {Set<String>? optional}) {
+void _keys(
+  Object? json,
+  Set<String> allowed,
+  String where, {
+  Set<String>? optional,
+}) {
   expect(json, isA<Map<String, dynamic>>(), reason: where);
   final keys = (json! as Map<String, dynamic>).keys.toSet();
   expect(keys.difference(allowed), isEmpty, reason: 'unknown key at $where');
@@ -213,4 +211,6 @@ void expectKeysOf3111(Map<String, dynamic> payload) {
 }
 
 /// A taken amount, to assign a line.
-final assignedByOldApp = LineAssigned(const [ItemTake(itemId: 'i1', amount: 50)]);
+final assignedByOldApp = LineAssigned(const [
+  ItemTake(itemId: 'i1', amount: 50),
+]);

@@ -149,9 +149,12 @@ void main() {
   Future<void> store(
     CookRun run, {
     Map<String, Object?> fields = const {},
-  }) async => collection()
-      .doc(run.id)
-      .set({...await sealed().seal(run.id, run.toJson()), ...fields});
+  }) async {
+    await collection().doc(run.id).set({
+      ...await sealed().seal(run.id, run.toJson()),
+      ...fields,
+    });
+  }
 
   test('create writes the Fassung and the lines "zählt nicht mit" as '
       'plaintext fields', () async {
@@ -248,20 +251,23 @@ void main() {
     }
   });
 
-  test('a mutate of a cooking stored without the fields sends neither', () async {
-    final recording = RecordingFirestore();
-    firestore = recording;
-    final repo = repository();
-    await store(buildCookRun(), fields: const {'generation': 'g1'});
+  test(
+    'a mutate of a cooking stored without the fields sends neither',
+    () async {
+      final recording = RecordingFirestore();
+      firestore = recording;
+      final repo = repository();
+      await store(buildCookRun(), fields: const {'generation': 'g1'});
 
-    await repo.mutate('recipe-t1', (run) => run.copyWith(portions: 6));
-    await settle(repo);
+      await repo.mutate('recipe-t1', (run) => run.copyWith(portions: 6));
+      await settle(repo);
 
-    final sent = recording.updatesOf('households/h1/cook_runs/recipe-t1');
-    expect(sent, hasLength(1));
-    expect(sent.single.containsKey('version_id'), isFalse);
-    expect(sent.single.containsKey('not_weighed'), isFalse);
-  });
+      final sent = recording.updatesOf('households/h1/cook_runs/recipe-t1');
+      expect(sent, hasLength(1));
+      expect(sent.single.containsKey('version_id'), isFalse);
+      expect(sent.single.containsKey('not_weighed'), isFalse);
+    },
+  );
 
   test('a run stored without the field with "Salz" left out still has "Salz" '
       'not weighed after a portions change', () async {
@@ -280,16 +286,19 @@ void main() {
     expect((await raw('recipe-t1')).containsKey('not_weighed'), isFalse);
   });
 
-  test('a change of the set on a run stored without the field writes it', () async {
-    final repo = repository();
-    await store(_ordinary(), fields: const {'generation': 'g1'});
+  test(
+    'a change of the set on a run stored without the field writes it',
+    () async {
+      final repo = repository();
+      await store(_ordinary(), fields: const {'generation': 'g1'});
 
-    await repo.mutate('recipe-t1', (run) => run.withNotWeighed('line-0'));
-    await settle(repo);
+      await repo.mutate('recipe-t1', (run) => run.withNotWeighed('line-0'));
+      await settle(repo);
 
-    expect((await raw('recipe-t1'))['not_weighed'], ['line-0', 'line-1']);
-    expect((await repo.load('recipe-t1'))!.notWeighed, {'line-0', 'line-1'});
-  });
+      expect((await raw('recipe-t1'))['not_weighed'], ['line-0', 'line-1']);
+      expect((await repo.load('recipe-t1'))!.notWeighed, {'line-0', 'line-1'});
+    },
+  );
 
   test('"Weglassen" of the last line "zählt nicht mit" writes an empty '
       '`not_weighed`', () async {
@@ -374,6 +383,42 @@ void main() {
     }
   });
 
+  test('after `not_weighed: []` is stored and a line is marked again, the '
+      'field is still written', () async {
+    final repo = repository();
+    await store(
+      _ordinary(),
+      fields: const {'generation': 'g1', 'not_weighed': <String>[]},
+    );
+
+    await repo.mutate('recipe-t1', (run) => run.withNotWeighed('line-1'));
+    await settle(repo);
+
+    // The set now equals what a missing field would mean ("Salz"), but the
+    // stored document has the field, so it is written, not left out.
+    expect((await raw('recipe-t1'))['not_weighed'], ['line-1']);
+    expect((await repo.load('recipe-t1'))!.notWeighed, {'line-1'});
+  });
+
+  test('a cooking from 3.11.1 without the field, "Salz" left out by the '
+      "user's own tap: it reads as \"zählt nicht mit\" (nothing can tell the "
+      'two apart), and "Weglassen" afterwards writes the field', () async {
+    final repo = repository();
+    // 3.11.1 knows only "ignored": the tap on "Salz" and the start both
+    // store the same payload, so the new app reads it as "zählt nicht mit".
+    await store(_ordinary(), fields: const {'generation': 'g1'});
+    expect((await repo.load('recipe-t1'))!.isNotWeighed('line-1'), isTrue);
+
+    await repo.mutate(
+      'recipe-t1',
+      (run) => run.settle('line-1', const LineIgnored()),
+    );
+    await settle(repo);
+
+    expect((await raw('recipe-t1'))['not_weighed'], <Object?>[]);
+    expect((await repo.load('recipe-t1'))!.isNotWeighed('line-1'), isFalse);
+  });
+
   group('a read that overtakes a posted write, with both fields', () {
     late _HoldingFirestore holding;
     late CookRunRepository repo;
@@ -429,19 +474,22 @@ void main() {
       expect(await repo.load(run.id), changed);
     });
 
-    test('a change of the set goes on from the write the read missed', () async {
-      await repo.mutate(run.id, (r) => r.withNotWeighed('line-2'));
-      final changed = await repo.mutate(
-        run.id,
-        (r) => r.copyWith(portions: 5),
-      );
+    test(
+      'a change of the set goes on from the write the read missed',
+      () async {
+        await repo.mutate(run.id, (r) => r.withNotWeighed('line-2'));
+        final changed = await repo.mutate(
+          run.id,
+          (r) => r.copyWith(portions: 5),
+        );
 
-      expect(changed.notWeighed, {'line-1', 'line-2'});
-      await holding.landAll();
-      final loaded = (await repo.load(run.id))!;
-      expect(loaded, changed);
-      expect((await raw(run.id))['not_weighed'], ['line-1', 'line-2']);
-    });
+        expect(changed.notWeighed, {'line-1', 'line-2'});
+        await holding.landAll();
+        final loaded = (await repo.load(run.id))!;
+        expect(loaded, changed);
+        expect((await raw(run.id))['not_weighed'], ['line-1', 'line-2']);
+      },
+    );
   });
 
   group('a write right after create, with both fields', () {
@@ -469,7 +517,7 @@ void main() {
       expect(changed.portions, 8);
       expect(changed.versionId, 'v-1');
       expect(changed.notWeighed, {'line-1'});
-      expect((await repo.load(run.id))!, changed);
+      expect(await repo.load(run.id), changed);
       await slow.landAll();
       final loaded = (await repo.load(run.id))!;
       expect(loaded, changed);

@@ -4,12 +4,12 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:collection/collection.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:uuid/uuid.dart';
-import 'package:yamt/core/data/firestore_json_normalizer.dart';
 import 'package:yamt/core/data/firestore_offline_writes.dart';
 import 'package:yamt/core/data/sealed_collection.dart';
 import 'package:yamt/core/data/sealed_document.dart';
 import 'package:yamt/core/utils/log_failure.dart';
 import 'package:yamt/features/household/application/household_data_scope.dart';
+import 'package:yamt/features/recipes/data/cook_run_dto.dart';
 import 'package:yamt/features/recipes/data/cook_run_own_write.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/recipes_exceptions.dart';
@@ -31,7 +31,8 @@ CookRunRepository cookRunRepository(Ref ref) {
 }
 
 /// Stores the cook runs of a household, one encrypted document per run plus
-/// a plaintext `generation`.
+/// the plaintext `generation`, `version_id` and `not_weighed`
+/// (`cookRunPlaintextFields`).
 ///
 /// A run is written whole once by [create]. After that every write is a
 /// [mutate]: a change applied to the freshest local copy, one after another,
@@ -126,6 +127,7 @@ class CookRunRepository {
     final sealed = {
       ...await collection.seal(run.id, run.toJson()),
       _generationField: const Uuid().v4(),
+      ...cookRunPlaintextFields(run, stored: null),
     };
     _ownWrites[run.id] = (
       replaced: const [],
@@ -165,11 +167,13 @@ class CookRunRepository {
           throw ArgumentError.value(changed.id, 'change', 'changed the id');
         }
         if (changed == run) return run;
-        final generation = (ownWrite?.sealed ?? stored)?[_generationField];
+        final current = ownWrite?.sealed ?? stored;
+        final generation = current?[_generationField];
         final sealed = {
           ...await collection.seal(id, changed.toJson()),
           // Temporary compatibility, added in 3.11.2; remove past min_version.
           _generationField: ?generation,
+          ...cookRunPlaintextFields(changed, stored: current),
         };
         _ownWrites[id] = (
           replaced: ownWrite == null
@@ -206,7 +210,7 @@ class CookRunRepository {
       return ownWrite.run;
     }
     final data = await collection.open(snapshot);
-    return data == null ? null : _decode(data);
+    return data == null ? null : cookRunFromStored(data, snapshot.data()!);
   }
 
   // The last write of the run [id] when the read that returned [stored] ran
@@ -283,15 +287,12 @@ class CookRunRepository {
         path: document.reference.path,
         cipher: collection.cipher,
       );
-      return _decode(data);
+      return cookRunFromStored(data, document.data());
     } on Object catch (error, stackTrace) {
       _log('Skipping unreadable cook run ${document.id}.', error, stackTrace);
       return null;
     }
   }
-
-  CookRun _decode(Map<String, dynamic> data) =>
-      CookRun.fromJson(normalizeFirestoreJson(data));
 
   void _log(String message, Object error, StackTrace stackTrace) {
     logFailure(message, _logName, error, stackTrace);

@@ -61,10 +61,9 @@ void main() {
 
   test('P31: "1 Prise Salz", "Austauschen", pick "Meersalz": it counts, no '
       'longer "zählt nicht mit"', () {
-    final run = _draft().withTakes(
-      'line-2',
-      const [ItemTake(itemId: 'meersalz', amount: 1)],
-    );
+    final run = _draft().withTakes('line-2', const [
+      ItemTake(itemId: 'meersalz', amount: 1),
+    ]);
 
     expect(run.isNotWeighed('line-2'), isFalse);
     expect(run.lineOf('line-2')!.settlement, isA<LineAssigned>());
@@ -109,7 +108,10 @@ void main() {
     expect(read.isNotWeighed('line-4'), isFalse);
     expect(read.isNotWeighed('line-0'), isTrue);
     expect(read.notWeighed, run.notWeighed);
-    expect((await household.runs.watchAll().first).single.notWeighed, run.notWeighed);
+    expect(
+      (await household.runs.watchAll().first).single.notWeighed,
+      run.notWeighed,
+    );
   });
 
   test('P31: a stored cooking without the field: the left-out lines whose '
@@ -120,7 +122,7 @@ void main() {
         textLine('line-1', '200 g Linsen'),
         textLine('line-2', 'Kümmel', settlement: const LineIgnored()),
         textLine('line-3', '1 Prise Salz', settlement: const LineIgnored()),
-        textLine('line-4', 'Salz', settlement: const LineOpen()),
+        textLine('line-4', 'Salz'),
       ],
     );
     await seedVersioned(household, run, generation: 'g1');
@@ -143,12 +145,7 @@ void main() {
         textLine('line-2', 'Salz', settlement: const LineIgnored()),
       ],
     );
-    await seedVersioned(
-      household,
-      run,
-      notWeighed: const [],
-      generation: 'g1',
-    );
+    await seedVersioned(household, run, notWeighed: const [], generation: 'g1');
     expect((await household.runs.load(run.id))!.notWeighed, isEmpty);
 
     await seedVersioned(
@@ -163,23 +160,26 @@ void main() {
     expect(read.isNotWeighed('line-2'), isFalse);
   });
 
-  test('P31: a stored id of a line that is not left out does not count', () async {
-    final run = buildCookRun(
-      lines: [
-        textLine('line-0', '200 g Linsen'),
-        textLine('line-1', 'Salz', settlement: const LineIgnored()),
-      ],
-    );
-    await seedVersioned(
-      household,
-      run,
-      notWeighed: const ['line-0', 'line-1', 'line-9'],
-      generation: 'g1',
-    );
+  test(
+    'P31: a stored id of a line that is not left out does not count',
+    () async {
+      final run = buildCookRun(
+        lines: [
+          textLine('line-0', '200 g Linsen'),
+          textLine('line-1', 'Salz', settlement: const LineIgnored()),
+        ],
+      );
+      await seedVersioned(
+        household,
+        run,
+        notWeighed: const ['line-0', 'line-1', 'line-9'],
+        generation: 'g1',
+      );
 
-    final read = (await household.runs.load(run.id))!;
+      final read = (await household.runs.load(run.id))!;
 
-    expect(read.notWeighed, {'line-1'});
-    expect(read.isNotWeighed('line-0'), isFalse);
-  });
+      expect(read.notWeighed, {'line-1'});
+      expect(read.isNotWeighed('line-0'), isFalse);
+    },
+  );
 }

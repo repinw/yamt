@@ -25,6 +25,7 @@ import 'package:yamt/features/kochmodus/domain/cook_line_weight.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_line_view.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_picker_row.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_view.dart';
+import 'package:yamt/features/recipes/domain/cook_line_not_counted.dart';
 import 'package:yamt/features/recipes/domain/cook_line_text.dart';
 import 'package:yamt/features/recipes/domain/template_ingredient_requirement.dart';
 
@@ -232,7 +233,7 @@ KochmodusOffer _offer(
   // food kept in g (`KochmodusView.toWeigh`), takes at most what is there.
   final later =
       available > 0 &&
-      !line.notCounted &&
+      !cookLineNotCounted(line.line.text) &&
       cookKeptByWeight(item) &&
       cookLineAmountKind(line.line) == CookLineAmountKind.other;
   final needed =

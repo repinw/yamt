@@ -105,6 +105,7 @@ KochmodusLineView kochmodusLineView(
       !entryMissing;
   return KochmodusLineView(
     line: line,
+    notWeighed: run.isNotWeighed(line.id),
     // A rough weight adds nothing to a text with its own measure.
     text: cookLineLabel(
       line,

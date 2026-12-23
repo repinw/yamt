@@ -3,6 +3,7 @@ import 'package:json_annotation/json_annotation.dart';
 import 'package:meta/meta.dart';
 import 'package:yamt/core/domain/date_time_json_converter.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
+import 'package:yamt/features/recipes/domain/cook_run_contents.dart';
 import 'package:yamt/features/recipes/domain/cook_run_line.dart';
 import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
 
@@ -39,15 +40,20 @@ enum CookRunStep {
 /// One cooking ("Kochvorgang") of the household. Everyone in the household
 /// can go on with it, portion it or discard it. Its takes reserve Vorrat
 /// items until it ends.
+///
+/// [versionId] and [notWeighed] are not part of the JSON: app 3.11.1 refuses a
+/// cooking whose JSON has a key it does not know. The repository stores them
+/// next to the encrypted payload.
 @immutable
 @JsonSerializable(
   fieldRename: FieldRename.snake,
   explicitToJson: true,
   disallowUnrecognizedKeys: true,
 )
-class CookRun {
-  /// Creates a cook run. Throws an [ArgumentError] for [basePortions] or
-  /// [portions] below 1.
+class CookRun with CookRunContents {
+  /// Creates a cook run. Of [notWeighed] it keeps the ids of ignored lines;
+  /// without it, those are [notWeighedByText]. Throws an [ArgumentError] for
+  /// [basePortions] or [portions] below 1.
   new({
     required this.id,
     required this.kind,
@@ -70,7 +76,9 @@ class CookRun {
     required this.meals,
     required this.toCookbook,
     required this.droppedItemIds,
-  }) {
+    this.versionId,
+    Set<String>? notWeighed,
+  }) : notWeighed = cookNotWeighed(lines, notWeighed) {
     if (basePortions < 1 || portions < 1) {
       throw ArgumentError('Cook run $id needs portions of at least 1.');
     }
@@ -132,7 +140,7 @@ class CookRun {
   @DateTimeJsonConverter()
   final DateTime startedAt;
 
-  /// The lines, in the recipe's order and then as added.
+  @override
   @JsonKey(required: true)
   final List<CookRunLine> lines;
 
@@ -162,8 +170,20 @@ class CookRun {
 
   /// Items that search, barcode or AI put into the Vorrat for lines the
   /// cook removed since; they count like [CookRunLine.addedItemIds].
+  @override
   @JsonKey(required: true)
   final List<String> droppedItemIds;
+
+  /// The Fassung of the recipe the cooking started with: a version's id or
+  /// 'last-cook', `null` for the Original. It never changes.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  final String? versionId;
+
+  /// The ignored lines that are "zählt nicht mit" instead of "weggelassen",
+  /// by id in the order of the lines.
+  @override
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  final Set<String> notWeighed;
 
   /// The stored form.
   Map<String, dynamic> toJson() => _$CookRunToJson(this);
@@ -180,6 +200,7 @@ class CookRun {
     List<CookMealDraft>? meals,
     bool? toCookbook,
     List<String>? droppedItemIds,
+    Set<String>? notWeighed,
   }) => CookRun(
     id: id,
     kind: kind,
@@ -202,29 +223,13 @@ class CookRun {
     meals: meals ?? this.meals,
     toCookbook: toCookbook ?? this.toCookbook,
     droppedItemIds: droppedItemIds ?? this.droppedItemIds,
+    versionId: versionId,
+    notWeighed: notWeighed ?? this.notWeighed,
   );
 
   /// The id of this one cooking. [id] comes back with every cooking of a
   /// recipe; [startedAt] tells them apart and stays the same on a retry.
   String get cookingId => '$id-${startedAt.millisecondsSinceEpoch}';
-
-  /// Every item that search, barcode or AI put into the Vorrat for the run.
-  Set<String> get addedItemIds => {
-    for (final line in lines) ...line.addedItemIds,
-    ...droppedItemIds,
-  };
-
-  /// The line [lineId], or `null`.
-  CookRunLine? lineOf(String lineId) =>
-      lines.firstWhereOrNull((line) => line.id == lineId);
-
-  /// How many lines are not settled yet.
-  int get openCount =>
-      lines.where((line) => line.settlement is LineOpen).length;
-
-  /// How many lines wait for the shopping.
-  int get shoppingCount =>
-      lines.where((line) => line.settlement is LineShopping).length;
 
   /// Whether the cook still assigns before cooking ("Zutaten zuordnen"): a
   /// line of the recipe or one added while assigning is open or waits for
@@ -237,19 +242,6 @@ class CookRun {
             line.origin != CookLineOrigin.cooking &&
             (line.settlement is LineOpen || line.settlement is LineShopping),
       );
-
-  /// What the run takes from each item, by item id.
-  Map<String, int> get reservations {
-    final sums = <String, int>{};
-    for (final line in lines) {
-      if (line.settlement case LineAssigned(:final takes)) {
-        for (final take in takes) {
-          sums[take.itemId] = (sums[take.itemId] ?? 0) + take.amount;
-        }
-      }
-    }
-    return sums;
-  }
 
   List<Object?> get _props => [
     id,
@@ -273,6 +265,8 @@ class CookRun {
     meals,
     toCookbook,
     droppedItemIds,
+    versionId,
+    notWeighed,
   ];
 
   @override

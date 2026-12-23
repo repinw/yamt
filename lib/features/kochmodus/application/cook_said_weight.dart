@@ -141,6 +141,38 @@ CookRunLine? cookLineForSaidMeasure(
   return cookLineByFoodStart(name, lines: stepLines, measure: measure);
 }
 
+/// The line of [lines] that a said [weight] ([parseCookSaidWeight]) or [count]
+/// ([parseCookSaidMeasure]) means: the line of its food ([cookLineForFood]),
+/// and for a count the one whose amount it replaces
+/// ([cookLineForSaidMeasure]), [stepLineIds] being the lines of the current
+/// step. `null` when none does, so the said text becomes a new line.
+CookRunLine? cookLineForSaid({
+  required ({int grams, String name})? weight,
+  required ({int amount, String measure, String name})? count,
+  required List<CookRunLine> lines,
+  required Map<String, InventoryItem> items,
+  required String localeCode,
+  required Set<String> stepLineIds,
+}) {
+  final name = weight?.name ?? count?.name;
+  final food = name == null
+      ? null
+      : cookLineForFood(
+          name,
+          lines: lines,
+          items: items,
+          localeCode: localeCode,
+        );
+  return count == null
+      ? food
+      : cookLineForSaidMeasure(
+          count.name,
+          count.measure,
+          whole: food,
+          stepLines: lines.where((line) => stepLineIds.contains(line.id)),
+        );
+}
+
 // What [line] names first, as the food it is.
 String _lineFood(CookRunLine line) => _firstFood(
   readCookLineText(const TemplateIngredientParser(), line.text)?.name ??

@@ -11,20 +11,18 @@ const _paprika = 'line-0';
 // P28 and the domain part of P29: a line "Nicht wiegen" is a line that the
 // run leaves out and remembers as "zählt nicht mit" (`notWeighed`); a later
 // weighing, pick or opening makes it count again.
-CookRun _run({
-  LineSettlement settlement = const LineOpen(),
-  int? weighed,
-}) => buildCookRun(
-  lines: [
-    textLine(
-      _paprika,
-      '2 TL Paprikapulver',
-      settlement: settlement,
-      weighed: weighed,
-    ),
-    textLine('line-1', '200 g Reis'),
-  ],
-);
+CookRun _run({LineSettlement settlement = const LineOpen(), int? weighed}) =>
+    buildCookRun(
+      lines: [
+        textLine(
+          _paprika,
+          '2 TL Paprikapulver',
+          settlement: settlement,
+          weighed: weighed,
+        ),
+        textLine('line-1', '200 g Reis'),
+      ],
+    );
 
 CookRun _notWeighed() => _run().withNotWeighed(_paprika);
 
@@ -197,10 +195,7 @@ void main() {
     expect(marked.toJson().keys, isNot(contains('version_id')));
     expect(marked.toJson().keys, isNot(contains('not_weighed')));
     expect(marked.toJson().keys, plain.toJson().keys);
-    expect(
-      cookRunWith(_run(settlement: const LineIgnored())),
-      isNot(marked),
-    );
+    expect(cookRunWith(_run(settlement: const LineIgnored())), isNot(marked));
     expect(
       cookRunWith(_run(settlement: const LineIgnored()), versionId: 'v-1'),
       isNot(marked),

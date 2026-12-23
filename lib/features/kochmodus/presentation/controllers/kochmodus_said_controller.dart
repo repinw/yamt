@@ -98,21 +98,23 @@ class KochmodusSaidController extends _$KochmodusSaidController {
 
 // [run] without what [said] did: its new line gone, or its assigned line
 // weighed, counted and taking as before ([refill]).
-CookRun _undone(CookRun run, KochmodusSaid said, CookRefill refill) =>
-    switch (said.before) {
-      null => run.removeLine(said.lineId),
-      final before => cookRefillLine(
-        _withAmountOf(
-          run
-              .weigh(before.id, before.weighed)
-              .settle(before.id, before.settlement),
-          before,
-          said.after,
-        ),
-        before.id,
-        refill,
-      ),
-    };
+CookRun _undone(CookRun run, KochmodusSaid said, CookRefill refill) {
+  final before = said.before;
+  if (before == null) return run.removeLine(said.lineId);
+  final settled = run
+      .weigh(before.id, before.weighed)
+      .settle(before.id, before.settlement);
+  return cookRefillLine(
+    _withAmountOf(
+      // Settling alone would turn "zählt nicht mit" into "weggelassen".
+      said.notWeighed ? settled.withNotWeighed(before.id) : settled,
+      before,
+      said.after,
+    ),
+    before.id,
+    refill,
+  );
+}
 
 // [run] with the amount [before] had on its line, when [after] changed it.
 CookRun _withAmountOf(CookRun run, CookRunLine before, CookRunLine after) =>

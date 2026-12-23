@@ -20,12 +20,12 @@ typedef KochmodusSaid = ({
   String lineId,
   CookRunLine? before,
   CookRunLine after,
+  bool notWeighed,
 });
 
 /// A line that "Portion" took out (`KochmodusActions.removeFromPortion`), for
-/// `KochmodusActions.undoRemove`: as it was until then, and its place among
-/// the lines.
-typedef KochmodusRemoved = ({CookRunLine line, int index});
+/// `KochmodusActions.undoRemove`: as it was, where, and if "zählt nicht mit".
+typedef KochmodusRemoved = ({CookRunLine line, int index, bool notWeighed});
 
 /// The editing actions of the cooking page. Each is one change of the run
 /// (`KochmodusController.change`) and returns whether it worked.
@@ -156,23 +156,14 @@ extension KochmodusActions on KochmodusController {
     final added = kochmodusNewLine(said, CookLineOrigin.cooking);
     KochmodusSaid? taken;
     final done = await change((run) {
-      final name = weight?.name ?? count?.name;
-      final food = name == null
-          ? null
-          : cookLineForFood(
-              name,
-              lines: run.lines,
-              items: items,
-              localeCode: localeCode,
-            );
-      final line = count == null
-          ? food
-          : cookLineForSaidMeasure(
-              count.name,
-              count.measure,
-              whole: food,
-              stepLines: run.lines.where((l) => stepLineIds.contains(l.id)),
-            );
+      final line = cookLineForSaid(
+        weight: weight,
+        count: count,
+        lines: run.lines,
+        items: items,
+        localeCode: localeCode,
+        stepLineIds: stepLineIds,
+      );
       final changed = switch ((weight, count, line)) {
         (final weight?, _, final line?) => _refillLine(
           run.weigh(line.id, (line.weighed ?? 0) + weight.grams),
@@ -185,7 +176,12 @@ extension KochmodusActions on KochmodusController {
         _ => run.addLine(added),
       };
       final id = line?.id ?? added.id;
-      taken = (lineId: id, before: line, after: changed.lineOf(id)!);
+      taken = (
+        lineId: id,
+        before: line,
+        after: changed.lineOf(id)!,
+        notWeighed: run.isNotWeighed(id),
+      );
       return changed;
     });
     return done ? taken : null;
@@ -204,7 +200,11 @@ extension KochmodusActions on KochmodusController {
     final done = await change((run) {
       final line = run.lineOf(lineId);
       if (line == null) throw StateError('Line $lineId is gone.');
-      removed = (line: line, index: run.lines.indexOf(line));
+      removed = (
+        line: line,
+        index: run.lines.indexOf(line),
+        notWeighed: run.isNotWeighed(lineId),
+      );
       return line.origin == CookLineOrigin.cooking
           ? run.removeLine(lineId)
           : run.settle(lineId, const LineIgnored());
@@ -216,7 +216,11 @@ extension KochmodusActions on KochmodusController {
   /// weight and its items, which take again for the run as it is now.
   Future<bool> undoRemove(KochmodusRemoved removed) => change(
     (run) => _refillLine(
-      run.restoreLine(removed.line, index: removed.index),
+      run.restoreLine(
+        removed.line,
+        index: removed.index,
+        notWeighed: removed.notWeighed,
+      ),
       removed.line.id,
     ),
   );

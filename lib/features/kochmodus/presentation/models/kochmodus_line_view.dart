@@ -29,6 +29,7 @@ class KochmodusLineView {
   /// Creates the view of [line].
   const new({
     required this.line,
+    required this.notWeighed,
     required this.text,
     required this.parsed,
     required this.need,
@@ -63,6 +64,10 @@ class KochmodusLineView {
   /// The stored line: its text as written, its own amount and weight, the
   /// added items, and its conversion.
   final CookRunLine line;
+
+  /// Whether the run holds the line as "zählt nicht mit"
+  /// (`CookRun.notWeighed`).
+  final bool notWeighed;
 
   /// The line for this cooking, such as "750 g Hack" for 6 of 4 portions,
   /// or with the cook's own amount.
@@ -222,10 +227,13 @@ class KochmodusLineView {
   /// but "1 Prise Salz").
   bool get approxText => roughNeed && !cookTextStartsWithMeasure(line.text);
 
-  /// Whether the line does not count in the nutrition by its text, such as a
-  /// pinch of salt (`cookLineNotCounted`); left out, it says "zählt nicht mit"
-  /// instead of "weggelassen".
-  bool get notCounted => cookLineNotCounted(line.text);
+  /// Whether the line does not count in the nutrition. An ignored line then
+  /// says "zählt nicht mit" instead of "weggelassen" ([notWeighed]); any
+  /// other line goes by its text, such as a pinch of salt
+  /// (`cookLineNotCounted`).
+  bool get notCounted => line.settlement is LineIgnored
+      ? notWeighed
+      : cookLineNotCounted(line.text);
 
   /// Whether the line takes something of the Vorrat item [itemId], or holds
   /// it without needing an amount, which takes nothing of any food.
