@@ -13,7 +13,6 @@ import 'package:yamt/features/inventory/data/'
 import 'package:yamt/features/inventory/data/global_food_item_repository.dart';
 import 'package:yamt/features/inventory/data/off_product_search_repository.dart';
 import 'package:yamt/features/inventory/data/off_product_search_result_quality.dart';
-import 'package:yamt/features/inventory/domain/generic_food.dart';
 import 'package:yamt/features/inventory/domain/global_barcode_candidate.dart';
 import 'package:yamt/features/inventory/domain/global_food_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
@@ -62,15 +61,13 @@ class ProductSearchService {
   /// The signed-in user, whose own catalog foods keep their rank.
   final String? _currentUserId;
 
-  /// Searches candidate products matching [query]. With [genericFoods] the
-  /// server also answers plain foods in that order (#967).
+  /// Searches candidate products matching [query].
   Future<ProductSearchHubSearchLookupResult> search({
     required String query,
     required int limit,
     String? store,
     String? brand,
     String? weight,
-    GenericFoodOrder? genericFoods,
   }) {
     return lookupProductSearchHubProducts(
       repository: _offRepository,
@@ -81,7 +78,6 @@ class ProductSearchService {
       store: store,
       brand: brand,
       weight: weight,
-      genericFoods: genericFoods,
     );
   }
 
@@ -164,7 +160,7 @@ bool _isConnectionFailure(Object error) {
 ///
 /// Catalog results come first, then OFF results, and last the catalog foods
 /// without barcode that [currentUserId] did not create, such as another
-/// user's AI meal (#655). Plain foods come only with [genericFoods] (#967).
+/// user's AI meal (#655).
 Future<ProductSearchHubSearchLookupResult> lookupProductSearchHubProducts({
   required OffProductSearchRepository repository,
   required String query,
@@ -174,7 +170,6 @@ Future<ProductSearchHubSearchLookupResult> lookupProductSearchHubProducts({
   String? store,
   String? brand,
   String? weight,
-  GenericFoodOrder? genericFoods,
 }) async {
   try {
     final normalized = normalizeBarcode(query);
@@ -195,7 +190,6 @@ Future<ProductSearchHubSearchLookupResult> lookupProductSearchHubProducts({
       brand: brand,
       weight: weight,
       limit: limit,
-      genericFoodOrder: genericFoods,
     );
     final catalog = await catalogItemsFuture;
     final off = await offResultsFuture;
@@ -211,14 +205,11 @@ Future<ProductSearchHubSearchLookupResult> lookupProductSearchHubProducts({
     ];
 
     // Nothing found only means "no product" when every source answered.
-    if (combined.isEmpty &&
-        off.genericFoods.isEmpty &&
-        (catalog.failed || off.failed)) {
+    if (combined.isEmpty && (catalog.failed || off.failed)) {
       return const ProductSearchHubSearchLookupResult.failed();
     }
     return ProductSearchHubSearchLookupResult.success(
       collapseDominatedOffProductSearchResults(combined),
-      genericFoods: off.genericFoods,
     );
   } on Object catch (error, stackTrace) {
     log(

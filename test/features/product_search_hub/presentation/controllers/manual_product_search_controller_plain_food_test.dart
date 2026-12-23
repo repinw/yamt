@@ -122,7 +122,6 @@ InventoryReceiptManualProductResult _result(
 
 void _expectNoPlainFood(InventoryItem item) {
   expect(item.genericFood, isNull, reason: 'no plain food');
-  expect(item.asGenericFood, isNull);
   expect(item.icon, isNot(const ItemIcon.given('reis')));
   expect(item.icon, isNot(const ItemIcon.given('apfel')));
 }

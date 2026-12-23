@@ -6,20 +6,12 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/config/off_product_search_config.dart';
 import 'package:yamt/features/inventory/data/off_product_search_response_parser.dart';
 import 'package:yamt/features/inventory/data/off_product_search_result.dart';
-import 'package:yamt/features/inventory/data/off_product_search_uris.dart';
-import 'package:yamt/features/inventory/domain/generic_food.dart';
 
 export 'package:yamt/features/inventory/data/off_product_search_result.dart';
 
 part 'off_product_search_repository.g.dart';
 
 const _offProductSearchLogName = 'OffProductSearchRepository';
-
-/// The products and the plain foods that one search request answers.
-typedef OffProductSearchAnswer = ({
-  List<OffProductSearchResult> products,
-  List<GenericFood> genericFoods,
-});
 
 /// Defines off product search repository.
 abstract interface class OffProductSearchRepository {
@@ -39,19 +31,6 @@ abstract interface class OffProductSearchRepository {
     int limit = 15,
     bool isReceiptLine = false,
     String? readableName,
-  });
-
-  /// Searches like [search] and asks in the same request for the plain
-  /// foods of [query] in [order] (#967).
-  ///
-  /// Throws when the search fails.
-  Future<OffProductSearchAnswer> searchWithGenericFoods({
-    required String query,
-    required GenericFoodOrder order,
-    required int limit,
-    String? store,
-    String? brand,
-    String? weight,
   });
 
   /// Lookup candidates by barcode.
@@ -112,9 +91,7 @@ class HttpOffProductSearchRepository implements OffProductSearchRepository {
       return const <OffProductSearchResult>[];
     }
 
-    final uri = buildOffProductSearchUri(
-      _searchUri,
-      locale: _deviceLocale(),
+    final uri = _buildSearchUri(
       query: normalizedQuery,
       store: store?.trim(),
       brand: brand?.trim(),
@@ -128,38 +105,6 @@ class HttpOffProductSearchRepository implements OffProductSearchRepository {
   }
 
   @override
-  Future<OffProductSearchAnswer> searchWithGenericFoods({
-    required String query,
-    required GenericFoodOrder order,
-    required int limit,
-    String? store,
-    String? brand,
-    String? weight,
-  }) async {
-    final normalizedQuery = query.trim();
-    if (normalizedQuery.isEmpty) {
-      return _noAnswer;
-    }
-
-    final uri = buildOffProductSearchUri(
-      _searchUri,
-      locale: _deviceLocale(),
-      query: normalizedQuery,
-      store: store?.trim(),
-      brand: brand?.trim(),
-      weight: weight?.trim(),
-      limit: limit,
-      genericFoodOrder: order,
-    );
-    _debugLogRequest(action: 'search', uri: uri);
-    final body = await _requestBody(uri: uri, action: 'search');
-    return (
-      products: _responseParser.parse(body),
-      genericFoods: _responseParser.parseGenericFoods(body),
-    );
-  }
-
-  @override
   Future<List<OffProductSearchResult>> lookupCandidatesByBarcode({
     required String barcode,
   }) async {
@@ -168,10 +113,11 @@ class HttpOffProductSearchRepository implements OffProductSearchRepository {
       return const <OffProductSearchResult>[];
     }
 
-    final searchUri = buildOffProductSearchUri(
-      _searchUri,
-      locale: _deviceLocale(),
+    final searchUri = _buildSearchUri(
       query: normalizedBarcode,
+      store: null,
+      brand: null,
+      weight: null,
       limit: 10,
     );
     _debugLogRequest(action: 'barcode search', uri: searchUri);
@@ -201,9 +147,67 @@ class HttpOffProductSearchRepository implements OffProductSearchRepository {
     }
 
     // The barcode endpoint has the last word, so its failure propagates.
-    final uri = buildOffBarcodeUri(_searchUri, barcode: normalizedBarcode);
+    final uri = _buildBarcodeUri(barcode: normalizedBarcode);
     _debugLogRequest(action: 'barcode lookup', uri: uri);
     return await _requestResults(uri: uri, action: 'barcode lookup');
+  }
+
+  Uri _buildSearchUri({
+    required String query,
+    required String? store,
+    required String? brand,
+    required String? weight,
+    required int limit,
+    bool isReceiptLine = false,
+    String? readableName,
+  }) {
+    final queryParameters = <String, String>{
+      ..._searchUri.queryParameters,
+      isReceiptLine ? 'raw' : 'q': query,
+      'limit': '$limit',
+    };
+    if (isReceiptLine &&
+        readableName != null &&
+        readableName.isNotEmpty &&
+        readableName != query) {
+      queryParameters['name'] = readableName;
+    }
+    if (store != null && store.isNotEmpty) {
+      queryParameters['store'] = store;
+    }
+    if (brand != null && brand.isNotEmpty) {
+      queryParameters['brand'] = brand;
+    }
+    if (weight != null && weight.isNotEmpty) {
+      queryParameters['weight'] = weight;
+    }
+    final locale = _deviceLocale();
+    final country = locale.countryCode?.toLowerCase() ?? '';
+    if (country.isNotEmpty) {
+      queryParameters['country'] = country;
+    }
+    queryParameters['lang'] = locale.languageCode.toLowerCase();
+
+    return _searchUri.replace(queryParameters: queryParameters);
+  }
+
+  Uri _buildBarcodeUri({required String barcode}) {
+    final pathSegments = _searchUri.pathSegments.toList(growable: true);
+    if (pathSegments.isEmpty) {
+      pathSegments.add('barcode');
+    } else if (pathSegments.last == 'search') {
+      pathSegments[pathSegments.length - 1] = 'barcode';
+    } else {
+      pathSegments.add('barcode');
+    }
+
+    return _searchUri.replace(
+      pathSegments: pathSegments,
+      queryParameters: <String, String>{
+        ..._searchUri.queryParameters,
+        'code': barcode,
+      },
+    );
   }
 
   void _debugLogRequest({required String action, required Uri uri}) {
@@ -220,27 +224,14 @@ class HttpOffProductSearchRepository implements OffProductSearchRepository {
     required Uri uri,
     required String action,
   }) async {
-    return _responseParser.parse(await _requestBody(uri: uri, action: action));
-  }
-
-  /// The body of the answer to [uri], failing as [_requestResults] says.
-  Future<String> _requestBody({
-    required Uri uri,
-    required String action,
-  }) async {
     final response = await _client.get(uri).timeout(offProductSearchTimeout());
     if (response.statusCode != 200) {
       throw OffProductSearchStatusException(action, response.statusCode);
     }
 
-    return response.body;
+    return _responseParser.parse(response.body);
   }
 }
-
-const OffProductSearchAnswer _noAnswer = (
-  products: <OffProductSearchResult>[],
-  genericFoods: <GenericFood>[],
-);
 
 /// The product search server answered a request with an error status. It is
 /// no connection failure: the server was reached.
@@ -273,18 +264,6 @@ class _UnavailableOffProductSearchRepository
     String? readableName,
   }) async {
     return const <OffProductSearchResult>[];
-  }
-
-  @override
-  Future<OffProductSearchAnswer> searchWithGenericFoods({
-    required String query,
-    required GenericFoodOrder order,
-    required int limit,
-    String? store,
-    String? brand,
-    String? weight,
-  }) async {
-    return _noAnswer;
   }
 
   @override

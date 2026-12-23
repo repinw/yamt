@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/inventory/application/'
     'inventory_plan_accept_service.dart';
+import 'package:yamt/features/inventory/domain/generic_food.dart';
 import 'package:yamt/features/inventory/domain/generic_food_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/'
@@ -174,19 +175,25 @@ void main() {
           amount: const GenericFoodMeasure(1000),
         ),
       );
-      final kept = app.vorrat.items.single.asGenericFood;
-      expect(kept, isNotNull, reason: 'the item keeps its plain food');
+      final stored = app.vorrat.items.single;
+      final saved = stored.genericFood;
+      expect(saved, isNotNull, reason: 'the item keeps its plain food');
 
       await eatStraightIntoDiary(
         tester,
         genericFoodResult(
           baseItem: plainFoodBase(),
-          food: kept!,
-          name: kept.name,
+          food: GenericFood(
+            id: saved!.id,
+            name: stored.name,
+            icon: stored.icon!.name!,
+            unit: saved.unit,
+            nutrition: stored.nutrition!,
+            portions: saved.portions,
+          ),
           amount: const GenericFoodMeasure(150),
           action: InventoryReceiptManualProductAction.eatNow,
-          eatRequest: eatRequestOf(150),
-        ),
+        ).withEatRequest(eatRequestOf(150)),
       );
 
       final entry = theEntry(app.diary.entries);
