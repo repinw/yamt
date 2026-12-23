@@ -102,6 +102,20 @@ void main() {
       expect(find.text('Wiegen'), findsOneWidget);
     });
 
+    testWidgets('K36: the tip line "Tipp auf eine Zutat …" does not stand on '
+        '"Mise en place", but it does on a step', (tester) async {
+      await openMise(tester);
+      expect(onMise, findsOneWidget);
+      expect(find.textContaining('Tipp auf eine Zutat'), findsNothing);
+    });
+
+    testWidgets('K36: the tip line stands on a step', (tester) async {
+      final recipe = kochenRecipe();
+      await openKochen(tester, harness, recipe, kochenRun(recipe, at: 3));
+
+      expect(find.textContaining('Tipp auf eine Zutat'), findsOneWidget);
+    });
+
     testWidgets('K36: one main button "Alles liegt bereit" leads to '
         '"Worin kochst du?"', (tester) async {
       await openMise(tester);
