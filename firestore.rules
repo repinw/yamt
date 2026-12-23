@@ -82,6 +82,18 @@ service cloud.firestore {
         || (data.generation is string && data.generation.size() <= 64);
     }
 
+    // The Fassung a cooking started with: a version's id or 'last-cook'.
+    function isOptionalVersionId(data) {
+      return !('version_id' in data)
+        || (data.version_id is string && data.version_id.size() <= 64);
+    }
+
+    // The lines of a cooking that are "zählt nicht mit".
+    function isOptionalNotWeighed(data) {
+      return !('not_weighed' in data)
+        || (data.not_weighed is list && data.not_weighed.size() <= 500);
+    }
+
     function isOptionalNumber(data, key) {
       return !(key in data) || data[key] == null || data[key] is number;
     }
@@ -1019,6 +1031,13 @@ service cloud.firestore {
           && isEncryptedDocument(request.resource.data, []);
       }
 
+      // The own versions ("Fassungen") of the recipes.
+      match /recipe_versions/{versionId} {
+        allow read, delete: if isHouseholdMember(householdId);
+        allow create, update: if isHouseholdMember(householdId)
+          && isEncryptedDocument(request.resource.data, []);
+      }
+
       match /kitchen_utensils/{utensilId} {
         allow read, delete: if isHouseholdMember(householdId);
         allow create, update: if isHouseholdMember(householdId)
@@ -1027,15 +1046,24 @@ service cloud.firestore {
 
       // A run has one id per recipe, so a later cooking reuses it. The
       // plaintext generation, set once on create, lets a change of an ended
-      // cooking be refused instead of landing on the next one.
+      // cooking be refused instead of landing on the next one. version_id and
+      // not_weighed are plaintext, because app 3.11.1 cannot read them in the
+      // payload; its updates keep them. version_id is set once on create.
       match /cook_runs/{runId} {
         allow read, delete: if isHouseholdMember(householdId);
         allow create: if isHouseholdMember(householdId)
-          && isEncryptedDocument(request.resource.data, ['generation'])
-          && isOptionalGeneration(request.resource.data);
-        allow update: if isHouseholdMember(householdId)
-          && isEncryptedDocument(request.resource.data, ['generation'])
+          && isEncryptedDocument(request.resource.data,
+            ['generation', 'version_id', 'not_weighed'])
           && isOptionalGeneration(request.resource.data)
+          && isOptionalVersionId(request.resource.data)
+          && isOptionalNotWeighed(request.resource.data);
+        allow update: if isHouseholdMember(householdId)
+          && isEncryptedDocument(request.resource.data,
+            ['generation', 'version_id', 'not_weighed'])
+          && isOptionalGeneration(request.resource.data)
+          && !request.resource.data.diff(resource.data).affectedKeys()
+            .hasAny(['version_id'])
+          && isOptionalNotWeighed(request.resource.data)
           && ('generation' in resource.data
             ? request.resource.data.get('generation', null) == resource.data.generation
             // Temporary compatibility, added in 3.11.2: runs and apps without
