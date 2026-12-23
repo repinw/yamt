@@ -197,15 +197,30 @@ void main() {
       await close(tester);
     });
 
-    testWidgets('an ignored line is not matched, a new line comes', (
-      tester,
-    ) async {
+    testWidgets('K51: an ignored line of exactly that name is meant: the '
+        'page asks which food, no new line comes', (tester) async {
       await open(tester, _run());
       await listen(tester);
 
       await say(tester, '5 g Salz');
 
-      expect((await added(tester)).map((line) => line.text), ['5 g Salz']);
+      expect(
+        find.text(harness.l10n(tester).kochmodusPickerTitle),
+        findsOneWidget,
+      );
+      expect(await added(tester), isEmpty);
+      expect((await stored(tester)).lineOf('salt')!.weighed, isNull);
+      await close(tester);
+    });
+
+    testWidgets('K51: an ignored line with another name is not matched, a '
+        'new line comes', (tester) async {
+      await open(tester, _run());
+      await listen(tester);
+
+      await say(tester, '5 g Zimt');
+
+      expect((await added(tester)).map((line) => line.text), ['5 g Zimt']);
       expect((await stored(tester)).lineOf('salt')!.weighed, isNull);
       await close(tester);
     });

@@ -303,4 +303,65 @@ void main() {
       );
     });
   });
+
+  group('K82: portions eaten by grams and given back', () {
+    // 6 portions of 587 g each: an entry by grams takes grams / 587 portions.
+    PreparedMeal sixPortions() =>
+        _meal(remaining: 6).copyWith(totalPortions: 6, finalNetWeight: 6 * 587);
+    final at = DateTime(2026, 10, 8);
+
+    test('eating 166 g, 467 g and 369 g and deleting them in the order '
+        '369, 166, 467 gives every portion back, exactly', () {
+      var meal = sixPortions();
+      for (final grams in [166, 467, 369]) {
+        meal = meal.withPortionsEaten(grams / 587, at: at, eatenAt: at);
+      }
+      expect(meal.allows(PreparedMealAction.split), isFalse);
+
+      for (final grams in [369, 166, 467]) {
+        meal = meal.withPortionsReturned(grams / 587, at);
+      }
+
+      expect(meal.remainingPortions, meal.totalPortions);
+      expect(meal.remainingPortions, 6);
+      expect(meal.allows(PreparedMealAction.split), isTrue);
+    });
+
+    test('the same in the other orders ends at exactly 6, too', () {
+      const entries = [166, 467, 369];
+      for (final order in [
+        [0, 1, 2],
+        [0, 2, 1],
+        [1, 0, 2],
+        [1, 2, 0],
+        [2, 0, 1],
+        [2, 1, 0],
+      ]) {
+        var meal = sixPortions();
+        for (final grams in entries) {
+          meal = meal.withPortionsEaten(grams / 587, at: at, eatenAt: at);
+        }
+        for (final index in order) {
+          meal = meal.withPortionsReturned(entries[index] / 587, at);
+        }
+        expect(meal.remainingPortions, 6, reason: '$order');
+      }
+    });
+
+    test('after a split of such a meal total and remaining are exactly '
+        'equal', () {
+      var meal = sixPortions();
+      for (final grams in [166, 467, 369]) {
+        meal = meal.withPortionsEaten(grams / 587, at: at, eatenAt: at);
+      }
+      for (final grams in [369, 166, 467]) {
+        meal = meal.withPortionsReturned(grams / 587, at);
+      }
+
+      final split = meal.withPortionsSplit(4, at);
+
+      expect(split.remainingPortions, split.totalPortions);
+      expect(split.remainingPortions, 4);
+    });
+  });
 }

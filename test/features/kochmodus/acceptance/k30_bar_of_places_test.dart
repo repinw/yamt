@@ -113,5 +113,19 @@ void main() {
         handle.dispose();
       }
     });
+
+    testWidgets('K49: the place "4" is announced as "Schritt 4"', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      try {
+        await openExample(tester, harness, at: 3);
+
+        expect(find.bySemanticsLabel(RegExp(r'^Schritt 4$')), findsOneWidget);
+        expect(find.bySemanticsLabel('Utensilien'), findsOneWidget);
+      } finally {
+        handle.dispose();
+      }
+    });
   });
 }

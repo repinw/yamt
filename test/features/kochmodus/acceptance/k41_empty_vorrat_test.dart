@@ -30,7 +30,10 @@ void main() {
     answer = null;
   });
 
-  Future<void> open(WidgetTester tester) async {
+  Future<void> open(
+    WidgetTester tester, {
+    List<CookMealDraft> meals = const [],
+  }) async {
     final recipe = assignedRecipe(
       ingredients: const ['Salz'],
       steps: const ['Salz zugeben.'],
@@ -45,6 +48,7 @@ void main() {
       step: CookRunStep.cook,
       pots: CookPotsChosen(pots: const [pan], inCans: false),
       steps: recipe.recipeInstructions,
+      meals: meals,
       lines: [textLine('line-0', 'Salz', settlement: const LineIgnored())],
     ).useGuide(on: true).guideTo(0);
     await harness.store(tester, run);
@@ -92,7 +96,10 @@ void main() {
   });
 
   testWidgets('K41: the typed 5 g arrive with the found food', (tester) async {
-    answer = () => newPackFood(namedStock('salt', 'Salz', 500), amount: 500);
+    answer = () => newPackFood(
+      namedStock('salt', 'Salz', 500).copyWith(weight: '500 g'),
+      amount: 500,
+    );
     await open(tester);
 
     await typeFive(tester);
@@ -106,4 +113,86 @@ void main() {
     expect(take.amount, 5);
     expect(line.weighed, 5);
   });
+
+  // The found food has no size (counted in packs): nobody knows how much of
+  // the pack 5 g are, so the line takes nothing and the end waits for it
+  // (`CookLineWithoutTake`).
+  Future<void> foundWithoutSize(WidgetTester tester) async {
+    answer = () => newPackFood(namedStock('salt', 'Salz', 500), amount: 500);
+    await open(
+      tester,
+      meals: const [
+        CookMealDraft(
+          potId: 'pan',
+          name: 'Eintopf',
+          count: 2,
+          inPieces: false,
+          grossWeight: 1077 + 400,
+        ),
+      ],
+    );
+    await typeFive(tester);
+    await tester.tap(find.byKey(_pickKey));
+    await harness.idle(tester);
+    // The pot holds another food (it came in after the search), so the pot is
+    // not empty and the page can name the line that holds the end.
+    await harness.stock(tester, [stockItem('flour', 1000)]);
+    await tester.runAsync(
+      () => harness.cook.inventory.replaceItems(harness.cook.inventory.items),
+    );
+    await tester.runAsync(
+      () => harness.cook.runs.mutate(
+        kochenRunId,
+        (run) => run.addLine(
+          cookedLine(
+            'line-flour',
+            '200 g Mehl',
+            settlement: assigned({'flour': 200}),
+          ),
+        ),
+      ),
+    );
+    await harness.idle(tester);
+  }
+
+  Finder toStock() => find.ancestor(
+    of: find.text('In den Vorrat legen'),
+    matching: find.bySubtype<ButtonStyleButton>(),
+  );
+
+  testWidgets('K41: a found food without a size: the line weighs 5 g, the '
+      'end waits and the page names this line', (tester) async {
+    await foundWithoutSize(tester);
+
+    expect((await stored(tester, harness)).lineOf('line-0')!.weighed, 5);
+    await tapPlace(tester, harness, 'Portionen');
+    expect(toStock(), findsOneWidget);
+    expect(tester.widget<ButtonStyleButton>(toStock()).onPressed, isNull);
+    expect(find.text('Salz: erst wiegen oder entfernen'), findsOneWidget);
+  });
+
+  for (final way in ['Nicht wiegen', 'Weglassen']) {
+    testWidgets('K41: "$way" on that line lets the cooking finish', (
+      tester,
+    ) async {
+      await foundWithoutSize(tester);
+      await tapPlace(tester, harness, '1');
+      await tester.tap(find.byKey(tileKey('line-0')));
+      await harness.idle(tester);
+      final sheet = find.byType(BottomSheet);
+      expect(
+        find.descendant(of: sheet, matching: find.text(way)),
+        findsOneWidget,
+        reason: 'a way out: "$way"',
+      );
+      await tester.tap(find.descendant(of: sheet, matching: find.text(way)));
+      await harness.idle(tester);
+
+      await tapPlace(tester, harness, 'Portionen');
+
+      expect(toStock(), findsOneWidget);
+      expect(tester.widget<ButtonStyleButton>(toStock()).onPressed, isNotNull);
+      expect(find.text('Salz: erst wiegen oder entfernen'), findsNothing);
+    });
+  }
 }
