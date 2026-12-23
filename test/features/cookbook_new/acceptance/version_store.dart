@@ -112,13 +112,17 @@ class DeniedReadsFirestore extends FakeFirebaseFirestore {
 class HoldingFirestore extends FakeFirebaseFirestore {
   bool holds = false;
 
-  final waiting = <WriteBatch>[];
+  final waiting = <({WriteBatch batch, Completer<void> done})>[];
 
-  /// Lands every waiting batch, oldest first.
+  /// Applies every waiting batch, oldest first, and only then completes its
+  /// commit: a completed commit means it landed.
   Future<void> landAll() async {
     while (waiting.isNotEmpty) {
-      await waiting.removeAt(0).commit();
+      final commit = waiting.removeAt(0);
+      await commit.batch.commit();
+      commit.done.complete();
     }
+    await Future<void>.delayed(Duration.zero);
   }
 
   @override
@@ -130,10 +134,14 @@ class _HeldBatch implements WriteBatch {
   new(this._inner, this._waiting);
 
   final WriteBatch _inner;
-  final List<WriteBatch> _waiting;
+  final List<({WriteBatch batch, Completer<void> done})> _waiting;
 
   @override
-  Future<void> commit() async => _waiting.add(_inner);
+  Future<void> commit() {
+    final done = Completer<void>();
+    _waiting.add((batch: _inner, done: done));
+    return done.future;
+  }
 
   @override
   void delete(DocumentReference<Object?> document) => _inner.delete(document);

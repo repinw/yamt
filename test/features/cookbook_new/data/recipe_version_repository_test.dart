@@ -230,6 +230,42 @@ void main() {
     expect((await repo.readAll()).single.name, 'Zwei');
   });
 
+  test('F20: a load right after a save that a read overtakes shows the '
+      'version', () async {
+    final held = HoldingFirestore();
+    final heldStore = await VersionStore.open(held);
+    final repo = RecipeVersionRepository(scope: heldStore.scope);
+    held.holds = true;
+
+    await repo.save(_v('v1', name: 'Eins'));
+
+    expect((await repo.load('v1'))!.name, 'Eins');
+    held.holds = false;
+    await held.landAll();
+    expect((await repo.load('v1'))!.name, 'Eins');
+  });
+
+  test('F19: a version that another member deleted after the save landed '
+      'does not come back through change', () async {
+    final held = HoldingFirestore();
+    final heldStore = await VersionStore.open(held);
+    final repo = RecipeVersionRepository(scope: heldStore.scope);
+    held.holds = true;
+    await repo.save(_v('v1'));
+    held.holds = false;
+    await held.landAll();
+    await heldStore.collection.doc('v1').delete();
+
+    await repo
+        .change('v1', (v) => _v('v1', name: 'Zurück'))
+        .then<void>((_) {}, onError: (Object _) {});
+    await _settle();
+
+    expect(await heldStore.raw(), isEmpty);
+    expect(await repo.readAll(), isEmpty);
+    expect(await repo.load('v1'), isNull);
+  });
+
   group('without a household', () {
     final signedOut = RecipeVersionRepository(scope: null);
 
