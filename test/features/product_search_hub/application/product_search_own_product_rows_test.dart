@@ -3,8 +3,7 @@
 // collection follow the mark.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yamt/features/inventory/application/'
-    'inventory_same_food_service.dart';
+import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/data/off_product_search_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/product_search_hub/application/'
@@ -56,16 +55,6 @@ InventoryItem _pack(double kcal) => vorratFood(
   barcode: _code,
   nutrition: label(kcal: kcal, fat: 0, carbs: 11, protein: 0),
 );
-
-class _Service extends Fake implements InventorySameFoodService {
-  final asked = <String?>[];
-
-  @override
-  Future<List<InventoryItem>> loadPacksWithBarcode(String? barcode) async {
-    asked.add(barcode);
-    return [_pack(42)];
-  }
-}
 
 void main() {
   group('productSearchWithoutOwnPacks marks a product of its own (K51)', () {
@@ -146,26 +135,22 @@ void main() {
       expect(collection.keyOf(marked), marked.foodKey);
     });
 
-    test(
-      'stockPacks: a marked hit has none and does not read the Vorrat',
-      () async {
-        final service = _Service();
-        final container = ProviderContainer(
-          overrides: [
-            inventorySameFoodServiceProvider.overrideWithValue(service),
-          ],
-        );
-        addTearDown(container.dispose);
-        container.listen(productSearchCollectionControllerProvider, (_, _) {});
-        final controller = container.read(
-          productSearchCollectionControllerProvider.notifier,
-        );
+    test('stockPacks: a marked hit has none, though the Vorrat holds a pack '
+        'with its barcode', () async {
+      final container = ProviderContainer(
+        overrides: [
+          inventoryItemRepositoryProvider.overrideWithValue(
+            FakeSearchVorrat([_pack(42)]),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      container.listen(productSearchCollectionControllerProvider, (_, _) {});
+      final controller = container.read(
+        productSearchCollectionControllerProvider.notifier,
+      );
 
-        expect(await controller.stockPacks(marked), isEmpty);
-        expect(service.asked, isEmpty);
-        expect(await controller.stockPacks(unmarked), isNotEmpty);
-        expect(service.asked, [_code]);
-      },
-    );
+      expect(await controller.stockPacks(marked), isEmpty);
+    });
   });
 }

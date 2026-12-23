@@ -1,6 +1,7 @@
-// K61 (S91): Kombinieren and the recipe search share a created product with a
-// barcode once; Beleg and "Produkt wechseln" write nothing at "Erstellen"; an
-// AI estimate is never written.
+// K61 (S91): "Erstellen" in Kombinieren and the recipe search writes nothing
+// (the meal or the line writes the product when it is saved); Beleg and
+// "Produkt wechseln" write nothing at "Erstellen" either; an AI estimate is
+// never written.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
@@ -47,48 +48,33 @@ Future<void> _createWithBarcode(WidgetTester tester, {Key? entry}) async {
   await settle(tester);
 }
 
-void _expectOneShared(Round3App app) {
-  expect(app.catalog.appendedItems, hasLength(1), reason: 'one catalog entry');
-  final product = app.catalog.appendedItems.single;
-  expect(product.name, 'Testdrink');
-  expect(product.barcode, _code);
-  expect(app.barcodes.recorded, isNotEmpty);
-  for (final assignment in app.barcodes.recorded) {
-    expect(assignment, (barcode: _code, productId: product.id));
-  }
-}
-
 void _expectNothingShared(Round3App app) {
   expect(app.catalog.appendedItems, isEmpty, reason: 'no catalog entry');
   expect(app.barcodes.recorded, isEmpty, reason: 'no barcode assigned');
 }
 
 void main() {
-  for (final entry in {'Kombinieren': ways['Kombinieren']!}.entries) {
-    searchTest('K61: ${entry.key}: "Erstellen" shares the product at once '
-        'and the later save leaves one entry', (tester) async {
-      final app = await openRound3(tester, entry.value);
-      await _createWithBarcode(tester);
-      _expectOneShared(app);
+  searchTest('K61: Kombinieren: "Erstellen" writes nothing; the page hands the '
+      'food back and the meal writes it when it is saved', (tester) async {
+    final app = await openRound3(tester, ways['Kombinieren']!);
+    await _createWithBarcode(tester);
+    _expectNothingShared(app);
 
-      await confirmMainButton(tester);
-      _expectOneShared(app);
-    });
-  }
+    await confirmMainButton(tester);
+    _expectNothingShared(app);
+  });
 
-  searchTest('K61: Rezept: the own entry at the end, "Erstellen" shares the '
-      'product at once and what follows leaves one entry', (tester) async {
+  searchTest('K61: Rezept: "Erstellen" writes nothing; the line writes it '
+      'when it is saved', (tester) async {
     final app = await openRound3(tester, rezept('Testdrink'));
     await _createWithBarcode(
       tester,
       entry: const Key('product_search_hub_recipe_own_entry'),
     );
-    _expectOneShared(app);
+    _expectNothingShared(app);
 
-    // The recipe search has no page for the amount: the food goes back to the
-    // recipe line, and nothing more is written.
     await settle(tester);
-    _expectOneShared(app);
+    _expectNothingShared(app);
   });
 
   searchTest('K61: Beleg: "Erstellen" alone writes nothing', (tester) async {

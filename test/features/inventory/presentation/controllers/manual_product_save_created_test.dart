@@ -173,7 +173,11 @@ void main() {
       expect(world.catalog.appendedItems, hasLength(1), reason: 'still one');
       final id = world.catalog.appendedItems.single.id;
       expect(world.catalog.appendedItems.single.barcode, _code);
-      expect(world.barcodes.recorded, isNotEmpty);
+      expect(
+        world.barcodes.recorded,
+        hasLength(1),
+        reason: 'one vote for the barcode',
+      );
       for (final assignment in world.barcodes.recorded) {
         expect(assignment, (barcode: _code, productId: id));
       }
@@ -192,7 +196,7 @@ void main() {
         expect(world.catalog.appendedItems, hasLength(1));
         expect(world.vorrat.items, isEmpty);
         final id = world.catalog.appendedItems.single.id;
-        expect({for (final a in world.barcodes.recorded) a.productId}, {id});
+        expect(world.barcodes.recorded, [(barcode: _code, productId: id)]);
       },
     );
 
@@ -209,10 +213,7 @@ void main() {
 
       expect(world.catalog.appendedItems, hasLength(1));
       expect(world.catalog.appendedItems.single.id, idAtOnce);
-      expect(
-        {for (final a in world.barcodes.recorded) a.productId},
-        {idAtOnce},
-      );
+      expect(world.barcodes.recorded, [(barcode: _code, productId: idAtOnce)]);
     });
   });
 
@@ -232,7 +233,7 @@ void main() {
       expect(world.catalog.appendedItems, hasLength(1), reason: 'written once');
       final id = world.catalog.appendedItems.single.id;
       expect(world.vorrat.items.single.globalFoodItemId, id);
-      expect({for (final a in world.barcodes.recorded) a.productId}, {id});
+      expect(world.barcodes.recorded, [(barcode: _code, productId: id)]);
     });
   });
 

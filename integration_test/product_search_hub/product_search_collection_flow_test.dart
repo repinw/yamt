@@ -2,6 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/widgets/app_input_sheet.dart';
+import 'package:yamt/core/widgets/app_snack_bar_view.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
+    'eat_page_plan_button.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
     'product_search_collection_page.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
@@ -90,6 +93,72 @@ void main() {
     ]);
     expect(find.byType(ProductSearchCollectionPage), findsNothing);
     expect(find.byKey(openPageButtonKey), findsOneWidget, reason: 'closed');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Essen: collect two foods, "Planen" in the list plans both for '
+      'today, the diary and the Vorrat stay, one "Rückgängig" removes both '
+      'plans', (tester) async {
+    final app = await openCollecting(
+      tester,
+      essen,
+      hits: [
+        hit(
+          'Apfel',
+          brand: 'Vergro',
+          code: _appleCode,
+          serving: 90,
+          nutrition: label(kcal: 58, fat: 0.2, carbs: 12, protein: 0.3),
+        ),
+        hit(
+          'Reis',
+          brand: 'Uncle',
+          code: _riceCode,
+          serving: 160,
+          nutrition: label(kcal: 117, fat: 0.3, carbs: 26, protein: 2.5),
+        ),
+      ],
+    );
+    final stockBefore = [
+      for (final item in app.vorrat.items) (item.id, item.currentAmount),
+    ];
+
+    await typeSearch(tester, 'Apfel');
+    await tester.tap(_plusOf(_appleCode));
+    await settle(tester);
+    await typeSearch(tester, 'Reis');
+    await tester.tap(_plusOf(_riceCode));
+    await settle(tester);
+    await tester.tap(find.byKey(ProductSearchCollectionBar.openListKey));
+    await settle(tester);
+    expect(_collectedRows(), findsNWidgets(2));
+
+    await tester.tap(find.byKey(EatPagePlanButton.planKey));
+    await settle(tester);
+
+    expect(
+      app.planned.plans.map((plan) => (plan.name, plan.consumedAmount)),
+      unorderedEquals([('Apfel', 90.0), ('Reis', 160.0)]),
+      reason: 'both are planned with their amounts',
+    );
+    expect(app.diary.entries, isEmpty, reason: 'a plan is no diary entry');
+    expect(
+      [for (final item in app.vorrat.items) (item.id, item.currentAmount)],
+      stockBefore,
+      reason: 'a plan takes nothing from the Vorrat',
+    );
+    expect(find.byType(ProductSearchCollectionPage), findsNothing);
+    expect(find.byKey(openPageButtonKey), findsOneWidget, reason: 'closed');
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AppSnackBarView),
+        matching: find.byType(TextButton),
+      ),
+    );
+    await settle(tester);
+
+    expect(app.planned.plans, isEmpty, reason: 'one undo removes both');
     expect(tester.takeException(), isNull);
   });
 }
