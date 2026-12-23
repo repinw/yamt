@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/l10n/app_localizations.dart';
 
 /// The foot of a cooking step under a rule: switches, hints and the
 /// buttons, stacked, above the system bar.
@@ -40,5 +41,43 @@ class KochmodusStepFoot extends StatelessWidget {
         ),
       ),
     ),
+  );
+}
+
+/// "Zurück" beside the main button of a place; without [onBack] the main
+/// button stands alone.
+class KochmodusBackRow extends StatelessWidget {
+  /// Creates the row of "Zurück" and [main].
+  const new({
+    required this.main,
+    required this.onBack,
+    this.backKey,
+    super.key,
+  });
+
+  /// The main button.
+  final Widget main;
+
+  /// Goes back one place.
+  final VoidCallback? onBack;
+
+  /// The key of "Zurück".
+  final Key? backKey;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    spacing: AppSpacing.xs,
+    children: [
+      if (onBack != null)
+        OutlinedButton(
+          key: backKey,
+          onPressed: onBack,
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size(0, AppGraphit.buttonHeight),
+          ),
+          child: Text(AppLocalizations.of(context)!.kochmodusGuideBack),
+        ),
+      Expanded(child: main),
+    ],
   );
 }

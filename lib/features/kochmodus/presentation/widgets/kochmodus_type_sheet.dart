@@ -3,8 +3,8 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// "Was kommt dazu?": one field to type what goes into the pot while
-/// cooking. It pops with the text, or `null` when it is closed.
+/// "Was kommt dazu?": examples and one field to type what goes into the pot
+/// while cooking. It pops with the text, or `null` when it is closed.
 class KochmodusTypeSheet extends StatefulWidget {
   /// Creates the sheet.
   const new({super.key});
@@ -63,6 +63,11 @@ class _KochmodusTypeSheetState extends State<KochmodusTypeSheet> {
             l10n.kochmodusTypeTitle,
             style: Theme.of(context).textTheme.titleLarge
                 ?.copyWith(color: FoodLabelColors.of(context).ink),
+          ),
+          Text(
+            l10n.kochmodusTypeExamples,
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: FoodLabelColors.of(context).muted),
           ),
           Row(
             spacing: AppSpacing.xs,

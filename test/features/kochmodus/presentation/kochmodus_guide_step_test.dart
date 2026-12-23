@@ -150,7 +150,14 @@ void main() {
       final device = await harness.deviceId(tester);
 
       // "8-10 Minuten" is one button for the span.
-      expect(find.text(l10n.kochmodusTimerMinuteRange(8, 10)), findsOneWidget);
+      // K39: the time button says what it does ("Start 8–10 min" / "8–10 Min
+      // starten").
+      expect(
+        find.text(
+          l10n.kochmodusTimerStart(l10n.kochmodusTimerMinuteRange(8, 10)),
+        ),
+        findsOneWidget,
+      );
       expect(find.byKey(KochmodusGuideStep.timerKey(1)), findsNothing);
 
       await tester.tap(find.byKey(KochmodusGuideStep.timerKey(0)));
@@ -351,7 +358,6 @@ void main() {
     testWidgets('K42: the step has no list icon', (tester) async {
       await open(tester, _run());
 
-      expect(find.byKey(KochmodusGuideStep.listKey), findsNothing);
       expect(find.byIcon(Icons.list_rounded), findsNothing);
       await close(tester);
     });

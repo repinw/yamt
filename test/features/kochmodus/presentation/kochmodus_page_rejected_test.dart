@@ -2,7 +2,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/kochmodus/presentation/kochmodus_page.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_async_view.dart';
-import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_pots_step.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
@@ -43,7 +42,11 @@ void main() {
       harness,
       const KochmodusPage.run(runId: 'recipe-t1'),
     );
-    expect(find.byKey(KochmodusPotsStep.nextKey), findsOneWidget);
+    // K38: a cooking stored at the pots opens on "Mise en place".
+    expect(
+      find.text(lookupAppLocalizations(const Locale('en')).kochmodusPrepTitle),
+      findsOneWidget,
+    );
 
     runs.serverRejects.add('recipe-t1');
     await harness.idle(tester);
@@ -51,6 +54,10 @@ void main() {
     final l10n = lookupAppLocalizations(const Locale('en'));
     expect(find.text(l10n.kochmodusSaveFailed), findsOneWidget);
     expect(find.byKey(KochmodusAsyncView.goneBackKey), findsNothing);
-    expect(find.byKey(KochmodusPotsStep.nextKey), findsOneWidget);
+    // K38: a cooking stored at the pots opens on "Mise en place".
+    expect(
+      find.text(lookupAppLocalizations(const Locale('en')).kochmodusPrepTitle),
+      findsOneWidget,
+    );
   });
 }

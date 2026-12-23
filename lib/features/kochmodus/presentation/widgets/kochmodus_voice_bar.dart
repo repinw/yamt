@@ -21,7 +21,8 @@ import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_timer_bar
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_type_sheet.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// "Sprechen" and "Schreiben" at the foot of "Kochen", with what was
+/// "Sprechen" and "Schreiben" at the foot of "Kochen", with examples while it
+/// listens and with what was
 /// heard ("Gehört: …") or typed ("Geschrieben: …"). What the cook says
 /// becomes new lines, or a weight on the assigned line it names ("30 g Öl"),
 /// shown below what was heard; "nein" takes back what was said last, also
@@ -197,6 +198,7 @@ class _KochmodusVoiceBarState extends ConsumerState<KochmodusVoiceBar>
     final colors = FoodLabelColors.of(context);
     final textTheme = Theme.of(context).textTheme;
     final heard = _heard;
+    final guide = widget.view.showGuide;
     final large =
         MediaQuery.textScalerOf(context).scale(1) > kochmodusLargeText;
     return Column(
@@ -223,6 +225,13 @@ class _KochmodusVoiceBarState extends ConsumerState<KochmodusVoiceBar>
                 key: KochmodusVoiceBar.weighedKey(line.id),
                 style: textTheme.bodySmall?.copyWith(color: colors.ink),
               ),
+        if (_listening)
+          Text(
+            guide
+                ? l10n.kochmodusVoiceSpeakExamples
+                : l10n.kochmodusVoiceHintList,
+            style: textTheme.bodySmall?.copyWith(color: colors.muted),
+          ),
         Row(
           spacing: AppSpacing.xs,
           children: [
@@ -233,7 +242,7 @@ class _KochmodusVoiceBarState extends ConsumerState<KochmodusVoiceBar>
                 icon: Icon(_listening ? Icons.stop_rounded : Icons.mic_rounded),
                 label: Text(
                   _listening
-                      ? l10n.kochmodusVoiceListening
+                      ? l10n.kochmodusVoiceListenAction
                       : l10n.kochmodusVoiceSpeak,
                 ),
               ),
@@ -255,12 +264,6 @@ class _KochmodusVoiceBarState extends ConsumerState<KochmodusVoiceBar>
                 label: Text(l10n.cookingTypeAction),
               ),
           ],
-        ),
-        Text(
-          widget.view.showGuide
-              ? l10n.kochmodusVoiceHintGuide
-              : l10n.kochmodusVoiceHintList,
-          style: textTheme.bodySmall?.copyWith(color: colors.muted),
         ),
       ],
     );

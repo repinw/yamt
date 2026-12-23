@@ -14,15 +14,10 @@ import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// The input of one meal on "Fertig gekocht": its name, the pot with the food
-/// on the scale, and "Wie viele Portionen sind es?" (or Stück, Dosen).
+/// on the scale, and "Wie viele Portionen sind es?" (or Stück).
 class KochmodusMealBox extends StatefulWidget {
   /// Creates the box of [meal] for the cooking of [target].
-  const new({
-    required this.target,
-    required this.meal,
-    required this.inCans,
-    super.key,
-  });
+  const new({required this.target, required this.meal, super.key});
 
   /// Key of the name field of the meal of [potId].
   static ValueKey<String> nameKey(String potId) =>
@@ -44,7 +39,7 @@ class KochmodusMealBox extends StatefulWidget {
   static ValueKey<String> moreKey(String potId) =>
       ValueKey<String>('kochmodus-meal-more-$potId');
 
-  /// Key of "Pro Dose: 375 g" of the meal of [potId].
+  /// Key of "Pro Portion: 375 g" of the meal of [potId].
   static ValueKey<String> perCountKey(String potId) =>
       ValueKey<String>('kochmodus-meal-per-count-$potId');
 
@@ -53,9 +48,6 @@ class KochmodusMealBox extends StatefulWidget {
 
   /// The meal.
   final KochmodusMealView meal;
-
-  /// Whether the meals go into cans: "Dosen" instead of "Portionen".
-  final bool inCans;
 
   /// [name] in words, such as "Chili · Großer Topf" or "Frei gekocht".
   static String nameText(AppLocalizations l10n, CookMealName name) =>
@@ -191,29 +183,24 @@ class _KochmodusMealBoxState extends State<KochmodusMealBox> {
     _edit(name: name);
   }
 
-  String? _perCount(AppLocalizations l10n, String kind) {
-    final meal = widget.meal;
-    if (meal.inPieces || meal.count < 1) return null;
-    if (meal.netWeight case final net?) {
-      return l10n.kochmodusMealPerCount(kind, (net / meal.count).round());
-    }
-    final grams = meal.ingredientGrams;
-    if (meal.pot != null || grams == null || grams < meal.count) return null;
-    return l10n.kochmodusMealPerCountEstimated(
-      kind,
-      (grams / meal.count).round(),
-    );
-  }
+  String? _perCount(AppLocalizations l10n, String kind) =>
+      switch (widget.meal.gramsEach) {
+        (:final grams, estimated: false) => l10n.kochmodusMealPerCount(
+          kind,
+          grams,
+        ),
+        (:final grams, estimated: true) => l10n.kochmodusMealPerCountEstimated(
+          kind,
+          grams,
+        ),
+        null => null,
+      };
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final meal = widget.meal;
-    final kind = meal.inPieces
-        ? 'piece'
-        : widget.inCans
-        ? 'can'
-        : 'portion';
+    final kind = meal.inPieces ? 'piece' : 'portion';
     final countQuestion = l10n.kochmodusMealCountQuestion(kind);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -242,12 +229,7 @@ class _KochmodusMealBoxState extends State<KochmodusMealBox> {
           ),
         SegmentedButton<bool>(
           segments: [
-            ButtonSegment(
-              value: false,
-              label: Text(
-                widget.inCans ? l10n.kochmodusMealCans : l10n.cookCountPortions,
-              ),
-            ),
+            ButtonSegment(value: false, label: Text(l10n.cookCountPortions)),
             ButtonSegment(
               value: true,
               label: Text(
@@ -272,7 +254,7 @@ class _KochmodusMealBoxState extends State<KochmodusMealBox> {
               : null,
           onIncrease: () => _edit(count: meal.count + 1),
         ),
-        // How much goes into each can or portion: from the weighed pot, or
+        // How much goes into each portion: from the weighed pot, or
         // roughly from the ingredients when there is no pot.
         if (_perCount(l10n, kind) case final text?)
           Text(

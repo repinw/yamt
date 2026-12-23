@@ -8,6 +8,9 @@ import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_changes.dart';
 import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
 
+/// The grams of one portion; `estimated` when no scale measured them.
+typedef KochmodusGrams = ({int grams, bool estimated});
+
 /// One meal of "Portion": the meal of a pot, or the counted meal.
 @immutable
 class KochmodusMealView {
@@ -81,10 +84,23 @@ class KochmodusMealView {
     return net == null ? null : nutrition.total.scaled(100 / net);
   }
 
-  /// The grams of one portion, can or piece; `null` without the weight.
+  /// The grams of one portion or piece; `null` without the weight.
   int? get gramsPerCount {
     final net = netWeight;
     return net == null ? null : (net / count).round();
+  }
+
+  /// What goes into each portion, as "Fertig gekocht" and the end screen say
+  /// it: from the weighed pot, or roughly from the ingredients when there is
+  /// no pot. `null` for pieces and without a weight.
+  KochmodusGrams? get gramsEach {
+    if (inPieces || count < 1) return null;
+    if (gramsPerCount case final grams?) {
+      return (grams: grams, estimated: false);
+    }
+    final all = ingredientGrams;
+    if (pot != null || all == null || all < count) return null;
+    return (grams: (all / count).round(), estimated: true);
   }
 }
 

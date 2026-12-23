@@ -382,7 +382,7 @@ void main() {
       expect(draft.counted, isFalse);
     });
 
-    test('shows the chosen pots and the cans choice', () {
+    test('shows the chosen pots', () {
       final view = _view(
         buildCookRun(
           pots: CookPotsChosen(pots: const [cookPotA], inCans: true),
@@ -390,7 +390,6 @@ void main() {
       );
 
       expect(view.pots, [cookPotA]);
-      expect(view.inCans, isTrue);
     });
 
     test('sorts the timers by their end', () {
@@ -2155,23 +2154,20 @@ void main() {
           servedInPieces: inPieces,
         );
 
-    KochmodusDone? done(
-      List<PreparedMeal> meals, {
-      bool inCans = false,
-      bool inCookbook = false,
-    }) => buildKochmodusView(
-      run: buildCookRun(pots: _pots),
-      saved: false,
-      ended: true,
-      busy: false,
-      reopened: false,
-      finished: (meals: meals, inCans: inCans, inCookbook: inCookbook),
-      tab: null,
-      items: const [],
-      otherReservations: const {},
-      utensils: const [],
-      parser: const TemplateIngredientParser(),
-    ).finished;
+    KochmodusDone? done(List<PreparedMeal> meals, {bool inCookbook = false}) =>
+        buildKochmodusView(
+          run: buildCookRun(pots: _pots),
+          saved: false,
+          ended: true,
+          busy: false,
+          reopened: false,
+          finished: (meals: meals, inCookbook: inCookbook),
+          tab: null,
+          items: const [],
+          otherReservations: const {},
+          utensils: const [],
+          parser: const TemplateIngredientParser(),
+        ).finished;
 
     test('is null while nothing is finished', () {
       expect(_view(buildCookRun(pots: _pots)).finished, isNull);
@@ -2195,20 +2191,6 @@ void main() {
     test('serves a piece for a meal served in pieces', () {
       expect(
         done([meal(inPieces: true)])!.meals.single.serving,
-        KochmodusServing.piece,
-      );
-    });
-
-    test('serves a can for meals that went into cans', () {
-      expect(
-        done([meal()], inCans: true)!.meals.single.serving,
-        KochmodusServing.can,
-      );
-    });
-
-    test('pieces win over cans', () {
-      expect(
-        done([meal(inPieces: true)], inCans: true)!.meals.single.serving,
         KochmodusServing.piece,
       );
     });

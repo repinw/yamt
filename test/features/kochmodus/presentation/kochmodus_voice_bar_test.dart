@@ -5,6 +5,7 @@ import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_cook_list
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_guide_step.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_timer_sheet.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_type_sheet.dart';
+import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_view_switch.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_voice_bar.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
@@ -61,7 +62,7 @@ void main() {
       await harness.idle(tester);
       expect(harness.voice.isListening, isTrue);
       expect(find.text(l10n.kochmodusVoiceHintList), findsOneWidget);
-      expect(find.text(l10n.kochmodusVoiceListening), findsOneWidget);
+      expect(find.text(l10n.kochmodusVoiceListenAction), findsOneWidget);
 
       // Half a sentence is shown but not taken.
       harness.voice.say('200 g Reis', isFinal: false);
@@ -327,7 +328,7 @@ void main() {
         l10n.kochmodusTimerName(2),
       ]);
 
-      await tester.tap(find.byKey(KochmodusGuideStep.listKey));
+      await tester.tap(find.byKey(KochmodusViewSwitch.ingredientsKey));
       await harness.idle(tester);
       await tester.tap(find.byKey(KochmodusCookList.timerKey));
       await harness.idle(tester);
@@ -355,9 +356,10 @@ void main() {
       expect((await added(tester)).map((l) => l.text), ['Zwiebeln']);
 
       // The cook looks at the whole list, which holds a bar of its own.
-      await tester.tap(find.byKey(KochmodusGuideStep.listKey));
+      await tester.tap(find.byKey(KochmodusViewSwitch.ingredientsKey));
       await harness.idle(tester);
-      expect(find.byKey(KochmodusCookList.guideKey), findsOneWidget);
+      // K42: the view "Zutaten" holds the list with "Timer" under it.
+      expect(find.byKey(KochmodusCookList.timerKey), findsOneWidget);
       if (!harness.voice.isListening) {
         await tester.tap(find.byKey(KochmodusVoiceBar.speakKey));
         await harness.idle(tester);

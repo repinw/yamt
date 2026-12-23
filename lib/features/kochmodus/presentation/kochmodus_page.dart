@@ -9,18 +9,15 @@ import 'package:yamt/core/device/screen_wake_lock.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/cook_timer_alarm_controller.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_controller.dart';
-import 'package:yamt/features/kochmodus/presentation/kochmodus_action_flow.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_target.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_view.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_async_view.dart';
-import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_cook_step.dart';
+import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_cooking_body.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_done_view.dart';
-import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_portion_step.dart';
-import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_pots_step.dart';
-import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_step_bar.dart';
 
-/// The cooking page: one cook run through pots and cooking to portioning,
-/// then "Fertig". The screen stays on while "Kochen" shows. A recipe run
+/// The cooking page: one cook run through "Mise en place", the utensils and
+/// cooking to portioning, then "Fertig". The screen stays on while the cook is
+/// on a step or on "Kochen". A recipe run
 /// whose lines still need assigning opens "Zuweisen" instead.
 class KochmodusPage extends ConsumerStatefulWidget {
   /// Goes on with the cook run [runId].
@@ -113,48 +110,9 @@ class _KochmodusPageState extends ConsumerState<KochmodusPage> {
       child: KochmodusAsyncView(
         target: _target,
         data: (view) => view.finished == null
-            ? _KochmodusBody(target: _target, view: view)
+            ? KochmodusCookingBody(target: _target, view: view)
             : KochmodusDoneView(target: _target, view: view),
       ),
     ),
-  );
-}
-
-class _KochmodusBody extends StatelessWidget {
-  const new({required this.target, required this.view});
-
-  final KochmodusTarget target;
-  final KochmodusView view;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      KochmodusStepBar(
-        current: view.step,
-        locked: view.locked,
-        onSelect: (step) => unawaited(
-          KochmodusActionFlow.run(
-            context,
-            target,
-            (controller) => controller.goTo(step),
-          ),
-        ),
-        onBack: () => context.pop(),
-        onDiscard: view.saved && !view.busy
-            ? () => unawaited(KochmodusActionFlow.discard(context, target))
-            : null,
-      ),
-      Expanded(
-        child: switch (view.step) {
-          KochmodusStep.pots => KochmodusPotsStep(target: target, view: view),
-          KochmodusStep.cook => KochmodusCookStep(target: target, view: view),
-          KochmodusStep.portion => KochmodusPortionStep(
-            target: target,
-            view: view,
-          ),
-        },
-      ),
-    ],
   );
 }

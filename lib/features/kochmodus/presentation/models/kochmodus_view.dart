@@ -9,10 +9,10 @@ import 'package:yamt/features/kochmodus/presentation/models/kochmodus_portion_vi
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
 
-/// The tabs of the cooking page, in their order. A recipe's lines are
+/// The stored places of the cooking page, in their order. A recipe's lines are
 /// assigned before, on their own page ("Was hast du da?").
 enum KochmodusStep {
-  /// Choosing the pots ("Töpfe").
+  /// "Bereitlegen" and "Utensilien" (`KochmodusSpot`).
   pots,
 
   /// Cooking with the guide or on the list ("Kochen").
@@ -38,23 +38,22 @@ enum KochmodusServing {
 
   /// A piece of a meal served in pieces ("pro Stück").
   piece,
-
-  /// A can of meals that went into cans ("pro Dose").
-  can,
 }
 
 /// One meal that "In den Vorrat legen" put into the Vorrat: its id, name,
-/// how many servings of which kind, and the nutrition of one serving,
-/// `null` when the meal has no energy.
+/// how many servings of which kind, the grams of one as "Fertig gekocht" said
+/// them (`null` without a weight and for pieces), and the nutrition of one
+/// serving, `null` when the meal has no energy.
 typedef KochmodusDoneMeal = ({
   String id,
   String name,
   int count,
   KochmodusServing serving,
+  KochmodusGrams? grams,
   KochmodusPortionNutrition? perServing,
 });
 
-/// What "Guten Appetit!" shows: the meals, one per pot in the pots' order,
+/// What the end screen shows: the meals, one per pot in the pots' order,
 /// and whether free cooking also became a Kochbuch recipe.
 typedef KochmodusDone = ({List<KochmodusDoneMeal> meals, bool inCookbook});
 
@@ -85,7 +84,6 @@ class KochmodusView {
     required this.utensils,
     required this.pots,
     required this.counted,
-    required this.inCans,
     required this.lines,
     required this.toAnswer,
     required this.shopping,
@@ -126,16 +124,16 @@ class KochmodusView {
   /// one is still open; the page shows "Zurück vom Einkauf".
   final bool reopened;
 
-  /// What "In Vorrat" put into the Vorrat; the page shows "Guten Appetit!".
+  /// What "In Vorrat" put into the Vorrat; the page shows the end screen.
   final KochmodusDone? finished;
 
   /// The tab shown.
   final KochmodusStep step;
 
-  /// The tabs that cannot open yet: a draft opens only Töpfe.
+  /// The tabs that cannot open before the pots are chosen.
   final Set<KochmodusStep> locked;
 
-  /// The household's kitchen utensils, which "Töpfe" offers.
+  /// The household's kitchen utensils, which "Utensilien" offers.
   final List<KitchenUtensil> utensils;
 
   /// The chosen pots, in their order; empty while counting or unchosen.
@@ -143,9 +141,6 @@ class KochmodusView {
 
   /// Whether the cook counts pieces without a pot ("Ohne Topf").
   final bool counted;
-
-  /// Whether the meals go into cans afterwards ("Danach in Dosen").
-  final bool inCans;
 
   /// Every line in the run's order, the rest of a line on the shopping list
   /// (`cookRestLineId`) right under that line.
@@ -268,7 +263,7 @@ class KochmodusView {
 }
 
 /// The tab that shows the run on [step]; a run that has not cooked yet
-/// shows "Töpfe".
+/// shows "Bereitlegen" or "Utensilien".
 KochmodusStep kochmodusStepOf(CookRunStep step) => switch (step) {
   CookRunStep.pots ||
   CookRunStep.assign ||
@@ -277,18 +272,15 @@ KochmodusStep kochmodusStepOf(CookRunStep step) => switch (step) {
   CookRunStep.portion => KochmodusStep.portion,
 };
 
-/// The step to store when the cook opens the tab [step] of the stored
-/// [run]: Kochen or Portion past the run's step; `null` to store nothing,
-/// also while the run is paused or not stored.
-CookRunStep? kochmodusStepToStore(CookRun? run, KochmodusStep step) {
-  final to = switch (step) {
-    KochmodusStep.cook => CookRunStep.cook,
-    KochmodusStep.portion => CookRunStep.portion,
-    _ => null,
-  };
-  final ahead =
-      run != null &&
-      run.step != CookRunStep.paused &&
-      step.index > kochmodusStepOf(run.step).index;
-  return ahead ? to : null;
-}
+/// The step to store when the cook opens the tab [step] of the stored [run],
+/// also going back, so "Läuft" says where the cook is and the cooking opens
+/// there again; `null` to store nothing, while the run is paused or not
+/// stored.
+CookRunStep? kochmodusStepToStore(CookRun? run, KochmodusStep step) =>
+    run == null || run.step == CookRunStep.paused
+    ? null
+    : switch (step) {
+        KochmodusStep.pots => CookRunStep.pots,
+        KochmodusStep.cook => CookRunStep.cook,
+        KochmodusStep.portion => CookRunStep.portion,
+      };

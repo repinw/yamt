@@ -29,9 +29,6 @@ typedef CookFinishSummary = ({
   /// they are served in pieces.
   List<PreparedMeal> meals,
 
-  /// Whether the meals went into cans: their count is cans.
-  bool inCans,
-
   /// Whether free cooking also became a Kochbuch recipe.
   bool inCookbook,
 });
@@ -141,14 +138,7 @@ class CookRunFinishService {
       }
       rethrow;
     }
-    return (
-      meals: meals,
-      inCans: switch (run.pots) {
-        CookPotsChosen(:final inCans) => inCans,
-        _ => false,
-      },
-      inCookbook: inCookbook,
-    );
+    return (meals: meals, inCookbook: inCookbook);
   }
 
   // Free cooking as a Kochbuch recipe: its lines as this cooking used them

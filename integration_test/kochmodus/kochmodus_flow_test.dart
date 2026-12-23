@@ -189,6 +189,19 @@ Future<void> _openCookbook(
   await harness.idle(tester);
 }
 
+/// "Alles liegt bereit" on "Mise en place" (K32); the page has no key for it.
+Future<void> _prepReady(
+  WidgetTester tester,
+  KochmodusCookingHarness harness,
+) async {
+  final ready = find.text(harness.l10n(tester).kochmodusPrepReady);
+  expect(ready, findsOneWidget);
+  await tester.ensureVisible(ready);
+  await tester.pump();
+  await tester.tap(ready);
+  await harness.idle(tester);
+}
+
 Future<void> _tap(
   WidgetTester tester,
   KochmodusCookingHarness harness,
@@ -352,10 +365,12 @@ void main() {
     await harness.idle(tester);
     await _have(tester, harness, 'line-1', 'carrots');
 
-    // "Kochen" replaces "Zuweisen" with the cooking page on Töpfe.
+    // "Kochen" replaces "Zuweisen" with the cooking page on "Mise en place"
+    // (K32), which leads on to the pots.
     await _tap(tester, harness, KochmodusReadyCard.mainKey);
     expect(find.byType(KochmodusAssignPage), findsNothing);
     expect(find.byType(KochmodusPage), findsOneWidget);
+    await _prepReady(tester, harness);
     await _tap(tester, harness, KochmodusPotsStep.potKey('pot-1'));
     await _tap(tester, harness, KochmodusPotsStep.nextKey);
     expect(find.byKey(KochmodusCookList.portionKey), findsOneWidget);
@@ -488,6 +503,8 @@ void main() {
       (await harness.storedRun(tester, 'recipe-t1')).step,
       CookRunStep.pots,
     );
+    // K32: the cooking opens on "Mise en place", then the pots.
+    await _prepReady(tester, harness);
     expect(find.byKey(KochmodusPotsStep.nextKey), findsOneWidget);
 
     // Töpfe: one pot, then Kochen.

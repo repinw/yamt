@@ -1209,9 +1209,7 @@ void main() {
     });
 
     testWidgets('K46: Fertig counts portions also for a cooking begun with '
-        '"Danach in Dosen"', (
-      tester,
-    ) async {
+        '"Danach in Dosen"', (tester) async {
       await open(
         tester,
         _run(

@@ -12,6 +12,7 @@ import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_discard_m
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_ready_card.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
+import 'package:yamt/features/recipes/domain/cook_run_changes.dart';
 import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
 
 import '../../../helpers/rueckfrage_confirm_dialog_utils.dart';
@@ -64,7 +65,7 @@ void main() {
 
   testWidgets('K30: a recipe run opens its cooking page with the bar of '
       'places only', (tester) async {
-    await harness.store(tester, _run());
+    await harness.store(tester, _run().useGuide(on: true));
     await openPage(
       tester,
       harness,
@@ -281,7 +282,7 @@ void main() {
     await tapPlace(tester, harness, 'Kochen');
     expect(wake, [true, false, true]);
 
-    await tester.tap(find.byTooltip('Back'));
+    await tester.tap(find.byTooltip('Zurück'));
     await harness.idle(tester);
     await tester.pumpAndSettle();
     expect(find.byKey(homeKey), findsOneWidget);

@@ -23,6 +23,19 @@ import '../../test/features/kochmodus/presentation/kochmodus_cooking_harness.dar
 import '../../test/features/kochmodus/presentation/kochmodus_page_harness.dart';
 import '../../test/features/recipes/cook_run_fixtures.dart';
 
+/// "Alles liegt bereit" on "Mise en place" (K32); the page has no key for it.
+Future<void> _prepReady(
+  WidgetTester tester,
+  KochmodusCookingHarness harness,
+) async {
+  final ready = find.text(harness.l10n(tester).kochmodusPrepReady);
+  expect(ready, findsOneWidget);
+  await tester.ensureVisible(ready);
+  await tester.pump();
+  await tester.tap(ready);
+  await harness.idle(tester);
+}
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -108,7 +121,8 @@ void main() {
       CookRunStep.pots,
     );
 
-    // Töpfe: the pot goes on to Kochen.
+    // K32: "Mise en place" first, then the pots; the pot goes on to Kochen.
+    await _prepReady(tester, harness);
     await tester.tap(find.byKey(KochmodusPotsStep.potKey('pot-1')));
     await harness.idle(tester);
     await tester.tap(find.byKey(KochmodusPotsStep.nextKey));
@@ -147,6 +161,8 @@ void main() {
       const KochmodusPage.run(runId: 'recipe-t1'),
     );
     final l10n = harness.l10n(tester);
+    // K38: a cooking stored at the pots opens on "Mise en place".
+    await _prepReady(tester, harness);
     FilledButton next() =>
         tester.widget<FilledButton>(find.byKey(KochmodusPotsStep.nextKey));
     expect(next().onPressed, isNull);

@@ -9,7 +9,6 @@ import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_async_vie
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_card_answers.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_discard_menu.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_ingredient_row.dart';
-import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_pots_step.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_ready_card.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
@@ -236,7 +235,8 @@ void main() {
     expect((await stored(tester))!.step, CookRunStep.pots);
     expect(find.byType(KochmodusAssignPage), findsNothing);
     expect(find.byType(KochmodusPage), findsOneWidget);
-    expect(find.byKey(KochmodusPotsStep.nextKey), findsOneWidget);
+    // K38: the cooking opens on Bereitlegen ("Mise en place").
+    expect(find.text(harness.l10n(tester).kochmodusPrepTitle), findsOneWidget);
   });
 
   testWidgets('"Kochen" of a draft creates the run first', (tester) async {
@@ -251,7 +251,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect((await stored(tester))!.step, CookRunStep.pots);
-    expect(find.byKey(KochmodusPotsStep.nextKey), findsOneWidget);
+    // K38: the cooking opens on Bereitlegen ("Mise en place").
+    expect(find.text(harness.l10n(tester).kochmodusPrepTitle), findsOneWidget);
   });
 
   testWidgets('a paused run opens its shopping lines again, once', (
