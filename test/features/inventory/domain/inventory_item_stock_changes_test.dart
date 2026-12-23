@@ -1,6 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yamt/features/inventory/domain/generic_food_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_stock_changes.dart';
+import 'package:yamt/features/inventory/domain/inventory_receipt_manual_product_models.dart';
+
+import '../support/generic_food_ways_support.dart';
 
 InventoryItem _item({required String id, required int quantity}) {
   return InventoryItem.create(
@@ -133,5 +137,43 @@ void main() {
       ),
       same(next),
     );
+  });
+
+  group('swap of a plain food (#967)', () {
+    Future<InventoryItem> plainFood() async => genericFoodResult(
+      baseItem: _item(id: 'p', quantity: 1),
+      food: await genericFoodFromServer(serverApfel),
+      amount: const GenericFoodMeasure(90),
+      action: InventoryReceiptManualProductAction.addToInventory,
+    ).item;
+
+    test(
+      'a plain food goes into a swap as another food and is described',
+      () async {
+        final item = await plainFood();
+        expect(item.genericFood, isNotNull);
+
+        expect(item.handedToSwap.genericFood, isNull);
+        final swapped = item.swappedPlainFood;
+        expect(swapped, isNotNull);
+        expect(swapped!.saved, item.genericFood);
+        expect(swapped.icon, item.icon);
+      },
+    );
+
+    test('an ordinary item goes into a swap as it is', () {
+      final item = _item(id: 'a', quantity: 1);
+
+      expect(item.handedToSwap, same(item));
+      expect(item.swappedPlainFood, isNull);
+    });
+
+    test('an AI estimate goes into a swap as it is and stays one', () {
+      final item = _item(id: 'a', quantity: 1).copyWith(aiEstimated: true);
+
+      expect(item.handedToSwap, same(item));
+      expect(item.handedToSwap.aiEstimated, isTrue);
+      expect(item.swappedPlainFood, isNull);
+    });
   });
 }
