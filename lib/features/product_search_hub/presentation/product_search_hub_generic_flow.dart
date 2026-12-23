@@ -23,10 +23,10 @@ import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'product_search_amount_sheet.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// Collects the plain [food] of [row] with what the plus takes of it: in the
-/// diary its smallest portion (K23), in the Vorrat one piece, or the amount the
-/// cook types for a food without pieces (K33, K36). Closing that question
-/// collects nothing.
+/// Collects the plain [food] of [row] with what the plus takes of it: the
+/// amount typed with it (K62), else in the diary its smallest portion (K23),
+/// in the Vorrat one piece, or the amount the cook types for a food without
+/// pieces (K33, K36). Closing that question collects nothing.
 Future<void> collectProductSearchGenericRow({
   required BuildContext context,
   required ProductSearchHubRouteArgs args,
@@ -41,9 +41,11 @@ Future<void> collectProductSearchGenericRow({
     l10n: AppLocalizations.of(context)!,
     sourceItem: args.item,
   );
-  final amount = args.isDiary
-      ? collectedGenericPortion(food)
-      : await _vorratAmount(context, food, row.name!);
+  final amount =
+      row.typedTake?.amount ??
+      (args.isDiary
+          ? collectedGenericPortion(food)
+          : await _vorratAmount(context, food, row.name!));
   if (amount == null || !context.mounted) return;
   collection.collect(
     collectedNewFood(
@@ -61,21 +63,23 @@ Future<void> collectProductSearchGenericRow({
 }
 
 /// The product that a tap on the row [name] of the plain [food] picks. Its
-/// amount is where the page of the way in starts: the smallest portion for the
-/// diary and a meal, what the plus takes for the Vorrat, and for "Produkt
-/// wechseln" what one pack of the replaced food holds. A receipt line ignores
-/// the amount. Null when the cook closes the question for it.
+/// amount is where the page of the way in starts: the [typed] amount (K62),
+/// else the smallest portion for the diary and a meal, what the plus takes for
+/// the Vorrat, and for "Produkt wechseln" what one pack of the replaced food
+/// holds. A receipt line ignores the amount. Null when the cook closes the
+/// question for it.
 Future<InventoryReceiptManualProductResult?> productSearchGenericPick({
   required BuildContext context,
   required ProductSearchHubRouteArgs args,
   required GenericFood food,
   required String name,
+  CollectedMeasure? typed,
 }) async {
   final baseItem = buildProductSearchHubDraftItem(
     l10n: AppLocalizations.of(context)!,
     sourceItem: args.item,
   );
-  final amount = await _startAmount(context, args, food, name);
+  final amount = typed ?? await _startAmount(context, args, food, name);
   if (amount == null) return null;
   return collectedGenericResult(
     baseItem: baseItem,

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/inventory/domain/inventory_receipt_manual_product_models.dart';
+import 'package:yamt/features/product_search_hub/domain/collected_amount.dart';
 import 'package:yamt/features/product_search_hub/domain/product_search_hub_mode.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
@@ -19,7 +20,7 @@ import 'package:yamt/features/product_search_hub/presentation/'
 /// pack, a meal asks its amount on the eat page, the Vorrat
 /// and the diary show their page before they save it. [setSaving] tells the
 /// hub page while the food is saved, and [close] closes the hub with its
-/// result.
+/// result. The Vorrat and the eat page start with the [typed] amount (K62).
 ///
 /// Returns the food with the edits made in a follow-up page that the user
 /// canceled, or null when there is nothing to reopen.
@@ -30,6 +31,7 @@ Future<InventoryReceiptManualProductResult?> completeProductSearchHubPick({
   required InventoryReceiptManualProductResult result,
   required ValueChanged<bool> setSaving,
   required void Function([Object? result]) close,
+  CollectedMeasure? typed,
 }) async {
   if (args.mode == ProductSearchHubMode.selection) {
     close(result);
@@ -59,6 +61,7 @@ Future<InventoryReceiptManualProductResult?> completeProductSearchHubPick({
     context: context,
     args: args,
     result: result,
+    typed: typed,
   );
   if (reviewed.closed || !context.mounted) return reviewed.result;
 
@@ -132,6 +135,7 @@ _reviewBeforeSave({
   required BuildContext context,
   required ProductSearchHubRouteArgs args,
   required InventoryReceiptManualProductResult result,
+  required CollectedMeasure? typed,
 }) async {
   switch (args.mode) {
     // A food from the AI page was already put into the Vorrat there.
@@ -141,6 +145,7 @@ _reviewBeforeSave({
         args: args,
         result: result,
         offersEat: args.offersEatInstead,
+        typed: typed,
       );
       if (reviewed != null && reviewed.eats && context.mounted) {
         final eaten = await eatProductSearchHubDiaryFood(
@@ -185,6 +190,7 @@ _reviewBeforeSave({
         context: context,
         args: args,
         result: result,
+        typed: typed,
       );
       if (eaten.toStock && context.mounted) {
         final stocked = await reviewProductSearchHubStockResult(

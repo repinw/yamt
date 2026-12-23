@@ -55,8 +55,8 @@ void main() {
     await typeSearch(tester, 'milch 400ml');
 
     _expectSearchedFor(off, 'milch');
-    expect(rowText(tester, rowOf('Milch, 3,5 % Fett')), contains('400 ml'));
-    await collect(tester, 'Milch, 3,5 % Fett');
+    expect(rowText(tester, rowOf('Milch')), contains('400 ml'));
+    await collect(tester, 'Milch');
     expect(find.textContaining('400 ml'), findsWidgets, reason: 'the bar');
   });
 
@@ -67,8 +67,8 @@ void main() {
     await typeSearch(tester, 'milch 1,5 l');
 
     _expectSearchedFor(off, 'milch');
-    expect(rowText(tester, rowOf('Milch, 3,5 % Fett')), contains('1500 ml'));
-    await collect(tester, 'Milch, 3,5 % Fett');
+    expect(rowText(tester, rowOf('Milch')), contains('1500 ml'));
+    await collect(tester, 'Milch');
     expect(find.textContaining('1500 ml'), findsWidgets, reason: 'the bar');
   });
 
@@ -154,7 +154,7 @@ void main() {
 
     _expectSearchedFor(off, 'skyr');
     expect(rightEnd(tester, rowWith('Milbona'), ['Skyr', 'Milbona']), '500 g');
-    await collect(tester, 'Skyr Milbona');
+    await collect(tester, 'Milbona');
     expect(find.text('1 Packung, 500 g'), findsOneWidget);
   });
 

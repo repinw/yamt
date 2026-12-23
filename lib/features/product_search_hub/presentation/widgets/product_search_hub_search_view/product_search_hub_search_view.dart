@@ -22,6 +22,7 @@ import 'package:yamt/features/product_search_hub/presentation/product_search_hub
 import 'package:yamt/features/product_search_hub/presentation/widgets/product_search_hub_recipe_view/product_search_hub_recipe_view.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/product_search_hub_search_page_content/product_search_hub_search_page_content.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/product_search_hub_search_view/product_search_hub_search_keyboard.dart';
+import 'package:yamt/features/product_search_hub/presentation/widgets/product_search_hub_search_view/product_search_hub_search_setup.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// Search screen of the product search hub.

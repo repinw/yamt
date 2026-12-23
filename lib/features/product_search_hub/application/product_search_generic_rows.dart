@@ -7,6 +7,9 @@ import 'package:yamt/features/product_search_hub/application/'
     'product_search_row.dart';
 import 'package:yamt/features/product_search_hub/application/'
     'product_search_rows.dart';
+import 'package:yamt/features/product_search_hub/application/'
+    'product_search_typed_amount.dart';
+import 'package:yamt/features/product_search_hub/domain/collected_amount.dart';
 import 'package:yamt/features/product_search_hub/domain/'
     'product_search_rules.dart';
 
@@ -62,24 +65,33 @@ typedef ProductSearchShownRows = ({
 
 /// What a search for [query] shows: on top the own packs of [vorrat] and
 /// below them the plain [genericFoods], then the [brandRows]. What stands on
-/// top already does not come again (K17, S54).
+/// top already does not come again (K17, S54). Each row knows what the plus
+/// takes of the [typed] amount (K62); the diary ([isDiary]) eats from
+/// [vorrat].
 ProductSearchShownRows productSearchShownRows({
   required List<InventoryItem> vorrat,
   required String query,
   required List<ProductSearchRow> brandRows,
   required List<GenericFood> genericFoods,
+  required CollectedMeasure? typed,
+  required bool isDiary,
 }) {
   final ownRows = productSearchOwnRows(vorrat, query, brandRows: brandRows);
   final stockedFoods = {for (final row in ownRows) ?row.genericFood?.id};
+  List<ProductSearchRow> withTyped(List<ProductSearchRow> rows) => typed == null
+      ? rows
+      : productSearchTypedRows(rows, typed, isDiary: isDiary, vorrat: vorrat);
   return (
-    cards: [
+    cards: withTyped([
       ...ownRows,
       ...productSearchGenericRows(genericFoods, without: stockedFoods),
-    ],
-    brands: productSearchWithoutOwnPacks(
-      brandRows,
-      ownRows,
-      isBarcode: productSearchBarcode(query) != null,
+    ]),
+    brands: withTyped(
+      productSearchWithoutOwnPacks(
+        brandRows,
+        ownRows,
+        isBarcode: productSearchBarcode(query) != null,
+      ),
     ),
   );
 }

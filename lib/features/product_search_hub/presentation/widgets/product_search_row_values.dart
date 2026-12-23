@@ -107,7 +107,7 @@ class _Kcal extends StatelessWidget {
 }
 
 /// The right end of the second line (K50). A plain food on top says its basis
-/// instead, the first one only (K17).
+/// instead, the first one only (K17), unless it shows the typed amount (K62).
 class _RowEnd extends StatelessWidget {
   const new({required this.row, required this.isDiary});
 
@@ -121,7 +121,9 @@ class _RowEnd extends StatelessWidget {
     final colors = FoodLabelColors.of(context);
     final muted = textTheme.bodySmall?.copyWith(color: colors.muted);
 
-    if (row.source case ProductSearchGenericSource(:final namesBasis)) {
+    final end = row.end(isDiary: isDiary);
+    if (row.source case ProductSearchGenericSource(:final namesBasis)
+        when end is! ProductSearchTypedEnd) {
       if (!namesBasis) return const SizedBox.shrink();
       return Text(
         row.per100Ml ? l10n.productSearchPer100ml : l10n.productSearchPer100g,
@@ -129,8 +131,12 @@ class _RowEnd extends StatelessWidget {
       );
     }
 
-    return switch (row.end(isDiary: isDiary)) {
+    return switch (end) {
       null => const SizedBox.shrink(),
+      ProductSearchTypedEnd(:final amount) => Text(
+        productSearchAmountText(l10n, amount.value, amount.unit),
+        style: muted,
+      ),
       ProductSearchStockEnd(:final stock) => Text(
         l10n.productSearchStock(
           productSearchAmountText(l10n, stock.amount, stock.unit),

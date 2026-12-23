@@ -4,10 +4,14 @@ import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_receipt_manual_product_models.dart';
+import 'package:yamt/features/inventory/domain/inventory_stock_count.dart';
 import 'package:yamt/features/inventory/presentation/models/inventory_item_eat_sheet_result.dart';
 import 'package:yamt/features/inventory/presentation/models/inventory_meal_food_pick.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_action_card.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/inventory_item_eat_sheet_body.dart';
+import 'package:yamt/features/product_search_hub/domain/collected_amount.dart';
+import 'package:yamt/features/product_search_hub/domain/'
+    'manual_product_weight_input.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
@@ -58,7 +62,8 @@ pickProductSearchHubMealFood({
 /// into the Vorrat instead of eating it, which [canStore] offers. [loggedAt]
 /// replaces the route's preselected day, and [mealType] its meal. With
 /// [plans], the page's button says "Einplanen" and the food is planned for its
-/// day, also for today. With [collects] it says "Hinzufügen" (K52).
+/// day, also for today. With [collects] it says "Hinzufügen" (K52). The page
+/// starts with the [typed] amount (K62).
 Future<
   ({InventoryReceiptManualProductResult result, bool closed, bool toStock})
 >
@@ -71,13 +76,20 @@ eatProductSearchHubDiaryFood({
   bool canStore = true,
   bool plans = false,
   bool collects = false,
+  CollectedMeasure? typed,
 }) async {
   final picked = await _eatWithEdit(
     context: context,
     args: args,
-    result: result,
+    // A food without a package size counts in the typed unit too.
+    result: typed == null
+        ? result
+        : result.withItem(
+            result.item.withWeightUnitWithoutPackage(typed.unit),
+          ),
     page: (item) => _EditableEatPage(
       item: item,
+      initialInventoryAmount: collectedStartAmount(item, typed),
       initialLoggedAt: loggedAt ?? args.preselectedLoggedAt,
       initialMealType: mealType ?? args.preselectedMealType,
       canStore: canStore,
@@ -93,12 +105,25 @@ eatProductSearchHubDiaryFood({
       toStock: picked.toStock,
     );
   }
+  final eaten = typed == null
+      ? picked.result
+      : _sizedToEaten(picked.result, eat.request.inventoryAmount, typed.unit);
   return (
-    result: picked.result.withEatRequest(eat.request),
+    result: eaten.withEatRequest(eat.request),
     closed: false,
     toStock: false,
   );
 }
+
+// The saved item takes its unit from a package size, so a food without one is
+// sized to what is eaten, like every food made only to be eaten (K54).
+InventoryReceiptManualProductResult _sizedToEaten(
+  InventoryReceiptManualProductResult result,
+  int amount,
+  InventoryAmountUnit unit,
+) => (result.item.weight ?? '').isNotEmpty
+    ? result
+    : result.withItem(stockItemWithPackWeight(result.item, amount, unit));
 
 typedef _EatWithEditResult = ({
   InventoryReceiptManualProductResult result,
@@ -163,6 +188,7 @@ class _EditableEatPage extends StatelessWidget {
   const new({
     required this.item,
     this.confirmLabel,
+    this.initialInventoryAmount,
     this.initialLoggedAt,
     this.initialMealType,
     this.canStore = false,
@@ -172,6 +198,7 @@ class _EditableEatPage extends StatelessWidget {
 
   final InventoryItem item;
   final String? confirmLabel;
+  final int? initialInventoryAmount;
   final DateTime? initialLoggedAt;
   final MealType? initialMealType;
   final bool canStore;
@@ -184,6 +211,7 @@ class _EditableEatPage extends StatelessWidget {
     return InventoryItemEatSheetBody(
       item: item,
       confirmIntent: InventoryItemEatSheetIntent.logOnly,
+      initialInventoryAmount: initialInventoryAmount,
       initialLoggedAt: initialLoggedAt,
       initialMealType: initialMealType,
       hasOpenStock: true,

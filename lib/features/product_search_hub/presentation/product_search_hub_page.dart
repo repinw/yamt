@@ -13,6 +13,7 @@ import 'package:yamt/features/inventory/domain/'
 import 'package:yamt/features/inventory/presentation/models/recipe_food_pick.dart';
 import 'package:yamt/features/product_search_hub/application/'
     'product_search_row.dart';
+import 'package:yamt/features/product_search_hub/domain/collected_amount.dart';
 import 'package:yamt/features/product_search_hub/presentation/controllers/'
     'product_search_collection_controller.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'
@@ -184,12 +185,14 @@ class _ProductSearchHubPageState extends ConsumerState<ProductSearchHubPage> {
           isCollecting: !_collection.isEmpty,
           isSourceBlocked: _isSourceBlocked,
           // A hit beside the own pack of its code joins under its own key
-          // (K51), or it would replace that pack.
+          // (K51), or it would replace that pack. Its page starts with the
+          // typed amount (K62).
           completeResult: ({required sourceKey, required result}) =>
               _completeEditedResult(
                 sourceKey: sourceKey,
                 result: result,
                 newKey: row.ownProductKey,
+                typed: row.typedTake?.amount,
               ),
         );
         if (saved && mounted) _closeHub(true);
@@ -244,6 +247,7 @@ class _ProductSearchHubPageState extends ConsumerState<ProductSearchHubPage> {
     required String sourceKey,
     required inventory_models.InventoryReceiptManualProductResult result,
     String? newKey,
+    CollectedMeasure? typed,
   }) async {
     if (_isSourceBlocked(sourceKey)) {
       log(
@@ -259,6 +263,7 @@ class _ProductSearchHubPageState extends ConsumerState<ProductSearchHubPage> {
         args: widget.args,
         result: result,
         newKey: newKey,
+        typed: typed,
       );
     }
     return await completeProductSearchHubPick(
@@ -268,6 +273,7 @@ class _ProductSearchHubPageState extends ConsumerState<ProductSearchHubPage> {
       result: result,
       setSaving: (isSaving) => setState(() => _isSaving = isSaving),
       close: _closeHub,
+      typed: typed,
     );
   }
 

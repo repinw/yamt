@@ -4,8 +4,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/presentation/'
     'inventory_item_eat_flow.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet.dart';
 import 'package:yamt/features/product_search_hub/application/'
     'product_search_row.dart';
+import 'package:yamt/features/product_search_hub/domain/collected_amount.dart';
+import 'package:yamt/features/product_search_hub/domain/collected_stock.dart';
 import 'package:yamt/features/product_search_hub/presentation/controllers/'
     'product_search_collection_controller.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'
@@ -40,7 +43,9 @@ Future<void> takeProductSearchRow({
 /// one new package, as a recent food does, and as the plain food it is when
 /// it is one (S47). While collecting, every food of the Vorrat with something
 /// left is taken from there in the diary, also for a hit with its barcode
-/// (S39). A plain food (#967) is completed without the editor.
+/// (S39). A plain food (#967) is completed without the editor. An eat page of
+/// the Vorrat and a plain food start with the typed amount that the row's plus
+/// takes (K62).
 ///
 /// Returns whether the food was eaten from the Vorrat here, so the search
 /// closes.
@@ -52,6 +57,7 @@ Future<bool> openProductSearchRow({
   required ProductSearchHubSourceBlocker isSourceBlocked,
   required ProductSearchHubResultCompleter completeResult,
 }) async {
+  final typed = row.typedTake?.amount;
   if (args.isDiary && isCollecting) {
     final packs = await ProviderScope.containerOf(
       context,
@@ -63,6 +69,7 @@ Future<bool> openProductSearchRow({
         context: context,
         args: args,
         packs: packs,
+        typed: typed,
       );
       return false;
     }
@@ -71,12 +78,19 @@ Future<bool> openProductSearchRow({
   // diary: an own pack, a plain food too (S47), and a "Zuletzt" row (S55).
   // A "Zuletzt" food without any value cannot be eaten from the Vorrat: its
   // row opens the editor, where the values are added.
-  final pack = row.packs.firstOrNull;
+  final pack = typed == null || row.packs.isEmpty
+      ? row.packs.firstOrNull
+      : collectedStockPack(row.packs, typed.value);
   if (args.isDiary &&
       pack != null &&
       (row.source is! ProductSearchRecentSource ||
           (pack.nutrition?.hasAnyNutritionValue ?? false))) {
-    return await _eatOwnPack(context: context, args: args, pack: pack);
+    return await _eatOwnPack(
+      context: context,
+      args: args,
+      pack: pack,
+      typed: typed,
+    );
   }
   if (row.genericFood case final food?) {
     final result = await productSearchGenericPick(
@@ -84,6 +98,7 @@ Future<bool> openProductSearchRow({
       args: args,
       food: food,
       name: row.name!,
+      typed: typed,
     );
     if (result != null && context.mounted) {
       await completeResult(sourceKey: row.id, result: result);
@@ -128,12 +143,20 @@ Future<bool> _eatOwnPack({
   required BuildContext context,
   required ProductSearchHubRouteArgs args,
   required InventoryItem pack,
+  required CollectedMeasure? typed,
 }) async {
-  final entry = await InventoryItemEatFlow.eat(
+  final request = await showInventoryItemEatSheet(
     context: context,
     item: pack,
+    initialInventoryAmount: collectedStartAmount(pack, typed),
     initialLoggedAt: args.preselectedLoggedAt,
     initialMealType: args.preselectedMealType,
+  );
+  if (request == null || !context.mounted) return false;
+  final entry = await InventoryItemEatFlow.logRequest(
+    context: context,
+    item: pack,
+    request: request,
   );
   return entry != null;
 }
