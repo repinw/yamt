@@ -1,4 +1,4 @@
-// K21: a line that the cooking mode puts on the shopping list takes its icon
+// K50: a line that the cooking mode puts on the shopping list takes its icon
 // along, and its name is not sent to the server again (#967, core widgets
 // G15).
 //
@@ -23,7 +23,7 @@ import '../presentation/kochmodus_cooking_harness.dart';
 import 'recipe_step_acceptance_harness.dart';
 
 void main() {
-  testWidgets('K21: "Kaufen" puts "1 Dose Mais" on the list with the icon '
+  testWidgets('K50: "Kaufen" puts "1 Dose Mais" on the list with the icon '
       '`mais`; "Mais" is not sent again', (tester) async {
     final harness = await KochmodusCookingHarness.open();
     final server = FakeItemIconServer(answers: {'Mais': 'mais'});

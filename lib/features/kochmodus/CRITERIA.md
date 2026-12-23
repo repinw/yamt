@@ -498,7 +498,7 @@ else its letter.
 
 ## Drawn icons when the cooking mode puts lines on the list (#967)
 
-### K21 – A line put on the shopping list takes its icon along
+### K50 – A line put on the shopping list takes its icon along
 Source: core widgets G15; proposal 2026-12-22, user may object.
 Given: the line "1 Dose Mais" shows `mais`.
 When: I answer "Kaufen" and the line goes on the shopping list.
