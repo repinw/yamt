@@ -95,6 +95,7 @@ class ManualProductSearchRouteArgs {
     this.initialPrompt,
     this.initialInfoMessage,
     this.isEdit = false,
+    this.replacesPlainFood = false,
   });
 
   /// Creates manual editor route args.
@@ -120,6 +121,7 @@ class ManualProductSearchRouteArgs {
       initialRecentItem: initialRecentItem,
       initialInfoMessage: initialInfoMessage,
       isEdit: isEdit,
+      replacesPlainFood: config.replacesPlainFood,
     );
   }
 
@@ -204,6 +206,9 @@ class ManualProductSearchRouteArgs {
 
   /// Whether the editor changes a picked food instead of creating one.
   final bool isEdit;
+
+  /// Whether the editor's product replaces a plain food (#967).
+  final bool replacesPlainFood;
 
   /// Concrete URL location for this route payload.
   String locationForPayload(String payloadId) {

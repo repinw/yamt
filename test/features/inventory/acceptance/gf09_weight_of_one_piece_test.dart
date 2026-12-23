@@ -33,7 +33,10 @@ _typed({
   final controller =
       container.read(
           inventoryReceiptManualProductControllerProvider(
-            InventoryReceiptManualProductConfig(item: request.item),
+            InventoryReceiptManualProductConfig(
+              item: request.item,
+              replacesPlainFood: request.replacesPlainFood,
+            ),
           ).notifier,
         )
         ..updateNameText(name)
@@ -67,7 +70,10 @@ _pickedRecent(InventoryItem product) => (request) {
   addTearDown(container.dispose);
   final controller = container.read(
     inventoryReceiptManualProductControllerProvider(
-      InventoryReceiptManualProductConfig(item: request.item),
+      InventoryReceiptManualProductConfig(
+        item: request.item,
+        replacesPlainFood: request.replacesPlainFood,
+      ),
     ).notifier,
   )..applyRecentItem(product);
   final payload = controller.buildSavePayload();

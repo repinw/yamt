@@ -349,6 +349,12 @@ class InventoryReceiptManualProductController
     final packageUnit =
         resolvedWeightInput.parsedAmount?.unit ?? state.selectedWeightUnit;
     final source = _sourceItem(selectedProduct);
+    // The piece of a replaced plain food goes to no product that is not
+    // counted in pieces.
+    final inherited =
+        config.replacesPlainFood && packageUnit != InventoryAmountUnit.piece
+        ? null
+        : source;
     final serving = resolveManualProductServing(
       packageUnit: packageUnit,
       pieceWeightText: state.pieceWeightText,
@@ -362,11 +368,12 @@ class InventoryReceiptManualProductController
             size:
                 matchedProduct?.servingSize ??
                 state.ocrDraft?.servingSizeLabel ??
-                source.servingSize,
-            quantity: matchedProduct?.servingQuantity ?? source.servingQuantity,
+                inherited?.servingSize,
+            quantity:
+                matchedProduct?.servingQuantity ?? inherited?.servingQuantity,
             quantityUnit:
                 matchedProduct?.servingQuantityUnit ??
-                source.servingQuantityUnit,
+                inherited?.servingQuantityUnit,
           ),
     );
     // The picked food decides: a real product chosen for an AI item is no
@@ -415,15 +422,17 @@ class InventoryReceiptManualProductController
 
   /// The item that the form and the payload start from. A picked product
   /// alone decides the AI estimate, plain food and icon; without a pick they
-  /// stay. The piece of a plain food is its own, so a picked product does not
-  /// inherit that serving either.
+  /// stay. The serving of a plain food is its own, so a picked product does
+  /// not inherit it (#967).
   InventoryItem _sourceItem(InventoryReceiptManualProductSelection? picked) {
     if (picked == null) return config.item;
     final item = config.item.asOtherFood(
       genericFood: picked.genericFood,
       icon: picked.icon,
     );
-    if (config.item.genericFood == null) return item;
+    final hasPlainServing =
+        config.replacesPlainFood || config.item.genericFood != null;
+    if (!hasPlainServing) return item;
     return item.copyWith(
       servingSize: null,
       servingQuantity: null,

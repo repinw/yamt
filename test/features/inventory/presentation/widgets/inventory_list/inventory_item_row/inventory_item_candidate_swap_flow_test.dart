@@ -133,7 +133,6 @@ void main() {
             selectedProduct: selectedProduct,
           ),
           matcher: GlobalFoodItemMatcher(),
-          sourceItem: _item(),
         );
 
         expect(request.sharing.catalogProduct, isTrue);
@@ -157,7 +156,6 @@ void main() {
           requiresGlobalPersistence: false,
         ),
         matcher: GlobalFoodItemMatcher(),
-        sourceItem: _item(),
       );
 
       expect(request.sharing.catalogProduct, isFalse);
@@ -173,7 +171,6 @@ void main() {
           action: InventoryReceiptManualProductAction.addToInventory,
         ),
         matcher: GlobalFoodItemMatcher(),
-        sourceItem: _item(),
       );
 
       expect(request.sharing.catalogProduct, isTrue);
@@ -189,7 +186,6 @@ void main() {
           action: InventoryReceiptManualProductAction.addToInventory,
         ),
         matcher: GlobalFoodItemMatcher(),
-        sourceItem: _item(),
       );
 
       expect(request.sharing.sharesAnything, isFalse);
@@ -203,7 +199,6 @@ void main() {
           requiresGlobalPersistence: false,
         ),
         matcher: GlobalFoodItemMatcher(),
-        sourceItem: _item(),
       );
 
       expect(request.sharing.sharesAnything, isFalse);
@@ -217,7 +212,6 @@ void main() {
           action: InventoryReceiptManualProductAction.addToInventory,
         ),
         matcher: GlobalFoodItemMatcher(),
-        sourceItem: _item(),
       );
 
       expect(request.aiEstimated, isTrue);
@@ -225,7 +219,7 @@ void main() {
     });
   });
 
-  group('the piece of a plain food that the search page opened with', () {
+  group('the serving of a typed product', () {
     Future<InventoryItem> apfelInPieces() async => (await plainFoodResult(
       serverApfel,
       name: 'Apfel',
@@ -252,23 +246,9 @@ void main() {
 
     InventoryItemCandidateSwapRequest request(
       InventoryReceiptManualProductResult result,
-      InventoryItem source,
     ) => buildInventoryItemCandidateSwapRequestFromManualResult(
       result: result,
       matcher: GlobalFoodItemMatcher(),
-      sourceItem: source,
-    );
-
-    test(
-      'a product typed by hand, counted in grams, does not keep it',
-      () async {
-        final source = await apfelInPieces();
-
-        final made = request(typed(source), source);
-
-        expect(made.resolvedProduct.servingQuantity, isNull);
-        expect(made.resolvedProduct.servingQuantityUnit, isNull);
-      },
     );
 
     test(
@@ -276,7 +256,7 @@ void main() {
       () async {
         final source = await apfelInPieces();
 
-        final made = request(typed(source, serving: (30, 'g')), source);
+        final made = request(typed(source, serving: (30, 'g')));
 
         expect(made.resolvedProduct.servingQuantity, 30);
         expect(made.resolvedProduct.servingQuantityUnit, 'g');
@@ -287,7 +267,7 @@ void main() {
       final plain = await apfelInPieces();
       final ordinary = plain.asOtherFood();
 
-      final made = request(typed(ordinary), ordinary);
+      final made = request(typed(ordinary));
 
       expect(made.resolvedProduct.servingQuantity, 125);
       expect(made.resolvedProduct.servingQuantityUnit, 'g');

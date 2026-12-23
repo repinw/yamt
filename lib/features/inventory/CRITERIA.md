@@ -1883,13 +1883,19 @@ myself and save it, or I pick a product, for example from "Zuletzt".
 | picked from "Zuletzt": "Eier", 10 Stück, a catalog product without a weight of one piece | no piece of 125 g on the item; the form shows "Gramm pro Stück" empty |
 | picked from "Zuletzt": "Apfelmus Katalog", 710 g, without a serving              | no piece of 125 g on the item                                      |
 | picked from "Zuletzt": "Apfelmus Katalog", 710 g, with its own serving of 30 g   | the 30 g stay; no 125 g                                            |
+| picked from "Zuletzt": "Äpfel", 6 Stück, a catalog product with its own 125 g per piece (review of PR #1115, 2026-12-23) | 6 Stück of 125 g; the form shows "Gramm pro Stück" 125 |
+| picked from "Zuletzt": "Joghurt Katalog", 500 g, with its own serving of 125 g (review of PR #1115, 2026-12-23) | the serving of 125 g stays |
+| typed: "Joghurt", 500 g, barcode 4000000000031, the label photo reads a portion of 125 g (review of PR #1115, 2026-12-23) | the portion of 125 g stays on the item and goes to the catalog with it |
+| picked from "Zuletzt": a product counted in Stück that is not in the catalog and has no weight of one piece (review of PR #1115, 2026-12-23) | no piece of 125 g on the item |
 The same holds when the plain food is "Ei, roh", counted in Stück of 55 g.
+This table is only about a plain food being replaced. An ordinary item,
+such as "Eier", 10 Stück of 60 g, keeps its weight of one piece in a swap,
+as today.
 Must not: the weight of one piece of the plain food stays on, or goes to
 the shared catalog with, a product that is not counted in pieces, or a
 picked product that brings no weight of one piece.
-Known limit (review 2026-12-23): a product from "Zuletzt" counted in Stück
-that is not in the catalog cannot be told apart from a typed one and keeps
-the 125 g.
+Must not (review of PR #1115, 2026-12-23): a serving the new product brings
+itself is dropped because it equals the piece of the plain food.
 
 ### GF10 – A food keeps the values it was saved with
 Source: #967 plan, proposal ("Fehler im Eintrag: in der Liste auf dem Server

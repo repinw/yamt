@@ -55,6 +55,7 @@ Widget buildManualProductSearchChild(ManualProductSearchRouteArgs args) {
           item: args.item,
           selectedProduct: args.selectedProduct,
           isEdit: args.isEdit,
+          replacesPlainFood: args.replacesPlainFood,
         ),
         quickEatConfig: args.quickEatConfig,
         showEatImmediatelyOption: args.showEatImmediatelyOption,

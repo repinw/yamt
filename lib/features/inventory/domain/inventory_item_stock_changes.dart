@@ -111,6 +111,19 @@ extension InventoryItemOtherFood on InventoryItem {
       icon: icon,
     ),
   );
+
+  /// The item that a swap hands to the search for its successor. A typed
+  /// product does not stay a plain food, so a plain food goes as another
+  /// food. Any other item goes as it is, so an AI estimate stays one and
+  /// private (#967).
+  InventoryItem get handedToSwap => genericFood == null ? this : asOtherFood();
+
+  /// What the plain food of this item brings into a swap; null for any other
+  /// product.
+  SwappedPlainFood? get swappedPlainFood => switch (genericFood) {
+    final saved? => (saved: saved, icon: icon),
+    null => null,
+  };
 }
 
 /// What only a plain food brings into a swap (#967).

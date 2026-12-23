@@ -44,4 +44,30 @@ void main() {
     expect(args.mode, ProductSearchHubMode.selection);
     expect(args.initialIntent, ProductSearchHubInitialIntent.ai);
   });
+
+  test('a request that leaves a plain food says so to the hub', () {
+    final item = InventoryItem.create(
+      id: 'item-1',
+      name: 'Reis, roh',
+      entryDate: DateTime.parse('2026-04-20T12:00:00Z'),
+      storeName: 'Store',
+      quantity: 1,
+    );
+
+    expect(
+      resolveProductSearchHubRouteArgs(
+        InventoryManualProductSearchRequest(
+          item: item,
+          replacesPlainFood: true,
+        ),
+      ).replacesPlainFood,
+      isTrue,
+    );
+    expect(
+      resolveProductSearchHubRouteArgs(
+        InventoryManualProductSearchRequest(item: item),
+      ).replacesPlainFood,
+      isFalse,
+    );
+  });
 }

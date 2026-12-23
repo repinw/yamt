@@ -145,9 +145,8 @@ Future<InventoryItemCandidateSwapRequest?> _manualEntryRequest({
   final result = await context.push<InventoryReceiptManualProductResult>(
     AppRoutes.homeProductSearchHub,
     extra: InventoryManualProductSearchRequest(
-      // A typed product does not stay a plain food. Any other item goes as it
-      // is, so an AI estimate stays one and private.
-      item: item.genericFood == null ? item : item.asOtherFood(),
+      item: item.handedToSwap,
+      replacesPlainFood: item.genericFood != null,
       includeStoreInSearch: false,
       includeWeightInSearch: false,
     ),
@@ -159,17 +158,14 @@ Future<InventoryItemCandidateSwapRequest?> _manualEntryRequest({
   return buildInventoryItemCandidateSwapRequestFromManualResult(
     result: result,
     matcher: matcher,
-    sourceItem: item,
   );
 }
 
-/// Builds a swap request from the manual product search result for
-/// [sourceItem].
+/// Builds a swap request from the manual product search result.
 InventoryItemCandidateSwapRequest
 buildInventoryItemCandidateSwapRequestFromManualResult({
   required InventoryReceiptManualProductResult result,
   required GlobalFoodItemMatcher matcher,
-  required InventoryItem sourceItem,
 }) {
   final selectedProduct = result.selectedProduct;
   if (selectedProduct != null) {
@@ -195,58 +191,28 @@ buildInventoryItemCandidateSwapRequestFromManualResult({
   }
 
   final selectedGlobalFoodItemId = result.selectedGlobalFoodItemId;
-  final item = _withoutPlainPiece(result: result, sourceItem: sourceItem);
   return InventoryItemCandidateSwapRequest(
     resolvedProduct: _productFromManualItem(
-      item: item,
+      item: result.item,
       id:
           selectedGlobalFoodItemId ??
           '$_swapGlobalFoodIdPrefix${const Uuid().v4()}',
-      packageWeight: item.weight,
-      servingSize: item.servingSize,
-      servingQuantity: item.servingQuantity,
-      servingQuantityUnit: item.servingQuantityUnit,
+      packageWeight: result.item.weight,
+      servingSize: result.item.servingSize,
+      servingQuantity: result.item.servingQuantity,
+      servingQuantityUnit: result.item.servingQuantityUnit,
     ),
     sharing: FoodSharing.forSwap(
-      staysPrivate: item.staysPrivate,
+      staysPrivate: result.item.staysPrivate,
       requiresGlobalPersistence: result.requiresGlobalPersistence,
       picksCatalogProduct: selectedGlobalFoodItemId != null,
       picksExternalProduct: false,
-      hasBarcode: item.normalizedBarcode != null,
+      hasBarcode: result.item.normalizedBarcode != null,
     ),
-    weight: item.weight,
-    aiEstimated: item.aiEstimated,
-    aiEstimate: item.productSnapshot.aiEstimate,
-    plainFood: switch (item.genericFood) {
-      final saved? => (saved: saved, icon: item.icon),
-      null => null,
-    },
-  );
-}
-
-/// The item of [result], without the piece of the plain food that
-/// [sourceItem] is, which the search page opens with. The piece stays on a
-/// product counted in pieces without a catalog id: it cannot be told from a
-/// typed one, whose "Gramm pro Stück" is its own.
-InventoryItem _withoutPlainPiece({
-  required InventoryReceiptManualProductResult result,
-  required InventoryItem sourceItem,
-}) {
-  final item = result.item;
-  final keepsServing =
-      sourceItem.genericFood == null ||
-      item.genericFood != null ||
-      item.aiEstimated ||
-      item.amountUnit == InventoryAmountUnit.piece &&
-          result.selectedGlobalFoodItemId == null ||
-      // Another serving is the product's own, such as a label's.
-      item.servingQuantity != sourceItem.servingQuantity ||
-      item.servingQuantityUnit != sourceItem.servingQuantityUnit;
-  if (keepsServing) return item;
-  return item.copyWith(
-    servingSize: null,
-    servingQuantity: null,
-    servingQuantityUnit: null,
+    weight: result.item.weight,
+    aiEstimated: result.item.aiEstimated,
+    aiEstimate: result.item.productSnapshot.aiEstimate,
+    plainFood: result.item.swappedPlainFood,
   );
 }
 

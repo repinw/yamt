@@ -10,6 +10,7 @@ import 'package:yamt/features/inventory/domain/generic_food_item.dart';
 import 'package:yamt/features/inventory/domain/global_food_item.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/inventory/domain/inventory_item_stock_changes.dart';
 import 'package:yamt/features/inventory/domain/'
     'inventory_receipt_manual_product_models.dart'
     hide InventoryReceiptManualProductAction;
@@ -87,10 +88,14 @@ InventoryItem _aiFood() {
 
 InventoryReceiptManualProductController _controller(
   ProviderContainer container,
-  InventoryItem item,
-) => container.read(
+  InventoryItem item, {
+  bool replacesPlainFood = false,
+}) => container.read(
   inventoryReceiptManualProductControllerProvider(
-    InventoryReceiptManualProductConfig(item: item),
+    InventoryReceiptManualProductConfig(
+      item: item,
+      replacesPlainFood: replacesPlainFood,
+    ),
   ).notifier,
 );
 
@@ -249,7 +254,6 @@ void main() {
               buildInventoryItemCandidateSwapRequestFromManualResult(
                 result: _result(payload),
                 matcher: GlobalFoodItemMatcher(),
-                sourceItem: await reis(),
               );
 
           expect(request.plainFood, isNull);
@@ -386,6 +390,91 @@ void main() {
       }
     },
   );
+
+  group('the serving of the item that the search page opened with', () {
+    // What a swap sends for "Apfel", 6 Stück of 125 g.
+    Future<InventoryItem> swappedApfel() async => (await plainFoodResult(
+      serverApfel,
+      name: 'Apfel',
+      amount: const GenericFoodPieces(6, 125),
+    )).item.asOtherFood();
+
+    InventoryItem ordinaryEggs() => InventoryItem.create(
+      id: 'eggs-1',
+      name: 'Eier',
+      entryDate: DateTime.utc(2026, 12, 22),
+      storeName: 'Manual',
+      quantity: 1,
+      weight: '10 Stück',
+      servingQuantity: 60,
+      servingQuantityUnit: 'g',
+      nutrition: _aiFood().nutrition,
+    ).withDerivedAmount();
+
+    /// A food of "Zuletzt" counted in Stück, without a catalog id and without
+    /// a weight of one piece.
+    InventoryItem recentRolls() => InventoryItem.create(
+      id: 'recent-rolls',
+      name: 'Brötchen',
+      entryDate: DateTime.utc(2026, 12, 20),
+      storeName: 'Manual',
+      quantity: 1,
+      weight: '4 Stück',
+      nutrition: _aiFood().nutrition,
+    ).withDerivedAmount();
+
+    final entries =
+        <String, void Function(InventoryReceiptManualProductController)>{
+          'typed in grams': (controller) => controller
+            ..updateNameText('Apfelmus')
+            ..updateWeightAmount('710')
+            ..updateWeightUnit(InventoryAmountUnit.gram),
+          'typed in pieces': (controller) => controller
+            ..updateNameText('Braeburn')
+            ..updateWeightAmount('6')
+            ..updateWeightUnit(InventoryAmountUnit.piece),
+          'picked without its own': (controller) =>
+              controller.applyScannedProduct(_langkornreis),
+          'picked from the recent items without its own': (controller) =>
+              controller.applyRecentItem(recentRolls()),
+        };
+
+    for (final MapEntry(key: way, value: enter) in entries.entries) {
+      final keptOfPlain = way == 'typed in pieces' ? 125 : null;
+
+      test('$way: ${keptOfPlain ?? 'no'} g of a replaced plain food', () async {
+        final controller = _controller(
+          _container(),
+          await swappedApfel(),
+          replacesPlainFood: true,
+        );
+        enter(controller);
+
+        final item = controller.buildSavePayload()!.item;
+
+        expect(item.servingQuantity, keptOfPlain);
+      });
+
+      test('$way: an ordinary item keeps its 60 g', () {
+        final controller = _controller(_container(), ordinaryEggs());
+        enter(controller);
+
+        final item = controller.buildSavePayload()!.item;
+
+        expect(item.servingQuantity, 60);
+      });
+    }
+
+    test('the form still shows the 125 g', () async {
+      final controller = _controller(
+        _container(),
+        await swappedApfel(),
+        replacesPlainFood: true,
+      );
+
+      expect(controller.state.pieceWeightText, '125');
+    });
+  });
 
   group('other builders of an item end a plain food', () {
     test(

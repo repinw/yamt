@@ -81,7 +81,6 @@ void main() {
     expect(item.nutrition?.per100Kcal, 349);
     expect(item.imageUrl, 'https://example.com/langkornreis.jpg');
     expect(item.genericFood, isNull);
-    expect(item.asGenericFood, isNull);
     expect(item.staysPrivate, isFalse);
     expect(item.icon, isNot(const ItemIcon.given('reis')));
     expect(item.currentAmount, 1000);
@@ -119,5 +118,47 @@ void main() {
     expect(rig.others.catalog.appendedItems, hasLength(catalogBefore));
     expect(rig.others.barcodes.calls, hasLength(barcodesBefore));
     expect(rig.others.servings.shared, hasLength(sharedServingsBefore));
+  });
+
+  group('the swap tells the search page whether it leaves a plain food', () {
+    testWidgets('GF9: an item that is a plain food: yes', (tester) async {
+      final rig = await pumpVorratWithHub(
+        tester,
+        items: [await _reisRoh()],
+        openItemId: 'reis-1',
+      );
+
+      await rig.swapTo(tester, null);
+
+      expect(rig.request?.replacesPlainFood, isTrue);
+    });
+
+    testWidgets('GF9: an ordinary item: no', (tester) async {
+      final rig = await pumpVorratWithHub(
+        tester,
+        items: [pack('b1', 500, name: 'Bananen')],
+        openItemId: 'b1',
+      );
+
+      await rig.swapTo(tester, null);
+
+      expect(rig.request, isNotNull, reason: 'the search page was opened');
+      expect(rig.request?.replacesPlainFood, isFalse);
+    });
+
+    testWidgets('GF9: an AI estimate: no', (tester) async {
+      final rig = await pumpVorratWithHub(
+        tester,
+        items: [
+          pack('b1', 500, name: 'Teller Nudeln').copyWith(aiEstimated: true),
+        ],
+        openItemId: 'b1',
+      );
+
+      await rig.swapTo(tester, null);
+
+      expect(rig.request, isNotNull, reason: 'the search page was opened');
+      expect(rig.request?.replacesPlainFood, isFalse);
+    });
   });
 }
