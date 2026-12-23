@@ -135,6 +135,7 @@ void main() {
       before,
       index: 0,
       notWeighed: wasNotWeighed,
+      swappedTo: null,
     );
 
     expect(left.isNotWeighed(_paprika), isFalse);
@@ -147,7 +148,12 @@ void main() {
     final before = run.lineOf(_paprika)!;
 
     final swapped = run.withTakes(_paprika, const [_take]);
-    final undone = swapped.restoreLine(before, index: 0, notWeighed: true);
+    final undone = swapped.restoreLine(
+      before,
+      index: 0,
+      notWeighed: true,
+      swappedTo: null,
+    );
 
     expect(undone.isNotWeighed(_paprika), isTrue);
     expect(undone.lineOf(_paprika), before);
@@ -158,7 +164,12 @@ void main() {
     final before = run.lineOf(_paprika)!;
 
     final removed = run.removeLine(_paprika);
-    final undone = removed.restoreLine(before, index: 0, notWeighed: true);
+    final undone = removed.restoreLine(
+      before,
+      index: 0,
+      notWeighed: true,
+      swappedTo: null,
+    );
 
     expect(removed.notWeighed, isEmpty);
     expect(undone.isNotWeighed(_paprika), isTrue);
@@ -172,7 +183,7 @@ void main() {
 
     final undone = run
         .removeLine(_paprika)
-        .restoreLine(before, index: 0, notWeighed: false);
+        .restoreLine(before, index: 0, notWeighed: false, swappedTo: null);
 
     expect(undone.isNotWeighed(_paprika), isFalse);
     expect(undone, run);

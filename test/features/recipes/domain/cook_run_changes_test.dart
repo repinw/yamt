@@ -237,7 +237,7 @@ void main() {
 
         final changed = run
             .settle('line-0', const LineIgnored())
-            .restoreLine(before, index: 0, notWeighed: false);
+            .restoreLine(before, index: 0, notWeighed: false, swappedTo: null);
 
         expect(changed.lines, [before, run.lines[1]]);
         expect(changed.lineOf('line-0')!.weighed, 40);
@@ -251,7 +251,7 @@ void main() {
 
         final changed = run
             .removeLine('line-1')
-            .restoreLine(before, index: 1, notWeighed: false);
+            .restoreLine(before, index: 1, notWeighed: false, swappedTo: null);
 
         expect(changed.lines.map((l) => l.id), ['line-0', 'line-1', 'line-2']);
         expect(changed.lineOf('line-1'), before);
@@ -269,7 +269,7 @@ void main() {
 
         final changed = run
             .removeLine('line-0')
-            .restoreLine(before, index: 0, notWeighed: false);
+            .restoreLine(before, index: 0, notWeighed: false, swappedTo: null);
 
         expect(changed.droppedItemIds, ['z']);
         expect(changed.addedItemIds, {'a', 'b', 'c', 'z'});
@@ -284,7 +284,7 @@ void main() {
 
         final changed = run
             .removeLine('line-0')
-            .restoreLine(before, index: 0, notWeighed: false);
+            .restoreLine(before, index: 0, notWeighed: false, swappedTo: null);
 
         expect(changed.droppedItemIds, ['a']);
       });

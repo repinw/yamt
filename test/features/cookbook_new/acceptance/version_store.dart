@@ -107,7 +107,47 @@ class DeniedReadsFirestore extends FakeFirebaseFirestore {
       _Denied(super.collection(path), denied: false);
 }
 
-// ignore: subtype_of_sealed_class, a stand-in that only fails the watch.
+/// A database whose batches wait in [waiting] once [holds] is on: a posted
+/// commit that a following read overtakes.
+class HoldingFirestore extends FakeFirebaseFirestore {
+  bool holds = false;
+
+  final waiting = <WriteBatch>[];
+
+  /// Lands every waiting batch, oldest first.
+  Future<void> landAll() async {
+    while (waiting.isNotEmpty) {
+      await waiting.removeAt(0).commit();
+    }
+  }
+
+  @override
+  WriteBatch batch() =>
+      holds ? _HeldBatch(super.batch(), waiting) : super.batch();
+}
+
+class _HeldBatch implements WriteBatch {
+  new(this._inner, this._waiting);
+
+  final WriteBatch _inner;
+  final List<WriteBatch> _waiting;
+
+  @override
+  Future<void> commit() async => _waiting.add(_inner);
+
+  @override
+  void delete(DocumentReference<Object?> document) => _inner.delete(document);
+
+  @override
+  void set<T>(DocumentReference<T> document, T data, [SetOptions? options]) =>
+      _inner.set(document, data, options);
+
+  @override
+  void update<T>(DocumentReference<T> document, T data) =>
+      _inner.update(document, data);
+}
+
+// ignore: subtype_of_sealed_class, a stand-in that only fails reads.
 class _Denied implements CollectionReference<Map<String, dynamic>> {
   new(this._inner, {required this.denied});
 
@@ -130,6 +170,17 @@ class _Denied implements CollectionReference<Map<String, dynamic>> {
           ),
         )
       : _inner.snapshots();
+
+  @override
+  Future<QuerySnapshot<Map<String, dynamic>>> get([GetOptions? options]) =>
+      denied
+      ? Future.error(
+          FirebaseException(
+            plugin: 'cloud_firestore',
+            code: 'permission-denied',
+          ),
+        )
+      : _inner.get(options);
 
   @override
   dynamic noSuchMethod(Invocation invocation) =>

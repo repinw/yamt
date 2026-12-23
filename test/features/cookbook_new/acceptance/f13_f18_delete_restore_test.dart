@@ -98,6 +98,31 @@ void main() {
     expect(await app.stored(), unorderedEquals(saved));
   });
 
+  test('F18: remove and restore bring every Fassung back although nobody '
+      'listens to the controller', () async {
+    final app = await VersionApp.open(recipes: [recipe]);
+    final saved = [
+      for (final name in ['Mit Hähnchenhack', 'Fassung 2'])
+        await app.service.saveNew(
+          recipe: recipe,
+          content: contentOf(recipe, keepAll(recipe)),
+          name: name,
+        ),
+    ];
+    await app.settle();
+
+    final provider = cookbookControllerProvider('de');
+    expect(await app.container.read(provider.notifier).remove(recipe), isTrue);
+    await app.settle();
+    expect(await app.stored(), isEmpty);
+    // The controller is gone with its listeners; a new one restores.
+    expect(await app.container.read(provider.notifier).restore(recipe), isTrue);
+    await app.settle();
+
+    expect(app.templates.templates.single, recipe);
+    expect(await app.stored(), unorderedEquals(saved));
+  });
+
   test('F18: removing a recipe without Fassungen works as before', () async {
     final app = await VersionApp.open(recipes: [recipe]);
     await _listen(app.container);
