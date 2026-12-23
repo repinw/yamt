@@ -5,7 +5,6 @@ import 'dart:typed_data';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
-import 'package:yamt/core/preferences/preference_key.dart';
 import 'package:yamt/core/provider/firebase_storage_provider.dart';
 import 'package:yamt/features/auth/data/user_data_key_session.dart';
 import 'package:yamt/features/household/application/household_data_scope.dart';
@@ -13,6 +12,8 @@ import 'package:yamt/features/kitchen_utensils/data/'
     'kitchen_utensil_image_paths.dart';
 import 'package:yamt/features/kitchen_utensils/data/'
     'kitchen_utensil_thumbnail.dart';
+import 'package:yamt/features/kitchen_utensils/data/'
+    'kitchen_utensil_url_memory.dart';
 
 part 'kitchen_utensil_photo_repository.g.dart';
 
@@ -21,12 +22,6 @@ const String _logName = 'KitchenUtensilPhotoRepository';
 /// How long the network may take to resolve an image URL that is already
 /// remembered, before the remembered URL answers.
 const Duration _rememberedUrlWait = Duration(seconds: 3);
-
-/// The download URL resolved for a stored file, kept per user on this device.
-const _rememberedUrl = PerUserPreference<StringPreference>(
-  'kitchen_utensil_image_url',
-  StringPreference.new,
-);
 
 /// Stores the photos of kitchen utensils and their thumbnails in Firebase
 /// Storage. A thumbnail is optional: it is made in the background after the
@@ -37,15 +32,17 @@ class KitchenUtensilPhotoRepository {
   new({
     required this._storage,
     required this._householdId,
-    required this._userId,
-    required this._preferences,
+    required String? userId,
+    required AppPreferences preferences,
     this._makeThumbnail = makeKitchenUtensilThumbnail,
-  });
+  }) : _urls = KitchenUtensilUrlMemory(
+         userId: userId,
+         preferences: preferences,
+       );
 
   final FirebaseStorage? _storage;
   final String? _householdId;
-  final String? _userId;
-  final AppPreferences _preferences;
+  final KitchenUtensilUrlMemory _urls;
   final KitchenUtensilThumbnailMaker _makeThumbnail;
   final Map<String, Future<void>> _thumbnailWork = <String, Future<void>>{};
   final Set<String> _backfilling = <String>{};
@@ -77,12 +74,15 @@ class KitchenUtensilPhotoRepository {
     return path;
   }
 
-  /// Deletes the image and returns at once. Its thumbnail is deleted in the
+  /// Deletes the image and returns at once. Its thumbnails are deleted in the
   /// background, after thumbnail work that still runs for the image. Missing
   /// files count as success.
   Future<bool> deleteImage(String imageStoragePath) async {
     final photoDeleted = await _delete(imageStoragePath);
-    unawaited(_deleteThumbnail(imageStoragePath));
+    if (photoDeleted) {
+      unawaited(_urls.forget(imageStoragePath));
+    }
+    unawaited(_deleteThumbnails(imageStoragePath));
     return photoDeleted;
   }
 
@@ -97,11 +97,11 @@ class KitchenUtensilPhotoRepository {
   /// the caller can retry.
   Future<String?> imageUrl(String imageStoragePath) async {
     final thumbnailPath = kitchenUtensilThumbnailStoragePath(imageStoragePath);
-    final rememberedThumbnailUrl = await _recall(thumbnailPath);
+    final rememberedThumbnailUrl = await _urls.recall(thumbnailPath);
     if (rememberedThumbnailUrl != null) {
       return rememberedThumbnailUrl;
     }
-    final rememberedPhotoUrl = await _recall(imageStoragePath);
+    final rememberedPhotoUrl = await _urls.recall(imageStoragePath);
     try {
       final lookup = _lookUpUrl(imageStoragePath, thumbnailPath);
       return rememberedPhotoUrl == null
@@ -128,12 +128,12 @@ class KitchenUtensilPhotoRepository {
   Future<String?> _lookUpUrl(String path, String thumbnailPath) async {
     final thumbnailUrl = await _downloadUrl(thumbnailPath);
     if (thumbnailUrl != null) {
-      unawaited(_remember(thumbnailPath, thumbnailUrl));
+      unawaited(_urls.remember(thumbnailPath, thumbnailUrl));
       return thumbnailUrl;
     }
     final photoUrl = await _downloadUrl(path);
     if (photoUrl != null) {
-      unawaited(_remember(path, photoUrl));
+      unawaited(_urls.remember(path, photoUrl));
       unawaited(_backfill(path));
     }
     return photoUrl;
@@ -196,14 +196,19 @@ class KitchenUtensilPhotoRepository {
     return tracked;
   }
 
-  /// Waits for thumbnail work that still runs for [path], so that no thumbnail
-  /// is stored after the delete, then deletes it. Never throws.
-  Future<void> _deleteThumbnail(String path) async {
-    final thumbnailPath = kitchenUtensilThumbnailStoragePath(path);
-    await (_thumbnailWork[path] ?? Future<void>.value());
-    await _delete(thumbnailPath);
-    await _forget(path);
-    await _forget(thumbnailPath);
+  /// Deletes the thumbnails of an image, the current and the old one. Waits
+  /// for thumbnail work that still runs for it, so that no thumbnail is stored
+  /// after the delete. Never throws.
+  Future<void> _deleteThumbnails(String imageStoragePath) async {
+    await (_thumbnailWork[imageStoragePath] ?? Future<void>.value());
+    for (final path in [
+      kitchenUtensilThumbnailStoragePath(imageStoragePath),
+      kitchenUtensilOldThumbnailStoragePath(imageStoragePath),
+    ]) {
+      if (await _delete(path)) {
+        await _urls.forget(path);
+      }
+    }
   }
 
   Future<bool> _upload(String path, Uint8List bytes) async {
@@ -251,31 +256,6 @@ class KitchenUtensilPhotoRepository {
 
   bool _isMissing(Object error) =>
       error is FirebaseException && error.code == 'object-not-found';
-
-  StringPreference? _rememberedKey(String path) {
-    final userId = _userId;
-    return userId == null
-        ? null
-        : _rememberedUrl.forUser(userId, segment: path);
-  }
-
-  Future<String?> _recall(String path) async =>
-      await _rememberedKey(path)?.read(_preferences);
-
-  Future<void> _remember(String path, String url) =>
-      _changeRemembered(() => _rememberedKey(path)?.write(_preferences, url));
-
-  Future<void> _forget(String path) =>
-      _changeRemembered(() => _rememberedKey(path)?.remove(_preferences));
-
-  /// Never throws: a URL that is not remembered only costs a lookup later.
-  Future<void> _changeRemembered(Future<bool>? Function() change) async {
-    try {
-      await change();
-    } on Object catch (error, stackTrace) {
-      _logFailure('Failed to update a remembered URL.', error, stackTrace);
-    }
-  }
 
   void _logFailure(String message, Object error, StackTrace stackTrace) {
     log(message, name: _logName, error: error, stackTrace: stackTrace);

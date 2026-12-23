@@ -10,7 +10,9 @@ import 'package:yamt/features/kitchen_utensils/presentation/controllers/'
     'kitchen_utensils_controller.dart';
 import 'package:yamt/features/kitchen_utensils/presentation/kitchen_utensil_edit_flow.dart';
 import 'package:yamt/features/kitchen_utensils/presentation/widgets/'
-    'kitchen_utensil_card.dart';
+    'kitchen_utensil_grey_button.dart';
+import 'package:yamt/features/kitchen_utensils/presentation/widgets/'
+    'kitchen_utensil_tile.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// Kitchen utensils page.
@@ -23,20 +25,26 @@ class KitchenUtensilsPage extends ConsumerWidget {
     ref.listen(kitchenUtensilsControllerProvider, _logLoadErrorOnce);
 
     final l10n = AppLocalizations.of(context)!;
-    final utensilsController = ref.read(
-      kitchenUtensilsControllerProvider.notifier,
-    );
     final utensilsAsync = ref.watch(kitchenUtensilsControllerProvider);
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.kitchenUtensilsPageTitle),
+        title: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(l10n.kitchenUtensilsPageTitle),
+        ),
         actions: [
-          IconButton(
-            tooltip: l10n.kitchenUtensilAddAction,
-            onPressed: () =>
-                unawaited(KitchenUtensilEditFlow.add(context, ref)),
-            icon: const Icon(Icons.add_rounded),
+          Padding(
+            padding: const EdgeInsets.only(right: AppSpacing.md),
+            child: MediaQuery.withClampedTextScaling(
+              maxScaleFactor: AppSizes.appBarActionMaxTextScale,
+              child: KitchenUtensilGreyButton(
+                icon: Icons.add_rounded,
+                label: l10n.kitchenUtensilAddShort,
+                onPressed: () =>
+                    unawaited(KitchenUtensilEditFlow.add(context, ref)),
+              ),
+            ),
           ),
         ],
       ),
@@ -55,22 +63,35 @@ class KitchenUtensilsPage extends ConsumerWidget {
           }
 
           return ListView.separated(
-            padding: const EdgeInsets.fromLTRB(
+            padding: EdgeInsets.fromLTRB(
               AppSpacing.xl,
               AppSpacing.md,
               AppSpacing.xl,
-              AppSpacing.xxl,
+              AppSpacing.xxl + MediaQuery.paddingOf(context).bottom,
             ),
-            itemCount: utensils.length,
+            itemCount: (utensils.length + 1) ~/ 2,
             separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
-            itemBuilder: (context, index) {
-              final utensil = utensils[index];
-              return KitchenUtensilCard(
-                utensil: utensil,
-                onEditPressed: (utensil) =>
-                    KitchenUtensilEditFlow.edit(context, ref, utensil),
-                onDeletePressed: (_) =>
-                    KitchenUtensilEditFlow.delete(context, ref, utensil),
+            itemBuilder: (_, row) {
+              // Two tiles beside each other, as tall as the taller one.
+              final pair = utensils.skip(row * 2).take(2).toList();
+              return IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: AppSpacing.md,
+                  children: [
+                    for (final utensil in pair)
+                      Expanded(
+                        child: KitchenUtensilTile(
+                          key: ValueKey(utensil.id),
+                          utensil: utensil,
+                          onTap: () => unawaited(
+                            KitchenUtensilEditFlow.edit(context, ref, utensil),
+                          ),
+                        ),
+                      ),
+                    if (pair.length == 1) const Spacer(),
+                  ],
+                ),
               );
             },
           );
@@ -105,7 +126,9 @@ class KitchenUtensilsPage extends ConsumerWidget {
                       ),
                       const SizedBox(height: AppSpacing.md),
                       FilledButton.icon(
-                        onPressed: utensilsController.refresh,
+                        onPressed: () => ref
+                            .read(kitchenUtensilsControllerProvider.notifier)
+                            .refresh(),
                         icon: const Icon(Icons.refresh_rounded),
                         label: Text(l10n.inventoryRetryAction),
                       ),

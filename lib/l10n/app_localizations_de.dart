@@ -1692,21 +1692,17 @@ class AppLocalizationsDe extends AppLocalizations {
       'Optional. Wenn leer, werden die Portionen aus dem Rezept übernommen.';
 
   @override
-  String get kitchenUtensilsPageTitle => 'Küchenutensilien';
+  String get kitchenUtensilsPageTitle => 'Utensilien';
 
   @override
-  String get kitchenUtensilsToolLabel => 'Töpfe';
+  String get kitchenUtensilsToolLabel => 'Utensilien';
 
   @override
-  String get kitchenUtensilsEmptyState =>
-      'Noch keine Küchenutensilien gespeichert.';
+  String get kitchenUtensilsEmptyState => 'Noch keine Utensilien gespeichert.';
 
   @override
   String get kitchenUtensilsLoadFailed =>
-      'Küchenutensilien konnten nicht geladen werden.';
-
-  @override
-  String get kitchenUtensilAddAction => 'Utensil hinzufügen';
+      'Utensilien konnten nicht geladen werden.';
 
   @override
   String get kitchenUtensilEditTitle => 'Utensil bearbeiten';
@@ -1733,31 +1729,28 @@ class AppLocalizationsDe extends AppLocalizations {
   String get kitchenUtensilNameLabel => 'Name';
 
   @override
-  String get kitchenUtensilWeightLabel => 'Gewicht (g)';
+  String get kitchenUtensilWeightLabel => 'Leer, in g';
 
   @override
   String kitchenUtensilWeightValue(int grams) {
-    return '$grams g';
+    final intl.NumberFormat gramsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String gramsString = gramsNumberFormat.format(grams);
+
+    return '$gramsString g';
   }
 
   @override
-  String get kitchenUtensilImageLabel => 'Foto';
-
-  @override
-  String get kitchenUtensilAddImageAction => 'Foto hinzufügen';
-
-  @override
-  String get kitchenUtensilChangeImageAction => 'Foto ändern';
+  String get kitchenUtensilChangeImageAction => 'Anderes Foto';
 
   @override
   String get kitchenUtensilRemoveImageAction => 'Foto entfernen';
 
   @override
-  String get kitchenUtensilImageCameraAction => 'Foto aufnehmen';
+  String get kitchenUtensilImageCameraAction => 'Foto machen';
 
   @override
-  String get kitchenUtensilImageHint =>
-      'Füge ein Foto oder einen Namen hinzu, damit du das Utensil später erkennst.';
+  String get kitchenUtensilImageGalleryAction => 'Aus der Galerie';
 
   @override
   String get kitchenUtensilImagePickFailed =>
@@ -8362,10 +8355,6 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get kitchenUtensilWeightHelper =>
-      'Leer, ohne Deckel. Einmal kurz auf die Waage stellen.';
 
   @override
   String get kitchenUtensilAddShort => 'Hinzufügen';

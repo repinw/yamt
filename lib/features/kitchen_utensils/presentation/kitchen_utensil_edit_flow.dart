@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/widgets/app_confirm_question.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/kitchen_utensils/domain/kitchen_utensil.dart';
 import 'package:yamt/features/kitchen_utensils/domain/'
@@ -27,7 +26,7 @@ abstract final class KitchenUtensilEditFlow {
     String? title,
   }) async {
     final draft = await showKitchenUtensilSheet(context: context, title: title);
-    if (!context.mounted || draft == null) {
+    if (!context.mounted || draft is! KitchenUtensilSheetSave) {
       return null;
     }
 
@@ -65,20 +64,35 @@ abstract final class KitchenUtensilEditFlow {
     return utensilId;
   }
 
-  /// Edits [utensil].
-  static Future<bool> edit(
+  /// Opens [utensil] to edit or delete it.
+  static Future<void> edit(
     BuildContext context,
     WidgetRef ref,
     KitchenUtensil utensil,
   ) async {
-    final draft = await showKitchenUtensilSheet(
+    final result = await showKitchenUtensilSheet(
       context: context,
       initialUtensil: utensil,
     );
-    if (!context.mounted || draft == null) {
-      return false;
+    if (!context.mounted) {
+      return;
     }
+    switch (result) {
+      case final KitchenUtensilSheetSave draft:
+        await _update(context, ref, utensil, draft);
+      case KitchenUtensilSheetDelete():
+        await _delete(context, ref, utensil);
+      case null:
+        break;
+    }
+  }
 
+  static Future<void> _update(
+    BuildContext context,
+    WidgetRef ref,
+    KitchenUtensil utensil,
+    KitchenUtensilSheetSave draft,
+  ) async {
     final result = await ref
         .read(kitchenUtensilsControllerProvider.notifier)
         .updateUtensil(
@@ -89,54 +103,39 @@ abstract final class KitchenUtensilEditFlow {
           weightGrams: draft.weightGrams,
         );
     if (!context.mounted) {
-      return result.isSuccess;
+      return;
     }
     if (!result.isSuccess) {
       _showSaveFailure(context, result);
-      return false;
+      return;
     }
 
-    final l10n = AppLocalizations.of(context)!;
     _showWithRestore(
       context,
-      message: l10n.kitchenUtensilUpdatedMessage,
+      message: AppLocalizations.of(context)!.kitchenUtensilUpdatedMessage,
       previous: utensil,
       staleImagePath: draft.imageChanged ? utensil.imageStoragePath : null,
     );
-    return true;
   }
 
-  /// Asks whether to delete [utensil], then deletes it. Leaving the question
-  /// deletes nothing and returns false.
-  static Future<bool> delete(
+  static Future<void> _delete(
     BuildContext context,
     WidgetRef ref,
     KitchenUtensil utensil,
   ) async {
-    final l10n = AppLocalizations.of(context)!;
-    final confirmed = await askConfirmation(
-      context,
-      title: l10n.kitchenUtensilDeleteQuestion(
-        utensil.name ?? l10n.kitchenUtensilUnnamedLabel,
-      ),
-      deed: l10n.kitchenUtensilDeleteAction,
-      consequence: l10n.kitchenUtensilDeleteConsequence,
-    );
-    if (!confirmed || !context.mounted) {
-      return false;
-    }
     final deleted = await ref
         .read(kitchenUtensilsControllerProvider.notifier)
         .deleteUtensil(utensil.id);
     if (!context.mounted) {
-      return deleted != null;
+      return;
     }
+    final l10n = AppLocalizations.of(context)!;
     if (deleted == null) {
       _messenger(context).showAppSnackBar(
         l10n.kitchenUtensilDeleteFailed,
         tone: AppSnackBarTone.error,
       );
-      return false;
+      return;
     }
 
     _showWithRestore(
@@ -145,7 +144,6 @@ abstract final class KitchenUtensilEditFlow {
       previous: deleted,
       staleImagePath: deleted.imageStoragePath,
     );
-    return true;
   }
 
   /// Shows [message] with an undo that restores [previous]. Without an undo,

@@ -4,19 +4,26 @@ import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/widgets/app_confirm_question.dart';
 import 'package:yamt/core/widgets/app_leave_guard.dart';
 import 'package:yamt/core/widgets/app_sheet.dart';
-import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_image_picker.dart';
 import 'package:yamt/features/kitchen_utensils/application/'
     'kitchen_utensil_image_url_provider.dart';
 import 'package:yamt/features/kitchen_utensils/domain/kitchen_utensil.dart';
 import 'package:yamt/features/kitchen_utensils/presentation/widgets/'
-    'kitchen_utensil_image_field.dart';
+    'kitchen_utensil_fields.dart';
+import 'package:yamt/features/kitchen_utensils/presentation/widgets/'
+    'kitchen_utensil_photo_field.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// Kitchen utensil sheet result.
-class KitchenUtensilSheetResult {
+/// What the kitchen utensil sheet closes with.
+sealed class KitchenUtensilSheetResult {
+  const new();
+}
+
+/// The cook saves these values.
+class KitchenUtensilSheetSave extends KitchenUtensilSheetResult {
   /// Creates result.
   const new({
     required this.name,
@@ -36,6 +43,12 @@ class KitchenUtensilSheetResult {
 
   /// Weight in grams.
   final int weightGrams;
+}
+
+/// The cook deletes the utensil; the sheet has asked already.
+class KitchenUtensilSheetDelete extends KitchenUtensilSheetResult {
+  /// Creates result.
+  const new();
 }
 
 /// Shows kitchen utensil sheet: [initialUtensil] to edit, else a new one
@@ -76,6 +89,7 @@ class _KitchenUtensilSheetState extends ConsumerState<KitchenUtensilSheet> {
   Uint8List? _imageBytes;
   bool _imageChanged = false;
   bool _isPickingImage = false;
+  String? _error;
 
   @override
   void initState() {
@@ -97,71 +111,72 @@ class _KitchenUtensilSheetState extends ConsumerState<KitchenUtensilSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final initialUtensil = widget.initialUtensil;
-    final imagePath = initialUtensil?.imageStoragePath;
-    final existingImageUrl = imagePath == null
+    final utensil = widget.initialUtensil;
+    final imagePath = _imageChanged ? null : utensil?.imageStoragePath;
+    final imageUrl = imagePath == null
         ? null
         : ref.watch(kitchenUtensilImageUrlProvider(imagePath)).asData?.value;
-    final visibleImageUrl = _imageChanged ? null : existingImageUrl;
     final supportsCamera = ref
-        .read(preparedMealImagePickerProvider)
+        .watch(preparedMealImagePickerProvider)
         .supportsCamera;
 
-    final name = initialUtensil == null
-        ? widget.title ?? l10n.kitchenUtensilAddTitle
-        : l10n.kitchenUtensilEditTitle;
     return ListenableBuilder(
       listenable: Listenable.merge([_nameController, _weightController]),
       builder: (context, _) => AppLeaveGuard(
         isDirty: _isDirty,
-        title: initialUtensil == null
+        title: utensil == null
             ? l10n.kitchenUtensilDiscardNewQuestion
             : l10n.commonDiscardChangesQuestion,
-        consequence: initialUtensil == null
+        consequence: utensil == null
             ? l10n.kitchenUtensilDiscardNewConsequence
             : l10n.kitchenUtensilDiscardChangesConsequence,
         child: AppSheet(
-          title: name,
-          footer: FilledButton(
-            onPressed: _submit,
-            child: Text(
-              initialUtensil == null
-                  ? l10n.kitchenUtensilAddShort
-                  : l10n.inventoryReceiptReviewEditAction,
-            ),
+          title: utensil == null
+              ? widget.title ?? l10n.kitchenUtensilAddTitle
+              : l10n.kitchenUtensilEditTitle,
+          error: _error,
+          footer: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // With the frame's own space above the footer, the button
+              // stands clear of the fields.
+              const SizedBox(height: AppSpacing.xs),
+              FilledButton(
+                onPressed: _submit,
+                child: Text(
+                  utensil == null
+                      ? l10n.kitchenUtensilAddShort
+                      : l10n.inventoryReceiptReviewSaveAction,
+                ),
+              ),
+              if (utensil != null)
+                TextButton(
+                  onPressed: () => _askDelete(utensil),
+                  style: TextButton.styleFrom(
+                    foregroundColor: Theme.of(context).colorScheme.error,
+                  ),
+                  child: Text(l10n.kitchenUtensilDeleteAction),
+                ),
+            ],
           ),
           child: Form(
             key: _formKey,
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: AppSpacing.md,
               children: [
-                TextFormField(
-                  controller: _nameController,
-                  textInputAction: TextInputAction.next,
-                  decoration: InputDecoration(
-                    labelText: l10n.kitchenUtensilNameLabel,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                TextFormField(
-                  controller: _weightController,
-                  keyboardType: TextInputType.number,
-                  decoration: InputDecoration(
-                    labelText: l10n.kitchenUtensilWeightLabel,
-                    helperText: l10n.kitchenUtensilWeightHelper,
-                    helperMaxLines: 2,
-                  ),
-                  validator: _validateWeight,
-                ),
-                const SizedBox(height: AppSpacing.md),
-                KitchenUtensilImageField(
-                  label: _nameController.text,
+                KitchenUtensilPhotoField(
+                  hasPhoto: _imageBytes != null || imagePath != null,
                   imageBytes: _imageBytes,
-                  imageUrl: visibleImageUrl,
+                  imageUrl: imageUrl,
                   supportsCamera: supportsCamera,
-                  isPickingImage: _isPickingImage,
-                  onPickImage: _pickImage,
-                  onClearImage: _clearImage,
+                  onAction: _isPickingImage ? null : _onPhotoAction,
+                ),
+                KitchenUtensilFields(
+                  nameController: _nameController,
+                  weightController: _weightController,
+                  onNameChanged: () => _setError(null),
                 ),
               ],
             ),
@@ -185,26 +200,26 @@ class _KitchenUtensilSheetState extends ConsumerState<KitchenUtensilSheet> {
             (utensil?.weightGrams.toString() ?? '');
   }
 
-  String? _validateWeight(String? value) {
-    final l10n = AppLocalizations.of(context)!;
-    final weight = int.tryParse(value?.trim() ?? '');
-    if (weight == null || weight <= 0) {
-      return l10n.kitchenUtensilInvalidWeight;
-    }
-    return null;
+  void _setError(String? error) {
+    if (_error != error) setState(() => _error = error);
   }
 
-  Future<void> _pickImage(KitchenUtensilImageSource source) async {
-    setState(() {
-      _isPickingImage = true;
-    });
+  Future<void> _onPhotoAction(KitchenUtensilPhotoAction action) async {
+    _setError(null);
+    if (action == KitchenUtensilPhotoAction.remove) {
+      setState(() {
+        _imageBytes = null;
+        _imageChanged = true;
+      });
+      return;
+    }
 
+    setState(() => _isPickingImage = true);
     final picker = ref.read(preparedMealImagePickerProvider);
     try {
-      final imageBytes = await switch (source) {
-        KitchenUtensilImageSource.camera => picker.pickFromCamera(),
-        KitchenUtensilImageSource.file => picker.pickFromFile(),
-      };
+      final imageBytes = action == KitchenUtensilPhotoAction.camera
+          ? await picker.pickFromCamera()
+          : await picker.pickFromFile();
       if (!mounted || imageBytes == null) {
         return;
       }
@@ -213,73 +228,57 @@ class _KitchenUtensilSheetState extends ConsumerState<KitchenUtensilSheet> {
         _imageChanged = true;
       });
     } on Object catch (error, stackTrace) {
-      if (!mounted) {
-        return;
-      }
       log(
         'Failed to pick kitchen utensil image.',
         name: 'KitchenUtensilSheet',
         error: error,
         stackTrace: stackTrace,
       );
-      _showSnackBar(
-        AppLocalizations.of(context)!.kitchenUtensilImagePickFailed,
-      );
+      if (mounted) {
+        _setError(AppLocalizations.of(context)!.kitchenUtensilImagePickFailed);
+      }
     } finally {
       if (mounted) {
-        setState(() {
-          _isPickingImage = false;
-        });
+        setState(() => _isPickingImage = false);
       }
     }
   }
 
-  void _clearImage() {
-    setState(() {
-      _imageBytes = null;
-      _imageChanged = true;
-    });
+  /// Asks before the delete. Without a yes the sheet stays as it was.
+  Future<void> _askDelete(KitchenUtensil utensil) async {
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await askConfirmation(
+      context,
+      title: l10n.kitchenUtensilDeleteQuestion(
+        utensil.name ?? l10n.kitchenUtensilUnnamedLabel,
+      ),
+      deed: l10n.kitchenUtensilDeleteAction,
+      consequence: l10n.kitchenUtensilDeleteConsequence,
+    );
+    if (!mounted || !confirmed) return;
+    Navigator.of(context).pop(const KitchenUtensilSheetDelete());
   }
 
   void _submit() {
-    final l10n = AppLocalizations.of(context)!;
-    final formState = _formKey.currentState;
-    if (formState == null) {
-      _showSnackBar(l10n.kitchenUtensilSaveFailed);
-      return;
-    }
-    if (!formState.validate()) {
-      _showSnackBar(l10n.preparedMealFixFormErrorsMessage);
-      return;
-    }
+    _setError(null);
+    if (!_formKey.currentState!.validate()) return;
 
     final hasName = _nameController.text.trim().isNotEmpty;
     final hasNewImage = _imageBytes != null;
     final keepsExistingImage =
         !_imageChanged && widget.initialUtensil?.imageStoragePath != null;
     if (!hasName && !hasNewImage && !keepsExistingImage) {
-      _showSnackBar(l10n.kitchenUtensilIdentityRequired);
-      return;
-    }
-
-    final weightGrams = int.tryParse(_weightController.text.trim());
-    if (weightGrams == null || weightGrams <= 0) {
-      _showSnackBar(l10n.kitchenUtensilInvalidWeight);
+      _setError(AppLocalizations.of(context)!.kitchenUtensilIdentityRequired);
       return;
     }
 
     Navigator.of(context).pop(
-      KitchenUtensilSheetResult(
+      KitchenUtensilSheetSave(
         name: _nameController.text,
         imageBytes: _imageBytes,
         imageChanged: _imageChanged,
-        weightGrams: weightGrams,
+        weightGrams: int.parse(_weightController.text.trim()),
       ),
     );
-  }
-
-  void _showSnackBar(String message) {
-    ScaffoldMessenger.of(context)
-        .showAppSnackBar(message, tone: AppSnackBarTone.error);
   }
 }

@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:image/image.dart' as img;
 
 /// Edge length in pixels of the largest utensil thumbnail.
-const int kitchenUtensilThumbnailSize = 256;
+const int kitchenUtensilThumbnailSize = 640;
 
 const int _thumbnailJpegQuality = 80;
 

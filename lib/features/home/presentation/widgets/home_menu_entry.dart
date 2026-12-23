@@ -7,14 +7,19 @@ import 'package:yamt/core/widgets/app_ink_well.dart';
 class HomeMenuEntry extends StatelessWidget {
   /// Creates a menu entry.
   const new({
-    required this.icon,
     required this.label,
     required this.onTap,
+    this.icon,
+    this.symbol,
     super.key,
-  });
+  }) : assert(icon != null || symbol != null, 'Needs an icon or a symbol.');
 
   /// Icon in the tile.
-  final IconData icon;
+  final IconData? icon;
+
+  /// Drawn symbol in the tile, sized and colored by the icon theme, used
+  /// instead of [icon].
+  final Widget? symbol;
 
   /// Name of the destination.
   final String label;
@@ -40,7 +45,10 @@ class HomeMenuEntry extends StatelessWidget {
                 color: colors.surfaceContainerHighest,
                 borderRadius: BorderRadius.circular(AppRadius.sm),
               ),
-              child: Icon(icon, size: AppSizes.homeMenuIcon),
+              child: IconTheme.merge(
+                data: const IconThemeData(size: AppSizes.homeMenuIcon),
+                child: symbol ?? Icon(icon),
+              ),
             ),
             const SizedBox(width: AppSpacing.md),
             Expanded(child: Text(label, style: theme.textTheme.titleSmall)),

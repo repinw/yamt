@@ -1137,11 +1137,10 @@
   "preparedMealTemplateNameHelper": "Optional. If empty, the name is derived from the link.",
   "preparedMealTemplatePortionsLabel": "Portions",
   "preparedMealTemplatePortionsHelper": "Optional. If empty, the servings from the recipe are used.",
-  "kitchenUtensilsPageTitle": "Kitchen utensils",
-  "kitchenUtensilsToolLabel": "Pots",
-  "kitchenUtensilsEmptyState": "No kitchen utensils saved yet.",
-  "kitchenUtensilsLoadFailed": "Could not load kitchen utensils.",
-  "kitchenUtensilAddAction": "Add utensil",
+  "kitchenUtensilsPageTitle": "Utensils",
+  "kitchenUtensilsToolLabel": "Utensils",
+  "kitchenUtensilsEmptyState": "No utensils saved yet.",
+  "kitchenUtensilsLoadFailed": "Could not load utensils.",
   "kitchenUtensilEditTitle": "Edit utensil",
   "kitchenUtensilAddTitle": "Add utensil",
   "kitchenUtensilDeleteAction": "Delete utensil",
@@ -1150,21 +1149,23 @@
   "kitchenUtensilDeletedMessage": "Utensil deleted.",
   "kitchenUtensilUnnamedLabel": "Unnamed utensil",
   "kitchenUtensilNameLabel": "Name",
-  "kitchenUtensilWeightLabel": "Weight (g)",
-  "kitchenUtensilWeightValue": "{grams} g",
+  "kitchenUtensilWeightLabel": "Empty, in g",
+  "kitchenUtensilWeightValue": "{grams}\u00a0g",
   "@kitchenUtensilWeightValue": {
     "placeholders": {
       "grams": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
-  "kitchenUtensilImageLabel": "Photo",
-  "kitchenUtensilAddImageAction": "Add photo",
-  "kitchenUtensilChangeImageAction": "Change photo",
+  "kitchenUtensilChangeImageAction": "Another photo",
   "kitchenUtensilRemoveImageAction": "Remove photo",
   "kitchenUtensilImageCameraAction": "Take photo",
-  "kitchenUtensilImageHint": "Add a photo or name so you can recognize this utensil later.",
+  "kitchenUtensilImageGalleryAction": "From gallery",
+  "@kitchenUtensilImageGalleryAction": {
+    "description": "Button on the utensil photo area that picks a photo from the gallery."
+  },
   "kitchenUtensilImagePickFailed": "Could not pick the utensil photo.",
   "kitchenUtensilImageUploadFailed": "Utensil photo could not be uploaded.",
   "kitchenUtensilSaveFailed": "Utensil could not be saved.",
@@ -6555,10 +6556,6 @@
         "type": "int"
       }
     }
-  },
-  "kitchenUtensilWeightHelper": "Empty, without the lid. Put it on the scale once.",
-  "@kitchenUtensilWeightHelper": {
-    "description": "Helper under the weight field of a pot or pan: how to find the empty weight."
   },
   "kitchenUtensilAddShort": "Add",
   "@kitchenUtensilAddShort": {

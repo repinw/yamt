@@ -1,27 +1,22 @@
-import 'dart:typed_data';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/utils/initial_of.dart';
 import 'package:yamt/core/widgets/app_cached_network_image.dart';
+import 'package:yamt/features/kitchen_utensils/presentation/widgets/'
+    'kitchen_utensil_pot_icon.dart';
 
 /// Square cover for kitchen utensils.
 class KitchenUtensilCover extends StatelessWidget {
   /// Creates cover.
   const new({
     required this.label,
-    required this.imageBytes,
+    required this.size,
     super.key,
     this.imageUrl,
-    this.size = 64,
-    this.borderRadius,
   });
 
   /// Fallback label.
   final String label;
-
-  /// In-memory image bytes.
-  final Uint8List? imageBytes;
 
   /// Network image URL.
   final String? imageUrl;
@@ -29,13 +24,10 @@ class KitchenUtensilCover extends StatelessWidget {
   /// Square size.
   final double size;
 
-  /// Border radius.
-  final BorderRadius? borderRadius;
-
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final radius = borderRadius ?? BorderRadius.circular(AppRadius.xl);
+    final radius = BorderRadius.circular(AppRadius.xl);
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -46,15 +38,7 @@ class KitchenUtensilCover extends StatelessWidget {
         dimension: size,
         child: ClipRRect(
           borderRadius: radius,
-          child: imageBytes != null
-              ? Image.memory(
-                  imageBytes!,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) {
-                    return _KitchenUtensilCoverFallback(label: label);
-                  },
-                )
-              : imageUrl != null
+          child: imageUrl != null
               ? AppCachedNetworkImage(
                   imageUrl: imageUrl!,
                   fit: BoxFit.cover,
@@ -79,7 +63,12 @@ class _KitchenUtensilCoverFallback extends StatelessWidget {
     final trimmed = label.trim();
     final colors = Theme.of(context).colorScheme;
     if (trimmed.isEmpty) {
-      return Icon(Icons.kitchen_rounded, color: colors.secondary);
+      return Center(
+        child: IconTheme.merge(
+          data: IconThemeData(color: colors.secondary),
+          child: const KitchenUtensilPotIcon(),
+        ),
+      );
     }
 
     return Center(

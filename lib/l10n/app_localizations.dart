@@ -2817,32 +2817,26 @@ abstract class AppLocalizations {
   /// No description provided for @kitchenUtensilsPageTitle.
   ///
   /// In en, this message translates to:
-  /// **'Kitchen utensils'**
+  /// **'Utensils'**
   String get kitchenUtensilsPageTitle;
 
   /// No description provided for @kitchenUtensilsToolLabel.
   ///
   /// In en, this message translates to:
-  /// **'Pots'**
+  /// **'Utensils'**
   String get kitchenUtensilsToolLabel;
 
   /// No description provided for @kitchenUtensilsEmptyState.
   ///
   /// In en, this message translates to:
-  /// **'No kitchen utensils saved yet.'**
+  /// **'No utensils saved yet.'**
   String get kitchenUtensilsEmptyState;
 
   /// No description provided for @kitchenUtensilsLoadFailed.
   ///
   /// In en, this message translates to:
-  /// **'Could not load kitchen utensils.'**
+  /// **'Could not load utensils.'**
   String get kitchenUtensilsLoadFailed;
-
-  /// No description provided for @kitchenUtensilAddAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Add utensil'**
-  String get kitchenUtensilAddAction;
 
   /// No description provided for @kitchenUtensilEditTitle.
   ///
@@ -2895,31 +2889,19 @@ abstract class AppLocalizations {
   /// No description provided for @kitchenUtensilWeightLabel.
   ///
   /// In en, this message translates to:
-  /// **'Weight (g)'**
+  /// **'Empty, in g'**
   String get kitchenUtensilWeightLabel;
 
   /// No description provided for @kitchenUtensilWeightValue.
   ///
   /// In en, this message translates to:
-  /// **'{grams} g'**
+  /// **'{grams} g'**
   String kitchenUtensilWeightValue(int grams);
-
-  /// No description provided for @kitchenUtensilImageLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Photo'**
-  String get kitchenUtensilImageLabel;
-
-  /// No description provided for @kitchenUtensilAddImageAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Add photo'**
-  String get kitchenUtensilAddImageAction;
 
   /// No description provided for @kitchenUtensilChangeImageAction.
   ///
   /// In en, this message translates to:
-  /// **'Change photo'**
+  /// **'Another photo'**
   String get kitchenUtensilChangeImageAction;
 
   /// No description provided for @kitchenUtensilRemoveImageAction.
@@ -2934,11 +2916,11 @@ abstract class AppLocalizations {
   /// **'Take photo'**
   String get kitchenUtensilImageCameraAction;
 
-  /// No description provided for @kitchenUtensilImageHint.
+  /// Button on the utensil photo area that picks a photo from the gallery.
   ///
   /// In en, this message translates to:
-  /// **'Add a photo or name so you can recognize this utensil later.'**
-  String get kitchenUtensilImageHint;
+  /// **'From gallery'**
+  String get kitchenUtensilImageGalleryAction;
 
   /// No description provided for @kitchenUtensilImagePickFailed.
   ///
@@ -13416,12 +13398,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{Weigh the pot} other{Weigh the pots}}'**
   String kochmodusWeighPotsAction(int count);
-
-  /// Helper under the weight field of a pot or pan: how to find the empty weight.
-  ///
-  /// In en, this message translates to:
-  /// **'Empty, without the lid. Put it on the scale once.'**
-  String get kitchenUtensilWeightHelper;
 
   /// Main button of the sheet that adds a pot or pan; short so it stays on one line.
   ///

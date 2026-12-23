@@ -1669,19 +1669,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Optional. If empty, the servings from the recipe are used.';
 
   @override
-  String get kitchenUtensilsPageTitle => 'Kitchen utensils';
+  String get kitchenUtensilsPageTitle => 'Utensils';
 
   @override
-  String get kitchenUtensilsToolLabel => 'Pots';
+  String get kitchenUtensilsToolLabel => 'Utensils';
 
   @override
-  String get kitchenUtensilsEmptyState => 'No kitchen utensils saved yet.';
+  String get kitchenUtensilsEmptyState => 'No utensils saved yet.';
 
   @override
-  String get kitchenUtensilsLoadFailed => 'Could not load kitchen utensils.';
-
-  @override
-  String get kitchenUtensilAddAction => 'Add utensil';
+  String get kitchenUtensilsLoadFailed => 'Could not load utensils.';
 
   @override
   String get kitchenUtensilEditTitle => 'Edit utensil';
@@ -1708,21 +1705,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kitchenUtensilNameLabel => 'Name';
 
   @override
-  String get kitchenUtensilWeightLabel => 'Weight (g)';
+  String get kitchenUtensilWeightLabel => 'Empty, in g';
 
   @override
   String kitchenUtensilWeightValue(int grams) {
-    return '$grams g';
+    final intl.NumberFormat gramsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String gramsString = gramsNumberFormat.format(grams);
+
+    return '$gramsString g';
   }
 
   @override
-  String get kitchenUtensilImageLabel => 'Photo';
-
-  @override
-  String get kitchenUtensilAddImageAction => 'Add photo';
-
-  @override
-  String get kitchenUtensilChangeImageAction => 'Change photo';
+  String get kitchenUtensilChangeImageAction => 'Another photo';
 
   @override
   String get kitchenUtensilRemoveImageAction => 'Remove photo';
@@ -1731,8 +1726,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kitchenUtensilImageCameraAction => 'Take photo';
 
   @override
-  String get kitchenUtensilImageHint =>
-      'Add a photo or name so you can recognize this utensil later.';
+  String get kitchenUtensilImageGalleryAction => 'From gallery';
 
   @override
   String get kitchenUtensilImagePickFailed =>
@@ -8255,10 +8249,6 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get kitchenUtensilWeightHelper =>
-      'Empty, without the lid. Put it on the scale once.';
 
   @override
   String get kitchenUtensilAddShort => 'Add';
