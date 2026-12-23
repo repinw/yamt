@@ -164,32 +164,36 @@ void main() {
 
   group('"Wiegen" of a line whose weight is missing', () {
     // line-2 is a can of tuna: no weight, the recipe says 150 g.
-    String hintText(WidgetTester tester) => joined(
+    String sheetText(WidgetTester tester) => joined(
       tester,
-      find.byKey(KochmodusWeighSheet.hintKey),
+      find.byType(KochmodusWeighSheet),
     ).replaceAll(RegExp(r'\s+'), ' ');
 
-    testWidgets("offers the recipe's estimate as the hint", (tester) async {
+    testWidgets('K41: says the recipe\'s estimate in the second line, no key '
+        'takes it', (tester) async {
       await open(tester);
 
       await tester.tap(tile('line-2'));
       await harness.idle(tester);
 
-      expect(hintText(tester), '150 g');
       expect(
-        joined(tester, find.byType(KochmodusWeighSheet)),
-        contains('Etwa 150 g'),
+        sheetText(tester),
+        contains('Wiegen ist freiwillig. Sonst rechnen wir mit ≈ 150 g.'),
       );
+      expect(sheetText(tester), isNot(contains('Etwa')));
+      expect(find.text('150 g'), findsNothing);
       await close(tester);
     });
 
-    testWidgets('offers no hint without an estimate', (tester) async {
+    testWidgets('K41: without an estimate it asks "Wie viel hast du '
+        'genommen?"', (tester) async {
       await open(tester, lineWeights: const {});
 
       await tester.tap(tile('line-2'));
       await harness.idle(tester);
 
-      expect(hintText(tester), isEmpty);
+      expect(sheetText(tester), contains('Wie viel hast du genommen?'));
+      expect(sheetText(tester), isNot(contains('Sonst rechnen wir')));
       await close(tester);
     });
   });

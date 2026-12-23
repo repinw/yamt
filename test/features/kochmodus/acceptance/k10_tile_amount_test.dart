@@ -344,13 +344,16 @@ void main() {
     await closePage(tester);
   });
 
-  testWidgets('K10: "Salz" has no amount: the name alone, a weight line '
+  testWidgets('K10: "Petersilie" has no amount: the name alone, a weight line '
       'and "wiegen"', (tester) async {
-    await open(tester, _row(line: 'Salz', name: 'Salz', title: 'Salz'));
+    await open(
+      tester,
+      _row(line: 'Petersilie', name: 'Petersilie', title: 'Petersilie'),
+    );
     final tile = tileOf(tester);
 
     expect(
-      find.descendant(of: tile, matching: textExactly('Salz')),
+      find.descendant(of: tile, matching: textExactly('Petersilie')),
       findsOneWidget,
     );
     final text = joined(tester, tile);
@@ -362,16 +365,21 @@ void main() {
     await closePage(tester);
   });
 
-  testWidgets('K10: "Salz" at twice the portions is still "Salz"', (
+  testWidgets('K10: "Petersilie" at twice the portions is still "Petersilie"', (
     tester,
   ) async {
     await open(
       tester,
-      _row(line: 'Salz', name: 'Salz', title: 'Salz', portions: 8),
+      _row(
+        line: 'Petersilie',
+        name: 'Petersilie',
+        title: 'Petersilie',
+        portions: 8,
+      ),
     );
 
     expect(
-      find.descendant(of: tileOf(tester), matching: textExactly('Salz')),
+      find.descendant(of: tileOf(tester), matching: textExactly('Petersilie')),
       findsOneWidget,
     );
     await closePage(tester);
