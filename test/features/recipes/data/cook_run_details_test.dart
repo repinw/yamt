@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yamt/features/recipes/data/cook_run_dto.dart';
 import 'package:yamt/features/recipes/data/cook_run_repository.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_changes.dart';
@@ -85,6 +86,35 @@ void main() {
     expect(read.versionId, 'v-1');
   });
 
+  test('an unknown key inside `details` survives a rewrite when a swap '
+      'changes', () async {
+    final run = _swapped();
+    await household.runs.create(run);
+    await settle();
+    final path = 'households/h1/cook_runs/${run.id}';
+    final aad = cookRunDetailsAad(path);
+    final reference = household.firestore.doc(path);
+    final stored = (await reference.get()).data()!['details'] as String;
+    final inside = await household.cipher.decryptJson(stored, aad: aad);
+    await reference.update({
+      'details': await household.cipher.encryptJson({
+        ...inside,
+        'future': {'x': 1},
+      }, aad: aad),
+    });
+
+    await household.runs.mutate(run.id, (r) => r.withSwap('line-1', 'Wirsing'));
+    await settle();
+
+    final after = await household.cipher.decryptJson(
+      (await reference.get()).data()!['details'] as String,
+      aad: aad,
+    );
+    expect(after['future'], {'x': 1});
+    expect(after['swaps'], {'line-0': 'Chinakohl', 'line-1': 'Wirsing'});
+    expect(after['originals'], {'line-0': 'Spitzkohl', 'line-1': null});
+  });
+
   test(
     'held commits lose no version, no line "Nicht wiegen", and no swap',
     () async {
@@ -100,7 +130,7 @@ void main() {
       final last = await repo.mutate(run.id, (r) => r.copyWith(portions: 6));
 
       expect(last.swaps, {'line-0': 'Chinakohl', 'line-1': 'Wirsing'});
-      expect((await repo.load(run.id))!, last);
+      expect(await repo.load(run.id), last);
 
       held.holds = false;
       await held.landAll();
