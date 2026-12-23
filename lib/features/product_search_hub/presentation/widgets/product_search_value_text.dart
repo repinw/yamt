@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
@@ -63,6 +65,13 @@ double _spanWidth(BuildContext context, TextSpan span, TextStyle? style) {
   return width;
 }
 
+/// The F, KH and E of one row, in grams.
+typedef ProductSearchMacroGrams = ({
+  double? fat,
+  double? carbs,
+  double? protein,
+});
+
 /// "F", "KH" and "E" with their values, the numbers in the macro colours; a
 /// missing value reads "–". Each stands in a column as wide as its widest
 /// value, so the values of the rows stand under each other (K57).
@@ -72,6 +81,7 @@ class ProductSearchMacros extends StatelessWidget {
     required this.fat,
     required this.carbs,
     required this.protein,
+    this.listed = const [],
     super.key,
   });
 
@@ -83,6 +93,10 @@ class ProductSearchMacros extends StatelessWidget {
 
   /// Grams of protein.
   final double? protein;
+
+  /// The values of all rows of a list whose values can be wider than the
+  /// widest of a food per 100 g, such as totals; they widen the columns (K64).
+  final List<ProductSearchMacroGrams> listed;
 
   @override
   Widget build(BuildContext context) {
@@ -97,19 +111,23 @@ class ProductSearchMacros extends StatelessWidget {
     Widget macro(
       String Function(String value) label,
       double? value,
+      Iterable<double?> column,
       Color color,
     ) {
       final text = value == null
           ? l10n.productSearchNoValue
           : grams.format(value);
-      final widest = grams.format(AppProductSearch.widestMacroValue);
+      double width(double value) {
+        final text = grams.format(value);
+        return _spanWidth(context, _span(label(text), text, number), muted);
+      }
+
       return ConstrainedBox(
         constraints: BoxConstraints(
-          minWidth: _spanWidth(
-            context,
-            _span(label(widest), widest, number),
-            muted,
-          ),
+          minWidth: [
+            AppProductSearch.widestMacroValue,
+            ...column.nonNulls,
+          ].map(width).reduce(math.max),
         ),
         child: ProductSearchValueText(
           text: label(text),
@@ -123,9 +141,24 @@ class ProductSearchMacros extends StatelessWidget {
     return Wrap(
       spacing: AppSpacing.xs,
       children: [
-        macro(l10n.productSearchMacroFat, fat, accents.fat),
-        macro(l10n.productSearchMacroCarbs, carbs, accents.carbs),
-        macro(l10n.productSearchMacroProtein, protein, accents.protein),
+        macro(
+          l10n.productSearchMacroFat,
+          fat,
+          listed.map((row) => row.fat),
+          accents.fat,
+        ),
+        macro(
+          l10n.productSearchMacroCarbs,
+          carbs,
+          listed.map((row) => row.carbs),
+          accents.carbs,
+        ),
+        macro(
+          l10n.productSearchMacroProtein,
+          protein,
+          listed.map((row) => row.protein),
+          accents.protein,
+        ),
       ],
     );
   }

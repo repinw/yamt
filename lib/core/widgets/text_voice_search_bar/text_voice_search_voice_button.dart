@@ -10,6 +10,7 @@ class TextVoiceSearchVoiceButton extends StatelessWidget {
     required this.isListening,
     required this.onPressed,
     required this.tooltip,
+    this.isFullTapTarget = false,
     super.key,
   });
 
@@ -25,6 +26,9 @@ class TextVoiceSearchVoiceButton extends StatelessWidget {
   /// Tooltip shown for the button.
   final String tooltip;
 
+  /// Whether the button takes taps in 48 by 48 instead of the compact size.
+  final bool isFullTapTarget;
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
@@ -34,15 +38,18 @@ class TextVoiceSearchVoiceButton extends StatelessWidget {
             alpha: AppOpacities.compactSearchTrailingIcon,
           );
 
+    final size = isFullTapTarget
+        ? AppSizes.minTapTarget
+        : AppSizes.compactSearchInlineAction;
+
     return IconButton(
       onPressed: enabled ? onPressed : null,
       tooltip: tooltip,
-      visualDensity: VisualDensity.compact,
+      visualDensity: isFullTapTarget
+          ? VisualDensity.standard
+          : VisualDensity.compact,
       padding: const EdgeInsets.all(AppSpacing.xs),
-      constraints: const BoxConstraints.tightFor(
-        width: AppSizes.compactSearchInlineAction,
-        height: AppSizes.compactSearchInlineAction,
-      ),
+      constraints: BoxConstraints.tightFor(width: size, height: size),
       icon: Icon(
         isListening ? Icons.mic_rounded : Icons.mic_none_rounded,
         size: AppSizes.compactSearchIcon,

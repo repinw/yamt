@@ -145,6 +145,10 @@ class ProductSearchCollectionView extends ConsumerWidget {
   Widget _list(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final colors = FoodLabelColors.of(context);
+    final listed = [
+      for (final food in foods)
+        (fat: food.fat, carbs: food.carbs, protein: food.protein),
+    ];
     return ListView(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
       children: [
@@ -154,6 +158,7 @@ class ProductSearchCollectionView extends ConsumerWidget {
             isDiary: args.isDiary,
             onAmountPressed: () => onAmountPressed?.call(food),
             onRemove: () => onRemove?.call(food),
+            listed: listed,
           ),
           Divider(height: 1, color: colors.rule),
         ],

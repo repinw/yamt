@@ -68,7 +68,7 @@ class ProductSearchRowValues extends StatelessWidget {
         else
           Wrap(
             alignment: WrapAlignment.spaceBetween,
-            spacing: AppSpacing.xs,
+            spacing: AppSpacing.tight,
             runSpacing: AppSpacing.tight,
             children: [
               ProductSearchMacros(

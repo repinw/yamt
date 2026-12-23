@@ -109,6 +109,7 @@ class TextVoiceSearchField extends StatelessWidget {
       isListening: isVoiceListening,
       onPressed: onVoiceButtonPressed,
       tooltip: voiceTooltip,
+      isFullTapTarget: useBareSurface,
     );
 
     return ValueListenableBuilder<TextEditingValue>(
