@@ -9,7 +9,7 @@ import '../acceptance/acceptance_harness.dart';
 void main() {
   for (final (label, name) in [
     ('the camera', 'Foto machen'),
-    ('the gallery', 'Aus der Galerie'),
+    ('the gallery', 'Galerie'),
   ]) {
     testWidgets('a failed pick from $label shows its error in the sheet', (
       tester,

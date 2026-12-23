@@ -112,9 +112,13 @@ void main() {
       find.widgetWithText(TextField, l10n.kitchenUtensilWeightLabel),
       '800',
     );
-    await tester.tap(
-      find.widgetWithText(FilledButton, l10n.kitchenUtensilAddShort).last,
-    );
+    // The sheet scrolls on a small screen; bring its button into view.
+    final save = find
+        .widgetWithText(FilledButton, l10n.kitchenUtensilAddShort)
+        .last;
+    await tester.ensureVisible(save);
+    await tester.pumpAndSettle();
+    await tester.tap(save);
     await tester.pumpAndSettle();
     expect(find.text('Wok'), findsOneWidget);
 
@@ -122,7 +126,10 @@ void main() {
     await tester.tap(find.text('Wok'));
     await tester.pumpAndSettle();
     expect(find.text(l10n.kitchenUtensilEditTitle), findsOneWidget);
-    await tester.tap(find.text(l10n.kitchenUtensilDeleteAction));
+    final delete = find.text(l10n.kitchenUtensilDeleteAction);
+    await tester.ensureVisible(delete);
+    await tester.pumpAndSettle();
+    await tester.tap(delete);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(AppConfirmDialog.deedKey));
     await tester.pumpAndSettle();

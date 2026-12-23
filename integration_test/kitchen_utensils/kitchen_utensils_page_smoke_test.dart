@@ -103,4 +103,34 @@ void main() {
     expect(find.text('Pot'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('the add sheet and the edit sheet open without an error', (
+    tester,
+  ) async {
+    final now = DateTime(2026, 12, 6);
+    await openPage(tester, [
+      KitchenUtensil(
+        id: 'pot',
+        name: 'Pot',
+        weightGrams: 850,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    ]);
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(KitchenUtensilsPage)),
+    )!;
+
+    await tester.tap(find.text(l10n.kitchenUtensilAddShort).first);
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.kitchenUtensilAddTitle), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pot'));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.kitchenUtensilEditTitle), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

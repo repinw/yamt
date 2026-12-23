@@ -19,7 +19,7 @@ void expectDeleteQuestion(WidgetTester tester) => expectQuestion(
   tester,
   title: 'Topf 24 cm löschen?',
   deed: 'Utensil löschen',
-  sentence: 'Wir löschen das Utensil.',
+  sentence: 'Name, Gewicht und Foto sind dann weg.',
   safe: safeKeep,
 );
 
@@ -84,7 +84,7 @@ void main() {
       );
       expect(
         tester
-            .widget<TextField>(find.widgetWithText(TextField, 'Leer, in g'))
+            .widget<TextField>(find.widgetWithText(TextField, 'Gewicht, leer'))
             .controller
             ?.text,
         '850',
@@ -110,7 +110,7 @@ void main() {
     expect(find.text('Utensil bearbeiten'), findsOneWidget);
     expect(
       tester
-          .widget<TextField>(find.widgetWithText(TextField, 'Leer, in g'))
+          .widget<TextField>(find.widgetWithText(TextField, 'Gewicht, leer'))
           .controller
           ?.text,
       '900',

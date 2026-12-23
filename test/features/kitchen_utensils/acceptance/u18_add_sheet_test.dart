@@ -1,145 +1,108 @@
-// U18: "Utensil hinzufügen": a large photo area, then name and empty weight.
+// U18: "Utensil hinzufügen": the photo beside the fields, two photo buttons,
+// the x that removes a photo.
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/widgets/app_cached_network_image.dart';
 
+import '../../../helpers/rueckfrage_confirm_dialog_utils.dart';
 import 'acceptance_harness.dart';
+import 'sheet_harness.dart';
 import 'tile_harness.dart';
 
-Finder _cameraIcon() => find.byWidgetPredicate(
-  (widget) =>
-      widget is Icon &&
-      (widget.icon == Icons.photo_camera ||
-          widget.icon == Icons.photo_camera_rounded ||
-          widget.icon == Icons.photo_camera_outlined ||
-          widget.icon == Icons.camera_alt ||
-          widget.icon == Icons.camera_alt_rounded ||
-          widget.icon == Icons.camera_alt_outlined),
-);
-
 void main() {
-  testWidgets('U18: the sheet from top to bottom', (tester) async {
+  testWidgets('U18: the sheet: square with the drawn pot left, fields on its '
+      'right, two grey buttons, the green button', (tester) async {
     final setup = await createSetup(tester);
     await openPage(tester, setup);
 
     await openAddSheet(tester);
 
     expect(find.text('Utensil hinzufügen'), findsOneWidget);
-    final area = find.text('Foto machen');
-    final gallery = find.text('Aus der Galerie');
-    final name = find.widgetWithText(TextField, 'Name');
-    final weight = find.widgetWithText(TextField, 'Leer, in g');
-    final save = find.widgetWithText(FilledButton, 'Hinzufügen');
-    expect(area, findsOneWidget, reason: 'the large area "Foto machen"');
-    expect(_cameraIcon(), findsOneWidget, reason: 'a camera icon in the area');
-    expect(gallery, findsOneWidget);
-    expect(name, findsOneWidget);
-    expect(weight, findsOneWidget);
-    expect(save, findsOneWidget);
+    expectSheetLayout(tester, title: 'Utensil hinzufügen', save: 'Hinzufügen');
     expect(
-      tester.getRect(gallery).top,
-      greaterThan(tester.getRect(area).bottom - 1),
+      find.descendant(of: photoSquare(), matching: potIcons()),
+      findsOneWidget,
+      reason: 'the drawn pot stands in the empty square',
     );
-    expect(
-      tester.getRect(name).top,
-      greaterThan(tester.getRect(gallery).bottom - 1),
-    );
-    expect(
-      tester.getRect(save).top,
-      greaterThan(tester.getRect(name).bottom - 1),
-    );
-    expect(
-      tester.getRect(name).top,
-      closeTo(tester.getRect(weight).top, 2),
-      reason: 'name and weight side by side',
-    );
-    expect(tester.getRect(name).left, lessThan(tester.getRect(weight).left));
-    expect(find.text('Foto'), findsNothing, reason: 'no heading "Foto"');
-    expect(find.text('Foto hinzufügen'), findsNothing);
-    expect(
-      find.textContaining('damit du das Utensil später erkennst'),
-      findsNothing,
-      reason: 'no hint over several lines',
-    );
+    expect(removeX(), findsNothing, reason: 'no x without a photo');
     expect(cabinetIcon(), findsNothing, reason: 'no cabinet icon');
-    expect(find.text('Anderes Foto'), findsNothing);
+    expect(
+      find.descendant(of: photoSquare(), matching: generalPictureIcon()),
+      findsNothing,
+      reason: 'no general picture icon in the square',
+    );
   });
 
-  testWidgets('U18: the empty area opens the camera at once, "Aus der '
-      'Galerie" the gallery; the photo then shows with "Anderes Foto"', (
-    tester,
-  ) async {
+  testWidgets('U18: "Foto machen" opens the camera, "Galerie" the gallery; '
+      'the photo fills the square, the x stands on it', (tester) async {
     final setup = await createSetup(tester);
     await openPage(tester, setup);
     await openAddSheet(tester);
-    expect(find.text('Foto entfernen'), findsNothing, reason: 'no choice');
 
-    setup.picker.next = redJpeg();
-    await tester.tap(find.text('Foto machen'));
-    await settle(tester, seconds: 1);
+    final photo = redJpeg();
+    await takePhoto(tester, setup, photo);
 
     expect(setup.picker.cameraCalls, 1, reason: 'the camera opened');
     expect(setup.picker.galleryCalls, 0);
-    expect(find.text('Anderes Foto'), findsOneWidget);
-    expect(find.text('Foto machen'), findsNothing);
+    expect(shownPhoto(), findsOneWidget, reason: 'the square shows the photo');
+    expect(
+      tester.getRect(shownPhoto()),
+      tester.getRect(photoSquare()),
+      reason: 'the photo fills the square',
+    );
+    expect(listEquals(shownBytes(tester), photo), isTrue);
+    expect(removeX(), findsOneWidget, reason: 'the x "Foto entfernen"');
+    expect(find.text('Foto machen'), findsOneWidget, reason: 'stays');
+    expect(find.text('Galerie'), findsOneWidget, reason: 'stays');
+    expect(
+      find.descendant(of: photoSquare(), matching: potIcons()),
+      findsNothing,
+    );
 
-    await tester.binding.handlePopRoute();
-    await settle(tester, seconds: 1);
-    if (find.text('Verwerfen').evaluate().isNotEmpty) {
-      await tester.tap(find.text('Verwerfen'));
-      await settle(tester, seconds: 1);
-    }
-    await openAddSheet(tester);
-    setup.picker.next = redJpeg();
-    await tester.tap(find.text('Aus der Galerie'));
-    await settle(tester, seconds: 1);
+    final other = blueJpeg();
+    await pickFromGallery(tester, setup, other);
+
     expect(setup.picker.galleryCalls, 1, reason: 'the gallery opened');
-    expect(find.text('Anderes Foto'), findsOneWidget);
+    expect(
+      listEquals(shownBytes(tester), other),
+      isTrue,
+      reason: 'taking or choosing another photo replaces the one shown',
+    );
+    expect(removeX(), findsOneWidget);
+    expect(find.text('Foto machen'), findsOneWidget);
+    expect(find.text('Galerie'), findsOneWidget);
   });
 
-  for (final onPhoto in [false, true]) {
-    testWidgets('U18: a tap on ${onPhoto ? 'the photo' : '"Anderes Foto"'} '
-        'opens the choice in this order', (tester) async {
-      final setup = await createSetup(tester);
-      await openPage(tester, setup);
-      await openAddSheet(tester);
-      await pickFromGallery(tester, setup, redJpeg());
-      final galleryBefore = setup.picker.galleryCalls;
+  testWidgets('U18: the x removes the photo at once, no question; the square '
+      'shows the pot again, the buttons stay', (tester) async {
+    final setup = await createSetup(tester);
+    await openPage(tester, setup);
+    await openAddSheet(tester);
+    await pickFromGallery(tester, setup, redJpeg());
 
-      await openPhotoChoice(tester, onPhoto: onPhoto);
+    await removePhoto(tester);
 
-      expect(setup.picker.galleryCalls, galleryBefore, reason: 'only a choice');
-      expect(setup.picker.cameraCalls, 0);
-      final make = find.text('Foto machen');
-      final gallery = find.text('Aus der Galerie').last;
-      final remove = find.text('Foto entfernen');
-      expect(make, findsOneWidget, reason: '"Foto machen" in the choice');
-      expect(
-        tester.getRect(make).top,
-        lessThan(tester.getRect(gallery).top),
-        reason: 'order: Foto machen, Aus der Galerie',
-      );
-      expect(
-        tester.getRect(gallery).top,
-        lessThan(tester.getRect(remove).top),
-        reason: 'order: Aus der Galerie, Foto entfernen',
-      );
-    });
-  }
+    expect(questionIsOpen(), isFalse, reason: 'no question');
+    expect(removeX(), findsNothing);
+    expect(shownPhoto(), findsNothing);
+    expect(
+      find.descendant(of: photoSquare(), matching: potIcons()),
+      findsOneWidget,
+      reason: 'the drawn pot again',
+    );
+    expect(find.text('Foto machen'), findsOneWidget);
+    expect(find.text('Galerie'), findsOneWidget);
+    expect(find.text('Utensil hinzufügen'), findsOneWidget);
+  });
 
-  testWidgets('U18: "Foto entfernen" brings back the empty area; after '
-      'saving the tile shows the pot icon and nothing is stored', (
-    tester,
-  ) async {
+  testWidgets('U18: after the x, saving stores no photo and no small '
+      'picture; the tile shows the pot icon', (tester) async {
     final setup = await createSetup(tester);
     await openPage(tester, setup);
     await openAddSheet(tester);
     await pickFromGallery(tester, setup, redJpeg());
     await removePhoto(tester);
-
-    expect(find.text('Foto machen'), findsOneWidget, reason: 'empty area');
-    expect(find.text('Aus der Galerie'), findsOneWidget);
-    expect(find.text('Anderes Foto'), findsNothing);
 
     await typeName(tester, 'Sieb');
     await typeWeight(tester, '300');
@@ -151,8 +114,9 @@ void main() {
     expect(setup.fake.files, isEmpty, reason: 'no photo or small picture');
   });
 
-  testWidgets('U18: removing the photo of a saved utensil leaves the pot '
-      'icon and no small picture', (tester) async {
+  testWidgets('U18: removing the photo of a saved utensil is stored only on '
+      '"Speichern"; then the tile shows the pot icon and no small picture '
+      'stays', (tester) async {
     final setup = await createSetup(tester);
     final full = setup.seedPhoto(redJpeg(1600, 1200));
     await tester.runAsync(() => setup.seedUtensil(imagePath: full));
@@ -162,6 +126,12 @@ void main() {
 
     await openEditSheet(tester);
     await removePhoto(tester);
+    final before = (await tester.runAsync(setup.storedUtensils))!.single;
+    expect(
+      before['image_storage_path'],
+      full,
+      reason: 'nothing is stored before "Speichern"',
+    );
     await tester.tap(find.widgetWithText(FilledButton, 'Speichern'));
     await settle(tester);
 
@@ -188,14 +158,46 @@ void main() {
     expect(stored['image_storage_path'], isNull);
   });
 
+  testWidgets('U18: a tap on the empty square does what "Foto machen" does: '
+      'it opens the camera', (tester) async {
+    final setup = await createSetup(tester);
+    await openPage(tester, setup);
+    await openAddSheet(tester);
+    setup.picker.next = redJpeg();
+
+    await tester.tap(photoSquare());
+    await settle(tester, seconds: 1);
+
+    expect(setup.picker.cameraCalls, 1, reason: 'the camera opened');
+    expect(setup.picker.galleryCalls, 0);
+    expect(shownPhoto(), findsOneWidget, reason: 'the photo shows');
+  });
+
+  testWidgets('U18: with a photo, a tap on the photo does nothing', (
+    tester,
+  ) async {
+    final setup = await createSetup(tester);
+    await openPage(tester, setup);
+    await openAddSheet(tester);
+    await pickFromGallery(tester, setup, redJpeg());
+    final cameraBefore = setup.picker.cameraCalls;
+    final galleryBefore = setup.picker.galleryCalls;
+
+    await tester.tap(photoSquare(), warnIfMissed: false);
+    await settle(tester, seconds: 1);
+
+    expect(setup.picker.cameraCalls, cameraBefore, reason: 'no camera');
+    expect(setup.picker.galleryCalls, galleryBefore, reason: 'no gallery');
+    expect(removeX(), findsOneWidget, reason: 'the photo stays');
+    expect(find.text('Utensil hinzufügen'), findsOneWidget);
+  });
+
   testWidgets('U18: "Große Pfanne", 1077, with a photo makes the tile '
       '"1.077 g" with the photo', (tester) async {
     final setup = await createSetup(tester);
     await openPage(tester, setup);
     await openAddSheet(tester);
-    setup.picker.next = redJpeg();
-    await tester.tap(find.text('Foto machen'));
-    await settle(tester, seconds: 1);
+    await takePhoto(tester, setup, redJpeg());
     await typeName(tester, 'Große Pfanne');
     await typeWeight(tester, '1077');
 

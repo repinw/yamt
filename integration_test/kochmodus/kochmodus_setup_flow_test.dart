@@ -168,9 +168,11 @@ void main() {
       find.widgetWithText(TextField, l10n.kitchenUtensilWeightLabel),
       '800',
     );
-    await tester.tap(
-      find.widgetWithText(FilledButton, l10n.kitchenUtensilAddShort),
-    );
+    // The sheet scrolls on a small screen; bring its button into view.
+    final save = find.widgetWithText(FilledButton, l10n.kitchenUtensilAddShort);
+    await tester.ensureVisible(save);
+    await tester.pump();
+    await tester.tap(save);
     await harness.idle(tester);
 
     // The new pot is chosen without a tap on its tile.

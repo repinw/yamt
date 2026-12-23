@@ -42,6 +42,15 @@ const utensilName = 'Topf';
 /// (U16, U12, U13). Asked from the builder.
 const potIconKey = ValueKey<String>('kitchen_utensil_pot_icon');
 
+/// The key of the square for the photo in the sheets "Utensil hinzufügen" and
+/// "Utensil bearbeiten" (U18): the photo or the drawn pot stands in it, and
+/// the x "Foto entfernen" on its top right corner. Asked from the builder.
+const photoSquareKey = ValueKey<String>('kitchen_utensil_photo_square');
+
+/// The key of the square of a tile: the photo or the drawn pot stands in it
+/// (U16). Every tile carries one. Asked from the builder.
+const tileSquareKey = ValueKey<String>('kitchen_utensil_tile_square');
+
 const _red = (220, 30, 30);
 const _green = (30, 200, 30);
 
@@ -239,9 +248,9 @@ Future<Setup> createSetup(WidgetTester tester) async {
   SharedPreferences.setMockInitialValues({});
   // Photos load: the test client of flutter_test would answer 400.
   servePhotos();
-  // A phone-sized screen, so that the tiles stand in two columns.
+  // The phone of the criteria: 411 x 891 dp (U20, U26).
   tester.view
-    ..physicalSize = const Size(400, 900)
+    ..physicalSize = const Size(411, 891)
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   // The image cache of the covers asks the platform for a folder.
@@ -426,54 +435,35 @@ Future<void> pickFromGallery(
   Uint8List photo,
 ) async {
   setup.picker.next = photo;
-  await tester.tap(find.text('Aus der Galerie'));
+  expect(find.text('Galerie'), findsOneWidget, reason: 'the button "Galerie"');
+  await tester.tap(find.text('Galerie'));
   await settle(tester, seconds: 1);
 }
 
-/// Opens the choice of a chosen photo with a tap on "Anderes Foto", or on the
-/// photo itself when [onPhoto]; it holds "Foto machen", "Aus der Galerie"
-/// and "Foto entfernen", in this order (U18).
-Future<void> openPhotoChoice(
-  WidgetTester tester, {
-  bool onPhoto = false,
-}) async {
-  // A photo just picked shows from its bytes, a saved one from its address.
-  final fromBytes = find.byWidgetPredicate((widget) {
-    if (widget is! Image) return false;
-    final provider = widget.image;
-    return provider is MemoryImage ||
-        (provider is ResizeImage && provider.imageProvider is MemoryImage);
-  });
-  final target = onPhoto
-      ? (fromBytes.evaluate().isNotEmpty
-            ? fromBytes.last
-            : find.byType(AppCachedNetworkImage).last)
-      : find.text('Anderes Foto');
-  await tester.tap(target, warnIfMissed: false);
-  await settle(tester, seconds: 1);
-  expect(
-    find.text('Foto entfernen'),
-    findsOneWidget,
-    reason: 'the choice with "Foto entfernen" opens',
-  );
-}
-
-/// Takes another photo [photo] through the choice, from the gallery.
-Future<void> changePhoto(
+/// Takes [photo] with the camera in the open sheet.
+Future<void> takePhoto(
   WidgetTester tester,
   Setup setup,
   Uint8List photo,
 ) async {
-  await openPhotoChoice(tester);
   setup.picker.next = photo;
-  await tester.tap(find.text('Aus der Galerie').last);
+  expect(find.text('Foto machen'), findsOneWidget, reason: '"Foto machen"');
+  await tester.tap(find.text('Foto machen'));
   await settle(tester, seconds: 1);
 }
 
-/// Removes the photo through the choice.
+/// Takes another photo [photo] from the gallery; "Galerie" stays where it was
+/// (U18), no choice opens first.
+Future<void> changePhoto(WidgetTester tester, Setup setup, Uint8List photo) =>
+    pickFromGallery(tester, setup, photo);
+
+/// The small x on the photo of the open sheet (U18).
+Finder removeX() => find.byTooltip('Foto entfernen');
+
+/// Removes the photo with the x on it, at once and without a question.
 Future<void> removePhoto(WidgetTester tester) async {
-  await openPhotoChoice(tester);
-  await tester.tap(find.text('Foto entfernen'));
+  expect(removeX(), findsOneWidget, reason: 'the x "Foto entfernen" shows');
+  await tester.tap(removeX());
   await settle(tester, seconds: 1);
 }
 
@@ -485,7 +475,13 @@ Future<void> typeName(WidgetTester tester, String name) async {
 
 /// Types the empty weight into the open sheet.
 Future<void> typeWeight(WidgetTester tester, String grams) async {
-  await tester.enterText(find.widgetWithText(TextField, 'Leer, in g'), grams);
+  final field = find.widgetWithText(TextField, 'Gewicht, leer');
+  expect(
+    field,
+    findsOneWidget,
+    reason: 'the weight field reads "Gewicht, leer"',
+  );
+  await tester.enterText(field, grams);
   await tester.pump();
 }
 

@@ -129,12 +129,12 @@ void main() {
     expect(find.byKey(CookbookRecipeGrid.addKey), findsNothing);
   });
 
-  testWidgets('the header tool that lists the utensils is called "Pots"', (
+  testWidgets('the header tool that lists the utensils is called "Utensils"', (
     tester,
   ) async {
     await tester.pumpWidget(_app());
     await tester.pumpAndSettle();
 
-    expect(find.text('Pots'), findsOneWidget);
+    expect(find.text('Utensils'), findsOneWidget);
   });
 }

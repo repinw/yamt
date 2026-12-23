@@ -1,4 +1,6 @@
 // U21: one drawn pot is the icon of the utensils.
+import 'dart:async';
+
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,6 +14,8 @@ import 'package:yamt/features/kitchen_utensils/presentation/widgets/'
 
 import '../../home/acceptance/acceptance_harness.dart' as home;
 import 'acceptance_harness.dart';
+import 'photo_http.dart';
+import 'sheet_harness.dart';
 import 'tile_harness.dart';
 
 /// The one drawn icon in [place]; it has the size and the colour of the place,
@@ -90,5 +94,54 @@ void main() {
     await home.tapAndSettle(tester, find.byKey(HomeShellMenuButton.buttonKey));
 
     _pot(tester, find.byKey(HomeMenuPanel.kitchenUtensilsTileKey));
+  });
+
+  testWidgets('U21: while a photo loads, the tile and the square of the '
+      'sheet show the same drawn pot, no general picture icon', (tester) async {
+    final setup = await createSetup(tester);
+    await openPage(
+      tester,
+      setup,
+      rootBuilder: () => const Scaffold(body: KitchenUtensilsButton()),
+    );
+    final header = _pot(tester, find.byType(HomeHeaderTool));
+
+    await seedTile(tester, setup, id: 'a', name: 'Sieb', grams: 300);
+    photoGate = Completer<void>();
+    await openPage(tester, setup);
+
+    final tile = _pot(tester, potIcons());
+    expect(tile.bytesLoader, header.bytesLoader, reason: 'the same pot');
+    expect(generalPictureIcon(), findsNothing);
+
+    await openEditSheet(tester, name: 'Sieb');
+    final inSheet = find.descendant(of: photoSquare(), matching: potIcons());
+    final sheet = _pot(tester, inSheet);
+    expect(sheet.bytesLoader, header.bytesLoader, reason: 'the same pot');
+    expect(
+      find.descendant(of: photoSquare(), matching: generalPictureIcon()),
+      findsNothing,
+      reason: 'no general picture icon in the square while it loads',
+    );
+  });
+
+  testWidgets('U21: the empty square of "Utensil hinzufügen" shows the same '
+      'drawn pot', (tester) async {
+    final setup = await createSetup(tester);
+    await openPage(
+      tester,
+      setup,
+      rootBuilder: () => const Scaffold(body: KitchenUtensilsButton()),
+    );
+    final header = _pot(tester, find.byType(HomeHeaderTool));
+
+    await openPage(tester, setup);
+    await openAddSheet(tester);
+
+    final sheet = _pot(
+      tester,
+      find.descendant(of: photoSquare(), matching: potIcons()),
+    );
+    expect(sheet.bytesLoader, header.bytesLoader, reason: 'the same pot');
   });
 }

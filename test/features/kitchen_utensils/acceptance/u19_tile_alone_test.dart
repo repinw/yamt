@@ -30,7 +30,8 @@ KitchenUtensil _utensil(
   updatedAt: DateTime.utc(2026, 4),
 );
 
-/// The tiles in two columns, as the page lays them out.
+/// The tiles in a row of the width the step of "Worin kochst du?" gives them
+/// (a width of the step, not of the page).
 Widget _row(List<Widget> tiles) => Scaffold(
   body: SingleChildScrollView(
     padding: const EdgeInsets.all(16),
@@ -75,6 +76,15 @@ void main() {
       greaterThanOrEqualTo(photoRect(tester, 'a').bottom - 1),
       reason: 'name under the photo',
     );
+    final photoBox = photoRect(tester, 'a');
+    expect(photoBox.width, closeTo(photoBox.height, 1), reason: 'a square');
+    expect(
+      photoBox.width,
+      closeTo(tester.getRect(tileOf('Großer Plastikbehälter')).width, 1),
+      reason: 'the photo spans the tile',
+    );
+    expectNoFrame(tester, 'Großer Plastikbehälter');
+    expectNoFrame(tester, 'Kleiner Topf');
     expect(weightText('89'), findsOneWidget);
     expect(
       potIcons(),

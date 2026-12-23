@@ -5,6 +5,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/widgets/app_cached_network_image.dart';
+import 'package:yamt/features/kitchen_utensils/presentation/widgets/'
+    'kitchen_utensil_tile.dart';
 
 import 'acceptance_harness.dart';
 
@@ -81,4 +83,73 @@ Finder menuButton() => find.byWidgetPredicate(
       (widget is Icon &&
           (widget.icon == Icons.more_vert ||
               widget.icon == Icons.more_vert_rounded)),
+);
+
+/// The tile that holds the text [name].
+Finder tileOf(String name) => find.ancestor(
+  of: find.text(name),
+  matching: find.byType(KitchenUtensilTile),
+);
+
+/// The rectangles of all tiles on the page, in the order of the page.
+List<Rect> tileRects(WidgetTester tester) => [
+  for (final element in find.byType(KitchenUtensilTile).evaluate())
+    tester.getRect(find.byElementPredicate((e) => e == element)),
+];
+
+/// The number of columns the tiles stand in: the different left edges.
+int columnsOf(WidgetTester tester) =>
+    {for (final rect in tileRects(tester)) rect.left.round()}.length;
+
+/// The height of one line of the text [finder] as it shows on the screen,
+/// so that texts of one size give the same value, whatever their length.
+double lineHeightOf(WidgetTester tester, Finder finder) =>
+    tester.getRect(finder).height / linesOf(tester, finder);
+
+/// Fails when a frame or a card stands around the tile of [name]: a [Card], a
+/// [Material] with a colour or a border, or a [DecoratedBox] with a colour or
+/// a border between the text and the tile (U16, mock 10).
+void expectNoFrame(WidgetTester tester, String name) {
+  final frames = <String>[];
+  tester.element(find.text(name)).visitAncestorElements((element) {
+    final widget = element.widget;
+    if (widget is KitchenUtensilTile) return false;
+    if (widget is Card) frames.add('Card');
+    if (widget is Material &&
+        widget.type != MaterialType.transparency &&
+        (widget.color != null && widget.color != const Color(0x00000000))) {
+      frames.add('Material with a colour');
+    }
+    if (widget is Material && widget.shape is ShapeBorder) {
+      final shape = widget.shape;
+      if (shape is OutlinedBorder && shape.side != BorderSide.none) {
+        frames.add('Material with a border');
+      }
+    }
+    if (widget is DecoratedBox) {
+      final decoration = widget.decoration;
+      if (decoration is BoxDecoration &&
+          (decoration.border != null ||
+              (decoration.color != null &&
+                  decoration.color != const Color(0x00000000)))) {
+        frames.add('DecoratedBox with a colour or a border');
+      }
+    }
+    return true;
+  });
+  expect(frames, isEmpty, reason: 'no frame around the tile of "$name"');
+}
+
+/// The general picture icon that shows while a network image loads.
+Finder generalPictureIcon() => find.byWidgetPredicate(
+  (widget) =>
+      widget is Icon &&
+      (widget.icon == Icons.image_rounded ||
+          widget.icon == Icons.image ||
+          widget.icon == Icons.image_outlined ||
+          widget.icon == Icons.broken_image_rounded ||
+          widget.icon == Icons.broken_image ||
+          widget.icon == Icons.photo ||
+          widget.icon == Icons.photo_outlined ||
+          widget.icon == Icons.photo_rounded),
 );
