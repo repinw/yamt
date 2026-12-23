@@ -58,7 +58,8 @@ storage.
 ### U5 – Saving a photo also saves a small picture of it
 Source: user decision 2026-12-10 ("mach echte Thumbnails beim Hochladen").
 Given: I add a utensil with a photo, or give a saved utensil a new photo with
-"Anderes Foto" (U18).
+"Foto machen" or "Galerie" (U18).
+Changed 2026-12-23: the button "Anderes Foto" is gone (U18).
 When: I save it.
 Then: a small picture of the same photo is stored with it, besides the full
 photo. A utensil with no photo gets no small picture.
@@ -103,7 +104,8 @@ tile, U16, it would look blurry, against U7).
 | only the full photo                         | the full photo  | the 640 small picture     |
 | the full photo and an old 256 small picture | the full photo  | the 640 small picture     |
 | the full photo and the 640 small picture    | the 640 one     | nothing                   |
-And: when a photo is replaced ("Anderes Foto"), removed ("Foto entfernen")
+And: when a photo is replaced (a new one with "Foto machen" or "Galerie"),
+removed (the x "Foto entfernen" on the photo, U18) and the sheet is saved,
 or the utensil is deleted, the old photo and its small pictures (256 and
 640) go together, once "Rückgängig" is no longer offered; afterwards none of
 them stays stored (proposal 2026-12-23, user may object).
@@ -114,6 +116,8 @@ app version, and a phone without network that showed it before (U14)
 (proposal 2026-12-23, user may object).
 And: a phone with an older app version still shows a photo for a utensil
 saved by this version (proposal 2026-12-23, user may object).
+Changed 2026-12-23 (after the phone test): replacing and removing go through
+the new sheet of U18; what is deleted and when is unchanged.
 
 ### U9 – Saving does not wait for the small picture, and works when it fails
 Source: user decision 2026-12-10 ("nein" to "Soll das ganze Speichern
@@ -172,6 +176,12 @@ Then: the cover shows the pot icon (U16). Once the photo
 can be loaded, it appears on the tile by itself, without my leaving the page.
 Changed 2026-12-23: the pot icon replaces the first letter (U16; proposal
 2026-12-23, user may object).
+And: while a photo is still loading, the cover shows the same drawn pot
+(U21), never a general picture icon; this holds on every opening of the
+page, the first and every later one, and in the sheets of U18.
+Changed 2026-12-23: phone-test finding 2026-12-23 (on the second opening the
+tiles showed a general picture icon for a moment); proposal 2026-12-23, seen
+by the user without objection.
 Phone only (in part): a real cold start without network and the network
 coming back.
 
@@ -229,8 +239,11 @@ löschen" there (U17).
 Changed 2026-12-23: the tile has no menu any more; deleting sits in the edit
 sheet (issue #1043 point 4; proposal 2026-12-23, user may object).
 Then: the confirm dialog "Topf 24 cm löschen?" opens with the sentence
-"Wir löschen das Utensil.", the deed button "Utensil löschen" and the safe
-button "Behalten".
+"Name, Gewicht und Foto sind dann weg.", the deed button "Utensil löschen"
+and the safe button "Behalten".
+Changed 2026-12-23: the sentence read "Wir löschen das Utensil.", which
+repeated the title (phone-test finding 2026-12-23; orchestrator decision
+2026-12-23 for the new sentence).
 | What I do on the question          | Expected                                                                 |
 | ---------------------------------- | ------------------------------------------------------------------------ |
 | tap "Utensil löschen"              | the utensil is gone; "Utensil gelöscht." with "Rückgängig", as today      |
@@ -256,6 +269,10 @@ button "Verwerfen", safe button "Weiter bearbeiten").
 | "Utensil bearbeiten" of "Topf 24 cm", 850 g              | weight changed to 900, then back to 850     | the sheet closes, no question                                                                                   |
 Every way out of the sheet counts: its X where it has one, a tap on the
 scrim, dragging it down, system back.
+And (changed 2026-12-23, U18): taking a new photo, choosing one from
+"Galerie", or removing the photo with its x counts as input like typing;
+removing a saved utensil's photo and leaving asks "Änderungen verwerfen?",
+and after "Verwerfen" the utensil keeps its photo.
 | What I do on the question                   | Expected                                                     |
 | ------------------------------------------- | ------------------------------------------------------------ |
 | tap "Verwerfen"                             | the question and the sheet close; nothing is saved           |
@@ -288,33 +305,57 @@ Written 2026-12-23 for the package "Kochbuch, Planen, Utensilien". Sources:
   "Hinzufügen").
 - **proposal 2026-12-23, user may object** = the session's choices: a tap
   on a utensil opens editing and deleting sits there; a utensil without a
-  photo shows the pot icon; the sheet has the photo on top, then name and
-  empty weight.
+  photo shows the pot icon.
+- **Mock 10** = board "Spalten", "Neu · drei Spalten" and "Neu · größte
+  Schrift" (drawn anew from board 5, variant B): three columns, a square photo
+  with round corners, no card frame, name and weight under the photo; at the
+  largest text two columns.
+- **Mock 9A** = board "Fenster", variant A "Foto neben den Feldern", "A · mit
+  Foto", "A · mit Tastatur", "A · Bearbeiten".
+- **User 2026-12-23 (8)** = after the phone test, on board 5: "ich glaube B
+  wäre besser mit 3 spalten"; at very large text two columns, so names break
+  only between words.
+- **User 2026-12-23 (9)** = after the phone test, on board 9: "A, neben den
+  Feldern", for adding and editing.
+- **Phone test 2026-12-23** = the phone test of "Utensilien" on 5aff8e7fe;
+  its small findings are proposals of 2026-12-23 that the user saw without
+  objection.
+
+Changed 2026-12-23 (after the phone test): mock 10 replaces mock 5A for the
+page and the tile; mock 9A replaces mock 6 for the sheets.
 
 None of these criteria needs the ingredient lines, the recipe cards, or the
 icons of #967.
 
 ### U15 – The page "Utensilien"
-Source: mock 5A; mock 7B; User 2026-12-23 (7); issue #1043 point 2.
+Source: mock 5A; mock 7B; mock 10; User 2026-12-23 (7), (8); issue #1043
+point 2.
 Given: I tapped "Utensilien" in the Kochbuch header (cookbook_new B10).
 When: the page opens.
 Then: its title reads "Utensilien", with "Zurück" on the left and
 "Hinzufügen" with a plus on the right.
-And: the utensils stand as tiles in two columns.
+And: the utensils stand as tiles in three columns; U20 says when it is two.
+Changed 2026-12-23: two columns before (User 2026-12-23 (8)).
 And: no text on the page reads "Küchenutensilien" or "Töpfe".
 Phone only: the page in light and dark.
 
-### U16 – The tile: the photo on top, name and weight under it
-Source: mock 5A; User 2026-12-23 (6); issue #1043 point 4 (large photo
+### U16 – The tile: a square photo, name and weight under it, no frame
+Source: mock 10; User 2026-12-23 (6), (8); issue #1043 point 4 (large photo
 tiles, name and weight under them); proposal 2026-12-23, user may object (no
 photo: the pot icon).
+Changed 2026-12-23: the tile had a card frame, and its photo was wider than
+high (mock 5A). Now the photo is a square with round corners across the
+whole tile width, and name and weight stand under it on the page's
+background, with no frame or card around the tile.
 | Utensil                               | Tile shows                                                  |
 | ------------------------------------- | ----------------------------------------------------------- |
-| "Großer Topf", 1586 g, with a photo   | the photo across the whole tile width, under it "Großer Topf" and "1.586 g" |
-| "Großer Plastikbehälter", 89 g, photo | the photo, "Großer Plastikbehälter" in full, "89 g"         |
-| "Kleiner Topf", 742 g, no photo       | the pot icon in place of the photo, "Kleiner Topf", "742 g" |
+| "Großer Topf", 1586 g, with a photo   | the square photo across the whole tile width, under it "Großer Topf" and "1.586 g" |
+| "Großer Plastikbehälter", 89 g, photo | the square photo, "Großer Plastikbehälter" in full, "89 g"  |
+| "Kleiner Topf", 742 g, no photo       | the pot icon on a square of the same size, "Kleiner Topf", "742 g" |
 And: the name shows in full over as many lines as it needs, with no "…"
-(issue #1043 point 5: "Großer Plastikbe…").
+(issue #1043 point 5: "Großer Plastikbe…"), and breaks only between words
+(U24).
+And: while the photo loads, the square shows the pot icon (U12).
 And: the weight keeps its number and "g" together on one line.
 And: the tile shows no "⋮".
 And: the photo on the tile is the small picture of U6 and U10, sharp at the
@@ -331,63 +372,77 @@ das Bearbeiten, Löschen steht dort").
 Given: the tile "Topf 24 cm", 850 g, with a photo.
 When: I tap the tile.
 Then: the sheet "Utensil bearbeiten" opens with the layout of U18: the
-photo on top with "Anderes Foto", then "Name" with "Topf 24 cm" and "Leer,
-in g" with "850", the button "Speichern" (U25), and "Utensil löschen".
+square photo on the left with its x "Foto entfernen"; on its right "Name"
+with "Topf 24 cm" and "Gewicht, leer" with "850" and "g"; below, the grey
+buttons "Foto machen" and "Galerie"; then the green button "Speichern"
+(U25); below it "Utensil löschen".
 Changed 2026-12-23: the save button read "Bearbeiten" (U25).
+Changed 2026-12-23 (User 2026-12-23 (9), mock 9A "A · Bearbeiten"): the
+photo stood on top with "Anderes Foto", the weight field read "Leer, in g".
 And: "Utensil löschen" asks first (D1).
 And: leaving with changes asks first (D2).
 
-### U18 – "Utensil hinzufügen": a large photo area, then name and empty weight
-Source: mock 6; issue #1043 point 3 (a large photo area that opens camera
-or gallery, then name and weight; no heading "Foto", no hint over three
-lines, no cabinet icon); D2 (the sheet's name "Utensil hinzufügen"); User
-2026-12-23 (7) and CONTEXT.md ("Topf" names a single one only while
-cooking); proposal 2026-12-23, user may object (the title "Utensil
-hinzufügen" against mock 6's "Topf hinzufügen"; a tap on a photo already
-chosen works like "Anderes Foto").
+### U18 – "Utensil hinzufügen": the photo beside the fields, two photo buttons
+Source: mock 9A; User 2026-12-23 (9); issue #1043 point 3 (name and weight
+with the photo; no heading "Foto", no hint over three lines, no cabinet
+icon); D2 (the sheet's name "Utensil hinzufügen"); User 2026-12-23 (7) and
+CONTEXT.md ("Topf" names a single one only while cooking); proposal
+2026-12-23, user may object (the title "Utensil hinzufügen" against mock
+6's "Topf hinzufügen").
+Changed 2026-12-23 (User 2026-12-23 (9), "A, neben den Feldern"): before,
+a large photo area "Foto machen" stood on top, then "Aus der Galerie", then
+the fields "Name" and "Leer, in g" side by side; with a photo, "Anderes
+Foto" opened a small choice with "Foto machen", "Aus der Galerie" and "Foto
+entfernen". That choice and the button "Anderes Foto" are gone.
 Given: the page "Utensilien".
 When: I tap "Hinzufügen".
-Then: a sheet opens with the title "Utensil hinzufügen"; from top to
-bottom: a large area "Foto machen" with a camera icon, the button "Aus der
-Galerie", the fields "Name" and "Leer, in g" side by side, and the button
-"Hinzufügen".
-And: tapping "Foto machen" opens the camera; "Aus der Galerie" opens the
-gallery.
+Then: a sheet opens with the title "Utensil hinzufügen" and a close button
+(X) on the right of the title. Under the title, on the left, a square place
+for the photo, 134 dp on each side with round corners, showing the drawn
+pot (U21); on its right, one above the other, the fields "Name" and
+"Gewicht, leer", the weight field with "g" at its end. Under both, two grey
+buttons of equal width side by side: "Foto machen" with a camera icon and
+"Galerie" with a picture icon. Under them, the green button "Hinzufügen".
+And: tapping "Foto machen" opens the camera; "Galerie" opens the gallery.
 When: I took a photo.
-Then: the area shows the photo, and the button under it reads "Anderes
-Foto".
-When: I tap "Anderes Foto", or the photo itself (proposal 2026-12-23, user
-may object).
-Then: a small choice opens with "Foto machen", "Aus der Galerie" and "Foto
-entfernen", in this order. The empty photo area has no such choice: it opens
-the camera at once, and "Aus der Galerie" the gallery.
-When: I tap "Foto entfernen" (proposal 2026-12-23, user may object; the same
-in "Utensil hinzufügen" and in "Utensil bearbeiten", and only through this
-choice).
-Then: the sheet shows the empty area "Foto machen" and "Aus der Galerie"
-again.
+Then: the square shows the photo, filling the square, and a small x stands
+on its top right corner; its tooltip and screen-reader label read "Foto
+entfernen".
+And: "Foto machen" and "Galerie" stay where they were, with the same
+labels; taking or choosing another photo replaces the one shown.
+When: I tap the x.
+Then: the photo is gone at once, with no question, and the square shows the
+drawn pot again; "Foto machen" and "Galerie" stay.
+And: in "Utensil bearbeiten", the removal is stored only when I tap
+"Speichern"; leaving without saving asks (D2), and after "Verwerfen" the
+utensil keeps its photo.
 And: after saving, the tile shows the pot icon; the removed photo and its
 small pictures go once "Rückgängig" is no longer offered (U8).
 And: a photo added and removed again in the same sheet counts as no change,
 so leaving asks nothing when nothing else changed (D2, as today).
+And: a tap on the empty square (the drawn pot) does the same as "Foto
+machen": it opens the camera. With a photo, a tap on the photo does nothing
+(orchestrator decision 2026-12-23: the empty square looks like the place for
+the photo).
 When: I fill in "Große Pfanne" and "1077" and tap "Hinzufügen".
 Then: the sheet closes, and the tile "Große Pfanne", "1.077 g" with the
 photo stands on the page (U1, U9).
 And: a utensil without a photo can be added too; it shows the pot icon.
 And: "Hinzufügen" works only with an empty weight and at least one of name
 or photo, as today.
-| Name           | Photo | Leer, in g | "Hinzufügen" works |
-| -------------- | ----- | ---------- | ------------------ |
-| "Große Pfanne" | no    | 1077       | yes                |
-| empty          | yes   | 1077       | yes                |
-| empty          | no    | 1077       | no                 |
-| "Große Pfanne" | yes   | empty      | no                 |
+| Name           | Photo | Gewicht, leer | "Hinzufügen" works |
+| -------------- | ----- | ------------- | ------------------ |
+| "Große Pfanne" | no    | 1077          | yes                |
+| empty          | yes   | 1077          | yes                |
+| empty          | no    | 1077          | no                 |
+| "Große Pfanne" | yes   | empty         | no                 |
 And: the tile of a utensil without a name shows under its photo the text
 "Unbenanntes Utensil", as the app calls such a utensil today, then the
 weight.
 Must not: a heading "Foto", a hint over several lines, or the cabinet
-icon.
-Phone only: the sheet with the keyboard open, light and dark.
+icon; the button "Anderes Foto" or a small choice behind it; a general
+picture icon in the square.
+Phone only: the sheet in light.
 
 ### U19 – The same tile in "Worin kochst du?"
 Source: User 2026-12-23 (6) ("gilt auch für „Worin kochst du?“"); issue
@@ -398,32 +453,53 @@ the tile: the user's later decision (6) puts them under the photo.
 Testable on the tile alone; the step that shows it comes with Paket 2.
 Given: the cooking step "Worin kochst du?" shows the utensils "Großer Topf"
 and "Große Pfanne" as tiles.
-Then: each tile is the tile of U16 (photo on top, name and weight under it,
-the pot icon without a photo, whole name).
+Then: each tile is the tile of U16 (a square photo with round corners and no
+frame, name and weight under it, the pot icon without a photo and while the
+photo loads, the whole name, broken only between words).
+Changed 2026-12-23 (U16, mock 10): the tile lost its card frame, and its
+photo is now a square with round corners. The tile still fits whatever width
+the step gives it: the column count of "Worin kochst du?" is the step's
+(Paket 2) and does not change here; the column rule of U20 holds only on
+the page "Utensilien". With the frame gone, Paket 2's step shows the chosen
+state on the tile without one.
 When: Paket 2's step marks "Großer Topf" and "Große Pfanne" as chosen.
 Then: both tiles show at once that they are chosen; a screen reader reads
 each as chosen.
 And: a tap on a tile there does what Paket 2's step says, not U17.
 Phone only: that the chosen state is easy to see on a photo, light and dark.
 
-### U20 – Large text up to 2.0 keeps names and weights whole
-Source: agreement with Paket 2, 2026-12-23 ("ganzer Name bei großer
-Schrift"); U16; proposal 2026-12-23, user may object (two columns stay).
-Given: the phone's text size is 2.0.
-When: the page "Utensilien" shows "Großer Plastikbehälter", 89 g.
-Then: the tiles stay in two columns; the name shows in full over several
-lines, the weight shows whole; nothing is cut and no "…" shows.
-And: the sheet "Utensil hinzufügen" shows its fields and buttons whole and
-can still be filled in and saved.
-Phone only: how the tiles and the sheet look at 2.0.
+### U20 – Three columns; two when a word would not fit whole
+Source: User 2026-12-23 (8) (three columns; at very large text two, so
+names break only between words); mock 10 ("Neu · drei Spalten", "Neu ·
+größte Schrift"); agreement with Paket 2, 2026-12-23 ("ganzer Name bei
+großer Schrift"); proposal 2026-12-23, user may object (the rule below, by
+what fits, in place of a fixed text size).
+Changed 2026-12-23: the page had two columns at every text size, and the
+sheet at 2.0 stood here (now U26).
+Rule: the page shows the tiles in three columns. When, at the phone's text
+size, a word of a shown name, or a shown weight ("1.586 g"), would not fit
+whole on one line of a tile in three columns, the page shows all tiles in
+two columns. When a word does not fit even in two columns, the page stays
+at two columns and shows all names smaller, all at the same size, until
+that word fits (U24).
+| Screen 411 dp wide, text size | Utensils on the page                                   | Columns |
+| ----------------------------- | ------------------------------------------------------ | ------- |
+| 1.0                           | the six of mock 10, with "Großer Plastikbehälter"      | 3       |
+| 2.0                           | the six of mock 10, with "Großer Plastikbehälter"      | 2       |
+| 2.0                           | "Topf" and "Pfanne" only                               | 3       |
+And: in every case the names show in full, the weights whole, nothing is
+cut and no "…" shows; names and weights at 2.0 are larger than at 1.0.
+Phone only: how the tiles look at 2.0.
 
 ### U21 (Look) – One drawn pot is the icon of the utensils
 Source: proposal 2026-12-23, user may object (the icon used so far read as a
 takeaway box, and the menu showed another one).
 Given: the places that show the utensils' icon: the button "Utensilien" in
-the Kochbuch header, the place holder of a utensil without a photo (tile and
-photo area), the small cover without a photo and without a name, and the menu
-entry "Utensilien".
+the Kochbuch header, the place holder of a utensil without a photo or whose
+photo is still loading (tile and the square in the sheets, U12, U18), the
+small cover without a photo and without a name, and the menu entry
+"Utensilien".
+Changed 2026-12-23: also while a photo loads (U12).
 Then: each shows the same pot, drawn by the app as a line icon: a body, a
 handle on each side, the lid and its knob. It has one colour, and takes this
 colour and its size from its place.
@@ -434,27 +510,50 @@ Phone only: that the drawing reads as a pot.
 Source: proposal 2026-12-23, user may object.
 Given: the page "Utensilien" and the sheets "Utensil hinzufügen" and "Utensil
 bearbeiten".
-Then: the text of the grey buttons "Hinzufügen" (page), "Aus der Galerie" and
-"Anderes Foto" is not underlined.
+Then: the text of the grey buttons "Hinzufügen" (page), "Foto machen" and
+"Galerie" is not underlined.
+Changed 2026-12-23: "Aus der Galerie" and "Anderes Foto" are gone (U18).
 And: "Utensil löschen" stays a text button, underlined as such buttons are.
 
 ### U23 (Look) – The green button stands clear of the fields
 Source: proposal 2026-12-23, user may object.
 Given: the sheet "Utensil hinzufügen" or "Utensil bearbeiten".
-Then: between the fields "Name" and "Leer, in g" and the green button below
-them is at least the gap that separates the photo part of the sheet from the
-fields.
+Then: between the grey buttons "Foto machen" and "Galerie" and the green
+button below them is at least the gap between the square photo and the grey
+buttons.
+Changed 2026-12-23: the fields no longer stand above the green button (U18,
+mock 9A); the gap now sits under the grey buttons.
 
-### U24 (Look) – A tile name breaks only between words
-Source: proposal 2026-12-23, user may object.
+### U24 (Look) – Names break only between words and keep one size
+Source: proposal 2026-12-23, user may object; User 2026-12-23 (8) (names
+break only between words); phone test 2026-12-23 (at the largest text
+the one name shown smaller looked unequal).
+Changed 2026-12-23: a single name whose word did not fit was shown smaller
+than the others; now the page goes to two columns first (U20), and all
+names on the page always have the same size.
 Given: the phone's text size is 2.0.
-When: the page "Utensilien" shows "Großer Plastikbehälter mit Deckel".
-Then: no word of the name is broken in two. When the longest word does not
-fit the width of the tile, the name is shown smaller until that word fits.
-The name still shows in full (U16, U20).
-And: a name whose words all fit keeps its size.
+When: the page "Utensilien" shows "Großer Plastikbehälter mit Deckel",
+"Großer Topf" and "Große Pfanne".
+Then: no word of a name is broken in two, and every name shows in full
+(U16, U20).
+And: all three names have the same text size.
 
 ### U25 (Look) – The save button of "Utensil bearbeiten" reads "Speichern"
 Source: proposal 2026-12-23, user may object.
 Given: the sheet "Utensil bearbeiten".
 Then: its green button reads "Speichern", not "Bearbeiten".
+
+### U26 – The sheet stays whole with the keyboard and at large text
+Source: User 2026-12-23 (9) (everything visible with the keyboard open);
+mock 9A ("A · mit Tastatur"); agreement with Paket 2, 2026-12-23; proposal
+2026-12-23, user may object (the sizes in the table).
+Written 2026-12-23; the sheet at 2.0 stood in U20 before.
+| Sheet                                | Text size | Keyboard                         | Expected                                                                                                   |
+| ------------------------------------ | --------- | -------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| "Utensil hinzufügen"                 | 1.0       | open, 300 dp, screen 411 × 891 dp | title with X, square, "Name", "Gewicht, leer", "Foto machen", "Galerie" and "Hinzufügen" all visible at once, nothing scrolled away |
+| "Utensil bearbeiten" of "Topf 24 cm" | 1.0       | open, 300 dp, screen 411 × 891 dp | the same with "Speichern", and "Utensil löschen" visible too                                               |
+| "Utensil hinzufügen"                 | 2.0       | open or closed                   | the sheet scrolls; every field and button can be reached and reads whole; the square may stand above the fields |
+And: at 2.0 the sheet can still be filled in and saved.
+Must not: at 1.0 with the keyboard open, the square cut at the top or
+stuck to the title (phone test 2026-12-23).
+Phone only: the real keyboard and how the sheet looks at 2.0.
