@@ -8,13 +8,14 @@ part 'recipe_last_cook.g.dart';
 
 /// What became of a recipe line in a cooking.
 enum RecipeLastCookLineState {
-  /// Its food was taken and weighed.
+  /// A food of the Vorrat was taken for it, weighed or not.
   taken,
 
   /// Left out of the cooking.
   omitted,
 
-  /// Its food was taken without weighing it.
+  /// "Zählt nicht mit", such as salt: it went into the food, but it takes
+  /// nothing and is not weighed.
   @JsonValue('not_weighed')
   notWeighed,
 }
@@ -53,8 +54,8 @@ class RecipeLastCookMeal {
   Map<String, dynamic> toJson() => _$RecipeLastCookMealToJson(this);
 }
 
-/// One line of a cooking. A line that the cook added to the recipe has only
-/// its [text].
+/// One line of a cooking. A line that the cook added to the recipe has no
+/// [index].
 @immutable
 @JsonSerializable(
   fieldRename: FieldRename.snake,
@@ -70,6 +71,8 @@ class RecipeLastCookLine {
     this.unit,
     this.food,
     this.state,
+    this.original,
+    this.swappedTo,
   });
 
   /// Reads a line. Throws a [FormatException] when only one of [amount] and
@@ -99,8 +102,16 @@ class RecipeLastCookLine {
   /// The name of the food taken for the line.
   final String? food;
 
-  /// What became of a recipe line.
+  /// What became of the line; `null` while it was not settled.
   final RecipeLastCookLineState? state;
+
+  /// The line of the Original recipe that this line belongs to; `null` when
+  /// the Original has none.
+  final String? original;
+
+  /// The new name of the ingredient after "Austauschen"; `null` when nothing
+  /// was swapped.
+  final String? swappedTo;
 
   /// The stored form.
   Map<String, dynamic> toJson() => _$RecipeLastCookLineToJson(this);
@@ -115,7 +126,7 @@ class RecipeLastCookLine {
 )
 class RecipeLastCook {
   /// Creates the record. Throws an [ArgumentError] without [meals] or for
-  /// [runPortions] below 1.
+  /// [runPortions] or [basePortions] below 1.
   new({
     required this.recipeId,
     required this.versionId,
@@ -125,6 +136,8 @@ class RecipeLastCook {
     required this.meals,
     required this.total,
     required this.lines,
+    this.steps = const <String>[],
+    this.basePortions,
   }) {
     if (meals.isEmpty) {
       throw ArgumentError.value(meals, 'meals', 'must not be empty');
@@ -132,11 +145,13 @@ class RecipeLastCook {
     if (runPortions case final portions? when portions < 1) {
       throw ArgumentError.value(portions, 'runPortions', 'must be at least 1');
     }
+    if (basePortions case final portions? when portions < 1) {
+      throw ArgumentError.value(portions, 'basePortions', 'must be at least 1');
+    }
   }
 
   /// Reads a record. Anything unknown in it is an error.
-  factory fromJson(Map<String, dynamic> json) =>
-      _$RecipeLastCookFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$RecipeLastCookFromJson(json);
 
   /// The recipe.
   @JsonKey(required: true)
@@ -171,6 +186,16 @@ class RecipeLastCook {
   @JsonKey(required: true)
   final List<RecipeLastCookLine> lines;
 
+  /// The instructions cooked by; empty without any, as in free cooking.
+  @JsonKey(required: true, disallowNullValue: true)
+  final List<String> steps;
+
+  /// The portions that the amounts in the texts of the recipe lines are
+  /// written for; an added line reads as written. In free cooking the portions
+  /// its meals make. `null` when the record names none.
+  @JsonKey(includeIfNull: false)
+  final int? basePortions;
+
   /// The stored form.
   Map<String, dynamic> toJson() => _$RecipeLastCookToJson(this);
 
@@ -204,6 +229,8 @@ class RecipeLastCook {
         ],
         total: total,
         lines: lines,
+        steps: steps,
+        basePortions: basePortions,
       );
     }
     return null;
