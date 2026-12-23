@@ -143,7 +143,9 @@ double? _quantity(String raw) {
 
 // A letter must not follow a unit: "1 Literflasche" names no liter.
 const _notLetter = '(?![a-zA-ZäöüÄÖÜß])';
-const _quantityPattern = r'\d+\s+\d+/\d+|\d+/\d+|\d+(?:[.,]\d+)?';
+/// A number as a recipe line writes it: "1 1/2", "1/2", "1,5" or "2". It has
+/// no group of its own, so wrap it in one.
+const cookTextQuantityPattern = r'\d+\s+\d+/\d+|\d+/\d+|\d+(?:[.,]\d+)?';
 const _weightPattern = 'g|gr|gramm|gram|kg|ml|cl|dl|l';
 // How much of a measure: "ein guter Schuss", "1 gehäufter EL", "ganz kleine".
 const _measureWords =
@@ -212,7 +214,7 @@ final _namedUnit = RegExp(
   caseSensitive: false,
 );
 final _pound = RegExp(
-  '($_quantityPattern)'
+  '($cookTextQuantityPattern)'
   r'\s*pfund'
   '$_notLetter',
   caseSensitive: false,
@@ -223,7 +225,7 @@ final _scaleReading = RegExp(
   caseSensitive: false,
 );
 final _pinch = RegExp(
-  '^(?:$_quantityPattern)'
+  '^(?:$cookTextQuantityPattern)'
   r'\s*'
   '$_measureWords'
   '(?:prisen?|messerspitzen?|msp|spritzer|schuss|schuß|tropfen)'
@@ -259,7 +261,7 @@ final _leadingDigit = RegExp(r'^\d');
 final _digit = RegExp(r'\d');
 final _bareNumber = RegExp(r'^\d+(?:[.,]\d+)?$');
 final _weightOnly = RegExp(
-  '^(?:$_quantityPattern)'
+  '^(?:$cookTextQuantityPattern)'
   r'\s*'
   '(?:$_weightPattern)'
   r'$',
@@ -267,14 +269,14 @@ final _weightOnly = RegExp(
 );
 final _perPack = RegExp(
   r'^(?:je|à|á|a)\s*(?:'
-  '$_quantityPattern'
+  '$cookTextQuantityPattern'
   r')\s*'
   '(?:$_weightPattern)'
   r'$',
   caseSensitive: false,
 );
 final _countOnly = RegExp(
-  '^(?:$_quantityPattern)'
+  '^(?:$cookTextQuantityPattern)'
   r'\s*(?:el|tl|esslöffel|teelöffel|stk|stück)\.?$',
   caseSensitive: false,
 );
