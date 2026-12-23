@@ -79,7 +79,6 @@ class KochmodusPotTile extends ConsumerWidget {
                     else
                       KitchenUtensilCover(
                         label: name,
-                        imageBytes: null,
                         imageUrl: imageUrl,
                         size: AppGraphit.stockRowPicture,
                       ),

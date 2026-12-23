@@ -968,11 +968,10 @@
   "preparedMealTemplateNameHelper": "Optional. Wenn leer, wird der Name aus dem Link abgeleitet.",
   "preparedMealTemplatePortionsLabel": "Portionen",
   "preparedMealTemplatePortionsHelper": "Optional. Wenn leer, werden die Portionen aus dem Rezept übernommen.",
-  "kitchenUtensilsPageTitle": "Küchenutensilien",
-  "kitchenUtensilsToolLabel": "Töpfe",
-  "kitchenUtensilsEmptyState": "Noch keine Küchenutensilien gespeichert.",
-  "kitchenUtensilsLoadFailed": "Küchenutensilien konnten nicht geladen werden.",
-  "kitchenUtensilAddAction": "Utensil hinzufügen",
+  "kitchenUtensilsPageTitle": "Utensilien",
+  "kitchenUtensilsToolLabel": "Utensilien",
+  "kitchenUtensilsEmptyState": "Noch keine Utensilien gespeichert.",
+  "kitchenUtensilsLoadFailed": "Utensilien konnten nicht geladen werden.",
   "kitchenUtensilEditTitle": "Utensil bearbeiten",
   "kitchenUtensilAddTitle": "Utensil hinzufügen",
   "kitchenUtensilDeleteAction": "Utensil löschen",
@@ -981,21 +980,20 @@
   "kitchenUtensilDeletedMessage": "Utensil gelöscht.",
   "kitchenUtensilUnnamedLabel": "Unbenanntes Utensil",
   "kitchenUtensilNameLabel": "Name",
-  "kitchenUtensilWeightLabel": "Gewicht (g)",
-  "kitchenUtensilWeightValue": "{grams} g",
+  "kitchenUtensilWeightLabel": "Leer, in g",
+  "kitchenUtensilWeightValue": "{grams}\u00a0g",
   "@kitchenUtensilWeightValue": {
     "placeholders": {
       "grams": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
-  "kitchenUtensilImageLabel": "Foto",
-  "kitchenUtensilAddImageAction": "Foto hinzufügen",
-  "kitchenUtensilChangeImageAction": "Foto ändern",
+  "kitchenUtensilChangeImageAction": "Anderes Foto",
   "kitchenUtensilRemoveImageAction": "Foto entfernen",
-  "kitchenUtensilImageCameraAction": "Foto aufnehmen",
-  "kitchenUtensilImageHint": "Füge ein Foto oder einen Namen hinzu, damit du das Utensil später erkennst.",
+  "kitchenUtensilImageCameraAction": "Foto machen",
+  "kitchenUtensilImageGalleryAction": "Aus der Galerie",
   "kitchenUtensilImagePickFailed": "Foto konnte nicht ausgewählt werden.",
   "kitchenUtensilImageUploadFailed": "Foto konnte nicht hochgeladen werden.",
   "kitchenUtensilSaveFailed": "Utensil konnte nicht gespeichert werden.",
@@ -3973,7 +3971,6 @@
       }
     }
   },
-  "kitchenUtensilWeightHelper": "Leer, ohne Deckel. Einmal kurz auf die Waage stellen.",
   "kitchenUtensilAddShort": "Hinzufügen",
   "kochmodusTakeAskTitle": "Wie viel nimmst du?",
   "kochmodusTakeAskRecipe": "{amount} · wie im Rezept",

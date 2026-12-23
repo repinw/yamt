@@ -41,6 +41,7 @@ empty weight and photo) and the page that manages them.
 ## Public UI
 
 - `KitchenUtensilCover`: square utensil thumbnail.
+- `KitchenUtensilPotIcon`: the drawn pot, the icon of the utensils.
 - `KitchenUtensilsButton`: opens the utensil management page.
 - `KitchenUtensilEditFlow` (`add`): adds a utensil and returns its id, or
   `null` when the cook cancels or the save fails. The sheet says

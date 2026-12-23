@@ -12,5 +12,14 @@ String kitchenUtensilImageStoragePath({
 ///
 /// The thumbnail lies beside the photo, so the same storage rule covers both.
 String kitchenUtensilThumbnailStoragePath(String imageStoragePath) {
+  return imageStoragePath.replaceFirst(RegExp(r'\.jpg$'), '_640.jpg');
+}
+
+/// Builds the path of the 256 px thumbnail that earlier versions stored. It
+/// is never shown, only deleted with its photo.
+///
+/// Temporary compatibility, added in 3.12.0: removed from 3.15.0 on, together
+/// with its delete in `KitchenUtensilPhotoRepository.deleteImage`.
+String kitchenUtensilOldThumbnailStoragePath(String imageStoragePath) {
   return imageStoragePath.replaceFirst(RegExp(r'\.jpg$'), '_thumb.jpg');
 }

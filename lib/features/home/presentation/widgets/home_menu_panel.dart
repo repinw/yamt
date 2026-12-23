@@ -15,6 +15,8 @@ import 'package:yamt/features/diary/presentation/widgets/diary_holo_preview_tile
 import 'package:yamt/features/diary/presentation/widgets/diary_weekly_checkin_preview_tiles.dart';
 import 'package:yamt/features/home/presentation/widgets/home_menu_entry.dart';
 import 'package:yamt/features/home/presentation/widgets/home_menu_section.dart';
+import 'package:yamt/features/kitchen_utensils/presentation/widgets/'
+    'kitchen_utensil_pot_icon.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// Content of the home side menu: who is signed in, the app-wide
@@ -128,7 +130,7 @@ class HomeMenuPanel extends ConsumerWidget {
                       entries: [
                         HomeMenuEntry(
                           key: kitchenUtensilsTileKey,
-                          icon: Icons.soup_kitchen_rounded,
+                          symbol: const KitchenUtensilPotIcon(),
                           label: l10n.kitchenUtensilsPageTitle,
                           onTap: () => open(AppRoutes.homeKitchenUtensils),
                         ),
