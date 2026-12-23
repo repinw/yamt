@@ -31,6 +31,7 @@ import 'package:yamt/features/kitchen_utensils/presentation/'
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../../helpers/fake_firebase_storage.dart';
+import '../../../helpers/fresh_image_caches_test_utils.dart';
 import 'photo_http.dart';
 
 const householdId = 'household-1';
@@ -72,8 +73,11 @@ class ScriptedImagePicker implements PreparedMealImagePicker {
   /// How often the gallery was opened.
   int galleryCalls = 0;
 
+  /// Whether the device has a camera; false for a tablet without one.
+  bool hasCamera = true;
+
   @override
-  bool get supportsCamera => true;
+  bool get supportsCamera => hasCamera;
 
   @override
   Future<Uint8List?> pickFromCamera() async {
@@ -258,6 +262,9 @@ Future<Setup> createSetup(WidgetTester tester) async {
     const MethodChannel('plugins.flutter.io/path_provider'),
     (call) async => Directory.systemTemp.path,
   );
+  // After the folder above: reading the old manager creates it.
+  // No photo of an earlier test in the memory or on the disk (U14, U16, U21).
+  useFreshImageCaches();
   // The image cache schedules a clean-up timer; let it run out.
   addTearDown(() async {
     await tester.pumpWidget(const SizedBox());

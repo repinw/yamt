@@ -6,8 +6,7 @@ import 'package:yamt/core/widgets/app_item_picture.dart';
 import 'package:yamt/core/widgets/app_sheet.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_page_keys.dart';
 
-import '../../../features/diary/acceptance/meal_views_harness.dart'
-    show loadRealFonts;
+import '../../../helpers/app_font_test_utils.dart' show loadRealFonts;
 import 'icon_choice_fixtures.dart';
 import 'icon_choice_harness.dart';
 

@@ -130,4 +130,71 @@ void main() {
     expect(capturedError, isA<Exception>());
     expect(capturedError.toString(), contains('Empty URL'));
   });
+
+  testWidgets('placeholderBuilder shows while the image loads, not the icon', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _buildHarness(
+        SizedBox(
+          width: 80,
+          height: 80,
+          child: AppCachedNetworkImage(
+            imageUrl: 'https://images.example.com/item.jpg',
+            placeholderBuilder: (_) => const Text('mine', key: Key('mine')),
+          ),
+        ),
+      ),
+    );
+
+    final image = tester.widget<CachedNetworkImage>(
+      find.byType(CachedNetworkImage),
+    );
+    final built = image.placeholder!(tester.element(find.byType(Scaffold)), '');
+    expect((built as Text).data, 'mine');
+    expect(find.byIcon(Icons.image_rounded), findsNothing);
+  });
+
+  testWidgets('placeholderBuilder shows for an empty url too', (tester) async {
+    await tester.pumpWidget(
+      _buildHarness(
+        SizedBox(
+          width: 80,
+          height: 80,
+          child: AppCachedNetworkImage(
+            imageUrl: '',
+            placeholderBuilder: (_) => const Text('mine', key: Key('mine')),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byKey(const Key('mine')), findsOneWidget);
+    expect(find.byIcon(Icons.image_rounded), findsNothing);
+  });
+
+  testWidgets('without placeholderBuilder the loading image shows the icon', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _buildHarness(
+        const SizedBox(
+          width: 80,
+          height: 80,
+          child: AppCachedNetworkImage(
+            imageUrl: 'https://images.example.com/item.jpg',
+          ),
+        ),
+      ),
+    );
+
+    final image = tester.widget<CachedNetworkImage>(
+      find.byType(CachedNetworkImage),
+    );
+    final built = image.placeholder!(tester.element(find.byType(Scaffold)), '');
+    await tester.pumpWidget(
+      _buildHarness(SizedBox(width: 80, height: 80, child: built)),
+    );
+    expect(find.byIcon(Icons.image_rounded), findsOneWidget);
+  });
 }

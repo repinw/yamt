@@ -1,6 +1,7 @@
 // U20: three columns; two when a word would not fit whole.
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../helpers/app_font_test_utils.dart' show loadRealFonts;
 import 'acceptance_harness.dart';
 import 'tile_harness.dart';
 
@@ -39,6 +40,10 @@ void _expectWhole(WidgetTester tester) {
 }
 
 void main() {
+  // The test font is one em per glyph; the columns and the whole words of
+  // U20 need the real glyph widths.
+  setUpAll(loadRealFonts);
+
   testWidgets('U20: at text size 1.0 the six utensils stand in three columns', (
     tester,
   ) async {
