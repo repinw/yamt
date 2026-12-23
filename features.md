@@ -464,7 +464,7 @@ and feature description docs. This is product-facing; architecture rules stay in
 - Weekly check-in prompts and success/hint cards.
 - Side menu from the menu button on the left of every tab header ("Menü"), at the same place on every tab. The page slides to the right as a
   shrunken card and the menu shows behind it: the user, then Profile,
-  household (You), kitchen utensils, shopping list (Kitchen),
+  household (You), "Utensilien", shopping list (Kitchen),
   settings, appearance, about (App), and "Link account" for guests at the
   bottom. Appearance opens the settings scrolled to the Darstellung section.
   Tapping the card or back closes it.
@@ -1214,7 +1214,7 @@ and feature description docs. This is product-facing; architecture rules stay in
   Milch", "eine Dose Tomaten", "etwas Mehl", "Bund Petersilie") still stays an
   open row, and so does a row without an amount.
 - The tile "Frei kochen" opens the cooking page without a recipe (see
-  Kochmodus). The Kochbuch header offers the kitchen utensils and no "Neu".
+  Kochmodus). The Kochbuch header offers "Utensilien" (with a pot icon) and no "Neu".
 - The lime button at the bottom right says "Rezept" with a plus. It opens the
   menu "Neues Rezept" with "Scannen" (up to 3 pages), "Liste einfügen" (from
   the clipboard), "Selbst tippen" ("Wir führen dich durch"), "Aus Link" (reads
@@ -1553,8 +1553,7 @@ and feature description docs. This is product-facing; architecture rules stay in
   there; weighed ingredients and ingredients that take nothing stay.
 - The cooking page has the steps Töpfe (the kitchen utensils the cook uses, new
   ones can be added under "Topf oder Pfanne hinzufügen", with a short
-  "Hinzufügen" button and a hint under the weight: "Leer, ohne Deckel. Einmal
-  kurz auf die Waage stellen."; a new pot is chosen at once), Kochen, and Portion. It opens
+  "Hinzufügen" button; a new pot is chosen at once), Kochen, and Portion. It opens
   on Töpfe. Töpfe asks
   "Worin kochst du?" with the utensils, "Ohne Topf" for counted pieces, and
   "Danach in Dosen"; "Weiter · Kochen" stays off, with "Wähl einen Topf oder
@@ -1912,9 +1911,20 @@ and feature description docs. This is product-facing; architecture rules stay in
 
 ## Kitchen Utensils
 
-- Kitchen utensil list.
-- Add, edit, and delete utensils.
-- Name, empty weight, and photo fields.
+- The page "Utensilien" (from the Kochbuch header and the side menu) shows the
+  utensils as tiles, two in a row: the photo as a square (a drawn pot when
+  there is none), the whole name, and the empty weight. Before any is saved
+  it says "Noch keine Utensilien gespeichert." A short "Hinzufügen" button
+  sits in the page header.
+- A tap on a tile opens the sheet "Utensil bearbeiten"; "Hinzufügen" opens
+  "Utensil hinzufügen".
+- The sheet has the photo ("Foto machen", "Aus der Galerie", "Anderes Foto",
+  "Foto entfernen"), the name, and the empty weight in g (more than 0). A new
+  utensil needs a name or a photo. The button says "Hinzufügen" for a new
+  utensil and "Speichern" for an edit.
+- An edited utensil is deleted from its sheet with "Utensil löschen", after
+  a question "<Name> löschen?". Saving, changing, and deleting show a message
+  with an undo.
 - Utensil image capture/pick/upload handling.
 - Saved utensils available for the pot weight on "Gekocht".
 

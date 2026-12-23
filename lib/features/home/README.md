@@ -11,7 +11,7 @@ Home owns the tab shell, tab navigation, and shell-level composition.
   shrinks it to a rounded card, and shows the menu behind it. Tapping the
   card, the close button, or system back closes it. The menu lists the
   signed-in user, the app-wide destinations (Profile,
-  household, kitchen utensils, shopping list, settings, appearance, about),
+  household, "Utensilien", shopping list, settings, appearance, about),
   an account entry at the bottom, and in debug builds the Calories debug
   actions. Every tab header opens the menu, through `HomeShellMenuButton`
   from `core/widgets` on its left side ("Menü"). Actions that belong to one
