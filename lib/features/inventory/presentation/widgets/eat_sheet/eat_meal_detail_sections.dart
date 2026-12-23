@@ -8,7 +8,6 @@ import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/application/inventory_quick_eat_data_providers.dart';
 import 'package:yamt/features/inventory/application/pending_ingredient_stock.dart';
-import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_rules.dart';
 import 'package:yamt/features/inventory/presentation/controllers/'
@@ -37,20 +36,28 @@ import 'package:yamt/l10n/app_localizations.dart';
 
 /// The parts of a meal's detail page under the eat controls: the "Zutaten"
 /// box, where rows are filled, ignored or opened again and foods taken out
-/// again, and the "Mahlzeit" card with edit, recipe, weight, unbundle and throw
-/// away.
+/// again, and the "Mahlzeit" card with edit, recipe, weight, split, unbundle
+/// and throw away.
 ///
 /// It follows the live meal. When the meal is gone, for example after
 /// unbundling, it closes the page.
 class EatMealDetailSections extends ConsumerStatefulWidget {
   /// Creates the sections for [meal].
-  const new({required this.meal, required this.actions, super.key});
+  const new({
+    required this.meal,
+    required this.actions,
+    required this.onSplit,
+    super.key,
+  });
 
   /// The meal as the page opened it.
   final PreparedMeal meal;
 
   /// What the Vorrat page does for each action.
   final PreparedMealActions actions;
+
+  /// Divides the meal anew; the page starts its amount over.
+  final VoidCallback onSplit;
 
   @override
   ConsumerState<EatMealDetailSections> createState() =>
@@ -111,6 +118,7 @@ class _EatMealDetailSectionsState extends ConsumerState<EatMealDetailSections> {
                 )
               : null,
           onChangeWeight: enabled ? () => _changeWeight(meal) : null,
+          onSplit: enabled ? widget.onSplit : null,
           onUnbundle: enabled
               ? () => _run(() => widget.actions.unbundle(meal.id))
               : null,
@@ -235,32 +243,25 @@ class _EatMealDetailSectionsState extends ConsumerState<EatMealDetailSections> {
     PreparedMeal meal,
     String ingredient,
     List<String> itemIds,
-  ) {
-    return _run(
-      () => widget.actions.fillPendingIngredient(meal.id, ingredient, itemIds),
-      failureMessage: AppLocalizations.of(context)!
-          .preparedMealPendingIngredientFillFailed,
-    );
-  }
+  ) => _run(
+    () => widget.actions.fillPendingIngredient(meal.id, ingredient, itemIds),
+    failureMessage: AppLocalizations.of(context)!
+        .preparedMealPendingIngredientFillFailed,
+  );
 
-  Future<void> _ignore(PreparedMeal meal, String ingredient) {
-    return _run(
-      () => widget.actions.ignorePendingIngredient(meal.id, ingredient),
-      failureMessage: AppLocalizations.of(context)!
-          .preparedMealPendingIngredientIgnoreFailed,
-    );
-  }
+  Future<void> _ignore(PreparedMeal meal, String ingredient) => _run(
+    () => widget.actions.ignorePendingIngredient(meal.id, ingredient),
+    failureMessage: AppLocalizations.of(context)!
+        .preparedMealPendingIngredientIgnoreFailed,
+  );
 
   PendingIngredientStock _stock(String ingredient) => ref
       .read(preparedMealsControllerProvider.notifier)
       .pendingIngredientStock(
         ingredient: ingredient,
-        inventoryItems: _inventoryItems(),
+        inventoryItems: ref.read(inventoryItemsProvider).value ?? const [],
         localeCode: AppLocalizations.of(context)!.localeName,
       );
-
-  List<InventoryItem> _inventoryItems() =>
-      ref.read(inventoryItemsProvider).value ?? const <InventoryItem>[];
 
   /// Runs [action] and shows [failureMessage] when it fails or throws, or
   /// [successMessage] when it works. When the page has closed in the

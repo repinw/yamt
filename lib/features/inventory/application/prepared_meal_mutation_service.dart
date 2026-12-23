@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/core/utils/serialized_mutation_queue.dart';
@@ -15,6 +16,7 @@ import 'package:yamt/features/inventory/data/prepared_meal_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_activity_event.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_component.dart';
+import 'package:yamt/features/inventory/domain/prepared_meal_rules.dart';
 import 'package:yamt/features/recipes/application/template_ingredient_parser.dart';
 
 part 'prepared_meal_mutation_service.g.dart';
@@ -237,6 +239,33 @@ class PreparedMealMutationService {
   }) => _queue.enqueue(
     () => _weighing.changeWeight(meal: meal, netWeight: netWeight),
   );
+
+  /// Divides the meal [mealId] into [portions] portions. Throws when the
+  /// meal as this device knows it now is gone or lacks a portion, or the
+  /// write fails.
+  Future<void> splitPreparedMeal({
+    required String mealId,
+    required int portions,
+  }) => _queue.enqueue(() async {
+    final meals = await _writer.loadMeals();
+    final meal = meals.firstWhereOrNull((meal) => meal.id == mealId);
+    if (meal == null ||
+        portions < 1 ||
+        !meal.allows(PreparedMealAction.split)) {
+      throw StateError('Meal $mealId cannot be split into $portions.');
+    }
+    final split = meal.withPortionsSplit(portions, _writer.buildNow());
+    final saved = await _writer.saveMeals(
+      previousMeals: meals,
+      nextMeals: [
+        for (final other in meals)
+          if (other == meal) split else other,
+      ],
+    );
+    if (!saved) {
+      throw StateError('Meal $mealId could not be saved.');
+    }
+  });
 
   Future<PreparedMealCreationResult> _create(
     Future<PreparedMealCreationResult> Function(InventoryItemRepository)

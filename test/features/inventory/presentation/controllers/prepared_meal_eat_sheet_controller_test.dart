@@ -301,4 +301,55 @@ void main() {
     expect(controller.submit(), isNull);
     expect(container.read(provider).hasAmountError, isTrue);
   });
+
+  group('resetAmount', () {
+    test('goes back to 1 portion after a typed amount', () {
+      final (:container, :provider) = _setUp(_meal());
+      container.read(provider.notifier)
+        ..setAmountText('3')
+        ..resetAmount();
+
+      final state = container.read(provider);
+      expect(state.amountText, '1');
+      expect(state.mode, PreparedMealEatAmountMode.portions);
+      expect(state.hasAmountError, isFalse);
+    });
+
+    test('leaves the grams mode and the amount in grams', () {
+      final (:container, :provider) = _setUp(_meal());
+      final controller = container.read(provider.notifier)
+        ..switchMode()
+        ..setAmountText('250');
+      expect(container.read(provider).mode, PreparedMealEatAmountMode.grams);
+
+      controller.resetAmount();
+
+      final state = container.read(provider);
+      expect(state.mode, PreparedMealEatAmountMode.portions);
+      expect(state.amountText, '1');
+    });
+
+    test('clears the error of an amount that was too large', () {
+      final (:container, :provider) = _setUp(_meal());
+      final controller = container.read(provider.notifier)..setAmountText('9');
+      expect(controller.submit(), isNull);
+      expect(container.read(provider).hasAmountError, isTrue);
+
+      controller.resetAmount();
+
+      expect(container.read(provider).hasAmountError, isFalse);
+      expect(container.read(provider).amountText, '1');
+    });
+
+    test('starts with the portions left when less than 1 is left', () {
+      final (:container, :provider) = _setUp(
+        _meal().copyWith(remainingPortions: 0.5),
+      );
+      container.read(provider.notifier)
+        ..setAmountText('0,25')
+        ..resetAmount();
+
+      expect(container.read(provider).amountText, '0.5');
+    });
+  });
 }

@@ -17,6 +17,9 @@ enum PreparedMealAction {
 
   /// Weigh the food again and give the meal a new weight.
   changeWeight,
+
+  /// Divide the cooked meal into another number of portions.
+  split,
 }
 
 /// The one place that decides what a Vorrat meal allows now. Sheets, the
@@ -31,7 +34,9 @@ extension PreparedMealRules on PreparedMeal {
   /// a share of the pot, but eaten only after "Gekocht" gives it portions.
   /// Ingredients stay editable until the first portion is gone. A weight is
   /// set at "Gekocht" and can change afterwards while food is left; pieces
-  /// split the nutrients by count, so they have no weight.
+  /// split the nutrients by count, so they have no weight. A cooked meal is
+  /// divided anew only while every portion of it is still there and no row is
+  /// open.
   bool allows(PreparedMealAction action) => switch (action) {
     PreparedMealAction.eat =>
       !isInPot && !hasPendingRecipeIngredients && !isDepleted,
@@ -43,6 +48,12 @@ extension PreparedMealRules on PreparedMeal {
           !isServedInPieces &&
           !isDepleted &&
           totalPortions >= 1,
+    PreparedMealAction.split =>
+      !isInPot &&
+          !hasPendingRecipeIngredients &&
+          !isServedInPieces &&
+          totalPortions >= 1 &&
+          remainingPortions >= totalPortions,
   };
 
   /// Whether [action] is allowed now for [portions] of the meal.
@@ -83,6 +94,24 @@ extension PreparedMealRules on PreparedMeal {
         ? restored.copyWith(lastEatenAt: null)
         : restored;
   }
+
+  /// The meal divided at [at] into [portions] portions, all of them left.
+  /// The food, its nutrients and its weight stay. A weighing counts grams
+  /// per portion left, so its portions turn into new ones.
+  PreparedMeal withPortionsSplit(int portions, DateTime at) => copyWith(
+    totalPortions: portions,
+    remainingPortions: portions,
+    potWeighing: switch (potWeighing) {
+      final weighing? => PreparedMealPotWeighing(
+        netWeight: weighing.netWeight,
+        weighedAt: weighing.weighedAt,
+        remainingPortions:
+            weighing.remainingPortions * portions / totalPortions,
+      ),
+      null => null,
+    },
+    updatedAt: at,
+  );
 
   /// The meal with [grams] of food left at [at], as the pot weighs it on
   /// the eat page: grams per portion and per 100 g count from the weighing,

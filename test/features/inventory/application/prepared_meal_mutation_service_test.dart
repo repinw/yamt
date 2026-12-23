@@ -885,6 +885,90 @@ void main() {
       });
     });
 
+    group('splitPreparedMeal', () {
+      // 4 portions, 1400 g at "Gekocht", every portion there.
+      PreparedMeal soup() => _meal(
+        id: 'soup',
+        name: 'Linsensuppe',
+        totalPortions: 4,
+        remainingPortions: 4,
+        totalKcal: 1600,
+        components: const <PreparedMealComponent>[],
+      ).copyWith(finalNetWeight: 1400);
+
+      test('divides the meal and keeps its food and its weight', () async {
+        final harness = _WorkflowHarness(meals: [soup()]);
+
+        await harness.mutations().splitPreparedMeal(
+          mealId: 'soup',
+          portions: 3,
+        );
+
+        final stored = harness.meals.meals.single;
+        expect(stored.totalPortions, 3);
+        expect(stored.remainingPortions, 3);
+        expect(stored.totalKcal, 1600);
+        expect(stored.remainingNetWeight, 1400);
+        expect(stored.updatedAt, DateTime(2026, 4, 19));
+        expect(PreparedMeal.fromJson(stored.toJson()), stored);
+      });
+
+      test('refuses a meal that lacks a portion, is open, in the pot, in '
+          'pieces, eaten up or gone, and writes nothing', () async {
+        final refused = [
+          soup().copyWith(remainingPortions: 3),
+          soup().copyWith(remainingPortions: 3.5),
+          soup().copyWith(pendingRecipeIngredients: const ['Salz']),
+          soup().copyWith(inPot: true),
+          soup().copyWith(servedInPieces: true),
+          soup().copyWith(remainingPortions: 0),
+        ];
+        for (final meal in refused) {
+          final harness = _WorkflowHarness(meals: [meal]);
+
+          await expectLater(
+            harness.mutations().splitPreparedMeal(mealId: 'soup', portions: 3),
+            throwsStateError,
+          );
+          expect(harness.meals.writeCount, 0);
+          expect(harness.meals.meals.single, meal);
+        }
+      });
+
+      test('refuses a meal that is gone', () async {
+        final harness = _WorkflowHarness();
+
+        await expectLater(
+          harness.mutations().splitPreparedMeal(mealId: 'soup', portions: 3),
+          throwsStateError,
+        );
+        expect(harness.meals.writeCount, 0);
+      });
+
+      test('refuses less than 1 portion', () async {
+        final harness = _WorkflowHarness(meals: [soup()]);
+
+        await expectLater(
+          harness.mutations().splitPreparedMeal(mealId: 'soup', portions: 0),
+          throwsStateError,
+        );
+        expect(harness.meals.writeCount, 0);
+      });
+
+      test('throws when the write fails and keeps the meal', () async {
+        final harness = _WorkflowHarness(
+          meals: [soup()],
+          saveMealsResults: const [false],
+        );
+
+        await expectLater(
+          harness.mutations().splitPreparedMeal(mealId: 'soup', portions: 3),
+          throwsStateError,
+        );
+        expect(harness.meals.meals.single, soup());
+      });
+    });
+
     test('unbundlePreparedMeal returns false when meal is missing', () async {
       final harness = _WorkflowHarness();
       final inventoryRepository = _FakeInventoryItemRepository();

@@ -194,6 +194,16 @@ class PreparedMealsController extends _$PreparedMealsController {
     return true;
   }, failed: false);
 
+  /// Divides the meal [mealId] into [portions] portions, all of them left.
+  /// Returns whether it was saved.
+  Future<bool> splitPreparedMeal({
+    required String mealId,
+    required int portions,
+  }) => _keptAlive((service) async {
+    await service.splitPreparedMeal(mealId: mealId, portions: portions);
+    return true;
+  }, failed: false);
+
   /// Puts the [row] of the meal [mealId] on the shopping list; it stays too.
   Future<bool> putPendingIngredientOnShoppingList(
     String mealId,

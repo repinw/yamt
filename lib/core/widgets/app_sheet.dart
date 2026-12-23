@@ -43,6 +43,7 @@ class AppSheet extends StatelessWidget {
     this.leading,
     this.footer,
     this.error,
+    this.closeButtonKey = closeKey,
     super.key,
   });
 
@@ -78,6 +79,9 @@ class AppSheet extends StatelessWidget {
   /// An error of the sheet's action, shown above [footer] in the error colour.
   final String? error;
 
+  /// The key of the X; [closeKey] unless the sheet names its own.
+  final Key closeButtonKey;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -110,7 +114,12 @@ class AppSheet extends StatelessWidget {
             children: [
               const _Handle(),
               if (leading != null) const SizedBox(height: AppSpacing.md),
-              _Header(title: title, subtitle: subtitle, leading: leading),
+              _Header(
+                title: title,
+                subtitle: subtitle,
+                leading: leading,
+                closeButtonKey: closeButtonKey,
+              ),
               if (compact)
                 Padding(padding: _contentPadding, child: child)
               else
@@ -188,11 +197,17 @@ class _Handle extends StatelessWidget {
 }
 
 class _Header extends StatelessWidget {
-  const new({required this.title, this.subtitle, this.leading});
+  const new({
+    required this.title,
+    required this.closeButtonKey,
+    this.subtitle,
+    this.leading,
+  });
 
   final String title;
   final String? subtitle;
   final Widget? leading;
+  final Key closeButtonKey;
 
   @override
   Widget build(BuildContext context) {
@@ -226,7 +241,7 @@ class _Header extends StatelessWidget {
             ),
           ),
           IconButton(
-            key: AppSheet.closeKey,
+            key: closeButtonKey,
             style: IconButton.styleFrom(
               minimumSize: const Size.square(AppSizes.minTapTarget),
             ),

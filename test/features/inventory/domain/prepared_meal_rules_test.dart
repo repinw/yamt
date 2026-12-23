@@ -5,6 +5,7 @@ import 'package:yamt/features/inventory/application/prepared_meal_diary_entry.da
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_component.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_eat_calculator.dart';
+import 'package:yamt/features/inventory/domain/prepared_meal_pot_weighing.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_rules.dart';
 
 PreparedMeal _meal({
@@ -55,6 +56,79 @@ void main() {
       expect(meal.isOpen, open);
     });
   }
+
+  // state → whether the cook may divide the meal anew
+  final splitTable = <String, (PreparedMeal, bool)>{
+    'with every portion there': (_meal(remaining: 4), true),
+    'in the pot': (_meal(remaining: 4, inPot: true), false),
+    'in pieces': (_meal(remaining: 4, inPieces: true), false),
+    'eaten up': (_meal(remaining: 0), false),
+    'with 1 portion gone': (_meal(), false),
+    'with half a portion gone': (_meal(remaining: 3.5), false),
+    'with an open row': (_meal(remaining: 4, openRows: ['Salz']), false),
+  };
+  for (final MapEntry(key: state, value: (meal, splits))
+      in splitTable.entries) {
+    test('a meal $state allows split=$splits', () {
+      expect(meal.allows(PreparedMealAction.split), splits);
+    });
+  }
+
+  group('withPortionsSplit', () {
+    final at = DateTime(2026, 10, 8);
+    PreparedMeal weighed() =>
+        _meal(remaining: 4).copyWith(finalNetWeight: 1892);
+
+    test('gives all new portions and keeps the food and the weight', () {
+      final split = weighed().withPortionsSplit(3, at);
+
+      expect(split.totalPortions, 3);
+      expect(split.remainingPortions, 3);
+      expect(split.totalKcal, 2000);
+      expect(split.totalFat, 80);
+      expect(split.remainingNetWeight, 1892);
+      expect(split.updatedAt, at);
+    });
+
+    test('a weighing taken while fewer portions were there keeps the '
+        'weight', () {
+      // 3 of 4 portions weighed 1350 g, then an entry came back: all 4 are
+      // there and the meal weighs 1800 g.
+      final meal = weighed().copyWith(
+        potWeighing: PreparedMealPotWeighing(
+          netWeight: 1350,
+          weighedAt: DateTime(2026, 10, 7, 20),
+          remainingPortions: 3,
+        ),
+      );
+      expect(meal.remainingNetWeight, 1800);
+
+      final split = meal.withPortionsSplit(3, at);
+
+      expect(split.remainingNetWeight, 1800);
+      expect(split.totalKcal, 2000);
+      expect(split.potWeighing?.weighedAt, DateTime(2026, 10, 7, 20));
+    });
+
+    test('a weighing of all portions keeps the weight', () {
+      final meal = weighed().copyWith(
+        potWeighing: PreparedMealPotWeighing(
+          netWeight: 1800,
+          weighedAt: DateTime(2026, 10, 7, 20),
+          remainingPortions: 4,
+        ),
+      );
+
+      expect(meal.withPortionsSplit(2, at).remainingNetWeight, 1800);
+      expect(meal.withPortionsSplit(6, at).remainingNetWeight, 1800);
+    });
+
+    test('without a weight it stays without one', () {
+      final split = _meal(remaining: 4).withPortionsSplit(3, at);
+
+      expect(split.remainingNetWeight, isNull);
+    });
+  });
 
   test('allowsPortions needs positive portions within what is left', () {
     final meal = _meal();
