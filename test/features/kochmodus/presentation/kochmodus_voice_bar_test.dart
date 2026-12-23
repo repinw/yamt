@@ -219,10 +219,12 @@ void main() {
 
     testWidgets('weiter and zurück move the step', (tester) async {
       await open(tester, _run(steps: steps, guide: true));
-      final l10n = harness.l10n(tester);
       // K44: the examples show only after a tap on "Sprechen"; the guide's
       // own examples are the new ones of K44, not this permanent line.
-      expect(find.text(l10n.kochmodusVoiceHintGuide), findsNothing);
+      expect(
+        find.text('“next” · “back” · “timer 5 minutes” · “200 g rice”'),
+        findsNothing,
+      );
 
       await tester.tap(find.byKey(KochmodusVoiceBar.speakKey));
       await harness.idle(tester);

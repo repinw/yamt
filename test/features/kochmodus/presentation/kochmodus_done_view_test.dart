@@ -158,9 +158,7 @@ void main() {
   testWidgets('K46: meals begun with "Danach in Dosen" name no container', (
     tester,
   ) async {
-    final l10n = await _pump(tester, [_meal()]);
-
-    expect(find.text(l10n.kochmodusDoneKcalPerCan(200)), findsNothing);
+    expect(find.text('200 kcal per container'), findsNothing);
     expect(find.textContaining('Dose'), findsNothing);
   });
 

@@ -12,6 +12,7 @@ import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_ingredien
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_ingredient_row.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_item_picker_sheet.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_pots_step.dart';
+import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_prep_step.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_ready_card.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_take_sheet.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
@@ -23,12 +24,12 @@ import '../../test/features/kochmodus/presentation/kochmodus_cooking_harness.dar
 import '../../test/features/kochmodus/presentation/kochmodus_page_harness.dart';
 import '../../test/features/recipes/cook_run_fixtures.dart';
 
-/// "Alles liegt bereit" on "Mise en place" (K32); the page has no key for it.
+/// "Alles liegt bereit" on "Mise en place" (K32).
 Future<void> _prepReady(
   WidgetTester tester,
   KochmodusCookingHarness harness,
 ) async {
-  final ready = find.text(harness.l10n(tester).kochmodusPrepReady);
+  final ready = find.byKey(KochmodusPrepStep.readyKey);
   expect(ready, findsOneWidget);
   await tester.ensureVisible(ready);
   await tester.pump();

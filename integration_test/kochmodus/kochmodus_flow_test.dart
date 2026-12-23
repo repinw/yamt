@@ -40,6 +40,7 @@ import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_meal_box.
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_portion_lines.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_portion_step.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_pots_step.dart';
+import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_prep_step.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_ready_card.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_take_sheet.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_type_sheet.dart';
@@ -189,12 +190,12 @@ Future<void> _openCookbook(
   await harness.idle(tester);
 }
 
-/// "Alles liegt bereit" on "Mise en place" (K32); the page has no key for it.
+/// "Alles liegt bereit" on "Mise en place" (K32).
 Future<void> _prepReady(
   WidgetTester tester,
   KochmodusCookingHarness harness,
 ) async {
-  final ready = find.text(harness.l10n(tester).kochmodusPrepReady);
+  final ready = find.byKey(KochmodusPrepStep.readyKey);
   expect(ready, findsOneWidget);
   await tester.ensureVisible(ready);
   await tester.pump();

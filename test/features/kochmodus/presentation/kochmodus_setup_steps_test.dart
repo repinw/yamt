@@ -343,7 +343,7 @@ void main() {
 
       // K46: a cooking begun with "Danach in Dosen" reads "Portion"; the
       // result line says nothing of cans.
-      expect(find.text(l10n.kochmodusPotsResultTogetherCans), findsNothing);
+      expect(find.text('alles zusammen, dann in Dosen'), findsNothing);
       expect(find.text(l10n.kochmodusPotsResultTogether('Pfanne')), findsOne);
       expect(nextOn(tester), isTrue);
     });
