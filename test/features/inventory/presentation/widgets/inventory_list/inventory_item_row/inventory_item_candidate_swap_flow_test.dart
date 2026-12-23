@@ -2,9 +2,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/inventory/application/'
     'global_food_item_matcher.dart';
 import 'package:yamt/features/inventory/data/off_product_search_repository.dart';
+import 'package:yamt/features/inventory/domain/generic_food_item.dart';
 import 'package:yamt/features/inventory/domain/global_food_item.dart';
 import 'package:yamt/features/inventory/domain/global_food_match_candidate.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/inventory/domain/inventory_item_stock_changes.dart';
 import 'package:yamt/features/inventory/domain/'
     'receipt_review_item_draft.dart';
 import 'package:yamt/features/inventory/presentation/widgets/inventory_list/'
@@ -13,6 +15,9 @@ import 'package:yamt/features/product_search_hub/presentation/controllers/'
     'manual_product_search_models.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'manual_product_search_page_types.dart';
+
+import '../../../../support/generic_food_ways_support.dart'
+    show plainFoodResult, serverApfel;
 
 void main() {
   group('buildInventoryItemCandidateSwapRequestFromCandidate', () {
@@ -128,6 +133,7 @@ void main() {
             selectedProduct: selectedProduct,
           ),
           matcher: GlobalFoodItemMatcher(),
+          sourceItem: _item(),
         );
 
         expect(request.sharing.catalogProduct, isTrue);
@@ -151,6 +157,7 @@ void main() {
           requiresGlobalPersistence: false,
         ),
         matcher: GlobalFoodItemMatcher(),
+        sourceItem: _item(),
       );
 
       expect(request.sharing.catalogProduct, isFalse);
@@ -166,6 +173,7 @@ void main() {
           action: InventoryReceiptManualProductAction.addToInventory,
         ),
         matcher: GlobalFoodItemMatcher(),
+        sourceItem: _item(),
       );
 
       expect(request.sharing.catalogProduct, isTrue);
@@ -181,6 +189,7 @@ void main() {
           action: InventoryReceiptManualProductAction.addToInventory,
         ),
         matcher: GlobalFoodItemMatcher(),
+        sourceItem: _item(),
       );
 
       expect(request.sharing.sharesAnything, isFalse);
@@ -194,6 +203,7 @@ void main() {
           requiresGlobalPersistence: false,
         ),
         matcher: GlobalFoodItemMatcher(),
+        sourceItem: _item(),
       );
 
       expect(request.sharing.sharesAnything, isFalse);
@@ -207,10 +217,80 @@ void main() {
           action: InventoryReceiptManualProductAction.addToInventory,
         ),
         matcher: GlobalFoodItemMatcher(),
+        sourceItem: _item(),
       );
 
       expect(request.aiEstimated, isTrue);
       expect(request.sharing.sharesAnything, isFalse);
+    });
+  });
+
+  group('the piece of a plain food that the search page opened with', () {
+    Future<InventoryItem> apfelInPieces() async => (await plainFoodResult(
+      serverApfel,
+      name: 'Apfel',
+      amount: const GenericFoodPieces(6, 125),
+    )).item;
+
+    /// The result of a product typed by hand for [source]: another food,
+    /// counted in grams, with [serving] unless it keeps the one of [source].
+    InventoryReceiptManualProductResult typed(
+      InventoryItem source, {
+      (double, String)? serving,
+    }) {
+      final other = source.asOtherFood().copyWith(
+        name: 'Apfelmus',
+        weight: '710 g',
+        servingQuantity: serving?.$1 ?? source.servingQuantity,
+        servingQuantityUnit: serving?.$2 ?? source.servingQuantityUnit,
+      );
+      return InventoryReceiptManualProductResult(
+        item: other.withDerivedAmount(weight: '710 g'),
+        action: InventoryReceiptManualProductAction.addToInventory,
+      );
+    }
+
+    InventoryItemCandidateSwapRequest request(
+      InventoryReceiptManualProductResult result,
+      InventoryItem source,
+    ) => buildInventoryItemCandidateSwapRequestFromManualResult(
+      result: result,
+      matcher: GlobalFoodItemMatcher(),
+      sourceItem: source,
+    );
+
+    test(
+      'a product typed by hand, counted in grams, does not keep it',
+      () async {
+        final source = await apfelInPieces();
+
+        final made = request(typed(source), source);
+
+        expect(made.resolvedProduct.servingQuantity, isNull);
+        expect(made.resolvedProduct.servingQuantityUnit, isNull);
+      },
+    );
+
+    test(
+      'a typed product with an own, different serving keeps that one',
+      () async {
+        final source = await apfelInPieces();
+
+        final made = request(typed(source, serving: (30, 'g')), source);
+
+        expect(made.resolvedProduct.servingQuantity, 30);
+        expect(made.resolvedProduct.servingQuantityUnit, 'g');
+      },
+    );
+
+    test('an ordinary starting item is unchanged', () async {
+      final plain = await apfelInPieces();
+      final ordinary = plain.asOtherFood();
+
+      final made = request(typed(ordinary), ordinary);
+
+      expect(made.resolvedProduct.servingQuantity, 125);
+      expect(made.resolvedProduct.servingQuantityUnit, 'g');
     });
   });
 }

@@ -158,14 +158,17 @@ Future<InventoryItemCandidateSwapRequest?> _manualEntryRequest({
   return buildInventoryItemCandidateSwapRequestFromManualResult(
     result: result,
     matcher: matcher,
+    sourceItem: item,
   );
 }
 
-/// Builds a swap request from the manual product search result.
+/// Builds a swap request from the manual product search result for
+/// [sourceItem].
 InventoryItemCandidateSwapRequest
 buildInventoryItemCandidateSwapRequestFromManualResult({
   required InventoryReceiptManualProductResult result,
   required GlobalFoodItemMatcher matcher,
+  required InventoryItem sourceItem,
 }) {
   final selectedProduct = result.selectedProduct;
   if (selectedProduct != null) {
@@ -191,31 +194,56 @@ buildInventoryItemCandidateSwapRequestFromManualResult({
   }
 
   final selectedGlobalFoodItemId = result.selectedGlobalFoodItemId;
+  final item = _withoutPlainPiece(result: result, sourceItem: sourceItem);
   return InventoryItemCandidateSwapRequest(
     resolvedProduct: _productFromManualItem(
-      item: result.item,
+      item: item,
       id:
           selectedGlobalFoodItemId ??
           '$_swapGlobalFoodIdPrefix${const Uuid().v4()}',
-      packageWeight: result.item.weight,
-      servingSize: result.item.servingSize,
-      servingQuantity: result.item.servingQuantity,
-      servingQuantityUnit: result.item.servingQuantityUnit,
+      packageWeight: item.weight,
+      servingSize: item.servingSize,
+      servingQuantity: item.servingQuantity,
+      servingQuantityUnit: item.servingQuantityUnit,
     ),
     sharing: FoodSharing.forSwap(
-      staysPrivate: result.item.staysPrivate,
+      staysPrivate: item.staysPrivate,
       requiresGlobalPersistence: result.requiresGlobalPersistence,
       picksCatalogProduct: selectedGlobalFoodItemId != null,
       picksExternalProduct: false,
-      hasBarcode: result.item.normalizedBarcode != null,
+      hasBarcode: item.normalizedBarcode != null,
     ),
-    weight: result.item.weight,
-    aiEstimated: result.item.aiEstimated,
-    aiEstimate: result.item.productSnapshot.aiEstimate,
-    plainFood: switch (result.item.genericFood) {
-      final saved? => (saved: saved, icon: result.item.icon),
+    weight: item.weight,
+    aiEstimated: item.aiEstimated,
+    aiEstimate: item.productSnapshot.aiEstimate,
+    plainFood: switch (item.genericFood) {
+      final saved? => (saved: saved, icon: item.icon),
       null => null,
     },
+  );
+}
+
+/// The item of [result], without the piece of the plain food that
+/// [sourceItem] is when the product is another one, typed or picked, and is
+/// not counted in pieces. The search page opens with that piece.
+InventoryItem _withoutPlainPiece({
+  required InventoryReceiptManualProductResult result,
+  required InventoryItem sourceItem,
+}) {
+  final item = result.item;
+  final keepsServing =
+      sourceItem.genericFood == null ||
+      item.genericFood != null ||
+      item.aiEstimated ||
+      item.amountUnit == InventoryAmountUnit.piece ||
+      // Another serving is the product's own, such as a label's.
+      item.servingQuantity != sourceItem.servingQuantity ||
+      item.servingQuantityUnit != sourceItem.servingQuantityUnit;
+  if (keepsServing) return item;
+  return item.copyWith(
+    servingSize: null,
+    servingQuantity: null,
+    servingQuantityUnit: null,
   );
 }
 
