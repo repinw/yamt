@@ -770,3 +770,27 @@ open (for example as in inventory K16).
 Then: G1 changes nothing: the page does not close by itself, no second
 notice shows, and the dialog of K16 stays until I tap "OK".
 Phone only: that the keyboard does not close and open again in a flicker.
+
+## Kochbuch, Planen, Utensilien (#1043)
+
+Written 2026-12-23 for the package "Kochbuch, Planen, Utensilien". Only the
+header button of the Kochbuch page stands here; the page "Utensilien" is in
+`lib/features/kitchen_utensils/CRITERIA.md` (U15–U20). Sources:
+
+- **mock 7B** = board 7 "Name und Icon" of the canvas "Kochbuch, Planen und
+  Töpfe", variant B "Überall „Utensilien“".
+- **User 2026-12-23 (7)** = the user's answer "Utensilien" to grilling
+  question 7 of 2026-12-23: the area is called "Utensilien" on the button
+  and on the page.
+- **Issue #1043** points 1 and 2 (the icon looked like a cabinet; button and
+  page did not match).
+
+### B10 – The header button reads "Utensilien" with a pot
+Source: mock 7B; User 2026-12-23 (7); issue #1043 (points 1 and 2: the icon
+looked like a cabinet; button and page did not match).
+Given: the Kochbuch page.
+When: I look at the header.
+Then: a button reads "Utensilien" with a pot icon; no button reads "Töpfe".
+When: I tap it.
+Then: the page "Utensilien" opens (kitchen_utensils U15).
+Phone only: that the icon reads as a pot, not as a cabinet.

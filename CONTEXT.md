@@ -24,3 +24,6 @@ names are in parentheses.
   Rückbuchung.
 - **Rückbuchung** (restore): giving the stock of a deleted or reduced
   stock-taking entry back to the Vorrat.
+- **Utensilien** (kitchen utensils, `KitchenUtensil`): the pots, pans, and
+  dishes a household cooks in, each with its empty weight. The area is always
+  called Utensilien; "Topf" names a single one while cooking.
