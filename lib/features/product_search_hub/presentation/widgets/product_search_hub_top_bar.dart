@@ -104,7 +104,6 @@ class ProductSearchHubTopBar extends StatelessWidget {
                       useBareSurface: true,
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.tight),
                 ],
               ),
             ),

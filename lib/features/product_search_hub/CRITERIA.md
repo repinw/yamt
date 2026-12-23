@@ -2469,8 +2469,29 @@ schreiben und noch linksbündig?"); at least 8 dp: coordinator 2026-12-23,
 where it fits beside "3 Stück da"; proposal, user may object.
 At text size 1.0 on a phone 384 dp wide, at least 8 dp stand between F, KH
 and E, also behind the widest values, and the three still stand on one line
-beside "3 Stück da".
-| Row                            | Values                  | Then                                         |
-| ------------------------------ | ----------------------- | -------------------------------------------- |
-| own pack "Apfel", "3 Stück da" | F 88,8  KH 88,8  E 88,8 | 8 dp between the columns, all on one line    |
+beside "3 Stück da" and "12 Stück da" (coordinator 2026-12-23: the gap before
+the stock text is 4 dp; proposal, user may object).
+| Row                             | Values                  | Then                                      |
+| ------------------------------- | ----------------------- | ----------------------------------------- |
+| own pack "Apfel", "3 Stück da"  | F 88,8  KH 88,8  E 88,8 | 8 dp between the columns, all on one line |
+| own pack "Apfel", "12 Stück da" | F 88,8  KH 88,8  E 88,8 | the same                                  |
 Phone only: whether the columns read well.
+
+### K64 (Look) – In the list of the collected foods F, KH and E line up also with large totals
+Source: K57 ("in every row F stands under F, KH under KH and E under E");
+coordinator 2026-12-23; proposal, user may object.
+The values in the list are those of the whole amount, so they can be wider
+than "88,8". There each column is as wide as its widest value in the list, and
+never narrower than "88,8", so F, KH and E stand under each other in all rows.
+Values too wide for one line wrap, as at large text (K38).
+| Rows                                     | Then                                              |
+| ---------------------------------------- | ------------------------------------------------- |
+| "Apfel" 90 g and "Haferflocken" 200 g (KH 117,4) | KH and E start at the same place in both rows |
+| a total such as "KH 1234,5"              | all three values show, nothing cut                |
+Phone only: no.
+
+### K65 (Look) – The microphone in the search field takes a tap in 48 by 48
+Source: K49 ("the tap targets of 48 by 48 ... stay"); coordinator 2026-12-23.
+A tap anywhere in a square of 48 by 48 around the microphone starts the voice
+search. The hint of the empty field starts where it started.
+Phone only: no.

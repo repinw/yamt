@@ -24,6 +24,7 @@ class ProductSearchCollectionRow extends StatelessWidget {
     required this.isDiary,
     required this.onAmountPressed,
     required this.onRemove,
+    this.listed = const [],
   }) : super(key: ValueKey<String>('collected_row_${food.key}'));
 
   /// Key of the amount button of the row of the food [foodKey].
@@ -41,6 +42,9 @@ class ProductSearchCollectionRow extends StatelessWidget {
   /// Takes the food out.
   final VoidCallback onRemove;
 
+  /// The values of all foods of the list, whose columns line up (K64).
+  final List<ProductSearchMacroGrams> listed;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -53,7 +57,7 @@ class ProductSearchCollectionRow extends StatelessWidget {
         CollectedStockFood(:final packs) => packs.first,
       },
     );
-    final names = _Names(food: food, isDiary: isDiary);
+    final names = _Names(food: food, isDiary: isDiary, listed: listed);
     final amount = _Amount(
       food: food,
       isDiary: isDiary,
@@ -97,10 +101,11 @@ class ProductSearchCollectionRow extends StatelessWidget {
 }
 
 class _Names extends StatelessWidget {
-  const new({required this.food, required this.isDiary});
+  const new({required this.food, required this.isDiary, required this.listed});
 
   final CollectedFood food;
   final bool isDiary;
+  final List<ProductSearchMacroGrams> listed;
 
   @override
   Widget build(BuildContext context) {
@@ -126,6 +131,7 @@ class _Names extends StatelessWidget {
             fat: food.fat,
             carbs: food.carbs,
             protein: food.protein,
+            listed: listed,
           ),
       ],
     );
