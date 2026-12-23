@@ -104,10 +104,11 @@ ItemIcon? productSearchPlainIcon(List<GenericFood> foods, String name) {
 
 /// The rows of the brand hits for [query], in the order of the search. Hits
 /// that would read alike show once (K17); in the diary ([isDiary]) no size
-/// shows, so it tells none apart. Elsewhere a hit that only its size tells
-/// from an earlier one of the same name and brand is a product of its own, or
-/// one tick would take the other out. A hit may take the icon of the plain
-/// food of [genericFoods] with its name.
+/// shows, so it tells none apart. A hit that stands beside an earlier one of
+/// the same name and brand has a key of its own, or one tick would take the
+/// other out; under a searched code [productSearchWithoutOwnPacks] tells their
+/// values apart. A hit may take the icon of the plain food of [genericFoods]
+/// with its name.
 List<ProductSearchRow> productSearchBrandRows(
   List<OffProductSearchResult> hits, {
   required String query,
@@ -119,6 +120,8 @@ List<ProductSearchRow> productSearchBrandRows(
   final shown = <Object>{};
   // The food key and values of the rows: what only a size can still tell apart.
   final alike = <Object>{};
+  // The values of the first row under each food key.
+  final keyValues = <String, Object>{};
   final codes = <String, int>{};
   final rows = <ProductSearchRow>[];
   for (final hit in hits) {
@@ -151,7 +154,10 @@ List<ProductSearchRow> productSearchBrandRows(
       size: size,
       per100Ml: productSearchHitPer100Ml(hit, milliliterFoods),
     );
-    rows.add(alike.add((foodKey, values)) ? row : row.asOwnProduct());
+    final isOtherSize = !alike.add((foodKey, values));
+    final isOtherFood =
+        !isBarcode && keyValues.putIfAbsent(foodKey, () => values) != values;
+    rows.add(isOtherSize || isOtherFood ? row.withOwnKey() : row);
   }
   return rows;
 }
