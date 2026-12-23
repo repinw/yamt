@@ -7,9 +7,11 @@ import 'package:yamt/core/widgets/arranged_render_box_mixin.dart';
 import 'package:yamt/core/widgets/measure_only.dart';
 
 /// Lays out the top row of the eat page: the close button at the left, the
-/// day and meal control at the right, and the plan button.
+/// day and meal control, and the plan button at the right. The control stands
+/// right before the plan button, or with `whenAtStart` beside the close
+/// button.
 ///
-/// The plan button sits right of the control when both fit, else
+/// The plan button sits in the row of the control when both fit, else
 /// right-aligned under it. The close button is centered on the first row, so
 /// it stays level with the control when that wraps to several lines. With
 /// `planHidden` the plan button keeps its place but is neither shown nor
@@ -24,6 +26,7 @@ class EatTopRowLayout extends MultiChildRenderObjectWidget {
     required Widget when,
     Widget? plan,
     bool planHidden = false,
+    this.whenAtStart = false,
     super.key,
   }) : super(
          children: [
@@ -34,8 +37,18 @@ class EatTopRowLayout extends MultiChildRenderObjectWidget {
          ],
        );
 
+  /// Whether the day and meal control stands beside the close button, not at
+  /// the right.
+  final bool whenAtStart;
+
   @override
-  RenderBox createRenderObject(BuildContext context) => _RenderEatTopRow();
+  RenderBox createRenderObject(BuildContext context) =>
+      _RenderEatTopRow(whenAtStart);
+
+  @override
+  void updateRenderObject(BuildContext context, RenderObject renderObject) {
+    (renderObject as _RenderEatTopRow).whenAtStart = whenAtStart;
+  }
 }
 
 class _Arrangement {
@@ -63,6 +76,18 @@ class _RenderEatTopRow extends RenderBox
           ContainerBoxParentData<RenderBox>
         >,
         ArrangedRenderBoxMixin {
+  new(this._whenAtStart);
+
+  bool _whenAtStart;
+
+  bool get whenAtStart => _whenAtStart;
+
+  set whenAtStart(bool value) {
+    if (value == _whenAtStart) return;
+    _whenAtStart = value;
+    markNeedsLayout();
+  }
+
   RenderBox get _close => firstChild!;
   RenderBox get _when => childAfter(_close)!;
   RenderBox? get _plan => childAfter(_when);
@@ -106,7 +131,11 @@ class _RenderEatTopRow extends RenderBox
       size: constraints.constrain(Size(width, height)),
       close: Offset(0, (firstRow - close.height) / 2),
       when: Offset(
-        sideBySide ? planLeft - gap - when.width : width - when.width,
+        whenAtStart
+            ? close.width
+            : sideBySide
+            ? planLeft - gap - when.width
+            : width - when.width,
         (firstRow - when.height) / 2,
       ),
       plan: Offset(

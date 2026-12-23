@@ -13,6 +13,7 @@ class ProductSearchCollectionFooter extends StatelessWidget {
     required this.foods,
     required this.isDiary,
     required this.onSave,
+    this.plans = false,
     super.key,
   });
 
@@ -28,12 +29,17 @@ class ProductSearchCollectionFooter extends StatelessWidget {
   /// Saves everything; null while it cannot be saved.
   final VoidCallback? onSave;
 
+  /// Whether saving plans the foods, as for a later day (K53).
+  final bool plans;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final kcal = collectedSum(foods, (food) => food.kcal)?.round();
     final label = !isDiary
         ? l10n.productSearchSaveStock
+        : plans
+        ? l10n.eatPagePlanAction
         : kcal == null
         ? l10n.productSearchSaveDiary
         : l10n.productSearchListSaveDiaryKcal('$kcal');

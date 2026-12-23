@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_product_search_constants.dart';
 import 'package:yamt/core/device/voice_search_service.dart';
+import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/core/widgets/text_voice_search_bar/text_voice_search_bar.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/product_search_hub/application/'
@@ -17,6 +18,8 @@ import 'package:yamt/features/product_search_hub/presentation/controllers/'
     'product_search_hub_rows.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
+import 'package:yamt/features/product_search_hub/presentation/'
+    'product_search_hub_collection_save_flow.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
     'product_search_hub_search_coordinator.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
@@ -146,6 +149,13 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
     );
     // The scaffold takes the keyboard's inset away from its body.
     final isKeyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+    // For a later day the bar plans instead (K53).
+    final plans = productSearchCollectionPlans(
+      collection,
+      args,
+      ref.watch(clockProvider)(),
+    );
+    final canSave = plans ? collection.canPlan : collection.canSave;
     final cardRows = search.cardRows;
     final brandRows = search.shownBrandRows;
     final actions = Padding(
@@ -172,6 +182,7 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
         MediaQuery.textScalerOf(context).scale(1) >
             AppProductSearch.largeTextScale;
     final listEnd = isCramped && !showsNothingFound ? actions : null;
+    final actionsAboveBar = !isCramped && !showsNothingFound;
 
     return Scaffold(
       body: SafeArea(
@@ -231,7 +242,7 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
                         ),
                 ),
                 controls: [
-                  if (!isCramped && !showsNothingFound)
+                  if (actionsAboveBar)
                     Padding(
                       padding: const EdgeInsets.symmetric(
                         horizontal: AppSpacing.xl,
@@ -239,18 +250,22 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
                       child: actions,
                     ),
                   if (!collection.isEmpty)
+                    // 8 pixels between the buttons and the bar (K58).
                     Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.xl,
-                        vertical: AppSpacing.xs,
+                      padding: EdgeInsets.fromLTRB(
+                        AppSpacing.xl,
+                        actionsAboveBar ? 0 : AppSpacing.xs,
+                        AppSpacing.xl,
+                        AppSpacing.xs,
                       ),
                       child: ProductSearchCollectionBar(
                         foods: collection.foods,
                         latest: collection.latest!,
                         isDiary: args.isDiary,
                         isCompact: isCramped,
+                        plans: plans,
                         onOpenList: onOpenList,
-                        onSave: collection.canSave ? onSaveCollection : null,
+                        onSave: canSave ? onSaveCollection : null,
                       ),
                     ),
                 ],

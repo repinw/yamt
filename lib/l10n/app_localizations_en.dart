@@ -366,14 +366,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get productSearchPer100gMl => 'per 100 g/ml';
 
   @override
-  String productSearchSizePer100ml(String size) {
-    return '$size · per 100 ml';
-  }
-
-  @override
-  String get productSearchPartsSeparator => '·';
-
-  @override
   String get productSearchBrandHeading => 'Specific brand';
 
   @override
@@ -396,9 +388,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get productSearchNoValue => '–';
-
-  @override
-  String get productSearchKcalMissing => '– kcal';
 
   @override
   String productSearchKcal(String kcal) {
@@ -496,9 +485,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get productSearchAddAction => 'Add';
-
-  @override
   String get productSearchCollectAddAction => 'Add';
 
   @override
@@ -509,12 +495,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get productSearchUnitGrams => 'Grams';
-
-  @override
-  String get productSearchUnitKilogram => 'kg';
-
-  @override
-  String get productSearchUnitLiter => 'l';
 
   @override
   String productSearchSheetTotal(String amount) {
@@ -580,6 +560,15 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return 'Plan · $_temp0';
   }
+
+  @override
+  String productSearchPlanDaysTitleFood(String food) {
+    return 'Plan · $food';
+  }
+
+  @override
+  String get productSearchPlanFailed =>
+      'We could not plan the foods. What is still missing stays collected.';
 
   @override
   String productSearchPlanDaySaved(int count, String day) {

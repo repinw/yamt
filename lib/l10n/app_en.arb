@@ -217,19 +217,6 @@
   "@productSearchPer100gMl": {
     "description": "Heading above the recent foods and the brand foods in the search; the basis of the values per row."
   },
-  "productSearchSizePer100ml": "{size} · per 100 ml",
-  "@productSearchSizePer100ml": {
-    "description": "Second line of a brand hit row for a drink: package size, then the basis per 100 ml; {size} is e.g. 0,2 l.",
-    "placeholders": {
-      "size": {
-        "type": "String"
-      }
-    }
-  },
-  "productSearchPartsSeparator": "·",
-  "@productSearchPartsSeparator": {
-    "description": "Dot between the stock or package size of a drink and its basis per 100 ml on a food row."
-  },
   "productSearchBrandHeading": "Specific brand",
   "@productSearchBrandHeading": {
     "description": "Heading above the brand hits of a typed product search, shown only when a brand hit stands below it."
@@ -268,10 +255,6 @@
   "productSearchNoValue": "–",
   "@productSearchNoValue": {
     "description": "Shown in place of a value the food does not have (never 0), e.g. a missing fat value."
-  },
-  "productSearchKcalMissing": "– kcal",
-  "@productSearchKcalMissing": {
-    "description": "Shown in place of the kcal of a food that has no kcal value."
   },
   "productSearchKcal": "{kcal} kcal",
   "@productSearchKcal": {
@@ -418,10 +401,6 @@
       }
     }
   },
-  "productSearchAddAction": "Add",
-  "@productSearchAddAction": {
-    "description": "Main button of the sheet that asks the amount; adds the food to the collection."
-  },
   "productSearchCollectAddAction": "Add",
   "@productSearchCollectAddAction": {
     "description": "Main button of a food's page while foods are collected, and of the amount sheet; puts the food on the collection list."
@@ -437,14 +416,6 @@
   "productSearchUnitGrams": "Grams",
   "@productSearchUnitGrams": {
     "description": "Segment of the unit switch in the amount sheet of a food for the Vorrat: counts in grams."
-  },
-  "productSearchUnitKilogram": "kg",
-  "@productSearchUnitKilogram": {
-    "description": "Choice button in the amount sheet of a food for the Vorrat: one kilogram, shown as 1 kg. Food weight, not body weight."
-  },
-  "productSearchUnitLiter": "l",
-  "@productSearchUnitLiter": {
-    "description": "Choice button in the amount sheet of a food for the Vorrat: one liter, shown as 1 l. Food volume."
   },
   "productSearchSheetTotal": "total {amount}",
   "@productSearchSheetTotal": {
@@ -521,6 +492,20 @@
         "example": "3"
       }
     }
+  },
+  "productSearchPlanDaysTitleFood": "Plan · {food}",
+  "@productSearchPlanDaysTitleFood": {
+    "description": "Title of the sheet that picks the days for planning one collected food; {food} is the food's name.",
+    "placeholders": {
+      "food": {
+        "type": "String",
+        "example": "Oatmeal"
+      }
+    }
+  },
+  "productSearchPlanFailed": "We could not plan the foods. What is still missing stays collected.",
+  "@productSearchPlanFailed": {
+    "description": "Message shown when planning the collected foods fails; the foods not planned stay collected."
   },
   "productSearchPlanDaySaved": "{count, plural, =1{1 food planned for {day}} other{{count} foods planned for {day}}}",
   "@productSearchPlanDaySaved": {

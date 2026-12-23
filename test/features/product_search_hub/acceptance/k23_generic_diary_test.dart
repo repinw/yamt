@@ -2,8 +2,10 @@
 // plus takes, how the bar and the list name the food, and what "Ins
 // Tagebuch" writes.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yamt/core/theme/app_theme.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 
+import '../../../helpers/app_font_test_utils.dart';
 import 'collect_scenario.dart';
 import 'generic_scenario.dart';
 import 'search_hub_scenario.dart';
@@ -18,6 +20,7 @@ Future<CollectApp> openEssen(WidgetTester tester) async {
   return await openCollecting(
     tester,
     essen,
+    theme: AppTheme.light(),
     off: await serverWith(
       eaten: [
         serverApfel,
@@ -34,6 +37,8 @@ Future<CollectApp> openEssen(WidgetTester tester) async {
 }
 
 void main() {
+  setUpAll(loadAppFonts);
+
   group('K23 what the plus takes in the diary', () {
     for (final (word, row, line1, kcal) in [
       ('Apfel', 'Apfel', 'Apfel, 90 g', '52 kcal'),

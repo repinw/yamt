@@ -1,6 +1,7 @@
 // K53 (S80, round 3 of #940): several days through the arrow, the message
 // with one undo, and a failure, a retry and no network.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/widgets/app_snack_bar_view.dart';
 import 'package:yamt/features/inventory/data/off_product_search_repository.dart';
@@ -41,6 +42,13 @@ List<int> _daysOf(Round3App app, String name) => [
   for (final plan in app.planned.plans)
     if (plan.name == name) plan.loggedAt.day,
 ]..sort();
+
+/// Lets the message at the top go first, as a cook waits for it to leave.
+Future<void> _letMessageGo(WidgetTester tester) async {
+  await tester.pump(const Duration(seconds: 15));
+  await tester.pump(const Duration(seconds: 1));
+  expect(find.byType(AppSnackBarView), findsNothing, reason: 'message gone');
+}
 
 void main() {
   searchTest('K53: three days through the arrow: Apfel and Skyr get one plan '
@@ -170,6 +178,7 @@ void main() {
       );
     }
 
+    await _letMessageGo(tester);
     await tapPlanen(tester);
 
     expect(app.planned.plans.map((p) => p.name).toList()..sort(), [
@@ -200,6 +209,7 @@ void main() {
       );
     }
 
+    await _letMessageGo(tester);
     await openDaysSheet(tester);
     await pickDaysAndConfirm(tester, [24, 26, 28]);
 
@@ -222,7 +232,11 @@ void main() {
       'Reis',
     ]);
     expect(find.byKey(openPageButtonKey), findsOneWidget, reason: 'closed');
-    expect(find.byType(AppSnackBarView), findsNothing, reason: 'no failure');
+    expect(
+      find.byIcon(Icons.error_outline_rounded),
+      findsNothing,
+      reason: 'no error message',
+    );
   });
 
   searchTest('K31/K53: while "Planen" plans, back does nothing and asks '

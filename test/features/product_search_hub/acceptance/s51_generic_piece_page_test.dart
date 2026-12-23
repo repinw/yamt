@@ -82,7 +82,7 @@ void main() {
     await _tapApfel(tester);
     await _plus(tester);
     await _plus(tester);
-    await tester.tap(find.text('In Vorrat (3 Stück)'));
+    await tester.tap(find.text('Hinzufügen'));
     await settle(tester);
 
     await openList(tester, 2);

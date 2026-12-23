@@ -94,7 +94,7 @@ void main() {
       final app = await openCollecting(tester, laterDay, hits: appleAndRice());
       await typeSearch(tester, 'Apfel');
       await collect(tester, 'Vergro');
-      await tester.tap(find.text('Ins Tagebuch'));
+      await tester.tap(find.text('Einplanen'));
       await settle(tester);
 
       expect(app.diary.entries, isEmpty);
@@ -116,7 +116,7 @@ void main() {
       );
       await typeSearch(tester, 'Skyr');
       await collect(tester, 'Skyr');
-      await tester.tap(find.text('Ins Tagebuch'));
+      await tester.tap(find.text('Einplanen'));
       await settle(tester);
 
       expect(app.diary.entries, isEmpty);

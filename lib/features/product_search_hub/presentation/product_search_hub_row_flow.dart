@@ -16,6 +16,24 @@ import 'package:yamt/features/product_search_hub/presentation/'
     'product_search_hub_generic_flow.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
     'product_search_hub_result_flow.dart';
+import 'package:yamt/l10n/app_localizations.dart';
+
+/// Runs [take], which may collect the food of [row], and then names that food
+/// as the row did, for the bar (S89).
+Future<void> takeProductSearchRow({
+  required BuildContext context,
+  required ProductSearchRow row,
+  required Future<void> Function() take,
+}) async {
+  final container = ProviderScope.containerOf(context, listen: false);
+  final name = row.name ?? AppLocalizations.of(context)!.productSearchNoBrand;
+  final collection = productSearchCollectionControllerProvider;
+  final additions = container.read(collection).additions;
+  await take();
+  if (container.read(collection).additions > additions) {
+    container.read(collection.notifier).nameLatest(name);
+  }
+}
 
 /// Opens the page for the one food of [row] (K29). A food with a pack in the
 /// Vorrat is eaten from there in the diary (S55); elsewhere it starts from

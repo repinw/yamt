@@ -15,6 +15,7 @@ import 'package:yamt/features/product_search_hub/domain/product_photo.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'manual_product_search_form/manual_product_photo_section.dart';
 
+import '../../../helpers/rueckfrage_confirm_dialog_utils.dart';
 import '../support/fake_search_vorrat.dart';
 import 'acceptance_harness.dart';
 import 'collect_scenario.dart';
@@ -61,6 +62,22 @@ String _text(WidgetTester tester, String key) => tester
 Future<void> _fill(WidgetTester tester, String key, String text) async {
   await tester.enterText(find.byKey(Key(key)), text);
   await tester.pump(const Duration(milliseconds: 200));
+}
+
+/// Closes the reopened form: it asks "Produkt verwerfen?" every time (K55,
+/// K7), and "Verwerfen" brings the search back.
+Future<void> _closeAndDiscard(WidgetTester tester) async {
+  await tester.tap(find.byKey(_closeKey));
+  await settle(tester);
+  expectQuestion(
+    tester,
+    title: 'Produkt verwerfen?',
+    deed: 'Verwerfen',
+    sentence: 'Wir speichern das Produkt nicht.',
+    safe: safeContinue,
+  );
+  await tester.tap(find.text('Verwerfen'));
+  await settle(tester);
 }
 
 bool _fieldFocused(WidgetTester tester) {
@@ -162,6 +179,8 @@ void main() {
 
       _expectFormWithValues(tester);
       expect(_frontImage(), findsWidgets, reason: 'the front photo is back');
+      // The image cache of the photo ends a timer of its own.
+      await tester.pump(const Duration(seconds: 11));
     });
   }
 
@@ -178,8 +197,7 @@ void main() {
       await phoneBack(tester);
 
       _expectFormWithValues(tester);
-      await tester.tap(find.byKey(_closeKey));
-      await settle(tester);
+      await _closeAndDiscard(tester);
       if (collected) expect(barOf(1), findsWidgets, reason: 'Apfel stays');
     });
   }
@@ -220,8 +238,7 @@ void main() {
       await enterOwnFood(tester, 'Hafergrütze');
       await phoneBack(tester);
       expect(find.byKey(_nameKey), findsOneWidget, reason: 'the form is back');
-      await tester.tap(find.byKey(_closeKey));
-      await settle(tester);
+      await _closeAndDiscard(tester);
 
       expect(barOf(1), findsWidgets, reason: 'only Apfel is collected');
       expect(
@@ -229,6 +246,92 @@ void main() {
         open,
         reason: open ? 'the keyboard is open again' : 'it stays closed',
       );
+    });
+  }
+
+  searchTest('K55: Apfel collected, "Energydrink" completed, page closed, '
+      'the form closed: it asks "Produkt verwerfen?"; "Weiter bearbeiten" '
+      'keeps the form with its values', (tester) async {
+    await openCollecting(tester, essen, hits: _hits());
+    await typeSearch(tester, 'Apfel');
+    await collect(tester, 'Vergro');
+    await _completeTheHit(tester);
+    await phoneBack(tester);
+    await tester.tap(find.byKey(_closeKey));
+    await settle(tester);
+
+    expectQuestion(
+      tester,
+      title: 'Produkt verwerfen?',
+      deed: 'Verwerfen',
+      sentence: 'Wir speichern das Produkt nicht.',
+      safe: safeContinue,
+    );
+    await tester.tap(find.text(safeContinue));
+    await settle(tester);
+    _expectFormWithValues(tester);
+  });
+
+  searchTest('K55 (K7): Apfel collected, "Selbst eintragen" saved, page '
+      'closed, the form closed: it asks "Produkt verwerfen?"', (tester) async {
+    await openCollecting(tester, essen, hits: _hits());
+    await typeSearch(tester, 'Apfel');
+    await collect(tester, 'Vergro');
+    await enterOwnFood(tester, 'Hafergrütze');
+    await phoneBack(tester);
+    expect(find.byKey(_nameKey), findsOneWidget, reason: 'the form is back');
+    await tester.tap(find.byKey(_closeKey));
+    await settle(tester);
+
+    expectQuestion(
+      tester,
+      title: 'Produkt verwerfen?',
+      deed: 'Verwerfen',
+      sentence: 'Wir speichern das Produkt nicht.',
+      safe: safeContinue,
+    );
+  });
+
+  for (final photo in [false, true]) {
+    searchTest('K13 (S86): keyboard open, completed hit '
+        '${photo ? 'with a photo ' : ''}opened by a row tap, page closed, '
+        'form closed with "Verwerfen": the search field has the focus', (
+      tester,
+    ) async {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(
+            const MethodChannel('plugins.flutter.io/path_provider'),
+            (_) async => Directory.systemTemp.path,
+          );
+      addTearDown(
+        () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(
+              const MethodChannel('plugins.flutter.io/path_provider'),
+              null,
+            ),
+      );
+      await openCollecting(
+        tester,
+        essen,
+        hits: _hits(),
+        moreOverrides: [
+          productPhotoRepositoryProvider.overrideWithValue(_QuickPhotos()),
+        ],
+      );
+      await typeSearch(tester, 'Apfel');
+      await collect(tester, 'Vergro');
+      await tester.showKeyboard(find.byKey(searchFieldKey));
+      await tester.pump();
+      expect(_fieldFocused(tester), isTrue, reason: 'before the row tap');
+
+      await _completeTheHit(tester, photo: photo);
+      await phoneBack(tester);
+      _expectFormWithValues(tester);
+      await _closeAndDiscard(tester);
+
+      expect(barOf(1), findsWidgets, reason: 'only Apfel is collected');
+      expect(_fieldFocused(tester), isTrue, reason: 'the keyboard is back');
+      if (photo) await tester.pump(const Duration(seconds: 11));
     });
   }
 

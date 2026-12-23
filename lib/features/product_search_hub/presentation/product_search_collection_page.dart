@@ -1,185 +1,146 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
-import 'package:yamt/core/theme/food_label_colors.dart';
-import 'package:yamt/core/utils/date_utils.dart';
-import 'package:yamt/features/inventory/domain/eat_meal_nutrition.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_meal_table.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_when_menu.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_plan_days_sheet.dart';
 import 'package:yamt/features/product_search_hub/domain/collected_food.dart';
 import 'package:yamt/features/product_search_hub/presentation/controllers/'
     'product_search_collection_controller.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
-    'product_search_hub_collect_page_flow.dart';
+    'product_search_hub_collection_save_flow.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'product_search_amount_sheet.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
-    'product_search_collection_footer.dart';
-import 'package:yamt/features/product_search_hub/presentation/widgets/'
-    'product_search_collection_row.dart';
+    'product_search_collection_view.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// The list of everything collected (K26, K34), over the search. It closes
-/// with true when the cook saves there, and by itself when nothing is left.
-class ProductSearchCollectionPage extends ConsumerWidget {
-  /// Creates the list of the search [args].
-  const new({required this.args, super.key});
+/// Told that the list on the route [list] saved all of [foods].
+typedef ProductSearchCollectionSaved = void Function(
+  Route<Object?> list,
+  List<CollectedFood> foods,
+);
 
-  /// Key of the row that goes back to the search for more.
-  static const moreKey = Key('product_search_collection_more');
+/// The list of everything collected (K26, K34), over the search. It saves and
+/// plans itself and stays in front meanwhile (S83). It closes by itself when
+/// nothing is left.
+class ProductSearchCollectionPage extends ConsumerStatefulWidget {
+  /// Creates the list of the search [args].
+  const new({required this.args, required this.onSaved, super.key});
 
   /// Route args of the search.
   final ProductSearchHubRouteArgs args;
 
-  /// Opens the list; true means that the cook wants to save.
-  static Future<bool> open(
+  /// Closes the list and the search once all is saved.
+  final ProductSearchCollectionSaved onSaved;
+
+  /// Opens the list.
+  static Future<void> open(
     BuildContext context,
     ProductSearchHubRouteArgs args,
-  ) async {
-    final save = await Navigator.of(context).push<bool>(
-      MaterialPageRoute<bool>(
-        builder: (_) => ProductSearchCollectionPage(args: args),
-      ),
-    );
-    return save ?? false;
-  }
+    ProductSearchCollectionSaved onSaved,
+  ) => Navigator.of(context).push<void>(
+    MaterialPageRoute<void>(
+      builder: (_) => ProductSearchCollectionPage(args: args, onSaved: onSaved),
+    ),
+  );
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
-    final colors = FoodLabelColors.of(context);
-    ref.listen(
-      productSearchCollectionControllerProvider.select((c) => c.isEmpty),
-      (_, isEmpty) {
-        if (isEmpty && (ModalRoute.of(context)?.isCurrent ?? false)) {
-          Navigator.of(context).pop(false);
-        }
-      },
-    );
-    final collection = ref.watch(productSearchCollectionControllerProvider);
+  ConsumerState<ProductSearchCollectionPage> createState() =>
+      _ProductSearchCollectionPageState();
+}
 
-    return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.md,
-                vertical: AppSpacing.xs,
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  IconButton(
-                    onPressed: () => Navigator.of(context).pop(false),
-                    color: colors.ink,
-                    icon: Icon(
-                      Icons.arrow_back_rounded,
-                      semanticLabel: l10n.productSearchLabelBackToSearch,
-                    ),
-                  ),
-                  if (args.isDiary) Flexible(child: _When(args: args)),
-                ],
-              ),
-            ),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-                children: [
-                  for (final food in collection.foods) ...[
-                    ProductSearchCollectionRow(
-                      food: food,
-                      isDiary: args.isDiary,
-                      onAmountPressed: () => _changeAmount(context, ref, food),
-                      onRemove: () => ref
-                          .read(
-                            productSearchCollectionControllerProvider.notifier,
-                          )
-                          .remove(food.key),
-                    ),
-                    Divider(height: 1, color: colors.rule),
-                  ],
-                  ListTile(
-                    key: moreKey,
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.add_rounded),
-                    title: Text(l10n.productSearchMoreRow),
-                    onTap: () => Navigator.of(context).pop(false),
-                  ),
-                  if (args.isDiary)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: AppSpacing.md,
-                      ),
-                      child: EatMealTable(
-                        meal: EatMealNutrition.combine([
-                          for (final food in collection.foods) food.mealFood,
-                        ]),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            ProductSearchCollectionFooter(
-              foods: collection.foods,
-              isDiary: args.isDiary,
-              onSave: collection.canSave
-                  ? () => Navigator.of(context).pop(true)
-                  : null,
-            ),
-          ],
-        ),
+class _ProductSearchCollectionPageState
+    extends ConsumerState<ProductSearchCollectionPage> {
+  // The foods as they stood when the save started. The list shows them until
+  // it closes, so nothing in it changes while it saves.
+  List<CollectedFood>? _saving;
+
+  ProductSearchCollectionController get _controller =>
+      ref.read(productSearchCollectionControllerProvider.notifier);
+
+  @override
+  Widget build(BuildContext context) {
+    final collection = ref.watch(productSearchCollectionControllerProvider);
+    final isBusy = _saving != null;
+    final plans = productSearchCollectionPlans(
+      collection,
+      widget.args,
+      ref.watch(clockProvider)(),
+    );
+    final canSave = plans ? collection.canPlan : collection.canSave;
+
+    return PopScope(
+      canPop: !isBusy,
+      child: ProductSearchCollectionView(
+        args: widget.args,
+        foods: _saving ?? collection.foods,
+        isBusy: isBusy,
+        onBack: () => Navigator.of(context).pop(),
+        onAmountPressed: _changeAmount,
+        onRemove: _remove,
+        onSave: canSave ? () => unawaited(_save()) : null,
+        onPlan: () => unawaited(_save(asPlan: true)),
+        onPlanDays: () => unawaited(_planDays()),
       ),
     );
   }
 
-  Future<void> _changeAmount(
-    BuildContext context,
-    WidgetRef ref,
-    CollectedFood food,
-  ) async {
-    final controller = ref.read(
-      productSearchCollectionControllerProvider.notifier,
+  Future<void> _save({
+    bool asPlan = false,
+    List<DateTime> planDays = const [],
+  }) async {
+    if (_saving != null) return;
+    final foods = ref.read(productSearchCollectionControllerProvider).foods;
+    setState(() => _saving = foods);
+    final saved = await saveProductSearchCollection(
+      context: context,
+      args: widget.args,
+      asPlan: asPlan,
+      planDays: planDays,
     );
+    if (!mounted) return;
+    // A saved list stays as it is until the search closes it.
+    if (saved) return widget.onSaved(ModalRoute.of(context)!, foods);
+    setState(() => _saving = null);
+  }
+
+  Future<void> _planDays() async {
+    final l10n = AppLocalizations.of(context)!;
+    final foods = ref.read(productSearchCollectionControllerProvider).foods;
+    final days = await showEatPlanDaysSheet(
+      context,
+      name: foods.length == 1
+          ? l10n.inventoryRowInfo(
+              l10n.eatPagePlanIconTooltip,
+              foods.single.name,
+            )
+          : l10n.productSearchPlanDaysTitle(foods.length),
+      today: ref.read(clockProvider)(),
+    );
+    if (days != null && mounted) {
+      await _save(asPlan: true, planDays: days);
+    }
+  }
+
+  void _remove(CollectedFood food) {
+    _controller.remove(food.key);
+    if (ref.read(productSearchCollectionControllerProvider).isEmpty) {
+      Navigator.of(context).pop();
+    }
+  }
+
+  Future<void> _changeAmount(CollectedFood food) async {
+    final controller = _controller;
     final amount = await showProductSearchAmountSheet(
       context,
       food: food.name,
       amount: food.amount,
       // An amount of the diary may be taken away; saving then waits (K30).
-      allowsEmpty: args.isDiary,
+      allowsEmpty: widget.args.isDiary,
     );
     if (amount != null) controller.changeAmount(food.key, amount);
-  }
-}
-
-/// The day and meal the foods go to, to change them (#523).
-class _When extends ConsumerWidget {
-  const new({required this.args});
-
-  final ProductSearchHubRouteArgs args;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final now = ref.watch(clockProvider)();
-    final when = productSearchCollectionWhen(
-      ref.watch(productSearchCollectionControllerProvider),
-      args,
-      now,
-    );
-    ProductSearchCollectionController controller() =>
-        ref.read(productSearchCollectionControllerProvider.notifier);
-    return EatWhenMenu(
-      loggedAt: when.loggedAt,
-      today: now,
-      mealType: when.mealType,
-      allowsPlanDays: true,
-      onMealTypeChanged: (mealType) =>
-          controller().changeWhen(mealType: mealType),
-      onDayPicked: (day) =>
-          controller().changeWhen(loggedAt: loggedAtOnDay(day, now: now)),
-    );
   }
 }

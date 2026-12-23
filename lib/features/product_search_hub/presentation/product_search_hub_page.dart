@@ -28,8 +28,6 @@ import 'package:yamt/features/product_search_hub/presentation/'
 import 'package:yamt/features/product_search_hub/presentation/'
     'product_search_hub_collect_page_flow.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
-    'product_search_hub_collection_save_flow.dart';
-import 'package:yamt/features/product_search_hub/presentation/'
     'product_search_hub_editor_flow.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
     'product_search_hub_entry_flow.dart';
@@ -45,7 +43,7 @@ import 'package:yamt/features/product_search_hub/presentation/'
 import 'package:yamt/features/product_search_hub/presentation/'
     'product_search_hub_search_lookup.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
-    'product_search_collection_guard.dart';
+    'product_search_collection_host.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'product_search_hub_search_view/product_search_hub_search_view.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -113,36 +111,35 @@ class _ProductSearchHubPageState extends ConsumerState<ProductSearchHubPage> {
         onResult: (result) => _runWhenIdle(() => _completeAiResult(result)),
       );
     }
-    // Only a search with the plus sees the collection, so a search opened
-    // over it never takes its foods.
-    final collection = widget.args.offersPlus
-        ? ref.watch(productSearchCollectionControllerProvider)
-        : const ProductSearchCollection();
-    return ProductSearchCollectionGuard(
-      count: collection.foods.length,
-      isDiary: widget.args.isDiary,
-      isSaving: collection.isSaving,
-      child: ProductSearchHubSearchView(
+    final isSavingCollection =
+        widget.args.offersPlus &&
+        ref.watch(
+          productSearchCollectionControllerProvider.select((c) => c.isSaving),
+        );
+    return ProductSearchCollectionHost(
+      args: widget.args,
+      onSaved: () => _closeHub(true),
+      builder: (onOpenList, onSaveCollection) => ProductSearchHubSearchView(
         args: widget.args,
-        isBusy: _isSaving || collection.isSaving,
+        isBusy: _isSaving || isSavingCollection,
         lookupProducts: widget.lookupProducts,
         scanBarcode: widget.scanBarcode,
         onBackPressed: _leave,
         onProductSelected: _openProduct,
         onRowSelected: _openRow,
         onRowPlus: (row) => _runWhenIdle(
-          () => toggleProductSearchRow(
+          () => takeProductSearchRow(
             context: context,
-            args: widget.args,
             row: row,
+            take: () => toggleProductSearchRow(
+              context: context,
+              args: widget.args,
+              row: row,
+            ),
           ),
         ),
-        onOpenList: () => _closeWhenSaved(
-          openProductSearchCollectionList(context: context, args: widget.args),
-        ),
-        onSaveCollection: () => _closeWhenSaved(
-          saveProductSearchCollection(context: context, args: widget.args),
-        ),
+        onOpenList: onOpenList,
+        onSaveCollection: onSaveCollection,
         onEntryResult: (entry) async {
           if (_isIdle) await _completeCreatedEntry(entry);
         },
@@ -175,22 +172,22 @@ class _ProductSearchHubPageState extends ConsumerState<ProductSearchHubPage> {
     if (_isIdle) unawaited(action());
   }
 
-  void _openRow(ProductSearchRow row) => _runWhenIdle(() async {
-    final saved = await openProductSearchRow(
+  void _openRow(ProductSearchRow row) => _runWhenIdle(
+    () => takeProductSearchRow(
       context: context,
-      args: widget.args,
       row: row,
-      isCollecting: !_collection.isEmpty,
-      isSourceBlocked: _isSourceBlocked,
-      completeResult: _completeEditedResult,
-    );
-    if (saved && mounted) _closeHub(true);
-  });
-
-  void _closeWhenSaved(Future<bool> save) => unawaited(
-    save.then((saved) {
-      if (saved && mounted) _closeHub(true);
-    }),
+      take: () async {
+        final saved = await openProductSearchRow(
+          context: context,
+          args: widget.args,
+          row: row,
+          isCollecting: !_collection.isEmpty,
+          isSourceBlocked: _isSourceBlocked,
+          completeResult: _completeEditedResult,
+        );
+        if (saved && mounted) _closeHub(true);
+      },
+    ),
   );
 
   void _openProduct(OffProductSearchResult product) => _runWhenIdle(

@@ -104,7 +104,22 @@ void main() {
 
   searchTest('K54: Beleg, the receipt line names 190 g: the form shows that '
       'weight, not 100 g', (tester) async {
-    await _openAfterEating(tester, beleg('BIRNE BABYLOVE 190G'));
+    // The picker passes the weight of the line; the app reads none from the
+    // name.
+    await _openAfterEating(
+      tester,
+      ProductSearchHubRouteArgs.selection(
+        item: InventoryItem.create(
+          id: 'line',
+          name: 'BIRNE BABYLOVE 190G',
+          ocrName: 'BIRNE BABYLOVE 190G',
+          weight: '190 g',
+          entryDate: DateTime.utc(2026, 11),
+          storeName: 'Aldi',
+          quantity: 1,
+        ),
+      ),
+    );
     await _tapZuletzt(tester);
     _expectFormWithoutEatenAmount(tester, weight: '190');
   });

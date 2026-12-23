@@ -39,7 +39,7 @@ String consumedUnitSymbol(AppLocalizations l10n, ConsumedUnit unit) {
 }
 
 /// How the snack bars name [day]: "heute", "morgen", or the date.
-String _planDayLabel(
+String planDayLabel(
   AppLocalizations l10n, {
   required DateTime day,
   required DateTime today,
@@ -59,7 +59,7 @@ String planSavedMessage(
   required DateTime day,
   required DateTime today,
 }) {
-  return l10n.diaryPlanSavedFor(_planDayLabel(l10n, day: day, today: today));
+  return l10n.diaryPlanSavedFor(planDayLabel(l10n, day: day, today: today));
 }
 
 /// The snack bar after plans of the food [name] were saved for [days]: the
@@ -73,7 +73,7 @@ String plansSavedMessage(
   return days.length == 1
       ? l10n.eatPlanDaySaved(
           name,
-          _planDayLabel(l10n, day: days.single, today: today),
+          planDayLabel(l10n, day: days.single, today: today),
         )
       : l10n.eatPlanDaysSaved(name, days.length);
 }

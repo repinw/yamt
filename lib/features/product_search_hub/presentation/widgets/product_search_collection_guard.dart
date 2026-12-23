@@ -38,6 +38,7 @@ class ProductSearchCollectionGuard extends StatelessWidget {
         consequence: isDiary
             ? l10n.productSearchDiscardDiary(count)
             : l10n.productSearchDiscardStock(count),
+        keepLabel: l10n.productSearchDiscardKeepAction,
         child: child,
       ),
     );

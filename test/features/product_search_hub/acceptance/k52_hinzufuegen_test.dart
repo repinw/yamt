@@ -3,6 +3,7 @@
 // While nothing is collected the page is as today.
 import 'package:flutter/widgets.dart' show Key;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show PopupMenuButton;
 import 'package:yamt/features/inventory/data/off_product_search_repository.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_when_menu.dart';
@@ -126,6 +127,15 @@ void main() {
     await tester.tap(find.text('OK'));
     await settle(tester);
 
+    expect(
+      tester
+          .widget<PopupMenuButton<Object>>(
+            find.byKey(EatWhenMenu.buttonKey).last,
+          )
+          .tooltip,
+      matches(RegExp(r'25\.\s*Dez')),
+      reason: 'the day really changed to the 25th',
+    );
     expect(find.text('Hinzufügen'), findsOneWidget);
     _expectNoOldButtons();
   });
@@ -135,10 +145,31 @@ void main() {
     await openCollecting(
       tester,
       ways['Vorrat']!,
-      off: await serverWith(raw: [serverReisRoh], hits: _hits(), perWord: true),
+      off: await serverWith(
+        raw: [serverReisRoh],
+        hits: [
+          // A package size, so that the plus joins it without a question
+          // (K33, K36).
+          foodHit(
+            'Apfel',
+            brand: 'Vergro',
+            size: '500 g',
+            serving: 90,
+            nutrition: fullLabel(58),
+          ),
+          ..._hits().skip(1),
+        ],
+        perWord: true,
+      ),
     );
     await typeSearch(tester, 'Apfel');
     await collect(tester, 'Vergro');
+    expect(
+      find.textContaining('Wie viel'),
+      findsNothing,
+      reason: 'no question',
+    );
+    expect(barOf(1), findsWidgets, reason: 'Apfel is collected');
     await typeSearch(tester, 'Reis');
     await _tapRow(tester, 'Uncle');
 

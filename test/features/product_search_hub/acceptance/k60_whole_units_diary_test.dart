@@ -1,12 +1,16 @@
 // K60 (Look, round 3 of #940): in the diary list and in the bar, whole
 // kilograms and litres read "kg" and "l"; everything else stays in g or ml.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yamt/core/theme/app_theme.dart';
 
+import '../../../helpers/app_font_test_utils.dart';
 import 'collect_scenario.dart';
 import 'round3_harness.dart';
 import 'search_hub_scenario.dart';
 
 void main() {
+  setUpAll(loadAppFonts);
+
   // (food word, brand, size, amount typed in the list, how it reads)
   final rows = <(String, String, String?, String, String)>[
     ('Reis', 'Uncle', null, '999', '999 g'),
@@ -23,6 +27,7 @@ void main() {
       await openRound3(
         tester,
         essenSnack,
+        theme: AppTheme.light(),
         hits: [hit(word, brand: brand, size: size, nutrition: fullLabel(100))],
       );
       await typeAndCollect(tester, word, brand);

@@ -82,8 +82,14 @@ class ProductSearchCollection {
       ?.key;
 
   /// Whether the save button can be tapped (K30).
-  bool get canSave =>
-      !isSaving && foods.isNotEmpty && foods.every((food) => food.isReady);
+  bool get canSave => canPlan && foods.every((food) => food.isReady);
+
+  /// Whether everything can be planned (K53): every food has an amount. A
+  /// plan takes no stock, so the Vorrat sets no limit.
+  bool get canPlan =>
+      !isSaving &&
+      foods.isNotEmpty &&
+      foods.every((food) => !food.amount.isEmpty);
 
   /// This collection with the given changes.
   ProductSearchCollection copyWith({
@@ -121,6 +127,15 @@ class ProductSearchCollectionController
           : [...state.foods, food],
       additions: state.additions + 1,
       lastKey: food.key,
+    );
+  }
+
+  /// Names the food collected last as the row that took it (S89).
+  void nameLatest(String rowName) {
+    final food = state.latest;
+    if (food == null) return;
+    state = state.copyWith(
+      foods: _replaced(food.key, (food) => food.named(rowName)),
     );
   }
 
@@ -179,9 +194,14 @@ class ProductSearchCollectionController
   /// collection at once; the first one that fails stops the save, so it and
   /// the rest stay collected (K32).
   ///
+  /// With [asPlan] the foods are planned, which the Vorrat does not limit.
+  ///
   /// Returns whether all were saved, or null when nothing was started.
-  Future<bool?> save(Future<bool> Function(CollectedFood food) saveFood) async {
-    if (!state.canSave) return null;
+  Future<bool?> save(
+    Future<bool> Function(CollectedFood food) saveFood, {
+    bool asPlan = false,
+  }) async {
+    if (!(asPlan ? state.canPlan : state.canSave)) return null;
     // The search may close while a save runs.
     final link = ref.keepAlive();
     try {

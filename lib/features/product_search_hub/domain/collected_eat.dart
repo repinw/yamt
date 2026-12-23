@@ -61,11 +61,18 @@ final class CollectedProductEat extends CollectedEat {
   final InventoryAmountUnit unit;
 }
 
-/// How [food] goes into the diary on the day and meal of [when].
+/// How [food] goes into the diary on the day and meal of [when]. [asPlan]
+/// plans it instead, on [planDays] when the cook picked some, of which
+/// [when] is the first.
 CollectedEat collectedEat(
   CollectedFood food, {
   required ({DateTime loggedAt, MealType mealType}) when,
+  bool asPlan = false,
+  List<DateTime> planDays = const [],
 }) {
+  InventoryItemEatRequest planned(InventoryItemEatRequest request) =>
+      asPlan ? request.copyWith(isPlan: true, planDays: planDays) : request;
+
   final measure = food.amount;
   if (measure is! CollectedMeasure) {
     throw StateError('The diary takes only weighed amounts: ${food.key}.');
@@ -77,23 +84,27 @@ CollectedEat collectedEat(
     case CollectedStockFood(:final packs) when entered != null:
       return CollectedPackEat(
         packs.first,
-        _request(
-          when,
-          entered.inventoryAmount,
-          entered: entered,
-          calorieAmount: entered.calorieAmount,
-          calorieUnit: entered.calorieUnit,
+        planned(
+          _request(
+            when,
+            entered.inventoryAmount,
+            entered: entered,
+            calorieAmount: entered.calorieAmount,
+            calorieUnit: entered.calorieUnit,
+          ),
         ),
       );
     case CollectedStockFood(:final packs):
       final pack = collectedStockPack(packs, value);
       return CollectedPackEat(
         pack,
-        collectedStockRequest(
-          pack,
-          value,
-          base: _request(when, 1, chosen: food.request),
-          packAmount: food.request?.inventoryAmount ?? 1,
+        planned(
+          collectedStockRequest(
+            pack,
+            value,
+            base: _request(when, 1, chosen: food.request),
+            packAmount: food.request?.inventoryAmount ?? 1,
+          ),
         ),
       );
     case CollectedNewFood(:final result):
@@ -102,13 +113,15 @@ CollectedEat collectedEat(
       final isExact = value != amount;
       return CollectedProductEat(
         collectedResultToSave(result, measure),
-        _request(
-          when,
-          amount,
-          chosen: food.request,
-          entered: entered,
-          calorieAmount: isExact ? value : null,
-          calorieUnit: isExact ? collectedConsumedUnit(measure.unit) : null,
+        planned(
+          _request(
+            when,
+            amount,
+            chosen: food.request,
+            entered: entered,
+            calorieAmount: isExact ? value : null,
+            calorieUnit: isExact ? collectedConsumedUnit(measure.unit) : null,
+          ),
         ),
         measure.unit,
       );

@@ -265,7 +265,8 @@ void main() {
 
       expect(find.text('Dole'), findsOneWidget);
       expect(iconOnScreen('birne'), findsNothing);
-      expect(find.text('D'), findsOneWidget);
+      expect(find.text('B'), findsOneWidget);
+      expect(find.text('D'), findsNothing);
     });
   });
 }

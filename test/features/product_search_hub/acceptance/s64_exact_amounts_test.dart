@@ -191,7 +191,8 @@ void main() {
     await typeInSheet(tester, '12,5');
     await tester.tap(find.text('Übernehmen'));
     await settle(tester);
-    await _save(tester);
+    await tester.tap(find.textContaining('Einplanen').first);
+    await settle(tester);
 
     expect(app.diary.entries, isEmpty, reason: 'planned, not eaten');
     final plan = app.planned.plans.single;

@@ -50,6 +50,7 @@ class CollectedFood {
     this.nutrition,
     this.request,
     this.isAmountChanged = false,
+    this.rowName,
   });
 
   /// The food; the collection holds each key once.
@@ -60,6 +61,13 @@ class CollectedFood {
 
   /// The brand, if the food has one.
   final String? brand;
+
+  /// The name of the search row that took the food; null without a row, as
+  /// for an AI estimate.
+  final String? rowName;
+
+  /// The name the bar of the diary says (S89).
+  String get barName => rowName ?? name;
 
   /// The product picture.
   final String? imageUrl;
@@ -91,6 +99,21 @@ class CollectedFood {
     source: source,
     request: request,
     isAmountChanged: true,
+    rowName: rowName,
+  );
+
+  /// The same food, taken by the row named [next].
+  CollectedFood named(String next) => CollectedFood(
+    key: key,
+    name: name,
+    brand: brand,
+    imageUrl: imageUrl,
+    nutrition: nutrition,
+    amount: amount,
+    source: source,
+    request: request,
+    isAmountChanged: isAmountChanged,
+    rowName: next,
   );
 
   /// The g or ml this food adds to the diary; null for packs and pieces.

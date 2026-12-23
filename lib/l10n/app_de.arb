@@ -109,15 +109,12 @@
   "@productSearchPer100gMl": {
     "description": "Überschrift über den zuletzt gewählten und den Marken-Lebensmitteln in der Suche; die Grundlage der Werte je Zeile."
   },
-  "productSearchSizePer100ml": "{size} · je 100 ml",
-  "productSearchPartsSeparator": "·",
   "productSearchBrandHeading": "Bestimmte Marke",
   "productSearchNoBrand": "Ohne Marke",
   "productSearchMacroFat": "F {value}",
   "productSearchMacroCarbs": "KH {value}",
   "productSearchMacroProtein": "E {value}",
   "productSearchNoValue": "–",
-  "productSearchKcalMissing": "– kcal",
   "productSearchKcal": "{kcal} kcal",
   "productSearchStock": "{amount} da",
   "productSearchStockLoadFailed": "Den Vorrat konnten wir nicht laden.",
@@ -135,7 +132,6 @@
   "productSearchListPieces": "{count} Stück",
   "productSearchOnlyLeft": "Nur noch {amount} da",
   "productSearchAmountTitle": "Wie viel {food}?",
-  "productSearchAddAction": "Dazunehmen",
   "productSearchCollectAddAction": "Hinzufügen",
   "@productSearchCollectAddAction": {
     "description": "Hauptknopf auf der Seite eines Lebensmittels, während Lebensmittel gesammelt werden, und im Mengenblatt; legt das Lebensmittel auf die Sammelliste."
@@ -143,8 +139,6 @@
   "productSearchApplyAction": "Übernehmen",
   "productSearchUnitPieces": "Stück",
   "productSearchUnitGrams": "Gramm",
-  "productSearchUnitKilogram": "kg",
-  "productSearchUnitLiter": "l",
   "productSearchSheetTotal": "zusammen {amount}",
   "productSearchSheetApprox": "etwa {count} Stück",
   "productSearchDiscardTitle": "Gesammeltes verwerfen?",
@@ -179,6 +173,20 @@
         "example": "3"
       }
     }
+  },
+  "productSearchPlanDaysTitleFood": "Planen · {food}",
+  "@productSearchPlanDaysTitleFood": {
+    "description": "Titel des Blatts, das die Tage zum Planen eines gesammelten Lebensmittels wählt; {food} ist der Name des Lebensmittels.",
+    "placeholders": {
+      "food": {
+        "type": "String",
+        "example": "Haferflocken"
+      }
+    }
+  },
+  "productSearchPlanFailed": "Wir konnten die Lebensmittel nicht einplanen. Was noch fehlt, bleibt gesammelt.",
+  "@productSearchPlanFailed": {
+    "description": "Meldung, wenn das Einplanen der gesammelten Lebensmittel fehlschlägt; die nicht eingeplanten bleiben gesammelt."
   },
   "productSearchPlanDaySaved": "{count, plural, =1{1 Lebensmittel für {day} geplant} other{{count} Lebensmittel für {day} geplant}}",
   "@productSearchPlanDaySaved": {
