@@ -97,7 +97,7 @@ void main() {
     final before = textsInSheet(tester);
 
     world.firestore.offline = true;
-    await tester.tap(find.text('Fertig'));
+    await tester.tap(iconSheetDone);
     await settle(tester);
 
     expect(iconSheet, findsOneWidget, reason: 'The sheet stays open.');

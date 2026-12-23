@@ -17,7 +17,8 @@ void main() {
     final repository = FakeShoppingListRepository(
       initialItems: [
         for (var i = 1; i <= 6; i++) entry('Offen $i'),
-        entry('Im Wagen', isDone: true),
+        // Ticked entries stand under "Zuletzt verwendet" and do not count.
+        for (var i = 1; i <= 3; i++) entry('Zuletzt $i', isDone: true),
       ],
     );
     addTearDown(repository.dispose);

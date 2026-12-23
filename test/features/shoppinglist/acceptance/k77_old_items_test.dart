@@ -1,12 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
-import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_page_keys.dart';
 
 import '../../../helpers/direct_diary_eat_harness.dart';
 import 'acceptance_harness.dart';
+import 'tray_harness.dart';
 
-// Source: K77 in lib/features/shoppinglist/CRITERIA.md, part "What I ate
-// before this change is treated the same" (table of old Vorrat items).
+// Source: K77 in the criteria of the shopping list (changed 2026-12-22), part
+// "What I ate before this change is treated the same" (table of old Vorrat
+// items).
 //
 // The items are stored the way the app stored them before the change: no
 // mark of any kind. The app starts with them in the Vorrat and a known
@@ -25,7 +26,7 @@ void main() {
     lastConsumedAt: lastUse,
   );
 
-  final notSuggested = <(String, InventoryItem)>[
+  final notOffered = <(String, InventoryItem)>[
     ('used up at the moment it was added', byHand(lastUse: added)),
     (
       'last use 30 seconds after adding',
@@ -40,24 +41,18 @@ void main() {
       byHand(lastUse: added.subtract(const Duration(hours: 12))),
     ),
   ];
-  for (final (label, item) in notSuggested) {
-    testWidgets('K77 old item: by hand, nothing left, $label: not suggested', (
-      tester,
-    ) async {
+  for (final (label, item) in notOffered) {
+    testWidgets('K77 old item: by hand, nothing left, $label: under neither '
+        'word', (tester) async {
       await pumpDirectDiaryEat(tester, items: [item]);
 
       await openShoppingPage(tester);
 
-      expect(textWords('Vorschläge · 0'), findsOneWidget);
-      await openTab(tester, 'Vorschläge · 0');
-      expect(find.text('Lasagne'), findsNothing);
-      expect(textWords('Aufgebraucht'), findsNothing);
-      await tapAndSettle(tester, find.byKey(ShoppingListPageKeys.addButton));
-      expect(addLineRow('Lasagne'), findsNothing);
+      await expectNoTrayTile(tester, 'Lasagne');
     });
   }
 
-  final suggested = <(String, InventoryItem)>[
+  final offered = <(String, InventoryItem)>[
     (
       'last use 2 minutes after adding',
       byHand(lastUse: added.add(const Duration(minutes: 2))),
@@ -77,25 +72,19 @@ void main() {
       ),
     ),
   ];
-  for (final (label, item) in suggested) {
-    testWidgets('K77 old item: $label: suggested as Aufgebraucht (K31)', (
-      tester,
-    ) async {
+  for (final (label, item) in offered) {
+    testWidgets('K77 old item: $label: "Leer" under both words (K118, '
+        'K115)', (tester) async {
       await pumpDirectDiaryEat(tester, items: [item]);
 
       await openShoppingPage(tester);
 
-      expect(textWords('Vorschläge · 1'), findsOneWidget);
-      await openTab(tester, 'Vorschläge · 1');
-      expect(find.text('Lasagne'), findsOneWidget);
-      expect(textWords('Aufgebraucht'), findsOneWidget);
-      await tapAndSettle(tester, find.byKey(ShoppingListPageKeys.addButton));
-      expect(addLineRow('Lasagne'), findsOneWidget);
+      await expectUsedUpInTray(tester, 'Lasagne');
     });
   }
 
-  testWidgets('K77 old item: by hand, some of it still left: not suggested '
-      'as Aufgebraucht', (tester) async {
+  testWidgets('K77 old item: by hand, some of it still left: not as "Leer" '
+      '(not used up)', (tester) async {
     await pumpDirectDiaryEat(
       tester,
       items: [
@@ -110,7 +99,11 @@ void main() {
 
     await openShoppingPage(tester);
 
-    expect(textWords('Aufgebraucht'), findsNothing);
-    expect(textWords('Vorschläge · 0'), findsOneWidget);
+    for (final word in [TrayWord.stock, TrayWord.recent]) {
+      await pickTrayWord(tester, word);
+      if (trayTile('Lasagne').evaluate().isNotEmpty) {
+        expect(trayLines(tester, 'Lasagne'), isNot(contains('Leer')));
+      }
+    }
   });
 }

@@ -13,6 +13,8 @@ import 'package:yamt/features/diary/domain/diary_dashboard_tiles.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_bar_keys.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_page_keys.dart';
 
+import '../../../features/shoppinglist/acceptance/home_shop_harness.dart'
+    show addInTray;
 import 'icon_choice_actions.dart';
 import 'icon_choice_fixtures.dart';
 import 'icon_choice_harness.dart';
@@ -187,22 +189,11 @@ void main() {
     await world.goTo(tester, AppRoutes.homeShopping);
     server.requests.clear();
 
-    expect(
-      find.byKey(ShoppingListPageKeys.addButton),
-      findsOneWidget,
-      reason: 'The button "Artikel hinzufügen" is there.',
-    );
-    await tester.tap(find.byKey(ShoppingListPageKeys.addButton));
-    await settle(tester);
-    final addInput = find.byType(EditableText);
-    expect(addInput, findsOneWidget, reason: 'The add line has its input.');
-    await tester.enterText(addInput, 'olivenöl');
-    await tester.testTextInput.receiveAction(TextInputAction.done);
-    await settle(tester);
+    await addInTray(tester, 'olivenöl');
 
-    expect(listTile('olivenöl'), findsOneWidget, reason: 'The entry is added.');
+    expect(listTile('Olivenöl'), findsOneWidget, reason: 'The entry is added.');
     expect(
-      iconIn(listTile('olivenöl'), 'oel'),
+      iconIn(listTile('Olivenöl'), 'oel'),
       findsOneWidget,
       reason: 'The new entry shows the choice at once.',
     );

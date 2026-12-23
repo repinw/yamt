@@ -452,6 +452,10 @@ Finder get iconSheet => find.ancestor(
   matching: find.byType(BottomSheet),
 );
 
+/// The "Fertig" of the icon sheet (the details sheet below has its own).
+Finder get iconSheetDone =>
+    find.descendant(of: iconSheet, matching: find.text('Fertig'));
+
 /// The tile of [icon] in the grid of the sheet (the header, above the grid,
 /// may show the same drawing: the grid comes last).
 Finder tileInSheet(String icon) => iconIn(iconSheet, icon).last;
@@ -500,8 +504,9 @@ Future<void> choose(
   await tester.tap(tileInSheet(icon));
   await settle(tester);
   if (done) {
-    expect(find.text('Fertig'), findsOneWidget, reason: 'The sheet: "Fertig".');
-    await tester.tap(find.text('Fertig'));
+    final fertig = iconSheetDone;
+    expect(fertig, findsOneWidget, reason: 'The sheet: "Fertig".');
+    await tester.tap(fertig);
     await settle(tester);
   }
 }

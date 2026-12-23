@@ -1,90 +1,55 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+// Source: K76 of lib/features/shoppinglist/CRITERIA.md (phone findings of the
+// user 2026-11-25; changed 2026-12-22: "Geht aus" and "Zuletzt verwendet" in
+// place of the tab "Vorschläge"). The suggestions come from the Vorrat, as on
+// the page the app shows.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/l10n/app_localizations_delegates.dart';
-import 'package:yamt/core/provider/clock_provider.dart';
-import 'package:yamt/features/calories/data/planned_entry_repository.dart';
-import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
-import 'package:yamt/features/inventory/domain/inventory_item.dart';
-import 'package:yamt/features/inventory/presentation/inventory_shopping_list_page.dart';
-import 'package:yamt/features/shoppinglist/data/shopping_list_repository.dart';
-import 'package:yamt/l10n/app_localizations.dart';
 
+import '../../../helpers/app_font_test_utils.dart';
 import '../../../helpers/fake_inventory_item_repository.dart';
-import '../../calories/support/fake_planned_entry_repository.dart';
-import '../support/fake_shopping_list_repository.dart';
 import 'acceptance_harness.dart';
+import 'tray_harness.dart';
 
-/// A used up pack of [name] of [brand] in the Vorrat, bought a few days ago.
-InventoryItem _usedUp(String id, String name, String? brand) =>
-    InventoryItem.create(
-      id: id,
-      name: name,
-      brand: brand,
-      entryDate: acceptanceNow.subtract(const Duration(days: 3)),
-      storeName: 'Aldi',
-      quantity: 0,
-    );
-
-// Source: K76 in lib/features/shoppinglist/CRITERIA.md (phone findings of the
-// user 2026-11-25). The suggestions come from the Vorrat, as on the page the
-// app shows.
 void main() {
-  testWidgets('K76: Vorschläge shows each item once, whatever the brand', (
-    tester,
-  ) async {
-    useTallScreen(tester);
-    final vorrat = FakeInventoryItemRepository([
-      _usedUp('s1', 'Räucherlachs', 'Marke A'),
-      _usedUp('s2', 'Räucherlachs', 'Marke B'),
-      _usedUp('s3', 'Räucherlachs', 'Marke C'),
-      _usedUp('q1', 'Magerquark', 'Marke A'),
-      _usedUp('q2', 'Magerquark', 'Marke B'),
-      _usedUp('q3', 'Magerquark', 'Marke C'),
-      _usedUp('q4', 'Magerquark', 'Marke D'),
-      _usedUp('l1', 'Lasagne', null),
-      _usedUp('l2', 'Lasagne', null),
-      _usedUp('l3', 'Lasagne', null),
-      _usedUp('l4', 'Lasagne', null),
-    ]);
-    final list = FakeShoppingListRepository();
-    addTearDown(list.dispose);
-    final container = ProviderContainer(
-      overrides: [
-        inventoryItemRepositoryProvider.overrideWithValue(vorrat),
-        shoppingListRepositoryProvider.overrideWithValue(list),
-        plannedEntryRepositoryProvider.overrideWithValue(
-          FakePlannedEntryRepository(),
-        ),
-        clockProvider.overrideWithValue(() => acceptanceNow),
-      ],
-    );
-    addTearDown(container.dispose);
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: const MaterialApp(
-          locale: Locale('de'),
-          localizationsDelegates: appLocalizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: InventoryShoppingListPage(),
-        ),
-      ),
-    );
-    await settle(tester);
-    addTearDown(() async {
-      await tester.pumpWidget(const SizedBox.shrink());
-    });
+  setUpAll(loadAppFonts);
 
-    expect(
-      textWords('Vorschläge · 3'),
-      findsOneWidget,
-      reason: 'the tab counts each item once',
-    );
-    await openTab(tester, 'Vorschläge · 3');
+  // Räucherlachs of 3 brands, Magerquark of 4 brands, Lasagne 4 times, all
+  // used up, plus 38 other used up foods: counted once each that makes 41.
+  FakeInventoryItemRepository vorrat() => FakeInventoryItemRepository([
+    usedUpPack('s1', 'Räucherlachs', brand: 'Marke A'),
+    usedUpPack('s2', 'Räucherlachs', brand: 'Marke B'),
+    usedUpPack('s3', 'Räucherlachs', brand: 'Marke C'),
+    usedUpPack('q1', 'Magerquark', brand: 'Marke A'),
+    usedUpPack('q2', 'Magerquark', brand: 'Marke B'),
+    usedUpPack('q3', 'Magerquark', brand: 'Marke C'),
+    usedUpPack('q4', 'Magerquark', brand: 'Marke D'),
+    usedUpPack('l1', 'Lasagne'),
+    usedUpPack('l2', 'Lasagne'),
+    usedUpPack('l3', 'Lasagne'),
+    usedUpPack('l4', 'Lasagne'),
+    for (var i = 1; i <= 38; i++)
+      usedUpPack('o$i', 'Vorrat ${i.toString().padLeft(2, '0')}'),
+  ]);
 
-    for (final name in ['Räucherlachs', 'Magerquark', 'Lasagne']) {
-      expect(find.text(name), findsOneWidget, reason: 'one tile of $name');
-    }
-  });
+  for (final word in [TrayWord.stock, TrayWord.recent]) {
+    testWidgets(
+      'K76: under "${word == TrayWord.stock ? 'Geht aus' : 'Zuletzt'}" '
+      'each item stands once and "Alle N" counts it once',
+      (tester) async {
+        await pumpAppShoppingPage(tester, vorrat: vorrat());
+        await pickTrayWord(tester, word);
+
+        expect(trayMoreWord(tester), 'Alle 41');
+        await tapAndSettle(tester, keyed('shopping_list_tray_more'));
+        final names = await collectTrayNames(tester);
+        expect(names, hasLength(41));
+        for (final name in ['Räucherlachs', 'Magerquark', 'Lasagne']) {
+          expect(
+            names.where((tile) => tile == name),
+            hasLength(1),
+            reason: name,
+          );
+        }
+      },
+    );
+  }
 }

@@ -58,7 +58,7 @@ void main() {
     await settle(tester);
 
     expect(find.text('Welches Icon passt?'), findsOneWidget);
-    expect(find.text('Fertig'), findsOneWidget);
+    expect(iconSheetDone, findsOneWidget);
     await drain(tester);
   });
 

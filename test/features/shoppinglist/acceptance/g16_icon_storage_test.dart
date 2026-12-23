@@ -155,9 +155,7 @@ void main() {
     expectNoMessage();
 
     w.firestore.offline = false;
-    await openAddLine(tester);
-    await typeAndSubmit(tester, 'Nudeln');
-    await closeAddLine(tester);
+    await addInTray(tester, 'Nudeln');
     final stored = await realUntil(
       tester,
       () async => (await w.storedEntry(tester, 'Eier'))?.icon?.name == 'ei',
