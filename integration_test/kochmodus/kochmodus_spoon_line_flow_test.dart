@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_routes.dart';
+import 'package:yamt/core/provider/network_connectivity.dart';
+import 'package:yamt/features/inventory/data/generic_food_repository.dart';
 import 'package:yamt/features/inventory/domain/food_estimate.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
@@ -14,7 +16,18 @@ import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_card_answ
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_entered_card.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_item_picker_sheet.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_take_sheet.dart';
+import 'package:yamt/features/product_search_hub/data/'
+    'food_estimate_repository.dart';
+import 'package:yamt/features/product_search_hub/domain/product_search_hub_mode.dart';
+import 'package:yamt/features/product_search_hub/domain/'
+    'product_search_hub_search_lookup_result.dart';
 import 'package:yamt/features/product_search_hub/domain/recipe_guess_item.dart';
+import 'package:yamt/features/product_search_hub/presentation/models/'
+    'product_search_hub_route_args.dart';
+import 'package:yamt/features/product_search_hub/presentation/'
+    'product_search_hub_page.dart';
+import 'package:yamt/features/product_search_hub/presentation/widgets/'
+    'product_search_hub_recipe_view/product_search_hub_recipe_guess.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_line.dart';
@@ -25,7 +38,9 @@ import '../../test/features/kochmodus/kochmodus_fixtures.dart';
 import '../../test/features/kochmodus/presentation/kochmodus_cooking_harness.dart';
 import '../../test/features/kochmodus/presentation/kochmodus_held_support.dart';
 import '../../test/features/kochmodus/presentation/kochmodus_page_harness.dart';
+import '../../test/features/product_search_hub/acceptance/recipe_plain_food_harness.dart';
 import '../../test/features/recipes/cook_run_fixtures.dart';
+import '../../test/helpers/fake_connectivity.dart';
 
 const _pickKey = Key('spoon-flow-pick');
 
@@ -256,6 +271,82 @@ void main() {
       find.text(l10n.kochmodusEnteredFromStockWeigh('800\u00A0g')),
       findsOneWidget,
     );
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('"240 g Reis" with "Egal, irgendeins": the server knows the '
+      'plain food, so the line takes it and the AI is not asked', (
+    tester,
+  ) async {
+    final harness = await KochmodusCookingHarness.open();
+    final foods = FakeGenericFoods(
+      const ServerWord.knows({'Reis': serverReisRoh}),
+    );
+    final estimates = FakeEstimates(null);
+    await harness.stock(tester, const []);
+    await harness.store(
+      tester,
+      _run([textLine('a', '240 g Reis'), textLine('b', 'Milch')]),
+    );
+    await openPage(
+      tester,
+      harness,
+      const KochmodusAssignPage(recipeId: 't1'),
+      locale: const Locale('de'),
+      overrides: [
+        connectivityProvider.overrideWithValue(FakeConnectivity()),
+        genericFoodRepositoryProvider.overrideWithValue(foods),
+        foodEstimateRepositoryProvider.overrideWithValue(estimates),
+      ],
+      routes: [
+        GoRoute(
+          path: AppRoutes.homeCookRun,
+          builder: (context, state) =>
+              KochmodusPage.run(runId: state.pathParameters['runId']!),
+        ),
+        GoRoute(
+          path: AppRoutes.homeFoodPick,
+          builder: (context, state) {
+            final args = state.extra! as FoodPickRouteArgs;
+            return ProductSearchHubPage(
+              args: ProductSearchHubRouteArgs(
+                mode: ProductSearchHubMode.mealFood,
+                initialQuery: args.query,
+                autofocusSearchField: false,
+                ingredient: args.ingredient,
+                pieceWeight: args.pieceWeight,
+                ingredientUnit: args.ingredientUnit,
+                ingredientNeed: args.ingredientNeed,
+                takesFromStock: args.takesFromStock,
+                heldItemIds: args.heldItemIds,
+              ),
+              lookupProducts: ({
+                required query,
+                required limit,
+                store,
+                brand,
+                weight,
+              }) async => ProductSearchHubSearchLookupResult.success(const []),
+            );
+          },
+        ),
+      ],
+    );
+
+    await tester.tap(find.byKey(KochmodusCardAnswers.haveKey));
+    await harness.idle(tester);
+    await tester.tap(find.byKey(RecipeGuessButton.buttonKey));
+    await harness.idle(tester);
+    if (find.byType(KochmodusTakeSheet).evaluate().isNotEmpty) {
+      await tester.tap(
+        find.byKey(KochmodusTakeSheet.answerKey(KochmodusTakeAnswer.later)),
+      );
+      await harness.idle(tester);
+    }
+
+    expect(find.byKey(KochmodusEnteredCard.cardKey), findsOneWidget);
+    expect(foods.requests, isNotEmpty, reason: 'the list was asked');
+    expect(estimates.descriptions, isEmpty, reason: 'the AI is not asked');
     await tester.pumpWidget(const SizedBox.shrink());
   });
 }
