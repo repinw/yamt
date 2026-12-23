@@ -1049,6 +1049,14 @@ service cloud.firestore {
           && isEncryptedDocument(request.resource.data, []);
       }
 
+      // The AI picture of a recipe and how often making one was tried, apart
+      // from the recipe: an older app would drop them there and pay again.
+      match /recipe_ai_pictures/{recipeId} {
+        allow read, delete: if isHouseholdMember(householdId);
+        allow create, update: if isHouseholdMember(householdId)
+          && isEncryptedDocument(request.resource.data, []);
+      }
+
       match /kitchen_utensils/{utensilId} {
         allow read, delete: if isHouseholdMember(householdId);
         allow create, update: if isHouseholdMember(householdId)
