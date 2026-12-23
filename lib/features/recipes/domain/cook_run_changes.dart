@@ -62,6 +62,19 @@ extension CookRunChanges on CookRun {
   CookRun withTakes(String lineId, List<ItemTake> takes) =>
       settle(lineId, takes.isEmpty ? const LineOpen() : LineAssigned(takes));
 
+  /// The line [lineId] with the food [name] in place of its own. Its text
+  /// stays, because app 3.11.1 reads it.
+  CookRun withSwap(String lineId, String name) {
+    _require(lineId);
+    return copyWith(swaps: {...swaps, lineId: name});
+  }
+
+  /// The line [lineId] with its own food again.
+  CookRun withoutSwap(String lineId) {
+    _require(lineId);
+    return copyWith(swaps: {...swaps}..remove(lineId));
+  }
+
   /// The line [lineId] with [amount] in its own unit for the run's current
   /// portions, or in [unit] when its text names none; `null` goes back to the
   /// recipe's. The caller refills the takes.
@@ -121,9 +134,9 @@ extension CookRunChanges on CookRun {
     return copyWith(lines: [...lines, line]);
   }
 
-  /// The run without the line [lineId]. The items the line put into the
-  /// Vorrat move to [CookRun.droppedItemIds], so finish and discard still
-  /// delete them when nobody touched them.
+  /// The run without the line [lineId] and its swap. The items the line put
+  /// into the Vorrat move to [CookRun.droppedItemIds], so finish and discard
+  /// still delete them when nobody touched them.
   CookRun removeLine(String lineId) {
     final removed = _require(lineId);
     return copyWith(
@@ -134,12 +147,14 @@ extension CookRunChanges on CookRun {
 
   /// The run with [line] as it was before it was settled again or removed:
   /// in its old place, or at [index] when [removeLine] took it out. Then the
-  /// items it put into the Vorrat leave [CookRun.droppedItemIds] again, and
-  /// with [notWeighed] the line is "zählt nicht mit" again.
+  /// items it put into the Vorrat leave [CookRun.droppedItemIds] again. With
+  /// [notWeighed] the line is "zählt nicht mit" again, and [swappedTo] is its
+  /// swap again.
   CookRun restoreLine(
     CookRunLine line, {
     required int index,
     required bool notWeighed,
+    required String? swappedTo,
   }) {
     final CookRun restored;
     if (lineOf(line.id) != null) {
@@ -156,6 +171,9 @@ extension CookRunChanges on CookRun {
       notWeighed: notWeighed
           ? {...restored.notWeighed, line.id}
           : ({...restored.notWeighed}..remove(line.id)),
+      swaps: swappedTo == null
+          ? ({...restored.swaps}..remove(line.id))
+          : {...restored.swaps, line.id: swappedTo},
     );
   }
 

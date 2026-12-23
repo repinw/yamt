@@ -15,20 +15,27 @@ import 'package:yamt/features/recipes/domain/template_ingredient_requirement.dar
 /// What a line said or typed while cooking did (`KochmodusActions.takeSaid`),
 /// for "nein" (`KochmodusSaidController.undoLast`): the new line `lineId`, or
 /// with `before` a weight on the line `lineId`, as it was until then; `after`
-/// is the line as the change left it. With `askGrams` nothing changed yet: the
-/// line `before` counts no more, and the cook says which food it takes before
-/// those grams count.
+/// is the line as the change left it, `swappedTo` its swap then. With
+/// `askGrams` nothing changed yet: the line `before` counts no more, and the
+/// cook says which food it takes before those grams count.
 typedef KochmodusSaid = ({
   String lineId,
   CookRunLine? before,
   CookRunLine after,
   bool notWeighed,
+  String? swappedTo,
   int? askGrams,
 });
 
 /// A line that "Portion" took out (`KochmodusActions.removeFromPortion`), for
-/// `KochmodusActions.undoRemove`: as it was, where, and if "zählt nicht mit".
-typedef KochmodusRemoved = ({CookRunLine line, int index, bool notWeighed});
+/// `KochmodusActions.undoRemove`: as it was, where, if "zählt nicht mit", and
+/// its swap.
+typedef KochmodusRemoved = ({
+  CookRunLine line,
+  int index,
+  bool notWeighed,
+  String? swappedTo,
+});
 
 /// The editing actions of the cooking page. Each is one change of the run
 /// (`KochmodusController.change`) and returns whether it worked.
@@ -52,9 +59,9 @@ extension KochmodusActions on KochmodusController {
 
   /// Takes the line [lineId] from the Vorrat items [itemIds] in that order,
   /// after its amount [own] and the weight [weighed] in grams ("Wiegen"), and
-  /// with [rest] on the shopping list
-  /// ([kochmodusWithRest]) in the same change; without items it opens again.
-  /// Fails when all of them left the Vorrat since the cook picked them.
+  /// with [rest] on the shopping list ([kochmodusWithRest]) in the same
+  /// change; without items it opens again. Fails when all of them left the
+  /// Vorrat since the cook picked them.
   Future<bool> assignItems(
     String lineId,
     List<String> itemIds, {
@@ -75,10 +82,10 @@ extension KochmodusActions on KochmodusController {
 
   /// Takes the food [found] that search, barcode or AI just put into the
   /// Vorrat for the line [lineId], after its amount [own] and the weight
-  /// [weighed] in grams in the same change:
-  /// the line names it first and takes from it what it needs, at most what the
-  /// cook has (see `cookTakesFor`); its other items give only what is still
-  /// missing, or leave the line when it takes the found food [alone]
+  /// [weighed] in grams in the same change: the line names it first and takes
+  /// from it what it needs, at most what the cook has (see `cookTakesFor`);
+  /// its other items give only what is still missing, or leave the line when
+  /// it takes the found food [alone]
   /// ("Anderes nehmen"). Discard deletes the food again, and so does finish
   /// once no line holds it. What the cook weighed is the total, so a weighed
   /// line splits it over its items again, the new first.
@@ -144,11 +151,10 @@ extension KochmodusActions on KochmodusController {
   }
 
   /// Takes the line [said] while cooking: a weight that names a line
-  /// ("30 g Öl", `cookLineForSaid`) adds to what it weighed; an amount in
-  /// its measure ("3 EL Mayo" for "2 EL Mayonnaise", `parseCookSaidMeasure`)
-  /// replaces its amount, also by the start of its food among [stepLineIds],
-  /// the step's lines; else a new line. Returns what it did or asks for
-  /// (`KochmodusSaid.askGrams`), `null` on failure.
+  /// ("30 g Öl", `cookLineForSaid`) adds to what it weighed; an amount in its
+  /// measure ("3 EL Mayo" for "2 EL Mayonnaise") replaces its amount, also by
+  /// the start of its food among the step's lines [stepLineIds]; else a new
+  /// line. Returns what it did or asks for (`KochmodusSaid.askGrams`).
   Future<KochmodusSaid?> takeSaid(
     String said, {
     required Map<String, InventoryItem> items,
@@ -186,6 +192,7 @@ extension KochmodusActions on KochmodusController {
         before: line,
         after: changed.lineOf(id)!,
         notWeighed: run.isNotWeighed(id),
+        swappedTo: run.swapOf(id),
         askGrams: askGrams,
       );
       return changed;
@@ -210,6 +217,7 @@ extension KochmodusActions on KochmodusController {
         line: line,
         index: run.lines.indexOf(line),
         notWeighed: run.isNotWeighed(lineId),
+        swappedTo: run.swapOf(lineId),
       );
       return line.origin == CookLineOrigin.cooking
           ? run.removeLine(lineId)
@@ -226,6 +234,7 @@ extension KochmodusActions on KochmodusController {
         removed.line,
         index: removed.index,
         notWeighed: removed.notWeighed,
+        swappedTo: removed.swappedTo,
       ),
       removed.line.id,
     ),
@@ -235,9 +244,8 @@ extension KochmodusActions on KochmodusController {
   Future<bool> setGuide({required bool on}) =>
       change((run) => run.useGuide(on: on));
 
-  /// Leaves "Zuweisen" for the cooking page ("Kochen"), which opens on
-  /// "Töpfe", with cut takes filled up (`cookRefillCut`); a run that
-  /// cooked already stays on its step. A draft is created now.
+  /// Leaves "Zuweisen" for "Kochen", which opens on "Töpfe", with cut takes
+  /// filled up (`cookRefillCut`); a cooked run stays. A draft is created now.
   Future<bool> toPots() => change(
     (run) => switch (run.step) {
       CookRunStep.assign || CookRunStep.paused => cookRefillCut(
@@ -255,9 +263,8 @@ extension KochmodusActions on KochmodusController {
   Future<bool> setPot(String lineId, String potId) =>
       change((run) => run.setPot(lineId, potId));
 
-  /// Sets what the cook typed in for the meal of [fallback]'s pot; the
-  /// other fields stay as stored, or as [fallback] before the first input
-  /// (see `kochmodusMealEdit`).
+  /// Sets what the cook typed for the meal of [fallback]'s pot; other fields
+  /// stay as stored, or as [fallback] at first (`kochmodusMealEdit`).
   Future<bool> editMeal(
     CookMealDraft fallback, {
     String? name,

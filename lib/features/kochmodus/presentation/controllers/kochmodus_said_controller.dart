@@ -17,12 +17,13 @@ import 'package:yamt/features/recipes/domain/cook_run_line.dart';
 part 'kochmodus_said_controller.g.dart';
 
 /// A line this page took out: `removed`, as it was until then, and what taking
-/// it out left of it, the line `left` and whether it is "Nicht wiegen"
-/// (`notWeighed`).
+/// it out left of it, the line `left`, whether it is "Nicht wiegen"
+/// (`notWeighed`) and its swap (`swappedTo`).
 typedef _TakenOut = ({
   KochmodusRemoved removed,
   CookRunLine left,
   bool notWeighed,
+  String? swappedTo,
 });
 
 /// What this page can take back while cooking the [KochmodusTarget]: what the
@@ -51,7 +52,8 @@ class KochmodusSaidController extends _$KochmodusSaidController {
         _takenOut.removeWhere(
           (id, taken) =>
               run.lineOf(id) != taken.left ||
-              run.isNotWeighed(id) != taken.notWeighed,
+              run.isNotWeighed(id) != taken.notWeighed ||
+              run.swapOf(id) != taken.swappedTo,
         );
       },
     );
@@ -83,6 +85,7 @@ class KochmodusSaidController extends _$KochmodusSaidController {
             line: line,
             index: run.lines.indexOf(line),
             notWeighed: wasNotWeighed,
+            swappedTo: run.swapOf(lineId),
           )
         : before(line);
     if (removed != null) {
@@ -90,6 +93,7 @@ class KochmodusSaidController extends _$KochmodusSaidController {
         removed: removed,
         left: left.lineOf(lineId)!,
         notWeighed: left.isNotWeighed(lineId),
+        swappedTo: left.swapOf(lineId),
       );
     }
     return left;
@@ -151,6 +155,7 @@ class KochmodusSaidController extends _$KochmodusSaidController {
         before: before,
         after: after,
         notWeighed: notWeighed,
+        swappedTo: run!.swapOf(before.id),
         askGrams: null,
       ),
     ];
@@ -172,7 +177,8 @@ class KochmodusSaidController extends _$KochmodusSaidController {
       while (rest.isNotEmpty) {
         final last = rest.last;
         rest = rest.sublist(0, rest.length - 1);
-        if (run.lineOf(last.lineId) == last.after) {
+        if (run.lineOf(last.lineId) == last.after &&
+            run.swapOf(last.lineId) == last.swappedTo) {
           return _undone(run, last, cooking.refillTakes);
         }
       }

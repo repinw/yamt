@@ -1,16 +1,15 @@
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:collection/collection.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:uuid/uuid.dart';
 import 'package:yamt/core/data/firestore_offline_writes.dart';
+import 'package:yamt/core/data/own_writes.dart';
 import 'package:yamt/core/data/sealed_collection.dart';
 import 'package:yamt/core/data/sealed_document.dart';
 import 'package:yamt/core/utils/log_failure.dart';
 import 'package:yamt/features/household/application/household_data_scope.dart';
 import 'package:yamt/features/recipes/data/cook_run_dto.dart';
-import 'package:yamt/features/recipes/data/cook_run_own_write.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/recipes_exceptions.dart';
 
@@ -32,7 +31,8 @@ CookRunRepository cookRunRepository(Ref ref) {
 
 /// Stores the cook runs of a household, one encrypted document per run plus
 /// the plaintext `generation`, `version_id` and `not_weighed`
-/// (`cookRunPlaintextFields`).
+/// (`cookRunPlaintextFields`) and the encrypted `details`
+/// (`cookRunDetailsFields`).
 ///
 /// A run is written whole once by [create]. After that every write is a
 /// [mutate]: a change applied to the freshest local copy, one after another,
@@ -44,13 +44,9 @@ CookRunRepository cookRunRepository(Ref ref) {
 /// `generation`, every [mutate] sends the one it read, and the rules refuse
 /// a change with another one.
 ///
-/// A commit is only posted, so a read right after it can overtake it. A
-/// [mutate] or [load] whose read still returns a document this instance
-/// already replaced goes on from the run it wrote; any other document wins,
-/// because the write landed or another device wrote. So does a read of no
-/// document right after [create], until the create's commit completes or a
-/// read shows the run: only then does no document mean the run is gone. A
-/// change that changes nothing writes nothing.
+/// A commit is only posted, so a [mutate] or [load] right after it can
+/// overtake it and then goes on from the run it wrote ([OwnWrites]). A change
+/// that changes nothing writes nothing.
 ///
 /// The write order, [pending] and the own writes hold per instance, so they
 /// end with the household's scope. The provider is auto-dispose: a caller
@@ -74,7 +70,7 @@ class CookRunRepository {
 
   final SealedCollection? _collection;
   Future<void> _writeBarrier = Future<void>.value();
-  final _ownWrites = <String, CookRunOwnWrite>{};
+  final _ownWrites = OwnWrites<CookRun>();
   final _rejected = StreamController<CookRunRejection>.broadcast(sync: true);
 
   /// The writes the server rejected; the local cache rolls them back.
@@ -124,22 +120,25 @@ class CookRunRepository {
   /// logged and reported on [rejected]. It replaces a run with the same id,
   /// so a caller opens an existing run (a recipe has one per household).
   Future<void> create(CookRun run) => _queue((collection) async {
+    final reference = collection.reference.doc(run.id);
     final sealed = {
       ...await collection.seal(run.id, run.toJson()),
       _generationField: const Uuid().v4(),
       ...cookRunPlaintextFields(run, stored: null),
+      ...await cookRunDetailsFields(
+        run,
+        before: null,
+        stored: null,
+        path: reference.path,
+        cipher: collection.cipher,
+      ),
     };
-    _ownWrites[run.id] = (
-      replaced: const [],
-      sealed: sealed,
-      run: run,
-      created: sealed,
-    );
+    _ownWrites.create(run.id, sealed, run);
     final batch = collection.reference.firestore.batch()
-      ..set(collection.reference.doc(run.id), sealed);
+      ..set(reference, sealed);
     unawaited(
       batch.commit().then<void>(
-        (_) => _landed(run.id, sealed),
+        (_) => _ownWrites.landed(run.id, sealed),
         onError: (Object error, StackTrace stackTrace) {
           _log('Server rejected cook run ${run.id}.', error, stackTrace);
           _reject(run.id, created: true);
@@ -157,7 +156,7 @@ class CookRunRepository {
         final reference = collection.reference.doc(id);
         final snapshot = await readDocumentLocalFirst(reference);
         final stored = snapshot.data();
-        final ownWrite = _notAppliedYet(id, stored);
+        final ownWrite = _ownWrites.notAppliedYet(id, stored);
         final run = await _runOf(collection, snapshot);
         if (run == null) {
           throw CookRunGoneException(id);
@@ -174,14 +173,20 @@ class CookRunRepository {
           // Temporary compatibility, added in 3.11.2; remove past min_version.
           _generationField: ?generation,
           ...cookRunPlaintextFields(changed, stored: current),
+          ...await cookRunDetailsFields(
+            changed,
+            before: run,
+            stored: current,
+            path: reference.path,
+            cipher: collection.cipher,
+          ),
         };
-        _ownWrites[id] = (
-          replaced: ownWrite == null
-              ? [?stored]
-              : [...ownWrite.replaced, ownWrite.sealed],
+        _ownWrites.update(
+          id,
+          overtaken: ownWrite,
+          stored: stored,
           sealed: sealed,
-          run: changed,
-          created: _ownWrites[id]?.created,
+          value: changed,
         );
         final batch = collection.reference.firestore.batch()
           ..update(reference, sealed);
@@ -205,46 +210,19 @@ class CookRunRepository {
     SealedCollection collection,
     DocumentSnapshot<Map<String, dynamic>> snapshot,
   ) async {
-    final ownWrite = _notAppliedYet(snapshot.id, snapshot.data());
+    final ownWrite = _ownWrites.notAppliedYet(snapshot.id, snapshot.data());
     if (ownWrite != null) {
-      return ownWrite.run;
+      return ownWrite.value;
     }
     final data = await collection.open(snapshot);
-    return data == null ? null : cookRunFromStored(data, snapshot.data()!);
-  }
-
-  // The last write of the run [id] when the read that returned [stored] ran
-  // before that write was applied. A read of no document did so only while
-  // the run's create may not have landed; a read of one shows it landed.
-  CookRunOwnWrite? _notAppliedYet(String id, Map<String, dynamic>? stored) {
-    final ownWrite = _ownWrites[id];
-    if (ownWrite == null) {
-      return null;
-    }
-    if (stored == null) {
-      return ownWrite.created == null ? null : ownWrite;
-    }
-    if (ownWrite.created case final created?) {
-      _landed(id, created);
-    }
-    const equality = DeepCollectionEquality();
-    return ownWrite.replaced.any((old) => equality.equals(old, stored))
-        ? ownWrite
-        : null;
-  }
-
-  // The create that wrote [created] of the run [id] has landed: from now on
-  // a read of no document means the run is gone.
-  void _landed(String id, Map<String, dynamic> created) {
-    final ownWrite = _ownWrites[id];
-    if (ownWrite != null && identical(ownWrite.created, created)) {
-      _ownWrites[id] = (
-        replaced: ownWrite.replaced,
-        sealed: ownWrite.sealed,
-        run: ownWrite.run,
-        created: null,
-      );
-    }
+    return data == null
+        ? null
+        : await cookRunFromStored(
+            data,
+            snapshot.data()!,
+            path: snapshot.reference.path,
+            cipher: collection.cipher,
+          );
   }
 
   Future<T> _queue<T>(Future<T> Function(SealedCollection) write) {
@@ -287,7 +265,12 @@ class CookRunRepository {
         path: document.reference.path,
         cipher: collection.cipher,
       );
-      return cookRunFromStored(data, document.data());
+      return await cookRunFromStored(
+        data,
+        document.data(),
+        path: document.reference.path,
+        cipher: collection.cipher,
+      );
     } on Object catch (error, stackTrace) {
       _log('Skipping unreadable cook run ${document.id}.', error, stackTrace);
       return null;
