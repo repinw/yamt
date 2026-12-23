@@ -75,7 +75,7 @@ Given: the recipe "Nudeln mit Mais und Thunfisch" with the lines "200 g
 Nudeln", "1 Zwiebel", "1 Dose Thunfisch", "1 Dose Mais", "2 EL Mayonnaise",
 and the step 2 "Zwiebel würfeln und mit Thunfisch, Mais und Mayonnaise
 verrühren.", to which the AI assigned the last four lines.
-When: I am on the tab "Kochen" at step 2.
+When: I am at step 2 (the place "2" in the bar, K30).
 Then: below the sentence stand four tiles, one each for "1 Zwiebel", "1 Dose
 Thunfisch", "1 Dose Mais", "2 EL Mayonnaise", and none for "200 g Nudeln".
 And: each tile shows a symbol, then the line's amount in this cooking
@@ -102,7 +102,7 @@ the wording rules below. Where marked "proposal", session choice
   the recipe's own portions. It is worded as the ingredient list words a
   line's amount; no plural is formed ("2 Zwiebel", "2 Dose Mais").
 - Amount and name are the strongest text on the tile.
-- A line without an amount of its own ("Salz"), and a line whose only
+- A line without an amount of its own ("Petersilie"), and a line whose only
   amount is the recipe's estimated weight, show the name alone.
 - Under it stand the weight and the state, as K12, K13, K17 fix them.
   Showing the amount before the name and dropping a repeated weight change
@@ -143,8 +143,8 @@ the wording rules below. Where marked "proposal", session choice
 | 240 g Reis      | twice the recipe's own              | 480 g Reis        | none                                         | none (proposal) |
 | 200 ml Wasser   | the recipe's own                    | 200 ml Wasser     | none (proposal)                              | none (proposal) |
 | 200 ml Wasser   | twice the recipe's own              | 400 ml Wasser     | none (proposal)                              | none (proposal) |
-| Salz            | the recipe's own                    | Salz              | as K17: the recipe's estimate with "≈", or "Gewicht fehlt" | wiegen |
-| Salz            | twice the recipe's own              | Salz              | as K17, scaled                               | wiegen        |
+| Petersilie      | the recipe's own                    | Petersilie        | as K17: the recipe's estimate with "≈", or "Gewicht fehlt" | wiegen |
+| Petersilie      | twice the recipe's own              | Petersilie        | as K17, scaled                               | wiegen        |
 | 2 EL Mayonnaise | own, I said "3 EL Mayo"             | 3 EL Mayonnaise   | the estimate of 3 EL with "≈" (K13)          | statt 2 EL    |
 | 2 EL Mayonnaise | twice, I said "3 EL Mayo"           | 3 EL Mayonnaise   | the estimate of 3 EL with "≈" (K13)          | statt 4 EL (session choice 2026-12-23, user may object: the recipe's amount at the portions cooked) |
 | 1 Zwiebel       | own, Vorrat item "Zwiebel rot" kept in g, I said "Zwiebel 90 g" | 90 g Zwiebel | none ("90 g" is not repeated) | unchanged by this |
@@ -152,7 +152,7 @@ the wording rules below. Where marked "proposal", session choice
 | 1 Zwiebel       | own, no Vorrat item, weighed 90 g in "Wiegen" | 1 Zwiebel     | "90 g" without "≈"                           | unchanged by this |
 | 2 EL Olivenöl   | own, Vorrat item "Olivenöl" kept in ml, weighed 30 g in "Wiegen" | 30 g Olivenöl | none (no "30 ml")                  | unchanged by this |
 | etwas Öl        | own, weighed 10 g in "Wiegen"       | 10 g Öl           | none ("10 g" is not repeated)                | unchanged by this |
-| 1 Prise Salz    | own, Vorrat item kept in g, set to 5 in "Menge für dieses Kochen" | 5 g Salz | none ("5 g" is not repeated) | unchanged by this |
+| 1 Prise Salz    | own, a Vorrat item kept in g chosen (so the line counts), set to 5 in "Menge für dieses Kochen" | 5 g Salz | none ("5 g" is not repeated) | unchanged by this |
 | etwas Öl        | own, Vorrat item kept in g, set to 20 in "Menge für dieses Kochen" | 20 g Öl | none ("20 g" is not repeated) | unchanged by this |
 | etwas Öl        | own, Vorrat item kept in pieces, set to 2 in "Menge für dieses Kochen" | 2 Öl | unchanged by this | unchanged by this |
 | 1 TL Kümmel     | own, set to "weggelassen"           | 1 TL Kümmel       | none (proposal)                              | weggelassen   |
@@ -252,8 +252,9 @@ the user decided 2026-11-25 and 2026-12-04 that "say 3 EL Mayo" works).
 ### K14 – Tapping a tile opens "Wiegen"
 Source: user decision 2026-11-25 (tap the tile and change what one really
 took); user decision 2026-12-04 (Lücke 1: a tap on an ingredient tile opens
-the existing sheet "Wiegen": type grams or take the estimate; other amounts
-such as "3 EL" go through Sprechen or Schreiben); mock G-E.
+the existing sheet "Wiegen": type grams; other amounts such as "3 EL" go
+through Sprechen or Schreiben); mock G-E. The sheet itself, without the key
+with the estimate: K41.
 Given: the step of K10; the tile "1 Zwiebel" shows an estimate with "≈" and
 "wiegen" (K12).
 When: I tap the tile "1 Zwiebel".
@@ -745,3 +746,600 @@ RA3).
 Must not: the cooking is discarded before "Verwerfen" in the dialog is
 tapped; the sentence promises that "Rückgängig" brings everything back; an
 X; a button "OK", "Ja", "Abbrechen" or "Weiter bearbeiten".
+
+## Kochen und Fertig (#321, Paket 2)
+
+Sources of this section (criteria run of package 2, 2026-12-23):
+
+- **Mocks** on the canvas "Kochen und Fertig"
+  (https://claude.ai/artifact/7ShQM8fZP9z4g6tWaJBaEa). The clickable
+  `Durchlauf` with its boards `W1` to `W8` shows every choice of the user;
+  where it differs from the older boards, it wins (caller 2026-12-23).
+  Then the chosen older boards: `Main` (row 1, A) with `A-Zutaten`,
+  `A-Timer`, `A-14`, `A-Gross`, `A-Wiegen`, then `M-A`, `Utensil`, `S-A`,
+  `S-Karte`, `Teilen`. Not chosen, never a source: `B-Balken`, `C-Liste`,
+  `M-B`, `S-B`. `Heute` and `S-Heute` show the app before this change.
+- **User 2026-12-23**: "Ja, immer Portion" (the word is always "Portion",
+  also when the cook fills containers; "Stück" stays); step bar A ("wir
+  nehmen an", then "a"; the user uses the old tabs to change the pot while cooking);
+  then "das muss nicht fixiert sein sondern einfach links am anfang"
+  ("Utensilien" is the first place of the bar and scrolls with it; the
+  word stays at large text); Mise en place A ("a gefällt mir"); the end
+  screen ("nehmen das hier", board `S-Karte`); through package 1: changes
+  while cooking never change the recipe; through package 1 ("Ja, zählt
+  nicht"): the answer "Nicht wiegen" beside "Weglassen"; through package 3:
+  the area is called "Utensilien", pot tile A.
+- **User 2026-12-16** (walk through, #323): swiping left and right changes
+  the step, with a step display to jump; a rung timer: "fertig" drücken
+  können, "Stopp ist dann doppelt"; the end screen does not say how much
+  goes into each container.
+- **User 2026-12-05** (#323): "Weglassen" also in the cooking step; the
+  switch between step and ingredient list stands at the same place in both
+  views, and the list icon confuses; the examples under "Sprechen" and
+  "Schreiben" come only after a tap, each with its own examples.
+- **User 2026-12-10** (#323): beside "Weglassen" an answer for "kommt rein,
+  wird aber nicht gewogen", "im Kochmodus bzw. in der Vorbereitung".
+- **Findings 2026-12-22 and 2026-12-23** (#323): "wiegen" in warning red
+  looks like an error; "Noch zu wiegen" names ingredients of other steps;
+  tile "≈ 40 ml", sheet "Etwa 40 g", the key "40 g" beside the 0 is not
+  explained; "Danach in Dosen" half cut off.
+- **Proposal 2026-12-23, user may object**: marked so on each criterion
+  (decided by the session of package 2 or in this criteria run).
+
+Package 1 writes the criteria for "Als Fassung merken?", for when a cooking
+differs from its recipe, and for storing "Nicht wiegen"; package 3 those
+for the pot tile, the sheet "Hinzufügen" and the photo question. This
+section writes only what the cooking pages do with them. References to
+K10–K17 and K27–K29 mean those criteria in this file. "Anders teilen" is in `lib/features/inventory/CRITERIA.md` (K82–K87).
+
+The example recipe, unless a criterion says otherwise: "Hack-Spitzkohl-
+Pfanne mit Reis", 4 portions, with the lines "240 g Reis", "800 g
+Spitzkohl", "1 Zwiebel", "200 g Möhren", "10 g Öl", "500 g Hack", "2 Zehen
+Knoblauch", "2 TL Paprikapulver", "1 TL Kümmel", "40 ml Sojasoße", and
+seven steps:
+1. "240 g Reis mit 480 ml Wasser aufsetzen."
+2. "Spitzkohl in Streifen schneiden, Zwiebel würfeln, Möhren raspeln."
+3. "Öl erhitzen und das Hack 8 Minuten krümelig braten."
+4. "Zwiebel, Knoblauch, 2 TL Paprikapulver und 1 TL Kümmel zugeben, 2
+   Minuten mitbraten."
+5. "Spitzkohl und Möhren dazu, 10 Minuten garen."
+6. "Mit Sojasoße ablöschen und abschmecken."
+7. "Reis unterheben und servieren."
+The AI assigned the lines to the steps as on board `W4`: Reis 1 and 7,
+Spitzkohl 2 and 5, Zwiebel 2 and 4, Möhren 2 and 5, Öl and Hack 3,
+Knoblauch, Paprikapulver and Kümmel 4, Sojasoße 6. "Mit Anleitung" is on.
+
+### K30 – One bar of places replaces the tabs Töpfe · Kochen · Portion
+Source: user 2026-12-23 (step bar A; "Utensilien" first at the left, not
+fixed); user 2026-12-16 (a step display to jump); mocks `Durchlauf`,
+`W3`, `A-14`.
+Given: I cook the example recipe and have chosen a pot.
+When: I am on any place of the cooking page.
+Then: under the top bar stands one bar of places, in this order:
+"Utensilien", "Bereitlegen", "1", "2", "3", "4", "5", "6", "7",
+"Portionen".
+And: there are no tabs "Töpfe", "Kochen" and "Portion" any more.
+And: the bar scrolls sideways as one; "Utensilien" scrolls away with the
+rest and is not fixed at the left.
+And: the place I am on is marked; the places before it in the order of
+K32 look different from the places after it.
+| Recipe                              | Places in the bar                           |
+| ----------------------------------- | ------------------------------------------- |
+| the example, 7 steps                | Utensilien, Bereitlegen, 1 to 7, Portionen  |
+| "Lasagne mit zwei Soßen", 14 steps  | Utensilien, Bereitlegen, 1 to 14, Portionen |
+| a recipe with 1 step                | Utensilien, Bereitlegen, 1, Portionen       |
+And: on a step, the line "Schritt 4 von 7" stays above the sentence
+(K39).
+And: a screen reader says "Schritt 4" for the place "4" in the bar, not
+only the number (proposal 2026-12-23, user may object).
+Phone only: whether the marked place is easy to see while cooking.
+
+### K31 – The place I am on scrolls into view
+Source: user 2026-12-23 (the current place scrolls into view); mock
+`A-14`.
+Given: "Lasagne mit zwei Soßen" with 14 steps, a pot chosen.
+When: I come to a place by any way: a tap in the bar, the main button,
+"Zurück", a swipe, or opening the cooking again.
+Then: the place I am on stands wholly inside the visible part of the bar.
+| I am on      | Wholly visible in the bar |
+| ------------ | ------------------------- |
+| Utensilien   | "Utensilien"              |
+| step 9       | "9"                       |
+| step 14      | "14"                      |
+| Portionen    | "Portionen"               |
+Phone only: that it scrolls smoothly and stands about in the middle.
+
+### K32 – The order of the cooking: Bereitlegen, Utensilien, the steps, Portionen
+Source: user 2026-12-23 (Mise en place after "Kochen" and before the
+pots; the order of going is not changed by the order of the bar, caller
+2026-12-23); mock `Durchlauf` (button texts, "Zurück"); README (today
+"Zurück" on the first step shows the pots).
+Given: the example recipe; on "Alles bereit" I tap "Kochen".
+Then: the cooking page opens on "Bereitlegen" ("Mise en place", K36).
+And the main button goes on:
+| I am on                                  | Main button                                 | It leads to   |
+| ---------------------------------------- | ------------------------------------------- | ------------- |
+| Bereitlegen                              | "Alles liegt bereit"                        | Utensilien    |
+| Utensilien, a pot or "Ohne Topf" chosen  | "Weiter · Kochen"                           | step 1 the first time; later the step I was last at (see below) |
+| Utensilien, nothing chosen               | "Wähl einen Topf oder „Ohne Topf“", off     | nothing       |
+| step 1 to 6                              | "Nächster Schritt"                          | the next step |
+| step 7, the last                         | "Fertig · Portionieren"                     | Portionen     |
+"Weiter · Kochen" after a step was reached (source: caller 2026-12-23;
+today's app remembers the step too; this wins over the `Durchlauf`, which
+leads to step 1; proposal 2026-12-23, user may object):
+| Before Utensilien I was at                        | On Utensilien I                    | "Weiter · Kochen" leads to |
+| ------------------------------------------------- | ---------------------------------- | -------------------------- |
+| no step yet (coming from Bereitlegen the first time) | choose "Große Pfanne"           | step 1                     |
+| step 4, then tapped "Utensilien"                  | change to "Großer Topf"            | step 4                     |
+| step 4, then tapped "Bereitlegen", then "Alles liegt bereit" | change to "Großer Topf" | step 4                     |
+| step 4, then tapped "Utensilien"                  | change nothing                     | step 4                     |
+| Portionen                                | as today ("Topf wiegen" or "In den Vorrat legen") | as today |
+And "Zurück":
+| I am on      | "Zurück"                                                       |
+| ------------ | -------------------------------------------------------------- |
+| Bereitlegen  | none; the arrow in the top bar closes the page, as today       |
+| Utensilien   | leads to Bereitlegen                                           |
+| step 1       | leads to Utensilien                                            |
+| step 4       | leads to step 3                                                |
+| Portionen    | leads to step 7                                                |
+
+### K33 – A tap on a place jumps there, also to the pots and back
+Source: user 2026-12-23 (a tap jumps; the user uses the old tabs to
+change the pot while cooking; "Utensilien" is not fixed, so the way to it
+and back may take a scroll); mock `Durchlauf`. Keeping a changed pot
+choice when leaving through the bar: proposal 2026-12-23, user may object
+(today it is lost).
+Given: the example recipe; I chose "Große Pfanne" and am at step 4.
+| I do                                                                          | Afterwards                                          |
+| ----------------------------------------------------------------------------- | --------------------------------------------------- |
+| scroll the bar back where needed, tap "Utensilien"                            | "Worin kochst du?" with "Große Pfanne" chosen        |
+| there, choose "Großer Topf" instead, then tap "4" in the bar                  | step 4; the cooking now uses "Großer Topf"           |
+| there, choose "Großer Topf", then tap "Bereitlegen"                           | "Mise en place"; the cooking uses "Großer Topf"      |
+| there, take "Große Pfanne" away so that nothing is chosen, then tap "4"       | step 4; the cooking still uses "Große Pfanne"        |
+| tap "7"                                                                       | step 7                                              |
+| tap "Portionen"                                                               | "Fertig gekocht"                                    |
+| tap "Bereitlegen"                                                             | "Mise en place"                                     |
+And: a pot choice kept by the bar counts as one kept by "Weiter ·
+Kochen": "Fertig gekocht" asks for "Großer Topf mit Essen".
+And: when the place I want is out of view, a scroll of the bar and a tap
+reach it; no other button is needed.
+And: two members of the household have the same cooking open (proposal
+2026-12-23, user may object; review 2026-12-23):
+| Anna, on her phone                             | Ben's open page                                                        |
+| ---------------------------------------------- | ---------------------------------------------------------------------- |
+| goes back, e.g. from step 4 to "Utensilien"     | stays where it is; while he is on a step, his screen stays on          |
+| goes on to a later place                        | follows as today, as long as Ben has not moved his page by hand         |
+| (Ben closes the cooking and opens it anew)      | opens on the stored place (K38)                                        |
+Phone only: two phones in one household.
+
+### K34 – Before a pot is chosen, the steps and Portionen are locked
+Source: proposal 2026-12-23, user may object (as the tabs are today);
+mock `Durchlauf` (locked places look faded).
+Given: the example recipe; this cooking has no pot choice yet (neither a
+pot nor "Ohne Topf" was ever taken on, by "Weiter · Kochen" or by the
+bar); I am on "Mise en place" or "Worin kochst du?".
+| Place in the bar | Looks  | A tap        |
+| ---------------- | ------ | ------------ |
+| Utensilien       | normal | opens it     |
+| Bereitlegen      | normal | opens it     |
+| 1 to 7           | faded  | does nothing |
+| Portionen        | faded  | does nothing |
+And: as soon as I choose a pot or "Ohne Topf", the steps and Portionen
+open on a tap.
+And: once a choice was taken on, taking every pot away on "Worin kochst
+du?" locks nothing; leaving then keeps the choice from before (K33).
+
+### K35 – Swiping changes the step, only between the steps
+Source: user 2026-12-16 (swiping left and right changes the step);
+proposal 2026-12-23, user may object (only between the steps, nothing
+more at the first and the last; the old prototype `Main` swipes on; the
+`Durchlauf` follows this rule); mock `Durchlauf`.
+Given: the example recipe, a pot chosen.
+| I am on                         | I swipe | Afterwards                  |
+| ------------------------------- | ------- | --------------------------- |
+| step 4                          | left    | step 5                      |
+| step 4                          | right   | step 3                      |
+| step 1                          | right   | step 1, not Utensilien      |
+| step 7                          | left    | step 7, not Portionen       |
+| Bereitlegen                     | either  | nothing changes             |
+| Utensilien                      | either  | nothing changes             |
+| Portionen                       | either  | nothing changes             |
+| step 4, view "Zutaten" (K42)    | either  | nothing changes (proposal 2026-12-23) |
+And: a swipe on the bar itself only scrolls the bar (proposal
+2026-12-23).
+And: a step reached by a swipe is marked and in view as after a tap
+(K31).
+Phone only: whether the swipe feels right and does not fight with
+scrolling.
+
+### K36 – "Mise en place": all ingredients and all steps on one page
+Source: user 2026-12-23 ("a gefällt mir", board `M-A`); user 2026-12-16
+("Mise en place – mach es wie Profis": ingredients and instructions to
+read, weighing there, then the pot); mocks `Durchlauf`, `W1`. That it
+shows at every cooking, without an animation, and which lines show:
+proposal 2026-12-23, user may object.
+Given: the example recipe; in "Was hast du da?" I set 400 g instead of
+500 g Hack and left out "1 TL Kümmel"; on "Alles bereit" I tap "Kochen".
+When: "Mise en place" opens.
+Then: "Bereitlegen" is marked in the bar.
+And: it reads "Mise en place" and "Mach es wie die Profis: Leg alles
+bereit und lies einmal durch, was kommt."
+And: below stands one tile per ingredient line of this cooking, each line
+once ("1 Zwiebel" once, although two steps use it), in the order of the
+ingredient list, each with the text, weight and state it has on a step
+(K10, K12, K17, K40): "400 g Hack" with "statt 500 g", "1 Zwiebel" with
+"≈ 80 g" and "wiegen", "1 TL Kümmel" with "weggelassen" (the `Durchlauf`
+shows it; board `W1` leaves it out).
+And: under "So geht’s" stand all seven steps, numbered 1 to 7, each
+sentence exactly as in the recipe (K11).
+And: one main button, "Alles liegt bereit", leads to "Worin kochst du?"
+(K32).
+And: a tap on a tile opens "Wiegen" for that line (K41), as on a step.
+| Cooking                                 | "Mise en place"                                      |
+| --------------------------------------- | ---------------------------------------------------- |
+| the first cooking of the recipe         | shows                                                |
+| the same recipe cooked again            | shows again                                          |
+| a recipe without instructions           | shows, with the tiles and without "So geht’s"         |
+| "Mit Anleitung" off on "Alles bereit"   | shows, with "So geht’s"                               |
+| free cooking                            | does not exist (K37)                                 |
+And: there is no animation.
+And: the tip line "Tipp auf eine Zutat oder sag, was du nimmst. Ohne
+Wiegen schätzen wir das Gewicht." does not stand on "Mise en place",
+because one cannot speak there; it stays on the steps (K10, K39)
+(proposal 2026-12-23, user may object).
+Phone only: whether the page reads well at the stove.
+
+### K37 – Without numbered steps the bar shows one place "Kochen"
+Source: proposal 2026-12-23, user may object (free cooking has no
+Bereitlegen; a recipe without instructions and free cooking show one
+place "Kochen" with the ingredient list; the switch "Mit Anleitung" keeps
+its effect); README (today "Mit Anleitung" off shows the cooking list,
+and its button "Mit Anleitung kochen" turns the steps on).
+| Cooking                                             | Places in the bar                          | "Kochen" shows             |
+| --------------------------------------------------- | ------------------------------------------ | -------------------------- |
+| the example, "Mit Anleitung" on                     | Utensilien, Bereitlegen, 1 to 7, Portionen | (no such place)            |
+| the example, "Mit Anleitung" off on "Alles bereit"  | Utensilien, Bereitlegen, Kochen, Portionen | the cooking list, as today |
+| a recipe without instructions                       | Utensilien, Bereitlegen, Kochen, Portionen | the cooking list, as today |
+| free cooking                                        | Utensilien, Kochen, Portionen              | the cooking list, as today |
+And: on the cooking list of the second row, the button shows the words
+"Mit Anleitung kochen", not only the book icon (caller 2026-12-23;
+proposal 2026-12-23, user may object), and turns the steps on as today; the bar then shows "1" to "7" in the place of
+"Kochen", and I am at the step I was last at, or at step 1 when there was
+none yet, as K32 says for "Weiter · Kochen" (proposal 2026-12-23, user
+may object).
+And: "Weiter · Kochen" on Utensilien leads to "Kochen" in these cases,
+and "Zurück" on "Kochen" leads to Utensilien.
+And: swiping on "Kochen" changes nothing (K35).
+And: free cooking begins on "Worin kochst du?", as today.
+And: on the cooking list, the row of a left-out line has the button "Doch
+dazugeben" in the place of "Wiegen"; it brings the line back at once, as
+in K41, and asks which Vorrat item it is where the cooking no longer
+knows it; the app never picks one (proposal 2026-12-23, user may object).
+
+### K38 – A cooking opened again opens where it was
+Source: proposal 2026-12-23, user may object ("Mise en place" needs no
+new stored step; a cooking stored at the pots opens there; older app
+versions must still read the cooking).
+| I left the cooking on | Opened again from "Läuft", it opens on |
+| --------------------- | -------------------------------------- |
+| Bereitlegen           | Bereitlegen                            |
+| Utensilien            | Bereitlegen                            |
+| step 4                | step 4, as today                       |
+| Portionen             | Portionen, as today                    |
+And: an older app version opens a cooking left on Bereitlegen or
+Utensilien on its tab "Töpfe".
+
+### K39 – A step: what stands on it and what is gone
+Source: mocks `Durchlauf`, `W3`, `A-14` (layout, "2 Min starten",
+"Danach: …", what is gone); user 2026-12-05 (the switch with words, at the
+same place in both views); findings 2026-12-22 and 2026-12-23 ("wiegen"
+in warning red; "Noch zu wiegen" names other steps' ingredients). "Danach:
+…" above the buttons, "wiegen" not in the warning colour, "Noch zu wiegen"
+gone from the steps, the tip line kept: proposal 2026-12-23, user may
+object.
+Given: the example recipe at step 4, "1 TL Kümmel" left out.
+Then, from top to bottom:
+- the line "Schritt 4 von 7" with the switch "Schritt | Zutaten" at its
+  right, "Schritt" chosen;
+- the sentence exactly as in the recipe (K11);
+- the tiles "1 Zwiebel" (≈ 80 g, wiegen), "2 Zehen Knoblauch" (≈ 6 g,
+  wiegen), "2 TL Paprikapulver" (≈ 10 g, wiegen), "1 TL Kümmel"
+  (weggelassen);
+- "Tipp auf eine Zutat oder sag, was du nimmst. Ohne Wiegen schätzen wir
+  das Gewicht." (K10);
+- the time button "2 Min starten";
+- above the buttons: "Danach: Spitzkohl und Möhren dazu, 10 Minuten
+  garen.";
+- "Sprechen", "Schreiben", "Zurück", "Nächster Schritt".
+| At                                  | Above the buttons                                                          |
+| ----------------------------------- | -------------------------------------------------------------------------- |
+| step 1                              | "Danach: Spitzkohl in Streifen schneiden, Zwiebel würfeln, Möhren raspeln." |
+| step 6                              | "Danach: Reis unterheben und servieren."                                    |
+| step 7, the last, a pot chosen      | "Danach: Essen wiegen und in Portionen teilen."                             |
+| step 7, the last, "Ohne Topf"       | "Danach: In Portionen teilen." (nothing is weighed; caller 2026-12-23, proposal 2026-12-23, user may object) |
+| step 9 of "Lasagne mit zwei Soßen"  | "Danach: Mit Salz und Muskat abschmecken."                                  |
+And: before the last step, the text after "Danach:" is the next step's
+sentence as in the recipe (K11).
+And: with other portions than the recipe's, the hint of K29 stands above
+the sentence as before (mock `A-14`).
+And: the screen still stays on while cooking.
+And: what this list does not name stays as it is: the timer hint with
+"Erlauben" (W2), the line "Gehört: …" after speaking, and the menu with
+"Verwerfen" (D1).
+Must not, on a step: "Noch zu wiegen" with its chips; "Bildschirm bleibt
+an"; the list icon; examples before a tap on "Sprechen" or "Schreiben"
+(K44); "Tipp auf die Zeit startet einen Timer.".
+And (Look): "wiegen" on a tile is not in the warning colour; it stands in
+the colour of the other small text on the tile.
+And: "Noch zu wiegen" in "Ansehen" on Portionen stays as today; only the
+steps lose it.
+Phone only: that the screen stays on.
+
+### K40 – A line set to "Nicht wiegen" says "zählt nicht mit"
+Source: user 2026-12-23 through package 1 ("Ja, zählt nicht": "Nicht
+wiegen" beside "Weglassen"; the line stays in the recipe and the steps,
+takes nothing from the Vorrat, counts in no nutrition, its row says
+"zählt nicht mit"); caller 2026-12-23 (what our pages show).
+Given: the example recipe; I answered "Nicht wiegen" for "2 TL
+Paprikapulver", in "Vorbereiten" or in "Wiegen" (K41).
+| Where                               | "2 TL Paprikapulver" shows                                                   |
+| ----------------------------------- | ---------------------------------------------------------------------------- |
+| its tile at step 4                  | "2 TL Paprikapulver" and "zählt nicht mit"; no weight, no "≈", never "wiegen" |
+| its tile on "Mise en place"         | the same                                                                     |
+| its row in the view "Zutaten" (K42) | "zählt nicht mit · Schritt 4", no button "Wiegen"                            |
+| "Ansehen" on Portionen              | neither under "Noch zu wiegen" nor among the estimated lines                 |
+And: the sentence of step 4 still names it as in the recipe (K11).
+And: a line that the app counts as not counted by its text (Salz,
+Pfeffer, Wasser, a Prise) starts this way by itself, as package 1 keeps
+today's rule; its tile, its row and its sheet "Wiegen" look as those of
+a line set to "Nicht wiegen" (package 1, 2026-12-23; proposal 2026-12-23,
+user may object). No word is added to that list.
+Must not: the line listed anywhere as still to weigh.
+
+### K41 – "Wiegen" says the estimate in the tile's unit and offers "Weglassen" and "Nicht wiegen"
+Source: finding 2026-12-23 (tile "≈ 40 ml", sheet "Etwa 40 g"; the key
+"40 g" beside the 0 is not explained); user 2026-12-05 ("Weglassen" also
+in the cooking step); user 2026-12-10 ("Nicht wiegen" beside
+"Weglassen", also in the Kochmodus); user 2026-12-23 through package 1
+(changes while cooking never change the recipe); mocks `Durchlauf`, `W5`.
+That "Nicht wiegen" stands in this sheet, how a left-out line comes back
+("Doch dazugeben", as the `Durchlauf` shows), and the text for a line
+without an estimate: proposal 2026-12-23, user may object.
+Given: the example recipe at step 4; I tap the tile "1 Zwiebel" (≈ 80 g,
+wiegen).
+Then: the sheet "Wiegen" opens with the line's picture, "1 Zwiebel" and
+"Wiegen ist freiwillig. Sonst rechnen wir mit ≈ 80 g."
+And: below stand the number in g, the keys 0 to 9 and ⌫, the main
+button, "Weglassen" and "Nicht wiegen".
+And: there is no key with the estimate beside the 0.
+| Line, tile                                            | Second line of the sheet                                  |
+| ----------------------------------------------------- | --------------------------------------------------------- |
+| "1 Zwiebel", "≈ 80 g"                                 | "Wiegen ist freiwillig. Sonst rechnen wir mit ≈ 80 g."     |
+| "2 EL Sojasoße" on a food kept in ml, "≈ 30 ml"       | "Wiegen ist freiwillig. Sonst rechnen wir mit ≈ 30 ml."    |
+| "40 ml Sojasoße" on a food kept in ml, its amount exact, no "≈" | "Hast du mehr oder weniger genommen?"           |
+| "400 g Hack", its weight known, no "≈"                | "Hast du mehr oder weniger genommen?"                     |
+| "2 TL Paprikapulver", "zählt nicht mit" (by "Nicht wiegen", K40) | "Wie viel hast du genommen?" (proposal 2026-12-23, user may object) |
+| "Salz", "zählt nicht mit" by itself (K40)             | "Wie viel hast du genommen?" (proposal 2026-12-23, user may object) |
+| "Petersilie", "Gewicht fehlt"                         | "Wie viel hast du genommen?" (no amount to compare with; caller 2026-12-23, wins over the `Durchlauf`; proposal 2026-12-23, user may object) |
+| I type      | Main button          |
+| ----------- | -------------------- |
+| nothing yet | "Übernehmen", off    |
+| 9, 2        | "92 g übernehmen"    |
+| 9, 2, ⌫     | "9 g übernehmen"     |
+| In the sheet I                    | Afterwards                                                                 |
+| --------------------------------- | -------------------------------------------------------------------------- |
+| type 92 and tap "92 g übernehmen" | the line weighs 92 g; its tile shows it as K10 and K14 say                  |
+| tap "Weglassen"                   | the sheet closes; the tile shows "weggelassen"; the meal does not count the line; it takes nothing from the Vorrat at "In den Vorrat legen" |
+| tap "Nicht wiegen"                | the sheet closes; the tile shows "zählt nicht mit" (K40)                    |
+| close it                          | nothing changes                                                            |
+And: a tap on the tile of a left-out line opens the sheet with "Doch
+dazugeben" in the place of "Weglassen"; "Doch dazugeben" brings the line
+back as it was before it was left out.
+And: where the cooking no longer knows the Vorrat item the line had
+before, "Doch dazugeben" asks which one it is ("Welches nimmst du?"); the
+app never picks one (proposal 2026-12-23, user may object; the rule that
+the app never picks a Vorrat item).
+"The cooking still knows the item" means, here and in K37, K42: the
+cooking page has stayed open since the cook's own pick was dropped, and
+it remembers that pick as "Rückgängig" does; nothing of it is stored
+(the stored line has no pick, package 1's P28), and the app picks
+nothing. After the page was closed and opened again, the cooking knows
+no item, and "Welches nimmst du?" asks (proposal 2026-12-23, user may
+object).
+And: "Doch dazugeben" brings back only what the line had when it was
+last left out. When the line got another item in between, or was left
+out elsewhere (on "Portionen", in "Vorbereiten"), the earlier item is not
+brought back silently; "Welches nimmst du?" asks instead (proposal
+2026-12-23, user may object).
+And: a tap on the tile of a line that says "zählt nicht mit", by itself
+or by "Nicht wiegen", opens this sheet too: with "Wie viel hast du
+genommen?", the number, the main button and "Weglassen", and without
+"Nicht wiegen", which holds already (proposal 2026-12-23, user may
+object).
+And: on that sheet, a weight typed and taken over makes the line count
+again with that weight, and its tile shows the weight (source: package
+1's plan 2026-12-23, "wiegt oder wählt man danach etwas, zählt die Zeile
+wieder", and its P28; proposal, user may object).
+And: when the cooking knows no Vorrat item for such a line ("Salz" from
+the start), "Welches nimmst du?" asks right after the weight is taken
+over (proposal 2026-12-23, user may object):
+| Line                                         | I take over 5 g, then             | Afterwards                                                        |
+| -------------------------------------------- | --------------------------------- | ----------------------------------------------------------------- |
+| "Salz", "zählt nicht mit" from the start     | pick "Meersalz"                   | the line counts with 5 g of "Meersalz"                            |
+| "Salz", "zählt nicht mit" from the start     | close the question without a pick | nothing changes: "zählt nicht mit"; "In den Vorrat legen" never waits for it |
+| "2 TL Paprikapulver", "Nicht wiegen" on my own pick, the cooking page open ever since | (no question) | the line counts with 5 g of my own pick from before |
+| the same, but the cooking page was closed and opened again since "Nicht wiegen" | the question asks; pick "Paprika edelsüß" | the line counts with 5 g of "Paprika edelsüß"; closing it changes nothing |
+And: the app picks no item itself.
+And: "Weglassen" and "Nicht wiegen" hold for this cooking only: after "In
+den Vorrat legen" the recipe still has "1 Zwiebel" as before.
+And: the same sheet opens from a tile on "Mise en place" (K36) and from
+"Wiegen" in the view "Zutaten" (K42).
+Must not: "Etwa 80 g"; an estimate in g for a tile that says ml; the
+recipe loses or changes a line by "Weglassen" or "Nicht wiegen".
+
+### K42 – The switch "Schritt | Zutaten" stays in place; the list names the steps
+Source: user 2026-12-05 (the switch stands at the same place in both
+views; the list icon confuses); mocks `W4`, `A-Zutaten`, `Durchlauf`.
+That a line no step uses is found here: proposal 2026-12-23, user may
+object.
+Given: the example recipe at step 4, "1 TL Kümmel" left out, 400 g Hack
+instead of 500 g.
+When: I tap "Zutaten" in the switch.
+Then: the line above reads "10 Zutaten", and the switch stands at the
+same place as on the step, with "Zutaten" chosen.
+And: the list shows every line of this cooking with its amount and name,
+and under it its state and the steps that use it:
+| Row                                    | Under it                       | Button              |
+| -------------------------------------- | ------------------------------ | ------------------- |
+| 240 g Reis                             | Schritt 1, 7 (`W4` shows "Schritt 1"; the example also gives step 7, as its tiles do) | none |
+| 800 g Spitzkohl                        | Schritt 2, 5                   | none                |
+| 1 Zwiebel                              | ≈ 80 g · Schritt 2, 4          | Wiegen              |
+| 400 g Hack                             | statt 500 g · Schritt 3        | none                |
+| 2 Zehen Knoblauch                      | ≈ 6 g · Schritt 4              | Wiegen              |
+| 1 TL Kümmel                            | weggelassen · Schritt 4        | Doch dazugeben      |
+| a line no step uses, "1 Prise Muskat"  | its state only, no "Schritt"   | as its state needs  |
+And: a tap on "Schritt" shows step 4 again; the bar marks "4" all the
+time.
+And: the bar, "Sprechen", "Schreiben", "Zurück" and "Nächster Schritt"
+stay as on the step, and the bar keeps "1" to "7": the view "Zutaten" is
+not "Mit Anleitung" off (K37).
+And: lines said or typed while cooking stand in the list too.
+And: "Doch dazugeben" on the row of a left-out line brings the line back
+at once, as in the sheet "Wiegen" (K41), and asks which Vorrat item it
+is where the cooking no longer knows it (proposal 2026-12-23, user may
+object).
+And: the row of a line that says "zählt nicht mit" has no button
+"Wiegen" (K40); a tap on its text does nothing new (proposal 2026-12-23,
+user may object).
+And: under the last ingredient of the list stands the button "Timer". It
+opens the same timer sheet as the button "Timer" on the cooking list, and
+the timer then runs in the timer row of K43. A step itself has only its
+own time buttons ("2 Min starten") (proposal 2026-12-23, user may object:
+without the list icon, this keeps a free timer one tap away while the
+guide is on).
+Must not: the list icon; the switch at another place than on the step.
+
+### K43 – A rung timer has one button "Fertig"
+Source: user 2026-12-16 ("fertig" drücken können, "Stopp ist dann
+doppelt"); mocks `W6`, `Durchlauf`.
+Given: at step 4 I tapped "2 Min starten".
+| Timer    | The timer row shows                         | Buttons            |
+| -------- | ------------------------------------------- | ------------------ |
+| counting | "Schritt 4" and the time left, e.g. "1:42"  | "+1 Min", "Stopp"  |
+| rung     | "Schritt 4" and "Zeit ist um"               | "+1 Min", "Fertig" |
+| On the rung timer I | Afterwards                                                        |
+| ------------------- | ----------------------------------------------------------------- |
+| tap "Fertig"        | the timer row is gone and the alarm stops, as "Stopp" did before   |
+| tap "+1 Min"        | the timer counts one more minute, as today                         |
+And: after "Fertig", "2 Min starten" starts a new timer.
+Must not, on a rung timer: "Stopp"; the word "fertig" beside "Fertig".
+
+### K44 – Examples show only after a tap on "Sprechen" or "Schreiben"
+Source: user 2026-12-05 (the example line comes only after a tap on
+"Sprechen"; "Schreiben" gets its own examples); mocks `W6`, `Durchlauf`
+(texts, a second tap hides them). The cooking list: proposal 2026-12-23,
+user may object.
+Given: the example recipe at step 4.
+| I do                   | Shows                                                                                   |
+| ---------------------- | --------------------------------------------------------------------------------------- |
+| nothing                | no examples                                                                             |
+| tap "Sprechen"         | the button reads "Wir hören zu"; above it "Sag zum Beispiel „weiter“, „Timer 5 Minuten“ oder „200 g Reis“." |
+| tap "Sprechen" again   | no examples; we stop listening                                                          |
+| tap "Schreiben"        | the typing opens with "Schreib zum Beispiel „200 g Reis“ oder „3 EL Öl“."                |
+And: on the cooking list ("Kochen", K37) the examples also show only
+after the tap; their text there is the one the list has today.
+And: on the cooking list too, the button reads "Wir hören zu" while we
+listen, without "…", so both places say the same (proposal 2026-12-23,
+user may object).
+Must not: an example that takes something away ("- 100 g Mais"), while
+typing cannot do that.
+
+### K45 – "Worin kochst du?" without "Danach in Dosen"
+Source: user 2026-12-23 ("Ja, immer Portion"; the area is "Utensilien";
+pot tile A of package 3); finding 2026-12-23 ("Danach in Dosen" half cut
+off, "Großer Plastikbe…" cut); mocks `W2`, `Utensil`, `Durchlauf`.
+Given: the example recipe; the Utensilien hold "Große Pfanne" (empty 1077
+g), "Großer Topf" (1586 g), "Großer Plastikbehälter" (89 g) and "Weiße
+Schüssel" (646 g).
+When: I am on "Utensilien".
+Then: it reads "Worin kochst du?" and "Wir ziehen das leere Gewicht
+später ab, damit deine Portionen stimmen."
+And: the pots stand as package 3's tiles, in two columns; a chosen pot is
+marked.
+And: below stand "Ohne Topf" and "Hinzufügen", then the main button
+(K32).
+And: "Großer Plastikbehälter" stands whole (package 3's tile).
+And: on the recipe page, the status of a cooking stored at the pots says
+"Utensilien wählen", not "Töpfe wählen" (user 2026-12-23: the area is
+called "Utensilien" everywhere).
+Must not: "Danach in Dosen" or any other choice of containers; "Dose" or
+"Dosen" in a text of the cooking about its meal.
+Phone only: how the tiles look with real photos.
+
+### K46 – A cooking begun with "Danach in Dosen" reads "Portion"
+Source: user 2026-12-23 ("Ja, immer Portion"); proposal 2026-12-23, user
+may object (a cooking begun before reads "Portion" everywhere).
+Given: a cooking of the example recipe begun on an older app version with
+"Danach in Dosen", not finished yet; it gives 4 portions of 473 g.
+When: I open it in the new app and finish it.
+| Where             | Reads                                                   |
+| ----------------- | ------------------------------------------------------- |
+| "Fertig gekocht"  | "Wie viele Portionen sind es?", "Pro Portion: 473 g"     |
+| the end screen    | "In jede Portion kommen", "4 Portionen · je 488 kcal" (K47) |
+| the Vorrat        | the meal with 4 portions                                 |
+Must not: "Dose", "Dosen" or "pro Dose" for this meal anywhere.
+
+### K47 – The end screen says the grams per portion, large
+Source: user 2026-12-23 ("nehmen das hier", board `S-Karte`); user
+2026-12-16 ("Sagt gar nicht wie viel ich in die Dose packen soll"); mocks
+`W7`, `Durchlauf` ("≈" while the pot is not weighed); macros in the fixed
+macro colours (diary R8); the order kcal, fat, carbs, protein: user
+2026-12-23 ("Fett, Kohlenhydrate und Eiweiß sollen appweit in der
+reihenfolge stehen"), which wins over the mocks, where protein stands
+first. No grams without a weight, one portion, pieces, several meals:
+proposal 2026-12-23, user may object.
+Given: the example recipe, cooked in "Große Pfanne", the pot weighed with
+the food; the meal is 1892 g with 1952 kcal, 64 g fat, 208 g carbs and
+136 g protein, in 4 portions.
+When: I tap "In den Vorrat legen".
+Then, from top to bottom: "In jede Portion kommen", "473 g" large, "4
+Portionen · je 488 kcal", "16 g Fett", "52 g Kohlenh.", "34 g Eiweiß"
+with the numbers in the fixed macro colours, "Hack-Spitzkohl-Pfanne mit
+Reis liegt jetzt im Vorrat.", at most one card (K48), "Jetzt essen" and
+"Zum Kochbuch".
+| Case                                                              | Shows                                                                     |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| the pot weighed                                                   | "473 g"                                                                   |
+| the weight only estimated ("Fertig gekocht" said "Pro Portion: ≈ 473 g") | "≈ 473 g"                                                          |
+| no weight known at all                                            | no "In jede Portion kommen" and no grams; it begins with "4 Portionen · je 488 kcal" |
+| 1 portion                                                         | "In die Portion kommen", "1.892 g" large, "1 Portion · 1.952 kcal" (caller 2026-12-23; proposal 2026-12-23, user may object) |
+| a meal in pieces ("Ohne Topf"), 6 pieces                          | no grams; "6 Stück · je 325 kcal"; "6 Stück Hack-Spitzkohl-Pfanne mit Reis liegen jetzt im Vorrat." as today |
+| two pots, two meals                                               | one block per meal, in the order of the pots, each with its own name, grams, count, kcal and macros |
+| free cooking saved as a recipe                                    | also "Das Rezept steht jetzt auch im Kochbuch.", as today                   |
+And: grams and kcal are whole numbers in the number format of the
+locale ("1.892 g"); the macros are whole grams.
+And: "Jetzt essen" opens the Vorrat page of the first meal, as today.
+And: the boards `W7`, `S-A` and `S-Karte` have no title "Guten Appetit";
+the screen has none.
+Must not: "Dose", "Dosen", "pro Dose"; grams only on the eat page.
+Phone only: that the grams read from a step away.
+
+### K48 – At most one card on the end screen
+Source: user 2026-12-23 ("nehmen das hier", board `S-Karte`: at most one
+card, the version first, else the photo question); caller 2026-12-23
+(package 1 writes the version card and when a cooking differs, package 3
+the photo question); mocks `W7`, `S-Karte`.
+| The cooking differs from the recipe (package 1) | The recipe has a photo of its own | Card                            |
+| ----------------------------------------------- | --------------------------------- | ------------------------------- |
+| yes (400 g Hack instead of 500 g, no Kümmel)    | no                                | "Als Fassung merken?"           |
+| yes                                             | yes                               | "Als Fassung merken?"           |
+| no                                              | no                                | the photo question (package 3)  |
+| no                                              | yes                               | none                            |
+And: the card stands under "… liegt jetzt im Vorrat." and above "Jetzt
+essen" and "Zum Kochbuch", inside the screen, not as a sheet.
+And: "Jetzt essen" and "Zum Kochbuch" stay where they are, with or
+without a card.
+Must not: two cards at once.
+
+### K49 (Look) – The bar, the step and the end screen at large text
+K49 (Look): At text scale 1.3 and 2.0, also 320 wide, every place in the bar shows its whole word ("Utensilien", "Bereitlegen", "Portionen") or number, nothing cut and no "…"; the bar scrolls instead. The switch "Schritt | Zutaten" stays whole and may move under "Schritt 4 von 7". "Danach: …", the examples of K44, the timer row of K43 and the end screen of K47 wrap and are never cut; "473 g" never splits. Must not: the pot icon in the place of "Utensilien". Source: user 2026-12-23 ("das muss nicht fixiert sein sondern einfach links am anfang"; the word stays, caller 2026-12-23); mock `A-Gross`; the rule that a number and its unit never split (K20, K27). Phone only: how it looks at the user's own text size.
