@@ -41,6 +41,7 @@ const householdEncryptedCollections = <String>[
   'inventory_discard_events',
   'inventory_activity_events',
   'cook_runs',
+  'recipe_last_cooks',
   'recipe_versions',
 ];
 

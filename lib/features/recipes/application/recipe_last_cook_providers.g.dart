@@ -1,0 +1,201 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'recipe_last_cook_providers.dart';
+
+// **************************************************************************
+// RiverpodGenerator
+// **************************************************************************
+
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, type=warning
+/// Watches the last cookings of the household. The one listener that the
+/// providers below share.
+
+@ProviderFor(recipeLastCooks)
+final recipeLastCooksProvider = RecipeLastCooksProvider._();
+
+/// Watches the last cookings of the household. The one listener that the
+/// providers below share.
+
+final class RecipeLastCooksProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<RecipeLastCook>>,
+          List<RecipeLastCook>,
+          Stream<List<RecipeLastCook>>
+        >
+    with
+        $FutureModifier<List<RecipeLastCook>>,
+        $StreamProvider<List<RecipeLastCook>> {
+  /// Watches the last cookings of the household. The one listener that the
+  /// providers below share.
+  RecipeLastCooksProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'recipeLastCooksProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$recipeLastCooksHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<List<RecipeLastCook>> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<RecipeLastCook>> create(Ref ref) {
+    return recipeLastCooks(ref);
+  }
+}
+
+String _$recipeLastCooksHash() => r'aeb2d36ee29ca102563519f7bb0cea33a95a53ad';
+
+/// The last cooking of each recipe, of whichever version was cooked last, by
+/// recipe id.
+
+@ProviderFor(newestRecipeLastCooks)
+final newestRecipeLastCooksProvider = NewestRecipeLastCooksProvider._();
+
+/// The last cooking of each recipe, of whichever version was cooked last, by
+/// recipe id.
+
+final class NewestRecipeLastCooksProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<Map<String, RecipeLastCook>>,
+          Map<String, RecipeLastCook>,
+          FutureOr<Map<String, RecipeLastCook>>
+        >
+    with
+        $FutureModifier<Map<String, RecipeLastCook>>,
+        $FutureProvider<Map<String, RecipeLastCook>> {
+  /// The last cooking of each recipe, of whichever version was cooked last, by
+  /// recipe id.
+  NewestRecipeLastCooksProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'newestRecipeLastCooksProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$newestRecipeLastCooksHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<Map<String, RecipeLastCook>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<Map<String, RecipeLastCook>> create(Ref ref) {
+    return newestRecipeLastCooks(ref);
+  }
+}
+
+String _$newestRecipeLastCooksHash() =>
+    r'cfa7b76574f96a7127b9b91fe5664b8a09c8a68f';
+
+/// The own last cooking of the version [versionId] of the recipe [recipeId],
+/// `null` for the original; `null` while that version was never cooked.
+
+@ProviderFor(recipeLastCook)
+final recipeLastCookProvider = RecipeLastCookFamily._();
+
+/// The own last cooking of the version [versionId] of the recipe [recipeId],
+/// `null` for the original; `null` while that version was never cooked.
+
+final class RecipeLastCookProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<RecipeLastCook?>,
+          RecipeLastCook?,
+          FutureOr<RecipeLastCook?>
+        >
+    with $FutureModifier<RecipeLastCook?>, $FutureProvider<RecipeLastCook?> {
+  /// The own last cooking of the version [versionId] of the recipe [recipeId],
+  /// `null` for the original; `null` while that version was never cooked.
+  RecipeLastCookProvider._({
+    required RecipeLastCookFamily super.from,
+    required (String, String?) super.argument,
+  }) : super(
+         retry: null,
+         name: r'recipeLastCookProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$recipeLastCookHash();
+
+  @override
+  String toString() {
+    return r'recipeLastCookProvider'
+        ''
+        '$argument';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<RecipeLastCook?> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<RecipeLastCook?> create(Ref ref) {
+    final argument = this.argument as (String, String?);
+    return recipeLastCook(ref, argument.$1, argument.$2);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is RecipeLastCookProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$recipeLastCookHash() => r'a3c20b64f820476cf52a544dbb527a37625fa6cc';
+
+/// The own last cooking of the version [versionId] of the recipe [recipeId],
+/// `null` for the original; `null` while that version was never cooked.
+
+final class RecipeLastCookFamily extends $Family
+    with
+        $FunctionalFamilyOverride<
+          FutureOr<RecipeLastCook?>,
+          (String, String?)
+        > {
+  RecipeLastCookFamily._()
+    : super(
+        retry: null,
+        name: r'recipeLastCookProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// The own last cooking of the version [versionId] of the recipe [recipeId],
+  /// `null` for the original; `null` while that version was never cooked.
+
+  RecipeLastCookProvider call(String recipeId, String? versionId) =>
+      RecipeLastCookProvider._(argument: (recipeId, versionId), from: this);
+
+  @override
+  String toString() => r'recipeLastCookProvider';
+}

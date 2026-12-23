@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -58,6 +60,10 @@ abstract final class CookbookRemoveFlow {
     }
 
     final removed = await controller().remove(template);
+    // Its last cookings go and come back with it, without holding either up.
+    final restoreLastCooks = removed
+        ? controller().removeLastCooks(template.id)
+        : null;
     if (!messenger.mounted) {
       return removed;
     }
@@ -72,7 +78,11 @@ abstract final class CookbookRemoveFlow {
       l10n.cookbookRemovedMessage(template.name),
       key: snackBarKey,
       // Read again: the controller of the remove may be gone by now.
-      onUndo: () => controller().restore(template),
+      onUndo: () {
+        final restored = controller().restore(template);
+        unawaited(restoreLastCooks?.call());
+        return restored;
+      },
     );
     return true;
   }
