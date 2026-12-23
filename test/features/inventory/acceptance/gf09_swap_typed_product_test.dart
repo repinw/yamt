@@ -61,7 +61,6 @@ InventoryItem _only(HubRig rig) {
 void main() {
   for (final (label, start) in <(String, Future<InventoryItem> Function())>[
     ('a plain food', _apfelInPieces),
-    ('an AI food', () async => _aiFood()),
   ]) {
     testWidgets('GF9: "Produkt wechseln" on $label opens the search page '
         'with an item that is neither', (tester) async {
@@ -137,4 +136,66 @@ void main() {
       rig.others.expectNothing();
     });
   }
+
+  group('an AI food keeps its estimate and stays private', () {
+    Future<HubRig> open(WidgetTester tester) {
+      final ai = _aiFood();
+      return pumpVorratWithHub(tester, items: [ai], openItemId: ai.id);
+    }
+
+    testWidgets('GF9: the request of "Produkt wechseln" keeps the AI item '
+        'as it is', (tester) async {
+      final original = _aiFood();
+      final rig = await open(tester);
+
+      await rig.swapTo(tester, null);
+
+      final item = rig.request!.item;
+      expect(item.aiEstimated, isTrue);
+      expect(item.productSnapshot.aiEstimate, isNotNull);
+      expect(item.genericFood, isNull);
+      expect(item.name, original.name);
+      expect(item.currentAmount, original.currentAmount);
+    });
+
+    for (final barcode in <String?>['4000000000031', null]) {
+      testWidgets(
+        'GF9: a product typed ${barcode == null ? 'without' : 'with'} '
+        'a barcode on an AI food stays an AI estimate and shares '
+        'nothing',
+        (tester) async {
+          final rig = await open(tester);
+          rig.handOverFrom = (request) => InventoryReceiptManualProductResult(
+            item: request.item.copyWith(
+              name: 'Eigener Teller',
+              barcode: barcode,
+            ),
+            action: InventoryReceiptManualProductAction.addToInventory,
+          );
+
+          await rig.swapTo(tester, null);
+
+          final item = _only(rig);
+          expect(item.name, 'Eigener Teller');
+          expect(item.aiEstimated, isTrue);
+          expect(item.productSnapshot.aiEstimate, isNotNull);
+          expect(item.genericFood, isNull);
+          rig.others.expectNothing();
+        },
+      );
+    }
+
+    testWidgets('GF9: a real product picked for an AI food ends the '
+        'estimate and is shared as today', (tester) async {
+      final rig = await open(tester);
+
+      await rig.swapTo(tester, langkornreisFromSearch());
+
+      final item = _only(rig);
+      expect(item.name, 'Langkornreis');
+      expect(item.aiEstimated, isFalse);
+      expect(item.productSnapshot.aiEstimate, isNull);
+      rig.others.expectBrandProductShared();
+    });
+  });
 }

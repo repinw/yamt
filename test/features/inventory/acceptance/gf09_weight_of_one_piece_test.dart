@@ -276,5 +276,37 @@ void main() {
       expect(item.name, 'Apfelmus Katalog');
       expect(item.servingQuantity, 30);
     });
+
+    testWidgets('GF9: "Eier", 10 Stück, from "Zuletzt" with a catalog id and '
+        'no weight per piece: no 125 g on the item, none shared', (
+      tester,
+    ) async {
+      final rig = await open(tester);
+      final eier = InventoryItem.create(
+        id: 'recent-eier',
+        name: 'Eier',
+        entryDate: DateTime.utc(2026, 12, 20),
+        storeName: 'Manual',
+        quantity: 1,
+        weight: '10 Stück',
+        globalFoodItemId: 'catalog-eier',
+        nutrition: _recentProduct().nutrition,
+      ).withDerivedAmount();
+      rig.handOverFrom = _pickedRecent(eier);
+
+      await rig.swapTo(tester, null);
+
+      final item = rig.app.vorrat.items.single;
+      expect(item.name, 'Eier');
+      expect(item.amountUnit, InventoryAmountUnit.piece);
+      expect(
+        item.servingQuantity,
+        isNot(125),
+        reason: 'saw ${item.servingQuantity} ${item.servingQuantityUnit}',
+      );
+      for (final product in rig.others.catalog.appendedItems) {
+        expect(product.servingQuantity, isNot(125));
+      }
+    });
   });
 }

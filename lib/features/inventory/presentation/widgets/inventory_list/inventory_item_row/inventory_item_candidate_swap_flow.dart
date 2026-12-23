@@ -145,8 +145,9 @@ Future<InventoryItemCandidateSwapRequest?> _manualEntryRequest({
   final result = await context.push<InventoryReceiptManualProductResult>(
     AppRoutes.homeProductSearchHub,
     extra: InventoryManualProductSearchRequest(
-      // Whatever the page returns is another food, also a typed one.
-      item: item.asOtherFood().copyWith(aiEstimated: false),
+      // A typed product does not stay a plain food. Any other item goes as it
+      // is, so an AI estimate stays one and private.
+      item: item.genericFood == null ? item : item.asOtherFood(),
       includeStoreInSearch: false,
       includeWeightInSearch: false,
     ),
@@ -224,8 +225,9 @@ buildInventoryItemCandidateSwapRequestFromManualResult({
 }
 
 /// The item of [result], without the piece of the plain food that
-/// [sourceItem] is when the product is another one, typed or picked, and is
-/// not counted in pieces. The search page opens with that piece.
+/// [sourceItem] is, which the search page opens with. The piece stays on a
+/// product counted in pieces without a catalog id: it cannot be told from a
+/// typed one, whose "Gramm pro Stück" is its own.
 InventoryItem _withoutPlainPiece({
   required InventoryReceiptManualProductResult result,
   required InventoryItem sourceItem,
@@ -235,7 +237,8 @@ InventoryItem _withoutPlainPiece({
       sourceItem.genericFood == null ||
       item.genericFood != null ||
       item.aiEstimated ||
-      item.amountUnit == InventoryAmountUnit.piece ||
+      item.amountUnit == InventoryAmountUnit.piece &&
+          result.selectedGlobalFoodItemId == null ||
       // Another serving is the product's own, such as a label's.
       item.servingQuantity != sourceItem.servingQuantity ||
       item.servingQuantityUnit != sourceItem.servingQuantityUnit;
