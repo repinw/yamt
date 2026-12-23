@@ -898,7 +898,8 @@ void main() {
       );
     });
 
-    testWidgets('asks for cans when the meals go into cans', (tester) async {
+    testWidgets('K46: a cooking begun with "Danach in Dosen" asks for '
+        'portions', (tester) async {
       await open(
         tester,
         _run(
@@ -908,7 +909,11 @@ void main() {
       );
       final l10n = harness.l10n(tester);
 
-      expect(find.text(l10n.kochmodusMealCountQuestion('can')), findsOneWidget);
+      expect(
+        find.text(l10n.kochmodusMealCountQuestion('portion')),
+        findsOneWidget,
+      );
+      expect(find.text(l10n.kochmodusMealCountQuestion('can')), findsNothing);
     });
   });
 
@@ -1150,11 +1155,10 @@ void main() {
       await harness.idle(tester);
 
       expect(find.byType(KochmodusDoneView), findsOneWidget);
-      expect(find.text(l10n.kochmodusDoneTitle), findsOneWidget);
-      expect(
-        find.text(l10n.kochmodusDonePortions(4, 'Eintopf')),
-        findsOneWidget,
-      );
+      // K47: the end screen has no title "Guten Appetit"; its sentence names
+      // the meal (the texts are pinned by the acceptance tests of K47).
+      expect(find.text(l10n.kochmodusDoneTitle), findsNothing);
+      expect(find.textContaining('Eintopf'), findsWidgets);
       expect(toStock(), findsNothing);
       expect(await tester.runAsync(() => harness.cook.mealCount()), 1);
       expect(
@@ -1199,14 +1203,13 @@ void main() {
       await tester.tap(toStock());
       await harness.idle(tester);
 
-      expect(
-        find.text(l10n.kochmodusDonePortions(4, 'Eintopf')),
-        findsOneWidget,
-      );
+      // K47: one block per meal, each with its own name; pieces as today.
+      expect(find.textContaining('Eintopf'), findsWidgets);
       expect(find.text(l10n.kochmodusDonePieces(12, 'Kekse')), findsOneWidget);
     });
 
-    testWidgets('Fertig counts cans when the meals go into cans', (
+    testWidgets('K46: Fertig counts portions also for a cooking begun with '
+        '"Danach in Dosen"', (
       tester,
     ) async {
       await open(
@@ -1221,8 +1224,8 @@ void main() {
       await tester.tap(toStock());
       await harness.idle(tester);
 
-      expect(find.text(l10n.kochmodusDoneCans(4, 'Eintopf')), findsOneWidget);
-      expect(find.text(l10n.kochmodusDonePortions(4, 'Eintopf')), findsNothing);
+      expect(find.text(l10n.kochmodusDoneCans(4, 'Eintopf')), findsNothing);
+      expect(find.textContaining('Eintopf'), findsWidgets);
     });
 
     testWidgets('Jetzt essen opens the first meal in the Vorrat', (
@@ -1284,10 +1287,7 @@ void main() {
       await tester.tap(toStock());
       await harness.idle(tester);
 
-      expect(
-        find.text(l10n.kochmodusDonePortions(2, 'Mehlspeise')),
-        findsOneWidget,
-      );
+      expect(find.textContaining('Mehlspeise'), findsWidgets);
       expect(find.text(l10n.kochmodusDoneInCookbook), findsOneWidget);
     });
 
@@ -1305,7 +1305,7 @@ void main() {
       await harness.idle(tester);
 
       expect(find.byType(KochmodusDoneView), findsOneWidget);
-      expect(find.text(l10n.kochmodusDoneTitle), findsOneWidget);
+      expect(find.text(l10n.kochmodusDoneTitle), findsNothing);
       expect(await tester.runAsync(() => harness.cook.mealCount()), 1);
     });
   });

@@ -331,21 +331,28 @@ void main() {
       await close(tester);
     });
 
-    testWidgets('the list button shows all ingredients and back again', (
-      tester,
-    ) async {
-      await open(tester, _run());
+    testWidgets('K37: "Mit Anleitung kochen" on the cooking list turns the '
+        'steps on', (tester) async {
+      await open(tester, _run().useGuide(on: false));
+      final l10n = harness.l10n(tester);
 
-      await tester.tap(find.byKey(KochmodusGuideStep.listKey));
-      await harness.idle(tester);
-      expect(find.byKey(KochmodusCookList.guideKey), findsOneWidget);
       expect(find.byKey(KochmodusGuideStep.nextKey), findsNothing);
-      expect((await harness.storedRun(tester, 'recipe-t1')).withGuide, isFalse);
+      expect(find.byKey(KochmodusCookList.guideKey), findsOneWidget);
+      expect(find.text(l10n.kochmodusShowGuide), findsOneWidget);
 
-      await tester.tap(find.byKey(KochmodusCookList.guideKey));
+      await tester.tap(find.text(l10n.kochmodusShowGuide));
       await harness.idle(tester);
+
       expect(find.byKey(KochmodusGuideStep.nextKey), findsOneWidget);
       expect((await harness.storedRun(tester, 'recipe-t1')).withGuide, isTrue);
+      await close(tester);
+    });
+
+    testWidgets('K42: the step has no list icon', (tester) async {
+      await open(tester, _run());
+
+      expect(find.byKey(KochmodusGuideStep.listKey), findsNothing);
+      expect(find.byIcon(Icons.list_rounded), findsNothing);
       await close(tester);
     });
 
@@ -438,7 +445,8 @@ void main() {
       );
       final l10n = harness.l10n(tester);
 
-      expect(find.text(l10n.cookingGuideKeepsScreenOn), findsOneWidget);
+      // K39: "Bildschirm bleibt an" is gone from the step.
+      expect(find.text(l10n.cookingGuideKeepsScreenOn), findsNothing);
       await close(tester);
     });
   });
