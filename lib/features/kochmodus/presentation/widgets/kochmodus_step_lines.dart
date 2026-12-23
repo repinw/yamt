@@ -12,15 +12,20 @@ import 'package:yamt/features/kochmodus/presentation/models/kochmodus_view.dart'
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_cook_list.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_line_picture.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_tile_texts.dart';
+import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// "Zutaten" of a step: every line of the cooking with its amount and name,
-/// under it its state and the steps that use it, and "Wiegen" while its
-/// weight is estimated or missing. Under the last line "Timer" starts a free
-/// timer, as on the cooking list.
+/// under it its state and the steps that use it, and "Wiegen" while its weight
+/// is estimated or missing, or "Doch dazugeben" while it is left out. Under the
+/// last line "Timer" starts a free timer, as on the cooking list.
 class KochmodusStepLines extends StatelessWidget {
   /// Creates the list of [view] for the cooking of [target].
   const new({required this.target, required this.view, super.key});
+
+  /// Key of "Doch dazugeben" of the line [lineId].
+  static ValueKey<String> addBackKey(String lineId) =>
+      ValueKey<String>('kochmodus-list-add-back-$lineId');
 
   /// Key of "Wiegen" of the line [lineId].
   static ValueKey<String> weighKey(String lineId) =>
@@ -97,6 +102,7 @@ class _LineRow extends StatelessWidget {
       if (texts.state != l10n.kochmodusTileWeighState) ?texts.state,
       if (steps.isNotEmpty) l10n.kochmodusLineSteps(steps.join(', ')),
     ];
+    final leftOut = line.settlement is LineIgnored && !line.notWeighed;
     final weighable =
         !line.entryMissing &&
         !line.needsOtherFood &&
@@ -150,6 +156,14 @@ class _LineRow extends StatelessWidget {
                           KochmodusActionFlow.weigh(context, target, line),
                         ),
                         child: Text(l10n.kochmodusWeigh),
+                      ),
+                    if (leftOut)
+                      OutlinedButton(
+                        key: KochmodusStepLines.addBackKey(line.id),
+                        onPressed: () => unawaited(
+                          KochmodusActionFlow.addBack(context, target, line),
+                        ),
+                        child: Text(l10n.kochmodusWeighAddBackAction),
                       ),
                   ],
                 ),

@@ -1,9 +1,12 @@
+import 'package:collection/collection.dart';
+import 'package:riverpod/riverpod.dart' show ProviderListenableSelect;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/kochmodus/application/cook_refill.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_actions.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_controller.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_target.dart';
+import 'package:yamt/features/recipes/application/cook_run_providers.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_changes.dart';
@@ -11,41 +14,91 @@ import 'package:yamt/features/recipes/domain/cook_run_line.dart';
 
 part 'kochmodus_said_controller.g.dart';
 
+/// A line this page took out: `removed`, as it was until then, and what taking
+/// it out left of it, the line `left` and whether it is "Nicht wiegen"
+/// (`notWeighed`).
+typedef _TakenOut = ({
+  KochmodusRemoved removed,
+  CookRunLine left,
+  bool notWeighed,
+});
+
 /// What this page can take back while cooking the [KochmodusTarget]: what the
-/// lines said or typed did, the last one last, for "nein", and the lines
-/// "Weglassen" took out, for "Doch dazugeben". The page's `KochmodusController`
-/// listens to it, so it lasts as long as the page and stays while the cook
-/// switches tabs or between guide and list. Its actions change the run through
-/// that controller, which the caller hands in (it cannot read the controller
-/// that listens to it).
+/// lines said or typed did, the last one last, for "nein", and the lines that
+/// "Weglassen" or "Nicht wiegen" took out, as they were, until they change
+/// again. The page's `KochmodusController` listens to it, so it lasts as long
+/// as the page and stays while the cook switches tabs or between guide and
+/// list. Its actions change the run through that controller, which the caller
+/// hands in (it cannot read the controller that listens to it).
 @riverpod
 class KochmodusSaidController extends _$KochmodusSaidController {
-  // The lines "Weglassen" took out, as they were until then, by id.
-  final _leftOut = <String, KochmodusRemoved>{};
+  // The lines taken out, by id.
+  final _takenOut = <String, _TakenOut>{};
 
   @override
-  List<KochmodusSaid> build(KochmodusTarget target) => const [];
+  List<KochmodusSaid> build(KochmodusTarget target) {
+    // Any later change of a line, from this page or elsewhere, voids what the
+    // page remembers of it: an earlier item never comes back by itself.
+    ref.listen(
+      cookRunsProvider.select(
+        (runs) =>
+            runs.value?.firstWhereOrNull((run) => run.id == target.cookRunId),
+      ),
+      (_, run) {
+        if (run == null) return;
+        _takenOut.removeWhere(
+          (id, taken) =>
+              run.lineOf(id) != taken.left ||
+              run.isNotWeighed(id) != taken.notWeighed,
+        );
+      },
+    );
+    return const [];
+  }
 
-  /// "Weglassen": the line [lineId] stays in the run of [cooking], left out of
-  /// this cooking; one that is gone or left out already stays as it is.
-  /// Returns whether it worked.
-  Future<bool> leaveOut(KochmodusController cooking, String lineId) =>
-      cooking.change((run) {
-        final line = run.lineOf(lineId);
-        if (line == null || line.settlement is LineIgnored) return run;
-        _leftOut[lineId] = (line: line, index: run.lines.indexOf(line));
-        return run.settle(lineId, const LineIgnored());
-      });
+  /// "Weglassen" of the line [lineId] in the run of [cooking], or with
+  /// [notWeighed] "Nicht wiegen": the line stays and counts no more. It is
+  /// remembered as it was while it counted, or as "zählt nicht mit" before
+  /// "Weglassen". A line that is gone, or left out already, stays as it is for
+  /// "Weglassen". Returns whether it worked.
+  Future<bool> leaveOut(
+    KochmodusController cooking,
+    String lineId, {
+    bool notWeighed = false,
+  }) => cooking.change((run) {
+    final line = run.lineOf(lineId);
+    if (line == null) return run;
+    final counts = line.settlement is! LineIgnored;
+    final wasNotWeighed = run.isNotWeighed(lineId);
+    final left = notWeighed
+        ? run.withNotWeighed(lineId)
+        : counts || wasNotWeighed
+        ? run.settle(lineId, const LineIgnored())
+        : run;
+    // "Nicht wiegen" on a left-out line keeps what is remembered of it.
+    final removed = counts || (wasNotWeighed && !notWeighed)
+        ? (
+            line: line,
+            index: run.lines.indexOf(line),
+            notWeighed: wasNotWeighed,
+          )
+        : before(line);
+    if (removed != null) {
+      _takenOut[lineId] = (
+        removed: removed,
+        left: left.lineOf(lineId)!,
+        notWeighed: left.isNotWeighed(lineId),
+      );
+    }
+    return left;
+  });
 
-  /// The left-out [line] as it was before [leaveOut], for
-  /// `KochmodusActions.undoRemove`; `null` when it was left out elsewhere, or
+  /// [line], taken out by [leaveOut], as it was until then, for
+  /// `KochmodusActions.undoRemove`; `null` when it was taken out elsewhere, or
   /// has changed since.
-  KochmodusRemoved? leftOut(CookRunLine line) {
-    final removed = _leftOut[line.id];
-    final unchanged =
-        removed != null &&
-        removed.line.copyWith(settlement: const LineIgnored()) == line;
-    return unchanged ? removed : null;
+  KochmodusRemoved? before(CookRunLine line) {
+    final taken = _takenOut[line.id];
+    return taken?.left == line ? taken?.removed : null;
   }
 
   /// Takes the line [said] into the run of [cooking]

@@ -14,7 +14,6 @@ import 'package:yamt/features/kochmodus/presentation/models/kochmodus_target.dar
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_line_picture.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_tile_texts.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_timer_bar.dart';
-import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// The tiles under a step of the guide, one per line the AI assigned to it:
@@ -24,7 +23,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 /// ("wiegen" while the weight is only a guess, "statt 2 EL" when the cook said
 /// another amount than the recipe's), and under them the tip that a tap or a
 /// said amount sets what the cook takes. A tap opens "Wiegen" of the line,
-/// also of a left-out one, unless nothing can be weighed on it.
+/// also of one that does not count, unless nothing can be weighed on it.
 class KochmodusStepTiles extends StatelessWidget {
   /// Creates the tiles of [lines] for the cooking of [target].
   const new({required this.target, required this.lines, super.key});
@@ -106,12 +105,8 @@ class _Tile extends StatelessWidget {
     );
     final word = _widestPart(context, texts, styles);
     final width = math.min(row, math.max(column, word));
-    // A left-out line opens the sheet too, to add it again. A line that does
-    // not count by its text, such as salt, has nothing to weigh.
-    final weighable =
-        !line.entryMissing &&
-        !line.needsOtherFood &&
-        !(line.settlement is LineIgnored && line.notCounted);
+    // A line that is left out or "zählt nicht mit" opens the sheet too.
+    final weighable = !line.entryMissing && !line.needsOtherFood;
     return SizedBox(
       width: width,
       child: AppInkWell(

@@ -34,7 +34,8 @@ abstract final class KochmodusTakeFlow {
   /// for a food kept by weight on a line that does not count in its unit, in
   /// the same change; with `null` (the line keeps its amount and weight) for
   /// several foods, when nothing is asked, and when he keeps the line's amount
-  /// or weighs while cooking.
+  /// or weighs while cooking. With the grams [weighed] he typed already, they
+  /// go in with the food and nothing is asked.
   static Future<KochmodusLineChoice> taken(
     BuildContext context, {
     required KochmodusView view,
@@ -45,8 +46,11 @@ abstract final class KochmodusTakeFlow {
       int? weighed,
     })
     choice,
+    int? weighed,
   }) async {
-    if (items.length != 1) return choice(null);
+    if (weighed != null || items.length != 1) {
+      return choice(null, weighed: weighed);
+    }
     final item = items.single;
     final food = view.items[item.id] ?? item;
     final there = view.stockLeftOf(line, food);
