@@ -34,6 +34,8 @@ import 'search_hub_scenario.dart';
 const _codeA = '4000000000017';
 const _codeB = '4000000000024';
 const _oldImage = 'https://example.com/haferflocken.jpg';
+const _recentImage = 'https://example.com/skyr-recent.jpg';
+const _oldCategory = 'Getreide';
 const _hitImage = 'https://example.com/skyr.jpg';
 
 GlobalFoodNutrition _oats() => label(kcal: 370, fat: 7, carbs: 58, protein: 13);
@@ -50,11 +52,12 @@ InventoryItem _old() => vorratFood(
 OffProductSearchResult _skyr({
   GlobalFoodNutrition? nutrition,
   String? imageUrl = _hitImage,
+  String? packageWeight = '500 g',
 }) => OffProductSearchResult(
   code: _codeB,
   name: 'Skyr',
   brand: 'Milbona',
-  packageWeight: '500 g',
+  packageWeight: packageWeight,
   score: 1,
   nutrition: nutrition,
   imageUrl: imageUrl,
@@ -134,6 +137,11 @@ Future<_Swap> _openForm(
 }
 
 Future<void> _save(WidgetTester tester, _Swap swap) async {
+  await _tapSave(tester);
+  expect(swap.result, isNotNull, reason: 'the page handed a food back');
+}
+
+Future<void> _tapSave(WidgetTester tester) async {
   // What the form asks for besides what the hit brings.
   for (final key in [
     'receipt_review_manual_saturated_fat_field',
@@ -154,7 +162,6 @@ Future<void> _save(WidgetTester tester, _Swap swap) async {
   );
   await tester.tap(find.byKey(const Key('receipt_review_manual_save_button')));
   await settle(tester);
-  expect(swap.result, isNotNull, reason: 'the page handed a food back');
 }
 
 /// Every way the values, code and picture differ from the hit's, so that a
@@ -207,6 +214,8 @@ void main() {
       'protein': '11',
       'barcode': _codeB,
     });
+    // The hit's picture starts the image cache's timer.
+    await tester.pump(const Duration(seconds: 11));
   });
 
   searchTest('K66: after saving the form, what the page hands back is the '
@@ -231,7 +240,6 @@ void main() {
     final request = buildInventoryItemCandidateSwapRequestFromManualResult(
       result: swap.result!,
       matcher: container.read(globalFoodItemMatcherProvider),
-      sourceItem: _old(),
     );
     final product = request.resolvedProduct;
     expect(
@@ -256,7 +264,6 @@ void main() {
     final request = buildInventoryItemCandidateSwapRequestFromManualResult(
       result: swap.result!,
       matcher: container.read(globalFoodItemMatcherProvider),
-      sourceItem: _old(),
     );
     final swapped = buildSwappedItem(
       sourceItem: _old(),
@@ -313,6 +320,179 @@ void main() {
       'carbs': '4',
       'protein': '11',
       'barcode': _codeB,
+    });
+  });
+
+  group('category, picture, size and piece weight', () {
+    InventoryItem oldWithCategory() => _old().copyWith(category: _oldCategory);
+
+    Future<_Swap> pickSkyrWithCategory(WidgetTester tester) async {
+      final swap = await _openForm(
+        tester,
+        hits: [_skyr(nutrition: _skyrValues)],
+        args: ProductSearchHubRouteArgs.selection(
+          item: oldWithCategory(),
+          replacesProduct: true,
+        ),
+      );
+      await _save(tester, swap);
+      await tester.pump(const Duration(seconds: 11));
+      return swap;
+    }
+
+    searchTest('K66: the old category "Getreide" is not on the item the '
+        'page hands back', (tester) async {
+      final swap = await pickSkyrWithCategory(tester);
+
+      expect(swap.result!.item.category, isNot(_oldCategory));
+    });
+
+    searchTest('K66: the old category "Getreide" is not in the catalog '
+        'product of the swap request', (tester) async {
+      final swap = await pickSkyrWithCategory(tester);
+      final container = ProviderScope.containerOf(
+        tester.element(find.byKey(openPageButtonKey)),
+      );
+      final request = buildInventoryItemCandidateSwapRequestFromManualResult(
+        result: swap.result!,
+        matcher: container.read(globalFoodItemMatcherProvider),
+      );
+
+      expect(request.resolvedProduct.category, isNot(_oldCategory));
+    });
+
+    searchTest('K66: the old category "Getreide" is not on the Vorrat item '
+        'after the swap', (tester) async {
+      final swap = await pickSkyrWithCategory(tester);
+      final container = ProviderScope.containerOf(
+        tester.element(find.byKey(openPageButtonKey)),
+      );
+      final request = buildInventoryItemCandidateSwapRequestFromManualResult(
+        result: swap.result!,
+        matcher: container.read(globalFoodItemMatcherProvider),
+      );
+      final swapped = buildSwappedItem(
+        sourceItem: oldWithCategory(),
+        resolvedProduct: request.resolvedProduct,
+        weight: request.weight,
+        canReferenceGlobalItem: false,
+      );
+
+      expect(swapped.category, isNot(_oldCategory));
+    });
+
+    for (final ownPicture in [true, false]) {
+      searchTest(
+        'K66: a food from "Zuletzt" ${ownPicture ? 'with' : 'without'} '
+        'its own picture: the handed back item has '
+        '${ownPicture ? 'that picture' : 'no picture'}, never the old one '
+        'or the old category',
+        (tester) async {
+          final recent = vorratFood(
+            'Skyr',
+            brand: 'Milbona',
+            manual: true,
+            barcode: _codeB,
+            nutrition: _skyrValues,
+          );
+          final swap = await _openForm(
+            tester,
+            hits: const [],
+            recent: [
+              if (ownPicture)
+                recent.copyWith(imageUrl: _recentImage)
+              else
+                recent,
+            ],
+            args: ProductSearchHubRouteArgs.selection(
+              item: oldWithCategory(),
+              replacesProduct: true,
+            ),
+          );
+          // A food from "Zuletzt" has no package size (K54): the cook types it.
+          await tester.enterText(
+            find.byKey(const Key('receipt_review_manual_weight_field')),
+            '500',
+          );
+          await tester.pump(const Duration(milliseconds: 100));
+          await _save(tester, swap);
+          await tester.pump(const Duration(seconds: 11));
+
+          expect(
+            swap.result!.item.imageUrl,
+            ownPicture ? _recentImage : isNull,
+            reason: 'the old picture was $_oldImage',
+          );
+          expect(swap.result!.item.category, isNot(_oldCategory));
+        },
+      );
+    }
+
+    searchTest('K66: a hit without a package size: the size field is empty, '
+        'saving asks for it, and 400 g is what the item has', (tester) async {
+      final swap = await _openForm(
+        tester,
+        hits: [_skyr(nutrition: _skyrValues, packageWeight: null)],
+      );
+      expect(
+        _field(tester, 'receipt_review_manual_weight_field'),
+        isEmpty,
+        reason: 'not the old 500',
+      );
+
+      await _tapSave(tester);
+      expect(swap.result, isNull, reason: 'saving asks for the size');
+
+      await tester.enterText(
+        find.byKey(const Key('receipt_review_manual_weight_field')),
+        '400',
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      await _save(tester, swap);
+      await tester.pump(const Duration(seconds: 11));
+
+      expect(swap.result!.item.weight, '400 g');
+    });
+
+    searchTest('K66: an old item in pieces with a piece weight: a hit without '
+        'a serving does not carry the old piece weight', (tester) async {
+      final pieces = vorratFood(
+        'Haferflocken',
+        brand: 'Kölln',
+        barcode: _codeA,
+        weight: '500 g',
+        nutrition: _oats(),
+        unit: InventoryAmountUnit.piece,
+        left: 3,
+        quantity: 3,
+        serving: 30,
+      );
+      final swap = await _openForm(
+        tester,
+        hits: [_skyr(nutrition: _skyrValues)],
+        args: ProductSearchHubRouteArgs.selection(
+          item: pieces,
+          replacesProduct: true,
+        ),
+      );
+      await _save(tester, swap);
+      await tester.pump(const Duration(seconds: 11));
+
+      final item = swap.result!.item;
+      expect(
+        [item.servingSize, item.servingQuantity, item.servingQuantityUnit],
+        everyElement(isNull),
+        reason: 'the old piece weight was 30 g',
+      );
+      final container = ProviderScope.containerOf(
+        tester.element(find.byKey(openPageButtonKey)),
+      );
+      final request = buildInventoryItemCandidateSwapRequestFromManualResult(
+        result: swap.result!,
+        matcher: container.read(globalFoodItemMatcherProvider),
+      );
+      expect(request.resolvedProduct.servingQuantity, isNull);
+      expect(request.resolvedProduct.servingSize, isNull);
     });
   });
 
