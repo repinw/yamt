@@ -47,14 +47,22 @@ void main() {
       '"≈ 400 ml", not grams', (tester) async {
     final text = await weighLine2(tester, RecipeLineWeightUnit.milliliter, 400);
 
-    expect(text, contains('≈ 400 ml'));
+    // K41: the second line says the estimate in the tile's unit.
+    expect(
+      text,
+      contains('Wiegen ist freiwillig. Sonst rechnen wir mit ≈ 400 ml.'),
+    );
     expect(text, isNot(contains('Etwa 400 g')));
   });
 
   testWidgets('"Wiegen" of a line with a recipe estimate in grams reads '
-      '"Etwa 150 g"', (tester) async {
+      '"≈ 150 g" (K41)', (tester) async {
     final text = await weighLine2(tester, RecipeLineWeightUnit.gram, 150);
 
-    expect(text, contains('Etwa 150 g'));
+    expect(
+      text,
+      contains('Wiegen ist freiwillig. Sonst rechnen wir mit ≈ 150 g.'),
+    );
+    expect(text, isNot(contains('Etwa')));
   });
 }
