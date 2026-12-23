@@ -36,10 +36,10 @@ jobs:
   unit:
     name: Analyze and unit tests
     runs-on: ubuntu-latest
-    # The full suite takes 22 to 24 minutes on the 4 cores of the runner
+    # The full suite takes 25 to 36 minutes on the 4 cores of the runner
     # (dart_test.yaml already runs 4 files at once), and analyze, the
     # changed-file lints and the hash check add 6 more.
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
         with:
@@ -119,8 +119,8 @@ jobs:
   clock-change:
     name: Unit tests across a clock change (${{ matrix.change }})
     runs-on: ubuntu-latest
-    # The full suite takes up to 25 minutes here, as in the job above.
-    timeout-minutes: 45
+    # The full suite takes 20 to 41 minutes here.
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
