@@ -1,11 +1,11 @@
 // K62 (S92): the amount in g, kg, ml or l that stands before or after a food.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yamt/features/recipes/application/typed_food_amount.dart';
+import 'package:yamt/features/product_search_hub/application/typed_food_amount.dart';
 import 'package:yamt/features/recipes/domain/template_ingredient_requirement.dart';
 
 void main() {
   // typed -> (name, amount, unit), or null when no amount is read
-  final reads = <String, (String, int, TemplateIngredientUnit)?>{
+  final reads = <String, (String, double, TemplateIngredientUnit)?>{
     '200g apfel': ('apfel', 200, TemplateIngredientUnit.gram),
     'apfel 200 g': ('apfel', 200, TemplateIngredientUnit.gram),
     '200G apfel': ('apfel', 200, TemplateIngredientUnit.gram),
@@ -21,6 +21,8 @@ void main() {
     'kleine banane 120 g': ('kleine banane', 120, TemplateIngredientUnit.gram),
     '  200   g    apfel  ': ('apfel', 200, TemplateIngredientUnit.gram),
     'apfel     200    g': ('apfel', 200, TemplateIngredientUnit.gram),
+    'nüsse 12,5 g': ('nüsse', 12.5, TemplateIngredientUnit.gram),
+    '0,4 g salz': ('salz', 0.4, TemplateIngredientUnit.gram),
     '200 g': null,
     '200g': null,
     '2 eier': null,
