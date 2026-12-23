@@ -76,14 +76,15 @@ openProductSearchHubSelectedProductEditor({
   );
 }
 
-// The Vorrat [item] whose product a picked hit replaces ("Produkt wechseln",
-// K66), without what belongs to the old product: the form takes all of that
-// from the hit, and stays empty where the hit does not know it. The unit and
-// the stock stay.
+// The Vorrat [item] whose product a picked hit or recent food replaces
+// ("Produkt wechseln", K66), without what belongs to the old product: the form
+// takes all of that from the pick, and stays empty where the pick does not
+// know it. The unit and the stock stay.
 InventoryItem _withoutOldProduct(InventoryItem item) => item.copyWith(
   nutrition: null,
   barcode: null,
   imageUrl: null,
+  category: null,
   weight: null,
   servingSize: null,
   servingQuantity: null,
@@ -104,7 +105,7 @@ openProductSearchHubRecentItemEditor({
 }) {
   return _openProductSearchHubEditor(
     context: context,
-    draftItem: draftItem,
+    draftItem: args.replacesProduct ? _withoutOldProduct(draftItem) : draftItem,
     args: args,
     initialRecentItem: recentItem,
     initialInfoMessage: initialInfoMessage,
