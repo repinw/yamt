@@ -6745,9 +6745,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recipeStepsTitle => 'Preparation';
 
   @override
-  String get cookingGuideKeepsScreenOn => 'Screen stays on';
-
-  @override
   String get recipeNotFound => 'This recipe is gone.';
 
   @override
@@ -8148,11 +8145,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get macroGramsCarbsShort => 'C';
 
   @override
-  String kochmodusDoneKcalPerCan(int kcal) {
-    return '$kcal kcal per container';
-  }
-
-  @override
   String get recipeLineNotCounted => 'doesn\'t count';
 
   @override
@@ -8364,11 +8356,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kochmodusWeigh => 'Weigh';
 
   @override
-  String kochmodusWeighRecipeEstimate(int grams) {
-    return 'About $grams g';
-  }
-
-  @override
   String kochmodusWeighConfirm(int grams) {
     return 'Weighed: $grams g';
   }
@@ -8453,10 +8440,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String kochmodusPotsResultTogether(String pot) {
     return 'all together in $pot';
   }
-
-  @override
-  String get kochmodusPotsResultTogetherCans =>
-      'all together, then into containers';
 
   @override
   String kochmodusPotsResultSeparate(int count) {
@@ -8860,10 +8843,6 @@ class AppLocalizationsEn extends AppLocalizations {
       '“200 g rice” · “no” takes the last line back';
 
   @override
-  String get kochmodusVoiceHintGuide =>
-      '“next” · “back” · “timer 5 minutes” · “200 g rice”';
-
-  @override
   String kochmodusMealNameInPot(String recipe, String pot) {
     return '$recipe · $pot';
   }
@@ -9038,9 +9017,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get kochmodusDoneTitle => 'Enjoy your meal';
-
-  @override
   String kochmodusDonePortions(int count, String name) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -9058,17 +9034,6 @@ class AppLocalizationsEn extends AppLocalizations {
       locale: localeName,
       other: '$count pieces of $name are in the stock now.',
       one: 'One piece of $name is in the stock now.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String kochmodusDoneCans(int count, String name) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count containers of $name are in the stock now.',
-      one: 'One container of $name is in the stock now.',
     );
     return '$_temp0';
   }

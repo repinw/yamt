@@ -4773,7 +4773,6 @@
     }
   },
   "recipeStepsTitle": "Preparation",
-  "cookingGuideKeepsScreenOn": "Screen stays on",
   "recipeNotFound": "This recipe is gone.",
   "recipeLoadFailed": "Could not load the recipe or the stock.",
   "recipeAssignmentNoAnswer": "We couldn't sort the ingredients right now. We'll do it later.",
@@ -6548,15 +6547,6 @@
   "@macroGramsCarbsShort": {
     "description": "Short label for carbohydrates in the one-line macro display, between P for protein and F for fat."
   },
-  "kochmodusDoneKcalPerCan": "{kcal} kcal per container",
-  "@kochmodusDoneKcalPerCan": {
-    "description": "The kcal of one container of a cooked meal that was filled into containers, on the page after cooking.",
-    "placeholders": {
-      "kcal": {
-        "type": "int"
-      }
-    }
-  },
   "recipeLineNotCounted": "doesn't count",
   "@recipeLineNotCounted": {
     "description": "State of a recipe line such as a pinch of salt, which is not weighed and not counted in the nutrition."
@@ -6883,15 +6873,6 @@
   "@kochmodusWeigh": {
     "description": "Cooking mode weigh sheet: kicker when weighing on the scale. Also the button on a cooking list line with an estimated or missing weight that opens the keypad."
   },
-  "kochmodusWeighRecipeEstimate": "About {grams} g",
-  "@kochmodusWeighRecipeEstimate": {
-    "description": "Kochmodus weigh sheet: hint with the estimated weight in grams, from the recipe, a piece size or a spoon.",
-    "placeholders": {
-      "grams": {
-        "type": "int"
-      }
-    }
-  },
   "kochmodusWeighConfirm": "Weighed: {grams} g",
   "@kochmodusWeighConfirm": {
     "description": "Cooking mode weigh sheet: confirm button with the typed grams",
@@ -7004,10 +6985,6 @@
         "type": "String"
       }
     }
-  },
-  "kochmodusPotsResultTogetherCans": "all together, then into containers",
-  "@kochmodusPotsResultTogetherCans": {
-    "description": "Result on Töpfe with one pot picked and containers on."
   },
   "kochmodusPotsResultSeparate": "{count, plural, =1{1 pot, separate} other{{count} pots, separate}}",
   "@kochmodusPotsResultSeparate": {
@@ -7537,10 +7514,6 @@
   "@kochmodusVoiceHintList": {
     "description": "Hint under the voice buttons on the cooking list."
   },
-  "kochmodusVoiceHintGuide": "“next” · “back” · “timer 5 minutes” · “200 g rice”",
-  "@kochmodusVoiceHintGuide": {
-    "description": "Hint under the voice buttons in the guide."
-  },
   "kochmodusMealNameInPot": "{recipe} · {pot}",
   "@kochmodusMealNameInPot": {
     "description": "Default meal name on the Kochmodus Portion step for a recipe cooked in two pots or more: recipe name and pot name.",
@@ -7788,10 +7761,6 @@
       }
     }
   },
-  "kochmodusDoneTitle": "Enjoy your meal",
-  "@kochmodusDoneTitle": {
-    "description": "Headline after the cooked meals went into the stock."
-  },
   "kochmodusDonePortions": "{count, plural, =1{One portion of {name} is in the stock now.} other{{count} portions of {name} are in the stock now.}}",
   "@kochmodusDonePortions": {
     "description": "What a cooked meal put into the stock, in portions.",
@@ -7807,18 +7776,6 @@
   "kochmodusDonePieces": "{count, plural, =1{One piece of {name} is in the stock now.} other{{count} pieces of {name} are in the stock now.}}",
   "@kochmodusDonePieces": {
     "description": "What a cooked meal put into the stock, in pieces.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "kochmodusDoneCans": "{count, plural, =1{One container of {name} is in the stock now.} other{{count} containers of {name} are in the stock now.}}",
-  "@kochmodusDoneCans": {
-    "description": "What a cooked meal put into the stock, in containers.",
     "placeholders": {
       "count": {
         "type": "int"

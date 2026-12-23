@@ -10,31 +10,42 @@ import 'package:yamt/features/recipes/domain/template_ingredient_requirement.dar
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// What a tile says: the amount and name of its line ("4 EL Öl"), the weight
-/// under them, `null` where the amount says it already, the state, and `warn`
-/// while the weight is only a guess.
-typedef KochmodusTileTexts = ({
-  String title,
-  String? weight,
-  String? state,
-  bool warn,
-});
+/// under them, `null` where the amount says it already, and the state.
+typedef KochmodusTileTexts = ({String title, String? weight, String? state});
 
 /// The texts of the tile of [line].
 KochmodusTileTexts kochmodusTileTexts(
   AppLocalizations l10n,
   KochmodusLineView line,
 ) {
-  final (:weight, :state, :warn) = _weightAndState(l10n, line);
-  return (title: _title(l10n, line), weight: weight, state: state, warn: warn);
+  final (:weight, :state) = _weightAndState(l10n, line);
+  return (title: _title(l10n, line), weight: weight, state: state);
+}
+
+/// The second line of "Wiegen" of [line]: the estimate the cooking counts
+/// with, in the unit of its tile, else a question about what the cook took.
+String kochmodusWeighQuestion(AppLocalizations l10n, KochmodusLineView line) {
+  String estimate() =>
+      l10n.kochmodusWeighEstimateHint(_weightAndState(l10n, line).weight!);
+  return switch (line.weight) {
+    CookWeightEstimated() => estimate(),
+    CookWeightMissing()
+        when line.recipeEstimate != null && !line.needsOtherFood =>
+      estimate(),
+    CookWeightExact() ||
+    CookWeightWeighed() => l10n.kochmodusWeighAskMoreOrLess,
+    CookWeightMissing() ||
+    CookWeightNotCounted() => l10n.kochmodusWeighAskAmount,
+  };
 }
 
 // The weight and the state under the title.
-({String? weight, String? state, bool warn}) _weightAndState(
+({String? weight, String? state}) _weightAndState(
   AppLocalizations l10n,
   KochmodusLineView line,
 ) {
   if (line.entryMissing) {
-    return (weight: l10n.kochmodusEntryMissing, state: null, warn: false);
+    return (weight: l10n.kochmodusEntryMissing, state: null);
   }
   final recipe = line.parsed;
   final replaced = line.replaced && recipe != null
@@ -46,12 +57,10 @@ KochmodusTileTexts kochmodusTileTexts(
     CookWeightWeighed(:final grams) || CookWeightExact(:final grams) => (
       weight: _saysAmount(line, grams) ? null : _weight(l10n, grams, unit),
       state: replaced,
-      warn: false,
     ),
     CookWeightEstimated(:final grams) => (
       weight: _estimate(l10n, grams, unit),
       state: toWeigh,
-      warn: replaced == null,
     ),
     // The recipe's own estimate, scaled to this cooking, where no weight
     // comes from a food, the editor, weighing or saying.
@@ -64,19 +73,16 @@ KochmodusTileTexts kochmodusTileTexts(
           line.recipeEstimate!.unit,
         ),
         state: toWeigh,
-        warn: replaced == null,
       ),
     CookWeightMissing() => (
       weight: l10n.kochmodusWeightMissing,
       state: line.needsOtherFood ? replaced : toWeigh,
-      warn: replaced == null && !line.needsOtherFood,
     ),
     CookWeightNotCounted() => (
       weight: line.notCounted
           ? l10n.kochmodusRowNotCounted
           : l10n.kochmodusRowIgnored,
       state: null,
-      warn: false,
     ),
   };
 }

@@ -20,6 +20,9 @@ class KochmodusPrepStep extends StatelessWidget {
     super.key,
   });
 
+  /// Key of the main button "Alles liegt bereit".
+  static const readyKey = ValueKey<String>('kochmodus-prep-ready');
+
   /// What the page cooks; actions go to its controller.
   final KochmodusTarget target;
 
@@ -88,6 +91,7 @@ class KochmodusPrepStep extends StatelessWidget {
         KochmodusStepFoot(
           children: [
             FilledButton(
+              key: readyKey,
               onPressed: () => onGo(kochmodusUtensilsPlace),
               style: KochmodusStepFoot.mainButtonStyle(context),
               child: Text(l10n.kochmodusPrepReady),

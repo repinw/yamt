@@ -179,19 +179,11 @@ class _CookHead extends StatelessWidget {
               label: Text(l10n.kochmodusShowGuide),
             ),
           ),
-        Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          spacing: AppSpacing.xs,
-          runSpacing: AppSpacing.xxs,
-          children: [
-            Text(
-              added == 0
-                  ? l10n.kochmodusCookCount(count)
-                  : l10n.kochmodusCookCountAdded(count, added),
-              style: muted,
-            ),
-            Text(l10n.cookingGuideKeepsScreenOn, style: muted),
-          ],
+        Text(
+          added == 0
+              ? l10n.kochmodusCookCount(count)
+              : l10n.kochmodusCookCountAdded(count, added),
+          style: muted,
         ),
         if (view.toWeigh.isNotEmpty)
           KochmodusToWeigh(target: target, lines: view.toWeigh),

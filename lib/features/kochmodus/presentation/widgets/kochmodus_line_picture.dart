@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_line_picture.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_line_view.dart';
 
@@ -6,15 +7,19 @@ import 'package:yamt/features/kochmodus/presentation/models/kochmodus_line_view.
 /// the drawn icon of the line's food ([RecipeLinePicture]).
 class KochmodusLinePicture extends StatelessWidget {
   /// Creates the picture of [line].
-  const new({required this.line, super.key});
+  const new({required this.line, this.size = AppGraphit.rowTile, super.key});
 
   /// The line.
   final KochmodusLineView line;
+
+  /// Edge length of the picture.
+  final double size;
 
   @override
   Widget build(BuildContext context) => RecipeLinePicture(
     line: line.line.text,
     icon: line.icon,
     chosen: line.pictureItem,
+    size: size,
   );
 }

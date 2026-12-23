@@ -8,23 +8,23 @@ import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/utils/text_measure.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
-import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_line_picture.dart';
-import 'package:yamt/features/kochmodus/domain/cook_line_weight.dart';
 import 'package:yamt/features/kochmodus/presentation/kochmodus_action_flow.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_line_view.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_target.dart';
+import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_line_picture.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_tile_texts.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_timer_bar.dart';
+import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// The tiles under a step of the guide, one per line the AI assigned to it:
-/// the drawn icon of the line's food, else its letter, its amount in this
-/// cooking with its food's name ("4 EL Öl", the strongest text), its weight
-/// ("≈ 80 g" while it is estimated, none where the amount says it already) and
-/// its state ("wiegen" while the weight is only a guess, "statt 2 EL" when the
-/// cook said another amount than the recipe's), and under them the tip that a
-/// tap or a said amount sets what the cook takes. A tap opens "Wiegen" of the
-/// line, unless nothing can be weighed on it.
+/// the line's picture ([KochmodusLinePicture]), its amount in this cooking with
+/// its food's name ("4 EL Öl", the strongest text), its weight ("≈ 80 g" while
+/// it is estimated, none where the amount says it already) and its state
+/// ("wiegen" while the weight is only a guess, "statt 2 EL" when the cook said
+/// another amount than the recipe's), and under them the tip that a tap or a
+/// said amount sets what the cook takes. A tap opens "Wiegen" of the line,
+/// also of a left-out one, unless nothing can be weighed on it.
 class KochmodusStepTiles extends StatelessWidget {
   /// Creates the tiles of [lines] for the cooking of [target].
   const new({required this.target, required this.lines, super.key});
@@ -99,13 +99,19 @@ class _Tile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final texts = kochmodusTileTexts(AppLocalizations.of(context)!, line);
-    final styles = _tileStyles(context, warn: texts.warn);
+    final styles = _tileStyles(
+      context,
+      toWeigh:
+          texts.state == AppLocalizations.of(context)!.kochmodusTileWeighState,
+    );
     final word = _widestPart(context, texts, styles);
     final width = math.min(row, math.max(column, word));
+    // A left-out line opens the sheet too, to add it again. A line that does
+    // not count by its text, such as salt, has nothing to weigh.
     final weighable =
         !line.entryMissing &&
         !line.needsOtherFood &&
-        line.weight is! CookWeightNotCounted;
+        !(line.settlement is LineIgnored && line.notCounted);
     return SizedBox(
       width: width,
       child: AppInkWell(
@@ -116,11 +122,7 @@ class _Tile extends StatelessWidget {
         child: Column(
           spacing: AppSpacing.xxs,
           children: [
-            RecipeLinePicture(
-              line: line.line.text,
-              icon: line.icon,
-              size: AppGraphit.stepTileSymbol,
-            ),
+            KochmodusLinePicture(line: line, size: AppGraphit.stepTileSymbol),
             _TileColumn(
               texts: texts,
               styles: styles,
@@ -136,7 +138,7 @@ class _Tile extends StatelessWidget {
 typedef _TileStyles = ({TextStyle? title, TextStyle? weight, TextStyle? state});
 
 // Amount and name are the strongest text of a tile, by weight and ink.
-_TileStyles _tileStyles(BuildContext context, {required bool warn}) {
+_TileStyles _tileStyles(BuildContext context, {required bool toWeigh}) {
   final colors = FoodLabelColors.of(context);
   final textTheme = Theme.of(context).textTheme;
   return (
@@ -144,7 +146,10 @@ _TileStyles _tileStyles(BuildContext context, {required bool warn}) {
         .graphitNameOn(textTheme.labelLarge)
         ?.copyWith(color: colors.ink),
     weight: textTheme.bodySmall?.copyWith(color: colors.muted),
-    state: textTheme.bodySmall?.copyWith(color: warn ? colors.low : colors.ink),
+    // "wiegen" is no warning: it reads like the other small text.
+    state: textTheme.bodySmall?.copyWith(
+      color: toWeigh ? colors.muted : colors.ink,
+    ),
   );
 }
 
