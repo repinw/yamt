@@ -29,6 +29,7 @@ class ProductSearchCollection {
     this.additions = 0,
     this.lastKey,
     this.isStockUnread = false,
+    this.openLookups = 0,
   });
 
   /// The foods, in the order they were collected.
@@ -52,6 +53,9 @@ class ProductSearchCollection {
   /// Whether the Vorrat could not be read for a hit (S58).
   final bool isStockUnread;
 
+  /// How many plus taps or row taps still look up their food in the Vorrat.
+  final int openLookups;
+
   /// The food collected last, also when it stood in the list before (S62);
   /// the last of the list when that one was removed. Null when empty.
   CollectedFood? get latest =>
@@ -65,18 +69,17 @@ class ProductSearchCollection {
 
   /// The key under which the food of [row] is collected, or null. A brand hit
   /// whose barcode lies in the Vorrat is collected as that own pack (S37), so
-  /// its barcode finds it too.
+  /// its [ProductSearchRow.stockBarcode] finds it too.
   String? keyOf(ProductSearchRow row) => foods
       .firstWhereOrNull(
         (food) =>
             food.key == row.foodKey ||
-            switch ((food.source, row.source)) {
-              (
-                CollectedStockFood(:final packs),
-                ProductSearchHitSource(:final hit),
-              ) =>
-                inventoryPacksWithBarcode(hit.code, packs).isNotEmpty,
-              _ => false,
+            switch (food.source) {
+              CollectedStockFood(:final packs) => inventoryPacksWithBarcode(
+                row.stockBarcode,
+                packs,
+              ).isNotEmpty,
+              CollectedNewFood() => false,
             },
       )
       ?.key;
@@ -85,9 +88,11 @@ class ProductSearchCollection {
   bool get canSave => canPlan && foods.every((food) => food.isReady);
 
   /// Whether everything can be planned (K53): every food has an amount. A
-  /// plan takes no stock, so the Vorrat sets no limit.
+  /// plan takes no stock, so the Vorrat sets no limit. Not while a food is
+  /// still looked up, which would be lost (K30).
   bool get canPlan =>
       !isSaving &&
+      openLookups == 0 &&
       foods.isNotEmpty &&
       foods.every((food) => !food.amount.isEmpty);
 
@@ -100,6 +105,7 @@ class ProductSearchCollection {
     int? additions,
     String? lastKey,
     bool? isStockUnread,
+    int? openLookups,
   }) => ProductSearchCollection(
     foods: foods ?? this.foods,
     loggedAt: loggedAt ?? this.loggedAt,
@@ -108,6 +114,7 @@ class ProductSearchCollection {
     additions: additions ?? this.additions,
     lastKey: lastKey ?? this.lastKey,
     isStockUnread: isStockUnread ?? this.isStockUnread,
+    openLookups: openLookups ?? this.openLookups,
   );
 }
 
@@ -141,16 +148,18 @@ class ProductSearchCollectionController
 
   /// The Vorrat packs the food of [row] is taken from in the diary, the one to
   /// eat from first: those of the row, or for a brand hit those with its
-  /// barcode (S37) that have all the values the plus needs (S42). A Vorrat
-  /// that cannot be read gives none, so the hit is taken as a new food, and
+  /// barcode (S37) that have all the values the plus needs (S42). A hit that is
+  /// a product of its own has none (K51). A Vorrat that cannot be read gives
+  /// none, so the hit is taken as a new food, and
   /// [ProductSearchCollection.isStockUnread] says so (S58).
   Future<List<InventoryItem>> stockPacks(ProductSearchRow row) async {
-    final source = row.source;
-    if (source is! ProductSearchHitSource) return row.packs;
+    final barcode = row.stockBarcode;
+    if (barcode == null) return row.packs;
+    state = state.copyWith(openLookups: state.openLookups + 1);
     try {
       final packs = await ref.whileAlive(
         inventorySameFoodServiceProvider,
-        (service) => service.loadPacksWithBarcode(source.hit.code),
+        (service) => service.loadPacksWithBarcode(barcode),
       );
       return [
         for (final pack in packs)
@@ -158,13 +167,17 @@ class ProductSearchCollectionController
       ];
     } on Object catch (error, stackTrace) {
       log(
-        'Failed to read the Vorrat packs of ${source.hit.code}.',
+        'Failed to read the Vorrat packs of $barcode.',
         name: 'ProductSearchCollectionController',
         error: error,
         stackTrace: stackTrace,
       );
       if (ref.mounted) state = state.copyWith(isStockUnread: true);
       return const [];
+    } finally {
+      if (ref.mounted) {
+        state = state.copyWith(openLookups: state.openLookups - 1);
+      }
     }
   }
 

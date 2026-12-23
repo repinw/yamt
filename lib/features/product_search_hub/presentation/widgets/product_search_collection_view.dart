@@ -76,8 +76,9 @@ class ProductSearchCollectionView extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final colors = FoodLabelColors.of(context);
     // A later day has no "Planen" part: saving plans it (K53).
+    final collection = ref.watch(productSearchCollectionControllerProvider);
     final plans = productSearchCollectionPlans(
-      ref.watch(productSearchCollectionControllerProvider),
+      collection,
       args,
       ref.watch(clockProvider)(),
     );
@@ -116,13 +117,7 @@ class ProductSearchCollectionView extends ConsumerWidget {
                                       // The arrow stays, also in the
                                       // view that nothing can be tapped in.
                                       onPlanDays: onPlanDays ?? () {},
-                                      // A plan needs every amount, but takes
-                                      // no stock.
-                                      enabled:
-                                          !isBusy &&
-                                          foods.every(
-                                            (food) => !food.amount.isEmpty,
-                                          ),
+                                      enabled: !isBusy && collection.canPlan,
                                     ),
                             )
                           : Align(

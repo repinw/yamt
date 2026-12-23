@@ -55,7 +55,7 @@ final class ProductSearchCollectionControllerProvider
 }
 
 String _$productSearchCollectionControllerHash() =>
-    r'a7c0ec312b4c1b86d6fa4ee52f8f2ed924622782';
+    r'1d3df5c606af1e86985dd63fac7903361573a095';
 
 /// The collection of the open search (#940). One per search: it goes when the
 /// search closes.

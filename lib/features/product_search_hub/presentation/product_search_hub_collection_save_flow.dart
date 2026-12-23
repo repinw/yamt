@@ -91,7 +91,9 @@ Future<bool> saveProductSearchCollection({
       }, asPlan: plans);
   if (saved == false) {
     messenger.showAppSnackBar(
-      args.isDiary
+      plans
+          ? l10n.productSearchPlanFailed
+          : args.isDiary
           ? l10n.productSearchSaveDiaryFailed
           : l10n.productSearchSaveStockFailed,
       tone: AppSnackBarTone.error,
