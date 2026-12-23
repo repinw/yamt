@@ -8945,6 +8945,21 @@ class AppLocalizationsDe extends AppLocalizations {
   String get kochmodusGuideNext => 'Nächster Schritt';
 
   @override
+  String kochmodusGuidePortions(int portions) {
+    String _temp0 = intl.Intl.pluralLogic(
+      portions,
+      locale: localeName,
+      other: '$portions Portionen',
+      one: '1 Portion',
+    );
+    return 'Mengen im Text gelten für $_temp0.';
+  }
+
+  @override
+  String get kochmodusGuideTilesHaveAmounts =>
+      'Deine Mengen stehen auf den Kacheln.';
+
+  @override
   String get kochmodusTimerDone => 'fertig';
 
   @override

@@ -4,15 +4,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
-import 'package:yamt/features/kochmodus/domain/cook_step_sentence.dart';
+import 'package:yamt/features/kochmodus/domain/cook_duration.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_actions.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_controller.dart';
 import 'package:yamt/features/kochmodus/presentation/kochmodus_action_flow.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_guide_index.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_target.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_view.dart';
-import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_card_texts.dart';
+import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_portions_hint.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_step_foot.dart';
+import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_step_sentence.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_step_tiles.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_timer_bar.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_timer_sheet.dart';
@@ -31,6 +32,9 @@ class KochmodusGuideStep extends StatelessWidget {
   /// Creates the guide of [view] for the cooking of [target].
   const new({required this.target, required this.view, super.key});
 
+  /// Key of the sentence of the step.
+  static const sentenceKey = ValueKey<String>('kochmodus-guide-sentence');
+
   /// Key of "Zurück".
   static const backKey = ValueKey<String>('kochmodus-guide-back');
 
@@ -39,6 +43,12 @@ class KochmodusGuideStep extends StatelessWidget {
 
   /// Key of "Fertig · Portionieren" on the last step.
   static const portionKey = ValueKey<String>('kochmodus-guide-portion');
+
+  /// Key of the hint that the amounts in the text are for the recipe's own
+  /// portions.
+  static const portionsHintKey = ValueKey<String>(
+    'kochmodus-guide-portions-hint',
+  );
 
   /// Key of the button that shows the list instead.
   static const listKey = ValueKey<String>('kochmodus-guide-list');
@@ -73,10 +83,15 @@ class KochmodusGuideStep extends StatelessWidget {
     final index = kochmodusGuideIndex(view);
     final step = view.guide[index];
     final last = index == count - 1;
+    final run = view.run;
+    // The text of a step keeps the recipe's amounts.
+    final portionsHint =
+        run.portions != run.basePortions &&
+        (step.uses.isNotEmpty || cookHasNumberBesidesDurations(step.text));
     // A line with a tile under this step is weighed there.
     final toWeigh = [
       for (final line in view.toWeigh)
-        if (step.uses.every((use) => use.line.id != line.id)) line,
+        if (step.uses.every((used) => used.id != line.id)) line,
     ];
     // A step with several times numbers its timers.
     String timerName(int at) => step.timerSteps.length > 1
@@ -119,35 +134,22 @@ class KochmodusGuideStep extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: AppSpacing.xxl),
-              Text.rich(
-                TextSpan(
-                  children: [
-                    for (final part in cookStepSentence(step.text, [
-                      for (final (:line, :mention) in step.uses)
-                        (
-                          mention: mention,
-                          amount: kochmodusSentenceAmount(l10n, line),
-                        ),
-                    ]))
-                      TextSpan(
-                        text: part.text,
-                        style: part.marked
-                            ? sentenceStyle?.copyWith(
-                                backgroundColor: colors.accent,
-                                color: colors.onAccent,
-                              )
-                            : null,
-                      ),
-                  ],
+              if (portionsHint) ...[
+                KochmodusPortionsHint(
+                  key: portionsHintKey,
+                  basePortions: run.basePortions,
+                  withTiles: step.uses.isNotEmpty,
                 ),
+                const SizedBox(height: AppSpacing.xxl),
+              ],
+              KochmodusStepSentence(
+                key: sentenceKey,
+                text: step.text,
                 style: sentenceStyle,
               ),
               if (step.uses.isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.xl),
-                KochmodusStepTiles(
-                  target: target,
-                  lines: {for (final use in step.uses) use.line}.toList(),
-                ),
+                KochmodusStepTiles(target: target, lines: step.uses),
               ],
               if (step.timerSteps.isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.xl),

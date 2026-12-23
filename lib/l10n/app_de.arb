@@ -4442,6 +4442,8 @@
   "kochmodusGuideAdded": "Gerade dazu · wird beim Portionieren geklärt",
   "kochmodusGuideBack": "Zurück",
   "kochmodusGuideNext": "Nächster Schritt",
+  "kochmodusGuidePortions": "Mengen im Text gelten für {portions, plural, =1{1 Portion} other{{portions} Portionen}}.",
+  "kochmodusGuideTilesHaveAmounts": "Deine Mengen stehen auf den Kacheln.",
   "kochmodusTimerDone": "fertig",
   "kochmodusTimerLeft": "{minutes}:{seconds}",
   "@kochmodusTimerLeft": {

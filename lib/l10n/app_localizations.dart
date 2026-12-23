@@ -14233,6 +14233,18 @@ abstract class AppLocalizations {
   /// **'Next step'**
   String get kochmodusGuideNext;
 
+  /// Note on a guide page when the cooked portions differ from the recipe's: the amounts in the step text belong to the recipe's servings.
+  ///
+  /// In en, this message translates to:
+  /// **'{portions, plural, =1{Amounts in the text are for 1 serving.} other{Amounts in the text are for {portions} servings.}}'**
+  String kochmodusGuidePortions(int portions);
+
+  /// Note on a guide page when the cooked portions differ from the recipe's: the amounts of the ingredients are shown on the tiles below the step.
+  ///
+  /// In en, this message translates to:
+  /// **'Your amounts are on the tiles.'**
+  String get kochmodusGuideTilesHaveAmounts;
+
   /// Replaces the rest time of a timer that rang, in the timer bar.
   ///
   /// In en, this message translates to:

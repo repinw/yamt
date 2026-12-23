@@ -23,6 +23,19 @@ List<CookDuration> cookDurationsIn(String sentence) {
   return found;
 }
 
+/// Whether [sentence] writes a number in digits that is no part of a duration:
+/// "200 ml" and "Stufe 3" do, "10 Minuten" and "½ Stunde" do not.
+bool cookHasNumberBesidesDurations(String sentence) => _digit.hasMatch(
+  sentence
+      .toLowerCase()
+      // "½ Stunde" is a duration as "1/2 Stunde" is.
+      .replaceAll(_fractionSign, '1/2')
+      .replaceAll(_duration, ' '),
+);
+
+final _digit = RegExp(r'\d');
+final _fractionSign = RegExp('[½¼¾⅓⅔⅛]');
+
 /// The timers a button for [duration] offers: the duration itself, or both
 /// bounds of a range ("10–15 Minuten" offers 10 and 15 minutes).
 List<Duration> cookTimerSteps(CookDuration duration) => [

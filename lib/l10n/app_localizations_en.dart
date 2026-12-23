@@ -8834,6 +8834,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kochmodusGuideNext => 'Next step';
 
   @override
+  String kochmodusGuidePortions(int portions) {
+    String _temp0 = intl.Intl.pluralLogic(
+      portions,
+      locale: localeName,
+      other: 'Amounts in the text are for $portions servings.',
+      one: 'Amounts in the text are for 1 serving.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get kochmodusGuideTilesHaveAmounts => 'Your amounts are on the tiles.';
+
+  @override
   String get kochmodusTimerDone => 'done';
 
   @override

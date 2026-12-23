@@ -1,29 +1,30 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/theme/graphit_text_styles.dart';
+import 'package:yamt/core/utils/text_measure.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
-import 'package:yamt/features/inventory/domain/inventory_item.dart';
-import 'package:yamt/features/inventory/presentation/widgets/stock_amount_text.dart';
 import 'package:yamt/features/kochmodus/domain/cook_line_weight.dart';
 import 'package:yamt/features/kochmodus/presentation/kochmodus_action_flow.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_line_view.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_target.dart';
-import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_amount_text.dart';
-import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_card_texts.dart';
+import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_tile_texts.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_timer_bar.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shelf/shopping_item_disc.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// The tiles under a step of the guide, one per line the AI assigned to it:
-/// the line's symbol, its food's name small, its weight ("≈ 80 g" while it is
-/// estimated) and its state ("wiegen" while the weight is only a guess, "statt
-/// 2 EL" when the cook said another amount than the recipe's), and under them
-/// the tip that a tap or a said amount sets what the cook takes. A tap opens
-/// "Wiegen" of the line, unless nothing can be weighed on it.
+/// the line's symbol, its amount in this cooking with its food's name ("4 EL
+/// Öl", the strongest text), its weight ("≈ 80 g" while it is estimated, none
+/// where the amount says it already) and its state ("wiegen" while the weight
+/// is only a guess, "statt 2 EL" when the cook said another amount than the
+/// recipe's), and under them the tip that a tap or a said amount sets what the
+/// cook takes. A tap opens "Wiegen" of the line, unless nothing can be weighed
+/// on it.
 class KochmodusStepTiles extends StatelessWidget {
   /// Creates the tiles of [lines] for the cooking of [target].
   const new({required this.target, required this.lines, super.key});
@@ -52,7 +53,7 @@ class KochmodusStepTiles extends StatelessWidget {
                 MediaQuery.textScalerOf(context).scale(1) > kochmodusLargeText
                 ? AppGraphit.stepTileColumnsLargeText
                 : AppGraphit.stepTileColumns;
-            final width =
+            final column =
                 (constraints.maxWidth - AppSpacing.xs * (columns - 1)) /
                 columns;
             return Wrap(
@@ -60,9 +61,11 @@ class KochmodusStepTiles extends StatelessWidget {
               runSpacing: AppSpacing.xs,
               children: [
                 for (final line in lines)
-                  SizedBox(
-                    width: width,
-                    child: _Tile(target: target, line: line),
+                  _Tile(
+                    target: target,
+                    line: line,
+                    column: column,
+                    row: constraints.maxWidth,
                   ),
               ],
             );
@@ -78,108 +81,120 @@ class KochmodusStepTiles extends StatelessWidget {
   }
 }
 
+// The tile of [line]: [column] wide, or wider, up to the whole [row], where a
+// word needs more ("weggelassen", a long food name), so that no word breaks.
 class _Tile extends StatelessWidget {
-  const new({required this.target, required this.line});
+  const new({
+    required this.target,
+    required this.line,
+    required this.column,
+    required this.row,
+  });
 
   final KochmodusTarget target;
   final KochmodusLineView line;
-
-  // The weight and the state of the line, as its row on the cooking list
-  // says them; `warn` while the weight is only a guess.
-  ({String weight, String? state, bool warn}) _texts(AppLocalizations l10n) {
-    String grams(int amount, [InventoryAmountUnit? unit]) => stockAmountText(
-      l10n,
-      amount: amount,
-      unit:
-          unit ??
-          (line.pictureItem?.amountUnit == InventoryAmountUnit.milliliter
-              ? InventoryAmountUnit.milliliter
-              : InventoryAmountUnit.gram),
-    );
-    final recipe = line.parsed;
-    final replaced = line.replaced && recipe != null
-        ? l10n.kochmodusTileReplacedState(kochmodusNeedText(l10n, recipe))
-        : null;
-    final toWeigh = replaced ?? l10n.kochmodusTileWeighState;
-    if (line.entryMissing) {
-      return (weight: l10n.kochmodusEntryMissing, state: null, warn: false);
-    }
-    return switch (line.weight) {
-      CookWeightWeighed(grams: final amount) ||
-      CookWeightExact(
-        grams: final amount,
-      ) => (weight: grams(amount), state: replaced, warn: false),
-      CookWeightEstimated(grams: final amount) => (
-        weight: l10n.kochmodusTileEstimate(grams(amount)),
-        state: toWeigh,
-        warn: replaced == null,
-      ),
-      // The recipe's own estimate, scaled to this cooking, where no weight
-      // comes from a food, the editor, weighing or saying.
-      CookWeightMissing()
-          when line.recipeEstimate != null && !line.needsOtherFood =>
-        (
-          weight: l10n.kochmodusTileEstimate(
-            grams(line.recipeEstimate!.amount, line.recipeEstimate!.unit),
-          ),
-          state: toWeigh,
-          warn: replaced == null,
-        ),
-      CookWeightMissing() => (
-        weight: l10n.kochmodusWeightMissing,
-        state: line.needsOtherFood ? replaced : toWeigh,
-        warn: replaced == null && !line.needsOtherFood,
-      ),
-      CookWeightNotCounted() => (
-        weight: line.notCounted
-            ? l10n.kochmodusRowNotCounted
-            : l10n.kochmodusRowIgnored,
-        state: null,
-        warn: false,
-      ),
-    };
-  }
+  final double column;
+  final double row;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final colors = FoodLabelColors.of(context);
-    final textTheme = Theme.of(context).textTheme;
-    final texts = _texts(l10n);
+    final texts = kochmodusTileTexts(AppLocalizations.of(context)!, line);
+    final styles = _tileStyles(context, warn: texts.warn);
+    final word = _widestPart(context, texts, styles);
+    final width = math.min(row, math.max(column, word));
     final weighable =
         !line.entryMissing &&
         !line.needsOtherFood &&
         line.weight is! CookWeightNotCounted;
-    return AppInkWell(
-      key: KochmodusStepTiles.tileKey(line.id),
-      onTap: weighable
-          ? () => unawaited(KochmodusActionFlow.weigh(context, target, line))
-          : null,
-      child: Column(
-        spacing: AppSpacing.xxs,
-        children: [
-          ShoppingItemDisc(icon: line.symbol, size: AppGraphit.stepTileSymbol),
-          Text(
-            kochmodusCardTitle(l10n, line).name,
-            textAlign: TextAlign.center,
-            style: textTheme.bodySmall?.copyWith(color: colors.muted),
-          ),
-          Text(
-            texts.weight,
-            textAlign: TextAlign.center,
-            style: context
-                .graphitRegularNumberOn(textTheme.labelLarge)
-                ?.copyWith(color: colors.ink),
-          ),
-          if (texts.state case final state?)
-            Text(
-              state,
-              textAlign: TextAlign.center,
-              style: textTheme.bodySmall?.copyWith(
-                color: texts.warn ? colors.low : colors.ink,
-              ),
+    return SizedBox(
+      width: width,
+      child: AppInkWell(
+        key: KochmodusStepTiles.tileKey(line.id),
+        onTap: weighable
+            ? () => unawaited(KochmodusActionFlow.weigh(context, target, line))
+            : null,
+        child: Column(
+          spacing: AppSpacing.xxs,
+          children: [
+            ShoppingItemDisc(
+              icon: line.symbol,
+              size: AppGraphit.stepTileSymbol,
             ),
-        ],
+            _TileColumn(
+              texts: texts,
+              styles: styles,
+              maxWidth: math.max(width, word),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+typedef _TileStyles = ({TextStyle? title, TextStyle? weight, TextStyle? state});
+
+// Amount and name are the strongest text of a tile, by weight and ink.
+_TileStyles _tileStyles(BuildContext context, {required bool warn}) {
+  final colors = FoodLabelColors.of(context);
+  final textTheme = Theme.of(context).textTheme;
+  return (
+    title: context
+        .graphitNameOn(textTheme.labelLarge)
+        ?.copyWith(color: colors.ink),
+    weight: textTheme.bodySmall?.copyWith(color: colors.muted),
+    state: textTheme.bodySmall?.copyWith(color: warn ? colors.low : colors.ink),
+  );
+}
+
+// The width of the widest part of the texts that cannot break.
+double _widestPart(
+  BuildContext context,
+  KochmodusTileTexts texts,
+  _TileStyles styles,
+) => [
+  for (final (text, style) in [
+    (texts.title, styles.title),
+    (texts.weight, styles.weight),
+    (texts.state, styles.state),
+  ])
+    for (final part in text?.split(' ') ?? const <String>[])
+      measureTextWidth(context, part, style).ceilToDouble(),
+].reduce(math.max);
+
+// The texts of a tile under its symbol.
+class _TileColumn extends StatelessWidget {
+  const new({
+    required this.texts,
+    required this.styles,
+    required this.maxWidth,
+  });
+
+  final KochmodusTileTexts texts;
+  final _TileStyles styles;
+  final double maxWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    // Shrinks only where not even the whole row holds a word, at a very
+    // large text size on a narrow phone.
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: maxWidth),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          spacing: AppSpacing.xxs,
+          children: [
+            for (final (text, style) in [
+              (texts.title, styles.title),
+              (texts.weight, styles.weight),
+              (texts.state, styles.state),
+            ])
+              if (text != null)
+                Text(text, textAlign: TextAlign.center, style: style),
+          ],
+        ),
       ),
     );
   }

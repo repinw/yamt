@@ -58,18 +58,14 @@ typedef KochmodusDoneMeal = ({
 /// and whether free cooking also became a Kochbuch recipe.
 typedef KochmodusDone = ({List<KochmodusDoneMeal> meals, bool inCookbook});
 
-/// A line the AI assigned to a guide step with `mention`, the exact words
-/// of the step that name its food (empty when the step does not name it).
-typedef KochmodusStepUse = ({KochmodusLineView line, String mention});
-
 /// One instruction of the guide ("Kochhelfer") with the timer choices of
 /// each time it names (a span like "8–10 Min" gives each minute) and the
-/// lines the AI assigned to it (`uses`, in the AI's order; none without a
-/// usable assignment).
+/// lines the AI assigned to it (`uses`, each once, in the AI's order; none
+/// without a usable assignment).
 typedef KochmodusGuideLine = ({
   String text,
   List<List<Duration>> timerSteps,
-  List<KochmodusStepUse> uses,
+  List<KochmodusLineView> uses,
 });
 
 /// Assigning or cooking as it is now: the run or its draft, the tab, and

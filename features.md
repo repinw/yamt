@@ -1705,13 +1705,16 @@ and feature description docs. This is product-facing; architecture rules stay in
   not. On Android the ask for exact alarms comes when cooking starts, not when
   an existing run is reopened, and it repeats at each start until the cook
   declines once.
-- The guide shows a step's sentence with the amounts of the ingredients the
-  AI assigned to it marked in it ("1 Zwiebel würfeln und mit 1 Dose Thunfisch
-  … verrühren"); a step that names no food keeps its sentence unchanged.
-  Under the sentence stands one tile per assigned ingredient with its symbol,
-  its name small, its weight and its state: "≈ 80 g" and "wiegen" while the
-  weight is a guess, "statt 2 EL" when the cook said another amount than the
-  recipe's, and the plain weight once it is weighed. An ingredient without any
+- The guide shows a step's sentence exactly as the recipe writes it; the
+  amounts of this cooking stand on the tiles under it. When other portions are
+  cooked than the recipe is written for, a hint above the sentence says the
+  amounts in the text are for the recipe's portions.
+  Under the sentence stands one tile per assigned ingredient with its symbol
+  and, as its title and its strongest text, the amount of this cooking with the
+  food's name ("4 EL Öl"). Under the title stand its weight and state small:
+  "≈ 80 g" and "wiegen" while the weight is a guess, "statt 2 EL" when the cook
+  said another amount than the recipe's. A weight that repeats the amount is
+  left out. An ingredient without any
   weight ("1 Dose Mais") shows the recipe's estimate for the portions you
   cook ("≈ 285 g", "wiegen"); "Gewicht fehlt" shows only when the recipe has
   no estimate. A tap on a tile opens
