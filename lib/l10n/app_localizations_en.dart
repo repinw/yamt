@@ -459,9 +459,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get productSearchTotal => 'Total';
-
-  @override
   String get productSearchMoreRow => 'Add more';
 
   @override

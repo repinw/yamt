@@ -365,10 +365,6 @@
       }
     }
   },
-  "productSearchTotal": "Total",
-  "@productSearchTotal": {
-    "description": "Heading of the sums at the bottom of the diary list (F, KH, E and kcal of all foods)."
-  },
   "productSearchMoreRow": "Add more",
   "@productSearchMoreRow": {
     "description": "Row at the end of the collection list in the diary or the Vorrat; it goes back to the search."
