@@ -4,6 +4,7 @@ import 'package:collection/collection.dart';
 import 'package:yamt/core/domain/item_icon.dart';
 import 'package:yamt/features/inventory/domain/cook_line_food.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/recipe_estimate.dart';
 import 'package:yamt/features/inventory/domain/recipe_line_icon.dart';
 import 'package:yamt/features/kochmodus/application/cook_finish_check.dart';
@@ -27,6 +28,8 @@ import 'package:yamt/features/recipes/domain/cook_run_line.dart';
 /// [recipeWeight] is the recipe's rough weight of the line
 /// (`PreparedMeal.recipeLineWeights`), which a line without any other weight
 /// shows as its estimate ([KochmodusLineView.recipeEstimate]).
+/// [recipeConversion] is the piece weight the recipe itself holds for the line
+/// (`PreparedMeal.recipeIngredientAmountConversions`).
 KochmodusLineView kochmodusLineView(
   CookRun run,
   CookRunLine line,
@@ -37,6 +40,7 @@ KochmodusLineView kochmodusLineView(
   Map<String, int> otherReservations, {
   Map<String, ItemIcon> recipeIcons = const {},
   RecipeLineWeight? recipeWeight,
+  RecipeIngredientAmountConversion? recipeConversion,
 }) {
   final parsed = parseKochmodusLine(parser, run, line);
   final lineTakes = switch (line.settlement) {
@@ -161,6 +165,8 @@ KochmodusLineView kochmodusLineView(
             },
           )
         : null,
+    pieceWeightEstimated:
+        recipeConversion == null && recipeWeight?.isFromUser == false,
     potId: potId,
     pictureItem: first,
     itemCount: named?.count ?? 0,

@@ -67,6 +67,7 @@ class RecipeGuessButton extends ConsumerWidget {
             unit: unit,
             need: need,
             pieceWeight: args.pieceWeight,
+            pieceWeightEstimated: args.pieceWeightEstimated,
           );
       if (found == null || !context.mounted) return;
       onGuessed(

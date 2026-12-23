@@ -32,7 +32,8 @@ import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
 /// tab the cook opened, `null` to follow the run's step. [assignment] is the
 /// AI assignment stored on the recipe the run cooks; it gives the guide steps
 /// their tiles while it fits the run ([cookAssignmentOf]). [recipeWeights]
-/// are the recipe's rough weights by line text, [recipeIcons] its drawn icons.
+/// are the recipe's rough weights by line text, [recipeConversions] its own
+/// piece weights, [recipeIcons] its drawn icons.
 KochmodusView buildKochmodusView({
   required CookRun run,
   required bool saved,
@@ -49,6 +50,7 @@ KochmodusView buildKochmodusView({
   int rejected = 0,
   RecipeAiAssignment? assignment,
   Map<String, RecipeLineWeight> recipeWeights = const {},
+  Map<String, RecipeIngredientAmountConversion> recipeConversions = const {},
   Map<String, ItemIcon> recipeIcons = const {},
 }) {
   // Read only while it was made for the lines and steps this run holds.
@@ -72,6 +74,7 @@ KochmodusView buildKochmodusView({
         otherReservations,
         recipeIcons: recipeIcons,
         recipeWeight: recipeWeights[line.text],
+        recipeConversion: recipeConversions[line.text],
       ),
   ];
   final viewOf = {for (final line in lines) line.id: line};

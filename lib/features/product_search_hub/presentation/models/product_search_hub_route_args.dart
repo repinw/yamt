@@ -42,6 +42,7 @@ class ProductSearchHubRouteArgs {
     this.reestimates = false,
     this.ingredient,
     this.pieceWeight,
+    this.pieceWeightEstimated = false,
     this.ingredientUnit,
     this.ingredientNeed,
     this.takesFromStock = false,
@@ -156,6 +157,11 @@ class ProductSearchHubRouteArgs {
   /// The grams or ml of one piece of [ingredient]; a food in pieces without a
   /// piece weight starts with it.
   final int? pieceWeight;
+
+  /// Whether [pieceWeight] is only what the AI estimated for the line, not a
+  /// weight the recipe gives or the cook typed: a plain food's counted piece
+  /// then goes before it.
+  final bool pieceWeightEstimated;
 
   /// The unit [ingredient] is measured in; null for a line without one,
   /// such as "Salz".

@@ -1206,6 +1206,7 @@ void main() {
           query: 'Eier',
           ingredient: '3 Eier',
           pieceWeight: 60,
+          pieceWeightEstimated: true,
           ingredientUnit: InventoryAmountUnit.piece,
           ingredientNeed: 3,
           takesFromStock: true,
@@ -1220,6 +1221,7 @@ void main() {
     expect(args.initialQuery, 'Eier');
     expect(args.ingredient, '3 Eier');
     expect(args.pieceWeight, 60);
+    expect(args.pieceWeightEstimated, isTrue);
     expect(args.ingredientUnit, InventoryAmountUnit.piece);
     expect(args.ingredientNeed, 3);
     expect(args.takesFromStock, isTrue);

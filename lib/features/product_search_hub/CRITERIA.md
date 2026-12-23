@@ -502,6 +502,38 @@ today.
 A count of pieces ("2 Eier") takes the medium size when the food has one,
 else its smallest counted portion. A line in pieces or in a measure stays in
 pieces, also when the weight of one piece comes from the AI estimate.
+
+What "the recipe gives" means, and the order for the weight of one piece.
+Source: User 2026-12-22 (the AI estimates only what is not in the list);
+phone test 2026-12-23 (a saved recipe "2 Eier" took 50 g per egg, 68
+instead of 74 kcal per egg, from the AI's weight of the line).
+"The recipe gives" a weight only when the recipe itself carries it for the
+line or the cook typed it for the line. A weight the AI estimated for a line
+of a saved or generated recipe is an estimate, not a weight the recipe
+gives.
+The weight of one piece of a plain food comes from the first of these that
+exists:
+1. a weight the recipe gives or the cook typed for the line;
+2. for a line that counts pieces, the list's counted portion: the medium
+   size, else the smallest counted portion;
+3. the AI weight the recipe already has for the line, divided by the
+   line's count; the AI is not asked again;
+4. the AI estimate asked now, as in the rows above.
+Given: a saved recipe that has an AI weight for each line, as almost every
+saved recipe has.
+| Recipe line         | Weight the recipe holds for the line | Food taken     | The line takes                 | kcal of the line (exact) |
+| ------------------- | ------------------------------------ | -------------- | ------------------------------ | ------------------------ |
+| 2 Eier              | AI 100 g                             | Ei, roh (135)  | 2 Stück of 55 g, 110 g         | 148,5                    |
+| 1 Zwiebel           | AI 100 g                             | Zwiebel (34)   | 1 Stück of 160 g               | 54,4                     |
+| 1 Zwiebel           | typed by the cook, 80 g              | Zwiebel (34)   | 1 Stück of 80 g                | 27,2                     |
+| 3 Zehen Knoblauch   | AI 15 g                              | Knoblauch (97) | 3 Stück of 5 g, 15 g together; the AI is not asked | 14,55 |
+| any line above      | none                                 | as in the rows above | as in the rows above     | as in the rows above     |
+Must not: an AI weight of the recipe's line replaces the counted portion of
+the list.
+Outside this, and as today: the amount a line takes from a normal product
+or from an item already in the Vorrat, lines in spoons, lines without an
+amount, and the AI estimate for a food that is not in the list ("1
+Pandanblatt").
 A measure ("3 Zehen", "2 Scheiben", "2 Stangen Lauch") is told apart from a
 count of pieces this way (coordinator 2026-12-22, as built; user may
 object): a measure is one the reading of a recipe line knows today, or a

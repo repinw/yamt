@@ -35,7 +35,8 @@ abstract final class PreparedMealPendingFoodFlow {
   ///
   /// For the recipe [ingredient], such as "250 g Mehl", the pick asks which
   /// food it is, scanning first; a food in pieces without a piece weight
-  /// starts with [pieceWeight]. [need] is what the line needs: its unit
+  /// starts with [pieceWeight], which [pieceWeightEstimated] marks as only the
+  /// AI's estimate of the line. [need] is what the line needs: its unit
   /// decides whether a full pack can go in without a question, and its
   /// amount is what "Egal, irgendeins" takes. With [onTake] the pick also
   /// offers the Vorrat, and a food that is in the Vorrat already goes to
@@ -53,6 +54,7 @@ abstract final class PreparedMealPendingFoodFlow {
     String? query,
     String? ingredient,
     int? pieceWeight,
+    bool pieceWeightEstimated = false,
     TemplateIngredientRequirement? need,
     Set<String> heldItemIds = const {},
   }) async {
@@ -63,6 +65,7 @@ abstract final class PreparedMealPendingFoodFlow {
       query: query,
       ingredient: ingredient,
       pieceWeight: pieceWeight,
+      pieceWeightEstimated: pieceWeightEstimated,
       ingredientUnit: need?.unit.toInventoryAmountUnit(),
       ingredientNeed: need?.amount,
       takesFromStock: onTake != null,

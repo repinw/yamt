@@ -11,6 +11,7 @@ class FoodPickRouteArgs {
     this.query,
     this.ingredient,
     this.pieceWeight,
+    this.pieceWeightEstimated = false,
     this.ingredientUnit,
     this.ingredientNeed,
     this.takesFromStock = false,
@@ -30,6 +31,10 @@ class FoodPickRouteArgs {
   /// The grams or ml of one piece of [ingredient], for a food in pieces that
   /// has no piece weight.
   final int? pieceWeight;
+
+  /// Whether [pieceWeight] is only what the AI estimated for the line, not a
+  /// weight the recipe gives or the cook typed.
+  final bool pieceWeightEstimated;
 
   /// The unit [ingredient] is measured in; null for a line without one.
   final InventoryAmountUnit? ingredientUnit;
