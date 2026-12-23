@@ -1937,65 +1937,90 @@ and feature description docs. This is product-facing; architecture rules stay in
   household list is shared with the household; the private list is the
   user's own, encrypted with the user's key. "Beide" shows both for one trip
   through the shop, with a lock on the private tiles. The choice is
-  remembered on the phone. The add button says where an entry goes ("Zum
-  Haushalt hinzufügen", "Privat hinzufügen"); in "Beide" it goes to the
-  household.
-- The entries show as tiles grouped by shelf in the order of a way through
-  the supermarket (Obst & Gemüse first, Haushalt last), under a heading per
-  shelf, with a line "3 von 9 im Wagen" and a bar over them. A tile shows
-  the image of its Vorrat item, else the product's icon, the name, the brand, a note ("500 g", "Für Do ·
-  Frühstück"), and the quantity when it is more than one. A product the app
-  does not know sits under "Sonstiges" with a dashed outline. The order
-  button switches between "Nach Regal" and "A–Z".
-- An entry put on the list from a Vorrat item shows that item's image. That
-  covers the item action, the question "bald leer", suggestions, add-line
-  hits for used-up items, and plan needs. The tile follows the item's
-  current image and keeps the last one when the item is deleted. A typed
-  entry shows the icon of its shelf. With two equal items, the one stocked
-  last counts.
-- The app knows common products in German and English with their shelf and
-  icon, also as part of a longer name ("Vollkornnudeln" counts as pasta).
-- A tap on a tile puts the entry into the cart; it keeps its quantity. The
-  tile shows a tick for a moment before it moves, and a second tap in that
-  moment takes the tick back. The cart sits under the tiles as chips; a tap
-  on a chip puts the entry back on the list.
-- A long press on a tile opens its details: quantity, shelf, Dauerauftrag,
-  "Als Favorit speichern" and "Von der Liste nehmen"; a change applies at
-  once. The shelf row asks
-  "Wo steht X?" with all shelves; the choice is remembered for that product
-  in the household.
-- The page has three tabs in the footer: "Liste", "Vorschläge" and
-  "Favoriten". The progress line stays visible in every tab.
-- "Artikel hinzufügen" grows into an add line that stays open, so several
-  entries go in one after another; "+ Banane" above the input shows what was
-  added, and a tap on it takes the add back. A comma or Enter adds the first
-  hit. Typing "2 Milch" adds two; a number in front of a unit ("500 g Hack")
-  stays part of the name. A typed name that is on the list already raises
-  its quantity; only the name counts, never the brand. While typing, the line offers favorites, products the Vorrat
-  suggests (used up, almost empty, bought often) and products the app knows,
-  each with its shelf. A tap on × or on the list closes the line. Adding a
-  product that is in the cart brings it back onto the list with the new
-  quantity.
-- The tab "Vorschläge" shows suggestions as tiles. What the planned meals
-  need and the Vorrat cannot cover comes first, with the meal it is for
-  ("Für Do · Frühstück"); then what the Vorrat suggests. A tap puts one on
-  the list, a planned one with its day and meal, which the tile shows in the
-  language of each member; a day outside the coming week shows as its date.
-  The cross pushes it behind the others, so the next ones move up; the order
-  is remembered on the phone. The tab "Favoriten" shows the favorites as
-  tiles.
+  remembered on the phone. An entry added in "Beide" goes to the household.
+- The page has two states, "Zuhause" and "Im Laden", in a switch beside the
+  title "Einkauf"; under the title stands "N offen" for the list shown. The
+  page opens on "Zuhause". The entries stand in the order they were added,
+  the oldest first, in both states.
+- "Zuhause" is for adding and changing. The entries are tiles, four in a
+  row (fewer at large text), each with the image of its Vorrat item or a
+  drawn icon, else the first letter, the name, and under it the amount
+  ("2×", "500 g", "2 × 400 g"). A long name breaks at a syllable over at
+  most two lines and the rest is cut with "…". A tap on a tile opens its
+  details: quantity, a note ("Notiz, z. B. 500 g", with the picks "250 g",
+  "500 g" and "1 kg"), "Regelmäßig kaufen", "Als Favorit speichern" and "Von der
+  Liste nehmen"; a change applies at once. The brand and a note made of
+  words show only "Im Laden".
+- "Regelmäßig kaufen" opens a window that asks "Wie oft?" ("Jede Woche",
+  "Alle 2 Wochen", "Alle 4 Wochen", or "Andere" with a number of days),
+  "Wie viel?" and the date "Zum ersten Mal". The entry then comes back on
+  the list by itself. The details show it in words ("2 Stück · jede Woche"),
+  and the window can end it.
+- "Im Laden" is for ticking off. The entries are rows with the image, the
+  name, the amount at the right, and an empty circle. Under the name stand
+  the brand, a note made of words, and the day and meal the entry is for
+  ("Für Mi · Frühstück"). A tap ticks the row off: it shows a check, flies to
+  the foot, and the rows below close the gap. The foot shows the entry
+  ticked last with "Zurückholen", which brings it back with everything it
+  had, one after another, and scrolls to it. "Ergänzen" goes back to "Zuhause". When nothing
+  is open the page says "Noch nichts auf der Liste.", and "Alles gekauft."
+  right after the last tick.
+- When open entries belong to a recipe, chips "Alles" and one per recipe
+  show above the list in both states. A chip shows only that recipe's
+  entries; an entry for two recipes shows under both. Adding anything
+  picks "Alles" again. A chip goes when its recipe has no open entry left.
+- On "Zuhause" the tray stands at the foot. It has a handle and three
+  sizes: compact (the input only), normal, and large; pulling the handle or
+  tapping it changes the size. It holds the input ("Was fehlt? z. B. Hack
+  500 g") with a button to "Liste importieren", and three words:
+  "Zuletzt verwendet", "Favoriten" and "Geht aus", with their tiles. Each
+  word shows 40 tiles and "Alle N" unfolds the rest.
+- "Zuletzt verwendet" holds what was ticked off, the last first, then
+  Vorrat items that are used up ("Leer") and nearly empty ("Fast leer"). A
+  tap puts the entry back on the list as the newest with an amount of 1 and
+  no note, plan or recipe; its picture flies there. A long press opens a
+  sheet with the quantity, "Als Favorit speichern", "Auf die Liste" and, for
+  a ticked entry, "Löschen". A name that is on the list is not shown here.
+- "Favoriten" shows every favorite, A to Z, also while it is on the list,
+  where its picture shows a check. A tap puts it on the list or takes it
+  off; with an amount over one, a note, a plan or a recipe, we ask first.
+- "Geht aus" shows what the planned meals need and the Vorrat cannot cover
+  first, with the day it is for ("Für Mi", within the next 7 days, else the
+  date), then Vorrat items that run out. A tap puts one on the list at once,
+  a planned one with its day and meal. While they load, it shows no tiles
+  and no text; when they fail, it shows "Erneut versuchen".
+- Typing in the tray shows the hits as tiles in place of the three words:
+  products the Vorrat suggests, favorites, and products the app knows,
+  forgiving typos, and a line "Mit OK auf die Liste: 2× Milch" says what
+  OK adds, the first hit with a frame. OK or the send button adds it and
+  keeps the keyboard open. "Milch 2", "2 Milch" and "3x Milch" make the
+  quantity; "Hack 500 g", "500 g Hack" and "500g Hack" make the note. A comma ends an
+  item. A name that is open raises its quantity; only the name counts,
+  never the brand. A typed name that stands under "Zuletzt verwendet" comes
+  back as the newest. Typing in the compact tray opens it for the hits.
 - Names that come from recipes take the catalog name and merge into the
-  entry on the list, so two recipes add up. The same cook run or meal row
-  does not add a line twice.
-- "Liste importieren" in the app bar reads a list pasted as text or a
-  photographed note with AI. A review shows each product with its shelf,
-  note and count; products on the list already are unticked and say so.
-  Lines that are not products are shown as skipped. The ticked ones go on
-  the list in one step.
-- "Fertig" opens a page with what is in the cart, how many stay open, and
-  which saved products stay saved. "Einkauf abschließen" takes the cart of
-  the list shown off the list; the receipt is imported later in the Vorrat.
-  Favorites and products with a Dauerauftrag stay saved.
+  entry on the list, so two recipes add up, and the entry shows under the
+  chip of each recipe. The cooking mode, the open row of a prepared meal,
+  and the question after planning a recipe give the recipe's name; the
+  action of a Vorrat item, the question "bald leer", the import and a "Regelmäßig kaufen"
+  entry give none. The same cook run or meal row does not add a line
+  twice.
+- An entry put on the list from a Vorrat item shows that item's image. That
+  covers the item action, the question "bald leer", "Geht aus" and plan
+  needs. The tile follows the item's current image and keeps the last one
+  when the item is deleted. An entry without an image shows a drawn icon.
+  With two equal items, the one stocked last counts.
+- The app knows common products in German and English, also as part of a
+  longer name ("Vollkornnudeln" counts as pasta). The list has no shelves
+  and no sort by shelf. Shelf choices that a household stored before are
+  deleted once, when the list is opened, without a message.
+- "Liste importieren" reads a list pasted as text or a photographed note
+  with AI. A review shows each product with its note and count; products on
+  the list already are unticked and say so. Lines that are not products are
+  shown as skipped. The ticked ones go on the list in one step.
+- There is no "Fertig" step: ticked entries stay under "Zuletzt verwendet"
+  until the user deletes one there or puts it back. Favorites and products
+  bought regularly stay saved.
 - Firestore-backed list repository.
 - Public operations used by inventory and templates.
 - Reminder the day before planned food that misses ingredients: a phone
