@@ -71,6 +71,7 @@ class InventoryItemEatRequest {
   InventoryItemEatRequest copyWith({
     int? inventoryAmount,
     DateTime? loggedAt,
+    bool? isPlan,
     List<DateTime>? planDays,
   }) {
     return InventoryItemEatRequest(
@@ -83,7 +84,7 @@ class InventoryItemEatRequest {
       portionBaseUnit: portionBaseUnit,
       portionCount: portionCount,
       portionLabel: portionLabel,
-      isPlan: isPlan,
+      isPlan: isPlan ?? this.isPlan,
       planDays: planDays ?? this.planDays,
     );
   }

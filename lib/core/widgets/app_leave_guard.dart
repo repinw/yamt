@@ -9,10 +9,10 @@ import 'package:yamt/l10n/app_localizations.dart';
 ///
 /// While [isDirty] is true, every way out asks first with the question
 /// [title] in a confirm dialog with a red button "Verwerfen" and the safe
-/// button "Weiter bearbeiten": system back, a close button that calls
-/// `Navigator.maybePop`, the X of an `AppSheet`, and for a sheet also the
-/// scrim and a drag down. The deed button closes the page or sheet without a
-/// result; any other way out of the question keeps it open.
+/// button [keepLabel], "Weiter bearbeiten" without one: system back, a close
+/// button that calls `Navigator.maybePop`, the X of an `AppSheet`, and for a
+/// sheet also the scrim and a drag down. The deed button closes the page or
+/// sheet without a result; any other way out of the question keeps it open.
 /// While [isDirty] is false nothing changes.
 ///
 /// [isDirty] is "differs from what the page showed when it opened"; the
@@ -25,6 +25,7 @@ class AppLeaveGuard extends StatelessWidget {
     required this.title,
     required this.consequence,
     required this.child,
+    this.keepLabel,
     super.key,
   });
 
@@ -40,6 +41,9 @@ class AppLeaveGuard extends StatelessWidget {
   /// The page or sheet that is guarded.
   final Widget child;
 
+  /// The text of the safe button, such as "Weiter sammeln".
+  final String? keepLabel;
+
   Future<void> _ask(BuildContext context) async {
     final l10n = AppLocalizations.of(context)!;
     final discard = await showAppConfirmDialog(
@@ -47,7 +51,7 @@ class AppLeaveGuard extends StatelessWidget {
       title: title,
       deed: l10n.commonDiscardAction,
       consequence: consequence,
-      safe: l10n.confirmKeepEditing,
+      safe: keepLabel ?? l10n.confirmKeepEditing,
     );
     if (discard && context.mounted) Navigator.of(context).pop();
   }

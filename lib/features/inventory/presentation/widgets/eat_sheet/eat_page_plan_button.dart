@@ -13,7 +13,12 @@ import 'package:yamt/l10n/app_localizations.dart';
 /// that plans several days.
 class EatPagePlanButton extends StatelessWidget {
   /// Creates the plan button.
-  const new({required this.onPlan, this.onPlanDays, super.key});
+  const new({
+    required this.onPlan,
+    this.onPlanDays,
+    this.enabled = true,
+    super.key,
+  });
 
   /// Key of the "Planen" part.
   static const planKey = Key('eat_page_plan_button');
@@ -26,6 +31,9 @@ class EatPagePlanButton extends StatelessWidget {
 
   /// Called by the arrow part. Without it, the button has no arrow.
   final VoidCallback? onPlanDays;
+
+  /// Whether the parts can be tapped; else both show disabled.
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
@@ -54,7 +62,7 @@ class EatPagePlanButton extends StatelessWidget {
       children: [
         FilledButton.icon(
           key: planKey,
-          onPressed: onPlan,
+          onPressed: enabled ? onPlan : null,
           style: FilledButton.styleFrom(
             backgroundColor: colors.accent,
             foregroundColor: colors.onAccent,
@@ -81,7 +89,7 @@ class EatPagePlanButton extends StatelessWidget {
           IconButton.filled(
             key: planDaysKey,
             tooltip: l10n.eatPlanDaysTooltip,
-            onPressed: planDays,
+            onPressed: enabled ? planDays : null,
             style: IconButton.styleFrom(
               backgroundColor: colors.accent,
               foregroundColor: colors.onAccent,

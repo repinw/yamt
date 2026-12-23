@@ -58,6 +58,8 @@ InventoryItem _skyr(int left, {int initial = 500}) => vorratFood(
   initial: initial,
   barcode: _code,
   serving: 150,
+  // The values of the hit, so that both are one row (K51).
+  nutrition: fullLabel(63),
 );
 
 void main() {

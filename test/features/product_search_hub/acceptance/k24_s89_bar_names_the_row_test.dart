@@ -19,7 +19,12 @@ void main() {
 
   searchTest('K24 (S89): the brand hit "Apfel", Vergro, 90 g, row "Vergro": '
       '"Vergro, 90 g" and "52 kcal"', (tester) async {
-    await openRound3(tester, essenSnack, hits: appleAndRice());
+    await openRound3(
+      tester,
+      essenSnack,
+      theme: AppTheme.light(),
+      hits: appleAndRice(),
+    );
     await typeAndCollect(tester, 'Apfel', 'Vergro');
     expect(find.text('Vergro, 90 g'), findsOneWidget, reason: 'line 1');
     expect(find.text('Apfel, 90 g'), findsNothing, reason: 'not the product');
@@ -29,7 +34,12 @@ void main() {
 
   searchTest('K24 (S89): a second food: line 1 names the row of the food '
       'taken last, line 2 sums up', (tester) async {
-    await openRound3(tester, essenSnack, hits: appleAndRice());
+    await openRound3(
+      tester,
+      essenSnack,
+      theme: AppTheme.light(),
+      hits: appleAndRice(),
+    );
     await typeAndCollect(tester, 'Apfel', 'Vergro');
     await typeAndCollect(tester, 'Reis', 'Uncle');
     expect(find.text('Uncle, 160 g'), findsOneWidget);
@@ -43,6 +53,7 @@ void main() {
     await openRound3(
       tester,
       essenSnack,
+      theme: AppTheme.light(),
       hits: [
         hit('Saft', brand: 'Milbona', size: '1 l', nutrition: fullLabel(45)),
       ],
@@ -57,6 +68,7 @@ void main() {
     await openRound3(
       tester,
       essenSnack,
+      theme: AppTheme.light(),
       off: await serverWith(
         eaten: [serverBirne],
         raw: [serverBirne],

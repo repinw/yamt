@@ -1,12 +1,16 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_product_search_constants.dart';
 import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
-import 'package:yamt/core/theme/graphit_text_styles.dart';
+import 'package:yamt/core/utils/text_measure.dart';
 import 'package:yamt/features/product_search_hub/domain/collected_food.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'product_search_amount_text.dart';
+import 'package:yamt/features/product_search_hub/presentation/widgets/'
+    'product_search_collection_summary.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'product_search_save_button.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -23,6 +27,7 @@ class ProductSearchCollectionBar extends StatelessWidget {
     required this.onOpenList,
     required this.onSave,
     required this.isCompact,
+    this.plans = false,
     super.key,
   });
 
@@ -50,6 +55,9 @@ class ProductSearchCollectionBar extends StatelessWidget {
   /// Whether the page has too little room for the food collected last.
   final bool isCompact;
 
+  /// Whether saving plans the foods, as for a later day (K53).
+  final bool plans;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -57,26 +65,35 @@ class ProductSearchCollectionBar extends StatelessWidget {
     final isLargeText =
         MediaQuery.textScalerOf(context).scale(1) >
         AppProductSearch.largeTextScale;
-    final summary = _Summary(
-      foods: foods,
-      latest: latest,
-      isDiary: isDiary,
+    final (name, amount, below) = _lines(l10n);
+    final summary = ProductSearchCollectionSummary(
+      key: openListKey,
+      count: foods.length,
+      name: name,
+      amount: amount,
+      below: below,
       isCompact: isCompact,
       onPressed: onOpenList,
     );
+    final label = !isDiary
+        ? l10n.productSearchSaveStock
+        : plans
+        ? l10n.eatPagePlanAction
+        : l10n.productSearchSaveDiary;
     final save = ProductSearchSaveButton(
       key: saveKey,
-      label: isDiary
-          ? l10n.productSearchSaveDiary
-          : l10n.productSearchSaveStock,
+      label: label,
       onPressed: onSave,
     );
     return Material(
       color: colors.tile,
       borderRadius: BorderRadius.circular(AppRadius.lg),
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xs),
-        // Large text puts the button below, so name and amount keep room.
+        // Low, so hits keep room above the keyboard (K58).
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.xs,
+          vertical: AppSpacing.tight,
+        ),
         child: isCompact
             ? Row(
                 spacing: AppSpacing.xs,
@@ -85,98 +102,54 @@ class ProductSearchCollectionBar extends StatelessWidget {
                   Expanded(child: save),
                 ],
               )
-            : isLargeText
-            ? Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: AppSpacing.xs,
-                children: [summary, save],
-              )
-            : Row(
-                spacing: AppSpacing.xs,
-                children: [
-                  Expanded(child: summary),
-                  save,
-                ],
+            : LayoutBuilder(
+                builder: (context, constraints) {
+                  // The amount stays whole: large text, or no room for it
+                  // beside the button, puts the button below.
+                  final isStacked =
+                      isLargeText ||
+                      !_fitsBeside(
+                        context,
+                        width: constraints.maxWidth,
+                        label: label,
+                        // The least the lines can say: a name cut to its
+                        // first letter, and the whole amount.
+                        summaryWidth: ProductSearchCollectionSummary.widthOf(
+                          context,
+                          name: '${name.characters.take(1)}…',
+                          amount: amount,
+                          wholeBelow: isDiary ? '' : below,
+                        ),
+                      );
+                  return isStacked
+                      ? Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          spacing: AppSpacing.xs,
+                          children: [summary, save],
+                        )
+                      : Row(
+                          spacing: AppSpacing.xs,
+                          children: [
+                            Expanded(child: summary),
+                            save,
+                          ],
+                        );
+                },
               ),
       ),
     );
   }
-}
 
-class _Summary extends StatelessWidget {
-  const new({
-    required this.foods,
-    required this.latest,
-    required this.isDiary,
-    required this.isCompact,
-    required this.onPressed,
-  });
-
-  final List<CollectedFood> foods;
-  final CollectedFood latest;
-  final bool isDiary;
-  final bool isCompact;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final textTheme = Theme.of(context).textTheme;
-    final colors = FoodLabelColors.of(context);
-    final (title, below) = _lines(l10n);
-    return TextButton(
-      key: ProductSearchCollectionBar.openListKey,
-      style: TextButton.styleFrom(
-        foregroundColor: colors.ink,
-        minimumSize: const Size.square(AppSizes.minTapTarget),
-        padding: const EdgeInsets.all(AppSpacing.xxs),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.md),
-        ),
-      ),
-      onPressed: onPressed,
-      child: Semantics(
-        label: l10n.productSearchLabelOpenList(foods.length),
-        excludeSemantics: true,
-        child: Row(
-          spacing: AppSpacing.xs,
-          children: [
-            _Count(count: foods.length),
-            if (!isCompact)
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title, style: textTheme.titleSmall),
-                    if (below.isNotEmpty)
-                      Text(
-                        below,
-                        style: context
-                            .graphitRegularNumberOn(textTheme.bodySmall)
-                            ?.copyWith(color: colors.muted),
-                      ),
-                  ],
-                ),
-              ),
-            const Icon(Icons.expand_less_rounded),
-          ],
-        ),
-      ),
-    );
-  }
-
-  /// The food collected last with its amount, and below it the kcal of all
-  /// in the diary, its amount in the Vorrat.
-  (String, String) _lines(AppLocalizations l10n) {
+  /// The food collected last and its amount, and below them the kcal of all
+  /// in the diary. The Vorrat says the amount below the name instead.
+  (String, String, String) _lines(AppLocalizations l10n) {
     final amount = productSearchBarAmountText(l10n, latest.amount);
-    if (!isDiary) return (latest.name, amount);
+    if (!isDiary) return (latest.name, '', amount);
     final kcal = collectedSum(foods, (food) => food.kcal)?.round();
     return (
-      amount.isEmpty
-          ? latest.name
-          : l10n.productSearchBarItem(latest.name, amount),
+      latest.barName,
+      amount,
       kcal == null
           ? ''
           : foods.length == 1
@@ -184,38 +157,20 @@ class _Summary extends StatelessWidget {
           : l10n.productSearchBarTotal('$kcal'),
     );
   }
-}
 
-/// The number of collected foods in a circle.
-class _Count extends StatelessWidget {
-  const new({required this.count});
-
-  final int count;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = FoodLabelColors.of(context);
-    return DecoratedBox(
-      decoration: BoxDecoration(color: colors.ink, shape: BoxShape.circle),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(
-          minWidth: AppProductSearch.countSize,
-          minHeight: AppProductSearch.countSize,
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.xxs),
-          child: Center(
-            widthFactor: 1,
-            heightFactor: 1,
-            child: Text(
-              '$count',
-              style: context
-                  .graphitNumberOn(Theme.of(context).textTheme.labelLarge)
-                  ?.copyWith(color: colors.paper),
-            ),
-          ),
-        ),
-      ),
+  /// Whether a summary of [summaryWidth] fits beside the button [label] in
+  /// [width].
+  bool _fitsBeside(
+    BuildContext context, {
+    required double width,
+    required String label,
+    required double summaryWidth,
+  }) {
+    final button = math.max(
+      AppSizes.minTapTarget,
+      measureTextWidth(context, label, Theme.of(context).textTheme.labelLarge) +
+          AppSpacing.md * 2,
     );
+    return summaryWidth <= width - button - AppSpacing.xs;
   }
 }

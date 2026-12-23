@@ -20,28 +20,38 @@ String productSearchUnitText(
   InventoryAmountUnit.piece || null => l10n.productSearchUnitPieces,
 };
 
-/// [value] with its unit: "450 g", "600 ml", "6 Stück".
-String productSearchMeasureText(
-  AppLocalizations l10n,
-  double value,
-  InventoryAmountUnit? unit,
-) => l10n.inventoryEatSheetAmountWithUnit(
-  productSearchNumber(l10n, value),
-  productSearchUnitText(l10n, unit),
-);
-
-/// [value] as a stock and a choice read it: "450 g", "1 kg", "6 Stück" (K60).
+/// [value] with its unit as every place reads it: "450 g", "1 kg", "6 Stück"
+/// (K60).
 String productSearchAmountText(
   AppLocalizations l10n,
   double value,
   InventoryAmountUnit? unit,
-) =>
-    _wholeKiloText(l10n, value, switch (unit) {
-      InventoryAmountUnit.gram => 'g',
-      InventoryAmountUnit.milliliter => 'ml',
-      InventoryAmountUnit.piece || null => null,
-    }) ??
-    productSearchMeasureText(l10n, value, unit);
+) => productSearchAmountParts(l10n, value, unit).text;
+
+/// [productSearchAmountText] and the number that stands in it, such as "1" in
+/// "1 kg".
+({String text, String number}) productSearchAmountParts(
+  AppLocalizations l10n,
+  double value,
+  InventoryAmountUnit? unit,
+) {
+  final symbol = switch (unit) {
+    InventoryAmountUnit.gram => 'g',
+    InventoryAmountUnit.milliliter => 'ml',
+    InventoryAmountUnit.piece || null => null,
+  };
+  if (_wholeKiloText(l10n, value, symbol) case final text?) {
+    return (text: text, number: productSearchNumber(l10n, value / 1000));
+  }
+  final number = productSearchNumber(l10n, value);
+  return (
+    text: l10n.inventoryEatSheetAmountWithUnit(
+      number,
+      productSearchUnitText(l10n, unit),
+    ),
+    number: number,
+  );
+}
 
 // Whole kilograms and litres read "kg" and "l" (K60); null for the rest.
 String? _wholeKiloText(AppLocalizations l10n, double value, String? symbol) {
@@ -70,7 +80,7 @@ String productSearchSizeText(
 }
 
 /// An amount as the bar says it below a name: "1 Packung, 500 g",
-/// "1 Stück, 125 g", "1000 g".
+/// "1 Stück, 125 g", "1 kg".
 String productSearchBarAmountText(
   AppLocalizations l10n,
   CollectedAmount amount,
@@ -81,18 +91,14 @@ String productSearchBarAmountText(
   ),
   CollectedPacks(:final count, :final pieces?) => l10n.productSearchBarPackage(
     count,
-    productSearchMeasureText(
-      l10n,
-      pieces.toDouble(),
-      InventoryAmountUnit.piece,
-    ),
+    productSearchAmountText(l10n, pieces.toDouble(), InventoryAmountUnit.piece),
   ),
   CollectedPacks(:final count) => l10n.productSearchListPackages(count),
   CollectedPieces(:final count, :final pieceWeight, :final unit) =>
     l10n.productSearchBarPieces(
       count,
-      productSearchMeasureText(l10n, pieceWeight, unit),
+      productSearchAmountText(l10n, pieceWeight, unit),
     ),
   CollectedMeasure(:final value, :final unit) =>
-    amount.isEmpty ? '' : productSearchMeasureText(l10n, value, unit),
+    amount.isEmpty ? '' : productSearchAmountText(l10n, value, unit),
 };

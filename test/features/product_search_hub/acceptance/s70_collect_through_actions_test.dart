@@ -117,7 +117,7 @@ void main() {
     await tester.tap(find.byKey(ManualProductAiSearchPage.analyzeKey));
     await settle(tester);
     // The estimate is confirmed on its page (its main button).
-    await tester.tap(find.text('Ins Tagebuch').last);
+    await tester.tap(find.text('Hinzufügen').last);
     await settle(tester);
 
     expect(barOf(2), findsWidgets, reason: 'Skyr and the estimated food');
@@ -169,7 +169,7 @@ void main() {
 
     // The page of the new product asks what to do with it; its main button
     // confirms it.
-    await tester.tap(find.text('Ins Tagebuch').last);
+    await tester.tap(find.text('Hinzufügen').last);
     await settle(tester);
 
     expect(barOf(2), findsWidgets, reason: 'Skyr and the new product');

@@ -109,7 +109,11 @@ Future<void> askTheAi(
 /// Confirms the page of an estimate or of a new product unchanged (its main
 /// button).
 Future<void> confirmThePage(WidgetTester tester) async {
-  await tester.tap(find.text('Ins Tagebuch').last);
+  // While something is collected the page says "Hinzufügen" (K52).
+  final adds = find.text('Hinzufügen');
+  await tester.tap(
+    adds.evaluate().isNotEmpty ? adds.last : find.text('Ins Tagebuch').last,
+  );
   await settle(tester);
 }
 

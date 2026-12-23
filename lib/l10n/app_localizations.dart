@@ -716,18 +716,6 @@ abstract class AppLocalizations {
   /// **'per 100 g/ml'**
   String get productSearchPer100gMl;
 
-  /// Second line of a brand hit row for a drink: package size, then the basis per 100 ml; {size} is e.g. 0,2 l.
-  ///
-  /// In en, this message translates to:
-  /// **'{size} · per 100 ml'**
-  String productSearchSizePer100ml(String size);
-
-  /// Dot between the stock or package size of a drink and its basis per 100 ml on a food row.
-  ///
-  /// In en, this message translates to:
-  /// **'·'**
-  String get productSearchPartsSeparator;
-
   /// Heading above the brand hits of a typed product search, shown only when a brand hit stands below it.
   ///
   /// In en, this message translates to:
@@ -763,12 +751,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'–'**
   String get productSearchNoValue;
-
-  /// Shown in place of the kcal of a food that has no kcal value.
-  ///
-  /// In en, this message translates to:
-  /// **'– kcal'**
-  String get productSearchKcalMissing;
 
   /// Kcal value of a food on its row, in the bar or in the list; {kcal} is the rounded number.
   ///
@@ -872,12 +854,6 @@ abstract class AppLocalizations {
   /// **'How much {food}?'**
   String productSearchAmountTitle(String food);
 
-  /// Main button of the sheet that asks the amount; adds the food to the collection.
-  ///
-  /// In en, this message translates to:
-  /// **'Add'**
-  String get productSearchAddAction;
-
   /// Main button of a food's page while foods are collected, and of the amount sheet; puts the food on the collection list.
   ///
   /// In en, this message translates to:
@@ -901,18 +877,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Grams'**
   String get productSearchUnitGrams;
-
-  /// Choice button in the amount sheet of a food for the Vorrat: one kilogram, shown as 1 kg. Food weight, not body weight.
-  ///
-  /// In en, this message translates to:
-  /// **'kg'**
-  String get productSearchUnitKilogram;
-
-  /// Choice button in the amount sheet of a food for the Vorrat: one liter, shown as 1 l. Food volume.
-  ///
-  /// In en, this message translates to:
-  /// **'l'**
-  String get productSearchUnitLiter;
 
   /// Line below the amount field in the sheet after a piece count; {amount} is the weight of all pieces, e.g. 750 g.
   ///
@@ -979,6 +943,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Plan · {count, plural, =1{1 food} other{{count} foods}}'**
   String productSearchPlanDaysTitle(int count);
+
+  /// Title of the sheet that picks the days for planning one collected food; {food} is the food's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan · {food}'**
+  String productSearchPlanDaysTitleFood(String food);
+
+  /// Message shown when planning the collected foods fails; the foods not planned stay collected.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not plan the foods. What is still missing stays collected.'**
+  String get productSearchPlanFailed;
 
   /// Snack bar shown after the collected foods were planned on one day; {day} is the day as the app shows it.
   ///

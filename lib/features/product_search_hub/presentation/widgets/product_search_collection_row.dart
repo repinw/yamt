@@ -191,17 +191,25 @@ class _Amount extends StatelessWidget {
             ),
           ),
         ),
-        if (below != null) Text(below, style: muted),
+        if (below != null) _underAmount(Text(below, style: muted)),
         if (food.isOverStock && limit != null)
-          Text(
-            l10n.productSearchOnlyLeft(
-              productSearchMeasureText(l10n, limit, unit),
+          _underAmount(
+            Text(
+              l10n.productSearchOnlyLeft(
+                productSearchAmountText(l10n, limit, unit),
+              ),
+              style: muted?.copyWith(color: theme.colorScheme.error),
             ),
-            style: muted?.copyWith(color: theme.colorScheme.error),
           ),
       ],
     );
   }
+
+  /// [child] ending on the right edge of the amount above it (K59).
+  Widget _underAmount(Widget child) => Padding(
+    padding: const EdgeInsets.only(right: AppSpacing.tight),
+    child: child,
+  );
 
   /// "90 g", "6 Stück", "1 Packung", and the number in it.
   (String, String?) _amountText(AppLocalizations l10n) {
@@ -211,15 +219,11 @@ class _Amount extends StatelessWidget {
       case CollectedPieces(:final count):
         return (l10n.productSearchListPieces(count), '$count');
       case CollectedMeasure(:final value, :final unit) && final measure:
-        final number = measure.isEmpty
-            ? null
-            : productSearchNumber(l10n, value);
-        return (
-          number == null
-              ? productSearchUnitText(l10n, unit)
-              : productSearchMeasureText(l10n, value, unit),
-          number,
-        );
+        if (measure.isEmpty) {
+          return (productSearchUnitText(l10n, unit), null);
+        }
+        final parts = productSearchAmountParts(l10n, value, unit);
+        return (parts.text, parts.number);
     }
   }
 
@@ -239,7 +243,7 @@ class _Amount extends StatelessWidget {
       CollectedPacks(:final count, :final pieces?) => _perPack(
         l10n,
         count,
-        productSearchMeasureText(
+        productSearchAmountText(
           l10n,
           pieces.toDouble(),
           InventoryAmountUnit.piece,
@@ -247,7 +251,7 @@ class _Amount extends StatelessWidget {
       ),
       CollectedPieces(:final pieceWeight, :final unit) =>
         l10n.productSearchListPerAmount(
-          productSearchMeasureText(l10n, pieceWeight, unit),
+          productSearchAmountText(l10n, pieceWeight, unit),
         ),
       CollectedPacks() || CollectedMeasure() => null,
     };

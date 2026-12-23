@@ -399,6 +399,10 @@ Future<void> typeLikeAKeyboard(WidgetTester tester, String digits) async {
       ),
       digit,
     );
+    final end = controller.selection.end < 0
+        ? controller.text.length
+        : controller.selection.end;
+    controller.selection = TextSelection.collapsed(offset: end);
     await tester.pump();
   }
 }
