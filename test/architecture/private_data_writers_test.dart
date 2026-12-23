@@ -25,6 +25,7 @@ const _privateCollectionNames = <String>[
   'inventory_discard_events',
   'inventory_activity_events',
   'cook_runs',
+  'recipe_versions',
 ];
 
 /// Files that encrypt what they write to the private collections.
