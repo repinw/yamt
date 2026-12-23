@@ -160,8 +160,6 @@ void main() {
       expect(find.byKey(InventoryStockAddPage.confirmKey), findsNothing);
       await tester.tap(find.text('1 kg'));
       await settle(tester);
-      await tester.tap(find.text('Dazunehmen'));
-      await settle(tester);
 
       expect(find.byKey(InventoryStockAddPage.confirmKey), findsOneWidget);
       await tester.tap(find.byKey(InventoryStockAddPage.confirmKey));

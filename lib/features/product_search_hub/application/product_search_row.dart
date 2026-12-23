@@ -1,0 +1,172 @@
+import 'package:meta/meta.dart';
+import 'package:yamt/core/domain/item_icon.dart';
+import 'package:yamt/features/inventory/data/off_product_search_repository.dart';
+import 'package:yamt/features/inventory/domain/generic_food.dart';
+import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
+import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/product_search_hub/domain/'
+    'product_search_rules.dart';
+
+/// Where the food of a search row comes from, which decides what a tap opens.
+sealed class ProductSearchRowSource {
+  const new();
+}
+
+/// A food in the Vorrat with something left.
+final class ProductSearchOwnPackSource extends ProductSearchRowSource {
+  /// Creates the source of [packs], the one to eat from first.
+  const new(this.packs, {this.hitWeight});
+
+  /// The stocked packs of the food.
+  final List<InventoryItem> packs;
+
+  /// The package size that a hit with the barcode of the food names.
+  final String? hitWeight;
+
+  /// The pack a new package of the food is made after (K33, K51): the first
+  /// one, with the size of the hit where it has none of its own.
+  InventoryItem get newPack =>
+      packs.first.copyWith(weight: packs.first.weight ?? hitWeight);
+}
+
+/// A hit of the product search.
+final class ProductSearchHitSource extends ProductSearchRowSource {
+  /// Creates the source of [hit].
+  const new(this.hit, {this.icon});
+
+  /// The search hit.
+  final OffProductSearchResult hit;
+
+  /// The drawn icon of the plain food of the same answer with the hit's name.
+  final ItemIcon? icon;
+}
+
+/// A plain food without a brand (#967).
+final class ProductSearchGenericSource extends ProductSearchRowSource {
+  /// Creates the source of [food].
+  const new(this.food, {this.namesBasis = false});
+
+  /// The plain food.
+  final GenericFood food;
+
+  /// Whether the row says "je 100 g": the first plain food does (K17).
+  final bool namesBasis;
+}
+
+/// A recently picked food ("Zuletzt").
+final class ProductSearchRecentSource extends ProductSearchRowSource {
+  /// Creates the source of [item], with what the Vorrat holds of the food.
+  const new(this.item, {this.packs = const []});
+
+  /// The recently picked item.
+  final InventoryItem item;
+
+  /// The stocked packs of the food, the one to eat from first.
+  final List<InventoryItem> packs;
+}
+
+/// What stands at the right end of a row's second line (K50).
+sealed class ProductSearchRowEnd {
+  const new();
+}
+
+/// What the Vorrat holds of the food.
+final class ProductSearchStockEnd extends ProductSearchRowEnd {
+  /// Creates the end for [stock].
+  const new(this.stock);
+
+  /// The stock.
+  final ProductSearchStock stock;
+}
+
+/// The package size.
+final class ProductSearchSizeEnd extends ProductSearchRowEnd {
+  /// Creates the end for [size].
+  const new(this.size);
+
+  /// The size of one package.
+  final ProductSearchPackageSize size;
+}
+
+/// "ml": the food counts per 100 ml.
+final class ProductSearchMilliliterEnd extends ProductSearchRowEnd {
+  /// Creates the end.
+  const new();
+}
+
+/// One food row of the search: an own pack, a brand hit, or a recent food.
+@immutable
+class ProductSearchRow {
+  /// Creates a row.
+  const new({
+    required this.id,
+    required this.foodKey,
+    required this.source,
+    required this.name,
+    required this.per100Ml,
+    this.nutrition,
+    this.imageUrl,
+    this.size,
+    this.stock,
+  });
+
+  /// Tells this row apart from every other row on the page.
+  final String id;
+
+  /// The food of the row; rows of one food share it.
+  final String foodKey;
+
+  /// Where the food comes from.
+  final ProductSearchRowSource source;
+
+  /// The shown name; null reads "Ohne Marke".
+  final String? name;
+
+  /// The values per 100 g, or per 100 ml when [per100Ml].
+  final GlobalFoodNutrition? nutrition;
+
+  /// The product picture.
+  final String? imageUrl;
+
+  /// The package size.
+  final ProductSearchPackageSize? size;
+
+  /// What the Vorrat holds of the food.
+  final ProductSearchStock? stock;
+
+  /// Whether the food counts per 100 ml.
+  final bool per100Ml;
+
+  /// The kcal per 100 g or ml.
+  double? get kcal => nutrition?.per100Kcal;
+
+  /// Whether kcal, fat, carbs and protein are all known, which the plus needs
+  /// (K19, K28).
+  bool get hasPlusValues => hasProductSearchPlusValues(nutrition);
+
+  /// The plain food of the row (#967): the generic hit, or a food eaten
+  /// before (K12) or lying in the Vorrat (S47) that is one.
+  GenericFood? get genericFood => switch (source) {
+    ProductSearchGenericSource(:final food) => food,
+    ProductSearchRecentSource(:final item) => item.asGenericFood,
+    ProductSearchOwnPackSource(:final packs) => packs.first.asGenericFood,
+    ProductSearchHitSource() => null,
+  };
+
+  /// The one rule for the right end of the second line (K50), the first case
+  /// that fits; in the diary ([isDiary]) no package size shows. Null for
+  /// nothing. The plain foods on top say their basis instead (K17).
+  ProductSearchRowEnd? end({required bool isDiary}) {
+    if (!hasPlusValues) return null;
+    if (stock case final stock?) return ProductSearchStockEnd(stock);
+    if (size case final size? when !isDiary) return ProductSearchSizeEnd(size);
+    return per100Ml ? const ProductSearchMilliliterEnd() : null;
+  }
+
+  /// The packs of the food in the Vorrat, the one to eat from first.
+  List<InventoryItem> get packs => switch (source) {
+    ProductSearchOwnPackSource(:final packs) ||
+    ProductSearchRecentSource(:final packs) => packs,
+    ProductSearchHitSource() || ProductSearchGenericSource() => const [],
+  };
+}

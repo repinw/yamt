@@ -9,6 +9,7 @@ import 'package:yamt/features/product_search_hub/data/'
 
 import 'acceptance_harness.dart';
 import 'collect_scenario.dart';
+import 'r3_rows_helpers.dart';
 import 'search_hub_scenario.dart';
 
 const _code = '4000000000001';
@@ -29,10 +30,10 @@ void main() {
     await typeSearch(tester, 'Apfel');
     await collect(tester, 'Vergro');
     await askTheAi(tester, description: 'Gemischter Salat');
-    await confirmThePage(tester);
+    await confirmByAdding(tester);
     expect(barOf(2), findsWidgets, reason: 'Apfel and the first estimate');
     await askTheAi(tester, description: 'Gemischter Salat');
-    await confirmThePage(tester);
+    await confirmByAdding(tester);
     expect(barOf(3), findsWidgets, reason: 'the second one is a new food');
 
     await tester.tap(find.text('Ins Tagebuch'));
@@ -63,7 +64,7 @@ void main() {
     expect(barOf(1), findsWidgets);
 
     await enterOwnFood(tester, 'Skyr', brand: 'Milbona');
-    await confirmThePage(tester);
+    await confirmByAdding(tester);
     expect(barOf(2), findsWidgets, reason: 'the own product is a new food');
 
     await tester.tap(find.text('Ins Tagebuch'));

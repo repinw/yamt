@@ -12,6 +12,9 @@ abstract final class AppProductSearch {
   /// Least height of a food row.
   static const double rowMinHeight = 56;
 
+  /// The widest value a column of F, KH or E holds; it sets its width.
+  static const double widestMacroValue = 88.8;
+
   /// Above this text scale the scan button drops its word, so the search
   /// field keeps room, the two bottom actions stack icon over label, and a
   /// row's kcal stand below its name.

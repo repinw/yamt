@@ -8,7 +8,8 @@ import 'package:yamt/core/widgets/text_voice_search_bar/text_voice_search_bar.da
 import 'package:yamt/features/inventory/data/off_product_search_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/presentation/models/recipe_food_pick.dart';
-import 'package:yamt/features/product_search_hub/application/product_search_rows.dart';
+import 'package:yamt/features/product_search_hub/application/'
+    'product_search_row.dart';
 import 'package:yamt/features/product_search_hub/presentation/controllers/product_search_collection_controller.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/product_search_hub_route_args.dart';
 import 'package:yamt/features/product_search_hub/presentation/product_search_hub_barcode_scanner.dart';
@@ -36,7 +37,6 @@ class ProductSearchHubSearchView extends ConsumerStatefulWidget {
     required this.onProductSelected,
     required this.onRowSelected,
     required this.onRowPlus,
-    required this.onScanned,
     required this.onOpenList,
     required this.onSaveCollection,
     required this.onEntryResult,
@@ -65,9 +65,6 @@ class ProductSearchHubSearchView extends ConsumerStatefulWidget {
 
   /// Called for the plus of a row.
   final ValueChanged<ProductSearchRow> onRowPlus;
-
-  /// Called with the one product a scan found while foods are collected.
-  final ValueChanged<ProductSearchRow> onScanned;
 
   /// Opens the list of the collected foods.
   final VoidCallback onOpenList;
@@ -226,10 +223,6 @@ class _ProductSearchHubSearchViewState
     );
   }
 
-  bool get _isCollecting =>
-      widget.args.offersPlus &&
-      !ref.read(productSearchCollectionControllerProvider).isEmpty;
-
   Future<void> _scanBarcodeIntoSearch({bool cancelClosesPage = false}) async {
     if (widget.isBusy) return;
     final hadKeyboard = _keyboard.isOpen;
@@ -240,17 +233,12 @@ class _ProductSearchHubSearchViewState
       scan: widget.scanBarcode,
       searchController: _searchController,
       search: _searchCoordinator,
-      isCollecting: _isCollecting,
       onNothingScanned: () {
         if (cancelClosesPage) {
           widget.onInitialIntentCancelled();
         } else if (hadKeyboard) {
           _restoreSearchKeyboard();
         }
-      },
-      onScanned: (row) {
-        widget.onScanned(row);
-        if (hadKeyboard) _restoreSearchKeyboard();
       },
       onStockPicked: widget.onStockPicked,
       onProductSelected: widget.onProductSelected,

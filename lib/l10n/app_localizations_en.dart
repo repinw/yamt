@@ -363,6 +363,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get productSearchPer100ml => 'per 100 ml';
 
   @override
+  String get productSearchPer100gMl => 'per 100 g/ml';
+
+  @override
   String productSearchSizePer100ml(String size) {
     return '$size · per 100 ml';
   }
@@ -496,6 +499,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get productSearchAddAction => 'Add';
 
   @override
+  String get productSearchCollectAddAction => 'Add';
+
+  @override
   String get productSearchApplyAction => 'Apply';
 
   @override
@@ -522,6 +528,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get productSearchDiscardTitle => 'Discard what you collected?';
+
+  @override
+  String get productSearchDiscardKeepAction => 'Keep collecting';
 
   @override
   String productSearchDiscardDiary(int count) {
@@ -552,6 +561,47 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get productSearchSaveStockFailed =>
       'We could not put the foods into stock. What is still missing stays collected.';
+
+  @override
+  String get productSearchNutritionMissing => 'Nutrition missing';
+
+  @override
+  String productSearchLabelFillIn(String food) {
+    return 'Complete $food';
+  }
+
+  @override
+  String productSearchPlanDaysTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count foods',
+      one: '1 food',
+    );
+    return 'Plan · $_temp0';
+  }
+
+  @override
+  String productSearchPlanDaySaved(int count, String day) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count foods planned for $day',
+      one: '1 food planned for $day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String productSearchPlanDaysSaved(int count, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count foods planned for $days days',
+      one: '1 food planned for $days days',
+    );
+    return '$_temp0';
+  }
 
   @override
   String productSearchLabelAdd(String food) {

@@ -4,7 +4,7 @@ import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/widgets/app_section_header.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// The heading over a list of food rows, with "je 100 g" at its right: the
+/// The heading over a list of food rows, with "je 100 g/ml" at its right: the
 /// basis of the values below.
 class ProductSearchSectionHeading extends StatelessWidget {
   /// Creates the heading [title].
@@ -31,7 +31,7 @@ class ProductSearchSectionHeading extends StatelessWidget {
           children: [
             AppSectionHeader(title: title),
             Text(
-              l10n.productSearchPer100g,
+              l10n.productSearchPer100gMl,
               style: Theme.of(context).textTheme.bodySmall
                   ?.copyWith(color: FoodLabelColors.of(context).muted),
             ),

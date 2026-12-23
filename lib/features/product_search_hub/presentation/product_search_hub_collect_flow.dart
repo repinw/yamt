@@ -11,7 +11,7 @@ import 'package:yamt/features/inventory/domain/'
     'inventory_receipt_manual_product_models.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet.dart';
 import 'package:yamt/features/product_search_hub/application/'
-    'product_search_rows.dart';
+    'product_search_row.dart';
 import 'package:yamt/features/product_search_hub/domain/collected_eat.dart';
 import 'package:yamt/features/product_search_hub/domain/'
     'collected_food_builders.dart';
@@ -73,13 +73,13 @@ Future<void> toggleProductSearchRow({
         .read(productSearchCollectionControllerProvider.notifier)
         .remove(collected);
   }
-  await collectProductSearchRow(context: context, args: args, row: row);
+  await _collectProductSearchRow(context: context, args: args, row: row);
 }
 
 /// Collects the food of [row] with the amount the plus takes (K23, K33). The
 /// plus asks in the Vorrat for a food without pack or piece (K36); the diary
 /// never asks, except where the Vorrat counts a food it cannot weigh.
-Future<void> collectProductSearchRow({
+Future<void> _collectProductSearchRow({
   required BuildContext context,
   required ProductSearchHubRouteArgs args,
   required ProductSearchRow row,
@@ -134,12 +134,10 @@ Future<void> collectProductSearchRow({
               ? hitResult(hit, InventoryReceiptManualProductAction.eatNow)
               : null) ??
           hitResult(hit, InventoryReceiptManualProductAction.addToInventory),
-    ProductSearchRecentSource(:final item) => productSearchHubOnePackResult(
-      item,
-    ),
-    ProductSearchOwnPackSource(:final packs) => productSearchHubOnePackResult(
-      packs.first,
-    ),
+    ProductSearchRecentSource(item: final pack) ||
+    ProductSearchOwnPackSource(
+      newPack: final pack,
+    ) => productSearchHubOnePackResult(args, pack),
     // Collected above: a generic row always has its plain food.
     ProductSearchGenericSource() => throw StateError('No food: ${row.id}'),
   };

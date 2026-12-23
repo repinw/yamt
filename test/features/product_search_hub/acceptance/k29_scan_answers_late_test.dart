@@ -1,4 +1,4 @@
-// K29 (S11): a scan while something is collected. When the cook types a
+// K29, K51 (S77): a scan while something is collected. When the cook types a
 // letter while the lookup of the scanned code still runs, the old hits of
 // the word typed before must not be taken for the scanned product.
 import 'dart:async';

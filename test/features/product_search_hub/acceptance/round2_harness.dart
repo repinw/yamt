@@ -61,9 +61,8 @@ const ownActionKey = Key('product_search_hub_search_create_own_action');
 Future<void> collectFood(WidgetTester tester, String way, String name) async {
   await collect(tester, name);
   if (way == 'Vorrat') {
+    // S84: a tap on a choice collects at once.
     await tester.tap(find.text('500 g').last);
-    await settle(tester);
-    await tester.tap(find.text('Dazunehmen'));
     await settle(tester);
   }
 }

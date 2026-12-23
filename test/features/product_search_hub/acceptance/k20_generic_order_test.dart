@@ -13,12 +13,7 @@ void main() {
         hits: [
           // In a scrambled order of the search.
           hit('Apfel', brand: 'Bio Hof'),
-          hit(
-            'Apfel',
-            brand: 'Edeka',
-            size: '1 l',
-            nutrition: fullLabel(39),
-          ),
+          hit('Apfel', brand: 'Edeka', size: '1 l', nutrition: fullLabel(39)),
           hit('Apfel', brand: 'Rauch', size: '1 l', nutrition: fullLabel(50)),
           hit('Apfel', brand: 'Marks & Spencers', nutrition: fullLabel(591)),
           hit('Apfel', brand: 'Vergro', nutrition: fullLabel(52)),
@@ -55,10 +50,12 @@ void main() {
       await typeSearch(tester, 'Brot');
 
       expect(rowOf('Brot'), findsOneWidget, reason: 'the generic Brot');
-      expect(
-        rowOrder(tester, ['Brot', 'Lieken', 'Roggenbrot', 'Ohne Marke']),
-        ['Brot', 'Lieken', 'Roggenbrot', 'Ohne Marke'],
-      );
+      expect(rowOrder(tester, ['Brot', 'Lieken', 'Roggenbrot', 'Ohne Marke']), [
+        'Brot',
+        'Lieken',
+        'Roggenbrot',
+        'Ohne Marke',
+      ]);
     });
 
     for (final (kcal, shown) in [
@@ -101,10 +98,12 @@ void main() {
       await typeSearch(tester, 'Brot');
 
       expect(rowOf('Brot'), findsOneWidget);
-      expect(
-        rowOrder(tester, ['Brot', 'Lieken', 'Toastbrot', 'Ohne Marke']),
-        ['Brot', 'Lieken', 'Toastbrot', 'Ohne Marke'],
-      );
+      expect(rowOrder(tester, ['Brot', 'Lieken', 'Toastbrot', 'Ohne Marke']), [
+        'Brot',
+        'Lieken',
+        'Toastbrot',
+        'Ohne Marke',
+      ]);
     });
 
     searchTest('K20: "Knoblauch" with the generic Knoblauch 97 kcal: the '
@@ -122,12 +121,7 @@ void main() {
 
       expect(rowOf('Knoblauch'), findsOneWidget, reason: 'the generic one');
       expect(
-        rowOrder(tester, [
-          'Knoblauch',
-          'Condy',
-          'Garnelen Knoblauch',
-          'Lidl',
-        ]),
+        rowOrder(tester, ['Knoblauch', 'Condy', 'Garnelen Knoblauch', 'Lidl']),
         ['Knoblauch', 'Condy', 'Garnelen Knoblauch', 'Lidl'],
       );
     });

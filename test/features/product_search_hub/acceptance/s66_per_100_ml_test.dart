@@ -10,6 +10,7 @@ import 'package:yamt/features/inventory/domain/inventory_item.dart';
 
 import '../support/fake_search_vorrat.dart';
 import 'collect_scenario.dart';
+import 'r3_rows_helpers.dart';
 import 'search_hub_scenario.dart';
 
 var _count = 0;
@@ -33,7 +34,7 @@ OffProductSearchResult _hit(
 
 void main() {
   searchTest('S66: "Olivenöl", size "1unknown", values per 100 ml, shows '
-      '"je 100 ml"', (tester) async {
+      '"ml" at the right end (K50)', (tester) async {
     await openSearch(
       tester,
       ways['Essen']!,
@@ -49,34 +50,35 @@ void main() {
     );
     await typeSearch(tester, 'Olivenöl');
     final text = rowText(tester, rowOf('Bertolli'));
-    expect(text, contains('je 100 ml'));
+    expect(rightEnd(tester, rowOf('Bertolli'), ['Bertolli']), 'ml');
     expect(text, isNot(contains('je 100 g')));
   });
 
-  searchTest(
-    'S66: "Milch" without size, values per 100 ml, shows "je 100 ml"',
-    (tester) async {
-      await openSearch(
-        tester,
-        ways['Essen']!,
-        hits: [
-          _hit(
-            'Milch',
-            brand: 'Weihenstephan',
-            nutrition: label(kcal: 64, fat: 3.5, carbs: 4.8, protein: 3.4),
-            per100Ml: true,
-          ),
-        ],
-      );
-      await typeSearch(tester, 'Milch');
-      final text = rowText(tester, rowOf('Weihenstephan'));
-      expect(text, contains('je 100 ml'));
-      expect(text, isNot(contains('je 100 g')));
-    },
-  );
+  searchTest('S66: "Milch" without size, values per 100 ml, shows "ml" (K50)', (
+    tester,
+  ) async {
+    await openSearch(
+      tester,
+      ways['Essen']!,
+      hits: [
+        _hit(
+          'Milch',
+          brand: 'Weihenstephan',
+          nutrition: label(kcal: 64, fat: 3.5, carbs: 4.8, protein: 3.4),
+          per100Ml: true,
+        ),
+      ],
+    );
+    await typeSearch(tester, 'Milch');
+    final text = rowText(tester, rowOf('Weihenstephan'));
+    expect(rightEnd(tester, rowOf('Weihenstephan'), ['Weihenstephan']), 'ml');
+    expect(text, isNot(contains('je 100 g')));
+  });
 
-  searchTest('S66: "Orangensaft", size "1l", server values per 100 g, stays '
-      '"1 l · je 100 ml"', (tester) async {
+  searchTest('S66: "Orangensaft", size "1l", server values per 100 g, shows '
+      '"ml" in Essen (K50: no size there, 1 l counts per 100 ml)', (
+    tester,
+  ) async {
     await openSearch(
       tester,
       ways['Essen']!,
@@ -91,7 +93,7 @@ void main() {
       ],
     );
     await typeSearch(tester, 'Orangensaft');
-    expect(rowText(tester, rowOf('Hohes C')), contains('1 l · je 100 ml'));
+    expect(rightEnd(tester, rowOf('Hohes C'), ['Hohes C']), 'ml');
   });
 
   searchTest('S66: a hit without size and values per 100 g shows no basis of '
@@ -130,7 +132,11 @@ void main() {
     );
     await typeSearch(tester, 'Milch');
     await collect(tester, 'Weihenstephan');
-    expect(find.text('Milch, 100 ml'), findsOneWidget, reason: 'the bar');
+    expect(
+      find.text('Weihenstephan, 100 ml'),
+      findsOneWidget,
+      reason: 'the bar names the row (S89)',
+    );
 
     await tester.tap(find.text('Ins Tagebuch'));
     await settle(tester);
@@ -166,9 +172,8 @@ void main() {
     expect(find.text('1 l'), findsOneWidget);
     expect(find.text('500 g'), findsNothing);
 
+    // S84: a tap on a choice collects at once.
     await tester.tap(find.text('500 ml'));
-    await settle(tester);
-    await tester.tap(find.text('Dazunehmen'));
     await settle(tester);
     await tester.tap(find.text('In den Vorrat'));
     await settle(tester);

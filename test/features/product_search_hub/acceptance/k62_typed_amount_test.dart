@@ -1,0 +1,216 @@
+// K62 (S92, Fund F26): an amount with g, kg, ml or l before or after the
+// name is not searched: only the name is. The plus and the page start with
+// that amount, and the row shows it. In Beleg and Kombinieren the whole text
+// is searched.
+import 'package:flutter/widgets.dart' show EditableText, Key;
+import 'package:flutter_test/flutter_test.dart';
+
+import '../support/fake_product_search_sources.dart';
+import 'collect_scenario.dart';
+import 'generic_scenario.dart';
+import 'r3_rows_helpers.dart';
+import 'search_hub_scenario.dart';
+
+Iterable<String> _asked(FakeOffProductSearchRepository off) =>
+    off.searchedQueries.map((query) => query.toLowerCase().trim());
+
+void _expectSearchedFor(FakeOffProductSearchRepository off, String word) {
+  expect(_asked(off), contains(word), reason: 'the search asks for "$word"');
+  for (final query in _asked(off)) {
+    expect(
+      query,
+      isNot(matches(RegExp(r'\d+ ?(g|kg|ml|l)\b'))),
+      reason: 'no amount in a question to the server: "$query"',
+    );
+  }
+}
+
+void main() {
+  // (way, typed, searched word, bar text, right end)
+  final rows = <(String, String, String, String, String)>[
+    ('Essen', '200g apfel', 'apfel', 'Apfel, 200 g', '200 g'),
+    ('Essen', 'apfel 200 g', 'apfel', 'Apfel, 200 g', '200 g'),
+    ('Essen', '200G apfel', 'apfel', 'Apfel, 200 g', '200 g'),
+    ('Essen', 'apfel 200 ml', 'apfel', 'Apfel, 90 g', 'je 100 g'),
+  ];
+  for (final (way, typed, word, bar, end) in rows) {
+    searchTest('K62: $way, "$typed": searched "$word", the plus takes '
+        '"$bar", the row shows "$end"', (tester) async {
+      final off = await serverWith(eaten: [serverApfel], raw: [serverApfel]);
+      await openCollecting(tester, ways[way]!, off: off);
+      await typeSearch(tester, typed);
+
+      _expectSearchedFor(off, word);
+      expect(rowOf('Apfel'), findsOneWidget, reason: 'the row Apfel');
+      expect(rowText(tester, rowOf('Apfel')), contains(end));
+      await collect(tester, 'Apfel');
+      expect(find.text(bar), findsOneWidget, reason: 'the bar');
+    });
+  }
+
+  searchTest('K62: Essen, "milch 400ml": searched "milch", the plus takes '
+      '400 ml, the row shows "400 ml"', (tester) async {
+    final off = await serverWith(eaten: [serverMilch]);
+    await openCollecting(tester, essen, off: off);
+    await typeSearch(tester, 'milch 400ml');
+
+    _expectSearchedFor(off, 'milch');
+    expect(rowText(tester, rowOf('Milch, 3,5 % Fett')), contains('400 ml'));
+    await collect(tester, 'Milch, 3,5 % Fett');
+    expect(find.textContaining('400 ml'), findsWidgets, reason: 'the bar');
+  });
+
+  searchTest('K62: Essen, "milch 1,5 l": searched "milch", the plus takes '
+      '1500 ml, the row shows "1500 ml"', (tester) async {
+    final off = await serverWith(eaten: [serverMilch]);
+    await openCollecting(tester, essen, off: off);
+    await typeSearch(tester, 'milch 1,5 l');
+
+    _expectSearchedFor(off, 'milch');
+    expect(rowText(tester, rowOf('Milch, 3,5 % Fett')), contains('1500 ml'));
+    await collect(tester, 'Milch, 3,5 % Fett');
+    expect(find.textContaining('1500 ml'), findsWidgets, reason: 'the bar');
+  });
+
+  for (final typed in ['2 eier', 'milch 3,5 %']) {
+    searchTest('K62: Essen, "$typed": a number without a unit and a '
+        'percentage stay in the search word', (tester) async {
+      final off = await serverWith(eaten: [serverMilch]);
+      await openCollecting(tester, essen, off: off);
+      await typeSearch(tester, typed);
+      expect(_asked(off), contains(typed), reason: 'the whole text');
+    });
+  }
+
+  searchTest('K62: Essen, "skyr 200 g" and an own pack Skyr with 100 g left: '
+      'searched "skyr", the plus takes 100 g, the row says "100 g da"', (
+    tester,
+  ) async {
+    final off = await serverWith();
+    await openCollecting(
+      tester,
+      essen,
+      off: off,
+      vorrat: [vorratFood('Skyr', left: 100, initial: 500)],
+    );
+    await typeSearch(tester, 'skyr 200 g');
+
+    _expectSearchedFor(off, 'skyr');
+    expect(rightEnd(tester, rowWith('Skyr'), ['Skyr']), '100 g da');
+    await collect(tester, 'Skyr');
+    expect(
+      find.text('Skyr, 100 g'),
+      findsOneWidget,
+      reason: 'at most what is left',
+    );
+  });
+
+  searchTest('K62: Vorrat, "mehl 1kg": the plus takes Mehl, 1000 g without '
+      'the sheet', (tester) async {
+    final off = await serverWith(raw: [serverMehl]);
+    final app = await openCollecting(tester, ways['Vorrat']!, off: off);
+    await typeSearch(tester, 'mehl 1kg');
+
+    _expectSearchedFor(off, 'mehl');
+    expect(rowText(tester, rowOf('Mehl')), contains('1 kg'));
+    await tester.tap(plusOf('Mehl'));
+    await settle(tester);
+    expect(find.text('Wie viel Mehl?'), findsNothing, reason: 'no question');
+    await tester.tap(find.text('In den Vorrat'));
+    await settle(tester);
+    expect(app.vorrat.items.single.currentAmount, 1000);
+  });
+
+  searchTest('K62: Vorrat, "apfel 500 g": the plus takes Apfel, 500 g '
+      'without a question, the row shows "500 g"', (tester) async {
+    final off = await serverWith(raw: [serverApfel]);
+    final app = await openCollecting(tester, ways['Vorrat']!, off: off);
+    await typeSearch(tester, 'apfel 500 g');
+
+    _expectSearchedFor(off, 'apfel');
+    expect(rowText(tester, rowOf('Apfel')), contains('500 g'));
+    await collect(tester, 'Apfel');
+    expect(find.text('1 Stück, 125 g'), findsNothing, reason: 'not a piece');
+    await tester.tap(find.text('In den Vorrat'));
+    await settle(tester);
+    expect(app.vorrat.items.single.currentAmount, 500);
+  });
+
+  searchTest('K62: Vorrat, "skyr 200 g" and a brand hit with a pack of 500 g: '
+      'the plus takes 1 Packung, 500 g, the row shows "500 g"', (tester) async {
+    final off = FakeOffProductSearchRepository(
+      results: [
+        foodHit(
+          'Skyr',
+          brand: 'Milbona',
+          size: '500 g',
+          serving: 150,
+          nutrition: fullLabel(63),
+        ),
+      ],
+    );
+    await openCollecting(tester, ways['Vorrat']!, off: off);
+    await typeSearch(tester, 'skyr 200 g');
+
+    _expectSearchedFor(off, 'skyr');
+    expect(rightEnd(tester, rowWith('Milbona'), ['Skyr', 'Milbona']), '500 g');
+    await collect(tester, 'Skyr Milbona');
+    expect(find.text('1 Packung, 500 g'), findsOneWidget);
+  });
+
+  searchTest('K62: Essen, "200g apfel": the field keeps the text as typed, '
+      'and a tap on the row starts the page with 200 g', (tester) async {
+    final off = await serverWith(eaten: [serverApfel]);
+    await openCollecting(tester, essen, off: off);
+    await typeSearch(tester, '200g apfel');
+    final field = tester.widget<EditableText>(
+      find.descendant(
+        of: find.byKey(searchFieldKey),
+        matching: find.byType(EditableText),
+      ),
+    );
+    expect(field.controller.text, '200g apfel');
+
+    await tester.tap(
+      find.descendant(of: rowOf('Apfel'), matching: find.text('Apfel')).first,
+    );
+    await settle(tester);
+    final amount = find.byKey(const Key('eat_page_amount_field'));
+    expect(amount, findsOneWidget, reason: 'the page of the food');
+    expect(
+      tester
+          .widget<EditableText>(
+            find.descendant(of: amount, matching: find.byType(EditableText)),
+          )
+          .controller
+          .text,
+      '200',
+    );
+  });
+
+  for (final way in ['Beleg', 'Kombinieren']) {
+    searchTest('K62: $way, "200g apfel": the whole text is searched, as '
+        'today', (tester) async {
+      final off = await serverWith(eaten: [serverApfel], raw: [serverApfel]);
+      await openCollecting(
+        tester,
+        way == 'Beleg' ? beleg('HAFERFL ZART 500G') : ways[way]!,
+        off: off,
+      );
+      await typeSearch(tester, '200g apfel');
+      expect(_asked(off), contains('200g apfel'));
+    });
+  }
+
+  searchTest('K62: a receipt line "HAFERFL ZART 500G" is searched whole in '
+      'Beleg', (tester) async {
+    final off = await serverWith();
+    await openCollecting(tester, beleg('HAFERFL ZART 500G'), off: off);
+    await tester.pump(const Duration(seconds: 1));
+    expect(
+      _asked(off).where((query) => query.contains('500g')),
+      isNotEmpty,
+      reason: 'the amount stays in the receipt line',
+    );
+  });
+}

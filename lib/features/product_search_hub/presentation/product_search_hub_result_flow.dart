@@ -14,6 +14,8 @@ import 'package:yamt/features/inventory/presentation/'
     'inventory_item_eat_flow.dart';
 import 'package:yamt/features/product_search_hub/domain/'
     'manual_product_eat_now_nutrition.dart';
+import 'package:yamt/features/product_search_hub/domain/'
+    'product_search_hub_mode.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
@@ -215,20 +217,27 @@ _directInventoryRecentItemResult({
   if (!args.opensItemPageFirst || !hasRequiredEatNowNutrition(item.nutrition)) {
     return null;
   }
-  return productSearchHubOnePackResult(item);
+  return productSearchHubOnePackResult(args, item);
 }
 
 /// One new package of [item], a recent food or a food of the Vorrat, for the
-/// Vorrat.
+/// way in of [args]. In the Vorrat a food made only to be eaten has none: its
+/// weight was the eaten amount, so the cook is asked (K54).
 inventory_models.InventoryReceiptManualProductResult
-productSearchHubOnePackResult(InventoryItem item) =>
-    productSearchHubDirectInventoryItemResult(
-      item: _onePackage(item),
-      action:
-          inventory_models.InventoryReceiptManualProductAction.addToInventory,
-      selectedGlobalFoodItemId: manualProductRecentItemGlobalFoodItemId(item),
-      globalPackageWeight: item.weight,
-    );
+productSearchHubOnePackResult(
+  ProductSearchHubRouteArgs args,
+  InventoryItem item,
+) {
+  final pack = item.neverStocked && args.mode == ProductSearchHubMode.inventory
+      ? _withoutPackage(item)
+      : _onePackage(item);
+  return productSearchHubDirectInventoryItemResult(
+    item: pack,
+    action: inventory_models.InventoryReceiptManualProductAction.addToInventory,
+    selectedGlobalFoodItemId: manualProductRecentItemGlobalFoodItemId(item),
+    globalPackageWeight: pack.weight,
+  );
+}
 
 inventory_models.InventoryReceiptManualProductResult?
 _directDiaryRecentItemResult({
@@ -253,3 +262,16 @@ _directDiaryRecentItemResult({
 InventoryItem _onePackage(InventoryItem item) => item
     .withDerivedAmount(quantity: 1, fallbackUnit: item.amountUnit)
     .copyWith(initialQuantity: 1);
+
+// [item] without a package size; its unit still says g or ml.
+InventoryItem _withoutPackage(InventoryItem item) => item.copyWith(
+  quantity: 1,
+  initialQuantity: 1,
+  weight: null,
+  initialAmount: 0,
+  currentAmount: 0,
+  amountScale: 1,
+  amountUnit: item.amountUnit == InventoryAmountUnit.piece
+      ? null
+      : item.amountUnit,
+);

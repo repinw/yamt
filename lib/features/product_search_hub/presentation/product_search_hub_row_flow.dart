@@ -2,7 +2,7 @@ import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/product_search_hub/application/'
-    'product_search_rows.dart';
+    'product_search_row.dart';
 import 'package:yamt/features/product_search_hub/presentation/controllers/'
     'product_search_collection_controller.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'

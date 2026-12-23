@@ -51,7 +51,11 @@ void main() {
       // "Quark" keeps the pack from standing on top as an own pack.
       await typeSearch(tester, 'Quark');
       await collect(tester, 'Skyr Milbona');
-      expect(find.text('Skyr, 150 g'), findsOneWidget, reason: 'the bar');
+      expect(
+        find.text('Skyr Milbona, 150 g'),
+        findsOneWidget,
+        reason: 'the bar',
+      );
 
       await tester.tap(find.text('Ins Tagebuch'));
       await settle(tester);

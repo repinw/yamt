@@ -30,15 +30,40 @@ String productSearchMeasureText(
   productSearchUnitText(l10n, unit),
 );
 
-/// A package size: "500 g", "0,2 l", "6 × 1,5 l".
+/// The stock of a row: "450 g", "1 kg", "6 Stück".
+String productSearchStockText(
+  AppLocalizations l10n,
+  ProductSearchStock stock,
+) =>
+    _wholeKiloText(l10n, stock.amount, switch (stock.unit) {
+      InventoryAmountUnit.gram => 'g',
+      InventoryAmountUnit.milliliter => 'ml',
+      InventoryAmountUnit.piece || null => null,
+    }) ??
+    productSearchMeasureText(l10n, stock.amount, stock.unit);
+
+// Whole kilograms and litres read "kg" and "l" (K60); null for the rest.
+String? _wholeKiloText(AppLocalizations l10n, double value, String? symbol) {
+  if (value < 1000 || value % 1000 != 0) return null;
+  final number = productSearchNumber(l10n, value / 1000);
+  return switch (symbol) {
+    'g' => l10n.stockAmountKilograms(number),
+    'ml' => l10n.stockAmountLiters(number),
+    _ => null,
+  };
+}
+
+/// A package size: "500 g", "1 kg", "0,2 l", "6 × 1,5 l".
 String productSearchSizeText(
   AppLocalizations l10n,
   ProductSearchPackageSize size,
 ) {
-  final one = l10n.inventoryEatSheetAmountWithUnit(
-    productSearchNumber(l10n, size.value),
-    size.symbol,
-  );
+  final one =
+      _wholeKiloText(l10n, size.value, size.symbol) ??
+      l10n.inventoryEatSheetAmountWithUnit(
+        productSearchNumber(l10n, size.value),
+        size.symbol,
+      );
   final count = size.count;
   return count == null ? one : l10n.productSearchPackageCount(count, one);
 }

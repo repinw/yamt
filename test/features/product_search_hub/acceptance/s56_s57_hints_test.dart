@@ -28,9 +28,7 @@ void main() {
       'Produkt ist es?"', (tester) async {
     await openSearch(
       tester,
-      ProductSearchHubRouteArgs.selection(
-        item: vorratFood('Haferflocken'),
-      ),
+      ProductSearchHubRouteArgs.selection(item: vorratFood('Haferflocken')),
     );
     expect(find.text('Welches Produkt ist es?'), findsOneWidget);
     expect(find.text('Was ist Haferflocken?'), findsNothing);

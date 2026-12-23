@@ -105,6 +105,10 @@
   "productSearchRecent": "Zuletzt",
   "productSearchPer100g": "je 100 g",
   "productSearchPer100ml": "je 100 ml",
+  "productSearchPer100gMl": "je 100 g/ml",
+  "@productSearchPer100gMl": {
+    "description": "Überschrift über den zuletzt gewählten und den Marken-Lebensmitteln in der Suche; die Grundlage der Werte je Zeile."
+  },
   "productSearchSizePer100ml": "{size} · je 100 ml",
   "productSearchPartsSeparator": "·",
   "productSearchBrandHeading": "Bestimmte Marke",
@@ -132,6 +136,10 @@
   "productSearchOnlyLeft": "Nur noch {amount} da",
   "productSearchAmountTitle": "Wie viel {food}?",
   "productSearchAddAction": "Dazunehmen",
+  "productSearchCollectAddAction": "Hinzufügen",
+  "@productSearchCollectAddAction": {
+    "description": "Hauptknopf auf der Seite eines Lebensmittels, während Lebensmittel gesammelt werden, und im Mengenblatt; legt das Lebensmittel auf die Sammelliste."
+  },
   "productSearchApplyAction": "Übernehmen",
   "productSearchUnitPieces": "Stück",
   "productSearchUnitGrams": "Gramm",
@@ -140,10 +148,66 @@
   "productSearchSheetTotal": "zusammen {amount}",
   "productSearchSheetApprox": "etwa {count} Stück",
   "productSearchDiscardTitle": "Gesammeltes verwerfen?",
+  "productSearchDiscardKeepAction": "Weiter sammeln",
+  "@productSearchDiscardKeepAction": {
+    "description": "Sicherer Knopf des Dialogs, der vor dem Verwerfen des Gesammelten fragt, wenn die Suche verlassen wird."
+  },
   "productSearchDiscardDiary": "{count, plural, =1{Wir tragen das Lebensmittel nicht ein.} other{Wir tragen die {count} Lebensmittel nicht ein.}}",
   "productSearchDiscardStock": "{count, plural, =1{Wir legen das Lebensmittel nicht in den Vorrat.} other{Wir legen die {count} Lebensmittel nicht in den Vorrat.}}",
   "productSearchSaveDiaryFailed": "Wir konnten die Lebensmittel nicht ins Tagebuch eintragen. Was noch fehlt, bleibt gesammelt.",
   "productSearchSaveStockFailed": "Wir konnten die Lebensmittel nicht in den Vorrat legen. Was noch fehlt, bleibt gesammelt.",
+  "productSearchNutritionMissing": "Nährwerte fehlen",
+  "@productSearchNutritionMissing": {
+    "description": "Zweite Zeile einer Suchzeile, deren Lebensmittel kcal, Fett, Kohlenhydrate oder Eiweiß nicht hat."
+  },
+  "productSearchLabelFillIn": "{food} ergänzen",
+  "@productSearchLabelFillIn": {
+    "description": "Screenreader-Bezeichnung des Stifts an einer Suchzeile ohne vollständige Werte; {food} ist der Name, wie die Zeile ihn zeigt.",
+    "placeholders": {
+      "food": {
+        "type": "String",
+        "example": "Haferflocken"
+      }
+    }
+  },
+  "productSearchPlanDaysTitle": "Planen · {count, plural, =1{1 Lebensmittel} other{{count} Lebensmittel}}",
+  "@productSearchPlanDaysTitle": {
+    "description": "Titel des Blatts, das die Tage zum Planen der gesammelten Lebensmittel wählt; {count} ist die Anzahl der gesammelten Lebensmittel.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "productSearchPlanDaySaved": "{count, plural, =1{1 Lebensmittel für {day} geplant} other{{count} Lebensmittel für {day} geplant}}",
+  "@productSearchPlanDaySaved": {
+    "description": "Snackbar nach dem Planen der gesammelten Lebensmittel an einem Tag; {day} ist der Tag, wie die App ihn zeigt.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      },
+      "day": {
+        "type": "String",
+        "example": "heute"
+      }
+    }
+  },
+  "productSearchPlanDaysSaved": "{count, plural, =1{1 Lebensmittel für {days} Tage geplant} other{{count} Lebensmittel für {days} Tage geplant}}",
+  "@productSearchPlanDaysSaved": {
+    "description": "Snackbar nach dem Planen der gesammelten Lebensmittel an zwei oder mehr Tagen; {count} ist die Anzahl der Lebensmittel, {days} die Anzahl der Tage.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      },
+      "days": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
   "productSearchLabelAdd": "{food} dazunehmen",
   "productSearchLabelInCollection": "{food} ist dabei",
   "productSearchLabelOpenList": "Liste öffnen, {count} gesammelt",

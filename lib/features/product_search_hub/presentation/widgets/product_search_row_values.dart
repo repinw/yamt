@@ -4,7 +4,7 @@ import 'package:yamt/core/constants/app_product_search_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/features/product_search_hub/application/'
-    'product_search_rows.dart';
+    'product_search_row.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'product_search_amount_text.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
@@ -12,16 +12,20 @@ import 'package:yamt/features/product_search_hub/presentation/widgets/'
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// The name and values of a food row: kcal at the top right, below the name
-/// F, KH and E, and at the right the stock text or else the size.
+/// F, KH and E, and at the right what K50 says. A food that lacks one of the
+/// four says so instead (K19).
 ///
 /// Everything shows whole: a long name wraps beside the kcal; with large text
 /// the kcal stand below it.
 class ProductSearchRowValues extends StatelessWidget {
   /// Creates the values of [row].
-  const new({required this.row, super.key});
+  const new({required this.row, required this.isDiary, super.key});
 
   /// The food row.
   final ProductSearchRow row;
+
+  /// Whether the search eats, where no package size shows (K50).
+  final bool isDiary;
 
   @override
   Widget build(BuildContext context) {
@@ -35,13 +39,16 @@ class ProductSearchRowValues extends StatelessWidget {
       row.name ?? l10n.productSearchNoBrand,
       style: textTheme.titleSmall?.copyWith(color: colors.ink),
     );
-    final kcal = _Kcal(kcal: row.kcal);
+    final kcal = switch (row.kcal) {
+      null => null,
+      final kcal => _Kcal(kcal: kcal),
+    };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (isLargeText) ...[
+        if (isLargeText || kcal == null) ...[
           name,
-          kcal,
+          ?kcal,
         ] else
           Row(
             crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -53,19 +60,25 @@ class ProductSearchRowValues extends StatelessWidget {
             ],
           ),
         const SizedBox(height: AppSpacing.tight),
-        Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          spacing: AppSpacing.xs,
-          runSpacing: AppSpacing.tight,
-          children: [
-            ProductSearchMacros(
-              fat: row.nutrition?.per100Fat,
-              carbs: row.nutrition?.per100Carbs,
-              protein: row.nutrition?.per100Protein,
-            ),
-            _Amounts(row: row),
-          ],
-        ),
+        if (!row.hasPlusValues)
+          Text(
+            l10n.productSearchNutritionMissing,
+            style: textTheme.bodySmall?.copyWith(color: colors.muted),
+          )
+        else
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.tight,
+            children: [
+              ProductSearchMacros(
+                fat: row.nutrition?.per100Fat,
+                carbs: row.nutrition?.per100Carbs,
+                protein: row.nutrition?.per100Protein,
+              ),
+              _RowEnd(row: row, isDiary: isDiary),
+            ],
+          ),
       ],
     );
   }
@@ -74,18 +87,16 @@ class ProductSearchRowValues extends StatelessWidget {
 class _Kcal extends StatelessWidget {
   const new({required this.kcal});
 
-  final double? kcal;
+  final double kcal;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final textTheme = Theme.of(context).textTheme;
     final colors = FoodLabelColors.of(context);
-    final value = kcal?.round().toString();
+    final value = kcal.round().toString();
     return ProductSearchValueText(
-      text: value == null
-          ? l10n.productSearchKcalMissing
-          : l10n.productSearchKcal(value),
+      text: l10n.productSearchKcal(value),
       value: value,
       style: textTheme.bodySmall?.copyWith(color: colors.muted),
       valueStyle: context
@@ -95,13 +106,13 @@ class _Kcal extends StatelessWidget {
   }
 }
 
-/// The right of the second line (K12, K17): an own pack or a food in stock
-/// says what is left, else the package size; per 100 ml is named on the row.
-/// A plain food says the basis on the first one only.
-class _Amounts extends StatelessWidget {
-  const new({required this.row});
+/// The right end of the second line (K50). A plain food on top says its basis
+/// instead, the first one only (K17).
+class _RowEnd extends StatelessWidget {
+  const new({required this.row, required this.isDiary});
 
   final ProductSearchRow row;
+  final bool isDiary;
 
   @override
   Widget build(BuildContext context) {
@@ -109,10 +120,6 @@ class _Amounts extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final colors = FoodLabelColors.of(context);
     final muted = textTheme.bodySmall?.copyWith(color: colors.muted);
-    final size = switch (row.size) {
-      null => null,
-      final size => productSearchSizeText(l10n, size),
-    };
 
     if (row.source case ProductSearchGenericSource(:final namesBasis)) {
       if (!namesBasis) return const SizedBox.shrink();
@@ -122,39 +129,22 @@ class _Amounts extends StatelessWidget {
       );
     }
 
-    // A brand hit says size and basis in one.
-    if (row.source is ProductSearchHitSource) {
-      final text = switch ((size, row.per100Ml)) {
-        (null, false) => null,
-        (null, true) => l10n.productSearchPer100ml,
-        (final size?, true) => l10n.productSearchSizePer100ml(size),
-        (final size?, false) => size,
-      };
-      return text == null ? const SizedBox.shrink() : Text(text, style: muted);
-    }
-
-    final stock = row.stock;
-    return Wrap(
-      // Around the dot, about as wide as the space in a brand hit's text.
-      spacing: AppSpacing.tight,
-      children: [
-        if (stock != null)
-          Text(
-            l10n.productSearchStock(
-              productSearchMeasureText(l10n, stock.amount, stock.unit),
-            ),
-            style: context
-                .graphitRegularNumberOn(textTheme.bodySmall)
-                ?.copyWith(color: colors.accentText),
-          )
-        else if (size != null)
-          Text(size, style: muted),
-        if (row.per100Ml) ...[
-          if (stock != null || size != null)
-            Text(l10n.productSearchPartsSeparator, style: muted),
-          Text(l10n.productSearchPer100ml, style: muted),
-        ],
-      ],
-    );
+    return switch (row.end(isDiary: isDiary)) {
+      null => const SizedBox.shrink(),
+      ProductSearchStockEnd(:final stock) => Text(
+        l10n.productSearchStock(productSearchStockText(l10n, stock)),
+        style: context
+            .graphitRegularNumberOn(textTheme.bodySmall)
+            ?.copyWith(color: colors.accentText),
+      ),
+      ProductSearchSizeEnd(:final size) => Text(
+        productSearchSizeText(l10n, size),
+        style: muted,
+      ),
+      ProductSearchMilliliterEnd() => Text(
+        l10n.inventoryUnitMilliliter,
+        style: muted,
+      ),
+    };
   }
 }

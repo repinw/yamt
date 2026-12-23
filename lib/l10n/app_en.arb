@@ -213,6 +213,10 @@
   "@productSearchPer100ml": {
     "description": "Basis label for the values of a drink, shown on its row."
   },
+  "productSearchPer100gMl": "per 100 g/ml",
+  "@productSearchPer100gMl": {
+    "description": "Heading above the recent foods and the brand foods in the search; the basis of the values per row."
+  },
   "productSearchSizePer100ml": "{size} · per 100 ml",
   "@productSearchSizePer100ml": {
     "description": "Second line of a brand hit row for a drink: package size, then the basis per 100 ml; {size} is e.g. 0,2 l.",
@@ -418,6 +422,10 @@
   "@productSearchAddAction": {
     "description": "Main button of the sheet that asks the amount; adds the food to the collection."
   },
+  "productSearchCollectAddAction": "Add",
+  "@productSearchCollectAddAction": {
+    "description": "Main button of a food's page while foods are collected, and of the amount sheet; puts the food on the collection list."
+  },
   "productSearchApplyAction": "Apply",
   "@productSearchApplyAction": {
     "description": "Main button of an amount sheet in the collection list that takes over the new amount."
@@ -460,6 +468,10 @@
   "@productSearchDiscardTitle": {
     "description": "Title of the confirm dialog when the cook leaves the search with foods collected."
   },
+  "productSearchDiscardKeepAction": "Keep collecting",
+  "@productSearchDiscardKeepAction": {
+    "description": "Safe button of the dialog that asks before the collected foods are discarded when leaving the search."
+  },
   "productSearchDiscardDiary": "{count, plural, =1{We won't log the food.} other{We won't log the {count} foods.}}",
   "@productSearchDiscardDiary": {
     "description": "Sentence in the confirm dialog when leaving the search from the diary with foods collected; {count} is the number of collected foods.",
@@ -485,6 +497,58 @@
   "productSearchSaveStockFailed": "We could not put the foods into stock. What is still missing stays collected.",
   "@productSearchSaveStockFailed": {
     "description": "Message shown when saving the collected foods to the Vorrat fails; the foods not saved stay collected."
+  },
+  "productSearchNutritionMissing": "Nutrition missing",
+  "@productSearchNutritionMissing": {
+    "description": "Second line of a search row whose food lacks kcal, fat, carbs or protein."
+  },
+  "productSearchLabelFillIn": "Complete {food}",
+  "@productSearchLabelFillIn": {
+    "description": "Screen reader label of the pencil on a search row whose food lacks values; {food} is the name as the row shows it.",
+    "placeholders": {
+      "food": {
+        "type": "String",
+        "example": "Haferflocken"
+      }
+    }
+  },
+  "productSearchPlanDaysTitle": "Plan · {count, plural, =1{1 food} other{{count} foods}}",
+  "@productSearchPlanDaysTitle": {
+    "description": "Title of the sheet that picks the days for planning the collected foods; {count} is the number of collected foods.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "productSearchPlanDaySaved": "{count, plural, =1{1 food planned for {day}} other{{count} foods planned for {day}}}",
+  "@productSearchPlanDaySaved": {
+    "description": "Snack bar shown after the collected foods were planned on one day; {day} is the day as the app shows it.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      },
+      "day": {
+        "type": "String",
+        "example": "today"
+      }
+    }
+  },
+  "productSearchPlanDaysSaved": "{count, plural, =1{1 food planned for {days} days} other{{count} foods planned for {days} days}}",
+  "@productSearchPlanDaysSaved": {
+    "description": "Snack bar shown after the collected foods were planned on two or more days; {count} is the number of foods, {days} the number of days.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      },
+      "days": {
+        "type": "int",
+        "example": "4"
+      }
+    }
   },
   "productSearchLabelAdd": "Add {food}",
   "@productSearchLabelAdd": {

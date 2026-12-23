@@ -63,15 +63,17 @@ void main() {
     expect(find.text('Wie viel Weizenmehl?'), findsOneWidget);
     expect(find.text('500 g'), findsOneWidget);
     expect(find.text('1 kg'), findsOneWidget);
-    expect(buttonEnabled(tester, find.text('Dazunehmen')), isFalse);
+    expect(find.text('Hinzufügen'), findsOneWidget, reason: 'S78');
+    expect(buttonEnabled(tester, find.text('Hinzufügen')), isFalse);
+    expect(find.text('Dazunehmen'), findsNothing, reason: 'S78');
     expect(find.bySemanticsLabel(RegExp('Liste öffnen')), findsNothing);
   });
 
-  final answers = <String, String>{'"1 kg"': '1000 g', 'a typed 750': '750 g'};
+  // Changed by round 3 (S84, K60): a tap on "1 kg" collects at once and
+  // reads "1 kg"; the button is "Hinzufügen" (S78).
+  final answers = <String, String>{'"1 kg"': '1 kg', 'a typed 750': '750 g'};
   for (final entry in answers.entries) {
-    searchTest('K36: ${entry.key}, "Dazunehmen": ${entry.value} collected', (
-      tester,
-    ) async {
+    searchTest('K36: ${entry.key}: ${entry.value} collected', (tester) async {
       await openCollecting(
         tester,
         _vorrat,
@@ -81,13 +83,14 @@ void main() {
       await collect(tester, 'Weizenmehl');
       if (entry.key == '"1 kg"') {
         await tester.tap(find.text('1 kg'));
-        await tester.pump();
+        await settle(tester);
       } else {
         await typeInSheet(tester, '750');
+        expect(find.text('Hinzufügen'), findsOneWidget, reason: 'S78');
+        expect(buttonEnabled(tester, find.text('Hinzufügen')), isTrue);
+        await tester.tap(find.text('Hinzufügen'));
+        await settle(tester);
       }
-      expect(buttonEnabled(tester, find.text('Dazunehmen')), isTrue);
-      await tester.tap(find.text('Dazunehmen'));
-      await settle(tester);
       expect(barOf(1), findsWidgets);
       expect(find.text(entry.value), findsOneWidget);
     });
@@ -152,7 +155,7 @@ void main() {
     expect(find.text('je 250 g'), findsOneWidget);
   });
 
-  searchTest('K34: a loose food in grams shows "1000 g"', (tester) async {
+  searchTest('K34 (K60): a loose food of 1000 g shows "1 kg"', (tester) async {
     await openCollecting(
       tester,
       _vorrat,
@@ -161,11 +164,10 @@ void main() {
     await typeSearch(tester, 'Reis');
     await collect(tester, 'Uncle');
     await tester.tap(find.text('1 kg'));
-    await tester.pump();
-    await tester.tap(find.text('Dazunehmen'));
     await settle(tester);
     await openList(tester, 1);
-    expect(find.text('1000 g'), findsOneWidget);
+    expect(find.text('1 kg'), findsOneWidget);
+    expect(find.text('1000 g'), findsNothing);
   });
 
   searchTest('K37: "In den Vorrat" puts packs and loose food into the '
@@ -191,8 +193,6 @@ void main() {
     await typeSearch(tester, 'Mehl');
     await collect(tester, 'Weizenmehl');
     await tester.tap(find.text('1 kg'));
-    await tester.pump();
-    await tester.tap(find.text('Dazunehmen'));
     await settle(tester);
     await openList(tester, 3);
     await _tapAmount(tester, RegExp('^Anzahl Magerquark ändern'));

@@ -6,6 +6,8 @@ import 'package:yamt/features/inventory/application/'
     'inventory_same_food_service.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/product_search_hub/application/'
+    'product_search_row.dart';
+import 'package:yamt/features/product_search_hub/application/'
     'product_search_rows.dart';
 import 'package:yamt/features/product_search_hub/domain/collected_amount.dart';
 import 'package:yamt/features/product_search_hub/domain/collected_food.dart';
@@ -75,7 +77,9 @@ void main() {
 
     test('a row of a food that is not collected has no key', () {
       final collection = ProductSearchCollection(
-        foods: [_stockFood('skyr|', [_skyr()])],
+        foods: [
+          _stockFood('skyr|', [_skyr()]),
+        ],
       );
 
       expect(
@@ -90,7 +94,9 @@ void main() {
         'by that pack (S37)', () {
       final pack = _skyr();
       final collection = ProductSearchCollection(
-        foods: [_stockFood('skyr|', [pack])],
+        foods: [
+          _stockFood('skyr|', [pack]),
+        ],
       );
 
       expect(
@@ -101,7 +107,9 @@ void main() {
 
     test('a brand hit with another barcode is not found by the pack', () {
       final collection = ProductSearchCollection(
-        foods: [_stockFood('skyr|', [_skyr()])],
+        foods: [
+          _stockFood('skyr|', [_skyr()]),
+        ],
       );
 
       expect(

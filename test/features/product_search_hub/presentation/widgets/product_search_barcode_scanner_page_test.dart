@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
@@ -230,18 +231,20 @@ void main() {
       InventoryBarcodeCandidateAction? selectedAction;
 
       await tester.pumpWidget(
-        MaterialApp(
-          locale: const Locale('de'),
-          localizationsDelegates: appLocalizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: InventoryBarcodeCandidatePickerSheet(
-              candidates: <InventoryBarcodeLookupCandidate>[candidate],
-              showActionButtons: false,
-              onSelect: (nextCandidate, action) {
-                selectedCandidate = nextCandidate;
-                selectedAction = action;
-              },
+        ProviderScope(
+          child: MaterialApp(
+            locale: const Locale('de'),
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: InventoryBarcodeCandidatePickerSheet(
+                candidates: <InventoryBarcodeLookupCandidate>[candidate],
+                showActionButtons: false,
+                onSelect: (nextCandidate, action) {
+                  selectedCandidate = nextCandidate;
+                  selectedAction = action;
+                },
+              ),
             ),
           ),
         ),
@@ -290,15 +293,17 @@ void main() {
     var createTapped = 0;
 
     await tester.pumpWidget(
-      MaterialApp(
-        locale: const Locale('de'),
-        localizationsDelegates: appLocalizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
-          body: InventoryBarcodeCandidatePickerSheet(
-            candidates: <InventoryBarcodeLookupCandidate>[candidate],
-            onCreateManual: () => createTapped += 1,
-            onSelect: (_, _) {},
+      ProviderScope(
+        child: MaterialApp(
+          locale: const Locale('de'),
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: InventoryBarcodeCandidatePickerSheet(
+              candidates: <InventoryBarcodeLookupCandidate>[candidate],
+              onCreateManual: () => createTapped += 1,
+              onSelect: (_, _) {},
+            ),
           ),
         ),
       ),

@@ -31,10 +31,8 @@ Future<void> collectTyped(WidgetTester tester, String word, String row) async {
 }
 
 /// What the amount field of the sheet that is open holds.
-String fieldText(WidgetTester tester) => tester
-    .widget<EditableText>(find.byType(EditableText).last)
-    .controller
-    .text;
+String fieldText(WidgetTester tester) =>
+    tester.widget<EditableText>(find.byType(EditableText).last).controller.text;
 
 /// Opens the sheet of the amount of Apfel, collected as 1 Stück.
 Future<void> openAppleSheet(WidgetTester tester) async {
@@ -88,7 +86,7 @@ void main() {
   });
 
   group('K36 the question for the amount', () {
-    searchTest('K36: Mehl: the choices "500 g" and "1 kg", and "Dazunehmen" '
+    searchTest('K36: Mehl: the choices "500 g" and "1 kg", and "Hinzufügen" '
         'waits for an amount', (tester) async {
       await openVorrat(tester);
       await typeSearch(tester, 'Mehl');
@@ -98,12 +96,14 @@ void main() {
       expect(find.text('Wie viel Mehl?'), findsOneWidget);
       expect(find.text('500 g'), findsOneWidget);
       expect(find.text('1 kg'), findsOneWidget);
-      expect(buttonEnabled(tester, find.text('Dazunehmen')), isFalse);
+      expect(find.text('Hinzufügen'), findsOneWidget, reason: 'S78');
+      expect(buttonEnabled(tester, find.text('Hinzufügen')), isFalse);
+      expect(find.text('Dazunehmen'), findsNothing, reason: 'S78');
       await typeInSheet(tester, '0');
-      expect(buttonEnabled(tester, find.text('Dazunehmen')), isFalse);
+      expect(buttonEnabled(tester, find.text('Hinzufügen')), isFalse);
     });
 
-    searchTest('K36: "1 kg" and "Dazunehmen" collect Mehl, 1000 g', (
+    searchTest('K36 (S84): a tap on "1 kg" collects Mehl, 1 kg, at once', (
       tester,
     ) async {
       await openVorrat(tester);
@@ -112,15 +112,14 @@ void main() {
       await settle(tester);
       await tester.tap(find.text('1 kg'));
       await settle(tester);
-      await tester.tap(find.text('Dazunehmen'));
-      await settle(tester);
 
+      expect(find.text('Wie viel Mehl?'), findsNothing, reason: 'closed');
       await openList(tester, 1);
       expect(find.text('Mehl'), findsOneWidget);
-      expect(find.text('1000 g'), findsOneWidget);
+      expect(find.text('1 kg'), findsOneWidget);
     });
 
-    searchTest('K36: typing 750 and "Dazunehmen" collect Mehl, 750 g', (
+    searchTest('K36: typing 750 and "Hinzufügen" collect Mehl, 750 g', (
       tester,
     ) async {
       await openVorrat(tester);
@@ -128,7 +127,7 @@ void main() {
       await tester.tap(plusOf('Mehl'));
       await settle(tester);
       await typeInSheet(tester, '750');
-      await tester.tap(find.text('Dazunehmen'));
+      await tester.tap(find.text('Hinzufügen'));
       await settle(tester);
 
       await openList(tester, 1);
@@ -290,8 +289,6 @@ void main() {
       await tester.tap(plusOf('Mehl'));
       await settle(tester);
       await tester.tap(find.text('1 kg'));
-      await settle(tester);
-      await tester.tap(find.text('Dazunehmen'));
       await settle(tester);
       await tester.tap(find.text('In den Vorrat'));
       await settle(tester);

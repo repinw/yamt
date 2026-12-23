@@ -751,6 +751,7 @@ Source: User, 12.12.2026 ("passt so"); quick entry row: User 2026-12-12/13.
 | AI estimate page                                                  | yes                                               |
 | "Vorrat aufgefüllt" (stock add page; no day and meal at the top)  | no: keeps the single plan button with date picker |
 | diary entry, "Nochmal planen" (the top shows the entry's own day) | no: keeps the single plan button with date picker |
+| list of the collected foods in the search (#940, product_search_hub K53) | yes, for all collected foods; while something is collected, the eat page and the AI estimate page above have none (S79, product_search_hub K52; proposal 2026-12-23, user may object) |
 
 ### K39 – A later day at the top keeps today's behavior
 Source: User, 12.12.2026 ("passt so, kein Pfeil").
