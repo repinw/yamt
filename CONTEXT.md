@@ -6,6 +6,9 @@ names are in parentheses.
 - **Vorrat** (inventory): the food a household has at home. An item
   (`InventoryItem`) counts pieces or holds an amount in g or ml. A Vorrat
   meal (`PreparedMeal`) is cooked food kept in portions.
+- **Portion** (portion): one equal share of a cooked meal, also when it is
+  filled into a container. Texts never call that share "Dose": "Dose" is a
+  can of food, such as "1 Dose Mais".
 - **Tagebuch** (diary, calories): what a user ate, one entry
   (`CalorieEntry`) per food or meal and day. Entries are private to the user;
   the Vorrat belongs to the household.
