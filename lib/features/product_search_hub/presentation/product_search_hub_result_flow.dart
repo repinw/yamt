@@ -10,8 +10,6 @@ import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/'
     'inventory_receipt_manual_product_models.dart'
     as inventory_models;
-import 'package:yamt/features/inventory/presentation/'
-    'inventory_item_eat_flow.dart';
 import 'package:yamt/features/product_search_hub/domain/'
     'manual_product_eat_now_nutrition.dart';
 import 'package:yamt/features/product_search_hub/domain/'
@@ -23,16 +21,22 @@ import 'package:yamt/features/product_search_hub/presentation/'
 import 'package:yamt/features/product_search_hub/presentation/'
     'product_search_hub_editor_flow.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
+    'product_search_hub_entry_flow.dart';
+import 'package:yamt/features/product_search_hub/presentation/'
+    'product_search_hub_pick_flow.dart';
+import 'package:yamt/features/product_search_hub/presentation/'
     'product_search_hub_recent_item_key.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 const _resultFlowLogName = 'ProductSearchHubResultFlow';
 
-/// Completes a product-search hub result selected by the user.
-typedef ProductSearchHubResultCompleter = Future<void> Function({
-  required String sourceKey,
-  required inventory_models.InventoryReceiptManualProductResult result,
-});
+/// Completes a product-search hub result selected by the user. Returns the
+/// food with its edits when the user closes its page.
+typedef ProductSearchHubResultCompleter =
+    Future<inventory_models.InventoryReceiptManualProductResult?> Function({
+      required String sourceKey,
+      required inventory_models.InventoryReceiptManualProductResult result,
+    });
 
 /// Reports whether a source key is already blocked by current hub state.
 typedef ProductSearchHubSourceBlocker = bool Function(String sourceKey);
@@ -72,12 +76,14 @@ Future<void> editAndSaveProductSearchHubProduct({
     sourceKey: sourceKey,
     isSourceBlocked: isSourceBlocked,
     completeResult: completeResult,
-    openEditor: (draftItem) => openProductSearchHubSelectedProductEditor(
-      context: context,
-      draftItem: draftItem,
-      product: product,
-      args: args,
-    ),
+    openEditor: (draftItem, photos) =>
+        openProductSearchHubSelectedProductEditor(
+          context: context,
+          draftItem: draftItem,
+          product: product,
+          args: args,
+          photos: photos,
+        ),
   );
 }
 
@@ -113,29 +119,14 @@ Future<void> editAndSaveProductSearchHubRecentItem({
     sourceKey: sourceKey,
     isSourceBlocked: isSourceBlocked,
     completeResult: completeResult,
-    openEditor: (draftItem) => openProductSearchHubRecentItemEditor(
+    openEditor: (draftItem, photos) => openProductSearchHubRecentItemEditor(
       context: context,
       draftItem: draftItem,
       recentItem: item,
       args: args,
+      photos: photos,
     ),
   );
-}
-
-/// Eats an own pack from the Vorrat on the eat sheet of its stock, as the
-/// Vorrat does (S19). Returns whether an entry or a plan was saved.
-Future<bool> eatProductSearchHubOwnPack({
-  required BuildContext context,
-  required ProductSearchHubRouteArgs args,
-  required InventoryItem pack,
-}) async {
-  final entry = await InventoryItemEatFlow.eat(
-    context: context,
-    item: pack,
-    initialLoggedAt: args.preselectedLoggedAt,
-    initialMealType: args.preselectedMealType,
-  );
-  return entry != null;
 }
 
 Future<void> _editAndSaveDraft({
@@ -145,7 +136,7 @@ Future<void> _editAndSaveDraft({
   required ProductSearchHubSourceBlocker isSourceBlocked,
   required ProductSearchHubResultCompleter completeResult,
   required Future<inventory_models.InventoryReceiptManualProductResult?>
-  Function(InventoryItem draftItem)
+  Function(InventoryItem draftItem, ProductSearchHubFormPhotos photos)
   openEditor,
 }) async {
   if (isSourceBlocked(sourceKey)) {
@@ -157,11 +148,27 @@ Future<void> _editAndSaveDraft({
     l10n: l10n,
     sourceItem: args.item,
   );
-  final result = await openEditor(draftItem);
+  final photos = ProductSearchHubFormPhotos();
+  final result = await openEditor(draftItem, photos);
   if (!context.mounted || result == null) {
     return;
   }
-  await completeResult(sourceKey: sourceKey, result: result);
+  // In the diary and the Vorrat a food completed in the form comes back to it
+  // when its page is closed (K55). Elsewhere a row tap is as before (K29).
+  if (!args.offersPlus) {
+    await completeResult(sourceKey: sourceKey, result: result);
+    return;
+  }
+  await completeProductSearchHubCreatedEntry(
+    context: context,
+    args: args,
+    entry: ProductSearchHubEditedResult(
+      sourceKey: sourceKey,
+      result: result,
+      photos: photos,
+    ),
+    complete: completeResult,
+  );
 }
 
 inventory_models.InventoryReceiptManualProductResult?

@@ -30,17 +30,18 @@ String productSearchMeasureText(
   productSearchUnitText(l10n, unit),
 );
 
-/// The stock of a row: "450 g", "1 kg", "6 Stück".
-String productSearchStockText(
+/// [value] as a stock and a choice read it: "450 g", "1 kg", "6 Stück" (K60).
+String productSearchAmountText(
   AppLocalizations l10n,
-  ProductSearchStock stock,
+  double value,
+  InventoryAmountUnit? unit,
 ) =>
-    _wholeKiloText(l10n, stock.amount, switch (stock.unit) {
+    _wholeKiloText(l10n, value, switch (unit) {
       InventoryAmountUnit.gram => 'g',
       InventoryAmountUnit.milliliter => 'ml',
       InventoryAmountUnit.piece || null => null,
     }) ??
-    productSearchMeasureText(l10n, stock.amount, stock.unit);
+    productSearchMeasureText(l10n, value, unit);
 
 // Whole kilograms and litres read "kg" and "l" (K60); null for the rest.
 String? _wholeKiloText(AppLocalizations l10n, double value, String? symbol) {

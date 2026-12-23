@@ -938,6 +938,8 @@ A Vorrat food is an own pack for a search when its name or brand contains
 every typed word, apart from case. Several packs of the same food make one
 row with the stock of all of them together (K16).
 The own pack row shows its stock text at the right (K16, K50), not "je 100 g".
+For a searched barcode an own pack is titled with name and brand ("Skyr
+Milbona"), as K51 says; this criterion holds for typed words.
 Several different own packs that fit (S20): the one whose name is the typed
 word stands first; none is hidden.
 | Typed  | In the Vorrat, with something left                  | Own pack rows, in order         |
@@ -1001,9 +1003,13 @@ criteria `lib/core/widgets/CRITERIA.md` G4, G12, G13): every row has a
 picture at the left, the same size in all rows: an own pack, a "Zuletzt"
 row and a brand hit show the product photo; without a photo, the icon the
 household already knows for the product name (my own choice first, G12);
-without one, the first letter of the title the row shows. A generic food
-has no photo (see below), so it shows its icon, else the letter. Never an
-old symbol. The names of hits never go to the icon server.
+without one, for a brand hit, the icon of the generic food with the same
+name in the same answer (Fund F10; G13, user 2026-12-23: "erst mit der
+neuen suche"; proposal 2026-12-23, user may object); without one, the first
+letter of the title the row shows. A generic food has no photo (see below),
+so it shows its icon, else the letter. Never an old white symbol. The names
+of rows never go to the server. The icon shows the first time the hits show,
+not only after it was loaded once (Fund F10).
 Superseded: "brand rows without a picture" of design C and of S67 (U13
 replaces them).
 | Row                                   | Has                                    | Picture            |
@@ -1014,7 +1020,8 @@ replaces them).
 | own pack "Pandanblatt"                | no photo, no known icon                | the letter "P"     |
 | brand hit "Birne", Babylove (typed "Birne") | a photo                          | the photo          |
 | brand hit "Birne", Dole (typed "Birne", row shows "Dole") | no photo; the icon for "Birne" known | the pear icon |
-| brand hit "Birne", Dole (typed "Birne", row shows "Dole") | no photo; no icon known for "Birne" | the letter "D" |
+| brand hit "Birne", Dole (typed "Birne", row shows "Dole") | no photo; no icon known for "Birne"; the generic "Birne" with the pear icon in the same answer | the pear icon, the first time |
+| brand hit "Birne", Dole (typed "Birne", row shows "Dole") | no photo; no icon known for "Birne"; no generic "Birne" in the answer | the letter "D" |
 Every row shows the kcal at the top right and "F", "KH", "E" with their
 values below the name, in this order, in fixed columns (K57). The numbers
 carry the fixed macro colours; the letters "F", "KH", "E" do not. A row
@@ -1064,6 +1071,8 @@ and the same values that differ only in package size are one row there, the
 first in the order of the search; in the other ways in they stay two rows
 (proposal 2026-12-23, user may object). The plus of that row takes what K23
 says for it.
+For a searched barcode, a hit with other values than the own pack does stand
+below it (K51); the rest of this paragraph holds for typed words.
 A brand hit with the same barcode as an own pack on top is not shown again
 below (S33, proposal 2026-12-22, user may object; mock 940 C-Hafer shows
 Crownfield on top and not among the brands). An own pack without a barcode
@@ -1667,6 +1676,8 @@ product without size.
 | ---------------------------------------------- | ---------------------------------- |
 | "Skyr", pack of 500 g                          | 1 Packung, 500 g                   |
 | an own pack "Skyr", 200 g left, pack of 500 g  | 1 Packung, 500 g (a new full pack) |
+| an own pack "Skyr" without a package size, found by its code; the hit with that code has 500 g (K51) | 1 Packung, 500 g (proposal 2026-12-23, user may object) |
+| the same own pack, found by the typed word "Skyr" | asks first (K36)                |
 | Apfel (generic, medium piece 125 g)            | 1 Stück, 125 g                     |
 | Banane (generic, one piece size 120 g)         | 1 Stück, 120 g                     |
 | Birne (generic, pieces 145 g and 205 g, no medium) | 1 Stück, 145 g                 |
@@ -2016,15 +2027,35 @@ plus (K22, K23, K33) or by a tap on the row (K29).
 | one product, "Cola Zero", 0 kcal, all values known                       | one row "Cola Zero" with its plus; nothing collected               |
 | two products: from the yamt catalog 42 kcal, from the search server 45 kcal | two rows, one for each                                          |
 | two products with the same kcal, fat, carbs and protein, names "Energy" and "Energy Drink" | one row                                    |
-| "Skyr", which lies in the Vorrat with 300 g left (Essen)                 | the own pack "Skyr" "300 g da" on top; the same product not again below (S33); its plus takes from the Vorrat (S37) |
-| "Skyr", which lies in the Vorrat with 300 g left (way in Vorrat)         | the own pack on top; its plus adds a new full pack, 1 Packung, 500 g (K33) |
-| one product without values ("Energydrink", name and barcode only)        | its row with "Nährwerte fehlen" and the pencil (K19); a tap opens the form with name and barcode, as today |
+| "Skyr", Milbona, which lies in the Vorrat with 300 g left (Essen); the hit has the same values | the own pack "Skyr Milbona" "300 g da" on top; the hit not again below (S33); its plus takes from the Vorrat (S37) |
+| the same, way in Vorrat                                                  | the own pack "Skyr Milbona" on top; its plus adds a new full pack, 1 Packung, 500 g (K33) |
+| "Skyr", Milbona, in the Vorrat with 300 g left (61 kcal); the search server knows the code with 65 kcal | the own pack "Skyr Milbona" on top, and below it the hit with 65 kcal |
+| "Skyr", Milbona, in the Vorrat without a package size; the hit with the same code has 500 g (way in Vorrat) | the own pack on top; its plus adds 1 Packung, 500 g, the size of the hit |
+| one product without values ("Energydrink", name and barcode only), nothing else | its row with "Nährwerte fehlen" and the pencil (K19); a tap opens the form with name and barcode, as today |
+| "Energydrink" without values from one source, and with all four values from another | only the row with the values |
+| "Energydrink" without values from the search server; an own pack "Energydrink" with all values | only the own pack |
 | nothing: every source answered and none knows the code                   | "Keine passenden Produkte gefunden." with "Mit KI schätzen" and "Selbst eintragen" below it, as for a typed word (K13, S26); the form does not open by itself; "Selbst eintragen" opens the form with 4012345678901 as the barcode, not as the name (proposal 2026-12-23, user may object) |
 | nothing, a source could not be reached                                   | as today (Barcode lookup rule): the offline message, not "unknown" |
 Two products count as the same when kcal, fat, carbs and protein are the
 same (S77: "wenn die nährwerte sich unterscheiden"); the row that shows is
 the first in the order of the search (proposal 2026-12-23 (criteria), user
 may object).
+The rules for a searched code (proposal 2026-12-23, user may object):
+- Title: an own pack found by its code is titled like a hit, name and brand
+  ("Skyr Milbona"), not by K15's rule for a typed word.
+- Own pack against S33: a hit for the code whose kcal, fat, carbs or protein
+  differ from the own pack's stands below the own pack (user 2026-12-23,
+  Fund F25: "wenn es mehrere zu einem barcode gibt, dann auch mehrere (also
+  wenn die nährwerte sich unterscheiden)"). A hit with the same values does
+  not stand there again. For a typed name S33 stays as it is.
+- A hit that lacks one of the four values does not show when another row
+  for the same code has all four (an own pack or a hit). Alone it shows with
+  "Nährwerte fehlen" (K19). An own pack that lacks a value still shows
+  (S46).
+- An own pack without a package size takes the size of the hit with the
+  same code for a new pack in the Vorrat (1 Packung, 500 g; K33): the first
+  hit in the order of the search that has this code and a package size. A typed
+  name does not do this; there K33 asks as before (K36).
 Two products with the same values but different package sizes (380 g and
 500 g) stand as two rows in the Vorrat, where the plus takes the whole pack,
 and as one row in Essen, where no size shows (K50) (proposal 2026-12-23,
@@ -2175,8 +2206,21 @@ shows no size for it (K50), and in the Vorrat the plus asks for the amount
 | a new pack picked for a recipe line in the Kochmodus, 100 g left (K16)               | "100 g da"           | "100 g da"            | 1 Packung of its size (K33) |
 | "Egal, irgendeins" in a recipe line, used up by the cooking (K16)                    | nothing              | nothing               | as the generic food (K33)   |
 | "Selbst eintragen" with a package size of 330 ml typed in the form, 250 ml eaten (proposal 2026-12-23, user may object) | "ml"  | "ml"                  | asks, field in ml           |
+The eaten amount is nowhere a package size, so this holds in every way in
+(proposal 2026-12-23, user may object): a tap on such a "Zuletzt" row hands
+over the food without a package size. In Beleg, "Produkt wechseln" and
+Kombinieren a tap on a brand product opens the product form first, as today
+(K29: #940 does not change that tap); the form opens with an empty package
+size, never with the eaten 100 g. What each way in does afterwards with a
+product without a package size stays as today.
+| Way in, tap on "Zuletzt" "Birne", Babylove | What happens                                                    |
+| ------------------------------------------ | --------------------------------------------------------------- |
+| Beleg ("Bon-Zeile suchen")                  | the form opens, package size empty; afterwards a weight on the receipt line wins, without one the line stays without a weight with the hint "Noch offen: Packungsgröße" (inventory, receipt lines with a plain food), never 100 g |
+| "Produkt wechseln"                          | the form opens, package size empty; afterwards as today          |
+| Kombinieren                                 | the form opens, package size empty; afterwards as today          |
 Must not: the eaten amount shown as a package size ("100 g" for Babylove in
-the Vorrat way in); "1 Packung, 100 g" from the plus.
+the Vorrat way in); "1 Packung, 100 g" from the plus; "100 g" as the size of
+a receipt line or of a replaced item.
 Phone only: no.
 
 ### K55 – A completed hit is not lost when its page is closed

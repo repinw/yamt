@@ -7,6 +7,7 @@ class InventoryManualAddQuickEatConfig {
     this.quickEatOnly = false,
     this.preselectedMealType,
     this.preselectedLoggedAt,
+    this.collects = false,
   });
 
   /// Default non quick-eat settings.
@@ -20,4 +21,7 @@ class InventoryManualAddQuickEatConfig {
 
   /// Preselected logged-at for eat flow.
   final DateTime? preselectedLoggedAt;
+
+  /// Whether the food joins a collection, so its page says "Hinzufügen" (K52).
+  final bool collects;
 }

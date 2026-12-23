@@ -19,6 +19,7 @@ Future<InventoryReceiptManualProductResult?> openProductSearchHubAiFlow({
   required InventoryItem draftItem,
   required ProductSearchHubRouteArgs args,
   String initialPrompt = '',
+  bool collects = false,
 }) async {
   final result = await pushManualProductSearchPage<ManualProductAiSearchResult>(
     context: context,
@@ -28,7 +29,7 @@ Future<InventoryReceiptManualProductResult?> openProductSearchHubAiFlow({
       // The Vorrat's own add sheet offers eating instead, too.
       showEatImmediatelyOption: args.isDiary || args.offersEatInstead,
       initialAction: args.initialManualProductAction,
-      quickEatConfig: productSearchHubQuickEatConfig(args),
+      quickEatConfig: productSearchHubQuickEatConfig(args, collects: collects),
     ),
   );
   return result == null ? null : productSearchHubAiResult(result);

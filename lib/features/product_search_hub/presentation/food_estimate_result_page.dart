@@ -40,6 +40,7 @@ class FoodEstimateResultPage extends StatefulWidget {
     this.offersEatInstead = false,
     this.imageBytes,
     this.takesOver = false,
+    this.collects = false,
     super.key,
   });
 
@@ -73,6 +74,9 @@ class FoodEstimateResultPage extends StatefulWidget {
   /// stock stays, so the page shows no amount (#763).
   final bool takesOver;
 
+  /// Whether the food joins a collection, so the button says "Hinzufügen".
+  final bool collects;
+
   @override
   State<FoodEstimateResultPage> createState() => _FoodEstimateResultPageState();
 }
@@ -96,6 +100,7 @@ class _FoodEstimateResultPageState extends State<FoodEstimateResultPage> {
       // Where the Vorrat offers it, the diary icon eats the food instead of
       // storing it, and "Planen" stores it and plans it from the Vorrat.
       canPlan: widget.eatsNow || widget.offersEatInstead,
+      collects: widget.collects,
       offersPlanDays: widget.eatsNow || widget.offersEatInstead,
       onEatInstead: !widget.eatsNow && widget.offersEatInstead
           ? _eatInstead

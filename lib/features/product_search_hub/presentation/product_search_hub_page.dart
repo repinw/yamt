@@ -26,6 +26,8 @@ import 'package:yamt/features/product_search_hub/presentation/'
 import 'package:yamt/features/product_search_hub/presentation/'
     'product_search_hub_collect_flow.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
+    'product_search_hub_collect_page_flow.dart';
+import 'package:yamt/features/product_search_hub/presentation/'
     'product_search_hub_collection_save_flow.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
     'product_search_hub_editor_flow.dart';

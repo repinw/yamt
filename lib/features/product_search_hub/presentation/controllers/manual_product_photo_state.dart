@@ -31,6 +31,15 @@ enum ManualProductPhotoOutcome {
   photoLost,
 }
 
+/// What a save stores: the photos, and the barcode and name they are stored
+/// under.
+typedef ProductPhotoSave = ({
+  ProductPhoto? front,
+  ProductPhoto? nutritionTable,
+  String barcode,
+  String name,
+});
+
 /// The two package photos of the product editor.
 class ManualProductPhotoState {
   /// Creates the state.
@@ -45,6 +54,7 @@ class ManualProductPhotoState {
     this.frontDetails,
     this.nutritionValueCount = 0,
     this.frontShowsNoPackage = false,
+    this.stored,
   });
 
   /// Photo of the package front.
@@ -79,6 +89,9 @@ class ManualProductPhotoState {
   /// image (#658).
   final bool frontShowsNoPackage;
 
+  /// The upload a save started, and what it stored.
+  final ({ProductPhotoSave save, ProductPhotoUpload upload})? stored;
+
   /// Whether a photo is being read or stored.
   bool get isBusy => isReadingFront || isReadingNutritionTable || isSaving;
 
@@ -97,6 +110,7 @@ class ManualProductPhotoState {
     ProductFrontDetails? frontDetails,
     int? nutritionValueCount,
     bool? frontShowsNoPackage,
+    ({ProductPhotoSave save, ProductPhotoUpload upload})? stored,
   }) {
     return ManualProductPhotoState(
       front: front ?? this.front,
@@ -111,6 +125,7 @@ class ManualProductPhotoState {
       frontDetails: frontDetails ?? this.frontDetails,
       nutritionValueCount: nutritionValueCount ?? this.nutritionValueCount,
       frontShowsNoPackage: frontShowsNoPackage ?? this.frontShowsNoPackage,
+      stored: stored ?? this.stored,
     );
   }
 }

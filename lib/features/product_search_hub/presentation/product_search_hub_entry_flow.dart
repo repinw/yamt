@@ -14,7 +14,7 @@ import 'package:yamt/features/product_search_hub/presentation/models/'
 import 'package:yamt/features/product_search_hub/presentation/'
     'product_search_hub_ai_flow.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
-    'product_search_hub_collect_flow.dart';
+    'product_search_hub_collect_page_flow.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
     'product_search_hub_editor_flow.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -22,13 +22,16 @@ import 'package:yamt/l10n/app_localizations.dart';
 /// Edited product entry result with stable source key.
 class ProductSearchHubEditedResult {
   /// Creates edited result.
-  const new({required this.sourceKey, required this.result});
+  const new({required this.sourceKey, required this.result, this.photos});
 
   /// Key used for duplicate prevention.
   final String sourceKey;
 
   /// Edited product result.
   final inventory_models.InventoryReceiptManualProductResult result;
+
+  /// The photos of its form, for the form opened again (K55).
+  final ProductSearchHubFormPhotos? photos;
 }
 
 /// Opens AI entry flow. While foods are collected, the estimate joins them,
@@ -63,6 +66,7 @@ Future<ProductSearchHubEditedResult?> openProductSearchHubAiEntry({
     ),
     args: entryArgs,
     initialPrompt: initialPrompt,
+    collects: !collection.isEmpty,
   );
   return _editedResult(result);
 }
@@ -89,6 +93,7 @@ Future<ProductSearchHubEditedResult?> openProductSearchHubCustomEntry({
 }) async {
   final normalized = normalizeBarcode(searchQuery);
   final isBarcode = normalized.isNotEmpty && isSupportedBarcode(normalized);
+  final photos = ProductSearchHubFormPhotos();
   final result = await openProductSearchHubCustomProductEditor(
     context: context,
     draftItem: buildProductSearchHubDraftItem(
@@ -97,8 +102,9 @@ Future<ProductSearchHubEditedResult?> openProductSearchHubCustomEntry({
     ),
     args: args,
     scannedBarcode: isBarcode ? normalized : null,
+    photos: photos,
   );
-  return _editedResult(result);
+  return _editedResult(result, photos);
 }
 
 /// Reopens the editor for a created product whose follow-up was canceled.
@@ -106,24 +112,28 @@ Future<ProductSearchHubEditedResult?> reopenProductSearchHubCreatedEntry({
   required BuildContext context,
   required ProductSearchHubRouteArgs args,
   required inventory_models.InventoryReceiptManualProductResult result,
+  ProductSearchHubFormPhotos? photos,
 }) async {
   final edited = await openProductSearchHubCustomProductEditor(
     context: context,
     draftItem: result.item,
     args: args,
+    photos: photos,
   );
-  return _editedResult(edited);
+  return _editedResult(edited, photos);
 }
 
 ProductSearchHubEditedResult? _editedResult(
-  inventory_models.InventoryReceiptManualProductResult? result,
-) {
+  inventory_models.InventoryReceiptManualProductResult? result, [
+  ProductSearchHubFormPhotos? photos,
+]) {
   if (result == null) {
     return null;
   }
   return ProductSearchHubEditedResult(
     sourceKey: productSearchHubSourceKeyForResult(result),
     result: result,
+    photos: photos,
   );
 }
 

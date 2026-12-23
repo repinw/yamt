@@ -10,6 +10,7 @@ Future<InventoryStockAddResult?> showInventoryStockAddPage({
   required InventoryItem item,
   int initialPackages = 1,
   bool offersEat = false,
+  bool collects = false,
 }) {
   return Navigator.of(context, rootNavigator: true).push(
     MaterialPageRoute<InventoryStockAddResult>(
@@ -18,6 +19,7 @@ Future<InventoryStockAddResult?> showInventoryStockAddPage({
         item: item,
         initialPackages: initialPackages,
         offersEat: offersEat,
+        collects: collects,
       ),
     ),
   );

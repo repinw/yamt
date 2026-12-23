@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 import 'package:yamt/features/inventory/application/'
@@ -5,6 +6,10 @@ import 'package:yamt/features/inventory/application/'
 import 'package:yamt/features/inventory/data/'
     'off_product_search_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/product_search_hub/presentation/controllers/'
+    'manual_product_photo_controller.dart';
+import 'package:yamt/features/product_search_hub/presentation/controllers/'
+    'manual_product_photo_state.dart';
 import 'package:yamt/features/product_search_hub/presentation/controllers/'
     'manual_product_search_models.dart'
     as manual_product_models;
@@ -21,6 +26,16 @@ import 'package:yamt/features/product_search_hub/presentation/widgets/'
 import 'package:yamt/l10n/app_localizations.dart';
 
 const _productSearchHubDraftItemId = Uuid();
+
+/// The photos of a product form, kept for the form that opens again when the
+/// page of its food is closed (K55).
+class ProductSearchHubFormPhotos {
+  ManualProductPhotoState? _photos;
+
+  // The picture of the food the photos gave. A food that got another one
+  // since, through "Bearbeiten", does not show the old photos again.
+  String? _imageUrl;
+}
 
 /// Builds the base draft item used by the product search hub editor.
 InventoryItem buildProductSearchHubDraftItem({
@@ -47,6 +62,7 @@ openProductSearchHubSelectedProductEditor({
   required OffProductSearchResult product,
   required ProductSearchHubRouteArgs args,
   String? initialInfoMessage,
+  ProductSearchHubFormPhotos? photos,
 }) {
   return _openProductSearchHubEditor(
     context: context,
@@ -54,6 +70,7 @@ openProductSearchHubSelectedProductEditor({
     args: args,
     selectedProduct: product,
     initialInfoMessage: initialInfoMessage,
+    photos: photos,
   );
 }
 
@@ -65,6 +82,7 @@ openProductSearchHubRecentItemEditor({
   required InventoryItem recentItem,
   required ProductSearchHubRouteArgs args,
   String? initialInfoMessage,
+  ProductSearchHubFormPhotos? photos,
 }) {
   return _openProductSearchHubEditor(
     context: context,
@@ -72,6 +90,7 @@ openProductSearchHubRecentItemEditor({
     args: args,
     initialRecentItem: recentItem,
     initialInfoMessage: initialInfoMessage,
+    photos: photos,
   );
 }
 
@@ -83,12 +102,14 @@ openProductSearchHubCustomProductEditor({
   required ProductSearchHubRouteArgs args,
   String? scannedBarcode,
   String? initialInfoMessage,
+  ProductSearchHubFormPhotos? photos,
 }) {
   return _openProductSearchHubEditor(
     context: context,
     draftItem: draftItem.copyWith(barcode: scannedBarcode ?? draftItem.barcode),
     args: args,
     initialInfoMessage: initialInfoMessage,
+    photos: photos,
   );
 }
 
@@ -100,25 +121,46 @@ Future<InventoryReceiptManualProductResult?> _openProductSearchHubEditor({
   InventoryItem? initialRecentItem,
   String? initialInfoMessage,
   bool isEdit = false,
-}) {
-  return pushManualProductSearchPage<InventoryReceiptManualProductResult>(
-    context: context,
-    args: ManualProductSearchRouteArgs.editor(
-      config: manual_product_models.InventoryReceiptManualProductConfig(
-        item: draftItem,
-        selectedProduct: selectedProduct,
-        isEdit: isEdit,
-        replacesPlainFood: args.replacesPlainFood,
-      ),
-      showEatImmediatelyOption: args.isDiary,
-      initialAction: args.initialManualProductAction,
-      showActionSelector: false,
-      quickEatConfig: productSearchHubQuickEatConfig(args),
-      initialRecentItem: initialRecentItem,
-      initialInfoMessage: initialInfoMessage,
-      isEdit: isEdit,
-    ),
+  ProductSearchHubFormPhotos? photos,
+}) async {
+  final config = manual_product_models.InventoryReceiptManualProductConfig(
+    item: draftItem,
+    selectedProduct: selectedProduct,
+    isEdit: isEdit,
+    replacesPlainFood: args.replacesPlainFood,
   );
+  final container = ProviderScope.containerOf(context, listen: false);
+  final provider = manualProductPhotoControllerProvider(config);
+  // Listening before the page does keeps the photos past its close.
+  final taken = container.listen(provider, (_, _) {});
+  if (photos?._photos case final kept?
+      when photos?._imageUrl == draftItem.imageUrl) {
+    container.read(provider.notifier).restore(kept);
+  }
+  try {
+    final result =
+        await pushManualProductSearchPage<InventoryReceiptManualProductResult>(
+          context: context,
+          args: ManualProductSearchRouteArgs.editor(
+            config: config,
+            showEatImmediatelyOption: args.isDiary,
+            initialAction: args.initialManualProductAction,
+            showActionSelector: false,
+            quickEatConfig: productSearchHubQuickEatConfig(args),
+            initialRecentItem: initialRecentItem,
+            initialInfoMessage: initialInfoMessage,
+            isEdit: isEdit,
+          ),
+        );
+    if (result != null && photos != null) {
+      photos
+        .._photos = taken.read()
+        .._imageUrl = result.item.imageUrl;
+    }
+    return result;
+  } finally {
+    taken.close();
+  }
 }
 
 /// Shows a page for a picked food until the user leaves it with a step that

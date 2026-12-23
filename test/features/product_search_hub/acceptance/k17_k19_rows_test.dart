@@ -78,7 +78,12 @@ void main() {
   searchTest('K17/K50: a drink shows "ml" in Essen and its size in the '
       'Vorrat way, never "je 100 ml" after it', (tester) async {
     final drink = [
-      hit('Apfelsaft', brand: 'Rio', size: '0.2 l', nutrition: label(kcal: 46)),
+      hit(
+        'Apfelsaft',
+        brand: 'Rio',
+        size: '0.2 l',
+        nutrition: label(kcal: 46, fat: 0, carbs: 11, protein: 0),
+      ),
     ];
     await _search(tester, 'Saft', drink);
     expect(rowText(tester, rowOf('Apfelsaft Rio')), isNot(contains('je 100')));

@@ -58,7 +58,7 @@ pickProductSearchHubMealFood({
 /// into the Vorrat instead of eating it, which [canStore] offers. [loggedAt]
 /// replaces the route's preselected day, and [mealType] its meal. With
 /// [plans], the page's button says "Einplanen" and the food is planned for its
-/// day, also for today.
+/// day, also for today. With [collects] it says "Hinzufügen" (K52).
 Future<
   ({InventoryReceiptManualProductResult result, bool closed, bool toStock})
 >
@@ -70,6 +70,7 @@ eatProductSearchHubDiaryFood({
   MealType? mealType,
   bool canStore = true,
   bool plans = false,
+  bool collects = false,
 }) async {
   final picked = await _eatWithEdit(
     context: context,
@@ -81,6 +82,7 @@ eatProductSearchHubDiaryFood({
       initialMealType: mealType ?? args.preselectedMealType,
       canStore: canStore,
       plansOnly: plans,
+      collects: collects,
     ),
   );
   final eat = picked.eat;
@@ -165,6 +167,7 @@ class _EditableEatPage extends StatelessWidget {
     this.initialMealType,
     this.canStore = false,
     this.plansOnly = false,
+    this.collects = false,
   });
 
   final InventoryItem item;
@@ -173,6 +176,7 @@ class _EditableEatPage extends StatelessWidget {
   final MealType? initialMealType;
   final bool canStore;
   final bool plansOnly;
+  final bool collects;
 
   @override
   Widget build(BuildContext context) {
@@ -185,6 +189,7 @@ class _EditableEatPage extends StatelessWidget {
       hasOpenStock: true,
       confirmLabel: confirmLabel,
       plansOnly: plansOnly,
+      collects: collects,
       offersPlanDays: true,
       onSubmitted: (result) => Navigator.of(context).pop(_EatSubmitted(result)),
       onCompleteValues: () => Navigator.of(context).pop(const _EatEdit()),

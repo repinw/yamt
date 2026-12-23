@@ -36,6 +36,7 @@ class InventoryItemEatSheetBody extends ConsumerStatefulWidget {
     this.onSubmitted,
     this.confirmLabel,
     this.canPlan,
+    this.collects = false,
     this.plansOnly = false,
     this.offersPlanDays = false,
     this.onStore,
@@ -73,8 +74,7 @@ class InventoryItemEatSheetBody extends ConsumerStatefulWidget {
   /// Text of the "add more" button. The button is hidden when null.
   final String? addMoreActionText;
 
-  /// Whether the stock does not limit the amount, as for a newly picked
-  /// product.
+  /// Whether the stock does not limit the amount, as for a new product.
   final bool hasOpenStock;
 
   /// Content below the amount, such as the item hub's action card.
@@ -90,23 +90,22 @@ class InventoryItemEatSheetBody extends ConsumerStatefulWidget {
   /// By default only a page without its own [confirmLabel] plans.
   final bool? canPlan;
 
-  /// Whether the main button plans the food, also for today ("Einplanen").
-  /// A day before today is logged.
+  /// Whether the page only collects the food: "Hinzufügen", no plan (K52).
+  final bool collects;
+
+  /// Whether the main button plans the food ("Einplanen"), but no past day.
   final bool plansOnly;
 
-  /// Whether the plan button has an arrow that plans several days; set where
-  /// the flow that takes the result plans each day of its `planDays`.
+  /// Whether the plan button's arrow plans several days, one per `planDays`.
   final bool offersPlanDays;
 
   /// Shows the "In den Vorrat" button, which runs this instead of eating.
   final VoidCallback? onStore;
 
-  /// Shows the "Ins Tagebuch" icon, which submits the entered values to
-  /// this instead of [onSubmitted], to eat the food instead.
+  /// Shows "Ins Tagebuch", which submits here in place of [onSubmitted].
   final ValueChanged<InventoryItemEatSheetResult>? onEatInstead;
 
-  /// Calories of the whole meal on the button, when other foods are picked;
-  /// its kcal is null when a food lacks them.
+  /// Kcal of the whole meal on the button; null when a food lacks them.
   final ({double? kcal})? mealKcal;
 
   /// Runs in place of logging the food from the second button.
@@ -191,6 +190,7 @@ class _InventoryItemEatSheetBodyState
         ? _fields.pieceWeight
         : _fields.inventoryAmount;
     final plansOnly = widget.plansOnly && !state.isPastDay;
+    final l10n = AppLocalizations.of(context)!;
 
     return EatPageScaffold(
       whenControl: EatWhenMenu(
@@ -203,15 +203,19 @@ class _InventoryItemEatSheetBodyState
       ),
       isPlan: state.isPlan || plansOnly,
       kcal: (widget.mealKcal ?? (kcal: state.nutrition?.eaten.kcal)).kcal,
-      confirmLabel: widget.confirmLabel,
+      confirmLabel: widget.collects
+          ? l10n.productSearchCollectAddAction
+          : widget.confirmLabel,
       confirmButtonKey: _confirmKey,
       onConfirm: () => _submit(widget.confirmIntent, asPlan: plansOnly),
       // On a later day the confirm button plans already.
-      onPlan: _canPlan && !widget.plansOnly && !state.isPlan ? _plan : null,
+      onPlan: _canPlan && !widget.collects && !widget.plansOnly && !state.isPlan
+          ? _plan
+          : null,
       onPlanDays: widget.offersPlanDays ? _planDays : null,
       onStore: widget.onStore,
       onDelete: widget.onRemove,
-      deleteTooltip: AppLocalizations.of(context)!.inventoryItemRemoveAction,
+      deleteTooltip: l10n.inventoryItemRemoveAction,
       onDiary: widget.onEatInstead == null
           ? null
           : () => _submit(widget.confirmIntent, to: widget.onEatInstead),

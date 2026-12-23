@@ -107,6 +107,7 @@ Future<void> completeProductSearchHubCreatedEntry({
       context: context,
       args: args,
       result: canceled,
+      photos: current.photos,
     );
   }
 }

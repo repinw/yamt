@@ -9,10 +9,7 @@ import 'package:yamt/features/product_search_hub/presentation/widgets/'
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// The amounts the sheet of a new food offers, in g or ml (K36).
-const List<double> _askChoices = [500, _thousand];
-
-/// From here on a choice reads in kg or l.
-const double _thousand = 1000;
+const List<double> _askChoices = [500, 1000];
 
 /// Asks for the amount of a food without pack or piece: "Wie viel Mehl?"
 /// (K36). Returns null when the sheet is closed.
@@ -25,7 +22,7 @@ Future<CollectedMeasure?> showProductSearchAskSheet(
   final amount = await _showSheet(
     context,
     title: l10n.productSearchAmountTitle(food),
-    actionLabel: l10n.productSearchAddAction,
+    actionLabel: l10n.productSearchCollectAddAction,
     amount: CollectedMeasure(0, unit),
     choices: _askChoices,
   );
@@ -116,13 +113,19 @@ class _AmountFormState extends State<_AmountForm> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     final l10n = AppLocalizations.of(context)!;
-    _controller ??= TextEditingController(
-      text: switch (widget.amount) {
-        CollectedPacks(:final count) => '$count',
-        CollectedPieces(:final count) => '$count',
-        CollectedMeasure(:final value) =>
-          widget.amount.isEmpty ? '' : productSearchNumber(l10n, value),
-      },
+    if (_controller != null) return;
+    final text = switch (widget.amount) {
+      CollectedPacks(:final count) => '$count',
+      CollectedPieces(:final count) => '$count',
+      CollectedMeasure(:final value) =>
+        widget.amount.isEmpty ? '' : productSearchNumber(l10n, value),
+    };
+    // The old number is selected, so typing replaces it (K56).
+    _controller = TextEditingController.fromValue(
+      TextEditingValue(
+        text: text,
+        selection: TextSelection(baseOffset: 0, extentOffset: text.length),
+      ),
     );
   }
 
@@ -190,7 +193,7 @@ class _AmountFormState extends State<_AmountForm> {
     if (piece == null || value == null || value <= 0) return null;
     return _inPieces
         ? l10n.productSearchSheetTotal(
-            productSearchMeasureText(l10n, value * piece.weight, piece.unit),
+            productSearchAmountText(l10n, value * piece.weight, piece.unit),
           )
         : l10n.productSearchSheetApprox(
             collectedPieceCount(value, piece.weight),
@@ -253,7 +256,8 @@ class _AmountFormState extends State<_AmountForm> {
                 _switch(toPieces: selected.single),
           ),
         ],
-        // Only the sheet of a new food offers amounts; it counts g or ml.
+        // Only the sheet of a new food offers amounts; it counts g or ml. A
+        // choice takes its amount at once (K36).
         if (widget.amount case CollectedMeasure(:final unit)
             when widget.choices.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.md),
@@ -264,8 +268,9 @@ class _AmountFormState extends State<_AmountForm> {
                 Expanded(
                   child: FilledButton.tonal(
                     onPressed: () =>
-                        controller.text = productSearchNumber(l10n, choice),
-                    child: Text(_choiceText(l10n, choice, unit)),
+                        Navigator.of(context)
+                            .pop(CollectedMeasure(choice, unit)),
+                    child: Text(productSearchAmountText(l10n, choice, unit)),
                   ),
                 ),
             ],
@@ -274,18 +279,4 @@ class _AmountFormState extends State<_AmountForm> {
       ],
     );
   }
-
-  /// The label of [choice] in g or ml: "500 g", "1 kg", "1 l".
-  String _choiceText(
-    AppLocalizations l10n,
-    double choice,
-    InventoryAmountUnit unit,
-  ) => choice < _thousand
-      ? productSearchMeasureText(l10n, choice, unit)
-      : l10n.inventoryEatSheetAmountWithUnit(
-          productSearchNumber(l10n, choice / _thousand),
-          unit == InventoryAmountUnit.milliliter
-              ? l10n.productSearchUnitLiter
-              : l10n.productSearchUnitKilogram,
-        );
 }
