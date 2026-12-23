@@ -12,6 +12,9 @@ abstract final class AppSizes {
   /// Size of icon container in dialogs.
   static const double dialogIconContainer = 44;
 
+  /// Edge length of the picture of the product assigned to a receipt line.
+  static const double matchedProductThumbnail = 44;
+
   /// Width of action chevrons.
   static const double actionChevron = 14;
 

@@ -193,7 +193,7 @@ const architectureBaseline = <String, Map<String, int>>{
     'lib/features/scanner/presentation/widgets/receipt_item_leading_avatar.dart':
         2,
     'lib/features/scanner/presentation/widgets/receipt_item_matched_product_card.dart':
-        3,
+        2,
     'lib/features/scanner/presentation/widgets/receipt_review_badges_row.dart':
         10,
     'lib/features/scanner/presentation/widgets/receipt_review_bottom_bar.dart':

@@ -168,6 +168,7 @@ class ReceiptItemEditSheet extends StatelessWidget {
 
   Widget _buildMatchedProductCard(ColorScheme colors) =>
       ReceiptItemMatchedProductCard(
+        key: const Key('receipt_matched_product_card'),
         product: item.matchedProduct,
         onClearProduct: onClearProduct,
         onSearchProduct: onSearchProduct,
