@@ -41,6 +41,7 @@ const householdEncryptedCollections = <String>[
   'inventory_discard_events',
   'inventory_activity_events',
   'cook_runs',
+  'recipe_versions',
 ];
 
 /// Storage folders under `households/{householdId}` that hold household
