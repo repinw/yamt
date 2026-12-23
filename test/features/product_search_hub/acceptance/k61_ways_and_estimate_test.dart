@@ -22,9 +22,12 @@ Future<void> _fill(WidgetTester tester, String key, String text) async {
   await tester.pump(const Duration(milliseconds: 200));
 }
 
-/// "Selbst eintragen" with a barcode, the values filled in, "Erstellen".
-Future<void> _createWithBarcode(WidgetTester tester) async {
-  await tester.tap(find.byKey(ownActionKey));
+/// "Selbst eintragen" (in the recipe search the quiet last row) with a
+/// barcode, the values filled in, "Erstellen".
+Future<void> _createWithBarcode(WidgetTester tester, {Key? entry}) async {
+  final start = find.byKey(entry ?? ownActionKey);
+  await tester.ensureVisible(start);
+  await tester.tap(start);
   await settle(tester);
   await _fill(tester, 'receipt_review_manual_name_field', 'Testdrink');
   await _fill(tester, 'receipt_review_manual_barcode_field', _code);
@@ -72,6 +75,21 @@ void main() {
       _expectOneShared(app);
     });
   }
+
+  searchTest('K61: Rezept: the own entry at the end, "Erstellen" shares the '
+      'product at once and what follows leaves one entry', (tester) async {
+    final app = await openRound3(tester, rezept('Testdrink'));
+    await _createWithBarcode(
+      tester,
+      entry: const Key('product_search_hub_recipe_own_entry'),
+    );
+    _expectOneShared(app);
+
+    // The recipe search has no page for the amount: the food goes back to the
+    // recipe line, and nothing more is written.
+    await settle(tester);
+    _expectOneShared(app);
+  });
 
   searchTest('K61: Beleg: "Erstellen" alone writes nothing', (tester) async {
     final app = await openRound3(tester, beleg('Testdrink'));

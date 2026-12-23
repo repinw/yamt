@@ -3,8 +3,10 @@
 // text size 1.0, with the same font size as on a wider phone.
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yamt/core/theme/app_theme.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 
+import '../../../helpers/app_font_test_utils.dart';
 import '../support/fake_search_vorrat.dart';
 import 'r3_rows_helpers.dart';
 import 'search_hub_scenario.dart';
@@ -13,12 +15,15 @@ double _hintSize(WidgetTester tester, String text) =>
     tester.renderObject<RenderParagraph>(find.text(text)).text.style!.fontSize!;
 
 void main() {
+  setUpAll(loadAppFonts);
+
   searchTest('K57: in "Zuletzt" F, KH and E start at the same place in every '
       'row, in this order, on 384 dp', (tester) async {
     await openSearch(
       tester,
       ways['Essen']!,
       width: 384,
+      theme: AppTheme.light(),
       vorrat: [
         vorratFood(
           'Birne',
@@ -57,6 +62,7 @@ void main() {
       tester,
       ways['Essen']!,
       width: 384,
+      theme: AppTheme.light(),
       vorrat: [
         vorratFood(
           'Apfel',
@@ -108,9 +114,14 @@ void main() {
         'line on 384 dp at text size 1.0, in the font size of 411 dp', (
       tester,
     ) async {
-      await openSearch(tester, ways[entry.key]!);
+      await openSearch(tester, ways[entry.key]!, theme: AppTheme.light());
       final wide = _hintSize(tester, entry.value);
-      await openSearch(tester, ways[entry.key]!, width: 384);
+      await openSearch(
+        tester,
+        ways[entry.key]!,
+        width: 384,
+        theme: AppTheme.light(),
+      );
 
       expect(find.text(entry.value), findsOneWidget, reason: 'the hint stays');
       expect(onOneLine(tester, find.text(entry.value)), isTrue);
