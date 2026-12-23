@@ -1,4 +1,6 @@
-// LK6: the lines of the last cooking are kept.
+// LK6: the lines of the last cooking are kept (corrected 2026-12-23: an
+// assigned line is "taken", weighed or not; "zählt nicht mit" is "not
+// weighed"; any other ignored line is "left out").
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -13,40 +15,44 @@ void main() {
     'LK6: text, position, changed amount, food, and state of every line',
     () async {
       final h = await LastCookHarness.open();
-      final run = recipeRun(
-        lines: [
-          textLine(
-            'l1',
-            '200 g Linsen',
-            amount: 200,
-            unit: _gram,
-            settlement: LineAssigned(const [
-              ItemTake(itemId: 'i-linsen', amount: 250),
-            ]),
-            weighed: 250,
-          ),
-          textLine(
-            'l2',
-            '1 Zwiebel',
-            amount: 1,
-            unit: _piece,
-            settlement: LineAssigned(const [
-              ItemTake(itemId: 'i-zwiebel', amount: 80),
-            ]),
-          ),
-          textLine('l3', '1 TL Salz', settlement: const LineIgnored()),
-          textLine(
-            'l4',
-            '1 Karotte',
-            origin: CookLineOrigin.added,
-            amount: 1,
-            unit: _piece,
-            settlement: LineAssigned(const [
-              ItemTake(itemId: 'i-karotte', amount: 60),
-            ]),
-            weighed: 60,
-          ),
-        ],
+      final run = cookRunWith(
+        recipeRun(
+          lines: [
+            textLine(
+              'l1',
+              '200 g Linsen',
+              amount: 200,
+              unit: _gram,
+              settlement: LineAssigned(const [
+                ItemTake(itemId: 'i-linsen', amount: 250),
+              ]),
+              weighed: 250,
+            ),
+            textLine(
+              'l2',
+              '1 Zwiebel',
+              amount: 1,
+              unit: _piece,
+              settlement: LineAssigned(const [
+                ItemTake(itemId: 'i-zwiebel', amount: 80),
+              ]),
+            ),
+            textLine('l3', '1 TL Salz', settlement: const LineIgnored()),
+            textLine('l4', '1 TL Kümmel', settlement: const LineIgnored()),
+            textLine(
+              'l5',
+              '1 Karotte',
+              origin: CookLineOrigin.added,
+              amount: 1,
+              unit: _piece,
+              settlement: LineAssigned(const [
+                ItemTake(itemId: 'i-karotte', amount: 60),
+              ]),
+              weighed: 60,
+            ),
+          ],
+        ),
+        notWeighed: const {'l3'},
       );
       final meal = cookedMeal(
         mealIdOf(run, 'p'),
@@ -76,11 +82,19 @@ void main() {
           amount: null,
           unit: null,
           food: 'Zwiebeln',
-          state: 'notWeighed',
+          state: 'taken',
         ),
         (
           text: '1 TL Salz',
           index: 3,
+          amount: null,
+          unit: null,
+          food: null,
+          state: 'notWeighed',
+        ),
+        (
+          text: '1 TL Kümmel',
+          index: 4,
           amount: null,
           unit: null,
           food: null,
@@ -89,14 +103,48 @@ void main() {
         (
           text: '1 Karotte',
           index: null,
-          amount: null,
-          unit: null,
-          food: null,
-          state: null,
+          amount: 60,
+          unit: 'gram',
+          food: 'Karotten',
+          state: 'taken',
         ),
       ]);
     },
   );
+
+  test('LK6: an added line that is "not weighed" is kept, without an '
+      'index', () async {
+    final h = await LastCookHarness.open();
+    final run = cookRunWith(
+      recipeRun(
+        lines: [
+          textLine('l1', '200 g Linsen'),
+          textLine(
+            'l2',
+            'eine Prise Pfeffer',
+            origin: CookLineOrigin.added,
+            settlement: const LineIgnored(),
+          ),
+        ],
+      ),
+      notWeighed: const {'l2'},
+    );
+
+    await h.record(run, [
+      cookedMeal(
+        mealIdOf(run, 'p'),
+        portions: 4,
+        foods: const [Food('i-1', 'X', kcal: 8)],
+      ),
+    ]);
+
+    final kept = keptLines((await h.own('linsensuppe'))!);
+    expect(kept.map((line) => line.text), contains('eine Prise Pfeffer'));
+    final pepper = kept.singleWhere((l) => l.text == 'eine Prise Pfeffer');
+    expect(pepper.index, isNull);
+    expect(pepper.state, 'notWeighed');
+    expect(pepper.food, isNull);
+  });
 
   test('LK6: no line keeps which Vorrat item it came from', () async {
     final h = await LastCookHarness.open();
@@ -163,8 +211,10 @@ void main() {
 
   test('LK6: the lines survive storing and reading', () async {
     final h = await LastCookHarness.open();
-    final run = recipeRun(
-      lines: [textLine('l3', '1 TL Salz', settlement: const LineIgnored())],
+    final run = cookRunWith(
+      recipeRun(
+        lines: [textLine('l3', '1 TL Kümmel', settlement: const LineIgnored())],
+      ),
     );
     await h.record(run, [
       cookedMeal(

@@ -6,11 +6,14 @@
 //
 //   lib/features/recipes/domain/recipe_last_cook.dart
 //     RecipeLastCook({recipeId, versionId?, cookedAt, cookingId,
-//       runPortions?, meals, total (NutritionFacts, null = unknown), lines})
+//       runPortions?, meals, total (NutritionFacts, null = unknown),
+//       steps (List<String>, stored `steps`), basePortions (int?, stored
+//       `base_portions`; null = empty), lines})
 //       .fromJson / .toJson (strict), .perPortion (NutritionFacts)
 //     RecipeLastCookMeal({mealId, portions, inPieces})
 //     RecipeLastCookLine({text, index? (1-based), amount?, unit?
-//       (TemplateIngredientUnit), food?, state? (RecipeLastCookLineState)})
+//       (TemplateIngredientUnit), food?, state? (RecipeLastCookLineState),
+//       original? (stored `original`), swappedTo? (stored `swapped_to`)})
 //     enum RecipeLastCookLineState { taken, omitted, notWeighed }
 //   lib/features/recipes/data/recipe_last_cook_repository.dart
 //     RecipeLastCookRepository({required HouseholdDataScope? scope})
@@ -51,6 +54,7 @@ import 'package:yamt/features/recipes/domain/template_ingredient_requirement.dar
 import '../cook_run_fixtures.dart';
 
 export '../cook_run_fixtures.dart';
+export '../cook_run_version_fixtures.dart' show cookRunWith;
 
 /// The collection of the last cookings in the household "h1".
 const lastCooksPath = 'households/h1/recipe_last_cooks';
@@ -365,6 +369,9 @@ class LastCookHarness {
     double kcal = 700,
     int portions = 1,
     String cookingId = 'c1',
+    List<String> steps = const [],
+    int? basePortions,
+    List<RecipeLastCookLine> lines = const [],
   }) => RecipeLastCook(
     recipeId: recipeId,
     versionId: versionId,
@@ -379,7 +386,9 @@ class LastCookHarness {
       ),
     ],
     total: NutritionFacts(kcal: kcal),
-    lines: const [],
+    steps: steps,
+    basePortions: basePortions,
+    lines: lines,
   );
 
   /// Saves [last] through the repository and waits until it landed.
