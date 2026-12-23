@@ -44,9 +44,11 @@ empty weight and photo) and the page "Utensilien" that manages them.
 
 ## Public UI
 
-- `KitchenUtensilTile`: a utensil as a tile with its photo as a square (the
-  pot when it has none), its whole name, and its empty weight. `onTap` is
-  called on tap; `selected` null means the tile cannot be chosen.
+- `KitchenUtensilTile`: a utensil as a tile without a frame: its photo as a
+  square (the drawn pot when it has none or while it loads), its whole name,
+  and its empty weight. `onTap` is called on tap; `selected` null means the
+  tile cannot be chosen. On narrow tiles the caller passes `nameScaler` from
+  `nameScalerFor`, so no word breaks.
 - `KitchenUtensilPotIcon`: the drawn pot, the icon of the utensils.
 - `KitchenUtensilCover`: square utensil small picture; `size` is required.
 - `KitchenUtensilsButton`: "Utensilien" in the Kochbuch header; opens the

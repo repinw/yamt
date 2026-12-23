@@ -1912,19 +1912,21 @@ and feature description docs. This is product-facing; architecture rules stay in
 ## Kitchen Utensils
 
 - The page "Utensilien" (from the Kochbuch header and the side menu) shows the
-  utensils as tiles, two in a row: the photo as a square (a drawn pot when
-  there is none), the whole name, and the empty weight. Before any is saved
-  it says "Noch keine Utensilien gespeichert." A short "Hinzufügen" button
-  sits in the page header.
+  utensils as tiles without a frame, three in a row, or two when a word of a
+  name or a weight would not fit whole: the photo as a square (a drawn pot
+  when there is none), the whole name, and the empty weight. Before any is
+  saved it says "Noch keine Utensilien gespeichert." A short "Hinzufügen"
+  button sits in the page header.
 - A tap on a tile opens the sheet "Utensil bearbeiten"; "Hinzufügen" opens
   "Utensil hinzufügen".
-- The sheet has the photo ("Foto machen", "Aus der Galerie", "Anderes Foto",
-  "Foto entfernen"), the name, and the empty weight in g (more than 0). A new
-  utensil needs a name or a photo. The button says "Hinzufügen" for a new
-  utensil and "Speichern" for an edit.
+- The sheet shows the square photo beside "Name" and "Gewicht, leer" (in g,
+  more than 0), and below it "Foto machen" and "Galerie". A tap on the empty
+  square opens the camera; the x removes the photo, and the removal is stored
+  only with "Speichern". A new utensil needs a name or a photo. The button
+  says "Hinzufügen" for a new utensil and "Speichern" for an edit.
 - An edited utensil is deleted from its sheet with "Utensil löschen", after
-  a question "<Name> löschen?". Saving, changing, and deleting show a message
-  with an undo.
+  a question "<Name> löschen?" that says "Name, Gewicht und Foto sind dann
+  weg.". Saving, changing, and deleting show a message with an undo.
 - Utensil image capture/pick/upload handling.
 - Saved utensils available for the pot weight on "Gekocht".
 
