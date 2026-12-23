@@ -5,9 +5,8 @@
 // has to give are in acceptance_contract.dart (FoodListView, MealBarKeys,
 // MealPageKeys).
 import 'dart:convert';
-import 'dart:io';
+import 'dart:typed_data';
 
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/data/local_image_asset_ref.dart';
@@ -24,24 +23,12 @@ import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary
 import 'package:yamt/features/diary/presentation/widgets/diary_meals_section_keys.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_quick_entry_label.dart';
 
-import '../../../helpers/app_font_test_utils.dart';
 import 'acceptance_harness.dart';
 import 'entry_macro_line_harness.dart' show germanLinesIn;
 import 'plan_accept_fake.dart';
 import 'tile_edit_harness.dart';
 
-/// Loads the app's real font (Geist) under its own name and under the one the
-/// harness's default theme uses, so text measures with real glyph widths
-/// instead of the wide test font. Call it in `setUpAll`.
-Future<void> loadRealFonts() async {
-  await loadAppFonts();
-  final loader = FontLoader('Roboto');
-  for (final file in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
-    final bytes = File('assets/fonts/Geist-$file.ttf').readAsBytesSync();
-    loader.addFont(Future.value(ByteData.view(bytes.buffer)));
-  }
-  await loader.load();
-}
+export '../../../helpers/app_font_test_utils.dart' show loadRealFonts;
 
 /// The kcal target of "Mittagessen" in these tests: a day goal of 1.460 kcal
 /// split 20 / 50 / 20 / 10 over the meal times gives 730 for lunch, as the

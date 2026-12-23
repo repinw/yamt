@@ -27,3 +27,17 @@ Future<void> loadAppFonts() async {
     await loader.load();
   }
 }
+
+/// Loads the app's real font (Geist) under its own name and under "Roboto",
+/// the family a plain test theme uses, so text measures with real glyph
+/// widths instead of the Ahem test font (one em per glyph). Call it in
+/// `setUpAll`.
+Future<void> loadRealFonts() async {
+  await loadAppFonts();
+  final loader = FontLoader('Roboto');
+  for (final file in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
+    final bytes = File('assets/fonts/Geist-$file.ttf').readAsBytesSync();
+    loader.addFont(Future.value(ByteData.view(bytes.buffer)));
+  }
+  await loader.load();
+}
