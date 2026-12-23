@@ -1149,7 +1149,7 @@
   "kitchenUtensilDeletedMessage": "Utensil deleted.",
   "kitchenUtensilUnnamedLabel": "Unnamed utensil",
   "kitchenUtensilNameLabel": "Name",
-  "kitchenUtensilWeightLabel": "Empty, in g",
+  "kitchenUtensilWeightLabel": "Weight, empty",
   "kitchenUtensilWeightValue": "{grams}\u00a0g",
   "@kitchenUtensilWeightValue": {
     "placeholders": {
@@ -1159,10 +1159,9 @@
       }
     }
   },
-  "kitchenUtensilChangeImageAction": "Another photo",
   "kitchenUtensilRemoveImageAction": "Remove photo",
   "kitchenUtensilImageCameraAction": "Take photo",
-  "kitchenUtensilImageGalleryAction": "From gallery",
+  "kitchenUtensilImageGalleryAction": "Gallery",
   "@kitchenUtensilImageGalleryAction": {
     "description": "Button on the utensil photo area that picks a photo from the gallery."
   },
@@ -1180,7 +1179,7 @@
       }
     }
   },
-  "kitchenUtensilDeleteConsequence": "We delete the utensil.",
+  "kitchenUtensilDeleteConsequence": "Its name, weight and photo will be gone.",
   "@kitchenUtensilDeleteConsequence": {
     "description": "Body of the question before a kitchen utensil is deleted."
   },

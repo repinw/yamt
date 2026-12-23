@@ -12,7 +12,7 @@ import 'package:yamt/features/kitchen_utensils/presentation/kitchen_utensil_edit
 import 'package:yamt/features/kitchen_utensils/presentation/widgets/'
     'kitchen_utensil_grey_button.dart';
 import 'package:yamt/features/kitchen_utensils/presentation/widgets/'
-    'kitchen_utensil_tile.dart';
+    'kitchen_utensil_grid.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// Kitchen utensils page.
@@ -62,38 +62,10 @@ class KitchenUtensilsPage extends ConsumerWidget {
             );
           }
 
-          return ListView.separated(
-            padding: EdgeInsets.fromLTRB(
-              AppSpacing.xl,
-              AppSpacing.md,
-              AppSpacing.xl,
-              AppSpacing.xxl + MediaQuery.paddingOf(context).bottom,
-            ),
-            itemCount: (utensils.length + 1) ~/ 2,
-            separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
-            itemBuilder: (_, row) {
-              // Two tiles beside each other, as tall as the taller one.
-              final pair = utensils.skip(row * 2).take(2).toList();
-              return IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: AppSpacing.md,
-                  children: [
-                    for (final utensil in pair)
-                      Expanded(
-                        child: KitchenUtensilTile(
-                          key: ValueKey(utensil.id),
-                          utensil: utensil,
-                          onTap: () => unawaited(
-                            KitchenUtensilEditFlow.edit(context, ref, utensil),
-                          ),
-                        ),
-                      ),
-                    if (pair.length == 1) const Spacer(),
-                  ],
-                ),
-              );
-            },
+          return KitchenUtensilGrid(
+            utensils: utensils,
+            onTap: (utensil) =>
+                unawaited(KitchenUtensilEditFlow.edit(context, ref, utensil)),
           );
         },
         loading: () => const Center(

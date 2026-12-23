@@ -140,8 +140,8 @@ class _KitchenUtensilSheetState extends ConsumerState<KitchenUtensilSheet> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               // With the frame's own space above the footer, the button
-              // stands clear of the fields.
-              const SizedBox(height: AppSpacing.xs),
+              // stands as clear of the grey buttons as they of the photo.
+              const SizedBox(height: AppSpacing.tight),
               FilledButton(
                 onPressed: _submit,
                 child: Text(
@@ -162,23 +162,17 @@ class _KitchenUtensilSheetState extends ConsumerState<KitchenUtensilSheet> {
           ),
           child: Form(
             key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: AppSpacing.md,
-              children: [
-                KitchenUtensilPhotoField(
-                  hasPhoto: _imageBytes != null || imagePath != null,
-                  imageBytes: _imageBytes,
-                  imageUrl: imageUrl,
-                  supportsCamera: supportsCamera,
-                  onAction: _isPickingImage ? null : _onPhotoAction,
-                ),
-                KitchenUtensilFields(
-                  nameController: _nameController,
-                  weightController: _weightController,
-                  onNameChanged: () => _setError(null),
-                ),
-              ],
+            child: KitchenUtensilPhotoField(
+              hasPhoto: _imageBytes != null || imagePath != null,
+              imageBytes: _imageBytes,
+              imageUrl: imageUrl,
+              supportsCamera: supportsCamera,
+              onAction: _isPickingImage ? null : _onPhotoAction,
+              fields: KitchenUtensilFields(
+                nameController: _nameController,
+                weightController: _weightController,
+                onNameChanged: () => _setError(null),
+              ),
             ),
           ),
         ),

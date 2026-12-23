@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/theme/food_label_colors.dart';
 
 /// A grey filled button with an icon, without the underline that the theme
 /// gives text buttons.
@@ -26,7 +27,7 @@ class KitchenUtensilGreyButton extends StatelessWidget {
     return TextButton.icon(
       onPressed: onPressed,
       style: TextButton.styleFrom(
-        backgroundColor: theme.colorScheme.surfaceContainerHighest,
+        backgroundColor: FoodLabelColors.of(context).tile,
         foregroundColor: theme.colorScheme.onSurface,
         textStyle: theme.textTheme.labelLarge?.copyWith(
           decoration: TextDecoration.none,

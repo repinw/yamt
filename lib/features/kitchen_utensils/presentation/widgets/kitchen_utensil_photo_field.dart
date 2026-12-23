@@ -3,9 +3,9 @@ import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_sizes.dart';
+import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/widgets/app_cached_network_image.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
-import 'package:yamt/core/widgets/app_sheet.dart';
 import 'package:yamt/features/kitchen_utensils/presentation/widgets/'
     'kitchen_utensil_grey_button.dart';
 import 'package:yamt/features/kitchen_utensils/presentation/widgets/'
@@ -24,13 +24,15 @@ enum KitchenUtensilPhotoAction {
   remove,
 }
 
-/// The large photo area of the utensil sheet with the button below it.
+/// The square photo of the utensil sheet beside its [fields], and under both
+/// the buttons for the camera and the gallery.
 ///
-/// Without a photo the area opens the camera and the button the gallery. A
-/// photo and its button both open a choice that also removes it.
+/// Without a photo the square opens the camera too; with one it has an x that
+/// removes it. At large text all of them stand below each other.
 class KitchenUtensilPhotoField extends StatelessWidget {
   /// Creates the field.
   const new({
+    required this.fields,
     required this.hasPhoto,
     required this.imageBytes,
     required this.imageUrl,
@@ -38,6 +40,12 @@ class KitchenUtensilPhotoField extends StatelessWidget {
     required this.onAction,
     super.key,
   });
+
+  /// Key of the square with the photo or the pot.
+  static const squareKey = ValueKey<String>('kitchen_utensil_photo_square');
+
+  /// The fields that stand beside the square.
+  final Widget fields;
 
   /// Whether the utensil has a photo, loaded or not.
   final bool hasPhoto;
@@ -58,75 +66,159 @@ class KitchenUtensilPhotoField extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final onAction = this.onAction;
-    final openChoice = onAction == null
-        ? null
-        : () => _chooseAction(context, onAction);
+    VoidCallback? on(KitchenUtensilPhotoAction action) =>
+        onAction == null ? null : () => onAction(action);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpacing.xs,
-      children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-          child: hasPhoto
-              ? Semantics(
-                  button: true,
-                  label: l10n.kitchenUtensilChangeImageAction,
-                  child: AppInkWell(
-                    onTap: openChoice,
-                    child: SizedBox(
-                      height: AppSizes.utensilPhotoAreaHeight,
-                      child: _Photo(bytes: imageBytes, url: imageUrl),
-                    ),
-                  ),
-                )
-              : _EmptyArea(
-                  icon: supportsCamera
-                      ? Icons.photo_camera_rounded
-                      : Icons.photo_library_rounded,
-                  label: supportsCamera
-                      ? l10n.kitchenUtensilImageCameraAction
-                      : l10n.kitchenUtensilImageGalleryAction,
-                  onTap: onAction == null
-                      ? null
-                      : () => onAction(
-                          supportsCamera
-                              ? KitchenUtensilPhotoAction.camera
-                              : KitchenUtensilPhotoAction.gallery,
-                        ),
-                ),
+    final sideBySide =
+        MediaQuery.textScalerOf(context).scale(1) <=
+        AppSizes.utensilSheetSideBySideMaxTextScale;
+    final square = _Square(
+      hasPhoto: hasPhoto,
+      imageBytes: imageBytes,
+      imageUrl: imageUrl,
+      emptyLabel: supportsCamera
+          ? l10n.kitchenUtensilImageCameraAction
+          : l10n.kitchenUtensilImageGalleryAction,
+      onEmptyTap: on(
+        supportsCamera
+            ? KitchenUtensilPhotoAction.camera
+            : KitchenUtensilPhotoAction.gallery,
+      ),
+      onRemove: on(KitchenUtensilPhotoAction.remove),
+    );
+    final buttons = [
+      if (supportsCamera)
+        KitchenUtensilGreyButton(
+          icon: Icons.photo_camera_rounded,
+          label: l10n.kitchenUtensilImageCameraAction,
+          onPressed: on(KitchenUtensilPhotoAction.camera),
         ),
-        if (hasPhoto)
-          Center(
-            child: KitchenUtensilGreyButton(
-              icon: Icons.photo_camera_rounded,
-              label: l10n.kitchenUtensilChangeImageAction,
-              onPressed: openChoice,
+      KitchenUtensilGreyButton(
+        icon: Icons.photo_library_rounded,
+        label: l10n.kitchenUtensilImageGalleryAction,
+        onPressed: on(KitchenUtensilPhotoAction.gallery),
+      ),
+    ];
+
+    final column = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.md,
+      children: [
+        if (sideBySide)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: AppSpacing.md,
+            children: [
+              square,
+              Expanded(child: fields),
+            ],
+          )
+        else ...[
+          Center(child: square),
+          fields,
+        ],
+        if (sideBySide)
+          // As high as each other, also when one label takes two lines.
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: AppSpacing.xs,
+              children: [for (final button in buttons) Expanded(child: button)],
             ),
           )
-        else if (supportsCamera)
-          Center(
-            child: KitchenUtensilGreyButton(
-              icon: Icons.photo_library_rounded,
-              label: l10n.kitchenUtensilImageGalleryAction,
-              onPressed: onAction == null
-                  ? null
-                  : () => onAction(KitchenUtensilPhotoAction.gallery),
-            ),
-          ),
+        else
+          ...buttons,
       ],
     );
-  }
-
-  Future<void> _chooseAction(
-    BuildContext context,
-    ValueChanged<KitchenUtensilPhotoAction> onAction,
-  ) async {
-    final action = await showAppSheet<KitchenUtensilPhotoAction>(
-      context,
-      builder: (_) => _PhotoChoiceSheet(supportsCamera: supportsCamera),
+    // Keeps the square clear of the title, also of one that takes two lines.
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.xs),
+      child: column,
     );
-    if (context.mounted && action != null) onAction(action);
+  }
+}
+
+class _Square extends StatelessWidget {
+  const new({
+    required this.hasPhoto,
+    required this.imageBytes,
+    required this.imageUrl,
+    required this.emptyLabel,
+    required this.onEmptyTap,
+    required this.onRemove,
+  });
+
+  final bool hasPhoto;
+  final Uint8List? imageBytes;
+  final String? imageUrl;
+  final String emptyLabel;
+  final VoidCallback? onEmptyTap;
+  final VoidCallback? onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(AppRadius.lg);
+
+    return SizedBox.square(
+      key: KitchenUtensilPhotoField.squareKey,
+      dimension: AppSizes.utensilPhotoSquare,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          ClipRRect(
+            borderRadius: radius,
+            child: _Photo(bytes: imageBytes, url: imageUrl),
+          ),
+          if (!hasPhoto)
+            Semantics(
+              button: true,
+              label: emptyLabel,
+              child: Material(
+                type: MaterialType.transparency,
+                child: AppInkWell(
+                  onTap: onEmptyTap,
+                  borderRadius: radius,
+                  child: const SizedBox.expand(),
+                ),
+              ),
+            )
+          else
+            Align(
+              alignment: Alignment.topRight,
+              child: _RemoveButton(onPressed: onRemove),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The small x on the photo, dark in both themes so that it shows on any
+/// photo.
+class _RemoveButton extends StatelessWidget {
+  const new({required this.onPressed});
+
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = AppLocalizations.of(context)!.kitchenUtensilRemoveImageAction;
+    return IconButton(
+      tooltip: label,
+      onPressed: onPressed,
+      style: IconButton.styleFrom(
+        backgroundColor: FoodLabelColors.dark.paper,
+        foregroundColor: FoodLabelColors.dark.ink,
+        minimumSize: const Size.square(AppSpacing.xxxxl),
+        padding: EdgeInsets.zero,
+        shape: const CircleBorder(),
+      ),
+      icon: Icon(
+        Icons.close_rounded,
+        size: AppSizes.iconSmall,
+        semanticLabel: label,
+      ),
+    );
   }
 }
 
@@ -152,98 +244,8 @@ class _Photo extends StatelessWidget {
     return AppCachedNetworkImage(
       imageUrl: url,
       fit: BoxFit.cover,
+      placeholderBuilder: (_) => placeholder,
       errorBuilder: (_, _, _) => placeholder,
-    );
-  }
-}
-
-class _EmptyArea extends StatelessWidget {
-  const new({required this.icon, required this.label, required this.onTap});
-
-  final IconData icon;
-  final String label;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Material(
-      color: theme.colorScheme.surfaceContainerHighest,
-      child: AppInkWell(
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            minHeight: AppSizes.utensilPhotoAreaHeight,
-          ),
-          child: Padding(
-            padding: AppInsets.card,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              spacing: AppSpacing.xs,
-              children: [
-                Icon(icon, size: AppSizes.utensilPotIcon),
-                Text(
-                  label,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.titleMedium,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _PhotoChoiceSheet extends StatelessWidget {
-  const new({required this.supportsCamera});
-
-  final bool supportsCamera;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return AppSheet(
-      title: l10n.kitchenUtensilChangeImageAction,
-      child: Column(
-        children: [
-          if (supportsCamera)
-            _choice(
-              context,
-              KitchenUtensilPhotoAction.camera,
-              Icons.photo_camera_rounded,
-              l10n.kitchenUtensilImageCameraAction,
-            ),
-          _choice(
-            context,
-            KitchenUtensilPhotoAction.gallery,
-            Icons.photo_library_rounded,
-            l10n.kitchenUtensilImageGalleryAction,
-          ),
-          _choice(
-            context,
-            KitchenUtensilPhotoAction.remove,
-            Icons.delete_outline_rounded,
-            l10n.kitchenUtensilRemoveImageAction,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _choice(
-    BuildContext context,
-    KitchenUtensilPhotoAction action,
-    IconData icon,
-    String label,
-  ) {
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      leading: Icon(icon),
-      title: Text(label),
-      onTap: () => Navigator.of(context).pop(action),
     );
   }
 }

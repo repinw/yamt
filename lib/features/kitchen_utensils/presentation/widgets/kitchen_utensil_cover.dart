@@ -42,6 +42,8 @@ class KitchenUtensilCover extends StatelessWidget {
               ? AppCachedNetworkImage(
                   imageUrl: imageUrl!,
                   fit: BoxFit.cover,
+                  placeholderBuilder: (_) =>
+                      _KitchenUtensilCoverFallback(label: label),
                   errorBuilder: (_, _, _) {
                     return _KitchenUtensilCoverFallback(label: label);
                   },

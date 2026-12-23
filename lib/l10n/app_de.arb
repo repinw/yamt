@@ -980,7 +980,7 @@
   "kitchenUtensilDeletedMessage": "Utensil gelöscht.",
   "kitchenUtensilUnnamedLabel": "Unbenanntes Utensil",
   "kitchenUtensilNameLabel": "Name",
-  "kitchenUtensilWeightLabel": "Leer, in g",
+  "kitchenUtensilWeightLabel": "Gewicht, leer",
   "kitchenUtensilWeightValue": "{grams}\u00a0g",
   "@kitchenUtensilWeightValue": {
     "placeholders": {
@@ -990,10 +990,9 @@
       }
     }
   },
-  "kitchenUtensilChangeImageAction": "Anderes Foto",
   "kitchenUtensilRemoveImageAction": "Foto entfernen",
   "kitchenUtensilImageCameraAction": "Foto machen",
-  "kitchenUtensilImageGalleryAction": "Aus der Galerie",
+  "kitchenUtensilImageGalleryAction": "Galerie",
   "kitchenUtensilImagePickFailed": "Foto konnte nicht ausgewählt werden.",
   "kitchenUtensilImageUploadFailed": "Foto konnte nicht hochgeladen werden.",
   "kitchenUtensilSaveFailed": "Utensil konnte nicht gespeichert werden.",
@@ -1007,7 +1006,7 @@
       }
     }
   },
-  "kitchenUtensilDeleteConsequence": "Wir löschen das Utensil.",
+  "kitchenUtensilDeleteConsequence": "Name, Gewicht und Foto sind dann weg.",
   "kitchenUtensilDiscardNewQuestion": "Utensil verwerfen?",
   "kitchenUtensilDiscardNewConsequence": "Wir speichern das Utensil nicht.",
   "kitchenUtensilDiscardChangesConsequence": "Das Utensil bleibt, wie es war.",
