@@ -292,6 +292,7 @@ class KochmodusController extends _$KochmodusController {
       parser: _parser,
       assignment: _recipe?.recipeAiAssignment,
       recipeWeights: _recipe?.recipeLineWeights ?? const {},
+      recipeConversions: _recipe?.recipeIngredientAmountConversions ?? const {},
       recipeIcons: _recipe?.recipeLineIcons ?? const {},
     );
   }

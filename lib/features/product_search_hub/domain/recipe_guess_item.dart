@@ -37,8 +37,10 @@ final class RecipeEstimatedFoodGuess extends RecipeFoodGuess {
 
 /// What a recipe line that needs [need] in [unit] takes of the plain [food]:
 /// grams or ml in the unit of the food, 1 ml as 1 g, or pieces. One piece
-/// weighs [pieceWeight] of the recipe, else, when the line counts pieces
-/// ([countsPieces]), what the food's counted portion holds.
+/// weighs [pieceWeight] of the recipe or the cook, else, when the line counts
+/// pieces ([countsPieces]), what the food's counted portion holds. With
+/// [pieceWeightEstimated], [pieceWeight] is only the AI's estimate of the
+/// line, which the counted portion goes before.
 ///
 /// Null when nobody here knows the weight of one piece.
 GenericFoodAmount? recipePlainFoodAmount({
@@ -47,13 +49,16 @@ GenericFoodAmount? recipePlainFoodAmount({
   required int need,
   required bool countsPieces,
   int? pieceWeight,
+  bool pieceWeightEstimated = false,
 }) {
   if (unit != InventoryAmountUnit.piece) {
     return GenericFoodMeasure(need.toDouble());
   }
-  final weight =
-      pieceWeight?.toDouble() ??
-      (countsPieces ? genericFoodCountedPiece(food.portions)?.amount : null);
+  final given = pieceWeight?.toDouble();
+  final counted = countsPieces
+      ? genericFoodCountedPiece(food.portions)?.amount
+      : null;
+  final weight = pieceWeightEstimated ? counted ?? given : given ?? counted;
   return weight == null ? null : GenericFoodPieces(need, weight);
 }
 

@@ -385,7 +385,8 @@ already documented as a reusable presentation surface.
   search. For a recipe line (`ingredient`, such as "250 g Mehl") the pick asks
   which food it is (`product_search_hub`'s recipe view); `need` carries the
   line's amount and unit, and a food kept in pieces without a piece weight
-  starts with `pieceWeight`. With `onTake` the pick also offers the Vorrat: a
+  starts with `pieceWeight` (`pieceWeightEstimated` marks it as only the AI's
+  estimate). With `onTake` the pick also offers the Vorrat: a
   food that is in the Vorrat already (a hit, "Aus dem Vorrat nehmen", a scan
   of a pack that is there) goes to `onTake` and nothing is added or removed.
   `heldItemIds` names Vorrat items with nothing left for the line: the pick

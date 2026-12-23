@@ -124,6 +124,46 @@ void main() {
 
       expect(amount, isNull);
     });
+
+    group('with the weight only estimated by the AI', () {
+      GenericFoodAmount? amount(
+        Map<String, Object?> food, {
+        bool counts = true,
+        bool estimated = true,
+        int? weight = 50,
+      }) => recipePlainFoodAmount(
+        food: _food(food),
+        unit: InventoryAmountUnit.piece,
+        need: 2,
+        countsPieces: counts,
+        pieceWeight: weight,
+        pieceWeightEstimated: estimated,
+      );
+
+      test('the counted portion goes before it', () {
+        expect((amount(serverEi)! as GenericFoodPieces).pieceWeight, 55);
+      });
+
+      test('a food without a counted portion takes it', () {
+        expect((amount(serverKnoblauch)! as GenericFoodPieces).pieceWeight, 50);
+      });
+
+      test('a measure takes it, not the counted portion', () {
+        expect(
+          (amount(serverBaguette, counts: false)! as GenericFoodPieces)
+              .pieceWeight,
+          50,
+        );
+      });
+
+      test('a given weight stays first without the flag', () {
+        expect(
+          (amount(serverEi, estimated: false)! as GenericFoodPieces)
+              .pieceWeight,
+          50,
+        );
+      });
+    });
   });
 
   group('recipePieceDescription', () {

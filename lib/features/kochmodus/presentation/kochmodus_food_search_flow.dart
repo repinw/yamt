@@ -75,6 +75,7 @@ abstract final class KochmodusFoodSearchFlow {
         query: cookLineFoodName(line.line.text),
         ingredient: line.text,
         pieceWeight: pick.pieceWeight,
+        pieceWeightEstimated: line.pieceWeightEstimated,
         need: pick.need,
         heldItemIds: view == null
             ? const {}

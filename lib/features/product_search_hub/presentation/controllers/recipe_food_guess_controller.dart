@@ -29,7 +29,8 @@ class RecipeFoodGuessController extends _$RecipeFoodGuessController {
   /// amount. The AI is asked for [description] when the list has no such
   /// food, and for one measure of the line ([recipePieceDescription]) when
   /// neither the recipe ([pieceWeight]) nor the list know what one piece
-  /// weighs.
+  /// weighs. With [pieceWeightEstimated], [pieceWeight] is only the AI's
+  /// estimate of the line ([recipePlainFoodAmount]).
   ///
   /// Returns null when the estimate failed or another guess runs.
   Future<RecipeFoodGuess?> guess({
@@ -39,6 +40,7 @@ class RecipeFoodGuessController extends _$RecipeFoodGuessController {
     required InventoryAmountUnit unit,
     required int need,
     int? pieceWeight,
+    bool pieceWeightEstimated = false,
   }) async {
     if (state.isLoading) return null;
     state = const AsyncLoading();
@@ -57,6 +59,7 @@ class RecipeFoodGuessController extends _$RecipeFoodGuessController {
             unit: unit,
             need: need,
             pieceWeight: pieceWeight,
+            pieceWeightEstimated: pieceWeightEstimated,
             countsPieces: recipeLineCountsPieces(ingredient, line),
           );
     if (plain != null && amount != null) {

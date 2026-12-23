@@ -49,6 +49,7 @@ class KochmodusLineView {
     required this.weighsInstead,
     required this.weight,
     required this.recipeEstimate,
+    required this.pieceWeightEstimated,
     required this.potId,
     required this.pictureItem,
     required this.itemCount,
@@ -144,6 +145,12 @@ class KochmodusLineView {
   /// a line whose [weight] is missing and that has no amount of the cook's
   /// own; `null` without such an estimate. The tile shows it as "≈ 285 g".
   final ({int amount, InventoryAmountUnit unit})? recipeEstimate;
+
+  /// Whether the recipe's piece weight of the line ([CookRunLine.conversion])
+  /// is only what the AI estimated: the recipe holds an AI weight for the line
+  /// and no piece weight of its own. "Egal, irgendeins" then lets a plain
+  /// food's counted piece go before it.
+  final bool pieceWeightEstimated;
 
   /// The pot the line goes into (a `CookPot.id` or `countedMealPotId`);
   /// `null` for an ignored line or before the pots are chosen.

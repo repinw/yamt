@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/inventory/domain/prepared_meal.dart';
+import 'package:yamt/features/inventory/domain/recipe_estimate.dart';
 import 'package:yamt/features/kochmodus/application/cook_finish_check.dart';
 import 'package:yamt/features/kochmodus/domain/cook_line_weight.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_view_builder.dart';
@@ -43,7 +45,67 @@ KochmodusView _view(
 KochmodusLineView _line(KochmodusView view, String id) =>
     view.lines.singleWhere((line) => line.id == id);
 
+/// Whether the line "2 Eier" of a recipe that holds [weight] and
+/// [conversion] for it is marked as having only an estimated piece weight.
+bool _estimated({
+  RecipeLineWeight? weight,
+  RecipeIngredientAmountConversion? conversion,
+}) {
+  final view = buildKochmodusView(
+    run: buildCookRun(
+      pots: CookPotsChosen(pots: const [cookPotA], inCans: false),
+      lines: [textLine('a', '2 Eier')],
+    ),
+    saved: true,
+    ended: false,
+    busy: false,
+    reopened: false,
+    finished: null,
+    tab: null,
+    items: const [],
+    otherReservations: const {},
+    utensils: const [],
+    parser: const TemplateIngredientParser(),
+    recipeWeights: {'2 Eier': ?weight},
+    recipeConversions: {'2 Eier': ?conversion},
+  );
+  return _line(view, 'a').pieceWeightEstimated;
+}
+
 void main() {
+  group('pieceWeightEstimated', () {
+    const ai = RecipeLineWeight(
+      amount: 100,
+      unit: RecipeLineWeightUnit.gram,
+      source: RecipeLineWeightSource.ai,
+    );
+    const typed = RecipeLineWeight(
+      amount: 100,
+      unit: RecipeLineWeightUnit.gram,
+      source: RecipeLineWeightSource.user,
+    );
+    const own = RecipeIngredientAmountConversion(
+      amountPerPiece: 50,
+      unit: InventoryAmountUnit.gram,
+    );
+
+    test('an AI weight of the line is estimated', () {
+      expect(_estimated(weight: ai), isTrue);
+    });
+
+    test('a weight typed by the cook is not', () {
+      expect(_estimated(weight: typed), isFalse);
+    });
+
+    test('an AI weight with a piece weight of the recipe is not', () {
+      expect(_estimated(weight: ai, conversion: own), isFalse);
+    });
+
+    test('no weight is not', () {
+      expect(_estimated(), isFalse);
+    });
+  });
+
   group('a guessed piece weight', () {
     // The recipe says a piece weighs 150 g: 3 pieces guess 450 g.
     CookRunLine onions(int take) => textLine(

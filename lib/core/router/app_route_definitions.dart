@@ -252,6 +252,7 @@ ProductSearchHubRouteArgs _foodPickArgs(FoodPickRouteArgs args) =>
           args.ingredient == null || (args.query ?? '').trim().isEmpty,
       ingredient: args.ingredient,
       pieceWeight: args.pieceWeight,
+      pieceWeightEstimated: args.pieceWeightEstimated,
       ingredientUnit: args.ingredientUnit,
       ingredientNeed: args.ingredientNeed,
       takesFromStock: args.takesFromStock,

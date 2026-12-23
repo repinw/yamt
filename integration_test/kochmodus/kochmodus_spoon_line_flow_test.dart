@@ -315,6 +315,7 @@ void main() {
                 autofocusSearchField: false,
                 ingredient: args.ingredient,
                 pieceWeight: args.pieceWeight,
+                pieceWeightEstimated: args.pieceWeightEstimated,
                 ingredientUnit: args.ingredientUnit,
                 ingredientNeed: args.ingredientNeed,
                 takesFromStock: args.takesFromStock,
