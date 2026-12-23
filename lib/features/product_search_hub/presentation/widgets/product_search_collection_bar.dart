@@ -13,7 +13,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 
 /// The strip at the bottom that shows the collection (K24): the count, the
 /// food collected last, and the save button. A tap on the left part opens the
-/// list (K25).
+/// list (K25). Compact, it is one line without the food and the kcal (S72).
 class ProductSearchCollectionBar extends StatelessWidget {
   /// Creates the bar of [foods], which holds at least one.
   const new({
@@ -22,6 +22,7 @@ class ProductSearchCollectionBar extends StatelessWidget {
     required this.isDiary,
     required this.onOpenList,
     required this.onSave,
+    required this.isCompact,
     super.key,
   });
 
@@ -46,6 +47,9 @@ class ProductSearchCollectionBar extends StatelessWidget {
   /// Saves everything; null while it cannot be saved.
   final VoidCallback? onSave;
 
+  /// Whether the page has too little room for the food collected last.
+  final bool isCompact;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -57,6 +61,7 @@ class ProductSearchCollectionBar extends StatelessWidget {
       foods: foods,
       latest: latest,
       isDiary: isDiary,
+      isCompact: isCompact,
       onPressed: onOpenList,
     );
     final save = ProductSearchSaveButton(
@@ -72,7 +77,15 @@ class ProductSearchCollectionBar extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.xs),
         // Large text puts the button below, so name and amount keep room.
-        child: isLargeText
+        child: isCompact
+            ? Row(
+                spacing: AppSpacing.xs,
+                children: [
+                  summary,
+                  Expanded(child: save),
+                ],
+              )
+            : isLargeText
             ? Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -96,12 +109,14 @@ class _Summary extends StatelessWidget {
     required this.foods,
     required this.latest,
     required this.isDiary,
+    required this.isCompact,
     required this.onPressed,
   });
 
   final List<CollectedFood> foods;
   final CollectedFood latest;
   final bool isDiary;
+  final bool isCompact;
   final VoidCallback onPressed;
 
   @override
@@ -128,22 +143,23 @@ class _Summary extends StatelessWidget {
           spacing: AppSpacing.xs,
           children: [
             _Count(count: foods.length),
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: textTheme.titleSmall),
-                  if (below.isNotEmpty)
-                    Text(
-                      below,
-                      style: context
-                          .graphitRegularNumberOn(textTheme.bodySmall)
-                          ?.copyWith(color: colors.muted),
-                    ),
-                ],
+            if (!isCompact)
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: textTheme.titleSmall),
+                    if (below.isNotEmpty)
+                      Text(
+                        below,
+                        style: context
+                            .graphitRegularNumberOn(textTheme.bodySmall)
+                            ?.copyWith(color: colors.muted),
+                      ),
+                  ],
+                ),
               ),
-            ),
             const Icon(Icons.expand_less_rounded),
           ],
         ),

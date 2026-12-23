@@ -209,6 +209,7 @@ List<ProductSearchRow> productSearchBrandRows(
           query: query,
         ),
         nutrition: nutrition,
+        imageUrl: hit.imageUrl,
         size: size,
         per100Ml: productSearchHitPer100Ml(hit, milliliterFoods),
       ),

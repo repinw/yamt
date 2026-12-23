@@ -21,6 +21,7 @@ class ProductSearchHubSearchResults extends StatelessWidget {
     required this.onRetry,
     required this.nothingFoundActions,
     required this.rowBuilder,
+    this.footer,
     super.key,
   });
 
@@ -53,6 +54,9 @@ class ProductSearchHubSearchResults extends StatelessWidget {
 
   /// Builds the row of a food.
   final Widget Function(ProductSearchRow row) rowBuilder;
+
+  /// Ends the hits and scrolls with them.
+  final Widget? footer;
 
   /// Whether the page says that nothing was found, or that it cannot search
   /// offline, and so shows [nothingFoundActions].
@@ -90,6 +94,7 @@ class ProductSearchHubSearchResults extends StatelessWidget {
               ),
             ],
             SliverToBoxAdapter(child: _state(context)),
+            if (footer case final footer?) SliverToBoxAdapter(child: footer),
           ],
         ),
         if (isSearching && brandRows.isNotEmpty)

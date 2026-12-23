@@ -13,14 +13,18 @@ class ProductSearchRowPicture extends ConsumerWidget {
   /// Creates the picture of the food called [name].
   const new({
     required this.name,
+    this.iconName,
     this.imageUrl,
     this.item,
     this.icon,
     super.key,
   });
 
-  /// The name of the food.
+  /// The name of the food; without a photo and an icon its first letter shows.
   final String name;
+
+  /// The name that the household's icon goes by, where that is not [name].
+  final String? iconName;
 
   /// The product image, if the food has one.
   final String? imageUrl;
@@ -40,7 +44,7 @@ class ProductSearchRowPicture extends ConsumerWidget {
       itemIconsProvider.select(
         (known) => switch (item) {
           final item? => inventoryItemIcon(item, known),
-          null => known.shownIcon(name, icon),
+          null => known.shownIcon(iconName ?? name, icon),
         },
       ),
     );

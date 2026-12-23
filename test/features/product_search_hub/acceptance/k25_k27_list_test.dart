@@ -70,8 +70,9 @@ void main() {
     expect(find.textContaining('KH 18'), findsWidgets);
     expect(find.textContaining('E 27'), findsWidgets);
     expect(find.text('Noch etwas'), findsOneWidget);
-    expect(find.text('Zusammen'), findsOneWidget);
-    expect(find.textContaining('F 25'), findsWidgets);
+    // Changed by #940 round 2 (S71): the row "Zusammen" is gone; the sum
+    // stands in the table "Nährwerte" (s71_diary_list_table_test.dart).
+    expect(find.text('Zusammen'), findsNothing);
     expect(find.text('Ins Tagebuch 239 kcal'), findsOneWidget);
   });
 

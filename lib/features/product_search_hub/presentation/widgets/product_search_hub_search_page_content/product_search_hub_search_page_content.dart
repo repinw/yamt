@@ -3,6 +3,7 @@ import 'dart:developer' show log;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/constants/app_product_search_constants.dart';
 import 'package:yamt/core/device/voice_search_service.dart';
 import 'package:yamt/core/widgets/text_voice_search_bar/text_voice_search_bar.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
@@ -12,6 +13,8 @@ import 'package:yamt/features/product_search_hub/presentation/controllers/'
     'product_search_collection_controller.dart';
 import 'package:yamt/features/product_search_hub/presentation/controllers/'
     'product_search_hub_recent_items.dart';
+import 'package:yamt/features/product_search_hub/presentation/controllers/'
+    'product_search_hub_rows.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
@@ -35,8 +38,8 @@ import 'package:yamt/l10n/app_localizations.dart';
 
 const _logName = 'ProductSearchHubSearchPageContent';
 
-/// The search page: the top bar, "Zuletzt" or the hits, and at the bottom the
-/// two actions, or the collection bar while foods are collected.
+/// The search page: the top bar, "Zuletzt" or the hits, the two actions, and
+/// the collection bar while foods are collected.
 class ProductSearchHubSearchPageContent extends ConsumerWidget {
   /// Creates the page.
   const new({
@@ -135,13 +138,21 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
     final vorratFailed = ref.watch(
       inventoryItemsProvider.select((v) => v.hasError && !v.hasValue),
     );
+    // "Zuletzt" says itself that it could not be loaded.
+    final recentFailed = ref.watch(
+      productSearchHubRecentRowsProvider.select((rows) => rows.hasError),
+    );
     // The scaffold takes the keyboard's inset away from its body.
     final isKeyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
     final cardRows = search.cardRows;
     final brandRows = search.shownBrandRows;
-    final actions = ProductSearchHubSearchActions(
-      onAiPressed: onAiPressed,
-      onCreateOwnPressed: onCreateOwnPressed,
+    final actions = Padding(
+      key: const Key('product_search_hub_search_actions_section'),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+      child: ProductSearchHubSearchActions(
+        onAiPressed: onAiPressed,
+        onCreateOwnPressed: onCreateOwnPressed,
+      ),
     );
     // "Nothing found" shows the actions itself, with or without keyboard.
     final showsNothingFound =
@@ -152,6 +163,13 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
           hasFailed: search.hasFailed,
           isOffline: isOffline,
         );
+    // Large text leaves little room above the keyboard: there the actions end
+    // the list (S70) and the bar is one line (S72).
+    final isCramped =
+        isKeyboardOpen &&
+        MediaQuery.textScalerOf(context).scale(1) >
+            AppProductSearch.largeTextScale;
+    final listEnd = isCramped && !showsNothingFound ? actions : null;
 
     return Scaffold(
       body: SafeArea(
@@ -179,7 +197,9 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
                 onScanPressed: onScanPressed,
               ),
             ),
-            if (vorratFailed || collection.isStockUnread)
+            // On the empty start one message is enough (S68).
+            if ((vorratFailed || collection.isStockUnread) &&
+                (search.hasSearchQuery || !recentFailed))
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: AppSpacing.xl),
                 child: ProductSearchStockNote(),
@@ -196,14 +216,21 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
                         isOffline: isOffline,
                         onRetry: search.retrySearch,
                         nothingFoundActions: actions,
+                        footer: listEnd,
                         rowBuilder: (row) => _row(row, collection),
                       )
                     : ProductSearchHubRecentlySelectedTab(
                         isCollecting: !collection.isEmpty,
+                        footer: listEnd,
                         rowBuilder: (row) => _row(row, collection),
                       ),
               ),
             ),
+            if (!isCramped && !showsNothingFound)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+                child: actions,
+              ),
             if (!collection.isEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(
@@ -214,18 +241,10 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
                   foods: collection.foods,
                   latest: collection.latest!,
                   isDiary: args.isDiary,
+                  isCompact: isCramped,
                   onOpenList: onOpenList,
                   onSave: collection.canSave ? onSaveCollection : null,
                 ),
-              )
-            else if (!isKeyboardOpen && !showsNothingFound)
-              Padding(
-                key: const Key('product_search_hub_search_actions_section'),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.xl,
-                  vertical: AppSpacing.md,
-                ),
-                child: actions,
               ),
           ],
         ),

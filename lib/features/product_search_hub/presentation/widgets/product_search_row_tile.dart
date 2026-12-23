@@ -55,11 +55,8 @@ class ProductSearchRowTile extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
                   child: Row(
                     children: [
-                      // A brand hit has no picture (K17).
-                      if (row.source is! ProductSearchHitSource) ...[
-                        _RowPicture(row: row),
-                        const SizedBox(width: AppSpacing.md),
-                      ],
+                      _RowPicture(row: row),
+                      const SizedBox(width: AppSpacing.md),
                       Expanded(child: ProductSearchRowValues(row: row)),
                     ],
                   ),
@@ -78,7 +75,8 @@ class ProductSearchRowTile extends StatelessWidget {
 }
 
 /// The picture of the food of [row]: an own pack or recent food shows that of
-/// its item, a plain food its drawn icon.
+/// its item, a plain food its drawn icon, a brand hit its photo, else the icon
+/// that the household knows for its product name.
 class _RowPicture extends StatelessWidget {
   const new({required this.row});
 
@@ -86,7 +84,13 @@ class _RowPicture extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ProductSearchRowPicture(
-    name: row.name ?? '',
+    // The letter is that of the title the row shows.
+    name: row.name ?? AppLocalizations.of(context)!.productSearchNoBrand,
+    // A brand row may be titled with the brand; the icon goes by the product.
+    iconName: switch (row.source) {
+      ProductSearchHitSource(:final hit) => hit.name,
+      _ => null,
+    },
     imageUrl: row.imageUrl,
     item: switch (row.source) {
       ProductSearchOwnPackSource(:final packs) => packs.first,
