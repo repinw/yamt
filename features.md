@@ -846,6 +846,15 @@ and feature description docs. This is product-facing; architecture rules stay in
   when several foods filled it, else its own amount and name), the totals
   are summed from the other ingredients, and its amount goes back to the
   Vorrat item, also for a food assigned while cooking or found by search.
+- "Anders teilen" divides a cooked meal into another number of portions, for
+  example 3 instead of 4. The sheet shows what one new portion holds (grams
+  when the weight is known, kcal, fat, carbs, protein) and saves with "In 3
+  Portionen teilen"; afterwards the meal reads as if it had been cooked that
+  way, with the same food, and the eat page's amount is one portion again. It is
+  a row of the meal's page only while every portion is there, the meal is out
+  of the pot, in portions, and has no open row: after a portion is eaten or
+  thrown away it is gone, and it comes back when the diary entry of that
+  portion is deleted.
 - "Gewicht ändern" weighs a cooked meal again at any time, for example cold
   the next morning before it is portioned. A meal weighed in its pot at
   "Gekocht" asks for the pot on the scale and takes the empty pot off
@@ -1551,14 +1560,30 @@ and feature description docs. This is product-facing; architecture rules stay in
 - When "Was hast du da?" opens, and on "Kochen", a take that was cut for too
   little food is filled up again once more is there. A take is never cut
   there; weighed ingredients and ingredients that take nothing stay.
-- The cooking page has the steps Töpfe (the kitchen utensils the cook uses, new
-  ones can be added under "Topf oder Pfanne hinzufügen", with a short
-  "Hinzufügen" button; a new pot is chosen at once), Kochen, and Portion. It opens
-  on Töpfe. Töpfe asks
-  "Worin kochst du?" with the utensils, "Ohne Topf" for counted pieces, and
-  "Danach in Dosen"; "Weiter · Kochen" stays off, with "Wähl einen Topf oder
-  „Ohne Topf“.", until something is chosen, and "Ergibt:" names what comes out
-  of the choice.
+- The cooking page has one bar of places under the top bar: "Utensilien",
+  "Bereitlegen", the numbered steps of the recipe ("1", "2", …), and
+  "Portionen". The bar scrolls sideways, marks the place the cook is on, and
+  brings it into view; a tap on a place opens it. A recipe without numbered
+  steps, or with "Mit Anleitung" off, has one place "Kochen" instead of the
+  steps; free cooking has no "Bereitlegen". The cooking goes "Bereitlegen",
+  "Utensilien", the steps, "Portionen", and "Zurück" goes one place back. A
+  recipe cooking opens on "Bereitlegen", free cooking on "Utensilien"; a
+  cooking opened again opens where it was, and one left on "Utensilien" opens
+  on "Bereitlegen". Before a pot or "Ohne Topf" is chosen, the steps and
+  "Portionen" are faded and do nothing.
+- "Bereitlegen" says "Mise en place": one tile per ingredient of this cooking,
+  each once, with its amount, weight and state as on a step, and under "So
+  geht’s" all steps of the recipe. "Alles liegt bereit" leads on to
+  "Utensilien".
+- "Utensilien" (the kitchen utensils the cook uses, new ones can be added under
+  "Topf oder Pfanne hinzufügen", with a short "Hinzufügen" button; a
+  new pot is chosen at once) asks "Worin kochst du?" with the utensils and
+  "Ohne Topf" for counted pieces. "Weiter · Kochen" stays off, with "Wähl einen
+  Topf oder „Ohne Topf“.", until something is chosen, and "Ergibt:" names what
+  comes out of the choice. It leads to step 1, or, when the cook went back to
+  "Utensilien" while cooking, to the step the cook was at. To change the pot
+  while cooking, the cook taps "Utensilien", chooses another, and taps another
+  place. The meal always counts in portions; there is no choice of cans.
 - The app never decides which Vorrat food an ingredient means and never says
   from a name whether the Vorrat has a food: the cook picks. The open card
   shows no hint about the Vorrat. "Hab ich" opens the Vorrat picker "Welches
@@ -1719,7 +1744,8 @@ and feature description docs. This is product-facing; architecture rules stay in
   notification permission once; the first timer asks only when the start did
   not. On Android the ask for exact alarms comes when cooking starts, not when
   an existing run is reopened, and it repeats at each start until the cook
-  declines once.
+  declines once. A timer that rang says "Zeit ist um" and has "+1 Min" and
+  one button "Fertig", which stops the alarm.
 - The guide shows a step's sentence exactly as the recipe writes it; the
   amounts of this cooking stand on the tiles under it. When other portions are
   cooked than the recipe is written for, a hint above the sentence says the
@@ -1734,21 +1760,35 @@ and feature description docs. This is product-facing; architecture rules stay in
   cook ("≈ 285 g", "wiegen"); "Gewicht fehlt" shows only when the recipe has
   no estimate. A tap on a tile opens
   "Wiegen" for that ingredient (grams; other amounts go through speaking or
-  typing). Under the tiles: "Tipp auf eine Zutat oder sag, was du nimmst. Ohne
+  typing), also for one the cook left out or one that does not count. The sheet
+  says the estimate in the unit of the tile ("Wiegen ist freiwillig. Sonst
+  rechnen wir mit ≈ 80 g.") or asks what the cook took, and offers "Weglassen",
+  "Nicht wiegen" ("zählt nicht mit": the ingredient stays in the recipe and
+  takes nothing from the Vorrat), and for a left-out ingredient "Doch
+  dazugeben", which asks "Welches nimmst du?" where the cooking no longer knows
+  the food. Both hold for this cooking only; the recipe stays as it is. Under the tiles: "Tipp auf eine Zutat oder sag, was du nimmst. Ohne
   Wiegen schätzen wir das Gewicht." A step without an assigned ingredient, or
-  of a recipe without its assignment yet, shows no tile. "Noch zu wiegen" under
-  a step leaves out the ingredients that have a tile there. "Zurück" on the
-  first step goes to Töpfe. A tap on a single time in a step starts the timer at
+  of a recipe without its assignment yet, shows no tile. "wiegen" on a tile
+  reads like the other small text, not as a warning. A step has no "Noch zu
+  wiegen". Above the buttons, "Danach: …" says what comes next: the next
+  step, after the last one "Essen wiegen und in Portionen teilen" ("In
+  Portionen teilen" with "Ohne Topf"). A swipe left or right changes the step.
+  "Zurück" on the first step goes to "Utensilien". Next to "Schritt N von M" the
+  switch "Schritt | Zutaten" shows every ingredient of the cooking with its
+  state and the steps that use it, with "Wiegen" or "Doch dazugeben" where that
+  helps, and a "Timer" under the last one. A tap on a single time in a step starts the timer at
   once, none while a timer of that name still counts; a span of two times asks which end. When notifications are off
   or Android may let the timer ring late, a hint with "Erlauben" stands under
   the times. Lines added while cooking sit under "Gerade dazu".
-- The cook can speak or type what else goes into the pot. A said or typed
+- The cook can speak or type what else goes into the pot. The examples show
+  only after a tap on "Sprechen" ("Sag zum Beispiel „weiter“, „Timer 5 Minuten“
+  oder „200 g Reis“.") or "Schreiben". A said or typed
   weight ("30 g Öl", "Öl 30 Gramm", "1,5 kg Mehl") counts for the assigned
   ingredient with that name instead of adding a line; a second mention adds
   up, but an amount in the measure of the ingredient ("3 EL Mayo" for "2 EL
   Mayonnaise") replaces the recipe's amount ("2 EL" becomes 3 EL, not 5),
   and "nein" puts the recipe's amount back. "nein" undoes the last action, also after a switch between the guide
-  and the list or between tabs; it does not undo a line the cook changed
+  and the list or between places; it does not undo a line the cook changed
   after speaking, but the one before. Parts without a weight in g, kg, ml,
   or l, or without a matching assigned ingredient, still become new lines.
 - A said weight only lands on an ingredient that really is that food: its name
@@ -1760,8 +1800,8 @@ and feature description docs. This is product-facing; architecture rules stay in
   "Bio-Hähnchenbrust", "Knoblauch" and "Knoblauchzehen"). A bundled ingredient
   ("1 EL Öl, Salz, Pfeffer") is only its food up to the first comma, "oder", or
   "und".
-- Kochen lists the assigned ingredients that are still to weigh under "Noch
-  zu wiegen", one chip each; a tap opens the weighing. An ingredient in
+- The cooking list ("Kochen" without numbered steps) lists the assigned
+  ingredients that are still to weigh under "Noch zu wiegen", one chip each; a tap opens the weighing. An ingredient in
   pieces, a measure ("Zehe") or without an amount that takes from a food kept
   in g or ml has only a guessed weight ("1 Zwiebel" is not "150 g"): it reads
   "≈ … geschätzt" and stays listed until
@@ -1836,8 +1876,9 @@ and feature description docs. This is product-facing; architecture rules stay in
   has now.
 - Portion ("Fertig gekocht") splits the meal into portions or pieces per pot,
   with the empty weight of the container and an optional weighing. The count
-  question says "Wie viele Portionen sind es?", "Wie viele Stück sind es?", or
-  "Wie viele Dosen sind es?". The count of a
+  question says "Wie viele Portionen sind es?" or "Wie viele Stück sind es?".
+  A cooking begun with "Danach in Dosen" on an older app version reads
+  "Portion" too. The count of a
   run's only meal follows a change of the portions while it still equals them;
   a count the cook set differently stays. Each ingredient is a row with its
   picture, what the cooking used (the weighed grams, or its amount, with "≈"
@@ -1857,18 +1898,23 @@ and feature description docs. This is product-facing; architecture rules stay in
   ohne Gewicht musst du wiegen" while a listed line takes nothing from the
   Vorrat.
 - "In den Vorrat legen" puts the meals into the Vorrat in one step and takes
-  the stock. A meal in cans or pieces has left the pot, so eating it never asks
-  to weigh the pot; pieces store no weight either. Free cooking with "Ins
+  the stock. A meal in pieces has left the pot, so eating it never asks
+  to weigh the pot, and neither does one cooked into cans on an older app
+  version; pieces store no weight either. Free cooking with "Ins
   Kochbuch" also saves a Kochbuch recipe whose lines carry the amounts this
   cooking used. "Verwerfen" in the menu gives everything back and offers an
   undo; a food that was added to the Vorrat for this cooking and that nobody
   uses is deleted again.
-- "Guten Appetit" follows: one sentence per meal ("8 Stück Pfannkuchen liegen
-  jetzt im Vorrat.", with portions or cans, "Dose" and "Dosen" for cans), and
-  "Das Rezept steht jetzt auch im Kochbuch." for free cooking saved as a
-  recipe. "Jetzt essen" opens the page of the first meal in the Vorrat, and
-  "Zum Kochbuch" goes back to the Kochbuch. It shows the macros of each meal in
-  their colours: per portion, piece, or container.
+- The end screen follows "In den Vorrat legen", without a title. Per meal, in
+  the order of the pots, it says "In jede Portion kommen" (one portion: "In die
+  Portion kommen") and the grams of one portion large, then "4 Portionen · je
+  488 kcal" with fat, carbs, and protein of one portion in grams in their
+  colours, and "… liegt jetzt im Vorrat.". The grams are the weighed pot's, or
+  "≈" roughly from the ingredients while the pot is not weighed; without a
+  weight they stay out. A meal in pieces says "6 Stück · je 325 kcal" and no
+  grams. Free cooking saved as a recipe adds "Das Rezept steht jetzt auch im
+  Kochbuch.". "Jetzt essen" opens the page of the first meal in the Vorrat, and
+  "Zum Kochbuch" goes back to the Kochbuch.
 
 ## Meal Templates
 
