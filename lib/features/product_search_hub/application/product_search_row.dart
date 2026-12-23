@@ -26,8 +26,9 @@ final class ProductSearchOwnPackSource extends ProductSearchRowSource {
 
   /// The pack a new package of the food is made after (K33, K51): the first
   /// one, with the size of the hit where it has none of its own.
-  InventoryItem get newPack =>
-      packs.first.copyWith(weight: packs.first.weight ?? hitWeight);
+  InventoryItem get newPack => (packs.first.weight?.trim() ?? '').isEmpty
+      ? packs.first.copyWith(weight: hitWeight)
+      : packs.first;
 }
 
 /// A hit of the product search.
@@ -43,7 +44,7 @@ final class ProductSearchHitSource extends ProductSearchRowSource {
 
   /// Whether the hit is a product of its own (K51): under its searched code
   /// its values differ from the own pack, or from an earlier hit of the same
-  /// name and brand.
+  /// name and brand, or only its package size tells it from such a hit.
   final bool isOwnProduct;
 }
 
@@ -208,11 +209,11 @@ class ProductSearchRow {
   /// is collected apart from the other food of the same name and brand.
   ProductSearchRow asOwnProduct() {
     final source = this.source;
-    if (source is! ProductSearchHitSource) return this;
+    if (source is! ProductSearchHitSource || source.isOwnProduct) return this;
     final (kcal, fat, carbs, protein) = productSearchShownValues(nutrition);
     return ProductSearchRow(
       id: id,
-      foodKey: '$foodKey|${source.hit.code}|$kcal|$fat|$carbs|$protein',
+      foodKey: '$foodKey|${source.hit.code}|$kcal|$fat|$carbs|$protein|$size',
       source: ProductSearchHitSource(
         source.hit,
         plainIcon: source.plainIcon,

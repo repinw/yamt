@@ -145,6 +145,7 @@ Future<void> _collectProductSearchRow({
             context: context,
             args: args,
             result: result,
+            newKey: row.ownProductKey,
             typed: typed,
           ),
     );

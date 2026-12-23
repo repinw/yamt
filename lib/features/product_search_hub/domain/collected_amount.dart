@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:collection/collection.dart';
 import 'package:meta/meta.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/inventory/domain/inventory_stock_count.dart';
 import 'package:yamt/features/product_search_hub/domain/'
     'product_search_rules.dart';
 
@@ -75,11 +76,24 @@ final class CollectedPieces extends CollectedAmount {
   bool get isEmpty => count <= 0;
 }
 
-/// The stock amount the eat page of [item] starts with for the [typed] amount
-/// (K62). Null for its usual start, where the stock does not count in the typed
-/// unit: its amount there is a count of pieces.
-int? collectedStartAmount(InventoryItem item, CollectedMeasure? typed) =>
-    typed != null && item.amountUnit == typed.unit ? typed.value.round() : null;
+/// The amount, in stock units of [item], that its eat page starts with for the
+/// [typed] one (K62): g or ml as typed, or for a food counted in pieces of a
+/// known weight the pieces that weigh that much. Null for the usual start,
+/// where the stock does not count in the typed unit, and where a stock of
+/// whole pieces cannot hold the count.
+double? collectedStartAmount(InventoryItem item, CollectedMeasure? typed) {
+  if (typed == null) return null;
+  if (item.amountUnit == typed.unit) return typed.value;
+  if (item.amountUnit != InventoryAmountUnit.piece ||
+      !hasPieceWeight(item) ||
+      item.servingQuantityUnit != typed.unit.code) {
+    return null;
+  }
+  final amount = typed.value / item.servingQuantity! * item.amountScale;
+  return item.amountScale > 1 || amount == amount.roundToDouble()
+      ? amount
+      : null;
+}
 
 /// What the plus takes in the diary (K23): the smallest of [portions] from
 /// 5 g or ml on, else 100, and at most [left], what the Vorrat holds.

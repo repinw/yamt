@@ -14,7 +14,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 Future<InventoryItemEatRequest?> showInventoryItemEatSheet({
   required BuildContext context,
   required InventoryItem item,
-  int? initialInventoryAmount,
+  num? initialInventoryAmount,
   DateTime? initialLoggedAt,
   MealType? initialMealType,
   bool plansOnly = false,
@@ -36,7 +36,7 @@ Future<InventoryItemEatRequest?> showInventoryItemEatSheet({
 Future<InventoryItemEatSheetResult?> showInventoryItemEatSheetResult({
   required BuildContext context,
   required InventoryItem item,
-  int? initialInventoryAmount,
+  num? initialInventoryAmount,
   DateTime? initialLoggedAt,
   MealType? initialMealType,
   bool hasOpenStock = false,

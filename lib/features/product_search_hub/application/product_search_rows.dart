@@ -104,8 +104,10 @@ ItemIcon? productSearchPlainIcon(List<GenericFood> foods, String name) {
 
 /// The rows of the brand hits for [query], in the order of the search. Hits
 /// that would read alike show once (K17); in the diary ([isDiary]) no size
-/// shows, so it tells none apart. A hit may take the icon of the plain food
-/// of [genericFoods] with its name.
+/// shows, so it tells none apart. Elsewhere a hit that only its size tells
+/// from an earlier one of the same name and brand is a product of its own, or
+/// one tick would take the other out. A hit may take the icon of the plain
+/// food of [genericFoods] with its name.
 List<ProductSearchRow> productSearchBrandRows(
   List<OffProductSearchResult> hits, {
   required String query,
@@ -115,6 +117,8 @@ List<ProductSearchRow> productSearchBrandRows(
 }) {
   final isBarcode = productSearchBarcode(query) != null;
   final shown = <Object>{};
+  // The food key and values of the rows: what only a size can still tell apart.
+  final alike = <Object>{};
   final codes = <String, int>{};
   final rows = <ProductSearchRow>[];
   for (final hit in hits) {
@@ -125,33 +129,29 @@ List<ProductSearchRow> productSearchBrandRows(
     final food = isBarcode && hasProductSearchPlusValues(nutrition)
         ? null
         : foodKey;
-    if (!shown.add((
-      food,
-      productSearchShownValues(nutrition),
-      isDiary ? null : size,
-    ))) {
+    final values = productSearchShownValues(nutrition);
+    if (!shown.add((food, values, isDiary ? null : size))) {
       continue;
     }
     final repeat = codes.update(hit.code, (n) => n + 1, ifAbsent: () => 1);
-    rows.add(
-      ProductSearchRow(
-        id: repeat == 1 ? 'hit_${hit.code}' : 'hit_${hit.code}_$repeat',
-        foodKey: foodKey,
-        source: ProductSearchHitSource(
-          hit,
-          plainIcon: productSearchPlainIcon(genericFoods, hit.name),
-        ),
-        name: productSearchBrandHitName(
-          name: hit.name,
-          brand: hit.brand,
-          query: query,
-        ),
-        nutrition: nutrition,
-        imageUrl: hit.imageUrl,
-        size: size,
-        per100Ml: productSearchHitPer100Ml(hit, milliliterFoods),
+    final row = ProductSearchRow(
+      id: repeat == 1 ? 'hit_${hit.code}' : 'hit_${hit.code}_$repeat',
+      foodKey: foodKey,
+      source: ProductSearchHitSource(
+        hit,
+        plainIcon: productSearchPlainIcon(genericFoods, hit.name),
       ),
+      name: productSearchBrandHitName(
+        name: hit.name,
+        brand: hit.brand,
+        query: query,
+      ),
+      nutrition: nutrition,
+      imageUrl: hit.imageUrl,
+      size: size,
+      per100Ml: productSearchHitPer100Ml(hit, milliliterFoods),
     );
+    rows.add(alike.add((foodKey, values)) ? row : row.asOwnProduct());
   }
   return rows;
 }

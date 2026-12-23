@@ -39,7 +39,7 @@ class InventoryItemEatSheetController
   @override
   InventoryItemEatSheetState build({
     required InventoryItem item,
-    int? initialInventoryAmount,
+    num? initialInventoryAmount,
     DateTime? initialLoggedAt,
     MealType? initialMealType,
     bool hasOpenStock = false,
@@ -57,28 +57,31 @@ class InventoryItemEatSheetController
         (hasOpenStock ? openStockDefaultAmount(calculator) : null);
     unawaited(Future.microtask(_loadServingSuggestions));
     return _derive(
-      InventoryItemEatSheetState(
-        calculator: calculator,
-        inventoryAmountText: calculator.formatInventoryAmount(
-          calculator.defaultInventoryAmount(startAmount),
+      withStartAmount(
+        start: initialInventoryAmount,
+        InventoryItemEatSheetState(
+          calculator: calculator,
+          inventoryAmountText: calculator.formatInventoryAmount(
+            calculator.defaultInventoryAmount(startAmount?.round()),
+          ),
+          portionCountText: '1',
+          portionAmountText: '',
+          portionUnit: calculator.availablePortionUnits.first,
+          portionLabel: null,
+          inedibleAmountText: '',
+          isInedibleExpanded: false,
+          loggedAt: loggedAt,
+          today: now,
+          mealType: initialMealType ?? MealType.defaultForDateTime(loggedAt),
+          markers: const [],
+          rememberedPortions: const [],
+          pieceSizes: const [],
+          nutrition: null,
+          errors: const {},
+          // An amount the caller picked stays over the learned start.
+          didEditInventoryAmount: initialInventoryAmount != null,
+          didEditPortion: false,
         ),
-        portionCountText: '1',
-        portionAmountText: '',
-        portionUnit: calculator.availablePortionUnits.first,
-        portionLabel: null,
-        inedibleAmountText: '',
-        isInedibleExpanded: false,
-        loggedAt: loggedAt,
-        today: now,
-        mealType: initialMealType ?? MealType.defaultForDateTime(loggedAt),
-        markers: const [],
-        rememberedPortions: const [],
-        pieceSizes: const [],
-        nutrition: null,
-        errors: const {},
-        // An amount the caller picked stays over the learned start.
-        didEditInventoryAmount: initialInventoryAmount != null,
-        didEditPortion: false,
       ),
     );
   }

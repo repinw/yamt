@@ -62,8 +62,9 @@ class InventoryItemEatSheetBody extends ConsumerStatefulWidget {
   /// Intent of the confirm button.
   final InventoryItemEatSheetIntent confirmIntent;
 
-  /// Inventory amount to start with.
-  final int? initialInventoryAmount;
+  /// Inventory amount to start with; g and ml may have a decimal, a stock of
+  /// pieces any part of one.
+  final num? initialInventoryAmount;
 
   /// Preselected log time.
   final DateTime? initialLoggedAt;
