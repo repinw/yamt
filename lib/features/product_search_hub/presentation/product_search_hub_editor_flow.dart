@@ -6,6 +6,8 @@ import 'package:yamt/features/inventory/application/'
 import 'package:yamt/features/inventory/data/'
     'off_product_search_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/inventory/presentation/'
+    'inventory_manual_product_save_flow.dart';
 import 'package:yamt/features/product_search_hub/presentation/controllers/'
     'manual_product_photo_controller.dart';
 import 'package:yamt/features/product_search_hub/presentation/controllers/'
@@ -162,6 +164,12 @@ Future<InventoryReceiptManualProductResult?> _openProductSearchHubEditor({
       photos
         .._photos = taken.read()
         .._imageUrl = result.item.imageUrl;
+    }
+    // "Erstellen" shares a product with a barcode at once in Essen and Vorrat,
+    // which save it themselves. Elsewhere the hub only returns it, and the
+    // caller's save shares it.
+    if (result != null && !isEdit && args.offersPlus) {
+      shareCreatedManualProduct(container: container, result: result);
     }
     return result;
   } finally {

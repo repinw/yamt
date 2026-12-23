@@ -83,21 +83,13 @@ class ManualProductSaveController extends _$ManualProductSaveController {
           return const InventoryManualProductSaveOutcome.canceled();
         }
       }
-      final sharing = FoodSharing.forNewItem(
-        staysPrivate: item.staysPrivate,
-        requiresGlobalPersistence: result.requiresGlobalPersistence,
-        picksCatalogProduct: result.selectedGlobalFoodItemId != null,
-        picksExternalProduct: result.selectedProduct != null,
-        hasBarcode: barcode != null,
-      );
-      final globalProduct = buildInventoryManualAddGlobalFoodItem(
+      final sharing = _sharingOf(result, item, barcode);
+      final globalProduct = _catalogProductOf(
+        result: result,
         item: item,
         barcode: barcode,
         now: now,
-        selectedProduct: result.selectedProduct,
-        selectedGlobalFoodItemId: result.selectedGlobalFoodItemId,
         packageWeight: result.globalPackageWeight,
-        manualGlobalFoodItemId: _globalFoodItemIds.v4(),
       );
       final builtItem = buildInventoryManualAddSavedItem(
         id: _itemIds.v4(),
@@ -153,6 +145,75 @@ class ManualProductSaveController extends _$ManualProductSaveController {
     }
   }
 
+  /// "Erstellen" in the product editor (#940): writes a product with a barcode
+  /// to the shared catalog at once and records the barcode, before anything is
+  /// entered. It does not wait for the writes. [save] then uses this entry,
+  /// and writes it again when this write failed.
+  void shareCreated(InventoryReceiptManualProductResult result) {
+    final item = result.item;
+    final barcode = item.normalizedBarcode;
+    if (barcode == null || !_sharingOf(result, item, barcode).catalogProduct) {
+      return;
+    }
+    final now = ref.read(clockProvider)();
+    final product = _catalogProductOf(
+      result: result,
+      item: item,
+      barcode: barcode,
+      now: now,
+      // The size typed in the form, also where the food is eaten at once.
+      packageWeight: result.globalPackageWeight ?? item.weight,
+    );
+    final written = _share(
+      product: product,
+      append: true,
+      barcode: barcode,
+      selectedAt: now,
+      pendingItem: null,
+    );
+    ref.read(createdCatalogProductsProvider).remember(product, written);
+  }
+
+  FoodSharing _sharingOf(
+    InventoryReceiptManualProductResult result,
+    InventoryItem item,
+    String? barcode,
+  ) => FoodSharing.forNewItem(
+    staysPrivate: item.staysPrivate,
+    requiresGlobalPersistence: result.requiresGlobalPersistence,
+    picksCatalogProduct: result.selectedGlobalFoodItemId != null,
+    picksExternalProduct: result.selectedProduct != null,
+    hasBarcode: barcode != null,
+  );
+
+  /// The catalog product of [result]. A typed food keeps the entry that
+  /// "Erstellen" wrote for it, also when its form came back without the hit
+  /// it started from.
+  GlobalFoodItem _catalogProductOf({
+    required InventoryReceiptManualProductResult result,
+    required InventoryItem item,
+    required String? barcode,
+    required DateTime now,
+    required String? packageWeight,
+  }) {
+    final product = buildInventoryManualAddGlobalFoodItem(
+      item: item,
+      barcode: barcode,
+      now: now,
+      selectedProduct: result.selectedProduct,
+      selectedGlobalFoodItemId: result.selectedGlobalFoodItemId,
+      packageWeight: packageWeight,
+      manualGlobalFoodItemId: _globalFoodItemIds.v4(),
+    );
+    final isTyped =
+        result.selectedProduct == null &&
+        result.selectedGlobalFoodItemId == null;
+    final createdId = isTyped
+        ? ref.read(createdCatalogProductsProvider).idOf(product)
+        : null;
+    return createdId == null ? product : product.copyWith(id: createdId);
+  }
+
   /// Takes the item [itemId], which [save] just added, out of the Vorrat
   /// again, for a caller that does not use it after all. Returns whether the
   /// Vorrat deleted it.
@@ -176,12 +237,14 @@ class ManualProductSaveController extends _$ManualProductSaveController {
   }
 
   /// Writes [product] to the shared catalog, see
-  /// [ManualProductCatalogService.share].
+  /// [ManualProductCatalogService.share], and returns whether that worked. A
+  /// product that "Erstellen" wrote already is not appended again, nor is its
+  /// barcode recorded again: one made product is one vote.
   ///
   /// Only once the catalog has the product, the Vorrat item [pendingItem]
   /// points at it through [InventoryItemsController.linkToCatalog]. The
   /// diary entry or plan of the same save keeps its pending id.
-  Future<void> _share({
+  Future<bool> _share({
     required GlobalFoodItem product,
     required bool append,
     required String? barcode,
@@ -193,20 +256,25 @@ class ManualProductSaveController extends _$ManualProductSaveController {
         ? null
         : ref.listen(inventoryItemsControllerProvider, (_, _) {});
     try {
+      // Asked before the first gap, so "Erstellen" sees the write before it.
+      final isWritten = await ref
+          .read(createdCatalogProductsProvider)
+          .holds(product);
+      if (!ref.mounted) return false;
       await ref
           .read(manualProductCatalogServiceProvider)
           .share(
             product: product,
-            append: append,
-            barcode: barcode,
+            append: append && !isWritten,
+            barcode: isWritten ? null : barcode,
             selectedAt: selectedAt,
           );
-      if (!ref.mounted) return;
-      if (pendingItem != null) {
+      if (pendingItem != null && ref.mounted) {
         await ref
             .read(inventoryItemsControllerProvider.notifier)
             .linkToCatalog(pendingItem, product.id);
       }
+      return true;
     } on Object catch (error, stackTrace) {
       log(
         'Failed to share global product ${product.id}.',
@@ -214,6 +282,7 @@ class ManualProductSaveController extends _$ManualProductSaveController {
         error: error,
         stackTrace: stackTrace,
       );
+      return false;
     } finally {
       inventory?.close();
       link.close();

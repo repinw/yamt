@@ -70,6 +70,15 @@ Future<InventoryManualProductSaveOutcome> saveManualProductResultToInventory({
   }
 }
 
+/// "Erstellen" in the product editor: the shared catalog learns a product with
+/// a barcode at once, see [ManualProductSaveController.shareCreated].
+void shareCreatedManualProduct({
+  required ProviderContainer container,
+  required InventoryReceiptManualProductResult result,
+}) => container
+    .read(manualProductSaveControllerProvider.notifier)
+    .shareCreated(result);
+
 Future<_ManualBarcodePromptResult?> _resolveMissingBarcode(
   BuildContext context,
   InventoryItem item,
