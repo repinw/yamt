@@ -985,7 +985,11 @@ and feature description docs. This is product-facing; architecture rules stay in
   line). Empty, it lists "Zuletzt" with kcal and macros. Typed, it shows
   your own packs from the Vorrat first, then up to three plain foods
   ("Apfel", "Reis, gekocht"), then brands under "Bestimmte Marke". Brand hits
-  show kcal, fat, carbs, and protein; a missing value shows "–". Without a
+  show kcal, fat, carbs, and protein; a missing value shows "–". Every row
+  has a picture: the product photo, else the icon the household knows for
+  the name, else the first letter. "Mit KI schätzen" and "Selbst eintragen"
+  are always there, above the keyboard and above the bar; while something is
+  collected, their result joins the collection. Without a
   connection or without the plain-food list the page still finds products.
   When the Vorrat cannot be read, one quiet line says so and the hits can
   still be added as new foods.
@@ -995,8 +999,9 @@ and feature description docs. This is product-facing; architecture rules stay in
   portion of the food; in the Vorrat it takes the whole pack or one piece.
   For a loose food without pack or piece, the plus asks "Wie viel …?". A bar
   above the keyboard counts what is collected and names the last food; a tap
-  opens the list with amounts, macros, and the sum, where each amount can be
-  changed or removed. "Ins Tagebuch" or "In den Vorrat" saves everything at
+  opens the list with amounts and macros, where each amount can be changed
+  or removed; below it the nutrition table shows the sum of all collected
+  foods. "Ins Tagebuch" or "In den Vorrat" saves everything at
   once. If saving fails, what was saved leaves the list and the rest stays
   for another try. Leaving with something collected asks first. A tap on a
   row outside the plus opens the page of that one food. Receipt lines,
