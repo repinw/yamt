@@ -48,13 +48,11 @@ Future<List<Map<String, dynamic>>> stored(
   Setup setup,
 ) async => (await tester.runAsync(setup.storedUtensils))!;
 
-/// Opens the menu of the first card and taps [action].
-Future<void> cardMenu(WidgetTester tester, String action) async {
-  await tester.tap(
-    find.byWidgetPredicate((widget) => widget is PopupMenuButton).first,
-  );
-  await settle(tester, seconds: 1);
-  await tester.tap(find.text(action));
+/// Taps the tile "Topf 24 cm", so "Utensil bearbeiten" opens, and taps
+/// "Utensil löschen" there (U17, D1).
+Future<void> deleteFromEditSheet(WidgetTester tester) async {
+  await openEditSheet(tester, name: potName);
+  await tester.tap(find.text('Utensil löschen'));
   await settle(tester, seconds: 1);
 }
 

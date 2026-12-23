@@ -16,6 +16,7 @@ import 'package:yamt/core/data/payload_cipher.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
 import 'package:yamt/core/provider/session_shutdown_controller.dart';
+import 'package:yamt/core/widgets/app_cached_network_image.dart';
 import 'package:yamt/features/household/application/household_scope_provider.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_image_picker.dart';
 import 'package:yamt/features/kitchen_utensils/data/'
@@ -27,22 +28,25 @@ import 'package:yamt/features/kitchen_utensils/data/'
 import 'package:yamt/features/kitchen_utensils/data/kitchen_utensil_store.dart';
 import 'package:yamt/features/kitchen_utensils/presentation/'
     'kitchen_utensils_page.dart';
-import 'package:yamt/features/kitchen_utensils/presentation/widgets/'
-    'kitchen_utensil_cover.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../../helpers/fake_firebase_storage.dart';
+import 'photo_http.dart';
 
 const householdId = 'household-1';
 
-/// The initial of the utensil name used by the harness.
+/// The name of the utensil used by the harness.
 const utensilName = 'Topf';
-const utensilInitial = 'T';
+
+/// The key the pot icon of a tile or a photo area without a photo must carry
+/// (U16, U12, U13). Asked from the builder.
+const potIconKey = ValueKey<String>('kitchen_utensil_pot_icon');
 
 const _red = (220, 30, 30);
 const _green = (30, 200, 30);
 
-/// Picker that hands out the bytes in [next], like the file chooser.
+/// Picker that hands out the bytes in [next], like the camera and the
+/// gallery.
 class ScriptedImagePicker implements PreparedMealImagePicker {
   /// Creates the picker.
   new([this.next]);
@@ -50,14 +54,30 @@ class ScriptedImagePicker implements PreparedMealImagePicker {
   /// The bytes the next pick returns.
   Uint8List? next;
 
-  @override
-  bool get supportsCamera => false;
+  /// When set, a pick throws it, like a picker that fails.
+  Exception? error;
+
+  /// How often the camera was opened.
+  int cameraCalls = 0;
+
+  /// How often the gallery was opened.
+  int galleryCalls = 0;
 
   @override
-  Future<Uint8List?> pickFromCamera() async => null;
+  bool get supportsCamera => true;
+
+  @override
+  Future<Uint8List?> pickFromCamera() async {
+    cameraCalls++;
+    if (error case final error?) throw error;
+    final bytes = next;
+    return bytes == null ? null : Uint8List.fromList(bytes);
+  }
 
   @override
   Future<Uint8List?> pickFromFile() async {
+    galleryCalls++;
+    if (error case final error?) throw error;
     final bytes = next;
     return bytes == null ? null : Uint8List.fromList(bytes);
   }
@@ -153,7 +173,12 @@ class Setup {
   }
 
   /// Puts a utensil document into Firestore like an earlier app version did.
-  Future<void> seedUtensil({String? imagePath, String id = 'pot-1'}) async {
+  Future<void> seedUtensil({
+    String? imagePath,
+    String id = 'pot-1',
+    String name = utensilName,
+    int grams = 420,
+  }) async {
     final store = FirestoreKitchenUtensilStore(
       firestore: firestore,
       cipher: cipher,
@@ -163,13 +188,22 @@ class Setup {
       utensilId: id,
       data: {
         'id': id,
-        'name': utensilName,
-        'weight_grams': 420,
+        'name': name,
+        'weight_grams': grams,
         'image_storage_path': ?imagePath,
         'created_at': '2026-04-01T10:00:00.000Z',
         'updated_at': '2026-04-01T10:00:00.000Z',
       },
     );
+  }
+
+  /// Puts an old 256 x 256 small picture next to the photo at [fullPath], as
+  /// the app made it before 2026-12-23.
+  void seedOldSmall(String fullPath) {
+    final path = fullPath.replaceFirst(RegExp(r'\.jpg$'), '_thumb.jpg');
+    final bytes = solidJpeg(256, 256, _red);
+    fake.files.add(path);
+    fake.contents[path] = bytes;
   }
 
   /// Puts a photo into storage, as saved before small pictures existed.
@@ -203,6 +237,13 @@ Future<Setup> createSetup(WidgetTester tester) async {
   // The device memory of image URLs; it lives on across a simulated restart
   // inside one test and starts empty in the next.
   SharedPreferences.setMockInitialValues({});
+  // Photos load: the test client of flutter_test would answer 400.
+  servePhotos();
+  // A phone-sized screen, so that the tiles stand in two columns.
+  tester.view
+    ..physicalSize = const Size(400, 900)
+    ..devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
   // The image cache of the covers asks the platform for a folder.
   tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
     const MethodChannel('plugins.flutter.io/path_provider'),
@@ -221,7 +262,7 @@ Future<Setup> createSetup(WidgetTester tester) async {
   );
 }
 
-/// The app with "Küchenutensilien" at the root and a blank page at `/away`.
+/// The app with "Utensilien" at the root and a blank page at `/away`.
 class App {
   /// Creates the app.
   new(this.widget, this.router);
@@ -237,6 +278,9 @@ class App {
 App buildApp(
   Setup setup, {
   Future<Uint8List> Function(Uint8List)? makeThumbnail,
+  double textScale = 1,
+  Widget Function()? rootBuilder,
+  ThemeData? theme,
 }) {
   final store = FirestoreKitchenUtensilStore(
     firestore: setup.firestore,
@@ -265,7 +309,8 @@ App buildApp(
     routes: [
       GoRoute(
         path: AppRoutes.root,
-        builder: (context, state) => const KitchenUtensilsPage(),
+        builder: (context, state) =>
+            rootBuilder?.call() ?? const KitchenUtensilsPage(),
       ),
       GoRoute(
         path: '/away',
@@ -286,10 +331,16 @@ App buildApp(
     UncontrolledProviderScope(
       container: container,
       child: MaterialApp.router(
+        theme: theme,
         locale: const Locale('de'),
         localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         routerConfig: router,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(textScale)),
+          child: child!,
+        ),
       ),
     ),
     router,
@@ -342,63 +393,155 @@ Future<App> openPage(
   WidgetTester tester,
   Setup setup, {
   Future<Uint8List> Function(Uint8List)? makeThumbnail,
+  double textScale = 1,
+  Widget Function()? rootBuilder,
 }) async {
   await tester.pumpWidget(const SizedBox());
-  final app = buildApp(setup, makeThumbnail: makeThumbnail);
+  final app = buildApp(
+    setup,
+    makeThumbnail: makeThumbnail,
+    textScale: textScale,
+    rootBuilder: rootBuilder,
+  );
   await tester.pumpWidget(app.widget);
   await settle(tester);
   return app;
 }
 
-/// Adds the utensil [utensilName] with [photo] (or none) in the sheet.
+/// Taps "Hinzufügen" on the page, so the sheet "Utensil hinzufügen" opens.
+Future<void> openAddSheet(WidgetTester tester) async {
+  expect(
+    find.text('Hinzufügen'),
+    findsWidgets,
+    reason: 'the page has a button "Hinzufügen" (U15)',
+  );
+  await tester.tap(find.text('Hinzufügen').first);
+  await settle(tester, seconds: 1);
+}
+
+/// Chooses [photo] from the gallery in the open sheet.
+Future<void> pickFromGallery(
+  WidgetTester tester,
+  Setup setup,
+  Uint8List photo,
+) async {
+  setup.picker.next = photo;
+  await tester.tap(find.text('Aus der Galerie'));
+  await settle(tester, seconds: 1);
+}
+
+/// Opens the choice of a chosen photo with a tap on "Anderes Foto", or on the
+/// photo itself when [onPhoto]; it holds "Foto machen", "Aus der Galerie"
+/// and "Foto entfernen", in this order (U18).
+Future<void> openPhotoChoice(
+  WidgetTester tester, {
+  bool onPhoto = false,
+}) async {
+  // A photo just picked shows from its bytes, a saved one from its address.
+  final fromBytes = find.byWidgetPredicate((widget) {
+    if (widget is! Image) return false;
+    final provider = widget.image;
+    return provider is MemoryImage ||
+        (provider is ResizeImage && provider.imageProvider is MemoryImage);
+  });
+  final target = onPhoto
+      ? (fromBytes.evaluate().isNotEmpty
+            ? fromBytes.last
+            : find.byType(AppCachedNetworkImage).last)
+      : find.text('Anderes Foto');
+  await tester.tap(target, warnIfMissed: false);
+  await settle(tester, seconds: 1);
+  expect(
+    find.text('Foto entfernen'),
+    findsOneWidget,
+    reason: 'the choice with "Foto entfernen" opens',
+  );
+}
+
+/// Takes another photo [photo] through the choice, from the gallery.
+Future<void> changePhoto(
+  WidgetTester tester,
+  Setup setup,
+  Uint8List photo,
+) async {
+  await openPhotoChoice(tester);
+  setup.picker.next = photo;
+  await tester.tap(find.text('Aus der Galerie').last);
+  await settle(tester, seconds: 1);
+}
+
+/// Removes the photo through the choice.
+Future<void> removePhoto(WidgetTester tester) async {
+  await openPhotoChoice(tester);
+  await tester.tap(find.text('Foto entfernen'));
+  await settle(tester, seconds: 1);
+}
+
+/// Types the name into the open sheet.
+Future<void> typeName(WidgetTester tester, String name) async {
+  await tester.enterText(find.widgetWithText(TextField, 'Name'), name);
+  await tester.pump();
+}
+
+/// Types the empty weight into the open sheet.
+Future<void> typeWeight(WidgetTester tester, String grams) async {
+  await tester.enterText(find.widgetWithText(TextField, 'Leer, in g'), grams);
+  await tester.pump();
+}
+
+/// Taps the save button of the open add sheet.
+Future<void> saveAdd(WidgetTester tester) async {
+  await tester.tap(find.widgetWithText(FilledButton, 'Hinzufügen').last);
+  await settle(tester);
+}
+
+/// Adds the utensil [name] with [photo] (or none) in the sheet.
 Future<void> addUtensil(
   WidgetTester tester,
   Setup setup, {
   Uint8List? photo,
+  String name = utensilName,
+  String grams = '420',
 }) async {
-  await tester.tap(find.byTooltip('Utensil hinzufügen'));
-  await settle(tester, seconds: 1);
-  await tester.enterText(find.widgetWithText(TextField, 'Name'), utensilName);
-  await tester.enterText(find.widgetWithText(TextField, 'Gewicht (g)'), '420');
-  if (photo != null) {
-    setup.picker.next = photo;
-    await tester.tap(find.text('Foto hinzufügen'));
-    await settle(tester, seconds: 1);
-  }
-  await tester.tap(find.widgetWithText(FilledButton, 'Hinzufügen'));
-  await settle(tester);
+  await openAddSheet(tester);
+  if (name.isNotEmpty) await typeName(tester, name);
+  await typeWeight(tester, grams);
+  if (photo != null) await pickFromGallery(tester, setup, photo);
+  await saveAdd(tester);
 }
 
-/// Opens "Utensil bearbeiten" from the card menu.
-Future<void> openEditSheet(WidgetTester tester) async {
-  await tester.tap(
-    find.byWidgetPredicate((widget) => widget is PopupMenuButton).first,
-  );
-  await settle(tester, seconds: 1);
-  await tester.tap(find.text('Bearbeiten'));
+/// Opens "Utensil bearbeiten" with a tap on the tile named [name].
+Future<void> openEditSheet(
+  WidgetTester tester, {
+  String name = utensilName,
+}) async {
+  await tester.tap(find.text(name).first);
   await settle(tester, seconds: 1);
 }
 
-/// The image URLs of all covers on screen (list card first, then the sheet).
-List<String?> coverUrls(WidgetTester tester) {
+/// The image URLs of all photos on screen, as the network image widgets
+/// carry them (page first, then the sheet).
+List<String> coverUrls(WidgetTester tester) {
   return [
-    for (final cover in tester.widgetList<KitchenUtensilCover>(
-      find.byType(KitchenUtensilCover),
+    for (final image in tester.widgetList<AppCachedNetworkImage>(
+      find.byType(AppCachedNetworkImage),
     ))
-      cover.imageUrl,
+      image.imageUrl,
   ];
 }
 
+/// The one photo URL on screen; fails with [reason] when there is none.
+String singleUrl(WidgetTester tester, String reason) {
+  final urls = coverUrls(tester);
+  expect(urls, hasLength(1), reason: reason);
+  return urls.single;
+}
+
+/// The pot icons on screen.
+Finder potIcons() => find.byKey(potIconKey);
+
 /// The URL the storage fake hands out for [path].
 String urlOf(String path) => 'https://example.test/$path';
-
-/// Whether a cover shows the first letter of the utensil name.
-Finder initialOnCover() {
-  return find.descendant(
-    of: find.byType(KitchenUtensilCover),
-    matching: find.text(utensilInitial),
-  );
-}
 
 /// A solid-colour JPEG.
 Uint8List solidJpeg(int width, int height, (int, int, int) color) {

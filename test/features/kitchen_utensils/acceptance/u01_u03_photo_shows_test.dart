@@ -17,9 +17,9 @@ void main() {
 
     await addUtensil(tester, setup, photo: redJpeg());
 
-    final url = coverUrls(tester).single;
-    expect(url, isNotNull, reason: 'the card cover has no photo');
+    final url = singleUrl(tester, 'the tile shows no photo');
     expect(setup.fake.files, contains(_pathOf(url)));
+    expect(potIcons(), findsNothing, reason: 'the pot icon of no photo');
   });
 
   testWidgets('U2: the photo shows in "Utensil bearbeiten"', (tester) async {
@@ -31,8 +31,7 @@ void main() {
 
     expect(find.text('Utensil bearbeiten'), findsOneWidget);
     final urls = coverUrls(tester);
-    expect(urls, hasLength(2));
-    expect(urls.last, isNotNull, reason: 'the sheet cover has no photo');
+    expect(urls, hasLength(2), reason: 'tile and sheet show the photo');
     expect(setup.fake.files, contains(_pathOf(urls.last)));
   });
 
@@ -49,8 +48,7 @@ void main() {
     app.router.go('/');
     await settle(tester);
 
-    final url = coverUrls(tester).single;
-    expect(url, isNotNull, reason: 'the card cover lost its photo');
+    final url = singleUrl(tester, 'the tile lost its photo');
     expect(setup.fake.files, contains(_pathOf(url)));
   });
 
@@ -63,8 +61,7 @@ void main() {
 
     await openPage(tester, setup);
 
-    final url = coverUrls(tester).single;
-    expect(url, isNotNull);
+    final url = singleUrl(tester, 'the tile shows no photo');
     expect(setup.fake.files, contains(_pathOf(url)));
   });
 }

@@ -88,8 +88,6 @@ const lookBaseline = <String, Map<String, int>>{
     // inventory_entry_row.dart (user 2026-12-17, "die Marke weicht").
     'lib/features/inventory/presentation/widgets/inventory_list/inventory_entry_info_line.dart':
         1,
-    'lib/features/kitchen_utensils/presentation/widgets/kitchen_utensil_card.dart':
-        1,
     'lib/features/kochmodus/presentation/widgets/kochmodus_entered_card.dart':
         1,
     'lib/features/kochmodus/presentation/widgets/kochmodus_portion_line.dart':

@@ -187,7 +187,7 @@ void main() {
     final fixture = _photoOnly();
     fixture.storage
       ..uploadGate = Completer<void>()
-      ..gatedSuffix = '_thumb.jpg';
+      ..gatedSuffix = '_640.jpg';
     await fixture.repository.imageUrl(_photoPath);
     await pumpEventQueue();
     expect(fixture.storage.getDataCalls, 1);

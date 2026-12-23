@@ -18,7 +18,7 @@ Future<void> _expectSavedWithFullPhoto(
   final stored = (await tester.runAsync(setup.storedUtensils))!;
   expect(stored, hasLength(1), reason: 'the utensil is not saved');
   expect(stored.single['image_storage_path'], full);
-  expect(coverUrls(tester).single, urlOf(full!));
+  expect(singleUrl(tester, 'no photo on the tile'), urlOf(full!));
 }
 
 void main() {

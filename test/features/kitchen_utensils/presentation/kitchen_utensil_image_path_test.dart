@@ -10,6 +10,7 @@ import 'package:yamt/core/data/payload_cipher.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
 import 'package:yamt/core/provider/session_shutdown_controller.dart';
+import 'package:yamt/core/widgets/app_cached_network_image.dart';
 import 'package:yamt/features/household/application/household_scope_provider.dart';
 import 'package:yamt/features/kitchen_utensils/data/'
     'firestore_kitchen_utensil_repository.dart';
@@ -21,7 +22,7 @@ import 'package:yamt/features/kitchen_utensils/data/kitchen_utensil_store.dart';
 import 'package:yamt/features/kitchen_utensils/presentation/'
     'kitchen_utensils_page.dart';
 import 'package:yamt/features/kitchen_utensils/presentation/widgets/'
-    'kitchen_utensil_cover.dart';
+    'kitchen_utensil_pot_placeholder.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../../helpers/fake_firebase_storage.dart';
@@ -127,11 +128,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(storage.downloadUrlCalls, 2);
-    expect(
-      tester
-          .widget<KitchenUtensilCover>(find.byType(KitchenUtensilCover))
-          .imageUrl,
-      isNull,
-    );
+    expect(find.byType(AppCachedNetworkImage), findsNothing);
+    expect(find.byType(KitchenUtensilPotPlaceholder), findsOneWidget);
   });
 }

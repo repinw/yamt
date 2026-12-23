@@ -288,29 +288,33 @@ void main() {
     await tester.pumpWidget(_buildKitchenHarness(repository: repository));
     await tester.pumpAndSettle();
 
-    expect(find.text('No kitchen utensils saved yet.'), findsOneWidget);
+    expect(find.text('No utensils saved yet.'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Add utensil'));
+    await tester.tap(find.text('Add').first);
     await tester.pumpAndSettle();
     await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Pot');
-    await tester.enterText(find.widgetWithText(TextField, 'Weight (g)'), '420');
-    await tester.tap(find.widgetWithText(FilledButton, 'Add'));
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Empty, in g'),
+      '420',
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Add').last);
     await tester.pumpAndSettle();
 
     expect(find.text('Pot'), findsOneWidget);
-    expect(find.text('420 g'), findsOneWidget);
+    expect(find.text('420\u00a0g'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Show menu'));
+    await tester.tap(find.text('Pot'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Edit'));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextField, 'Weight (g)'), '430');
-    await tester.tap(find.text('Edit'));
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Empty, in g'),
+      '430',
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
     await tester.pumpAndSettle();
 
-    expect(find.text('430 g'), findsOneWidget);
+    expect(find.text('430\u00a0g'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Show menu'));
+    await tester.tap(find.text('Pot'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Delete utensil'));
     await tester.pumpAndSettle();
@@ -318,19 +322,17 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Pot'), findsNothing);
-    expect(find.text('No kitchen utensils saved yet.'), findsOneWidget);
+    expect(find.text('No utensils saved yet.'), findsOneWidget);
 
     await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();
 
     expect(find.text('Pot'), findsOneWidget);
-    expect(find.text('430 g'), findsOneWidget);
+    expect(find.text('430\u00a0g'), findsOneWidget);
   });
 
-  testWidgets('the add sheet is titled "Add utensil", with a hint for the '
-      'weight, and the edit sheet has the hint and keeps its button', (
-    tester,
-  ) async {
+  testWidgets('the add sheet is titled "Add utensil", with no hint for the '
+      'weight, and the edit sheet keeps its button', (tester) async {
     final repository = _FakeKitchenUtensilRepository(
       initialUtensils: [
         KitchenUtensil(
@@ -347,7 +349,7 @@ void main() {
     await tester.pumpAndSettle();
     const helper = 'Empty, without the lid. Put it on the scale once.';
 
-    await tester.tap(find.byTooltip('Add utensil'));
+    await tester.tap(find.text('Add').first);
     await tester.pumpAndSettle();
 
     Finder inSheet(String text) => find.descendant(
@@ -355,19 +357,17 @@ void main() {
       matching: find.text(text),
     );
     expect(inSheet('Add utensil'), findsOneWidget);
-    expect(inSheet(helper), findsOneWidget);
-    expect(find.widgetWithText(FilledButton, 'Add'), findsOneWidget);
+    expect(inSheet(helper), findsNothing, reason: 'the weight hint is gone');
+    expect(find.widgetWithText(FilledButton, 'Add'), findsWidgets);
 
     await tester.tapAt(const Offset(10, 10));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Show menu'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Edit'));
+    await tester.tap(find.text('Pot'));
     await tester.pumpAndSettle();
 
-    expect(inSheet(helper), findsOneWidget);
+    expect(inSheet(helper), findsNothing);
     expect(inSheet('Add utensil'), findsNothing);
-    expect(find.widgetWithText(FilledButton, 'Edit'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Save'), findsOneWidget);
   });
 
   testWidgets('validates name or photo and weight', (tester) async {
@@ -377,15 +377,18 @@ void main() {
     await tester.pumpWidget(_buildKitchenHarness(repository: repository));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Add utensil'));
+    await tester.tap(find.text('Add').first);
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Add'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Add').last);
     await tester.pumpAndSettle();
 
     expect(find.text('Please enter a weight greater than 0.'), findsOneWidget);
 
-    await tester.enterText(find.widgetWithText(TextField, 'Weight (g)'), '100');
-    await tester.tap(find.widgetWithText(FilledButton, 'Add'));
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Empty, in g'),
+      '100',
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Add').last);
     await tester.pumpAndSettle();
 
     expect(find.text('Add a name or photo.'), findsOneWidget);
@@ -402,10 +405,10 @@ void main() {
 
     expect(find.text('Cookbook'), findsOneWidget);
 
-    await tester.tap(find.text('Pots'));
+    await tester.tap(find.text('Utensils'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Kitchen utensils'), findsOneWidget);
-    expect(find.text('No kitchen utensils saved yet.'), findsOneWidget);
+    expect(find.text('Utensils'), findsOneWidget);
+    expect(find.text('No utensils saved yet.'), findsOneWidget);
   });
 }

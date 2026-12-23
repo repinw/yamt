@@ -63,7 +63,7 @@ void main() {
   });
 
   test('uploadImage keeps the photo when its thumbnail upload fails', () async {
-    final storage = PhotoStorageFake()..failingSuffix = '_thumb.jpg';
+    final storage = PhotoStorageFake()..failingSuffix = '_640.jpg';
 
     final path = await _upload(_repository(storage));
     await pumpEventQueue();
@@ -107,7 +107,7 @@ void main() {
     () async {
       final storage = PhotoStorageFake()
         ..uploadGate = Completer<void>()
-        ..gatedSuffix = '_thumb.jpg';
+        ..gatedSuffix = '_640.jpg';
       String? path;
       var done = false;
       unawaited(
@@ -128,7 +128,7 @@ void main() {
   test('deleteImage during the thumbnail upload leaves no thumbnail', () async {
     final storage = PhotoStorageFake()
       ..uploadGate = Completer<void>()
-      ..gatedSuffix = '_thumb.jpg';
+      ..gatedSuffix = '_640.jpg';
     final repository = _repository(storage);
     final path = await _upload(repository);
     await pumpEventQueue();
@@ -148,7 +148,7 @@ void main() {
       'uploaded', () async {
     final storage = PhotoStorageFake()
       ..uploadGate = Completer<void>()
-      ..gatedSuffix = '_thumb.jpg';
+      ..gatedSuffix = '_640.jpg';
     final repository = _repository(storage);
     final path = await _upload(repository);
 
@@ -170,5 +170,79 @@ void main() {
     expect(await _upload(repository), isNull);
     expect(await repository.deleteImage(_photoPath), isFalse);
     expect(await repository.imageUrl(_photoPath), isNull);
+  });
+
+  test('deleteImage deletes the photo and both small names', () async {
+    final storage = PhotoStorageFake();
+    final repository = _repository(storage);
+    final oldPath = kitchenUtensilOldThumbnailStoragePath(_photoPath);
+    storage.files
+      ..[_photoPath] = Uint8List.fromList([1])
+      ..[_thumbPath] = Uint8List.fromList([2])
+      ..[oldPath] = Uint8List.fromList([3]);
+
+    expect(await repository.deleteImage(_photoPath), isTrue);
+    await pumpEventQueue();
+
+    expect(storage.files, isEmpty);
+  });
+
+  group('remembered URLs', () {
+    const photoKey = 'kitchen_utensil_image_url:user-1:$_photoPath';
+    final thumbKey = 'kitchen_utensil_image_url:user-1:$_thumbPath';
+
+    Future<
+      (PhotoStorageFake, MemoryAppPreferences, KitchenUtensilPhotoRepository)
+    >
+    arrange({bool storeFiles = true}) async {
+      final storage = PhotoStorageFake();
+      if (storeFiles) {
+        storage.files
+          ..[_photoPath] = Uint8List.fromList([1])
+          ..[_thumbPath] = Uint8List.fromList([2]);
+      }
+      final preferences = MemoryAppPreferences();
+      await preferences.setString(photoKey, 'https://a.test/photo');
+      await preferences.setString(thumbKey, 'https://a.test/thumb');
+      final repository = KitchenUtensilPhotoRepository(
+        storage: storage,
+        householdId: 'household-1',
+        userId: 'user-1',
+        preferences: preferences,
+        makeThumbnail: (bytes) async => bytes,
+      );
+      return (storage, preferences, repository);
+    }
+
+    test('a failed delete keeps the remembered URLs', () async {
+      final (storage, preferences, repository) = await arrange();
+      storage.failingDeleteSuffix = '.jpg';
+
+      expect(await repository.deleteImage(_photoPath), isFalse);
+      await pumpEventQueue();
+
+      expect(await preferences.getString(photoKey), 'https://a.test/photo');
+      expect(await preferences.getString(thumbKey), 'https://a.test/thumb');
+    });
+
+    test('a deleted file forgets its remembered URL', () async {
+      final (_, preferences, repository) = await arrange();
+
+      expect(await repository.deleteImage(_photoPath), isTrue);
+      await pumpEventQueue();
+
+      expect(await preferences.getString(photoKey), isNull);
+      expect(await preferences.getString(thumbKey), isNull);
+    });
+
+    test('a missing file forgets its remembered URL', () async {
+      final (_, preferences, repository) = await arrange(storeFiles: false);
+
+      expect(await repository.deleteImage(_photoPath), isTrue);
+      await pumpEventQueue();
+
+      expect(await preferences.getString(photoKey), isNull);
+      expect(await preferences.getString(thumbKey), isNull);
+    });
   });
 }
