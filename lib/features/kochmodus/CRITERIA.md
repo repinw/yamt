@@ -1343,3 +1343,49 @@ Must not: two cards at once.
 
 ### K49 (Look) – The bar, the step and the end screen at large text
 K49 (Look): At text scale 1.3 and 2.0, also 320 wide, every place in the bar shows its whole word ("Utensilien", "Bereitlegen", "Portionen") or number, nothing cut and no "…"; the bar scrolls instead. The switch "Schritt | Zutaten" stays whole and may move under "Schritt 4 von 7". "Danach: …", the examples of K44, the timer row of K43 and the end screen of K47 wrap and are never cut; "473 g" never splits. Must not: the pot icon in the place of "Utensilien". Source: user 2026-12-23 ("das muss nicht fixiert sein sondern einfach links am anfang"; the word stays, caller 2026-12-23); mock `A-Gross`; the rule that a number and its unit never split (K20, K27). Phone only: how it looks at the user's own text size.
+
+### K51 – A said or typed weight finds the line of exactly that name, also one that does not count
+Source: orchestrator 2026-12-23, finding of this package (today "5 g
+Salz" said while cooking makes a new line without a Vorrat item when the
+recipe's "Salz" does not count, and that line blocks "In den Vorrat
+legen"); the rule that the app never picks a Vorrat item; no word lists
+(user rule); proposal 2026-12-23, user may object.
+Rule, by "Sprechen" and by "Schreiben" alike, for an amount in g, kg, ml
+or l:
+- When exactly one line of this cooking has the said food as its name,
+  that line is meant, at any step, also when it says "zählt nicht mit" or
+  "weggelassen".
+- "Has the said food as its name" means: the line's food name, without
+  its amount and measure, is the same word or words as the said food, not
+  case sensitive. No similar name and no word list counts: "Salz" is not
+  "Meersalz", and not the line "Salz, Pfeffer".
+- Such a line comes before a line with a similar name.
+- If that line says "zählt nicht mit" or "weggelassen", it is weighed as
+  if I had typed the weight
+  in the sheet "Wiegen" (K41): the open cooking page takes the item it
+  knows from before (K41), else "Welches nimmst du?" asks; with a pick the
+  line counts with that weight; closed without a pick, nothing changes and
+  no new line comes.
+- If that line counts already (with or without its item), a said weight
+  lands on it as today (K13; a second one adds up).
+- No line, or several lines with that very name: everything stays as
+  today, also how a similar name finds a line (K13), and the new line when
+  nothing fits.
+- Spoons and other measures ("1 TL Salz") stay as today (K13).
+- The recipe does not change.
+| Lines of this cooking                              | I say or type        | Afterwards                                                                 |
+| -------------------------------------------------- | -------------------- | -------------------------------------------------------------------------- |
+| "1 Prise Salz", "zählt nicht mit", no item         | say "5 g Salz"       | "Welches nimmst du?" asks; pick "Meersalz": the line counts with 5 g of it; no new line |
+| the same                                           | type "5 g Salz"      | the same as said                                                           |
+| the same                                           | say "5 g Salz", close the question without a pick | nothing changes: "zählt nicht mit"; no new line; "In den Vorrat legen" does not wait for it |
+| "1 Prise Salz", "Nicht wiegen" on my own pick, the cooking page open ever since | say "5 g Salz" | no question; the line counts with 5 g of my pick from before (K41) |
+| "Salz" twice (two lines "1 Prise Salz" and "1 TL Salz") | say "5 g Salz"  | as today                                                                  |
+| "1 Prise Salz" and "1 TL Meersalz"                 | say "5 g Salz"       | the line "1 Prise Salz" is meant, not "Meersalz"                            |
+| "Salz, Pfeffer" only                               | say "5 g Salz"       | as today ("Salz, Pfeffer" is not the name "Salz")                           |
+| "1 TL Kümmel", "weggelassen"                       | say "3 g Kümmel"     | the line comes back with 3 g, with the item the open page knows, else after "Welches nimmst du?"; closed without a pick, it stays "weggelassen" |
+| "1 Prise Salz", "zählt nicht mit"                  | say "1 TL Salz"      | as today (a measure, not a weight)                                          |
+| no line with "Zimt"                                | say "5 g Zimt"       | as today: a new line "5 g Zimt"                                             |
+| "1 Zwiebel", its item "Zwiebel rot" kept in g, weighed 90 g | say "Zwiebel 20 g" | as today: the weights add up, 110 g                                 |
+And: the line "Gehört: …" stays as today.
+Must not: a new line for a said weight when exactly one line has that
+name; the app picks an item; the recipe changes.
