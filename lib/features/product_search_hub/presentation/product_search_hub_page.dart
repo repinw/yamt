@@ -3,6 +3,7 @@ import 'dart:developer' show log;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:uuid/uuid.dart';
 import 'package:yamt/features/inventory/data/'
     'off_product_search_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
@@ -135,8 +136,9 @@ class _ProductSearchHubPageState extends ConsumerState<ProductSearchHubPage> {
         onSaveCollection: () => _closeWhenSaved(
           saveProductSearchCollection(context: context, args: widget.args),
         ),
-        onEntryResult: (entry) =>
-            _runWhenIdle(() => _completeCreatedEntry(entry)),
+        onEntryResult: (entry) async {
+          if (_isIdle) await _completeCreatedEntry(entry);
+        },
         onInitialIntentCancelled: _closeHub,
         onStockPicked: (items) => _closeHub(RecipeFoodInStock(items)),
         onGuessed: _closeHub,
@@ -160,10 +162,10 @@ class _ProductSearchHubPageState extends ConsumerState<ProductSearchHubPage> {
     }
   }
 
+  bool get _isIdle => !_isSaving && !_collection.isSaving;
+
   void _runWhenIdle(Future<void> Function() action) {
-    if (!_isSaving && !_collection.isSaving) {
-      unawaited(action());
-    }
+    if (_isIdle) unawaited(action());
   }
 
   void _openRow(ProductSearchRow row) => _runWhenIdle(() async {
@@ -218,14 +220,20 @@ class _ProductSearchHubPageState extends ConsumerState<ProductSearchHubPage> {
     setState(() => _showsAiPage = false);
   }
 
-  /// Completes a created product. Canceling the eat or save dialog that
-  /// follows reopens the editor with the entered values.
+  /// Completes a created product, from the AI or entered by hand. Canceling
+  /// the eat or save dialog that follows reopens the editor with the entered
+  /// values.
   Future<void> _completeCreatedEntry(ProductSearchHubEditedResult entry) {
     return completeProductSearchHubCreatedEntry(
       context: context,
       args: widget.args,
       entry: entry,
-      complete: _completeEditedResult,
+      complete: ({required sourceKey, required result}) =>
+          _completeEditedResult(
+            sourceKey: sourceKey,
+            result: result,
+            newKey: const Uuid().v4(),
+          ),
     );
   }
 
@@ -235,6 +243,7 @@ class _ProductSearchHubPageState extends ConsumerState<ProductSearchHubPage> {
   _completeEditedResult({
     required String sourceKey,
     required inventory_models.InventoryReceiptManualProductResult result,
+    String? newKey,
   }) async {
     if (_isSourceBlocked(sourceKey)) {
       log(
@@ -249,6 +258,7 @@ class _ProductSearchHubPageState extends ConsumerState<ProductSearchHubPage> {
         context: context,
         args: widget.args,
         result: result,
+        newKey: newKey,
       );
     }
     return await completeProductSearchHubPick(

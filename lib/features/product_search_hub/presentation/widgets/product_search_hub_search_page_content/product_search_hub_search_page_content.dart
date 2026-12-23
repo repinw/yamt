@@ -31,6 +31,8 @@ import 'package:yamt/features/product_search_hub/presentation/widgets/'
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'product_search_hub_top_bar.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
+    'product_search_list_above_controls.dart';
+import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'product_search_row_tile.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'product_search_stock_note.dart';
@@ -205,47 +207,55 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
                 child: ProductSearchStockNote(),
               ),
             Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-                child: search.hasSearchQuery
-                    ? ProductSearchHubSearchResults(
-                        cardRows: cardRows,
-                        brandRows: brandRows,
-                        isSearching: search.isSearching,
-                        hasFailed: search.hasFailed,
-                        isOffline: isOffline,
-                        onRetry: search.retrySearch,
-                        nothingFoundActions: actions,
-                        footer: listEnd,
-                        rowBuilder: (row) => _row(row, collection),
-                      )
-                    : ProductSearchHubRecentlySelectedTab(
-                        isCollecting: !collection.isEmpty,
-                        footer: listEnd,
-                        rowBuilder: (row) => _row(row, collection),
+              child: ProductSearchListAboveControls(
+                list: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.xl,
+                  ),
+                  child: search.hasSearchQuery
+                      ? ProductSearchHubSearchResults(
+                          cardRows: cardRows,
+                          brandRows: brandRows,
+                          isSearching: search.isSearching,
+                          hasFailed: search.hasFailed,
+                          isOffline: isOffline,
+                          onRetry: search.retrySearch,
+                          nothingFoundActions: actions,
+                          footer: listEnd,
+                          rowBuilder: (row) => _row(row, collection),
+                        )
+                      : ProductSearchHubRecentlySelectedTab(
+                          isCollecting: !collection.isEmpty,
+                          footer: listEnd,
+                          rowBuilder: (row) => _row(row, collection),
+                        ),
+                ),
+                controls: [
+                  if (!isCramped && !showsNothingFound)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.xl,
                       ),
+                      child: actions,
+                    ),
+                  if (!collection.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.xl,
+                        vertical: AppSpacing.xs,
+                      ),
+                      child: ProductSearchCollectionBar(
+                        foods: collection.foods,
+                        latest: collection.latest!,
+                        isDiary: args.isDiary,
+                        isCompact: isCramped,
+                        onOpenList: onOpenList,
+                        onSave: collection.canSave ? onSaveCollection : null,
+                      ),
+                    ),
+                ],
               ),
             ),
-            if (!isCramped && !showsNothingFound)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-                child: actions,
-              ),
-            if (!collection.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.xl,
-                  vertical: AppSpacing.xs,
-                ),
-                child: ProductSearchCollectionBar(
-                  foods: collection.foods,
-                  latest: collection.latest!,
-                  isDiary: args.isDiary,
-                  isCompact: isCramped,
-                  onOpenList: onOpenList,
-                  onSave: collection.canSave ? onSaveCollection : null,
-                ),
-              ),
           ],
         ),
       ),

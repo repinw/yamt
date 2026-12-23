@@ -183,7 +183,8 @@ Future<void> collectProductSearchRow({
 /// Collects a food that was picked or made on its own page (K29), with the
 /// amount chosen there: the eat page in the diary, the Vorrat page in the
 /// Vorrat. A result that is confirmed already, as from the AI page, joins at
-/// once.
+/// once. An AI estimate and an own entry pass a [newKey] of their own, so they
+/// never replace a collected food of the same name (S76).
 ///
 /// Returns the food with the edits made there when the cook closes the page,
 /// else null.
@@ -191,12 +192,13 @@ Future<InventoryReceiptManualProductResult?> collectProductSearchResult({
   required BuildContext context,
   required ProductSearchHubRouteArgs args,
   required InventoryReceiptManualProductResult result,
+  String? newKey,
 }) async {
   final container = ProviderScope.containerOf(context, listen: false);
   final collection = container.read(
     productSearchCollectionControllerProvider.notifier,
   );
-  final key = productSearchItemKey(result.item);
+  final key = newKey ?? productSearchItemKey(result.item);
   var current = result;
 
   if (!args.isDiary) {

@@ -99,8 +99,10 @@ class ProductSearchHubRecentlySelectedTab extends ConsumerWidget {
   }
 }
 
-/// The heading "Zuletzt" over [sliver]. With a [footer] the heading scrolls
-/// along, so a very low page does not overflow.
+/// The heading "Zuletzt" over [sliver]. It stays at the top; with a [footer]
+/// it scrolls along, so a very low page keeps its rows. Both take the same
+/// room in one list, so the list keeps its place when the footer comes or goes
+/// with the keyboard (S74).
 class _ProductSearchHubRecentlySelectedSection extends StatelessWidget {
   const new({
     required this.sliver,
@@ -122,21 +124,24 @@ class _ProductSearchHubRecentlySelectedSection extends StatelessWidget {
             title: AppLocalizations.of(context)!.productSearchRecent,
           )
         : null;
-    final scroll = CustomScrollView(
+    return CustomScrollView(
       key: scrollKey,
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       slivers: [
-        if (footer != null && heading != null)
-          SliverToBoxAdapter(child: heading),
+        if (heading != null)
+          if (footer == null)
+            PinnedHeaderSliver(
+              // The rows scroll under it.
+              child: ColoredBox(
+                color: Theme.of(context).scaffoldBackgroundColor,
+                child: heading,
+              ),
+            )
+          else
+            SliverToBoxAdapter(child: heading),
         sliver,
-        if (footer != null) SliverToBoxAdapter(child: footer),
-      ],
-    );
-    if (footer != null || heading == null) return scroll;
-    return Column(
-      children: [
-        heading,
-        Expanded(child: scroll),
+        // Also there without a footer, so the list above stays the same one.
+        SliverToBoxAdapter(child: footer),
       ],
     );
   }

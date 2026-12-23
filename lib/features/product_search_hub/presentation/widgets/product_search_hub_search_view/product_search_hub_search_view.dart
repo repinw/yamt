@@ -75,8 +75,8 @@ class ProductSearchHubSearchView extends ConsumerStatefulWidget {
   /// Saves the collected foods.
   final VoidCallback onSaveCollection;
 
-  /// Called when the AI or custom product editor returns a product.
-  final ValueChanged<ProductSearchHubEditedResult> onEntryResult;
+  /// Saves or collects the product of the AI or the custom product editor.
+  final Future<void> Function(ProductSearchHubEditedResult) onEntryResult;
 
   /// Called when the initial barcode scan or AI entry is cancelled.
   final VoidCallback onInitialIntentCancelled;
@@ -261,8 +261,7 @@ class _ProductSearchHubSearchViewState
     return openProductSearchHubAiEntry(
       context: context,
       l10n: l10n,
-      // While collecting, the food joins the collection, never the diary.
-      args: _isCollecting ? widget.args.withoutEatInstead() : widget.args,
+      args: widget.args,
       initialPrompt: _searchController.text,
     );
   }
@@ -287,9 +286,11 @@ class _ProductSearchHubSearchViewState
         isOpeningEntry: _isOpeningEntry,
         setOpeningEntry: (value) => setState(() => _isOpeningEntry = value),
         hideKeyboard: _keyboard.hide,
-        onCancelled: () {
+        restoreKeyboard: () {
           if (hadKeyboard) _restoreSearchKeyboard();
         },
+        additions: () =>
+            ref.read(productSearchCollectionControllerProvider).additions,
         onResult: widget.onEntryResult,
         openEntry: openEntry,
       ),
