@@ -72,7 +72,7 @@ final class InventoryReceiptManualProductControllerProvider
 }
 
 String _$inventoryReceiptManualProductControllerHash() =>
-    r'4157cd0512ba3a2a94ce399c77b7b551c891b4e1';
+    r'de140746acb84ccaf5fe251a6e1ce39f2428dc51';
 
 /// Defines inventory receipt manual product controller.
 

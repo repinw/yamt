@@ -40,6 +40,7 @@ class ProductSearchHubRouteArgs {
     this.autofocusSearchField = true,
     this.offersEatInstead = false,
     this.reestimates = false,
+    this.replacesPlainFood = false,
     this.ingredient,
     this.pieceWeight,
     this.pieceWeightEstimated = false,
@@ -103,6 +104,7 @@ class ProductSearchHubRouteArgs {
     bool includeWeightInSearch = true,
     bool autofocusSearchField = true,
     bool reestimates = false,
+    bool replacesPlainFood = false,
   }) : this(
          mode: ProductSearchHubMode.selection,
          initialIntent: initialIntent,
@@ -112,6 +114,7 @@ class ProductSearchHubRouteArgs {
          includeWeightInSearch: includeWeightInSearch,
          autofocusSearchField: autofocusSearchField,
          reestimates: reestimates,
+         replacesPlainFood: replacesPlainFood,
        );
 
   /// Launch mode.
@@ -149,6 +152,10 @@ class ProductSearchHubRouteArgs {
   /// Whether the AI page estimates [item], an AI food, again: it starts
   /// from its photos and description and takes over the result (#763).
   final bool reestimates;
+
+  /// Whether the picked or typed product replaces a plain food, whose serving
+  /// [item] still has (`InventoryManualProductSearchRequest`).
+  final bool replacesPlainFood;
 
   /// The recipe ingredient a meal food is for, such as "250 g Mehl": the hub
   /// then asks which food it is ([isRecipe]).
@@ -228,6 +235,7 @@ ProductSearchHubRouteArgs resolveProductSearchHubRouteArgs(Object? extra) {
           ? ProductSearchHubInitialIntent.ai
           : ProductSearchHubInitialIntent.launcher,
       reestimates: extra.startsWithAi,
+      replacesPlainFood: extra.replacesPlainFood,
       includeStoreInSearch: extra.includeStoreInSearch,
       includeWeightInSearch: extra.includeWeightInSearch,
     );

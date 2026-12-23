@@ -178,6 +178,34 @@ void main() {
     expect(find.byKey(const Key('open_edit')), findsOneWidget);
     expect(results, [null, null]);
   });
+
+  test('the editor page learns that the item leaves a plain food', () {
+    Widget childOf({required bool replacesPlainFood}) =>
+        buildManualProductSearchChild(
+          ManualProductSearchRouteArgs.editor(
+            config: InventoryReceiptManualProductConfig(
+              item: _item(),
+              replacesPlainFood: replacesPlainFood,
+            ),
+            showEatImmediatelyOption: false,
+            initialAction: InventoryReceiptManualProductAction.addToInventory,
+            showActionSelector: false,
+          ),
+        );
+
+    expect(
+      (childOf(
+        replacesPlainFood: true,
+      ) as InventoryReceiptManualProductEditorPage).config.replacesPlainFood,
+      isTrue,
+    );
+    expect(
+      (childOf(
+        replacesPlainFood: false,
+      ) as InventoryReceiptManualProductEditorPage).config.replacesPlainFood,
+      isFalse,
+    );
+  });
 }
 
 Future<void> _pumpRouter(WidgetTester tester, GoRouter router) async {

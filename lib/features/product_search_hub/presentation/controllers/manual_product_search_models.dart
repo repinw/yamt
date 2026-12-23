@@ -9,7 +9,12 @@ import 'package:yamt/features/inventory/domain/'
 /// Defines inventory receipt manual product config.
 class InventoryReceiptManualProductConfig {
   /// The inventory receipt manual product config.
-  const new({required this.item, this.selectedProduct, this.isEdit = false});
+  const new({
+    required this.item,
+    this.selectedProduct,
+    this.isEdit = false,
+    this.replacesPlainFood = false,
+  });
 
   /// The item.
   final InventoryItem item;
@@ -22,18 +27,28 @@ class InventoryReceiptManualProductConfig {
   /// none.
   final bool isEdit;
 
+  /// Whether the entered product replaces a plain food, whose serving [item]
+  /// still has (#967).
+  final bool replacesPlainFood;
+
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         other is InventoryReceiptManualProductConfig &&
             other.item == item &&
             other.isEdit == isEdit &&
+            other.replacesPlainFood == replacesPlainFood &&
             _selectedProductEquals(other.selectedProduct, selectedProduct);
   }
 
   @override
   int get hashCode {
-    return Object.hash(item, isEdit, _selectedProductHash(selectedProduct));
+    return Object.hash(
+      item,
+      isEdit,
+      replacesPlainFood,
+      _selectedProductHash(selectedProduct),
+    );
   }
 
   static bool _selectedProductEquals(

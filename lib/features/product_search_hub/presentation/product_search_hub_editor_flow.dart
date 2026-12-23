@@ -108,6 +108,7 @@ Future<InventoryReceiptManualProductResult?> _openProductSearchHubEditor({
         item: draftItem,
         selectedProduct: selectedProduct,
         isEdit: isEdit,
+        replacesPlainFood: args.replacesPlainFood,
       ),
       showEatImmediatelyOption: args.isDiary,
       initialAction: args.initialManualProductAction,
