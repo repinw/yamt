@@ -3375,7 +3375,6 @@
     }
   },
   "recipeStepsTitle": "Zubereitung",
-  "cookingGuideKeepsScreenOn": "Bildschirm bleibt an",
   "recipeNotFound": "Das Rezept gibt es nicht mehr.",
   "recipeLoadFailed": "Das Rezept oder der Vorrat konnte nicht geladen werden.",
   "recipeAssignmentNoAnswer": "Wir konnten die Zutaten gerade nicht zuordnen. Wir holen das später nach.",
@@ -3902,14 +3901,6 @@
     }
   },
   "macroGramsCarbsShort": "KH",
-  "kochmodusDoneKcalPerCan": "{kcal} kcal pro Dose",
-  "@kochmodusDoneKcalPerCan": {
-    "placeholders": {
-      "kcal": {
-        "type": "int"
-      }
-    }
-  },
   "recipeLineNotCounted": "zählt nicht mit",
   "kochmodusPickerHeld": "verplant",
   "kochmodusPickerHeldFor": "für {name} verplant",
@@ -4104,14 +4095,6 @@
   },
   "kochmodusEstimateKicker": "Schätzung ändern",
   "kochmodusWeigh": "Wiegen",
-  "kochmodusWeighRecipeEstimate": "Etwa {grams} g",
-  "@kochmodusWeighRecipeEstimate": {
-    "placeholders": {
-      "grams": {
-        "type": "int"
-      }
-    }
-  },
   "kochmodusWeighConfirm": "Gewogen: {grams} g",
   "@kochmodusWeighConfirm": {
     "placeholders": {
@@ -4172,7 +4155,6 @@
       }
     }
   },
-  "kochmodusPotsResultTogetherCans": "alles zusammen, dann in Dosen",
   "kochmodusPotsResultSeparate": "{count, plural, =1{1 Topf, getrennt} other{{count} Töpfe, getrennt}}",
   "@kochmodusPotsResultSeparate": {
     "placeholders": {
@@ -4496,7 +4478,6 @@
   },
   "kochmodusVoiceSpeak": "Sprechen",
   "kochmodusVoiceHintList": "„200 g Reis“ · „nein“ nimmt die letzte Zeile zurück",
-  "kochmodusVoiceHintGuide": "„weiter“ · „zurück“ · „Timer 5 Minuten“ · „200 g Reis“",
   "kochmodusMealNameInPot": "{recipe} · {pot}",
   "@kochmodusMealNameInPot": {
     "placeholders": {
@@ -4686,7 +4667,6 @@
       }
     }
   },
-  "kochmodusDoneTitle": "Guten Appetit",
   "kochmodusDonePortions": "{count, plural, =1{Eine Portion {name} liegt jetzt im Vorrat.} other{{count} Portionen {name} liegen jetzt im Vorrat.}}",
   "@kochmodusDonePortions": {
     "placeholders": {
@@ -4700,17 +4680,6 @@
   },
   "kochmodusDonePieces": "{count, plural, =1{Ein Stück {name} liegt jetzt im Vorrat.} other{{count} Stück {name} liegen jetzt im Vorrat.}}",
   "@kochmodusDonePieces": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "kochmodusDoneCans": "{count, plural, =1{Eine Dose {name} steht jetzt im Vorrat.} other{{count} Dosen {name} stehen jetzt im Vorrat.}}",
-  "@kochmodusDoneCans": {
     "placeholders": {
       "count": {
         "type": "int"

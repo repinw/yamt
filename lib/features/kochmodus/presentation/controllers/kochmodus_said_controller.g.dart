@@ -8,30 +8,33 @@ part of 'kochmodus_said_controller.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// What the lines said or typed while cooking the [KochmodusTarget] did, the
-/// last one last, for "nein". The page's `KochmodusController` listens to it,
-/// so it lasts as long as the page and stays while the cook switches tabs or
-/// between guide and list. Its actions change the run through that
-/// controller, which the caller hands in (it cannot read the controller that
-/// listens to it).
+/// What this page can take back while cooking the [KochmodusTarget]: what the
+/// lines said or typed did, the last one last, for "nein", and the lines
+/// "Weglassen" took out, for "Doch dazugeben". The page's `KochmodusController`
+/// listens to it, so it lasts as long as the page and stays while the cook
+/// switches tabs or between guide and list. Its actions change the run through
+/// that controller, which the caller hands in (it cannot read the controller
+/// that listens to it).
 
 @ProviderFor(KochmodusSaidController)
 final kochmodusSaidControllerProvider = KochmodusSaidControllerFamily._();
 
-/// What the lines said or typed while cooking the [KochmodusTarget] did, the
-/// last one last, for "nein". The page's `KochmodusController` listens to it,
-/// so it lasts as long as the page and stays while the cook switches tabs or
-/// between guide and list. Its actions change the run through that
-/// controller, which the caller hands in (it cannot read the controller that
-/// listens to it).
+/// What this page can take back while cooking the [KochmodusTarget]: what the
+/// lines said or typed did, the last one last, for "nein", and the lines
+/// "Weglassen" took out, for "Doch dazugeben". The page's `KochmodusController`
+/// listens to it, so it lasts as long as the page and stays while the cook
+/// switches tabs or between guide and list. Its actions change the run through
+/// that controller, which the caller hands in (it cannot read the controller
+/// that listens to it).
 final class KochmodusSaidControllerProvider
     extends $NotifierProvider<KochmodusSaidController, List<KochmodusSaid>> {
-  /// What the lines said or typed while cooking the [KochmodusTarget] did, the
-  /// last one last, for "nein". The page's `KochmodusController` listens to it,
-  /// so it lasts as long as the page and stays while the cook switches tabs or
-  /// between guide and list. Its actions change the run through that
-  /// controller, which the caller hands in (it cannot read the controller that
-  /// listens to it).
+  /// What this page can take back while cooking the [KochmodusTarget]: what the
+  /// lines said or typed did, the last one last, for "nein", and the lines
+  /// "Weglassen" took out, for "Doch dazugeben". The page's `KochmodusController`
+  /// listens to it, so it lasts as long as the page and stays while the cook
+  /// switches tabs or between guide and list. Its actions change the run through
+  /// that controller, which the caller hands in (it cannot read the controller
+  /// that listens to it).
   KochmodusSaidControllerProvider._({
     required KochmodusSaidControllerFamily super.from,
     required KochmodusTarget super.argument,
@@ -78,14 +81,15 @@ final class KochmodusSaidControllerProvider
 }
 
 String _$kochmodusSaidControllerHash() =>
-    r'e7198e210b725d0c65aa6f3276b914e54b6c2693';
+    r'0daf2d4a75b2a6aaf6bd11d0114adce2ffd453bd';
 
-/// What the lines said or typed while cooking the [KochmodusTarget] did, the
-/// last one last, for "nein". The page's `KochmodusController` listens to it,
-/// so it lasts as long as the page and stays while the cook switches tabs or
-/// between guide and list. Its actions change the run through that
-/// controller, which the caller hands in (it cannot read the controller that
-/// listens to it).
+/// What this page can take back while cooking the [KochmodusTarget]: what the
+/// lines said or typed did, the last one last, for "nein", and the lines
+/// "Weglassen" took out, for "Doch dazugeben". The page's `KochmodusController`
+/// listens to it, so it lasts as long as the page and stays while the cook
+/// switches tabs or between guide and list. Its actions change the run through
+/// that controller, which the caller hands in (it cannot read the controller
+/// that listens to it).
 
 final class KochmodusSaidControllerFamily extends $Family
     with
@@ -105,12 +109,13 @@ final class KochmodusSaidControllerFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// What the lines said or typed while cooking the [KochmodusTarget] did, the
-  /// last one last, for "nein". The page's `KochmodusController` listens to it,
-  /// so it lasts as long as the page and stays while the cook switches tabs or
-  /// between guide and list. Its actions change the run through that
-  /// controller, which the caller hands in (it cannot read the controller that
-  /// listens to it).
+  /// What this page can take back while cooking the [KochmodusTarget]: what the
+  /// lines said or typed did, the last one last, for "nein", and the lines
+  /// "Weglassen" took out, for "Doch dazugeben". The page's `KochmodusController`
+  /// listens to it, so it lasts as long as the page and stays while the cook
+  /// switches tabs or between guide and list. Its actions change the run through
+  /// that controller, which the caller hands in (it cannot read the controller
+  /// that listens to it).
 
   KochmodusSaidControllerProvider call(KochmodusTarget target) =>
       KochmodusSaidControllerProvider._(argument: target, from: this);
@@ -119,12 +124,13 @@ final class KochmodusSaidControllerFamily extends $Family
   String toString() => r'kochmodusSaidControllerProvider';
 }
 
-/// What the lines said or typed while cooking the [KochmodusTarget] did, the
-/// last one last, for "nein". The page's `KochmodusController` listens to it,
-/// so it lasts as long as the page and stays while the cook switches tabs or
-/// between guide and list. Its actions change the run through that
-/// controller, which the caller hands in (it cannot read the controller that
-/// listens to it).
+/// What this page can take back while cooking the [KochmodusTarget]: what the
+/// lines said or typed did, the last one last, for "nein", and the lines
+/// "Weglassen" took out, for "Doch dazugeben". The page's `KochmodusController`
+/// listens to it, so it lasts as long as the page and stays while the cook
+/// switches tabs or between guide and list. Its actions change the run through
+/// that controller, which the caller hands in (it cannot read the controller
+/// that listens to it).
 
 abstract class _$KochmodusSaidController
     extends $Notifier<List<KochmodusSaid>> {

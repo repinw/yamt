@@ -11019,12 +11019,6 @@ abstract class AppLocalizations {
   /// **'Preparation'**
   String get recipeStepsTitle;
 
-  /// No description provided for @cookingGuideKeepsScreenOn.
-  ///
-  /// In en, this message translates to:
-  /// **'Screen stays on'**
-  String get cookingGuideKeepsScreenOn;
-
   /// No description provided for @recipeNotFound.
   ///
   /// In en, this message translates to:
@@ -13225,12 +13219,6 @@ abstract class AppLocalizations {
   /// **'C'**
   String get macroGramsCarbsShort;
 
-  /// The kcal of one container of a cooked meal that was filled into containers, on the page after cooking.
-  ///
-  /// In en, this message translates to:
-  /// **'{kcal} kcal per container'**
-  String kochmodusDoneKcalPerCan(int kcal);
-
   /// State of a recipe line such as a pinch of salt, which is not weighed and not counted in the nutrition.
   ///
   /// In en, this message translates to:
@@ -13525,12 +13513,6 @@ abstract class AppLocalizations {
   /// **'Weigh'**
   String get kochmodusWeigh;
 
-  /// Kochmodus weigh sheet: hint with the estimated weight in grams, from the recipe, a piece size or a spoon.
-  ///
-  /// In en, this message translates to:
-  /// **'About {grams} g'**
-  String kochmodusWeighRecipeEstimate(int grams);
-
   /// Cooking mode weigh sheet: confirm button with the typed grams
   ///
   /// In en, this message translates to:
@@ -13656,12 +13638,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'all together in {pot}'**
   String kochmodusPotsResultTogether(String pot);
-
-  /// Result on Töpfe with one pot picked and containers on.
-  ///
-  /// In en, this message translates to:
-  /// **'all together, then into containers'**
-  String get kochmodusPotsResultTogetherCans;
 
   /// Result on Töpfe with two or more pots picked, no containers.
   ///
@@ -14245,12 +14221,6 @@ abstract class AppLocalizations {
   /// **'“200 g rice” · “no” takes the last line back'**
   String get kochmodusVoiceHintList;
 
-  /// Hint under the voice buttons in the guide.
-  ///
-  /// In en, this message translates to:
-  /// **'“next” · “back” · “timer 5 minutes” · “200 g rice”'**
-  String get kochmodusVoiceHintGuide;
-
   /// Default meal name on the Kochmodus Portion step for a recipe cooked in two pots or more: recipe name and pot name.
   ///
   /// In en, this message translates to:
@@ -14455,12 +14425,6 @@ abstract class AppLocalizations {
   /// **'{kind, select, piece{Piece} other{Portion}} · {grams} g'**
   String kochmodusNutritionPerWeight(String kind, int grams);
 
-  /// Headline after the cooked meals went into the stock.
-  ///
-  /// In en, this message translates to:
-  /// **'Enjoy your meal'**
-  String get kochmodusDoneTitle;
-
   /// What a cooked meal put into the stock, in portions.
   ///
   /// In en, this message translates to:
@@ -14472,12 +14436,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{One piece of {name} is in the stock now.} other{{count} pieces of {name} are in the stock now.}}'**
   String kochmodusDonePieces(int count, String name);
-
-  /// What a cooked meal put into the stock, in containers.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{One container of {name} is in the stock now.} other{{count} containers of {name} are in the stock now.}}'**
-  String kochmodusDoneCans(int count, String name);
 
   /// Main button after cooking: opens the cooked meal's page in the stock.
   ///

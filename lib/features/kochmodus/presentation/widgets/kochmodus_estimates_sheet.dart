@@ -157,7 +157,6 @@ class _EstimateRow extends StatelessWidget {
       context,
       title: line.text,
       sub: l10n.kochmodusEstimateSub,
-      hint: _estimate,
       estimate: true,
     );
     if (grams == null || !context.mounted) return;

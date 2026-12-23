@@ -174,7 +174,6 @@ abstract final class KochmodusTakeFlow {
         context,
         title: line.text,
         sub: food.name,
-        hint: line.recipeEstimate?.amount,
       ),
       _ => null,
     };

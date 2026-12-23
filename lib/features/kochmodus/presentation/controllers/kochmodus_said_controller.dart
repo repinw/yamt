@@ -4,22 +4,49 @@ import 'package:yamt/features/kochmodus/application/cook_refill.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_actions.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_controller.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_target.dart';
+import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_changes.dart';
 import 'package:yamt/features/recipes/domain/cook_run_line.dart';
 
 part 'kochmodus_said_controller.g.dart';
 
-/// What the lines said or typed while cooking the [KochmodusTarget] did, the
-/// last one last, for "nein". The page's `KochmodusController` listens to it,
-/// so it lasts as long as the page and stays while the cook switches tabs or
-/// between guide and list. Its actions change the run through that
-/// controller, which the caller hands in (it cannot read the controller that
-/// listens to it).
+/// What this page can take back while cooking the [KochmodusTarget]: what the
+/// lines said or typed did, the last one last, for "nein", and the lines
+/// "Weglassen" took out, for "Doch dazugeben". The page's `KochmodusController`
+/// listens to it, so it lasts as long as the page and stays while the cook
+/// switches tabs or between guide and list. Its actions change the run through
+/// that controller, which the caller hands in (it cannot read the controller
+/// that listens to it).
 @riverpod
 class KochmodusSaidController extends _$KochmodusSaidController {
+  // The lines "Weglassen" took out, as they were until then, by id.
+  final _leftOut = <String, KochmodusRemoved>{};
+
   @override
   List<KochmodusSaid> build(KochmodusTarget target) => const [];
+
+  /// "Weglassen": the line [lineId] stays in the run of [cooking], left out of
+  /// this cooking; one that is gone or left out already stays as it is.
+  /// Returns whether it worked.
+  Future<bool> leaveOut(KochmodusController cooking, String lineId) =>
+      cooking.change((run) {
+        final line = run.lineOf(lineId);
+        if (line == null || line.settlement is LineIgnored) return run;
+        _leftOut[lineId] = (line: line, index: run.lines.indexOf(line));
+        return run.settle(lineId, const LineIgnored());
+      });
+
+  /// The left-out [line] as it was before [leaveOut], for
+  /// `KochmodusActions.undoRemove`; `null` when it was left out elsewhere, or
+  /// has changed since.
+  KochmodusRemoved? leftOut(CookRunLine line) {
+    final removed = _leftOut[line.id];
+    final unchanged =
+        removed != null &&
+        removed.line.copyWith(settlement: const LineIgnored()) == line;
+    return unchanged ? removed : null;
+  }
 
   /// Takes the line [said] into the run of [cooking]
   /// (`KochmodusActions.takeSaid`) with the Vorrat [items] by id and names in

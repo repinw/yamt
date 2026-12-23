@@ -3,17 +3,19 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/widgets/app_confirm_question.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
-import 'package:yamt/features/inventory/domain/inventory_item.dart';
-import 'package:yamt/features/inventory/presentation/widgets/stock_amount_text.dart';
-import 'package:yamt/features/kochmodus/domain/cook_line_weight.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_actions.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_controller.dart';
+import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_said_controller.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_timer_controller.dart';
+import 'package:yamt/features/kochmodus/presentation/kochmodus_line_assign_flow.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_line_view.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_target.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_view.dart';
+import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_line_picture.dart';
+import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_tile_texts.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_timer_sheet.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_weigh_sheet.dart';
+import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// Runs the actions of the cooking page and says when one fails.
@@ -116,48 +118,39 @@ abstract final class KochmodusActionFlow {
     );
   }
 
-  /// "Wiegen" or "Ändern" of [line]: the keypad with the recipe's estimate
-  /// or the weight so far as hint, then stores the grams.
+  /// "Wiegen" or "Ändern" of [line]: the sheet stores the grams, or takes the
+  /// line out of this cooking ("Weglassen"). A left-out line comes back with
+  /// "Doch dazugeben" or with grams.
   static Future<void> weigh(
     BuildContext context,
     KochmodusTarget target,
     KochmodusLineView line,
   ) async {
     final l10n = AppLocalizations.of(context)!;
-    final food = line.pictureItem?.name;
-    final estimate = switch (line.weight) {
-      CookWeightEstimated(:final grams) => grams,
-      CookWeightMissing() => line.recipeEstimate?.amount,
-      _ => null,
-    };
-    // A recipe estimate in ml reads in ml, as on the tile.
-    final about = switch (line.recipeEstimate) {
-      (:final amount, unit: InventoryAmountUnit.milliliter)
-          when line.weight is CookWeightMissing =>
-        l10n.kochmodusTileEstimate(
-          stockAmountText(
-            l10n,
-            amount: amount,
-            unit: InventoryAmountUnit.milliliter,
-          ),
-        ),
-      _ =>
-        estimate == null ? null : l10n.kochmodusWeighRecipeEstimate(estimate),
-    };
-    final (hint, sub) = switch (line.weight) {
-      _ when estimate != null && about != null => (
-        estimate,
-        food == null ? about : l10n.kochmodusCookLineSub(food, about),
-      ),
-      CookWeightWeighed(:final grams) => (grams, food),
-      _ => (null, food),
-    };
-    final grams = await KochmodusWeighSheet.show(
+    final leftOut = line.settlement is LineIgnored;
+    final answer = await KochmodusWeighSheet.showLine(
       context,
       title: line.text,
-      sub: sub,
-      hint: hint,
+      sub: kochmodusWeighQuestion(l10n, line),
+      line: (
+        picture: KochmodusLinePicture(line: line),
+        action: leftOut
+            ? l10n.kochmodusWeighAddBackAction
+            : l10n.kochmodusAssignIgnore,
+      ),
     );
+    if (answer == null || !context.mounted) return;
+    final grams = answer.grams;
+    if (grams == null && !leftOut) {
+      final said = _said(context, target);
+      await run(
+        context,
+        target,
+        (controller) => said.leaveOut(controller, line.id),
+      );
+      return;
+    }
+    if (leftOut && !await _addBack(context, target, line)) return;
     if (grams == null || !context.mounted) return;
     await run(
       context,
@@ -165,6 +158,38 @@ abstract final class KochmodusActionFlow {
       (controller) => controller.weigh(line.id, grams),
     );
   }
+
+  // The left-out [line] as it was before "Weglassen" on this page, else with
+  // the food the cook chooses now, as on "Portion". Returns whether it counts
+  // again.
+  static Future<bool> _addBack(
+    BuildContext context,
+    KochmodusTarget target,
+    KochmodusLineView line,
+  ) async {
+    final removed = _said(context, target).leftOut(line.line);
+    return removed == null
+        ? await KochmodusLineAssignFlow.assign(
+            context: context,
+            target: target,
+            line: line,
+            canShop: false,
+          )
+        : await run(
+            context,
+            target,
+            (controller) => controller.undoRemove(removed),
+          );
+  }
+
+  // What this page can take back.
+  static KochmodusSaidController _said(
+    BuildContext context,
+    KochmodusTarget target,
+  ) => ProviderScope.containerOf(
+    context,
+    listen: false,
+  ).read(kochmodusSaidControllerProvider(target).notifier);
 
   /// Removes [line] on "Portion" without asking and offers "Rückgängig",
   /// which brings it back as it was.
