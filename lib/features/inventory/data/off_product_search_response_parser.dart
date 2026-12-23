@@ -1,13 +1,9 @@
 import 'dart:convert';
-import 'dart:developer' show log;
 
 import 'package:yamt/features/inventory/data/off_product_search_package_weight_resolver.dart';
 import 'package:yamt/features/inventory/data/off_product_search_result.dart';
 import 'package:yamt/features/inventory/data/off_product_search_text_payload_parser.dart';
-import 'package:yamt/features/inventory/domain/generic_food.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
-
-const _logName = 'OffProductSearchResponseParser';
 
 /// Parses OFF search responses from JSON or legacy text payloads.
 class OffProductSearchResponseParser {
@@ -36,38 +32,6 @@ class OffProductSearchResponseParser {
     }
 
     return textPayloadParser.parse(trimmed);
-  }
-
-  /// The plain foods in the field `generic_foods` of a search answer (#967);
-  /// none without the field. An entry that cannot be read is logged and left
-  /// out alone.
-  List<GenericFood> parseGenericFoods(String body) {
-    final decoded = _tryDecodeJson(body.trim());
-    final field = decoded is Map ? decoded['generic_foods'] : null;
-    if (field == null) {
-      return const <GenericFood>[];
-    }
-    if (field is! List) {
-      log('The plain foods of a search answer are no list.', name: _logName);
-      return const <GenericFood>[];
-    }
-    return [for (final entry in field) ?_parseGenericFood(entry)];
-  }
-
-  GenericFood? _parseGenericFood(Object? entry) {
-    try {
-      return GenericFood.fromJson(
-        Map<String, dynamic>.from(entry! as Map<Object?, Object?>),
-      );
-    } on Object catch (error, stackTrace) {
-      log(
-        'A plain food of a search answer cannot be read.',
-        name: _logName,
-        error: error,
-        stackTrace: stackTrace,
-      );
-      return null;
-    }
   }
 
   Object? _tryDecodeJson(String body) {

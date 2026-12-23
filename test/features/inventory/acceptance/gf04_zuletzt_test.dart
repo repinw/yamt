@@ -43,8 +43,7 @@ Future<InventoryItem> _eaten(
       storeName: '',
       quantity: 1,
     ),
-    food: await genericFoodFromServer(server),
-    name: name,
+    food: await genericFoodFromServer({...server, 'name': name}),
     amount: amount,
     action: InventoryReceiptManualProductAction.eatNow,
   );
@@ -162,27 +161,27 @@ void main() {
       ),
     ]);
 
-    final byName = {for (final item in recent) item.name: item.asGenericFood!};
+    final byName = {for (final item in recent) item.name: item};
     final apfel = byName['Apfel']!;
-    expect(apfel.id, 'apfel');
+    expect(apfel.genericFood!.id, 'apfel');
     expect(apfel.name, 'Apfel');
-    expect(apfel.icon, 'apfel');
-    expect(apfel.unit, InventoryAmountUnit.gram);
-    expect(apfel.nutrition.per100Kcal, 58);
-    expect(portionSummary(apfel.portions), [
+    expect(apfel.icon?.name, 'apfel');
+    expect(apfel.genericFood!.unit, InventoryAmountUnit.gram);
+    expect(apfel.nutrition!.per100Kcal, 58);
+    expect(portionSummary(apfel.genericFood!.portions), [
       ('small', '1 Stück, klein', 90.0, true),
       ('medium', '1 Stück, mittel', 125.0, true),
       ('large', '1 Stück, groß', 165.0, true),
     ]);
     final milch = byName['Milch, 3,5 % Fett']!;
-    expect(milch.unit, InventoryAmountUnit.milliliter);
-    expect(portionSummary(milch.portions), [
+    expect(milch.genericFood!.unit, InventoryAmountUnit.milliliter);
+    expect(portionSummary(milch.genericFood!.portions), [
       ('glass_small', '1 Glas, klein', 150.0, false),
       ('glass', '1 Glas', 200.0, false),
     ]);
     final reis = byName['Reis, roh']!;
-    expect(reis.icon, 'reis');
-    expect(portionSummary(reis.portions), [
+    expect(reis.icon?.name, 'reis');
+    expect(portionSummary(reis.genericFood!.portions), [
       ('portion', '1 Portion', 55.0, false),
     ]);
   });
@@ -197,7 +196,6 @@ void main() {
       brand: 'Vergro',
     );
 
-    expect(ordinary.asGenericFood, isNull);
     expect(ordinary.genericFood, isNull);
   });
 }

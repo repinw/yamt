@@ -197,14 +197,15 @@ Future<InventoryReceiptManualProductResult> plainFoodResult(
   InventoryReceiptManualProductAction action =
       InventoryReceiptManualProductAction.addToInventory,
   InventoryItemEatRequest? eatRequest,
-}) async => genericFoodResult(
-  baseItem: plainFoodBase(),
-  food: await genericFoodFromServer(server),
-  name: name,
-  amount: amount,
-  action: action,
-  eatRequest: eatRequest,
-);
+}) async {
+  final result = genericFoodResult(
+    baseItem: plainFoodBase(),
+    food: await genericFoodFromServer({...server, 'name': name}),
+    amount: amount,
+    action: action,
+  );
+  return eatRequest == null ? result : result.withEatRequest(eatRequest);
+}
 
 /// The result that eats [grams] of the plain food now.
 Future<InventoryReceiptManualProductResult> plainFoodEaten(

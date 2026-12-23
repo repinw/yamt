@@ -25,7 +25,6 @@ Map<String, dynamic> _$GenericFoodPortionToJson(GenericFoodPortion instance) =>
 GenericFood _$GenericFoodFromJson(Map<String, dynamic> json) => GenericFood(
   id: json['id'] as String,
   name: json['name'] as String,
-  note: json['note'] as String?,
   icon: json['icon'] as String,
   unit: $enumDecode(_$InventoryAmountUnitEnumMap, json['basis']),
   nutrition: _readNutrition(json['nutrition'] as Map<String, dynamic>),

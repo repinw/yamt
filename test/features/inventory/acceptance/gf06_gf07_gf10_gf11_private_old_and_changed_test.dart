@@ -20,7 +20,6 @@ Future<InventoryItem> _plainFood(Map<String, Object?> server) async =>
     genericFoodResult(
       baseItem: _base(),
       food: await genericFoodFromServer(server),
-      name: 'Apfel',
       amount: const GenericFoodMeasure(90),
       action: InventoryReceiptManualProductAction.addToInventory,
     ).item;
@@ -73,7 +72,6 @@ void main() {
     final item = InventoryItem.fromJson(saved);
 
     expect(item.genericFood, isNull);
-    expect(item.asGenericFood, isNull);
     expect(item.staysPrivate, isFalse);
     expect(item.name, 'Apfel');
     expect(item.brand, 'Vergro');

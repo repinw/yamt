@@ -26,8 +26,7 @@ Future<InventoryReceiptManualProductResult> _kept(
       InventoryReceiptManualProductAction.addToInventory,
 }) async => genericFoodResult(
   baseItem: _base(),
-  food: await genericFoodFromServer(server),
-  name: name,
+  food: await genericFoodFromServer({...server, 'name': name}),
   amount: amount,
   action: action,
 );

@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/inventory/data/global_food_item_repository.dart';
 import 'package:yamt/features/inventory/data/off_product_search_repository.dart';
-import 'package:yamt/features/inventory/domain/generic_food.dart';
 import 'package:yamt/features/inventory/domain/global_food_item.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/product_search_hub/application/product_search_service.dart';
@@ -33,28 +32,6 @@ class _FakeOffRepository implements OffProductSearchRepository {
     recordedWeight = weight;
     return searchResults;
   }
-
-  @override
-  Future<
-    ({List<OffProductSearchResult> products, List<GenericFood> genericFoods})
-  >
-  searchWithGenericFoods({
-    required String query,
-    required GenericFoodOrder order,
-    String? store,
-    String? brand,
-    String? weight,
-    int limit = 15,
-  }) async => (
-    products: await search(
-      query: query,
-      store: store,
-      brand: brand,
-      weight: weight,
-      limit: limit,
-    ),
-    genericFoods: const <GenericFood>[],
-  );
 
   @override
   Future<List<OffProductSearchResult>> lookupCandidatesByBarcode({

@@ -6,15 +6,6 @@ import 'package:yamt/features/inventory/domain/inventory_amount_parser.dart';
 
 part 'generic_food.g.dart';
 
-/// Which form of a plain food the search server lists first (#967).
-enum GenericFoodOrder {
-  /// As it is eaten: cooked rice before raw rice.
-  eaten,
-
-  /// As it is bought and cooked with: raw rice before cooked rice.
-  raw,
-}
-
 /// A portion of a plain food, such as "1 Glas".
 @immutable
 @JsonSerializable()
@@ -77,7 +68,6 @@ class GenericFood {
   const new({
     required this.id,
     required this.name,
-    required this.note,
     required this.icon,
     required this.unit,
     required this.nutrition,
@@ -92,9 +82,6 @@ class GenericFood {
 
   /// The name in the user's language.
   final String name;
-
-  /// What tells the food apart from others of its name, such as "roh".
-  final String? note;
 
   /// The name of its drawn icon.
   final String icon;
