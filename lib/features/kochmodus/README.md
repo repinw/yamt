@@ -2,7 +2,8 @@
 
 Kochmodus is the cooking mode: one cook run from a recipe or free cooking.
 A recipe run first asks "Was hast du da?" on its own page, one ingredient at
-a time; the cooking page has the steps Töpfe, Kochen, and Portion. It is the only way to cook a recipe
+a time; the cooking page then has one bar of places: "Utensilien",
+"Bereitlegen", the steps, and "Portionen". It is the only way to cook a recipe
 or a meal without a recipe.
 
 ## Owns
@@ -26,18 +27,55 @@ or a meal without a recipe.
   line to answer with its answers, the list "Alle Zutaten" with a
   state badge per row, the line under the card that says what "Hab ich"
   entered, and the finished card. The change sheet (`KochmodusChangeSheet`)
-  of the Portion rows. The cooking page (`KochmodusPage`)
-  with its steps Töpfe, Kochen, and Portion (one row per line), the done view
-  "Guten Appetit", the controller both pages share, the controller that
+  of the Portion rows. The cooking page (`KochmodusPage`, its body
+  `KochmodusCookingBody`) with the bar of places (`KochmodusPlaceBar`,
+  `kochmodusPlaces`) and the place the cook is on: "Utensilien" ("Worin
+  kochst du?"), "Bereitlegen" ("Mise en place", `KochmodusPrepStep`), one place
+  per numbered step, and "Portionen" (one row per line); the end screen
+  (`KochmodusDoneView`), the controller both pages share, the controller that
   starts, extends, and stops the timers (`KochmodusTimerController`), and the
   timer alarms.
-  "Alles bereit" and "Guten Appetit" show the macros of the meal, and "Alles
+  "Alles bereit" and the end screen show the macros of the meal, and "Alles
   bereit" has the food label of one portion under the card
-  (`KochmodusNutritionLabel`). The done
-  view takes one serving's values and its kind (portion, piece, or can) from
-  the view model (`KochmodusDone`, `KochmodusServing`).
+  (`KochmodusNutritionLabel`). The end screen takes one serving's values, its
+  kind (portion or piece), and the grams of one from the view model
+  (`KochmodusDone`, `KochmodusServing`, `KochmodusGrams`).
+- The bar of places has this order: "Utensilien", "Bereitlegen", the steps
+  "1" to "N", "Portionen". It scrolls sideways as one and brings the place the
+  cook is on into view; the places before it are filled, those after it only
+  outlined. A recipe without numbered steps (no instructions, or "Mit
+  Anleitung" off) has one place "Kochen" instead of the steps; free cooking has
+  no "Bereitlegen". A tap on a place opens it. While no pot or "Ohne Topf" is
+  chosen, the steps and "Portionen" are faded and do nothing. The order of
+  going is "Bereitlegen", "Utensilien", the steps, "Portionen", with "Alles
+  liegt bereit", "Weiter · Kochen", "Nächster Schritt", "Fertig ·
+  Portionieren", and "Zurück" one place back ("Zurück" on the first step shows
+  "Utensilien", on "Portionen" the last step, and "Bereitlegen" has none).
+- What the run stores of a place: the step (`CookRunStep`) and, for the
+  steps, `CookRun.guideStep`. "Bereitlegen" and "Utensilien" are both stored
+  as `CookRunStep.pots`, as is a run before cooking, so an older app version
+  shows both on its tab "Töpfe". Which of the two is open is only page state
+  (`KochmodusCookingBody`): a cooking opened again opens "Bereitlegen", free
+  cooking "Utensilien". Also only page state: what the cook chose on
+  "Utensilien" until "Weiter · Kochen" or leaving by the bar stores it
+  (`KochmodusPotPick`; leaving with nothing chosen keeps the choice from
+  before), and which view of a step is open (the switch "Schritt | Zutaten").
+  Going to a place stores its step, also going back.
+- "Utensilien": a utensil the cook adds there is chosen at once; one that is
+  gone again after the undo of adding it is not. "Weiter · Kochen" stores the
+  pots and goes on to the step the cooking was last at (step 1 the first
+  time); it stays off while nothing is chosen. The page never asks for "Danach
+  in Dosen". An older cooking may hold it: `CookPotsChosen.inCans` (stored as
+  `in_cans`, still required when a run is read) stays as stored when the pots
+  change (`kochmodusWithPots`), and `cook_run_finish_service.dart` reads it, so
+  a meal that went into cans keeps no pot tare weight. Everywhere the cook
+  sees it, such a meal reads "Portion".
 - The guide step (`KochmodusGuideStep`) counts its steps in the line "Schritt
-  N von M", in sentence case and without a progress bar. It shows the
+  N von M" with the switch "Schritt | Zutaten" at its right
+  (`KochmodusViewSwitch`), in sentence case and without a progress bar. The
+  switch stands at the same place in both views and moves under the line when
+  large text leaves no room. A swipe left or right changes the step, only
+  between the steps and only in the view "Schritt". It shows the
   instruction as the recipe writes it (`KochmodusStepSentence`): nothing is
   inserted, replaced, scaled, or marked in it. When other portions are cooked
   than the recipe is written for, a hint above the sentence says the amounts in
@@ -46,26 +84,55 @@ or a meal without a recipe.
   amounts of this cooking stand on the tiles. Under the sentence stand the
   tiles (`KochmodusStepTiles`) of the lines the recipe's AI assignment gave the
   step, each line once, and, under its times, the hint why a timer may not ring
-  as it should (`KochmodusTimerHint`). One tile
-  per assigned line shows the drawn icon of its food, else its letter, and, as
+  as it should (`KochmodusTimerHint`). "Danach: …" stands above the buttons
+  with the next step's sentence, after the last step with what comes next
+  ("Essen wiegen und in Portionen teilen", with "Ohne Topf" only "In Portionen
+  teilen"). There is no "Noch zu wiegen" under a step. One tile
+  per assigned line shows the picture of its line, and, as
   its title, the line's amount in this cooking with the food's name ("4 EL
   Öl"). Under the title stand its
-  weight and state small: "wiegen" and "≈" while the weight is a guess,
-  "statt 2 EL" when the cook said another amount than the recipe's. A weight
+  weight and state small: "wiegen" and "≈" while the weight is a guess, in the
+  colour of the other small text and not as a warning, "statt 2 EL" when the
+  cook said another amount than the recipe's, "weggelassen" for a line the
+  cook left out, "zählt nicht mit" for a line that does not count. A weight
   that repeats the amount is left out. A tile widens so that no word on it is
   cut, "weggelassen" included. A line without any weight
   shows the recipe's estimate scaled with the portions (`recipeLineWeights`);
   "Gewicht fehlt" shows only when the recipe has none. A tap opens the
-  "Wiegen" sheet of that line, with that estimate as the hint. A step with no assigned line, or a recipe without its
-  assignment, shows no tile. "Noch zu wiegen" under the step leaves out the
-  lines that have a tile in it.
+  "Wiegen" sheet of that line, also for a left-out line and one that does not
+  count. A step with no assigned line, or a recipe without its
+  assignment, shows no tile. The view "Zutaten" (`KochmodusStepLines`) lists
+  every line of the cooking with its state and the steps that use it
+  ("Schritt 2, 4"), "Wiegen" where weighing can help, "Doch dazugeben" on a
+  left-out line, and under the last line "Timer", which starts a free timer
+  (`KochmodusActionFlow.startFreeTimer`). The cooking list (no numbered steps)
+  has no switch: "Mit Anleitung kochen" turns the steps on again (it keeps the
+  step the guide was last at), and "Noch zu wiegen" stands there.
+- "Bereitlegen" (`KochmodusPrepStep`) shows every time: the tiles of all lines
+  of the cooking, each once and in the order of the ingredient list, and, when
+  the recipe has instructions, all steps under "So geht’s". Its one button,
+  "Alles liegt bereit", leads to "Utensilien".
+- The sheet "Wiegen" of a line (`KochmodusWeighSheet.showLine`,
+  `KochmodusActionFlow.weigh`) names the estimate in the unit of the tile, or
+  asks what the cook took where there is none. Beside the keypad it offers
+  "Weglassen" (for a left-out line "Doch dazugeben") and "Nicht wiegen" (not
+  where the line "zählt nicht mit" already). Both hold for this cooking only
+  and never change the recipe. Grams typed on a left-out line or one that does
+  not count make it count again. The storage of "Nicht wiegen" belongs to
+  `recipes` (`CookRun.notWeighed`).
+- What the page remembers of a left-out line (`KochmodusSaidController`):
+  "Weglassen" and "Nicht wiegen" keep the line as it was while it counted,
+  with its Vorrat items, for as long as the cooking page stays open and the line
+  does not change. "Doch dazugeben" (`KochmodusActionFlow.addBack`) puts it
+  back from that memory at once. Where the memory is gone (the page was closed,
+  the line changed, or it was left out elsewhere) or the line never had an item
+  ("Salz"), the cook is asked "Welches nimmst du?" and the app picks nothing.
+  Nothing of this memory is stored.
 - The picture of a line (`KochmodusLinePicture`, built on `cookbook_new`'s
   `RecipeLinePicture`) is the photo of the Vorrat item the cook chose for it,
   else the drawn icon stored for the line's food in `PreparedMeal.recipeLineIcons`,
   else the letter. It shows on the cards, the lists, and the Portion rows.
   The picture does not grow with the text size.
-- The step Töpfe: a pot the cook adds there is chosen at once; one that is gone
-  again after the undo of adding it is not.
 - The amount sheet of a line (typed amount, "Vorhandenes" and "Rezept"
   presets), the question "Wie viel nimmst du?" (`KochmodusTakeFlow`,
   `KochmodusTakeSheet`, also by weight), and the Vorrat picker "Welches nimmst du?": the
@@ -335,7 +402,8 @@ or a meal without a recipe.
   bereit" with "Pro Portion · ≈ … kcal" and the label headed "Portion ·
   geschätzt" while a line is only estimated (`KochmodusView.estimated` is not
   empty), "Mit Anleitung" when the recipe has instructions, and "Kochen",
-  which stores the step Töpfe and replaces the page with the cooking page.
+  which stores the pots step and replaces the page with the cooking page, on
+  "Bereitlegen".
   "Später" beside the progress and under the card only closes the page; the
   run keeps its takes.
 - Back from the shopping, the shopping lines, the rest lines too, are open
@@ -346,8 +414,8 @@ or a meal without a recipe.
   recipe's piece weight, until the cook weighs it or sets an amount in g or
   ml. It reads "≈ … geschätzt".
 - `KochmodusView.toWeigh` holds the assigned lines whose weight is missing or
-  only such a guess. "Noch zu wiegen" lists it under every guide step and on
-  the cooking list. Not in it: a food kept in pieces with its own
+  only such a guess. "Noch zu wiegen" lists it on the cooking list, not under
+  a guide step. Not in it: a food kept in pieces with its own
   piece size, a line that does not count, and a line whose food left
   the Vorrat. "Ansehen" on "Portion" lists `KochmodusView.estimated`, not a line
   that weighing cannot help: first the lines without a weight under "Noch zu
@@ -384,23 +452,30 @@ or a meal without a recipe.
   through `KochmodusController.change`. The edits of a draft wait for the edit
   that stores the run. A spoken "Timer 5 Minuten" and the Timer button name the
   timer "Timer N" (`KochmodusActionFlow.freeTimerName`), not the step label.
+  A timer that rang shows "Zeit ist um" with "+1 Min" and one button "Fertig",
+  which ends it as "Stopp" does for a running one. The examples for "Sprechen"
+  and "Schreiben" show only after a tap on the button.
 - The lines said or typed while cooking, for "nein", live in
   `KochmodusSaidController` (held by `KochmodusController`), so "nein" works
-  after a switch of view or tab. "nein" undoes the last one only while its line
+  after a switch of view or place. "nein" undoes the last one only while its line
   is as speaking left it; else it drops that one and goes on to the one before. Stopping a timer or removing a line that is gone already is
   no error and writes nothing.
 - A change that changes nothing writes nothing (`CookRunRepository`).
 - Known gap: "Schätzung ändern" on an estimated weight stores a weighed
   weight, so the line reads "gewogen" afterwards.
-- "Zurück" on the first guide step shows the tab "Töpfe".
 - `AppRoutes.homeCook` opens `KochmodusAssignPage` for a recipe; its run is
   stored with the first answer. A run with an open or shopping line that is not
   from cooking opens there from "Läuft" and from `AppRoutes.homeCookRun`
   (`CookRun.needsAssigning`). Free cooking has no assigning.
 - "In den Vorrat legen" ends the run in one batch: stock, one meal per pot, and
-  the run's deletion. The done view says "Guten Appetit", one sentence per meal
-  (portions, pieces, or cans) with the macros per portion, piece, or container
-  of each booked meal, "Das Rezept steht jetzt auch im Kochbuch." for
+  the run's deletion. The end screen has no title. Per booked meal, in the
+  order of the pots, it says "In jede Portion kommen" (one portion: "In die
+  Portion kommen") with the grams of one portion large, "N Portionen · je
+  N kcal" with fat, carbs, and protein of one in the macro colours, and "…
+  liegt jetzt im Vorrat.". The grams come from the weighed pot, or with "≈" roughly from the
+  ingredients while there is no pot (`KochmodusMealView.gramsEach`);
+  without a weight, and for a meal in pieces ("N Stück · je N kcal"), no grams
+  show. The end screen also says "Das Rezept steht jetzt auch im Kochbuch." for
   free cooking saved as a recipe, "Jetzt essen", which opens the Vorrat page of
   the first meal (`AppRoutes.homeInventoryMealPath`), and "Zum Kochbuch".
 - Finish keeps an added item while any line holds it, also with a take of 0,

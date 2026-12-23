@@ -240,6 +240,9 @@ Other features may consume these public Inventory entry points:
   `PreparedMealMutationService.changeWeight` stores the "Gewicht ändern" of
   the meal's detail page: the same weighing, plus the weight of the whole
   meal (`PreparedMeal.finalNetWeight`).
+  `PreparedMealMutationService.splitPreparedMeal` stores "Anders teilen": the
+  cooked meal divided into another number of portions
+  (`PreparedMeal.withPortionsSplit`).
 - `data/cooked_meal_repository.dart`: `addCookedMeals` ends a cook run in one
   batch: each item's stock once with the event `<cookingId>-<itemId>`, the
   meals under the given ids, the deletion of unused added items, and the
@@ -376,6 +379,13 @@ already documented as a reusable presentation surface.
   pot while the page is open, unless the page saves it itself; the "Gekocht"
   page uses it for a meal cooked on another device. `close` takes an
   optional message and key.
+- `presentation/widgets/prepared_meals/prepared_meal_split_sheet.dart`
+  (`showPreparedMealSplitSheet`) opens "Anders teilen" for a meal that allows
+  `PreparedMealAction.split`: the number of new portions, what one holds, and
+  the button that saves them through
+  `PreparedMealsController.splitPreparedMeal`. It returns the number once it is
+  saved. The row stands in the card "Mahlzeit" of the meal's page; when the meal
+  is gone or used up while the sheet is open, the sheet closes with that page.
 - `presentation/prepared_meal_pending_food_flow.dart`:
   `PreparedMealPendingFoodFlow.fill` finds a food through the food pick
   (`PreparedMealFoodSource` in `presentation/models/`), adds it to the Vorrat
@@ -474,6 +484,16 @@ already documented as a reusable presentation surface.
   eat in between does not move them), and the whole meal scaled from them;
   nutrients and diary entries stay. The weighing on the eat page
   (`withFoodWeighed`) keeps the weight from "Gekocht".
+- A cooked meal is divided anew ("Anders teilen", `PreparedMealAction.split`,
+  `withPortionsSplit`) only while every portion of it is there, it is out of
+  the pot, in portions, and has no open row. The food, its nutrients, and its
+  weight stay; only the portions change, and a weighing counts its portions
+  anew. Afterwards the eat page's amount is one portion again. The reason is
+  the return of a portion: after eating, deleting the diary entry could give
+  the right food back only with a new stored field, which older app versions
+  would misread, or with a second meal for the rest; and a second meal cannot
+  carry the plans of other household members, which only their owner can read
+  or change. Splitting after eating needs its own decision.
 - `domain/prepared_meal_rows.dart` moves a meal's rows: open rows keep the
   meal from being eaten, ignored rows stay on it and count for nothing.
   A food remembers the row it fills (`PreparedMealComponent.openRow`, its
