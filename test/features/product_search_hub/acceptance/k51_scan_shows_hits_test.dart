@@ -304,7 +304,7 @@ void main() {
           code: _code,
           serving: 150,
           size: '500 g',
-          nutrition: fullLabel(63),
+          nutrition: label(kcal: 60, fat: 1, carbs: 10, protein: 5),
         ),
       ],
       vorrat: [
@@ -347,7 +347,7 @@ void main() {
           code: _code,
           serving: 150,
           size: '500 g',
-          nutrition: fullLabel(63),
+          nutrition: label(kcal: 60, fat: 1, carbs: 10, protein: 5),
         ),
       ],
       vorrat: [

@@ -20,7 +20,7 @@ import 'package:yamt/features/product_search_hub/presentation/models/'
 import 'package:yamt/features/product_search_hub/presentation/'
     'product_search_collection_page.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
-    'product_search_hub_collect_flow.dart';
+    'product_search_hub_collect_page_flow.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// Opens the list of the collected foods and saves when the cook taps save

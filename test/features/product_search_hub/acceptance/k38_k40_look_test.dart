@@ -82,7 +82,11 @@ void main() {
         expect(row, findsOneWidget);
         expectTextWhole(tester, find.text('$_longHit Harry'));
         expect(rowText(tester, row), contains('219 kcal'));
-        expect(rowText(tester, row), contains('500 g'));
+        expect(
+          rowText(tester, row),
+          isNot(contains('500 g')),
+          reason: 'K50: no package size in a row of Essen',
+        );
         _expectOnScreen(tester, plusOf('$_longHit Harry'), width);
         _expectOnScreen(tester, plusOf('Dinkelbrot Pack'), width);
         expect(tester.takeException(), isNull);

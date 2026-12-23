@@ -277,8 +277,6 @@ class _ProductSearchHubSearchViewState
         restoreKeyboard: () {
           if (hadKeyboard) _restoreSearchKeyboard();
         },
-        additions: () =>
-            ref.read(productSearchCollectionControllerProvider).additions,
         onResult: widget.onEntryResult,
         openEntry: openEntry,
       ),

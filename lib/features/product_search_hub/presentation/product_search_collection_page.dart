@@ -13,7 +13,7 @@ import 'package:yamt/features/product_search_hub/presentation/controllers/'
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
-    'product_search_hub_collect_flow.dart';
+    'product_search_hub_collect_page_flow.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'product_search_amount_sheet.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'

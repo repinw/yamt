@@ -80,7 +80,7 @@ final class ManualProductPhotoControllerProvider
 }
 
 String _$manualProductPhotoControllerHash() =>
-    r'3c06b2c17c30549144d19b4cca3f17ed045a8cc4';
+    r'617f35a75fde6fd33f1f3b99a4c21938748dd239';
 
 /// Takes the package photos of the product editor, reads them into the
 /// product, and stores them when the product is saved.

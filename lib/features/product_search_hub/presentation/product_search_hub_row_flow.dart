@@ -1,6 +1,9 @@
 import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/inventory/presentation/'
+    'inventory_item_eat_flow.dart';
 import 'package:yamt/features/product_search_hub/application/'
     'product_search_row.dart';
 import 'package:yamt/features/product_search_hub/presentation/controllers/'
@@ -8,7 +11,7 @@ import 'package:yamt/features/product_search_hub/presentation/controllers/'
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
-    'product_search_hub_collect_flow.dart';
+    'product_search_hub_collect_page_flow.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
     'product_search_hub_generic_flow.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
@@ -55,11 +58,7 @@ Future<bool> openProductSearchRow({
       pack != null &&
       (row.source is! ProductSearchRecentSource ||
           (pack.nutrition?.hasAnyNutritionValue ?? false))) {
-    return await eatProductSearchHubOwnPack(
-      context: context,
-      args: args,
-      pack: pack,
-    );
+    return await _eatOwnPack(context: context, args: args, pack: pack);
   }
   if (row.genericFood case final food?) {
     final result = await productSearchGenericPick(
@@ -103,4 +102,20 @@ Future<bool> openProductSearchRow({
       break;
   }
   return false;
+}
+
+/// Eats an own pack from the Vorrat on the eat sheet of its stock, as the
+/// Vorrat does (S19). Returns whether an entry or a plan was saved.
+Future<bool> _eatOwnPack({
+  required BuildContext context,
+  required ProductSearchHubRouteArgs args,
+  required InventoryItem pack,
+}) async {
+  final entry = await InventoryItemEatFlow.eat(
+    context: context,
+    item: pack,
+    initialLoggedAt: args.preselectedLoggedAt,
+    initialMealType: args.preselectedMealType,
+  );
+  return entry != null;
 }

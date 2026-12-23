@@ -58,3 +58,36 @@ Future<TakenProductPhoto> takeProductPhoto(
     );
   }
 }
+
+/// Starts storing the photos of [save] with [repository] as shared product
+/// images. A front photo that shows no package ([frontShowsNoPackage]) is
+/// stored as the user's private food photo instead (#658); the nutrition
+/// table photo is shared as usual, and the product itself still goes into the
+/// catalog. Throws when the upload cannot start.
+Future<ProductPhotoUpload> storeProductPhotos(
+  ProductPhotoRepository repository,
+  ProductPhotoSave save, {
+  required bool frontShowsNoPackage,
+}) async {
+  final (:front, nutritionTable: table, :barcode, :name) = save;
+  if (frontShowsNoPackage && front != null) {
+    final private = await repository.savePrivateFrontPhoto(front);
+    if (table == null) return private;
+    final shared = await repository.saveProductPhotos(
+      front: null,
+      nutritionTable: table,
+      barcode: barcode,
+      name: name,
+    );
+    return ProductPhotoUpload(
+      frontAddress: private.frontAddress,
+      done: Future.wait([private.done, shared.done]).then((_) {}),
+    );
+  }
+  return await repository.saveProductPhotos(
+    front: front,
+    nutritionTable: table,
+    barcode: barcode,
+    name: name,
+  );
+}

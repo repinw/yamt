@@ -47,6 +47,14 @@ class ManualProductPhotoController extends _$ManualProductPhotoController {
     inventoryReceiptManualProductControllerProvider(config).notifier,
   );
 
+  /// Takes over the [photos] of the form the cook left, for the form opened
+  /// again (K55).
+  void restore(ManualProductPhotoState photos) => state = photos.copyWith(
+    isSaving: false,
+    isReadingFront: false,
+    isReadingNutritionTable: false,
+  );
+
   /// Takes a photo of the package front and fills name, brand, package
   /// size, and barcode from it.
   ///
@@ -169,44 +177,35 @@ class ManualProductPhotoController extends _$ManualProductPhotoController {
     }
   }
 
-  /// Starts storing the photos as shared product images. Returns null
-  /// without a photo.
-  ///
-  /// A front photo that shows no package is stored as the user's private
-  /// food photo instead (#658); the nutrition table photo is shared as
-  /// usual, and the product itself still goes into the catalog. The save
-  /// does not wait for [ProductPhotoUpload.done]. Throws when the upload
-  /// cannot start.
+  /// Starts storing the photos ([storeProductPhotos]). Returns null without a
+  /// photo. The same photos under the same barcode and name are not stored
+  /// twice, as for a form opened again (K55). The save does not wait for
+  /// [ProductPhotoUpload.done]. Throws when the upload cannot start.
   Future<ProductPhotoUpload?> savePhotos({
     required String barcode,
     required String name,
   }) async {
     if (!state.hasPhoto) return null;
-    final front = state.front;
+    final save = (
+      front: state.front,
+      nutritionTable: state.nutritionTable,
+      barcode: barcode,
+      name: name,
+    );
+    if (state.stored case final stored? when stored.save == save) {
+      return stored.upload;
+    }
     state = state.copyWith(isSaving: true);
     try {
-      final repository = ref.read(productPhotoRepositoryProvider);
-      if (state.frontShowsNoPackage && front != null) {
-        final private = await repository.savePrivateFrontPhoto(front);
-        final table = state.nutritionTable;
-        if (table == null) return private;
-        final shared = await repository.saveProductPhotos(
-          front: null,
-          nutritionTable: table,
-          barcode: barcode,
-          name: name,
-        );
-        return ProductPhotoUpload(
-          frontAddress: private.frontAddress,
-          done: Future.wait([private.done, shared.done]).then((_) {}),
-        );
-      }
-      return await repository.saveProductPhotos(
-        front: front,
-        nutritionTable: state.nutritionTable,
-        barcode: barcode,
-        name: name,
+      final upload = await storeProductPhotos(
+        ref.read(productPhotoRepositoryProvider),
+        save,
+        frontShowsNoPackage: state.frontShowsNoPackage,
       );
+      if (ref.mounted) {
+        state = state.copyWith(stored: (save: save, upload: upload));
+      }
+      return upload;
     } finally {
       if (ref.mounted) state = state.copyWith(isSaving: false);
     }

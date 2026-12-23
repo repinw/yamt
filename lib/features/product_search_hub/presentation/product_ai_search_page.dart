@@ -279,6 +279,7 @@ class _ManualProductAiSearchPageState
                   MealType.defaultForDateTime(loggedAt),
               imageBytes: photos.isEmpty ? null : photos.first.bytes,
               takesOver: _saved != null,
+              collects: quickEat.collects,
             ),
           ),
         );

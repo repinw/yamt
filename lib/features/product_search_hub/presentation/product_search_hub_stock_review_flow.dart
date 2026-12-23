@@ -15,6 +15,7 @@ import 'package:yamt/features/product_search_hub/presentation/'
 /// plain food without packages (S51), or null when the user
 /// closes the page. With [offersEat], the user may eat the product instead
 /// (`eats`), or plan it from the picked packages on the day `planOn` (#946).
+/// With [collects] the page's button says "Hinzufügen" (K52).
 Future<
   ({InventoryReceiptManualProductResult result, bool eats, DateTime? planOn})?
 >
@@ -23,6 +24,7 @@ reviewProductSearchHubStockResult({
   required ProductSearchHubRouteArgs args,
   required InventoryReceiptManualProductResult result,
   bool offersEat = false,
+  bool collects = false,
 }) async {
   var packages = 1;
   final shown = await showProductSearchHubPickPage<InventoryStockAddResult>(
@@ -34,6 +36,7 @@ reviewProductSearchHubStockResult({
       item: current.item,
       initialPackages: packages,
       offersEat: offersEat,
+      collects: collects,
     ),
     isEdit: (step) {
       if (step case InventoryStockAddEdit(packages: final count)) {
