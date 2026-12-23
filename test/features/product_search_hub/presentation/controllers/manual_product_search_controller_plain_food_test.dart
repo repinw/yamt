@@ -249,6 +249,7 @@ void main() {
               buildInventoryItemCandidateSwapRequestFromManualResult(
                 result: _result(payload),
                 matcher: GlobalFoodItemMatcher(),
+                sourceItem: await reis(),
               );
 
           expect(request.plainFood, isNull);
