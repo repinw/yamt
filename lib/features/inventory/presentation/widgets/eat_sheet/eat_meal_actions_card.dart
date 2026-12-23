@@ -8,9 +8,9 @@ import 'package:yamt/features/inventory/domain/prepared_meal_rules.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_action_card.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// "Mahlzeit" card of a meal's detail page: edit, recipe, weight, unbundle
-/// and throw away. A null callback disables its line, for example while an
-/// action runs.
+/// "Mahlzeit" card of a meal's detail page: edit, recipe, weight, split,
+/// unbundle and throw away. A null callback disables its line, for example
+/// while an action runs.
 class EatMealActionsCard extends StatelessWidget {
   /// Creates the card for [meal].
   const new({
@@ -18,6 +18,7 @@ class EatMealActionsCard extends StatelessWidget {
     required this.onEdit,
     required this.onSaveTemplate,
     required this.onChangeWeight,
+    required this.onSplit,
     required this.onUnbundle,
     required this.onThrowAway,
     super.key,
@@ -37,6 +38,9 @@ class EatMealActionsCard extends StatelessWidget {
 
   /// Weighs the food again.
   final VoidCallback? onChangeWeight;
+
+  /// Divides the meal into another number of portions.
+  final VoidCallback? onSplit;
 
   /// Puts the ingredients back into the Vorrat.
   final VoidCallback? onUnbundle;
@@ -74,6 +78,14 @@ class EatMealActionsCard extends StatelessWidget {
             label: l10n.preparedMealWeightAction,
             color: colors.ink,
             onPressed: onChangeWeight,
+          ),
+        if (meal.allows(PreparedMealAction.split))
+          (
+            key: const Key('eat_meal_action_split'),
+            icon: Icons.pie_chart_rounded,
+            label: l10n.inventorySplitTitle,
+            color: colors.ink,
+            onPressed: onSplit,
           ),
         (
           key: const Key('eat_meal_action_unbundle'),

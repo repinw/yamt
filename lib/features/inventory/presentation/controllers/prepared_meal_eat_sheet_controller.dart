@@ -88,6 +88,19 @@ class PreparedMealEatSheetController extends _$PreparedMealEatSheetController {
   /// ruler.
   void pickAmount(num value) => setAmountText(_format(value, state.mode));
 
+  /// Starts the amount over in portions, as the page opens, for example
+  /// after the meal was divided anew and the entered amount lost its meaning.
+  void resetAmount() {
+    state = state.copyWith(
+      mode: PreparedMealEatAmountMode.portions,
+      amountText: _format(
+        state.calculator.defaultPortions,
+        PreparedMealEatAmountMode.portions,
+      ),
+      hasAmountError: false,
+    );
+  }
+
   /// Switches between portions and grams and converts the entered amount.
   void switchMode() {
     if (!state.calculator.canUseGrams) {

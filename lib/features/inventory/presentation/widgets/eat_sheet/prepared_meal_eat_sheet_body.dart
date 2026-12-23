@@ -25,6 +25,7 @@ import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_ruler
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet_text_field.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_when_menu.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/prepared_meal_eat_sheet_texts.dart';
+import 'package:yamt/features/inventory/presentation/widgets/prepared_meals/prepared_meal_split_sheet.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// Eat page content for a prepared meal.
@@ -238,7 +239,11 @@ class _PreparedMealEatSheetBodyState
                 ?.copyWith(color: FoodLabelColors.of(context).muted),
           ),
         if (widget.actions case final actions?)
-          EatMealDetailSections(meal: meal, actions: actions)
+          EatMealDetailSections(
+            meal: meal,
+            actions: actions,
+            onSplit: () => _split(meal),
+          )
         else if (state.components.isNotEmpty)
           EatComponentsList(
             components: [
@@ -252,6 +257,12 @@ class _PreparedMealEatSheetBodyState
           ),
       ],
     );
+  }
+
+  /// Opens "Anders teilen"; after a split the amount is one portion again.
+  Future<void> _split(PreparedMeal meal) async {
+    final portions = await showPreparedMealSplitSheet(context, meal: meal);
+    if (portions != null && mounted) _controller.resetAmount();
   }
 
   void _syncText(PreparedMealEatSheetState state) {

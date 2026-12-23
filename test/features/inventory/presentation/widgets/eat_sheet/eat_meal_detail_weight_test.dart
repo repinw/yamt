@@ -69,7 +69,13 @@ Future<void> _pump(
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: ListView(
-            children: [EatMealDetailSections(meal: meal, actions: actions)],
+            children: [
+              EatMealDetailSections(
+                meal: meal,
+                actions: actions,
+                onSplit: () {},
+              ),
+            ],
           ),
         ),
       ),
