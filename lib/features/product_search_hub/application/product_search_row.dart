@@ -40,8 +40,9 @@ final class ProductSearchHitSource extends ProductSearchRowSource {
   /// The drawn icon of the plain food of the same answer with the hit's name.
   final ItemIcon? plainIcon;
 
-  /// Whether the hit stands beside the own pack of its searched code with
-  /// other values, so it is a product of its own (K51).
+  /// Whether the hit is a product of its own (K51): under its searched code
+  /// its values differ from the own pack, or from an earlier hit of the same
+  /// name and brand.
   final bool isOwnProduct;
 }
 
@@ -181,7 +182,7 @@ class ProductSearchRow {
   };
 
   /// This hit row as a product of its own (K51): under a key of its own, so it
-  /// is collected apart from the own pack of the same name and brand.
+  /// is collected apart from the other food of the same name and brand.
   ProductSearchRow asOwnProduct() {
     final source = this.source;
     if (source is! ProductSearchHitSource) return this;

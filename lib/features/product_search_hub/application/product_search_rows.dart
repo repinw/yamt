@@ -161,7 +161,9 @@ List<ProductSearchRow> productSearchBrandRows(
 ///
 /// Under a searched code ([isBarcode], K51) such a hit still shows when its
 /// values differ from the pack's, then as a product of its own, and a hit that
-/// lacks a value gives way to any row of its code that has all four.
+/// lacks a value gives way to any row of its code that has all four. Without
+/// such a pack, a hit whose values differ from an earlier one of the same name
+/// and brand is a product of its own too.
 List<ProductSearchRow> productSearchWithoutOwnPacks(
   List<ProductSearchRow> brandRows,
   List<ProductSearchRow> ownRows, {
@@ -177,6 +179,8 @@ List<ProductSearchRow> productSearchWithoutOwnPacks(
           when row.hasPlusValues)
         hit.code,
   };
+  // The values of the first hit shown under each food key.
+  final keyValues = <String, Object>{};
 
   // The row as the page shows it, or null when it does not.
   ProductSearchRow? shown(ProductSearchRow row, String code) {
@@ -187,8 +191,11 @@ List<ProductSearchRow> productSearchWithoutOwnPacks(
     if (!row.hasPlusValues) {
       return samePacks.isEmpty && !completeCodes.contains(code) ? row : null;
     }
-    if (samePacks.isEmpty) return row;
     final values = productSearchShownValues(row.nutrition);
+    if (samePacks.isEmpty) {
+      final first = keyValues.putIfAbsent(row.foodKey, () => values);
+      return first == values ? row : row.asOwnProduct();
+    }
     final differs = samePacks.every(
       (own) => productSearchShownValues(own.nutrition) != values,
     );
