@@ -2,6 +2,7 @@ import 'dart:math' show max;
 
 import 'package:yamt/features/inventory/application/ingredient_match_score.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/kochmodus/application/cook_line_named.dart';
 import 'package:yamt/features/kochmodus/application/cook_line_parse.dart';
 import 'package:yamt/features/kochmodus/application/cook_pick_need.dart';
 import 'package:yamt/features/kochmodus/domain/cook_food_words.dart';
@@ -141,11 +142,24 @@ CookRunLine? cookLineForSaidMeasure(
   return cookLineByFoodStart(name, lines: stepLines, measure: measure);
 }
 
+/// The grams of [line] that a said weight adds to: what was weighed, else what
+/// a line said or typed while cooking names itself ("5 g Zimt"), or the amount
+/// set for it since.
+int cookSaidWeightSoFar(CookRunLine line) {
+  final said = line.origin == CookLineOrigin.cooking
+      ? parseCookSaidWeight(line.text)?.grams
+      : null;
+  return line.weighed ?? (said == null ? 0 : line.amount ?? said);
+}
+
 /// The line of [lines] that a said [weight] ([parseCookSaidWeight]) or [count]
-/// ([parseCookSaidMeasure]) means: the line of its food ([cookLineForFood]),
-/// and for a count the one whose amount it replaces
-/// ([cookLineForSaidMeasure]), [stepLineIds] being the lines of the current
-/// step. `null` when none does, so the said text becomes a new line.
+/// ([parseCookSaidMeasure]) means. A weight means first the one line of exactly
+/// that name ([cookLineNamed]) that counts, also while it takes no item; one
+/// that counts no more is not taken here, as the page asks for its food first.
+/// Else the line of its food ([cookLineForFood]), and for a count the one
+/// whose amount it replaces ([cookLineForSaidMeasure]), [stepLineIds] being the
+/// lines of the current step. `null` when none does, so the said text becomes
+/// a new line.
 CookRunLine? cookLineForSaid({
   required ({int grams, String name})? weight,
   required ({int amount, String measure, String name})? count,
@@ -154,6 +168,10 @@ CookRunLine? cookLineForSaid({
   required String localeCode,
   required Set<String> stepLineIds,
 }) {
+  if (weight != null) {
+    final named = cookLineNamed(weight.name, lines);
+    if (named?.settlement case LineOpen() || LineAssigned()) return named;
+  }
   final name = weight?.name ?? count?.name;
   final food = name == null
       ? null

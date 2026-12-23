@@ -14,6 +14,7 @@ import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_contr
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_said_controller.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_timer_controller.dart';
 import 'package:yamt/features/kochmodus/presentation/kochmodus_action_flow.dart';
+import 'package:yamt/features/kochmodus/presentation/kochmodus_said_flow.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_guide_index.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_target.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_view.dart';
@@ -124,7 +125,6 @@ class _KochmodusVoiceBarState extends ConsumerState<KochmodusVoiceBar>
   Future<void> _take(String said) async {
     final view = widget.view;
     final guide = view.showGuide;
-    final localeCode = Localizations.localeOf(context).languageCode;
     final index = view.guide.isEmpty ? 0 : kochmodusGuideIndex(view);
     final stepLineIds = {
       if (guide && view.guide.isNotEmpty)
@@ -134,21 +134,15 @@ class _KochmodusVoiceBarState extends ConsumerState<KochmodusVoiceBar>
       case CookVoiceAddLines(:final lines):
         for (final line in lines) {
           if (!mounted) return;
-          final taken = await KochmodusActionFlow.result(
+          final landed = await KochmodusSaidFlow.take(
             context,
             widget.target,
-            (controller) => _said.take(
-              controller,
-              line,
-              items: view.items,
-              localeCode: localeCode,
-              stepLineIds: stepLineIds,
-            ),
+            widget.view,
+            line,
+            stepLineIds: stepLineIds,
           );
-          if (taken == null || !mounted) continue;
-          if (taken.before != null) {
-            setState(() => _weighed = {..._weighed, taken.lineId});
-          }
+          if (landed == null || !mounted) continue;
+          setState(() => _weighed = {..._weighed, landed});
         }
       case CookVoiceUndo():
         await _run(_said.undoLast);
