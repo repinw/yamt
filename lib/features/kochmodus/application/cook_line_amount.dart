@@ -172,13 +172,15 @@ bool cookSameMeasure(InventoryAmountUnit? a, InventoryAmountUnit? b) =>
 /// from a pack (`cookTextScoop`), or "2 cups Mehl" whose amount cannot be read.
 /// It would leave the meal, the stock and the kcal without a word, so it waits
 /// until the cook weighs it ([cookLineCanFollowWeight]), picks another food or
-/// removes it. A line without a counted amount takes nothing on purpose
-/// ("Salz", "etwas Öl", "1 Prise Salz", see `cookTextStartsWithCount`), also
-/// when the recipe's rough weight gives it a need ([cookNeedIsRough]), and so
-/// does the cook's own amount of 0.
+/// removes it. So does any line the cook weighed, as its grams are in the pot.
+/// Else a line without a counted amount takes nothing on purpose ("Salz",
+/// "etwas Öl", "1 Prise Salz", see `cookTextStartsWithCount`), also when the
+/// recipe's rough weight gives it a need ([cookNeedIsRough]), and so does the
+/// cook's own amount of 0.
 bool cookLineTakesNothing(CookRun run, CookRunLine line) {
   if (line.settlement case LineAssigned(:final takes)) {
     if (takes.any((take) => take.amount > 0)) return false;
+    if ((line.weighed ?? 0) > 0) return true;
     final parsed = parseKochmodusLine(
       const TemplateIngredientParser(),
       run,

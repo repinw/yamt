@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_actions.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_run_edits.dart';
 import 'package:yamt/features/kochmodus/presentation/kochmodus_action_flow.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_place.dart';
@@ -66,22 +65,20 @@ class _KochmodusCookingBodyState extends State<KochmodusCookingBody> {
     if (kochmodusStepAt(to.spot) == KochmodusStep.pots) {
       setState(() => _atUtensils = to.spot == KochmodusSpot.utensils);
     }
-    final done = await KochmodusActionFlow.run(context, widget.target, (
-      controller,
-    ) async {
-      if (keep &&
-          !await controller.change(
-            (run) => shown.counted
-                ? run.withCounted()
-                : kochmodusWithPots(run, utensils),
-          )) {
-        return false;
-      }
-      if (to.guide case final guide? when !await controller.guideTo(guide)) {
-        return false;
-      }
-      return await controller.goTo(kochmodusStepAt(to.spot));
-    });
+    // One call, which shows the place at once: a later tap always wins.
+    final done = await KochmodusActionFlow.run(
+      context,
+      widget.target,
+      (controller) => controller.goTo(
+        kochmodusStepAt(to.spot),
+        guide: to.guide,
+        also: keep
+            ? (run) => shown.counted
+                  ? run.withCounted()
+                  : kochmodusWithPots(run, utensils)
+            : null,
+      ),
+    );
     if (done && mounted && to.spot != KochmodusSpot.utensils) {
       setState(() => _pick = null);
     }

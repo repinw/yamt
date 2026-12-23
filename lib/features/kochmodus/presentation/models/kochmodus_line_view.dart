@@ -214,13 +214,20 @@ class KochmodusLineView {
   }
 
   /// Whether weighing cannot help the line, because it takes nothing and
-  /// cannot follow a weight: only another food or removing it does.
-  bool get needsOtherFood => takesNothing && !canFollowWeight;
+  /// cannot follow a weight, or has one already: only another food or removing
+  /// it does.
+  bool get needsOtherFood =>
+      takesNothing && ((line.weighed ?? 0) > 0 || !canFollowWeight);
+
+  /// Whether "Wiegen" opens for the line: not for a food gone from the Vorrat,
+  /// nor where weighing cannot help and there is no weight to take back.
+  bool get opensWeighSheet =>
+      !entryMissing && !(needsOtherFood && (line.weighed ?? 0) == 0);
 
   /// Whether the line takes nothing until the cook weighs it while cooking
   /// ("Gewicht fehlt: beim Kochen wiegen"), such as "1 Möhre" from a food
   /// kept in grams without a piece weight.
-  bool get weighWhileCooking => takesNothing && canFollowWeight;
+  bool get weighWhileCooking => takesNothing && !needsOtherFood;
 
   /// Whether a row puts "≈" before [text]: the line needs only a rough weight
   /// and its text names no measure of its own ("≈ 20 g Butter zum Braten",

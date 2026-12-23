@@ -133,7 +133,7 @@ InventoryPlanDemand inventoryPlanDemand(
       final short = wanted - taken;
       if (wanted <= 0) {
         missing[plan.id] = 1;
-      } else if (short > 1e-9) {
+      } else if (short > preparedMealPortionRest) {
         missing[plan.id] = short / wanted;
       }
       continue;

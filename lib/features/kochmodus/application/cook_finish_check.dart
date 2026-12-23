@@ -102,7 +102,8 @@ final class CookLineWithoutTake extends CookFinishBlock {
   /// The line.
   final String lineId;
 
-  /// Whether a weight would help ([cookLineCanFollowWeight]).
+  /// Whether weighing would help: the line has no weight yet and can follow
+  /// one ([cookLineCanFollowWeight]).
   final bool canWeigh;
 
   @override
@@ -244,7 +245,8 @@ List<CookFinishBlock> cookFinishBlocks(
       if (cookLineTakesNothing(run, line))
         CookLineWithoutTake(
           line.id,
-          canWeigh: cookLineCanFollowWeight(line, items),
+          canWeigh:
+              (line.weighed ?? 0) == 0 && cookLineCanFollowWeight(line, items),
         ),
     ..._potBlocks(run),
     if (open > 0) CookLinesOpen(open),

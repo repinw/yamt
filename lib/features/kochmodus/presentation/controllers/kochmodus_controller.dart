@@ -17,6 +17,7 @@ import 'package:yamt/features/kochmodus/application/cook_run_finish_service.dart
 import 'package:yamt/features/kochmodus/application/cook_run_shopping_service.dart';
 import 'package:yamt/features/kochmodus/application/cook_run_start_service.dart';
 import 'package:yamt/features/kochmodus/application/cook_takes.dart';
+import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_page_place.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_run_edits.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_said_controller.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_view_builder.dart';
@@ -26,7 +27,6 @@ import 'package:yamt/features/recipes/application/cook_run_providers.dart';
 import 'package:yamt/features/recipes/application/template_ingredient_parser.dart';
 import 'package:yamt/features/recipes/data/cook_run_repository.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
-import 'package:yamt/features/recipes/domain/cook_run_changes.dart';
 import 'package:yamt/features/recipes/domain/recipes_exceptions.dart';
 
 part 'kochmodus_controller.g.dart';
@@ -48,7 +48,8 @@ class KochmodusController extends _$KochmodusController {
   CookFinishSummary? _finished;
   final _draftEdits = SerializedMutationQueue();
   Future<CookFinishSummary?>? _finishing;
-  KochmodusStep? _tab;
+  // The place this page shows, of the shared cooking.
+  final _place = KochmodusPagePlace();
   List<CookRun> _runs = const [];
   List<InventoryItem> _items = const [];
   List<KitchenUtensil> _utensils = const [];
@@ -86,6 +87,7 @@ class KochmodusController extends _$KochmodusController {
       _stored = stored;
       _draft = null;
       _ended = false;
+      _place.follow(stored);
     } else if (wasThere && !_leaving && _stored != null) {
       _ended = true;
     }
@@ -101,9 +103,8 @@ class KochmodusController extends _$KochmodusController {
     CookRun Function(CookRun run) edit, {
     bool next = false,
   }) async {
-    final shown = _tab;
-    final tab = next ? state.value?.nextStep ?? _tab : _tab;
-    Future<bool> apply() => _apply(edit, shown, tab);
+    final arrive = _place.advance(next ? state.value?.nextStep : null);
+    Future<bool> apply() => _apply(edit, arrive);
     // The guard keeps the controller alive while the edit waits.
     return _draft == null
         ? await apply()
@@ -111,25 +112,21 @@ class KochmodusController extends _$KochmodusController {
               false;
   }
 
-  Future<bool> _apply(
-    CookRun Function(CookRun run) edit,
-    KochmodusStep? shown,
-    KochmodusStep? tab,
-  ) async {
+  Future<bool> _apply(KochmodusEdit edit, void Function() arrive) async {
     final draft = _draft;
     if (draft == null) {
       final id = _stored?.id;
       if (id == null) return false;
       return await _write('change', () async {
         await ref.read(cookRunRepositoryProvider).mutate(id, edit);
-        if (_tab == shown) _tab = tab;
+        arrive();
       });
     }
     final edited = await _guard('edit the draft of', () async => edit(draft));
     if (edited == null || !ref.mounted) return false;
     if (edited.pots == null && edited.kind == CookRunKind.free) {
       _draft = edited;
-      _tab = tab;
+      arrive();
       _emit();
       return true;
     }
@@ -137,7 +134,7 @@ class KochmodusController extends _$KochmodusController {
       await ref.read(cookRunRepositoryProvider).create(edited);
       _stored = edited;
       _draft = null;
-      _tab = tab;
+      arrive();
     });
   }
 
@@ -157,13 +154,17 @@ class KochmodusController extends _$KochmodusController {
     found: found,
   );
 
-  /// Shows the tab [step] and stores it as the run's step, also going back, so
-  /// "Läuft" says where the cook is; a paused run stays paused.
-  Future<bool> goTo(KochmodusStep step) async {
-    _tab = step;
+  /// Shows the tab [step] and the step [guide] of the guide, `null` for either
+  /// to stay, at once, and stores them, after [also] in the same change: also
+  /// going back, so "Läuft" says where the cook is; a paused run stays paused.
+  Future<bool> goTo(
+    KochmodusStep? step, {
+    int? guide,
+    KochmodusEdit? also,
+  }) async {
+    final edit = _place.move(step, _stored, guide: guide, also: also);
     _emit();
-    final to = kochmodusStepToStore(_stored, step);
-    return to == null || await change((run) => run.toStep(to));
+    return edit == null || await change(edit);
   }
 
   /// "Zuweisen" calls it once on opening (`cookRunOpened`): cut takes fill
@@ -284,7 +285,8 @@ class KochmodusController extends _$KochmodusController {
       busy: _busy,
       reopened: _reopened,
       finished: _finished,
-      tab: _tab,
+      tab: _place.step,
+      guide: _place.guide,
       items: _items,
       otherReservations: cookOtherReservations(_runs, run.id),
       holders: kochmodusItemHolders(_runs, run.id),

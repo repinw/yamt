@@ -6,6 +6,7 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/theme/graphit_text_styles.dart';
+import 'package:yamt/core/widgets/macro_amount_text.dart';
 import 'package:yamt/core/widgets/macro_grams.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_target.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_view.dart';
@@ -190,7 +191,6 @@ class _Macros extends StatelessWidget {
     final muted = textTheme.bodyMedium?.copyWith(
       color: FoodLabelColors.of(context).muted,
     );
-    final strong = context.graphitNumberOn(textTheme.titleMedium);
     return Wrap(
       alignment: WrapAlignment.center,
       crossAxisAlignment: WrapCrossAlignment.center,
@@ -201,45 +201,13 @@ class _Macros extends StatelessWidget {
           (serving.carbs, l10n.macroCarbsGrams, tones.carbs),
           (serving.protein, l10n.macroProteinGrams, tones.protein),
         ])
-          _Macro(
+          MacroAmountText(
             text: label(number.format(grams)),
             amount: '${number.format(grams)} ${l10n.caloriesUnitGram}',
+            color: color,
             style: muted,
-            strong: strong?.copyWith(color: color),
           ),
       ],
-    );
-  }
-}
-
-// [text] such as "16 g Fett" with its [amount] in [strong].
-class _Macro extends StatelessWidget {
-  const new({
-    required this.text,
-    required this.amount,
-    required this.style,
-    required this.strong,
-  });
-
-  final String text;
-  final String amount;
-  final TextStyle? style;
-  final TextStyle? strong;
-
-  @override
-  Widget build(BuildContext context) {
-    final parts = text.split(amount);
-    return Text.rich(
-      TextSpan(
-        children: [
-          TextSpan(text: parts.first),
-          if (parts.length > 1) ...[
-            TextSpan(text: amount, style: strong),
-            TextSpan(text: parts.skip(1).join(amount)),
-          ],
-        ],
-      ),
-      style: style,
     );
   }
 }

@@ -52,6 +52,7 @@ KochmodusView buildKochmodusView({
   Map<String, RecipeLineWeight> recipeWeights = const {},
   Map<String, RecipeIngredientAmountConversion> recipeConversions = const {},
   Map<String, ItemIcon> recipeIcons = const {},
+  int? guide,
 }) {
   // Read only while it was made for the lines and steps this run holds.
   final usable = cookAssignmentOf(run, assignment);
@@ -119,6 +120,7 @@ KochmodusView buildKochmodusView({
         ? null
         : kochmodusDone(finished, run, portion.meals),
     step: tab ?? kochmodusStepOf(run.step),
+    guideStep: guide ?? run.guideStep,
     locked: {
       if (!saved || run.pots == null) ...[
         KochmodusStep.cook,

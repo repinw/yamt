@@ -80,6 +80,7 @@ class KochmodusView {
     required this.reopened,
     required this.finished,
     required this.step,
+    required this.guideStep,
     required this.locked,
     required this.utensils,
     required this.pots,
@@ -129,6 +130,10 @@ class KochmodusView {
 
   /// The tab shown.
   final KochmodusStep step;
+
+  /// The instruction of the guide shown: the run's, or the page's own where
+  /// another member went back (`KochmodusPagePlace`).
+  final int guideStep;
 
   /// The tabs that cannot open before the pots are chosen.
   final Set<KochmodusStep> locked;
