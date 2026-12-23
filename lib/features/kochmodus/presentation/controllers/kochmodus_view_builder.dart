@@ -162,22 +162,22 @@ KochmodusView buildKochmodusView({
   );
 }
 
-// The lines the AI [assignment] gives step [index], with the words that name
-// each, in the AI's order; a line the run no longer has is left out.
-List<KochmodusStepUse> _uses(
+// The lines the AI [assignment] gives step [index], each once, in the AI's
+// order; a line the run no longer has is left out.
+List<KochmodusLineView> _uses(
   RecipeAiAssignment assignment,
   int index,
   Map<String, KochmodusLineView> viewOf,
 ) => [
-  if (index < assignment.steps.length)
+  if (index < assignment.steps.length) ...{
     for (final use in assignment.linesOfStep(index))
-      if (viewOf[cookRecipeLineId(use.line)] case final line?)
-        (line: line, mention: use.mention),
+      ?viewOf[cookRecipeLineId(use.line)],
+  },
 ];
 
 // The instruction [text] with the timers of the times it names and the lines
 // [uses] the AI assigned to it.
-KochmodusGuideLine _guideLine(String text, List<KochmodusStepUse> uses) => (
+KochmodusGuideLine _guideLine(String text, List<KochmodusLineView> uses) => (
   text: text,
   timerSteps: [
     for (final duration in cookDurationsIn(text)) cookTimerSteps(duration),

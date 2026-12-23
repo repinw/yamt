@@ -8,7 +8,7 @@ or a meal without a recipe.
 ## Owns
 
 - Domain: cook durations, voice commands, the pot split, the meal name, the
-  step sentence with its marked amounts (`cookStepSentence`), the reading of
+  reading of
   the recipe's AI assignment for a run (`cookAssignmentOf`, `cookLineSymbol`),
   whether a name is a food (`cookNameIsFood`, `cookFoodWords`), and the fill
   order over Vorrat items (`fillInOrder`). Three readings of a line's text live
@@ -39,15 +39,21 @@ or a meal without a recipe.
   the view model (`KochmodusDone`, `KochmodusServing`).
 - The guide step (`KochmodusGuideStep`) counts its steps in the line "Schritt
   N von M", in sentence case and without a progress bar. It shows the
-  instruction as a sentence in
-  which the amounts of the lines the recipe's AI assignment gave the step stand
-  marked (the line's amount in this cooking; a step that does not name a food
-  keeps its sentence), the tiles under it (`KochmodusStepTiles`), and, under
-  its times, the hint why a timer may not ring as it should
-  (`KochmodusTimerHint`). One tile per assigned line shows its symbol, its
-  food's name small, its weight, and its state: "wiegen" and "≈" while the
-  weight is a guess, "statt 2 EL" when the cook said another amount than the
-  recipe's, and the plain weight once weighed. A line without any weight
+  instruction as the recipe writes it (`KochmodusStepSentence`): nothing is
+  inserted, replaced, scaled, or marked in it. When other portions are cooked
+  than the recipe is written for, a hint above the sentence says the amounts in
+  the text are for the recipe's portions (`KochmodusPortionsHint`); it shows
+  only for a step with a tile or a number besides its times, and tells that the
+  amounts of this cooking stand on the tiles. Under the sentence stand the
+  tiles (`KochmodusStepTiles`) of the lines the recipe's AI assignment gave the
+  step, each line once, and, under its times, the hint why a timer may not ring
+  as it should (`KochmodusTimerHint`). One tile
+  per assigned line shows its symbol and, as its title, the line's amount in
+  this cooking with the food's name ("4 EL Öl"). Under the title stand its
+  weight and state small: "wiegen" and "≈" while the weight is a guess,
+  "statt 2 EL" when the cook said another amount than the recipe's. A weight
+  that repeats the amount is left out. A tile widens so that no word on it is
+  cut, "weggelassen" included. A line without any weight
   shows the recipe's estimate scaled with the portions (`recipeLineWeights`);
   "Gewicht fehlt" shows only when the recipe has none. A tap opens the
   "Wiegen" sheet of that line, with that estimate as the hint. A step with no assigned line, or a recipe without its

@@ -7345,6 +7345,19 @@
   "@kochmodusGuideNext": {
     "description": "Main button at the foot of the guide: next step."
   },
+  "kochmodusGuidePortions": "{portions, plural, =1{Amounts in the text are for 1 serving.} other{Amounts in the text are for {portions} servings.}}",
+  "@kochmodusGuidePortions": {
+    "description": "Note on a guide page when the cooked portions differ from the recipe's: the amounts in the step text belong to the recipe's servings.",
+    "placeholders": {
+      "portions": {
+        "type": "int"
+      }
+    }
+  },
+  "kochmodusGuideTilesHaveAmounts": "Your amounts are on the tiles.",
+  "@kochmodusGuideTilesHaveAmounts": {
+    "description": "Note on a guide page when the cooked portions differ from the recipe's: the amounts of the ingredients are shown on the tiles below the step."
+  },
   "kochmodusTimerDone": "done",
   "@kochmodusTimerDone": {
     "description": "Replaces the rest time of a timer that rang, in the timer bar."

@@ -127,7 +127,7 @@ class _KochmodusVoiceBarState extends ConsumerState<KochmodusVoiceBar>
     final index = view.guide.isEmpty ? 0 : kochmodusGuideIndex(view);
     final stepLineIds = {
       if (guide && view.guide.isNotEmpty)
-        for (final use in view.guide[index].uses) use.line.line.id,
+        for (final line in view.guide[index].uses) line.line.id,
     };
     switch (parseCookVoiceCommand(said)) {
       case CookVoiceAddLines(:final lines):

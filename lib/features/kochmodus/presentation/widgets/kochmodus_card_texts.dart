@@ -13,24 +13,31 @@ typedef KochmodusCardHint = ({String text, bool warn});
 /// What the card of [line] says large: the amount ("250 g", "3", "1 Dose",
 /// "≈ 20 g", "1 Prise", what was weighed) and the food under it ("Mehl",
 /// "Butter zum Braten", "Salz"). A text with a measure of its own that cannot
-/// be split safely stays whole as the name, without an amount. A number stays
-/// with its unit on one line.
+/// be split safely stays whole as the name, without an amount. A weight or the
+/// cook's own amount takes the place of such a measure ("10 g" and "Öl" for
+/// "etwas Öl"). A number stays with its unit on one line.
 ({String? amount, String name}) kochmodusCardTitle(
   AppLocalizations l10n,
   KochmodusLineView line,
 ) {
   final need = line.shown;
   final text = line.line.text.trim();
+  // Where the recipe names no amount, the need carries the whole text.
+  final food = line.parsed == null ? cookTextMeasure(text)?.food : null;
   final weighed = line.weighsInstead ? line.line.weighed : null;
   if (weighed != null) {
     return (
       amount: keepNumbersWithUnits(l10n.cookAmountGrams('$weighed')),
-      name: need == null ? text : kochmodusNeedParts(l10n, need).name,
+      name: food ?? (need == null ? text : kochmodusNeedParts(l10n, need).name),
     );
   }
   // A rough weight adds nothing to a text with its own measure.
   if (need != null && !(line.roughNeed && cookTextStartsWithMeasure(text))) {
-    final (:amount, :name) = kochmodusNeedParts(l10n, need);
+    // With a `food`, the need is the cook's own amount: a rough one with a
+    // measure in its text does not get here.
+    final (:amount, :name) = food == null
+        ? kochmodusNeedParts(l10n, need)
+        : (amount: kochmodusNeedText(l10n, need), name: food);
     return (
       amount: keepNumbersWithUnits(
         line.roughNeed ? l10n.eatPageApprox(amount) : amount,
@@ -65,15 +72,22 @@ typedef KochmodusCardHint = ({String text, bool warn});
         );
 }
 
-/// The amount [line] has in this cooking, as a step's sentence says it before
-/// the food it names ("1 Dose", "2 EL"); `null` for a line without an amount
-/// and one with only the recipe's rough weight.
-String? kochmodusSentenceAmount(AppLocalizations l10n, KochmodusLineView line) {
-  final need = line.shown;
-  return need == null || line.roughNeed
-      ? null
-      : kochmodusNeedParts(l10n, need).amount;
-}
+/// [text] with a no-break space behind each number written in digits or as a
+/// fraction, so the number never stands alone at the end of a line. Where
+/// [fits] says that a number and its next word ("2 Knoblauchzehen") are wider
+/// than the line, the space stays, so that the word is not cut. For display
+/// only.
+String kochmodusNumberText(String text, {bool Function(String pair)? fits}) =>
+    text.replaceAllMapped(
+      _numberBeforeSpace,
+      (match) => fits?.call('${match[1]} ${match[2]}') ?? true
+          ? '${match[1]}$noBreakSpace'
+          : match[0]!,
+    );
+
+// A word that ends in a digit or a fraction, with what sticks to its front
+// ("(2"), the plain space behind it, and the next word with what sticks to it.
+final _numberBeforeSpace = RegExp(r'(\S*[\d½¼¾⅓⅔⅛]) (?=(\S*))');
 
 /// What the card of [line] asks or says in small capitals, before they are
 /// made capitals.
