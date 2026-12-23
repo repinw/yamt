@@ -34,6 +34,21 @@ Sources and their short names:
   „auch bei Systemschrift 1,3 und 2,0“).
 - **Brief**: the orchestrator's brief for this file, 2026-12-22 (German and
   English; large text and screen reader only as far as the UI rules ask).
+- **Brief 2026-12-23**: the orchestrator's brief for the second block (main
+  part of #967): the exact credits the three table licences ask for, as
+  given there (not read at the source by the criteria agent):
+  - BLS: „Max Rubner-Institut (2025): Bundeslebensmittelschlüssel (BLS),
+    Version 4.0 — Deutsche Nährstoffdatenbank. Karlsruhe. DOI:
+    10.25826/Data20251217-134202-0“, CC BY 4.0; the nutrition values of all
+    plain foods. Our change: for the foods named in the official erratum
+    (August 2026) we calculate the energy with the erratum's formula.
+  - Norway: „Matvaretabellen, Mattilsynet, www.matvaretabellen.no“,
+    CC BY 4.0; portion sizes (one egg, one slice).
+  - Netherlands: „Voedingseenheden en matenbestand, Portie-online versie
+    2026/2.1, Rijksinstituut voor Volksgezondheid en Milieu“, CC BY 4.0;
+    portion sizes.
+- **Proposal 2026-12-23**: the orchestrator's wording proposal in the same
+  brief, or the criteria agent's change of it; the user may object to each.
 
 Numbering: the criteria here use the prefix **Q**. The tests in
 `test/features/settings/acceptance/m5_m6_settings_texts_test.dart` cite M5
@@ -41,9 +56,7 @@ and M6 of `lib/core/theme/CRITERIA.md`; other tests under
 `test/features/settings/` cite K4, K35 and K50 of other features' files.
 None of them live in this file.
 
-Not covered: the German food table and the two portion tables (they join
-the page later with the main part of #967 as further blocks); a list of
-open source packages; the page "Datenschutz"; what the row "Über die App"
+Not covered: a list of open source packages; the page "Datenschutz"; what the row "Über die App"
 does; any notice next to a single product or photo.
 
 ## Der Weg zur Seite
@@ -121,15 +134,78 @@ The addresses are the same in German and English.
 
 Phone only: that the browser really opens and shows the page.
 
+## Lebensmittel ohne Marke
+
+The second block of the page, below the four rows of Q5. Like the first
+block it has no heading of its own (user rule c).
+
+### Q12 – Where the values of plain foods come from
+Source: Brief 2026-12-23; proposal 2026-12-23, user may object (wording:
+„aus einer norwegischen und einer niederländischen Tabelle“ instead of
+„aus zwei Tabellen aus Norwegen und den Niederlanden“, to avoid the double
+„aus“); user rule (b).
+Given: the page "Quellen" is open in German.
+Then: below the last row of Q5 it shows the sentence „Die Nährwerte von
+Lebensmitteln ohne Marke kommen aus dem Bundeslebensmittelschlüssel, die
+Portionsgrößen aus einer norwegischen und einer niederländischen Tabelle.“
+
+### Q13 – The notice of our change
+Source: Brief 2026-12-23 (CC BY 4.0 asks to say what we changed);
+proposal 2026-12-23, user may object (wording: names who corrected and
+when, instead of „nach der amtlichen Korrektur“, so the user knows whose
+correction it is).
+Given: the page "Quellen" is open in German.
+Then: below the sentence of Q12 it shows „Bei einigen Lebensmitteln haben
+wir die Kalorien nach der Korrektur des Max Rubner-Instituts vom August
+2026 neu berechnet.“
+Note: plain text without a link, like Q4.
+
+### Q14 – Four rows with the three tables and their licence
+Source: Brief 2026-12-23; proposal 2026-12-23, user may object (row
+titles; second line of row 2 is the exact credit instead of „Mattilsynet,
+Norwegen“, so that every credit shows word for word).
+Given: the page "Quellen" is open in German.
+Then: below the notice of Q13 it shows four rows in this order, in the look
+of the rows of Q5. The second line of rows 1 to 3 is the exact credit of
+the brief, word for word and in full.
+
+| Row | Title                                    | Second line                                                                                                              |
+| --- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| 1   | „Deutsche Nährwerttabelle“               | „Max Rubner-Institut (2025): Bundeslebensmittelschlüssel (BLS), Version 4.0 — Deutsche Nährstoffdatenbank. Karlsruhe. DOI: 10.25826/Data20251217-134202-0“ |
+| 2   | „Norwegische Portionsgrößen“             | „Matvaretabellen, Mattilsynet, www.matvaretabellen.no“                                                                   |
+| 3   | „Niederländische Portionsgrößen“         | „Voedingseenheden en matenbestand, Portie-online versie 2026/2.1, Rijksinstituut voor Volksgezondheid en Milieu“         |
+| 4   | „Lizenz der drei Tabellen“               | „Creative Commons Attribution 4.0 International (CC BY 4.0)“                                                             |
+
+Must not: a credit shortened, cut with „…“ or translated; the licence shown
+only as „CC BY 4.0“ without its full name.
+
+### Q15 – Each table row opens its address in the browser
+Source: Brief 2026-12-23 (addresses); proposal 2026-12-22, user may object
+(opened outside the app, as Q6).
+When: I tap a row of Q14.
+Then: the phone opens exactly this address in its browser, outside the
+app. The addresses are the same in German and English.
+
+| Row                                   | Address                                              |
+| ------------------------------------- | ---------------------------------------------------- |
+| Deutsche Nährwerttabelle              | https://www.blsdb.de                                 |
+| Norwegische Portionsgrößen            | https://www.matvaretabellen.no                       |
+| Niederländische Portionsgrößen        | https://portie-online.rivm.nl                        |
+| Lizenz der drei Tabellen              | https://creativecommons.org/licenses/by/4.0/deed.en  |
+
+Phone only: that the browser really opens and shows the page.
+
 ## Ohne Netz und Fehler
 
 ### Q7 – The page reads in full without a connection
-Source: proposal 2026-12-22, user may object.
+Source: proposal 2026-12-22, user may object; Brief 2026-12-23 (credits
+readable without a connection).
 Given: the phone has no connection.
 When: I open "Quellen".
-Then: every text of Q3, Q4 and Q5 shows at once, with no loading sign and
-no error. A tap on a row still hands its address of Q6 to the browser; what
-the browser then shows without a connection is the browser's own matter.
+Then: every text of Q3, Q4, Q5, Q12, Q13 and Q14, the credits included,
+shows at once and in full, with no loading sign and no error. A tap on a
+row still hands its address of Q6 or Q15 to the browser; what the browser
+then shows without a connection is the browser's own matter.
 
 ### Q8 – A link that cannot be opened
 Source: proposal 2026-12-22, user may object (wording follows „Der Store
@@ -145,7 +221,9 @@ Must not: the page closes, or nothing happens without a message.
 
 ### Q9 – The page in English
 Source: Brief; UI rules (every text in both languages); ODbL 4.3 (notice);
-proposal 2026-12-22, user may object (other English texts).
+proposal 2026-12-22, user may object (other English texts); Brief
+2026-12-23 (credits and table names stay); proposal 2026-12-23, user may
+object (English of Q12, Q13 and Q14 row 4).
 Given: the phone's language is English.
 Then: the texts read:
 
@@ -159,20 +237,27 @@ Then: the texts read:
 | Q5 row 2        | „Lizenz der Datenbank“                                                                                  | "Database license"                                                                                       |
 | Q5 row 3        | „Lizenz der Inhalte“                                                                                    | "Contents license"                                                                                       |
 | Q5 row 4        | „Lizenz der Fotos“                                                                                      | "Photo license"                                                                                          |
+| Q12             | „Die Nährwerte von Lebensmitteln ohne Marke kommen aus dem Bundeslebensmittelschlüssel, die Portionsgrößen aus einer norwegischen und einer niederländischen Tabelle.“ | "The nutrition values of foods without a brand come from the Bundeslebensmittelschlüssel, the portion sizes from a Norwegian and a Dutch table." |
+| Q13             | „Bei einigen Lebensmitteln haben wir die Kalorien nach der Korrektur des Max Rubner-Instituts vom August 2026 neu berechnet.“ | "For some foods we recalculated the calories following the correction by the Max Rubner-Institut of August 2026." |
+| Q14 row 1 title | „Deutsche Nährwerttabelle“                                                                              | "German nutrition table"                                                                                 |
+| Q14 row 2 title | „Norwegische Portionsgrößen“                                                                            | "Norwegian portion sizes"                                                                                |
+| Q14 row 3 title | „Niederländische Portionsgrößen“                                                                        | "Dutch portion sizes"                                                                                    |
+| Q14 row 4 title | „Lizenz der drei Tabellen“                                                                              | "License of the three tables"                                                                            |
 | Q8              | „Der Link konnte nicht geöffnet werden.“                                                                | "The link could not be opened."                                                                          |
 | Q11             | „Öffnet im Browser“                                                                                     | "Opens in the browser"                                                                                   |
 
-The licence names of Q5 and the addresses of Q6 are the same in both
-languages.
+The licence names of Q5 and Q14, every credit of Q14 and the addresses of
+Q6 and Q15 are the same in both languages.
 
 ## Aussehen und Bedienung
 
 ### Q10 (Look) – Large text, light and dark
-Source: UI rules; text sizes; user 2026-12-17.
+Source: UI rules; text sizes; user 2026-12-17; Brief 2026-12-23 (wrap
+instead of cutting).
 Given: the page "Quellen" in light and in dark mode, at text size 1.0, 1.3
 and 2.0.
-Then: every text of Q3, Q4 and Q5 shows in full: it wraps at word
-boundaries, has no „…“, and the page scrolls when it is longer than the
+Then: every text of Q3, Q4, Q5, Q12, Q13 and Q14, the long credits
+included, shows in full: it wraps at word boundaries, has no „…“, and the page scrolls when it is longer than the
 screen. Nothing overflows.
 Not covered: a single word longer than the line may still break inside the
 word (as in `lib/features/inventory/CRITERIA.md` K58).
@@ -180,8 +265,16 @@ word (as in `lib/features/inventory/CRITERIA.md` K58).
 ### Q11 (Look) – Rows are easy to hit, no icon without a label
 Source: UI rules; brief; review 2026-12-22, proposal, user may object
 (the hint that the link leaves the app).
-Then: each row of Q5 is at least 48 × 48 logical pixels to tap. No control
-on the page is an icon without a label. For each of the four rows a screen
-reader hears, in addition to the row's own text, „Öffnet im Browser“
+Then: each row of Q5 and Q14 is at least 48 × 48 logical pixels to tap. No
+control on the page is an icon without a label. For each of the eight rows
+a screen reader hears, in addition to the row's own text, „Öffnet im Browser“
 (English "Opens in the browser", see Q9).
 Phone only: how TalkBack really reads the page.
+
+### Q16 (Look) – The table rows say in plain words what each table is
+Source: phone test 2026-12-23; proposal 2026-12-23, user may object.
+Given: the page "Quellen" is open.
+Then: the titles of rows 1 to 3 of Q14 say in plain words, in the phone's
+language, what each table is (words as in Q9 and Q14). The credit line below
+each title keeps the table's proper name and version word for word.
+Must not: a title of these rows that is only the table's proper name.
