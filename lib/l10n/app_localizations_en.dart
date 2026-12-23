@@ -4708,6 +4708,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSourcesOpensInBrowser => 'Opens in the browser';
 
   @override
+  String get settingsSourcesPlainFoodsUse =>
+      'The nutrition values of foods without a brand come from the Bundeslebensmittelschlüssel, the portion sizes from a Norwegian and a Dutch table.';
+
+  @override
+  String get settingsSourcesPlainFoodsNotice =>
+      'For some foods we recalculated the calories following the correction by the Max Rubner-Institut of August 2026.';
+
+  @override
+  String get settingsSourcesBls => 'German nutrition table';
+
+  @override
+  String get settingsSourcesBlsCredit =>
+      'Max Rubner-Institut (2025): Bundeslebensmittelschlüssel (BLS), Version 4.0 — Deutsche Nährstoffdatenbank. Karlsruhe. DOI: 10.25826/Data20251217-134202-0';
+
+  @override
+  String get settingsSourcesMatvaretabellen => 'Norwegian portion sizes';
+
+  @override
+  String get settingsSourcesMatvaretabellenCredit =>
+      'Matvaretabellen, Mattilsynet, www.matvaretabellen.no';
+
+  @override
+  String get settingsSourcesPortieOnline => 'Dutch portion sizes';
+
+  @override
+  String get settingsSourcesPortieOnlineCredit =>
+      'Voedingseenheden en matenbestand, Portie-online versie 2026/2.1, Rijksinstituut voor Volksgezondheid en Milieu';
+
+  @override
+  String get settingsSourcesTables => 'License of the three tables';
+
+  @override
+  String get settingsSourcesTablesLicense =>
+      'Creative Commons Attribution 4.0 International (CC BY 4.0)';
+
+  @override
   String get settingsHomeWidgetVerboseModeTitle =>
       'Detailed home screen widget';
 

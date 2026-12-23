@@ -35,31 +35,95 @@ final _routerProvider = Provider<GoRouter>(
   ),
 );
 
-/// The four rows of criterion Q5: German title, English title, address (Q6).
-typedef SourceRow = ({String de, String en, String url});
+/// A row of the page: German title, English title, address (Q6, Q15) and the
+/// second line (empty when the row has none).
+typedef SourceRow = ({String de, String en, String url, String detail});
 
 const sourceRows = <SourceRow>[
   (
     de: 'Open Food Facts',
     en: 'Open Food Facts',
     url: 'https://openfoodfacts.org',
+    detail: '',
   ),
   (
     de: 'Lizenz der Datenbank',
     en: 'Database license',
     url: 'https://opendatacommons.org/licenses/odbl/1.0/',
+    detail: 'Open Database License (ODbL) 1.0',
   ),
   (
     de: 'Lizenz der Inhalte',
     en: 'Contents license',
     url: 'https://opendatacommons.org/licenses/dbcl/1.0/',
+    detail: 'Database Contents License (DbCL) 1.0',
   ),
   (
     de: 'Lizenz der Fotos',
     en: 'Photo license',
     url: 'https://creativecommons.org/licenses/by-sa/3.0/deed.en',
+    detail: 'Creative Commons Attribution-ShareAlike 3.0 (CC BY-SA 3.0)',
   ),
 ];
+
+/// A sentence of the page in German and English.
+typedef PageSentence = ({String de, String en});
+
+/// The sentences of Q12 and Q13 (German, English).
+const PageSentence plainFoodsSentence = (
+  de:
+      'Die Nährwerte von Lebensmitteln ohne Marke kommen aus dem '
+      'Bundeslebensmittelschlüssel, die Portionsgrößen aus einer '
+      'norwegischen und einer niederländischen Tabelle.',
+  en:
+      'The nutrition values of foods without a brand come from the '
+      'Bundeslebensmittelschlüssel, the portion sizes from a Norwegian and a '
+      'Dutch table.',
+);
+const PageSentence changeNotice = (
+  de:
+      'Bei einigen Lebensmitteln haben wir die Kalorien nach der Korrektur '
+      'des Max Rubner-Instituts vom August 2026 neu berechnet.',
+  en:
+      'For some foods we recalculated the calories following the correction '
+      'by the Max Rubner-Institut of August 2026.',
+);
+
+/// The four rows of criterion Q14: titles, credits and addresses (Q15).
+const tableRows = <SourceRow>[
+  (
+    de: 'Deutsche Nährwerttabelle',
+    en: 'German nutrition table',
+    url: 'https://www.blsdb.de',
+    detail:
+        'Max Rubner-Institut (2025): Bundeslebensmittelschlüssel (BLS), '
+        'Version 4.0 — Deutsche Nährstoffdatenbank. Karlsruhe. '
+        'DOI: 10.25826/Data20251217-134202-0',
+  ),
+  (
+    de: 'Norwegische Portionsgrößen',
+    en: 'Norwegian portion sizes',
+    url: 'https://www.matvaretabellen.no',
+    detail: 'Matvaretabellen, Mattilsynet, www.matvaretabellen.no',
+  ),
+  (
+    de: 'Niederländische Portionsgrößen',
+    en: 'Dutch portion sizes',
+    url: 'https://portie-online.rivm.nl',
+    detail:
+        'Voedingseenheden en matenbestand, Portie-online versie 2026/2.1, '
+        'Rijksinstituut voor Volksgezondheid en Milieu',
+  ),
+  (
+    de: 'Lizenz der drei Tabellen',
+    en: 'License of the three tables',
+    url: 'https://creativecommons.org/licenses/by/4.0/deed.en',
+    detail: 'Creative Commons Attribution 4.0 International (CC BY 4.0)',
+  ),
+];
+
+/// All eight rows of the page, in order (Q5 then Q14).
+final allRows = <SourceRow>[...sourceRows, ...tableRows];
 
 /// Opens the real Einstellungen page of the real app routes, in [locale], on
 /// a small phone, with [fake] as the platform side of url_launcher.
@@ -69,10 +133,11 @@ Future<void> pumpSettings(
   String locale = 'de',
   Brightness brightness = Brightness.light,
   double textScale = 1.0,
+  Size size = const Size(360, 640),
 }) async {
   fake.install();
   addTearDown(fake.uninstall);
-  tester.view.physicalSize = const Size(360, 640);
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final repo = FakeCalorieSettingsRepository();
@@ -118,7 +183,13 @@ Future<void> reveal(WidgetTester tester, Finder finder) async {
   }
 
   if (inside()) return;
-  await tester.scrollUntilVisible(finder, 120, maxScrolls: 200);
+  final scrollable = find.byType(Scrollable).hitTestable().first;
+  for (var i = 0; i < 200 && finder.evaluate().isEmpty; i++) {
+    await tester.drag(scrollable, const Offset(0, -120));
+    await tester.pump();
+  }
+  if (finder.evaluate().isEmpty) fail('missing on the page: $finder');
+  await tester.ensureVisible(finder.first);
   await tester.pumpAndSettle();
 }
 
