@@ -27,3 +27,14 @@ names are in parentheses.
 - **Utensilien** (kitchen utensils, `KitchenUtensil`): the pots, pans, and
   dishes a household cooks in, each with its empty weight. The area is always
   called Utensilien; "Topf" names a single one while cooking.
+- **Einkaufsliste** (shoppinglist, `ShoppingListItem`): what the household or
+  one user has to buy. An entry is open, ticked off, or archived (saved as a
+  favorite or Dauerauftrag, not on the list). There are no shelves.
+- **Zuhause** and **Im Laden**: the two states of the list page. "Zuhause"
+  adds and changes entries; "Im Laden" ticks them off in the shop.
+- **Ablage** (tray): the panel at the foot of "Zuhause" with the input and
+  the words "Zuletzt verwendet", "Favoriten" and "Geht aus".
+- **Zuletzt verwendet**: the ticked-off entries, the last first, then Vorrat
+  items that are used up or nearly empty. A tap puts one back on the list.
+- **Geht aus**: what the planned meals need and the Vorrat cannot cover, then
+  Vorrat items that run out.

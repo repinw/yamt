@@ -84,7 +84,10 @@ counted line fails too.
   with its unit or a date stays whole (user, 2026-12-17, "A: ganz zeigen").
   The counts in the baseline only go down. A count goes up only with the
   user's yes, noted beside it, such as the Vorlage name in the cookbook row
-  "Ohne Rezept" (3 lines, user 2026-12-19).
+  "Ohne Rezept" (3 lines, user 2026-12-19), and the names on the tiles and
+  rows of the shopping list, which break at syllables over at most two
+  lines and cut the rest with "…" (user 2026-12-20, "schneide lange namen
+  ab", K104).
 - `EdgeInsets` and `Radius` take tokens from `lib/core/constants/`, never a
   number literal other than 0. A factor next to `*` or `/` is allowed
   (`height / 2` for a pill).
