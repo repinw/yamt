@@ -22,6 +22,7 @@ class RecipeVersion {
     required this.updatedAt,
     required this.portions,
     required this.ingredients,
+    required this.originals,
     required this.steps,
     required this.ignoredIngredients,
     required this.lineWeights,
@@ -53,6 +54,11 @@ class RecipeVersion {
 
   /// The ingredient lines.
   final List<String> ingredients;
+
+  /// For each ingredient line the text of the Original's line it comes from,
+  /// `null` for an added line. The text, not the index, because app 3.11.1 may
+  /// still change the Original.
+  final List<String?> originals;
 
   /// The preparation steps.
   final List<String> steps;
@@ -107,6 +113,7 @@ class RecipeVersion {
             updatedAt: updatedAt,
             portions: portions,
             ingredients: ingredients,
+            originals: originals,
             steps: steps,
             ignoredIngredients: ignoredIngredients,
             lineWeights: answered.recipeLineWeights,
@@ -127,6 +134,7 @@ class RecipeVersion {
     updatedAt,
     portions,
     ingredients,
+    originals,
     steps,
     ignoredIngredients,
     lineWeights,

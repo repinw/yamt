@@ -69,7 +69,8 @@ class CookRunStartService {
 
   /// The draft of cooking the Kochbuch recipe [template] for [portions]
   /// portions, the recipe's own when `null`, on "Zuweisen", as the Fassung
-  /// [versionId] ([CookRun.versionId]). Its id is
+  /// [versionId] ([CookRun.versionId]), of which [originals] names the
+  /// Original's line of each line ([CookRun.originals]). Its id is
   /// `recipe-<templateId>`, so the household has one run per recipe. Every
   /// recipe line keeps its index as id (`line-<index>`); a line the recipe
   /// leaves out stays, ignored, and so does a line that does not count in the
@@ -84,6 +85,7 @@ class CookRunStartService {
     PreparedMeal template, {
     int? portions,
     String? versionId,
+    List<String?>? originals,
   }) {
     final basePortions = max(1, template.totalPortions);
     final ignored = template.ignoredRecipeIngredients.toSet();
@@ -105,6 +107,10 @@ class CookRunStartService {
       portions: portions ?? basePortions,
       steps: template.recipeInstructions,
       versionId: versionId,
+      originals: {
+        for (final (index, text) in (originals ?? const []).indexed)
+          'line-$index': text,
+      },
       lines: [
         for (final (index, text) in template.recipeIngredients.indexed)
           CookRunLine(
@@ -178,6 +184,7 @@ class CookRunStartService {
     required List<String> steps,
     required List<CookRunLine> lines,
     String? versionId,
+    Map<String, String?> originals = const {},
   }) {
     final user = _auth.currentUser;
     if (user == null) {
@@ -207,6 +214,7 @@ class CookRunStartService {
       toCookbook: false,
       droppedItemIds: const [],
       versionId: versionId,
+      originals: originals,
     );
   }
 }

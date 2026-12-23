@@ -148,6 +148,7 @@ class RecipeVersionService {
     updatedAt: updatedAt,
     portions: content.portions,
     ingredients: content.ingredients,
+    originals: content.originals,
     steps: content.steps,
     ignoredIngredients: content.ignoredIngredients,
     lineWeights: content.lineWeights,

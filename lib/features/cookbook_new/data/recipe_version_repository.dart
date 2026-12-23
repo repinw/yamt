@@ -5,6 +5,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/data/encrypted_payload.dart';
 import 'package:yamt/core/data/firestore_json_normalizer.dart';
 import 'package:yamt/core/data/firestore_offline_writes.dart';
+import 'package:yamt/core/data/own_writes.dart';
 import 'package:yamt/core/data/sealed_collection.dart';
 import 'package:yamt/core/data/sealed_document.dart';
 import 'package:yamt/core/utils/log_failure.dart';
@@ -44,9 +45,8 @@ class RecipeVersionRepository {
   final SealedCollection? _collection;
   Future<void> _writeBarrier = Future<void>.value();
 
-  /// The payloads this instance replaced, and what it wrote instead: a commit
-  /// is only posted, so a change right after it can still read them.
-  final _changes = <String, ({Set<String> replaced, RecipeVersion version})>{};
+  // A commit is only posted, so a read right after a write can overtake it.
+  final _ownWrites = OwnWrites<RecipeVersion>();
 
   /// Watches every version of the household's recipes. A version that does
   /// not open or parse is logged and left out; a watch that Firestore rules
@@ -99,20 +99,28 @@ class RecipeVersionRepository {
     final collection = _collection;
     if (collection == null) return null;
     await _writeBarrier;
-    final data = await collection.open(
-      await readDocumentLocalFirst(collection.reference.doc(id)),
-    );
+    final snapshot = await readDocumentLocalFirst(collection.reference.doc(id));
+    final ownWrite = _ownWrites.notAppliedYet(id, snapshot.data());
+    if (ownWrite != null) return ownWrite.value;
+    final data = await collection.open(snapshot);
     return data == null ? null : _parse(data);
   }
 
   /// Writes [version] whole, replacing one with the same id.
   Future<void> save(RecipeVersion version) => _queue((collection) async {
     final sealed = await collection.seal(version.id, version.toJson());
-    _changes.remove(version.id);
-    _commit(
-      collection.reference.firestore.batch()
-        ..set(collection.reference.doc(version.id), sealed),
-      version.id,
+    _ownWrites.create(version.id, sealed, version);
+    final batch = collection.reference.firestore.batch()
+      ..set(collection.reference.doc(version.id), sealed);
+    unawaited(
+      batch.commit().then<void>(
+        (_) => _ownWrites.landed(version.id, sealed),
+        onError: (Object error, StackTrace stackTrace) {
+          _logRejected(version.id, error, stackTrace);
+          // The cache rolls the write back.
+          _ownWrites.remove(version.id);
+        },
+      ),
     );
   });
 
@@ -125,19 +133,21 @@ class RecipeVersionRepository {
   ) => _queue((collection) async {
     final reference = collection.reference.doc(id);
     final snapshot = await readDocumentLocalFirst(reference);
-    final stored = snapshot.data()?[encryptedPayloadField];
-    if (stored is! String) return;
-    final own = _changes[id];
-    final overtaken = own != null && own.replaced.contains(stored);
-    final version = overtaken
-        ? own.version
-        : _parse((await collection.open(snapshot))!);
+    final stored = snapshot.data();
+    final ownWrite = _ownWrites.notAppliedYet(id, stored);
+    // Gone, or a document without a payload, which stays as it is.
+    if (ownWrite == null && stored?[encryptedPayloadField] is! String) return;
+    final version =
+        ownWrite?.value ?? _parse((await collection.open(snapshot))!);
     final changed = change(version);
     if (changed == null || changed == version) return;
     final sealed = await collection.seal(id, changed.toJson());
-    _changes[id] = (
-      replaced: {if (overtaken) ...own.replaced, stored},
-      version: changed,
+    _ownWrites.update(
+      id,
+      overtaken: ownWrite,
+      stored: stored,
+      sealed: sealed,
+      value: changed,
     );
     _commit(
       collection.reference.firestore.batch()..update(reference, sealed),
@@ -149,7 +159,7 @@ class RecipeVersionRepository {
   Future<void> delete(List<String> ids) => _queue((collection) async {
     final batch = collection.reference.firestore.batch();
     for (final id in ids) {
-      _changes.remove(id);
+      _ownWrites.remove(id);
       batch.delete(collection.reference.doc(id));
     }
     _commit(batch, ids.join(', '));
@@ -170,7 +180,7 @@ class RecipeVersionRepository {
     failureMessage: 'Server rejected recipe version $id.',
     logName: _logName,
     // The cache rolls the write back.
-    onFailure: (_) => _changes.remove(id),
+    onFailure: (_) => _ownWrites.remove(id),
   );
 
   Future<List<RecipeVersion>> _openAll(
@@ -182,6 +192,14 @@ class RecipeVersionRepository {
     );
     return List.unmodifiable(versions.nonNulls);
   }
+
+  void _logRejected(String id, Object error, StackTrace stackTrace) =>
+      logFailure(
+        'Server rejected recipe version $id.',
+        _logName,
+        error,
+        stackTrace,
+      );
 
   void _logDenied(Object error, StackTrace stackTrace) => logFailure(
     'Recipe versions denied by Firestore rules.',

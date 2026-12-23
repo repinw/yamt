@@ -32,6 +32,7 @@ class RecipeVersionContent {
   const new({
     required this.portions,
     required this.ingredients,
+    required this.originals,
     required this.steps,
     required this.ignoredIngredients,
     required this.lineWeights,
@@ -47,6 +48,9 @@ class RecipeVersionContent {
 
   /// The ingredient lines.
   final List<String> ingredients;
+
+  /// The Original's line of each ingredient line (`RecipeVersion.originals`).
+  final List<String?> originals;
 
   /// The preparation steps.
   final List<String> steps;
@@ -77,13 +81,17 @@ class RecipeVersionContent {
 /// its versions applied to it, with the lines [lines], the [steps], and
 /// [portions]. It keeps what still fits of [base], so the AI is asked only
 /// for new or swapped lines and changed steps, and for other amounts when the
-/// estimate of [base] has no values per line.
+/// estimate of [base] has no values per line. [baseOriginals] are the
+/// `RecipeVersion.originals` of a [base] that is a version; `null` for the
+/// recipe, whose lines are the Original's.
 RecipeVersionContent recipeVersionContent({
   required PreparedMeal base,
   required List<RecipeVersionLineEdit> lines,
   required List<String> steps,
   required int portions,
+  List<String?>? baseOriginals,
 }) {
+  final originals = baseOriginals ?? base.recipeIngredients;
   final ingredients = [for (final line in lines) line.text];
   // The lines that are still the food they were, with their place in [base].
   final kept = [
@@ -109,6 +117,10 @@ RecipeVersionContent recipeVersionContent({
   return RecipeVersionContent(
     portions: portions,
     ingredients: ingredients,
+    originals: [
+      for (final RecipeVersionLineEdit(:baseIndex) in lines)
+        if (baseIndex == null) null else originals[baseIndex],
+    ],
     steps: steps,
     ignoredIngredients: {
       for (final line in kept)

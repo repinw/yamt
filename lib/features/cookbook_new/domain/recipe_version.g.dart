@@ -18,6 +18,9 @@ RecipeVersion _$RecipeVersionFromJson(
   ingredients: (json['ingredients'] as List<dynamic>)
       .map((e) => e as String)
       .toList(),
+  originals: (json['originals'] as List<dynamic>)
+      .map((e) => e as String?)
+      .toList(),
   steps: (json['steps'] as List<dynamic>).map((e) => e as String).toList(),
   ignoredIngredients: (json['ignored_ingredients'] as List<dynamic>)
       .map((e) => e as String)
@@ -49,6 +52,7 @@ Map<String, dynamic> _$RecipeVersionToJson(
   'updated_at': instance.updatedAt.toIso8601String(),
   'portions': instance.portions,
   'ingredients': instance.ingredients,
+  'originals': instance.originals,
   'steps': instance.steps,
   'ignored_ingredients': instance.ignoredIngredients,
   'line_weights': instance.lineWeights.map((k, e) => MapEntry(k, e.toJson())),
