@@ -1683,6 +1683,7 @@ product without size.
 | an own pack "Skyr", 200 g left, pack of 500 g  | 1 Packung, 500 g (a new full pack) |
 | an own pack "Skyr" without a package size, found by its code; the hit with that code has 500 g (K51) | 1 Packung, 500 g (proposal 2026-12-23, user may object) |
 | the same own pack, found by the typed word "Skyr" | asks first (K36)                |
+| two brand hits "Haferflocken", same values, packs of 380 g and 500 g, plus on both | 2 packs: 1 Packung, 380 g and 1 Packung, 500 g; each plus ticks alone (K51; proposal 2026-12-24, user may object) |
 | Apfel (generic, medium piece 125 g)            | 1 Stück, 125 g                     |
 | Banane (generic, one piece size 120 g)         | 1 Stück, 120 g                     |
 | Birne (generic, pieces 145 g and 205 g, no medium) | 1 Stück, 145 g                 |
@@ -2085,6 +2086,17 @@ user may object), as for typed hits (K17, S14).
 | ------ | --------------------------------------------------------- | ---- |
 | Essen  | both                                                      | 1    |
 | Vorrat | both                                                      | 2: "380 g" and "500 g" |
+In the Vorrat the two are two packs: each plus counts and ticks alone, for a
+searched code and for typed words, so both can be collected (proposal
+2026-12-24, user may object; K33).
+| Vorrat, I tap                      | Collected                                        |
+| ---------------------------------- | ------------------------------------------------ |
+| the plus on "380 g"                | count 1: 1 Packung, 380 g; only "380 g" ticked   |
+| then the plus on "500 g"           | count 2: 1 Packung, 380 g and 1 Packung, 500 g; both ticked |
+The merging of equal values and the hiding of a hit without values for a
+searched code (above) hold in Beleg, Kombinieren and "Produkt wechseln" too;
+what a scan or a tap does there stays as it was (proposal 2026-12-24, user
+may object).
 The hits come from every source that knows the code: the yamt catalog, the
 search server, and codes that others assigned to a product (Fund F25).
 | Collected before the scan | After the scan               | After the plus on "Cola Zero"     |
@@ -2195,6 +2207,10 @@ search closes (as K32, S36).
 | 3 foods, "Planen"            | Result                                              |
 | ---------------------------- | --------------------------------------------------- |
 | planning fails after the first | the list with the other two and the message; "Planen" again: the two are planned, the first not twice |
+| then "Rückgängig" after the second "Planen" | the two plans of the second tap are removed; the first plan stays (proposal 2026-12-24, user may object) |
+Tapping "Planen" again after a failure is a new action: its "Rückgängig"
+removes only the plans of that second tap (proposal 2026-12-24, user may
+object).
 | no network                   | three plans in the app; the search closes           |
 Planning several days fails (proposal 2026-12-23, user may object): the list
 stays open with every food that is not planned on all picked days; a retry
@@ -2309,8 +2325,10 @@ untereinander stehen"; the order fat, carbs, protein: user 2026-12-11 in
 In "Zuletzt", the card on top, "Bestimmte Marke" and the diary list (K26),
 "F", "KH" and "E" stand in fixed columns, each left-aligned and in this
 order, so in every row F stands under F, KH under KH and E under E. The card
-and the rows below it line up as far as the card's inset allows. The column
-width is set by the widest value that can stand there ("KH 88,8").
+and the rows below it line up as far as the card's inset allows. In the rows
+of the search the column width is set by the widest value that can stand
+there ("KH 88,8"); in the list of the collected foods the widest value of
+the list sets it (K64; proposal 2026-12-24, user may object).
 | Row          | Values                | Columns                                            |
 | ------------ | --------------------- | -------------------------------------------------- |
 | "Birne"      | F 0,3  KH 12  E 0,4   | "KH" starts where "KH" starts in the row below     |
@@ -2365,6 +2383,64 @@ object). A size the server already writes as "1 kg" stays "1 kg".
 | "1250 g"                     | "1250 g"         |
 Phone only: no.
 
+### K66 – "Produkt wechseln" takes everything from the new product, nothing from the old item
+Source: a fault found in the code by the #967 session, handed over by the
+orchestrator on 2026-12-24; proposal 2026-12-24, user may object.
+Given: in the Vorrat I open an item, tap "Produkt wechseln", search or scan,
+and tap a brand hit (or a food in "Zuletzt").
+Then: the product form shows the name, brand, package size, nutrition
+values, barcode and picture of the hit, never those of the old item. A value
+the hit does not know is empty in the form, not the old one. After saving,
+the item, and what goes to the shared catalog, has the hit's values under
+the hit's barcode.
+| Old item                                   | Tapped hit                                      | Form shows                                    | After saving                                  |
+| ------------------------------------------ | ----------------------------------------------- | --------------------------------------------- | --------------------------------------------- |
+| "Haferflocken", 370 kcal, code A, a photo  | "Skyr Milbona", 63 kcal, code B, 500 g, a photo | Skyr, Milbona, 500 g, 63 kcal, code B, the Skyr photo | the item is Skyr Milbona, 63 kcal, code B, 500 g; the catalog gets these values under code B, nothing under code A |
+| "Haferflocken", 370 kcal, code A           | "Energydrink", code C, no values                | Energydrink, code C, every value empty (not 370 kcal) | the values I typed, under code C          |
+| "Haferflocken", 370 kcal, code A, a photo  | "Dole", code D, no picture                      | Dole's values, code D, no picture (not the Haferflocken photo) | no picture, or the one I took        |
+| "Haferflocken", 370 kcal, code A           | "Zuletzt" "Birne", Babylove                     | Babylove's name, brand and values; package size empty (K54) | Babylove's values                     |
+Unchanged: editing an item (without "Produkt wechseln") keeps its own
+corrected values; a receipt line keeps what is printed on it (its name for
+the line, its weight).
+Must not: a name, brand, size, value, barcode or picture of the old item in
+the form or on the saved item after "Produkt wechseln".
+Phone only: what the shared catalog shows to a second account.
+
+### K63 (Look) – F, KH and E stand apart
+Source: Fund F8 (user 2026-12-23: "kannst du die makros bitte unteraindner
+schreiben und noch linksbündig?"); at least 8 dp: coordinator 2026-12-23,
+where it fits beside "3 Stück da"; proposal, user may object.
+At text size 1.0 on a phone 384 dp wide, at least 8 dp stand between F, KH
+and E, also behind the widest values, and the three still stand on one line
+beside "3 Stück da" and "12 Stück da" (coordinator 2026-12-23: the gap before
+the stock text is 4 dp; proposal, user may object).
+| Row                             | Values                  | Then                                      |
+| ------------------------------- | ----------------------- | ----------------------------------------- |
+| own pack "Apfel", "3 Stück da"  | F 88,8  KH 88,8  E 88,8 | 8 dp between the columns, all on one line |
+| own pack "Apfel", "12 Stück da" | F 88,8  KH 88,8  E 88,8 | the same                                  |
+Phone only: whether the columns read well.
+
+### K64 (Look) – In the list of the collected foods F, KH and E line up also with large totals
+Source: K57 ("in every row F stands under F, KH under KH and E under E");
+coordinator 2026-12-23; proposal, user may object.
+The values in the list are those of the whole amount, so they can be wider
+than "88,8". There each column is as wide as its widest value in the list,
+and never narrower than in the rows of the search ("88,8"), so F, KH and E
+stand under each other in all rows and the columns do not jump between
+small values (K57; proposal 2026-12-24, user may object).
+Values too wide for one line wrap, as at large text (K38).
+| Rows                                     | Then                                              |
+| ---------------------------------------- | ------------------------------------------------- |
+| "Apfel" 90 g and "Haferflocken" 200 g (KH 117,4) | KH and E start at the same place in both rows |
+| a total such as "KH 1234,5"              | all three values show, nothing cut                |
+Phone only: no.
+
+### K65 (Look) – The microphone in the search field takes a tap in 48 by 48
+Source: K49 ("the tap targets of 48 by 48 ... stay"); coordinator 2026-12-23.
+A tap anywhere in a square of 48 by 48 around the microphone starts the voice
+search. The hint of the empty field starts where it started.
+Phone only: no.
+
 Not covered: the favourites of #754 do not belong to #940 (S16).
 
 ## #940, round 3: "Erstellen" saves to the shared catalog (S91)
@@ -2378,15 +2454,20 @@ wo man ein Produkt selbst anlegt und einen Barcode angibt, kommt es in den
 Katalog, und der Barcode wird zugeordnet."; user 2026-12-23: "okay also
 erstellen alleine reicht nicht, man muss ins tagebuch hinbzufügen damit es
 übernmimmen wird anscheinend"); proposal 2026-12-23, user may object.
-"Erstellen" in the product editor saves a product with a barcode at once in
-the shared catalog and assigns the barcode to it, also when nothing is
+In the ways in Essen and Vorrat, "Erstellen" in the product editor saves a
+product with a barcode at once in the shared catalog and assigns the barcode to it, also when nothing is
 entered afterwards. A new search and a scan then find it with its values.
 Without a barcode the product stays private and is saved only when it is
 entered, as today.
-It holds in every way in where "Erstellen" makes a new product, so also in
-Kombinieren and in the recipe search (the rule of 2026-11-02: "Überall";
-proposal 2026-12-24, user may object). Beleg and "Produkt wechseln" stay as
-they are: they share when they are saved.
+"Erstellen" shares at once only in the ways in Essen and Vorrat, where the
+search saves itself. In Kombinieren and in the recipe search the search only
+hands a food back, so the product reaches the catalog when the meal or the
+recipe line is saved, as before; that keeps the rule of 2026-11-02
+("Überall"). Beleg and "Produkt wechseln" stay as they are: they share when
+they are saved (proposal 2026-12-24, user may object).
+One created product counts once for its barcode, however often "Erstellen"
+is tapped and also when it is entered (proposal 2026-12-24, user may
+object).
 Limits (proposal 2026-12-24, user may object): the catalog overwrites
 nothing. A value changed after the form came back (K55) stays on the cook's
 own copy; a changed name or brand makes a second catalog entry. A product
@@ -2402,8 +2483,8 @@ Every way a product with a barcode is made in the search:
 | "Erstellen", page closed, the form again (K55), "Erstellen" again unchanged         | one catalog entry                                        | still one                            |
 | the same, kcal changed in the form before the second "Erstellen"                    | one catalog entry with the first values; the new kcal on my own copy | still one                 |
 | the same, name or brand changed before the second "Erstellen"                       | two catalog entries                                      | still two                            |
-| a new product made with "Erstellen" in Kombinieren, with a barcode                  | in the catalog                                           | still one catalog entry              |
-| a new product made with "Erstellen" in the recipe search, with a barcode            | in the catalog                                           | still one catalog entry              |
+| a new product made with "Erstellen" in Kombinieren, with a barcode                  | not yet in the catalog; it gets there when the meal is saved, as before | one catalog entry          |
+| a new product made with "Erstellen" in the recipe search, with a barcode            | not yet in the catalog; it gets there when the recipe line is saved, as before | one catalog entry   |
 | "Erstellen" with a barcode without a network, never entered                         | not in the catalog                                       | –                                    |
 | "Bon-Zeile suchen" or "Produkt wechseln", with a barcode                            | as today: shared when the receipt or the item is saved   | as today                             |
 | "Selbst eintragen", "Testbrot", no barcode                                          | not saved; a new search does not find it                 | saved privately when entered, as today |
@@ -2452,6 +2533,12 @@ receipt line such as "HAFERFL ZART 500G" is still searched whole (proposal
 | Vorrat | "apfel 500 g"   | "apfel"        | Apfel, 500 g, without a question            | "500 g"                      |
 | Vorrat | "skyr 200 g", brand hit pack 500 g | "skyr" | 1 Packung, 500 g (a pack stays a whole pack, U6) | "500 g", its package size (K50) |
 | Essen  | "200g apfel", tap on the row "Apfel" | "apfel" | the page starts with 200 g          | "200 g"                      |
+| Essen  | "nüsse 12,5 g"  | "nüsse"        | 12,5 g, exactly (S64)                       | "12,5 g"                     |
+| Essen  | "0,4 g salz"    | "salz"         | 0,4 g, exactly                              | "0,4 g"                      |
+| Essen  | "200g apfel", tap on the own pack "Apfel", 3 Stück da at 125 g | "apfel" | its page counts in pieces and starts with the count that gives 200 g, 1,6 Stück, not rounded; saving eats 200 g | "200 g" |
+| Essen  | "skyr 200 g", own pack Skyr: an opened pack with 100 g and a closed one with 500 g | "skyr" | 200 g from the pack that holds 200 g, the closed one (S19) | "200 g" |
+Decimals count exactly, pieces follow the typed weight, and the pack comes
+from the one that holds the amount (proposal 2026-12-24, user may object).
 The field keeps the text as I typed it. The unit is read apart from case
 ("200G") and with or without a space (proposal 2026-12-23 (criteria), user
 may object).
@@ -2461,37 +2548,4 @@ may object).
 | Beleg  | "200g apfel"   | the whole text "200g apfel" is searched, as today   |
 Must not: a word list of foods; the amount sent to the search server as part
 of the name.
-Phone only: no.
-
-### K63 (Look) – F, KH and E stand apart
-Source: Fund F8 (user 2026-12-23: "kannst du die makros bitte unteraindner
-schreiben und noch linksbündig?"); at least 8 dp: coordinator 2026-12-23,
-where it fits beside "3 Stück da"; proposal, user may object.
-At text size 1.0 on a phone 384 dp wide, at least 8 dp stand between F, KH
-and E, also behind the widest values, and the three still stand on one line
-beside "3 Stück da" and "12 Stück da" (coordinator 2026-12-23: the gap before
-the stock text is 4 dp; proposal, user may object).
-| Row                             | Values                  | Then                                      |
-| ------------------------------- | ----------------------- | ----------------------------------------- |
-| own pack "Apfel", "3 Stück da"  | F 88,8  KH 88,8  E 88,8 | 8 dp between the columns, all on one line |
-| own pack "Apfel", "12 Stück da" | F 88,8  KH 88,8  E 88,8 | the same                                  |
-Phone only: whether the columns read well.
-
-### K64 (Look) – In the list of the collected foods F, KH and E line up also with large totals
-Source: K57 ("in every row F stands under F, KH under KH and E under E");
-coordinator 2026-12-23; proposal, user may object.
-The values in the list are those of the whole amount, so they can be wider
-than "88,8". There each column is as wide as its widest value in the list, and
-never narrower than "88,8", so F, KH and E stand under each other in all rows.
-Values too wide for one line wrap, as at large text (K38).
-| Rows                                     | Then                                              |
-| ---------------------------------------- | ------------------------------------------------- |
-| "Apfel" 90 g and "Haferflocken" 200 g (KH 117,4) | KH and E start at the same place in both rows |
-| a total such as "KH 1234,5"              | all three values show, nothing cut                |
-Phone only: no.
-
-### K65 (Look) – The microphone in the search field takes a tap in 48 by 48
-Source: K49 ("the tap targets of 48 by 48 ... stay"); coordinator 2026-12-23.
-A tap anywhere in a square of 48 by 48 around the microphone starts the voice
-search. The hint of the empty field starts where it started.
 Phone only: no.
