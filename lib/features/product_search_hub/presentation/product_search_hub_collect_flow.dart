@@ -69,8 +69,10 @@ Future<void> _collectProductSearchRow({
       ? await collection.stockPacks(row)
       : const <InventoryItem>[];
   if (!context.mounted) return;
+  // What the plus takes of an amount typed with the food (K62).
+  final typed = row.typedTake?.amount;
   if (packs.isNotEmpty) {
-    final amount = collectedStockPlus(packs);
+    final amount = typed ?? collectedStockPlus(packs);
     if (amount == null) {
       return await collectProductSearchStockPage(
         context: context,
@@ -143,6 +145,7 @@ Future<void> _collectProductSearchRow({
             context: context,
             args: args,
             result: result,
+            typed: typed,
           ),
     );
     return;
@@ -152,6 +155,7 @@ Future<void> _collectProductSearchRow({
       ? InventoryAmountUnit.milliliter
       : InventoryAmountUnit.gram;
   final amount =
+      typed ??
       collectedPlusAmount(
         result.item,
         isDiary: args.isDiary,

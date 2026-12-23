@@ -75,6 +75,12 @@ final class CollectedPieces extends CollectedAmount {
   bool get isEmpty => count <= 0;
 }
 
+/// The stock amount the eat page of [item] starts with for the [typed] amount
+/// (K62). Null for its usual start, where the stock does not count in the typed
+/// unit: its amount there is a count of pieces.
+int? collectedStartAmount(InventoryItem item, CollectedMeasure? typed) =>
+    typed != null && item.amountUnit == typed.unit ? typed.value.round() : null;
+
 /// What the plus takes in the diary (K23): the smallest of [portions] from
 /// 5 g or ml on, else 100, and at most [left], what the Vorrat holds.
 double collectedPlusPortion(Iterable<double> portions, {double? left}) {

@@ -1,28 +1,15 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/data/'
     'off_product_search_repository.dart';
 import 'package:yamt/features/inventory/domain/generic_food.dart';
-import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/product_search_hub/application/'
     'product_search_generic_rows.dart';
 import 'package:yamt/features/product_search_hub/application/'
-    'product_search_hit_order.dart';
-import 'package:yamt/features/product_search_hub/application/'
     'product_search_row.dart';
-import 'package:yamt/features/product_search_hub/application/'
-    'product_search_rows.dart';
-import 'package:yamt/features/product_search_hub/application/'
-    'product_search_service.dart';
 import 'package:yamt/features/product_search_hub/domain/'
     'manual_product_search_value_utils.dart';
-import 'package:yamt/features/product_search_hub/domain/'
-    'product_search_rules.dart';
-import 'package:yamt/features/product_search_hub/presentation/models/'
-    'product_search_hub_route_args.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
     'product_search_hub_search_config.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
@@ -33,6 +20,7 @@ class ProductSearchHubSearchCoordinator {
   /// Creates a search coordinator.
   new({
     required this.onStateChanged,
+    required this.searchWords,
     required this.searchLookup,
     required this.orderHits,
     required this.buildRows,
@@ -41,6 +29,10 @@ class ProductSearchHubSearchCoordinator {
 
   /// Callback to notify host widget of state changes.
   final VoidCallback onStateChanged;
+
+  /// What is searched of the typed text: all of it, or without the amount
+  /// typed with the food (K62).
+  final String Function(String text) searchWords;
 
   /// Underlying search lookup implementation.
   final ProductSearchHubSearchLookup searchLookup;
@@ -111,12 +103,13 @@ class ProductSearchHubSearchCoordinator {
 
   /// Whether the query length meets minimum requirement.
   bool get hasSearchQuery =>
-      _query.trim().length >= productSearchHubSearchMinQueryLength;
+      searchWords(_query).trim().length >=
+      productSearchHubSearchMinQueryLength;
 
   /// Starts initial search if [initialQuery] is valid.
   void startInitialSearch(String initialQuery) {
     _query = initialQuery;
-    final normalized = normalizeManualProductText(initialQuery);
+    final normalized = normalizeManualProductText(searchWords(initialQuery));
     if (normalized == null ||
         normalized.length < productSearchHubSearchMinQueryLength) {
       return;
@@ -133,7 +126,7 @@ class ProductSearchHubSearchCoordinator {
   void handleSearchChanged(String value) {
     _query = value;
     _searchDebounce?.cancel();
-    final normalized = normalizeManualProductText(value);
+    final normalized = normalizeManualProductText(searchWords(value));
     if (normalized == null ||
         normalized.length < productSearchHubSearchMinQueryLength) {
       _activeRequestId++;
@@ -158,7 +151,7 @@ class ProductSearchHubSearchCoordinator {
 
   /// Retries searching for current query.
   void retrySearch() {
-    final normalized = normalizeManualProductText(_query);
+    final normalized = normalizeManualProductText(searchWords(_query));
     if (normalized == null ||
         normalized.length < productSearchHubSearchMinQueryLength) {
       return;
@@ -239,58 +232,4 @@ class ProductSearchHubSearchCoordinator {
     _activeRequestId++;
     _searchDebounce?.cancel();
   }
-}
-
-/// The search of one search page: the lookup of its way in, the order of the
-/// hits, and the rows of its brand hits. [args] and [lookupProducts] are read
-/// at each search.
-ProductSearchHubSearchCoordinator productSearchHubSearchCoordinator({
-  required WidgetRef ref,
-  required ProductSearchHubRouteArgs Function() args,
-  required ProductSearchHubSearchLookup? Function() lookupProducts,
-  required VoidCallback onStateChanged,
-}) {
-  List<InventoryItem> vorrat() =>
-      ref.read(inventoryItemsProvider).value ?? const [];
-  Set<String> milliliterFoods() => productSearchMilliliterFoods(vorrat());
-  return ProductSearchHubSearchCoordinator(
-    onStateChanged: onStateChanged,
-    searchLookup: ({required query, required limit, store, brand, weight}) {
-      return lookupProductSearchHubRouteProducts(
-        service: ref.read(productSearchServiceProvider),
-        lookupProducts: lookupProducts(),
-        args: args(),
-        query: query,
-        limit: limit,
-      );
-    },
-    orderHits: (results, query, genericFoods) => productSearchOrderHits(
-      results,
-      query: query,
-      milliliterFoods: milliliterFoods(),
-      generic: productSearchOrderFood(genericFoods),
-    ),
-    // The recipe view draws its own rows.
-    buildRows: (results, query, genericFoods) => args().isRecipe
-        ? const []
-        : productSearchBrandRows(
-            results,
-            query: query,
-            milliliterFoods: milliliterFoods(),
-            genericFoods: genericFoods,
-            isDiary: args().isDiary,
-          ),
-    arrangeRows: (query, brandRows, genericFoods) => productSearchShownRows(
-      // The recipe view draws the Vorrat's foods itself. A code finds own
-      // packs only where the foods are picked to eat or to buy (K51).
-      vorrat:
-          args().isRecipe ||
-              (!args().offersPlus && productSearchBarcode(query) != null)
-          ? const []
-          : vorrat(),
-      query: query,
-      brandRows: brandRows,
-      genericFoods: genericFoods,
-    ),
-  );
 }

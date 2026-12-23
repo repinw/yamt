@@ -346,7 +346,14 @@ already documented as a reusable presentation surface.
 - `presentation/inventory_manual_product_save_flow.dart`:
   `saveManualProductResultToInventory` saves a product picked in the product
   search hub to the Vorrat: it asks for a missing barcode, then hands the rest
-  to `ManualProductSaveController`.
+  to `ManualProductSaveController`. `shareCreatedManualProduct` writes a
+  product with a barcode to the shared catalog at once, for "Erstellen", and
+  does not wait for the network. `createdCatalogProductsProvider` remembers
+  what it wrote, so entering the food adds no second entry; a failed write is
+  repeated when the food is saved (#940).
+- `presentation/widgets/eat_sheet/eat_top_row_layout.dart`:
+  `EatTopRowLayout(whenAtStart:)` puts the day and meal control beside the
+  close button, not at the right. The list of collected foods uses it.
 - `presentation/inventory_manual_product_eat_completion_flow.dart`:
   `saveManualProductResultForEatFlow` eats a product picked in the product
   search hub, or plans it on a later day. When the Vorrat holds the product
@@ -371,8 +378,8 @@ already documented as a reusable presentation surface.
 - `presentation/inventory_collected_eat_flow.dart`: `eatCollectedProduct`
   eats or plans a found product, `eatCollectedStock` a food from a Vorrat
   pack, both for one of several foods collected in the product search (#940).
-  They ask nothing and show no message; they return whether the food was
-  saved, so the search can keep the rest.
+  They ask nothing and show no message; they return the saved plans (empty
+  for a diary entry, null on failure), so the search can keep the rest.
 - `presentation/widgets/eat_sheet/eat_sheet.dart`:
   `showInventoryItemEatSheet` opens the eat sheet for an item and returns the
   entered `InventoryItemEatRequest`, with the day and meal and a

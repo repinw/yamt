@@ -985,7 +985,13 @@ and feature description docs. This is product-facing; architecture rules stay in
   line). Empty, it lists "Zuletzt" with kcal and macros. Typed, it shows
   your own packs from the Vorrat first, then up to three plain foods
   ("Apfel", "Reis, gekocht"), then brands under "Bestimmte Marke". Brand hits
-  show kcal, fat, carbs, and protein; a missing value shows "–". Every row
+  show kcal, fat, carbs, and protein, with fat, carbs, and protein in fixed
+  columns. At the right end of the second line a row shows what the Vorrat
+  holds ("231 ml da"), else in the Vorrat search the package size, else "ml"
+  for a food that counts per 100 ml. A food that lacks a value says
+  "Nährwerte fehlen" and has a pencil instead of the plus; the pencil opens
+  its page to fill it in. A food that was made only for eating has no package
+  size. Every row
   has a picture: the product photo, else the icon the household knows for
   the name, else the first letter. "Mit KI schätzen" and "Selbst eintragen"
   are always there, above the keyboard and above the bar; while something is
@@ -997,15 +1003,38 @@ and feature description docs. This is product-facing; architecture rules stay in
   collects the food and the search stays open ("Noch etwas?"); a tap on the
   check mark takes it out again. In the diary the plus takes the smallest
   portion of the food; in the Vorrat it takes the whole pack or one piece.
-  For a loose food without pack or piece, the plus asks "Wie viel …?". A bar
-  above the keyboard counts what is collected and names the last food; a tap
-  opens the list with amounts and macros, where each amount can be changed
-  or removed; below it the nutrition table shows the sum of all collected
-  foods. "Ins Tagebuch" or "In den Vorrat" saves everything at
-  once. If saving fails, what was saved leaves the list and the rest stays
-  for another try. Leaving with something collected asks first. A tap on a
-  row outside the plus opens the page of that one food. Receipt lines,
-  recipe lines, and "Kombinieren" take exactly one food and have no plus.
+  For a loose food without pack or piece, the plus asks "Wie viel …?"; a tap
+  on a suggested amount such as "500 g" takes the food at once. A bar above
+  the keyboard counts what is collected and names the last food with its
+  amount on one line; a tap opens the list with amounts and macros, where
+  each amount can be changed (the old number is selected, so the first digit
+  replaces it) or removed; below it the nutrition table shows the sum of all
+  collected foods. Amounts from 1000 g or ml show as "1 kg" or "1 l".
+  "Ins Tagebuch" or "In den Vorrat" saves everything at once. The list stays
+  on screen while it saves, then the diary or the Vorrat shows. In the diary
+  the list has the day and meal at the top, as the eat page has them, and
+  "Planen" with an arrow for several days, which plans everything collected
+  instead of eating it; on a later day the button says "Einplanen". If
+  saving fails, what was saved leaves the list and the rest stays for
+  another try. Leaving with something collected asks first. A tap on a row
+  outside the plus opens the page of that one food; with something
+  collected its button says "Hinzufügen" and it has no "Planen". Closing the
+  page of a food that was completed in the form opens the form again with
+  its values and photos. Receipt lines, recipe lines, and "Kombinieren" take
+  exactly one food and have no plus.
+- A barcode scan fills the search with the code and shows the hits; it never
+  collects by itself. In the diary and the Vorrat the hits come from the
+  catalog, the search server, and the codes other users assigned. Products
+  with equal values show once; a product with other values shows as a
+  product of its own. A pack in the Vorrat stands on top.
+- An amount typed with the food, such as "200g apfel" or "milch 400ml",
+  searches only the name. The plus and the page take the amount and the row
+  shows it. A number without a unit or a percentage stays in the search
+  word. This works in the diary and the Vorrat only.
+- "Erstellen" in the product form writes a product with a barcode to the
+  shared catalog at once, so the next search and scan find it with its
+  values, also before it is entered. Without a barcode it stays private until
+  it is entered.
 - Plain foods come in the order the way in needs: eaten form first for the
   diary and "Kombinieren", raw first for the Vorrat, receipts, and recipe
   lines. The recipe line search shows them below your own Vorrat foods; when

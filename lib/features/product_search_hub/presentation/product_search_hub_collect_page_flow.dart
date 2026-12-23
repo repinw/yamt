@@ -9,10 +9,12 @@ import 'package:yamt/features/inventory/domain/inventory_item_eat_request.dart';
 import 'package:yamt/features/inventory/domain/'
     'inventory_receipt_manual_product_models.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet.dart';
+import 'package:yamt/features/product_search_hub/domain/collected_amount.dart';
 import 'package:yamt/features/product_search_hub/domain/'
     'collected_food_builders.dart';
 import 'package:yamt/features/product_search_hub/domain/'
     'collected_generic_food.dart';
+import 'package:yamt/features/product_search_hub/domain/collected_stock.dart';
 import 'package:yamt/features/product_search_hub/domain/'
     'product_search_rules.dart';
 import 'package:yamt/features/product_search_hub/presentation/controllers/'
@@ -46,7 +48,7 @@ import 'package:yamt/features/product_search_hub/presentation/'
 /// Vorrat. Their button says "Hinzufügen" (K52). A result that is confirmed
 /// already, as from the AI page, joins at once. An AI estimate and an own
 /// entry pass a [newKey] of their own, so they never replace a collected food
-/// of the same name (S76).
+/// of the same name (S76). The page starts with the [typed] amount (K62).
 ///
 /// Returns the food with the edits made there when the cook closes the page,
 /// else null.
@@ -55,6 +57,7 @@ Future<InventoryReceiptManualProductResult?> collectProductSearchResult({
   required ProductSearchHubRouteArgs args,
   required InventoryReceiptManualProductResult result,
   String? newKey,
+  CollectedMeasure? typed,
 }) async {
   final container = ProviderScope.containerOf(context, listen: false);
   final collection = container.read(
@@ -70,6 +73,7 @@ Future<InventoryReceiptManualProductResult?> collectProductSearchResult({
         args: args,
         result: current,
         collects: true,
+        typed: typed,
       );
       if (reviewed == null || !context.mounted) return current;
       current = reviewed.result;
@@ -93,6 +97,7 @@ Future<InventoryReceiptManualProductResult?> collectProductSearchResult({
       mealType: when.mealType,
       canStore: false,
       collects: true,
+      typed: typed,
     );
     if (eaten.closed || !context.mounted) return eaten.result;
     current = eaten.result;
@@ -119,18 +124,24 @@ Future<InventoryReceiptManualProductResult?> collectProductSearchResult({
 }
 
 /// Opens the eat page of the first of [packs], a food of the Vorrat, and
-/// collects what the cook enters there. Closing it changes nothing.
+/// collects what the cook enters there. Closing it changes nothing. With a
+/// [typed] amount (K62) the page is that of the pack that holds it, and starts
+/// with it.
 Future<void> collectProductSearchStockPage({
   required BuildContext context,
   required ProductSearchHubRouteArgs args,
   required List<InventoryItem> packs,
+  CollectedMeasure? typed,
 }) async {
   final container = ProviderScope.containerOf(context, listen: false);
-  final pack = packs.first;
+  final pack = typed == null
+      ? packs.first
+      : collectedStockPack(packs, typed.value);
   final when = _whenOf(container, args);
   final request = await showInventoryItemEatSheet(
     context: context,
     item: pack,
+    initialInventoryAmount: collectedStartAmount(pack, typed),
     initialLoggedAt: when.loggedAt,
     initialMealType: when.mealType,
     collects: true,
@@ -147,7 +158,12 @@ Future<void> collectProductSearchStockPage({
     ..collect(
       collectedStockFood(
         productSearchItemKey(pack),
-        packs,
+        // The save takes from the first: the pack of the page.
+        [
+          pack,
+          for (final other in packs)
+            if (other.id != pack.id) other,
+        ],
         collectedRequestedMeasure(request, pack),
         request: request,
       ),
