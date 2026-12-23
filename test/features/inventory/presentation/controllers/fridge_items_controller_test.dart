@@ -152,6 +152,7 @@ class _RecordingShoppingListController extends ShoppingListController {
     String? note,
     ShoppingPlannedMeal? plannedFor,
     ShoppingStockLink? stock,
+    String? recipe,
     int quantity = 1,
     double estimatedUnitPrice = 0.0,
     bool isPrivate = false,

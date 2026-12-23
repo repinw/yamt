@@ -1,6 +1,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:uuid/uuid.dart';
 import 'package:yamt/core/domain/item_icon.dart';
+import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/features/shoppinglist/application/shopping_list_operations.dart';
 import 'package:yamt/features/shoppinglist/application/shopping_list_writer.dart';
 import 'package:yamt/features/shoppinglist/application/shopping_suggestions.dart';
@@ -17,11 +18,12 @@ part 'shopping_list_names_service.g.dart';
 /// Puts products on the shopping list by name for later features.
 class ShoppingListNamesService {
   /// Creates the service that reads from [_repository] and writes through
-  /// [_writer].
-  const new(this._repository, this._writer);
+  /// [_writer]; [_now] tells when a product was added.
+  const new(this._repository, this._writer, {required this._now});
 
   final ShoppingListRepository _repository;
   final ShoppingListWriter _writer;
+  final DateTime Function() _now;
 
   static const _addition = ShoppingListAddition();
   static const _uuid = Uuid();
@@ -60,6 +62,7 @@ class ShoppingListNamesService {
         previousItems: stored,
         input: input,
         generatedId: _uuid.v4(),
+        now: _now(),
       ),
     );
   }
@@ -68,15 +71,18 @@ class ShoppingListNamesService {
   Future<void> addMissing(
     Iterable<String> names, {
     String? source,
+    String? recipe,
     Map<String, ItemIcon> icons = const {},
   }) => addMissingLines(
     [for (final name in names) (text: name, pieces: null)],
     source: source,
+    recipe: recipe,
     icons: icons,
   );
 
   /// Adds the [lines] in one write for [source], the cook run or meal that
-  /// asks (none: nothing counts as asked before), each as the catalog calls
+  /// asks (none: nothing counts as asked before), and for the recipe with the
+  /// name [recipe], each as the catalog calls
   /// it ([shoppingCatalogNameOf]). A line with `pieces`
   /// goes on that many times, its amount in the text as the note:
   /// "1 mittlere Zwiebel" as one "Zwiebeln" with "1 mittlere". Any
@@ -92,6 +98,7 @@ class ShoppingListNamesService {
   Future<void> addMissingLines(
     Iterable<ShoppingRecipeLine> lines, {
     String? source,
+    String? recipe,
     Map<String, ItemIcon> icons = const {},
   }) async {
     await _writer.edit((items) {
@@ -100,10 +107,11 @@ class ShoppingListNamesService {
           if (item.isOpen && !item.isPrivate) item,
       ];
       final inputs = [
-        for (final line in lines) ?_input(line, open, source, icons[line.text]),
+        for (final line in lines)
+          ?_input(line, open, source, recipe, icons[line.text]),
       ];
       if (inputs.isEmpty) return null;
-      return _addition.mergeAddedItems(items, inputs);
+      return _addition.mergeAddedItems(items, inputs, now: _now());
     });
   }
 
@@ -111,6 +119,7 @@ class ShoppingListNamesService {
     ShoppingRecipeLine recipeLine,
     List<ShoppingListItem> open,
     String? source,
+    String? recipe,
     ItemIcon? icon,
   ) {
     final line = splitShoppingLine(recipeLine.text);
@@ -130,6 +139,7 @@ class ShoppingListNamesService {
       quantity: recipeLine.pieces ?? line.quantity,
       estimatedUnitPrice: 0,
       source: source,
+      recipe: recipe,
       icon: icon,
     );
   }
@@ -141,4 +151,5 @@ ShoppingListNamesService shoppingListNamesService(Ref ref) =>
     ShoppingListNamesService(
       ref.watch(shoppingListRepositoryProvider),
       ref.watch(shoppingListWriterProvider),
+      now: ref.watch(clockProvider),
     );

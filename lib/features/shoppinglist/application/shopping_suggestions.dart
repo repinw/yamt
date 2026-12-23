@@ -1,9 +1,7 @@
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_match.dart';
-import 'package:yamt/features/shoppinglist/domain/shopping_list_scope.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_plan_need.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_suggestion.dart';
-import 'package:yamt/features/shoppinglist/domain/shopping_suggestion_queue.dart';
 
 /// Checks if a suggestion is on the list and still to buy: its name is, in
 /// any brand.
@@ -17,24 +15,6 @@ bool isSuggestionAlreadyListed(
         item.isOpen &&
         shoppingEntryMatches(shoppingProductOf(item.name, item.brand), product),
   );
-}
-
-/// The suggestions to show: without the products that are still to buy on
-/// the list [scope] shows, the ones in [pushedBack] behind all others.
-List<ShoppingSuggestion> visibleShoppingSuggestions(
-  List<ShoppingSuggestion> suggestions, {
-  required List<ShoppingListItem> items,
-  required ShoppingListScope scope,
-  required List<String> pushedBack,
-}) {
-  final shown = [
-    for (final item in items)
-      if (scope.shows(item)) item,
-  ];
-  return queueShoppingSuggestions([
-    for (final suggestion in suggestions)
-      if (!isSuggestionAlreadyListed(shown, suggestion)) suggestion,
-  ], pushedBack);
 }
 
 /// The suggestions with what the plans need in front: one suggestion per
@@ -57,11 +37,11 @@ List<ShoppingSuggestion> shoppingSuggestionsWithPlan(
       planned[food] = ShoppingSuggestion(
         name: need.name,
         brand: need.brand,
-        purchaseCount: known?.purchaseCount ?? 0,
         isLowStock: known?.isLowStock ?? false,
         isOutOfStock: known?.isOutOfStock ?? false,
         plannedFor: (day: group.day, mealType: group.mealType),
         stock: need.stock,
+        recipe: need.recipe,
       );
     }
   }

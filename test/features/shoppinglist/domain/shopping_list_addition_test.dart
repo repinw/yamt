@@ -74,6 +74,7 @@ void main() {
       final result = _addition.mergeAddedItems(
         [_milk(quantity: 1)],
         [input('milk', 2), input('Milk', 3)],
+        now: DateTime(2026, 12, 22),
       );
 
       expect(result, hasLength(1));
@@ -84,7 +85,7 @@ void main() {
       final result = _addition.mergeAddedItems(const [], [
         input('Bread', 1),
         input('Eggs', 2),
-      ]);
+      ], now: DateTime(2026, 12, 22));
 
       expect(result.map((i) => i.name), ['Bread', 'Eggs']);
       expect(result.map((i) => i.id).toSet(), hasLength(2));

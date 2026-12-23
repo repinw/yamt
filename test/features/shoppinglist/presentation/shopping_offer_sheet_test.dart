@@ -17,11 +17,11 @@ void main() {
       ],
     );
     await tapAndSettle(tester, find.byKey(ShoppingListPageKeys.scope('both')));
-    await tapAndSettle(tester, find.byKey(ShoppingListPageKeys.favoritesTab));
-    expect(tileOf('Deo'), findsOneWidget);
+    await pickTrayWord(tester, TrayWord.favorites);
+    expect(trayTile('Deo'), findsOneWidget);
 
-    await longPressAndSettle(tester, tileOf('Deo'));
-    await tapAndSettle(tester, textWords('Auf die Liste'));
+    await longPressAndSettle(tester, trayTile('Deo'));
+    await tapAndSettle(tester, find.byKey(ShoppingListPageKeys.traySheetAdd));
 
     final deos = [
       for (final item in await app.stored())
@@ -39,11 +39,11 @@ void main() {
       tester,
       items: [entry('Reis', isFavorite: true, isArchived: true)],
     );
-    await tapAndSettle(tester, find.byKey(ShoppingListPageKeys.favoritesTab));
+    await pickTrayWord(tester, TrayWord.favorites);
 
-    await longPressAndSettle(tester, tileOf('Reis'));
-    await tapAndSettle(tester, find.byTooltip('Menge erhöhen'));
-    await tapAndSettle(tester, textWords('Auf die Liste'));
+    await longPressAndSettle(tester, trayTile('Reis'));
+    await tapAndSettle(tester, find.bySemanticsLabel('Menge erhöhen'));
+    await tapAndSettle(tester, find.byKey(ShoppingListPageKeys.traySheetAdd));
 
     final rice = (await app.stored()).single;
     expect((rice.isOpen, rice.quantity, rice.isFavorite), (true, 2, true));

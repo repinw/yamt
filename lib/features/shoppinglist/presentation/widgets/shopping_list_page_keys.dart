@@ -4,35 +4,8 @@ import 'package:material_ui/material_ui.dart';
 class ShoppingListPageKeys {
   const new _();
 
-  /// The segment "Liste" of the tabs.
-  static const listTab = Key('shopping_list_tab_list');
-
-  /// The segment "Vorschläge" of the tabs.
-  static const suggestionsTab = Key('shopping_list_tab_suggestions');
-
-  /// The segment "Favoriten" of the tabs.
-  static const favoritesTab = Key('shopping_list_tab_favorites');
-
-  /// The line that counts the entries in the cart.
-  static const progressLabel = Key('shopping_list_progress_label');
-
-  /// The button that grows into the add line.
-  static const addButton = Key('shopping_list_add_button');
-
-  /// The open add line: its hits, the added entries, its input and cross.
-  static const addLine = Key('shopping_list_add_line');
-
   /// Loads the private list again after it failed.
   static const privateRetryButton = Key('shopping_list_private_retry_button');
-
-  /// The button that finishes the shopping trip.
-  static const finishButton = Key('shopping_list_finish_button');
-
-  /// The button that finishes the trip.
-  static const finishConfirmButton = Key('shopping_list_finish_confirm_button');
-
-  /// The button that closes the finish page.
-  static const finishCancelButton = Key('shopping_list_finish_cancel_button');
 
   /// The quantity in the entry sheet.
   static const sheetQuantity = Key('shopping_list_sheet_quantity');
@@ -46,28 +19,6 @@ class ShoppingListPageKeys {
   /// The button in the entry sheet that takes the entry off the list.
   static const sheetRemoveButton = Key('shopping_list_sheet_remove_button');
 
-  /// The text field of the add line.
-  static const addSheetField = Key('shopping_list_add_sheet_field');
-
-  /// The row of the add line that adds the typed text as a new entry.
-  static const addSheetNewEntry = Key('shopping_list_add_sheet_new_entry');
-
-  /// The row of the add line for the known product with [hitKey].
-  static Key addSheetHit(String hitKey) =>
-      ValueKey('shopping_list_add_sheet_hit_$hitKey');
-
-  /// The label of the entry the line added as the [index]th, from zero,
-  /// since it opened.
-  static Key addSheetAdded(int index) =>
-      ValueKey('shopping_list_add_sheet_added_$index');
-
-  /// The heading of the shelf called [shelfName] over its tiles.
-  static Key shelfHeading(String shelfName) =>
-      ValueKey('shopping_list_shelf_heading_$shelfName');
-
-  /// The button that switches between "by shelf" and "by name".
-  static const orderButton = Key('shopping_list_order_button');
-
   /// The button that opens the list import.
   static const importButton = Key('shopping_list_import_button');
 
@@ -77,31 +28,109 @@ class ShoppingListPageKeys {
   /// The label of the switch segment for the scope called [name].
   static Key scope(String name) => ValueKey('shopping_list_scope_$name');
 
-  /// The shelf row of the entry sheet.
-  static const sheetShelf = Key('shopping_list_sheet_shelf');
-
   /// The note and planned meal in the entry sheet.
   static const sheetNote = Key('shopping_list_sheet_note');
 
-  /// The choice of the shelf called [shelfName] in the shelf picker.
-  static Key shelfChoice(String shelfName) =>
-      ValueKey('shopping_list_shelf_choice_$shelfName');
+  /// The text "N offen" under the title.
+  static const titleCount = Key('shopping_list_title_count');
 
-  /// The button of the shelf picker that remembers the choice.
-  static const shelfRemember = Key('shopping_list_shelf_remember');
+  /// The side "Zuhause" of the switch.
+  static const stateHome = Key('shopping_list_state_home');
 
-  /// The strip of suggestions that used to scroll sideways over the tiles;
-  /// the page no longer has one, and a test looks that it stays away.
-  static const suggestionStrip = Key('shopping_list_suggestion_strip');
+  /// The side "Im Laden" of the switch.
+  static const stateShop = Key('shopping_list_state_shop');
+
+  /// The chip "Alles".
+  static const recipeChipAll = Key('shopping_list_recipe_chip_all');
+
+  /// The chip of the recipe called [name].
+  static Key recipeChip(String name) =>
+      ValueKey('shopping_list_recipe_chip_$name');
+
+  /// The scroll area with the open entries on "Zuhause".
+  static const homeList = Key('shopping_list_home_list');
+
+  /// The scroll area with the rows "Im Laden".
+  static const shopList = Key('shopping_list_shop_list');
+
+  /// The row "Im Laden" of the entry called [name].
+  static Key row(String name) => ValueKey('shopping_list_row_$name');
+
+  /// The circle of the row of the entry called [name].
+  static Key rowCheck(String name) => ValueKey('shopping_list_row_check_$name');
+
+  /// The foot "Im Laden".
+  static const shopFoot = Key('shopping_list_shop_foot');
+
+  /// "Zurückholen" in the foot.
+  static const shopTakeBack = Key('shopping_list_shop_take_back');
+
+  /// "Ergänzen" in the foot.
+  static const shopAdd = Key('shopping_list_shop_add');
+
+  /// The tray at the foot of "Zuhause".
+  static const tray = Key('shopping_list_tray');
+
+  /// The handle of the tray.
+  static const trayHandle = Key('shopping_list_tray_handle');
+
+  /// The input of the tray.
+  static const trayInput = Key('shopping_list_tray_input');
+
+  /// The send button beside the input.
+  static const traySend = Key('shopping_list_tray_send');
+
+  /// The line that says what OK puts on the list.
+  static const trayHint = Key('shopping_list_tray_hint');
+
+  /// The word "Zuletzt verwendet".
+  static const trayRecent = Key('shopping_list_tray_recent');
+
+  /// The word "Favoriten".
+  static const trayFavorites = Key('shopping_list_tray_favorites');
+
+  /// The word "Geht aus".
+  static const trayStock = Key('shopping_list_tray_stock');
+
+  /// "Alle N" or "Weniger".
+  static const trayMore = Key('shopping_list_tray_more');
+
+  /// The scroll area with the tiles of the tray.
+  static const trayTiles = Key('shopping_list_tray_tiles');
+
+  /// The tile called [name] in the tray.
+  static Key trayTile(String name) => ValueKey('shopping_list_tray_tile_$name');
+
+  /// The tile that adds the typed text as a new product.
+  static const trayNewTile = Key('shopping_list_tray_tile_new');
+
+  /// The frame around the tile that OK takes.
+  static const trayMarked = Key('shopping_list_tray_marked');
+
+  /// The check over the favorite called [name].
+  static Key trayCheck(String name) =>
+      ValueKey('shopping_list_tray_check_$name');
+
+  /// Loads what runs out again after it failed.
+  static const trayRetry = Key('shopping_list_tray_retry');
+
+  /// The note field of the entry sheet.
+  static const sheetNoteField = Key('shopping_list_sheet_note_field');
+
+  /// The pick [note] under the note field.
+  static Key sheetNotePick(String note) =>
+      ValueKey('shopping_list_sheet_note_pick_$note');
+
+  /// "Fertig" in the entry sheet.
+  static const sheetDone = Key('shopping_list_sheet_done');
+
+  /// "Auf die Liste" in the sheet of a tray tile.
+  static const traySheetAdd = Key('shopping_list_tray_sheet_add');
+
+  /// "Löschen" in the sheet of a tray tile.
+  static const traySheetDelete = Key('shopping_list_tray_sheet_delete');
 
   /// The tile of the entry called [name]. An entry that the app adds gets an
   /// id of its own, so the name is what tells its tile.
   static Key tile(String name) => ValueKey('shopping_list_tile_$name');
-
-  /// The quantity badge on the tile of the entry with [id].
-  static Key tileQuantity(String id) =>
-      ValueKey('shopping_list_tile_quantity_$id');
-
-  /// The cart chip of the entry with [id].
-  static Key cartChip(String id) => ValueKey('shopping_list_cart_chip_$id');
 }

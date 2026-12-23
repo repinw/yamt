@@ -127,6 +127,7 @@ class KochmodusHarness {
             shopping: ShoppingListNamesService(
               shoppingList,
               ShoppingListWriter(shoppingList, iconOfItem: (_) => null),
+              now: () => kochmodusNow,
             ),
             parser: const TemplateIngredientParser(),
             icons: ref.watch(itemIconsProvider.notifier),

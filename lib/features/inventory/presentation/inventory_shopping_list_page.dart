@@ -4,7 +4,6 @@ import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/application/inventory_plan_demand_provider.dart';
 import 'package:yamt/features/inventory/application/inventory_shopping_suggestions.dart';
 import 'package:yamt/features/shoppinglist/presentation/shopping_list_page.dart';
-import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_suggestions_retry_button.dart';
 
 /// Finished shopping surface with inventory-owned recommendation input.
 class InventoryShoppingListPage extends ConsumerWidget {
@@ -16,11 +15,9 @@ class InventoryShoppingListPage extends ConsumerWidget {
     return ShoppingListPage(
       suggestions: ref.watch(inventoryShoppingSuggestionsWithPlanProvider),
       stockImages: ref.watch(inventoryShoppingImagesProvider),
-      suggestionsError: ShoppingSuggestionsRetryButton(
-        onRetry: () => ref
-          ..invalidate(openPlansProvider)
-          ..invalidate(inventoryItemsProvider),
-      ),
+      onRetrySuggestions: () => ref
+        ..invalidate(openPlansProvider)
+        ..invalidate(inventoryItemsProvider),
     );
   }
 }

@@ -33,8 +33,7 @@ ShoppingListImportRepository shoppingListImportRepository(Ref ref) {
   );
 }
 
-/// Reads products, quantities and shelves out of a shopping list with
-/// Firebase AI.
+/// Reads products and quantities out of a shopping list with Firebase AI.
 class ShoppingListImportRepository {
   /// Creates a shopping list import repository.
   new({required this._templateClient});

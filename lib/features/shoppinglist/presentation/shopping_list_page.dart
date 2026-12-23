@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,46 +9,40 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/constants/app_shopping_constants.dart';
 import 'package:yamt/core/widgets/app_state_views.dart';
-import 'package:yamt/features/shoppinglist/domain/shopping_list_scope.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_suggestion.dart';
-import 'package:yamt/features/shoppinglist/domain/shopping_trip_summary.dart';
 import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_item_icons_controller.dart';
 import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_list_controller.dart';
-import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_list_order_controller.dart';
-import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_list_scope_controller.dart';
-import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_list_view.dart';
-import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_suggestion_views.dart';
-import 'package:yamt/features/shoppinglist/presentation/shopping_import_flow.dart';
-import 'package:yamt/features/shoppinglist/presentation/shopping_list_entry_flow.dart';
-import 'package:yamt/features/shoppinglist/presentation/shopping_list_finish_page.dart';
-import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_content/shopping_list_content.dart';
-import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_footer.dart';
+import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_page_view.dart';
+import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_shelf_cleanup.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_page_keys.dart';
-import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_scope_bar.dart';
-import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_tabs.dart';
+import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_page/shopping_flights.dart';
+import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_page/shopping_line_cut.dart';
+import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_page/shopping_page_body.dart';
+import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_page/shopping_state_switch.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// Defines shopping list page.
+/// The shopping list, "Zuhause" and "Im Laden".
 class ShoppingListPage extends ConsumerStatefulWidget {
   /// The shopping list page.
   const new({
     this.suggestions = const AsyncData([]),
-    this.suggestionsError,
+    this.onRetrySuggestions,
     this.stockImages = const {},
     super.key,
   });
 
-  /// Products a later feature suggests. They are the tiles of the tab
-  /// "Vorschläge" and hits in the add line.
+  /// What the plans need and the stock runs out of, which a later feature
+  /// knows: the tiles of "Geht aus" and of "Zuletzt verwendet", and hits
+  /// while something is typed.
   final AsyncValue<List<ShoppingSuggestion>> suggestions;
 
-  /// What shows in the tab "Vorschläge" when [suggestions] failed to load,
-  /// composed by the feature that owns them.
-  final Widget? suggestionsError;
+  /// Loads [suggestions] again after they failed, composed by the feature
+  /// that owns them.
+  final VoidCallback? onRetrySuggestions;
 
   /// The current image of each Vorrat item by its id, which a later feature
   /// knows. An entry tied to one of them shows its image in place of its
-  /// shelf icon; the entry keeps that image for when the item is gone.
+  /// drawn icon; the entry keeps that image for when the item is gone.
   final Map<String, String> stockImages;
 
   @override
@@ -55,13 +50,11 @@ class ShoppingListPage extends ConsumerStatefulWidget {
 }
 
 class _ShoppingListPageState extends ConsumerState<ShoppingListPage> {
-  final GlobalKey<State<StatefulWidget>> _listTabKey = GlobalKey();
-  final GlobalKey<State<StatefulWidget>> _favoritesTabKey = GlobalKey();
-  ShoppingTab _tab = ShoppingTab.list;
-  var _isAdding = false;
+  final _flights = ShoppingFlights();
+  var _isInShop = false;
 
-  /// The images of [ShoppingListPage.stockImages] for the details sheet,
-  /// which stays open while a new map arrives.
+  /// The images of [ShoppingListPage.stockImages] for the sheets, which stay
+  /// open while a new map arrives.
   late final ValueNotifier<Map<String, String>> _stockImages = ValueNotifier(
     widget.stockImages,
   );
@@ -102,145 +95,138 @@ class _ShoppingListPageState extends ConsumerState<ShoppingListPage> {
     );
   }
 
-  void _setAdding({required bool adding}) => setState(() {
-    _isAdding = adding;
-    // "Artikel hinzufügen" always adds to the list.
-    if (adding) _tab = ShoppingTab.list;
-  });
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     // The entries shown here get their drawn icons.
-    ref.watch(shoppingItemIconsControllerProvider);
-    final controller = ref.read(shoppingListControllerProvider.notifier);
-    final isShared = ref.watch(shoppingListIsSharedProvider);
-    final viewAsync = ref.watch(shoppingListViewProvider);
-    final trip = viewAsync.value?.trip;
-    final scope = ref.watch(shoppingListScopeControllerProvider);
-    final suggestions = widget.suggestions.asData?.value ?? const [];
-    final suggestionCount = ref
-        .watch(
-          shoppingVisibleSuggestionsProvider(
-            ShoppingSuggestionList(suggestions),
-          ),
-        )
-        .length;
-
+    ref
+      ..watch(shoppingItemIconsControllerProvider)
+      // Runs while the page shows; there is nothing to show for it.
+      ..listen(shoppingShelfCleanupProvider, (_, _) {});
+    final viewAsync = ref.watch(shoppingPageViewProvider);
     return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-          onPressed: () => _onBackPressed(context),
-          icon: const Icon(Icons.arrow_back_rounded),
+      // "Zuhause" makes room for the keyboard itself.
+      resizeToAvoidBottomInset: false,
+      appBar: _appBar(context, viewAsync.value),
+      body: ShoppingFlightScope(
+        flights: _flights,
+        child: viewAsync.when(
+          data: (view) => ShoppingPageBody(
+            view: view,
+            isInShop: _isInShop,
+            onAdd: () => _setInShop(false),
+            suggestions: widget.suggestions,
+            stockImages: _stockImages,
+            onRetrySuggestions: widget.onRetrySuggestions,
+          ),
+          loading: () => const AppLoadingView(),
+          error: (error, stackTrace) => AppErrorRetryView(
+            onRetry: () => unawaited(
+              ref.read(shoppingListControllerProvider.notifier).refresh(),
+            ),
+            message: l10n.shoppingListLoadFailed,
+            retryLabel: l10n.shoppingListRetryAction,
+          ),
         ),
-        title: Text(l10n.homeShopping),
-        actions: [
-          // While the add line is open "Import" stands where the sort button
-          // stands.
-          if (_isAdding)
-            TextButton.icon(
-              key: ShoppingListPageKeys.importButton,
-              onPressed: _import,
-              icon: const Icon(Icons.playlist_add_rounded),
-              label: Text(l10n.shoppingAddLineImportAction),
-            )
-          else
-            _OrderButton(),
-          const SizedBox(width: AppSpacing.xs),
-        ],
       ),
-      // The room above the keyboard, which the body already leaves free.
-      body: LayoutBuilder(
-        builder: (context, room) => Column(
+    );
+  }
+
+  AppBar _appBar(BuildContext context, ShoppingPageView? view) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final openCount = view == null
+        ? null
+        : l10n.shoppingListOpenCount(view.openCount);
+    final isBeside = _isRoomForSwitch(context, openCount);
+    final stateSwitch = ShoppingStateSwitch(
+      isInShop: _isInShop,
+      onChanged: _setInShop,
+    );
+    return AppBar(
+      toolbarHeight: AppShopping.pageBarHeight,
+      leading: IconButton(
+        tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+        onPressed: () => _onBackPressed(context),
+        icon: const Icon(Icons.arrow_back_rounded),
+      ),
+      titleSpacing: 0,
+      // Only a title too big even on its own shrinks.
+      title: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
-              child: Stack(
-                children: [
-                  IgnorePointer(
-                    ignoring: _isAdding,
-                    child: AnimatedOpacity(
-                      duration: AppDurations.shoppingFooter,
-                      opacity: _isAdding ? AppOpacities.shoppingDimmed : 1,
-                      child: viewAsync.when(
-                        data: (view) => ShoppingListContent(
-                          view: view,
-                          tab: _tab,
-                          suggestions: widget.suggestions,
-                          suggestionsError: widget.suggestionsError,
-                          stockImages: _stockImages,
-                          listTabKey: _listTabKey,
-                          favoritesTabKey: _favoritesTabKey,
-                          scopeBar: isShared
-                              ? ShoppingListScopeBar(counts: view.scopeCounts)
-                              : null,
-                        ),
-                        loading: () => const AppLoadingView(),
-                        error: (error, stackTrace) => AppErrorRetryView(
-                          onRetry: controller.refresh,
-                          message: l10n.shoppingListLoadFailed,
-                          retryLabel: l10n.shoppingListRetryAction,
-                        ),
-                      ),
-                    ),
-                  ),
-                  if (_isAdding)
-                    Positioned.fill(
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () => _setAdding(adding: false),
-                      ),
-                    ),
-                ],
+            Text(l10n.homeShopping),
+            if (openCount != null)
+              Text(
+                openCount,
+                key: ShoppingListPageKeys.titleCount,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               ),
-            ),
-            ShoppingListFooter(
-              tab: _tab,
-              counts: {
-                ShoppingTab.list: viewAsync.value?.sections.openCount ?? 0,
-                ShoppingTab.suggestions: suggestionCount,
-                ShoppingTab.favorites:
-                    viewAsync.value?.sections.favoriteCount ?? 0,
-              },
-              listTabKey: _listTabKey,
-              favoritesTabKey: _favoritesTabKey,
-              onTab: (tab) => setState(() => _tab = tab),
-              isAdding: _isAdding,
-              onOpenAdd: () => _setAdding(adding: true),
-              onCloseAdd: () => _setAdding(adding: false),
-              suggestions: suggestions,
-              hitsMaxHeight: room.maxHeight * AppShopping.addHitsHeightFraction,
-              addLabel: switch (scope) {
-                ShoppingListScope.household => l10n.shoppingListAddHousehold,
-                ShoppingListScope.private => l10n.shoppingListAddPrivate,
-                ShoppingListScope.both => null,
-              },
-              onFinish: trip == null || trip.cart.isEmpty
-                  ? null
-                  : () => _finish(trip),
-            ),
           ],
         ),
       ),
+      actions: [
+        if (isBeside) ...[stateSwitch, const SizedBox(width: AppSpacing.xxl)],
+      ],
+      bottom: isBeside ? null : _ownLine(context, stateSwitch),
     );
   }
 
-  void _import() {
-    _setAdding(adding: false);
-    unawaited(showShoppingListImport(context));
-  }
+  /// Whether the switch fits beside the title with a gap between them.
+  bool _isRoomForSwitch(BuildContext context, String? openCount) {
+    final theme = Theme.of(context);
+    // The app bar caps the text size of its title.
+    final scaler = MediaQuery.textScalerOf(context)
+        .clamp(maxScaleFactor: AppShopping.barTitleMaxTextScale);
+    double widthOf(String text, TextStyle? style) {
+      final measure = shoppingMeasure(context, style, textScaler: scaler);
+      final width = measure.width(text);
+      measure.dispose();
+      return width;
+    }
 
-  Future<void> _finish(ShoppingTripSummary trip) async {
-    final finish = await showShoppingListFinishPage(context, trip: trip);
-    if (finish != true || !mounted) return;
-    await ShoppingListEntryFlow.run(
-      context,
-      ref,
-      (controller) => controller.finishTrip(
-        shows: ref.read(shoppingListScopeControllerProvider).shows,
+    final title = math.max(
+      widthOf(
+        AppLocalizations.of(context)!.homeShopping,
+        theme.textTheme.titleLarge,
       ),
+      openCount == null ? 0.0 : widthOf(openCount, theme.textTheme.bodyMedium),
     );
+    return ShoppingStateSwitch.heightOf(context) <= AppShopping.pageBarHeight &&
+        kToolbarHeight +
+                title +
+                AppSpacing.md +
+                ShoppingStateSwitch.widthOf(context) +
+                AppSpacing.xxl <=
+            MediaQuery.sizeOf(context).width -
+                MediaQuery.paddingOf(context).horizontal;
   }
+
+  /// The switch on its own line under the title.
+  PreferredSizeWidget _ownLine(BuildContext context, Widget stateSwitch) =>
+      PreferredSize(
+        preferredSize: Size.fromHeight(
+          ShoppingStateSwitch.heightOf(context) + AppSpacing.xs,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.xxl,
+            0,
+            AppSpacing.xxl,
+            AppSpacing.xs,
+          ),
+          child: Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: FittedBox(fit: BoxFit.scaleDown, child: stateSwitch),
+          ),
+        ),
+      );
+
+  void _setInShop(bool isInShop) => setState(() => _isInShop = isInShop);
 
   void _onBackPressed(BuildContext context) {
     final router = GoRouter.of(context);
@@ -249,27 +235,5 @@ class _ShoppingListPageState extends ConsumerState<ShoppingListPage> {
       return;
     }
     context.go(AppRoutes.homeInventory);
-  }
-}
-
-/// Switches the list between "by shelf" and "as added"; shows the order in
-/// use.
-class _OrderButton extends ConsumerWidget {
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
-    final order = ref.watch(shoppingListOrderControllerProvider);
-    return TextButton.icon(
-      key: ShoppingListPageKeys.orderButton,
-      onPressed: () => unawaited(
-        ref.read(shoppingListOrderControllerProvider.notifier).toggle(),
-      ),
-      icon: const Icon(Icons.sort_rounded),
-      label: Text(
-        order == ShoppingListOrder.byShelf
-            ? l10n.shoppingListOrderByShelf
-            : l10n.shoppingListOrderByName,
-      ),
-    );
   }
 }

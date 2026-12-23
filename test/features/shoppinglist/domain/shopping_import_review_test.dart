@@ -1,9 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yamt/features/shoppinglist/domain/shopping_catalog.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_import_reading.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_import_review.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
-import 'package:yamt/features/shoppinglist/domain/shopping_shelf.dart';
 
 ShoppingListItem _item(
   String name, {
@@ -21,17 +19,8 @@ ShoppingListItem _item(
   isArchived: isArchived,
 );
 
-ShoppingImportLine _line(
-  String name, {
-  ShoppingShelf shelf = ShoppingShelf.other,
-  int quantity = 1,
-  String? note,
-}) => ShoppingImportLine(
-  name: name,
-  quantity: quantity,
-  shelf: shelf,
-  note: note,
-);
+ShoppingImportLine _line(String name, {int quantity = 1, String? note}) =>
+    ShoppingImportLine(name: name, quantity: quantity, note: note);
 
 ShoppingImportReview _review(
   List<ShoppingImportLine> lines, {
@@ -43,38 +32,6 @@ ShoppingImportReview _review(
 
 void main() {
   group('ShoppingImportRow.of', () {
-    test('the catalog shelf wins over the shelf the reader guessed', () {
-      final known = lookUpShoppingCatalog('Milch')!;
-      expect(known.shelf, isNot(ShoppingShelf.household));
-
-      final row = ShoppingImportRow.of(
-        _line('Milch', shelf: ShoppingShelf.household),
-        const [],
-      );
-
-      expect(row.shelf, known.shelf);
-      expect(row.icon, known.icon);
-      expect(row.isShelfKnown, isTrue);
-    });
-
-    test('a product the catalog does not know takes the guessed shelf', () {
-      final row = ShoppingImportRow.of(
-        _line('Qwrtz', shelf: ShoppingShelf.produce),
-        const [],
-      );
-
-      expect(row.shelf, ShoppingShelf.produce);
-      expect(row.icon, shoppingShelfIcon(ShoppingShelf.produce));
-      expect(row.isShelfKnown, isTrue);
-    });
-
-    test('a product neither knows goes under other, not known', () {
-      final row = ShoppingImportRow.of(_line('Qwrtz'), const []);
-
-      expect(row.shelf, ShoppingShelf.other);
-      expect(row.isShelfKnown, isFalse);
-    });
-
     test('a new product starts selected and not listed', () {
       final row = ShoppingImportRow.of(_line('Qwrtz'), [_item('Brot')]);
 
@@ -130,18 +87,15 @@ void main() {
       ]);
     });
 
-    test('renamed places and compares the row again', () {
+    test('renamed compares the row again', () {
       final items = [_item('Milch')];
-      final review = _review([
-        _line('Qwrtz', shelf: ShoppingShelf.household, quantity: 3),
-      ], items: items);
+      final review = _review([_line('Qwrtz', quantity: 3)], items: items);
 
       final renamed = review.renamed(0, ' Milch ', items);
 
       final row = renamed.rows.single;
       expect(row.line.name, 'Milch');
       expect(row.line.quantity, 3);
-      expect(row.shelf, lookUpShoppingCatalog('Milch')!.shelf);
       expect(row.listedQuantity, 1);
       expect(row.isSelected, isFalse);
     });

@@ -12,23 +12,16 @@ String? shoppingItemImage(
   return stockImages[stock.itemId] ?? stock.imageUrl;
 }
 
-/// [items] with the kept image of every entry that is tied to a Vorrat item
-/// in [stockImages] set to that item's current image; null when none changes.
-/// Entries that stay as they are are the same instances.
-List<ShoppingListItem>? shoppingItemsWithStockImages(
+/// The entries of [items] that are tied to a Vorrat item whose current image in
+/// [stockImages] (by item id) is not the one they keep: that image with their
+/// item, by entry id.
+Map<String, ShoppingStockLink> shoppingStockImagesToStore(
   List<ShoppingListItem> items,
   Map<String, String> stockImages,
-) {
-  ShoppingListItem refreshed(ShoppingListItem item) {
-    final stock = item.stock;
-    final image = stock == null ? null : stockImages[stock.itemId];
-    if (stock == null || image == null || image == stock.imageUrl) return item;
-    return item.copyWith(stock: (itemId: stock.itemId, imageUrl: image));
-  }
-
-  final next = items.map(refreshed).toList(growable: false);
-  final changed = next.indexed.any(
-    (entry) => !identical(entry.$2, items[entry.$1]),
-  );
-  return changed ? next : null;
-}
+) => {
+  for (final item in items)
+    if (item.stock case final stock?)
+      if (stockImages[stock.itemId] case final image?
+          when image != stock.imageUrl)
+        item.id: (itemId: stock.itemId, imageUrl: image),
+};

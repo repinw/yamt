@@ -6,8 +6,9 @@ DateTime shoppingDate(DateTime value) =>
 
 /// Applies each overdue schedule once, skipping missed intervals.
 /// Schedule advancement and list reactivation are persisted together. An
-/// entry that is still to buy keeps its quantity; a ticked-off or archived
-/// one comes back with the schedule's quantity.
+/// entry that is still to buy keeps its quantity and place; a ticked-off or
+/// archived one comes back at [now] with the schedule's quantity and nothing
+/// of what it was for last time.
 List<ShoppingListItem>? renewDueShoppingItems(
   List<ShoppingListItem> items,
   DateTime now,
@@ -23,14 +24,16 @@ List<ShoppingListItem>? renewDueShoppingItems(
           return item;
         }
         changed = true;
-        return item.copyWith(
-          isArchived: false,
-          isDone: false,
-          quantity: item.isOpen
-              ? item.quantity
-              : item.repeatQuantity.clamp(1, 999),
+        final advanced = item.copyWith(
           nextDueDate: _nextDate(due, today, item.repeatEveryDays),
         );
+        return item.isOpen
+            ? advanced
+            : _comeBack(
+                advanced,
+                quantity: item.repeatQuantity.clamp(1, 999),
+                now: now,
+              );
       })
       .toList(growable: false);
   return changed ? next : null;
@@ -61,6 +64,7 @@ List<ShoppingListItem> removeShoppingItems(
         isDone: false,
         clearNote: true,
         clearPlannedFor: true,
+        recipes: const [],
       ),
 ];
 
@@ -83,22 +87,34 @@ ShoppingListItem configureShoppingSchedule(
   return renewDueShoppingItems([configured], now)?.single ?? configured;
 }
 
-/// Brings a saved product back onto the list with [quantity] when given,
-/// else with the one it comes back with; an entry still to buy stays as it
-/// is.
+/// Brings a saved product back onto the list at [now], fresh: with [quantity]
+/// when given, else the one of its schedule, else one, and nothing of what it
+/// was for last time. An entry still to buy stays as it is.
 ShoppingListItem reAddSavedShoppingItem(
   ShoppingListItem item, {
+  required DateTime now,
   int? quantity,
 }) => item.isOpen
     ? item
-    : item.copyWith(
+    : _comeBack(
+        item,
         quantity:
-            quantity ??
-            (!item.isArchived
-                ? item.quantity
-                : item.repeatEveryDays > 0
-                ? item.repeatQuantity
-                : 1),
-        isArchived: false,
-        isDone: false,
+            quantity ?? (item.repeatEveryDays > 0 ? item.repeatQuantity : 1),
+        now: now,
       );
+
+/// [item], off the list, back on it as added at [now].
+ShoppingListItem _comeBack(
+  ShoppingListItem item, {
+  required int quantity,
+  required DateTime now,
+}) => item.copyWith(
+  quantity: quantity,
+  isArchived: false,
+  isDone: false,
+  clearNote: true,
+  clearPlannedFor: true,
+  sources: const [],
+  recipes: const [],
+  addedAt: now,
+);

@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_import_reading.dart';
-import 'package:yamt/features/shoppinglist/domain/shopping_shelf.dart';
 
 Map<String, Object?> _item({
   Object? name = 'Milch',
@@ -25,9 +24,7 @@ void main() {
       expect(reading.lines[0].note, '500 g');
       expect(reading.lines[1].quantity, 2);
       expect(reading.lines[1].note, isNull);
-      expect(reading.lines[1].shelf, ShoppingShelf.chilled);
       expect(reading.lines[2].note, isNull);
-      expect(reading.lines[2].shelf, ShoppingShelf.bakery);
       expect(reading.skipped, ['Einkauf Samstag']);
     });
 
@@ -70,10 +67,6 @@ void main() {
       },
       'quantity zero': {
         'items': [_item(quantity: 0)],
-        'skipped': <Object?>[],
-      },
-      'unknown shelf': {
-        'items': [_item(shelf: 'garden')],
         'skipped': <Object?>[],
       },
       'note as a number': {

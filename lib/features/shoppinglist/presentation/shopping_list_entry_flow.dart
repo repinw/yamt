@@ -2,11 +2,12 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/core/widgets/app_confirm_question.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_list_controller.dart';
-import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_schedule_dialog/shopping_list_schedule_dialog.dart';
+import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_schedule_sheet/shopping_schedule_sheet.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// Changes to one shopping entry that start in a widget: each runs the
@@ -19,18 +20,23 @@ abstract final class ShoppingListEntryFlow {
     ShoppingListItem item,
   ) => run(context, ref, (controller) => controller.toggleFavorite(item.id));
 
-  /// Asks for the schedule of [item] and saves it.
+  /// Opens "Regelmäßig kaufen" for [item], which shows a failed save itself.
+  /// A text field gives up its focus first, so no keyboard comes back when the
+  /// window closes.
   static Future<void> editSchedule(
     BuildContext context,
     WidgetRef ref,
-    ShoppingListItem item,
-  ) async {
+    ShoppingListItem item, {
+    String? imageUrl,
+  }) {
+    FocusManager.instance.primaryFocus?.unfocus();
     final controller = ref.read(shoppingListControllerProvider.notifier);
-    final input = await showShoppingScheduleDialog(context, item);
-    if (input == null || !context.mounted) return;
-    await _report(
+    return showShoppingScheduleSheet(
       context,
-      controller.setSchedule(
+      item: item,
+      today: ref.read(clockProvider)(),
+      imageUrl: imageUrl,
+      onSave: (input) => controller.setSchedule(
         item.id,
         days: input.days,
         quantity: input.quantity,
@@ -47,6 +53,7 @@ abstract final class ShoppingListEntryFlow {
     WidgetRef ref,
     ShoppingListItem item,
   ) async {
+    FocusManager.instance.primaryFocus?.unfocus();
     final l10n = AppLocalizations.of(context)!;
     final confirmed = await askConfirmation(
       context,

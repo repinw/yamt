@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:developer' show log;
 
+import 'package:collection/collection.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/provider/item_icons.dart';
 import 'package:yamt/features/inventory/application/pending_ingredient_stock.dart';
@@ -201,10 +202,15 @@ class PreparedMealsController extends _$PreparedMealsController {
     final link = ref.keepAlive();
     final shopping = ref.listen(shoppingListNamesServiceProvider, (_, _) {});
     try {
+      final meal = ref
+          .read(preparedMealsProvider)
+          .value
+          ?.firstWhereOrNull((meal) => meal.id == mealId);
       final icon = shownRecipeLineIcon(row, null, ref.read(itemIconsProvider));
       await shopping.read().addMissing(
         [row],
         source: '$mealId/$row',
+        recipe: meal?.name,
         icons: {row: ?icon},
       );
       return true;

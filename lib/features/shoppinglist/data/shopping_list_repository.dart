@@ -80,8 +80,11 @@ class ShoppingListRepository {
   bool get privateUnreadable => _privateState.isUnreadable;
 
   /// Temporary migration, added in 3.11.0: removed in 3.14.0. Whether the
-  /// last read held a document from before `is_done`. Reads hand such
-  /// documents out in the new shape; [saveAll] stores them in it.
+  /// last read held a household document from before `is_done`. Reads hand
+  /// such documents out in the new shape; [saveAll] stores them in it. A
+  /// missing `added_at` does not count: it reads as "before the update" and
+  /// is stored with the next change only, because a rewrite for it could
+  /// undo what another member changed meanwhile.
   bool get holdsUnmigratedItems => _holdsUnmigratedItems;
 
   /// Watches all shopping list items in realtime.
@@ -185,30 +188,51 @@ class ShoppingListRepository {
   }
 
   /// Stores the drawn [icons] (by item id) on their entries (#967), those of
-  /// [privateIds] on the private list. Each list takes one transaction (see
-  /// [SealedCollection.updateEach]) that reads those entries again: one that
-  /// is gone, renamed or has a named icon by then is left as it is. Not
-  /// behind the write barrier: a save must not wait for the server. Throws
-  /// while signed out.
+  /// [privateIds] on the private list. An entry that is renamed or has a named
+  /// icon by then is left as it is. Throws a [StateError] while signed out.
   Future<void> updateIcons(
     Map<String, ItemIconToStore> icons, {
     required Set<String> privateIds,
-  }) async {
-    Map<String, dynamic>? withIcon(String id, Map<String, dynamic> stored) =>
-        storedWithIcon(stored, icons[id]);
-    final private = icons.keys.where(privateIds.contains);
+  }) => _updateEntries(
+    icons.keys,
+    privateIds,
+    (id, stored) => storedWithIcon(stored, icons[id]),
+  );
+
+  /// Stores the image of a Vorrat item on its entries (K89): [links] by entry
+  /// id, those of [privateIds] on the private list. Only `image_url` is
+  /// written; an entry that is tied to another item by then is left as it is.
+  /// Throws a [StateError] while signed out, before anything is written.
+  Future<void> updateStockImages(
+    Map<String, ShoppingStockLink> links, {
+    required Set<String> privateIds,
+  }) => _updateEntries(
+    links.keys,
+    privateIds,
+    (id, stored) => storedWithStockImage(stored, links[id]!),
+  );
+
+  /// Writes what [change] returns for the stored entries [ids], those of
+  /// [privateIds] on the private list. Each list takes one transaction (see
+  /// [SealedCollection.updateEach]) that reads those entries again, so one
+  /// that is gone is not brought back. Not behind the write barrier: a save
+  /// must not wait for the server. Throws while signed out, before writing.
+  Future<void> _updateEntries(
+    Iterable<String> ids,
+    Set<String> privateIds,
+    Map<String, dynamic>? Function(String id, Map<String, dynamic> stored)
+    change,
+  ) async {
+    final private = ids.where(privateIds.contains).toList();
     final collection = _collection;
     final privateCollection = _privateCollection;
     if (collection == null || private.isNotEmpty && privateCollection == null) {
       throw StateError(
-        'Shopping list icons are not available while signed out.',
+        'Shopping list entries cannot be updated while signed out.',
       );
     }
-    await collection.updateEach(
-      icons.keys.whereNot(privateIds.contains),
-      withIcon,
-    );
-    await privateCollection?.updateEach(private, withIcon);
+    await collection.updateEach(ids.whereNot(privateIds.contains), change);
+    await privateCollection?.updateEach(private, change);
   }
 
   Stream<List<ShoppingListItem>> _watch(

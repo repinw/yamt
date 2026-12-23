@@ -166,4 +166,79 @@ void main() {
       expect(item.copyWith(quantity: 3).stock, (itemId: 'v1', imageUrl: null));
     });
   });
+
+  group('the times and recipes of an entry', () {
+    final added = DateTime.utc(2026, 12, 20, 9, 30);
+    final ticked = DateTime.utc(2026, 12, 21, 18);
+    final item = ShoppingListItem(
+      id: 'item-1',
+      name: 'Milk',
+      normalizedName: 'milk',
+      normalizedBrand: '',
+      quantity: 1,
+      estimatedUnitPrice: 0,
+      isDone: true,
+      addedAt: added,
+      doneAt: ticked,
+      recipes: const ['Lasagne', 'Chili'],
+    );
+
+    test('survive the round trip as the same moments', () {
+      final decoded = ShoppingListItem.fromJson(item.toJson());
+
+      expect(decoded.addedAt!.isAtSameMomentAs(added), isTrue);
+      expect(decoded.doneAt!.isAtSameMomentAs(ticked), isTrue);
+      expect(decoded.recipes, ['Lasagne', 'Chili']);
+    });
+
+    test('are stored in UTC, as added_at, done_at and recipes', () {
+      final json = ShoppingListItem.fromJson(item.toJson())
+          .copyWith(addedAt: added.toLocal())
+          .toJson();
+
+      expect(json['added_at'], '2026-12-20T09:30:00.000Z');
+      expect(json['done_at'], '2026-12-21T18:00:00.000Z');
+      expect(json['recipes'], ['Lasagne', 'Chili']);
+    });
+
+    test('an entry of 3.11.1 has none of the three keys and reads without '
+        'times and recipes', () {
+      final json = item.toJson()
+        ..remove('added_at')
+        ..remove('done_at')
+        ..remove('recipes');
+
+      final decoded = ShoppingListItem.fromJson(json);
+
+      expect(decoded.addedAt, isNull);
+      expect(decoded.doneAt, isNull);
+      expect(decoded.recipes, isEmpty);
+    });
+
+    test('an entry that is taken back has no time of ticking, also stored', () {
+      final back = item.copyWith(isDone: false);
+
+      expect(back.doneAt, isNull);
+      expect(back.toJson()['done_at'], isNull);
+      expect(ShoppingListItem.fromJson(back.toJson()).doneAt, isNull);
+    });
+
+    test('an entry without recipes stores no recipes key', () {
+      expect(
+        item.copyWith(recipes: const []).toJson(),
+        isNot(contains('recipes')),
+      );
+    });
+
+    test('a time or recipes of the wrong type throw', () {
+      expect(
+        () => ShoppingListItem.fromJson(item.toJson()..['added_at'] = 5),
+        throwsFormatException,
+      );
+      expect(
+        () => ShoppingListItem.fromJson(item.toJson()..['recipes'] = 'Lasagne'),
+        throwsFormatException,
+      );
+    });
+  });
 }

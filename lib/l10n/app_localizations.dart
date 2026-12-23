@@ -3006,53 +3006,11 @@ abstract class AppLocalizations {
   /// **'{count} portions'**
   String preparedMealTemplatePortions(int count);
 
-  /// No description provided for @shoppingAddFieldHint.
-  ///
-  /// In en, this message translates to:
-  /// **'e.g. 2 milk'**
-  String get shoppingAddFieldHint;
-
-  /// No description provided for @shoppingAddQuantityHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Quantity found: {quantity}×'**
-  String shoppingAddQuantityHint(int quantity);
-
-  /// No description provided for @shoppingAddQuantity.
-  ///
-  /// In en, this message translates to:
-  /// **'{quantity}×'**
-  String shoppingAddQuantity(int quantity);
-
-  /// No description provided for @shoppingAddNewEntry.
-  ///
-  /// In en, this message translates to:
-  /// **'Add “{name}”'**
-  String shoppingAddNewEntry(String name);
-
-  /// No description provided for @shoppingAddAddedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Just added · tap to take back'**
-  String get shoppingAddAddedTitle;
-
-  /// No description provided for @shoppingAddHitSaved.
-  ///
-  /// In en, this message translates to:
-  /// **'Saved'**
-  String get shoppingAddHitSaved;
-
   /// Action label on the add-line sheet for importing items.
   ///
   /// In en, this message translates to:
   /// **'Import'**
   String get shoppingAddLineImportAction;
-
-  /// Confirmation chip after an item is added; label is the item name.
-  ///
-  /// In en, this message translates to:
-  /// **'+ {label}'**
-  String shoppingAddedLabel(String label);
 
   /// Primary button of the shopping item sheet that puts the item on the list.
   ///
@@ -3060,95 +3018,11 @@ abstract class AppLocalizations {
   /// **'Add to list'**
   String get shoppingSheetAddToListAction;
 
-  /// Hint on a search hit whose product is used up in the stock.
-  ///
-  /// In en, this message translates to:
-  /// **'Used up in your stock'**
-  String get shoppingAddHitOutOfStock;
-
-  /// No description provided for @shoppingAddNewEntryUnknown.
-  ///
-  /// In en, this message translates to:
-  /// **'Goes under Other, you pick the shelf later'**
-  String get shoppingAddNewEntryUnknown;
-
-  /// No description provided for @shoppingAddMoreFromShelf.
-  ///
-  /// In en, this message translates to:
-  /// **'More from {shelf}'**
-  String shoppingAddMoreFromShelf(String shelf);
-
   /// No description provided for @shoppingAddFavoritesTitle.
   ///
   /// In en, this message translates to:
   /// **'Favorites'**
   String get shoppingAddFavoritesTitle;
-
-  /// No description provided for @shoppingShelfProduce.
-  ///
-  /// In en, this message translates to:
-  /// **'Fruit & veg'**
-  String get shoppingShelfProduce;
-
-  /// No description provided for @shoppingShelfBakery.
-  ///
-  /// In en, this message translates to:
-  /// **'Bread & bakery'**
-  String get shoppingShelfBakery;
-
-  /// No description provided for @shoppingShelfMeatFish.
-  ///
-  /// In en, this message translates to:
-  /// **'Meat & fish'**
-  String get shoppingShelfMeatFish;
-
-  /// No description provided for @shoppingShelfChilled.
-  ///
-  /// In en, this message translates to:
-  /// **'Chilled'**
-  String get shoppingShelfChilled;
-
-  /// No description provided for @shoppingShelfFrozen.
-  ///
-  /// In en, this message translates to:
-  /// **'Frozen'**
-  String get shoppingShelfFrozen;
-
-  /// No description provided for @shoppingShelfPantry.
-  ///
-  /// In en, this message translates to:
-  /// **'Pantry'**
-  String get shoppingShelfPantry;
-
-  /// No description provided for @shoppingShelfDrinks.
-  ///
-  /// In en, this message translates to:
-  /// **'Drinks'**
-  String get shoppingShelfDrinks;
-
-  /// No description provided for @shoppingShelfSweets.
-  ///
-  /// In en, this message translates to:
-  /// **'Sweets & snacks'**
-  String get shoppingShelfSweets;
-
-  /// No description provided for @shoppingShelfDrugstore.
-  ///
-  /// In en, this message translates to:
-  /// **'Drugstore'**
-  String get shoppingShelfDrugstore;
-
-  /// No description provided for @shoppingShelfHousehold.
-  ///
-  /// In en, this message translates to:
-  /// **'Household'**
-  String get shoppingShelfHousehold;
-
-  /// No description provided for @shoppingShelfOther.
-  ///
-  /// In en, this message translates to:
-  /// **'Other'**
-  String get shoppingShelfOther;
 
   /// App bar title of the page that imports a shopping list.
   ///
@@ -3177,7 +3051,7 @@ abstract class AppLocalizations {
   /// Explains under the paste heading what kind of text can be pasted.
   ///
   /// In en, this message translates to:
-  /// **'From a chat, a note or a recipe, just as it is. We pick out the products, amounts and shelves.'**
+  /// **'From a chat, a note or a recipe, just as it is. We pick out the products and amounts.'**
   String get shoppingImportTextHint;
 
   /// Placeholder of the empty text field, showing example lines of a list.
@@ -3282,11 +3156,11 @@ abstract class AppLocalizations {
   /// **'Already on the list ({count}×)'**
   String shoppingImportAlreadyListed(int count);
 
-  /// Note on a review row: the product is not in the catalog and will be filed under the Other shelf.
+  /// Detail line of a review row with only the note the user wrote, no shelf.
   ///
   /// In en, this message translates to:
-  /// **'Not in the catalog · goes under Other'**
-  String get shoppingImportNotInCatalog;
+  /// **'Note: {note}'**
+  String shoppingImportRowNote(String note);
 
   /// Detail line of a review row: the shelf name and the note the user wrote, separated by a middle dot.
   ///
@@ -3324,42 +3198,6 @@ abstract class AppLocalizations {
   /// **'Change name'**
   String get shoppingImportRenameTitle;
 
-  /// No description provided for @shoppingShelfRow.
-  ///
-  /// In en, this message translates to:
-  /// **'Shelf'**
-  String get shoppingShelfRow;
-
-  /// No description provided for @shoppingShelfUnassigned.
-  ///
-  /// In en, this message translates to:
-  /// **'No shelf yet · tap to assign'**
-  String get shoppingShelfUnassigned;
-
-  /// No description provided for @shoppingShelfPickerTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Where is {name}?'**
-  String shoppingShelfPickerTitle(String name);
-
-  /// No description provided for @shoppingShelfPickerHint.
-  ///
-  /// In en, this message translates to:
-  /// **'From now on this applies to every \"{name}\" entry in your household.'**
-  String shoppingShelfPickerHint(String name);
-
-  /// No description provided for @shoppingShelfRemember.
-  ///
-  /// In en, this message translates to:
-  /// **'Remember for {name}'**
-  String shoppingShelfRemember(String name);
-
-  /// No description provided for @shoppingShelfSaveFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not save the shelf. Please try again.'**
-  String get shoppingShelfSaveFailed;
-
   /// Title of the sheet to choose an item's icon, also the screen reader name of the item's tappable picture that opens it.
   ///
   /// In en, this message translates to:
@@ -3383,30 +3221,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not save the icon. Check your connection and try again.'**
   String get itemIconChangeFailed;
-
-  /// No description provided for @shoppingListOrderByShelf.
-  ///
-  /// In en, this message translates to:
-  /// **'By shelf'**
-  String get shoppingListOrderByShelf;
-
-  /// No description provided for @shoppingListOrderByName.
-  ///
-  /// In en, this message translates to:
-  /// **'A–Z'**
-  String get shoppingListOrderByName;
-
-  /// No description provided for @shoppingAddTakeBackFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not take it back. Please try again.'**
-  String get shoppingAddTakeBackFailed;
-
-  /// No description provided for @shoppingAddTakeBackAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Take back \"{name}\"'**
-  String shoppingAddTakeBackAction(String name);
 
   /// No description provided for @shoppingListScopeHousehold.
   ///
@@ -3450,18 +3264,6 @@ abstract class AppLocalizations {
   /// **'Both lists together, for one trip through the shop.'**
   String get shoppingListScopeBothHint;
 
-  /// No description provided for @shoppingListAddHousehold.
-  ///
-  /// In en, this message translates to:
-  /// **'Add to household'**
-  String get shoppingListAddHousehold;
-
-  /// No description provided for @shoppingListAddPrivate.
-  ///
-  /// In en, this message translates to:
-  /// **'Add privately'**
-  String get shoppingListAddPrivate;
-
   /// No description provided for @shoppingListAddAction.
   ///
   /// In en, this message translates to:
@@ -3473,12 +3275,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nothing on the list yet.'**
   String get shoppingListEmptyState;
-
-  /// Shown on the list tab when every item is in the cart.
-  ///
-  /// In en, this message translates to:
-  /// **'Everything is in the cart.'**
-  String get shoppingListAllInCart;
 
   /// No description provided for @shoppingListAddFailedError.
   ///
@@ -3498,12 +3294,6 @@ abstract class AppLocalizations {
   /// **'Retry'**
   String get shoppingListRetryAction;
 
-  /// No description provided for @shoppingListQuantityLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Qty'**
-  String get shoppingListQuantityLabel;
-
   /// No description provided for @shoppingListIncreaseQuantityAction.
   ///
   /// In en, this message translates to:
@@ -3516,29 +3306,221 @@ abstract class AppLocalizations {
   /// **'Decrease quantity'**
   String get shoppingListDecreaseQuantityAction;
 
-  /// No description provided for @shoppingListProgress.
+  /// Open entries of the picked view, shown under the title of the shopping list.
   ///
   /// In en, this message translates to:
-  /// **'{done} of {total} in the cart'**
-  String shoppingListProgress(int done, int total);
+  /// **'{count} open'**
+  String shoppingListOpenCount(int count);
 
-  /// No description provided for @shoppingListTileHint.
+  /// Switch state of the shopping list: the open entries as tiles to fill the list at home.
   ///
   /// In en, this message translates to:
-  /// **'Tap to tick off · hold for quantity and more'**
-  String get shoppingListTileHint;
+  /// **'At home'**
+  String get shoppingListAtHome;
 
-  /// No description provided for @shoppingListCartTitle.
+  /// Switch state of the shopping list: the open entries as rows to tick off in the shop.
   ///
   /// In en, this message translates to:
-  /// **'In the cart · tap to put back'**
-  String get shoppingListCartTitle;
+  /// **'In the shop'**
+  String get shoppingListInShop;
 
-  /// No description provided for @shoppingListCartEntry.
+  /// Recipe filter chip of the shopping list that shows every entry.
   ///
   /// In en, this message translates to:
-  /// **'{quantity}× {name}'**
-  String shoppingListCartEntry(int quantity, String name);
+  /// **'All'**
+  String get shoppingListAllRecipes;
+
+  /// Quantity of a shopping list tile or row, e.g. 6×.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}×'**
+  String shoppingListQuantity(int count);
+
+  /// Quantity and note of a shopping list tile, e.g. 2 × 400 g.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} × {note}'**
+  String shoppingListQuantityOfNote(int count, String note);
+
+  /// A name with its quantity in front, e.g. 2× Milch.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}× {name}'**
+  String shoppingListQuantityOfName(int count, String name);
+
+  /// Screen reader hint of a shopping list tile on Zuhause: a tap opens its details.
+  ///
+  /// In en, this message translates to:
+  /// **'Change quantity and note'**
+  String get shoppingTileEditHint;
+
+  /// Screen reader hint of a tile in the shopping list tray: a tap takes an entry off the list.
+  ///
+  /// In en, this message translates to:
+  /// **'take off the list'**
+  String get shoppingTileRemoveHint;
+
+  /// Hint of the input at the foot of the shopping list on Zuhause.
+  ///
+  /// In en, this message translates to:
+  /// **'What is missing? e.g. mince 500 g'**
+  String get shoppingTrayInputHint;
+
+  /// Tray word of the shopping list: entries that were ticked off.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently used'**
+  String get shoppingTrayRecent;
+
+  /// Tray word of the shopping list: plan needs and Vorrat items that run out.
+  ///
+  /// In en, this message translates to:
+  /// **'Running out'**
+  String get shoppingTrayRunningOut;
+
+  /// Tray word that unfolds all tiles of the picked tray word, with the total count.
+  ///
+  /// In en, this message translates to:
+  /// **'All {count}'**
+  String shoppingTrayShowAll(int count);
+
+  /// Tray word that folds the tiles of the picked tray word back to 40.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer'**
+  String get shoppingTrayShowLess;
+
+  /// Text shown under Zuletzt verwendet when nothing was ticked off yet.
+  ///
+  /// In en, this message translates to:
+  /// **'What you tick off lies here afterwards.'**
+  String get shoppingTrayRecentEmpty;
+
+  /// Text shown under Favoriten when no favorite exists.
+  ///
+  /// In en, this message translates to:
+  /// **'No favorites yet. Tap an item at the top and save it as a favorite.'**
+  String get shoppingTrayFavoritesEmpty;
+
+  /// Text shown under Geht aus when no plan need and no Vorrat item runs out.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in your inventory is running out right now.'**
+  String get shoppingTrayRunningOutEmpty;
+
+  /// Label on a tile of the shopping list tray for a Vorrat item that is used up.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty'**
+  String get shoppingTrayUsedUp;
+
+  /// Label on a tile of the shopping list tray for a typed name that no product has.
+  ///
+  /// In en, this message translates to:
+  /// **'new'**
+  String get shoppingTrayNew;
+
+  /// Line under a plan need tile: the day of the meal, short weekday.
+  ///
+  /// In en, this message translates to:
+  /// **'For {day}'**
+  String shoppingTrayNeededOn(String day);
+
+  /// Hint above the tray tiles: what OK puts on the list.
+  ///
+  /// In en, this message translates to:
+  /// **'OK adds to the list: {item}'**
+  String shoppingTrayOkAdds(String item);
+
+  /// Screen reader label of the handle of the shopping list tray.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand tray'**
+  String get shoppingTrayExpand;
+
+  /// Screen reader label of the handle of the shopping list tray: makes it larger.
+  ///
+  /// In en, this message translates to:
+  /// **'Make tray larger'**
+  String get shoppingTrayEnlarge;
+
+  /// Screen reader label of the handle of the shopping list tray: makes it smaller.
+  ///
+  /// In en, this message translates to:
+  /// **'Make tray smaller'**
+  String get shoppingTrayShrink;
+
+  /// Foot of the shopping list in the shop: how to use the rows.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap what you have packed.'**
+  String get shoppingShopHint;
+
+  /// Foot of the shopping list in the shop: takes back the entry ticked off last.
+  ///
+  /// In en, this message translates to:
+  /// **'Take back'**
+  String get shoppingShopTakeBack;
+
+  /// Foot button of the shopping list in the shop: switches to Zuhause to add entries.
+  ///
+  /// In en, this message translates to:
+  /// **'Add more'**
+  String get shoppingShopAdd;
+
+  /// Text shown in the shop when the last open entry was ticked off.
+  ///
+  /// In en, this message translates to:
+  /// **'All bought.'**
+  String get shoppingShopAllBought;
+
+  /// Label of the note field in the details sheet of a shopping list entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Note, e.g. 500 g'**
+  String get shoppingNoteLabel;
+
+  /// Pick in the note field of the shopping list details: sets the note to 250 g.
+  ///
+  /// In en, this message translates to:
+  /// **'250 g'**
+  String get shoppingNotePick250g;
+
+  /// Pick in the note field of the shopping list details: sets the note to 500 g.
+  ///
+  /// In en, this message translates to:
+  /// **'500 g'**
+  String get shoppingNotePick500g;
+
+  /// Pick in the note field of the shopping list details: sets the note to 1 kg.
+  ///
+  /// In en, this message translates to:
+  /// **'1 kg'**
+  String get shoppingNotePick1kg;
+
+  /// Button that closes the details sheet of a shopping list entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get shoppingSheetDone;
+
+  /// Action in the sheet of a ticked entry under Zuletzt verwendet: deletes it for good.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get shoppingRecentDeleteAction;
+
+  /// Title of the confirm dialog before a ticked entry under Zuletzt verwendet is deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String shoppingRecentDeleteTitle(String name);
+
+  /// Body of the confirm dialog before a ticked entry under Zuletzt verwendet is deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'We delete the item from “Recently used”.'**
+  String get shoppingRecentDeleteMessage;
 
   /// No description provided for @shoppingListTickOffHint.
   ///
@@ -3552,83 +3534,11 @@ abstract class AppLocalizations {
   /// **'put back on the list'**
   String get shoppingListPutBackHint;
 
-  /// No description provided for @shoppingListDetailsHint.
-  ///
-  /// In en, this message translates to:
-  /// **'open quantity and more'**
-  String get shoppingListDetailsHint;
-
-  /// No description provided for @shoppingListFinishAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Done'**
-  String get shoppingListFinishAction;
-
-  /// No description provided for @shoppingFinishTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Finish shopping'**
-  String get shoppingFinishTitle;
-
-  /// No description provided for @shoppingFinishDoneCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 item done} other{{count} items done}}'**
-  String shoppingFinishDoneCount(int count);
-
-  /// No description provided for @shoppingFinishHint.
-  ///
-  /// In en, this message translates to:
-  /// **'They leave the list. Import the receipt later in your pantry.'**
-  String get shoppingFinishHint;
-
-  /// No description provided for @shoppingFinishOpenLeft.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 item stays open and is at the top next time.} other{{count} items stay open and are at the top next time.}}'**
-  String shoppingFinishOpenLeft(int count);
-
-  /// Stands between product names in a list.
-  ///
-  /// In en, this message translates to:
-  /// **', '**
-  String get shoppingNameListSeparator;
-
-  /// Joins the last name to the names before it in a list of product names.
-  ///
-  /// In en, this message translates to:
-  /// **'{names} and {last}'**
-  String shoppingNameListLast(String names, String last);
-
   /// Stands between the details under a product: shelf, brand, reason.
   ///
   /// In en, this message translates to:
   /// **' · '**
   String get shoppingDetailSeparator;
-
-  /// No description provided for @shoppingFinishSavedStay.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{{names} stays saved and goes back on the list with one tap.} other{{names} stay saved and go back on the list with one tap.}}'**
-  String shoppingFinishSavedStay(int count, String names);
-
-  /// No description provided for @shoppingFinishCloseAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Close'**
-  String get shoppingFinishCloseAction;
-
-  /// No description provided for @shoppingListMoveToCartAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Into the cart'**
-  String get shoppingListMoveToCartAction;
-
-  /// No description provided for @shoppingListPutBackAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Back onto the list'**
-  String get shoppingListPutBackAction;
 
   /// Title of the question before an item is taken off the shopping list. name is the item name.
   ///
@@ -3659,48 +3569,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not save the shopping list.'**
   String get shoppingListSaveFailed;
-
-  /// Tab label of the shopping list page; count is the number of items on the list.
-  ///
-  /// In en, this message translates to:
-  /// **'List · {count}'**
-  String shoppingTabList(int count);
-
-  /// Tab label of the shopping list page; count is the number of suggestions.
-  ///
-  /// In en, this message translates to:
-  /// **'Suggestions · {count}'**
-  String shoppingTabSuggestions(int count);
-
-  /// Tab label of the shopping list page; count is the number of favorites.
-  ///
-  /// In en, this message translates to:
-  /// **'Favorites · {count}'**
-  String shoppingTabFavorites(int count);
-
-  /// Empty state of the suggestions tab when all suggestions are already on the list.
-  ///
-  /// In en, this message translates to:
-  /// **'No more suggestions. Everything is on the list.'**
-  String get shoppingSuggestionsAllListed;
-
-  /// Empty state of the favorites tab when all favorites are already on the list.
-  ///
-  /// In en, this message translates to:
-  /// **'All favorites are on the list.'**
-  String get shoppingFavoritesAllListed;
-
-  /// Section heading above suggestions that come from the meal plan.
-  ///
-  /// In en, this message translates to:
-  /// **'For your plan'**
-  String get shoppingSuggestionsPlanHeading;
-
-  /// Section heading above the remaining suggestions.
-  ///
-  /// In en, this message translates to:
-  /// **'More'**
-  String get shoppingSuggestionsMoreHeading;
 
   /// No description provided for @caloriesOcrFailed.
   ///
@@ -8835,77 +8703,17 @@ abstract class AppLocalizations {
   /// **'{brand} · {amount}'**
   String shoppingListPlanNeedBrand(String brand, String amount);
 
-  /// No description provided for @shoppingListSuggestionsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Suggestions'**
-  String get shoppingListSuggestionsTitle;
-
-  /// No description provided for @shoppingListSuggestionAddHint.
-  ///
-  /// In en, this message translates to:
-  /// **'put on the list'**
-  String get shoppingListSuggestionAddHint;
-
-  /// No description provided for @shoppingListSuggestionPushBackAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Move {name} to the back'**
-  String shoppingListSuggestionPushBackAction(String name);
-
-  /// No description provided for @shoppingListSuggestionBrandReason.
-  ///
-  /// In en, this message translates to:
-  /// **'{brand} · {reason}'**
-  String shoppingListSuggestionBrandReason(String brand, String reason);
-
-  /// No description provided for @shoppingListSuggestionsRetry.
-  ///
-  /// In en, this message translates to:
-  /// **'Reload suggestions'**
-  String get shoppingListSuggestionsRetry;
-
-  /// No description provided for @shoppingListConsumptionDays.
-  ///
-  /// In en, this message translates to:
-  /// **'Consumed on {count} days'**
-  String shoppingListConsumptionDays(int count);
-
   /// No description provided for @shoppingListLowStock.
   ///
   /// In en, this message translates to:
   /// **'Low stock'**
   String get shoppingListLowStock;
 
-  /// No description provided for @shoppingListPurchaseCount.
-  ///
-  /// In en, this message translates to:
-  /// **'Purchased {count} times'**
-  String shoppingListPurchaseCount(int count);
-
   /// No description provided for @shoppingListSchedule.
   ///
   /// In en, this message translates to:
   /// **'Recurring item'**
   String get shoppingListSchedule;
-
-  /// No description provided for @shoppingListScheduleExplanation.
-  ///
-  /// In en, this message translates to:
-  /// **'Due items are added when you open this list. Items already on the list are not duplicated.'**
-  String get shoppingListScheduleExplanation;
-
-  /// No description provided for @shoppingListScheduleDays.
-  ///
-  /// In en, this message translates to:
-  /// **'Interval in days'**
-  String get shoppingListScheduleDays;
-
-  /// No description provided for @shoppingListFirstDue.
-  ///
-  /// In en, this message translates to:
-  /// **'First due'**
-  String get shoppingListFirstDue;
 
   /// No description provided for @shoppingListStopSchedule.
   ///
@@ -8919,18 +8727,6 @@ abstract class AppLocalizations {
   /// **'Save'**
   String get shoppingListSaveSettings;
 
-  /// No description provided for @shoppingListNumberRange.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter a number from 1 to {max}.'**
-  String shoppingListNumberRange(int max);
-
-  /// No description provided for @shoppingListProductSettings.
-  ///
-  /// In en, this message translates to:
-  /// **'Item settings'**
-  String get shoppingListProductSettings;
-
   /// No description provided for @shoppingListRemoveFavorite.
   ///
   /// In en, this message translates to:
@@ -8943,17 +8739,11 @@ abstract class AppLocalizations {
   /// **'Save as favorite'**
   String get shoppingListAddFavorite;
 
-  /// No description provided for @shoppingListSavedProducts.
+  /// Amount of a standing order in the row "Buy regularly" of the details sheet.
   ///
   /// In en, this message translates to:
-  /// **'Favorites & recurring items'**
-  String get shoppingListSavedProducts;
-
-  /// No description provided for @shoppingListRepeatSummary.
-  ///
-  /// In en, this message translates to:
-  /// **'{quantity} items every {days} days'**
-  String shoppingListRepeatSummary(int quantity, int days);
+  /// **'{count, plural, =1{1 piece} other{{count} pieces}}'**
+  String shoppingListSchedulePieces(int count);
 
   /// No description provided for @shoppingListScheduleSummary.
   ///
@@ -8961,23 +8751,95 @@ abstract class AppLocalizations {
   /// **'{schedule} · {next}'**
   String shoppingListScheduleSummary(String schedule, String next);
 
+  /// Sentence under the title of the 'Regelmäßig kaufen' window of a list entry.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} will come back onto the list by itself.'**
+  String shoppingListScheduleComesBack(String name);
+
+  /// Question above the interval picks of the 'Regelmäßig kaufen' window.
+  ///
+  /// In en, this message translates to:
+  /// **'How often?'**
+  String get shoppingListScheduleHowOften;
+
+  /// Interval pick for 7 days in the 'Regelmäßig kaufen' window.
+  ///
+  /// In en, this message translates to:
+  /// **'Every week'**
+  String get shoppingListScheduleEveryWeek;
+
+  /// Interval pick for 14 days in the 'Regelmäßig kaufen' window.
+  ///
+  /// In en, this message translates to:
+  /// **'Every 2 weeks'**
+  String get shoppingListScheduleEveryTwoWeeks;
+
+  /// Interval pick for 28 days in the 'Regelmäßig kaufen' window.
+  ///
+  /// In en, this message translates to:
+  /// **'Every 4 weeks'**
+  String get shoppingListScheduleEveryFourWeeks;
+
+  /// Interval pick for any other number of days in the 'Regelmäßig kaufen' window; it shows the day stepper.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get shoppingListScheduleOther;
+
+  /// Word before the day stepper in the row 'Every − 10 + days' of the 'Regelmäßig kaufen' window.
+  ///
+  /// In en, this message translates to:
+  /// **'Every'**
+  String get shoppingListScheduleEvery;
+
+  /// Unit after the day stepper in the row 'Every − 10 + days' of the 'Regelmäßig kaufen' window.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{day} other{days}}'**
+  String shoppingListScheduleDaysUnit(int count);
+
+  /// Question above the amount stepper of the 'Regelmäßig kaufen' window.
+  ///
+  /// In en, this message translates to:
+  /// **'How many?'**
+  String get shoppingListScheduleHowMany;
+
+  /// Label of the date row of the 'Regelmäßig kaufen' window for the first due date.
+  ///
+  /// In en, this message translates to:
+  /// **'First time'**
+  String get shoppingListScheduleFirstTime;
+
+  /// Interval of a list entry's standing order in the details sheet row 'Regelmäßig kaufen'; preset day, week, twoWeeks or fourWeeks for 1, 7, 14 or 28 days, otherwise other with days; short enough for one line.
+  ///
+  /// In en, this message translates to:
+  /// **'{preset, select, day{every day} week{every week} twoWeeks{every 2 weeks} fourWeeks{every 4 weeks} other{every {days} days}}'**
+  String shoppingListScheduleInterval(String preset, int days);
+
+  /// Screen reader label of the minus button of the day stepper in the 'Regelmäßig kaufen' window.
+  ///
+  /// In en, this message translates to:
+  /// **'One day less'**
+  String get shoppingListScheduleDayLess;
+
+  /// Screen reader label of the plus button of the day stepper in the 'Regelmäßig kaufen' window.
+  ///
+  /// In en, this message translates to:
+  /// **'One day more'**
+  String get shoppingListScheduleDayMore;
+
+  /// Screen reader label of the day number field of the 'Regelmäßig kaufen' window, which can be typed.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of days'**
+  String get shoppingListScheduleNumberOfDays;
+
   /// No description provided for @shoppingListNextDue.
   ///
   /// In en, this message translates to:
   /// **'Next due: {date}'**
   String shoppingListNextDue(String date);
-
-  /// No description provided for @shoppingListFavorite.
-  ///
-  /// In en, this message translates to:
-  /// **'Favorite'**
-  String get shoppingListFavorite;
-
-  /// No description provided for @shoppingListOutOfStock.
-  ///
-  /// In en, this message translates to:
-  /// **'Out of stock'**
-  String get shoppingListOutOfStock;
 
   /// No description provided for @receiptReviewTitle.
   ///

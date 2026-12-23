@@ -11,6 +11,7 @@ import 'package:yamt/features/auth/data/user_data_key_session.dart';
 import 'package:yamt/features/household/application/household_key_session.dart';
 import 'package:yamt/features/shoppinglist/data/shopping_list_repository.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
+import 'package:yamt/features/shoppinglist/domain/shopping_list_order.dart';
 
 class _HookedFakeFirebaseFirestore extends FakeFirebaseFirestore {
   new({this.transactionDelay = Duration.zero, this.transactionError});
@@ -264,6 +265,148 @@ void main() {
       expect((items.single.isDone, items.single.quantity), (false, 2));
       expect(target.holdsUnmigratedItems, isFalse);
     });
+  });
+
+  group('documents from before the times of adding and ticking', () {
+    Map<String, dynamic> stored(
+      String id, {
+      required bool isDone,
+      Map<String, dynamic> more = const {},
+    }) => <String, dynamic>{
+      'id': id,
+      'name': id,
+      'brand': null,
+      'normalized_name': id.toLowerCase(),
+      'normalized_brand': '',
+      'quantity': 1,
+      'estimated_unit_price': 0,
+      'is_done': isDone,
+      ...more,
+    };
+
+    test(
+      'read as added before every time since; a ticked one as ticked '
+      'then, and without recipes; a read alone does not mark a rewrite',
+      () async {
+        final firestore = FakeFirebaseFirestore();
+        await put(firestore, 'a', stored('a', isDone: false));
+        await put(firestore, 'b', stored('b', isDone: true));
+        final target = repository(firestore);
+
+        final items = {
+          for (final item in await target.readAll()) item.id: item,
+        };
+
+        expect(items['a']!.addedAt!.toUtc(), shoppingTimeBeforeUpdate);
+        expect(items['a']!.doneAt, isNull);
+        expect(items['b']!.addedAt!.toUtc(), shoppingTimeBeforeUpdate);
+        expect(items['b']!.doneAt!.toUtc(), shoppingTimeBeforeUpdate);
+        expect(items['a']!.recipes, isEmpty);
+        expect(target.holdsUnmigratedItems, isFalse);
+      },
+    );
+
+    test(
+      'a save that changes an entry stores the times of every entry',
+      () async {
+        final firestore = FakeFirebaseFirestore();
+        await put(firestore, 'a', stored('a', isDone: false));
+        await put(firestore, 'b', stored('b', isDone: false));
+        final target = repository(firestore);
+        final read = await target.readAll();
+
+        await target.saveAll([
+          for (final item in read)
+            if (item.id == 'a')
+              ShoppingListItem.fromJson({...item.toJson(), 'quantity': 2})
+            else
+              item,
+        ]);
+
+        final collection = collectionOf(firestore);
+        final sealed = SealedCollection(
+          collection,
+          cipher: householdCipher.cipher,
+        );
+        final documents = await sealed.openAll(await collection.get());
+        expect(documents, hasLength(2));
+        for (final document in documents) {
+          expect(document.data, contains('added_at'));
+        }
+        final again = repository(firestore);
+        expect(
+          {
+            for (final item in await again.readAll())
+              item.id: item.addedAt!.toUtc(),
+          },
+          {'a': shoppingTimeBeforeUpdate, 'b': shoppingTimeBeforeUpdate},
+        );
+        expect(again.holdsUnmigratedItems, isFalse);
+      },
+    );
+
+    test('a save of what was read, unchanged, writes no document', () async {
+      final firestore = FakeFirebaseFirestore();
+      await put(firestore, 'a', stored('a', isDone: false));
+      final target = repository(firestore);
+      final before = (await collectionOf(firestore).get()).docs.single.data();
+
+      await target.saveAll(await target.readAll());
+
+      final after = (await collectionOf(firestore).get()).docs.single.data();
+      expect(after, before);
+    });
+
+    test(
+      'a document that has its times is read as it is and is not old',
+      () async {
+        final firestore = FakeFirebaseFirestore();
+        final added = DateTime.utc(2026, 12, 20, 9);
+        final ticked = DateTime.utc(2026, 12, 21, 10);
+        await put(
+          firestore,
+          'a',
+          stored(
+            'a',
+            isDone: true,
+            more: {
+              'added_at': added.toIso8601String(),
+              'done_at': ticked.toIso8601String(),
+              'recipes': ['Lasagne'],
+            },
+          ),
+        );
+        final target = repository(firestore);
+
+        final item = (await target.readAll()).single;
+
+        expect((item.addedAt!.toUtc(), item.doneAt!.toUtc()), (added, ticked));
+        expect(item.recipes, ['Lasagne']);
+        expect(target.holdsUnmigratedItems, isFalse);
+      },
+    );
+
+    test(
+      'one old document among new ones does not mark the list for a rewrite',
+      () async {
+        final firestore = FakeFirebaseFirestore();
+        await put(
+          firestore,
+          'a',
+          stored(
+            'a',
+            isDone: false,
+            more: {'added_at': DateTime.utc(2026, 12).toIso8601String()},
+          ),
+        );
+        await put(firestore, 'b', stored('b', isDone: false));
+        final target = repository(firestore);
+
+        await target.readAll();
+
+        expect(target.holdsUnmigratedItems, isFalse);
+      },
+    );
   });
 
   group('the private list', () {
@@ -581,6 +724,43 @@ void main() {
         ),
       }, privateIds: const {}),
       throwsStateError,
+    );
+  });
+
+  test('updateStockImages throws a StateError while signed out', () async {
+    final repository = ShoppingListRepository(
+      firestore: null,
+      householdCipher: null,
+    );
+
+    await expectLater(
+      repository.updateStockImages({
+        'a': (itemId: 'v1', imageUrl: 'https://example.com/milch.png'),
+      }, privateIds: const {}),
+      throwsStateError,
+    );
+  });
+
+  test('updateIcons with a private id but no user key throws before it '
+      'writes the household entry', () async {
+    final firestore = FakeFirebaseFirestore();
+    await put(firestore, 'a', _item('a', name: 'Milch').toJson());
+    final before = (await collectionOf(firestore).doc('a').get()).data();
+    const milch = (name: 'Milch', icon: ItemIcon(name: 'milch', generation: 1));
+    const brot = (name: 'Brot', icon: ItemIcon(name: 'brot', generation: 1));
+
+    await expectLater(
+      repository(firestore)
+          .updateIcons({'a': milch, 'p': brot}, privateIds: const {'p'}),
+      throwsStateError,
+    );
+    expect((await collectionOf(firestore).doc('a').get()).data(), before);
+
+    // Control: without the private id the same entry is written.
+    await repository(firestore).updateIcons({'a': milch}, privateIds: const {});
+    expect(
+      (await collectionOf(firestore).doc('a').get()).data(),
+      isNot(before),
     );
   });
 }

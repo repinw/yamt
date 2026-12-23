@@ -42,6 +42,12 @@ class _Repository implements ShoppingListRepository {
   Stream<List<ShoppingListItem>> watchAll() => const Stream.empty();
 
   @override
+  Future<void> updateStockImages(
+    Map<String, ShoppingStockLink> links, {
+    required Set<String> privateIds,
+  }) async {}
+
+  @override
   Future<void> updateIcons(
     Map<String, ItemIconToStore> icons, {
     required Set<String> privateIds,

@@ -2,10 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/constants/app_shopping_constants.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
 import 'package:yamt/features/shoppinglist/data/shopping_list_repository.dart';
+import 'package:yamt/features/shoppinglist/data/shopping_shelf_choice_repository.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_suggestion.dart';
 import 'package:yamt/features/shoppinglist/presentation/shopping_list_page.dart';
@@ -13,20 +13,24 @@ import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_pa
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../test/features/shoppinglist/support/fake_shopping_list_repository.dart';
+import '../../test/helpers/fake_shopping_shelf_choice_repository.dart';
+import '../../test/helpers/household_members_overrides.dart';
 import '../../test/helpers/memory_app_preferences.dart';
 
-ShoppingListItem _item(String id, String name) => ShoppingListItem(
+ShoppingListItem _item(String id, String name, int minute) => ShoppingListItem(
   id: id,
   name: name,
   normalizedName: name.toLowerCase(),
   normalizedBrand: '',
   quantity: 1,
   estimatedUnitPrice: 0,
+  addedAt: DateTime.utc(2026, 12, 22, 8, minute),
 );
 
-/// The tile of the entry called [name].
 Finder _tile(String name) => find.byKey(ShoppingListPageKeys.tile(name));
-Finder _chip(String id) => find.byKey(ShoppingListPageKeys.cartChip(id));
+Finder _row(String name) => find.byKey(ShoppingListPageKeys.row(name));
+Finder _trayTile(String name) =>
+    find.byKey(ShoppingListPageKeys.trayTile(name));
 
 String _sheetQuantity(WidgetTester tester) =>
     tester.widget<Text>(find.byKey(ShoppingListPageKeys.sheetQuantity)).data!;
@@ -39,15 +43,12 @@ Future<void> _waitFor(WidgetTester tester, Finder finder) async {
   expect(finder, findsOneWidget);
 }
 
-/// Pumps until the progress label reads [expected], at most five seconds.
-Future<void> _waitForProgress(WidgetTester tester, String expected) async {
-  final label = find.byKey(ShoppingListPageKeys.progressLabel);
-  String? text() =>
-      label.evaluate().isEmpty ? null : tester.widget<Text>(label).data;
-  for (var i = 0; i < 50 && text() != expected; i++) {
+/// Pumps until [finder] no longer matches, at most five seconds.
+Future<void> _waitGone(WidgetTester tester, Finder finder) async {
+  for (var i = 0; i < 50 && finder.evaluate().isNotEmpty; i++) {
     await tester.pump(const Duration(milliseconds: 100));
   }
-  expect(text(), expected);
+  expect(finder, findsNothing);
 }
 
 Future<void> _tap(WidgetTester tester, Finder finder) async {
@@ -55,25 +56,41 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.pump(const Duration(milliseconds: 100));
 }
 
+/// Types [text] into the tray and presses OK on the keyboard.
+Future<void> _addInTray(WidgetTester tester, String text) async {
+  await tester.enterText(find.byKey(ShoppingListPageKeys.trayInput), text);
+  await tester.pump(const Duration(milliseconds: 300));
+  await tester.testTextInput.receiveAction(TextInputAction.done);
+  await tester.pump(const Duration(milliseconds: 300));
+}
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets(
-    'ticking off, the entry sheet, suggestions, adding and finishing a '
-    'trip',
+    'ticking off in the shop, taking back, the entry sheet, the tray and '
+    'finding the ticked entries under "Zuletzt verwendet"',
     (tester) async {
+      tester.view
+        ..physicalSize = const Size(390, 844)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       final repository = FakeShoppingListRepository(
         initialItems: [
-          _item('milk', 'Milk'),
-          _item('bread', 'Bread'),
-          _item('eggs', 'Eggs'),
+          _item('milk', 'Milk', 1),
+          _item('bread', 'Bread', 2),
+          _item('eggs', 'Eggs', 3),
         ],
       );
       addTearDown(repository.dispose);
       final container = ProviderContainer(
         overrides: [
           shoppingListRepositoryProvider.overrideWithValue(repository),
+          shoppingShelfChoiceRepositoryProvider.overrideWithValue(
+            FakeShoppingShelfChoiceRepository(),
+          ),
           appPreferencesProvider.overrideWithValue(MemoryAppPreferences()),
+          ...householdMembersOverrides(memberCount: 1),
         ],
       );
       addTearDown(container.dispose);
@@ -87,7 +104,7 @@ void main() {
             home: ShoppingListPage(
               suggestions: AsyncData([
                 ShoppingSuggestion(name: 'Oats', isLowStock: true),
-                ShoppingSuggestion(name: 'Butter', purchaseCount: 3),
+                ShoppingSuggestion(name: 'Butter', isOutOfStock: true),
               ]),
             ),
           ),
@@ -95,118 +112,84 @@ void main() {
       );
       await _waitFor(tester, _tile('Milk'));
 
-      // Tick two entries off; after the linger they sit in the cart.
-      await _tap(tester, _tile('Milk'));
-      await _tap(tester, _tile('Bread'));
-      await tester.pump(AppShopping.tickLinger);
-      await _waitFor(tester, _chip('milk'));
-      await _waitFor(tester, _chip('bread'));
-      expect(_tile('Milk'), findsNothing);
-      await _waitForProgress(tester, '2 of 3 in the cart');
+      // In the shop: tick two entries; their rows go.
+      await _tap(tester, find.byKey(ShoppingListPageKeys.stateShop));
+      await _waitFor(tester, _row('Milk'));
+      await tester.pumpAndSettle();
+      await _tap(tester, _row('Milk'));
+      await _waitGone(tester, _row('Milk'));
+      await tester.pumpAndSettle();
+      await _tap(tester, _row('Bread'));
+      await _waitGone(tester, _row('Bread'));
+      expect(_row('Eggs'), findsOneWidget);
 
-      // Put one back.
-      await _tap(tester, _chip('bread'));
-      await _waitFor(tester, _tile('Bread'));
-      expect(_chip('bread'), findsNothing);
-      await _waitForProgress(tester, '1 of 3 in the cart');
+      // Take back the one ticked last.
+      await _tap(tester, find.byKey(ShoppingListPageKeys.shopTakeBack));
+      await _waitFor(tester, _row('Bread'));
+      expect(_row('Milk'), findsNothing);
 
-      // Raise the quantity of an open entry in the sheet.
-      await tester.longPress(_tile('Eggs'));
+      // "Add" goes home; raise the quantity of an open entry in its sheet.
+      await _tap(tester, find.byKey(ShoppingListPageKeys.shopAdd));
+      await _waitFor(tester, _tile('Eggs'));
+      await _tap(tester, _tile('Eggs'));
       await _waitFor(tester, find.byKey(ShoppingListPageKeys.sheetQuantity));
       await tester.pumpAndSettle();
-      await _tap(tester, find.byTooltip('Increase quantity'));
+      await _tap(tester, find.bySemanticsLabel('Increase quantity'));
       for (var i = 0; i < 50 && _sheetQuantity(tester) != '2'; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
       expect(_sheetQuantity(tester), '2');
-      await tester.tapAt(const Offset(5, 5));
-      for (var i = 0; i < 20; i++) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-      await _waitFor(
-        tester,
-        find.byKey(ShoppingListPageKeys.tileQuantity('eggs')),
+      await _tap(tester, find.byKey(ShoppingListPageKeys.sheetDone));
+      await tester.pumpAndSettle();
+      expect(
+        repository.savedItems.singleWhere((item) => item.id == 'eggs').quantity,
+        2,
       );
 
-      // The suggestions have their own tab: push one back, take the other.
-      await _tap(tester, find.byKey(ShoppingListPageKeys.suggestionsTab));
-      await tester.pumpAndSettle();
-      expect(_tile('Oats'), findsOneWidget);
-      await _tap(tester, find.byTooltip('Move Oats to the back'));
-      await tester.pumpAndSettle();
-      expect(_tile('Oats'), findsOneWidget);
-      await _tap(tester, _tile('Butter'));
-      await tester.pumpAndSettle();
-      expect(_tile('Butter'), findsNothing);
-      expect(find.text('Suggestions · 1'), findsOneWidget);
-      await _tap(tester, find.byKey(ShoppingListPageKeys.listTab));
-      await tester.pumpAndSettle();
-      await _waitForProgress(tester, '1 of 4 in the cart');
+      // The tray: "Runs out" holds the suggestions; a tap puts one on the list.
+      await _tap(tester, find.byKey(ShoppingListPageKeys.trayStock));
+      await _waitFor(tester, _trayTile('Butter'));
+      expect(_trayTile('Oats'), findsOneWidget);
+      await _tap(tester, _trayTile('Butter'));
+      await _waitFor(tester, _tile('Butter'));
+      await _waitGone(tester, _trayTile('Butter'));
 
-      // Add two entries in the line, one with a count, and take one back.
-      await _tap(tester, find.byKey(ShoppingListPageKeys.addButton));
-      await _waitFor(tester, find.byKey(ShoppingListPageKeys.addSheetField));
-      await tester.pumpAndSettle();
-      await tester.enterText(
-        find.byKey(ShoppingListPageKeys.addSheetField),
-        '2 Apples',
-      );
-      await tester.pumpAndSettle();
-      await _tap(tester, find.byKey(ShoppingListPageKeys.addSheetNewEntry));
-      await _waitFor(tester, find.byKey(ShoppingListPageKeys.addSheetAdded(0)));
-      await tester.enterText(
-        find.byKey(ShoppingListPageKeys.addSheetField),
-        'Salt',
-      );
-      await tester.pumpAndSettle();
-      await _tap(tester, find.byKey(ShoppingListPageKeys.addSheetNewEntry));
-      await _waitFor(tester, find.byKey(ShoppingListPageKeys.addSheetAdded(1)));
-      await _tap(tester, find.byKey(ShoppingListPageKeys.addSheetAdded(1)));
-      await tester.pumpAndSettle();
-      // The cross closes the line.
-      await _tap(tester, find.byIcon(Icons.close_rounded));
-      await tester.pumpAndSettle();
-      await _waitForProgress(tester, '1 of 5 in the cart');
-
-      // Finish the trip: only the entry in the cart leaves the list.
-      await _tap(tester, find.byKey(ShoppingListPageKeys.finishButton));
-      await _waitFor(
-        tester,
-        find.byKey(ShoppingListPageKeys.finishConfirmButton),
-      );
-      await _tap(tester, find.byKey(ShoppingListPageKeys.finishConfirmButton));
-      for (var i = 0; i < 20; i++) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-
-      expect(_chip('milk'), findsNothing);
-      // Tiles are built as they scroll into view.
-      final list = find
-          .descendant(
-            of: find.byType(CustomScrollView),
-            matching: find.byType(Scrollable),
-          )
-          .first;
-      for (final name in ['Bread', 'Eggs']) {
-        await tester.scrollUntilVisible(_tile(name), 200, scrollable: list);
-        expect(_tile(name), findsOneWidget);
-      }
-      expect(repository.savedItems.map((item) => item.name), [
-        'Bread',
-        'Eggs',
-        'Butter',
-        'Apples',
-      ]);
+      // Typed entries: one with a count, one plain.
+      await _addInTray(tester, '2 Apples');
+      await _waitFor(tester, _tile('Apples'));
+      await _addInTray(tester, 'Salt');
+      await _waitFor(tester, _tile('Salt'));
       expect(
         repository.savedItems
             .singleWhere((item) => item.name == 'Apples')
             .quantity,
         2,
       );
-      expect(
-        repository.savedItems.singleWhere((item) => item.id == 'eggs').quantity,
-        2,
-      );
+
+      // Tick everything in the shop: all of it is under "Recently used".
+      await _tap(tester, find.byKey(ShoppingListPageKeys.stateShop));
+      await _waitFor(tester, _row('Salt'));
+      await tester.pumpAndSettle();
+      for (final name in [
+        'Milk',
+        'Bread',
+        'Eggs',
+        'Butter',
+        'Apples',
+        'Salt',
+      ]) {
+        if (_row(name).evaluate().isEmpty) continue;
+        await tester.pumpAndSettle();
+        await _tap(tester, _row(name));
+        await _waitGone(tester, _row(name));
+      }
+      await _tap(tester, find.byKey(ShoppingListPageKeys.stateHome));
+      await tester.pumpAndSettle();
+      await _tap(tester, find.byKey(ShoppingListPageKeys.trayRecent));
+      await tester.pumpAndSettle();
+      for (final name in ['Bread', 'Eggs', 'Butter', 'Apples', 'Salt']) {
+        expect(_trayTile(name), findsOneWidget, reason: '$name was ticked');
+      }
       expect(tester.takeException(), isNull);
     },
   );

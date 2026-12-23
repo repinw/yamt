@@ -2,12 +2,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_shopping_constants.dart';
 
-/// A short text in the middle of an empty tab, with an icon over it.
+/// A short text in the middle of an empty area, with an icon over it.
 class ShoppingEmptyMessage extends StatelessWidget {
   /// Creates the message.
   const new({required this.message, this.icon, super.key});
 
-  /// What the tab says.
+  /// What it says.
   final String message;
 
   /// The icon over the text, if any.

@@ -4,7 +4,6 @@ import 'package:yamt/features/shoppinglist/domain/shopping_suggestion.dart';
 
 ShoppingSuggestion _eggs() => ShoppingSuggestion(
   name: 'Eier',
-  purchaseCount: 2,
   plannedFor: (day: DateTime(2026, 11, 16), mealType: MealType.breakfast),
 );
 

@@ -20,7 +20,9 @@ List<ShoppingListItem> decodeShoppingListDocuments(
     try {
       items.add(
         ShoppingListItem.fromJson(
-          migrateStoredShoppingListItem(document.data),
+          migrateStoredShoppingListTimes(
+            migrateStoredShoppingListItem(document.data),
+          ),
           isPrivate: isPrivate,
         ),
       );
@@ -36,6 +38,17 @@ List<ShoppingListItem> decodeShoppingListDocuments(
   return items;
 }
 
+/// The stored content [stored] with the image of [link] on it; null when there
+/// is nothing to store: it is tied to another Vorrat item or has that image.
+Map<String, dynamic>? storedWithStockImage(
+  Map<String, dynamic> stored,
+  ShoppingStockLink link,
+) =>
+    stored['inventory_item_id'] != link.itemId ||
+        stored['image_url'] == link.imageUrl
+    ? null
+    : {...stored, 'image_url': link.imageUrl};
+
 /// Replaces all documents of [collection] with [items]; false when it fails.
 Future<bool> replaceShoppingListDocuments(
   SealedCollection collection,
@@ -45,10 +58,11 @@ Future<bool> replaceShoppingListDocuments(
     await collection.ensureAllSealed();
     final replace = FirestoreAtomicReplaceService(
       firestore: collection.reference.firestore,
-      // An icon is stored in the background, without anyone touching the
-      // entry (#967), so it does not keep a removed entry.
+      // An icon (#967) and the image of a Vorrat item (K89) are stored in the
+      // background, without anyone touching the entry, so neither keeps a
+      // removed entry.
       isSameContent: (reference, expected, latest) async {
-        Future<Map<String, dynamic>> withoutIcon(
+        Future<Map<String, dynamic>> asLeftByUser(
           Map<String, dynamic> stored,
         ) async =>
             await openDocument(
@@ -56,10 +70,11 @@ Future<bool> replaceShoppingListDocuments(
                 path: reference.path,
                 cipher: collection.cipher,
               )
-              ..remove('icon');
+              ..remove('icon')
+              ..remove('image_url');
         return const DeepCollectionEquality().equals(
-          await withoutIcon(expected),
-          await withoutIcon(latest),
+          await asLeftByUser(expected),
+          await asLeftByUser(latest),
         );
       },
     );

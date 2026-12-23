@@ -10,11 +10,11 @@ class ShoppingSuggestion {
   const new({
     required this.name,
     this.brand,
-    this.purchaseCount = 0,
     this.isLowStock = false,
     this.isOutOfStock = false,
     this.plannedFor,
     this.stock,
+    this.recipe,
   });
 
   /// Product name.
@@ -22,9 +22,6 @@ class ShoppingSuggestion {
 
   /// Optional brand.
   final String? brand;
-
-  /// Distinct recorded purchases.
-  final int purchaseCount;
 
   /// Whether remaining stock is low.
   final bool isLowStock;
@@ -40,26 +37,56 @@ class ShoppingSuggestion {
   /// several items of one product it is the one stocked last.
   final ShoppingStockLink? stock;
 
+  /// The name of the recipe of [plannedFor]; null when the meal is none.
+  final String? recipe;
+
+  /// This suggestion as an entry that is not stored, for its tile and its
+  /// sheet: on the private list with [isPrivate], with the recipe of its
+  /// planned meal.
+  ShoppingListItem asOffer({required bool isPrivate}) => ShoppingListItem(
+    id: 'offer_${name}_${brand ?? ''}',
+    name: name,
+    brand: brand,
+    plannedFor: plannedFor,
+    stock: stock,
+    recipes: [?recipe],
+    normalizedName: name.toLowerCase(),
+    normalizedBrand: brand?.toLowerCase() ?? '',
+    quantity: 1,
+    estimatedUnitPrice: 0,
+    isArchived: true,
+    isPrivate: isPrivate,
+  );
+
+  /// This suggestion as one from the stock alone.
+  ShoppingSuggestion withoutPlan() => ShoppingSuggestion(
+    name: name,
+    brand: brand,
+    isLowStock: isLowStock,
+    isOutOfStock: isOutOfStock,
+    stock: stock,
+  );
+
   @override
   bool operator ==(Object other) =>
       other is ShoppingSuggestion &&
       other.name == name &&
       other.brand == brand &&
-      other.purchaseCount == purchaseCount &&
       other.isLowStock == isLowStock &&
       other.isOutOfStock == isOutOfStock &&
       other.plannedFor == plannedFor &&
-      other.stock == stock;
+      other.stock == stock &&
+      other.recipe == recipe;
 
   @override
   int get hashCode => Object.hash(
     name,
     brand,
-    purchaseCount,
     isLowStock,
     isOutOfStock,
     plannedFor,
     stock,
+    recipe,
   );
 }
 

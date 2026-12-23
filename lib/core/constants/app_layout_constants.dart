@@ -117,9 +117,6 @@ abstract final class AppDurations {
 
 /// Shared opacity values.
 abstract final class AppOpacities {
-  /// Opacity of the shopping list while its add line is open.
-  static const double shoppingDimmed = 0.35;
-
   /// Opacity of the snack bar handle on the snack bar color.
   static const double snackBarHandle = 0.3;
 

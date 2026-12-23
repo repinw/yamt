@@ -1,4 +1,5 @@
 import 'package:yamt/core/domain/item_icon.dart';
+import 'package:yamt/features/shoppinglist/domain/shopping_list_item_values.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_planned_meal.dart';
 
 /// The Vorrat item that an entry, a suggestion or a plan need comes from, and
@@ -29,31 +30,37 @@ class ShoppingListItem {
     this.repeatQuantity = 1,
     this.nextDueDate,
     this.isPrivate = false,
-  });
+    this.addedAt,
+    DateTime? doneAt,
+    this.recipes = const [],
+  }) : doneAt = isDone ? doneAt : null;
 
   /// Creates a [ShoppingListItem] for from json. [isPrivate] tells where the
   /// document was stored; it is not part of the document.
   factory fromJson(Map<String, dynamic> json, {bool isPrivate = false}) {
     return ShoppingListItem(
-      id: _stringValue(json['id']),
-      name: _stringValue(json['name']),
-      brand: _nullableStringValue(json['brand']),
-      note: _nullableStringValue(json['note']),
+      id: shoppingStringValue(json['id']),
+      name: shoppingStringValue(json['name']),
+      brand: shoppingNullableStringValue(json['brand']),
+      note: shoppingNullableStringValue(json['note']),
       plannedFor: shoppingPlannedMealFromJson(json['planned_for']),
-      stock: _stockFromJson(json['inventory_item_id'], json['image_url']),
+      stock: shoppingStockValue(json['inventory_item_id'], json['image_url']),
       icon: ItemIcon.fromNullableJson(json['icon']),
-      sources: _stringList(json['sources']),
-      normalizedName: _stringValue(json['normalized_name']),
-      normalizedBrand: _stringValue(json['normalized_brand']),
-      quantity: _intValue(json['quantity']),
-      estimatedUnitPrice: _doubleValue(json['estimated_unit_price']),
+      sources: shoppingStringListValue(json['sources']),
+      normalizedName: shoppingStringValue(json['normalized_name']),
+      normalizedBrand: shoppingStringValue(json['normalized_brand']),
+      quantity: shoppingIntValue(json['quantity']),
+      estimatedUnitPrice: shoppingDoubleValue(json['estimated_unit_price']),
       isFavorite: json['is_favorite'] == true,
       isArchived: json['is_archived'] == true,
-      isDone: _boolValue(json['is_done']),
+      isDone: shoppingBoolValue(json['is_done']),
       repeatEveryDays: (json['repeat_every_days'] as num?)?.toInt() ?? 0,
       repeatQuantity: (json['repeat_quantity'] as num?)?.toInt() ?? 1,
       nextDueDate: DateTime.tryParse(json['next_due_date']?.toString() ?? ''),
       isPrivate: isPrivate,
+      addedAt: shoppingNullableTimeValue(json['added_at']),
+      doneAt: shoppingNullableTimeValue(json['done_at']),
+      recipes: shoppingRecipesValue(json['recipes']),
     );
   }
 
@@ -117,6 +124,22 @@ class ShoppingListItem {
   /// the entry is stored says so, the stored document does not.
   final bool isPrivate;
 
+  /// When the entry came onto the list; the open entries stand in this order.
+  /// Null when that is not known.
+  ///
+  /// Stays optional also after 3.15.0: an entry that cannot be read is
+  /// skipped, and the next save would delete it.
+  final DateTime? addedAt;
+
+  /// When the entry was ticked off; null while it is not ticked, also when it
+  /// was before, and if that is not known.
+  ///
+  /// Stays optional also after 3.15.0, as [addedAt] does.
+  final DateTime? doneAt;
+
+  /// The names of the recipes the entry is on the list for.
+  final List<String> recipes;
+
   /// Whether removing the list entry must retain its saved settings.
   bool get isSaved => isFavorite || repeatEveryDays > 0;
 
@@ -148,6 +171,11 @@ class ShoppingListItem {
       'repeat_every_days': repeatEveryDays,
       'repeat_quantity': repeatQuantity,
       'next_due_date': nextDueDate?.toIso8601String(),
+      // In UTC, so members in other time zones read the same order.
+      'added_at': addedAt?.toUtc().toIso8601String(),
+      'done_at': doneAt?.toUtc().toIso8601String(),
+      // Written only when there is one.
+      if (recipes.isNotEmpty) 'recipes': recipes,
     };
   }
 
@@ -174,6 +202,9 @@ class ShoppingListItem {
     int? repeatQuantity,
     DateTime? nextDueDate,
     bool clearNextDueDate = false,
+    DateTime? addedAt,
+    DateTime? doneAt,
+    List<String>? recipes,
   }) {
     return ShoppingListItem(
       id: id ?? this.id,
@@ -195,73 +226,9 @@ class ShoppingListItem {
       repeatQuantity: repeatQuantity ?? this.repeatQuantity,
       nextDueDate: clearNextDueDate ? null : nextDueDate ?? this.nextDueDate,
       isPrivate: isPrivate,
+      addedAt: addedAt ?? this.addedAt,
+      doneAt: doneAt ?? this.doneAt,
+      recipes: recipes ?? this.recipes,
     );
-  }
-
-  static String _stringValue(Object? value) {
-    if (value is String) {
-      return value;
-    }
-    throw FormatException('Expected a string but got: $value');
-  }
-
-  static String? _nullableStringValue(Object? value) {
-    if (value == null) {
-      return null;
-    }
-    if (value is String) {
-      return value;
-    }
-    throw FormatException('Expected a nullable string but got: $value');
-  }
-
-  static ShoppingStockLink? _stockFromJson(Object? itemId, Object? imageUrl) {
-    final id = _nullableStringValue(itemId);
-    final image = _nullableStringValue(imageUrl);
-    if (id == null && image != null) {
-      throw FormatException(
-        'Expected an item id with the image but got: $image',
-      );
-    }
-    return id == null ? null : (itemId: id, imageUrl: image);
-  }
-
-  /// Temporary compatibility, added in 3.11.1: removed in 3.14.0. A missing
-  /// field reads as an empty list; items from before `sources` have none.
-  static List<String> _stringList(Object? value) {
-    if (value == null) {
-      return const [];
-    }
-    if (value is List && value.every((entry) => entry is String)) {
-      return List<String>.unmodifiable(value);
-    }
-    throw FormatException('Expected a list of strings but got: $value');
-  }
-
-  static bool _boolValue(Object? value) {
-    if (value is bool) {
-      return value;
-    }
-    throw FormatException('Expected a bool but got: $value');
-  }
-
-  static int _intValue(Object? value) {
-    if (value is int) {
-      return value;
-    }
-    if (value is num) {
-      return value.toInt();
-    }
-    throw FormatException('Expected an int but got: $value');
-  }
-
-  static double _doubleValue(Object? value) {
-    if (value is double) {
-      return value;
-    }
-    if (value is num) {
-      return value.toDouble();
-    }
-    throw FormatException('Expected a double but got: $value');
   }
 }

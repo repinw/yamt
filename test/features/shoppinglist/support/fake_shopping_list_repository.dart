@@ -18,9 +18,22 @@ class FakeShoppingListRepository implements ShoppingListRepository {
   List<ShoppingListItem> _items;
   List<ShoppingListItem> savedItems = const <ShoppingListItem>[];
   Duration saveDelay = Duration.zero;
+
+  /// While set, [saveAll] waits for it to complete before it saves: a slow
+  /// connection that the test lets answer when it wants.
+  Completer<void>? holdSave;
   bool saveAllShouldFail = false;
   bool saveAllShouldThrow = false;
   bool emitRealtimeOnSave = true;
+
+  /// Makes [updateStockImages] throw, as a transaction without a connection.
+  bool updateStockImagesShouldThrow = false;
+
+  /// The links of each call of [updateStockImages], in order.
+  final List<Map<String, ShoppingStockLink>> stockImageCalls = [];
+
+  /// The private ids of each call of [updateStockImages], in order.
+  final List<Set<String>> stockImagePrivateIds = [];
 
   @override
   bool holdsUnmigratedItems = false;
@@ -53,6 +66,7 @@ class FakeShoppingListRepository implements ShoppingListRepository {
 
   @override
   Future<bool> saveAll(List<ShoppingListItem> items) async {
+    if (holdSave case final hold?) await hold.future;
     if (saveDelay > Duration.zero) {
       await Future<void>.delayed(saveDelay);
     }
@@ -101,6 +115,29 @@ class FakeShoppingListRepository implements ShoppingListRepository {
       for (final item in _items)
         if (storedWithIcon(item.toJson(), icons[item.id]) case final json?)
           ShoppingListItem.fromJson(json, isPrivate: item.isPrivate)
+        else
+          item,
+    ];
+    if (emitRealtimeOnSave) {
+      _watchController.add(_copyItems());
+    }
+  }
+
+  @override
+  Future<void> updateStockImages(
+    Map<String, ShoppingStockLink> links, {
+    required Set<String> privateIds,
+  }) async {
+    stockImageCalls.add(Map.of(links));
+    stockImagePrivateIds.add(Set.of(privateIds));
+    if (updateStockImagesShouldThrow) {
+      throw StateError('updateStockImages failed');
+    }
+    _items = [
+      for (final item in _items)
+        if (links[item.id] case final link?
+            when item.stock?.itemId == link.itemId)
+          item.copyWith(stock: link)
         else
           item,
     ];

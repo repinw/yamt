@@ -1,3 +1,5 @@
+import 'package:yamt/features/shoppinglist/domain/shopping_list_order.dart';
+
 /// Temporary migration, added in 3.11.0: removed in 3.14.0. Rewrites a stored
 /// shopping list item from before `is_done` into the shape with it.
 ///
@@ -22,5 +24,28 @@ Map<String, dynamic> migrateStoredShoppingListItem(Map<String, dynamic> json) {
     'quantity': scheduled && repeatQuantity is num && repeatQuantity >= 1
         ? repeatQuantity.toInt()
         : 1,
+  };
+}
+
+/// Temporary migration, added in 3.12.0: removed in 3.15.0. Reads a stored
+/// shopping list item from before the times of adding and ticking. The old
+/// list stored no order, so all such entries count as added, and the ticked
+/// ones as ticked, at [shoppingTimeBeforeUpdate]: open ones stand before
+/// everything added since, ticked ones after everything ticked since, each
+/// among themselves by name. A document that has `added_at` is returned as it
+/// is.
+///
+/// The times are stored only with the next change of the list; the list is not
+/// rewritten for them. Both fields stay optional also after 3.15.0: an entry
+/// that cannot be read is skipped, and the next save would delete it.
+Map<String, dynamic> migrateStoredShoppingListTimes(Map<String, dynamic> json) {
+  if (json.containsKey('added_at')) {
+    return json;
+  }
+  final before = shoppingTimeBeforeUpdate.toIso8601String();
+  return {
+    ...json,
+    'added_at': before,
+    'done_at': json['is_done'] == true ? before : null,
   };
 }

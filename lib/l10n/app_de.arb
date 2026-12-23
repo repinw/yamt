@@ -1022,70 +1022,14 @@
       }
     }
   },
-  "shoppingAddFieldHint": "z. B. 2 Milch",
-  "shoppingAddQuantityHint": "Menge erkannt: {quantity}×",
-  "@shoppingAddQuantityHint": {
-    "placeholders": {
-      "quantity": {
-        "type": "int"
-      }
-    }
-  },
-  "shoppingAddQuantity": "{quantity}×",
-  "@shoppingAddQuantity": {
-    "placeholders": {
-      "quantity": {
-        "type": "int"
-      }
-    }
-  },
-  "shoppingAddNewEntry": "„{name}“ hinzufügen",
-  "@shoppingAddNewEntry": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "shoppingAddAddedTitle": "Gerade hinzugefügt · antippen nimmt zurück",
-  "shoppingAddHitSaved": "Gespeichert",
   "shoppingAddLineImportAction": "Import",
-  "shoppingAddedLabel": "+ {label}",
-  "@shoppingAddedLabel": {
-    "placeholders": {
-      "label": {
-        "type": "String"
-      }
-    }
-  },
   "shoppingSheetAddToListAction": "Auf die Liste",
-  "shoppingAddHitOutOfStock": "Im Vorrat aufgebraucht",
-  "shoppingAddNewEntryUnknown": "Landet unter Sonstiges, das Regal wählst du später",
-  "shoppingAddMoreFromShelf": "Mehr aus {shelf}",
-  "@shoppingAddMoreFromShelf": {
-    "placeholders": {
-      "shelf": {
-        "type": "String"
-      }
-    }
-  },
   "shoppingAddFavoritesTitle": "Favoriten",
-  "shoppingShelfProduce": "Obst & Gemüse",
-  "shoppingShelfBakery": "Brot & Backwaren",
-  "shoppingShelfMeatFish": "Fleisch & Fisch",
-  "shoppingShelfChilled": "Kühlregal",
-  "shoppingShelfFrozen": "Tiefkühl",
-  "shoppingShelfPantry": "Trockenware",
-  "shoppingShelfDrinks": "Getränke",
-  "shoppingShelfSweets": "Süßes & Snacks",
-  "shoppingShelfDrugstore": "Drogerie",
-  "shoppingShelfHousehold": "Haushalt",
-  "shoppingShelfOther": "Sonstiges",
   "shoppingImportTitle": "Liste importieren",
   "shoppingImportModeText": "Text einfügen",
   "shoppingImportModeScan": "Zettel scannen",
   "shoppingImportTextTitle": "Füge deine Liste ein",
-  "shoppingImportTextHint": "Aus einem Chat, einer Notiz oder einem Rezept, so wie sie ist. Wir lesen Artikel, Mengen und Regale heraus.",
+  "shoppingImportTextHint": "Aus einem Chat, einer Notiz oder einem Rezept, so wie sie ist. Wir lesen Artikel und Mengen heraus.",
   "shoppingImportFieldHint": "Milch\n2 Paprika\n500 g Hackfleisch",
   "shoppingImportLineCount": "{count, plural, =0{Noch keine Zeile} =1{1 Zeile eingefügt} other{{count} Zeilen eingefügt}}",
   "@shoppingImportLineCount": {
@@ -1124,7 +1068,14 @@
       }
     }
   },
-  "shoppingImportNotInCatalog": "Nicht im Katalog · kommt unter Sonstiges",
+  "shoppingImportRowNote": "Notiz: {note}",
+  "@shoppingImportRowNote": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
   "shoppingImportRowWithNote": "{place} · Notiz: {note}",
   "@shoppingImportRowWithNote": {
     "placeholders": {
@@ -1169,33 +1120,6 @@
     }
   },
   "shoppingImportRenameTitle": "Name ändern",
-  "shoppingShelfRow": "Regal",
-  "shoppingShelfUnassigned": "Noch kein Regal · antippen zum Zuordnen",
-  "shoppingShelfPickerTitle": "Wo steht {name}?",
-  "@shoppingShelfPickerTitle": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "shoppingShelfPickerHint": "Die Wahl gilt ab jetzt für jeden Eintrag „{name}“ in deinem Haushalt.",
-  "@shoppingShelfPickerHint": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "shoppingShelfRemember": "Für {name} merken",
-  "@shoppingShelfRemember": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "shoppingShelfSaveFailed": "Das Regal konnte nicht gespeichert werden. Bitte erneut versuchen.",
   "itemIconChangeTitle": "Icon ändern",
   "@itemIconChangeTitle": {
     "description": "Titel des Blatts zum Wählen des Icons eines Artikels, zugleich Screenreader-Name des antippbaren Bilds des Artikels, das es öffnet."
@@ -1211,17 +1135,6 @@
   "itemIconChangeFailed": "Das Icon konnte nicht gespeichert werden. Prüfe deine Verbindung und versuche es noch einmal.",
   "@itemIconChangeFailed": {
     "description": "Meldung im Icon-Blatt, wenn das gewählte Icon nicht gespeichert werden kann, auch offline. Verweist auf die Verbindung wie calorieGoalLoadFailed."
-  },
-  "shoppingListOrderByShelf": "Nach Regal",
-  "shoppingListOrderByName": "A–Z",
-  "shoppingAddTakeBackFailed": "Konnte nicht zurückgenommen werden. Bitte erneut versuchen.",
-  "shoppingAddTakeBackAction": "„{name}“ zurücknehmen",
-  "@shoppingAddTakeBackAction": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
   },
   "shoppingListScopeHousehold": "Haushalt",
   "shoppingListScopePrivate": "Privat",
@@ -1240,34 +1153,47 @@
   "shoppingListScopeHouseholdHint": "Geteilt mit allen in deinem Haushalt.",
   "shoppingListScopePrivateHint": "Nur du siehst diese Liste.",
   "shoppingListScopeBothHint": "Beide Listen zusammen, für einen Gang durch den Laden.",
-  "shoppingListAddHousehold": "Zum Haushalt hinzufügen",
-  "shoppingListAddPrivate": "Privat hinzufügen",
   "shoppingListAddAction": "Artikel hinzufügen",
   "shoppingListEmptyState": "Noch nichts auf der Liste.",
-  "shoppingListAllInCart": "Alles im Wagen.",
   "shoppingListAddFailedError": "Artikel konnte nicht hinzugefügt werden. Bitte erneut versuchen.",
   "shoppingListLoadFailed": "Einkaufsartikel konnten nicht geladen werden.",
   "shoppingListRetryAction": "Erneut versuchen",
-  "shoppingListQuantityLabel": "Menge",
   "shoppingListIncreaseQuantityAction": "Menge erhöhen",
   "shoppingListDecreaseQuantityAction": "Menge verringern",
-  "shoppingListProgress": "{done} von {total} im Wagen",
-  "@shoppingListProgress": {
+  "shoppingListOpenCount": "{count} offen",
+  "@shoppingListOpenCount": {
     "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
+      "count": {
         "type": "int"
       }
     }
   },
-  "shoppingListTileHint": "Antippen hakt ab · gedrückt halten für Menge und mehr",
-  "shoppingListCartTitle": "Im Wagen · antippen holt zurück",
-  "shoppingListCartEntry": "{quantity}× {name}",
-  "@shoppingListCartEntry": {
+  "shoppingListAtHome": "Zuhause",
+  "shoppingListInShop": "Im Laden",
+  "shoppingListAllRecipes": "Alles",
+  "shoppingListQuantity": "{count}×",
+  "@shoppingListQuantity": {
     "placeholders": {
-      "quantity": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shoppingListQuantityOfNote": "{count} × {note}",
+  "@shoppingListQuantityOfNote": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "shoppingListQuantityOfName": "{count}× {name}",
+  "@shoppingListQuantityOfName": {
+    "placeholders": {
+      "count": {
         "type": "int"
       },
       "name": {
@@ -1275,55 +1201,66 @@
       }
     }
   },
+  "shoppingTileEditHint": "Menge und Notiz ändern",
+  "shoppingTileRemoveHint": "von der Liste nehmen",
+  "shoppingTrayInputHint": "Was fehlt? z. B. Hack 500 g",
+  "shoppingTrayRecent": "Zuletzt verwendet",
+  "shoppingTrayRunningOut": "Geht aus",
+  "shoppingTrayShowAll": "Alle {count}",
+  "@shoppingTrayShowAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shoppingTrayShowLess": "Weniger",
+  "shoppingTrayRecentEmpty": "Was du abhakst, liegt danach hier.",
+  "shoppingTrayFavoritesEmpty": "Noch keine Favoriten. Tippe oben auf einen Artikel und speichere ihn als Favorit.",
+  "shoppingTrayRunningOutEmpty": "Im Vorrat geht gerade nichts aus.",
+  "shoppingTrayUsedUp": "Leer",
+  "shoppingTrayNew": "neu",
+  "shoppingTrayNeededOn": "Für {day}",
+  "@shoppingTrayNeededOn": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "shoppingTrayOkAdds": "Mit OK auf die Liste: {item}",
+  "@shoppingTrayOkAdds": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "shoppingTrayExpand": "Ablage aufklappen",
+  "shoppingTrayEnlarge": "Ablage größer machen",
+  "shoppingTrayShrink": "Ablage kleiner machen",
+  "shoppingShopHint": "Antippen, was du eingepackt hast.",
+  "shoppingShopTakeBack": "Zurückholen",
+  "shoppingShopAdd": "Ergänzen",
+  "shoppingShopAllBought": "Alles gekauft.",
+  "shoppingNoteLabel": "Notiz, z. B. 500 g",
+  "shoppingNotePick250g": "250 g",
+  "shoppingNotePick500g": "500 g",
+  "shoppingNotePick1kg": "1 kg",
+  "shoppingSheetDone": "Fertig",
+  "shoppingRecentDeleteAction": "Löschen",
+  "shoppingRecentDeleteTitle": "{name} löschen?",
+  "@shoppingRecentDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shoppingRecentDeleteMessage": "Wir löschen den Artikel aus „Zuletzt verwendet“.",
   "shoppingListTickOffHint": "abhaken",
   "shoppingListPutBackHint": "zurück auf die Liste holen",
-  "shoppingListDetailsHint": "Menge und mehr öffnen",
-  "shoppingListFinishAction": "Fertig",
-  "shoppingFinishTitle": "Einkauf abschließen",
-  "shoppingFinishDoneCount": "{count, plural, =1{1 Artikel erledigt} other{{count} Artikel erledigt}}",
-  "@shoppingFinishDoneCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "shoppingFinishHint": "Sie verschwinden von der Liste. Den Beleg importierst du später im Vorrat.",
-  "shoppingFinishOpenLeft": "{count, plural, =1{1 Artikel bleibt offen und steht beim nächsten Einkauf wieder oben.} other{{count} Artikel bleiben offen und stehen beim nächsten Einkauf wieder oben.}}",
-  "@shoppingFinishOpenLeft": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "shoppingNameListSeparator": ", ",
-  "shoppingNameListLast": "{names} und {last}",
-  "@shoppingNameListLast": {
-    "placeholders": {
-      "names": {
-        "type": "String"
-      },
-      "last": {
-        "type": "String"
-      }
-    }
-  },
   "shoppingDetailSeparator": " · ",
-  "shoppingFinishSavedStay": "{count, plural, =1{{names} bleibt gespeichert und lässt sich mit einem Tipp wieder auf die Liste setzen.} other{{names} bleiben gespeichert und lassen sich mit einem Tipp wieder auf die Liste setzen.}}",
-  "@shoppingFinishSavedStay": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "names": {
-        "type": "String"
-      }
-    }
-  },
-  "shoppingFinishCloseAction": "Schließen",
-  "shoppingListMoveToCartAction": "In den Wagen",
-  "shoppingListPutBackAction": "Zurück auf die Liste",
   "shoppingListRemoveQuestion": "{name} von der Liste nehmen?",
   "@shoppingListRemoveQuestion": {
     "placeholders": {
@@ -1336,34 +1273,6 @@
   "shoppingListRemoveFromListAction": "Von der Liste nehmen",
   "shoppingPrivateListLoadFailed": "Deine private Liste konnte nicht geladen werden.",
   "shoppingListSaveFailed": "Die Einkaufsliste konnte nicht gespeichert werden.",
-  "shoppingTabList": "Liste · {count}",
-  "@shoppingTabList": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "shoppingTabSuggestions": "Vorschläge · {count}",
-  "@shoppingTabSuggestions": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "shoppingTabFavorites": "Favoriten · {count}",
-  "@shoppingTabFavorites": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "shoppingSuggestionsAllListed": "Keine Vorschläge mehr. Alles steht auf der Liste.",
-  "shoppingFavoritesAllListed": "Alle Favoriten stehen auf der Liste.",
-  "shoppingSuggestionsPlanHeading": "Für deinen Plan",
-  "shoppingSuggestionsMoreHeading": "Weitere",
   "caloriesOcrFailed": "Nährwertetikett konnte nicht erkannt werden.",
   "caloriesOcrAppCheckThrottled": "Nährwertscan ist vorübergehend blockiert. Bitte versuche es später erneut.",
   "caloriesOcrRetakePhoto": "Nicht alle Pflichtwerte der Nährwerttabelle waren sicher lesbar. Bitte fotografiere die ganze Tabelle scharf und ohne Spiegelung.",
@@ -2895,50 +2804,20 @@
       }
     }
   },
-  "shoppingListSuggestionsTitle": "Vorschläge",
-  "shoppingListSuggestionAddHint": "auf die Liste setzen",
-  "shoppingListSuggestionPushBackAction": "{name} hinten anstellen",
-  "@shoppingListSuggestionPushBackAction": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "shoppingListSuggestionBrandReason": "{brand} · {reason}",
-  "@shoppingListSuggestionBrandReason": {
-    "placeholders": {
-      "brand": {
-        "type": "String"
-      },
-      "reason": {
-        "type": "String"
-      }
-    }
-  },
-  "shoppingListSuggestionsRetry": "Vorschläge erneut laden",
-  "shoppingListConsumptionDays": "An {count} Tagen verbraucht",
-  "@shoppingListConsumptionDays": {
+  "shoppingListLowStock": "Fast leer",
+  "shoppingListSchedule": "Regelmäßig kaufen",
+  "shoppingListStopSchedule": "Nicht mehr regelmäßig kaufen",
+  "shoppingListSaveSettings": "Speichern",
+  "shoppingListRemoveFavorite": "Favorit entfernen",
+  "shoppingListAddFavorite": "Als Favorit speichern",
+  "shoppingListSchedulePieces": "{count} Stück",
+  "@shoppingListSchedulePieces": {
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
   },
-  "shoppingListLowStock": "Fast leer",
-  "shoppingListPurchaseCount": "{count}× gekauft",
-  "shoppingListSchedule": "Dauerauftrag",
-  "shoppingListScheduleExplanation": "Fällige Artikel werden beim Öffnen dieser Liste wieder hinzugefügt. Bereits offene Artikel werden nicht verdoppelt.",
-  "shoppingListScheduleDays": "Intervall in Tagen",
-  "shoppingListFirstDue": "Erstmals am",
-  "shoppingListStopSchedule": "Dauerauftrag beenden",
-  "shoppingListSaveSettings": "Speichern",
-  "shoppingListNumberRange": "Bitte eine Zahl von 1 bis {max} eingeben.",
-  "shoppingListProductSettings": "Artikeleinstellungen",
-  "shoppingListRemoveFavorite": "Favorit entfernen",
-  "shoppingListAddFavorite": "Als Favorit speichern",
-  "shoppingListSavedProducts": "Favoriten & Daueraufträge",
-  "shoppingListRepeatSummary": "{quantity} Stück alle {days} Tage",
   "shoppingListScheduleSummary": "{schedule} · {next}",
   "@shoppingListScheduleSummary": {
     "placeholders": {
@@ -2950,32 +2829,81 @@
       }
     }
   },
-  "shoppingListNextDue": "Nächster Termin: {date}",
-  "shoppingListFavorite": "Favorit",
-  "@shoppingListPurchaseCount": {
+  "shoppingListScheduleComesBack": "{name} kommt dann von selbst wieder auf die Liste.",
+  "@shoppingListScheduleComesBack": {
+    "description": "Sentence under the title of the 'Regelmäßig kaufen' window of a list entry.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shoppingListScheduleHowOften": "Wie oft?",
+  "@shoppingListScheduleHowOften": {
+    "description": "Question above the interval picks of the 'Regelmäßig kaufen' window."
+  },
+  "shoppingListScheduleEveryWeek": "Jede Woche",
+  "@shoppingListScheduleEveryWeek": {
+    "description": "Interval pick for 7 days in the 'Regelmäßig kaufen' window."
+  },
+  "shoppingListScheduleEveryTwoWeeks": "Alle 2 Wochen",
+  "@shoppingListScheduleEveryTwoWeeks": {
+    "description": "Interval pick for 14 days in the 'Regelmäßig kaufen' window."
+  },
+  "shoppingListScheduleEveryFourWeeks": "Alle 4 Wochen",
+  "@shoppingListScheduleEveryFourWeeks": {
+    "description": "Interval pick for 28 days in the 'Regelmäßig kaufen' window."
+  },
+  "shoppingListScheduleOther": "Andere",
+  "@shoppingListScheduleOther": {
+    "description": "Interval pick for any other number of days in the 'Regelmäßig kaufen' window; it shows the day stepper."
+  },
+  "shoppingListScheduleEvery": "Alle",
+  "@shoppingListScheduleEvery": {
+    "description": "Word before the day stepper in the row 'Alle − 10 + Tage' of the 'Regelmäßig kaufen' window."
+  },
+  "shoppingListScheduleDaysUnit": "{count, plural, =1{Tag} other{Tage}}",
+  "@shoppingListScheduleDaysUnit": {
+    "description": "Unit after the day stepper in the row 'Alle − 10 + Tage' of the 'Regelmäßig kaufen' window.",
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
   },
-  "@shoppingListNumberRange": {
-    "placeholders": {
-      "max": {
-        "type": "int"
-      }
-    }
+  "shoppingListScheduleHowMany": "Wie viel?",
+  "@shoppingListScheduleHowMany": {
+    "description": "Question above the amount stepper of the 'Regelmäßig kaufen' window."
   },
-  "@shoppingListRepeatSummary": {
+  "shoppingListScheduleFirstTime": "Zum ersten Mal",
+  "@shoppingListScheduleFirstTime": {
+    "description": "Label of the date row of the 'Regelmäßig kaufen' window for the first due date."
+  },
+  "shoppingListScheduleInterval": "{preset, select, day{jeden Tag} week{jede Woche} twoWeeks{alle 2 Wochen} fourWeeks{alle 4 Wochen} other{alle {days} Tage}}",
+  "@shoppingListScheduleInterval": {
+    "description": "Interval of a list entry's standing order in the details sheet row 'Regelmäßig kaufen'; preset day, week, twoWeeks or fourWeeks for 1, 7, 14 or 28 days, otherwise other with days; short enough for one line.",
     "placeholders": {
-      "quantity": {
-        "type": "int"
+      "preset": {
+        "type": "String"
       },
       "days": {
         "type": "int"
       }
     }
   },
+  "shoppingListScheduleDayLess": "Ein Tag weniger",
+  "@shoppingListScheduleDayLess": {
+    "description": "Screen reader label of the minus button of the day stepper in the 'Regelmäßig kaufen' window."
+  },
+  "shoppingListScheduleDayMore": "Ein Tag mehr",
+  "@shoppingListScheduleDayMore": {
+    "description": "Screen reader label of the plus button of the day stepper in the 'Regelmäßig kaufen' window."
+  },
+  "shoppingListScheduleNumberOfDays": "Anzahl der Tage",
+  "@shoppingListScheduleNumberOfDays": {
+    "description": "Screen reader label of the day number field of the 'Regelmäßig kaufen' window, which can be typed."
+  },
+  "shoppingListNextDue": "Nächster Termin: {date}",
   "@shoppingListNextDue": {
     "placeholders": {
       "date": {
@@ -2983,7 +2911,6 @@
       }
     }
   },
-  "shoppingListOutOfStock": "Aufgebraucht",
   "receiptReviewTitle": "Beleg prüfen",
   "receiptReviewAddItem": "Position hinzufügen",
   "receiptReviewSaveAction": "Ins Inventar übernehmen",
