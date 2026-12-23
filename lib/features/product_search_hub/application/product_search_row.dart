@@ -32,13 +32,17 @@ final class ProductSearchOwnPackSource extends ProductSearchRowSource {
 /// A hit of the product search.
 final class ProductSearchHitSource extends ProductSearchRowSource {
   /// Creates the source of [hit].
-  const new(this.hit, {this.plainIcon});
+  const new(this.hit, {this.plainIcon, this.isOwnProduct = false});
 
   /// The search hit.
   final OffProductSearchResult hit;
 
   /// The drawn icon of the plain food of the same answer with the hit's name.
   final ItemIcon? plainIcon;
+
+  /// Whether the hit stands beside the own pack of its searched code with
+  /// other values, so it is a product of its own (K51).
+  final bool isOwnProduct;
 }
 
 /// A plain food without a brand (#967).
@@ -161,6 +165,41 @@ class ProductSearchRow {
     if (stock case final stock?) return ProductSearchStockEnd(stock);
     if (size case final size? when !isDiary) return ProductSearchSizeEnd(size);
     return per100Ml ? const ProductSearchMilliliterEnd() : null;
+  }
+
+  /// The barcode by which the row also stands for a pack of the Vorrat (S37):
+  /// that of a hit, unless it is a product of its own.
+  String? get stockBarcode => switch (source) {
+    ProductSearchHitSource(:final hit, isOwnProduct: false) => hit.code,
+    _ => null,
+  };
+
+  /// The key of a hit that is a product of its own (K51), else null.
+  String? get ownProductKey => switch (source) {
+    ProductSearchHitSource(isOwnProduct: true) => foodKey,
+    _ => null,
+  };
+
+  /// This hit row as a product of its own (K51): under a key of its own, so it
+  /// is collected apart from the own pack of the same name and brand.
+  ProductSearchRow asOwnProduct() {
+    final source = this.source;
+    if (source is! ProductSearchHitSource) return this;
+    final (kcal, fat, carbs, protein) = productSearchShownValues(nutrition);
+    return ProductSearchRow(
+      id: id,
+      foodKey: '$foodKey|${source.hit.code}|$kcal|$fat|$carbs|$protein',
+      source: ProductSearchHitSource(
+        source.hit,
+        plainIcon: source.plainIcon,
+        isOwnProduct: true,
+      ),
+      name: name,
+      nutrition: nutrition,
+      imageUrl: imageUrl,
+      size: size,
+      per100Ml: per100Ml,
+    );
   }
 
   /// The packs of the food in the Vorrat, the one to eat from first.

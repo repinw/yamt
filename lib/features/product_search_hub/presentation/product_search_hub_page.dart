@@ -183,7 +183,14 @@ class _ProductSearchHubPageState extends ConsumerState<ProductSearchHubPage> {
           row: row,
           isCollecting: !_collection.isEmpty,
           isSourceBlocked: _isSourceBlocked,
-          completeResult: _completeEditedResult,
+          // A hit beside the own pack of its code joins under its own key
+          // (K51), or it would replace that pack.
+          completeResult: ({required sourceKey, required result}) =>
+              _completeEditedResult(
+                sourceKey: sourceKey,
+                result: result,
+                newKey: row.ownProductKey,
+              ),
         );
         if (saved && mounted) _closeHub(true);
       },

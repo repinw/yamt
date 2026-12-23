@@ -160,8 +160,8 @@ List<ProductSearchRow> productSearchBrandRows(
 /// barcode of an own pack of [ownRows] (S33) whose values are all known (S46).
 ///
 /// Under a searched code ([isBarcode], K51) such a hit still shows when its
-/// values differ from the pack's, and a hit that lacks a value gives way to
-/// any row of its code that has all four.
+/// values differ from the pack's, then as a product of its own, and a hit that
+/// lacks a value gives way to any row of its code that has all four.
 List<ProductSearchRow> productSearchWithoutOwnPacks(
   List<ProductSearchRow> brandRows,
   List<ProductSearchRow> ownRows, {
@@ -178,25 +178,27 @@ List<ProductSearchRow> productSearchWithoutOwnPacks(
         hit.code,
   };
 
-  bool isShown(ProductSearchRow row, String code) {
+  // The row as the page shows it, or null when it does not.
+  ProductSearchRow? shown(ProductSearchRow row, String code) {
     final samePacks = completeOwnRows.where(
       (own) => inventoryPacksWithBarcode(code, own.packs).isNotEmpty,
     );
-    if (!isBarcode) return samePacks.isEmpty;
+    if (!isBarcode) return samePacks.isEmpty ? row : null;
     if (!row.hasPlusValues) {
-      return samePacks.isEmpty && !completeCodes.contains(code);
+      return samePacks.isEmpty && !completeCodes.contains(code) ? row : null;
     }
+    if (samePacks.isEmpty) return row;
     final values = productSearchShownValues(row.nutrition);
-    return samePacks.every(
+    final differs = samePacks.every(
       (own) => productSearchShownValues(own.nutrition) != values,
     );
+    return differs ? row.asOwnProduct() : null;
   }
 
   return [
     for (final row in brandRows)
-      if (row.source case ProductSearchHitSource(:final hit)
-          when isShown(row, hit.code))
-        row,
+      if (row.source case ProductSearchHitSource(:final hit))
+        ?shown(row, hit.code),
   ];
 }
 

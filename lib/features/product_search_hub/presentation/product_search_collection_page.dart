@@ -113,10 +113,7 @@ class _ProductSearchCollectionPageState
     final days = await showEatPlanDaysSheet(
       context,
       name: foods.length == 1
-          ? l10n.inventoryRowInfo(
-              l10n.eatPagePlanIconTooltip,
-              foods.single.name,
-            )
+          ? l10n.productSearchPlanDaysTitleFood(foods.single.name)
           : l10n.productSearchPlanDaysTitle(foods.length),
       today: ref.read(clockProvider)(),
     );
