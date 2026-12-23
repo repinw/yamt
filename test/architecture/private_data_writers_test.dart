@@ -39,6 +39,7 @@ const _allowedFiles = <String>{
   'lib/features/calories/data/calorie_product_cache_repository.dart',
   'lib/features/calories/data/calorie_settings_repository.dart',
   'lib/features/calories/data/planned_entry_repository.dart',
+  'lib/features/cookbook_new/data/recipe_version_repository.dart',
   'lib/features/health/data/health_weight_sample_repository.dart',
   'lib/features/health/data/firestore_manual_health_weight_repository.dart',
   'lib/features/health/data/progress_photo_repository.dart',

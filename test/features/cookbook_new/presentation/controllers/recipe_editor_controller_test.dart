@@ -162,7 +162,8 @@ class _RecordingEstimates implements RecipeEstimateService {
   final started = <String>[];
 
   @override
-  void estimateInBackground(String recipeId) => started.add(recipeId);
+  void estimateInBackground(String recipeId, {String? versionId}) =>
+      started.add(recipeId);
 
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();

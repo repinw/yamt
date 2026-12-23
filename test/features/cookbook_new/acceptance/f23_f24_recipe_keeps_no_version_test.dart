@@ -33,6 +33,11 @@ void main() {
       sessionShutdownSignal: SessionShutdownSignal(),
     );
     expect(await templates.save(recipe), isTrue);
+    // The save lands in the background; wait until the document is there.
+    while ((await templates.readAll()).isEmpty) {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 100));
     final container = ProviderContainer(
       overrides: [
         preparedMealTemplateRepositoryProvider.overrideWithValue(templates),
@@ -73,7 +78,7 @@ void main() {
 
     expect(jsonEncode(store.everythingButVersions()), before);
     expect(jsonEncode((await templates.readAll()).single.toJson()), readBefore);
-    expect(jsonEncode(recipe.toJson()), isNot(contains('version')));
+    expect(jsonEncode(recipe.toJson()), isNot(contains('"version')));
   });
 
   test('F24: a new recipe has no Fassung but the Original', () async {

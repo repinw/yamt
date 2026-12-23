@@ -7,7 +7,11 @@ import 'package:yamt/features/inventory/domain/recipe_ai_assignment.dart';
 
 import '../acceptance/version_fixtures.dart';
 
-RecipeVersion _version(String id, {String name = 'Mit Hähnchenhack'}) {
+RecipeVersion _version(
+  String id, {
+  String name = 'Mit Hähnchenhack',
+  List<String?> originals = const [lineHack, lineKohl],
+}) {
   final recipe = originalRecipe();
   return RecipeVersion(
     id: id,
@@ -17,6 +21,7 @@ RecipeVersion _version(String id, {String name = 'Mit Hähnchenhack'}) {
     updatedAt: versionNow,
     portions: 6,
     ingredients: const ['750 g Hähnchenhack', lineKohl],
+    originals: originals,
     steps: const ['Das Hack anbraten.'],
     ignoredIngredients: const [lineKuemmel],
     lineWeights: {'750 g Hähnchenhack': aiWeight(750)},
@@ -50,6 +55,7 @@ void main() {
         'updated_at',
         'portions',
         'ingredients',
+        'originals',
         'steps',
         'ignored_ingredients',
         'line_weights',
@@ -71,6 +77,7 @@ void main() {
       updatedAt: versionNow,
       portions: 4,
       ingredients: recipe.recipeIngredients,
+      originals: recipe.recipeIngredients,
       steps: const [],
       ignoredIngredients: const [],
       lineWeights: const {},
@@ -83,6 +90,29 @@ void main() {
     expect(RecipeVersion.fromJson(json), version);
     expect(RecipeVersion.fromJson(json).estimate, isNull);
     expect(RecipeVersion.fromJson(json).assignment, isNull);
+  });
+
+  test('F4: the Original line of each line survives a JSON round trip, '
+      'null for an added line', () {
+    final version = _version('v1', originals: const [null, lineKohl]);
+
+    final json =
+        jsonDecode(jsonEncode(version.toJson())) as Map<String, dynamic>;
+
+    expect(json['originals'], [null, lineKohl]);
+    expect(RecipeVersion.fromJson(json).originals, [null, lineKohl]);
+    expect(RecipeVersion.fromJson(json), version);
+  });
+
+  test('F4: versions that differ only in the original of a line differ', () {
+    expect(
+      _version('v1'),
+      isNot(_version('v1', originals: const [lineKohl, lineKohl])),
+    );
+    expect(
+      _version('v1'),
+      isNot(_version('v1', originals: const [null, lineKohl])),
+    );
   });
 
   test('F10: value equality tells versions apart by any field', () {

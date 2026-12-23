@@ -70,6 +70,29 @@ void main() {
     expect(changed.versionId, 'v-1');
   });
 
+  test('F22: a Fassung cooked: the cooking remembers the Original line of '
+      'each line, null for an added line', () {
+    final run = startService().recipeDraft(
+      _recipe(),
+      versionId: 'v-7',
+      originals: const ['200 g Lauch', null],
+    );
+
+    expect(run.originals, {'line-0': '200 g Lauch', 'line-1': null});
+    expect(run.originalOf('line-0'), '200 g Lauch');
+    expect(run.originalOf('line-1'), isNull);
+    expect(run.swaps, isEmpty);
+  });
+
+  test('F22: a cooking of the Original remembers no originals, and each line '
+      'is its own', () {
+    final run = startService().recipeDraft(_recipe());
+
+    expect(run.originals, isEmpty);
+    expect(run.originalOf('line-0'), '200 g Linsen');
+    expect(run.originalOf('line-1'), 'Salz');
+  });
+
   test('F22: a cooking of the Original has no Fassung', () {
     expect(buildCookRun().versionId, isNull);
   });

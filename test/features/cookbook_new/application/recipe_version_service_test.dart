@@ -162,6 +162,59 @@ void main() {
     },
   );
 
+  test(
+    'F4: saveNew and saveOnto store the Original line of each line',
+    () async {
+      final app = await VersionApp.open(recipes: [recipe]);
+      final swapped = contentOf(
+        recipe,
+        editLines(recipe, swap: {1: '800 g Chinakohl'}, add: ['50 g Sahne']),
+      );
+
+      final saved = await app.service.saveNew(
+        recipe: recipe,
+        content: swapped,
+        name: 'Mit Chinakohl',
+      );
+      await app.settle();
+
+      expect(saved.originals, [...originalLines, null]);
+      expect((await app.stored()).single.originals, [...originalLines, null]);
+
+      final removed = contentOf(recipe, editLines(recipe, remove: {0}));
+      final changed = await app.service.saveOnto(
+        saved,
+        content: removed,
+        name: 'Mit Chinakohl',
+      );
+      await app.settle();
+
+      expect(changed.originals, originalLines.skip(1));
+      expect((await app.stored()).single.originals, originalLines.skip(1));
+    },
+  );
+
+  test('F10: ofRecipe lists the oldest version first', () async {
+    final app = await VersionApp.open(recipes: [recipe]);
+    for (final (id, day) in [('c', 3), ('a', 1), ('b', 2)]) {
+      await app.versions.save(
+        versionOf(
+          recipe,
+          id: id,
+          name: 'Fassung $id',
+          createdAt: DateTime.utc(2026, 12, day),
+        ),
+      );
+    }
+    await app.settle();
+
+    expect((await app.service.ofRecipe(recipe.id)).map((v) => v.id), [
+      'a',
+      'b',
+      'c',
+    ]);
+  });
+
   test('F24: a recipe nobody saved a version of has none', () async {
     final app = await VersionApp.open(recipes: [recipe]);
 

@@ -114,14 +114,17 @@ RecipeVersion versionOf(
   PreparedMeal recipe, {
   required String id,
   required String name,
+  DateTime? createdAt,
+  List<String?>? originals,
 }) => RecipeVersion(
   id: id,
   recipeId: recipe.id,
   name: name,
-  createdAt: versionNow,
+  createdAt: createdAt ?? versionNow,
   updatedAt: versionNow,
   portions: recipe.totalPortions,
   ingredients: recipe.recipeIngredients,
+  originals: originals ?? recipe.recipeIngredients,
   steps: recipe.recipeInstructions,
   ignoredIngredients: recipe.ignoredRecipeIngredients,
   lineWeights: recipe.recipeLineWeights,
@@ -165,11 +168,13 @@ RecipeVersionContent contentOf(
   List<RecipeVersionLineEdit> lines, {
   List<String>? steps,
   int? portions,
+  List<String?>? baseOriginals,
 }) => recipeVersionContent(
   base: base,
   lines: lines,
   steps: steps ?? base.recipeInstructions,
   portions: portions ?? base.totalPortions,
+  baseOriginals: baseOriginals,
 );
 
 /// Every raw document of [before] is the same in [after].

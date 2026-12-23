@@ -16,6 +16,11 @@ void main() {
     ('an added line, then 4 to 6', '50 g Sahne', 1.5, '75 g Sahne'),
     ('back to 4 portions', '500 g Rinderhack', 1, '500 g Rinderhack'),
     ('fewer portions', '800 g Spitzkohl', 0.5, '400 g Spitzkohl'),
+    ('an amount said as a word', 'zwei Zwiebeln', 2, '4 Zwiebeln'),
+    ('packs with their weight', '2 Dosen (800 g)', 2, '4 Dosen (1600 g)'),
+    ('a mixed fraction', '1 1/2 TL Salz', 2, '3 TL Salz'),
+    ('a range stays', '2-3 Eier', 2, '2-3 Eier'),
+    ('a pinch stays', '1 Prise Salz', 2, '1 Prise Salz'),
   ];
   for (final (name, line, factor, expected) in rows) {
     test('F9: $name: "$line" x $factor reads "$expected"', () {

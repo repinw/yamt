@@ -196,6 +196,40 @@ void main() {
     },
   );
 
+  test('F23: a denied read gives an empty list too', () async {
+    final denied = RecipeVersionRepository(
+      scope: (
+        householdId: 'h1',
+        firestore: DeniedReadsFirestore(),
+        cipher: store.cipher,
+      ),
+    );
+
+    expect(await denied.readAll(), isEmpty);
+  });
+
+  test('F20: a change right after a write that a read overtakes starts from '
+      'that write', () async {
+    final held = HoldingFirestore();
+    final heldStore = await VersionStore.open(held);
+    final repo = RecipeVersionRepository(scope: heldStore.scope);
+    held.holds = true;
+    await repo.save(_v('v1', name: 'Eins'));
+    final seen = <String>[];
+
+    await repo.change('v1', (v) {
+      seen.add(v.name);
+      return _v('v1', name: 'Zwei');
+    });
+    await _settle();
+
+    expect(seen, ['Eins']);
+    held.holds = false;
+    await held.landAll();
+    await _settle();
+    expect((await repo.readAll()).single.name, 'Zwei');
+  });
+
   group('without a household', () {
     final signedOut = RecipeVersionRepository(scope: null);
 
