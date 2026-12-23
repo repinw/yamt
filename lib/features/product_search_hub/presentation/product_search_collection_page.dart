@@ -4,6 +4,8 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/utils/date_utils.dart';
+import 'package:yamt/features/inventory/domain/eat_meal_nutrition.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_meal_table.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_when_menu.dart';
 import 'package:yamt/features/product_search_hub/domain/collected_food.dart';
 import 'package:yamt/features/product_search_hub/presentation/controllers/'
@@ -107,6 +109,17 @@ class ProductSearchCollectionPage extends ConsumerWidget {
                     title: Text(l10n.productSearchMoreRow),
                     onTap: () => Navigator.of(context).pop(false),
                   ),
+                  if (args.isDiary)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppSpacing.md,
+                      ),
+                      child: EatMealTable(
+                        meal: EatMealNutrition.combine([
+                          for (final food in collection.foods) food.mealFood,
+                        ]),
+                      ),
+                    ),
                 ],
               ),
             ),

@@ -181,6 +181,7 @@ Future<CollectApp> openCollecting(
   FlakyVorrat? vorratOverride,
   bool offline = false,
   FakeOffProductSearchRepository? off,
+  List<Override> moreOverrides = const <Override>[],
 }) async {
   final diary = diaryOverride ?? FlakyDiary(failAtEntry: failDiaryAt);
   final stock = vorratOverride ?? FlakyVorrat(vorrat, failAtFood: failVorratAt);
@@ -205,6 +206,7 @@ Future<CollectApp> openCollecting(
     routes: routes,
     scanBarcode: scanBarcode,
     extraOverrides: <Override>[
+      ...moreOverrides,
       ...householdMembersOverrides(memberCount: 1),
       firebaseAuthProvider.overrideWithValue(FakeUserChangesAuth('user-1')),
       calorieLogRepositoryProvider.overrideWithValue(diary),

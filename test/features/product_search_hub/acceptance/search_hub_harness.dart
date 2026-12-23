@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/device/voice_search_service.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/provider/network_connectivity.dart';
@@ -22,6 +23,8 @@ import 'package:yamt/features/product_search_hub/presentation/'
     'product_search_hub_barcode_scanner.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
     'product_search_hub_page.dart';
+import 'package:yamt/features/product_search_hub/presentation/widgets/'
+    'manual_product_search_page_route.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../../helpers/fake_voice_search_service.dart';
@@ -142,6 +145,12 @@ Future<void> openSearchHub(
                     ),
                   ),
                   GoRoute(path: '/search', builder: (_, _) => page),
+                  // The AI page and the editor open over the search here.
+                  GoRoute(
+                    path: AppRoutes.productSearchChildFlow,
+                    redirect: redirectInvalidManualProductSearchRoute,
+                    pageBuilder: buildManualProductSearchRoutePage,
+                  ),
                 ],
               ),
             )

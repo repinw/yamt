@@ -167,7 +167,7 @@ void main() {
 
   for (final way in ['Essen', 'Vorrat']) {
     searchTest('K9/K11/K13: with something collected the hint is "Noch '
-        'etwas?", the scan button is icon only, no two actions ($way)', (
+        'etwas?", the scan button is icon only, the two actions stay ($way)', (
       tester,
     ) async {
       await openCollecting(
@@ -182,8 +182,10 @@ void main() {
       expect(find.text('Scannen'), findsNothing);
       expect(find.byType(BarcodeIcon), findsOneWidget);
       expect(find.bySemanticsLabel('Scannen'), findsWidgets);
-      expect(find.text('Mit KI schätzen'), findsNothing);
-      expect(find.text('Selbst eintragen'), findsNothing);
+      // Changed by #940 round 2 (U14): the two actions stay while
+      // something is collected, above the bar.
+      expect(find.text('Mit KI schätzen'), findsOneWidget);
+      expect(find.text('Selbst eintragen'), findsOneWidget);
     });
   }
 }

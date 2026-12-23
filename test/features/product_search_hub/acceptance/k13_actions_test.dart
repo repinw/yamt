@@ -29,8 +29,11 @@ void main() {
     });
   }
 
-  searchTest('K13: with hits and the keyboard open the two buttons stay '
-      'hidden, and come back once the keyboard closes', (tester) async {
+  // Changed by #940 round 2 (U14): the actions no longer hide while the
+  // keyboard is open; they stand directly above it (S30 is superseded). The
+  // full matrix is in s70_actions_always_there_test.dart.
+  searchTest('K13 (U14): with hits and the keyboard open the two buttons '
+      'stay, directly above the keyboard', (tester) async {
     await openSearch(
       tester,
       ways['Essen']!,
@@ -41,23 +44,27 @@ void main() {
     addTearDown(tester.view.resetViewInsets);
     await tester.pump(const Duration(milliseconds: 300));
     expect(rowOf('Vergro'), findsOneWidget, reason: 'the hit shows');
-    expect(find.text(_ai), findsNothing);
-    expect(find.text(_own), findsNothing);
-
-    tester.view.resetViewInsets();
-    await tester.pump(const Duration(milliseconds: 300));
     expect(find.text(_ai), findsOneWidget);
     expect(find.text(_own), findsOneWidget);
+    expect(
+      tester.getRect(find.text(_ai)).bottom,
+      lessThanOrEqualTo(900 - 300 + 0.5),
+      reason: 'above the keyboard',
+    );
   });
 
-  searchTest('K13: on the start page with the keyboard open the two buttons '
-      'are hidden too', (tester) async {
+  searchTest('K13 (U14): on the start page with the keyboard open the two '
+      'buttons stay, directly above the keyboard', (tester) async {
     await openSearch(tester, _quiet('Essen'));
-    expect(find.text(_own), findsOneWidget, reason: 'precondition');
     tester.view.viewInsets = const FakeViewPadding(bottom: 300 * 3);
     addTearDown(tester.view.resetViewInsets);
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text(_ai), findsNothing);
-    expect(find.text(_own), findsNothing);
+    expect(find.text(_ai), findsOneWidget);
+    expect(find.text(_own), findsOneWidget);
+    expect(
+      tester.getRect(find.text(_own)).bottom,
+      lessThanOrEqualTo(900 - 300 + 0.5),
+      reason: 'above the keyboard',
+    );
   });
 }

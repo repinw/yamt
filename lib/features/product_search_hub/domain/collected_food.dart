@@ -1,5 +1,8 @@
 import 'package:collection/collection.dart';
 import 'package:meta/meta.dart';
+import 'package:yamt/core/domain/nutrition_facts.dart';
+import 'package:yamt/features/inventory/domain/eat_meal_nutrition.dart';
+import 'package:yamt/features/inventory/domain/eat_nutrition.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_eat_request.dart';
@@ -107,6 +110,23 @@ class CollectedFood {
 
   /// The protein of the amount.
   double? get protein => _ofAmount(nutrition?.per100Protein);
+
+  /// This food in the sum of a meal, at its amount. As on the page of a meal,
+  /// an empty amount lists no values.
+  EatMealFood get mealFood {
+    final values = nutrition;
+    final value = measure ?? 0;
+    return (
+      eaten: values == null || value <= 0
+          ? const NutritionFacts()
+          : EatNutrition.fromPer100(values, value).eaten,
+      amount: value,
+      unit: collectedConsumedUnit(switch (amount) {
+        CollectedMeasure(:final unit) => unit,
+        _ => null,
+      }),
+    );
+  }
 
   double? _ofAmount(double? per100) {
     final value = measure;
