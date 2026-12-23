@@ -47,11 +47,16 @@ Retired 2026-12-04: user decision 2026-12-04 (Kochschritt variant E; the AI assi
 
 Sources: user decisions 2026-11-25 (direction: tiles with a symbol per
 ingredient, the tile shows that it should still be weighed, say "3 EL Mayo"
-or tap the tile); 2026-12-04 (variant E: amounts marked in the sentence,
-tiles with symbol, weight and state below; the name stands small in the
-tile; a said amount replaces the recipe amount, it is not added; the AI
-assigns ingredients to steps and chooses the symbols); mock G-E ("Kochschritt
-E · B + C").
+or tap the tile); 2026-12-04 (variant E: tiles with symbol, weight and state
+below the sentence; the name stands small in the tile; a said amount
+replaces the recipe amount, it is not added; the AI assigns ingredients to
+steps and chooses the symbols); 2026-12-22 (the sentence always stays as in
+the recipe; the amounts of this cooking stand on the tiles; a hint above
+the sentence when other portions are cooked); mock G-E ("Kochschritt
+E · B + C"). The part of 2026-12-04 and mock G-E that marked the amounts in
+the sentence is replaced by the decision of 2026-12-22 (K11). The small
+name in the tile of 2026-12-04 and mock G-E is replaced by the same
+decision: amount and name are the strongest text on the tile (K10).
 
 Which lines a step uses and each line's symbol come from the recipe's AI
 assignment (cookbook_new Z1–Z5). The voice feedback line "Gehört: …" stays
@@ -66,25 +71,125 @@ verrühren.", to which the AI assigned the last four lines.
 When: I am on the tab "Kochen" at step 2.
 Then: below the sentence stand four tiles, one each for "1 Zwiebel", "1 Dose
 Thunfisch", "1 Dose Mais", "2 EL Mayonnaise", and none for "200 g Nudeln".
-And: each tile shows a symbol, the food's name small ("Zwiebel",
-"Thunfisch", "Mais", "Mayonnaise"), a weight (or "Gewicht fehlt" when there
-is no estimate, K17), and a state.
+And: each tile shows a symbol, then the line's amount in this cooking
+before the food's name as one text ("1 Zwiebel", "1 Dose Thunfisch", "1 Dose
+Mais", "2 EL Mayonnaise"), then a weight (or "Gewicht fehlt" when there is
+no estimate, K17), and a state.
 And: below the tiles reads "Tipp auf eine Zutat oder sag, was du nimmst.
 Ohne Wiegen schätzen wir das Gewicht."
 And: a step to which the AI assigned no line shows no tile.
-Phone only: that two similar symbols stay apart by the name under them.
+Phone only: that two similar symbols stay apart by the text under them.
 
-### K11 – The amounts stand marked in the sentence
-Source: user decision 2026-12-04 (amounts marked in the sentence); mock G-E.
-Given: the recipe and step of K10, cooked for the recipe's own portions.
-When: I am at step 2.
-Then: the sentence reads "1 Zwiebel würfeln und mit 1 Dose Thunfisch, 1 Dose
-Mais und 2 EL Mayonnaise verrühren."
-And: each of "1 Zwiebel", "1 Dose Thunfisch", "1 Dose Mais", "2 EL
-Mayonnaise" is marked.
-And: the amount in the sentence is the line's amount in this cooking, the
-same as in the ingredient list of the run.
-Phone only: how the marking looks.
+Amount and name on the tile:
+Source: user decision 2026-12-22 ("ja, bau es so um" to the sketch
+"Kacheln: 4 EL Öl · 4 Zwiebeln"; the sentence stays as in the recipe, K11,
+and the amounts of this cooking stand on the tiles); caller 2026-12-23 for
+the wording rules below. Where marked "proposal", session choice
+2026-12-23, user may object.
+- The amount is the line's amount in this cooking, at its portions, also at
+  the recipe's own portions. It is worded as the ingredient list words a
+  line's amount; no plural is formed ("2 Zwiebel", "2 Dose Mais").
+- Amount and name are the strongest text on the tile.
+- A line without an amount of its own ("Salz"), and a line whose only
+  amount is the recipe's estimated weight, show the name alone.
+- Under it stand the weight and the state, as K12, K13, K17 fix them.
+  Showing the amount before the name and dropping a repeated weight change
+  no state: every state stays as the app shows it before this change
+  (caller 2026-12-23).
+- When the amount is itself the weight the tile would show, the weight is
+  not shown a second time; the state stays. This holds also for an amount
+  in ml whose weight is the same number (proposal: "200 ml Wasser" shows no
+  "200 g" under it). An estimated weight ("≈ 48 g") always shows.
+- g and ml with the same number count as the same amount in both
+  directions, also after weighing: "30 g Olivenöl", weighed from a bottle
+  kept in ml, shows no "30 ml" under it (session choice 2026-12-23, user may
+  object).
+- A weighed line whose text begins with a measure of its own that is not a
+  number ("etwas Öl") shows the weight and the food alone: weighed 10 g, it
+  reads "10 g Öl" (session choice 2026-12-23, user may object).
+- The same holds when I set the amount of such a line in "Menge für dieses
+  Kochen": my amount takes the place of the line's own measure, in the unit
+  the Vorrat item keeps ("1 Prise Salz" set to 5 g reads "5 g Salz"; "etwas
+  Öl" set to 2 pieces reads "2 Öl") (review of PR 1111, 2026-12-23).
+- After weighing, a line whose Vorrat item counts pieces, and a line with
+  no Vorrat item, keep the count as the amount, with the weighed weight under
+  it ("1 Zwiebel" / "90 g"). Only a line whose Vorrat item holds g or ml
+  shows the weight as the amount ("90 g Zwiebel") (session choice
+  2026-12-23, user may object).
+- A said amount stands as the amount ("3 EL Mayonnaise", K13).
+- A line set to "weggelassen" keeps its amount and name; its state is
+  "weggelassen" and it shows no weight (proposal).
+| Recipe line     | Portions cooked                     | Text on the tile  | Weight line                                  | State         |
+| --------------- | ----------------------------------- | ----------------- | -------------------------------------------- | ------------- |
+| 2 EL Öl         | the recipe's own                    | 2 EL Öl           | its estimate with "≈", e.g. "≈ 24 g"         | wiegen        |
+| 2 EL Öl         | twice the recipe's own              | 4 EL Öl           | twice that estimate, e.g. "≈ 48 g"           | wiegen        |
+| 1 Zwiebel       | the recipe's own                    | 1 Zwiebel         | "≈ 80 g" (K12)                               | wiegen        |
+| 1 Zwiebel       | twice the recipe's own              | 2 Zwiebel         | "≈ 160 g"                                    | wiegen        |
+| 1 Dose Mais     | the recipe's own                    | 1 Dose Mais       | "≈ 285 g" (K17)                              | wiegen        |
+| 1 Dose Mais     | twice the recipe's own              | 2 Dose Mais       | "≈ 570 g" (K17)                              | wiegen        |
+| 240 g Reis      | the recipe's own                    | 240 g Reis        | none                                         | none (proposal, as a known weight in K14) |
+| 240 g Reis      | twice the recipe's own              | 480 g Reis        | none                                         | none (proposal) |
+| 200 ml Wasser   | the recipe's own                    | 200 ml Wasser     | none (proposal)                              | none (proposal) |
+| 200 ml Wasser   | twice the recipe's own              | 400 ml Wasser     | none (proposal)                              | none (proposal) |
+| Salz            | the recipe's own                    | Salz              | as K17: the recipe's estimate with "≈", or "Gewicht fehlt" | wiegen |
+| Salz            | twice the recipe's own              | Salz              | as K17, scaled                               | wiegen        |
+| 2 EL Mayonnaise | own, I said "3 EL Mayo"             | 3 EL Mayonnaise   | the estimate of 3 EL with "≈" (K13)          | statt 2 EL    |
+| 2 EL Mayonnaise | twice, I said "3 EL Mayo"           | 3 EL Mayonnaise   | the estimate of 3 EL with "≈" (K13)          | statt 4 EL (session choice 2026-12-23, user may object: the recipe's amount at the portions cooked) |
+| 1 Zwiebel       | own, Vorrat item "Zwiebel rot" kept in g, I said "Zwiebel 90 g" | 90 g Zwiebel | none ("90 g" is not repeated) | unchanged by this |
+| 1 Zwiebel       | own, Vorrat item "Zwiebel" kept in pieces, weighed 90 g in "Wiegen" | 1 Zwiebel | "90 g" without "≈"               | unchanged by this |
+| 1 Zwiebel       | own, no Vorrat item, weighed 90 g in "Wiegen" | 1 Zwiebel     | "90 g" without "≈"                           | unchanged by this |
+| 2 EL Olivenöl   | own, Vorrat item "Olivenöl" kept in ml, weighed 30 g in "Wiegen" | 30 g Olivenöl | none (no "30 ml")                  | unchanged by this |
+| etwas Öl        | own, weighed 10 g in "Wiegen"       | 10 g Öl           | none ("10 g" is not repeated)                | unchanged by this |
+| 1 Prise Salz    | own, Vorrat item kept in g, set to 5 in "Menge für dieses Kochen" | 5 g Salz | none ("5 g" is not repeated) | unchanged by this |
+| etwas Öl        | own, Vorrat item kept in g, set to 20 in "Menge für dieses Kochen" | 20 g Öl | none ("20 g" is not repeated) | unchanged by this |
+| etwas Öl        | own, Vorrat item kept in pieces, set to 2 in "Menge für dieses Kochen" | 2 Öl | unchanged by this | unchanged by this |
+| 1 TL Kümmel     | own, set to "weggelassen"           | 1 TL Kümmel       | none (proposal)                              | weggelassen   |
+| 1 TL Kümmel     | twice, set to "weggelassen"         | 2 TL Kümmel       | none (proposal)                              | weggelassen   |
+Must not: the name alone on a tile whose line has an amount; "2 Zwiebeln"
+formed by the tile; "240 g Reis" with "240 g" under it; "30 g Olivenöl"
+with "30 ml" under it; "10 g etwas Öl"; "5 g 1 Prise Salz"; "20 g etwas
+Öl"; "2 etwas Öl"; "90 g Zwiebel" for a line whose Vorrat item counts pieces.
+Look (proposal, user may object): number and unit never break apart ("4 EL"
+/ "Öl" is allowed, "4" / "EL Öl" is not); nothing on the tile is cut at
+text scale 1.3 and 2.0; a tile may grow wider as in K28.
+Phone only: whether the tiles get too crowded.
+
+### K11 – The sentence of a step reads exactly as in the recipe
+Source: user decision 2026-12-22 ("Wollen wir es einfach in text nicht
+ersetzen? Wir haben ja für jeden schritt die zutaten. Problem ist wenn
+jemand hochskaliert aber die Anleitung bleibt gleich"; then "ja, bau es so
+um"), after three reviews of issue #1093 found new sentences where
+replacing amounts in the text went wrong. This replaces the user decision
+of 2026-12-04 (amounts marked in the sentence) and mock G-E in that point.
+Given: any step of any recipe, cooked for the recipe's own portions or for
+other portions; any line of the step may be said ("3 EL Mayo"), changed in
+"Wiegen", or set to "weggelassen".
+When: I am at that step.
+Then: the sentence reads exactly as the step's text in the recipe.
+And: nothing is inserted into it, replaced, scaled, or marked; a number in
+it stays as written at any portions.
+And: the amounts of this cooking stand on the tiles (K10, K12, K13, K17);
+the hint of K29 says so when other portions are cooked.
+| Step text                                                         | Cooking                              | Sentence shown                                                    |
+| ----------------------------------------------------------------- | ------------------------------------ | ----------------------------------------------------------------- |
+| 2 TL Paprikapulver und 1 TL Kümmel einrühren.                     | the recipe's own portions            | 2 TL Paprikapulver und 1 TL Kümmel einrühren.                     |
+| 2 TL Paprikapulver und 1 TL Kümmel einrühren.                     | twice the recipe's own portions      | 2 TL Paprikapulver und 1 TL Kümmel einrühren.                     |
+| 2 TL Paprikapulver und 1 TL Kümmel einrühren.                     | own portions, I said "3 TL Paprika"  | 2 TL Paprikapulver und 1 TL Kümmel einrühren.                     |
+| 2 TL Paprikapulver und 1 TL Kümmel einrühren.                     | own portions, "1 TL Kümmel" left out | 2 TL Paprikapulver und 1 TL Kümmel einrühren.                     |
+| Reis aufsetzen (240 g Reis mit 480 ml Wasser).                    | the recipe's own portions            | Reis aufsetzen (240 g Reis mit 480 ml Wasser).                    |
+| Reis aufsetzen (240 g Reis mit 480 ml Wasser).                    | twice the recipe's own portions      | Reis aufsetzen (240 g Reis mit 480 ml Wasser).                    |
+| Zwiebel würfeln und mit Mayonnaise verrühren.                     | the recipe's own portions            | Zwiebel würfeln und mit Mayonnaise verrühren.                     |
+| Zwiebel würfeln und mit Mayonnaise verrühren.                     | twice the recipe's own portions      | Zwiebel würfeln und mit Mayonnaise verrühren.                     |
+| 2 große Zwiebeln (200 g) hacken.                                  | the recipe's own portions            | 2 große Zwiebeln (200 g) hacken.                                  |
+| 2 große Zwiebeln (200 g) hacken.                                  | twice the recipe's own portions      | 2 große Zwiebeln (200 g) hacken.                                  |
+| Auf Stufe 3 das Öl (2 EL) erhitzen.                               | the recipe's own portions            | Auf Stufe 3 das Öl (2 EL) erhitzen.                               |
+| Auf Stufe 3 das Öl (2 EL) erhitzen.                               | twice the recipe's own portions      | Auf Stufe 3 das Öl (2 EL) erhitzen.                               |
+| Zwiebel würfeln und mit Thunfisch, Mais und Mayonnaise verrühren. | the recipe's own portions            | Zwiebel würfeln und mit Thunfisch, Mais und Mayonnaise verrühren. |
+| Alles verrühren.                                                  | twice the recipe's own portions      | Alles verrühren.                                                  |
+Must not: "2 TL 2 TL Paprikapulver", "480 ml 200 ml Wasser", "1 Zwiebel
+würfeln …" when the text has "Zwiebel", "4 TL Paprikapulver" or "480 g
+Reis" in the sentence when cooked twice, or any part of the sentence
+marked.
 
 ### K12 – The tile shows whether the weight is estimated
 Source: user decision 2026-11-25 (the tile shows that the food should still
@@ -92,19 +197,21 @@ be weighed, because otherwise it is estimated); user decision 2026-12-04
 (tile with weight and state); mock G-E.
 Given: the step of K10; for "1 Zwiebel" no weight is weighed or said yet.
 When: I am at step 2.
-Then: the tile "Zwiebel" shows an estimated weight with "≈" (e.g. "≈ 80 g")
-and the state "wiegen".
+Then: the tile "1 Zwiebel" (K10) shows an estimated weight with "≈" (e.g.
+"≈ 80 g") and the state "wiegen".
 
 ### K13 – A said amount replaces the recipe amount
 Source: user decision 2026-12-04 (2 EL Mayonnaise in the recipe, the cook
-says "3 EL Mayo": this replaces the 2 EL, it is not added); mock G-E.
+says "3 EL Mayo": this replaces the 2 EL, it is not added); mock G-E; user
+decision 2026-12-22 (the sentence stays as in the recipe, K11).
 Given: the step of K10, with the line "2 EL Mayonnaise".
 When: I say "3 EL Mayo".
 Then: the line's amount in this cooking is 3 EL, not 5 EL.
-And: the sentence reads "… und 3 EL Mayonnaise verrühren."
-And: the tile "Mayonnaise" shows the estimated weight of 3 EL with "≈" and
-the state "statt 2 EL".
+And: the tile reads "3 EL Mayonnaise" (K10) and shows the estimated weight
+of 3 EL with "≈" and the state "statt 2 EL".
 And: what the meal counts for Mayonnaise is 3 EL.
+And: the sentence does not change (K11), also when the step's text names
+"2 EL Mayonnaise".
 | Recipe line        | Said             | Amount afterwards |
 | ------------------ | ---------------- | ----------------- |
 | 2 EL Mayonnaise    | 3 EL Mayo        | 3 EL              |
@@ -135,32 +242,33 @@ Source: user decision 2026-11-25 (tap the tile and change what one really
 took); user decision 2026-12-04 (Lücke 1: a tap on an ingredient tile opens
 the existing sheet "Wiegen": type grams or take the estimate; other amounts
 such as "3 EL" go through Sprechen or Schreiben); mock G-E.
-Given: the step of K10; the tile "Zwiebel" shows an estimate with "≈" and
+Given: the step of K10; the tile "1 Zwiebel" shows an estimate with "≈" and
 "wiegen" (K12).
-When: I tap the tile "Zwiebel".
+When: I tap the tile "1 Zwiebel".
 Then: the sheet "Wiegen" opens for the line "1 Zwiebel".
-| In "Wiegen" I                 | Tile "Zwiebel" afterwards                  |
+| In "Wiegen" I                 | Tile afterwards                            |
 | ----------------------------- | ------------------------------------------ |
-| type 90 g and confirm         | "90 g" without "≈"; the line's weight is 90 g |
+| type 90 g and confirm         | "1 Zwiebel" with "90 g" without "≈" under it (K10: no Vorrat item, the count stays); the line's weight is 90 g |
 And: an amount in spoons or pieces, such as 3 EL instead of "2 EL
 Mayonnaise", I give by Sprechen or Schreiben ("3 EL Mayo", K13), not in
 this sheet.
 
 ### K15 – A step that does not name its food keeps its sentence
 Source: user decision 2026-12-04 (answer to criteria question 2: the
-sentence stays unchanged; only the tiles show food and amount).
+sentence stays unchanged; only the tiles show food and amount); user
+decision 2026-12-22 (K11: every sentence stays as in the recipe).
 Given: the recipe of K10 with the step "Alles verrühren.", to which the AI
 assigned "1 Dose Thunfisch", "1 Dose Mais", "2 EL Mayonnaise".
 When: I am at that step.
 Then: the sentence reads exactly "Alles verrühren.", with no amount added
 and nothing marked.
-And: below it stand the tiles "Thunfisch", "Mais", "Mayonnaise", each with
-its weight and state (K10, K12, K17).
-| Step sentence                                                    | Sentence shown                                                            |
-| ---------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| Alles verrühren.                                                 | Alles verrühren.                                                          |
-| Zwiebel würfeln und mit Thunfisch, Mais und Mayonnaise verrühren. | 1 Zwiebel würfeln und mit 1 Dose Thunfisch, 1 Dose Mais und 2 EL Mayonnaise verrühren. (K11) |
-| Zwiebel würfeln, dann alles verrühren. (assigned: Zwiebel, Mais) | 1 Zwiebel würfeln, dann alles verrühren.                                  |
+And: below it stand the tiles "1 Dose Thunfisch", "1 Dose Mais", "2 EL
+Mayonnaise", each with its weight and state (K10, K12, K17).
+| Step sentence                                                    | Sentence shown                                                    |
+| ---------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Alles verrühren.                                                 | Alles verrühren.                                                  |
+| Zwiebel würfeln und mit Thunfisch, Mais und Mayonnaise verrühren. | Zwiebel würfeln und mit Thunfisch, Mais und Mayonnaise verrühren. |
+| Zwiebel würfeln, dann alles verrühren. (assigned: Zwiebel, Mais) | Zwiebel würfeln, dann alles verrühren.                            |
 
 ### K16 – A recipe without its assignment yet shows no tiles
 Source: user decision 2026-12-04 (answer to criteria question 1: without
@@ -171,28 +279,32 @@ no step assignment yet (cookbook_new Z6).
 When: I prepare and cook it.
 Then: every row under "Alle Zutaten" and the card "Hast du das da?" show
 the general symbol.
-And: every step shows its sentence unchanged and no tile.
+And: every step shows its sentence unchanged (K11) and no tile.
+And: with other portions than the recipe's, such a step shows the hint as
+any step without tiles does (K29).
 And: cooking works to the end as with any other recipe.
 
 ### K17 – A line in cans or packs shows the recipe's estimated weight
 Source: user decision 2026-12-05 (question: "Soll eine Kachel wie „1 Dose
 Mais“ ein geschätztes Gewicht zeigen („≈ … · wiegen“) – ja, schätzen, oder
 nein, „Gewicht fehlt · wiegen“?"; answer: "ja schätzen, die ki hat ja schon
-vorgeschätzt oder"); K11 (amounts follow the portions of this cooking);
-K12; session choice 2026-12-05, small thing decided by the session; the
-user decided only the estimate fallback (scope: K17 changes only the tiles
-that would read "Gewicht fehlt" before it).
+vorgeschätzt oder"); the tiles show the amounts of this cooking, at its
+portions (user decisions 2026-12-04 and 2026-12-22); K12; session choice
+2026-12-05, small thing decided by the session; the user decided only the
+estimate fallback (scope: K17 changes only the tiles that would read
+"Gewicht fehlt" before it).
 Given: the step of K10; the line "1 Dose Mais" names no weight; when the
 recipe's nutrition was estimated, the AI estimated 285 g for this line; no
 weight is weighed or said for it yet; no Vorrat item with a known weight is
 assigned to it (none at all, or one without a usable weight).
 When: I am at step 2.
-Then: the tile "Mais" shows "≈ 285 g" and the state "wiegen".
-| Recipe's estimate for "1 Dose Mais" | Portions cooked        | Tile "Mais"            |
-| ----------------------------------- | ---------------------- | ---------------------- |
-| 285 g                               | the recipe's own       | "≈ 285 g", "wiegen"    |
-| 285 g                               | twice the recipe's own | "≈ 570 g", "wiegen"    |
-| none (the AI gave no weight for it) | the recipe's own       | "Gewicht fehlt", "wiegen" |
+Then: the tile "1 Dose Mais" (K10) shows "≈ 285 g" and the state "wiegen";
+cooked twice, it reads "2 Dose Mais" with "≈ 570 g".
+| Recipe's estimate for "1 Dose Mais" | Portions cooked        | Tile                                   |
+| ----------------------------------- | ---------------------- | -------------------------------------- |
+| 285 g                               | the recipe's own       | "1 Dose Mais", "≈ 285 g", "wiegen"     |
+| 285 g                               | twice the recipe's own | "2 Dose Mais", "≈ 570 g", "wiegen"     |
+| none (the AI gave no weight for it) | the recipe's own       | "1 Dose Mais", "Gewicht fehlt", "wiegen" |
 And: the same holds for "1 Dose Thunfisch" and any other line whose measure
 is no weight.
 And: "Gewicht fehlt" shows only when the recipe has no estimate for the line.
@@ -201,6 +313,83 @@ Vorrat item, from the recipe editor, or from weighing or saying. A line
 whose weight the cook typed in the recipe editor, and a line whose assigned
 Vorrat item yields a weight (K12), show that weight as before; K17 changes
 nothing for them.
+
+### K21 to K26 – dropped
+Dropped 2026-12-22, numbers not reused: they read and replaced amounts that
+already stand in the step's text (issue #1093); the user decision of
+2026-12-22 (K11) leaves the sentence as in the recipe, so nothing in it is
+read or replaced any more.
+
+### K27 (Look) – A number in the sentence never stands alone at a line end
+K27 (Look): In the sentence of a step, a number written in digits never stands alone at the end of a line. It stays on one line with the word after it, at any text size (also 1.3 and 2.0), as far as that pair fits the width. The text after that word may wrap as before. Source: phone test 2026-12-22 #1093 (seen "… und 2 / Knoblauchzehen anbraten."), user decision 2026-12-22 ("Alle drei beheben"); every number in digits, not only a marked amount, since nothing is marked any more (K11): caller 2026-12-22.
+| Number in the sentence | Allowed break                  | Must not                     |
+| ---------------------- | ------------------------------ | ---------------------------- |
+| 2 Knoblauchzehen       | before "2 Knoblauchzehen"      | "… und 2" / "Knoblauchzehen" |
+| 2 EL Öl                | "2 EL" / "Öl"                  | "2" / "EL Öl"                |
+| 10 Minuten             | before "10 Minuten"            | "10" / "Minuten"             |
+| Stufe 3 das            | before "3 das"                 | "Stufe 3" / "das"            |
+And: when the number and the next word together are wider than the line,
+the break between them is allowed, and that word is not cut when it fits
+the line alone: "2" / "Knoblauchzehen", never "2 Knoblauchzehe" / "n".
+Source: review 2026-12-22, session choice, user may object.
+Phone only: how the lines fall on a real phone width.
+
+### K28 (Look) – The state word on a tile never breaks inside a word
+K28 (Look): On a step's tile, the state of a line never breaks inside a word, at any text size (also 1.3 and 2.0): "weggelassen" stands whole. A state of several words ("zählt nicht mit") may wrap between words. Source: phone test 2026-12-22 #1093 (seen "weggelass / en"), user decision 2026-12-22 ("Alle drei beheben").
+| State on the tile | Allowed break                    | Must not                 |
+| ----------------- | -------------------------------- | ------------------------ |
+| weggelassen       | none                             | "weggelass" / "en"       |
+| zählt nicht mit   | none, or between words ("zählt" / "nicht mit") | inside "zählt", "nicht" or "mit" |
+Phone only: how the tile looks on a real phone width.
+
+### K29 – With other portions, a hint says for whom the text's amounts are
+Source: user decision 2026-12-22 ("ja, bau es so um" to the hint "Mengen im
+Text gelten für 4 Portionen. Deine Mengen stehen auf den Kacheln.", shown
+only when other portions than the recipe's are cooked). Steps without
+tiles (first sentence only, or no hint), and what counts as a time:
+session choice 2026-12-22, user may object.
+Given: the recipe has 4 portions.
+When: I am at a step.
+Then: directly above the step's sentence stands the hint of the table.
+| Portions cooked  | The step                                                                        | Hint above the sentence                                                         |
+| ---------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| 4 (the recipe's) | any step, with or without tiles                                                 | none                                                                            |
+| 8                | has tiles: "Zwiebel würfeln und mit Thunfisch, Mais und Mayonnaise verrühren." | "Mengen im Text gelten für 4 Portionen. Deine Mengen stehen auf den Kacheln."   |
+| 2                | has tiles: "Alles verrühren."                                                   | "Mengen im Text gelten für 4 Portionen. Deine Mengen stehen auf den Kacheln."   |
+| 8                | no tiles, a number in digits: "Mit 500 ml Wasser aufgießen."                    | "Mengen im Text gelten für 4 Portionen." only                                   |
+| 8                | no tiles, a time and another number: "Nach 10 Minuten 200 ml Sahne zugeben."    | "Mengen im Text gelten für 4 Portionen." only                                   |
+| 8                | no tiles, no number: "Abschmecken und servieren."                               | none                                                                            |
+| 8                | no tiles, only a time: "10 Minuten köcheln lassen."                             | none                                                                            |
+| 8                | no tiles, a number written as a word: "Zwei Eier verquirlen."                   | none                                                                            |
+The number in the hint is the recipe's own portions:
+| Recipe's portions | Portions cooked | First sentence of the hint             |
+| ----------------- | --------------- | -------------------------------------- |
+| 4                 | 8               | Mengen im Text gelten für 4 Portionen. |
+| 2                 | 1               | Mengen im Text gelten für 2 Portionen. |
+| 1                 | 2               | Mengen im Text gelten für 1 Portion.   |
+And: in English the hint reads "Amounts in the text are for 4 servings.
+Your amounts are on the tiles.", with "1 serving" in the singular.
+And: a step whose tiles are all "weggelassen" still has tiles and shows the
+whole hint.
+And: a number is part of a time when a time unit follows it directly ("10
+Minuten", "1 Stunde"); every other number in digits counts, also "Stufe 3"
+or "180 Grad".
+And: the hint never changes the sentence (K11).
+And: wherever the whole hint shows, each tile of the step shows its line's
+amount in this cooking (K10), so "Deine Mengen stehen auf den Kacheln" holds.
+Look: the hint is a clear notice and does not go under: a box of its own
+across the page, on the app's raised card surface with its rounded corners,
+with an info icon at its start and a clear gap to the step's sentence. Both
+sentences stand in ink, neither is muted; the first stands stronger than the
+second; both are smaller than the step's sentence. The box is neither in the
+colour of the main button nor in a warning colour: it informs. At text scale
+1.3 and 2.0, also 320 wide, the hint wraps, no text is cut and the number
+stays on one line with its word ("4 Portionen"), in light and in dark mode.
+Source: phone test 2026-12-23, user finding ("der text geht
+unter irgendiwe"); box, icon and colours: session choice 2026-12-23, user
+may object; strength and size of the sentences: session choice 2026-12-22,
+user may object.
+Phone only: whether the hint is noticed and reads well.
 
 ## Wie viel nimmst du? (Vorrat nach Gewicht)
 
@@ -220,11 +409,11 @@ And: its answers are "Alles · 500 g", "Andere Menge" and "Beim Kochen
 wiegen".
 | In "Wie viel nimmst du?" I            | Afterwards                                                        |
 | ------------------------------------- | ----------------------------------------------------------------- |
-| tap "Alles · 500 g"                   | the line's weight is 500 g; at step 2 the tile "Zwiebel" shows "500 g" without "≈" and not "wiegen" |
+| tap "Alles · 500 g"                   | the line's weight is 500 g; at step 2 the tile reads "500 g Zwiebel" (K10, food kept in g), without "≈" and not "wiegen" |
 | tap "Andere Menge"                    | the sheet "Wiegen" opens for "1 Zwiebel" (K14)                     |
-| tap "Andere Menge", type 90 g, confirm | the line's weight is 90 g; the tile shows "90 g" without "≈"      |
+| tap "Andere Menge", type 90 g, confirm | the line's weight is 90 g; the tile reads "90 g Zwiebel", without "≈" |
 | tap "Andere Menge", close "Wiegen" without confirming | as "Beim Kochen wiegen"                            |
-| tap "Beim Kochen wiegen"              | the line has no weight; the card reads "Aus dem Vorrat. 500 g da. Gewogen wird beim Kochen."; at step 2 the tile shows "≈ … g" and "wiegen" (K12) |
+| tap "Beim Kochen wiegen"              | the line has no weight; the card reads "Aus dem Vorrat. 500 g da. Gewogen wird beim Kochen."; at step 2 the tile "1 Zwiebel" shows "≈ … g" and "wiegen" (K12) |
 | close the sheet                       | as "Beim Kochen wiegen"                                            |
 And: a weight given here counts as a weight given in "Wiegen" while cooking.
 When the sheet opens, by the line and the chosen food:
