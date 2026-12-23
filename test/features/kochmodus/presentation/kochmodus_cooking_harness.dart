@@ -169,6 +169,7 @@ class KochmodusCookingHarness {
     bool alarms = false,
     Locale locale = const Locale('en'),
     double? textScale,
+    ThemeData? theme,
   }) {
     router = GoRouter(
       initialLocation: initialLocation,
@@ -211,6 +212,7 @@ class KochmodusCookingHarness {
       container: container,
       child: MaterialApp.router(
         locale: locale,
+        theme: theme,
         localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         routerConfig: router,
@@ -243,9 +245,12 @@ class KochmodusCookingHarness {
     double width = 800,
     double? textScale,
     Locale locale = const Locale('en'),
+    ThemeData? theme,
   }) async {
     _tallScreen(tester, width: width);
-    await tester.pumpWidget(app(textScale: textScale, locale: locale));
+    await tester.pumpWidget(
+      app(textScale: textScale, locale: locale, theme: theme),
+    );
     await tester.pump();
     unawaited(router.push<void>(AppRoutes.homeCookRunPath(runId)));
     await idle(tester);

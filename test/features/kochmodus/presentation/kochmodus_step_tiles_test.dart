@@ -47,10 +47,10 @@ void main() {
 
     expect(allTiles, findsNWidgets(4));
     for (final (id, name, symbol) in [
-      ('line-1', 'Zwiebel', noodleSymbols[1]),
-      ('line-2', 'Thunfisch', noodleSymbols[2]),
-      ('line-3', 'Mais', noodleSymbols[3]),
-      ('line-4', 'Mayonnaise', noodleSymbols[4]),
+      ('line-1', '1 Zwiebel', noodleSymbols[1]),
+      ('line-2', '1 Dose Thunfisch', noodleSymbols[2]),
+      ('line-3', '1 Dose Mais', noodleSymbols[3]),
+      ('line-4', '2 EL Mayonnaise', noodleSymbols[4]),
     ]) {
       expect(iconsIn(tester, tile(id)), [symbol], reason: id);
       expect(

@@ -267,24 +267,3 @@ List<(String, TextStyle?)> styledChars(InlineSpan text) {
   walk(text, null);
   return chars;
 }
-
-/// Whether every character of [phrase] in the sentence [rich] has one style
-/// that no character outside all of [phrases] has.
-bool isMarked(RichText rich, String phrase, List<String> phrases) {
-  final chars = styledChars(rich.text);
-  final text = plain(chars.map((c) => c.$1).join());
-  final at = text.indexOf(phrase);
-  if (at < 0) return false;
-  final inside = {for (var i = at; i < at + phrase.length; i++) chars[i].$2};
-  if (inside.length != 1) return false;
-  final marked = inside.single;
-  final outside = <TextStyle?>{};
-  for (var i = 0; i < chars.length; i++) {
-    final isInside = phrases.any((other) {
-      final start = text.indexOf(other);
-      return start >= 0 && i >= start && i < start + other.length;
-    });
-    if (!isInside) outside.add(chars[i].$2);
-  }
-  return marked != null && !outside.contains(marked);
-}

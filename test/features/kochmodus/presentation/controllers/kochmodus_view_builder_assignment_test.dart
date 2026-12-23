@@ -109,14 +109,13 @@ void main() {
   });
 
   group('the lines of a guide step', () {
-    test('are those the assignment gives it, in its order, with the words '
-        'that name them', () {
+    test('are those the assignment gives it, once each, in its order', () {
       final view = _view(_run(), assignment: _assignment());
 
       expect(view.guide[0].uses, isEmpty);
       expect(
-        [for (final use in view.guide[1].uses) (use.line.id, use.mention)],
-        [('line-2', 'Mayonnaise'), ('line-1', 'Zwiebel')],
+        [for (final line in view.guide[1].uses) line.id],
+        ['line-2', 'line-1'],
       );
     });
 

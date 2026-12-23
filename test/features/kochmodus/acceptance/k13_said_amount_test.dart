@@ -6,10 +6,7 @@ import 'package:yamt/features/recipes/domain/cook_run_line.dart';
 
 import '../presentation/kochmodus_cooking_harness.dart';
 import 'recipe_step_acceptance_harness.dart';
-
-String _mix(String mayo) =>
-    '1 Zwiebel würfeln und mit 1 Dose Thunfisch, 1 Dose Mais und $mayo '
-    'verrühren.';
+import 'step_text_harness.dart';
 
 void main() {
   late KochmodusCookingHarness harness;
@@ -39,7 +36,12 @@ void main() {
 
       await say(tester, said);
 
-      expect(sentence(_mix('$amount Mayonnaise')), findsOneWidget);
+      // K11: the sentence stays as in the recipe, whatever is said.
+      expect(
+        sentence(mixStep),
+        findsOneWidget,
+        reason: shownSentence(tester, 'Mayonnaise'),
+      );
       final tile = find.byKey(tileKey('line-4'));
       final text = joined(tester, tile);
       expect(text, contains('≈'));
