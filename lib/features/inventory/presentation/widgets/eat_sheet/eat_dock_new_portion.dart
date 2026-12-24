@@ -4,6 +4,7 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/features/inventory/domain/inventory_amount_parser.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_dock_decoration.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet_text_field.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// The dock while a portion is named: its amount left, its name right.
@@ -41,7 +42,7 @@ class _EatDockNewPortionState extends State<EatDockNewPortion> {
   /// The name is part of a document id, which has a length limit.
   static const _maxNameLength = 40;
 
-  late final _amount = TextEditingController(text: widget.amount);
+  late final _amount = EatSheetTextField()..controller.text = widget.amount;
   final _name = TextEditingController();
   final _nameFocus = FocusNode();
   var _isSaving = false;
@@ -64,7 +65,8 @@ class _EatDockNewPortionState extends State<EatDockNewPortion> {
     super.dispose();
   }
 
-  double? get _parsedAmount => parsePositiveDecimalInput(_amount.text);
+  double? get _parsedAmount =>
+      parsePositiveDecimalInput(_amount.controller.text);
 
   bool get _canSave =>
       !_isSaving && _name.text.trim().isNotEmpty && _parsedAmount != null;
@@ -132,7 +134,9 @@ class _EatDockNewPortionState extends State<EatDockNewPortion> {
                 l10n.eatPageCombineAmount,
                 TextField(
                   key: const Key('eat_dock_new_portion_amount'),
-                  controller: _amount,
+                  controller: _amount.controller,
+                  focusNode: _amount.focusNode,
+                  onTap: _amount.selectAll,
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
