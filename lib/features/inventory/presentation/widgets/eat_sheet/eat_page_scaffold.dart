@@ -41,7 +41,7 @@ class EatPageScaffold extends StatelessWidget {
   final List<Widget> children;
 
   /// Calories of the entered amount, shown on the confirm button. Hidden
-  /// when unknown.
+  /// when unknown, and beside two other buttons.
   final double? kcal;
 
   /// Key of the confirm button.
@@ -126,7 +126,11 @@ class EatPageScaffold extends StatelessWidget {
     final colors = FoodLabelColors.of(context);
     final l10n = AppLocalizations.of(context)!;
     final secondary = secondaryLabel;
-    final kcalValue = kcal;
+    // Beside three buttons the calories give their room to the label; the
+    // page's table shows them.
+    final showsKcal =
+        secondary == null || (onDiary ?? onStore ?? onDelete) == null;
+    final kcalValue = showsKcal ? kcal : null;
     final plan = onPlan;
     final planButton = plan == null && !planHidden
         ? null

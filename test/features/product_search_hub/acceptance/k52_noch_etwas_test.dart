@@ -12,16 +12,21 @@
 // field and is another text.
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/widgets.dart'
-    show EditableText, FocusManager, Key, Size;
+    show EditableText, FocusManager, Key, Size, TextStyle;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/domain/meal_type.dart';
+import 'package:yamt/core/theme/app_theme.dart';
 import 'package:yamt/features/inventory/domain/food_estimate.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
+import 'package:yamt/features/inventory/presentation/inventory_stock_add_page.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_chip.dart';
 import 'package:yamt/features/product_search_hub/data/food_estimate_repository.dart';
 import 'package:yamt/features/product_search_hub/data/product_photo_repository.dart';
 import 'package:yamt/features/product_search_hub/domain/food_estimate.dart';
+import 'package:yamt/features/product_search_hub/presentation/models/product_search_hub_route_args.dart';
 import 'package:yamt/features/product_search_hub/presentation/product_ai_search_page.dart';
 
+import '../../../helpers/app_font_test_utils.dart';
 import 'acceptance_harness.dart';
 import 'collect_scenario.dart';
 import 'k55_support.dart';
@@ -87,6 +92,69 @@ Future<CollectApp> _openVorrat(WidgetTester tester) => openCollecting(
     productPhotoRepositoryProvider.overrideWithValue(FakePhotos()),
   ],
 );
+
+const _mainKey = Key('inventory_item_amount_dialog_confirm_button');
+
+/// Opens a way in with the app's theme, on a phone [width] dp wide, so that
+/// labels measure as on the phone.
+Future<CollectApp> _openOnPhone(
+  WidgetTester tester,
+  ProductSearchHubRouteArgs args,
+  double width,
+) => openCollecting(
+  tester,
+  args,
+  hits: appleAndRice(),
+  theme: AppTheme.dark(),
+  width: width,
+  moreOverrides: [
+    foodEstimateRepositoryProvider.overrideWithValue(const _SaladEstimates()),
+    productPhotoRepositoryProvider.overrideWithValue(FakePhotos()),
+  ],
+);
+
+final Finder _kcalTag = find.descendant(
+  of: find.byKey(_mainKey),
+  matching: find.textContaining('kcal'),
+);
+
+/// Expects [label] in the middle of the main button with [key].
+void _expectCentred(WidgetTester tester, String label, {Key key = _mainKey}) {
+  final main = find.descendant(of: find.byKey(key), matching: find.text(label));
+  expect(
+    tester.getCenter(main).dx,
+    closeTo(tester.getCenter(find.byKey(key)).dx, 0.5),
+    reason: '"$label" in the middle of its button',
+  );
+}
+
+/// Expects the main button [label] with no kcal tag, in the middle, in full
+/// size and as large as "Noch etwas". A shrunk label keeps its laid out size
+/// and is only painted smaller, so the shown height says whether it shrank.
+void _expectFullSizeWithoutTag(WidgetTester tester, String label) {
+  final main = find.descendant(
+    of: find.byKey(_mainKey),
+    matching: find.text(label),
+  );
+  expect(_kcalTag, findsNothing, reason: 'no kcal tag beside three buttons');
+  _expectCentred(tester, label);
+  expect(
+    tester.getRect(main).height,
+    closeTo(tester.getSize(main).height, 0.1),
+    reason: '"$label" in full size',
+  );
+  expect(
+    tester.getRect(main).height,
+    closeTo(tester.getRect(_more).height, 0.1),
+    reason: '"$label" as large as "Noch etwas"',
+  );
+  expect(tester.takeException(), isNull, reason: 'no overflow');
+}
+
+const _rememberPortion = '+ diese Menge als Portion merken';
+
+TextStyle? _styleOf(WidgetTester tester, Finder text) =>
+    tester.renderObject<RenderParagraph>(text).text.style;
 
 Future<void> _tapMore(WidgetTester tester) async {
   expect(_more, findsOneWidget, reason: 'the button "Noch etwas"');
@@ -170,6 +238,129 @@ Future<void> _expectReanalyzeOpensTheInput(WidgetTester tester) async {
 }
 
 void main() {
+  setUpAll(loadAppFonts);
+
+  for (final width in [360.0, 384.0]) {
+    searchTest('K52 (three buttons): Essen, the page after "Selbst '
+        'eintragen", ${width.round()} dp: "Ins Tagebuch" in full size, no '
+        'kcal tag', (tester) async {
+      await _openOnPhone(tester, essen, width);
+      await enterOwnFood(tester, 'Testbrot');
+
+      expect(
+        find.byKey(const Key('eat_page_store_button')),
+        findsOneWidget,
+        reason: 'three buttons: the Vorrat icon is the third',
+      );
+      _expectFullSizeWithoutTag(tester, 'Ins Tagebuch');
+    });
+
+    searchTest('K52 (three buttons): Vorrat that offers to eat, the AI page, '
+        '${width.round()} dp: "In Vorrat" in full size, no kcal tag', (
+      tester,
+    ) async {
+      await _openOnPhone(
+        tester,
+        const ProductSearchHubRouteArgs.inventory(offersEatInstead: true),
+        width,
+      );
+      await askTheAi(tester);
+
+      expect(
+        find.byKey(const Key('eat_page_diary_button')),
+        findsOneWidget,
+        reason: 'three buttons: the diary icon is the third',
+      );
+      _expectFullSizeWithoutTag(tester, 'In Vorrat');
+    });
+
+    searchTest('K52 (three buttons): two buttons keep the kcal tag, '
+        '${width.round()} dp', (tester) async {
+      await _openOnPhone(tester, essen, width);
+      await askTheAi(tester);
+
+      expect(_more, findsOneWidget, reason: 'two buttons');
+      expect(
+        find.descendant(
+          of: find.byKey(_mainKey),
+          matching: find.text('170 kcal'),
+        ),
+        findsOneWidget,
+      );
+    });
+  }
+
+  for (final width in [360.0, 384.0]) {
+    for (final (way, args) in [
+      ('two buttons', ways['Vorrat']!),
+      (
+        'three buttons',
+        const ProductSearchHubRouteArgs.inventory(offersEatInstead: true),
+      ),
+    ]) {
+      searchTest('K52 (no tag): Vorrat, the page after "Selbst eintragen", '
+          '$way, ${width.round()} dp: "In Vorrat (1 Packung)" in the '
+          'middle', (tester) async {
+        await _openOnPhone(tester, args, width);
+        await enterOwnFood(tester, 'Testbrot');
+
+        const key = InventoryStockAddPage.confirmKey;
+        expect(
+          find.descendant(
+            of: find.byKey(key),
+            matching: find.textContaining('kcal'),
+          ),
+          findsNothing,
+        );
+        _expectCentred(tester, 'In Vorrat (1 Packung)', key: key);
+        expect(tester.takeException(), isNull, reason: 'no overflow');
+      });
+    }
+  }
+
+  searchTest('K52 (Neu analysieren, look): wrapped to its own line it starts '
+      'at the left edge of "mager", styled as "+ diese Menge als Portion '
+      'merken", with a tap target of 48 dp', (tester) async {
+    await _openOnPhone(tester, essen, 360);
+    await askTheAi(tester);
+    await tester.ensureVisible(_reanalyze);
+    await tester.pump();
+
+    final chip = tester.getRect(find.widgetWithText(EatChip, 'mager'));
+    final link = tester.getRect(_reanalyze);
+    expect(link.top, greaterThanOrEqualTo(chip.bottom - 4), reason: 'wrapped');
+    expect(link.left, closeTo(chip.left, 0.5), reason: 'flush with "mager"');
+    expect(
+      link.left,
+      closeTo(tester.getRect(find.text(_rememberPortion)).left, 0.5),
+      reason: 'flush with the other text link',
+    );
+    expect(
+      _styleOf(tester, _reanalyze),
+      _styleOf(tester, find.text(_rememberPortion)),
+    );
+    final button = find.ancestor(
+      of: _reanalyze,
+      matching: find.byKey(
+        const Key('inventory_item_amount_dialog_add_more_button'),
+      ),
+    );
+    expect(tester.getSize(button).height, greaterThanOrEqualTo(48));
+  });
+
+  searchTest('K52 (Neu analysieren, look): where there is room it stays on '
+      'the line of the choice', (tester) async {
+    await _openOnPhone(tester, essen, 600);
+    await askTheAi(tester);
+    await tester.ensureVisible(_reanalyze);
+    await tester.pump();
+
+    final last = tester.getRect(find.widgetWithText(EatChip, 'reichhaltig'));
+    final link = tester.getRect(_reanalyze);
+    expect(link.center.dy, closeTo(last.center.dy, 12), reason: 'one line');
+    expect(link.left, greaterThan(last.right), reason: 'behind the choice');
+  });
+
   searchTest('K52 (A3): Essen, nothing collected, the AI page: "Noch etwas" '
       'stands at the left of "Ins Tagebuch", "Planen" stays', (tester) async {
     await _openEssen(tester);

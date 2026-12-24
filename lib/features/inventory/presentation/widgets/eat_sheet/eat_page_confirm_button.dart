@@ -3,7 +3,7 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 
 /// The one lime action of the page: the label, and the calories of the
-/// entered amount in a small tag.
+/// entered amount in a small tag. Without a tag the label stands in the middle.
 class EatPageConfirmButton extends StatelessWidget {
   /// Creates the button.
   const new({
@@ -35,11 +35,15 @@ class EatPageConfirmButton extends StatelessWidget {
       key: buttonKey,
       onPressed: onPressed,
       style: FilledButton.styleFrom(
-        padding: const EdgeInsets.fromLTRB(AppSpacing.xl, 0, AppSpacing.xs, 0),
+        padding: trailingText == null
+            ? const EdgeInsets.symmetric(horizontal: AppSpacing.xs)
+            : const EdgeInsets.fromLTRB(AppSpacing.xl, 0, AppSpacing.xs, 0),
       ),
       child: LayoutBuilder(
         builder: (context, constraints) => Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          mainAxisAlignment: trailingText == null
+              ? MainAxisAlignment.center
+              : MainAxisAlignment.spaceBetween,
           spacing: AppSpacing.xs,
           children: [
             // A long label next to a second button shrinks instead of
