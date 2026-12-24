@@ -4,10 +4,14 @@
 // is searched.
 import 'package:flutter/widgets.dart' show EditableText, Key;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yamt/features/inventory/domain/generic_food_item.dart';
+import 'package:yamt/features/product_search_hub/presentation/widgets/'
+    'product_search_collection_bar.dart';
 
 import '../support/fake_product_search_sources.dart';
 import 'a2_support.dart';
 import 'collect_scenario.dart';
+import 'generic_pick_scenario.dart';
 import 'generic_scenario.dart';
 import 'k62_a1_support.dart';
 import 'r3_rows_helpers.dart';
@@ -98,7 +102,9 @@ void main() {
 
   searchTest('K62: Essen, "skyr 200 g" and an own pack Skyr with 100 g left: '
       'searched "skyr", the plus takes 100 g, the row says "100 g da" in '
-      'line 1 and "200 g" in line 2', (tester) async {
+      'line 1 and "100 g" in line 2, as the plus takes it (P1)', (
+    tester,
+  ) async {
     final off = await serverWith();
     await openCollecting(
       tester,
@@ -110,14 +116,53 @@ void main() {
 
     _expectSearchedFor(off, 'skyr');
     expect(stockOf(tester, rowWith('Skyr'), ['Skyr']), '100 g da');
-    expect(endOf(tester, rowWith('Skyr'), ['Skyr']), '200 g');
+    expect(endOf(tester, rowWith('Skyr'), ['Skyr']), '100 g');
     expectLines(tester, card: 'für 200 g');
     expect(kcalOf(tester, rowWith('Skyr')), '120 kcal');
     await collect(tester, 'Skyr');
     expect(
       find.text('Skyr, 100 g'),
       findsOneWidget,
-      reason: 'at most what is left',
+      reason: 'at most what is left: what the row said',
+    );
+  });
+
+  searchTest('K62: Essen, "200g apfel" and the own pack Apfel with 1 Stück '
+      'left at 125 g: the row says "1 Stück" and the plus takes 1 Stück, '
+      '125 g, not 200 g (P1)', (tester) async {
+    final off = await serverWith(eaten: [fixtureApfel], raw: [fixtureApfel]);
+    await openCollecting(
+      tester,
+      essen,
+      off: off,
+      vorrat: [
+        await stockedGeneric(
+          fixtureApfel,
+          name: 'Apfel',
+          amount: const GenericFoodPieces(1, 125),
+        ),
+      ],
+    );
+    await typeSearch(tester, '200g apfel');
+
+    expect(stockOf(tester, rowOf('Apfel'), ['Apfel']), '1 Stück da');
+    expect(endOf(tester, rowOf('Apfel'), ['Apfel']), '1 Stück');
+    expect(kcalOf(tester, rowOf('Apfel')), '116 kcal');
+    expectLines(tester, card: 'für 200 g');
+    await collect(tester, 'Apfel');
+
+    final bar = find.descendant(
+      of: find.byType(ProductSearchCollectionBar),
+      matching: find.textContaining('1 Stück'),
+    );
+    expect(bar, findsWidgets, reason: 'the bar names what the row said');
+    expect(
+      find.descendant(
+        of: find.byType(ProductSearchCollectionBar),
+        matching: find.textContaining('200 g'),
+      ),
+      findsNothing,
+      reason: 'the plus took no 200 g',
     );
   });
 

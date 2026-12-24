@@ -54,9 +54,11 @@ final class ProductSearchBasisEnd extends ProductSearchRowEnd {
 typedef ProductSearchGroupLine = ({CollectedMeasure? forAmount});
 
 /// The one rule for the right end of the second line of [row] (K50), the first
-/// case that fits; null for nothing. The diary ([isDiary]) says what its plus
-/// takes, also of the [vorrat]; the Vorrat its pack or piece, without a pack
-/// the typed amount; without a plus ([offersPlus]) a known package size shows.
+/// case that fits; null for nothing. A row converted for a typed amount says
+/// that amount, but where the diary takes less than typed, what it takes. The
+/// diary ([isDiary]) says what its plus takes, also of the [vorrat]; the
+/// Vorrat its pack or piece, without a pack the typed amount; without a plus
+/// ([offersPlus]) a known package size shows.
 ProductSearchRowEnd? productSearchRowEnd(
   ProductSearchRow row, {
   required bool isDiary,
@@ -74,6 +76,11 @@ ProductSearchRowEnd? productSearchRowEnd(
   }
   if (basis != null) return basis;
   if (view?.forAmount case final typed?) {
+    // The packs hold less than typed, so the plus takes what is left (S19).
+    if (row.typedTake case final take?
+        when isDiary && take.value < typed.value) {
+      return _diaryPlus(row, vorrat);
+    }
     return ProductSearchAmountEnd(typed.value, typed.unit, isTyped: true);
   }
   if (isDiary) return _diaryPlus(row, vorrat);

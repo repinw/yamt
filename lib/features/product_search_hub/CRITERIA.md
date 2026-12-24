@@ -1530,8 +1530,10 @@ The amount the plus takes stands at the right end of the row's second line
 amount the plus takes"): the drink row without a serving shows "100 ml";
 the row "Dole", pack 460 g, serving 150 g, shows "150 g", never "460 g"
 (Fund F11). With a typed amount the plus takes what K62 says; the row
-values are then for the typed amount, and the row shows the typed amount,
-also where the plus takes less (an own pack with less left, K50, K62).
+values are then for the typed amount, and the row shows the typed amount;
+in Essen, where the plus takes less because less is left, the row shows
+what the plus takes ("1 Stück", "100 g"; K50, K62; user 2026-12-24, "Ja,
+ändern", phone test finding P1; was: the typed amount also there).
 A brand hit whose barcode lies in the Vorrat with something left counts as
 the own pack (S37, proposal 2026-12-22, user may object): the plus takes
 what it takes for the own pack, at most what is left. Under a searched code
@@ -1562,11 +1564,11 @@ then a comma and the amount. It is always one line: a long name is cut with
 "…", the amount never ("Gemischter Sa…, 250 g"). A generic food is named by
 its row ("Reis, gekocht, 160 g"). Line 2 stays as it was ("84 kcal",
 "zusammen 178 kcal").
-In the Vorrat the bar stays as it was: the product name (S29), below it the
-amount ("1 Stück, 125 g").
 The kcal in line 2 read with the thousands dot, as the table "Nährwerte" and
 the hit rows do: "1.250 kcal", "zusammen 1.345 kcal"; in English "1,345"
 (phone test 2026-12-24, finding P3).
+In the Vorrat the bar stays as it was: the product name (S29), below it the
+amount ("1 Stück, 125 g").
 | Way in | Collected                              | Count | Line 1                 | Line 2              | Button          |
 | ------ | -------------------------------------- | ----- | ---------------------- | ------------------- | --------------- |
 | Essen  | Apfel 90 g (row "Apfel")               | 1     | "Apfel, 90 g"          | "52 kcal"           | "Ins Tagebuch"  |
@@ -1694,8 +1696,6 @@ The list shows:
   e.g. "Ins Tagebuch 239 kcal".
 There is no row "Zusammen" with F, KH, E any more (S71; superseded: the
 "Zusammen" row of mock M6).
-| Collected                            | I change            | Table "Nährwerte"                       |
-| ------------------------------------ | ------------------- | --------------------------------------- |
 The lines of a row (phone test 2026-12-24, finding P2: with "1 Stück, 125 g"
 the macros broke, E on a line of its own; user: "alle E sollen untereinander
 stehen"): the first line has the name at the left and the amount at the right,
@@ -1708,6 +1708,8 @@ a brand is no higher than one with a brand. "Nur noch … da" stands below the
 kcal line. At large text the amount stays below the row, as before (K38).
 The kcal of a row and of the button read with the thousands dot, "1.250 kcal"
 and "Ins Tagebuch 1.345 kcal" (phone test 2026-12-24, finding P3).
+| Collected                            | I change            | Table "Nährwerte"                       |
+| ------------------------------------ | ------------------- | --------------------------------------- |
 | Apfel 100 g, Reis, gekocht 150 g     | nothing             | "gesamt 250 g", values of both together |
 | Apfel 100 g, Reis, gekocht 150 g     | Apfel to 200 g      | "gesamt 350 g", values change with it   |
 | I change                     | Row shows             | The button                |
@@ -2231,7 +2233,11 @@ read on their own, the kcal bar does not read its text a second time
 (`lib/core/widgets/CRITERIA.md` L7), and what a row does not show is not
 read. The line above a group ("für 200 g") is not part of the row: a row
 converted for a typed amount reads its amount as "für 200 g", a row whose
-unit does not fit reads "je 100 ml" (K50, K62). The plus, the check mark
+unit does not fit reads "je 100 ml" (K50, K62). Where the plus takes less
+than typed (Essen, K50, P1), the row reads "für 200 g" after the values,
+then the amount at the right end as it shows: "Skyr, 126 kcal, Fett 0,4,
+Kohlenhydrate 8, Eiweiß 22, für 200 g, 100 g, 100 g da" (proposal
+2026-12-24, user may object). The plus, the check mark
 and the pencil keep their own labels (above).
 | Way in, typed | Row                                                    | Read as |
 | ------------- | ------------------------------------------------------ | ------- |
@@ -2412,7 +2418,7 @@ One rule, read from the top; the first row that fits wins:
 | ------------------------------------------------------------ | ---------------------------------------- | ---------------------------------------- | ------------------------------------------- |
 | the food lacks kcal, fat, carbs or protein (K19)             | nothing; but "je 100 ml" or "je 100 g" when its kcal are known and its unit does not fit a line "für …" above it (K19) | the same as Essen                        | its package size when known (P), else nothing |
 | a row whose unit does not fit the typed amount, in a group under a line "für …" (K62); under "je 100 g/ml" this row does not apply | "je 100 ml" or "je 100 g" (P)            | "je 100 ml" or "je 100 g" (P; only in the card under "für …") | – (no typed amount there, K62)              |
-| a typed amount the row is converted for (K62)                | the typed amount, "200 g" (also where the plus takes less, P) | the typed amount, "500 g" (also an own pack whose plus takes a new pack, P) | – |
+| a typed amount the row is converted for (K62)                | the typed amount, "200 g"; but where the packs the plus takes from hold less than the typed amount (an own pack, or a brand hit that counts as it, S37), what the plus takes, written as without a typed amount: "1 Stück", "3 Stück" for a food counted in pieces with a piece weight, else the weight, "100 g" (user 2026-12-24, "Ja, ändern", phone test finding P1; was: the typed amount also there, P). The own pack counted in pieces without a piece weight stays "200 g" | the typed amount, "500 g" (also an own pack whose plus takes a new pack, P) | – |
 | a row without a known package size, under "je 100 g/ml", and a typed amount in its unit: the plus takes the typed amount without asking (K62, K36) (Review 2026-12-24, proposal, user may object) | – (covered by the rows above)            | the typed amount, "200 g"; the values stay per 100 | –                                           |
 | the plus opens a page or asks the amount (K23 S59, K36), also a brand hit without a barcode whose plus opens the form in the Vorrat (Review 2026-12-24, proposal, user may object) | nothing                                  | nothing                                  | –                                           |
 | else                                                         | what the plus takes (K23), read as the bar reads it (K24 (D)) | what the plus takes (K33): the package size, or "1 Stück" | its package size when known (K18), else nothing (P) |
@@ -2466,8 +2472,14 @@ getippt", "für 1 kg", Mehl "3.480 kcal" with "1 kg"):
 | Vorrat | "mehl 1kg"     | generic "Mehl", converted, "3.480 kcal"                   | nothing               | "1 kg"                 |
 | Vorrat | "mehl 1kg"     | own pack "Erdnussmus", 1,5 kg left, per 100 g, converted  | "1,5 kg da"           | "1 kg" (P; its plus takes a new pack, K62) |
 | Essen  | "200g apfel"   | generic "Apfel", converted, "116 kcal"                    | nothing               | "200 g"                |
-| Essen  | "200g apfel"   | own pack "Apfel", 3 Stück da, converted                   | "3 Stück da"          | "200 g"                |
-| Essen  | "skyr 200 g"   | own pack "Skyr", 100 g da, converted "126 kcal" (the plus takes 100 g) | "100 g da" | "200 g" (P)      |
+| Essen  | "200g apfel"   | own pack "Apfel", 3 Stück da at 125 g (375 g, enough), converted | "3 Stück da"   | "200 g"                |
+| Essen  | "200g apfel"   | own pack "Apfel", 1 Stück da at 125 g, converted "116 kcal" (the plus takes 1 Stück, 125 g) | "1 Stück da" | "1 Stück" (P1; was "200 g") |
+| Essen  | "400g apfel"   | own pack "Apfel", 3 Stück da at 125 g, converted "232 kcal" (the plus takes 3 Stück, 375 g) | "3 Stück da" | "3 Stück" (P1) |
+| Essen  | "skyr 200 g"   | own pack "Skyr", 100 g da, converted "126 kcal" (the plus takes 100 g) | "100 g da" | "100 g" (P1; was "200 g", P) |
+| Essen  | "skyr 200 g"   | own pack "Skyr": an opened pack with 100 g, a closed one with 500 g (the plus takes 200 g from the closed one, K62) | "600 g da" | "200 g" (enough left) |
+| Essen  | "skyr 200 g"   | brand hit "Skyr" whose barcode lies in the Vorrat with 100 g left (S37), converted "126 kcal" (the plus takes 100 g) | nothing | "100 g" (P1) |
+| Essen  | "200 g brötchen" | own pack "Brötchen", 4 Stück da, no piece weight (the plus opens its page, S59) | "4 Stück da" | "200 g" (unchanged by P1) |
+| Vorrat | "apfel 500 g"  | own pack "Apfel" (the generic food), 1 Stück da            | "1 Stück da"          | "500 g" (unchanged: P1 holds only in Essen; the plus adds 500 g, K62) |
 | Essen  | "200g apfel"   | brand "Apfelsaft", Edeka, per 100 ml (unit does not fit)  | nothing               | "je 100 ml" (P)        |
 | Essen  | "200g milch"   | own pack "Milch", 600 ml da (unit does not fit)           | nothing (K16)         | "je 100 ml" (P)        |
 | Essen  | "apfel 200 ml" | generic "Apfel" in a group with no fitting row ("je 100 g/ml" above) | nothing    | "90 g" (as without a typed amount) |
@@ -2948,7 +2960,7 @@ large text" for values up to "KH 723,5", and "the kcal at the top right".
 | ------------ | --------------------------------------------------------- | -------------------------------------------------- |
 | "2 kg apfel" | Apfel "1.160 kcal", F 10, KH 234, E 8; brand rows below   | all values whole, columns aligned within each group (D), each row's second line on one line at text size 1.0 on 360 and 384 dp |
 | "mehl 1kg" (Vorrat) | generic Mehl "3.480 kcal", F 10, KH 720, E 100, "1 kg" | one line beside "1 kg", on 360 and 384 dp |
-| "2 kg apfel" | an own pack "Apfel", "3 Stück da", the same values         | the values whole on one line; "3 Stück da" in the first line (K50) |
+| "2 kg apfel" | an own pack "Apfel", "3 Stück da", the same values         | the values whole on one line; "3 Stück da" in the first line; at the right end "3 Stück", what the plus takes, as 3 Stück at 125 g are less than 2 kg (K50, P1) |
 | Row          | Values                | Columns                                            |
 | ------------ | --------------------- | -------------------------------------------------- |
 | "Birne"      | F 0,3  KH 12  E 0,4   | "KH" starts where "KH" starts in the row below     |
@@ -3179,7 +3191,12 @@ that amount. A number without a unit and a percentage stay in the search
 word. When the unit does not fit the food, the plus takes its usual amount
 (K23, K33). Where the plus takes something else than the typed amount (a
 whole pack in the Vorrat, at most what is left of an own pack), the row
-still shows what K62 says below; the plus is not changed by this.
+still shows what K62 says below; the plus is not changed by this. One
+exception, in Essen only: where the packs the plus takes from hold less
+than the typed amount, the right end of line 2 shows what the plus takes
+("1 Stück", "100 g"), while the line above, kcal, F, KH, E and the stock
+text stay as for the typed amount (K50; user 2026-12-24, "Ja, ändern",
+phone test finding P1; was: the typed amount also there).
 This holds only in the ways in Essen and Vorrat.
 
 What the rows show with a typed amount (A1). The rule: the line at the
@@ -3227,7 +3244,8 @@ and replaces the column "Right end of the second line"):
 | Essen  | "apfel 200 ml"  | "apfel"        | 90 g (the unit does not fit; K23)           | see below                    |
 | Essen  | "2 eier"        | "2 eier"       | as without an amount (K23)                  | as without an amount (K50)   |
 | Essen  | "milch 3,5 %"   | "milch 3,5 %"  | as without an amount                        | as without an amount (K50)   |
-| Essen  | "skyr 200 g", own pack Skyr with 100 g left | "skyr" | 100 g, at most what is left (S19) | values for 200 g, "100 g da"; see below |
+| Essen  | "skyr 200 g", own pack Skyr with 100 g left | "skyr" | 100 g, at most what is left (S19) | values for 200 g, "100 g da", right end "100 g" (P1); see below |
+| Essen  | "200g apfel", own pack Apfel with 1 Stück left at 125 g | "apfel" | 1 Stück, 125 g, at most what is left (S19) | values for 200 g, "1 Stück da", right end "1 Stück" (P1) |
 | Vorrat | "mehl 1kg"      | "mehl"         | Mehl, 1000 g, without the sheet (K36 not asked) | card "für 1 kg" (K60); generic Mehl (348 kcal, F 1, KH 72, E 10 per 100 g) "3.480 kcal", F 10, KH 720, E 100 |
 | Vorrat | "apfel 500 g"   | "apfel"        | Apfel, 500 g, without a question            | see below                    |
 | Vorrat | "skyr 200 g", brand hit pack 500 g | "skyr" | 1 Packung, 500 g (a pack stays a whole pack, U6) | "Bestimmte Marke" "je 100 g/ml", the hit per 100 g as K50; see below |
@@ -3258,9 +3276,10 @@ weight; generic "Milch, 3,5 % Fett" 62 kcal, F 3,5, KH 4,8, E 3,3 per
 | Essen  | "200g apfel" | card: generic Apfel; brands: Vergro, Trimm, Gala Bio Demeter | "für 200 g" | "für 200 g" | Apfel "116 kcal", F 1, KH 23,4, E 0,8, "200 g"; Vergro "104 kcal", F 1, KH 22,4, E 1, "200 g"; Trimm "86 kcal", F 0,2, KH 20,4, E 0,2, "200 g"; Gala Bio Demeter "108 kcal", F 0,4, KH 25, E 0,6, "200 g" (the values from the picture, column A) |
 | Essen  | "200g apfel" | card: own pack "Apfel" (the generic Apfel in the Vorrat, 3 Stück da at 125 g); brands: Vergro | "für 200 g" | "für 200 g" | Apfel "116 kcal", F 1, KH 23,4, E 0,8, "200 g", "3 Stück da" in line 1; Vergro as above. The plus on Apfel takes 200 g (at most what is left, S19) |
 | Essen  | "200 g brötchen" | card: own pack "Brötchen", 4 Stück da, no piece weight | "für 200 g" | – (no brand) | Brötchen "540 kcal", F 4, KH 104, E 18, "200 g", "4 Stück da" in line 1. The plus opens its page, which starts as without a typed amount: it counts pieces, and without a piece weight 200 g cannot be turned into pieces (S59, K23; Review 2026-12-24, proposal, user may object) |
-| Essen  | "skyr 200 g" | card: own pack "Skyr", Milbona, 100 g da | "für 200 g" | as the brands found | Skyr "126 kcal", F 0,4, KH 8, E 22, "200 g", "100 g da" in line 1. The plus takes 100 g; the row stays at 200 g (K50, P) |
+| Essen  | "skyr 200 g" | card: own pack "Skyr", Milbona, 100 g da | "für 200 g" | as the brands found | Skyr "126 kcal", F 0,4, KH 8, E 22, "100 g" at the right end, "100 g da" in line 1. The plus takes 100 g; the values stay for 200 g (K50; user 2026-12-24, "Ja, ändern", P1; was: "the row stays at 200 g", P) |
+| Essen  | "200g apfel" | card: own pack "Apfel" (the generic Apfel in the Vorrat, 1 Stück da at 125 g); brands: Vergro | "für 200 g" | "für 200 g" | Apfel "116 kcal", F 1, KH 23,4, E 0,8, "1 Stück" at the right end, "1 Stück da" in line 1; Vergro "104 kcal", "200 g". The plus on Apfel takes 1 Stück, 125 g (S19; P1) |
 | Essen  | "200g apfel" | card: generic Apfel; brands: Vergro, "Apfelsaft" Edeka (per 100 ml) | "für 200 g" | "für 200 g" | Apfel and Vergro as above; Edeka "39 kcal", F 0,1, KH 9, E 0,1, "je 100 ml". The plus on Edeka takes its usual amount (K23) |
-| Essen  | "milch 400ml" | card: generic "Milch, 3,5 % Fett"; own pack "Milch", Weihenstephan, 231 ml da; brands: "Milchbrötchen" | "für 400 ml" | "je 100 g/ml" (no brand row fits) | own pack Milch "256 kcal", F 14, KH 19,2, E 13,6, "400 ml", "231 ml da" in line 1, its plus takes 231 ml; Milch, 3,5 % Fett "248 kcal", F 14, KH 19,2, E 13,2, "400 ml"; Milchbrötchen "330 kcal", F 9, KH 52, E 9, "100 g" (what its plus takes) |
+| Essen  | "milch 400ml" | card: generic "Milch, 3,5 % Fett"; own pack "Milch", Weihenstephan, 231 ml da; brands: "Milchbrötchen" | "für 400 ml" | "je 100 g/ml" (no brand row fits) | own pack Milch "256 kcal", F 14, KH 19,2, E 13,6, "231 ml" at the right end, "231 ml da" in line 1, its plus takes 231 ml; the values stay for 400 ml (K50; user 2026-12-24, "Ja, ändern", P1; was: "400 ml"); Milch, 3,5 % Fett "248 kcal", F 14, KH 19,2, E 13,2, "400 ml"; Milchbrötchen "330 kcal", F 9, KH 52, E 9, "100 g" (what its plus takes) |
 | Essen  | "milch 400ml" | card: generic "Milch, 3,5 % Fett"; brands: Weihenstephan "Milch", "Milchbrötchen" | "für 400 ml" | "für 400 ml" | Milch, 3,5 % Fett as above; Weihenstephan "256 kcal", F 14, KH 19,2, E 13,6, "400 ml"; Milchbrötchen "330 kcal", F 9, KH 52, E 9, "je 100 g" |
 | Essen  | "apfel 200 ml" | card: generic Apfel; brands: Vergro, Trimm (all per 100 g) | "je 100 g/ml" | "je 100 g/ml" | Apfel "58 kcal", F 0,5, KH 11,7, E 0,4, "90 g" (no "je 100 g"); Vergro "52 kcal", F 0,5, KH 11,2, E 0,5, "100 g"; Trimm per 100 g, "100 g". The plus on Apfel takes 90 g |
 | Essen  | "apfel 200 ml" | card: generic Apfel; brands: Vergro, "Apfelsaft" Edeka (per 100 ml) | "je 100 g/ml" | "für 200 ml" | Apfel per 100 g, "90 g"; Edeka "78 kcal", F 0,2, KH 18, E 0,2, "200 ml"; Vergro "52 kcal", F 0,5, KH 11,2, E 0,5, "je 100 g" |

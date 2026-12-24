@@ -189,6 +189,78 @@ final List<_Case> _cases = [
     ],
   ),
   _Case(
+    'K62-2b own pack from the generic Apfel, 1 Stück at 125 g: the plus takes '
+        'less than typed, the right end says what it takes (P1)',
+    'Essen',
+    '200g apfel',
+    () async => _Setup(
+      vorrat: [
+        await stockedGeneric(
+          fixtureApfel,
+          name: 'Apfel',
+          amount: const GenericFoodPieces(1, 125),
+        ),
+      ],
+      generics: [fixtureApfel],
+      hits: [_vergro],
+    ),
+    card: 'für 200 g',
+    brand: 'für 200 g',
+    rows: const [
+      RowShows(
+        'Apfel',
+        ['Apfel'],
+        exact: true,
+        kcal: '116',
+        fat: '1',
+        carbs: '23,4',
+        protein: '0,8',
+        stock: '1 Stück da',
+        end: '1 Stück',
+      ),
+      RowShows(
+        'Vergro',
+        ['Apfel', 'Vergro'],
+        kcal: '104',
+        fat: '1',
+        carbs: '22,4',
+        protein: '1',
+        stock: '',
+        end: '200 g',
+      ),
+    ],
+  ),
+  _Case(
+    'K62-2c own pack from the generic Apfel, 3 Stück at 125 g, 400 g typed: '
+        'the plus takes 3 Stück (P1)',
+    'Essen',
+    '400g apfel',
+    () async => _Setup(
+      vorrat: [
+        await stockedGeneric(
+          fixtureApfel,
+          name: 'Apfel',
+          amount: const GenericFoodPieces(3, 125),
+        ),
+      ],
+      generics: [fixtureApfel],
+    ),
+    card: 'für 400 g',
+    rows: const [
+      RowShows(
+        'Apfel',
+        ['Apfel'],
+        exact: true,
+        kcal: '232',
+        fat: '2',
+        carbs: '46,8',
+        protein: '1,6',
+        stock: '3 Stück da',
+        end: '3 Stück',
+      ),
+    ],
+  ),
+  _Case(
     'K62-3 own pack Brötchen, no piece weight',
     'Essen',
     '200 g brötchen',
@@ -217,7 +289,8 @@ final List<_Case> _cases = [
     ],
   ),
   _Case(
-    'K62-4 own pack Skyr, 100 g da',
+    'K62-4 own pack Skyr, 100 g da: the plus takes 100 g, the right end says '
+        'it (P1)',
     'Essen',
     'skyr 200 g',
     () async => _Setup(vorrat: [_ownSkyr(left: 100)]),
@@ -231,7 +304,74 @@ final List<_Case> _cases = [
         carbs: '8',
         protein: '22',
         stock: '100 g da',
-        end: '200 g',
+        end: '100 g',
+      ),
+    ],
+  ),
+  _Case(
+    'K62-4b own pack "Skyr" without a brand, 100 g da (P1)',
+    'Essen',
+    'skyr 200 g',
+    () async => _Setup(
+      vorrat: [
+        vorratFood(
+          'Skyr',
+          left: 100,
+          initial: 500,
+          nutrition: label(kcal: 63, fat: 0.2, carbs: 4, protein: 11),
+        ),
+      ],
+    ),
+    card: 'für 200 g',
+    rows: const [
+      RowShows(
+        'Skyr',
+        ['Skyr'],
+        exact: true,
+        kcal: '126',
+        fat: '0,4',
+        carbs: '8',
+        protein: '22',
+        stock: '100 g da',
+        end: '100 g',
+      ),
+    ],
+  ),
+  _Case(
+    'K62-4c brand hit "Skyr" whose barcode lies in the Vorrat with 100 g left '
+        '(S37): the plus takes 100 g (P1)',
+    'Essen',
+    'skyr 200 g',
+    () async => _Setup(
+      vorrat: [
+        vorratFood(
+          'Quark',
+          left: 100,
+          initial: 500,
+          barcode: '4000000000099',
+          nutrition: label(kcal: 63, fat: 0.2, carbs: 4, protein: 11),
+        ),
+      ],
+      hits: [
+        foodHit(
+          'Skyr',
+          brand: 'Milbona',
+          code: '4000000000099',
+          size: '500 g',
+          nutrition: label(kcal: 63, fat: 0.2, carbs: 4, protein: 11),
+        ),
+      ],
+    ),
+    brand: 'für 200 g',
+    rows: const [
+      RowShows(
+        'Milbona',
+        ['Skyr', 'Milbona'],
+        kcal: '126',
+        fat: '0,4',
+        carbs: '8',
+        protein: '22',
+        end: '100 g',
       ),
     ],
   ),
@@ -295,7 +435,7 @@ final List<_Case> _cases = [
         carbs: '19,2',
         protein: '13,6',
         stock: '231 ml da',
-        end: '400 ml',
+        end: '231 ml',
       ),
       RowShows(
         'Milch',
@@ -819,6 +959,12 @@ void main() {
         'K62-1',
         'Apfel',
         '116 kcal, Fett 1, Kohlenhydrate 23,4, Eiweiß 0,8, für 200 g',
+      ),
+      (
+        'K62-4b',
+        'Skyr',
+        'Skyr, 126 kcal, Fett 0,4, Kohlenhydrate 8, Eiweiß 22, für 200 g, '
+            '100 g, 100 g da',
       ),
       (
         'K62-5',
