@@ -1571,7 +1571,9 @@ and feature description docs. This is product-facing; architecture rules stay in
   cooking opened again opens where it was, and one left on "Utensilien" opens
   on "Bereitlegen". Before a pot or "Ohne Topf" is chosen, the steps and
   "Portionen" are faded and do nothing.
-- "Bereitlegen" says "Mise en place": one tile per ingredient of this cooking,
+- Two members of the household can have the same cooking open: a page follows
+  the other only to a later place, and not at all once its own cook moved it by
+  hand. "Bereitlegen" says "Mise en place": one tile per ingredient of this cooking,
   each once, with its amount, weight and state as on a step, and under "So
   geht’s" all steps of the recipe. "Alles liegt bereit" leads on to
   "Utensilien".
@@ -1766,7 +1768,7 @@ and feature description docs. This is product-facing; architecture rules stay in
   "Nicht wiegen" ("zählt nicht mit": the ingredient stays in the recipe and
   takes nothing from the Vorrat), and for a left-out ingredient "Doch
   dazugeben", which asks "Welches nimmst du?" where the cooking no longer knows
-  the food. Both hold for this cooking only; the recipe stays as it is. Under the tiles: "Tipp auf eine Zutat oder sag, was du nimmst. Ohne
+  the food. Both hold for this cooking only; the recipe stays as it is. Under the tiles of a step, not on "Bereitlegen": "Tipp auf eine Zutat oder sag, was du nimmst. Ohne
   Wiegen schätzen wir das Gewicht." A step without an assigned ingredient, or
   of a recipe without its assignment yet, shows no tile. "wiegen" on a tile
   reads like the other small text, not as a warning. A step has no "Noch zu
@@ -1791,6 +1793,16 @@ and feature description docs. This is product-facing; architecture rules stay in
   and the list or between places; it does not undo a line the cook changed
   after speaking, but the one before. Parts without a weight in g, kg, ml,
   or l, or without a matching assigned ingredient, still become new lines.
+- A said or typed weight ("5 g Salz") weighs first the one ingredient whose
+  name is exactly that food ("Salz" for "1 Prise Salz", not "Meersalz"), also
+  one that does not count or that the cook left out; that one then asks
+  "Welches nimmst du?" unless the cooking knows the food from before, and closed
+  without a pick nothing changes and no new line comes. With no such ingredient,
+  or two, the rule below holds.
+- An ingredient the cook swapped for another food ("Chinakohl" for "Spitzkohl")
+  carries the new name everywhere in the cooking, with "statt Spitzkohl" on its
+  tile and row; the step's sentence stays as the recipe wrote it, and the recipe
+  stays as it is. A said weight finds it by either name.
 - A said weight only lands on an ingredient that really is that food: its name
   or its food's name is the said word or ends with it ("Öl" on "Olivenöl"), not
   a word inside another one ("Wein" on "Schweinefilet", "Ei" on "Basmatireis").
@@ -1848,7 +1860,9 @@ and feature description docs. This is product-facing; architecture rules stay in
   takes nothing from the Vorrat: "{line}: erst wiegen oder entfernen" when
   weighing can help, "{line}: anderes Lebensmittel wählen oder entfernen" when
   the food is counted in pieces or packs that cannot supply the line. With
-  several pots, an empty pot reads "{pot}: ohne Zutaten". A line that starts
+  several pots, an empty pot reads "{pot}: ohne Zutaten". An ingredient the cook weighed that takes
+  nothing from the Vorrat waits too ("anderes Lebensmittel wählen oder
+  entfernen"). A line that starts
   with a count nobody can read as a need ("2 cups Mehl") waits too, and so
   does a scoop out of a pack ("2 Tassen Reis", "ein Löffel Öl", "eine Handvoll
   Nüsse"): like "1 EL Senf" it takes no whole pack. A line in EL or TL does

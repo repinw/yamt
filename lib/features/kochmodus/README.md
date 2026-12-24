@@ -60,7 +60,12 @@ or a meal without a recipe.
   "Utensilien" until "Weiter · Kochen" or leaving by the bar stores it
   (`KochmodusPotPick`; leaving with nothing chosen keeps the choice from
   before), and which view of a step is open (the switch "Schritt | Zutaten").
-  Going to a place stores its step, also going back.
+  Going to a place stores its step and guide step in one change, also going
+  back, and shows it at once (`KochmodusPagePlace`). The cooking is shared by
+  the household, so two members can have it open. A page follows what another
+  member stores only forward (a later place), and not at all once the cook moved
+  this page by hand; a page opened anew starts at the stored place. A step in
+  the bar is read out as "Schritt N".
 - "Utensilien": a utensil the cook adds there is chosen at once; one that is
   gone again after the undo of adding it is not. "Weiter · Kochen" stores the
   pots and goes on to the step the cooking was last at (step 1 the first
@@ -87,7 +92,9 @@ or a meal without a recipe.
   as it should (`KochmodusTimerHint`). "Danach: …" stands above the buttons
   with the next step's sentence, after the last step with what comes next
   ("Essen wiegen und in Portionen teilen", with "Ohne Topf" only "In Portionen
-  teilen"). There is no "Noch zu wiegen" under a step. One tile
+  teilen"). The tip "Tipp auf eine Zutat oder sag, was du nimmst …" stands
+  under the tiles of a step, not on "Bereitlegen", where one cannot speak.
+  There is no "Noch zu wiegen" under a step. One tile
   per assigned line shows the picture of its line, and, as
   its title, the line's amount in this cooking with the food's name ("4 EL
   Öl"). Under the title stand its
@@ -343,7 +350,29 @@ or a meal without a recipe.
   weigh; any other is told to pick another food. A line with no readable need
   blocks only when it starts with a counted amount; pinches, lines without a
   number, and lines that need only a rough weight do not. A scoop out of a pack (`cookTextScoop`: Tasse, Löffel,
-  Handvoll) reads like a spoon: it shows and scales but takes no pieces.
+  Handvoll) reads like a spoon: it shows and scales but takes no pieces. A line
+  the cook weighed that takes nothing from the Vorrat waits too, as its grams
+  are in the pot (`cookLineTakesNothing`): it is told to pick another food, and
+  "Wiegen" still opens on it to take the weight back
+  (`KochmodusLineView.needsOtherFood`, `opensWeighSheet`).
+- A swapped line (`CookRun.swaps`, owned by `recipes`) shows its new food
+  wherever the cooking names the line: tiles, rows, the title of "Wiegen",
+  "Portionen", messages and the shopping list (`cookRunLineLabel`,
+  `cookRunLineText`, `cookRunLineName` in `inventory`). A tile and a row say
+  "statt {old food}" (behind the recipe's amount where the cook set an own one),
+  a swapped line of free cooking none. The step's sentence stays as the recipe
+  wrote it, and the recipe is never changed. A said weight meets a swapped
+  line by its new food, and by its old one while no line has that name
+  (`cookLinesSwappedFrom`).
+- A said or typed weight in g, kg, ml or l lands first on the one line of
+  exactly that name (`cookLineNamed`, `cookLineForSaid`): its food name without
+  amount and measure is the same words, not case sensitive ("Salz" for "1 Prise
+  Salz", not "Meersalz" or "Salz, Pfeffer"), at any step. A line that counts
+  takes it as before. A line left out or "zählt nicht mit" is weighed as if the
+  cook typed the grams in "Wiegen" (`CookSaidTarget.askGrams`,
+  `KochmodusSaidFlow.take`): the item the page knows, else "Welches nimmst
+  du?", and closed without a pick nothing changes and no new line comes. With no
+  such line, or several, the old reading goes on. No word list is added.
 - The cook's amount on a line whose text names no unit stores its unit
   (`CookRunLine.amountUnit`), so it stays when the line leaves its item.
 - The Portion rows (`KochmodusPortionLine`) edit, remove with undo, and
