@@ -200,7 +200,7 @@ class _RowEnd extends StatelessWidget {
       null => const SizedBox.shrink(),
       ProductSearchStockEnd(:final stock) => Text(
         l10n.productSearchStock(
-          productSearchAmountText(l10n, stock.amount, stock.unit),
+          productSearchStockAmountText(l10n, stock.amount, stock.unit),
         ),
         style: context
             .graphitRegularNumberOn(textTheme.bodySmall)

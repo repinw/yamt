@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_sizes.dart';
+import 'package:yamt/core/utils/text_measure.dart';
 
 /// Asks a yes-no question in a dialog in the middle of the screen: [title] is
 /// the question, [consequence] one sentence of what happens, [deed] the name of
@@ -33,9 +34,10 @@ Future<bool> showAppConfirmDialog(
 
 /// The dialog of [showAppConfirmDialog]: the question, one sentence, and two
 /// buttons of equal width, the deed on the left and the safe choice on the
-/// right. It has no X and no handle. The question and the sentence scroll when
-/// they do not fit, for example at a large text scale; the buttons stay
-/// visible.
+/// right. With enlarged text the deed stands above it where a word would not
+/// fit half the width. It has no X and no handle. The question and the
+/// sentence scroll when they do not fit, for example at a large text scale;
+/// the buttons stay visible.
 class AppConfirmDialog extends StatelessWidget {
   /// Creates the dialog; it pops true for the deed and false for the safe
   /// choice.
@@ -73,7 +75,6 @@ class AppConfirmDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    const padding = EdgeInsets.symmetric(horizontal: AppSpacing.md);
     return Dialog(
       insetPadding: AppInsets.dialogInset,
       constraints: const BoxConstraints(
@@ -111,39 +112,82 @@ class AppConfirmDialog extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.xxxl),
-              IntrinsicHeight(
-                child: Row(
-                  spacing: AppSpacing.xs,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(
-                      child: FilledButton.tonal(
-                        key: deedKey,
-                        style: FilledButton.styleFrom(
-                          padding: padding,
-                          foregroundColor: destructive
-                              ? colors.error
-                              : colors.onSurface,
-                        ),
-                        onPressed: () => Navigator.of(context).pop(true),
-                        child: Text(deed, textAlign: TextAlign.center),
-                      ),
-                    ),
-                    Expanded(
-                      child: FilledButton(
-                        key: safeKey,
-                        style: FilledButton.styleFrom(padding: padding),
-                        onPressed: () => Navigator.of(context).pop(false),
-                        child: Text(safe, textAlign: TextAlign.center),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              _Buttons(deed: deed, safe: safe, destructive: destructive),
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The deed and the safe choice, side by side and of equal height. With
+/// enlarged text they stand one above the other where a word of a label would
+/// break in half the width.
+class _Buttons extends StatelessWidget {
+  const new({
+    required this.deed,
+    required this.safe,
+    required this.destructive,
+  });
+
+  final String deed;
+  final String safe;
+  final bool destructive;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    const padding = EdgeInsets.symmetric(horizontal: AppSpacing.md);
+    final deedButton = FilledButton.tonal(
+      key: AppConfirmDialog.deedKey,
+      style: FilledButton.styleFrom(
+        padding: padding,
+        foregroundColor: destructive ? colors.error : colors.onSurface,
+      ),
+      onPressed: () => Navigator.of(context).pop(true),
+      child: Text(deed, textAlign: TextAlign.center),
+    );
+    final safeButton = FilledButton(
+      key: AppConfirmDialog.safeKey,
+      style: FilledButton.styleFrom(padding: padding),
+      onPressed: () => Navigator.of(context).pop(false),
+      child: Text(safe, textAlign: TextAlign.center),
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final textWidth =
+            (constraints.maxWidth - AppSpacing.xs) / 2 - padding.horizontal;
+        final isStacked =
+            isLargeText(context) &&
+            ![deed, safe].every(
+              (label) => textFitsWholeWords(
+                context,
+                label,
+                Theme.of(context).textTheme.labelLarge,
+                maxWidth: textWidth,
+                maxLines: label.split(' ').length,
+              ),
+            );
+        if (isStacked) {
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: AppSpacing.xs,
+            children: [deedButton, safeButton],
+          );
+        }
+        return IntrinsicHeight(
+          child: Row(
+            spacing: AppSpacing.xs,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: deedButton),
+              Expanded(child: safeButton),
+            ],
+          ),
+        );
+      },
     );
   }
 }

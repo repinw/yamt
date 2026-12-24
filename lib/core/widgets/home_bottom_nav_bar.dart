@@ -122,6 +122,7 @@ class HomeBarBackdrop extends StatelessWidget {
   const new({
     required this.child,
     this.fadeHeight = AppGraphit.navBarFade,
+    this.fadesBelow = false,
     super.key,
   });
 
@@ -130,6 +131,10 @@ class HomeBarBackdrop extends StatelessWidget {
 
   /// How far above the bar the page fades out.
   final double fadeHeight;
+
+  /// Whether the fade lies below the box instead, for a page that scrolls
+  /// away under an edge at its top.
+  final bool fadesBelow;
 
   @override
   Widget build(BuildContext context) {
@@ -141,14 +146,19 @@ class HomeBarBackdrop extends StatelessWidget {
         Positioned(
           left: 0,
           right: 0,
-          top: -fadeHeight,
+          top: fadesBelow ? null : -fadeHeight,
+          bottom: fadesBelow ? -fadeHeight : null,
           height: fadeHeight,
           child: IgnorePointer(
             child: DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  begin: Alignment.bottomCenter,
-                  end: Alignment.topCenter,
+                  begin: fadesBelow
+                      ? Alignment.topCenter
+                      : Alignment.bottomCenter,
+                  end: fadesBelow
+                      ? Alignment.bottomCenter
+                      : Alignment.topCenter,
                   colors: [colors.paper, colors.paper.withValues(alpha: 0)],
                 ),
               ),

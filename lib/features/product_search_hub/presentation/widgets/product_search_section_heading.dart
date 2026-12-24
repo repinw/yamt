@@ -23,7 +23,7 @@ class ProductSearchSectionHeading extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(
-        top: AppSpacing.md,
+        top: AppSpacing.xs,
         bottom: AppSpacing.xxs,
       ),
       // Full width, so the basis stands at the right.

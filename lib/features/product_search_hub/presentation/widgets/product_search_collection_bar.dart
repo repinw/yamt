@@ -6,6 +6,7 @@ import 'package:yamt/core/constants/app_product_search_constants.dart';
 import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/utils/text_measure.dart';
+import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/product_search_hub/domain/collected_food.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'product_search_amount_text.dart';
@@ -144,11 +145,15 @@ class ProductSearchCollectionBar extends StatelessWidget {
   /// The food collected last and its amount, and below them the kcal of all
   /// in the diary. The Vorrat says the amount below the name instead.
   (String, String, String) _lines(AppLocalizations l10n) {
-    final amount = productSearchBarAmountText(
-      l10n,
-      latest.amount,
-      pieces: isDiary ? latest.eatenPieces : null,
-    );
+    // In the diary a food in pieces names the pieces alone (K24).
+    final amount = switch (latest.eatenPieces) {
+      final pieces? when isDiary => productSearchAmountText(
+        l10n,
+        pieces.toDouble(),
+        InventoryAmountUnit.piece,
+      ),
+      _ => productSearchBarAmountText(l10n, latest.amount),
+    };
     if (!isDiary) return (latest.name, '', amount);
     final kcal = collectedSum(foods, (food) => food.kcal)?.round();
     return (

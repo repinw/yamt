@@ -190,11 +190,11 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
         child: Column(
           children: [
             Padding(
-              // Nothing below, so the line above the card has room and no
-              // row moves while the cook types (K58).
+              // Nothing below, as the list brings its own room (K83), and
+              // little above, so three hits stay whole (K58).
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.xl,
-                AppSpacing.xs,
+                AppSpacing.tight,
                 AppSpacing.xl,
                 0,
               ),

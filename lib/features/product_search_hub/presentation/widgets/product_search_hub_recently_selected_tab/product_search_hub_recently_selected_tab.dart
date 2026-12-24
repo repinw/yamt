@@ -9,6 +9,8 @@ import 'package:yamt/features/product_search_hub/presentation/controllers/'
 import 'package:yamt/features/product_search_hub/presentation/controllers/'
     'product_search_hub_rows.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
+    'product_search_list_top_fade.dart';
+import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'product_search_section_heading.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -131,25 +133,27 @@ class _ProductSearchHubRecentlySelectedSection extends StatelessWidget {
             title: AppLocalizations.of(context)!.productSearchRecent,
           )
         : null;
-    return CustomScrollView(
-      key: scrollKey,
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      slivers: [
-        if (heading != null)
-          if (footer == null)
-            PinnedHeaderSliver(
-              // The rows scroll under it.
-              child: ColoredBox(
-                color: Theme.of(context).scaffoldBackgroundColor,
-                child: heading,
-              ),
-            )
-          else
-            SliverToBoxAdapter(child: heading),
-        sliver,
-        // Also there without a footer, so the list above stays the same one.
-        SliverToBoxAdapter(child: footer),
-      ],
+    return ProductSearchListTopFade(
+      list: CustomScrollView(
+        key: scrollKey,
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        slivers: [
+          if (heading != null)
+            if (footer == null)
+              PinnedHeaderSliver(
+                // The rows scroll under it.
+                child: ColoredBox(
+                  color: Theme.of(context).scaffoldBackgroundColor,
+                  child: heading,
+                ),
+              )
+            else
+              SliverToBoxAdapter(child: heading),
+          sliver,
+          // Also there without a footer, so the list above stays the same one.
+          SliverToBoxAdapter(child: footer),
+        ],
+      ),
     );
   }
 }
