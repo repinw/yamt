@@ -3704,8 +3704,10 @@ button reads "Nochmal".
 When: I tap the number.
 Then: the keyboard opens and the whole number is selected.
 When: I type 80.
-Then: the main button reads "Speichern" with the kcal of 80 g, and "Planen"
-goes away as K59 (inventory) says.
+Then: the main button reads "Speichern" without kcal, the head strip and the
+table show the kcal of 80 g, and "Planen" goes away as K59 (inventory) says.
+(Changed 2026-12-24, user "ja, kcal auf dem knopf weg", inventory K139: was
+"Speichern" with the kcal of 80 g.)
 And: X with the changed amount asks first (D6).
 The entry counts as unchanged ("Nochmal") while its total stays the same
 and no other named portion is picked (session decision 2026-12-24, user may
@@ -3829,7 +3831,8 @@ K58) and the small line "Kölln" (inventory K130: as today, no stock).
 And: under them "Fett 4,2 g", "Kohlenhydrate 35,2 g", "Eiweiß 8,1 g"
 (inventory K127); after I tap the number and type 80 the strip reads
 "298 kcal" and the macros 5,6 g, 47 g and 10,8 g, together with the table
-and the main button.
+(changed 2026-12-24: no longer with the main button, which shows no kcal,
+inventory K139).
 (Changed 2026-12-24, user "auch oben, da fehlt kcal": the kcal strip under
 the photo is new; at large text it is the row "Brennwert … kcal" above
 "Fett", inventory K131.)
