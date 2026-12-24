@@ -1389,3 +1389,50 @@ or l:
 And: the line "Gehört: …" stays as today.
 Must not: a new line for a said weight when exactly one line has that
 name; the app picks an item; the recipe changes.
+
+### K52 – A swapped line carries its new name everywhere while cooking
+Source: user 2026-12-23 through package 1 (P11: after "Austauschen" the
+line is named after the pick, "Wherever this cooking names the line, it
+says "Chinakohl"", for this cooking only; P4 and P7: "statt
+Spitzkohl"); K11 (the sentence stays as in the recipe); K13 and K51 (what
+a said amount means). Which state shows on a tile, the old name in
+speech, and "nein", "Doch dazugeben" and "Rückgängig": proposal
+2026-12-24, user may object.
+Given: the example recipe; in "Vorbereiten" I swapped "800 g Spitzkohl"
+for "Chinakohl" with "Austauschen" (P11).
+| Place                                              | Names the line                                                |
+| -------------------------------------------------- | ------------------------------------------------------------- |
+| its tile on "Mise en place" (K36)                   | "800 g Chinakohl", state "statt Spitzkohl"                    |
+| its tile at steps 2 and 5                           | "800 g Chinakohl", state "statt Spitzkohl"                    |
+| the sentence of step 2                              | as the recipe wrote it: "Spitzkohl in Streifen schneiden, …" (K11) |
+| its row in the view "Zutaten" (K42)                 | "800 g Chinakohl", "statt Spitzkohl · Schritt 2, 5"            |
+| the title of "Wiegen" (K41)                         | "800 g Chinakohl"                                             |
+| its row and any reason that names it on "Portionen" | "Chinakohl"                                                   |
+| what the page says after an action on it            | "Chinakohl"                                                   |
+| the recipe after "In den Vorrat legen"              | "800 g Spitzkohl", unchanged                                  |
+Which state a tile shows, when several apply (one state per tile, as in
+K10):
+| The swapped line also                               | State on the tile                                 |
+| --------------------------------------------------- | ------------------------------------------------- |
+| nothing else                                        | "statt Spitzkohl"                                 |
+| has an estimated weight ("≈ …")                     | "statt Spitzkohl"; the "≈" stays on the weight line, as for "statt 2 EL" in K10 |
+| was set to another amount, 600 g                    | "600 g Chinakohl", state "statt 800 g Spitzkohl" (as P7) |
+| "2 EL Mayonnaise" swapped for "Remoulade", then I said "3 EL Remoulade" | "3 EL Remoulade", state "statt 2 EL Mayonnaise" |
+| is "weggelassen"                                    | "weggelassen"                                     |
+| says "zählt nicht mit"                              | "zählt nicht mit"                                 |
+| was swapped in free cooking (P26)                   | no "statt …"                                      |
+By "Sprechen" and "Schreiben":
+| Lines of this cooking                                  | I say or type        | Afterwards                                                     |
+| ------------------------------------------------------ | -------------------- | -------------------------------------------------------------- |
+| "800 g Chinakohl", "statt Spitzkohl"                   | "750 g Chinakohl"    | this line is meant (K51; it counts, so as today in K13)         |
+| the same                                               | "750 g Spitzkohl"    | this line is meant too, because the sentence still says "Spitzkohl" |
+| the same, and another line "200 g Spitzkohl"           | "750 g Spitzkohl"    | the line "200 g Spitzkohl" is meant, not the swapped one        |
+| the same, and another line "Chinakohl"                 | "750 g Chinakohl"    | as K51 with two lines of that name: as today                    |
+| "800 g Chinakohl", "statt Spitzkohl"                   | "nein" after a said amount | the line goes back to before that amount, still "Chinakohl"   |
+And: "Doch dazugeben" (K41, K42) and "Rückgängig" bring the line back
+swapped, as "800 g Chinakohl" with "statt Spitzkohl".
+And: "Hab ich" with the pick "Chinakohl", without "Austauschen", keeps the
+name "Spitzkohl" and shows no "statt" (P11).
+Must not: "Spitzkohl" as the line's name on a tile, a row, a title or a
+message while it is swapped; the step's sentence changed; the recipe
+changed.
