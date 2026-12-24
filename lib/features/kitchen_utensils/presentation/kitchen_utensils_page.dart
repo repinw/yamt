@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_sizes.dart';
+import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/features/kitchen_utensils/domain/kitchen_utensil.dart';
 import 'package:yamt/features/kitchen_utensils/presentation/controllers/'
     'kitchen_utensils_controller.dart';
@@ -43,6 +44,8 @@ class KitchenUtensilsPage extends ConsumerWidget {
                 label: l10n.kitchenUtensilAddShort,
                 onPressed: () =>
                     unawaited(KitchenUtensilEditFlow.add(context, ref)),
+                // The grey fades into the page; white stands out.
+                fill: FoodLabelColors.of(context).tile,
               ),
             ),
           ),
