@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/features/inventory/presentation/models/recipe_food_pick.dart';
 import 'package:yamt/features/kochmodus/presentation/kochmodus_page.dart';
+import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_item_picker_sheet.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_portion_line.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
@@ -220,6 +221,40 @@ void main() {
       await tester.tap(remove);
       await harness.idle(tester);
 
+      expectFinishes(tester, food);
+    });
+
+    testWidgets('K41: another food, kept in g, for the line "$food" lets '
+        'the cooking finish and the 5 g stay', (tester) async {
+      await foundWithoutSize(tester, food: food);
+      await harness.stock(tester, [
+        stockItem('sized', 1000).copyWith(name: food),
+      ]);
+      await tester.runAsync(
+        () => harness.cook.inventory.replaceItems(harness.cook.inventory.items),
+      );
+      await tapPlace(tester, harness, 'Portionen');
+      final edit = find.byKey(KochmodusPortionLine.editKey('line-0'));
+      await tester.ensureVisible(edit);
+      await harness.idle(tester);
+      await tester.tap(edit);
+      await harness.idle(tester);
+
+      expect(find.text('Zutat ändern'), findsOneWidget);
+      expect(find.text('Was hast du da?'), findsNothing, reason: 'no keypad');
+      await tester.tap(find.text('Hab ich'));
+      await harness.idle(tester);
+      expect(find.text('Welches nimmst du?'), findsOneWidget);
+      await tester.tap(find.byKey(KochmodusItemPickerSheet.rowKey('sized')));
+      await harness.idle(tester);
+
+      final line = (await stored(tester, harness)).lineOf('line-0')!;
+      expect(line.weighed, 5, reason: 'the 5 g stay');
+      expect(line.settlement, isA<LineAssigned>());
+      final takes = (line.settlement as LineAssigned).takes;
+      expect(takes.single.itemId, 'sized');
+      expect(takes.single.amount, 5);
+      await tapPlace(tester, harness, 'Portionen');
       expectFinishes(tester, food);
     });
   }
