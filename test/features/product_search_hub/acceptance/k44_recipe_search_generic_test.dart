@@ -7,6 +7,8 @@ import 'package:yamt/features/inventory/domain/cook_line_food.dart';
 import 'package:yamt/features/inventory/domain/generic_food.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/presentation/models/recipe_food_pick.dart';
+import 'package:yamt/features/product_search_hub/presentation/models/'
+    'product_search_hub_route_args.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'product_search_hub_recipe_view/product_search_hub_recipe_sections.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
@@ -29,6 +31,7 @@ Future<(PickRun, FakeOffProductSearchRepository)> _open(
   int? recipeGrams,
   List<InventoryItem> stock = const [],
   bool takesFromStock = false,
+  bool pieceWeightEstimated = false,
 }) async {
   final off = FakeOffProductSearchRepository(
     genericFoods: {
@@ -38,15 +41,18 @@ Future<(PickRun, FakeOffProductSearchRepository)> _open(
   );
   final run = await openRecipeSearch(
     tester,
-    args: recipeLineArgs(
-      line,
-      takesFromStock: takesFromStock,
-      conversion: recipeGrams == null
-          ? null
-          : CookLineConversion(
-              amountPerPiece: recipeGrams,
-              unit: TemplateIngredientUnit.gram,
-            ),
+    args: _estimated(
+      recipeLineArgs(
+        line,
+        takesFromStock: takesFromStock,
+        conversion: recipeGrams == null
+            ? null
+            : CookLineConversion(
+                amountPerPiece: recipeGrams,
+                unit: TemplateIngredientUnit.gram,
+              ),
+      ),
+      pieceWeightEstimated,
     ),
     off: off,
     stock: stock,
@@ -54,6 +60,21 @@ Future<(PickRun, FakeOffProductSearchRepository)> _open(
   await typeSearch(tester, cookLineFoodName(line));
   return (run, off);
 }
+
+/// [args] whose piece weight is, or is not, only the AI's estimate (GF14).
+ProductSearchHubRouteArgs _estimated(
+  ProductSearchHubRouteArgs args,
+  bool estimated,
+) => ProductSearchHubRouteArgs(
+  mode: args.mode,
+  ingredient: args.ingredient,
+  initialQuery: args.initialQuery,
+  ingredientUnit: args.ingredientUnit,
+  ingredientNeed: args.ingredientNeed,
+  pieceWeight: args.pieceWeight,
+  pieceWeightEstimated: estimated,
+  takesFromStock: args.takesFromStock,
+);
 
 /// The name of a row. Only a `Text` counts, so the search field, which holds
 /// the typed word, is never taken for a row.
@@ -245,5 +266,33 @@ void main() {
       expect(_row('Baguette'), findsOneWidget, reason: 'still searching');
       expect(run.estimates.descriptions, isEmpty);
     });
+  });
+
+  group('GF14 a tap on a plain food and the weight of one piece', () {
+    for (final (estimated, grams, one) in <(bool, double, double)>[
+      (true, 110, 55),
+      (false, 100, 50),
+    ]) {
+      final source = estimated
+          ? 'only estimated by the AI'
+          : 'from the recipe or the cook';
+      searchTest('GF14: line "2 Eier", 50 g for one piece $source'
+          ': a tap on "Ei" takes 2 pieces of $one g', (tester) async {
+        final (run, _) = await _open(
+          tester,
+          '2 Eier',
+          foods: [serverEi],
+          recipeGrams: 50,
+          pieceWeightEstimated: estimated,
+        );
+
+        await _tap(tester, 'Ei');
+
+        expect(run.popped, isA<RecipeFoodNew>());
+        expect(run.pieces, 2);
+        expect(run.item.servingQuantity, one);
+        expect(run.grams, closeTo(grams, 0.0001));
+      });
+    }
   });
 }

@@ -110,6 +110,7 @@ Future<RecipeFoodPick?> pickProductSearchHubRecipeGenericFood({
               unit: unit,
               need: need,
               pieceWeight: args.pieceWeight,
+              pieceWeightEstimated: args.pieceWeightEstimated,
             );
   final result = genericFoodResult(
     baseItem: buildProductSearchHubDraftItem(
