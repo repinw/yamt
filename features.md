@@ -1579,8 +1579,10 @@ and feature description docs. This is product-facing; architecture rules stay in
   "Utensilien".
 - "Utensilien" (the kitchen utensils the cook uses, new ones can be added under
   "Topf oder Pfanne hinzufügen", with a short "Hinzufügen" button; a
-  new pot is chosen at once) asks "Worin kochst du?" with the utensils and
-  "Ohne Topf" for counted pieces. "Weiter · Kochen" stays off, with "Wähl einen
+  new pot is chosen at once) asks "Worin kochst du?" with the utensils as
+  tiles, two in a row; a chosen one has a ring and a check mark, and several
+  can be chosen. Under them stand "Topf oder Pfanne
+  hinzufügen" and "Ohne Topf" for counted pieces. "Weiter · Kochen" stays off, with "Wähl einen
   Topf oder „Ohne Topf“.", until something is chosen, and "Ergibt:" names what
   comes out of the choice. It leads to step 1, or, when the cook went back to
   "Utensilien" while cooking, to the step the cook was at. To change the pot
@@ -1860,9 +1862,11 @@ and feature description docs. This is product-facing; architecture rules stay in
   takes nothing from the Vorrat: "{line}: erst wiegen oder entfernen" when
   weighing can help, "{line}: anderes Lebensmittel wählen oder entfernen" when
   the food is counted in pieces or packs that cannot supply the line. With
-  several pots, an empty pot reads "{pot}: ohne Zutaten". An ingredient the cook weighed that takes
-  nothing from the Vorrat waits too ("anderes Lebensmittel wählen oder
-  entfernen"). A line that starts
+  several pots, an empty pot reads "{pot}: ohne Zutaten". An ingredient the cook weighed whose
+  food takes nothing from the Vorrat, for example one counted in packs without
+  a size, makes "In den Vorrat legen" wait too, and the page names it ("Salz:
+  anderes Lebensmittel wählen oder entfernen"). An ingredient nobody weighed
+  does not. A line that starts
   with a count nobody can read as a need ("2 cups Mehl") waits too, and so
   does a scoop out of a pack ("2 Tassen Reis", "ein Löffel Öl", "eine Handvoll
   Nüsse"): like "1 EL Senf" it takes no whole pack. A line in EL or TL does
