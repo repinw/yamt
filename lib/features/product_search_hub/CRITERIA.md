@@ -699,21 +699,24 @@ Words used below:
 - *the list*: the page that shows everything collected.
 
 ### K9 – No page title; the search field names the way in
-Source: mock 940 "Einstiege" and "C · Start"; mock 940 M2, V1 ("Noch etwas?").
+Source: mock 940 "Einstiege" and "C · Start"; mock 940 M2, V1 ("Noch etwas?");
+user 2026-12-24, "Essen suchen, Vorrat auffüllen" (the hints of Essen and
+Vorrat).
 The page has no title row. At the top stands the search field with a back
 arrow at its left, and the scan button beside it. The field's hint names the
 way in:
 | Way in                                           | Hint in the empty field        |
 | ------------------------------------------------ | ------------------------------ |
-| Essen                                            | "Was hast du gegessen?"        |
-| Vorrat, Hinzufügen                               | "Was kommt in den Vorrat?"     |
+| Essen                                            | "Essen suchen"                 |
+| Vorrat, Hinzufügen                               | "Vorrat auffüllen"             |
 | Kombinieren                                      | "Was kommt dazu?"              |
 | Beleg, line "HAFERFL ZART"                       | "Was ist HAFERFL ZART?"        |
 | Rezept, line "250 g Haferflocken"                | "Lebensmittel suchen" (S56)    |
 | "Produkt wechseln", item "Haferflocken"          | "Welches Produkt ist es?" (S57) |
 | Essen or Vorrat with at least one food collected | "Noch etwas?"                  |
-Both hints "Was hast du gegessen?" and "Was kommt in den Vorrat?" stand on
-one line at text size 1.0 on 384 dp (K49).
+Both hints "Essen suchen" and "Vorrat auffüllen" stand on one line at text
+size 1.0 on 384 dp (K49). In English: "Search foods" and "Fill up your
+stock".
 S56, S57 (proposal 2026-12-22, user may object): the recipe search no longer
 says "Welche … hast du?" (wrong gender for "Mehl", and its heading already
 asks), and "Was ist …?" stays for Beleg only.
@@ -1958,17 +1961,18 @@ and "je 100 g/ml" do not show (K12 shows them above foods).
 The line is quiet (muted text). In English: "Your latest foods will show up
 here."
 
-### K49 (Look) – The hints "Was hast du gegessen?" and "Was kommt in den Vorrat?" stand on one line
+### K49 (Look) – The hints "Essen suchen" and "Vorrat auffüllen" stand on one line
 Source: Session 2026-12-22, pictures of the built page, user may object;
 Fund F6 (the user's phone is 384 dp wide, both hints wrapped there; proposal
 2026-12-23, user may object). Changed 2026-12-23: was 411 dp and only the
-Essen hint.
+Essen hint. Changed 2026-12-24: user, "Essen suchen, Vorrat auffüllen" (were
+"Was hast du gegessen?" and "Was kommt in den Vorrat?", too long for one
+line).
 At text size 1.0 on a phone 384 dp wide, the hint of the empty field stands
-on one line, in the way in Essen ("Was hast du gegessen?") and in the
-Vorrat ("Was kommt in den Vorrat?"). The word "Scannen", the microphone,
-the tap targets of 48 by 48 and the text size stay. If a hint does not fit,
-it gets a shorter sentence, never a smaller font; the shorter sentence is
-not fixed here and needs the user's yes. On 360 dp the hint may wrap.
+on one line, in the way in Essen ("Essen suchen") and in the Vorrat
+("Vorrat auffüllen"). The word "Scannen", the microphone,
+the tap targets of 48 by 48 and the text size stay. The shorter sentences are
+these, never a smaller font. On 360 dp the hint may wrap.
 Must not: a smaller text size for the hint.
 Phone only: no (a test at 384 dp checks it).
 

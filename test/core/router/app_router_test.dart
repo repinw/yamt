@@ -1148,7 +1148,7 @@ void main() {
     await _pumpRouterTransition(tester);
 
     expect(find.byType(ProductSearchHubPage), findsOneWidget);
-    expect(find.text('What goes into stock?'), findsOneWidget);
+    expect(find.text('Fill up your stock'), findsOneWidget);
     expect(
       find.byKey(const Key('product_search_hub_search_field')),
       findsOneWidget,
