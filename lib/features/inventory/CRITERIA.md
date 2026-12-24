@@ -2170,7 +2170,9 @@ The last row needs a page that opens with "1": "Apfel" from the search,
 never eaten, opens with 1, "Klein (90 g)" (K110) (session decision
 2026-12-24, user may object).
 
-And: the kcal on the main button follow every key.
+And: the kcal in the head and in the table follow every key (K127).
+(Changed 2026-12-24, K139: was "the kcal on the main button follow every
+key"; the main button shows no kcal.)
 When: I close the keyboard and then tap the number.
 Then: the keyboard opens again and the whole number is selected again.
 Must not: "250180" or "1801" after typing over a selected number.
@@ -2184,7 +2186,8 @@ keyboard); boards F1, H1, H3, H4.
 Given: the page of "Bio Magerquark Natur" opened ready.
 Then: directly above the keyboard stands the dock: the number on the left,
 the portion list right of it, and below them the main button "Ins Tagebuch"
-with the kcal, the bin left of it where the page has one (K113).
+without kcal, the bin left of it where the page has one (K113).
+(Changed 2026-12-24, K139: was "Ins Tagebuch" with the kcal.)
 The text of the main button and whether "Planen" shows come from the way
 in; this section changes neither:
 
@@ -2243,7 +2246,7 @@ rows; it is older than the Answers 2026-12-23, which win (session decision
 | Vorrat "Skyr Natur", 97 g left, no pack size known, "Portion" 150 g, last time 50 g | Gramm · Zuletzt 50 g · Alles 97 g · + Neue Portion; the 150 g portion is left out, it is more than is left | G4 |
 | Vorrat "Milch", 1000 ml pack, 600 ml left, last time 200 ml                 | Milliliter · ¼ Packung 250 ml · ½ Packung 500 ml · Zuletzt 200 ml · Alles 600 ml · + Neue Portion; no "Packung 1000 ml" (more than is left) | proposal; package rows: session decision 2026-12-24 |
 | Vorrat "Eier", 10 Stück, no pack size known, weight per piece 60 g known    | Gramm · Stück 60 g · Alles 10 Stück · + Neue Portion                       | proposal |
-| Vorrat "Eier", 10 Stück, no pack size known, no weight per piece known      | Stück · Alles 10 Stück · + Neue Portion; no "Gramm"; the main button shows no kcal | Answers 2026-12-23; list: proposal |
+| Vorrat "Eier", 10 Stück, no pack size known, no weight per piece known      | Stück · Alles 10 Stück · + Neue Portion; no "Gramm"; the head shows "– kcal" (K127) | Answers 2026-12-23; list: proposal |
 | Vorrat "Skyr Natur", packs of 500 g, 1000 g left, "Portion" 150 g, never eaten | Gramm · ¼ Packung 125 g · Portion 150 g · ½ Packung 250 g · Packung 500 g · Alles 1000 g · + Neue Portion | Answers 2026-12-23; order: proposal |
 | Vorrat "Skyr Natur", one pack of 500 g, 500 g left, never eaten             | Gramm · ¼ Packung 125 g · ½ Packung 250 g · Alles 500 g · + Neue Portion; no "Packung 500 g" (same as "Alles") | proposal |
 | Vorrat "Skyr Natur", one pack of 500 g, 200 g left, never eaten             | Gramm · ¼ Packung 125 g · Alles 200 g · + Neue Portion; "½ Packung" and "Packung" are more than is left | proposal |
@@ -2290,13 +2293,15 @@ counted portion); Summary 2026-12-23; no red text: proposal 2026-12-23,
 user may object.
 Given: "Apfel" from the search, 58 kcal per 100 g, today, Snack.
 
-| Field          | Number      | Main button               | Saved entry                    |
-| -------------- | ----------- | ------------------------- | ------------------------------ |
-| "Klein (90 g)" | 1           | "Ins Tagebuch", 52 kcal   | 90 g, counted as 1× "Klein"    |
-| "Klein (90 g)" | 2           | "Ins Tagebuch", 104 kcal  | 180 g, counted as 2× "Klein"   |
-| "Klein (90 g)" | 1,5         | "Ins Tagebuch", 78 kcal   | 135 g, counted as 1,5× "Klein" |
-| "Gramm"        | 250         | "Ins Tagebuch", 145 kcal  | 250 g, no counted portion      |
-| "Gramm"        | empty, or 0 | cannot be tapped, no kcal | nothing                        |
+| Field          | Number      | Main button               | kcal in the head (K127) | Saved entry                    |
+| -------------- | ----------- | ------------------------- | ----------------------- | ------------------------------ |
+| "Klein (90 g)" | 1           | "Ins Tagebuch"            | "52 kcal"               | 90 g, counted as 1× "Klein"    |
+| "Klein (90 g)" | 2           | "Ins Tagebuch"            | "104 kcal"              | 180 g, counted as 2× "Klein"   |
+| "Klein (90 g)" | 1,5         | "Ins Tagebuch"            | "78 kcal"               | 135 g, counted as 1,5× "Klein" |
+| "Gramm"        | 250         | "Ins Tagebuch"            | "145 kcal"              | 250 g, no counted portion      |
+| "Gramm"        | empty, or 0 | "Ins Tagebuch", cannot be tapped | as the table     | nothing                        |
+
+(Changed 2026-12-24, K139: the kcal moved from the main button to the head.)
 
 And: the diary row of the "2" entry shows "2×", as diary L8 says.
 And: an entry from the Vorrat takes the same grams from the stock.
@@ -2356,11 +2361,12 @@ A food in ml shows "ml" after "Menge" (proposal).
 A food counted in pieces whose weight is not known gets it here (Answers
 2026-12-23, "Ja, dort"):
 Given: "Eier" in the Vorrat, 10 Stück, no weight per piece; the field reads
-"Stück", 2 typed; the main button shows no kcal.
+"Stück", 2 typed; the head shows "– kcal" (K127).
 When: I tap "+ Neue Portion", type the name "Stück" and the Menge 60, and
 tap "Speichern".
 Then: the field reads "Stück (60 g)", the number "1" is selected, and the
-main button shows the kcal of 60 g; "Gramm" is now in the list (K105).
+head and the table show the kcal of 60 g; "Gramm" is now in the list (K105).
+(Changed 2026-12-24, K139: these kcal stood on the main button before.)
 And: the next time the page of "Eier" opens, "Stück 60 g" is in the list.
 
 What a named portion is (session decision 2026-12-24, user may object):
@@ -2469,7 +2475,8 @@ may object.
 Given: "Chili sin Carne" in the Vorrat, cooked and weighed as 3 portions of
 380 g (1140 g), all 3 still there, 121 kcal per 100 g.
 Then: it opens ready with "1" and the field "Portion (380 g)"; the main
-button reads "Ins Tagebuch" with 460 kcal.
+button reads "Ins Tagebuch" without kcal, and the head shows "460 kcal"
+(K127). (Changed 2026-12-24, K139: the 460 kcal stood on the main button.)
 Whether "Anders teilen" is in the list follows K82 (only while every
 portion is there; not in the pot; not for a meal served in pieces; not while
 a recipe row is open).
@@ -2486,7 +2493,7 @@ with K112, once #321 is on this branch. The rest of K111 is tested now.
 | "Linsensuppe", all 4 portions there, 1 recipe row open ("1 Zeile offen") | "Portion" | Portion · Alles 4 Portionen; no "Anders teilen" | #321, 2026-12-23 |
 | a meal with a pot weight to weigh against             | as above          | "Rest" in place of "Alles"; picked, the note "Rest nimmt alles, was im Topf ist. So stimmt die Summe auch ohne Waage." shows | proposal |
 
-| Field             | Number | Main button | Saved             |
+| Field             | Number | kcal in the head (K127; on the main button before 2026-12-24) | Saved             |
 | ----------------- | ------ | ----------- | ----------------- |
 | "Portion (380 g)" | 1      | 460 kcal    | 1 portion, 380 g  |
 | "Portion (380 g)" | 2      | 920 kcal    | 2 portions, 760 g |
@@ -2605,7 +2612,8 @@ Given: a phone 360 wide and the usual width; text size 1.0, 1.3 and 2.0;
 name, "Brotscheibe groß (40 g)".
 Then: the name shows every word (K58); the pill its whole text (K59); the
 number its whole value; the portion field its whole text, wrapping between
-words when it must; the main button its text and kcal; nothing overflows.
+words when it must; the main button its text; nothing overflows.
+(Changed 2026-12-24, K139: was "its text and kcal"; the button has no kcal.)
 And: a word of the name is never split; a long word makes the name smaller
 or moves it below the photo (session decision 2026-12-24, user may object).
 Changed 2026-12-24 (head 1, K129): a word too long for the space right of
@@ -2649,7 +2657,8 @@ stand in the part above the dock and may lie behind the keyboard.
 When: I tap "Nicht essbaren Anteil abziehen" and then its field.
 Then: the keyboard serves that field; the number in the dock keeps its
 value.
-And: a food without kcal shows the main button without kcal.
+And: a food without kcal shows the main button without kcal, as every head
+page does now (K139); its head shows what K127 says for missing values.
 
 ### K119 (Look): The number and the fields of "Neue Portion" are filled fields
 Source: Input fields 2026-12-23 (user: "1, gefüllt": filled, corners 12, a
@@ -2706,8 +2715,10 @@ Stück (120 g)", 95 kcal, and jumped to "130 Gramm", 103 kcal); orchestrator
 shown, without a tap; no visible wait, never on the network); K110 for which
 amount it is.
 Rule: from the first frame the page shows, also while it slides in, the
-number, the closed portion field and the kcal on the main button are the
+number, the closed portion field and the kcal in the head (K127) are the
 start of K110. Without a tap of mine none of them changes afterwards.
+(Changed 2026-12-24, K139: was "the kcal on the main button"; the button
+shows none. The kcal in the table's Brennwert row follow the same rule.)
 
 | Page                                                                         | From the first frame on   | Must never show, not even for a moment |
 | ---------------------------------------------------------------------------- | ------------------------- | -------------------------------------- |
@@ -2769,7 +2780,7 @@ typed 180; the keyboard is open.
 
 | Where I tap                                                  | What happens                                                                 |
 | ------------------------------------------------------------ | ---------------------------------------------------------------------------- |
-| the nutrition table                                          | the keyboard closes; the dock moves to the bottom (K104); the number stays 180, the kcal stay |
+| the nutrition table                                          | the keyboard closes; the dock moves to the bottom (K104); the number stays 180, the kcal in the head stay (K139: none on the main button) |
 | the name at the top                                          | the same                                                                     |
 | free space of the page between the cards, or of the dock beside the number | the same                                                       |
 | the portion field                                            | the list opens, as K105 says                                                 |
@@ -2922,7 +2933,8 @@ this order, each with its value, in the fixed colours of the Fett,
 Kohlenhydrate and Eiweiß rows of the nutrition table. Each value is the same
 text as the right column of that row of the table on the same page, at
 every moment: it changes with every key and every pick, together with the
-table and the kcal on the main button. At text size 1.0 each value stands
+table and the kcal strip (changed 2026-12-24: no longer with kcal on the
+main button, K139). At text size 1.0 each value stands
 large (22, bold) with its word small (13) under it (`gen3.py`).
 
 Which amount that is, per page:
@@ -2962,9 +2974,11 @@ kcal").
 The kcal in the head (changed 2026-12-24; user "auch oben, da fehlt kcal";
 picture `kopf-mit-kcal.png`): under the picture stands the kcal strip, light,
 with the kcal in dark bold type, e.g. "170 kcal". Its kcal are always the
-kcal of the table's Brennwert row (its right column) and of the main
-button, and follow every key and pick with them, for the same amount as the
-macros (table above).
+kcal of the table's Brennwert row (its right column), and follow every key
+and pick with it, for the same amount as the macros (table above).
+(Changed 2026-12-24, user "ja, kcal auf dem knopf weg": the head and the
+table are the only places with these kcal; the main button shows none,
+K139.)
 
 | Page and amount                                         | Strip                     |
 | ------------------------------------------------------- | ------------------------- |
@@ -3308,3 +3322,35 @@ Given: the eat page of "Banane", I typed 130.
 When: I tap the number again.
 Then: the keyboard opens, the whole number is selected and the line is
 green (K103, K119).
+
+### K139 – The main button of a head page shows no kcal
+Source: User 2026-12-24 ("ja, kcal auf dem knopf weg"; the kcal stand in the
+head, K127, and in the table); where the label stands: proposal 2026-12-24,
+user may object.
+Rule: on every page with the head of K125 the main button shows its text
+only, never kcal, in every state: ready, locked, while I type, at large
+text, and where two main buttons stand side by side. The kcal of the amount
+stand in the head (K127) and in the table's Brennwert row, nowhere on the
+button. The label stands centred in the button, as on the app's other
+full-width filled buttons (proposal).
+
+| Page                                              | Main button                                            |
+| ------------------------------------------------- | ------------------------------------------------------ |
+| eat page of "Speisequark", "Gramm", 250           | "Ins Tagebuch"; no "170 kcal" on it                    |
+| eat page of the cooked meal "Chili sin Carne"     | "Ins Tagebuch"; no kcal                                |
+| "Eier", 2 "Stück", no weight                      | "Ins Tagebuch"; no "– kcal" on it                      |
+| "In den Vorrat"                                   | its text, no kcal (as today)                           |
+| diary entry "Haferflocken", unchanged / 80 typed  | "Nochmal" / "Speichern"; no kcal on either (diary AM1) |
+| plan page of a planned row                        | its text, no kcal                                      |
+| Kombinieren, two buttons                          | "Mahlzeit ins Tagebuch" and "In Vorrat", neither with kcal |
+| "Skyr Natur", 97 g left, 1000 typed (locked)      | its text, locked, no kcal; "Nur noch 97 g da" still stands above the number (K109) |
+| any of the above at the largest text size (K131)  | its text only; nothing overflows                       |
+
+And: where a criterion gives a line that says why the main button is
+locked, the line stays (K109 "Nur noch 97 g da"); taking the kcal away
+removes no such line. An empty number still only greys the button, with no
+text (K107).
+Must not: kcal, a kcal tag or a kcal pill on or beside the main button of a
+head page.
+Not changed: pages without the head of K125 (for example the quick entry)
+keep their button as today.
