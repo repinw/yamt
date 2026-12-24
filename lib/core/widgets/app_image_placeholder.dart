@@ -9,15 +9,19 @@ import 'package:yamt/core/utils/initial_of.dart';
 /// gets smaller, so it is never cut.
 class AppImagePlaceholder extends StatelessWidget {
   /// Creates the placeholder for the item called [name].
-  const new({required this.name, super.key});
+  const new({required this.name, this.fillsFrame = false, super.key});
 
   /// The name whose first letter the placeholder shows.
   final String name;
+
+  /// Passed on to [AppImageSurface.fillsFrame].
+  final bool fillsFrame;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return AppImageSurface(
+      fillsFrame: fillsFrame,
       child: Center(
         child: FittedBox(
           fit: BoxFit.scaleDown,
@@ -36,7 +40,12 @@ class AppImagePlaceholder extends StatelessWidget {
 /// The calm surface with a hairline that stands where a photo is missing.
 class AppImageSurface extends StatelessWidget {
   /// Creates the surface behind [child].
-  const new({required this.child, this.radius = AppRadius.md, super.key});
+  const new({
+    required this.child,
+    this.radius = AppRadius.md,
+    this.fillsFrame = false,
+    super.key,
+  });
 
   /// What stands on the surface.
   final Widget child;
@@ -44,14 +53,19 @@ class AppImageSurface extends StatelessWidget {
   /// Corner radius of the surface.
   final double radius;
 
+  /// Whether the surface stands in a frame that already has the corners, such
+  /// as AppKcalPicture: then it has no round corners of its own and no
+  /// hairline.
+  final bool fillsFrame;
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(radius),
-        border: Border.all(color: colors.outlineVariant),
+        borderRadius: fillsFrame ? null : BorderRadius.circular(radius),
+        border: fillsFrame ? null : Border.all(color: colors.outlineVariant),
       ),
       child: child,
     );

@@ -24,6 +24,7 @@ class AppItemPicture extends StatelessWidget {
     this.imageUrl,
     this.imageBytes,
     this.iconRadius = AppRadius.md,
+    this.fillsFrame = false,
     super.key,
   });
 
@@ -43,28 +44,49 @@ class AppItemPicture extends StatelessWidget {
   /// needs a smaller one, or the surface turns into a circle.
   final double iconRadius;
 
+  /// Whether the picture stands in a frame that already has the corners, such
+  /// as AppKcalPicture: then the photo, the icon and the letter have no round
+  /// corners of their own and no hairline.
+  final bool fillsFrame;
+
   /// The key of the drawing of [icon], which is there once it shows.
   static Key iconKey(String icon) => ValueKey('item-icon-$icon');
 
   @override
   Widget build(BuildContext context) {
-    final fallback = _Drawing(name: name, icon: icon, radius: iconRadius);
+    final fallback = _Drawing(
+      name: name,
+      icon: icon,
+      radius: iconRadius,
+      fillsFrame: fillsFrame,
+    );
     final url = normalizeProductImageUrl(imageUrl);
     return ExcludeSemantics(
       child: imageBytes == null && url == null
           ? fallback
-          : _Photo(url: url, bytes: imageBytes, fallback: fallback),
+          : _Photo(
+              url: url,
+              bytes: imageBytes,
+              fallback: fallback,
+              fillsFrame: fillsFrame,
+            ),
     );
   }
 }
 
 /// The photo, cropped to fill the space, decoded at the size it shows.
 class _Photo extends StatelessWidget {
-  const new({required this.url, required this.bytes, required this.fallback});
+  const new({
+    required this.url,
+    required this.bytes,
+    required this.fallback,
+    required this.fillsFrame,
+  });
 
   final String? url;
   final Uint8List? bytes;
   final Widget fallback;
+  final bool fillsFrame;
 
   @override
   Widget build(BuildContext context) {
@@ -78,7 +100,7 @@ class _Photo extends StatelessWidget {
                 .round();
         final photo = bytes;
         return ClipRRect(
-          borderRadius: BorderRadius.circular(AppRadius.md),
+          borderRadius: BorderRadius.circular(fillsFrame ? 0 : AppRadius.md),
           child: SizedBox.expand(
             child: photo != null
                 ? Image.memory(
@@ -106,7 +128,12 @@ class _Photo extends StatelessWidget {
 /// The drawing of [icon] on the calm surface, else the letter: also while the
 /// drawings load, and for a drawing that is missing or cannot be drawn.
 class _Drawing extends ConsumerWidget {
-  const new({required this.name, required this.icon, required this.radius});
+  const new({
+    required this.name,
+    required this.icon,
+    required this.radius,
+    required this.fillsFrame,
+  });
 
   /// A drawing of 34 in a space of 44, as in the mock.
   static const double _share = 34 / 44;
@@ -114,10 +141,11 @@ class _Drawing extends ConsumerWidget {
   final String name;
   final String? icon;
   final double radius;
+  final bool fillsFrame;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final letter = AppImagePlaceholder(name: name);
+    final letter = AppImagePlaceholder(name: name, fillsFrame: fillsFrame);
     final icon = this.icon;
     if (icon == null) return letter;
     final svg = ref.watch(itemIconDrawingsProvider).value?[icon];
@@ -129,6 +157,7 @@ class _Drawing extends ConsumerWidget {
       errorBuilder: (_, _, _) => letter,
       imageBuilder: (_, drawing) => AppImageSurface(
         radius: radius,
+        fillsFrame: fillsFrame,
         child: FractionallySizedBox(
           widthFactor: _share,
           heightFactor: _share,

@@ -1038,6 +1038,11 @@ line between picture and bar is straight.
 | the tile of four, "157 kcal"         | the four tiles, below them "157 kcal"                     |
 Must not: the bar laid over the picture (as K1 of the picture, not chosen);
 a gap between picture and bar; a picture cut short by the bar.
+The picture area has the hairline of the calm surface (theme B5) along the
+outer shape of the piece: at its top, left and right, and all around where
+there is no bar (L2). Also over a photo. No line runs between picture and
+bar, around the bar, or around a single tile of the four (proposal
+2026-12-24, user may object).
 Phone only: how a photo looks when cut to fill.
 
 ### L2 – Without a kcal text there is no bar
