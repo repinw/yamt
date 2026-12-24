@@ -124,24 +124,32 @@ class _Half extends StatelessWidget {
       child: Semantics(
         button: true,
         selected: chosen,
-        child: Material(
-          color: chosen ? colors.ink : Colors.transparent,
+        child: AppInkWell(
+          onTap: onTap,
           borderRadius: BorderRadius.circular(AppRadius.md),
-          child: AppInkWell(
-            onTap: onTap,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                minHeight: kMinInteractiveDimension,
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-                child: Center(
-                  widthFactor: 1,
-                  heightFactor: 1,
-                  child: Text(
-                    label,
-                    style: Theme.of(context).textTheme.labelLarge
-                        ?.copyWith(color: chosen ? colors.paper : colors.muted),
+          // The light part lies inside the frame; the frame is tapped too.
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.tight),
+            child: Material(
+              color: chosen ? colors.ink : Colors.transparent,
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minHeight: kMinInteractiveDimension - AppSpacing.tight * 2,
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                  ),
+                  child: Center(
+                    widthFactor: 1,
+                    heightFactor: 1,
+                    child: Text(
+                      label,
+                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                        color: chosen ? colors.paper : colors.muted,
+                      ),
+                    ),
                   ),
                 ),
               ),

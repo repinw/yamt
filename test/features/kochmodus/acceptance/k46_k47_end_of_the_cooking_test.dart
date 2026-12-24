@@ -118,7 +118,7 @@ void main() {
       for (final macro in ['34 g', '52 g', '16 g']) {
         expect(find.textContaining(macro, findRichText: true), findsWidgets);
       }
-      for (final label in ['Eiweiß', 'Kohlenh.', 'Fett']) {
+      for (final label in ['Eiweiß', 'Kohlenhydrate', 'Fett']) {
         expect(find.textContaining(label, findRichText: true), findsWidgets);
       }
       expect(find.text('$kochenName liegt jetzt im Vorrat.'), findsOneWidget);
@@ -132,7 +132,7 @@ void main() {
       final positions = [
         at('4 Portionen · je 488 kcal'),
         at('Fett'),
-        at('Kohlenh.'),
+        at('Kohlenhydrate'),
         at('Eiweiß'),
       ];
       for (var i = 1; i < positions.length; i++) {
@@ -141,7 +141,11 @@ void main() {
         final later =
             after.dy > before.dy + 1 ||
             ((after.dy - before.dy).abs() <= 1 && after.dx > before.dx);
-        expect(later, isTrue, reason: 'kcal, Fett, Kohlenh., Eiweiß in order');
+        expect(
+          later,
+          isTrue,
+          reason: 'kcal, Fett, Kohlenhydrate, Eiweiß in order',
+        );
       }
       final order = [
         top(tester, 'In jede Portion kommen'),

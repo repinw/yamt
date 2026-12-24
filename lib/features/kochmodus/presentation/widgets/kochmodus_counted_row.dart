@@ -24,6 +24,8 @@ class KochmodusCountedRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final colors = FoodLabelColors.of(context);
+    // As round as the utensil tiles.
+    final radius = BorderRadius.circular(AppRadius.md);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -44,6 +46,7 @@ class KochmodusCountedRow extends StatelessWidget {
         ),
         DecoratedBox(
           decoration: BoxDecoration(
+            borderRadius: radius,
             border: Border.all(
               color: selected ? colors.ink : colors.rule,
               width: selected
@@ -53,6 +56,7 @@ class KochmodusCountedRow extends StatelessWidget {
           ),
           child: ListTile(
             key: tileKey,
+            shape: RoundedRectangleBorder(borderRadius: radius),
             selected: selected,
             selectedColor: colors.ink,
             leading: Icon(

@@ -13213,6 +13213,12 @@ abstract class AppLocalizations {
   /// **'{grams} g carbs'**
   String macroCarbsGrams(String grams);
 
+  /// Like macroCarbsGrams with the word written out, where the line has room for it. grams is formatted for the locale.
+  ///
+  /// In en, this message translates to:
+  /// **'{grams} g carbs'**
+  String macroCarbsGramsLong(String grams);
+
   /// Protein of a portion in grams, with its label, in the fixed protein colour. grams is formatted for the locale.
   ///
   /// In en, this message translates to:
@@ -13666,7 +13672,7 @@ abstract class AppLocalizations {
   /// Line above the turned-off Next button while no pot is chosen.
   ///
   /// In en, this message translates to:
-  /// **'Pick a pot or “No pot”'**
+  /// **'Pick a pot or “No pot”'**
   String get kochmodusPotsChooseHint;
 
   /// Head title of the assigning page while an ingredient is open; also the title of the answer sheet of an open line.

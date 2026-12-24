@@ -8232,6 +8232,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String macroCarbsGramsLong(String grams) {
+    return '$grams g Kohlenhydrate';
+  }
+
+  @override
   String macroProteinGrams(String grams) {
     return '$grams g Eiweiß';
   }
@@ -8552,7 +8557,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get kochmodusPotsShowAll => 'Alle zeigen';
 
   @override
-  String get kochmodusPotsChooseHint => 'Wähl einen Topf oder „Ohne Topf“';
+  String get kochmodusPotsChooseHint => 'Wähl einen Topf oder „Ohne Topf“';
 
   @override
   String get kochmodusAssignTitle => 'Was hast du da?';

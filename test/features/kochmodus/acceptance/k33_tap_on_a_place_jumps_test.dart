@@ -24,7 +24,7 @@ void main() {
       expect(onUtensils, findsOneWidget);
       // With a pot chosen the main button goes on; without one it asks.
       expect(button('Weiter · Kochen'), findsOneWidget);
-      expect(find.text('Wähl einen Topf oder „Ohne Topf“'), findsNothing);
+      expect(find.text('Wähl einen Topf oder „Ohne\u00A0Topf“'), findsNothing);
     });
 
     testWidgets('K33: another pot, then "4": step 4, cooked in "Großer '
@@ -60,7 +60,7 @@ void main() {
       await tapPlace(tester, harness, 'Utensilien');
       await tapText(tester, harness, 'Große Pfanne');
       expect(
-        find.text('Wähl einen Topf oder „Ohne Topf“'),
+        find.text('Wähl einen Topf oder „Ohne\u00A0Topf“'),
         findsOneWidget,
         reason: 'the pot is taken away',
       );

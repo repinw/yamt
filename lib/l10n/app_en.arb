@@ -6543,6 +6543,15 @@
       }
     }
   },
+  "macroCarbsGramsLong": "{grams} g carbs",
+  "@macroCarbsGramsLong": {
+    "description": "Like macroCarbsGrams with the word written out, where the line has room for it. grams is formatted for the locale.",
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
   "macroProteinGrams": "{grams} g protein",
   "@macroProteinGrams": {
     "description": "Protein of a portion in grams, with its label, in the fixed protein colour. grams is formatted for the locale.",
@@ -7017,7 +7026,7 @@
   "@kochmodusPotsShowAll": {
     "description": "Button under the pot tiles on the page What are you cooking in? that shows all pots."
   },
-  "kochmodusPotsChooseHint": "Pick a pot or “No pot”",
+  "kochmodusPotsChooseHint": "Pick a pot or “No\u00a0pot”",
   "@kochmodusPotsChooseHint": {
     "description": "Line above the turned-off Next button while no pot is chosen."
   },

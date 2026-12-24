@@ -6,6 +6,7 @@ import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/theme/graphit_text_styles.dart';
+import 'package:yamt/core/utils/no_break_space.dart';
 import 'package:yamt/core/utils/text_measure.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/features/kochmodus/presentation/kochmodus_action_flow.dart';
@@ -14,6 +15,7 @@ import 'package:yamt/features/kochmodus/presentation/models/kochmodus_target.dar
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_line_picture.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_tile_texts.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_timer_bar.dart';
+import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// The tiles under a step of the guide, one per line the AI assigned to it:
@@ -21,7 +23,8 @@ import 'package:yamt/l10n/app_localizations.dart';
 /// its food's name ("4 EL Öl", the strongest text), its weight ("≈ 80 g" while
 /// it is estimated, none where the amount says it already) and its state
 /// ("wiegen" while the weight is only a guess, "statt 2 EL" when the cook said
-/// another amount than the recipe's). A tap opens "Wiegen" of the line, also
+/// another amount than the recipe's). A line that is left out is struck
+/// through, as on "Fertig gekocht". A tap opens "Wiegen" of the line, also
 /// of one that does not count, unless nothing can be weighed on it.
 class KochmodusStepTiles extends StatelessWidget {
   /// Creates the tiles of [lines] for the cooking of [target].
@@ -81,11 +84,21 @@ class _Tile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final texts = kochmodusTileTexts(AppLocalizations.of(context)!, line);
+    final l10n = AppLocalizations.of(context)!;
+    var texts = kochmodusTileTexts(l10n, line);
+    // "zählt nicht mit" is one expression: a tile widens for it.
+    if (texts.weight == l10n.kochmodusRowNotCounted) {
+      texts = (
+        title: texts.title,
+        weight: keepTogether(l10n.kochmodusRowNotCounted),
+        state: texts.state,
+      );
+    }
     final styles = _tileStyles(
       context,
-      toWeigh:
-          texts.state == AppLocalizations.of(context)!.kochmodusTileWeighState,
+      toWeigh: texts.state == l10n.kochmodusTileWeighState,
+      // A line that does not count, such as a pinch of salt, still goes in.
+      leftOut: line.settlement is LineIgnored && !line.notCounted,
     );
     final word = _widestPart(context, texts, styles);
     final width = math.min(row, math.max(column, word));
@@ -116,13 +129,20 @@ class _Tile extends StatelessWidget {
 typedef _TileStyles = ({TextStyle? title, TextStyle? weight, TextStyle? state});
 
 // Amount and name are the strongest text of a tile, by weight and ink.
-_TileStyles _tileStyles(BuildContext context, {required bool toWeigh}) {
+_TileStyles _tileStyles(
+  BuildContext context, {
+  required bool toWeigh,
+  required bool leftOut,
+}) {
   final colors = FoodLabelColors.of(context);
   final textTheme = Theme.of(context).textTheme;
   return (
     title: context
         .graphitNameOn(textTheme.labelLarge)
-        ?.copyWith(color: colors.ink),
+        ?.copyWith(
+          color: leftOut ? colors.muted : colors.ink,
+          decoration: leftOut ? TextDecoration.lineThrough : null,
+        ),
     weight: textTheme.bodySmall?.copyWith(color: colors.muted),
     // "wiegen" is no warning: it reads like the other small text.
     state: textTheme.bodySmall?.copyWith(
