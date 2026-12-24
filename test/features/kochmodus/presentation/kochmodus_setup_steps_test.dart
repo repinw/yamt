@@ -4,7 +4,7 @@ import 'package:yamt/features/kitchen_utensils/presentation/widgets/'
     'kitchen_utensil_sheet.dart';
 import 'package:yamt/features/kochmodus/presentation/kochmodus_page.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_counted_row.dart';
-import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_pot_tile.dart';
+import 'package:yamt/features/kitchen_utensils/presentation/widgets/kitchen_utensil_tile.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_pots_step.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_ready_card.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
@@ -179,8 +179,14 @@ void main() {
       }
 
       bool chosen(WidgetTester tester, String id) => tester
-          .widget<KochmodusPotTile>(find.byKey(KochmodusPotsStep.potKey(id)))
-          .selected;
+          .widget<KitchenUtensilTile>(
+            find.descendant(
+              of: find.byKey(KochmodusPotsStep.potKey(id)),
+              matching: find.byType(KitchenUtensilTile),
+              matchRoot: true,
+            ),
+          )
+          .selected!;
 
       testWidgets('is chosen and "Weiter" is on', (tester) async {
         await openPots(tester);

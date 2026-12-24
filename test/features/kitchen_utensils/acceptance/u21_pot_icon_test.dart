@@ -8,8 +8,6 @@ import 'package:yamt/core/widgets/home_header_tool.dart';
 import 'package:yamt/core/widgets/home_shell_menu_button.dart';
 import 'package:yamt/features/home/presentation/widgets/home_menu_panel.dart';
 import 'package:yamt/features/kitchen_utensils/presentation/widgets/'
-    'kitchen_utensil_cover.dart';
-import 'package:yamt/features/kitchen_utensils/presentation/widgets/'
     'kitchen_utensils_button.dart';
 
 import '../../home/acceptance/acceptance_harness.dart' as home;
@@ -52,7 +50,7 @@ SvgPicture _pot(WidgetTester tester, Finder place) {
 }
 
 void main() {
-  testWidgets('U21: header button, tile and cover show the same drawn pot', (
+  testWidgets('U21: header button and tile show the same drawn pot', (
     tester,
   ) async {
     final setup = await createSetup(tester);
@@ -63,14 +61,6 @@ void main() {
       rootBuilder: () => const Scaffold(body: KitchenUtensilsButton()),
     );
     final header = _pot(tester, find.byType(HomeHeaderTool));
-
-    await openPage(
-      tester,
-      setup,
-      rootBuilder: () =>
-          const Scaffold(body: KitchenUtensilCover(label: '', size: 64)),
-    );
-    final cover = _pot(tester, find.byType(KitchenUtensilCover));
 
     await seedTile(
       tester,
@@ -83,7 +73,6 @@ void main() {
     await openPage(tester, setup);
     final tile = _pot(tester, potIcons());
 
-    expect(cover.bytesLoader, header.bytesLoader, reason: 'the same pot');
     expect(tile.bytesLoader, header.bytesLoader, reason: 'the same pot');
   });
 
