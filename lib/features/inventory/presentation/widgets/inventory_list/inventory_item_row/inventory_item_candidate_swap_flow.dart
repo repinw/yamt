@@ -1,4 +1,3 @@
-import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,16 +8,11 @@ import 'package:yamt/features/inventory/application/'
 import 'package:yamt/features/inventory/domain/food_estimate.dart';
 import 'package:yamt/features/inventory/domain/food_sharing.dart';
 import 'package:yamt/features/inventory/domain/global_food_item.dart';
-import 'package:yamt/features/inventory/domain/global_food_match_candidate.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_stock_changes.dart';
 import 'package:yamt/features/inventory/domain/'
     'inventory_receipt_manual_product_models.dart';
-import 'package:yamt/features/inventory/domain/'
-    'receipt_review_item_draft.dart';
 import 'package:yamt/features/inventory/presentation/models/inventory_manual_product_search_request.dart';
-import 'package:yamt/features/inventory/presentation/widgets/'
-    'inventory_receipt_candidate_picker_sheet.dart';
 
 const _swapGlobalFoodIdPrefix = 'global-food-';
 
@@ -55,92 +49,14 @@ class InventoryItemCandidateSwapRequest {
   final SwappedPlainFood? plainFood;
 }
 
-/// Runs the inventory candidate swap picker and returns the chosen product.
+/// Opens the product search, which shows as a sheet (#940), and returns the
+/// product chosen there to replace that of [item]; null when nothing is.
 Future<InventoryItemCandidateSwapRequest?> showInventoryItemCandidateSwapFlow({
   required BuildContext context,
   required WidgetRef ref,
   required InventoryItem item,
 }) async {
   final matcher = ref.read(globalFoodItemMatcherProvider);
-  final lookup = await matcher.lookUpCandidates(item);
-  final candidates = lookup.candidates;
-  if (!context.mounted) {
-    return null;
-  }
-
-  final draft = ReceiptReviewItemDraft(
-    item: item,
-    candidates: candidates,
-    selectedGlobalFoodItemId: matcher.defaultSelectionFor(candidates),
-    selectionNeedsReview: matcher.defaultSelectionNeedsReviewFor(candidates),
-    ocrName: item.ocrName,
-  );
-  final selection = await showModalBottomSheet<ReceiptCandidatePickerSelection>(
-    context: context,
-    isScrollControlled: true,
-    useRootNavigator: true,
-    useSafeArea: true,
-    backgroundColor: Colors.transparent,
-    builder: (sheetContext) {
-      return InventoryReceiptCandidatePickerSheet(
-        draft: draft,
-        sourceFailed: lookup.sourceFailed,
-      );
-    },
-  );
-  if (!context.mounted || selection == null) {
-    return null;
-  }
-
-  return await switch (selection.kind) {
-    ReceiptCandidatePickerSelectionKind.candidate =>
-      buildInventoryItemCandidateSwapRequestFromCandidate(
-        draft: draft,
-        candidateId: selection.candidateId,
-        sourceItem: item,
-      ),
-    ReceiptCandidatePickerSelectionKind.manualEntry => _manualEntryRequest(
-      context: context,
-      item: item,
-      matcher: matcher,
-    ),
-  };
-}
-
-/// Builds a swap request from a selected candidate id.
-InventoryItemCandidateSwapRequest?
-buildInventoryItemCandidateSwapRequestFromCandidate({
-  required ReceiptReviewItemDraft draft,
-  required String? candidateId,
-  required InventoryItem sourceItem,
-}) {
-  if (candidateId == null) {
-    return null;
-  }
-
-  final candidate = _candidateById(draft.candidates, candidateId);
-  if (candidate == null) {
-    return null;
-  }
-
-  return InventoryItemCandidateSwapRequest(
-    resolvedProduct: candidate.item,
-    sharing: FoodSharing.forSwap(
-      staysPrivate: false,
-      requiresGlobalPersistence: candidate.requiresPersistence,
-      picksCatalogProduct: !candidate.requiresPersistence,
-      picksExternalProduct: candidate.requiresPersistence,
-      hasBarcode: candidate.item.normalizedBarcode != null,
-    ),
-    weight: sourceItem.weight ?? candidate.item.packageWeight,
-  );
-}
-
-Future<InventoryItemCandidateSwapRequest?> _manualEntryRequest({
-  required BuildContext context,
-  required InventoryItem item,
-  required GlobalFoodItemMatcher matcher,
-}) async {
   // The hub reads the request and returns the picked product.
   final result = await context.push<InventoryReceiptManualProductResult>(
     AppRoutes.homeProductSearchHub,
@@ -151,7 +67,7 @@ Future<InventoryItemCandidateSwapRequest?> _manualEntryRequest({
       includeWeightInSearch: false,
     ),
   );
-  if (!context.mounted || result == null) {
+  if (result == null) {
     return null;
   }
 
@@ -214,15 +130,6 @@ buildInventoryItemCandidateSwapRequestFromManualResult({
     aiEstimate: result.item.productSnapshot.aiEstimate,
     plainFood: result.item.swappedPlainFood,
   );
-}
-
-GlobalFoodMatchCandidate? _candidateById(
-  List<GlobalFoodMatchCandidate> candidates,
-  String candidateId,
-) {
-  return candidates.firstWhereOrNull((candidate) {
-    return candidate.item.id == candidateId;
-  });
 }
 
 GlobalFoodItem _productFromManualItem({

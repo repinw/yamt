@@ -47,6 +47,8 @@ import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'product_search_collection_host.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'product_search_hub_search_view/product_search_hub_search_view.dart';
+import 'package:yamt/features/product_search_hub/presentation/widgets/'
+    'product_search_replace_sheet.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// Product search page shared by inventory, diary, and product pickers.
@@ -117,7 +119,7 @@ class _ProductSearchHubPageState extends ConsumerState<ProductSearchHubPage> {
         ref.watch(
           productSearchCollectionControllerProvider.select((c) => c.isSaving),
         );
-    return ProductSearchCollectionHost(
+    final search = ProductSearchCollectionHost(
       args: widget.args,
       onSaved: () => _closeHub(true),
       builder: (onOpenList, onSaveCollection) => ProductSearchHubSearchView(
@@ -149,6 +151,9 @@ class _ProductSearchHubPageState extends ConsumerState<ProductSearchHubPage> {
         onGuessed: _closeHub,
       ),
     );
+    return widget.args.opensAsSheet
+        ? ProductSearchReplaceSheet(child: search)
+        : search;
   }
 
   ProductSearchCollection get _collection => widget.args.offersPlus

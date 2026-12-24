@@ -18,6 +18,8 @@ import 'package:yamt/features/product_search_hub/presentation/controllers/'
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
+    'product_search_generic_values_page.dart';
+import 'package:yamt/features/product_search_hub/presentation/'
     'product_search_hub_editor_flow.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'product_search_amount_sheet.dart';
@@ -62,24 +64,36 @@ Future<void> collectProductSearchGenericRow({
   );
 }
 
-/// The product that a tap on the row [name] of the plain [food] picks. Its
+/// The product that a tap on [row], a row of the plain [food], picks. Its
 /// amount is where the page of the way in starts: the [typed] amount (K62),
-/// else the smallest portion for the diary and a meal, what the plus takes for
-/// the Vorrat, and for "Produkt wechseln" what one pack of the replaced food
-/// holds. A receipt line ignores the amount. Null when the cook closes the
-/// question for it.
+/// else the smallest portion for the diary and a meal and what the plus takes
+/// for the Vorrat. A receipt line ignores the amount. "Produkt ersetzen" shows
+/// the values first (K72) and takes what one pack of the replaced food holds.
+/// Null when the cook closes that page or the question for the amount.
 Future<InventoryReceiptManualProductResult?> productSearchGenericPick({
   required BuildContext context,
   required ProductSearchHubRouteArgs args,
+  required ProductSearchRow row,
   required GenericFood food,
-  required String name,
   CollectedMeasure? typed,
 }) async {
+  final name = row.name!;
   final baseItem = buildProductSearchHubDraftItem(
     l10n: AppLocalizations.of(context)!,
     sourceItem: args.item,
   );
-  final amount = typed ?? await _startAmount(context, args, food, name);
+  final amount = args.opensAsSheet
+      ? await Navigator.of(context, rootNavigator: true).push(
+          MaterialPageRoute<CollectedAmount>(
+            builder: (_) => ProductSearchGenericValuesPage(
+              row: row,
+              food: food,
+              takeAmount: (pageContext) =>
+                  _replacementAmount(pageContext, args, food, name),
+            ),
+          ),
+        )
+      : typed ?? await _startAmount(context, args, food, name);
   if (amount == null) return null;
   return collectedGenericResult(
     baseItem: baseItem,
@@ -114,8 +128,8 @@ Future<CollectedAmount?> _vorratAmount(
     collectedGenericPiece(food) ??
     await showProductSearchAskSheet(context, food: name, unit: food.unit);
 
-// "Produkt wechseln" makes the amount the stock, so it never takes a portion
-// for a Vorrat item that names no amount: the cook says it.
+// "Produkt ersetzen" makes the amount the stock, so for a Vorrat food that
+// names no amount the cook says it: never a portion or a piece (S58, K73).
 Future<CollectedAmount?> _replacementAmount(
   BuildContext context,
   ProductSearchHubRouteArgs args,
@@ -130,17 +144,10 @@ Future<CollectedAmount?> _replacementAmount(
     context,
     listen: false,
   ).read(inventoryItemsProvider).value;
-  // A Vorrat that cannot be read may hold it, so the cook says how much
-  // (S58). A receipt line takes no amount.
-  if (vorrat == null && !args.isReceiptLine) {
-    return await showProductSearchAskSheet(
-      context,
-      food: name,
-      unit: food.unit,
-    );
-  }
-  final isStocked = vorrat?.any((item) => item.id == replaced.id) ?? false;
+  // A Vorrat that cannot be read may hold it. A receipt line takes no amount.
+  final isStocked =
+      vorrat?.any((item) => item.id == replaced.id) ?? !args.isReceiptLine;
   return isStocked
-      ? await _vorratAmount(context, food, name)
+      ? await showProductSearchAskSheet(context, food: name, unit: food.unit)
       : collectedGenericPortion(food);
 }

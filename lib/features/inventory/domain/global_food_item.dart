@@ -4,7 +4,6 @@ import 'package:yamt/core/utils/barcode_utils.dart';
 import 'package:yamt/core/utils/store_name_normalizer.dart';
 import 'package:yamt/features/inventory/domain/food_fingerprint.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
-import 'package:yamt/features/inventory/domain/inventory_item_product_snapshot.dart';
 
 /// Defines global food item status.
 enum GlobalFoodItemStatus {
@@ -321,22 +320,6 @@ class GlobalFoodItem {
   String? get normalizedBarcode {
     final value = normalizeBarcode(barcode ?? '');
     return value.isEmpty ? null : value;
-  }
-
-  /// To product snapshot.
-  InventoryItemProductSnapshot toProductSnapshot() {
-    return InventoryItemProductSnapshot(
-      name: name,
-      brand: brand,
-      category: category,
-      barcode: barcode,
-      imageUrl: imageUrl,
-      foodFingerprint: resolvedFoodFingerprint,
-      servingSize: servingSize,
-      servingQuantity: servingQuantity,
-      servingQuantityUnit: servingQuantityUnit,
-      nutrition: nutrition,
-    );
   }
 
   @override

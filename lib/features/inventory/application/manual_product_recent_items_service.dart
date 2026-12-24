@@ -34,8 +34,9 @@ class ManualProductRecentItemsService {
   ///
   /// The time of the last eat is encrypted, so no query can sort by it:
   /// the eaten items come from the whole Vorrat, which the app usually has
-  /// in its cache.
-  Future<List<InventoryItem>> readRecentItems() async {
+  /// in its cache. The item [withoutItemId] is left out before the dedupe, so
+  /// another one of its product can stand for it.
+  Future<List<InventoryItem>> readRecentItems({String? withoutItemId}) async {
     final repository = _repository;
     if (repository is InventoryItemRecentManualReader) {
       final recentReader = repository as InventoryItemRecentManualReader;
@@ -45,7 +46,10 @@ class ManualProductRecentItemsService {
         ),
         _readEatenItems(repository),
       ).wait;
-      return buildManualProductRecentItems([...manualItems, ...eatenItems]);
+      return buildManualProductRecentItems([
+        for (final item in [...manualItems, ...eatenItems])
+          if (item.id != withoutItemId) item,
+      ]);
     }
 
     throw StateError(

@@ -20,9 +20,13 @@ class ProductSearchHubRecentlySelectedTab extends ConsumerWidget {
   const new({
     required this.isCollecting,
     required this.rowBuilder,
+    this.withoutItemId,
     this.footer,
     super.key,
   });
+
+  /// The food of the Vorrat that "Zuletzt" leaves out (K70).
+  final String? withoutItemId;
 
   /// Whether foods are collected.
   final bool isCollecting;
@@ -42,7 +46,7 @@ class ProductSearchHubRecentlySelectedTab extends ConsumerWidget {
         ? SliverFillRemaining(hasScrollBody: false, child: child)
         : SliverToBoxAdapter(child: child);
     return ref
-        .watch(productSearchHubRecentRowsProvider)
+        .watch(productSearchHubRecentRowsProvider(withoutItemId: withoutItemId))
         .when(
           loading: () => _ProductSearchHubRecentlySelectedSection(
             footer: footer,
@@ -60,8 +64,11 @@ class ProductSearchHubRecentlySelectedTab extends ConsumerWidget {
                     message: l10n.productSearchHubRecentlySelectedLoadFailed,
                     retryLabel:
                         l10n.productSearchHubRecentlySelectedRetryAction,
-                    onRetry: () =>
-                        ref.invalidate(productSearchHubRecentItemsProvider),
+                    onRetry: () => ref.invalidate(
+                      productSearchHubRecentItemsProvider(
+                        withoutItemId: withoutItemId,
+                      ),
+                    ),
                   ),
                 ),
               ),

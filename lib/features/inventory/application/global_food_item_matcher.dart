@@ -124,19 +124,6 @@ class GlobalFoodItemMatcher {
     return Map<String, GlobalFoodCandidateLookup>.fromEntries(entries);
   }
 
-  /// Default selection for.
-  String? defaultSelectionFor(List<GlobalFoodMatchCandidate> candidates) {
-    if (candidates.isEmpty) {
-      return null;
-    }
-    return candidates.first.item.id;
-  }
-
-  /// Default selection needs review for.
-  bool defaultSelectionNeedsReviewFor(List<GlobalFoodMatchCandidate> _) {
-    return false;
-  }
-
   /// Candidate from external result.
   GlobalFoodMatchCandidate candidateFromExternalResult(
     OffProductSearchResult result,

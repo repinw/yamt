@@ -28,7 +28,8 @@ String? productSearchHubSearchWeight(ProductSearchHubRouteArgs args) {
 /// Brand hint for OFF product search.
 String? productSearchHubSearchBrand(ProductSearchHubRouteArgs args) {
   final item = args.item;
-  if (item == null) {
+  // What replaces a food need not be of its brand.
+  if (item == null || args.opensAsSheet) {
     return null;
   }
   return normalizeManualProductText(item.brand ?? '');
@@ -43,6 +44,10 @@ String? productSearchHubInitialSearchQuery(ProductSearchHubRouteArgs args) {
   final item = args.item;
   if (item == null) {
     return null;
+  }
+  // "Produkt ersetzen" searches the name of the food alone (K68).
+  if (args.opensAsSheet) {
+    return normalizeManualProductText(item.name);
   }
 
   final parts = <String>[];

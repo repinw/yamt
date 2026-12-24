@@ -8,8 +8,8 @@ import 'package:yamt/core/widgets/barcode_icon.dart';
 import 'package:yamt/core/widgets/text_voice_search_bar/text_voice_search_bar.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// The top of the search (K9 to K11): the back arrow and the field in one
-/// surface, and the scan button beside them. There is no page title; the
+/// The top of the search (K9 to K11): the back arrow (in the sheet an X) and
+/// the field in one surface, and the scan button beside them. There is no page title; the
 /// hint of the field names the way in.
 class ProductSearchHubTopBar extends StatelessWidget {
   /// Creates the top bar.
@@ -24,8 +24,15 @@ class ProductSearchHubTopBar extends StatelessWidget {
     required this.onBackPressed,
     required this.onScanPressed,
     this.isCollecting = false,
+    this.closes = false,
     super.key,
   });
+
+  /// Key of the X that closes the sheet (K69).
+  static const closeKey = Key('replace_sheet_close');
+
+  /// Whether the search is a sheet: an X stands in place of the back arrow.
+  final bool closes;
 
   /// Hint of the empty field.
   final String hint;
@@ -76,11 +83,14 @@ class ProductSearchHubTopBar extends StatelessWidget {
               child: Row(
                 children: [
                   IconButton(
+                    key: closes ? closeKey : null,
                     onPressed: onBackPressed,
                     color: colors.ink,
                     icon: Icon(
-                      Icons.arrow_back_rounded,
-                      semanticLabel: l10n.productSearchLabelBack,
+                      closes ? Icons.close_rounded : Icons.arrow_back_rounded,
+                      semanticLabel: closes
+                          ? MaterialLocalizations.of(context).closeButtonLabel
+                          : l10n.productSearchLabelBack,
                     ),
                   ),
                   Expanded(

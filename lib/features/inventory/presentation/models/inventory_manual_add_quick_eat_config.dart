@@ -8,6 +8,7 @@ class InventoryManualAddQuickEatConfig {
     this.preselectedMealType,
     this.preselectedLoggedAt,
     this.collects = false,
+    this.replaces = false,
   });
 
   /// Default non quick-eat settings.
@@ -24,4 +25,8 @@ class InventoryManualAddQuickEatConfig {
 
   /// Whether the food joins a collection, so its page says "Hinzufügen" (K52).
   final bool collects;
+
+  /// Whether the food replaces the product of a food of the Vorrat, so its
+  /// page says "Ersetzen" (#940).
+  final bool replaces;
 }

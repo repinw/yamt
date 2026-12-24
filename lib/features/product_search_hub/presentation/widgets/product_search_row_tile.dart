@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_product_search_constants.dart';
-import 'package:yamt/core/domain/item_icon.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/features/product_search_hub/application/'
@@ -89,7 +88,7 @@ class ProductSearchRowTile extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
                   child: Row(
                     children: [
-                      _RowPicture(row: row),
+                      ProductSearchFoodPicture(row: row),
                       const SizedBox(width: AppSpacing.md),
                       Expanded(
                         child: ProductSearchRowValues(
@@ -109,41 +108,6 @@ class ProductSearchRowTile extends StatelessWidget {
       ],
     );
   }
-}
-
-/// The picture of the food of [row]: an own pack or recent food shows that of
-/// its item, a plain food its drawn icon, a brand hit its photo, else the icon
-/// that the household knows for its product name, else that of the plain food
-/// of this name.
-class _RowPicture extends StatelessWidget {
-  const new({required this.row});
-
-  final ProductSearchRow row;
-
-  @override
-  Widget build(BuildContext context) => ProductSearchRowPicture(
-    // The letter is that of the title the row shows.
-    name: row.name ?? AppLocalizations.of(context)!.productSearchNoBrand,
-    // A brand row may be titled with the brand; the icon goes by the product.
-    iconName: switch (row.source) {
-      ProductSearchHitSource(:final hit) => hit.name,
-      _ => null,
-    },
-    imageUrl: row.imageUrl,
-    item: switch (row.source) {
-      ProductSearchOwnPackSource(:final packs) => packs.first,
-      ProductSearchRecentSource(:final item) => item,
-      ProductSearchHitSource() || ProductSearchGenericSource() => null,
-    },
-    icon: switch (row.source) {
-      ProductSearchGenericSource(:final food) => ItemIcon.given(food.icon),
-      _ => null,
-    },
-    plainIcon: switch (row.source) {
-      ProductSearchHitSource(:final plainIcon) => plainIcon,
-      _ => null,
-    },
-  );
 }
 
 /// The round button at the right end of a row: plus, check mark or pencil.

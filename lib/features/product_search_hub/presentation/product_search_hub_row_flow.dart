@@ -96,8 +96,8 @@ Future<bool> openProductSearchRow({
     final result = await productSearchGenericPick(
       context: context,
       args: args,
+      row: row,
       food: food,
-      name: row.name!,
       typed: typed,
     );
     if (result != null && context.mounted) {

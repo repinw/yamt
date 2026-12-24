@@ -280,6 +280,7 @@ class _ManualProductAiSearchPageState
               imageBytes: photos.isEmpty ? null : photos.first.bytes,
               takesOver: _saved != null,
               collects: quickEat.collects,
+              replaces: quickEat.replaces,
             ),
           ),
         );

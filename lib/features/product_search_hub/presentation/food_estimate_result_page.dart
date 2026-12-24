@@ -41,6 +41,7 @@ class FoodEstimateResultPage extends StatefulWidget {
     this.imageBytes,
     this.takesOver = false,
     this.collects = false,
+    this.replaces = false,
     super.key,
   });
 
@@ -77,6 +78,10 @@ class FoodEstimateResultPage extends StatefulWidget {
   /// Whether the food joins a collection, so the button says "Hinzufügen".
   final bool collects;
 
+  /// Whether the food replaces the product of a food of the Vorrat, so the
+  /// button says "Ersetzen" (#940).
+  final bool replaces;
+
   @override
   State<FoodEstimateResultPage> createState() => _FoodEstimateResultPageState();
 }
@@ -110,6 +115,8 @@ class _FoodEstimateResultPageState extends State<FoodEstimateResultPage> {
       confirmIntent: InventoryItemEatSheetIntent.logOnly,
       confirmLabel: widget.eatsNow
           ? null
+          : widget.replaces
+          ? l10n.productSearchReplaceAction
           : widget.takesOver
           ? l10n.foodEstimateApply
           : l10n.foodEstimateAddToStock,

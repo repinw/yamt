@@ -124,12 +124,12 @@ class ProductSearchService {
   }
 
   /// Reads recently selected manual products.
-  Future<List<InventoryItem>> readRecentItems() async {
+  Future<List<InventoryItem>> readRecentItems({String? withoutItemId}) async {
     final service = _recentItemsService;
     if (service == null) {
       return const <InventoryItem>[];
     }
-    return await service.readRecentItems();
+    return await service.readRecentItems(withoutItemId: withoutItemId);
   }
 
   /// Reads one barcode source. A failed source counts as empty, so the other
