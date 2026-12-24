@@ -37,16 +37,23 @@ class _KochmodusStepPagerState extends State<KochmodusStepPager> {
     initialPage: widget.index,
     keepPage: false,
   );
-  // Whether a finger moves the pages; a slide of its own reports nothing.
+  // Whether a finger moved the pages since their last slide of their own,
+  // which reports nothing.
   bool _dragged = false;
+  // Whether that finger is still on them.
+  bool _held = false;
+  // The step the finger led to, until the pager is rebuilt with it.
+  int? _swipedTo;
 
   @override
   void didUpdateWidget(KochmodusStepPager oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.index == widget.index || !_pages.hasClients) return;
-    // A swipe brought the page there already.
-    if (_pages.page == widget.index) return;
-    _dragged = false;
+    final swiped = _swipedTo == widget.index;
+    _swipedTo = null;
+    // The finger's own slide leads there: it goes on undisturbed.
+    if (swiped) return;
+    _dragged = _held = false;
     if ((widget.index - oldWidget.index).abs() > 1 ||
         MediaQuery.disableAnimationsOf(context)) {
       _pages.jumpToPage(widget.index);
@@ -66,18 +73,40 @@ class _KochmodusStepPagerState extends State<KochmodusStepPager> {
     super.dispose();
   }
 
-  // A step reached by the finger opens once the page rests on it. The pages'
-  // notifications stop here; those of the step's own scrolling go on.
+  // A step reached by the finger opens as soon as the finger is up and the
+  // pages slide on, else once they rest on a step. The pages' notifications
+  // stop here; those of the step's own scrolling go on.
   bool _onScroll(ScrollNotification notification) {
     if (notification.depth != 0) return false;
-    if (notification is ScrollStartNotification) {
-      _dragged = _dragged || notification.dragDetails != null;
+    // A touch that stops a slide is a drag too, also without moving.
+    if (notification case ScrollStartNotification(dragDetails: _?)) {
+      _dragged = _held = true;
+    } else if (notification
+        case ScrollUpdateNotification(
+          dragDetails: null,
+          :final scrollDelta?,
+          :final metrics,
+        )
+        when _held) {
+      _held = false;
+      // The first move without the finger: where it let go and which way the
+      // pages go tell the step they will rest on, as their physics do.
+      final from = (metrics.pixels - scrollDelta) / metrics.viewportDimension;
+      _open((from + scrollDelta.sign / 2).round());
     } else if (notification is ScrollEndNotification && _dragged) {
-      _dragged = false;
-      final page = _pages.page?.round();
-      if (page != null && page != widget.index) widget.onSwiped(page);
+      _held = false;
+      // Also sent when a finger stops a slide halfway: that is no step.
+      final page = _pages.page;
+      if (page != null && page == page.roundToDouble()) _open(page.round());
     }
     return true;
+  }
+
+  void _open(int step) {
+    final to = step.clamp(0, widget.count - 1);
+    if (to == widget.index) return;
+    _swipedTo = to;
+    widget.onSwiped(to);
   }
 
   // With animations off the pages do not follow the finger; a fling changes
