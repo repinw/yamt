@@ -70,6 +70,12 @@ class DiaryEntryChangeController extends _$DiaryEntryChangeController {
     (service) => service.changeAmount(entry, amount),
   );
 
+  /// Whether removing [entry] has stock to ask about.
+  Future<bool> tookStock(CalorieEntry entry) => ref.whileAlive(
+    inventoryEntryDeleteServiceProvider,
+    (service) => service.tookStock(entry),
+  );
+
   /// Whether the stock that [entry] took can still go back.
   Future<bool> canRestoreSource(CalorieEntry entry) => ref.whileAlive(
     inventoryEntryDeleteServiceProvider,

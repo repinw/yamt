@@ -64,7 +64,8 @@ InventoryEntryAmountService inventoryEntryAmountService(Ref ref) {
 /// Changes the consumed amount of diary entries. An entry that took stock
 /// by weight or volume moves it with the amount, in the same write: more
 /// takes more, as far as the stock reaches, and less gives the difference
-/// back. Pieces keep their stock.
+/// back. Pieces keep their stock, and so does food made only to be eaten
+/// ([InventoryItem.neverStocked]), which never lay in the Vorrat.
 class InventoryEntryAmountService {
   /// Creates the service.
   const new({
@@ -120,7 +121,7 @@ class InventoryEntryAmountService {
         InventoryEntryStockChange.sourceMissing,
       );
     }
-    if (!inventoryItemUsesFixedCalorieUnit(item)) {
+    if (item.neverStocked || !inventoryItemUsesFixedCalorieUnit(item)) {
       return await _saveOnly(
         entry,
         rescaled,

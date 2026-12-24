@@ -15,6 +15,7 @@ import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/data/'
     'prepared_meal_calorie_entry_commit_store.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_repository.dart';
+import 'package:yamt/features/inventory/domain/inventory_entry_stock.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
 
 part 'inventory_entry_delete_service.g.dart';
@@ -39,6 +40,10 @@ InventoryEntryDeleteService inventoryEntryDeleteService(Ref ref) {
 /// Deletes diary entries and undoes the delete. An entry that took stock
 /// can give it back to the Vorrat; the delete and the stock change are one
 /// write.
+///
+/// Food made only to be eaten gives nothing back and takes nothing again
+/// ([inventoryStockInVorrat]). Once its item is gone, nothing tells it apart,
+/// and the entry counts as one whose item is gone.
 class InventoryEntryDeleteService {
   /// Creates the service.
   const new({
@@ -64,6 +69,30 @@ class InventoryEntryDeleteService {
   static const _restoreFailed = CalorieEntryDeleteResult.failure(
     CalorieEntryDeleteFailureReason.restoreFailed,
   );
+
+  /// Whether removing [entry] has stock to ask about: portions of a prepared
+  /// meal, or food that lay in the Vorrat, also one whose item is gone. A
+  /// failed read counts as yes.
+  Future<bool> tookStock(CalorieEntry entry) async {
+    if (entry.canReturnPreparedMealToInventory) {
+      return true;
+    }
+    final named = inventoryStockNamedBy(entry);
+    if (named.isEmpty) {
+      return false;
+    }
+    try {
+      return inventoryStockInVorrat(named, await _items.readAll()).isNotEmpty;
+    } on Object catch (error, stackTrace) {
+      log(
+        'Could not check whether entry ${entry.id} took stock.',
+        name: _logName,
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return true;
+    }
+  }
 
   /// Whether the stock that [entry] took can still go back: its item, one
   /// of its foods' items, or its prepared meal still exists. A failed lookup
@@ -92,26 +121,23 @@ class InventoryEntryDeleteService {
   }
 
   /// Deletes [entry]. With [restoreToInventory], gives its stock or portions
-  /// back in the same write.
+  /// back in the same write; when none of its food ever lay in the Vorrat,
+  /// only the entry goes.
   Future<CalorieEntryDeleteResult> delete(
     CalorieEntry entry, {
     required bool restoreToInventory,
   }) async {
     final CalorieEntryDeleteResult result;
     if (!restoreToInventory) {
-      result = await _diary.deleteEntry(entry.id)
-          ? const CalorieEntryDeleteResult.success(restoredToInventory: false)
-          : const CalorieEntryDeleteResult.failure(
-              CalorieEntryDeleteFailureReason.deleteFailed,
-            );
+      result = await _deleteOnly(entry);
     } else if (entry.canReturnCombinedToInventory) {
-      result = await _restoreItems(entry, _restorableAmounts(entry));
+      result = await _restoreItems(entry);
     } else if (entry.canReturnPreparedMealToInventory) {
       result =
           await _mealStore?.deleteEntryAndRestorePreparedMeal(entry: entry) ??
           _restoreFailed;
     } else if (entry.canRestoreToInventory) {
-      result = await _restoreItems(entry, _restorableAmounts(entry));
+      result = await _restoreItems(entry);
     } else {
       result = _restoreFailed;
     }
@@ -195,10 +221,32 @@ class InventoryEntryDeleteService {
     return true;
   }
 
-  Future<CalorieEntryDeleteResult> _restoreItems(
-    CalorieEntry entry,
-    Map<String, int> amounts,
-  ) async {
+  Future<CalorieEntryDeleteResult> _deleteOnly(CalorieEntry entry) async =>
+      await _diary.deleteEntry(entry.id)
+      ? const CalorieEntryDeleteResult.success(restoredToInventory: false)
+      : const CalorieEntryDeleteResult.failure(
+          CalorieEntryDeleteFailureReason.deleteFailed,
+        );
+
+  Future<CalorieEntryDeleteResult> _restoreItems(CalorieEntry entry) async {
+    final Map<String, int> amounts;
+    try {
+      amounts = inventoryStockInVorrat(
+        inventoryStockNamedBy(entry),
+        await _items.readAll(),
+      );
+    } on Object catch (error, stackTrace) {
+      log(
+        'Could not read the items of entry ${entry.id}.',
+        name: _logName,
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return _restoreFailed;
+    }
+    if (amounts.isEmpty) {
+      return await _deleteOnly(entry);
+    }
     final restored = await _itemStore.deleteEntryAndRestoreItems(
       entry: entry,
       amountsByItemId: amounts,
@@ -214,42 +262,24 @@ class InventoryEntryDeleteService {
     return const CalorieEntryDeleteResult.success(restoredToInventory: true);
   }
 
-  /// The stock to give back per item: one item for a single entry, one per
-  /// food for a combined entry.
-  Map<String, int> _restorableAmounts(CalorieEntry entry) {
-    if (entry.isCombined) {
-      return {
-        for (final component in entry.bundleComponents)
-          if (component.canRestoreToInventory)
-            component.sourceInventoryItemId!.trim():
-                component.sourceInventoryAmountToRestore!,
-      };
-    }
-    if (!entry.canRestoreToInventory) {
-      return const {};
-    }
-    return {
-      entry.sourceInventoryItemId!.trim():
-          entry.sourceInventoryAmountToRestore!,
-    };
-  }
-
-  /// [_restorableAmounts] of the items that still exist. With
+  /// The stock to give back to the items that still exist. With
   /// [capAtStock], each amount is at most the item's stock, and items
   /// without stock are left out.
   Future<Map<String, int>> _existingAmounts(
     CalorieEntry entry, {
     bool capAtStock = false,
   }) async {
-    final amounts = _restorableAmounts(entry);
-    if (amounts.isEmpty) {
-      return amounts;
+    final named = inventoryStockNamedBy(entry);
+    if (named.isEmpty) {
+      return named;
     }
-    final stock = {
-      for (final item in await _items.readAll()) item.id: item.availableAmount,
-    };
+    final items = await _items.readAll();
+    final stock = {for (final item in items) item.id: item.availableAmount};
     return {
-      for (final MapEntry(key: itemId, value: amount) in amounts.entries)
+      for (final MapEntry(key: itemId, value: amount) in inventoryStockInVorrat(
+        named,
+        items,
+      ).entries)
         if (stock[itemId] case final available?)
           if (!capAtStock)
             itemId: amount
